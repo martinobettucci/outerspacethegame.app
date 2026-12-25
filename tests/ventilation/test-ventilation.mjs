@@ -83,8 +83,8 @@ test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
 test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
   const at = (deepseek, opencode = deepseek, more = {}) => make({}, { running: { claude: 0, codex: 0, opencode, deepseek, qwen: 0 }, ...more });
   assert(at(0).allowed[0].startsWith('DeepSeek d') && has(at(0).notes, 'inactif'));
-  assert(has(at(1).allowed, '1 mission de plus') && !has(at(1).notes, 'inactif'));
-  assert(!has(at(2).allowed, 'DeepSeek d') && !has(at(0, 4).allowed, 'DeepSeek d'));
+  assert(!has(at(1).allowed, 'DeepSeek d') && !has(at(1).notes, 'inactif'));
+  assert(!has(at(0, 4).allowed, 'DeepSeek d'));
   const limited = at(0, 0, { freeLimitAt: now - 9 * min });
   assert(has(limited.refused, 'réessayer à 17:01') && !has(limited.allowed, 'DeepSeek d') && !has(limited.notes, 'inactif'));
   assert(has(at(0, 0, { freeLimitAt: now - 10 * min }).allowed, 'DeepSeek d'));

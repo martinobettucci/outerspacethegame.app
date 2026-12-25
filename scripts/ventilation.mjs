@@ -14,7 +14,7 @@ export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75, nearResetMin: 30,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
   budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
-  agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 2, qwen: 1, deepseekPauseMin: 10,
+  agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, deepseekPauseMin: 10,
 };
 
 /** « Dec 25, 6:50pm », heure locale. L'année est celle qui rend la date proche. */
@@ -112,9 +112,8 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   const again = freeLimitAt && new Date(freeLimitAt + L.deepseekPauseMin * MIN).toLocaleTimeString('fr-FR', { timeStyle: 'short' });
   const busy = running?.deepseek ?? 0;
   const space = (tool) => running ? Math.max(0, Math.min(L[tool] - running[tool], L.agents.opencode - running.opencode)) : 0;
-  const room = space('deepseek');
   if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
-  else if (room) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : ${room} mission${room > 1 ? 's' : ''} de plus pour toute tâche bornée, sauf conception et 3D.`);
+  else if (space('deepseek')) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : toute tâche bornée, sauf conception et 3D, une mission à la fois.`);
   if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
   if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 

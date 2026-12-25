@@ -112,8 +112,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - DeepSeek Flash v4.1, `opencode/deepseek-v4.1-flash-free` : premier choix de
     toute tâche bornée : logique, recherche d'un défaut, longue lecture,
     relecture, résumé, lecture d'un écran. Toujours occupé tant qu'une telle
-    tâche attend. Deux missions au plus, jamais davantage : quatre départs
-    ensemble ont atteint sa limite deux fois. Jamais de conception ni de 3D.
+    tâche attend. Une seule mission à la fois : deux départs ensemble ont suffi
+    à atteindre sa limite. Jamais de conception ni de 3D.
   - Sonnet 5.6, `anthropic/claude-sonnet-5-6#medium` : dès que le forfait se
     serre, seconde lecture d'une
     livraison délicate, défaut à plusieurs causes, logique lorsque DeepSeek est
@@ -192,7 +192,7 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
     quatre Codex, quatre OpenCode, donc vingt en tout. Ce total suppose des
     conditions propices : travaux adaptés et indépendants, mémoire disponible,
     charge sous le nombre de cœurs. Sinon, en lancer moins.
-    Les quatre places d'OpenCode : Qwen une au plus, DeepSeek deux au plus, et
+    Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus, et
     Haiku ou Sonnet pour échapper à la limite des cinq heures, sauf quand
     attendre le renouvellement vaut mieux.
   - Donner une durée maximale à chaque mission et vérifier, après une coupure,

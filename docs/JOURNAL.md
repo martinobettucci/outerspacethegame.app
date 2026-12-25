@@ -9637,3 +9637,4 @@ n'atteint.
 - Lecture : la limite semble porter sur un volume dans une courte fenêtre, pas seulement sur le nombre de missions ensemble. Les essais répétés ont pu la prolonger. La mesure est arrêtée là : deux missions ensemble n’ont donc pas été vues réussir.
 - Tranché : attendre dix minutes après un refus. Écarté : quatre ou cinq minutes, car le quota était de nouveau épuisé une minute après la reprise.
 - Tranché : un forfait fermé affiche « Aucun départ possible ». Afficher quatre places libres pour Codex alors que son forfait est épuisé trompait le lecteur.
+- Le responsable ramène ensuite DeepSeek à une mission à la fois, au vu de cette mesure.

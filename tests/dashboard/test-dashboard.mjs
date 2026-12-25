@@ -175,7 +175,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await page.getByText('Relevé des forfaits en cours…').waitFor();
   const hour = 3_600_000, plans = { now: Date.now(), claude: { used5h: 86, reset5h: Date.now() + 2.5 * hour, usedWeek: 28, resetWeek: Date.now() + 60 * hour },
     codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, freeLimitAt: Date.now(),
-    ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 2, qwen: 1, pauseMin: 10, budget: 100 } };
+    ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, pauseMin: 10, budget: 100 } };
   reading = { ...reading, plans };
   const plan = (name) => page.getByRole('article', { name });
   await plan('Claude').getByText('11 places libres sur 12').waitFor({ timeout: 8000 });
@@ -197,7 +197,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
 
   reading = { ...reading, plans: { ...plans, claude: null, codex: null, spent: null, ways: { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert' } } };
   await plan('Claude').getByText('Relevé impossible').waitFor({ timeout: 8000 });
-  await plan('Codex').getByText('Non relevé').waitFor(); await plan('OpenCode').getByText('1 en cours sur 2').waitFor();
+  await plan('Codex').getByText('Non relevé').waitFor(); await plan('OpenCode').getByText('1 en cours sur 1').waitFor();
   reading = { ...reading, plans };
   await plan('Claude').getByText('Se serre').waitFor({ timeout: 8000 });
   await page.setViewportSize({ width: 390, height: 844 });
