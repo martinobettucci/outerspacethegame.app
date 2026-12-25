@@ -234,6 +234,27 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-44"></a>
 - [ ] O6.44 · A free place is always found. DESIGN_GUIDE §2.2. Pocket placement stops after 512 random draws. Simulated with worlds only, it refuses about 0.4 % of registrations at 40 000 worlds and 3 % at 100 000 although places remain at the edge. After the draws, try the outermost owned worlds before refusing.
 
+<a id="O4-18"></a>
+- [ ] O4.18 · Combat rules that disagree with their contract. COMBAT §§2, 3, 5, 9, DIPLOMACY §5, DESIGN_GUIDE §§9.2, 10.1. (1) An armed Crusader escort that travels at the position of its carrier gives no observation support in flight: only idle or hovering hulls count. Use current positions. (2) Refuelling an uncrewed combat hull interrupts a boarding although it stays defenceless. Check eligibility again, never the category alone. (3) Defense shows and tests the raw price of a unit card while the server applies the research centre discount. One payable bundle serves display, affordability and payment. (4) No test asks to retreat during the 20 locked rounds, then leaves.
+
+<a id="O4-19"></a>
+- [ ] O4.19 · Ground positions on the colony surface. COMBAT §4, DESIGN_GUIDE §10.1, ANIMATION. The server sends installed ground units, the orbit and combat scenes draw them, the normal colony view does not. Draw each installed unit beside the buildings with its own model, without occupying a tile, readable at 1440 × 900 and 1152 × 720, and reachable by keyboard in the surface radar.
+
+<a id="O2-37"></a>
+- [ ] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5. Decided: a hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull waits in a private place or the order is refused before payment. The exceptions of GAME_BOOK §14 and the first departure of an M colony ship stay. Decided: the 30 T of food, 30 T of water and 20 T of oxygen of a founding are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival, because GAME_BOOK §19 says that the seed stock is loaded. Rejected: a free gift on arrival, which makes goods from nothing. The review shows the debit and what is missing. The new colony names the next berth upgrade when it is available. Measure the time to the second colony before and after.
+
+<a id="O3-5"></a>
+- [ ] O3.5 · Allied vaults follow the opt-in of each warehouse. DIPLOMACY §4, DESIGN_GUIDE §6, VEHICLE_FREIGHT. A guest can store a hull that is docked at an allied world with an active opted-in warehouse and a free private place of its size. Today the control exists only on an owned world. Ground freight must read the opt-in of the chosen room: a guest with parking only can still be given a closed room.
+
+<a id="O6-45"></a>
+- [ ] O6.45 · Exchange fees in the balance report. OBSERVATORY §§1, 2, 4.1, 5, BOURSE §2, BALANCE_LOG M8. House fees of the Exchange are income of the place's owner but never reach M8. Record each settled fee once, in the same transaction, and keep M11 free of double counts. Delivered with O6.44.
+
+<a id="O1-53"></a>
+- [ ] O1.53 · Codex backfill and help at the station. MANUAL_PLAN §§3, 6, 7. The Codex does not explain changing the recipe of a running building nor the production pause. Production and trade controls have no `?` entry. The Codex opened from the Market must show the chapter of the tab in use.
+
+<a id="O3-6"></a>
+- [ ] O3.6 · Played proofs of trade and diplomacy. CLAUDE.md §15, DIPLOMACY §§1, 3, EXCHANGE §7, COMBAT §1, GAME_BOOK §§11, 19, 23. No played journey covers a paid scan copy (debit, receipt, dated copy reopened), the sale of a governed world between two players, a hail to a faction and its retired banner, and landing clearance with the truce at the dock and none in the hover band. Database proof: a bound founding world refuses sale and occupation, also after it is settled again.
+
 <a id="O6-27"></a>
 - [x] O6.27 · Pooled reserves bring the storage brake forward. DESIGN_GUIDE §3.3b, DAT §14. The next threshold counts ready goods and AMM reserves together, as the rate already did. Database test in clockEdges at ×1 and ×3600.
 

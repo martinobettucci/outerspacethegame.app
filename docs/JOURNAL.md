@@ -9095,3 +9095,11 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Le message de refus du formulaire n’a plus de preuve jouée, faute d’ordre ordinaire qui le provoque.
 - Deux inscriptions simultanées devant une seule place obtiennent deux poches distantes d’au moins 150 pc. Sans le verrou, le même test les place entre 30 et 69 pc (trois essais). L’ouverture laissée entre les étoiles mesure 119 pc, trop étroite pour deux poches.
 - Mesure annexe : 512 tirages ne trouvent pas toujours la place qui reste. Simulation avec des mondes seuls, environ 0,4 % de refus à 40 000 mondes. Unité O6.44.
+
+### 2026-12-25 · P4–P7 · Sept unités issues de l’audit
+
+- L’audit des lignes P4 à P7 compare le jeu aux contrats. Ses écarts de règle deviennent O4.18, O4.19, O2.37, O3.5, O6.45, O1.53 et O3.6.
+- Tranché : les vivres d’une fondation sont prélevés au départ et voyagent avec les colons. GAME_BOOK §19 dit que la réserve est chargée. Le don à l’arrivée créait 80 T à partir de rien.
+- Tranché : une coque neuve ou remisée exige un quai libre, sinon elle attend en place privée. Le quai fictif contournait la limite que subissent les visiteurs.
+- Laissé hors de ces unités : le régulateur de richesse des planètes payantes (M1). Ni le déclencheur ni la réduction ne sont définis, et il modifierait un achat du joueur. Le moniteur existe.
+- Laissé hors de ces unités : Stripe réel, Polygon et déploiement, qui demandent des services externes et une décision du responsable.
