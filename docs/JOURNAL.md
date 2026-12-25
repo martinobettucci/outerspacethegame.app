@@ -9005,3 +9005,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-25 · O6.40 · Étudier le calendrier de la deuxième planète
 
 - Les douze comparaisons du dernier relevé dépassent le délai cible. Mesurer le chantier, la coque, les derniers matériaux, les recrutements, le voyage et l’installation sur les mêmes départs. Comparer un approvisionnement prioritaire et une seconde fonderie plus tardive aux témoins. Développement uniquement. Garder les échecs et les frais réels.
+
+### 2026-12-25 · O6.41 · Parcours au clavier et à la souris
+
+- Deux sélections directes du navigateur subsistaient dans le changement de cap. Les remplacer par le menu des contacts au clavier et couvrir les parcours de jeu par un contrôle distinct des tests techniques.
+- Lors d’un essai de l’image fixe sur Velix, deux captures différaient. Conserver les deux vues, contrôler le tour et rejouer le survol dans les deux formats sans suspendre la partie.

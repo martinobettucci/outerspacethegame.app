@@ -790,3 +790,9 @@ Check the five paths submitted for O6.32 against the integrated game, using the 
 3. Examine both supply alarms and a rejected workforce. Change the water assignment without hiding a continuing food drain. Compare the saved shift, reserve policy and balance after login.
 4. Load ore, encounter the cargo, protection and flight limits, travel and jettison part of the hold. Confirm remaining cargo and a surviving declining debris field after another login.
 5. Attempt to programme an unstaffed ship, staff the seat and keep the ship at home. Confirm the saved evasion policy through storage, restoration and a second login.
+
+## O6.41 · Reproducible player input
+
+Player journeys use ordinary keyboard and mouse actions in the visible application. Move the two destination selections in the change-of-course journey through the native contact picker, with a pointer and a keyboard. Cover a cancelled order, the return after launch and the second language. Add a development check over the proof scripts and their helper modules for direct browser shortcuts such as setting a select or input value, dispatching an event, opening an API, injecting a script or preparing application storage. Keep technical integration tests and their fixtures separate. Read-only inspection of visible geometry, focus and screenshots remains legitimate. A clean static check is supporting evidence and cannot substitute for playing a journey.
+
+In a held image of a live planetary engagement keep the two screen captures, check the reported turn and require equality between captures within that turn. Distinguish an advancing battle from a visual fault in the evidence. Never freeze an opponent or a scheduled action by asking the display for a still picture.
