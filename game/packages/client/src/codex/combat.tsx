@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §5/§10.91 | docs/DAT.md §14.91 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -322,8 +323,18 @@ export function SurfaceApproach() {
       </p>
       <p>
        {fr
-         ? 'Les vaisseaux survolent les toits. Un appareil posé reste au sol. Un duel dans l’espace conserve sa vue stellaire. Choisissez « Agrandir le moniteur » pour inspecter les tirs. Glissez pour pivoter, utilisez les flèches pour déplacer la vue et 0 pour recentrer. Échap vous ramène aux commandes. « Fixe » suspend les animations automatiques. Le prochain tir garde son échéance.'
-         : 'Hovering ships fly above the roofs. Landed craft stay on the ground. A duel in space keeps its starfield. Choose Enlarge monitor to inspect the exchange. Drag to turn, use the arrows to pan and 0 to center. Escape returns to commands. Still stops automatic motion. The next shot is still due at the same time.'}
+         ? 'Chaque portée a son champ de bataille. En orbite, les vaisseaux se battent au-dessus de la courbe du monde. Loin de tout monde, un duel garde sa vue stellaire. En survol, la vue montre toute la colonie de haut et les vaisseaux restent de part et d’autre des toits. Dans la zone d’atterrissage, la vue descend près des appareils posés ou en train de se poser. Le nom du champ figure en bas à gauche du moniteur.'
+         : 'Each range has its own battlefield. In orbit, ships fight above the curve of the world. Far from any world, a duel keeps its starfield. In hover, the view shows the whole colony from above and ships keep to either side of the roofs. In the landing zone, the view comes down close to craft that have landed or are landing. The name of the field is at the bottom left of the monitor.'}
+      </p>
+      <p>
+       {fr
+         ? 'Un champ montre seulement les unités qui se battent à cette portée. Une arme qui ne peut pas y tirer laisse son emplacement vide. Une unité d’un autre champ reste dans la liste, avec le nom de ce champ. Sélectionnez l’une des vôtres pour voir le sien. La vue change, pas le combat : les règles, les cibles et l’heure du prochain tir restent les mêmes.'
+         : 'A field shows only the units that fight at that range. A weapon that cannot fire there leaves an empty emplacement. A unit of another field stays in the list with the name of that field. Select one of yours to see its field. The view changes, the battle does not: rules, targets and the time of the next shot stay the same.'}
+      </p>
+      <p>
+       {fr
+         ? 'Choisissez « Agrandir le moniteur » pour inspecter les tirs. Glissez pour pivoter, utilisez les flèches pour déplacer la vue et 0 pour recentrer. Échap vous ramène aux commandes. « Fixe » suspend les animations automatiques. Le prochain tir garde son échéance.'
+         : 'Choose Enlarge monitor to inspect the exchange. Drag to turn, use the arrows to pan and 0 to center. Escape returns to commands. Still stops automatic motion. The next shot is still due at the same time.'}
       </p>
       <h4>{fr ? 'Pour garder la colonie' : 'To keep the colony'}</h4>
       <p>

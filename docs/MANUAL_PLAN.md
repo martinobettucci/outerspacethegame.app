@@ -796,3 +796,7 @@ that follow and those that stay, with fuel and reason, and Keep behind holds
 one for that departure. The fleet desk review shows the same list. The Codex
 Flying colony chapter says the rule in English and French, with the range
 read from `@atg/shared`.
+
+## 10.91 — One battlefield per range
+
+In "From hover to occupation", under "Read the battlefield", in both languages: each range has its own battlefield, what each one shows, where to read its name, that a field shows only the units that fight at that range, that a weapon that cannot fire there leaves an empty emplacement, that a unit of another field stays in the list with the name of that field, and how to see it. End on what does not change: rules, targets and the time of the next shot. Name no weapon, world or place that the reader has not met. No figure.

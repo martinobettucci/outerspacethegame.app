@@ -35,20 +35,19 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 3. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
 4. O2.42, a dated deep scan, an owner decision that the game applies only in part: found by O6.47, not started.
 5. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-6. O4.22, one battlefield per range: found by O6.47, not started.
-7. O6.49, a second planet inside its window: found by O6.47, not started.
-8. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
-9. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
-10. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
-11. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
-12. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-13. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
-14. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
-15. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
-16. O1.74, French figures with a point: found while proving O1.52, not started.
-17. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
-18. O2.50, the probe cradle and the transponder, after O2.46: described, not started.
-19. Full campaign on the synchronised tree, then statuses and report.
+6. O6.49, a second planet inside its window: found by O6.47, not started.
+7. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
+8. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
+9. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
+10. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
+11. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
+12. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
+13. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
+14. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
+15. O1.74, French figures with a point: found while proving O1.52, not started.
+16. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
+17. O2.50, the probe cradle and the transponder, after O2.46: described, not started.
+18. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -282,7 +281,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O4.24 · The battle leaflet. COMBAT §29.5. Owner decision, 2026-12-25. A diplomat hero offers a surrender and opens a truce in which nobody can attack. One per operation, a refusal by default, a standing instruction for an absent owner. After O4.23.
 
 <a id="O4-22"></a>
-- [ ] O4.22 · Three battlefields over a world. COMBAT §25, DESIGN_SYSTEM_APP §14.74. Owner feedback, 2026-12-24: orbit, hover and landing each have their own battlefield. The game shows one theatre with three altitudes (`client/src/combat/battleField.ts:28-54`). Give each range its framing, ground and light. A unit out of a range is not drawn on its field. No rule of combat changes. Pictures of the three, from both sides.
+- [~] O4.22 · Three battlefields over a world. COMBAT §25, DESIGN_SYSTEM_APP §14.107, DAT §14.91, MANUAL_PLAN §10.91. Owner feedback, 2026-12-24: orbit, hover and landing each have their own battlefield. Each range has its framing, ground and light (`client/src/combat/battleRange.ts`, `rangeView.ts`). A unit out of a range is not drawn on its field: it stays in the list with the name of its field, and choosing it shows that field. No rule of combat changes. Pictures of the three, from both sides, at 1440 × 900, 1152 × 720 in French and on a phone: `proof/battlefields.play.ts`, `tests/battlefields.spec.ts`. Left before `[x]`: the full browser campaign, and a landing prepared by a career instead of a database fixture.
 
 <a id="O2-38"></a>
 - [ ] O2.38 · A crew draws what its people need. OVERHAUL §O6.18, GAME_BOOK §12, DESIGN_GUIDE §§4.2, 8.8, BALANCE_LOG round 17. Owner decision, 2026-12-25: a person has the same needs aboard as in the population of a world, and those needs depend on the people. Observed on the demonstration cargo: a Forged pilot, and a panel with food, water and oxygen for a human. No rule or screen reads the people of a crew member. Decided: (1) one table per people in `shared`, read by ships and worlds, with the values of DESIGN_GUIDE §4.2, `[TUNE]`. Human: water, oxygen, any food. Forged: coolant water and fuel cells, no food and no oxygen. Vess: water, oxygen and cultured food, or ordinary food with silicon as an emergency. (2) Cells for the Forged have their own reserve, apart from the drive tank, cargo and tolls. (3) Without cells a Forged goes on standby and wakes when supplied. It gives no bonus meanwhile. A flight still needs its minimum active crew. (4) The first pilot of any people receives a starter allowance that fits its needs, and ships already crewed receive the same at migration, so no one is stranded by the change. Contracts already paid run to their end. Settle first the basis of the table: a crew member draws 0.010 T of food and of water a day (`shared/src/ships.ts:412`), a resident 0.001 T (`shared/src/formulas.ts:106`). One figure for both, chosen by a balance round. (5) The ship panel, fleet, course review, forecast, alarms and Codex show the supplies of the actual crew and name the first function that will be lost. (6) A mixed crew adds the needs of its members, and cultured food goes to the Vess first. Prove both clocks, boarding and leaving in flight, each people alone, a mixed crew and the emergency adapter, then run a balance round on range and first departure.

@@ -103,3 +103,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : la carte montre cinq familles de débris depuis O1.67. La vérification de la route garde un dessin plat, le même pour toutes.
 - Mesure : choisir un champ comme destination, puis lire l’image de la cible. `components/Rendezvous.ts` ne transmet pas la famille.
+
+### Un parcours joué compte les vaisseaux comme des armes
+
+- Status: open
+- Constat : `proof/groundOpener.play.ts` attend un seul `.planet-post` sur la colonie. Depuis O1.57, chaque vaisseau présent porte aussi cette classe, avec `.planet-craft` (`scenes/ColonyBoard.tsx`). Le parcours s’arrête avant le combat. Le défaut existe sans O4.22.
+- Mesure : deux repères au lieu d’un sur Velix, carrière `damage battery`, TIME_SCALE=3.
+- Issue proposée : lire `.planet-post:not(.planet-craft)` à la ligne 38.

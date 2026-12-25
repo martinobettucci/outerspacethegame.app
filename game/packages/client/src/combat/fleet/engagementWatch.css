@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -589,4 +590,12 @@
   .fw-glass:has(.fleet-optics:not([data-theater='space'])) .fleet-optics-keys {
     flex-direction: column;
   }
+}
+.def .fw-meta .fw-elsewhere {
+  color: #c3d3d8;
+  /* The longest field name fits the narrow list without a break in a word. */
+  font-family: var(--font-body);
+}
+.fw-elsewhere svg {
+  vertical-align: -2px;
 }

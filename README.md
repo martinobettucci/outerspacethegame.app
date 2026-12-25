@@ -449,6 +449,7 @@ asset leaves the development universe.
   `proof/unitPrice.play.ts` at `TIME_SCALE=1`. The run spends steel, so use
   a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
 * For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
+* For the three battlefields, prepare `damage battery` at `TIME_SCALE=3` on a new `atg_dev_proof_damage_*` database. Give each test of `proof/battlefields.play.ts` its own copy of that database and choose it with `-g "orbit: "`, `-g "hover: "` or `-g "landing: "`. The landing also needs the fixture of DAT §14.91. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720, `ATG_PHONE=1` on a phone.
 * For conquest and salvage, prepare a stage of the `conquest` career on its own `atg_dev_proof_conquest_*` database, for example `prepareCareer.ts conquest raider`. Play one spec per copy of that database, always at the preparation scale:
   Run `proof/company.play.ts` on another fresh `carrier` career at
   `TIME_SCALE=3600` for the departure list of a Crusader.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/COMBAT.md §26 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 import * as T from 'three';
@@ -8,6 +9,7 @@ import { dressCondition, responseHeading } from '../scenes/three/dressCondition'
 import { utilitySignals } from '../scenes/three/surfaceSignals';
 import { moorings, placeParcel } from '../scenes/three/parcelLayout';
 import { perimeterWatch } from '../scenes/three/perimeterWatch';
+import { weaponRanges, type BattleRange } from './battleRange';
 import type { Climate, Field } from '../scenes/three/planetRelief';
 import { settlementPlot } from '../scenes/three/settlementPlot';
 import { settlementDome } from '../scenes/three/settlementDome';
@@ -53,6 +55,7 @@ export function fieldTown(
   rate: number,
   seed = 1,
   alert = true,
+  range?: BattleRange,
 ) {
   const group = new T.Group();
   group.name = 'Colony';
@@ -65,8 +68,12 @@ export function fieldTown(
   const dome = plot && settlementDome(group, plot, (terrain?.climate ?? 'temperate') as Climate, seed);
   dome?.reconcile(!local || local.staffed ? 'living' : null);
   const guards = perimeterWatch(group, grid, () => {}, plot);
-  // The combat actors replace the corresponding guns, not their footings.
-  if (local) guards.reconcile(local.perimeter, piers, false, new Set(actors));
+  // The combat actors replace the corresponding guns, not their footings. A
+  // gun that cannot fire at this range leaves its footing empty on this field.
+  if (local) {
+    const away = range ? local.perimeter.filter((p) => !weaponRanges(p.key).includes(range)) : [];
+    guards.reconcile(local.perimeter, piers, false, new Set([...actors, ...away.map((p) => p.id)]));
+  }
   const relief = portResponse(group, grid, seed);
   relief.reconcile(
     !!local?.staffed &&
@@ -97,6 +104,7 @@ export function fieldTown(
     group,
     posts: guards.posts(),
     plot,
+    piers,
     tick(t: number, still: boolean) {
       const now = Date.now();
       guards.tick(t, still);

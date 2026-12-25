@@ -187,7 +187,7 @@ with the owner.
 - **Reinforcements.** A battle can be a destination. Fleets that arrive in time fight together. Specified: FLIGHT §23, COMBAT §14. In the game.
 - **Vengeance and small radars.** A fleet that attacked is marked while visible. The mark returns with the contact and opens a pursuit. Each fleet carries a small radar. Specified: COMBAT §15, FLIGHT §24. In the game.
 - **Attack on a planet explained.** The order of orbital defence, orbit, buildings and ground fire is to be shown. Specified: COMBAT §23. In the game.
-- **Ground of the attacked world.** Both sides see it, with its buildings. No unit floats in space. Each range (orbit, hover, landing) has its own battlefield. Specified: COMBAT §§25–26. One theatre with three altitudes in the game: BACKLOG O4.22.
+- **Ground of the attacked world.** Both sides see it, with its buildings. No unit floats in space. Each range (orbit, hover, landing) has its own battlefield. Specified: COMBAT §§25–26. Built: BACKLOG O4.22.
 - **Landing with soldiers.** An idea, not a decision. Studied: COMBAT §28. BACKLOG O4.21 asks for the answer.
 - **Pace of missions.** Five to ten at once, twelve at most, none above 90 % of the short window. Specified: CLAUDE_PROJECT.md. In force.
 

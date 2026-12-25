@@ -1904,3 +1904,49 @@ The register needs no second entry: a mission is written there before its launch
 as « en cours » and stays so until `terminée`, its resumptions included. The
 runner never touches Git nor a tracked file. `scripts/mission --stop <folder>`
 stops a mission on purpose, and it is never resumed.
+
+## 14.91 — Three battlefields (O4.22)
+
+Client only. No route, table, migration or variable changes.
+
+`combat/battleRange.ts` holds the rules of the view, all pure. `battleRange` reads the mode and the altitude of `CombatWatch`. `weaponRanges` asks `groundFire` of `@atg/shared`, so the picture and the rule have one source. `unitRanges`, `inRange` and `rangeOf` place a unit, `reportRange` places a recorded exchange, `orbitGround` finds the world under a duel.
+
+`combat/rangeView.ts` holds the camera, the light, the stations of hovering ships, the landing places and the world under a duel. `landingSpots` walks the two shores that face the camera and takes the flattest ground that clears the plots, the weapons, the piers and the other hulls. `openingView` frames both fields of the ground from their units and from the labels and keys on screen, once for each size of the monitor. A camera that the captain moved stays where it is. `FIELD_REACH` bounds the camera of these two fields.
+
+`EngagementWatch` chooses the field from the chosen unit, filters the units, then hands `localField` the range. `FleetScope` keeps one camera position per site and range. `fleetStage` mounts one field at a time, so a change of field frees the former scene.
+
+The star chart (`GET /galaxy`) is read once, only for a duel with a hovering hull. While it gives no world it is read again at each turn. If the reading fails the duel keeps its starfield.
+
+Rendering cost, canvas of 780 × 470, same units before and after:
+
+| Battle | Draw calls before | After | Triangles before | After |
+|---|--:|--:|--:|--:|
+| Duel away from any world | 61 | 61 | 189,968 | 189,968 |
+| Duel over a natural world | 61 | 54 | 189,968 | 184,796 |
+| Duel over an artificial world | 61 | 132 | 189,968 | 506,358 |
+| Hover, defender | 425 | 429 | 840,344 | 843,508 |
+| Hover, visitor | 191 | 191 | 703,316 | 703,316 |
+| Hover, visitor without a survey | 46 | 46 | 478,426 | 478,426 |
+| Hover, hot world | 393 | 368 | 805,166 | 786,922 |
+| Hover, platform | 428 | 427 | 987,170 | 987,074 |
+| Landing, defender | 335 | 335 | 732,890 | 732,890 |
+| Landing, visitor | 165 | 158 | 620,658 | 605,374 |
+| Landing, visitor without a survey | 39 | 39 | 609,498 | 609,498 |
+| Landing, hot world | 332 | 332 | 775,698 | 775,698 |
+| Landing, cold world | 353 | 353 | 864,892 | 864,892 |
+| Landing, platform | 433 | 423 | 1,013,166 | 1,005,594 |
+
+A duel over a world showed only stars before, so its two rows compare the new view with that starfield. An artificial world is the only case that costs clearly more: its structure is real geometry.
+
+The two theatres of O4.14 were one scene. The landing and hover rows compare the same battle at the same altitude.
+
+Played proof of the landing. No career owns a ground tank yet. On a copy of the `damage battery` database, before the servers start:
+
+```sql
+UPDATE ships s SET status='docked', docked_body_id=b.id, hover_body_id=NULL, docked_at=now(), x=b.x, y=b.y
+  FROM bodies b WHERE b.name='Velix' AND s.name='Comet Watch';
+INSERT INTO ground_units(body_id,owner_id,unit_key,level,hp,status,powered)
+  SELECT id,owner_id,'tank_ground',1,250,'installed',true FROM bodies WHERE name='Velix';
+```
+
+The order, the volleys and both screens are then played. The technical suite runs at a speed where a fight ends before it can be watched. `tests/battlefields.spec.ts` therefore adds battles to the real reply of `/api/combat`, in the `CombatBoard` contract, and keeps the real account, colony and star chart.

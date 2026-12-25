@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
@@ -125,8 +126,8 @@ export function historicalShots(report: CombatReport, labels: Text, fr: boolean,
       ? live.opposing.find(
           (e) =>
             e.id === 'surface' &&
-            e.figure?.kind === 'planet' &&
-            e.figure.site.id === live.battle.world?.id,
+            // Without a survey the site is a marked area, and still the same one.
+            (e.figure?.kind !== 'planet' || e.figure.site.id === live.battle.world?.id),
         )
       : undefined;
   let seenSite = false;

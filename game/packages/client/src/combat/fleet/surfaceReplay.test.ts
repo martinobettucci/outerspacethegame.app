@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 /** @verifies docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
 import { describe, expect, it } from 'vitest';
 import * as T from 'three';
@@ -100,6 +101,14 @@ describe('O4.13 · instant surface replay', () => {
         (u) => u.figure?.kind === 'planet',
       ),
     ).toBe(false);
+  });
+  it('keeps the call sign of a site without a survey', () => {
+    const area: Entry = { ...site, kind: 'Surface defense', figure: { kind: 'screen' } };
+    const film = historicalShots(report, english, false, { ...live, opposing: [area] });
+    expect(film.units.map((u) => u.tag)).toEqual(['A1', 'G']);
+    expect(film.units[1]).toEqual(area);
+    expect(film.lost).toEqual([]);
+    expect(JSON.stringify(film)).not.toContain('private');
   });
   it('never destroys the globe on a building hit', () => {
     const first = report.hits[0]!;

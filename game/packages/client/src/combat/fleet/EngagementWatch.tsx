@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -8,7 +9,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Maximize,
   Minimize,
@@ -45,10 +46,12 @@ import { useCombatText } from '../copy';
 import { Deadline } from '../Instruments';
 import { Withdrawal } from '../WingCommands';
 import type { Controls } from '../useDefense';
-import { FleetScope } from './FleetScope';
+import { FleetScope, RANGE_ICONS } from './FleetScope';
 import { historicalShots, rosters, shownRows, type Entry } from './formation';
 import { doctrineText, reasonText } from './tacticsCopy';
 import { localField } from '../battleField';
+import { battleRange, inRange, orbitGround, rangeName, rangeOf, reportRange } from '../battleRange';
+import { api, type GalaxyBody } from '../../api';
 import './engagementWatch.css';
 
 type WatchProps = { board: CombatBoard; controls: Controls; selected?: string };
@@ -146,6 +149,33 @@ export function EngagementWatch({ board, selected, controls }: WatchProps) {
   );
 }
 
+/** The world under a fight between ships, read from the star chart that every
+ * captain has. The chart is asked for only when a hull hovers, and again at
+ * the next turn as long as it gave no world. */
+function useOrbitGround(board: CombatBoard, battle: CombatWatch) {
+  const [chart, load] = useState<GalaxyBody[]>([]);
+  const ground = useMemo(() => orbitGround(battle, board, chart), [battle, board, chart]);
+  const above =
+    battle.mode === 'duel' &&
+    [...board.ships, ...board.contacts].some(
+      (h) => h.status === 'hovering' && (battle.ships.includes(h.id) || battle.contacts.includes(h.id)),
+    );
+  const wanted = above && !ground;
+  useEffect(() => {
+    if (!wanted) return;
+    let live = true;
+    api.galaxy().then(
+      (reply) => live && load(reply.bodies),
+      // Without the chart the duel keeps its starfield until the next turn.
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [wanted, battle.round]);
+  return ground;
+}
+
 function Theater({
   board,
   battle,
@@ -172,9 +202,13 @@ function Theater({
     ? t('Reduce monitor', 'Réduire le moniteur')
     : t('Enlarge monitor', 'Agrandir le moniteur');
   const focus =
-    (choice?.round === battle.round && own.find((h) => h.id === choice.id)) ||
+    // Over a site the choice also holds the field on the monitor. It lasts.
+    ((battle.mode !== 'duel' || choice?.round === battle.round) &&
+      own.find((h) => h.id === choice?.id)) ||
     own.find((h) => h.id === battle.ready) ||
+    own.find((h) => inRange(h, battleRange(battle))) ||
     own[0];
+  const below = useOrbitGround(board, battle);
   const vessel = board.ships.find((h) => h.id === focus?.id);
   const plan = vessel?.station?.plan;
   const selected = aim?.round === battle.round ? aim.id : plan?.targetId;
@@ -183,6 +217,8 @@ function Theater({
   const report = battle.last;
   const replay = report && review?.id === report.id ? review : null;
   const movie = report && replay ? historicalShots(report, labels, fr, { battle, own, opposing }) : null;
+  const chosenRange = focus ? rangeOf(focus, battleRange(battle)) : battleRange(battle);
+  const range = report && movie ? reportRange(report, chosenRange) : chosenRange;
   const elapsed = review ? Math.max(0, performance.now() - review.start) : 0;
   const showingReplay = useRef(false);
   useLayoutEffect(() => {
@@ -260,6 +296,9 @@ function Theater({
             const enabled = friendly || (canAim && battle.targets.includes(h.id));
             const marked = friendly ? focus?.id === h.id : target?.id === h.id;
             const model = h.model;
+            // A unit of another field stays in the list with the name of it.
+            const field = rangeOf(h, range);
+            const Elsewhere = RANGE_ICONS[field];
             const image = model
               ? '/generated/models/hull-' +
                 model.hullCategory +
@@ -302,6 +341,11 @@ function Theater({
                       ? t('Next gun', 'Au tir')
                       : h.kind}
                   </small>
+                  {!inRange(h, range) && (
+                    <small className="fw-elsewhere">
+                      <Elsewhere size={13} aria-hidden /> {rangeName(field, fr)}
+                    </small>
+                  )}
                   {friendly &&
                     battle.formations
                       ?.filter((f) => f.ships.includes(h.id))
@@ -349,9 +393,11 @@ function Theater({
       </section>
     );
   }
-  const ownRows = shownRows(own, focus?.id ?? null);
-  const threats = shownRows(opposing, target?.id ?? null);
-  const team = movie?.units ?? [...ownRows, ...threats];
+  // Each field draws its own units only. The lists keep everyone.
+  const here = (list: Entry[]) => list.filter((h) => inRange(h, range));
+  const ownRows = shownRows(here(own), focus?.id ?? null);
+  const threats = shownRows(here(opposing), target?.id ?? null);
+  const team = movie ? here(movie.units) : [...ownRows, ...threats];
   const summary = report?.hits
     .map((hit) => {
       const name = hit.action
@@ -409,7 +455,8 @@ function Theater({
           )}
           <FleetScope
             units={team}
-            field={localField(battle, board.timeScale)}
+            field={localField(battle, board.timeScale, range, below)}
+            place={battle.world?.name ?? below?.name}
             fr={fr}
             select={onMap}
             state={{

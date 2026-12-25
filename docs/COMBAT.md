@@ -516,11 +516,23 @@ The forward view of a raid and its instant replay should agree on the location o
 
 ## 25. Planetary battlefield
 
-A terrestrial weapon never floats among stars. When a planetary attack opens from a ship or from a battery, captains on both sides must see the ground of the planet under attack. Use the actual known climate or artificial platform, recognizable terrain, textures and models consistent with the builder. Keep ground models on emplacements, including at the deployment station. Vehicles retain their visible placement between views. Show the difference in altitude between flying ships and installed defenses. Keep an actual landed craft at surface level. A duel with ships in space retains its space view. Replays use the correct theater with the same fog of war. The raid sight can keep its approach globe until the engagement. In §§22 and 24 retain G as the known site in a fight, now projected onto the battlefield. No floating globe for a weapon. Authorized terrain conveys no new reconnaissance. Concealed batteries and structures remain non-addressable. Do not expose a concealed land unit, type, resource, exact location, quantity or order through the scene, camera, label, surface detail, replay or command.
+A terrestrial weapon never floats among stars. When a planetary attack opens from a ship or from a battery, captains on both sides see the ground of the planet under attack. The field uses the actual known climate or artificial platform, recognizable terrain, textures and models consistent with the builder. Ground models stay on emplacements, including at the deployment station. Vehicles retain their visible placement between views. An actual landed craft stays at surface level. Replays use the correct field with the same fog of war. The raid sight can keep its approach globe until the engagement. In §§22 and 24, G is the known site in a fight, projected onto the battlefield, live and in replay. No floating globe for a weapon. Authorized terrain conveys no new reconnaissance. Concealed batteries and structures remain non-addressable. Do not expose a concealed land unit, type, resource, exact location, quantity or order through the scene, camera, label, surface detail, replay or command.
 
-Distinguish orbital combat, hover and the landing zone by field and altitude when their matching legal state is reached. Each range is to have its own field (owner, 2026-12-24). The game shows one theatre with three altitudes: BACKLOG O4.22. Only ships can engage a passing ship in space. The cannon requires hover too, within its distance band. Turrets fire on hover. Ground tanks fire on landed or force-landing targets. Anti-air and combined tanks may engage all three atmospheric states. Invasion requires clearing active defenses. Do not simulate a landing exchange or extend weapon reach in the visual layer.
+Each range has its own field (owner, 2026-12-24):
 
-Contested landing is an idea of the owner that waits for an answer (BACKLOG O4.21): soldiers and heroes going ashore after surviving a descent. It is studied only and changes no rule. A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
+| Field | When | What stands on it |
+|---|---|---|
+| Orbit | A duel between ships that hover over a world | The engaged ships, above the curve of that world |
+| Hover | The server reports a hull in hover, or no hull at all | Hovering ships, turrets, the cannon, anti-air and combined tanks |
+| Landing zone | The server reports a hull that is forcing a landing or is down | Landed and landing ships, ground, anti-air and combined tanks |
+
+A duel away from any world keeps its space view. The field of a duel comes from the hulls that both captains see in hover, so both see the same world. The server attaches no world to a duel and gains no new field.
+
+A weapon belongs to a field when `groundFire` gives it power there. A unit of another field is not drawn. It stays in the list with the name of its field, and choosing it shows that field. The emplacement of a weapon that is not drawn stays, empty. The firing area G of a world stands on both fields of the ground and says nothing more.
+
+The field changes the view only. Only ships can engage a passing ship in space. The cannon requires hover too, within its distance band. Turrets fire on hover. Ground tanks fire on landed or force-landing targets. Anti-air and combined tanks may engage all three atmospheric states. Invasion requires clearing active defenses. Do not simulate a landing exchange or extend weapon reach in the visual layer.
+
+Contested landing is accepted, after preparation and with a boost by the class of the hero aboard (owner, 2026-12-25, §29): soldiers and heroes going ashore after surviving a descent. It is not served and changes no rule yet (BACKLOG O4.21). A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
 
 ## 26. The colony on the battlefield
 
@@ -534,7 +546,7 @@ Give a captain enough room to inspect the inhabited battlefield or an exchange i
 
 ## 28. Descent exercise
 
-The ground operation of §25 is not decided (BACKLOG O4.21). It can be observed in a development exercise launched from the combat manual, isolated from careers and real orders. Retain all existing deployment, occupation and transfer rules. Do not present an experimental envelope as a live capability.
+The ground operation of §25 is decided and not served (§29, BACKLOG O4.21). It can be observed in a development exercise launched from the combat manual, isolated from careers and real orders. Retain all existing deployment, occupation and transfer rules. Do not present an experimental envelope as a live capability.
 
 Place one fictional outpost on a real modelled coast and use it throughout. Provide four physical detents on the same instrument. High approach shows space and the inhabited globe, hover shows the port under anti-air fire with a hovering ship, descent moves the camera to the landing corridor and ground armour, the last frame shows the ramp and the ground team or a clear reason why it could not disembark. Labels on the instrument are illustrative altitudes, not legal firing distances. For live equipment use groundFire and its inclusive range contract. No terrestrial gun ever hangs in empty space. Distinguish a fighter contact from an extra terrestrial shooter.
 

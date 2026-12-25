@@ -164,7 +164,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Observation | A telescope gives heading, destination, then cargo | 2026-07-11 | [COMBAT §2](COMBAT.md#2-contact-and-fire-control) | served | – |
 | Conquest, boarding, plunder | A held landing takes the world, a boarding takes the hull | 2026-07-12 | [COMBAT §5](COMBAT.md#5-boarding-and-occupation) | served, campaign open | O4.20 |
 | Ground of a battle | Both sides see the attacked world and its buildings | 2026-12-24 | [COMBAT §26](COMBAT.md#26-the-colony-on-the-battlefield) | served | – |
-| One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | partly served, one theatre with three altitudes | O4.22 |
+| One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | built, full campaign left | O4.22 |
 | Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.21 |
 | Taking a world by the ground | Inhabitants with trades occupy the buildings, 51 % of them take the world | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.23, O4.24 |
 | Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-proposed) | specified, numbers to study | O2.48 |

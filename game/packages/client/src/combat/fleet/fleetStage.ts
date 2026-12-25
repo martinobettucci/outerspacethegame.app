@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-13 | docs/COMBAT.md §24 | docs/ANIMATION.md §11 | docs/DAT.md §14.53 | docs/DESIGN_SYSTEM_APP.md §14.73 | docs/MANUAL_PLAN.md §10.52 */
@@ -12,8 +13,11 @@ import type { Actor } from '../encounter';
 import { assembleActor, starlight } from '../encounterActors';
 import { lights, disposeTree, seedOf } from '../../scenes/three/atelier';
 import { cloudCover, sightRadius, surfaceEndpoint } from '../planetSight';
-import { createBattlefield, fieldHeight, fieldLevel, type BattleField } from '../battleField';
+import { createBattlefield, fieldClimate, fieldLevel, type BattleField } from '../battleField';
+import type { BattleRange } from '../battleRange';
+import { atRest, FIELD_REACH, hoverStation, onScreen, openingView, orbitWorld, RANGE_VIEW } from '../rangeView';
 import { ballisticResponse, observationCloud, surfacePresence } from './surfaceEffects';
+import { geology } from '../../scenes/three/planetRelief';
 import { SurfaceLibrary } from '../../scenes/three/surfaces';
 import { Picture } from '../../scenes/three/picture';
 import { PlanCamera, type PlanView } from '../../scenes/three/orbit';
@@ -40,6 +44,9 @@ export interface ScopeFrame {
   lost: readonly string[];
   gone: readonly string[];
 }
+
+/** Scale of a landed hull for a colony plot of one unit. */
+const LANDED_SIZE = 0.27;
 
 function anchor(seat: number, count: number, wing: number) {
   // Symmetric stations in the XZ plane, placed by formation order, not by turn.
@@ -74,18 +81,24 @@ export function fleetStage(
   select: (id: string) => void,
   mark: (id: string, x: number, y: number, show: boolean) => void,
   fail: () => void,
-  field?: BattleField,
+  site?: BattleField,
   previous?: PlanView,
 ) {
+  const range: BattleRange | undefined = site && (site.range ?? 'hover');
+  // An orbital fight has a world below it and no ground to stand on.
+  const field = range === 'orbit' ? undefined : site;
+  const look = range && RANGE_VIEW[range];
   const parade = roster.length > 0 && roster.every((p) => p.parade);
   const rig = new PlanCamera({
-    yaw: field ? 31 : 7,
-    tilt: field ? (field.altitude === 'landed' || field.altitude === 'landing' ? 29 : 36) : 44,
+    yaw: look?.yaw ?? 7,
+    tilt: look?.tilt ?? 44,
     minTilt: field ? 23 : 18,
     maxTilt: 78,
     minZoom: 0.64,
     maxZoom: 2.65,
-    bounds: { minX: -6, maxX: 6, minZ: -4, maxZ: 4 },
+    bounds: field
+      ? { minX: -FIELD_REACH, maxX: FIELD_REACH, minZ: -FIELD_REACH, maxZ: FIELD_REACH }
+      : { minX: -6, maxX: 6, minZ: -4, maxZ: 4 },
   });
   if (previous) rig.set(previous);
   const renderer = new T.WebGLRenderer({
@@ -104,8 +117,9 @@ export function fleetStage(
   const fill = new T.DirectionalLight(0xffaa72, 1.2);
   fill.position.set(0.7, -2.1, 1.33);
   const sky = field ? null : starlight(),
-    belt = field ? null : createRiftField(4156);
-  if (sky && belt) scene.add(fill, sky, belt.group);
+    belt = site ? null : createRiftField(4156);
+  if (sky) scene.add(fill, sky);
+  if (belt) scene.add(belt.group);
   let request = 0,
     last = 0,
     dead = false,
@@ -121,22 +135,43 @@ export function fleetStage(
     gone: [],
   };
   let receiptAt = 0;
-  const picture = new Picture(renderer, { exposure: 1.04, bloom: 0.32, samples: 2 }, dirty);
+  const picture = new Picture(renderer, { exposure: look?.exposure ?? 1.04, bloom: 0.32, samples: 2 }, dirty);
   const cover = cloudCover(dirty);
   const haze = field && !field.terrain?.plan ? observationCloud(scene, seedOf(field.id)) : null;
-  const surface = field ? createBattlefield(field, dirty) : null;
+  const world = site?.orbit ? orbitWorld(site.orbit, cover) : null;
+  const isCraft = (p: Picket) => !!p.model || p.figure?.kind === 'ship';
+  const grounded = range === 'landing' ? roster.filter(isCraft).map((p) => p.id) : [];
+  const surface = field
+    ? createBattlefield(
+        field,
+        dirty,
+        false,
+        roster.filter((p) => grounded.includes(p.id)).map((p) => p.wing),
+      )
+    : null;
+  if (look) {
+    light.sun.position.fromArray(look.sun);
+    light.sun.intensity = look.sunlight;
+    light.rim.intensity = look.rim;
+    light.fill.intensity = look.fill;
+  }
+  if (world && site?.orbit) {
+    scene.add(world.root);
+    // The lit face of the world is the only light under the hulls.
+    const shade = geology[fieldClimate(site.orbit) ?? 'cold'];
+    fill.color.setHex(site.orbit.artificial ? 0x7f98ad : shade.ambient);
+    fill.position.set(0.4, -3, 1);
+    fill.intensity = 1.5;
+  }
   if (surface) {
     scene.background = new T.Color(field?.terrain?.artificial ? 0x030916 : surface.shade.haze);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     light.sun.color.setHex(surface.shade.sun);
+    if (range === 'landing') light.sun.color.lerp(new T.Color(0xff8a3c), 0.55);
     light.rim.color.setHex(surface.shade.ambient);
-    light.sun.position.set(3.2, 6.7, -9.2);
     light.sun.shadow.normalBias = 0.009;
     light.sun.shadow.bias = -0.00015;
-    light.sun.intensity = 2.92;
-    light.rim.intensity = 1.6;
-    light.fill.intensity = 0.93;
     light.sun.shadow.mapSize.set(1024, 1024);
     Object.assign(light.sun.shadow.camera, { left: -10, right: 10, bottom: -10, top: 10, far: 36 });
     light.sun.shadow.camera.updateProjectionMatrix();
@@ -172,6 +207,7 @@ export function fleetStage(
     if (sky) sky.rotation.y = clock * 0.0033;
     belt?.tick(clock, frame.still);
     surface?.tick(clock, frame.still, rig.camera, light.sun);
+    world?.tick(clock, frame.still, rig.camera, canvas.height);
     haze?.tick(clock, frame.still);
     cursor.visible = false;
     for (const [id, p] of actors) {
@@ -218,7 +254,7 @@ export function fleetStage(
               aim.y - base.y - p.model.hitHeight * p.model.stand.scale.y,
               Math.hypot(aim.x - base.x, aim.z - base.z),
             )
-          : field?.altitude === 'hover'
+          : range === 'hover'
             ? 0.26
             : 0.07;
         p.model.traverse(
@@ -300,6 +336,21 @@ export function fleetStage(
   function dirty() {
     if (!dead && !request && !paused && ready && !document.hidden) request = requestAnimationFrame(tick);
   }
+  /** Opening view of a field on the ground, from the units that stand on it. It
+   * is taken once for each size of the monitor, so a loss never moves it. */
+  let places: { x: number; y: number }[] | undefined;
+  let opening = { w: 0, h: 0, x: 0, y: 0, scale: 1 };
+  function compose(ground: 'hover' | 'landing', units: { x: number; y: number }[], w: number, h: number) {
+    const frame = canvas.getBoundingClientRect();
+    const over = canvas.closest('.fw-glass')?.querySelectorAll('.fleet-optics-range,.fleet-optics-plan,.fleet-optics-keys,.fw-rec');
+    const panels = [...(over ?? [])].map((e) => {
+      const r = e.getBoundingClientRect();
+      return { left: r.left - frame.left, right: r.right - frame.left, top: r.top - frame.top, bottom: r.bottom - frame.top };
+    });
+    // Same drop as the tags in fleetScope.css, and the height of a tag.
+    const drop = Math.min(37, Math.max(23, window.innerHeight * 0.038)) + 16;
+    opening = { w, h, ...openingView(ground, units, panels, { w, h, drop }) };
+  }
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -307,15 +358,25 @@ export function fleetStage(
     renderer.setPixelRatio(Math.min(1.7, window.devicePixelRatio, 1590 / w));
     renderer.setSize(w, h, false);
     const crowd = roster.length;
+    const ground = places && range !== 'orbit' ? range : undefined;
+    if (ground && places && (opening.w !== w || opening.h !== h)) compose(ground, places, w, h);
     const scale = parade
       ? Math.min(
           w / (crowd === 1 ? 6 : crowd <= 3 ? 9 : 13),
           h / (crowd === 1 ? 5 : crowd <= 3 ? 7.2 : 10),
         )
-      : field
-        ? Math.min(w / (crowd <= 2 ? 11.8 : 17.2), h / (crowd <= 2 ? 8.6 : 11.35))
+      : ground
+        ? opening.scale
         : Math.min(w / (crowd <= 2 ? 10.4 : 16.55), h / 10.25);
     rig.resize(w, h, scale);
+    if (ground) {
+      const { view, home } = rig;
+      const resting = (['x', 'z', 'yaw', 'tilt', 'zoom'] as const).every((k) => Math.abs(view[k] - home[k]) < 1e-6);
+      const centre = onScreen(ground, opening.x, -opening.y, 0);
+      Object.assign(home, { x: centre.x, z: centre.z });
+      // A camera that the captain moved stays where it is.
+      if (resting) rig.reset();
+    }
     dirty();
   }
   const detach = rig.attach(canvas, dirty, {
@@ -403,27 +464,9 @@ export function fleetStage(
                     ][i]!;
           point.set(x!, 0, z!);
         }
-        const craft = !!model || figure?.kind === 'ship';
-        const status = model?.status ?? (figure?.kind === 'ship' ? figure.model.status : undefined);
-        const planted =
-          !!field && (!craft || status === 'docked' || (status == null && field.altitude === 'landed'));
+        const craft = isCraft({ id, wing, model, figure });
+        const planted = !!field && (!craft || range === 'landing');
         if (bank.length > 3) ship.stand.scale.setScalar(0.79);
-        if (field) {
-          point.y = fieldHeight(field, craft, ship.stand.scale.y, ship.sole, status);
-          if (
-            bank.length === 2 &&
-            bank.some((h) => h.figure && h.figure.kind !== 'ship') &&
-            bank.some((h) => h.model || h.figure?.kind === 'ship')
-          ) {
-            point.z = planted ? 1.37 : -1.84;
-            point.x = wing * (planted ? 3.14 : 3.88);
-          }
-          if (planted) {
-            point.x *= 0.81;
-            point.z *= 0.78;
-            if (bank.length === 1) point.z = 1.04;
-          }
-        }
         const post = surface?.post(id);
         if (post && !craft) {
           const magnification = bank.length === 1 ? 0.55 : 0.41;
@@ -431,19 +474,15 @@ export function fleetStage(
           point.copy(post);
           point.y += 0.245 * magnification;
         } else if (field && craft && !planted) {
-          point.y += 1.68;
-          if (
-            bank.length === 1 ||
-            bank.some((q) => q.figure?.kind === 'planet' || q.figure?.kind === 'screen')
-          ) {
-            // Face the open sky above the far shore. Keep the two sides
-            // symmetrical in screen space, independent of active target.
-            const theta = (31 * Math.PI) / 180;
-            point.x = wing * 3.66 * Math.cos(theta) - 0.19;
-            point.z = -wing * 3.66 * Math.sin(theta) - 0.34;
-          }
-        } else if (field && planted && !craft && field.terrain) {
-          point.set(2 * wing, fieldLevel + 0.245 * 0.72, wing === 1 ? 2.99 : 2.4);
+          point.copy(hoverStation(i, bank.length, wing));
+        } else if (field && craft) {
+          // A hull that is down has the size of the colony around it.
+          const spot = surface?.landing(grounded.indexOf(id));
+          ship.stand.scale.setScalar(LANDED_SIZE * (surface?.scale ?? 2.2));
+          if (spot) point.copy(spot);
+          point.y = (spot?.y ?? fieldLevel) + ship.sole * ship.stand.scale.y;
+        } else if (field) {
+          point.copy(surface!.apron(wing)).setY(fieldLevel + 0.245 * 0.72);
           ship.stand.scale.setScalar(0.72);
         }
         ship.stand.position.copy(point);
@@ -466,6 +505,12 @@ export function fleetStage(
   }
   try {
     setRoster(roster);
+    // The study of one unit has no range of its own and keeps its framing.
+    if (field && range && range !== 'orbit' && !parade) {
+      places = [...actors.values()].map((a) => atRest(range, a.anchor));
+      resize();
+      if (!previous) rig.reset();
+    }
   } catch (err) {
     dispose();
     throw err;

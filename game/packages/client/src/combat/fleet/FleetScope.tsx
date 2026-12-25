@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -7,9 +8,12 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import type { PlanView } from '../../scenes/three/orbit';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Crosshair, Minus, Plus, RotateCcw, RotateCw, ChevronUp, ChevronDown } from 'lucide-react';
+import {
+  Crosshair, Minus, Plus, RotateCcw, RotateCw, ChevronUp, ChevronDown, Cloud, Orbit, PlaneLanding,
+} from 'lucide-react';
 import { surveyLabel } from '../fieldTown';
 import type { BattleField } from '../battleField';
+import { rangeName, type BattleRange } from '../battleRange';
 import { fleetStage, type ScopeFrame, type Picket } from './fleetStage';
 import './fleetScope.css';
 
@@ -17,15 +21,21 @@ export interface ScopeActor extends Picket {
   tag: string;
   title: string;
 }
+export const RANGE_ICONS = { orbit: Orbit, hover: Cloud, landing: PlaneLanding } as const satisfies Record<
+  BattleRange,
+  typeof Orbit
+>;
 interface Props {
   units: ScopeActor[];
   field?: BattleField;
+  /** Name of the world under the fight, as the viewer knows it. */
+  place?: string;
   state: ScopeFrame;
   select: (id: string) => void;
   fr: boolean;
 }
 
-export function FleetScope({ units, state, select, fr, field }: Props) {
+export function FleetScope({ units, state, select, fr, field, place }: Props) {
   const node = useRef<HTMLCanvasElement>(null);
   const marks = useRef(new Map<string, HTMLElement>());
   const view = useRef<ReturnType<typeof fleetStage> | null>(null);
@@ -36,11 +46,13 @@ export function FleetScope({ units, state, select, fr, field }: Props) {
     .map((u) => u.id + u.wing + (u.parade ? '*' : '') + JSON.stringify(u.figure ?? u.model))
     .join('/');
   const identity = field
-    ? 'site/' + field.id
+    ? 'site/' + field.id + '/' + field.range
     : units.length && units.every((h) => h.parade)
       ? 'parade'
       : 'space';
   const position = useRef<{ identity: string; view: PlanView } | null>(null);
+  const range = field && (field.range ?? 'hover');
+  const RangeIcon = range && RANGE_ICONS[range];
   const sceneKey = field ? JSON.stringify(field) : identity;
   useEffect(() => {
     choose.current = select;
@@ -91,15 +103,15 @@ export function FleetScope({ units, state, select, fr, field }: Props) {
     ['0', fr ? 'Recentrer' : 'Center', Crosshair],
   ] as const;
   return (
-    <div className="fleet-optics" data-theater={field ? (field.altitude ?? 'ground') : 'space'}>
+    <div className="fleet-optics" data-theater={range ?? 'space'}>
       <canvas
         ref={node}
         tabIndex={0}
         aria-label={
-          field
+          range && range !== 'orbit'
             ? fr
-              ? 'Champ de bataille au sol. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
-              : 'Ground battlefield. Q and E to rotate, arrows to pan, 0 to reset.'
+              ? 'Champ de bataille au sol · ' + rangeName(range, fr) + '. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
+              : 'Ground battlefield · ' + rangeName(range, fr) + '. Q and E to rotate, arrows to pan, 0 to reset.'
             : fr
               ? 'Théâtre orbital. Q et E pour tourner, flèches pour déplacer, 0 pour recentrer.'
               : 'Orbital field. Q and E to rotate, arrows to pan, 0 to reset.'
@@ -135,7 +147,14 @@ export function FleetScope({ units, state, select, fr, field }: Props) {
           ))}
         </div>
       )}
-      {field && (
+      {range && RangeIcon && (
+        <span className="fleet-optics-range" role="status">
+          <RangeIcon aria-hidden size={14} />
+          <b>{rangeName(range, fr)}</b>
+          {place && <span>· {place}</span>}
+        </span>
+      )}
+      {field && range !== 'orbit' && (
         <span className="fleet-optics-plan" data-survey={field.terrain?.plan?.kind ?? 'masked'}>
           {surveyLabel(field.terrain, fr)}
         </span>

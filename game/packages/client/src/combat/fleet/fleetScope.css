@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
@@ -154,4 +155,42 @@
 }
 .fleet-optics-plan {
   line-height: 1.15;
+}
+.fleet-optics-range {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  left: 9px;
+  bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 90px);
+  padding: 4px 8px;
+  background: #031017e3;
+  border-left: 2px solid currentColor;
+  color: #9decdb;
+  font:
+    600 11px/1.26 ui-monospace,
+    monospace;
+  text-shadow: 0 1px 3px #000;
+}
+.fleet-optics-range svg {
+  flex: none;
+}
+.fleet-optics-range > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #d5e8ea;
+}
+.fw-glass[data-expanded] .fleet-optics-range {
+  font-size: 13px;
+  padding: 5px 10px;
+}
+@media (max-width: 760px) {
+  /* The camera keys take the whole bottom edge there. */
+  .fleet-optics-range {
+    bottom: 45px;
+  }
 }

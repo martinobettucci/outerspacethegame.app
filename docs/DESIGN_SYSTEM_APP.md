@@ -1936,3 +1936,23 @@ behind » is a pressed key of 44 px at least, offered only for a hull that can
 follow and is not berthed; while a fleet review is re-read it stays focusable
 (`aria-disabled`) and keeps the focus. Issued hull names follow the reading
 language; homonyms carry their call sign.
+
+## 14.107 — One battlefield per range
+
+Same camera family as the rest of the game: orthographic, semi-isometric, real geometry with colour, normal and relief maps. Each field has its own setting.
+
+| Field | Camera | Light | Ground |
+|---|---|---|---|
+| Orbit | Yaw 7°, tilt 40°. The limb crosses the upper half, stars above | Hard sun from the back left, planet light under the hulls | The world of the star chart, at 34 % of its brightness there. Its curve follows its size |
+| Hover | Yaw 31°, tilt 41°. The whole colony | High sun, plain day | The terrain of the builder. Ships keep the sky beside the roofs |
+| Landing zone | Yaw 31°, tilt 27°. Closes in on the units of the field | Low warm sun, long shadows | The same terrain. A hull that is down has the scale of the buildings |
+
+Our side is on the left and the other on the right, for both captains, in orbit and in hover. On the ground, weapons keep their builder seat and landed hulls take the nearest shore of their side.
+
+The name of the field and of the world stands at the bottom left of the picture, with a Lucide icon: `Orbit`, `Cloud`, `PlaneLanding`. It is a live status, so a change of field is announced. The survey keeps the top right, the recording keys the top left, the camera keys the bottom right. No label or key covers another one or the tag of a unit in the opening view. Units stand elsewhere on every world, so both fields of the ground compute their framing from the labels and keys really on screen: the largest scale that leaves every unit and tag clear, then the shortest move from the centre. Hover starts from the whole colony, the landing zone from its units. A view that is already clear does not move. `tests/monitorLayout.ts` checks it. Turning or zooming can still bring a unit under a key, and 0 restores the view.
+
+A unit of another field carries the icon and the name of that field in the list, in both columns. The row keeps its usual behaviour: choosing one of ours changes the field.
+
+On a phone held sideways, two weapons on neighbouring emplacements can have tags that touch in hover. The enlarged monitor separates them.
+
+Reference captures: `battlefields.play.ts` and `battlefields.spec.ts`, at 1440 × 900 in English, 1152 × 720 in French and on a phone.

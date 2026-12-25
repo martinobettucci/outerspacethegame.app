@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/COMBAT.md §26 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -6,6 +7,8 @@ import * as T from 'three';
 import { fieldTown } from './fieldTown';
 import type { CombatAltitude, CombatTerrain, CombatWatch } from '@atg/shared';
 import { Atelier, disposeTree, paint as alloy, seedOf } from '../scenes/three/atelier';
+import { battleRange, weaponRanges, type BattleRange, type OrbitGround } from './battleRange';
+import { landingSpots } from './rangeView';
 import { coastline } from '../scenes/three/landscape';
 import { ocean } from '../scenes/three/ocean';
 import { orbitalPlatform, deckScale } from '../scenes/three/orbitalPlatform';
@@ -21,19 +24,29 @@ import {
 
 export interface BattleField {
   id: string;
+  /** The field on the live monitor. The study camera of one unit has none. */
+  range?: BattleRange;
+  /** The world under a fight between ships. */
+  orbit?: OrbitGround;
   terrain?: CombatTerrain;
   altitude?: CombatAltitude;
   posts?: string[];
   rate?: number;
 }
-export function localField(battle: CombatWatch, rate = 1): BattleField | undefined {
-  if (battle.mode === 'duel') return;
+export function localField(
+  battle: CombatWatch,
+  rate = 1,
+  range = battleRange(battle),
+  orbit?: OrbitGround,
+): BattleField | undefined {
+  if (battle.mode === 'duel') return orbit && { id: orbit.id, range: 'orbit', orbit };
   return {
     id: battle.world?.id ?? 'unknown',
+    range,
     terrain: battle.world?.terrain,
     altitude: battle.world?.altitude,
     rate,
-    posts: battle.ground.map((g) => g.id),
+    posts: battle.ground.filter((g) => weaponRanges(g.key).includes(range)).map((g) => g.id),
   };
 }
 
@@ -50,7 +63,7 @@ export function fieldHeight(
     return fieldLevel + sole * scale + 0.04;
   return field.altitude === 'landing' ? fieldLevel + sole * scale + 0.44 : 1.04;
 }
-export function fieldClimate(terrain?: CombatTerrain): Climate | undefined {
+export function fieldClimate(terrain?: { climate?: string | null }): Climate | undefined {
   const kind = terrain?.climate;
   return kind === 'cold' || kind === 'hot' || kind === 'temperate' || kind === 'poison' ? kind : undefined;
 }
@@ -115,7 +128,12 @@ export function landingStrip(seed: number, artificial: boolean) {
 
 /** One landscape per mounted theater. The same seeds, height maps, normal
  * maps, shore, animated water and native biome are used in the builder. */
-export function createBattlefield(field: BattleField, redraw: () => void, preview = false) {
+export function createBattlefield(
+  field: BattleField,
+  redraw: () => void,
+  preview = false,
+  landings: readonly number[] = [],
+) {
   const root = new T.Group();
   root.name = 'Surface · ' + field.id;
   const grid = fieldGrid(field.terrain);
@@ -124,9 +142,10 @@ export function createBattlefield(field: BattleField, redraw: () => void, previe
   const artificial = !!field.terrain?.artificial;
   const shade = geology[climate ?? 'cold'];
   const focused = preview ? field.posts?.[0] : undefined;
-  const town = fieldTown(grid, field.terrain, field.posts ?? [], field.rate ?? 1, seed, !preview);
+  const town = fieldTown(grid, field.terrain, field.posts ?? [], field.rate ?? 1, seed, !preview, field.range);
   const post = focused ? town.posts.find((p) => p.id === focused) : undefined;
   const scale = post ? 6.65 : Math.min(8.76 / Math.max(1, grid.cols), 7.26 / Math.max(1, grid.rows));
+  const spots = landingSpots(grid, seed, artificial, landings, [...town.posts, ...town.piers], town.plot);
   const globe = new T.Group();
   globe.scale.setScalar(scale);
   root.add(globe);
@@ -164,7 +183,7 @@ export function createBattlefield(field: BattleField, redraw: () => void, previe
       }
       scans = maps;
       const land = coastline(grid, climate, seed, maps, town.plot);
-      land.clear(town.plot ? [...town.posts, town.plot] : town.posts);
+      land.clear([...town.posts, ...(town.plot ? [town.plot] : []), ...spots]);
       const extent = (Math.max(grid.cols, grid.rows) + 6.65) * scale;
       if (!preview)
         water.chart(extent, (x, z) =>
@@ -186,20 +205,24 @@ export function createBattlefield(field: BattleField, redraw: () => void, previe
     }
     root.add(cross.finish('Unidentified apron'));
   }
+  const placed = (p: { x: number; y: number; z: number }) =>
+    new T.Vector3(
+      globe.position.x + p.x * scale,
+      fieldLevel + globe.position.y + p.y * scale,
+      globe.position.z + p.z * scale,
+    );
   return {
     root,
     shade,
+    /** Size of one plot, and so of everything that stands among them. */
+    scale,
     post(id: string) {
       const p = town.posts.find((q) => q.id === id);
-      return (
-        p &&
-        new T.Vector3(
-          globe.position.x + p.x * scale,
-          fieldLevel + globe.position.y + p.y * scale,
-          globe.position.z + p.z * scale,
-        )
-      );
+      return p && placed(p);
     },
+    landing: (i: number) => spots[i] && placed(spots[i]!),
+    /** Clear ground before the first row, for the marked firing area. */
+    apron: (wing: number) => placed({ x: (2 * wing) / scale, y: 0, z: grid.rows / 2 + 0.45 }),
     tick(clock: number, still: boolean, camera: T.Camera, sun: T.DirectionalLight) {
       if (retired) return;
       const t = still ? 0 : clock;

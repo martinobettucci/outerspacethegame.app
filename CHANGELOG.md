@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **O4.22 · Un champ de bataille par portée.** Orbite, survol et atterrissage ont chacun leur champ, avec son cadrage, son sol et sa lumière. En orbite, les vaisseaux se battent au-dessus de la courbe du monde. En survol, on voit toute la colonie en plein jour, les vaisseaux de part et d’autre des toits. Dans la zone d’atterrissage, la vue descend près des appareils posés, sous un soleil bas. Un champ montre seulement les unités qui s’y battent. Les autres restent dans la liste avec le nom de leur champ : sélectionnez l’une des vôtres pour le voir. Le nom du champ et du monde figure en bas à gauche du moniteur. En relecture, le secteur de tir d’un monde garde son repère G même sans relevé. Aucune règle de combat ne change. Le Codex l’explique en français et en anglais.
 - **Stabilisateurs gyroscopiques (O2.45).** Nouvel accessoire du chantier naval. Il réduit l’usure de chaque atterrissage de 50 %, ou de 75 % pour le modèle amélioré. Le berceau de sondes et le transpondeur sont décrits (O2.50), pas encore servis.
 - **O3.11 · Une prime sans pilote ne protège plus un stock.** Quand un monde change de mains, une prime de transport que personne n’a acceptée revient au stock avant le pillage, comme un ordre en attente. L’envoi reste dû. Une prime acceptée par un pilote reste hors d’atteinte.
 
