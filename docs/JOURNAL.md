@@ -9512,3 +9512,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché : l’unité s’ajoute au nombre tel quel. 12300k ne devient pas 12,3M, comme dans l’exemple donné.
 - Point tranché : les colons embarqués suivent la même unité, car ils viennent de la population. Un personnage nommé reste une seule personne.
 - Point tranché : un champ de saisie garde son nombre et affiche le k à côté, pour que ce qui est tapé reste ce qui est envoyé.
+
+### 2026-12-25 · O1.72 · Un dôme pour la colonie
+
+- Décision du responsable, cosmétique : une planète peuplée sans bâtiment paraît vide. Un petit dôme montre où vit la colonie et ouvre les affaires de la planète. Il est à l’abandon sur un monde abandonné, et neuf après la reconquête.
+- Point tranché : le dôme n’est pas un bâtiment. Il ne prend aucune parcelle et ne peut être ni détruit ni amélioré.
+- Point tranché : il ouvre les fenêtres existantes, sans nouvel ordre ni nouveau chemin obligatoire.
+- Point tranché : un monde sauvage jamais habité n’a pas de dôme. Celui d’un monde bonus avec ruines est à l’abandon, car quelqu’un y a vécu.

@@ -314,6 +314,11 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Population reads in thousands.** One person of the simulation stands for
   one thousand inhabitants, so 178 of 12300 is shown as 178k of 12300k. The
   unit is display only: every rule, cost and rate below uses the plain number.
+- **The people live somewhere.** Every inhabited world shows a settlement dome
+  on its surface, even without a single building. Selecting it opens the
+  affairs of the world. It takes no plot, costs nothing and has no effect on
+  any rule. It falls derelict when the world loses its people and stands as
+  new once the world is settled again.
 - **Population is three ages** — children, actives, seniors — aging on
   fixed epochs; only actives work; children and seniors eat smaller
   rations but produce nothing. The pyramid is public on the stats page.
