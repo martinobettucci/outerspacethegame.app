@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -319,6 +320,7 @@ export interface PlanetDetail extends StorageReading {
   buildings: PlanetBuilding[];
   machining?:MachiningOrder[];
   docks: PlanetDocks | null;
+  yardExits: import('@atg/shared').YardExits;
   /** Entrepôt de véhicules (GB §9) : balances par taille, séparées. */
   groundUnits?: { id: string; key: import('@atg/shared').UnitKey; level: number; powered: boolean }[];
   vehicles: {
@@ -370,12 +372,14 @@ export interface ShipView {
   containers: number;
   settlers: number;
   settlerManifest: { children: number; actives: number; seniors: number };
+  foundingSupplies?: Record<string, number> | null;
   settlersPax: number;
   passengerRisk: number;
   mixedOrigin: boolean;
   establishesAt: string | null;
   /** Redéploiement warehouse→quai en cours (ISO), sinon null. */
   retrievesAt: string | null;
+  waitingForBerth?: boolean;
   autoTrade: import('@atg/shared').AutoTradeRule[];
   probeLevel: number;
   harvestRig: boolean;

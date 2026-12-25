@@ -1,8 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import { berthLabels } from '../i18n/berthLabels';
+import { yardExitOf } from '@atg/shared';
+import './foundingSupplies.css';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { formatPeople } from '../i18n/displayUnits';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -25,7 +29,7 @@ import { EngineComparison } from './EngineComparison';
 import { cargoMass } from './freight';
 import { leftBehind } from './residents';
 
-export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name' | 'natalEngine'>;
+export type LaunchWorld = Pick<PlanetDetail, 'population' | 'carrierMigration' | 'stock' | 'name' | 'natalEngine'> & Partial<Pick<PlanetDetail, 'yardExits'>>;
 
 export function launchEstimate(world: LaunchWorld) {
   const migration = world.carrierMigration;
@@ -55,6 +59,8 @@ export function YardReadout({
 }) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
+  const words = berthLabels[lang];
+  const exit = world?.yardExits ? yardExitOf(category, size, world.yardExits) : null;
   const hull = HULLS[(category + '_' + size) as keyof typeof HULLS];
   const carrier = isCrusader(category, size);
   const estimate = world && carrier ? launchEstimate(world) : undefined;
@@ -78,6 +84,11 @@ export function YardReadout({
         </div>
       </div>
       <EngineComparison category={category} size={size} engine={engine} />
+      {exit && (
+        <p className="yard-exit" data-exit={exit} id="yard-exit">
+          <strong>{words.yardExit}</strong> {words.exits[exit]}
+        </p>
+      )}
       {world && estimate && (
         <>
           <strong>{legends.atLaunch} {world.name}</strong>

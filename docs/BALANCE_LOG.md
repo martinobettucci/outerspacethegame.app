@@ -1757,3 +1757,18 @@ longest return trip, 1,386 pc, keeps 0.7 u, which is eleven days of hover at
 
 Not measured: settlers lost, tolls, later colonies, telescopes and artificial
 worlds. These are galaxies at registration, not after months of play.
+
+## Round 33. Founding supplies taken from the departure world [TUNE]
+
+Development only, O2.37. Measured on 4c7d570, before O2.29 and O2.30 changed fuel and travel. Returning careers at normal time, indices 0 to 3, four sequences, before and after the change. The player is a script that uses the ordinary orders. It buys nothing from other players. After the change it opens a hydrogen, an oxygen and a phosphor mine, then a waterworks and a farm, and keeps 2 T of each supply at home. Game days from registration to confirmed ownership of the second world.
+
+| Sequence | Before, index 0 / 1 / 2 / 3 | Mean | After, index 0 / 1 / 2 / 3 | Mean | Change |
+| --- | --- | ---: | --- | ---: | ---: |
+| Control | 52.95 / 53.37 / blocked / 52.52 | 52.95 (3/4) | blocked / 74.37 / blocked / 60.77 | 67.57 (2/4) | not comparable |
+| Reserve fuel first | 53.95 / 54.37 / 55.65 / 54.02 | 54.50 | 87.45 / 78.37 / 97.90 / 63.27 | 81.75 | +27.25 |
+| Reserve, prioritise metal | 53.45 / 53.87 / 55.15 / 55.02 | 54.37 | 92.20 / 90.37 / 94.40 / 81.77 | 89.69 | +35.32 |
+| Second furnace after the refinery | 56.45 / 55.37 / 58.15 / 57.27 | 56.81 | 87.45 / 83.87 / 93.15 / 84.02 | 87.12 | +30.31 |
+
+The blocked controls stopped on the price of a recruit (oxygen before, lithium and phosphor after). In two careers of index 2 the last inputs ran out and the ship left with less than 2 T at home.
+
+A starting world holds 22 to 24 T of oxygen and 35 to 39 T of water and food. The residents use about 0.3 T of water and food per day, so the meals and the water must be produced on trace mines. That wait explains most of the delay. The sequence opens its farm late, after the shipyard. A player who farms earlier or buys food should be faster, so read these figures as slow play and not as a floor. Before the change no career reached the window of days 30 to 45 either. Nothing was tuned in this round. O6.49 takes the pace further.

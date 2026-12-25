@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
@@ -43,7 +44,7 @@ export const diplomacyFr = {
   visit:
     'Les réservations occupent d’abord les plus petits quais. Si tous les quais adaptés à votre coque sont pris, attendez en orbite. Si aucun n’est assez grand, cherchez un autre port. À la fin du séjour, le visiteur retourne en orbite et recommence à consommer du carburant. Un vaisseau personnel peut rejoindre vos mondes et ceux de vos alliés. Dans un sanctuaire, tout vaisseau de combat visiteur exige une autorisation explicite, même pour se poser hors port. Les limites portuaires et les risques en orbite demeurent.',
   facilities:
-    'L’hôte choisit qui peut se faire réparer à l’atelier et paie l’acier. Le remisage d’un allié exige l’accord du monde et un entrepôt privé ouvert aux invités, avec une place de sa taille. La réserve au sol reste à l’hôte. Le vaisseau d’un invité reste caché même si la salle s’ouvre plus tard. L’hôte choisit aussi s’il accepte les unités terrestres alliées. Il paie l’entretien. L’invité garde le commandement.',
+    'L’hôte choisit qui peut se faire réparer à l’atelier et paie l’acier. Le remisage d’un allié exige l’accord du monde et un entrepôt privé ouvert aux invités, avec une place de sa taille. À quai chez l’hôte, choisissez Remiser chez cet allié. Sur la carte, la ligne Stationnement des visiteurs de la fiche du monde indique les tailles qui ont encore une place. Un véhicule admis par ce seul stationnement n’entre pas dans une salle fermée aux invités. La réserve au sol reste à l’hôte. Le vaisseau d’un invité reste caché même si la salle s’ouvre plus tard. L’hôte choisit aussi s’il accepte les unités terrestres alliées. Il paie l’entretien. L’invité garde le commandement.',
   guest:
     'Entreposer un vaisseau libère son équipage. Même après la perte de vos droits, vous pouvez récupérer une coque remisée ou achetée. Reconstituez d’abord son équipage dans l’entrepôt d’accueil. Il faut un quai libre. Un siège, un séquestre ou un rééquipement peuvent retarder le départ.',
   gates:

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Vehicle warehouse” and §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3b/§6. */
@@ -22,7 +23,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
 
   const email = pickEmailByDna(
     `e2e-wh-${runId}`,
-    (av) => av.available.has('warehouse'),
+    (av) => av.available.has('warehouse') && av.available.has('spaceport'),
     0,
   );
   const planetId = await registerSovereign(page, email, 'Quartermaster');
@@ -137,6 +138,22 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await expect(haulerPanel.getByText(/Zero upkeep in the vehicle warehouse/)).toBeVisible();
+  await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
+  // Ce monde n'a pas encore de port : aucun quai ne peut recevoir la coque.
+  await expect(page.getByRole('status')).toContainText('No free dock for this ship.');
+  const refused = await page.request.post(`/api/ships/${haulerId}/retrieve`);
+  expect(refused.status()).toBe(409);
+  const opened = await page.request.post(`/api/planets/${planetId}/unlock`, { data: { node: 'spaceport' } });
+  if (!opened.ok()) expect((await opened.json()).error).toBe('already_unlocked');
+  const port = await page.request.post(`/api/planets/${planetId}/build`,
+    { data: { building: 'spaceport', tileIndex: 1, recipe: null } });
+  expect(port.ok()).toBe(true);
+  await expect.poll(async () => {
+    const d = (await page.request.get(`/api/planets/${planetId}`).then((r) => r.json())) as {
+      buildings: { key: string; status: string }[];
+    };
+    return d.buildings.find((b) => b.key === 'spaceport')?.status ?? '?';
+  }, { timeout: 90_000 }).toBe('active');
   await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
   await expect(page.getByRole('status')).toContainText('Redeployment under way.');
   await expect

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -61,6 +62,8 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   }
   await board.placeCard('workshop', board.tilePx(0));
   await board.placeCard('shipyard', board.tilePx(1));
+  // La coque neuve doit partir : il lui faut un vrai quai.
+  await board.placeCard('spaceport', board.tilePx(2));
   await expect
     .poll(
       async () => {
@@ -69,13 +72,13 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
           .then((r) => r.json())) as {
           buildings: { key: string; status: string }[];
         };
-        return ['workshop', 'shipyard']
+        return ['workshop', 'shipyard', 'spaceport']
           .map((k) => d.buildings.find((b) => b.key === k)?.status ?? '?')
           .join(',');
       },
       { timeout: 90_000 },
     )
-    .toBe('active,active');
+    .toBe('active,active,active');
   await board.openPanel(board.tilePx(0), /workshop · L1/);
   await board.panel.getByRole('button', { name: /Level up → L2/ }).click();
   await expect

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {visibleNews} from '../../src/services/broadcast.js';
@@ -125,6 +126,7 @@ beforeAll(async () => {
     ['crystal_hot', 10],
     ['food_1', 60],
     ['water', 60],
+    ['oxygen', 60],
   ] as const) {
     await pool.query(
       `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
@@ -489,11 +491,16 @@ describe('réforme colonisation anti-soft-lock (GB §19.3, décision 2026-07-24)
     await expect(colonizeShip(pool, owner, s2, FAST)).rejects.toMatchObject({
       code: 'not_available',
     });
-    // Colonisateur chargé en soute → accepté (chemin item, GB §19.3).
     await pool.query(`UPDATE ships SET item_cargo = $2::jsonb WHERE id = $1`, [
       s2,
       JSON.stringify(['colonizer']),
     ]);
+    // This hull never left an owned world: it has no founding supplies.
+    await expect(colonizeShip(pool, owner, s2, FAST)).rejects.toMatchObject({
+      code: 'not_available',
+    });
+    // Colonisateur en soute et provisions à bord → accepté (GB §19).
+    await pool.query('UPDATE ships SET founding_supplies = $2 WHERE id = $1', [s2, COLONY_SEED_STOCK]);
     const res = await colonizeShip(pool, owner, s2, FAST);
     expect(res.bodyId).toBe(target);
     expect((await ship(s2)).status).toBe('colonizing');

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
@@ -167,12 +168,12 @@ describe('Delayed settlement',()=>{
   it('refuses a stale timer and cancels an uncrewed settlement without consuming cargo',async()=>{
     ark=(await one(
       `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,settlers,settlers_actives,
-          item_cargo,item_cargo_ids,accessories,accessory_ids,survival,fuel)
+          item_cargo,item_cargo_ids,accessories,accessory_ids,survival,fuel,founding_supplies)
          SELECT $1,'civil','l','Archives',x,y,'hovering',id,237,237,
           '["heat_recycler","colonizer","colonizer"]',$3,'["hull_patch_kit"]',$4,
-          '{"food":2,"water":3,"oxygen":4}','{"hot":11,"cold":9}'
+          '{"food":2,"water":3,"oxygen":4}','{"hot":11,"cold":9}',$5
          FROM bodies WHERE id=$2 RETURNING id`,
-      [owner,wild,JSON.stringify([recycler,consumed,spare]),{hull_patch_kit:fitted}],
+      [owner,wild,JSON.stringify([recycler,consumed,spare]),{hull_patch_kit:fitted},COLONY_SEED_STOCK],
     )).id;
     vehicle=(await one(
       `INSERT INTO ground_units(owner_id,ship_id,unit_key,status,level,hp)

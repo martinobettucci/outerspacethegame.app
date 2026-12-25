@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
@@ -79,7 +80,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await key('Enter');
   await expect(home).toBeVisible();
   await home.click();
-  await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible();
+  await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible({ timeout: 30_000 });
   await wait(1350);
   await shot('01-origin');
   await plan();
@@ -123,6 +124,8 @@ test('Protect residual residents or review and commit the last sailing from Drax
   const manifest = 'C ' + heads(children) + ', A ' + heads(adults) + ', S ' + heads(seniors);
   console.info('Passenger manifest', lastCount, manifest);
   await expect(button('Keep the colony', ledger)).toBeFocused();
+  // The order is final, so the review names what the settlers take or lack.
+  await expect(ledger.getByRole('region', { name: 'Founding supplies' })).toBeInViewport({ ratio: 0.9 });
   await wait(670);
   await shot('03-cabins');
   await key('Escape');

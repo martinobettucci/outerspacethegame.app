@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
 /**
@@ -83,11 +84,12 @@ beforeAll(async () => {
   );
   natal = h[0].engine_type;
   // Ateliers hôtes + trésorerie (on teste les COMMANDES, pas la rareté).
-  for (const key of ['workshop', 'shipyard'] as const) {
+  // The port gives the redeployed hull a berth.
+  for (const [index, key] of (['workshop', 'shipyard', 'spaceport'] as const).entries()) {
     await pool.query(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
        VALUES ($1, $2, 1, $3, 'active', 0)`,
-      [starter, key, key === 'workshop' ? 0 : 1],
+      [starter, key, [0, 1, 4][index]],
     );
   }
   for (const [res, qty] of [

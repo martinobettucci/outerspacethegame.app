@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 import { confirmUnlock } from '../proof/confirmUnlock';
@@ -75,9 +76,9 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     ['crystal_cold', 8],
     ['crystal_hot', 8],
     ['silicon', 30],
-    ['oxygen', 40],
-    ['food_1', 40],
-    ['water', 40],
+    ['oxygen', 90],
+    ['food_1', 160],
+    ['water', 160],
   ] as const) {
     const g = await page.request.post('/api/test/grant', {
       data: { planetId, resource, tons },
@@ -358,9 +359,9 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     ['crystal_cold', 8],
     ['crystal_hot', 8],
     ['silicon', 30],
-    ['oxygen', 40],
-    ['food_1', 40],
-    ['water', 40],
+    ['oxygen', 90],
+    ['food_1', 160],
+    ['water', 160],
   ] as const) {
     expect(
       (

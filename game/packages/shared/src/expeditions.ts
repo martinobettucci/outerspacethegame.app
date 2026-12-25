@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -75,6 +76,8 @@ export interface DepartureCheck {
   remaining: number;
   days: number | null;
   crew: number;
+  /** This expedition loads its founding supplies at departure. */
+  foundingSupplies?: true;
 }
 export const FLEET_REVIEW_MS = 5 * 60_000;
 export interface DeparturePlan {
@@ -152,6 +155,7 @@ export function withinFlightReview(plan: DeparturePlan, approved: DeparturePlan)
         r.fuelType === prior.fuelType &&
         r.crew === prior.crew &&
         r.speed === prior.speed &&
+        (!r.foundingSupplies || !!prior.foundingSupplies) &&
         r.consumed >= 0 &&
         r.loaded >= 0 &&
         r.consumed <= prior.consumed + 1e-8 &&

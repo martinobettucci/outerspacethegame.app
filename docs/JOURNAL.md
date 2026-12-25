@@ -9651,6 +9651,23 @@ n'atteint.
 - Tranché : la colonie des voix ferme sa grande mine avant la visite. Avec une industrie de niveau 3, une commande se paie par étapes et n’affiche pas d’horloge. L’effet des voix ne s’y lirait pas.
 - Tranché : le vaisseau de l’envahisseur part tard, pour arriver quand la préparation se termine. Ses vivres ne couvrent pas une traversée suivie d’une longue attente. Il faut donc jouer l’occupation juste après sa préparation.
 
+### 2026-12-25 · O2.37 et O3.5 · Quais, provisions de fondation et remise chez un allié
+
+- Constat d’audit vérifié : une coque neuve accostait toujours, même sans quai, et chaque colonie recevait 80 T à partir de rien. La remise d’un invité existait sur le serveur sans commande visible. Le constat sur le fret au sol était déjà corrigé par b5900b9.
+- Tranché : une coque terminée qui perd sa sortie pendant les travaux attend au chantier et redemande chaque heure de jeu. Un refus à ce moment ferait perdre une coque payée.
+- Tranché : une coque remisée ne ressort pas sans port. Le message dit de libérer un quai ou d’ouvrir un spatioport à sa taille. Se poser sur son propre monde sans port reste permis, comme avant.
+- Tranché : les provisions sont prélevées pour tout départ vers un monde qui n’appartient pas au joueur, habitable ou non. L’expédition peut fonder ailleurs après une escale. Un changement de cap en vol ne charge rien.
+- Tranché : les derniers habitants qui quittent un monde embarquent même si une tonne manque. Ils prennent les provisions seulement si le stock suffit.
+- Relecture : l’abandon d’un monde est définitif et sa fenêtre ne disait rien des provisions. Elle montre maintenant ce que les derniers habitants emportent, ce qui manque et la conséquence. L’embarquement reste permis.
+- Tranché : la migration 108 dote une fois les expéditions déjà en route, parties sous l’ancienne règle.
+- Mesure : la deuxième colonie arrive en moyenne 27 à 35 jours de jeu plus tard selon la séquence (BALANCE_LOG Round 33). Unité O6.49.
+- Une expédition qui prend presque toutes les réserves peut laisser mourir le monde de départ. Deux carrières d’essai parties sans marge ont perdu leur premier monde dans les 5 jours de jeu. La ressource en cause n’a pas été isolée. La fiche affiche ce qui reste. Elle n’avertit pas du danger. À traiter avec O6.49.
+- Relecture : au-delà des quais M et L d’un port, les coques M du propriétaire fermaient aussi les quais S. Elles restent maintenant sur leur aire de déploiement sans rien prendre. Le lancement attend la lecture du stock de départ. La liste des travaux nomme chaque coque en attente.
+- Relecture : l’aide commune des essais qui monte un équipement remisait puis ressortait une coque sur un monde sans port. Elle ouvre maintenant un port. Sans cela, `conversions`, `junk`, `harvest`, `attribution` et `primer-trip` échouaient.
+- La carrière de lien entre deux portails fonde une colonie. Il lui manquait 3,4 T d’oxygène au départ depuis les réglages de carburant de O2.29 et O2.30. Elle met maintenant 20 T de plus en réserve.
+- L’essai `whereabouts` de O1.57 obtenait une coque sans quai en commandant une troisième coque S sur un port plein. O2.37 refuse cette commande. L’essai utilise maintenant le premier départ d’un civil M.
+- Les essais du navigateur de réclamation d’épave, d’entrepôt, de fret, de parcours général et de travaux hors ligne supposaient un quai fictif. Ils ouvrent un port ou acceptent la place privée. La carrière de dégâts ouvre un port de niveau 2 avant sa coque M. La carrière orbitale met du carbone de côté avant ses agrandissements.
+
 ### 2026-12-25 · O6.58 · Gemini dans OpenCode
 
 - La clé du responsable est au niveau gratuit. Fermés à ce niveau : Gemini 4 Carbon et Neon (payants), Argon (fermé aux nouveaux comptes).

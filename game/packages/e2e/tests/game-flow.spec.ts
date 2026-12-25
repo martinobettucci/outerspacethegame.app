@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import { localRun } from '../localRun';
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
@@ -957,7 +958,8 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
   await expect(yard.getByText(new RegExp(shipName))).toBeVisible();
   await shot(page, '37-keel-under-construction');
 
-  // 12 h / TIME_SCALE = 6 s : le vaisseau rejoint la flotte, à quai.
+  // 12 h / TIME_SCALE = 6 s : le vaisseau rejoint la flotte, à quai ou, sans
+  // quai libre, dans une place privée.
   await expect
     .poll(
       async () => {
@@ -968,7 +970,7 @@ test('chantier naval : poser la quille → le vaisseau rejoint la flotte (GB §1
       },
       { timeout: 30_000 },
     )
-    .toBe('docked');
+    .toMatch(/^(docked|warehoused)$/);
   // Preuve visible : la flotte sur la carte compte le nouveau marqueur.
   await rail.getByRole('button', { name: 'Galaxy' }).click();
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();

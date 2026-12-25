@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -11,6 +12,8 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { loadFoundingSupplies } from './foundingSupplies.js';
+import { requireYardExit } from './hullExit.js';
 import {assertIndependentFlight} from './fleetRoster.js';
 import { notices } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
@@ -136,12 +139,16 @@ export interface ShipView {
   containers: number;
   settlers: number;
   settlerManifest: { children: number; actives: number; seniors: number };
+  /** Loaded at departure for the future world, aboard with the settlers. */
+  foundingSupplies: Record<string, number> | null;
   settlersPax: number;
   passengerRisk: number;
   mixedOrigin: boolean;
   establishesAt: string | null;
   /** Redéploiement warehouse→quai en cours : ISO de fin, sinon null. */
   retrievesAt: string | null;
+  /** The redeployment is over but no berth is free yet. */
+  waitingForBerth?: boolean;
   /** Règles d'auto-trade du survol (GB §7). */
   autoTrade: { resource: string; belowT: number; buyT: number }[];
   /** W6c-b1 : items en soute (un conteneur chacun). */
@@ -355,9 +362,11 @@ export async function fleet(
   );
   // Comptes à rebours de redéploiement des coques 'warehoused' (chunk AD).
   const { rows: retrieving } = await pool.query(
-    `SELECT lower(payload->>'shipId') AS ship_id, due_at FROM events
+    `SELECT lower(payload->>'shipId') AS ship_id, due_at,
+            payload->>'waitingForBerth'='true' AS waiting FROM events
      WHERE kind = 'ship_retrieved' AND processed_at IS NULL`,
   );
+  const waitingBerth = new Set(retrieving.filter(e=>e.waiting).map(e=>e.ship_id));
   const retrievesBy = new Map(
     retrieving.map((e) => [e.ship_id, new Date(e.due_at).toISOString()]),
   );
@@ -435,6 +444,7 @@ export async function fleet(
         actives: r.settlers_actives ?? r.settlers ?? 0,
         seniors: r.settlers_seniors ?? 0,
       },
+      foundingSupplies: r.founding_supplies ?? null,
       settlersPax: Math.floor(
         (HULLS[
           `${r.hull_category}_${r.hull_size}` as `${HullCategory}_${HullSize}`
@@ -443,6 +453,7 @@ export async function fleet(
       ),
       establishesAt: establishesBy.get(r.id) ?? null,
       retrievesAt: retrievesBy.get(r.id) ?? null,
+      ...(waitingBerth.has(r.id) && { waitingForBerth: true }),
       autoTrade: (r.auto_trade ?? []) as {
         resource: string;
         belowT: number;
@@ -818,6 +829,10 @@ export async function dispatchFlight(
     throw new CommandError('not_available', notices.destinationTooCloseChoosePoint);
   }
 
+  // The settlers take the supplies of their future world with them. A leg
+  // to one of the captain's own worlds founds nothing.
+  if (!turning && source?.owner_id === playerId && target && target.owner_id !== playerId)
+    await loadFoundingSupplies(client, source.id, [ship, ...followers], nowMs, wing?.checkOnly ? 'check' : 'take');
   const turn = turning ? await settleFlownLeg(client, ship, origin, nowMs) : undefined;
   const payment: PaidLeg = { id: randomUUID(), draws: [] };
   const {moveAccessories,moveConvs,stats}=await effectiveDrive(client,ship,origin,nowMs,timeScale,wing?.stars);
@@ -2668,6 +2683,12 @@ export async function relocateShipForTest(
       [bodyId],
     );
     if (!bodies[0]) throw new CommandError('not_found', notices.planetNotFound);
+    const from = ship.docked_body_id ?? ship.hover_body_id;
+    const { rowCount: leavingHome } = await client.query(
+      `SELECT 1 FROM bodies h JOIN bodies d ON d.id=$2 AND d.owner_id IS DISTINCT FROM h.owner_id
+         WHERE h.id=$1 AND h.owner_id=$3`, [from, bodyId, playerId],
+    );
+    if (leavingHome) await loadFoundingSupplies(client, from, [ship], nowMs);
     await client.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = $2,
          docked_body_id = NULL, docked_at = NULL, x = $3, y = $4
@@ -3076,6 +3097,7 @@ export async function buildShip(
         notices.yardGrade(level, hull.size.toUpperCase()),
       );
     }
+    await requireYardExit(client, planetId, playerId, { category: hull.category, size: hull.size });
     const cost = shipBuildCost(hull, level);
     const buildHours = SHIP_BUILD_HOURS[hull.size] *
       (await portPrivileges(client, planetId, playerId)).industrialDuration;
@@ -3167,6 +3189,7 @@ export async function pendingShipBuilds(
     [planetId, playerId],
   );
   const builds:HullTicket[] = rows.map(r=>({
+    ...(r.payload.finishedAtMs&&{waitingForExit:true}),
     id:String(r.id),hostId:r.payload.hostId??null,category:r.payload.category,size:r.payload.size,
     name:r.payload.name,completesAt:new Date(r.due_at).toISOString(),order:null,
   }));

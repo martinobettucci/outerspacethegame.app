@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -105,7 +106,7 @@ const en = {
   everyoneWillBoardWithNo:
     'Everyone will board. With no whole resident left, you lose the colony and its governors die.',
   theBuildingsResearchAndSupplies:
-    'The buildings, research and supplies remain. Another expedition can claim them.',
+    'The buildings, the research and the rest of the stock remain. Another expedition can claim them.',
   thePassengerListChangedCheck: 'The passenger list changed. Check the new census before departure.',
   keepTheColony: 'Keep the colony',
   boarding: 'Boarding…',
@@ -386,7 +387,7 @@ const fr: typeof en = {
   everyoneWillBoardWithNo:
     'Toute la population embarquera. Sans habitant restant, vous perdrez cette colonie et ses gouverneurs mourront.',
   theBuildingsResearchAndSupplies:
-    'Les bâtiments, les recherches et les réserves restent sur place. Une autre expédition pourra les récupérer.',
+    'Les bâtiments, les recherches et le reste du stock demeurent sur place. Une autre expédition pourra les récupérer.',
   thePassengerListChangedCheck:
     'La liste des passagers a changé. Vérifiez le nouveau recensement avant le départ.',
   keepTheColony: 'Garder la colonie',

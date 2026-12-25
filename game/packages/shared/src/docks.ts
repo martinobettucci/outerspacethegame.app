@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_GUIDE.md §3.2/6 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6. */
@@ -54,6 +55,31 @@ export function occupiesDock(category: string, size: string | null): boolean {
   return size === 's' || size === 'm' || size === 'l';
 }
 
+/** A new hull that needs no free berth. A carrier is assembled in orbit,
+ * a small combat ship leaves from the field and a medium civil hull keeps
+ * its deployment berth until its first departure. */
+export function berthlessExit(category: string, size: string | null): 'orbit' | 'field' | 'deployment' | null {
+  if (category === 'combat' && size === 'l') return 'orbit';
+  if (!occupiesDock(category, size)) return 'field';
+  return category === 'civil' && size === 'm' ? 'deployment' : null;
+}
+
+/** Where the next hull of each size would go. Null refuses the order. */
+export type YardExits = Record<HullSize, 'berth' | 'vault' | null>;
+
+/** The way out of the yard for the next hull, or 'none' when the order
+ * would be refused. */
+export function yardExitOf(category: string, size: HullSize, exits: YardExits) {
+  return berthlessExit(category, size) ?? exits[size] ?? 'none';
+}
+
+/** The next spaceport level adds berths of one larger size. Null when the
+ * world's own tree stops before it. */
+export function nextBerthUpgrade(level: number, maxLevel: number): { level: 2 | 3; size: HullSize } | null {
+  if (level < 1 || level >= Math.min(3, maxLevel)) return null;
+  return level === 1 ? { level: 2, size: 'm' } : { level: 3, size: 'l' };
+}
+
 const SIZE_ORDER: readonly HullSize[] = ['s', 'm', 'l'];
 
 function addCounts(a: DockCounts, b: DockCounts): DockCounts {
@@ -79,6 +105,11 @@ export function fitsDockCounts(need: Readonly<DockCounts>, docks: Readonly<DockC
   const mSpill = Math.max(0, need.m - docks.m);
   const freeAfterM = docks.s + (docks.m - Math.min(need.m, docks.m)) + (lFree - mSpill);
   return need.s <= freeAfterM;
+}
+
+/** Docks that medium hulls can use once the large hulls have theirs. */
+export function mediumBerths(docks: Readonly<DockCounts>, large: number): number {
+  return Math.max(0, docks.m + docks.l - large);
 }
 
 export interface DockedHull {
@@ -128,7 +159,12 @@ export function canAcceptLanding(
   }
   const allyPool = subtractReserved(total, reserved);
   const visitorPool = subtractReserved(allyPool, allied);
-  const everyone = [...docked, incoming];
+  // The owner's medium hulls beyond the docks of their size wait on their
+  // deployment berths. They take no place from smaller hulls.
+  let mediumPlaces = mediumBerths(total, docked.filter((h) => h.size === 'l').length)
+    - docked.filter((h) => h.size === 'm' && !h.isOwner).length;
+  const berthed = docked.filter((h) => h.size !== 'm' || !h.isOwner || mediumPlaces-- > 0);
+  const everyone = [...berthed, incoming];
   const okTotal = fitsInDocks(everyone.map((h) => h.size), total);
   const visitors = everyone.filter((h) => !h.isOwner).map((h) => h.size);
   const others = everyone.filter((h) => !h.isOwner && !h.isAlly).map((h) => h.size);

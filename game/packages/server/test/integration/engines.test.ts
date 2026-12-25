@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W2; docs/BACKLOG.md §P3 “Sondes L3 & multi-carburant”; docs/DESIGN_GUIDE.md §8.1–§8.3. */
 /**
  * Intégration W2 : moteurs typés à l'usinage (MASTER_PLAN W2, JOURNAL
@@ -83,6 +84,12 @@ beforeAll(async () => {
     [starter],
   );
   yardId = yard[0].id;
+  // Each new hull needs a berth: the port has room for all of them.
+  await pool.query(
+    `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
+     VALUES ($1, 'spaceport', 2, 1, 'active', 0)`,
+    [starter],
+  );
   for (const [res, qty] of [
     ['steel_l', 200],
     ['fuel_cells', 60],

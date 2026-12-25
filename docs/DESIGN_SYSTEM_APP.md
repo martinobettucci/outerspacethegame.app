@@ -1873,7 +1873,6 @@ keep the plain number.
   counted units reads "per 1,000k inhabitants".
 - Named characters, crew seats, governors, players, goods, money and energy
   carry no population unit.
-
 ## 14.103 — A conquest read from both sides
 
 O4.20. Reports, the alarm banner and the reasons that end an operation follow
@@ -1881,3 +1880,15 @@ the language of the bridge. A hull keeps in a report the name it had that day.
 The world keys of the main rail follow a change of title while the captain
 stays on Defense. In a narrow Operations card, the label and the deadline of
 the clock wrap. They are never cut. Counts agree in number.
+
+## 14.104 — Yard exits and founding supplies
+
+The yard shows Leaving the yard under the selected hull, before its cost. One sentence says where the hull goes: a berth, a private place, or nowhere. When it says nowhere, the order button is disabled and the server refuses too. A finished hull that waits keeps its line in the work list, with its name and its reason.
+
+The course review of an expedition ends with Founding supplies: one row for food, water and oxygen, with Taken, In stock and Left. A missing amount replaces Left, in the warning colour and in words. Launch stays disabled while the stock is being read or something is missing. A failed reading is said and leaves the decision to the server. The same table stands in the passenger panel as soon as the colonizer and enough settlers are aboard. In flight, one line says that the supplies are aboard, or that this expedition cannot found a colony. The review of an abandonment carries the same table, because that order is final. A shortage does not close it. A sentence in the warning colour says that the settlers will board without supplies and cannot found a colony, or that a colonizer or settlers are missing.
+
+A colony whose own tree allows it shows Next berths with the level, the size and a button to the spaceport.
+
+A ship docked at an allied world shows Store at this ally only where the host lets allies park. The button is disabled, with its reason, when no open room has a place of that size.
+
+Reference captures: `berths-supplies.spec.ts`, `voyage.play.ts` and `alliedVault.play.ts`, at 1440 × 900 and 1152 × 720.

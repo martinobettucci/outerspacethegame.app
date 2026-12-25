@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -141,7 +142,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   await expect(rail).toBeVisible({ timeout: 10_000 });
   const tReturn = Date.now();
 
-  // Événements rattrapés : spaceport ACTIF, vaisseau NÉ à quai.
+  // Événements rattrapés : spaceport ACTIF, vaisseau livré.
   const after = (await page.request
     .get(`/api/planets/${planetId}`)
     .then((r) => r.json())) as {
@@ -156,7 +157,9 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   const fleet = (await page.request.get('/api/fleet').then((r) => r.json())) as {
     ships: { name: string; status: string }[];
   };
-  expect(fleet.ships.find((s) => s.name === keelName)?.status).toBe('docked');
+  // Le port s'ouvre pendant l'absence. La coque prend un quai s'il est déjà
+  // libre à sa sortie, sinon une place privée. Elle est livrée dans les deux cas.
+  expect(['docked', 'warehoused']).toContain(fleet.ships.find((s) => s.name === keelName)?.status);
 
   // Bound both server snapshots by their HTTP request intervals.
   // Stocks truncate to 0.01 T. The rate rounds to 0.01 T per game day.

@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { LastSupplies, SupplyTable, pantryOf } from './FoundingSupplies';
+import { berthLabels } from '../i18n/berthLabels';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
@@ -119,6 +122,7 @@ export function SettlementPanel({
   const language = usePanelLanguage(lang);
   const legends = fleetLabels[language];
   const t = textFor(lang);
+  const words = berthLabels[lang];
   const captions = {
     children: t.planet.statsChildren,
     actives: t.planet.statsActives,
@@ -171,7 +175,7 @@ export function SettlementPanel({
     world?.id === sailing.world &&
     groups.every((k) => values[k] === sailing.crew[k]);
   const full = containersUsedTotal(ship.cargo, ship.itemCargo, ship.vehicleContainers) >= ship.containers;
-  const ready = canFound && ship.crewCount >= duty(ship) && loaded && ship.settlers >= COLONY_MIN_SETTLERS;
+  const ready = canFound && ship.crewCount >= duty(ship) && loaded && ship.settlers >= COLONY_MIN_SETTLERS && !!ship.foundingSupplies;
   const wild = under && settlementReadout(under,lang).ok;
 
   useEffect(() => {
@@ -253,6 +257,20 @@ export function SettlementPanel({
         </div>
       ) : (
         <small>{legends.passengerTransportWildSettlementRequires}</small>
+      )}
+      {canFound && ship.foundingSupplies ? (
+        <div className="passenger-coupling" data-testid="supplies-aboard">
+          <Indicator on />
+          <span>{words.supplies} · {words.suppliesAboard}</span>
+        </div>
+      ) : canFound && loaded && world && !world.awaitingFounders ? (
+        <section className="founding-review" aria-label={words.supplies}>
+          <strong>{words.supplies}</strong>
+          <SupplyTable stock={pantryOf(world.stock)} />
+          <p>{words.suppliesPlan}</p>
+        </section>
+      ) : canFound && wild && (
+        <small data-alert>{words.suppliesElsewhere}</small>
       )}
       {ship.status === 'colonizing' && ship.establishesAt ? (
         <OperationTimer label={t.galaxy.colonizing} completesAt={ship.establishesAt} />
@@ -356,6 +374,10 @@ export function SettlementPanel({
                           crew={sailing.crew}
                           busy={busy}
                           valid={!!unchanged}
+                          supplies={!ship.foundingSupplies && (
+                            <LastSupplies stock={pantryOf(world.stock)} category={ship.hullCategory} size={ship.hullSize}
+                              items={ship.itemCargo} settlers={ship.settlers + settlerManifestTotal(sailing.crew)} />
+                          )}
                           cancel={() => approve(null)}
                           confirm={() => {
                             if (!unchanged) return;

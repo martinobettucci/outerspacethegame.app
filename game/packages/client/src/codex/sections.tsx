@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/MANUAL_PLAN.md §§5, 10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
@@ -347,6 +348,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>
       <p>{c.buildings.warehouse}</p>
+      {available.kind === 'ready' && available.keys.includes('shipyard') && <p>{c.buildings.yardExit}</p>}
       {available.kind === 'ready' && available.keys.includes('spaceport') && available.quote && (
         <>
           <p>{c.buildings.grant}</p>
@@ -502,6 +504,7 @@ function FlightBody() {
       <p>{copy.relays}</p>
       <p>{copy.plan}</p>
       <p>{copy.departure}</p>
+      <p>{copy.founding}</p>
       <p>{copy.establish}</p>
       <ExactRule>
         <ul className="ls-codex-facts">
@@ -517,6 +520,9 @@ function FlightBody() {
           <Fact label={copy.tankerDistance} value={count(f.tankerDistance)} />
           <Fact label={copy.flow} value={count(f.flow)} />
           <Fact label={copy.settlers} value={formatPeople(lang, f.minSettlers)} />
+          <Fact label={copy.foundingFood} value={count(f.founding.food)} />
+          <Fact label={copy.foundingWater} value={count(f.founding.water)} />
+          <Fact label={copy.foundingAir} value={count(f.founding.oxygen)} />
           <Fact label={copy.risk} value={pct(f.crossingRisk)} />
           <Fact label={copy.cautious} value={formatPeople(lang, f.prudentParty)} />
           <Fact label={copy.duration} value={count(f.settleHours)} />

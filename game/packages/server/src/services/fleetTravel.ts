@@ -1,11 +1,13 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type pg from 'pg';
+import { loadFoundingSupplies, unsupplied } from './foundingSupplies.js';
 import {
   combatDistance,
   samePosition,
@@ -219,6 +221,10 @@ export async function assessFlight(
     }
     runs.push(check);
   }
+  // The expeditions of one wing share the stock of the world they leave.
+  const pantry = instant || continuing ? null : await foundingWorld(c, player, ships, destination);
+  const stocking = new Set(pantry ? unsupplied(ships).map((h) => h.id) : []);
+  if (pantry) await loadFoundingSupplies(c, pantry, ships, when, 'check');
   const paces = slowestPaces(runs.map((r) => r.paces));
   const speed = paces[0]!.speed;
   const arrivals = instant
@@ -268,6 +274,7 @@ export async function assessFlight(
       consumed,
       loaded,
       remaining: r.available + loaded - consumed,
+      ...(stocking.has(id) && { foundingSupplies: true as const }),
     });
   }
   const fight = rally.fight;
@@ -293,6 +300,20 @@ export async function assessFlight(
     }),
   };
   return { draft, fleet, plan, rally, destination, runs, reserve, scale, when, armed };
+}
+
+/** The captain's world that stocks a founding voyage, unless the wing only
+ * moves between two of the captain's worlds. */
+async function foundingWorld(
+  c: pg.PoolClient, player: string, ships: pg.QueryResultRow[], destination: FlightDestination,
+): Promise<string | null> {
+  const home = ships[0]?.docked_body_id ?? ships[0]?.hover_body_id;
+  if (!home || !('bodyId' in destination)) return null;
+  const { rows } = await c.query(
+    `SELECT h.id FROM bodies h JOIN bodies d ON d.id=$2 AND d.owner_id IS DISTINCT FROM h.owner_id
+       WHERE h.id=$1 AND h.owner_id=$3`, [home, destination.bodyId, player],
+  );
+  return rows[0]?.id ?? null;
 }
 
 export async function reviewFlight(

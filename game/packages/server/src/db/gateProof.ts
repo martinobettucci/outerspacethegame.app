@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §5 */
@@ -10,6 +11,7 @@
  * account readings. Work, research and movement go through normal services. */
 import type pg from 'pg';
 import {
+  COLONY_SEED_STOCK,
   MIN_CREW,
   minimumEmbarkation,
   COLONIZER_ITEM_KEY,
@@ -60,7 +62,11 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     pool, history, end, radio ? 615 : mobile ? 590 : 920, lost ? 'fresh' : 'returning-local',
   );
   const { playerId, bodyId } = host;
-  const story = new Settlement(pool, host, 'gate', end);
+  // The crews breathe part of the bottled oxygen. An expedition that founds a
+  // colony takes its founding supplies too.
+  const settles = !mobile && !radio && (stage === 'link' || lost);
+  const story = new Settlement(pool, host, 'gate', end, undefined, undefined,
+    settles ? { oxygen: 30 + COLONY_SEED_STOCK.oxygen! } : {});
   const far = lost
     ? (await visibleBodies(pool, playerId)).find(
         (b) => host.spawn.wildPlanetIds.includes(b.id) && b.climate === 'temperate',

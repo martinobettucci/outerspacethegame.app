@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 import type { ResourceBundle } from './resources.js';
@@ -25,6 +26,8 @@ export interface MachiningOrder {
 export type ProductionTicket = {
   id: string;
   waitingForStorage?: boolean;
+  /** A finished hull stays in the yard until a berth or a place is free. */
+  waitingForExit?: boolean;
   hostId: string | null;
 } & ({ completesAt: string; order: null } | { completesAt: null; order: MachiningOrder });
 export type ItemTicket = ProductionTicket & { itemKey: string };

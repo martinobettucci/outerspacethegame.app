@@ -6,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
@@ -221,6 +222,8 @@ export const codexEn = {
       'This chapter shows the building types available in THIS world’s tech DNA — as your horizons widen, so does the chapter.',
     partial:
       'With an active level-3 industry, place or upgrade a building, order a hull or fabricate equipment without a deposit. Research is paid up front unless the project offers Review funding. Open Active works to check the queue, paid steps and next payment. Each step needs every listed resource, including the crystal of the paying world. A shortage pauses work until supplies return. Losing the machining line pauses work until another can take over. Losing the actual yard or workshop cancels its builds. Demolition refunds a share of the investment already paid.',
+    yardExit:
+      'Before you order a hull, read Leaving the yard. A finished hull needs a free berth at a port on the world where it is built. Without one it goes to a free private place and stays there without crew or upkeep until you retrieve it. The yard refuses the order when it has neither, and takes no materials. Hulls already ordered count before yours. If the place closes during the work, or another ship takes it, the finished hull waits in the yard and leaves as soon as a place is free. A civil M can make its first departure from the yard without a berth of its size. Retrieving a stored ship always needs a free berth.',
     warehouse:
       'Open a warehouse to check total storage and the private places still free. New equipment and returning vehicles use active private rooms first, then your ground buffer. Opening a room to visitors displays your objects there. Guest property stays hidden. Fabricated items are grouped into engine, armour, fuel, observation, weapon, cargo and accessory bays; stored vehicles keep separate S, M and L vaults. Select a cell and drag the model to inspect it. Use the arrow keys to turn, plus and minus to zoom, and Home to reset the angle. The dossier lists the actions available to you. A portable colonizer travels as cargo and cannot be dismantled.',
     noPlanet: 'Open one of your worlds to browse the building types its tech DNA allows.',
@@ -312,8 +315,10 @@ export const codexEn = {
     probes:
       'A telescope extends your view around the colony. Its blue sweep shows the local radius on the chart. The onboard telescope of a probe has its own sweep, in flight too. For a closer look, select the colony on the chart and order a probe. Each active pad adds production capacity over the last game day. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.',
     plan: 'Load a portable colonizer into the hold of a Civil M or L and embark settlers at the origin. A passenger manifest records children, active adults and seniors separately. Use Plan to split the suggested number of people in the proportions of the home population. You can move the slider or edit each group before you press Embark. The safety estimate includes the pilot and a possible fraction of a loss carried over from earlier crossings. Local Civic benefits may improve the result. Pick All aboard and Disembark to return everyone to a port.',
+    founding:
+      'An expedition carries the first stock of its colony. When a transport leaves one of your worlds for a world that is not yours, with a colonizer and enough settlers aboard, the food, water and oxygen listed below are taken from the departure world. They do not use cargo space. The course review shows each amount, what stays at home and what is missing. The ship cannot leave while something is missing. The supplies are lost with the settlers. They return to the stock when the last settler lands on one of your worlds. If you abandon a world, the last people to board take them when the stock is sufficient. Review departure says so before you confirm. Load the colonizer first. Your people keep eating at home, so leave them a reserve.',
     establish:
-      'Inspect the destination first. The course review repeats whether the surface can host a colony. Poisonous and scorched worlds cannot be settled. Reach an unclaimed, habitable world with the required crew, settlers and colonizer. Read the establishment order and choose Keep ship to cancel, or confirm to start work. On success the transport becomes part of the new settlement. Its extra goods, vehicles and equipment pass to the colony. Existing buildings keep their plots. Begin with food, water and a check of the remaining jobs.',
+      'Inspect the destination first. The course review repeats whether the surface can host a colony. Poisonous and scorched worlds cannot be settled. Reach an unclaimed, habitable world with the required crew, settlers and colonizer. Read the establishment order and choose Keep ship to cancel, or confirm to start work. On success the transport becomes part of the new settlement. Its extra goods, vehicles and equipment pass to the colony. Existing buildings keep their plots. The founding supplies become the first stock. Next berths names the spaceport level that adds berths for larger hulls when this world can build it. Begin with food, water and a check of the remaining jobs.',
     pump: 'To carry a reserve, open the hull at your port and load canisters as freight. When stopped, choose Hold and use Supply line. Select this ship or another stopped ship of yours in reach. Match the fuel to its engine. Move the fader, enter a quantity or choose Fit, then pump. Only the amount transferred leaves your cargo.',
     purchase:
       'At a trading world, open Trade to see the local hospitality offers. Carry what the seller asks for in the hold. Set the quantity and flip Direct delivery to feed the tank or crew straight away. Otherwise you need cargo space. Choose Buy, check the destination and maximum cost, then confirm. A price increase cancels the order. The first successful transfer ends initial protection for both Sovereigns.',
@@ -352,6 +357,9 @@ export const codexEn = {
     flow: 'Fuel units per game hour at anchor',
     production: 'Probe orders per active pad per rolling game day',
     settlers: 'Settlers needed at arrival',
+    foundingFood: 'Founding food, tonnes, any meal',
+    foundingWater: 'Founding water, tonnes',
+    foundingAir: 'Founding oxygen, tonnes',
     risk: 'Base loss per crossing',
     cautious: 'Conservative starting headcount for a single crossing at base risk',
     duration: 'Establishment time in game hours',

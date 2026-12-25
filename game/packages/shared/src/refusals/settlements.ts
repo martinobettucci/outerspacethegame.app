@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
 import { peopleUnit } from '../people.js';
@@ -411,5 +412,9 @@ export const settlements = {
   detailedIntelAvailablePlanets: pair(
     'Detailed intel is available only for planets.',
     'Les renseignements détaillés ne sont disponibles que pour les planètes.',
+  ),
+  foundingSuppliesAbsent: pair(
+    'No founding supplies aboard. Dock at one of your worlds and launch from there with food, water and oxygen in stock.',
+    'Aucune provision de fondation à bord. Accostez l’un de vos mondes et repartez-en avec de la nourriture, de l’eau et de l’oxygène en stock.',
   ),
 };

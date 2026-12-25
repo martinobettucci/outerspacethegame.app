@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -12,6 +13,7 @@ import { config } from '../../src/config.js';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
+import { COLONY_SEED_STOCK } from '@atg/shared';
 import { colonizeShip, transferSettlers } from '../../src/services/colonization.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail } from '../../src/services/planets.js';
@@ -98,6 +100,13 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
       `UPDATE planet_stock SET amount_t = 0 WHERE body_id = $1`,
       [bodyId],
     );
+    // The last people to leave take the stock of their next colony.
+    await pool.query(
+      `INSERT INTO planet_stock(body_id,resource,amount_t,as_of)
+         SELECT $1,key,value::float8+1,now() FROM jsonb_each_text($2)
+         ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=EXCLUDED.amount_t`,
+      [bodyId, JSON.stringify(COLONY_SEED_STOCK)],
+    );
     // La comparaison doit partir d'un ledger autoritatif. Un rebase peut
     // créer une ligne à zéro pour la sortie d'une industrie héritée ; le
     // prendre après la photographie donnerait un faux « stock ajouté ».
@@ -128,6 +137,9 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
       settlers: 300,
       manifest: { children: 60, actives: 180, seniors: 60 },
     });
+
+    expect((await pool.query('SELECT founding_supplies FROM ships WHERE id=$1', [ark[0]!.id])).rows[0].founding_supplies)
+      .toEqual(COLONY_SEED_STOCK);
 
     const { rows: extinctRows } = await pool.query(
       `SELECT owner_id, is_starter, account_bound_until, colonized_at,

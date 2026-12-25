@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.40, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -16,6 +17,9 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
+import { nextBerthUpgrade } from '@atg/shared';
+import { berthLabels } from '../i18n/berthLabels';
+import '../components/foundingSupplies.css';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
@@ -93,6 +97,26 @@ import { OperationTimer } from '../components/OperationTimer.tsx';
 import { HelpMark } from '../codex/help';
 import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/InventoryVisuals.tsx';
 import '../styles/scenes.css';
+
+/** Which hulls the port can take next. It stays silent when this world's
+ * tree stops here or when the port is already being raised. */
+export function NextBerths({ planet, open }: {
+  planet: Pick<PlanetDetail, 'buildings' | 'tech'>; open: (id: string) => void;
+}) {
+  const words = berthLabels[usePanelLanguage()];
+  const ports = planet.buildings.filter((b) => b.key === 'spaceport');
+  const port = ports.filter((b) => b.status === 'active').sort((a, b) => b.level - a.level)[0];
+  const next = port && ports.every((b) => b.status === 'active')
+    ? nextBerthUpgrade(port.level, planet.tech.maxLevel.spaceport ?? 3) : null;
+  if (!port || !next) return null;
+  return (
+    <section className="next-berths" aria-label={words.nextBerths}>
+      <strong>{words.nextBerths}</strong>
+      <p>{words.nextUpgrade(next.level, next.size.toUpperCase())}</p>
+      <button type="button" className="ls-button" onClick={() => open(port.id)}>{words.openPort}</button>
+    </section>
+  );
+}
 
 export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'|'fr' }) {
   const legends = colonyLabels[usePanelLanguage(lang)];
@@ -1013,6 +1037,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 ))
             )}
           </section>
+
+          <NextBerths planet={planet} open={setSelectedBuildingId} />
 
           {/* One grant per body. The server supplies stock and cost separately. */}
           <section aria-label={t.planet.programs} style={{ display: 'grid', gap: 4 }}>

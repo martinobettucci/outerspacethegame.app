@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -9,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { SupplyReview, awaitingSupplies, pantryOf, supplyHold, type Pantry } from './FoundingSupplies';
+import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
 import { engineLabels } from '../i18n/engineLabels';
@@ -209,6 +212,23 @@ export function CourseReview({
       clearInterval(id);
     };
   }, [port?.id, ship.fuelType]);
+  // A leg towards one of the captain's own worlds founds nothing.
+  const founders = body?.bodyType === 'planet' && !body.owned ? awaitingSupplies([ship, ...guests]) : [];
+  const homeId = legId ? undefined : ship.dockedBodyId ?? ship.hoverBodyId;
+  const home = founders.length ? bodies.find((b) => b.owned && b.id === homeId) : undefined;
+  const [pantry, setPantry] = useState<{ id: string; stock: Pantry | null }>();
+  useEffect(() => {
+    if (!home) return;
+    let live = true;
+    const read = () => api.planet(home.id)
+      .then((p) => { if (live) setPantry({ id: p.id, stock: pantryOf(p.stock) }); })
+      .catch(() => { if (live) setPantry({ id: home.id, stock: null }); });
+    void read();
+    const timer = setInterval(read, 5000);
+    return () => { live = false; clearInterval(timer); };
+  }, [home?.id]);
+  const larder = home && pantry?.id === home.id ? pantry : undefined;
+  const held = supplyHold(home?.id, pantry, founders.length);
   const leg = flightReading(ship, bodies, me?.timeScale ?? 1, port ? (reservoir ?? 0) : 0, now);
   if (!leg) return null;
   const { departure } = leg;
@@ -249,6 +269,8 @@ export function CourseReview({
                         ? legends.blockedClearance
                         : loading
                           ? legends.blockedDepot
+                          : held
+                            ? berthLabels[lang][held === 'short' ? 'suppliesMissing' : 'suppliesReading']
                           : !unknown && left < -1e-9
                             ? legends.blockedShort +
                               routeValue((-left), lang, 2) +
@@ -473,6 +495,8 @@ export function CourseReview({
           </div>
         ))}
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
+        {founders.length > 0 && <SupplyReview world={home?.name ?? null} stock={larder?.stock ?? null}
+          unknown={!!larder && !larder.stock} expeditions={founders.length} />}
         {low && <p data-alert>{legends.provisionsDoNotCoverThe}</p>}
         {legId && !changedLeg && <p>{legends.turnFromCurrentPosition}</p>}
         {programmeRunning && <p className="course-fix">{legends.launchPausesProgramme}</p>}

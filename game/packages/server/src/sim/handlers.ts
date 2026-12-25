@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -89,7 +90,6 @@ import {
   CLOCK_DAYS,
   clockDeaths,
   canColonizeBody,
-  COLONY_SEED_STOCK,
   FOOD_RESOURCES,
   CRUSADER,
   crusaderDocks,
@@ -107,6 +107,7 @@ import {
   afterGearRemoval, containersUsedTotal,
   hasFullMedicineSupply,
   HULLS,
+  type HullSize,
   illnessDeathsPerDay,
   SHIELD_KINDS,
   illnessDeltaV2,
@@ -130,6 +131,7 @@ import { config } from '../config.js';
 import { enqueue, type EventHandler, type GameEvent } from './events.js';
 import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
+import { finishedHullExit, vaultBerthFree } from '../services/hullExit.js';
 import { populationIndicators } from './population.js';
 import { isStarving } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
@@ -1353,7 +1355,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     annihilated: Boolean(body.config?.annihilated),
   });
   if (!target.ok || !ship.owner_id || ship.owner_id !== event.payload.playerId ||
-      !crew || !validExpedition(ship) ||
+      !crew || !validExpedition(ship) || !ship.founding_supplies ||
       !(await canSettleStarter(client, bodyId, ship.owner_id, nowMs))) {
     // Course perdue (défensif — la réservation transactionnelle l'empêche
     // normalement) : la coque repasse en survol, rien n'est consommé.
@@ -1392,9 +1394,6 @@ export const colonyEstablished: EventHandler = async (client, event) => {
 
   await chronicleColony(client,bodyId,ship.owner_id,nowMs);
   const unload = await convertExpedition(client, body, ship, crew, nowMs);
-  for (const [resource, tons] of Object.entries(body.config?.artificial ? {} : COLONY_SEED_STOCK)) {
-    unload[resource] = (unload[resource] ?? 0) + Number(tons);
-  }
   for (const [resource, tons] of Object.entries(unload)) {
     if (tons <= 0) continue;
     await client.query(
@@ -1421,6 +1420,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
 /**
  * ship_built { planetId, playerId, category, size, name } — fin de chantier
  * naval : le vaisseau naît À QUAI, réservoirs et soute vides (GB §14).
+ * Without a free berth it is delivered to a private place (O2.37).
  * Exactement-une-fois par la transaction du processeur (handler + marquage
  * processed_at commitent ensemble).
  */
@@ -1493,12 +1493,24 @@ export const shipBuilt: EventHandler = async (client, event) => {
     return;
   }
   const planetId = String(p.planetId ?? '');
-  if (!planetId||!await producerExists(client,p,planetId))return;
+  if (!planetId) return;
   const { rows: planet } = await client.query(
-    `SELECT x, y, owner_id FROM bodies WHERE id = $1`,
+    `SELECT x, y, owner_id FROM bodies WHERE id = $1 FOR UPDATE`,
     [planetId],
   );
-  if (!planet[0]) return;
+  if (!planet[0] || !await producerExists(client, p, planetId)) return;
+  // The berth or the private place is chosen now. Without either, the
+  // finished hull stays in the yard and asks again every game hour.
+  const finishedAtMs = Number(p.finishedAtMs ?? event.dueAt.getTime());
+  const exit = planet[0].owner_id
+    ? await finishedHullExit(client, planetId, planet[0].owner_id,
+      { category: String(p.category), size: String(p.size) as HullSize }, { id: String(event.id), finishedAtMs })
+    : { kind: 'field' as const };
+  if (!exit) {
+    await enqueue(client, 'ship_built', new Date(event.dueAt.getTime() + gameHoursMs(1)), { ...p, finishedAtMs });
+    return;
+  }
+  const stowed = exit.kind === 'vault' ? exit : null;
   // W2 : le moteur est FIGÉ au build — le payload le porte (chantier
   // outillé) ; les événements d'avant W2 retombent sur l'étoile NATALE
   // (défaut historique, DG §8.3). Le plein de naissance suit le MOTEUR.
@@ -1632,10 +1644,10 @@ export const shipBuilt: EventHandler = async (client, event) => {
     `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,
                         status, docked_body_id, docked_at, hover_body_id,
                         fuel, cargo, engine_type,
-                        crusader_pop, crusader_stock, crusader_infra, survival, accessories,
+                        crusader_pop, crusader_stock, crusader_infra, warehouse_id, survival, accessories,
                         created_at, fuel_as_of, survival_as_of, hull_as_of)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, '{}', $12,
-             $13, $14, $15, '{"food":0,"water":0,"oxygen":0}', '["metamorphic_hull"]',$16,$16,$16,$16)
+             $13, $14, $15, $17, '{"food":0,"water":0,"oxygen":0}', '["metamorphic_hull"]',$16,$16,$16,$16)
      RETURNING id`,
     [
       // Le vaisseau appartient au PROPRIÉTAIRE ACTUEL du monde (une
@@ -1647,17 +1659,18 @@ export const shipBuilt: EventHandler = async (client, event) => {
       String(p.name),
       planet[0].x,
       planet[0].y,
-      crusader ? 'hovering' : 'docked',
+      crusader ? 'hovering' : stowed ? 'warehoused' : 'docked',
       crusader ? null : planetId,
-      crusader ? null : new Date(event.dueAt),
+      crusader || stowed ? null : new Date(event.dueAt),
       crusader ? planetId : null,
       JSON.stringify({ [fuelType]: birthUnits }),
       fuelType,
       crusaderPop ? JSON.stringify(crusaderPop) : null,
       crusaderStock ? JSON.stringify(crusaderStock) : null,
-      crusader ? JSON.stringify(CRUSADER.infra) : null, event.dueAt,
+      crusader ? JSON.stringify(CRUSADER.infra) : null, event.dueAt, stowed?.warehouseId ?? null,
     ],
   );
+  if (stowed) await stored(client, event.dueAt.getTime(), { vessel: created.id });
   // Bind the daily alarm to the keel just delivered, even when names
   // and timestamps collide during catch-up. Settle the birth fuel now.
   await recomputePlanetRates(client, planetId, event.dueAt.getTime());
@@ -1851,6 +1864,11 @@ async function finishRetrieval(client: pg.PoolClient, event: GameEvent, timeScal
   // A stale order cannot break a seal even if its owner still matches.
   if ((await activeSubjects(client, [ship.id], 'ship')).has('ship:' + ship.id)) return;
   if (await deferPortMovement(client, event, ship)) return;
+  if (bodies[0].owner_id && !await vaultBerthFree(client, String(bodyId), ship)) {
+    await enqueue(client, event.kind, new Date(event.dueAt.getTime() + gameHoursMs(1)),
+      { ...event.payload, waitingForBerth: true });
+    return;
+  }
   const nowMs = event.dueAt.getTime();
   const { rows: docked } = await client.query(
     "UPDATE ships SET status='docked', docked_at=$2 WHERE id=$1 RETURNING *", [shipId, event.dueAt],

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { describe, expect, it } from 'vitest';
 import { spaceportDocks, fitsInDocks, type HullSize } from '@atg/shared';
@@ -38,15 +39,18 @@ describe('home berth is distinct from fuel range', () => {
         for (let s = 0; s < 6; s++)
           for (let m = 0; m < 4; m++)
             for (let l = 0; l < 3; l++) {
+              const docks = spaceportDocks(level);
+              // Medium hulls beyond their docks wait on their deployment berths.
+              const berthed = size === 's' ? Math.min(m, Math.max(0, docks.m + docks.l - l)) : m;
               const group: HullSize[] = [
                 ...Array(s).fill('s'),
-                ...Array(m).fill('m'),
+                ...Array(berthed).fill('m'),
                 ...Array(l).fill('l'),
                 size,
               ];
               expect(
                 dockForecast({ ...craft, hullSize: size }, bay(level, s, m, l), 'arrival')?.state === 'ok',
-              ).toBe(fitsInDocks(group, spaceportDocks(level)));
+              ).toBe(fitsInDocks(group, docks));
             }
   });
 });

@@ -1,4 +1,5 @@
-/** @verifies docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §§5, 10.74 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §14 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §§5, 10.74 */
 /** Every state of a craft against the server's own reading: bare ground, orbit,
  * a full port, a hull without a berth, and the same port under a finger. */
 import { devices, expect, test, type Page } from '@playwright/test';
@@ -57,7 +58,7 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
   await hauler.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(mark).toHaveText('2', { timeout: 20_000 });
 
-  for (const [resource, tons] of [['ore', 900], ['steel_l', 450], ['silicon', 90], ['fuel_cells', 120]] as const)
+  for (const [resource, tons] of [['ore', 900], ['steel_l', 700], ['silicon', 90], ['fuel_cells', 550]] as const)
     expect((await page.request.post('/api/test/grant', { data: { planetId, resource, tons } })).ok()).toBe(true);
   await colony();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
@@ -80,9 +81,11 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
     await openPanel(tilePx(1), /shipyard · L1/);
   }).toPass({ timeout: 60_000 });
   const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
-  for (const name of [`Berth A ${runId}`, `Berth B ${runId}`]) {
-    await yard.getByLabel('Category').selectOption('cargo');
-    await yard.getByLabel('Size').selectOption('s');
+  // The yard refuses a third small hull at a full port. Only a new civil M may
+  // leave it without a berth, for its first departure.
+  for (const [name, category, hull] of [[`Berth A ${runId}`, 'cargo', 's'], [`Berth B ${runId}`, 'civil', 'm']] as const) {
+    await yard.getByLabel('Category').selectOption(category);
+    await yard.getByLabel('Size').selectOption(hull);
     await yard.getByLabel('Ship name').fill(name);
     await yard.getByRole('button', { name: 'Lay the keel' }).click();
     await expect

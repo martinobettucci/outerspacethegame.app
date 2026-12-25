@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9/14 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
@@ -33,8 +34,11 @@ export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=f
   console.info(JSON.stringify({pc,starts:initial.map(p=>[p.name,p.climate,p.size,p.tiles,p.tech.maxLevel.shipyard,p.tech.maxLevel.telescope])}));
   if(pc>225)throw Error('Choose a closer pair or add a fuel stop.');
   await takeTurns(local,captains.map((c,id)=>({host:c,play:async(host:IndustryHost)=>{
+    // A medium hull only leaves the yard into a medium berth, so the captain
+    // who lays it raises the port first.
+    const flagship=id===(defended?1:0);
     const plan=new Settlement(pool,host,id===0||defended?'combat':'flight',end,undefined,
-      survey&&id===1?careers.combat.facilities.map(([key,level,recipe])=>[key,key==='telescope'?3:level,recipe]):undefined);
+      flagship?careers.combat.facilities.map(([key,level,recipe])=>[key,key==='spaceport'?2:survey&&key==='telescope'?3:level,recipe]):undefined);
     await plan.mark('registered');
     await plan.start();
     await plan.finance();

@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 */
 /** @verifies docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @spec docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -13,7 +15,7 @@
  */
 import { expect, type Locator, type Page } from '@playwright/test';
 import { confirmUnlock } from '../proof/confirmUnlock';
-import { GEAR, planetTechAvailability, SeededStream } from '@atg/shared';
+import { BUILDINGS, GEAR, planetTechAvailability, SeededStream, TECH_NODES } from '@atg/shared';
 import { mkdirSync } from 'node:fs';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
@@ -297,6 +299,33 @@ export async function boardHelpers(
   return { tilePx, hand, panel, unlockCard, placeCard, openPanel, hasBuilding, activateTile };
 }
 
+/** A stored hull only comes out into a free berth. Open a small port with
+ * the ordinary orders when this world has none. It takes the last free tile,
+ * so the sites a journey has chosen stay where they are. */
+async function ensurePort(page: Page, planetId: string) {
+  const root = '/api/planets/' + planetId;
+  const world = async () => (await page.request.get(root).then((r) => r.json())) as {
+    climate: string; tiles: number; buildings: { key: string; status: string; tileIndex: number | null }[];
+  };
+  const before = await world();
+  const port = () => world().then((w) => w.buildings.find((b) => b.key === 'spaceport')?.status);
+  if (!before.buildings.some((b) => b.key === 'spaceport')) {
+    const bills = [TECH_NODES.spaceport.unlockCost, BUILDINGS.spaceport.placementCost];
+    for (const [good, tons] of bills.flatMap((bill) => Object.entries(bill))) {
+      const resource = good === 'crystal_any' ? 'crystal_' + before.climate : good;
+      const paid = await page.request.post('/api/test/grant', { data: { planetId, resource, tons } });
+      if (!paid.ok()) throw new Error(`port ${resource}: ${await paid.text()}`);
+    }
+    const unlocked = await page.request.post(root + '/unlock', { data: { node: 'spaceport' } });
+    if (!unlocked.ok()) expect((await unlocked.json()).error).toBe('already_unlocked');
+    const taken = new Set(before.buildings.map((b) => b.tileIndex));
+    const tileIndex = Array.from({ length: before.tiles }, (_, i) => before.tiles - 1 - i).find((i) => !taken.has(i));
+    const built = await page.request.post(root + '/build', { data: { building: 'spaceport', tileIndex, recipe: null } });
+    if (!built.ok()) throw new Error(`port: ${await built.text()}`);
+  }
+  await expect.poll(port, { timeout: 90_000 }).toBe('active');
+}
+
 /**
  * Erratum 2026-07-22 : les rigs sont des ACCESSOIRES du pipeline — pour
  * les parcours AVAL, on grante l'item (§15) puis on l'installe par les
@@ -364,6 +393,7 @@ export async function installRigViaPipeline(
     const boarded=await page.request.post(`/api/ships/${shipId}/crew`,{data:{npcId:npc.id}})
     if(!boarded.ok())throw Error('Refit crew: '+await boarded.text())
   }
+  await ensurePort(page, planetId);
   const ret = await page.request.post(`/api/ships/${shipId}/retrieve`);
   if (!ret.ok()) throw new Error(`retrieve: ${await ret.text()}`);
   await expect

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Vehicle warehouse” and §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §3.3b/§6. */
@@ -12,6 +13,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
+import { spaceportDocks } from '@atg/shared';
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail } from '../../src/services/planets.js';
@@ -239,6 +241,19 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
 });
 
 describe('redéploiement : 1/3/6 h par taille, dock libre exigé, événement', () => {
+  it('a stored hull stays inside until the world has a port', async () => {
+    await expect(retrieveShip(pool, owner, cargo)).rejects.toMatchObject({ code: 'not_available' });
+    expect((await ship(cargo)).status).toBe('warehoused');
+    // The hulls left on the ground by the earlier cases would hold its berths.
+    await pool.query("DELETE FROM ships WHERE docked_body_id = $1 AND status = 'docked' AND hull_category <> 'personal'", [ownerStarter]);
+    // Level 2 has a berth for the medium hull as well.
+    await pool.query(
+      `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
+       VALUES ($1, 'spaceport', 2, 4, 'active', 0)`,
+      [ownerStarter],
+    );
+  });
+
   it('S = 1 h ÷ timeScale ; le double-retrieve est refusé ; l\'événement repose à quai', async () => {
     const before = Date.now();
     // ×3 600 000 : l'heure canon du S devient ~1 ms (événement immédiat).
@@ -284,20 +299,16 @@ describe('redéploiement : 1/3/6 h par taille, dock libre exigé, événement', 
   });
 
   it('sans dock libre au spaceport actif : redéploiement refusé', async () => {
-    // Spaceport L1 (2 docks S) saturé par le hauler redéployé + un 2e S.
-    await pool.query(
-      `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
-       VALUES ($1, 'spaceport', 1, 4, 'active', 0)`,
-      [ownerStarter],
-    );
-    await dockedShip(owner, 'cargo', 's', ownerStarter);
+    // Spaceport saturé par le hauler redéployé et d'autres S, quais M compris.
+    const { s: small, m: medium } = spaceportDocks(2);
+    for (let taken = 1; taken < small + medium; taken++) await dockedShip(owner, 'cargo', 's', ownerStarter);
     const { rows } = await pool.query(
       `SELECT id FROM ships WHERE owner_id = $1 AND hull_size = 's'
          AND status = 'warehoused'`,
       [owner],
     );
     await expect(retrieveShip(pool, owner, rows[0].id)).rejects.toThrow(
-      /Wait for a free dock/,
+      /No free dock for this ship/,
     );
   });
 });

@@ -1308,9 +1308,9 @@ computations (plunder, bonds) but are never enumerated to other players.
    No workshop and no fitting fee: the chain is politics-
    and DNA-free by construction.
 2. Load the **colonizer accessory** + an explicit **C/A/S manifest totalling
-   ≥ 200 settlers** [TUNE] + seed stock (≥ 30 T food, 30 T water, 20 T oxygen). The seed
-   stock is taken from the departure world and lost with the ship. Nothing is
-   created on arrival (BACKLOG O2.37, not served yet). Counts are
+   ≥ 200 settlers** [TUNE] + seed stock (30 T food, 30 T water, 20 T oxygen), taken from the departure world at launch. It is
+   lost with the ship. Nothing is
+   created on arrival (BACKLOG O2.37). Counts are
    bounded by the origin cohorts, but there is no moral/workforce guard;
    departing actives reduce assigned jobs pro rata.
 3. Fly to an **uninhabited planet**; land (colony ships land wild — canon);

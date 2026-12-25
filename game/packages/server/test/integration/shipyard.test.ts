@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Ship hulls”, “Free flight”, and “Hovering”; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §7–§9. */
 /**
  * Intégration : chantier naval (GB §14, DG §381) sur vraie base — gate de
@@ -80,7 +81,7 @@ describe('chantier naval (DG §381)', () => {
   it('L1 : construit un Cargo S — coût payé, événement → vaisseau à quai, vide', async () => {
     await pool.query(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
-       VALUES ($1, 'shipyard', 1, 0, 'active', 0)`,
+       VALUES ($1, 'shipyard', 1, 0, 'active', 0), ($1, 'spaceport', 1, 1, 'active', 0)`,
       [starter],
     );
     const before = Number(

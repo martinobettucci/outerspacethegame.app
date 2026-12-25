@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_GUIDE.md §6 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -119,7 +120,7 @@ export async function activePorts(db: Db, bodyId: string): Promise<Port[]> {
 
 /** Include a reserved ship in the dock ledger as soon as its launch starts.
  * Authorization never relies on the preflight projection cached by a visitor. */
-async function dockingBay(db: Db, bodyId: string, playerId: string) {
+export async function dockingBay(db: Db, bodyId: string, playerId: string) {
   const ports = await activePorts(db, bodyId);
   const { rows } = await db.query(
     `SELECT s.hull_category,s.hull_size,s.owner_id FROM ships s
@@ -140,7 +141,7 @@ async function dockingBay(db: Db, bodyId: string, playerId: string) {
   const admission = (size: HullSize) => canAcceptLanding(ports, docked, {
     size, isOwner: visitor.owner, isAlly: visitor.ally,
   });
-  return { visitor, ports, admission };
+  return { visitor, ports, docked, admission };
 }
 
 export async function portBrief(db: Db, actor: string, bodyId: string): Promise<PortBrief> {
@@ -158,8 +159,14 @@ export async function portBrief(db: Db, actor: string, bodyId: string): Promise<
        AND config->>'visibility' IS DISTINCT FROM 'public'
        AND config @> '{"guestParking":true}'::jsonb LIMIT 1`, [bodyId],
   )).rowCount;
+  let guestPlaces: PortBrief['guestPlaces'] = null;
+  if (guestParking) {
+    const balances = await groundBalances(db, bodyId);
+    const place = (size: HullSize) => !!groundSpace(balances, size, { guestParking: true }).place;
+    guestPlaces = { s: place('s'), m: place('m'), l: place('l') };
+  }
   return {
-    banner: body.banner, charter, guestParking, ally: visitor.ally, excluded: visitor.excluded,
+    banner: body.banner, charter, guestParking, guestPlaces, ally: visitor.ally, excluded: visitor.excluded,
     neutralGround, sanctuary: await isSanctuary(db, bodyId),
     mayInstall: visitor.garrison, combatGrant: visitor.combat,
     policies: detailed ? [...new Set(ports.map((p) => p.mode))] : [],
@@ -201,7 +208,9 @@ export async function checkBerth(
           : notices.portDoesNotGrantLanding);
     }
   }
-  if (occupiesDock(ship.hull_category, ship.hull_size) && (ports.length > 0 || !visitor.owner)) {
+  // A hull may still settle on its owner's bare world. It cannot leave a
+  // vault there, because the exit needs a berth.
+  if (occupiesDock(ship.hull_category, ship.hull_size) && (launching || ports.length > 0 || !visitor.owner)) {
     const size = ship.hull_size as HullSize;
     const { ok, total } = admission(size);
     if (!ok) {

@@ -1,9 +1,12 @@
 /** @spec docs/BACKLOG.md §O3.6 | docs/EXCHANGE.md §7 | docs/COMBAT.md §1 | docs/GAME_BOOK.md §19/§23 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 */
+/** The expedition that settles the world again carries its founding supplies. */
 /** @verifies docs/BACKLOG.md §O3.6 | docs/EXCHANGE.md §7 | docs/COMBAT.md §1 | docs/GAME_BOOK.md §19/§23 */
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { COLONY_SEED_STOCK } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { colonizeShip } from '../../src/services/colonization.js';
@@ -81,10 +84,10 @@ async function expectBothRefused(place: Site) {
 async function ark(s: CombatSite, owner: string, world: string) {
   const row = await s.row(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,settlers,settlers_actives,
-        item_cargo,item_cargo_ids,survival,fuel)
+        item_cargo,item_cargo_ids,survival,fuel,founding_supplies)
        SELECT $1,'civil','l','Return',x,y,'hovering',id,237,237,'["colonizer"]',$3,
-        '{"food":20,"water":20,"oxygen":20}','{"cold":20}' FROM bodies WHERE id=$2 RETURNING id`,
-    [owner, world, JSON.stringify([randomUUID()])],
+        '{"food":20,"water":20,"oxygen":20}','{"cold":20}',$4 FROM bodies WHERE id=$2 RETURNING id`,
+    [owner, world, JSON.stringify([randomUUID()]), COLONY_SEED_STOCK],
   );
   await staffTestHull(pool, row!.id);
   return row!.id as string;

@@ -1,0 +1,72 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
+import { foundingSupplies, SURVIVAL_FOOD } from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { requireWorldService } from '../custody/worldAccess.js';
+import { notices } from '../messages/catalogue.js';
+import { evalLazy } from '../sim/lazy.js';
+import { CommandError } from './planets.js';
+import { validExpedition } from './settlement.js';
+
+type Row = pg.QueryResultRow;
+const SOURCES = [...SURVIVAL_FOOD, 'water', 'oxygen'] as string[];
+
+/** Expeditions about to leave without the supplies of their future world. */
+export function unsupplied(ships: readonly Row[]) {
+  return ships.filter((ship) => !ship.founding_supplies && validExpedition(ship));
+}
+
+/** Take the supplies of every expedition of this departure from the world
+ * it leaves. The caller holds the world and the hulls. A check reads the
+ * same stock without taking anything. People who abandon a world never
+ * stay behind for a missing ton: they board without the supplies. */
+export async function loadFoundingSupplies(
+  client: pg.PoolClient, bodyId: string, ships: readonly Row[], nowMs: number,
+  mode: 'take' | 'check' | 'ifStocked' = 'take',
+) {
+  const leaving = unsupplied(ships);
+  if (!leaving.length) return;
+  await requireWorldService(client, bodyId, 'hostSupply', true);
+  const { rows } = await client.query(
+    `SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock
+       WHERE body_id=$1 AND resource=ANY($2::text[]) ORDER BY resource FOR UPDATE`, [bodyId, SOURCES],
+  );
+  const stock = Object.fromEntries(rows.map((row) => [row.resource, evalLazy(
+    { amount: row.amount_t, ratePerDay: row.rate_t_per_day, asOfMs: new Date(row.as_of).getTime() },
+    nowMs, config.TIME_SCALE, { min: 0 },
+  )]));
+  const { lines, draw } = foundingSupplies(stock, leaving.length);
+  if (!draw) {
+    if (mode === 'ifStocked') return;
+    const short = (key: 'food' | 'water' | 'oxygen') =>
+      Math.ceil(lines.find((line) => line.key === key)!.missing * 10) / 10;
+    throw new CommandError('insufficient_resources',
+      notices.foundingSuppliesShort(short('food'), short('water'), short('oxygen')));
+  }
+  if (mode === 'check') return;
+  for (const [resource, tons] of Object.entries(draw)) {
+    await client.query(
+      `UPDATE planet_stock SET amount_t=$3,as_of=to_timestamp($4/1000.0) WHERE body_id=$1 AND resource=$2`,
+      [bodyId, resource, stock[resource]! - tons, nowMs],
+    );
+  }
+  const left: Record<string, number> = { ...stock };
+  for (const ship of leaving) {
+    const { draw: share } = foundingSupplies(left);
+    for (const [resource, tons] of Object.entries(share!)) left[resource]! -= tons;
+    ship.founding_supplies = share;
+    await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, share]);
+  }
+}
+
+/** The last settler ashore brings the supplies back to the stock. Call it
+ * while the settlers are still aboard, with fresh stock clocks. */
+export async function unloadFoundingSupplies(client: pg.PoolClient, bodyId: string, ship: Row, nowMs: number) {
+  for (const [resource, tons] of Object.entries((ship.founding_supplies ?? {}) as Record<string, number>)) {
+    await client.query(
+      `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,$3,to_timestamp($4/1000.0))
+         ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=planet_stock.amount_t+$3`,
+      [bodyId, resource, tons, nowMs],
+    );
+  }
+}

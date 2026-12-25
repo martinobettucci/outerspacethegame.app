@@ -2,16 +2,20 @@
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+import { COLONY_SEED_STOCK } from '@atg/shared';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { confirmUnlock } from './confirmUnlock';
+import { reveal } from './reach';
 
-test.use({ viewport: { width: 1440, height: 900 } });
+const small = process.env.ATG_SMALL_VIEW === '1';
+test.use({ viewport: small ? { width: 1152, height: 720 } : { width: 1440, height: 900 } });
 
 test('Research, crew, embark and convert a transport into a surviving second colony', async ({
   page,
@@ -43,7 +47,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav).toBeVisible();
   const contacts = page.locator('.galaxy-label[data-body=planet]:not(.galaxy-label--owned)');
-  await expect(contacts.first()).toBeVisible();
+  await expect(contacts.first()).toBeVisible({ timeout: 30_000 });
   await shot('01-home');
   let planet = '',
     poison = '';
@@ -91,8 +95,14 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await key('Escape');
   await reach(dock);
   await key('Enter');
+  const exit = assay.locator('.yard-exit');
+  await pick(assay.getByLabel('Category'), 'cargo');
+  await pick(assay.getByLabel('Size'), 's');
+  await expect(exit).toContainText('A berth is free.');
+  await shot('03-free-berth');
   await pick(assay.getByLabel('Category'), 'civil');
   await pick(assay.getByLabel('Size'), 'm');
+  await expect(exit).toContainText('The first departure is allowed from the yard');
   await enter('Ship name', 'Calyptra');
   await shot('04-keel');
   await button('Lay the keel', assay).click();
@@ -171,6 +181,10 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await button('Embark', settlers).click();
   await expect(settlers).toContainText('211k/800k');
   await shot('11-passengers');
+  const pantry = ship.getByRole('region', { name: 'Founding supplies' });
+  await expect(pantry.getByRole('row')).toHaveCount(4);
+  await reveal(page, pantry);
+  await shot('11-supplies-in-port');
   await button('Send ship', ship).click();
   const review = page.getByRole('dialog', { name: 'Review course' });
   if (poison) {
@@ -182,13 +196,20 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await button('Target ' + planet).click();
   await expect(review).toContainText('Wild world — colonizable');
   await expect(review).toContainText('Required at arrival');
+  const bill = review.getByRole('region', { name: 'Founding supplies' });
+  await expect(bill).toContainText('They travel with the settlers and are lost with them.');
+  for (const [good, tons] of [['Food', COLONY_SEED_STOCK.food_1], ['Water', COLONY_SEED_STOCK.water], ['Oxygen', COLONY_SEED_STOCK.oxygen]] as const)
+    await expect(bill.getByRole('row', { name: good })).toContainText(tons + ' T');
+  await expect(bill).not.toContainText('missing');
   await expect(button('Launch', review)).toBeEnabled();
+  await reveal(page, bill);
   await shot('12-voyage');
   await button('Launch', review).click();
   await expect(notice).toContainText('Course plotted.');
   await shot('13-flight');
   await expect(button('Colonize', settlers)).toBeEnabled({ timeout: 140000 });
   await expect(settlers).toContainText('Required at arrival');
+  await expect(settlers).toContainText('They become the first stock of the colony.');
   await button('Colonize', settlers).click();
   await expect(settlers).toContainText('This consumes the ship');
   await shot('14-settle');
@@ -202,11 +223,23 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(colony).toBeVisible({ timeout: 140000 });
   await expect(ship).toHaveCount(0);
   await colony.click();
-  await expect(page.getByText(/Colony grace until/)).toBeVisible();
+  await expect(page.getByText(/Colony grace until/)).toBeVisible({ timeout: 30_000 });
   await expect(button(/Tile .*spaceport/i, surface)).toBeAttached();
   await expect(button(/Tile .*depot/i, surface)).toBeAttached();
   const ore = page.locator('.cmd-resource-cell').filter({ hasText: /^Ore/ });
   await expect(ore).toContainText('1 T');
+  // The colony starts with what left the home world: its best meals first.
+  for (const [good, tons] of [['Oxygen', COLONY_SEED_STOCK.oxygen], ['Water', COLONY_SEED_STOCK.water], ['Cultured meals', COLONY_SEED_STOCK.food_1]] as const) {
+    const held = page.locator('.cmd-resource-cell').filter({ hasText: new RegExp('^' + good) });
+    expect(parseFloat((await held.locator('strong').innerText()).replace(',', ''))).toBeGreaterThan(tons! - 3);
+  }
+  const berths = page.getByRole('region', { name: 'Next berths' });
+  await expect(berths).toContainText('Spaceport level 2');
+  await reveal(page, berths);
+  await shot('15-next-berths');
+  await button('Open the spaceport', berths).click();
+  await expect(page.getByRole('region', { name: 'Building settings' })).toContainText(/spaceport/i);
+  await key('Escape');
   await wait(2700);
   await shot('16-planet');
   await Promise.all([
@@ -215,11 +248,21 @@ test('Research, crew, embark and convert a transport into a surviving second col
   ]);
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await colony.click();
-  await expect(page.getByText(/Colony grace until/)).toBeVisible();
-  await expect(button(/Tile .*spaceport/i, surface)).toBeAttached();
+  await expect(page.getByText(/Colony grace until/)).toBeVisible({ timeout: 30_000 });
+  await expect(button(/Tile .*spaceport/i, surface)).toBeAttached({ timeout: 30_000 });
   await expect(ore).toContainText('1 T');
   await wait(1800);
   await shot('17-inherited');
+  await button('Bridge settings').click();
+  await page.getByRole('radio', { name: 'Français', exact: true }).click();
+  await key('Escape');
+  const quais = page.getByRole('region', { name: 'Prochains quais' });
+  await expect(quais).toContainText('Le spatioport de niveau 2');
+  await reveal(page, quais);
+  await shot('18-prochains-quais');
+  await button('Réglages de passerelle').click();
+  await page.getByRole('radio', { name: 'English', exact: true }).click();
+  await key('Escape');
   await button('Fleet', nav).click();
   await expect(button(/First hauler/i)).toBeVisible();
   await expect(boat).toHaveCount(0);

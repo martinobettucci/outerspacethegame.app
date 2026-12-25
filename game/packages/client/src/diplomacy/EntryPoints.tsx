@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
+import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { useEffect, useRef, useState } from 'react';
@@ -79,7 +81,8 @@ export function ShipHail({ shipId }: { shipId: string }) {
 }
 
 export function DiplomacyCard({ bodyId }: { bodyId: string }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang], words = berthLabels[lang];
   const { data, error, retry } = useFeed<PortBrief>('/diplomacy/brief/' + bodyId, 12_000);
   const { setView } = useAppState();
   if (error) return (
@@ -90,6 +93,8 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
   );
   if (!data) return <div className="dip-card" aria-busy>{legends.checkingLandingRights}</div>;
   const free = data.free;
+  const parked = data.guestPlaces;
+  const places = parked && (['s', 'm', 'l'] as const).filter((size) => parked[size]).join(' · ').toUpperCase();
   const sizes = free && (['s', 'm', 'l'] as const).filter((size) => free[size]);
   return (
     <section className="dip-card" aria-label={legends.localDiplomacy}>
@@ -110,7 +115,8 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
             <dt>{legends.freeBerthSizes}</dt>
             <dd>{sizes?.length ? sizes.join(' · ').toUpperCase() : legends.none}</dd>
           </div>
-          {data.guestParking && <div><dt>{legends.guestParking}</dt><dd>{legends.offered}</dd></div>}
+          {data.guestPlaces && <div><dt>{legends.guestParking}</dt><dd>{places
+            ? words.alliedSizes(places) : words.noPlace}</dd></div>}
           {data.mayInstall && <div><dt>{legends.alliedGarrison}</dt><dd>{legends.permitted}</dd></div>}
           {data.combatGrant && <div><dt>{legends.combatClearance}</dt><dd>{legends.granted}</dd></div>}
         </dl>

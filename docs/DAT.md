@@ -1740,3 +1740,17 @@ without a password. `127.0.0.1` keeps it on the machine. The page has no control
 over a mission. The text given to an agent and its answer are never sent to it.
 Linux only, because of `/proc`.
 Proof: `node --test tests/dashboard/test-dashboard.mjs`.
+
+## 14.88 — Berths and founding supplies
+
+`services/hullExit.ts` answers where a finished hull goes. The caller holds the world lock. `berthlessExit` in `@atg/shared` names the hulls that need no berth: a carrier (orbit), a small combat hull (field) and a civil M (deployment berth until its first departure). Every other hull takes a free berth, then a free private place. `requireYardExit` counts the hulls already ordered from this world and refuses with `not_available` before any payment. `ship_built` asks again at delivery. Without an exit the event is queued again every game hour with `finishedAtMs`, and the earliest finished hull goes first. Losing or demolishing the yard does not lose a finished hull that waits. `PlanetDetail.yardExits` gives the same reading per size to the yard screen. It is one answer for the next hull, not a reservation: another ship can still land on the berth, and the finished hull then waits.
+
+A stored hull is retrieved into a real berth. `ship_retrieved` waits in the same way when the port closed during the preparation, and the fleet view returns `waitingForBerth`. The owner’s medium hulls beyond the medium and large berths of a port stand on deployment berths and take no place from a smaller hull. `mediumBerths` in `@atg/shared` gives this limit to `canAcceptLanding` and to the course forecast.
+
+`services/foundingSupplies.ts` loads and returns the supplies. A departure is a founding expedition when the hull is a civil M or L with a colonizer and at least `COLONY_MIN_SETTLERS` settlers, leaves a world of its owner and goes to a world that its owner does not hold. `dispatchFlight` debits `COLONY_SEED_STOCK` in the transaction of the order. Meals of any grade count, the simplest first. A missing ton refuses the whole order. A fleet order adds the needs of all its expeditions against one stock, and its review carries `foundingSupplies`. A course change in flight loads nothing. `ships.founding_supplies` holds the exact draw. The last settler ashore on an owned world puts it back in stock. Any other loss of the settlers clears it. `colonizeShip` and the end of the settlement refuse a hull without supplies, and `settlement.ts` turns them into the first stock.
+
+When the last residents leave a world, their ship takes the supplies if the stock is sufficient. Boarding is never refused for a missing ton. The review of the abandonment therefore says first what the settlers take, what is missing, or that a colonizer or settlers are missing (`LastSupplies`).
+
+Settlers never cross a gate (FLIGHT), so a gate crossing loads nothing.
+
+The guest side of a vault reads `PortBrief.guestPlaces`: null without the parking permission, otherwise one boolean per size over the active warehouses open to guests. It does not reveal rooms, counts or closed warehouses. `POST /ships/:id/warehouse` applies the same rule under lock.

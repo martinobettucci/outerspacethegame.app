@@ -30,29 +30,28 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O2.37 and O3.5: mission still running, to read and integrate as they return.
-2. O1.52.
-3. O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-4. O1.62, raw item keys on French screens: found while proving O1.56, not started.
-5. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
-6. O1.66, every window still in the former interface moves to the bridge look: owner feedback, inventory done, 10 batches left, the planet inspector first.
-7. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
-8. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
-9. O2.42, O2.43 and O3.7, three owner decisions that the game applies only in part: found by O6.47, not started.
-10. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-11. O2.44 and O2.45, the final gear table and the accessories set aside: found by O6.47, not started.
-12. O4.22, one battlefield per range: found by O6.47, not started.
-13. O6.49, a second planet inside its window, after O2.37: found by O6.47, not started.
-14. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
-15. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
-16. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
-17. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
-18. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-19. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
-20. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
-21. O1.72, a settlement dome on every inhabited world, a ruined one on an abandoned world: owner decision, display only, specified, not started.
-22. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
-23. Full campaign on the synchronised tree, then statuses and report.
+1. O1.52.
+2. O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+3. O1.62, raw item keys on French screens: found while proving O1.56, not started.
+4. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
+5. O1.66, every window still in the former interface moves to the bridge look: owner feedback, inventory done, 10 batches left, the planet inspector first.
+6. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
+7. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
+8. O2.42, O2.43 and O3.7, three owner decisions that the game applies only in part: found by O6.47, not started.
+9. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
+10. O2.44 and O2.45, the final gear table and the accessories set aside: found by O6.47, not started.
+11. O4.22, one battlefield per range: found by O6.47, not started.
+12. O6.49, a second planet inside its window: found by O6.47, not started.
+13. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
+14. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
+15. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
+16. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
+17. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
+18. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
+19. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
+20. O1.72, a settlement dome on every inhabited world, a ruined one on an abandoned world: owner decision, display only, specified, not started.
+21. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
+22. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -325,10 +324,10 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O2.49 · Each star has its own secret threshold. DESIGN_GUIDE §2.1, GAME_BOOK §22. Owner decision, 2026-12-25. With 5 % for all, a captain who adds up what was harvested knows the initial stock at the first flare, then the exact end. Draw 1 to 20 % per star behind the secret of the luck draw, at creation and once for the existing stars. An existing star that already flares keeps flaring. A telescope says "unstable", without a figure. Direct request tests: neither the threshold nor a stock leaves the server. Measure the time left: 1 % of the smallest star is 25,000 u, 208 days for one harvester and two days for a hundred. Measure also the wear of a star that flares for a long time. Migration, unit and database tests, Codex, played proof.
 
 <a id="O2-37"></a>
-- [ ] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5. Decided: a hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull waits in a private place or the order is refused before payment. The exceptions of GAME_BOOK §14 and the first departure of an M colony ship stay. Decided: the 30 T of food, 30 T of water and 20 T of oxygen of a founding are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival, because GAME_BOOK §19 says that the seed stock is loaded. Rejected: a free gift on arrival, which makes goods from nothing. The review shows the debit and what is missing. The new colony names the next berth upgrade when it is available. Measure the time to the second colony before and after.
+- [~] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5, DAT §14.88, DESIGN_SYSTEM_APP §14.104, MANUAL_PLAN §10.87, SCHEMA §108. A hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull goes to a private place, or the order is refused before payment. A carrier, a small combat hull and the first departure of a civil M keep their exceptions. The 30 T of food, 30 T of water and 20 T of oxygen are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival. The course review shows the debit and what is missing. A colony names its next berth upgrade. Proofs: `founding.test.ts`, `yardExits.test.ts`, `foundingSupplies.test.ts`, `berths-supplies.spec.ts`, played `voyage.play.ts` and `evacuation.play.ts`. Time to the second colony in BALANCE_LOG Round 33. Remaining: the full browser campaign, and the pace of the opening, in O6.49.
 
 <a id="O3-5"></a>
-- [ ] O3.5 · Allied vaults follow the opt-in of each warehouse. DIPLOMACY §4, DESIGN_GUIDE §6, VEHICLE_FREIGHT. A guest can store a hull that is docked at an allied world with an active opted-in warehouse and a free private place of its size. Today the control exists only on an owned world. Ground freight must read the opt-in of the chosen room: a guest with parking only can still be given a closed room.
+- [~] O3.5 · Allied vaults follow the opt-in of each warehouse. DIPLOMACY §4, DESIGN_GUIDE §6, VEHICLE_FREIGHT. A guest docked at an allied world stores its hull from the ship panel when an active warehouse open to guests has a free private place of its size. The world card lists the sizes that still have a place. Ground freight already read the opt-in of the chosen room since b5900b9. Proofs: `alliedVaults.test.ts`, `AlliedVault.test.tsx`, `berths-supplies.spec.ts`, played `alliedVault.play.ts`. Remaining: the full browser campaign.
 
 <a id="O6-48"></a>
 - [~] O6.48 · A register of background missions. Owner request, 2026-12-25, after an out-of-memory stop. `docs/MISSIONS.md` is written, committed and pushed before each launch or resumption, and names the run, its script, its folder and its units. A finished mission leaves the register. In use; closed after the first full recovery made from it.
@@ -367,7 +366,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O6.50 · Documents that state only what holds. Owner request, 2026-12-25. Rewrite every document so that it says the rule in force, once, in the present. Remove what is superseded, the reminders of what a rule replaces, the notes about how a sentence changed and the finished delivery notes. Git and the journal keep the history. Keep every chapter number that the code or another document cites, every value and every rule in force. The journal, the changelog and the balance log are chronicles and keep their entries. The method files change only on instruction. A script proves that each cited chapter still exists, and a second reader compares before and after to prove that no rule in force was lost. Delivered on 2026-12-25: 32 documents, about 800 lines fewer. Two second readers, their findings restored. Links and cited chapters checked by script.
 
 <a id="O6-49"></a>
-- [ ] O6.49 · A second planet inside its window. DESIGN_GUIDE §19, BALANCE_LOG rounds 12, 30 and 31. Target 30 to 45 days, measured 51.97 to 61.87 days, and three to seven careers out of twelve never leave. O6.40 measured it and changed nothing. The hardware alone takes about 48 days. After O2.37, change one cost at a time before the launch, the yard first, then the Civil M. Same twelve openings, refusals counted. If no change keeps the rest of the economy, rewrite the target with its reason.
+- [ ] O6.49 · A second planet inside its window. DESIGN_GUIDE §19, BALANCE_LOG rounds 12, 30, 31 and 33. Target 30 to 45 days, measured 51.97 to 61.87 days, and three to seven careers out of twelve never leave. O6.40 measured it and changed nothing. O2.37 then took the founding supplies from the home world: 81.75 to 89.69 days on average in three scripted sequences, against 54.37 to 56.81 before (BALANCE_LOG Round 33, measured before O2.29 and O2.30, so measure again first). The hardware alone takes about 48 days. Change one cost at a time before the launch: the founding load, the yard, then the Civil M. Say before a launch when it leaves too little to the home world: two scripted careers without margin lost it within 5 game days. Same twelve openings, refusals counted. If no change keeps the rest of the economy, rewrite the target with its reason.
 
 <a id="O6-46"></a>
 - [~] O6.46 · Play the development game from a phone on the local network. DAT §14.69, README. `ATG_LAN=1 ./runDev` opens the client to the network and prints its address. Order identifiers no longer need a secure page. A phone shows the desktop layout scaled to its screen, DESIGN_SYSTEM_APP §7. Checked by touch at the network address, portrait and landscape, on the login, chart, colony and market. The other stations still need the owner's feedback.

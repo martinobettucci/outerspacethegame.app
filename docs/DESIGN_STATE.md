@@ -38,8 +38,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Hidden frontier | Each new player creates distant rich worlds, richer away from the inhabited centre | 2026-07-21 | [DESIGN_GUIDE §2.2b](DESIGN_GUIDE.md#22b-pocket-luck--far-bonus-worlds-owner-directive-2026-07-20) | served | – |
 | Renewal | No region returns and no deposit refills. New players extend the frontier | 2026-12-24 | [GAME_BOOK §27](GAME_BOOK.md#27-open-questions--unspecified-mechanics) | served | – |
 | Colony programme | The port makes the colonizer. The first is free once per world, the next cost basic goods | 2026-07-24 | [GAME_BOOK §19.3](GAME_BOOK.md#193-the-colony-program--the-anti-soft-lock-reform-canon-owner-decision-2026-07-24) | served | – |
-| Supplies of a founding | Taken from the departure world, nothing created on arrival | 2026-12-25 | [DESIGN_GUIDE §12](DESIGN_GUIDE.md#12-colonization--planet-trading) | specified | O2.37 |
-| Second planet | Target of 30 to 45 days. Measured above 51 days | 2026-07-12 | [DESIGN_GUIDE §19](DESIGN_GUIDE.md#19-balance-targets) | target missed | O6.49 |
+| Supplies of a founding | Taken from the departure world, nothing created on arrival | 2026-12-25 | [DESIGN_GUIDE §12](DESIGN_GUIDE.md#12-colonization--planet-trading) | served, campaign open | O2.37 |
+| Second planet | Target of 30 to 45 days. Measured above 51 days, 81 to 89 in scripted play since O2.37 | 2026-07-12 | [DESIGN_GUIDE §19](DESIGN_GUIDE.md#19-balance-targets) | target missed | O6.49 |
 | Grace of a new world | 14 days without conquest nor loss through unemployment | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 
 ## Population and government
@@ -85,8 +85,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Building and installing | Made where allowed, installed anywhere | 2026-07-12 | [GAME_BOOK §9](GAME_BOOK.md#9-buildings-autonomous-policy-agents) | served | – |
 | Partial machining | With a factory of level 3, paid in twenty steps | 2026-07-21 | [MASTER_PLAN W7](MASTER_PLAN.md) | served | – |
 | Warehouses | Separate room by size, no upkeep, factories wait when full | 2026-07-12 | [DESIGN_GUIDE §6](DESIGN_GUIDE.md#6-buildings--industry) | served | – |
-| Allies in a warehouse | Chosen per planet and per warehouse | 2026-07-12 | [DIPLOMACY §4](DIPLOMACY.md#4-gates-landing-and-allied-facilities) | partly served | O3.5 |
-| Berths for new hulls | A hull appears only in a free berth | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O2.37 |
+| Allies in a warehouse | Chosen per planet and per warehouse | 2026-07-12 | [DIPLOMACY §4](DIPLOMACY.md#4-gates-landing-and-allied-facilities) | served, campaign open | O3.5 |
+| Berths for new hulls | A hull appears only in a free berth | 2026-12-25 | [DAT §14.88](DAT.md#1488--berths-and-founding-supplies) | served, campaign open | O2.37 |
 | Inside the buildings | Port, warehouse and every building can be visited | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.58, O1.59 |
 | Civil works | One grade of improvement per world, funded in parts | 2026-12-23 | [CIVIL_ENGINEERING §2](CIVIL_ENGINEERING.md#2-one-grade-of-improvement) | served | – |
 | Artificial worlds | An owned world built anywhere in space, that moves slowly and carries its gate | 2026-07-11 | [GAME_BOOK §25](GAME_BOOK.md#25-content-catalogue-buildings-districts-ground-units--v0) | partly served, only near the parent world | O5.21 |

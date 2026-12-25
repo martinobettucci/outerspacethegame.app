@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ConsentKey } from '../engineering/Gauges';
 import { Instrument } from '../engineering/OrbitalInstruments';
@@ -18,6 +20,7 @@ export function LastDeparture({
   busy,
   cancel,
   confirm,
+  supplies,
 }: {
   name: string;
   crew: Pyramid;
@@ -25,6 +28,7 @@ export function LastDeparture({
   busy: boolean;
   cancel: () => void;
   confirm: () => void;
+  supplies?: ReactNode;
 }) {
   const lang = usePanelLanguage();
   const legends = colonyLabels[lang];
@@ -61,6 +65,7 @@ export function LastDeparture({
           {!valid && (
             <span role="alert">{legends.thePassengerListChangedCheck}</span>
           )}
+          {supplies}
         </div>
         <footer>
           <button className="project-btn" type="button" disabled={busy} onClick={cancel}>

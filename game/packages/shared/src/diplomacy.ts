@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4.1/§5.1/§6/§8/§15 | docs/MANUAL_PLAN.md §5. */
@@ -258,6 +259,8 @@ export interface PortBrief {
   policies: LandingMode[];
   free: Record<HullSize, boolean> | null;
   guestParking: boolean;
+  /** Sizes with a free place in a room open to guests. Null without parking. */
+  guestPlaces: Record<HullSize, boolean> | null;
   mayInstall: boolean;
   combatGrant: boolean;
 }

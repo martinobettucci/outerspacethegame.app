@@ -794,3 +794,9 @@ and the two new functions.
 ### 113 — Refusal details
 
 O1.51, DAT §14.76. `113_refusal_details.sql` adds `ship_programmes.blocked_detail`, null or an object with a string `key`, only while `blocked` is set. It holds the name and arguments of the refusal that suspended the programme. `blocked` keeps the English sentence. Rows suspended before the migration keep null and their English sentence until they resume. Rollback: drop the column before restarting the previous code, which would otherwise clear `blocked` alone and break the check.
+
+### 108 — Founding supplies aboard
+
+`ships.founding_supplies` is null or a JSON object of tons per resource, taken from the world the expedition left. The check requires settlers aboard. The trigger `founding_supplies_owner` clears the column when the last settler leaves the hull, whatever the reason. The supplies use no container and no command sells or eats them.
+
+The migration gives the former stock once to expeditions already away from their owner's worlds, because they left under the former rule. An expedition still at home, or bound for a world of its owner, pays at its next departure. Rollback drops the trigger, its function and the column. Supplies aboard at that time are lost.

@@ -1,7 +1,9 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 import {manifest} from '../messages/catalogue.js';
+import { unloadFoundingSupplies } from './foundingSupplies.js';
 import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
@@ -103,6 +105,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
           manifest.air(Math.ceil(day * 10000) / 10),
         );
     }
+    for (const ship of ships) await unloadFoundingSupplies(c, bodyId, ship, now);
     await c.query(
       `UPDATE ships SET settlers=0,settlers_children=0,settlers_actives=0,
      settlers_seniors=0,settlers_origin_body_id=NULL WHERE id=ANY($1::uuid[])`,

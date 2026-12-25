@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -370,6 +371,8 @@ describe('physical mobile custody', () => {
 
   it('recognizes both new and old mixed-case retrieval orders', async () => {
     const { p, add, start, get, clock } = await inventory();
+    // A stored hull only leaves into a free berth.
+    await row("INSERT INTO buildings(body_id,key,level,tile_index,status,workforce) VALUES($1,'spaceport',1,2,'active',0)", p.home);
     const hull = await add('ship'),
       id = hull.subjectId;
     await setFleePolicy(pool, p.id, id, false);

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -55,6 +56,7 @@ import {
   FUEL_TRANSFER_RADIUS_PC,
   MIN_CREW,
   COLONY_MIN_SETTLERS,
+  foundingSupplies,
   SETTLER_TRIP_RISK_BASE,
   COLONY_ESTABLISH_HOURS,
   COLONY_GRACE_DAYS,
@@ -137,6 +139,7 @@ export const CODEX_FACTS = {
     tankerDistance: FUEL_TRANSFER_RADIUS_PC,
     flow: PROBE.transferUPerHour,
     minSettlers: COLONY_MIN_SETTLERS,
+    founding: Object.fromEntries(foundingSupplies({}).lines.map(({ key, tons }) => [key, tons])) as Record<'food' | 'water' | 'oxygen', number>,
     crossingRisk: SETTLER_TRIP_RISK_BASE,
     settleHours: COLONY_ESTABLISH_HOURS,
     grace: COLONY_GRACE_DAYS,

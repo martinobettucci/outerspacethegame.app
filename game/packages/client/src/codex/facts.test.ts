@@ -1,6 +1,7 @@
 /** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
@@ -42,6 +43,7 @@ import {
   FUEL_TRANSFER_RADIUS_PC,
   MIN_CREW,
   COLONY_MIN_SETTLERS,
+  COLONY_SEED_STOCK,
   SETTLER_TRIP_RISK_BASE,
   CLAIM_HOURS, CLAIM_RADIUS_PC, JUNK_CELL_PC, JUNK_SCOOP_T, JUNK_SCOOP_COOLDOWN_HOURS,
   COLONY_ESTABLISH_HOURS,
@@ -109,6 +111,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
       tankerDistance: FUEL_TRANSFER_RADIUS_PC,
       flow: PROBE.transferUPerHour,
       minSettlers: COLONY_MIN_SETTLERS,
+      founding: { food: COLONY_SEED_STOCK.food_1, water: COLONY_SEED_STOCK.water, oxygen: COLONY_SEED_STOCK.oxygen },
       crossingRisk: SETTLER_TRIP_RISK_BASE,
       settleHours: COLONY_ESTABLISH_HOURS,
       grace: COLONY_GRACE_DAYS,

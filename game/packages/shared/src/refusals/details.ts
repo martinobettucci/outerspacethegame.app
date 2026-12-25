@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { peopleUnit } from '../people.js';
 import { pair, decimal, label, moment, equipmentLevel, ofResource, type Argument, type Description } from './facts.js';
@@ -14,6 +15,11 @@ export const details = {
     pair(
       `A colony needs at least ${peopleUnit(String(minimum))} settlers. You have ${peopleUnit(String(aboard))} aboard.`,
       `Une colonie exige au moins ${peopleUnit(decimal(minimum))} colons. Vous en transportez ${peopleUnit(decimal(aboard))}.`,
+    ),
+  foundingSuppliesShort: (food: Argument, water: Argument, oxygen: Argument) =>
+    pair(
+      `Founding supplies incomplete. Still missing: ${food} T of food, ${water} T of water, ${oxygen} T of oxygen. Store them on this world, then launch.`,
+      `Provisions de fondation incomplètes. Il manque ${decimal(food)} T de nourriture, ${decimal(water)} T d’eau et ${decimal(oxygen)} T d’oxygène. Stockez-les sur ce monde, puis partez.`,
     ),
   combatCrewMissing: (shipName: Argument) =>
     pair(

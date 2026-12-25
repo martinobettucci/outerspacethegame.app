@@ -753,9 +753,12 @@ thousands: 1k stands for one thousand inhabitants. Every head count rendered by
 the Codex, live figures included, goes through the shared formatter. The oxygen
 and medicine rates read "per 1,000k inhabitants"; their values are unchanged.
 Nothing else is revealed.
-
 ## 10.86 — Workshop in an exposed port
 
 Buildings chapter, note of the workshop, in both languages. Where the port
 itself wears hulls, the workshop holds a full hull at full and bills only the
 steel of that wear. Give no figure and do not name what causes the wear.
+
+## 10.87 — Yard exits and founding supplies
+
+Construction explains Leaving the yard once the shipyard is available. Ships and expeditions explain what the settlers take, when it is taken, where to read what is missing and how it comes back. The three amounts are read from `foundingSupplies` in `@atg/shared`. Diplomacy explains Store at this ally and Guest parking. None of these texts names a world, a kind of world or a technology the reader has not met.

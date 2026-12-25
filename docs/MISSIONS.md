@@ -15,7 +15,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relecture `vaults-founding` (O2.37, O3.5) | livré, intégré dans la pile, campagne en cours |
 | `claude -p`, Opus | `.tmp/claude/french-names-u/RESUME.md` | `french-names` (O1.52, O1.62) | livré 25/12 19:51, intégré dans la pile, campagne en cours |
 | `claude -p`, Opus | `.tmp/claude/ship-tabs-u/RESUME.md` | `ship-tabs` (O1.63) | livré 19:15, à relire et à intégrer |
 | `claude -p`, Opus | `.tmp/claude/settlement-dome-u/MISSION.md` | `settlement-dome` (O1.72) | livré 25/12 19:55, intégré dans la pile, campagne en cours |
@@ -47,6 +46,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `trip-sight` (O1.64, O1.65) | Opus | forfait | non relevée | forfait | retouchée, cadrage adapté à l’orbite |
 | 25/12 | `kilo-population` (O1.71) | Sonnet | forfait | 28 min | forfait | acceptée, textes attendus d’un essai complétés |
 | 25/12 | `conquest-proofs` (O4.20) | Opus | forfait | non relevée | forfait | retouchée, une fonction en double retirée |
+| 25/12 | `vaults-founding` (O2.37, O3.5) et sa relecture | Opus | forfait | non relevée | forfait | acceptée, nombres de colons repris en milliers |
 
 ## Preuves du coordinateur
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { localRun } from '../localRun';
@@ -55,11 +56,11 @@ test('a stored hull can travel in a hold and return to the same size balance', a
   await post(root + '/ships', { category: 'civil', size: 's', name: 'Kestrel' });
   const ships = async () => (await (await page.request.get('/api/fleet')).json()).ships as
     Array<{ id: string; name: string; status: string; vehicleContainers: number }>;
+  // Without a port the new hull goes from the yard to a private place.
   await expect.poll(async () => (await ships()).find(s => s.name === 'Kestrel')?.status,
-    { timeout: 90_000 }).toBe('docked');
+    { timeout: 90_000 }).toBe('warehoused');
   const hull = (await ships()).find(s => s.name === 'Kestrel')!;
   const carrier = (await ships()).find(s => s.name === 'First hauler')!;
-  await post('/api/ships/' + hull.id + '/warehouse');
   const api = '/api/ships/' + carrier.id;
   const deck = async (): Promise<FreightDeck> => {
     const response = await page.request.get(api + '/vehicles');

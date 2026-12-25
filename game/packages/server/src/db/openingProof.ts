@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/BALANCE_LOG.md Round 33 */
 /** @spec docs/BACKLOG.md#O6-40 | docs/DAT.md §14.63 | docs/DESIGN_GUIDE.md §19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–4 | docs/FLIGHT.md §5/§6 | docs/DESIGN_GUIDE.md §17/§19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DIPLOMACY.md §8 | docs/FLIGHT.md §1/§3/§5 | docs/DESIGN_GUIDE.md §1/§3/§4/§6/§8/§11/§12/§19. */
@@ -16,6 +17,7 @@ import {
   HULLS,
   COLONIZER_ITEM_KEY,
   COLONY_MIN_SETTLERS,
+  COLONY_SEED_STOCK,
   COLONY_ESTABLISH_HOURS,
   SETTLER_TRIP_RISK_BASE,
   MIN_CREW,
@@ -84,6 +86,14 @@ function add(...invoices: CostBundle[]) {
 }
 const fee = (key: BuildingKey) => add(TECH_NODES[key].unlockCost, BUILDINGS[key].placementCost);
 const holds = (s: PlanetDetail, r: string) => s.stock[r]?.amount ?? 0;
+/** Food and water kept at home once the expedition has taken its share. */
+const homeReserve = 5;
+/** What the residents eat while the mines and the farm are built. */
+const eatenMeanwhile = 12;
+/** The crew takes its own air, and the residents keep breathing. */
+const airForTravel = 8;
+/** People keep eating between the order and the last batch. */
+const spareInputs = 7;
 const covers = (s: PlanetDetail, bill: ResourceBundle) =>
   Object.entries(bill).every(([key, n]) => holds(s, key) >= n);
 
@@ -93,6 +103,7 @@ interface Milestones extends OpeningDates {
   firstTradePc?: number;
   firstTradeReturnDeficit?: number;
   replacementShifts?: number;
+  suppliesReadyDays?: number;
   firstTradeBlocked?: string;
   colonyCrewMissing?: number;
   colonyBlocked?: string;
@@ -378,7 +389,7 @@ class Opening {
       delete goals.steel_l;
     }
     if (!produces('cells_from_temperate')) {
-      const batches = (goals.fuel_cells ?? 0) / RECIPES.cells_from_temperate.outputs.fuel_cells!;
+      const batches = Math.max(0, (goals.fuel_cells ?? 0) - holds(world, 'fuel_cells')) / RECIPES.cells_from_temperate.outputs.fuel_cells!;
       goals.silicon = (goals.silicon ?? 0) + batches * RECIPES.cells_from_temperate.inputs.silicon!;
       delete goals.fuel_cells;
     }
@@ -511,7 +522,17 @@ class Opening {
     await this.save(fee('spaceport'), add(fee('shipyard'), expansion));
     await this.queue(['spaceport']);
     await this.measure('first spaceport');
-    await this.save(fee('shipyard'), expansion);
+    // The yard's tile stays free for two weeks. Trace mining is slow, so
+    // it starts here on the phosphor of the founding meals, unless a
+    // second foundry already uses that tile.
+    if (dual || late) await this.save(fee('shipyard'), expansion);
+    else {
+      const meals = await this.missingMeals();
+      await this.queue(['mine', 'extract:phosphor']);
+      await this.delivered();
+      await this.save(fee('shipyard'), { ...expansion, phosphor: meals + 2 * spareInputs });
+      await this.close((s) => s.recipe === 'extract:phosphor');
+    }
     if (dual || late) {
       // The second foundry borrows a tile from the yard. Finish the
       // cell order before retiring the silicon mine on a small world.
@@ -524,7 +545,8 @@ class Opening {
     await this.queue(['shipyard']);
     this.stats.shipyardDays = fixed(this.day);
     await this.measure('first shipyard');
-    await this.save(hull.buildCost, TECH_NODES.colony_program.unlockCost);
+    const supplies = await this.provision(expansion);
+    await this.save(hull.buildCost, add(TECH_NODES.colony_program.unlockCost, supplies));
     const { playerId, bodyId } = this.owner;
     const build = await buildShip(
       this.pool,
@@ -538,6 +560,11 @@ class Opening {
     await this.next(build.completesAt.getTime());
     this.stats.hullBuiltDays = fixed(this.day);
     this.line('Civil M completed');
+    // The residents may already be eating the part that stays at home.
+    const share = { food_1: COLONY_SEED_STOCK.food_1! + 1, water: COLONY_SEED_STOCK.water! + 1 };
+    await this.save(share, TECH_NODES.colony_program.unlockCost);
+    this.stats.suppliesReadyDays = fixed(this.day);
+    await this.measure('founding supplies stocked');
     await this.save(TECH_NODES.colony_program.unlockCost);
     await this.research('colony_program');
     const ready = await this.owner.detail();
@@ -545,6 +572,57 @@ class Opening {
       throw new Error('The free colonizer was not issued.');
     await this.staff(ready, {}, 1);
     await this.measure('free colonizer issued');
+  }
+
+  /** Machined sites are finished one after the other. */
+  private async delivered() {
+    for (let i = 0; i < 40; i++) {
+      const world = await this.owner.detail();
+      if (!world.machining.length && world.buildings.every((b) => b.status !== 'constructing')) return;
+      await this.next(this.owner.nowMs + Math.round(0.25 * dayMs));
+    }
+    throw new Shortfall('A paid site was never finished.');
+  }
+
+  private async missingMeals() {
+    const world = await this.owner.detail();
+    return Math.max(0, COLONY_SEED_STOCK.food_1! + homeReserve + eatenMeanwhile - holds(world, 'food_1'));
+  }
+
+  /** The founding supplies leave with the settlers, and nobody lives on an
+   * empty pantry. The cell line has done its work: its tiles raise the
+   * inputs, then a farm and a waterworks turn them into meals. */
+  private async provision(later: ResourceBundle) {
+    const goal = COLONY_SEED_STOCK.food_1! + homeReserve;
+    const before = await this.owner.detail();
+    const meals = await this.missingMeals();
+    const water = Math.max(0, goal + eatenMeanwhile + meals - holds(before, 'water'));
+    await this.save({ fuel_cells: later.fuel_cells }, { ...later, fuel_cells: 0 });
+    await this.close((b) => ['extract:silicon', 'extract:crystal_temperate', 'cells_from_temperate'].includes(b.recipe ?? ''));
+    const here = await this.owner.detail();
+    if (here.tiles - here.buildings.filter((b) => b.tileIndex !== null).length < 3) {
+      const spare = here.buildings.filter((b) => b.recipe === 'steel_l').at(-1);
+      await this.close((b) => b.id === spare?.id);
+    }
+    const mines = holds(here, 'phosphor') < meals + spareInputs
+      ? ['hydrogen', 'oxygen', 'phosphor'] as const : ['hydrogen', 'oxygen'] as const;
+    const works = add(fee('waterworks'), fee('farm'));
+    await this.save(add(...mines.map(() => BUILDINGS.mine.placementCost)), add(works, later));
+    await this.queue(...mines.map((good) => ['mine', 'extract:' + good] as Ordered));
+    await this.delivered();
+    await this.measure('supply mines online');
+    // One ton of water binds two tons of hydrogen and one of oxygen.
+    const inputs = add(works, {
+      hydrogen: 2 * (water + spareInputs), oxygen: water + spareInputs + COLONY_SEED_STOCK.oxygen! + airForTravel,
+      phosphor: meals + spareInputs, carbon: meals + spareInputs,
+    });
+    await this.save(inputs, later);
+    // Hydrogen keeps flowing: the residents drink until the last batch.
+    await this.close((b) => mines.some((good) => good !== 'hydrogen' && b.recipe === 'extract:' + good));
+    await this.queue(['waterworks', 'water'], ['farm', 'food_1']);
+    await this.delivered();
+    await this.measure('farm and waterworks online');
+    return { food_1: goal, water: goal } satisfies ResourceBundle;
   }
 
   private async launch() {
@@ -586,10 +664,12 @@ class Opening {
     for (let i = 0; i < missing; ) {
       const pricing = await podPricing(this.pool);
       const detail = await this.owner.detail();
+      // The oxygen of the settlers is not for sale.
+      const spare = (key: ResourceId) => holds(detail, key) - (key === 'oxygen' ? COLONY_SEED_STOCK.oxygen! + airForTravel : 0);
       const resource = (Object.keys(pricing.prices) as ResourceId[])
         .filter((r) => !r.startsWith('food_') && r !== 'water' && r !== 'fuel_cells')
-        .sort((a, b) => holds(detail, b) / pricing.prices[b] - holds(detail, a) / pricing.prices[a])[0]!;
-      if (prepaid && holds(detail, resource) < pricing.prices[resource]) {
+        .sort((a, b) => spare(b) / pricing.prices[b] - spare(a) / pricing.prices[a])[0]!;
+      if (prepaid && spare(resource) < pricing.prices[resource]) {
         // Spend a real shift on accessible material. The next offer uses
         // the next actual census, including the cost of any prior hire.
         if (detail.storageU >= 1 || Object.keys(detail.clockDeadlines).length)
@@ -601,7 +681,7 @@ class Opening {
         });
         const duration = await this.staff(
           detail,
-          { ore: holds(detail, 'ore') + 40, crystal_temperate: holds(detail, 'crystal_temperate') + 8 },
+          { ore: holds(detail, 'ore') + 40 },
           0.5,
         );
         this.stats.replacementShifts = (this.stats.replacementShifts ?? 0) + 1;
@@ -646,6 +726,29 @@ class Opening {
     );
     if (!prepaid) await refuelShip(this.pool, playerId, ship.id, this.opts);
     await provisionShip(this.pool, playerId, ship.id, this.opts);
+    // Crew and settlers took rations of their own. Wait until the port can
+    // load the founding supplies and still leave something for the residents.
+    const left = 2;
+    const air = COLONY_SEED_STOCK.oxygen! + left;
+    if (holds(await this.owner.detail(), 'oxygen') < air + 20) {
+      // The last batches of water also bind oxygen. The hull is paid, so
+      // one furnace makes room for a mine.
+      const furnace = (await this.owner.detail()).buildings.filter((b) => b.recipe === 'steel_l').at(-1);
+      await this.save(BUILDINGS.mine.placementCost);
+      await this.close((b) => b.id === furnace?.id);
+      await this.queue(['mine', 'extract:oxygen']);
+      await this.delivered();
+    }
+    await this.save({
+      food_1: COLONY_SEED_STOCK.food_1! + left,
+      water: COLONY_SEED_STOCK.water! + left,
+      oxygen: air,
+    }).catch(async (reason: unknown) => {
+      // A mine that is already closed can leave the last bite short. Go
+      // with less at home as long as the expedition itself is supplied.
+      if (!covers(await this.owner.detail(), COLONY_SEED_STOCK)) throw reason;
+      this.line('left with a smaller reserve');
+    });
     const flight = await moveShip(
       this.pool,
       playerId,

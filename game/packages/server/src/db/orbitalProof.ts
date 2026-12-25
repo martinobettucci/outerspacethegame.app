@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §12 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -242,6 +243,8 @@ export async function harvestRysh(s: Settlement) {
   await s.produce({ water: 118 });
   await s.produce({ food_3: 80, water: 35 });
   await s.mark('food security');
+  // The next two upgrades and the housing are paid in carbon as well.
+  await s.produce({ carbon: 20 });
   await s.upgrade((b) => b.recipe === 'extract:hydrogen' || b.recipe === 'extract:ore');
   await s.build(['residential'], ['mine', 1, 'extract:silicon']);
   await s.produce({ ore: 115, water: 70, steel_l: 60 });

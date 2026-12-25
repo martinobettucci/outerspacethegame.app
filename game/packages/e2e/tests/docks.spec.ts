@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
 /**
@@ -87,13 +88,16 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   await expect(usage).toContainText('max stay 48 game h');
   await shot(page, 'dock-02-settings');
 
-  // 5. Chantier : 2 coques cargo S (nées à quai — l'overfill de chantier
-  // est permis et VISIBLE : 3 coques S pour 2 docks S).
+  // 5. Chantier : 2 coques cargo S. La première prend le dernier quai, la
+  // seconde attend au sol sur une place privée.
   await openPanel(tilePx(1), /shipyard · L1/);
   const yard = panel.getByRole('region', { name: 'Shipyard — lay a keel' });
-  for (const name of [`Wedge A ${runId}`, `Wedge B ${runId}`]) {
+  for (const [name, exit, stand] of [
+    [`Wedge A ${runId}`, 'berth', 'docked'], [`Wedge B ${runId}`, 'vault', 'warehoused'],
+  ] as const) {
     await yard.getByLabel('Category').selectOption('cargo');
     await yard.getByLabel('Size').selectOption('s');
+    await expect(yard.locator('.yard-exit')).toHaveAttribute('data-exit', exit, { timeout: 20_000 });
     await yard.getByLabel('Ship name').fill(name);
     await expect(async () => {
       await yard.getByRole('button', { name: 'Lay the keel' }).click();
@@ -114,11 +118,11 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
         },
         { timeout: 40_000 },
       )
-      .toBe('docked');
+      .toBe(stand);
   }
   await openPanel(tilePx(0), /spaceport · L1/);
-  await expect(usage).toContainText('S 3/2');
-  await shot(page, 'dock-03-overfill');
+  await expect(usage).toContainText('S 2/2');
+  await shot(page, 'dock-03-full');
 
   // 6. Galaxie : décoller le hauler (docks pleins 2/2), atterrissage REFUSÉ.
   await rail.getByRole('button', { name: 'Galaxy' }).click();
@@ -147,6 +151,25 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
       return f.ships.find((s) => s.id === haulerId)?.status;
     })
     .toBe('hovering');
+
+  // The waiting hull takes the berth that has just been freed.
+  const waitingPanel = page.getByRole('complementary', { name: `Wedge B ${runId}` });
+  const waiting = (await page.request.get('/api/fleet').then((r) => r.json())) as typeof fleet;
+  const waitingId = waiting.ships.find((s) => s.name === `Wedge B ${runId}`)!.id;
+  await page.getByLabel('Galaxy contact index').selectOption(`ship:${waitingId}`);
+  await waitingPanel.getByRole('button', { name: /Retrieve/ }).click();
+  await expect
+    .poll(async () => {
+      const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {
+        ships: { id: string; status: string }[];
+      };
+      return f.ships.find((s) => s.id === waitingId)?.status;
+    }, { timeout: 30_000 })
+    .toBe('docked');
+  await expect(async () => {
+    await page.getByLabel('Galaxy contact index').selectOption(`ship:${haulerId}`);
+    await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
+  }).toPass({ timeout: 40_000 });
 
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText(

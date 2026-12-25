@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DAT.md §14 | docs/OVERHAUL.md §O6.1 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/BALANCE_LOG.md Round 33 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | CLAUDE.md §15/16 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -131,7 +132,7 @@ function outputOf(site: Site): ResourceId | undefined {
 export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDays: number) {
   const needs = { ...goals };
   const lines = world.buildings.filter((b) => b.status === 'active' && b.recipe);
-  for (const recipe of ['food_3', 'water', 'steel_l', 'steel_h', 'cells_from_temperate'] as const) {
+  for (const recipe of ['food_1', 'food_3', 'water', 'steel_l', 'steel_h', 'cells_from_temperate'] as const) {
     if (!lines.some((line) => line.recipe === recipe)) continue;
     const { inputs, outputs } = RECIPES[recipe];
     const [key, each] = Object.entries(outputs)[0]!;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
@@ -6,6 +7,8 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import { formatWatch } from '../i18n/displayUnits';
+import { foundingSupplies } from '@atg/shared';
+import { berthLabels } from '../i18n/berthLabels';
 import { boostSummary } from '../components/PrimerBoost';
 import { primerLabels } from '../i18n/primerLabels';
 import { entryWindow, FLEET_REVIEW_MS, flightDelay, pacesAfter } from '@atg/shared';
@@ -256,6 +259,12 @@ export function CheckFlight({
             <span>
               {t('From port', 'Depuis le port')} · {fmt(r.loaded, 4)} u
             </span>
+          )}
+          {r.foundingSupplies && (
+            <small>
+              {t('Founding supplies from port', 'Provisions de fondation depuis le port')} ·{' '}
+              {foundingSupplies({}).lines.map((line) => `${berthLabels[lang].goods[line.key]} ${fmt(line.tons)} T`).join(' · ')}
+            </small>
           )}
           {r.days !== null && (
             <small>

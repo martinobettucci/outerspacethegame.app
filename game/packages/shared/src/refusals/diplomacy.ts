@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
 
@@ -196,8 +197,8 @@ export const diplomacy = {
     'Ce port n’accorde pas de droit d’atterrissage à ce vol.',
   ),
   waitFreeDockRedeployingShip: pair(
-    'Wait for a free dock before redeploying this ship.',
-    'Attendez un quai libre avant de redéployer ce vaisseau.',
+    'No free dock for this ship. Free one, or open a spaceport for its size, then retrieve it.',
+    'Aucun quai libre pour ce vaisseau. Libérez-en un ou ouvrez un spatioport à sa taille, puis récupérez-le.',
   ),
   storageRequiresFriendlyPort: pair(
     'Store ships on your own worlds or at an allied port that allows parking.',

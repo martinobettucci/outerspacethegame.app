@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
-import { fitsInDocks, fitsDockCounts, occupiesDock, spaceportDocks, type HullSize } from '@atg/shared';
+import { fitsInDocks, fitsDockCounts, mediumBerths, occupiesDock, spaceportDocks, type HullSize } from '@atg/shared';
 import type { PlanetDocks, ShipView } from '../api';
 
 /** Inbound ships still need a berth. Departures already appear in the occupied
@@ -30,6 +31,9 @@ export function dockForecast(
     )
       return null;
   }
+  // Medium hulls beyond the docks of their size are on their deployment
+  // berths, which take nothing from smaller hulls.
+  if (hull === 's') coming.m = Math.min(coming.m, mediumBerths(total, coming.l));
   if (role === 'arrival') coming[hull]++;
   const minLevel = [1, 2, 3].find((l) => fitsInDocks([hull], spaceportDocks(l)));
   if (!minLevel) return null;
