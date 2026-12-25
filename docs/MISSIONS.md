@@ -16,8 +16,10 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `wf_6045d0f6-ba5` | audit-gaps-p4-p7 | relecture `vaults-founding` (O2.37, O3.5) | en cours, reprise 25/12 13:55 |
-| `wf_80a44e2f-b4a` | owner-feedback-units | `french-names` (O1.52, O1.62) | en cours, repris 25/12 13:55 |
-| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), relecture `conquest-proofs` (O4.20) | en cours, reprises 25/12 13:55 |
+| `claude -p`, Opus | `.tmp/claude/french-names-u/RESUME.md` | `french-names` (O1.52, O1.62) | en cours, repris 25/12 18:58 après la limite de la fenêtre |
+| `claude -p`, Opus | `.tmp/claude/ship-tabs-u/RESUME.md` | `ship-tabs` (O1.63) | en cours, repris 25/12 18:58 après la limite de la fenêtre |
+| `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `conquest-proofs` (O4.20) | livré, relu 18:11 |
+| `claude -p`, Opus | `.tmp/claude/settlement-dome-u/MISSION.md` | `settlement-dome` (O1.72) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/kilo-population-u/MISSION.md` | `kilo-population` (O1.71) | livré 18:05, à relire et à jouer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
