@@ -1590,7 +1590,8 @@ four Codex and four OpenCode run at once. Among the four of OpenCode, at most on
 is DeepSeek, one is Qwen and one is Gemini. DeepSeek comes first for every bounded task, in
 addition to the plan, and the script says when it is idle. It prints the
 readings, the ways that are open, what is forbidden now and the pace of the week.
-The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning.
+The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning. Free memory
+is the only limit of the machine. The load is printed and forbids nothing.
 
 The free limit of DeepSeek is read from the end of the OpenCode log. After the
 last refusal the way stays closed for ten minutes. Measured on 2026-12-25: four
@@ -1832,7 +1833,7 @@ a background command of the coordinator, then follows it.
 |---|---|
 | Cut | The agent ended and the last lines of `run.log` show a plan limit. Any other end is final: success, failure, `timeout`, stop on purpose |
 | Wait | Until the renewal time read by `scripts/ventilation.mjs`. Without a reading it tries again later and never guesses |
-| Check | Plan open, places left, load, memory and weekly reserve, by the rules of §14.75 |
+| Check | Plan open, places left, memory and weekly reserve, by the rules of §14.75 |
 | Resume | Same folder, same command and model, with the order to read `STATUS.md` and the state of the clone first. Two resumptions wait for each other |
 
 The time limit of a mission counts its work, not its waits. Three resumptions at

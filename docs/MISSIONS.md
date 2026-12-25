@@ -32,6 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/auto-resume-u/MISSION.md` | `auto-resume` (O6.62, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, deux heures au plus |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-memory-only-u/MISSION.md` | `oc-memory-only` (O6.63, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, quinze minutes au plus ; Gemini si DeepSeek refuse |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

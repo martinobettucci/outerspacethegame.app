@@ -206,16 +206,13 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   qui réussit la tâche, et payer plus seulement si l'attente bloque la suite.
   - Le forfait est déjà payé : l'employer avant le crédit API, sans dépasser ses
     seuils.
-  - Avant chaque lot, lire `uptime` et `free -g`. Un modèle est distant, mais
-    chaque mission OpenCode occupe environ 400 Mo. Ce sont les tests, les
-    navigateurs et les builds qui saturent la machine.
-  - Charge au-dessus du nombre de cœurs : aucune nouvelle campagne locale, les
-    missions de lecture et d'écriture restent permises. Charge au-dessus du
-    double, ou moins de 6 Go disponibles : ne rien lancer.
+  - Avant chaque lot, lire `free -g`. Moins de 6 Go disponibles : ne rien
+    lancer. Une mission OpenCode occupe environ 400 Mo. La mémoire est la seule
+    limite de la machine : la charge du processeur n'interdit aucun départ.
   - Agents en même temps, au plus (exigence du responsable) : douze Claude,
     quatre Codex, quatre OpenCode, donc vingt en tout. Ce total suppose des
-    conditions propices : travaux adaptés et indépendants, mémoire disponible,
-    charge sous le nombre de cœurs. Sinon, en lancer moins.
+    conditions propices : travaux adaptés et indépendants, mémoire disponible.
+    Sinon, en lancer moins.
     Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus,
     Gemini une au plus tous modèles confondus, et Haiku ou Sonnet pour échapper à la limite des cinq heures, sauf quand
     attendre le renouvellement vaut mieux.

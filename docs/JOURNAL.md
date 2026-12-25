@@ -9866,3 +9866,9 @@ Points tranchés :
 - **Monde acheté.** Il reste vide jusqu'à ses fondateurs, qui gardent leur peuple.
   Un tirage changerait le peuple de gens déjà à bord. La phrase écartée venait de
   l'agent, pas du responsable.
+
+## 2026-12-26 — O6.63: the load of the processor is not a limit
+
+**Problem.** The thresholds on the load, written with O6.53 as « careful choices », stood in a chapter titled as an owner requirement. The owner never asked for them, only for a limit on the memory. They stopped every start at 00:13, DeepSeek and Gemini included, with 18 GB free.
+**Decision.** The free memory alone refuses a start. The load stays printed as information. One heavy test campaign at a time stays: the owner accepted it on 2026-12-25.
+**Consequence.** With a high load, tests with short waits may fail for lack of time. Such a failure is replayed alone before it is called a defect.
