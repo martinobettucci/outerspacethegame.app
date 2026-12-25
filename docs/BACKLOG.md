@@ -335,6 +335,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-62"></a>
+- [ ] O6.62 · A mission cut by a plan limit resumes by itself, and its coordinator knows. Owner agreement, 2026-12-26. DAT §14.94. On 2026-12-25 the five-hour limit cut four missions around 21:10. The plan reopened at 23:50 and nothing restarted before a person asked. Proof: `tests/mission/` with a false `claude` that reaches its limit then succeeds, the dashboard tests, and one real mission.
 <a id="O6-61"></a>
 - [x] O6.61 · The dashboard names the right tool and says why a mission stopped. Owner request, 2026-12-26. DAT §14.87. The tool and the model of a mission without a process were guessed from its folder name too, so `codex-chapters`, run by Sonnet, stood under Codex. They come from the « Run » column alone. A mission cut by the limit of its plan showed only « Sans activité », while the register still said it was running. The page now says « Arrêté » and names the limit read at the end of `run.log`. Proof: `tests/dashboard/`, and the real page.
 <a id="O6-59"></a>

@@ -14,7 +14,7 @@ Scripts : `~/.claude/projects/<projet>/<session>/workflows/scripts/<nom>-<run>.j
 session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 Sessions principales : `dev-frolicking-meerkat` mène le jeu, `dev-abstract-moth`
-(session `d6a714f1`) l'outillage. Les six missions ci-dessous sont suivies et
+(session `d6a714f1`) l'outillage. Les missions du jeu ci-dessous sont suivies et
 intégrées par la session du jeu. Travail inachevé remis avec elles :
 `.tmp/claude/relais-jeu/RELAIS.md`.
 
@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/auto-resume-u/MISSION.md` | `auto-resume` (O6.62, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, deux heures au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

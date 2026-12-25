@@ -1821,3 +1821,33 @@ The dome adds no field, table or request. `scenes/settlement.ts` derives the loo
 - The client polls the list every five seconds while the course review is
   open; the launch waits for the first answer, and a failed read says that
   every eligible hull will leave.
+
+## 14.94 — A cut mission resumes by itself
+
+O6.62. `scripts/mission` keeps the mission until its real end, limits included.
+It starts a runner detached from the session, so that a wait may last longer than
+a background command of the coordinator, then follows it.
+
+| Step | What the runner does |
+|---|---|
+| Cut | The agent ended and the last lines of `run.log` show a plan limit. Any other end is final: success, failure, `timeout`, stop on purpose |
+| Wait | Until the renewal time read by `scripts/ventilation.mjs`. Without a reading it tries again later and never guesses |
+| Check | Plan open, places left, load, memory and weekly reserve, by the rules of §14.75 |
+| Resume | Same folder, same command and model, with the order to read `STATUS.md` and the state of the clone first. Two resumptions wait for each other |
+
+The time limit of a mission counts its work, not its waits. Three resumptions at
+most, then the mission stays stopped and says so.
+
+**How the coordinator knows.** It holds the follow-up command in the background.
+`scripts/mission --follow <folder>` ends at the next event, `coupée`, `reprise` or
+`terminée`, and prints it. The end of a background command wakes the session that
+started it. The coordinator then follows again until `terminée`. If its own plan
+was closed at that moment, the next event wakes it once the plan is open. Every
+event is also a dated line of `EVENTS.log` in the mission folder, so nothing
+depends on a session that has stopped. The dashboard shows « En attente du
+forfait » with the time of the resumption, and the number of resumptions.
+
+The register needs no second entry: a mission is written there before its launch
+as « en cours » and stays so until `terminée`, its resumptions included. The
+runner never touches Git nor a tracked file. `scripts/mission --stop <folder>`
+stops a mission on purpose, and it is never resumed.
