@@ -1660,3 +1660,7 @@ When the census changes while a player adjusts production, retain the edited set
 ## 14.83 — The captain’s own ships on the chart
 
 With a French bridge use « Premier cargo » and « Ancre souveraine » for the automatic starting names in the private roster. Restore the original English forms on a language change. Never translate another captain's choice of name or a shipyard order, even a literal match. Show both legs of a round trip on the fuel ruler with short native labels and a native limit mark. Keep the two scales aligned, with room for French letters at the narrowest width. Use the same decimal conventions and units as the rest of the route panel. Retain the numeric readout outside the drawing. Verify the change-of-course review and the registry of active hulls on both language settings.
+
+## 14.84 — Governing a busy planet
+
+The compact treaty buttons must keep words intact and wrap a whole button as necessary. Show the difference between the parked personal craft and an installed governor using the existing governance calculation. Render each governor and candidate with translated role, people, rarity and political orientation. Confirm the permanent choice in the correct language. Check the inspector and government with the keyboard and pointer in both languages.

@@ -9020,3 +9020,8 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 ### 2026-12-25 · O1.48 · Les noms de départ et la règle de carburant
 
 - Sur la capture française du virage, le nom fourni à l’inscription et la règle aller-retour restaient en anglais. Distinguer à la source les deux noms fournis des noms choisis au chantier, même identiques. Projeter ces noms dans la langue de la flotte privée et de la carte. Préserver les pièces de commerce, les rapports historiques et les noms d’autrui.
+
+### 2026-12-25 · O6.42 · Départ de Draxath et gouvernement d’Ornev
+
+- Le jour 241 laisse désormais une personne sur place après embarquement des classes entières. Préserver la protection et choisir un recensement qui permet le dernier départ. Comparer les chiffres de la soute, de la confirmation et de la reconnexion.
+- Deux cohortes payées sans gouverneur éligible. À la troisième, nomination d’un scientifique, bulletin et reconnexion. La capture révèle deux boutons aux mots coupés et des codes de métier. Les reprendre dans la langue du joueur.

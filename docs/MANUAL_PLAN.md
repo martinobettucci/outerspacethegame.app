@@ -653,3 +653,7 @@ Explain in both languages how losing adults or embarking settlers can reduce the
 ## 10.64 — Naming the starting pair
 
 In the fleet chapter give the default names of the free cargo vessel and the personal anchor in the language being read. Explain the distinction between those labels and a name chosen in the yard. Keep the ordinary flight and fuel explanations in both languages. Check a language change on an already selected vessel.
+
+## 10.65 — Who holds the post
+
+In both languages explain how to recognise an appointed governor and the role of the personal craft at the dock. A parked craft does not remove a governor. Confirm that the last transport requires checking whole travellers in each age class before abandoning the planet.
