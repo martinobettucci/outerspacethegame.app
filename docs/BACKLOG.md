@@ -335,6 +335,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-65"></a>
+- [~] O6.65 · The dashboard lists only missions, and a finished one reads as delivered. Found on the real page, 2026-12-26. DAT §14.87. Any word between backticks in the register became a mission, such as a file name in a description. A mission that had succeeded stood in red under « Arrêté » until its row was rewritten by hand. Proof: `tests/dashboard/`, and the real page.
 <a id="O6-64"></a>
 - [ ] O6.64 · A DeepSeek mission refused by its free limit fails, then resumes. Found by the game session, 2026-12-26. DAT §14.74. `scripts/opencode-sandbox` ends with code 0 when DeepSeek answers « Free usage limit reached » and returned nothing: a refused mission looks finished. Proof: `tests/opencode-sandbox/test-sandbox`, and one real refusal.
 <a id="O6-63"></a>

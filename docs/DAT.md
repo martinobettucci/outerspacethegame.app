@@ -1732,6 +1732,13 @@ after a closed answer, or after an accepted `SubagentHandback` or
 plan limit answered in its place, or when Claude Code closed during its command.
 Any other ending means that it is working. Only a working agent takes a place.
 
+O6.65. A row of the register names one mission: the one whose folder is in the
+« Script » column. Without such a folder, the names between backticks that are not
+in parentheses and hold only letters, digits and dashes are kept. A row whose
+« Run » says « à lancer » is not shown. A mission without a process whose
+`mission.json` says that it succeeded reads « Livré, à intégrer », even when the
+register still says « en cours ». Another end reads « Arrêté » with its outcome.
+
 O6.62. A mission that waits for its plan reads « En attente du forfait », with the
 time of the resumption or of the next check and what holds it. Every resumed
 mission shows its number of resumptions. It takes no place. These come from
