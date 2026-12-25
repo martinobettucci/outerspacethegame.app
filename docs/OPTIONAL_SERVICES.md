@@ -300,16 +300,15 @@ population or consumption. World work that was specifically paused
 resumes with its own remaining duration. New orders, attackers
 and events outside the record remain in the active universe.
 
-### 7.2. Delivery sequence
+### 7.2. One shared record
 
-O5.6b establishes durable receipts, clocks, history, incident
-selection, strict input shapes and storage for paused jobs. It
-does not publish any command. The first usable command must
-include all applicable physical checks and controls. Subsequent
-units cover individual items and plans, mobile assets and crew,
-then planetary work, hazard interactions and conquest. Rehearse
-all of them locally with no outside connection. Retain the
-existing simulated title counter and fleet workflows.
+Receipts, clocks, history, incident selection, strict input shapes
+and storage for paused jobs are common to every subject: individual
+items and plans (§7.3), mobile assets and crew (§7.4) and worlds
+(§§7.5–7.6). A command is published only with all its applicable
+physical checks and controls. Everything runs locally with no
+outside connection. The simulated title counter and the fleet
+workflows are independent of it.
 
 ### 7.3. Physical articles and plans
 
@@ -477,9 +476,7 @@ ownership. Resume civilian rates from the actual current
 stock. Destruction or extinction discards the paused schedule.
 A lost or conquered receipt never produces another world.
 
-O5.6e covers the transaction, calendar and economic boundaries
-before exposing an order. O5.6f adds the protected commands,
-counter, inspection, live hazard routes, Codex and proof. Cover
+Proof covers
 a same-instant queue tie, a mid-phase production line, paused
 illness or shortage, damaged facilities, a hostile takeover and
 a star explosion in development, at normal and accelerated time.

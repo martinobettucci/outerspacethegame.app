@@ -1,11 +1,10 @@
 # O3.2 · The Galactic Exchange and its convoys
 
-Execution contract for [O3.2](BACKLOG.md#O3-2). Source: the owner's validated
-rules of 24 December 2026 in [JOURNAL](JOURNAL.md) ("Bourse galactique et
-convois de livraison"). See [Game Book](GAME_BOOK.md) §§9, 11, 13–15,
+Execution contract for [O3.2](BACKLOG.md#O3-2), from the owner's rules of
+24 December 2026. See [Game Book](GAME_BOOK.md) §§9, 11, 13–15,
 [Design Guide](DESIGN_GUIDE.md) §11, [Exchange](EXCHANGE.md) and
 [Broadcast](BROADCAST.md). Values marked [TUNE] await a balance round.
-The local barter of EXCHANGE §§1–10 is unchanged and coexists with it.
+The local barter of EXCHANGE §§1–10 coexists with it.
 
 ## 1. Places and access
 
@@ -179,20 +178,20 @@ with the depth curve as an illustration. The station never opens by itself.
   open, sell, buy, resell part, read the manifest, haul it, hire a carrier,
   withdraw, reconnect, and read a refusal.
 
-## 11. Moving from the first spot book to Round 26
+## 11. Share limit, dates and fees per fill
 
-The cap of half is for new pledges of a remote depot, including its
-bonds. Carrier rewards count against the same budget. An order drawn at
+The limit of half served today (§3) is for new pledges of a remote depot,
+including its bonds. It narrows the owner's rule of §3 and is to be lifted by
+BACKLOG O3.7. Carrier rewards count against the same budget. An order drawn at
 the place itself, or against an existing title, needs no shipping
-allowance. This must not exempt physical stores at the place from the
+allowance. This does not exempt physical stores at the place from the
 vital minimum. A depot may choose a smaller allowance down to zero.
-State which rule applies before asking for a signature. Keep the promised
-price, original quantity, deadline and cover of every existing order and
-shipment. The cap only restricts new commitments. It is an agent's choice that narrows
-the owner's rule of §3, see BACKLOG O3.7. Old stored percentages
-above the new maximum become 50. The date on an existing trip never moves.
-The ten-day period begins when the new obligation arises. Restitution on
-late freight uses migration 086, including when part was already netted.
+State which rule applies before asking for a signature. The share only
+restricts new commitments: every existing order and shipment keeps its
+promised price, original quantity, deadline and cover. The date on an existing
+trip never moves. The ten-day period begins when the new obligation arises.
+Restitution on late freight also applies when part was already netted
+([SCHEMA](SCHEMA.md) §086).
 
 House fees apply to each fill of each visiting recipient. Round up once
 per fill in milli-tonnes, keeping zero when the rate or receipt is zero

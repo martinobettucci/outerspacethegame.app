@@ -1,24 +1,24 @@
 # GEAR_CATALOG — le catalogue COMPLET des accessoires
 
-> Document faisant foi (CLAUDE.md §5), miroir de `game/packages/shared/src/items.ts`
-> et `conversions.ts`. Taxonomie définitive (responsable 2026-07-22) :
+> Document faisant foi, miroir de `game/packages/shared/src/items.ts`
+> et `conversions.ts`. Trois classes :
 > **PASSIF** (avantage permanent) · **CONTINU** (mobile, modulable 5 %,
 > brûle du carburant, starvation → 0 %) · **BATCH** (intrants à
 > l'activation, arrêt + immobilisation, temps figé, zéro carburant,
 > plus efficace). Tout accessoire occupe UN slot de SA famille ;
-> upgrades et accessoires PARTAGENT la capacité de famille (W9c).
+> upgrades et accessoires PARTAGENT la capacité de famille.
 > Grade **enhanced** : fabriqué sur bâtiment hôte L3, figé à la
 > fabrication (continu ×1,5 débit ; batch ÷1,5 temps ; passif effet
-> supérieur). L'installation n'exige AUCUNE techno. Chiffres v1
-> ÉQUILIBRÉS (BALANCE_LOG Round 11, 2026-07-22 — PATCH 11-1 ram_scoop).
+> supérieur). L'installation n'exige AUCUNE techno. Mesures :
+> BALANCE_LOG Round 11.
 
-## Statuts : ✔ implémenté (catalogue COMPLET livré ET équilibré Round 11, 2026-07-22)
+## Statuts : ✔ servi en jeu
 
 ## 1. Accessoires PASSIFS
 
 | Accessoire | Slot | Gate (fabrication) | Effet std / enhanced | Statut |
 |---|---|---|---|---|
-| metamorphic_hull | accessory | workshop | permet la morphose climatique (W5) ; d'office sur toute coque, démontable | ✔ |
+| metamorphic_hull | accessory | workshop | permet la morphose climatique ; d'office sur toute coque, démontable | ✔ |
 | advanced_refueling_system | accessory | workshop | 2 sondes tanker ancrées (au lieu d'1) | ✔ |
 | harvest_rig | accessory | workshop | récolte stellaire (gradient ≤ 8 pc) | ✔ |
 | junk_collector | accessory | workshop | scoop de junk 30 T/j | ✔ |
@@ -53,9 +53,9 @@
 | cell_cracker | fuel | fuelcell_plant | 0,1 cell/h à 100 % → 40 u moteur/cell (< 50 du batch), 0,5 u fuel/h | ✔ |
 | arc_furnace | accessory | smelter | 2 junk → 1 steel_l, 5 réf/h à 100 %, 1 u fuel/h | ✔ |
 | med_synth | accessory | lab | 1 eau + 0,5 phosphore → 1 med_1, 2 réf/h à 100 %, 1 u fuel/h | ✔ |
-| ram_scoop | fuel | refinery | STANCE — traversée d'un champ du TYPE MOTEUR : +0,5 u/pc × runPct au réservoir CONTRE usure 0,1 HP/pc ×2 / ×1,5 (réglée au départ — Round 11) | ✔ |
+| ram_scoop | fuel | refinery | STANCE — traversée d'un champ du TYPE MOTEUR : +0,5 u/pc × runPct au réservoir CONTRE usure 0,1 HP/pc ×2 / ×1,5 (réglée au départ) | ✔ |
 | gravity_sling | engine | shipyard | STANCE — départ ≤ 8 pc d'une étoile : vitesse ×(1+runPct/200 %) contre 10 HP × runPct (enhanced ÷2) | ✔ |
-| fab_bay | accessory | workshop | auto-réparation 1 %/h × runPct, 0,5 T steel_l/% de SOUTE + 1 u fuel/h (voie du Crusader — W9g) ; bord de plein → 0 % | ✔ |
+| fab_bay | accessory | workshop | auto-réparation 1 %/h × runPct, 0,5 T steel_l/% de SOUTE + 1 u fuel/h (voie du Crusader) ; bord de plein → 0 % | ✔ |
 
 ## 3. Accessoires ACTIFS BATCH (immobiles, zéro carburant, efficaces)
 
@@ -102,9 +102,9 @@ and recycling rules apply (§1, EXCHANGE §8).
 Each active host offers its own recipes, including enhanced variants
 marked with their minimum level. The order follows the selected site,
 even if a more advanced one is present. The host and its level gate
-accessories. A technology tree of accessories, asked for by the owner on
-2026-07-21, was set aside by an agent on 2026-12-24 without an answer: BACKLOG
-O2.41. The spaceport's
+accessories. The owner asked on 2026-07-21 for a technology tree in which
+accessories are discovered. It is not served and its scope waits for the
+owner's answer: BACKLOG O2.41. The spaceport's
 clamps and kedge winch are fittings. The colonizer is cargo. Printed
 construction plans remain freight in the separate Plan press (§O5.6a).
 
@@ -160,8 +160,8 @@ concentrate cargo and the larger the loss if that freighter is destroyed.
 
 probe_cradle (chantier propre), beacon_transponder (les droits d'accueil sont
 servis, DIPLOMACY §4, l'accessoire reste à décrire),
-gyro_stabilizers (l'usure d'atterrissage est servie depuis décembre, plus rien
-ne l'empêche : BACKLOG O2.45),
+gyro_stabilizers (l'usure d'atterrissage est servie, rien ne l'empêche :
+BACKLOG O2.45),
 fermentation_vats (pas de péremption).
 
 ## 6. Manœuvres de flotte (O4.3)

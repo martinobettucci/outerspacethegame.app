@@ -23,7 +23,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_80a44e2f-b4a` | owner-feedback-units | `where-units` (O1.57), `solo-main/repo3` | livré, porté, preuves à rejouer |
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), relecture `conquest-proofs` (O4.20) | en cours, reprises 25/12 13:55 |
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `trip-sight` (O1.64, O1.65) | livré, relu 16:36 |
-| Sous-agents et OpenCode | `docs-rules-u`, `docs-tech-u`, `oc-docs-u`, `oc-docs2-u` | réécriture des documents (O6.50), `solo-main/repo4` | livré, relu, à fusionner |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -33,6 +32,11 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 
 | Date | Mission | Modèle | Voie | Durée | Coût | Issue |
 |---|---|---|---|---|---|---|
+| 25/12 | `docs-rules`, `docs-tech` (O6.50) | Opus | forfait | 11 et 18 min | forfait | acceptées, quelques pertes restaurées |
+| 25/12 | seconde lecture `oc-docs` | Sonnet | OpenCode | 3 min | non relevé | acceptée |
+| 25/12 | seconde lecture `oc-docs2` | DeepSeek | OpenCode | 19 min | gratuit | acceptée |
+| 25/12 | étude `oc-stops` (O2.47) | DeepSeek | OpenCode | 7 min | gratuit | acceptée après contrôle géométrique séparé |
+| 25/12 | `trade-proofs` (O3.6) | Opus | forfait | non relevée | forfait | acceptée |
 
 ## Preuves du coordinateur
 

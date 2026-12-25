@@ -2,8 +2,7 @@
 
 Execution contract for [O3](BACKLOG.md#O3) and P4. See [Game Book](GAME_BOOK.md)
 §§9, 11–14, 19, [Design Guide](DESIGN_GUIDE.md) §§1, 3.3b, 3.5, 4.1, 5–7,
-11, 12, 18 and the owner's 25 July decision on manual item trade in
-[JOURNAL](JOURNAL.md). The screen contract also uses [Player Codex](MANUAL_PLAN.md)
+11, 12, 18. The screen contract also uses [Player Codex](MANUAL_PLAN.md)
 §§2, 5–6 and [the cockpit](DESIGN_SYSTEM_APP.md) §§5, 5.1, 7–9, 14.
 
 ## 1. Scope and authority
@@ -28,11 +27,11 @@ guards. The shield and receive rules are in [Design Guide](DESIGN_GUIDE.md) §18
 
 ## 2. A public warehouse is a choice
 
-The existing public fungible view still shows the physical planetary stock
+The public fungible view shows the physical planetary stock
 without production rates. Saleable gear, vehicles and ground units must be
 explicitly assigned to a particular active public warehouse. An owner moves
 individual objects between active warehouses and the private reserve, subject
-to the existing size and item balances. Legacy loose gear stays private until
+to the existing size and item balances. Loose gear stays private until
 the owner puts it on display. A stored guest vehicle always belongs to its
 owner. Its host cannot advertise, sell or release it. Changing a warehouse to
 private hides its unlisted contents immediately. An owner can close or move
@@ -47,7 +46,7 @@ can accept, decline or return revised terms. A counter keeps the original
 expiry and awaits the other party. No automatic matcher, exchange rate, market
 slot, fee or custody applies. One open proposal per buyer, world and requested
 object, 20 creations per rolling 24 real hours and 48 real hours before expiry
-apply across both old and new entry points. Acceptance rechecks the exact
+apply across every entry point. Acceptance rechecks the exact
 offer, both parcels, dock, visibility, item capacity, vehicle slots and cargo
 including upgraded containers, partial tonnes and carried units. A refusal
 preserves the open offer for correction or withdrawal. The trade history
@@ -111,7 +110,7 @@ deployment’s current simulation speed. Human deadlines and anti-abuse locks
 stay in wall time under [Overhaul](OVERHAUL.md) §O6.2.
 
 Pool shares measure proportional entitlement to both current reserves,
-including accumulated LP fees. Old and newly seeded pools begin with one
+including accumulated LP fees. A pool begins with one
 owner share. Adding x creates totalShares × x / reserveX shares and requires
 the matching amount of y. A withdrawal burns the indicated fraction of the
 caller's shares only. The final withdrawal frees the slot. The owner can
@@ -200,21 +199,18 @@ outstanding bids, uncollected fungible claims and physical pools once each.
 
 ## 6. Implementation boundaries and rollout
 
-1. Apply migration 050 after starter provenance and diplomacy migrations,
-   in the same rollout as the ground-unit tables. Add nullable display
-   assignment to planet items and durable records for manual terms, sale
-   slots, sealed bids, claims, LP units and price timestamps. Existing
-   inventory, fixed pairs and pool amounts are preserved. Legacy pools
-   acquire their opening owner liens before any change of title.
-   Apply 071 before deploying any of the freight or fitting writers. It adds
-   three server-only JSONB sidecars to ships. The item_cargo_ids array follows
-   the order of item_cargo, crusader_item_ids holds one FIFO queue per gear
-   key and accessory_ids maps removable mounted accessories to their original
-   item IDs. Empty sidecars preserve legacy manifests. A legacy or freshly
-   fabricated onboard item without an identifier receives one on its first
-   delivery to a planetary warehouse. The server updates quantities and
-   identities under the same row locks. The cargo and inventory wire formats
-   stay compatible.
+1. Planet items carry a nullable display assignment. Durable records hold
+   manual terms, sale slots, sealed bids, claims, LP units and price
+   timestamps. A pool has its opening owner liens before any change of title.
+   Ships have three server-only JSONB sidecars. The item_cargo_ids array
+   follows the order of item_cargo, crusader_item_ids holds one FIFO queue per
+   gear key and accessory_ids maps removable mounted accessories to their
+   original item IDs. An empty sidecar is valid: an onboard item without an
+   identifier receives one on its first delivery to a planetary warehouse. The
+   server updates quantities and identities under the same row locks. The wire
+   formats of cargo and inventory carry no identifier sidecar. Tables and order
+   of application: [SCHEMA](SCHEMA.md) §§050 and 071,
+   [PROD_MIGRATIONS](PROD_MIGRATIONS.md).
 2. Ship the API and worker together. The authenticated exchange routes use
    the current session, body and asset row locks and the same production
    rebasing as other transfers. The worker handles the auction close event.
@@ -266,8 +262,8 @@ outstanding bids, uncollected fungible claims and physical pools once each.
 
 Apply the existing DG §6 free ground reserve once per world, as in the
 vehicle ledger. Ten uninstalled items fit before constructing a warehouse.
-Each operational warehouse adds its own item capacity of 50 times its level
-(W6). Orders awaiting manufacture or disassembly space, deliveries and
+Each operational warehouse adds its own item capacity of 50 times its level.
+Orders awaiting manufacture or disassembly space, deliveries and
 market receipts must use the same accounting. Keep crew, vehicle and
 fungible stores separate. A Crusader uses only its onboard stores.
 If a warehouse closes, retain the inventory and block further arrivals
@@ -286,8 +282,7 @@ cannot collect someone else's property or salvage by changing the host.
 
 At the deadline check effective room again, excluding the operation's
 own reservation. A closed warehouse can remove room and a full host may
-gain space before the deadline. Preserve W9a's final interpretation
-(JOURNAL, 2026-07-22). With no room left, dismantle the part with the
+gain space before the deadline. With no room left, dismantle the part with the
 usual material return. Freight delivery never melts anything. A portable
 colonizer has no generic recovery basis because new worlds receive one
 and replacement costs vary. It cannot be dismantled for a fixed refund.
@@ -316,7 +311,7 @@ A vessel's instructions belong to its current owner. On purchase, boarding,
 claim or conquest clear automatic purchases and all standing missions,
 including their pending checks. Keep cargo, fittings, crew and reserve
 settlement under the applicable capture or sale rule. The combat defaults
-of migration 061 apply independently. On sale, the seller’s craft still
+of COMBAT §9 apply independently. On sale, the seller’s craft still
 in orbit switch to their own stores at the instant of transfer. Recompute
 the new owner's port rates for that instant. An authorized buyer can see
 the output stock of an accessible fixed pair. A restricted customer

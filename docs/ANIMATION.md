@@ -1,9 +1,8 @@
 # Animation direction · O1 / O4 / O6
 
-This register records the owner's requested direction of 23 December and
-suggests additional gestures for each scene. It describes desired behaviour.
-The verification log records which gestures have actually been observed.
-See [OVERHAUL §§O1.1–O1.2 and O6.9](OVERHAUL.md) and
+This register records the owner's requested direction and the gestures of
+each scene. It describes desired behaviour. What has been observed is in the
+backlog. See [OVERHAUL §§O1.1–O1.2 and O6.9](OVERHAUL.md) and
 [ASSET_PIPELINE §10.6](ASSET_PIPELINE.md).
 
 ## 1. Surface

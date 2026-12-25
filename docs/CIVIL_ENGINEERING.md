@@ -6,8 +6,8 @@ GB §§3, 10, 12, 18, 19.3 and 25, DESIGN_GUIDE §§3.2, 3.3b, 4,
 ## 1. Paying for advanced research
 
 Apply the existing DNA, predecessor and effective government masks on
-every payment, including after a change of government. A legacy unlock
-remains unlocked. Two expensive nodes allow a sequence of deliberate
+every payment, including after a change of government. An existing
+unlock remains unlocked. Two expensive nodes allow a sequence of deliberate
 deliveries. A colony need not have room for the whole bill in its
 ready stock. Ordinary unlocks retain their existing one-step semantics.
 
@@ -17,8 +17,8 @@ ready stock. Ordinary unlocks retain their existing one-step semantics.
 | Artificial planet yard | Industrialist | 5,000 | 3,000 | 1,000 | 0 |
 
 The five cores of DG §5.1 are five unencumbered physical colonizers in
-that world's store. GB §19.3 retired the separate core and the workshop
-requirement. A core on a ship, sold, committed elsewhere or still on the
+that world's store. There is no separate core item and no workshop
+requirement (GB §19.3). A colonizer on a ship, sold, committed elsewhere or still on the
 line is unavailable. The founding gift counts if still stored. Only
 fungible materials receive the current research discount. Use the
 existing climate substitution and rounding.

@@ -15,7 +15,7 @@ with the owner.
 - **Chain as an optional export.** An asset is frozen in the game when it is exported and credited back when it returns. Specified: GAME_BOOK §16. A local registry stands in, no real chain is connected.
 - **One persistent universe.** No rooms, no shards, no reset. Older visions (several universes, two tokens, entry by crypto) are dropped. Specified: GAME_BOOK §2. In the game.
 - **Isolation by distance.** New players start in an empty pocket and meet others as their view and routes grow. No special starter zone. Specified: GAME_BOOK §19, DESIGN_GUIDE §2.2. In the game.
-- **No currency, ever.** Prices are in goods and the seller chooses which. Specified: GAME_BOOK §13. In the game.
+- **No invented currency.** Prices are in goods and the seller chooses which. Fuel is accepted everywhere (2026-12-25). Specified: GAME_BOOK §13. In the game for goods.
 - **Planets are the only thing sold for real money.** 2.99 € for one, 9.99 € for five. The first planet is always kept. Specified: DESIGN_GUIDE §16, OPTIONAL_SERVICES §5. Simulated in development, no real payment.
 - **Personal ship.** It carries the player's identity, can stand in for a governor and shows a government before it is chosen. It cannot be destroyed. Specified: GAME_BOOK §21. In the game.
 - **Climate and fuel.** The climate decides which advanced resources exist. Basic materials can always be mined. Fuel comes from stars, never from a climate. Specified: GAME_BOOK §§3, 8, 22. In the game.
@@ -35,15 +35,15 @@ with the owner.
 - **Technology.** Each world draws a partial tree. Knowledge is permanent, production needs the live industry. Every building takes one plot. The means to look and leave are never masked, and every first world can pay for them. Specified: GAME_BOOK §§18, 19. In the game.
 - **Deposits and derived goods.** Deposits are finite. Basic goods and refined goods are fungible, derived items are counted one by one. Specified: GAME_BOOK §§8, 24. In the game.
 - **Exchange without money.** Pools for fungible goods, fixed price or sealed auction for the rest. Specified: GAME_BOOK §13. In the game.
-- **Recruitment.** Characters come from pods, which contain characters only. They share the fate of their host. Specified: GAME_BOOK §12. In the game. Governors now pass to the winner of a conquest, a change by an agent.
+- **Recruitment.** Characters come from pods, which contain characters only. They share the fate of their host. Specified: GAME_BOOK §12. In the game. An agent made governors pass to the winner of a conquest: answer awaited, see DESIGN_STATE.
 - **Nine hulls.** Combat, cargo and civil in three sizes. Harvest is an accessory, not a kind of ship. Only combat hulls are armed. Specified: GAME_BOOK §14. In the game.
 - **Artificial worlds.** Built anywhere in space at a very high cost, without deposits, moving slowly with their own gate. Specified: GAME_BOOK §25. In the game near the parent world only: BACKLOG O5.21.
 
 ## 2026-07-12
 
-- **Dark interface.** The project palette, darkened, with prototypes before the final design. Specified: DESIGN_SYSTEM_APP §1. The dark base stays. The look changed on 2026-12-23.
-- **Format of the pictures.** Fixed sizes for planets, buildings, ships, portraits, cards and icons. Transparent layers for equipment, levels, climates and weather. Relief and light maps on every picture. Animated images except the cards, ground units drawn like buildings. Specified: ASSET_PIPELINE §§1–5. Replaced by live 3D on 2026-12-23.
-- **Desktop and tablets.** Specified: DESIGN_SYSTEM_APP §7. In the game. Since 2026-12-25 a phone shows the whole bridge, scaled.
+- **Dark interface.** The project palette, darkened. Specified: DESIGN_SYSTEM_APP §1. In the game, with the picture and the bridge of 2026-12-23.
+- **Format of the pictures.** Fixed sizes for each kind of picture, transparent layers, relief and light maps. Replaced by live 3D on 2026-12-23.
+- **Desktop and tablets.** A phone shows the whole bridge, scaled (2026-12-25). Specified: DESIGN_SYSTEM_APP §7. In the game.
 - **Any people, any role.** A governor can be of any people. Specified: GAME_BOOK §12. In the game.
 - **Completeness.** A set that can be listed is delivered whole, or what is missing is named. An untested value stays `[TUNE]`. Specified: CLAUDE_PROJECT.md. In force.
 - **Building is not installing.** Units, upgrades and accessories are made where government and knowledge allow, then carried, sold and installed anywhere. A world without arms industry imports its defence. Specified: GAME_BOOK §9. In the game.
@@ -64,12 +64,12 @@ with the owner.
 
 ## 2026-07-13 to 2026-07-18
 
-- **Continue without stopping.** Implement as much as possible, then an autonomous loop with a file of suggestions. Specified: SUGGESTIONS. The loop is no longer active.
+- **Continue without stopping.** Implement as much as possible. The agent's proposals are kept with their state in a file of suggestions. Specified: SUGGESTIONS. In force.
 - **Ground of a planet.** Plots stay discreet until pointed at. The ground follows the climate. Specified: DESIGN_SYSTEM_APP §14. In the game.
 
 ## 2026-07-19
 
-- **Textures.** Ground and interface panels receive generated textures. The interface keeps its game art. In the game, the grounds replaced by 3D terrain in December.
+- **Textures.** Ground and interface panels receive textures. The interface keeps its game art. In the game, the grounds as 3D terrain.
 - **Starter knowledge.** Telescope, probe pad, depot and mine are known from the start. Placing them is still paid. The colony programme is still bought. Specified: GAME_BOOK §19, DESIGN_GUIDE §2.2. In the game.
 - **Starter grant.** Raised to 280 T of seven goods, `[TUNE]`. Specified: DESIGN_GUIDE §2.2. In the game.
 - **First steps.** A notice for a new world, a description of the colony programme and the effect of every card. In the game. See FIRST_HOUR.
@@ -111,7 +111,7 @@ with the owner.
 - **Probe of level 3.** It anchors to a stopped hull in open space and refuels it slowly, in an amount chosen by the player. Never another probe. Both are exposed meanwhile. All probes carry several fuels in a chosen order. Two probes at once need the advanced refuelling system. Specified: DESIGN_GUIDE §8.1. In the game.
 - **Engines.** One type per hull, fixed at build. A yard changes type after a retooling. Specified: DESIGN_GUIDE §8.3. In the game.
 - **Accessories.** Discovered in their own technology tree, made, stored as items, then installed on a laid-up hull for goods and time. Specified: GEAR_CATALOG §4. Made and installed in the game. The discovery is not: BACKLOG O2.41.
-- **No random slots.** Proposed, then withdrawn the same day. A hull keeps its own slots. Specified: DESIGN_GUIDE §8.1. In the game.
+- **No random slots.** A hull keeps its own slots. Specified: DESIGN_GUIDE §8.1. In the game.
 - **Upgrades are items.** A level 3 engine in stock installs directly, made here or bought elsewhere. Specified: DESIGN_GUIDE §8.8. In the game.
 - **Climate shield.** Every hull adapts on site, for time only. A star spreads its climate around it, over half its supernova radius, shown when it is selected. Crossing it without the right shield wears the hull. Specified: DESIGN_GUIDE §8.8, FLIGHT §21. In the game, through the metamorphic hull.
 - **Partial machining.** With any factory of level 3, a work dearer than the stock starts anyway and is paid in twenty steps, buildings included. It waits when a good runs short. Specified: DESIGN_GUIDE §6, MASTER_PLAN W7. In the game.
@@ -139,7 +139,7 @@ with the owner.
 - **First sound catalogue.** One loop per building, one reply per unit, three music contexts at background level. Specified: AUDIO_PLAN. In the game, extended in December.
 - **Colony reform.** Every world can place a port of level 1. The port makes the colonizer. The first is free once per world, with the port active and the programme known. The next ones cost basic goods only. The world keeps the memory of the gift through a conquest. Specified: GAME_BOOK §19.3, DESIGN_GUIDE §12. In the game.
 - **The Codex explains every fundamental behaviour.** Specified: MANUAL_PLAN §1. In the game, completed by BACKLOG O1.53.
-- **One clock.** One scale speeds up the whole simulation. In development, one game hour per second. Specified: DESIGN_GUIDE §1. In the game. The value 1 planned for production in July is open again since 2026-12-24.
+- **One clock.** One scale speeds up the whole simulation. In development, one game hour per second. Specified: DESIGN_GUIDE §1. In the game. The production value is not decided (2026-12-24).
 - **Heavy steel for repairs.** 0.05 T per point, after the light steel. Specified: DESIGN_GUIDE §8.7. In the game.
 - **Item market.** A published offer that the other side accepts or refuses, for 48 hours. No automatic price. Specified: EXCHANGE §4. In the game.
 - **Accessory tree.** The owner thinks it needs an update. Its scope is to be defined first. BACKLOG O2.41.
@@ -148,8 +148,8 @@ with the owner.
 
 - **Shared method.** The project imports the common engineering method for both assistants. Specified: CLAUDE.md, AGENTS.md. In force.
 - **Finish the game.** All missing rules, a complete 3D overhaul and a first-class interface. Work goes on without asking. A unit is finished only after it was played with keyboard and mouse. Specified: OVERHAUL §O1.1. In progress.
-- **Several writers.** The rule of a single writer is dropped if a channel coordinates the others. Specified: nowhere consistently, see DESIGN_STATE, "Method". Since then, missions write in their own folder and the main agent integrates.
-- **The whole game in 3D.** It replaces the earlier choice of 2D pictures. Specified: OVERHAUL §O1, ASSET_PIPELINE §10. In the game.
+- **Several writers.** Several writers may work when a channel coordinates them. Specified: nowhere consistently, see DESIGN_STATE, "Method". Missions write in their own folder and the main agent integrates.
+- **The whole game in 3D.** Models, terrain and effects are live geometry. Specified: OVERHAUL §O1, ASSET_PIPELINE §10. In the game.
 - **Picture.** A realistic space opera seen on a tube television of the nineties. Detailed models, generated colour and relief maps, dynamic light. The old artworks guide composition and equipment only. Specified: DESIGN_SYSTEM_APP §14.1, ASSET_PIPELINE §§10.1–10.3. In the game.
 - **Camera.** Movement on a plane, partly free rotation and tilt. Specified: DESIGN_SYSTEM_APP §14.2. In the game.
 - **Interface as a ship bridge.** Phosphor screens, compact and textured. Lamps, cranks, switches, levers and precise sliders. Nothing may break the illusion. Specified: DESIGN_SYSTEM_APP §§14.3–14.4. In the game, last windows: BACKLOG O1.61 and O1.66.
@@ -167,7 +167,7 @@ with the owner.
 
 - **Galactic Exchange, accepted with the proposals.** Specified: BOURSE, JOURNAL of the day. In the game.
   - Each planet with a merchant governor may open its own place. A player must have visited it. After that, orders travel by correspondence.
-  - The receiver allows searching, comparing and ordering. It reveals no unknown world and no price of one. It moved to its own station on 2026-12-25.
+  - The receiver allows searching, comparing and ordering. It reveals no unknown world and no price of one. It is a station of the bridge (2026-12-25).
   - Offers are compared for the asked quantity, with the depth, the age of the last trade and the cost of the trip.
   - Local barter and the Exchange coexist on the same goods. Prices are in goods.
   - Each planet freely sets the share of its stock exposed. The minimum of provisions is protected. In the game the share stops at half: BACKLOG O3.7.
@@ -189,7 +189,7 @@ with the owner.
 - **Attack on a planet explained.** The order of orbital defence, orbit, buildings and ground fire is to be shown. Specified: COMBAT §23. In the game.
 - **Ground of the attacked world.** Both sides see it, with its buildings. No unit floats in space. Each range (orbit, hover, landing) has its own battlefield. Specified: COMBAT §§25–26. One theatre with three altitudes in the game: BACKLOG O4.22.
 - **Landing with soldiers.** An idea, not a decision. Studied: COMBAT §28. BACKLOG O4.21 asks for the answer.
-- **Pace of missions.** Five to ten at once, twelve at most, none above 90 % of the short window. This replaces the minimum of twenty asked for earlier that day. Specified: CLAUDE_PROJECT.md. In force.
+- **Pace of missions.** Five to ten at once, twelve at most, none above 90 % of the short window. Specified: CLAUDE_PROJECT.md. In force.
 
 ## 2026-12-25, before 11:04
 
@@ -214,10 +214,10 @@ with the owner.
 - **11:22 · Persist first, act second.** Every instruction is written down before it is carried out. CLAUDE_PROJECT.md.
 - **11:23 · Register of background missions.** The register first, the launch second, so that a crash can be recovered. Finished missions are removed. docs/MISSIONS.md, CLAUDE_PROJECT.md, BACKLOG O6.48.
 - **Afternoon · Worlds met on the way.** When the straight line of a trip crosses a world, the trip plans a stop there, even when that world is unknown at departure. The world appears when the ship’s own sight reaches it. The hull then hovers there for one day at the very least. Meanwhile it can carry out its automatic trades and react to events, an attack for example. If a toll is due, the ship pays it when it can. Otherwise it stops its mission and waits for the player. Specified: FLIGHT §29, BACKLOG O2.47. Not in the game.
-- **Afternoon · Fuel buys everything.** Anything can be bought with pure fuel, which is always accepted, so that nobody is stuck. Every world sets its own rates between its resources and each type of fuel. Every ship and every automatic trade rule sets its prices in fuel and the fuel reserve it may spend as a last resort. Fuel is the universal money of the galaxy. This changes the July rule "no currency, ever": there is still no invented currency, but fuel is accepted everywhere. Specified: GAME_BOOK §13, EXCHANGE §11, BACKLOG O3.8, O3.9. Not in the game.
+- **Afternoon · Fuel buys everything.** Anything can be bought with pure fuel, which is always accepted, so that nobody is stuck. Every world sets its own rates between its resources and each type of fuel. Every ship and every automatic trade rule sets its prices in fuel and the fuel reserve it may spend as a last resort. Fuel is the universal money of the galaxy. There is still no invented currency. Specified: GAME_BOOK §13, EXCHANGE §11, BACKLOG O3.8, O3.9. Not in the game.
 - **Afternoon · Fuel is not always for sale.** Fuel is only extracted or produced. It can be bought only where a market offers it in a pair, so spending it on a toll is a real choice. Specified: EXCHANGE §11.3, BACKLOG O3.8. Not in the game.
 - **Afternoon · Fair value.** The fuel price of a resource, a service or an item belongs to the market maker. The game may compute and propose a fair value from the global shares of the galaxy. It never shows how it was computed, because the player would learn what they may not know. Specified: EXCHANGE §11.5, BACKLOG O3.8. Not in the game.
-- **Afternoon · Two more helpers.** OpenCode CLI joins the tools of the main agent. DeepSeek Flash v4.1, free with a limit, takes tasks of moderate difficulty: logic and bug fixes, never design nor 3D. Sonnet 5.6 at medium effort, on a small monthly credit, takes simple tasks: rereading, checking, reading screens. The main agent manages all these resources. Specified: CLAUDE_PROJECT.md. In force.
+- **Afternoon · Two more helpers.** OpenCode CLI joins the tools of the main agent. One model, free with a limit, takes tasks of moderate difficulty: logic and bug fixes, never design nor 3D. A second model, on a small monthly credit, takes simple tasks: rereading, checking, reading screens. The main agent manages all these resources. Specified: CLAUDE_PROJECT.md. In force.
 - **15:25 · OpenCode is allowed, in a sandbox.** OpenCode may run on the local repository, confined to it. Specified: CLAUDE_PROJECT.md, DAT §14.74, BACKLOG O6.51. In force.
 - **15:25 · Documents are written once.** After the coherence pass, the documents state only what holds now. No former wording is kept beside the new one, since Git holds the history. BACKLOG O6.50.
 - **After 15:45 · A third model in OpenCode, for the most basic tasks.** Qwen 3.6, on a private server of the owner, joins Claude and DeepSeek in OpenCode. It takes only very simple tasks: change a CSS class or a label, reread a document and summarise it, find a code dependency. Specified: CLAUDE_PROJECT.md, DAT §14.74, BACKLOG O6.52. In force.

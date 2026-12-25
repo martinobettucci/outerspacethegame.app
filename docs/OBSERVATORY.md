@@ -171,7 +171,7 @@ if it refers to an asset created earlier.
 7. M8 values commissions, margins and the materials of six heavy
    turrets separately. The owner’s receipts require exchange rates
    available before that transaction. Never expose a port identifier.
-   Revision 079.2 adds the house fees of the Exchange and their count.
+   Revision 079.2 carries the house fees of the Exchange and their count.
    A fee credited while no Sovereign was observed on the place is
    counted apart and is not hub income. Fees settled before this
    revision were not observed and are not reconstructed.

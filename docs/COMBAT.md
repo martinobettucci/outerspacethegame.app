@@ -89,9 +89,10 @@ both upgrades meaningful without exceeding the tested maximum.
 
 Use the physical hull's battery count. Heavy weapons stay exclusive to
 large combat hulls. One battery group focuses on one legal target per
-round. In a fleet round a single vessel fires per side (§12).
+round, except when the maneuver of its hull says otherwise. In a fleet round
+a single vessel fires per side. For fleet duels §12 wins over §§2 and 3.
 Air-to-air fire hits ships, air-to-ground fire hits units or
-buildings. A Crusader remains in flight at all times, as fixed by W8.
+buildings. A Crusader remains in flight at all times.
 While hovering over an owned world it can refit directly from its local
 inventory, paying the same installation price and time as a stored hull.
 The operation prevents travel and cannot begin under siege.
@@ -100,7 +101,8 @@ The operation prevents travel and cannot begin under siege.
 
 An engagement persists the first hostile side, location, participants,
 focus and next deadline. Each 60 game seconds, read the living combatants
-once, choose targets stably, sum incoming shots, then apply every outcome.
+once, take one activation per side (§§12 and 14), choose targets stably, sum
+incoming shots, then apply every outcome.
 Damage is attack × (1 − target mitigation). Zero destroys. A lethal hit
 never cancels the victim's same-round shot. Retain all damage on survivors.
 Policies may focus fire or prioritize a dangerous or vulnerable contact.
@@ -172,8 +174,7 @@ Any active screen protects every building. Building HP by level is
 | Combined tank | Hover, landed and force-landing | 1 |
 
 Vehicles travel as individually identified freight. Their sizes cost
-1/2/4 containers, resolving the generic single-item example in DG §7
-with the explicit vehicle rule in §6. All capacity checks include
+1/2/4 containers. All capacity checks include
 fungibles, gear and weighted vehicles. Unload only to an available
 matching balance. A purchased unit can be picked up by its own pilot.
 Permission to reinforce another world comes from that planet's alliance
@@ -198,8 +199,7 @@ orders. The separate salvage procedure remains for derelicts.
 Conquest requires military authority through a governed active district,
 cleared garrison and orbital defenders, a forced landing and 24 game
 hours of control. The medium combat hull lands without a dock. The
-Crusader can provide covering fire but cannot land, by the later W8
-decision. Check protection and control again at settlement. Loss of
+Crusader can provide covering fire but cannot land. Check protection and control again at settlement. Loss of
 the occupier, defense of the site or change of title cancels the hold.
 
 Before division, void outbound listings and restore offered goods to
@@ -217,30 +217,26 @@ Recompute rates and clear stale permissions after transfer.
 
 ## 6. Persistence and rollout
 
-Apply additive migrations in numeric order before the worker or API.
+Tables: [SCHEMA](SCHEMA.md) §§042, 060, 061 and 062. Order of application and
+rollback: [PROD_MIGRATIONS](PROD_MIGRATIONS.md).
 
-* **042** adds starter origin, persistent shield loss and per-day receipt
-  totals. Backfill extant known starters and preserve origin on later
-  updates. A world whose starter evidence was already erased before
-  migration cannot be reliably reconstructed from an ownerless row.
-  Update pod history to retain receipts across host death.
-* **060** adds unit cards, district queues, ground units with one
-  physical location, warehouse linkage, service and transition deadlines,
-  and weighted cargo occupancy. Existing inventories start with zero
-  ground freight.
-* **061** adds persistent orders, engagements, participants, operations,
-  report history, damage on buildings and attribution data. Delayed
-  events carry their relevant operation, generation or deadline. Replays
-  cannot award a second capture. Cleared engagements do not hold locks.
-* **062** projects unit cards from the existing permanent tech unlocks.
-  The district and the research tree must recognize the same unlock,
-  including its planet DNA and prerequisites. Replace the empty
-  `unit_cards` table with a read-only view, refusing a populated table.
+* The origin of a starter is kept on every later update. A world whose starter
+  evidence is erased cannot be reconstructed from an ownerless row. Pod
+  history keeps its receipts across host death.
+* A ground unit has one physical location. Its warehouse, service and
+  transition deadlines and its weighted cargo occupancy are durable.
+* Orders, engagements, participants, operations, reports, building damage and
+  attribution are durable. Delayed events carry their relevant operation,
+  generation or deadline. Replays cannot award a second capture. Cleared
+  engagements do not hold locks.
+* Unit cards are a read-only view of the permanent tech unlocks. The district
+  and the research tree recognize the same unlock, including its planet DNA
+  and prerequisites.
 
-Deploy the shared formulas, API, worker and client together. No new
-external service or secret. Revert by restoring the pre-update backup
-with matching binaries. Dropping populated gameplay tables would lose
-captive assets, damage and ownership evidence.
+Deploy the shared formulas, API, worker and client together. There is no
+external service or secret. Revert by restoring the pre-update backup with
+matching binaries. Dropping populated gameplay tables would lose captive
+assets, damage and ownership evidence.
 
 ## 7. Player controls and acceptance
 
@@ -399,27 +395,25 @@ abandonment at the simulated extinction edge even in a late catch-up.
 
 ## 11. Fleet action study
 
-The owner describes a tactical space engagement in two formation displays with a small battlefield between them. The viewer can follow individual exchanges in sequence. While present a captain can choose actions according to a vessel, its people and its fittings. In their absence each vessel follows its standing strategy. See O4.2. This was a design consultation. The rules decision came on 24 December 2026. §12 replaces the comparison below.
+The display of a fleet engagement and its timing. The rules of fire are in §12. The study is O4.2.
 
 ### 11.1. Existing resolution
 
-A round currently lasts 60 game seconds. At the boundary the server checks each actor from the same state, chooses legal targets, sums damage, then updates the survivors. The last shot of a vessel destroyed in that round still lands. A group's existing focus can change without scheduling another shot. There are already rules for holding fire, responding, escort, unknown-only or general interception, targeting priority and withdrawal. Readiness uses the actual crew threshold and equipment. An absent player does not stop the engagement. Today's encounter camera displays a pair. It cannot alone reconstruct a complete opposing roster or undisclosed loadouts.
+Round, simultaneous outcome and withdrawal are in §3, the firing vessel and the orders in §12. An absent player does not stop the engagement. The camera of a single pair cannot alone reconstruct a complete opposing roster or undisclosed loadouts.
 
 ### 11.2. Proposed experience
 
-Give each side the same planning period. Allow changing a legal intent for the next open round until its server deadline. No pause, initiative bonus, extra volley or earlier shot for an open browser. Standalone orders lapse after one round and standing instructions fill any absence. A late submission must never silently become an order for a different round. A returning commander reads a short account of the last decisive changes and can go straight to current command. Playback may group simultaneous exchanges in an intelligible order without changing their result.
+Give each side the same planning period. Allow changing a legal intent for the open round until its server deadline. No pause, initiative bonus, extra volley or earlier shot for an open browser. Standalone orders lapse after one round and standing instructions fill any absence. A returning commander reads a short account of the last decisive changes and can go straight to current command. Playback may group simultaneous exchanges in an intelligible order without changing their result.
 
-Show the two formations and a bounded tactical view of this particular contact. Select a unit to see its existing instruction, visible target, readiness and what would change next round. Keep hostile details unknown unless sight or the private report disclosed them. Distinguish a remembered hit from a current lock. Keep game distance on the chart, tactical spacing illustrative, and avoid implied shielding or collision effects from decorative placement. Avoid a separate game lobby or full-screen takeover. Preserve the surrounding universe.
+Show the two formations and a bounded tactical view of this particular contact. The viewer can follow individual exchanges in sequence. Select a unit to see its existing instruction, visible target, readiness and what would change next round. Keep hostile details unknown unless sight or the private report disclosed them. Distinguish a remembered hit from a current lock. Keep game distance on the chart, tactical spacing illustrative, and avoid implied shielding or collision effects from decorative placement. Avoid a separate game lobby or full-screen takeover. Preserve the surrounding universe.
 
 ### 11.3. Questions for comparison
 
-Compare alternating fire that removes a casualty immediately with simultaneous resolution and sequential playback. Include a mutually lethal duel, concentrated fire, a freighter trying to leave, an unarmed ship, a lost sighting and two absent captains. Measure dependence on side and connection order. Examine how many decisions are possible under short real waits, without choosing a production clock. The read-only study can use labelled illustrative formations and aggregate facts from real anonymized development volleys. Keep them distinct.
-
-Possible later decisions include simple conditional orders, protective interposition, targeting propulsion with a damage cost, capability-specific manoeuvres and scenario objectives such as disengagement, delay and capture. Such proposals require a separate cost, balance, privacy and handling decision. They grant no new abilities in the study.
+Settled by §12: fire is simultaneous, one vessel per side. A development comparison uses labelled illustrative formations and aggregate facts from anonymized development volleys, kept distinct.
 
 ## 12. Fleet command and simultaneous fire
 
-Decision on 24 December 2026. The owner accepts the two formations, tactical field, optional live command, conditional orders, imperfect information and multiple objectives of §11. Exactly **one eligible firing vessel per side** fires in a fleet round. Both resolve simultaneously, including the first contact and a mutually lethal exchange. A larger fleet can rotate fresh hulls and survive attrition. It cannot multiply its shots. The owner requests pilot interposition, soldier fire split over five targets at 20% each, engineer repairs from onboard supplies while firing at 50%, deliberate targeting of engines and cargo, more tactics and new equipment. These rules supersede §§2, 3 and 11 for fleet duels. §14 applies the same single shot per side to air-ground fights.
+Owner decision, 2026-12-24. Fleet duels use two formations, a tactical field, optional live command, conditional orders, imperfect information and multiple objectives. Exactly **one eligible firing vessel per side** fires in a fleet round. Both resolve simultaneously, including the first contact and a mutually lethal exchange. A larger fleet can rotate fresh hulls and survive attrition. It cannot multiply its shots. The owner fixes pilot interposition, soldier fire split over five targets at 20% each, engineer repairs from onboard supplies while firing at 50%, deliberate targeting of engines and cargo, more tactics and new equipment. §14 applies the same single shot per side to air-ground fights.
 
 ### 12.1. Authority and rotation
 
@@ -450,19 +444,19 @@ Hand orders can replace a standing tactic. Interposition, conditional escort, fa
 
 ## 13. All active engagements
 
-The owner requests a single place for viewing every ongoing battle involving the player's fleets. Resolve membership on the server for ships, local defending authorities and participating guest gunners. Include a single scout or an unarmed victim. List each engagement once, whether the owner has one or many members. Show own engaged units, engagement type, own side, available orders, next deadline, round and latest authorized exchange where available. Allow opening, following and switching an engagement without committing an order. Keep the last known report distinct from a current sighting. Do not fetch a guessed engagement by identifier or show other fights at the same place. Opening a battle, leaving, switching or replaying does not pause it. Drop closed engagements on refresh and preserve authorized history.
+A single place shows every ongoing battle involving the player's fleets. Resolve membership on the server for ships, local defending authorities and participating guest gunners. Include a single scout or an unarmed victim. List each engagement once, whether the owner has one or many members. Show own engaged units, engagement type, own side, available orders, next deadline, round and latest authorized exchange where available. Allow opening, following and switching an engagement without committing an order. Keep the last known report distinct from a current sighting. Do not fetch a guessed engagement by identifier or show other fights at the same place. Opening a battle, leaving, switching or replaying does not pause it. Drop closed engagements on refresh and preserve authorized history.
 
 For an air-ground action show a flying force facing the local defense. Keep installation, funding, range, atmospheric posture, ownership and sanctuary restrictions from §§1–5. Respect the active garrison screen. Ground fire can never target an unseen silent fleet from another battle. The host can watch its defense without commanding guest guns. A parked tank, unpowered unit or stored reserve never fires as an active anti-air mount. Show a defended objective without giving away hidden structures. One eligible airborne shooter and one eligible ground battery fire simultaneously (§14).
 
 ## 14. More than one fleet and air-ground rotations
 
-The owner approves the local engagement as the unit of firing authority. An arbitrary division of one's vessels into fleets, an additional captain, reinforcement, or the loss of a leader must never buy an extra firing slot. Resolve entry under FLIGHT §23. Preserve the side already authorized by the engagement. A newly arrived vessel starts its own withdrawal count and waits for rotation. Two fleets stay separate in the roster. A vessel cannot simultaneously participate in two battles.
+The local engagement is the unit of firing authority. An arbitrary division of one's vessels into fleets, an additional captain, reinforcement, or the loss of a leader must never buy an extra firing slot. Resolve entry under FLIGHT §23. Preserve the side already authorized by the engagement. A newly arrived vessel starts its own withdrawal count and waits for rotation. Two fleets stay separate in the roster. A vessel cannot simultaneously participate in two battles.
 
-Apply simultaneous turns to air-ground fights as accepted on 24 December. Choose one eligible air attack against the site and one eligible installed battery against an airborne or landing target from the existing legal pairs for that theater. Keep ship-to-ship defense distinct, sharing the side's firing budget. Do not select an unpowered, impounded, disallowed, parked or incompatible unit. A tank cannot hit a hovering target simply because another battery can. Use each battery's own focus and posture. Rotate among eligible members. A shot cannot pass through an intact screen removed in the same volley. Preserve the commitment of a battery destroyed in that volley. Arrival over a defended planet does not unload troops, deploy reserves or transfer authority over a guest battery. Show attack corridors, suppression or withdrawal as outcomes of actual legal choices, never as a bypass of a siege, landing or occupation timer.
+Apply simultaneous turns to air-ground fights. Choose one eligible air attack against the site and one eligible installed battery against an airborne or landing target from the existing legal pairs for that theater. Keep ship-to-ship defense distinct, sharing the side's firing budget. Do not select an unpowered, impounded, disallowed, parked or incompatible unit. A tank cannot hit a hovering target simply because another battery can. Use each battery's own focus and posture. Rotate among eligible members. A shot cannot pass through an intact screen removed in the same volley. Preserve the commitment of a battery destroyed in that volley. Arrival over a defended planet does not unload troops, deploy reserves or transfer authority over a guest battery. Show attack corridors, suppression or withdrawal as outcomes of actual legal choices, never as a bypass of a siege, landing or occupation timer.
 
 ## 15. Vengeance and contact memory
 
-Owner requirement of 24 December 2026. A fleet seen engaging ours is marked hostile. This is a private tactical record, distinct from a declaration of war between two players. At a witnessed hostile action associate the observed attacker and the victim with their actual battle and time. Never tag an unrelated fleet of the same sovereign by inference. The mark follows the observed hulls through renames and regrouping. Do not condemn a new owner after a sale or capture. Retain the former incident in the observer's history. A stored observation is not a scanner.
+A fleet seen engaging ours is marked hostile. This is a private tactical record, distinct from a declaration of war between two players. At a witnessed hostile action associate the observed attacker and the victim with their actual battle and time. Never tag an unrelated fleet of the same sovereign by inference. The mark follows the observed hulls through renames and regrouping. Do not condemn a new owner after a sale or capture. Retain the former incident in the observer's history. A stored observation is not a scanner.
 
 On every fresh scope calculation merge planetary and authorized telescope sight with the small local radar on every flying formation including a solo craft in motion. Use actual interpolated positions. Carry over longer probe and instrument ranges without adding coverage radii together. A local radar alone reveals no route, remaining fuel, destination, crew or hidden equipment. Never infer a live point from an old report. When the last permitted scanner loses a target remove the active contact and its live aim. The history remains. On legitimate re-acquisition the hostile tag returns with the observed contact. The owner can then explicitly order another vengeance mission. The target's own uncloaked title does not entitle it to see the observer's log.
 
@@ -470,13 +464,13 @@ Where a reinforcement arrives after a friendly formation has been eliminated, of
 
 ## 16. Admission order within a firing round
 
-A live playthrough showed that a newly arrived ship with a smaller identifier could take the current turn even when a firing ship was already announced. Use the same rotation on the command channel, in automated combat and in the volley. Rank eligible participants by last turn served or joined, then cohort of entry, then stable identifier. Vessels added by one command enter together. Opening crews and previously installed weapons have the first cohort. Do not penalize reinforcements when no other shooter is eligible. A withdrawal, lost line of sight, protection or disability can still invalidate a shot. An earlier order is not a license to fire at an illegal target.
+A newly arrived ship never takes the current turn from a firing ship already announced. Use the same rotation on the command channel, in automated combat and in the volley. Rank eligible participants by last turn served or joined, then cohort of entry, then stable identifier. Vessels added by one command enter together. Opening crews and previously installed weapons have the first cohort. Do not penalize reinforcements when no other shooter is eligible. A withdrawal, lost line of sight, protection or disability can still invalidate a shot. An earlier order is not a license to fire at an illegal target.
 
 The first possible volley shown during review must advance with time if a firing boundary passes while the captain reads. It forecasts eligibility only. It never gives a new arrival priority over an earlier eligible shooter. Distinguish instant support from travel and keep the forecast conditional on the engagement still being open.
 
 ## 17. Playable radar handoff
 
-For the owner’s Vengeance scenario, include a local history in which a freighter was destroyed in view of its owner. A surviving warship is the last available observer. Put the point of loss beyond planetary radar and out of range of the observer's weapons. Use ordinary command paths, wait for the real fight to end, then leave the player with an actual moving marked target. Check that the player can initiate a pursuit while sighted, loses the order when outrun, sees the private archive without live targeting, and can explicitly order another pursuit only after reacquisition. A ship that has lost contact must not obtain the enemy's course or an invisible destination from a proposal or a stale button.
+The proof of Vengeance uses a local history in which a freighter was destroyed in view of its owner. A surviving warship is the last available observer. Put the point of loss beyond planetary radar and out of range of the observer's weapons. Use ordinary command paths, wait for the real fight to end, then leave the player with an actual moving marked target. Check that the player can initiate a pursuit while sighted, loses the order when outrun, sees the private archive without live targeting, and can explicitly order another pursuit only after reacquisition. A ship that has lost contact must not obtain the enemy's course or an invisible destination from a proposal or a stale button.
 
 ## 18. The captain's live contact
 
@@ -512,9 +506,9 @@ The orbital view is an illustration of the engagement. It does not change radar,
 
 ## 23. Reading an attack from orbit
 
-The owner asks exactly when an overflight becomes air-to-ground combat. Preserve the choice of clearing orbit with a duel or ordering a raid from hover despite orbital opposition. A ship cannot undertake both at once. A flight is not a request to dock, drop reserves, bomb or occupy. On a legal target a compatible powered garrison can open manually or by standing order. A visitor who fires back in this case cannot carry that retaliation into civilian targets. In a separate raid the ships may choose one surveyed building. An active ground screen intercepts first. With no specified building the raid ends when that screen falls, or destroys at most the initial exposed objective where no screen was present. A colony with no legal objective cannot be bombarded. Preserve each side’s single simultaneous activation and the shared defensive rotation in §14.
+An overflight becomes air-to-ground combat only by an order or a legal opening of fire. Preserve the choice of clearing orbit with a duel or ordering a raid from hover despite orbital opposition. A ship cannot undertake both at once. A flight is not a request to dock, drop reserves, bomb or occupy. On a legal target a compatible powered garrison can open manually or by standing order. A visitor who fires back in this case cannot carry that retaliation into civilian targets. In a separate raid the ships may choose one surveyed building. An active ground screen intercepts first. With no specified building the raid ends when that screen falls, or destroys at most the initial exposed objective where no screen was present. A colony with no legal objective cannot be bombarded. Preserve each side’s single simultaneous activation and the shared defensive rotation in §14.
 
-Clarify these choices before confirming the raid. Preserve existing locks, authorization, non-disclosure and the separate occupation under §5. Explain the engagement envelope of the different weapons. The suggestion that pure ground armour could guard the landing without screening buildings is a design option only. No change to its role or to the prerequisites for conquest is approved by this clarification.
+State these choices before confirming the raid. Preserve existing locks, authorization, non-disclosure and the separate occupation under §5. Explain the engagement envelope of the different weapons. Pure ground armour that guards the landing without screening buildings is a design option only, not approved. Its role and the prerequisites for conquest are those of §§4 and 5.
 
 ## 24. Reading a salvo in a live raid
 
@@ -522,15 +516,15 @@ The forward view of a raid and its instant replay should agree on the location o
 
 ## 25. Planetary battlefield
 
-The owner rejects a terrestrial weapon floating among stars. When a planetary attack opens from a ship or from a battery, captains on both sides must see the ground of the planet under attack. Use the actual known climate or artificial platform, recognizable terrain, textures and models consistent with the builder. Keep ground models on emplacements, including at the deployment station. Vehicles retain their visible placement between views. Show the difference in altitude between flying ships and installed defenses. Keep an actual landed craft at surface level. A duel with ships in space retains its space view. Replays use the correct theater with the same fog of war. The raid sight can keep its approach globe until the engagement. In §§22 and 24 retain G as the known site in a fight, now projected onto the battlefield. No floating globe for a weapon. Authorized terrain conveys no new reconnaissance. Concealed batteries and structures remain non-addressable. Do not expose a concealed land unit, type, resource, exact location, quantity or order through the scene, camera, label, surface detail, replay or command.
+A terrestrial weapon never floats among stars. When a planetary attack opens from a ship or from a battery, captains on both sides must see the ground of the planet under attack. Use the actual known climate or artificial platform, recognizable terrain, textures and models consistent with the builder. Keep ground models on emplacements, including at the deployment station. Vehicles retain their visible placement between views. Show the difference in altitude between flying ships and installed defenses. Keep an actual landed craft at surface level. A duel with ships in space retains its space view. Replays use the correct theater with the same fog of war. The raid sight can keep its approach globe until the engagement. In §§22 and 24 retain G as the known site in a fight, now projected onto the battlefield. No floating globe for a weapon. Authorized terrain conveys no new reconnaissance. Concealed batteries and structures remain non-addressable. Do not expose a concealed land unit, type, resource, exact location, quantity or order through the scene, camera, label, surface detail, replay or command.
 
-Distinguish orbital combat, hover and the landing zone by field and altitude when their matching legal state is reached. Keep the current targeting rules pending product decision. Currently only ships can engage a passing ship in space. The cannon requires hover too, within its distance band. Turrets fire on hover. Ground tanks fire on landed or force-landing targets. Anti-air and combined tanks may engage all three atmospheric states. Current invasion preconditions require clearing active defenses. Do not simulate a landing exchange or extend weapon reach in the visual layer.
+Distinguish orbital combat, hover and the landing zone by field and altitude when their matching legal state is reached. Each range is to have its own field (owner, 2026-12-24). The game shows one theatre with three altitudes: BACKLOG O4.22. Only ships can engage a passing ship in space. The cannon requires hover too, within its distance band. Turrets fire on hover. Ground tanks fire on landed or force-landing targets. Anti-air and combined tanks may engage all three atmospheric states. Invasion requires clearing active defenses. Do not simulate a landing exchange or extend weapon reach in the visual layer.
 
-The owner is considering soldiers and heroes going ashore after surviving a descent. Record as proposals for evaluation, without changing rules here. A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
+Contested landing is an idea of the owner that waits for an answer (BACKLOG O4.21): soldiers and heroes going ashore after surviving a descent. It is studied only and changes no rule. A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
 
 ## 26. The colony on the battlefield
 
-The owner asked whether the ground under the turret actually showed the attacked colony. A relief rendered from the correct seed with the settlements omitted would misrepresent a developed planet. The colony owner must recognize the same buildings on the same plots, the separate service piers, the same perimeter emplacements, the same shore and climate or artificial platform, with the same model families and levels as the builder. Preserve actual damage when known. Do not scatter invented facilities or rebuild a generic landing strip over the colony. Retain the separation between economy and combat commands.
+The ground under a turret shows the attacked colony. A relief without its settlements would misrepresent a developed planet. The colony owner must recognize the same buildings on the same plots, the separate service piers, the same perimeter emplacements, the same shore and climate or artificial platform, with the same model families and levels as the builder. Preserve actual damage when known. Do not scatter invented facilities or rebuild a generic landing strip over the colony. Retain the separation between economy and combat commands.
 
 Keep exact coordinates, construction state and capacity private to the planet owner. A visiting captain with the existing precise observation of raid targets can recognize the authorized buildings in their existing survey order on an explicitly approximate relief. Reuse the list the captain already receives, including its omissions. No new land intelligence for a distant captain or an orbital pass. Without this observation, obscured sectors must look and read as unobserved, never confirmed vacant. Do not decorate them with false units, emit the count in shadows, or infer the order of battle from their visibility. Discard a survey on loss of rights, including during replay. Differentiate a confirmed empty site from a concealed one. Do not change combat results, targeting rules or reconnaissance ranges.
 
@@ -540,13 +534,13 @@ Give a captain enough room to inspect the inhabited battlefield or an exchange i
 
 ## 28. Descent exercise
 
-The owner is considering a ground operation with soldier heroes if a crew survives the descent. Make the decision observable in a development exercise launched from the combat manual, isolated from careers and real orders. Retain all existing deployment, occupation and transfer rules. Do not present an experimental envelope as a live capability.
+The ground operation of §25 is not decided (BACKLOG O4.21). It can be observed in a development exercise launched from the combat manual, isolated from careers and real orders. Retain all existing deployment, occupation and transfer rules. Do not present an experimental envelope as a live capability.
 
 Place one fictional outpost on a real modelled coast and use it throughout. Provide four physical detents on the same instrument. High approach shows space and the inhabited globe, hover shows the port under anti-air fire with a hovering ship, descent moves the camera to the landing corridor and ground armour, the last frame shows the ramp and the ground team or a clear reason why it could not disembark. Labels on the instrument are illustrative altitudes, not legal firing distances. For live equipment use groundFire and its inclusive range contract. No terrestrial gun ever hangs in empty space. Distinguish a fighter contact from an extra terrestrial shooter.
 
 Compare the career envelope with a clearly marked exercise variant. The variant alone permits a long-range cannon in high approach, then a landing under ground armour fire after clearing the anti-air umbrella. Keep a single shooter per side per exchange, simultaneous even on destruction. A player can compare a direct approach with preparation or protection. Show the consequence of each choice in the shot ledger and give a useful way to recover after a failed approach. Crew on lost transports never disembark. No capture, ownership, revenue or attrition feeds back into the career. Under current rules, explain why a defended descent is barred. Selecting a field as a diagram confers no mission success.
 
-Make three short alternative objectives available on a viable experimental landing. Establish cover, suppress a relay or shelter residents. The group can complete each objective with or without a veteran. A soldier hero can shorten exposure. Show the trade and one bounded outcome in the exercise. Do not multiply campaign subsystems, invent a mandatory hero or introduce title changes. Programmatic checks should include a balance sweep of all proposed choices. The two strategic decisions to revisit remain whether a distant cannon should be a distinct accessory and whether to admit contested landings.
+Make three short alternative objectives available on a viable experimental landing. Establish cover, suppress a relay or shelter residents. The group can complete each objective with or without a veteran. A soldier hero can shorten exposure. Show the trade and one bounded outcome in the exercise. Do not multiply campaign subsystems, invent a mandatory hero or introduce title changes. Programmatic checks should include a balance sweep of all proposed choices. One decision remains open: whether a distant cannon is a distinct accessory. Contested landings are specified in §29.
 
 ## 29. Taking a world by the ground
 

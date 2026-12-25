@@ -1,6 +1,6 @@
 # Diplomacy · the Silence and the people beyond it
 
-O3 design contract, 2026-12-23. See [the backlog](BACKLOG.md#O3),
+O3 design contract. See [the backlog](BACKLOG.md#O3),
 [the canon](GAME_BOOK.md) §§4–6, 9, 11–14, 20–23 and
 [the mechanics guide](DESIGN_GUIDE.md) §§4, 5.1, 6, 8.6–8.7, 9, 15.
 Numbers marked [TUNE] require play verification. The game clock drives
@@ -188,17 +188,13 @@ changes in context. A refusal keeps the draft intact. New controls on
 the chart and in the colony lead back to the same authority. The matching
 Player Codex uses live shared constants and reveals no hidden affiliation.
 
-After 042 apply **043_diplomacy.sql** for the faction identity, membership,
-consents, bans, hail targets, rooms, shares and reports. Apply
-**044_diplomacy_access.sql** for personal grants, hostility pairs, route
-permissions, facility preferences, launch provenance and nullable ship
-warehouse references. Both are additive. Preserve existing pair messages,
-stock and vehicle ownership. Ownership changes invalidate old local
-permissions at the database boundary. Apply ground combat and exchange
-migrations before starting the updated API and worker together. No new
-secrets or network service. Back up before rollout. Roll back the binaries
-together and preserve social data for recovery. Never drop live records
-to undo an application change.
+The tables are in [SCHEMA](SCHEMA.md) §§043–044 and the order of application
+in [PROD_MIGRATIONS](PROD_MIGRATIONS.md). Both migrations are additive and
+preserve pair messages, stock and vehicle ownership. Ownership changes
+invalidate earlier local permissions at the database boundary. The API and the
+worker start together. There is no new secret or network service. Back up
+before rollout. Roll back the binaries together and preserve social data for
+recovery. Never drop live records to undo an application change.
 
 Use unit tests for quota arithmetic, governance stacks, neighbour and port
 eligibility, reservations, banner status and live Codex bindings. Use real

@@ -1,34 +1,27 @@
 # AUDIO PLAN — music, ambience & selection SFX (player-facing sound)
 
-> Owner request (session, 2026-07-24): the game must have a **generated audio
-> layer** — per-screen background music at *background volume*, **looping
-> industrial ambience that depends on the buildings on the ground**, and a
+> Owner request (2026-07-24): the game has a **generated audio layer** —
+> per-screen background music at *background volume*, **looping industrial
+> ambience that depends on the buildings on the ground**, and a
 > **StarCraft-style selection sound when a specific unit is selected**. Space
 > game: industrial sound effects, atmospheric BGM.
 >
-> This document is the single spec for that layer. It resolves
-> the historical finding IR-008 (JOURNAL.md) (theme-audio build scripts had no product
-> spec) by defining the contract, the generation source, the mix policy, and
-> the acceptance criteria. Backlog units: P0.3-audio, O1.37 and O1.45.
+> This document is the single spec for that layer: contract, generation
+> source, mix policy and acceptance criteria. Backlog units: P0.3-audio,
+> O1.37 and O1.45.
 
-## Current playback and archived material
+## Catalogue in play
 
-The development client uses the public catalogue in
-`game/packages/client/public/audio/`. Sections 8–10 extend the initial
-catalogue and supersede the older generation and mixing steps for new
-audio. Use Sound for new original material and the edit and verification
-procedure in §§10.4–10.5. Sections 0–7 describe the original sources and
-their acceptance history. The opening library and its verified files
-can be used directly, with no external generation step at startup.
-
-The old `assets/tunes` theme, silence and two shell scripts are retained
-as historical files outside the game. They are excluded from the game's
-inputs, playback, client build and regeneration procedure. One Ogg
-and one MP3 for the same recording count as one sound. The catalogue
-consists of 29 buildings, 3 original background contexts, 15 selections,
-18 interface and event cues, 6 environments, 22 machines and 12 musical
-passages. The procedural director chooses passages and adjusts their
-transitions according to play (§10).
+The client uses the public catalogue in `game/packages/client/public/audio/`.
+Its files are used directly, with no external generation step at startup.
+New audio follows Sound and the edit and verification procedure of
+§§10.4–10.5. One Ogg and one MP3 for the same recording count as one sound.
+The catalogue consists of 29 buildings, 3 background contexts, 15 selections,
+18 interface and event cues, 6 environments, 22 machines, 12 musical passages
+and the spoken and Exchange sounds of §11. The procedural director chooses
+passages and adjusts their transitions according to play (§10). The files in
+`assets/tunes` stay outside the game: no input, playback, build or
+regeneration step uses them.
 
 ## 0. Scope (enumerable sets — delivered exhaustively, CLAUDE.md completeness rule)
 
@@ -54,12 +47,9 @@ Three audio families, every member of each set covered:
 Owner decision (2026-07-24): building ambience is **one unique loop per
 building** (not family beds); selection is **one stinger per unit type**.
 
-**Wiring status of the 15 selection stingers (explicit, not silent —
-completeness rule).** All 15 are generated and mapped in `@atg/shared`. The
-**9 ship hulls** are wired now (GalaxyMap fires the stinger on ship selection).
-The **6 ground units** (turret_light/heavy, cannon, tank_ground/antiair/
-combined) have been placed on the ground since O1 and fire
-their stinger from the garrison (BACKLOG P0.3-audio).
+**The 15 selection stingers.** All are mapped in `@atg/shared`. The 9 ship
+hulls fire theirs on ship selection and the 6 ground units (turret_light/heavy,
+cannon, tank_ground/antiair/combined) from the garrison.
 
 **Screen → BGM context** mapping (owner's three contexts are the only distinct
 beds; `comms` and `market` are UI sub-screens that **reuse the `galaxy` bed** —
@@ -90,14 +80,14 @@ a manifest entry, and that every manifest id resolves to shipped files — so a
 new building or hull cannot be added without its audio (or an explicit,
 reviewed gap). The Codex renders volumes/contexts **live** from this module.
 
-## 2. Generation (fal, owner's account)
+## 2. Generation (owner's account)
 
-- **Source:** fal.ai `fal-ai/stable-audio` (text→audio), key `FAL_KEY` from the
+- **Source:** text→audio through the script below, key `FAL_KEY` from the
   repo-root `.env` (never committed — same secret discipline as `OPENAI_KEY`
-  for images, CLAUDE.md §3). Verified reachable 2026-07-24: 8 s stereo WAV
-  @44.1 kHz, `seconds_total` controls length.
+  for images, CLAUDE.md §3). Stereo WAV @44.1 kHz, `seconds_total` controls
+  length.
 - **Script:** `game/scripts/genAudio.mjs` — a manifest of all 47 prompts,
-  submits to the fal queue, polls, downloads WAV, post-processes with ffmpeg,
+  submits to the queue, polls, downloads WAV, post-processes with ffmpeg,
   writes the shipped `.ogg`/`.mp3` and discards the WAV. Idempotent (`--only <id>`,
   `--force`), same shape as `genSoil.mjs` / `genUiTextures.mjs`.
 - **Prompt flavor:** industrial, diegetic, space-station/foundry textures for
@@ -113,8 +103,8 @@ Per clip, ffmpeg:
 1. **Loudness-normalize** (`loudnorm`) so families sit at consistent level.
 2. **Seamless loop** (loops only): equal-power head/tail crossfade (`afade` +
    `acrossfade`) so the join is inaudible; verified with `ffprobe` duration.
-3. **Encode dual codec** to match the existing `theme.ogg`/`theme.mp3`
-   convention: **`.ogg` (Vorbis) primary + `.mp3` fallback** — broad browser
+3. **Encode dual codec**:
+   **`.ogg` (Vorbis) primary + `.mp3` fallback** — broad browser
    coverage. The engine picks the first playable source.
 
 Layout:
@@ -127,7 +117,7 @@ game/packages/client/public/audio/
 ```
 
 **Only the compressed `.ogg`/`.mp3` the game actually loads are kept and tracked**
-(≈10 MB). Raw WAVs are **not** archived (owner decision 2026-07-24): the fal
+(≈10 MB). Raw WAVs are **not** archived (owner decision 2026-07-24): the
 generation is the regeneration source — re-run `genAudio.mjs` to rebuild any
 clip. The transient `game/scripts/.audio-tmp/` scratch is gitignored.
 
@@ -139,12 +129,8 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
 - **Background volume:** `music` bus defaults to **0.35** (low, under gameplay);
   `ambience` 0.50; `sfx` 0.70; `master` 1.0. These are the "background volume"
   the owner asked for — BGM never competes with SFX.
-- **Ambience summing:** on the planet, each **distinct building type present**
-  contributes one looping voice; per-voice gain is normalized
-  `1 / max(1, sqrt(distinctCount))` to prevent clipping when many types coexist.
-  All distinct present types are mixed (no silent drop); a documented
-  performance cap (8 concurrent voices, priority = rarest/most-recent) applies
-  only as a safety and is logged if it ever engages.
+- **Ambience summing:** individual sources per installation, at most eight
+  dominant local voices (§9.1).
 - **Selection stinger:** one-shot on `sfx`; a new selection **interrupts** the
   previous stinger (StarCraft feel).
 - **Context switch:** changing screen cross-fades the `music` bus between beds
@@ -157,7 +143,7 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
   it and starts the current context's BGM. No sound is forced before a gesture.
 - **Controls (UI):** a compact control in the `GameShell` ribbon — Lucide
   `Volume2` / `VolumeX` mute toggle + per-bus sliders (master/music/ambience/
-  sfx). Keyboard-accessible, focus-visible, labelled (§22).
+  sfx). Keyboard-accessible, focus-visible, labelled (CLAUDE.md §22).
 - **Persistence (CLAUDE.md §11):** volumes + mute are an **explicit user
   setting** (dragging a slider / clicking mute = explicit action, category 3),
   persisted in `localStorage` under `atg.audio`. No consent modal is required
@@ -169,19 +155,17 @@ Web Audio graph: `source → voiceGain → busGain → masterGain → destinatio
 
 Accepted. The status is carried by BACKLOG P0.3-audio, O1.37 and O1.45.
 
-## 7. Non-goals (first slice)
+## 7. Later families
 
-- No positional/3D audio, no per-building volume-by-level curve (ambience is
-  per-type presence, not per-level), no combat/impact SFX layer, no voice
-  lines. These are future backlog units; the mix model leaves room for them.
+Encounter sound is in §8, positional sound in §9, the score in §10 and voices
+in §11.
 
 ## 8. Bridge and encounter sound
 
-O1, owner request of 2026-12-23. Audit the existing 47 clips, playback
-logic and mix. Keep their three music beds and the reactive industrial
-ambience. Complete all hull and ground selection triggers across Fleet,
-Defense and the chart, including a distinct survey and Sovereign cue.
-This extends the first slice in §0 and §7. Use original sound design for
+O1, owner request of 2026-12-23. The bridge keeps the 47 clips of §0, their
+three music beds and the reactive industrial ambience. Every hull and ground
+selection triggers across Fleet, Defense and the chart, including a distinct
+survey and Sovereign cue. Use original sound design for
 the analog equipment. Aim for close, dry switch mechanisms and restrained
 electronic acknowledgement, with enough space for the score.
 
@@ -269,9 +253,8 @@ and its measurement windows under the ignored `e2e/captures/sound/`.
 
 ### 8.2. Listening position
 
-The first digital recording exposed two silent controls. Station hotkeys
-must latch like their corresponding console keys. A fresh world has no
-buildings yet, so the existing industrial layer has no source. Give each
+Station hotkeys latch like their corresponding console keys. A fresh world
+has no buildings yet, so the industrial layer has no source. Give each
 of the four climates its own quiet environmental loop. Mix this space
 behind machinery, scaling the environment down as the distinct active
 site count rises. Give an occupied flight deck and the loading bay their
@@ -322,8 +305,8 @@ recede. Keep the listener in the same world as the camera.
 
 ### 9.1 Listening model
 
-This expands the first mix in §§4, 7 and 8.2. One location per installation
-replaces distinct-type averaging. Keep the 29 existing unique recordings.
+One location per installation.
+Keep the 29 unique recordings.
 Never collapse two independent smelters to the same point. Use rendered
 projection for panning and the camera's focus, zoom and tilt to determine
 distance. A turn of the camera carries the source across the stereo field.
@@ -572,9 +555,6 @@ For the single telescope check, staffing is 7/10 with full working
 efficiency and 0.972 playback rate. Keep access to the mix and full
 instrumentation independent of a device being present.
 
-This delivery includes individual mechanical replies and visible status
-text. Spoken replies and station idents were delivered afterwards, see §11.
-
 ## 11. Spoken replies, station idents and Exchange sounds
 
 O1.37. 126 recordings, 252 files, prompts and cuts in AUDIO_TAKES.md.
@@ -613,28 +593,6 @@ not a probability. A passing response in the network log or a rise in
 level alone cannot identify a take. Compare the mechanical selection on
 its own and with the voice. Reject recognizable radio leakage with Order
 reply off or a peak above −65 dBFS during quiet intervals.
-
-Measured on 24 December in two independent local games.
-
-| Event | Recording | Score | Best other family |
-| --- | --- | ---: | ---: |
-| Quotations | ticker-3 | 0.972 | 0.172 |
-| Order | teletype-1 | 0.998 | 0.400 |
-| Execution | bell-2 | 0.995 | 0.301 |
-| In hold | load-1 | 0.995 | 0.146 |
-| At destination | delivery-1 | 0.998 | 0.182 |
-| Elias Venn | elias-1 | 0.945 | 0.154 |
-| Sable Nine | sable-3 | 1.000 | 0.252 |
-| Iri Vaal | iri-2 | 1.000 | 0.122 |
-| Helm | personal-select-1 | 0.964 | 0.211 |
-| Reply off | mechanical selection cargo_s | 0.992 | 0.058 |
-| Reply on | cargo_s-select-1 | 0.980 | 0.294 |
-| Water loaded | cargo_s-accept-3 | 0.944 | 0.230 |
-
-The five Exchange rates ranged from 0.98582 to 1.02617. All six
-spoken lines were at 1.00000. Both idle checks and the muted television
-read the meter floor. These are measurements of those actions and
-variants. The file and unit checks cover the remaining takes.
 
 ### 11.2. Site camera perspective
 

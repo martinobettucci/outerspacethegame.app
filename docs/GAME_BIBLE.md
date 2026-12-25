@@ -4,7 +4,7 @@
 > places, substances and themes. Everything here is compatible with the rule
 > canon in `docs/GAME_BOOK.md` (decisions) and made concrete in `docs/DESIGN_GUIDE.md`
 > (mechanics & formulae). Where the lore *explains* a rule, the rule wins if
-> they ever drift. Lore invented to fill gaps is part of this document's job.
+> they ever drift.
 >
 > *Outerspace, The gamE — a P2Enjoy Studio production.*
 > *"Explore, harvest and conquer: $FUEL your ambitions!"*
@@ -222,15 +222,15 @@ Crystals, refined, become **fuel cells**: dense, stable, universal energy.
 Cells power industry, districts, stations and the Forged themselves —
 *everything except a ship's drive* —
 and because everyone needs them and any refinery can make them from local
-crystal, cells are what the galaxy actually saves in. There is no money in
-the universe; there are cells. ("Spice," the old traders called the idea:
-the one thing everyone will always take in payment.)
+crystal, cells are what the galaxy actually saves in. ("Spice," the old
+traders called the idea.) No one ever minted a coin.
 
 ### Propulsion fuel
 Travel burns **star-fuel** — cold, hot, or gas, straight from the stars —
 and every drive is tuned to a chemistry. A cold-tuned freighter in a
 gas-star region is a beached whale. Fleet doctrine begins with a map of
-*your* stars.
+*your* stars. Because every ship needs it, star-fuel is the one thing every
+world takes in payment, at its own rate.
 
 ### Derived items
 The rare crafted things — beam lasers, harvest rigs, colonizers — each
@@ -298,7 +298,7 @@ pirates. Navies follow salvagers. That's a trade route now.
   Deposits don't regrow. Choices age with you.
 - **Politics is player-made.** The game supplies levers — pings, tolls,
   flags, escorts, markets. It never supplies morals.
-- **It is a game first.** No currency, no yield-farming, no pay-to-win: you
+- **It is a game first.** No invented currency, no yield-farming, no pay-to-win: you
   can buy a *place to stand*, never the strength to win. (#P2Enjoy.)
 
 **Visual key:** a 3D world behind a nineties ship console; deep blacks and dark purples cut by

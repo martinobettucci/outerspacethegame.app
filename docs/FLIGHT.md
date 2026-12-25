@@ -2,7 +2,8 @@
 
 O2 execution contract for GAME_BOOK §§4–10, 12, 14–15, 18–22,
 DESIGN_GUIDE §§1, 2, 3, 5–9, 12, 18 and MASTER_PLAN W1–W9, R3–R7.
-The later colony reform and the always-orbiting Crusader take precedence.
+The colony program of GAME_BOOK §19.3 and the always-orbiting Crusader (§14)
+take precedence.
 The game world and server-visible positions remain authoritative.
 
 ## 1. Embarkation
@@ -40,7 +41,7 @@ gates remain explorable with pointer or keyboard.
 
 Keep the five builds per pad per day as a production limit, independent
 of a probe's subsequent fate. Record the producing world at construction.
-Anchor transfers preserve the W3 fuel contract. Rebase local workshop,
+Anchor transfers preserve the fuel contract of DESIGN_GUIDE §8.1. Rebase local workshop,
 hover and survival clocks at departure, arrival, depletion, rescue and
 changes in the host, including foreign repair customers. Combat reads
 the same position and flight clocks. Gates do not draw a crossing segment.
@@ -56,9 +57,8 @@ stable catalogue order to break ties. Use ore and silicon as fallback,
 excluding duplicates. Quote 200 T of the first and 100 T of the second
 [TUNE]. Persist no client quote as authority.
 
-Retire the old fitting endpoint, core recipe and kit flag. Migrate
-previously paid kits to portable cargo once. Do not silently discard goods
-in a full hold. An overfull legacy hold can unload. A Civil M/L carries a
+The colonizer is portable cargo, never a fitting. Do not silently discard
+goods in a full hold. An overfull hold can unload. A Civil M/L carries a
 colonizer and the settler manifest to a habitable wild world. Check the
 origin binding and mission eligibility at ordering and after the 72 game
 hours of establishment. Consume a single colonizer on success. Retain
@@ -68,9 +68,9 @@ and new-world next steps through the Player Codex.
 
 ## 4. Rollout and proof
 
-Migration 070 converts old kits and records probe production. The API and
-worker switch together after the migration. Retain the previous snapshot
-for recovery, since removing the ledger would lose usage and converting
+Kits and probe production are recorded by migration 070
+([SCHEMA](SCHEMA.md), [PROD_MIGRATIONS](PROD_MIGRATIONS.md)). Recover from the
+previous snapshot, since removing the ledger would lose usage and converting
 another time would duplicate freight. No service credentials are involved.
 Test empty and upgraded development databases, quotas after loss, ordering,
 anti-laundering, late races, right-of-way changes and conservation.
@@ -81,8 +81,7 @@ and refresh. Keep technical fixtures separate from those playthroughs.
 
 ## 5. Starter viability
 
-Checks against the legal recipes uncovered a second dependency on the
-world's random tech tree. The spaceport consumes light steel. The colony
+A starter depends on its world's random tech tree. The spaceport consumes light steel. The colony
 programme and a Civil M also require fuel cells. A world missing its
 smelter, crystal extractor, refinery or shipyard cannot make the voyage
 alone. A missing waterworks or farm can kill its population before there
@@ -100,7 +99,7 @@ visitor sizes, crew barriers and subsequent docking limits still apply.
 The initial owner can prepare a manned expedition over time. A working
 mine on a trace resource remains a way to fund the programme.
 
-The free pilot now starts aboard. Registration on the public player
+The free pilot starts aboard. Registration on the public player
 route continues to use the current time. For reproducible demonstrations
 only, the internal registration service accepts an independent clock as
 its third argument and passes that time to spawn. This keeps crew, title,
@@ -263,9 +262,8 @@ Surplus from the starter grant remains available in full. Never
 truncate existing stock to a new capacity. Food grades are fungible in
 the galley and stored separately while still in cargo.
 
-- Protect existing voyages. A pre-existing, stocked, two-resource
-  manifest with no oxygen key keeps its old clock until its first
-  oxygen delivery. Identify it on the bridge. An explicit zero really
+- A stocked two-resource manifest with no oxygen key keeps its
+  two-resource clock until its first oxygen delivery. Identify it on the bridge. An explicit zero really
   is empty. A newly built ship starts with empty tanks. A crew must
   provision before independent travel. A new keel is safe while being
   fitted and staffed at its berth. Do not arrange a death at the yard.
@@ -365,14 +363,14 @@ siege and listing restrictions applicable to the participants. Respect
 the existing fractional-tonne and occupied-container rules including
 vehicles, fittings and items. Apply the 800 T store limit to the sum of
 all commodities. Never silently truncate, switch hosts or turn a stale
-order into a planetary trade. A full or legacy over-capacity store can
+order into a planetary trade. A full or over-capacity store can
 still supply a withdrawal. The normal carrier consumption and next
 machining step read the updated stock. Do not lose or mint goods on a
 refused order, concurrent loads, cancellation or release of the berth.
 
 Show every already entitled operation. Over an owned world the carrier
 can change its own fittings using that world's inventory and eligible
-workshops as defined by W6/W9. Docked guests fit from their carrier.
+workshops (GAME_BOOK §14, COMBAT §2). Docked guests fit from their carrier.
 Present the connected inventory, free tonnage and the name of the
 other end before confirmation. Filter impossible onboard products
 (including another flying colony or a colonizer). Keep the carrier's
@@ -478,13 +476,13 @@ hangar travels as stowed cargo. Exterior escorts must detach and request
 their own slot under the one-ship-per-tick and toll rules. Synchronise
 the contents of the hangar on exit, even before a later launch.
 
-While attached, use the daily shipboard census under W8, including for
+While attached, use the daily shipboard census, including for
 guests present at the first census after boarding. Bill the carrier
 for whole guest rations and individual escort fuel only after residents.
 When a complete ration cannot be served, charge that day's deficit to
 the guest's own stores at its actual crew rate. If the guest cannot
 cover even one census it loses its crew at that census, subject to the
-same legacy oxygen and cryo rules. Empty crew positions do not eat.
+same oxygen and cryo rules. Empty crew positions do not eat.
 Charge a shorted escort its own idle fuel for that day. If even that
 is insufficient, leave it stranded at the convoy's true position and
 arm the ordinary distress clocks. An exhausted guest cannot clear
@@ -751,7 +749,7 @@ O2.27. GAME_BOOK §§4, 22, DESIGN_GUIDE §§9.2, 10.4.
 
 ## 23. Formations and reinforcements
 
-Owner decision of 24 December 2026 accepts FLEET_INSTRUCTIONS §9, including one-member fleets, leader succession, speed of the slowest, per-ship supply and all-or-nothing dispatch. The owner additionally requires that a fleet can be ordered to an ongoing fight and that both formations fight together if it arrives in time. Keep every unit physical. Make solitary dispatch as direct as today. A fleet may have a name, stable membership and leader with deterministic succession. Unassigned independent vessels act as single-member formations. Stowed guests remain bound to their host. Never count them again as autonomous escort vessels.
+Owner decision, 2026-12-24. Formations follow FLEET_INSTRUCTIONS §9: one-member fleets, leader succession, speed of the slowest, per-ship supply and all-or-nothing dispatch. A fleet can be ordered to an ongoing fight, and both formations fight together if it arrives in time. Keep every unit physical. Solitary dispatch stays direct. A fleet may have a name, stable membership and leader with deterministic succession. Unassigned independent vessels act as single-member formations. Stowed guests remain bound to their host. Never count them again as autonomous escort vessels.
 
 Authorize a private formation only for its owner. Validate convergence at the departure point, path, navigability, service, crew, range, legal orders and uncommitted fuel and provisions per independent hull. A failed member blocks dispatch with its reason. Changing a review requires a new review. A user can explicitly split off a member without invalidating existing flight commitments. No pooled cargo, healing, free transfer, free withdrawal, teleportation or interception immunity. Respect normal transfer, landing and gate constraints. If a safe common leg cannot be guaranteed show the obstacle before dispatch. Preserve the paid leg, what the ship actually carries and the observed location when the flagship dies or a ship is captured.
 

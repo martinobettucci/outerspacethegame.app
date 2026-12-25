@@ -7,15 +7,14 @@
 ## Baseline de production
 
 **Le jeu n'a JAMAIS été déployé.** Il n'existe aucune base de production,
-aucun service déployé, aucun secret provisionné. Les sources du site
-historique ont été retirées du dépôt (39fdbbe).
+aucun service déployé, aucun secret provisionné.
 
 ## Migrations en attente (ordre d'application)
 
 | # | Fichier | Objectif | Dépendances | Retour arrière |
 |---|---|---|---|---|
 | 1 | `game/packages/server/migrations/001_baseline.sql` | Schéma fondateur : joueurs/sessions, corps célestes, gisements, stock, bâtiments, unlocks, NPC, vaisseaux, file d'événements | PostgreSQL ≥ 16, extension `pgcrypto` | DROP des tables (aucune donnée réelle n'existe) |
-| 2 | `game/packages/server/migrations/002_ship_missions.sql` | Missions de vol (segments, statut `idle`, colonnes mission, index transit) — omission du chunk H corrigée ici | 001 | DROP des colonnes/index ajoutés |
+| 2 | `game/packages/server/migrations/002_ship_missions.sql` | Missions de vol (segments, statut `idle`, colonnes mission, index transit) | 001 | DROP des colonnes/index ajoutés |
 | 3 | `game/packages/server/migrations/003_pings_channels.sql` | Protocole de contact (GB §5) : `pings`, `channels` (paire canonique unique), `messages` | 001 | DROP des trois tables |
 | 4 | `game/packages/server/migrations/004_landing_cargo.sql` | Atterrissage & fret (GB §9, DG §7) : `ships.hover_body_id`, `buildings.config` (politique d'atterrissage) | 001, 002 | DROP des deux colonnes |
 | 5 | `game/packages/server/migrations/005_market_trades.sql` | Marché L1 taux fixe (GB §9/§13) : journal `trades` (limites quotidienne/absolue des slots) | 001, 004 | DROP de la table |
@@ -35,9 +34,9 @@ historique ont été retirées du dépôt (39fdbbe).
 | 19 | `game/packages/server/migrations/019_stargates.sql` | Stargates v1 (GB §6, DG §9.3) : table stargates | 001 | DROP TABLE stargates |
 | 20 | `game/packages/server/migrations/020_stargate_proposals.sql` | Consentement 50/50 des stargates (GB §6) : table stargate_proposals | 019 | DROP TABLE stargate_proposals |
 | 21 | `game/packages/server/migrations/021_auto_trade.sql` | Auto-trade du survol (GB §7) : règles jsonb sur ships | 001 | DROP de la colonne |
-| 22 | `game/packages/server/migrations/022_pop_v2.sql` | Population v2 chunk BA (DG §3.2-v2) : pyramide (`pop_children`/`pop_seniors`, backfill 18,2/27,3 %), `clock_deadlines`, `demo_counters` | 001 | DROP des colonnes |
-| 23 | `game/packages/server/migrations/023_pop_v2_unemployment.sql` | Population v2 chunk BB : `unemp_over_days` (grâce de chômage §3.2-v2 g) | 022 | DROP de la colonne |
-| 24 | `game/packages/server/migrations/024_pop_v2_settler_categories.sql` | Population v2 chunk BD : manifeste C/A/S sur les coques, backfill fidèle des settlers historiques en actifs, contrainte total = somme des cohortes | 007, 022 | DROP contrainte puis DROP des trois colonnes |
+| 22 | `game/packages/server/migrations/022_pop_v2.sql` | Population v2 (DG §3.2-v2) : pyramide (`pop_children`/`pop_seniors`, backfill 18,2/27,3 %), `clock_deadlines`, `demo_counters` | 001 | DROP des colonnes |
+| 23 | `game/packages/server/migrations/023_pop_v2_unemployment.sql` | Population v2 : `unemp_over_days` (grâce de chômage §3.2-v2 g) | 022 | DROP de la colonne |
+| 24 | `game/packages/server/migrations/024_pop_v2_settler_categories.sql` | Population v2 : manifeste C/A/S sur les coques, backfill fidèle des settlers historiques en actifs, contrainte total = somme des cohortes | 007, 022 | DROP contrainte puis DROP des trois colonnes |
 | 25 | `game/packages/server/migrations/025_telescope_tile.sql` | Télescope unique SUR TUILE (décision 2026-07-20) : placement des legacy sur tuile libre (préflight bloquant sinon), contrat de tuile (probe_pad seul hors tuile), index unique 1 télescope/monde | 001 | DROP contrainte `buildings_tile_contract` + DROP INDEX `buildings_one_telescope_per_body` (les tile_index posés restent) |
 | 26 | `game/packages/server/migrations/026_probe_levels.sql` | Sondes v3 (GB §4/§14) : `ships.probe_level` (1\|2, défaut 1) | 001 | DROP de la colonne |
 | 27 | `game/packages/server/migrations/027_probe_fuel_order.sql` | W1 multi-fuel : `ships.fuel_order` (ordre de consommation par sonde) | 001 | DROP de la colonne |
@@ -47,7 +46,7 @@ historique ont été retirées du dépôt (39fdbbe).
 | 31 | `game/packages/server/migrations/031_gear_items.sql` | W6 items non-fongibles : table `planet_items` + `ships.accessories`/`upgrades`/`installing_item`/`install_started_at` | 001 | DROP TABLE + DROP des 4 colonnes |
 | 32 | `game/packages/server/migrations/032_work_orders.sql` | W7 usinage partiel : table `work_orders` (paliers 5 % × 20, FIFO par usine L3) | 001 | DROP TABLE |
 | 33 | `game/packages/server/migrations/033_crusader.sql` | W8a Crusader : `crusader_stock`/`_pop`/`_infra` + `follow_ship_id` sur ships ; combat_l posés/entreposés FORCÉS en survol | 001 | DROP des 4 colonnes (le forçage hovering n'est pas réversible — assumé) |
-| 34 | `game/packages/server/migrations/034_rigs_as_accessories.sql` | Erratum W6 : rigs posés backfillés dans `accessories[]` (slots honnêtes) | 031 | Retirer les clés rig de accessories[] (les booléens font foi) |
+| 34 | `game/packages/server/migrations/034_rigs_as_accessories.sql` | W6 : rigs posés backfillés dans `accessories[]` (slots honnêtes) | 031 | Retirer les clés rig de accessories[] (les booléens font foi) |
 | 35 | `game/packages/server/migrations/035_metamorphic_hull.sql` | W9a : coque métamorphose d'office — backfill `accessories[]` de toute coque à slots | 031 | Retirer la clé metamorphic_hull de accessories[] |
 | 36 | `game/packages/server/migrations/036_conversions.sql` | W9b : `ships.conversions` (actifs de conversion) | 031 | DROP de la colonne |
 | 37 | `game/packages/server/migrations/037_deep_scan_intel.sql` | W9e : table `player_body_intel` (instantanés d'intel du deep_scan_pulse — plancher de palier persisté) | 001 | DROP TABLE player_body_intel |
@@ -96,19 +95,17 @@ historique ont été retirées du dépôt (39fdbbe).
 | 104 | `104_claim_owners.sql` | Inscrire le propriétaire sur les récupérations d’épave en cours | 018 | Aucun : la clé ajoutée est ignorée par l’ancien code. Une récupération signée par l’ancienne API après la migration se libère à l’échéance sans transfert |
 | 112 | `112_boarding_resistance.sql` | Interrompre un abordage seulement quand la cible a de nouveau du carburant utilisable et quelqu’un à bord | 061 | Rétablir `combat_break_hold` de 061, puis DROP du déclencheur `combat_crew_hold` et des deux fonctions. Aucune ligne modifiée |
 
-**Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
-désignent pas des migrations manquantes. Appliquer le lot complet sur une
-base de développement isolée, relancer le migrateur pour contrôler
-l'idempotence, puis démarrer les deux processus avec le même code. Aucune
-nouvelle clé. Préserver la sauvegarde, les inventaires et la file de travail
-lors d'un retour en arrière. Aucun lancement externe dans cette mission.
+Les numéros absents entre les groupes sont réservés et ne désignent pas des
+migrations manquantes. Appliquer le lot complet sur une base de développement
+isolée, relancer le migrateur pour contrôler l'idempotence, puis démarrer
+l'API et le worker avec le même code. Préserver la sauvegarde, les
+inventaires et la file de travail lors d'un retour en arrière.
 
 - O2.29 et O2.30. Aucune migration, aucune variable. Déployer l'API, le worker
   et le client ensemble. En cas de retour à la version précédente, une étape à
   deux vitesses garde ses dates de départ et d'arrivée, mais l'ancien code
   place le vaisseau en ligne droite entre les deux : positions, interceptions
   et carburant rendu à un virage sont alors approchés jusqu'à l'arrivée.
-
 
 ## Services à déployer (au premier déploiement)
 

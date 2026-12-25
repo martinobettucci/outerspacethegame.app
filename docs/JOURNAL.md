@@ -9469,3 +9469,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - `CLAUDE_PROJECT.md`, `AGENTS.md` et `docs/AUTOMATION.md` décrivent plusieurs sessions et plusieurs missions. L’entrée correspondante quitte le registre d’incohérences.
 - `CLAUDE.md` §1 garde sa phrase sur l’unique écrivain : c’est la copie exacte du socle. La règle locale la précise.
 - Preuve : `tests/git-hooks/test-hooks`, 53 contrôles réussis.
+
+### 2026-12-25 · O6.50 · Réécriture livrée
+
+- 32 documents réécrits, environ 800 lignes de moins. Les chroniques et les fichiers de méthode ne sont pas concernés.
+- Deux secondes lectures par d’autres modèles. Pertes restaurées : une phrase tronquée du DAT sur le télescope, une demande de juillet sur les formats d’images, deux demandes affaiblies. Un renvoi vers un fichier absent est retiré.
+- Fusion avec les réponses du responsable du même jour : deux conflits, COMBAT §28 et OVERHAUL §O6.34, résolus par la décision la plus récente.
+- Preuve : tous les liens et ancres des documents sont vérifiés par script.

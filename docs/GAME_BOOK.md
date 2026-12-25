@@ -1,9 +1,8 @@
 # ATG — Across The Galaxies · GAMEBOOK (canonical rules)
 
-> **Status:** living document. This file is the single source of truth for game
-> rules and architecture decisions. When a rule changes, edit it *here* so the
-> canon never contradicts itself. Raw, dated decisions live in `docs/JOURNAL.md`;
-> this file is the reconciled result and can be rebuilt from that journal.
+> This file is the single source of truth for game rules and architecture
+> decisions. When a rule changes, edit it *here* so the canon never contradicts
+> itself. Dated decisions live in `docs/JOURNAL.md`.
 >
 > Anything marked **(OPEN)** is not yet settled — do not treat it as canon.
 
@@ -13,8 +12,7 @@
 
 A space exploration, colony-management and inter-player commerce game.
 3D planet views (Diablo × StarCraft feel) under a 3D star field
-(à la *Out There*). The design reaction to "gamified Ponzi" crypto games: **the
-game is a real game first.** The chain is an optional export layer, never in the
+(à la *Out There*). **The game is a real game first.** The chain is an optional export layer, never in the
 gameplay hot path and never pay-to-win.
 
 Core loop: **explore → open planets → manage finite resources & population under
@@ -30,9 +28,7 @@ produce.** Scarcity, logistics and diplomacy are the game.
   visibility, chat, tolls, markets, missions. The **server is authoritative**.
 - **The chain is an opt-in vault/passport** for non-fungible assets only. See
   §16. It is never read or written during normal play.
-- The old approach — every planet/ship/building an ERC721 and a `GameEngine.sol`
-  running logic on-chain — is **dropped**. It is why development stalled: you
-  cannot run a real-time, tick-based simulation on-chain.
+- **No game logic runs on-chain.** A real-time, tick-based simulation cannot.
 
 ---
 
@@ -118,7 +114,7 @@ produce.** Scarcity, logistics and diplomacy are the game.
      *safe* path. Not mandatory.
   2. **Free-flight** — a straight line to any coordinate, over time, burning
      fuel + survival per distance.
-- **A world on the line is a stop** (owner, 2026-12-25). When the straight
+- **A world on the line is a stop.** When the straight
   line of a trip crosses a world, the ship stops there, even if nobody knew
   that world at departure. The world appears when the ship's own sight reaches
   it. The hull hovers at least one day. Its automatic trades run and events can
@@ -304,9 +300,7 @@ Per-building configuration includes:
 
 ## 10. Efficiency, population & employment
 
-*(Rewritten 2026-07-19 — owner brainstorm, two Q/A rounds; anchors
-validated. The quantified spec lives in DESIGN_GUIDE §3.2-v2; sequence:
-spec → simulated balance → code.)*
+The quantified rules are in DESIGN_GUIDE §3.2-v2.
 
 - Efficiency follows a **right-shifted bell curve**: you never want to
   overstaff or max out any single stock — the optimum leaves headroom on
@@ -452,8 +446,7 @@ spec → simulated balance → code.)*
 - **There is no invented currency. Ever.** All value is denominated in
   **resources available in the universe**; the seller decides which resource(s)
   they want.
-- **Fuel is accepted everywhere** (owner, 2026-12-25, changes the rule above).
-  Whatever is offered, a good, a service, an item or a passage, can be paid in
+- **Fuel is accepted everywhere** (owner, 2026-12-25). Whatever is offered, a good, a service, an item or a passage, can be paid in
   pure star-fuel: cold, hot or gas. Every world sets its own rate for each type
   and cannot refuse one. This is the way out when a buyer lacks the good that
   the seller asked for. Fuel stays a physical good: it is only extracted or
@@ -494,27 +487,26 @@ spec → simulated balance → code.)*
 
 ## 14. Ships
 
-**Taxonomy = `Category × Size`** (confirmed by the produced 2022 art & the repo's
-`assets/icons/ships/`):
+**Taxonomy = `Category × Size`**:
 
 - **Categories:** **Combat**, **Cargo**, **Civil**.
-- **Sizes:** **Small**, **Medium**, **Large** → the season-1 set of 9 hulls.
+- **Sizes:** **Small**, **Medium**, **Large**, so 9 hulls.
 
-Old named ships are **roles/loadouts within a category**, not separate hulls:
+Named ships are **roles/loadouts within a category**, not separate hulls:
 freighters = **Cargo**; civilian/settler transporters = **Civil**; fighters
 (bee/bird/star crusader) = **Combat**. **Harvesting is not a hull category — it is
-an accessory role:** mount the **harvest accessory** (and probe/recycler/scanner
-accessories) to mine stars, collect junk, or scan (§ harvest accessory below).
+an accessory role:** mount the **harvest accessory** (or another accessory of GEAR_CATALOG) to mine
+stars, collect junk, or scan (harvest accessory below).
 
 **Every ship is one entity = hull + slots + tanks + crew + cargo:**
 - **Hull** (category × size): base stats + the **slot layout** (how many
   engine / fuel / armor / OBS / weapon / accessory / cargo slots, and which are
   allowed).
 - **Modules:** engine optimizations, fuel tanks, armor, OBS, weapons, cargo
-  containers, and **special accessories** (star-harvester, junk-collector,
-  terraformer, scanner, metamorphic hull…). Visible fittings attach to
+  containers, and **special accessories** (harvest rig, junk collector,
+  metamorphic hull… full list in GEAR_CATALOG). Visible fittings attach to
   the hull as 3D geometry (§26, ASSET_PIPELINE §10).
-- **Climate adaptation** (W5 and W9a). Hulls with accessory slots come
+- **Climate adaptation.** Hulls with accessory slots come
   with a removable metamorphic lattice. Probes and personal craft have
   no such slot. The lattice enables a molecular rewrite to one of three
   chemistries, for heat, cold or radiation. A ship can begin the rewrite
@@ -534,13 +526,13 @@ accessories) to mine stars, collect junk, or scan (§ harvest accessory below).
 **Range is derived, not a fixed stat:** reach ≈ fuel capacity × fuel-type
 efficiency (from the installed engine build) − weight penalties (weapons / armor
 / cargo slow the ship and raise consumption). **Survival capacity** separately
-caps how long a *crewed* trip lasts before the crew-death clock trips (§6). Old
-parsec figures are now "typical reach for a typical build," not rules.
+caps how long a *crewed* trip lasts before the crew-death clock trips (§6).
+Figures: DESIGN_GUIDE §8.4.
 
-**Fuel × engine matrix:** each engine optimization / accessory publishes, for
-cold / hot / gas fuel, its modifiers to speed, maneuverability and efficiency —
-so you build a ship for the fuel your local stars provide (a specialization &
-logistics driver, like tech DNA is for planets).
+**Fuel × engine:** a hull has one engine type, cold, hot or gas, fixed when it
+is built, and burns that fuel only. The type changes speed, burn and stellar wear
+slightly (DESIGN_GUIDE §8.3). You build a ship for the fuel your local stars
+provide, a specialization and logistics driver like tech DNA for planets.
 
 **Landing rules (who can land without a spaceport):**
 - **Personal ship** — always (§21).
@@ -548,11 +540,10 @@ logistics driver, like tech DNA is for planets).
 - **Colony ships** — can land on a **wild/uninhabited planet** (the colonization
   bootstrap, §19).
 - **Crusader (Combat L)** — never lands or enters planetary storage.
-  A flying dock cannot take another Crusader. Existing large combat hulls
-  at planetary berths or in storage moved into orbit under migration 033.
+  A flying dock cannot take another Crusader.
 - **Other landing craft** — require an eligible spaceport berth.
 
-**The flying colony (W8).** A Crusader launches into orbit. At launch,
+**The flying colony.** A Crusader launches into orbit. At launch,
 one quarter of the source population moves aboard in its existing age
 proportions, up to 2,000 people [TUNE]. Those people and their starting
 supplies come out of the colony. Staffing on the ground falls accordingly.
@@ -601,11 +592,9 @@ free-flight attack/defence rules, building production %, repair rules, marketpla
 terms, landing permissions, governor masks and auto-trade are all the *same
 object*: **an entity + a declarative ruleset + a tick evaluator.**
 
-- Modeled on the original gamebook's programmable-freighter syntax
-  (`IF fuel > 80% … Repeat`, `if attacked, try to dodge; alert`).
-- MVP ships a **library of predefined strategies** (escort, patrol-and-engage,
-  trade-loop-every-N-days, support-fleet…) rather than full free-form
-  programming.
+- The player picks from a **library of predefined strategies** (escort,
+  patrol-and-engage, trade loop every N days, fleet support…) with conditions,
+  not free-form programming (FLEET_INSTRUCTIONS).
 - **Manual-first:** automation is always optional. A player can directly order a
   hovering ship to attack a planet or a ship in range *right now*, with no policy
   at all. Instructions merely automate what you could do by hand.
@@ -621,6 +610,7 @@ object*: **an entity + a declarative ruleset + a tick evaluator.**
 
 ## 16. Blockchain / NFT bridge (opt-in)
 
+- The registry is local, not a real chain (OPTIONAL_SERVICES §5).
 - **Fungibles never touch the chain.** Only **non-fungibles** (derived materials,
   items, NPCs, planets, building cards) are mintable.
 - **Extract** → vehicles must be **in a warehouse** (the only freezable
@@ -638,9 +628,8 @@ object*: **an entity + a declarative ruleset + a tick evaluator.**
   world, has no such share.
 - A **relayer/oracle** watches chain Mint/Burn events and reconciles DB lock
   state. That relayer is the *entire* blockchain surface area of the live game.
-- Existing contracts (`Planet.sol`, `Ship.sol`, `Building.sol`, ERC1155
-  `Tokens.sol`) can be reused as mint targets. `GameEngine.sol` is **removed from
-  the hot path**.
+- `Planet.sol`, `Ship.sol`, `Building.sol` and the ERC1155 `Tokens.sol` can serve
+  as mint targets. No contract runs game logic.
 
 ---
 
@@ -671,8 +660,9 @@ The engine of specialization, progression and production-balancing.
     - required **governor politics** (e.g. anything military ⇒ military politics);
     - required **industry present** on the planet.
   - **placement cost** — resources per placed instance.
-  - **tile cost** — **always exactly one tile** per building (so large planets
-    are valuable for *diversity* of discovery, not just quantity).
+  - **tile cost** — **always exactly one tile** per building, the probe pad
+    excepted (DESIGN_GUIDE §6), so large planets
+    are valuable for *diversity* of discovery, not just quantity.
 - **Per-planet seed → availability mask.** Each planet's seed deterministically
   (a) selects *which branches exist* on that planet — some are **never**
   available — and (b) caps *how deep* you can go per branch. Availability is a
@@ -680,8 +670,8 @@ The engine of specialization, progression and production-balancing.
   tree stored.
 - **The never-gated set.** A handful of nodes sit at the **very first level of
   every planet's tree**, always available regardless of seed: **telescope,
-  probe pad, depot, mine, `colony_program`, and the base spaceport** (owner
-  decision 2026-07-24 added the spaceport). Placement is still paid. This
+  probe pad, depot, mine, `colony_program`, and the base spaceport**. Placement
+  is still paid. This
   underwrites the starter guarantee (§19); for the spaceport it further
   guarantees that **every ownable world can always host a launch base and mint
   a colonizer**, so a poor tech-DNA roll can never soft-lock expansion (§19.3).
@@ -715,25 +705,23 @@ The engine of specialization, progression and production-balancing.
   is always **≥ the price of a telescope + a probe + some spare**, and
   **telescope + probe are never gated** (first level of every tree, §18). Every
   player can therefore always bootstrap toward exploration.
-- **Starter knowledge (canon, owner decision 2026-07-19):** the starter planet
+- **Starter knowledge (canon):** the starter planet
   begins with the **T0 never-gated building set already unlocked as knowledge**
-  — telescope, probe pad, depot, **mine** (placement is still paid). Rationale:
-  the extractable-value guarantee above is worthless if the player can spend
-  their grant *before* affording the mine unlock — with zero income and only a
-  50 % demolition refund on *placed* value, that opening was an unrecoverable
-  softlock. Knowledge is permanent (§18), so granting the basics at spawn stays
-  within the same rule. Colonized and purchased planets are unaffected.
+  — telescope, probe pad, depot, **mine** (placement is still paid), so that a
+  player can never spend the grant before affording the mine. A colony receives
+  the same T0 knowledge when it is founded (FLIGHT §7). A purchased planet does
+  not (OPTIONAL_SERVICES §5.2).
 - **Planet spawn:** the free first planet and bought planets alike spawn **as near
   to the player as possible** — but placement is random, so you sometimes draw a
   **distant** planet (bad luck or good luck; the game never tells you which).
-- **Pocket luck (canon, owner decision 2026-07-20):** the pocket's composition is
+- **Pocket luck (canon):** the pocket's composition is
   slightly randomized — always **1 star**; **1 starter planet, with a 1% chance
   of 2 and a 0.1% chance of 3**; **2 near uninhabited planets, with a 1% chance
   of 3 and a 0.1% chance of 4** [TUNE]. Every *extra* starter planet is born
   **colonized, populated and granted exactly like the primary** (same starter
   guarantees, same 45-day account binding); the personal ship, free Cargo hull
   and pilot are granted **once**, docked at the primary.
-- **The latent frontier (canon, owner decision 2026-07-20):** every new join also
+- **The latent frontier (canon):** every new join also
   seeds **a few very-far, uninhabited bonus worlds**, placed strictly **outside
   the current visibility of every existing player** — if no such position can be
   found, the world is simply **not spawned** (a crowded universe self-throttles
@@ -743,7 +731,7 @@ The engine of specialization, progression and production-balancing.
   and **~25% keep their own star** [TUNE]; the rest are fuel deserts whose
   wealth is paid in expedition logistics. They are the slowly-accumulating
   reward that later explorers uncover: production on unowned worlds stays zero
-  (§10), and everything standing is **inherited on colonization** (§19.2).
+  (§10), and everything standing is **inherited on colonization** (§19.3).
 - **Buying planets is the business model** and **the only place real money enters
   the game** (fiat, via Stripe). A purchase **mints a new random planet** entity
   for the buyer. Indicative pricing: **€2.99** (one random planet) / **€9.99**
@@ -757,7 +745,7 @@ The engine of specialization, progression and production-balancing.
      spaceport for resources (§19.3). Establishing the colony requires **moving
      population as settlers** from an existing planet (via **Civil** transport),
      and the trip carries an **accident risk**; a **Civil pilot** in the crew
-     reduces it (§12). The barrier is now honest **population + logistics** (200
+     reduces it (§12). The barrier is **population + logistics** (200
      settlers, a Civil hull, a real trip), not a tech-DNA or resource wall — it
      ties expansion to your population economy (§10).
   3. **Trade** — **planets can be traded between players** (like any non-fungible
@@ -776,9 +764,7 @@ rules guarantee it:
 
 - **The base spaceport is never seed-masked (§18).** Every ownable, non-poison
   world can therefore always build a spaceport L1 — the structure that both
-  embarks settlers and mints colonizers. The old "landlocked world that cannot
-  launch" archetype is retired (owner-accepted trade-off: a better game this
-  way).
+  embarks settlers and mints colonizers.
 - **The colonizer is minted at the spaceport, not the workshop.** Reaching an
   **active spaceport L1 while `colony_program` is unlocked** grants **one free
   colonizer accessory** into that planet's stock — **once per planet, ever**
@@ -792,8 +778,7 @@ rules guarantee it:
 
 A colonizer is a portable item: load it — with the settler manifest and seed
 stock — onto a **Civil M/L** hull, fly to a wild world, and establish (§12); the
-item is consumed on establishment. The **Workshop L2 requirement is removed**;
-the colonizer accessory is the "terraform core" item finally realized.
+item is consumed on establishment. No workshop is required.
 
 ---
 
@@ -880,7 +865,7 @@ explodes. Approaching one wears a hull (§14).
 **Owned and purchased worlds get no supernova mitigation.** The founding world
 alone is safe by placement. FLIGHT §16 fixes the exact radius and losses.
 
-Fuel-type travel effects are settled: DESIGN_GUIDE §8.3.
+Fuel-type travel effects: DESIGN_GUIDE §8.3.
 
 ---
 
@@ -902,9 +887,6 @@ Fuel-type travel effects are settled: DESIGN_GUIDE §8.3.
 
 ## 24. Resources (v0 master list — extensible for 2026)
 
-> Base recovered from the 2021 briefs, adopted as the starting set. The **tier
-> mapping** below is a working proposal to refine for the 2026 version.
-
 - **Basic** (fungible, always mineable, climate-independent): **oxygen, carbon,
   hydrogen, ore, lithium, sulfur, gold, uranium, deuterium, aluminium, phosphor,
   silicon** (12).
@@ -922,16 +904,15 @@ Fuel-type travel effects are settled: DESIGN_GUIDE §8.3.
   (§22) — *distinct from fuel cells*.
 - Survival stock (water / food / oxygen, §6) draws from the above.
 
-**Tier split confirmed:** *fungible-refined* (steel / water / food / medicine /
-fuel cells) vs *per-unit derived items* (rare crafted accessories). *To refine:*
-the exact recipe graph and crystal→fuel-cell yields.
+**Tier split:** *fungible-refined* (steel / water / food / medicine /
+fuel cells) vs *per-unit derived items* (rare crafted accessories). Recipes and
+yields: DESIGN_GUIDE §6.
 
 ---
 
 ## 25. Content catalogue (buildings, districts, ground units — v0)
 
-> Content seed recovered from the 2021–22 briefs; feeds the tech tree (§18). Not
-> exhaustive.
+> Feeds the tech tree (§18). The complete list is in DESIGN_GUIDE §5.1.
 
 - **Buildings / districts:** space station, spaceport, casino, business &
   commerce district, diplomatic district, military district, research center,
@@ -946,14 +927,13 @@ the exact recipe graph and crystal→fuel-cell yields.
   **player-manufactured planet**: it reuses the planet model (land tiles,
   buildings, population) but is **built from scratch in empty space** for
   **tremendous resources and time** — the ultimate sink. It is placed
-  at an **arbitrary position** (settled 2026-07-11), **moves slowly**, and **carries its own Stargate**
+  at an **arbitrary position**, **moves slowly**, and **carries its own Stargate**
   (which moves with it, §6). Artificial planets have **no natural deposits or
   climate crystals** — they live on imports — so they are **strategic
   infrastructure** (positioning, population, a mobile Stargate anchor), not
   resource sources. The present release limits the position to the parent
   world's own observation disc, at least 1 pc from any other body
-  (ARTIFICIAL_WORLDS §2, BACKLOG O5.21). *(The 2022 Y-branch modular-station concept survives only as
-  visual reference, §26.)*
+  (ARTIFICIAL_WORLDS §2, BACKLOG O5.21).
 
 ---
 
@@ -973,33 +953,17 @@ the exact recipe graph and crystal→fuel-cell yields.
 
 ## 27. Open questions & unspecified mechanics
 
-**A. Tracked design opens (tuning — do not block a build):**
-- **Artificial planets settled** in ARTIFICIAL_WORLDS §§2–3: capacity, speed and
-  movement bill. The values remain [TUNE].
-- **Climate protection settled in W5 and W9a.** Hot and cold worlds,
+No question awaits the owner. The decision in force on each subject is in
+DESIGN_STATE. Values still to be tuned carry [TUNE] in their chapter.
+
+- **Artificial planets:** capacity, speed and movement bill in
+  ARTIFICIAL_WORLDS §§2–3.
+- **Climate protection:** hot and cold worlds,
   poison harvesting and close approaches to black holes or flaring stars
   inflict deterministic hull wear without the corresponding chemistry
   (§14). The operation remains possible. Temperate worlds and buildings
   need no adaptation. DESIGN_GUIDE §8.8 specifies the rates and ranges.
-- **Landing permissions settled** in DIPLOMACY §4: self, friends, neighbours or
-  everyone, with exclusions, sanctuary and reserved berths.
-- **Fuel-type travel effects settled.** Hot engines are quicker, cold engines
-  burn less, gas engines bear stars better. DESIGN_GUIDE §8.3 holds the table.
-- **Anti-stagnation settled.** Each new pilot brings a hidden frontier of one to
+- **Renewal:** each new pilot brings a hidden frontier of one to
   three bodies. There is no periodic region and no refilled deposit. Scarcity
   near home is what gives transport its value (BALANCE_LOG Round 25).
-- **Loot-box randomness settled.** Seeded draw at opening, rarity and people
-  tables in DESIGN_GUIDE §11.4.
-
-**B. Mechanics settled since this list was written.** Efficiency: DESIGN_GUIDE
-§3.4. Population: §3.2-v2. Depletion: §3.3. Pool liquidity: §11.2. Combat,
-conquest and boarding: §10 and COMBAT. Time: §1. Technologies: §5. NFT bridge:
-§14, with a local registry instead of a real chain (OPTIONAL_SERVICES §5).
-Docks: §§5.1, 8.6.
-
-**C. Build/tooling choices:**
-- **Server language settled:** TypeScript for the API and the worker.
-
----
-
-*Reconciled with `docs/JOURNAL.md` through 2026-12-25 (BACKLOG O6.47).*
+- **Server language:** TypeScript for the API and the worker.

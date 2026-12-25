@@ -1,8 +1,8 @@
 # Across The Galaxies · execution and acceptance
 
 Owner directive of 2026-12-23. Preserve the existing persistent universe,
-the Silence, scarcity, physical goods and real-time clocks. The new mandate
-changes the presentation to full 3D. A parsec remains the same distance and
+the Silence, scarcity, physical goods and real-time clocks. The presentation
+is full 3D. A parsec remains the same distance and
 neither depth nor a camera move grants intel. The game has no turn button,
 cash balance, scripted win or sandbox override in the player interface.
 
@@ -13,7 +13,7 @@ cash balance, scripted win or sandbox override in the player interface.
    rotation and climate identity, stars with photosphere and corona, wrecks,
    ships, flight paths and hazards with correct selection. Keep the range and
    telescope information legible. Preserve camera context across polls.
-2. Replace the colony sprite board with an orthographic three.js diorama.
+2. The colony is an orthographic three.js diorama.
    The initial projection maps a square to a 148 × 74 diamond with its
    original centre and row order. Orbit, zoom and reset keep tile controls
    and timers on the projected centres. Clicking, tabbing and pressing Enter
@@ -131,8 +131,7 @@ of watch and moving control surfaces too.
 
 ## O2–O5. Mechanics
 
-Work in dependency order, one coherent slice at a time. Reconcile P0–P7
-with actual code and the owner's later W/R decisions. Persist numerical
+Work in dependency order, one coherent slice at a time. Persist numerical
 choices and schema changes before implementation. Retain the backlog entries
 for every residual. Starter provenance and ownership restrictions precede
 trade and conquest. Resolve ally access before allied operations. Resolve
@@ -178,7 +177,7 @@ gap between the two kinds of evidence.
 
 ### O6.2 Global development clock and balance
 
-The owner requests accelerated local testing and balance checks. Preserve
+Local testing and balance checks run accelerated. Preserve
 DG §1 and DAT §2.7. Use TIME_SCALE once for the whole deployment. Set it
 before migration, starting local careers, API and worker. Show the factor
 only to a development operator. Translate simulated durations to wall time
@@ -209,8 +208,8 @@ simulations and played evidence distinct.
 
 The launcher exports a validated, finite, positive TIME_SCALE and a
 positive integer TICK_MS before any game process starts. Reuse an isolated
-development database per distinct speed by default. Keep the legacy atg
-database available by explicitly selecting its local URL. Never delete
+development database per distinct speed by default. Another local database
+stays available by explicitly selecting its URL. Never delete
 the Docker volume to switch speeds. Stop only the launcher’s children.
 Use a separate fresh database for experiments. Keep the worker cadence,
 game-second multiplier and physical meaning of a game day legible on
@@ -423,13 +422,11 @@ commands. No power to erase a crew or write a ship position is needed.
 
 ### O6.18 Crew diets and mixed watches · study, principle decided on 2026-12-25 (BACKLOG O2.38)
 
-On 23 December the owner asked which supplies humans, Forged and Vess
-should consume aboard ship, both for immersion and for strategy. The
-setting in GAME_BIBLE §3 says the Forged never eat. At the time, the rules
-(GAME_BOOK §12, DESIGN_GUIDE §4.2) made people cosmetic. This experiment
-measures a proposal. It leaves access to every role, rarity, policy,
-career and hull intact. No change to a live crew, public rule, settlement
-or save follows from running the experiment.
+What humans, Forged and Vess consume aboard ship, for immersion and for
+strategy. The setting in GAME_BIBLE §3 says the Forged never eat. This
+experiment measures a proposal. It leaves access to every role, rarity,
+policy, career and hull intact. No change to a live crew, public rule,
+settlement or save follows from running the experiment.
 
 For the first comparison, use the per-person game-day costs below.
 These are hypotheses for comparison, in tonnes, before fittings.
@@ -459,15 +456,14 @@ cost in goods and any stranded start. Compare equal reserve mass and
 equal days of provisions separately. Do not equate different tonnes to
 economic parity. In the proposed bridge, report the first lost function
 and the next habitable port before boarding or signing an itinerary.
-The owner decided the canon change on 25 December: needs follow the
-people, aboard as on a world. BACKLOG O2.38 and O2.39 put it into the
-game. Current behavior stays until they ship. Record evidence in
+Needs follow the people, aboard as on a world: BACKLOG O2.38 and O2.39 put
+this into the game. Current behavior stays until they ship. Record evidence in
 BALANCE_LOG round 17 and keep this calculation off all serving paths.
 
 ### O6.19 Mixed colonies · study, principle decided on 2026-12-25 (BACKLOG O2.39)
 
-On 23 December the owner extended the question to the whole population,
-including the way different communities work and what they produce.
+The same question for the whole population: the way different communities
+work and what they produce.
 Track origins over time. A colony inherits the actual passengers sent.
 Do not reroll at founding, arrival, conquest or reload. Compare a world
 with the same number of workers, but a different migration history.
@@ -496,8 +492,8 @@ meal culture and the fleet's fuel cells. Compare explicit priorities,
 the next lost service, output foregone and recovery when imports return.
 No direct access to shipped economics. Publish hypotheses separately
 from observations in BALANCE_LOG round 18. Do not infer a production
-rule from the experiment. The owner decided on 25 December that mixed
-populations enter the game with the table of DESIGN_GUIDE §4.2: BACKLOG O2.39.
+rule from the experiment. Mixed populations enter the game with the table of
+DESIGN_GUIDE §4.2: BACKLOG O2.39.
 The work differences and the silicon priorities remain proposals of this study.
 
 ### O6.20 Repeatable journeys and clock fixtures
@@ -623,14 +619,12 @@ Nothing here can select a database, a clock or a profile outside development.
 
 ### O6.24. Reconcile the engineering register
 
-Work through IR-001 to IR-012 in order, applying CLAUDE.md §5 for
-each finding separately. Check version, authority, data model, deployed
+Resolve each entry of the inconsistency register separately, applying
+CLAUDE.md §5. Check version, authority, data model, deployed
 capabilities in development, reproducible starter data, launch recipes
-and coverage claims against the actual tree. Preserve historical notes.
-Describe the current W5/W9a adaptation, three probe levels and W8 flight
-rules as implemented. Account for all SQL files in the schema guide
-without rewriting applied statements. A report produced by a different
-game version cannot qualify the current build.
+and coverage claims against the actual tree. Account for all SQL files in
+the schema guide without rewriting applied statements. A report produced by a
+different game version cannot qualify the current build.
 
 Run the repository header checks on all tracked code. Supply missing
 backlog links in code and tests. Keep migration statements and operation
@@ -642,9 +636,8 @@ This pass authorizes neither a staging nor a production launch.
 
 ### O4.1. Read a damaged site from the board
 
-IR-013. Two player raids in development (damage_8-1 and damage_9-1)
-left the level-two telescope marked Active despite visible flames and
-2,250/3,000 integrity. Report physical condition independently of
+A damaged building must never read as healthy. A site on fire or below its full
+integrity keeps its operating status, Active included. Report physical condition independently of
 operating status on the board, during inspection and when locating
 a building without WebGL. Use the same authoritative facts on service
 piers and land. The marker may describe a fire, a cold scar, abandonment,
@@ -661,10 +654,9 @@ times on the simulation clock separately from these played visits.
 
 ### O6.25. Reliable local simulation and bounded diagnostics
 
-P1. Protect an ongoing transaction across a stop request. Verify the
+Protect an ongoing transaction across a stop request. Verify the
 consumer against real PostgreSQL and ordinary development signals.
-Retain real clock goals and the order in DAT §14. Correct the worker,
-backlog and schema wording on serial event processing. Make failures
+Retain real clock goals and the order in DAT §14. Make failures
 observable to operators without recording player actions or request
 contents. Include the spatial index contract in the regression suite.
 
@@ -698,20 +690,18 @@ setting. Continue O3.4 and O3.2e against the actual conservation rules.
 Track the other interrupted journeys, particularly O6.30 (hunger relief,
 staffing after counts and editing a shift across a count), O2.24, O2.25–31,
 O3.3, O1.38–39 and O4. Preserve their earlier specifications and extend
-them before changing a rule. The current development qualification suite
+them before changing a rule. The development qualification suite
 covers O6.31. Do not start a hosted verification or change branches.
 
 ### O1.40. A consistent language on the bridge
 
-Owner feedback, 24 December. A player looking at the Exchange could not
-tell what the four numbered keys meant. The player also found a mixture of
-English and French across stations and asked which language dominates the
-project, including file names, classes, tables and columns. Check the
-running interface and technical identifiers separately. State the scope of
-any counts and preserve saved games. The project already uses English by
-default. Keep stable technical names in English for new objects. Do not
-treat the names of people, worlds or player messages as interface text.
-Record unfinished translation work explicitly.
+English is the default language of the project: interface, file names,
+classes, tables and columns. Keep stable technical names in English for new
+objects. The bridge shows one language per session, and each key says what it
+means. Check the running interface and technical identifiers separately. State the scope
+of any counts and preserve saved games. Do not treat the names of people,
+worlds or player messages as interface text. Record unfinished translation
+work explicitly.
 
 ### O6.33. Identify the census taken by the test
 
@@ -743,13 +733,13 @@ each captain. No change to a transaction, saved data or public identity.
 
 ### O6.34. Player time and the development clock
 
-Owner clarification of 24 December 2026 supersedes O6.2–3 and prior assumptions of parity at launch. The fixed production value is 4, one game day in six real hours (O6.54). No deployment decision follows from a development default or a test. Keep one server conversion for all simulation rates, deadlines and worker events. Only the local development launcher exposes and accepts a rate at startup with the corresponding isolated career. Never offer an in-game command to retime an existing universe.
+The fixed production value is 4, one game day in six real hours (O6.54). No deployment decision follows from a development default or a test. Keep one server conversion for all simulation rates, deadlines and worker events. Only the local development launcher exposes and accepts a rate at startup with the corresponding isolated career. Never offer an in-game command to retime an existing universe.
 
 For players, express each simulated wait as a game duration and its real equivalent. Keep both meanings explicit at parity. Do not display or discuss the rate, acceleration or its setting in any language, including captions, status lines, accessibility text and the manual. Keep human deadlines in real time only. Preserve unrelated ratios such as cargo, prices, zoom and replay controls. Test with keyboard and mouse at parity and accelerated settings on development careers, including the bridge, the terminal, the trading port and combat. Verify focus, translations, narrow windows and the absence of the control and factor in the player UI. Development-only diagnostics stay outside the player interface.
 
 ### O4.2. Two formations and a tactical stage
 
-Use COMBAT §11 to compare the owner's fleet engagement proposal with the actual simultaneous solver and standing orders. Provide a development-only visual study operable by keyboard and mouse with explicit illustrative data, in both languages. Present each side, a readable local terrain, the selected unit and a sequence of real calculated shots. Demonstrate a present captain and the same encounter left to standing orders. Never issue an order to a live account from this preview. A visual replay stays separate from the server timeline. Report what is in play today, what has been demonstrated and what remains a design choice.
+COMBAT §11 compares fleet engagements with the simultaneous solver and standing orders. The study is development-only, operable by keyboard and mouse with explicit illustrative data, in both languages. Present each side, a readable local terrain, the selected unit and a sequence of real calculated shots. Demonstrate a present captain and the same encounter left to standing orders. Never issue an order to a live account from this preview. A visual replay stays separate from the server timeline. Report what is in play today, what has been demonstrated and what remains a design choice.
 
 ### O4.3. Accepted fleet command
 

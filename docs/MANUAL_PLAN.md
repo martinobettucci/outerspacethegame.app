@@ -2,10 +2,8 @@
 
 > **Status:** living plan (CLAUDE.md §5). This document is the *spec* for the
 > in-game player manual ("the Codex"). It is **not** a copy of the manual
-> content — the authoritative player content lives in the client (see
-> §"Single source of truth"). Persisted BEFORE implementation on owner
-> validation (2026-07-20, spoiler policy + first slice confirmed). The first
-> slice is delivered; this plan remains live for its backfill.
+> content: the authoritative player content lives in the client (see
+> §2).
 
 ---
 
@@ -16,7 +14,7 @@ death clocks, efficiency curves, employment mortality, storage brakes, an AMM
 market). New players face a dense HUD and **emergent caveats that live only in
 code** — e.g. a depleted deposit yields **0 forever** and does *not* fall back
 to trace mining, while a never-seeded basic mines a flat trace rate forever.
-Nothing player-facing explains these. The Codex closes that gap.
+The Codex explains them.
 
 The internal canon (`docs/GAME_BOOK.md`, `docs/DESIGN_GUIDE.md`) is developer-facing and
 references implementation (Postgres, ticks, handlers). The Codex is a distinct
@@ -34,20 +32,13 @@ Codex is that user documentation**; this file documents the system.
   types, specific crystals, factions, the full tech tree). Discovery via
   fog-of-war / telescopes stays a core loop (GB §0, §4). Rule of thumb: explain
   the *system*, never the *map*.
-- **First slice — Codex shell + 3 mechanics.** Ship the delivery panel, the
-  single-source number binding, and the three highest-confusion sections
-  (deposits & trace mining, population v2, efficiency & employment), fully
-  tested (§15) and visually verified (§16). Then backfill the rest.
-- **Reference before strategy.** Balance is still in flux (BALANCE_LOG active),
-  so strategy guides are deferred — any written now would be wrong after the
-  next tuning round. The first slices are exact *reference*; a lighter,
-  explicitly-advisory "tips" layer comes later.
+- **Reference before strategy.** While balance is still moving (BALANCE_LOG
+  active), the Codex is exact *reference*. Strategy guides wait. A lighter,
+  explicitly advisory "tips" layer comes later.
 
 ## 2. Single source of truth (anti-drift — the core constraint)
 
-The internal canon already drifts from code (audit 2026-07-20: trace-mining
-caveat absent from GAMEBOOK, tick cadence still `(OPEN)` in §27 though
-implemented). A hand-written manual would be a **third** copy and drift worse.
+A hand-written manual would be another copy of the canon and would drift.
 Therefore:
 
 - **Every number is imported live from `@atg/shared`**, never typed into prose.
@@ -70,27 +61,25 @@ Content authoring surface (client): `src/codex/` — a typed section registry
 
 ## 3. Delivery (in-app)
 
-- **Current entry point:** a "Codex" button on the left rail of `GameShell`
+- **Entry point:** a "Codex" button on the left rail of `GameShell`
   (`ls-rail-button` pattern), reachable from **every** screen. The `?` key
   opens the chapter of the current screen. Help at each production and trade
   control is BACKLOG O1.53.
 - **Presentation:** a dialog overlay using the existing `useDialogFocus`
   (focus trap + Escape + focus return, §22 a11y). Two-pane: section nav +
   content; scrolls internally; responsive (desktop/tablet, §7 of DESIGN_SYSTEM_APP).
-- **Contextual deep-link:** PlanetView maps to deposits, Market to
-  efficiency, and GalaxyMap to the "Cargo & the hold" chapter (the map is where
-  holds are loaded/unloaded and where the load penalty is felt on every course).
-  `view.kind` selects that default; later travel, telescope, census and trading
-  chapters will refine the mapping when they exist.
+- **Contextual deep-link:** `defaultSectionFor` opens the chapter of the
+  current screen: the planet opens deposits, the galaxy map opens "Cargo &
+  the hold" (the map is where holds are loaded and unloaded and where the load
+  penalty is felt on every course), the market opens the exchange, and the
+  Bourse, combat, registry and comms screens open their own chapters.
 - **Cargo & the hold chapter:** the freighter fundamentals — the hold measured
   in containers (1 T of a single fungible *or* 1 discrete item per box, part-tonnes
   rounded up to a full box), capacity as a hull property (only cargo hulls widen
   it via the capacity upgrade), and the weight penalty (a fuller hold flies slower
   and burns more fuel). All figures LIVE from `@atg/shared` (`LOAD_SPEED_PENALTY`,
-  `LOAD_BURN_PENALTY`, `UPGRADE_EFFECTS.cargo`). Basic behaviour that must always
-  be explained — it now has its own chapter rather than a passing mention inside
-  "Ship gear".
-- **Gated chapters (W8e):** a chapter may declare `requires` (e.g. the
+  `LOAD_BURN_PENALTY`, `UPGRADE_EFFECTS.cargo`).
+- **Gated chapters:** a chapter may declare `requires` (e.g. the
   "Flying colony" chapter requires owning a Crusader) — it only appears in
   the nav once the player's own screens have revealed the capability
   (spoiler-free rule §1/§6 applied to chapter LISTING, not just content).
@@ -107,15 +96,13 @@ Content authoring surface (client): `src/codex/` — a typed section registry
   drift — they *are* the function.
 - **UI captures:** generated from the real client via the existing Playwright
   pipeline (`packages/e2e`), not hand screenshots. Renewed when UI changes
-  (§7, §16). The first slice now ships with its SVG diagrams and seven observed
-  captures, including the medicine rule and the 1280×800 minimum viewport.
+  (§7, §16).
 
 ## 5. Definition of Done gate (forward contract)
 
-Like the seed contract (§8), **manual coverage becomes part of DoD**: any
-future gameplay chunk that adds/changes a player-visible mechanic must add or
-update its Codex section in the same commit. Backfill existing mechanics once
-(this initiative); gate new ones permanently.
+Like the seed contract (§8), **manual coverage is part of DoD**: any
+gameplay chunk that adds/changes a player-visible mechanic adds or
+updates its Codex section in the same commit.
 
 **The gate, in one rule:** *if the change alters what the player sees or does
 on a screen, the Codex section for that screen is updated in the same commit —
@@ -149,13 +136,13 @@ When in doubt: describe what is on the screen, in the player's language, with
 numbers rendered live from `@atg/shared` (§2) — and stop at the edge of what
 they have discovered.
 
-## 6. Section outline (spoiler-free; ★ = first slice)
+## 6. Section outline (spoiler-free)
 
-1. ★ **Deposits & mining** — natural deposits (the 3–7 on a planet), finite &
+1. **Deposits & mining** — natural deposits (the 3–7 on a planet), finite &
    deplete, **dry = 0 forever**; the 12 basics are always mineable at the flat
    trace rate; the asymmetry (dry deposit ≠ trace fallback); crystals need a
    matching deposit. Sources: `TRACE_MINING_T_PER_DAY`, deposit model.
-2. ★ **Population** — three ages (children/actives/seniors), aging on fixed
+2. **Population** — three ages (children/actives/seniors), aging on fixed
    epochs, only actives work; natality needs residential + good management;
    survival rations, oxygen on hostile climates; medicine optional and outside
    death clocks/natality, with its higher C/S age burden and sellable surplus;
@@ -163,13 +150,14 @@ they have discovered.
    Sources: `popv2.ts` (`*_DAYS`, `NATALITY_BY_RESIDENTIAL`, `RATION_CS`,
    `OXYGEN_PER_1000_PER_DAY`, `MEDICINE_AGE_WEIGHTS`, `CLOCK_DAYS`, over-cap
    coefs), `POP_NEEDS_PER_1000_PER_DAY`, `popCap`.
-3. ★ **Efficiency & employment** — the efficiency curve vs staffing; every
+3. **Efficiency & employment** — the efficiency curve vs staffing; every
    building employs; the optimum drifts with total population; **unemployment
    kills** past tolerance/grace; the storage brake. Sources: `efficiency()`,
    `EFFICIENCY_*`, `jobsOptimal`/`BASE_JOBS`/`JOBS_LEVEL_MULT`/`popScale`,
    `UNEMP_*`, `storageBrake`.
 4. Buildings & recipes (policy agents, retooling) — chapter `buildings`,
-   completed by O1.53. **Spaceport +
+   completed by O1.53.
+   **Spaceport + colonization (owner reform 2026-07-24):** the
    colonization (owner reform 2026-07-24):** the
    Spaceport section explains — spoiler-free, only what the screen shows — that
    the spaceport mints a **colonizer**, that the **first per world is free**
@@ -190,29 +178,26 @@ they have discovered.
     reflects the buildings on the planet, and that a selection sound plays when
     a unit is picked. Spoiler-free: no unrevealed content. Numbers (default bus
     levels) render **live** from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never
-    hardcoded. Spec: `docs/AUDIO_PLAN.md`. Delivered with backlog §P0.3-audio.
+    hardcoded. Spec: `docs/AUDIO_PLAN.md`. Backlog §P0.3-audio.
 
 ## 7. Testing (§15) & verification (§16)
 
 - **Unit:** the number-binding and formatter suite checks every documented
   constant against its live `@atg/shared` value.
-- **E2E (Playwright):** Codex opens from GalaxyMap, PlanetView and Market;
-  contextual default section matches the origin screen; the three sections
+- **E2E (Playwright):** the Codex opens from GalaxyMap, PlanetView and Market;
+  the contextual default section matches the origin screen; the sections
   render their headings, the medicine values are live, the interactive "Exact
   rule" block toggles, and the shell remains inside the 1280×800 viewport.
-- **Visual:** seven generated JPEG captures cover the screens, three sections,
-  medicine disclosure and minimum supported viewport; all are observed (§16).
+- **Visual:** generated JPEG captures cover the screens, the sections, the
+  medicine disclosure and the minimum supported viewport; all are observed (§16).
 
-## 8. Resolved related defect (2026-07-20)
+## 8. Canon file name
 
-The canonical filename is `docs/GAME_BOOK.md`. All live references in the working
-rules and design documentation now use that path; the doc-integrity item is
-closed in BACKLOG. Historical commit messages are immutable and are not live
-links.
+The rule canon is `docs/GAME_BOOK.md`. Every document cites that path.
 
-## 9. Non-goals (first slice)
+## 9. Non-goals
 
-- No progressive/discovery-gated unlock (spoiler-free static systems chosen).
+- No chapter locked behind progress, except those that declare `requires` (§3).
 - No strategy guide (deferred until balance settles).
 - No enumeration of discoverable content.
 - No hand-authored screenshots: diagrams stay live SVG and UI proofs are

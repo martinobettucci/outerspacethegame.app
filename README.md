@@ -4,10 +4,9 @@ A space exploration, colony-management and inter-player commerce game by
 **P2Enjoy Studio**. Single persistent universe, no in-game currency, real game
 first (#P2Enjoy — not a "gamified Ponzi").
 
-> **Active development.** This branch contains the design corpus and the
-> game application under `game/` (pnpm workspace with shared, server,
-> client and e2e packages). See the backlog and journal for the status
-> of each system and the development runs that exercised it.
+> **Active development.** The repository holds the design corpus and the game
+> application under `game/` (pnpm workspace with shared, server, client and
+> e2e packages). `docs/BACKLOG.md` gives the status of each system.
 
 ## Licence
 
@@ -35,7 +34,7 @@ the rules, the texts, the images, the models, the sounds and the music.
 | `docs/DESIGN_SYSTEM.md` | Global P2Enjoy UI reference (imported, never edited for the game) |
 | `docs/DESIGN_STATE.md` | **State of the design** — the decision in force on each subject, its chapter and what the game serves |
 | `docs/OWNER_DIRECTIVES.md` | Owner requests, rules and accepted proposals, by date |
-| `docs/MASTER_PLAN.md`, `docs/OVERHAUL.md` | Execution index of July, overhaul of December |
+| `docs/MASTER_PLAN.md`, `docs/OVERHAUL.md` | Execution index of the programmes, execution and acceptance of the overhaul |
 | `docs/FLIGHT.md`, `docs/FLEET_INSTRUCTIONS.md`, `docs/VEHICLE_FREIGHT.md`, `docs/GEAR_CATALOG.md`, `docs/COMBAT.md` | Contracts of flight, fleets, freight, gear and combat |
 | `docs/EXCHANGE.md`, `docs/BOURSE.md`, `docs/DIPLOMACY.md`, `docs/OPTIONAL_SERVICES.md` | Contracts of trade, the Galactic Exchange, diplomacy, charters and deeds |
 | `docs/CIVIL_ENGINEERING.md`, `docs/ARTIFICIAL_WORLDS.md`, `docs/POP_V2_PLAN.md` | Contracts of civil works, artificial worlds and population |
@@ -478,11 +477,10 @@ quota is 20/day per player. Use a fresh local test database for repeat runs.
 ## Asset generation (climate soils)
 
 `node game/scripts/genSoil.mjs` (from the repo root) regenerates the
-per-climate soil textures through OpenAI Images (`gpt-image-2`, falls
-back to `gpt-image-1`). Requires `OPENAI_KEY` in the root `.env` (never
-committed) and `ffmpeg` (webp 768² conversion). Outputs:
-`game/packages/client/public/generated/soil-<climate>.webp` (archive of
-July, the 3D ground uses `ground-<climate>.webp`) and
+per-climate soil textures through OpenAI Images. Requires `OPENAI_KEY` in the
+root `.env` (never committed) and `ffmpeg` (webp 768² conversion). Outputs:
+`game/packages/client/public/generated/soil-<climate>.webp` (archive, the 3D
+ground uses `ground-<climate>.webp`) and
 `docs/design/prototypes/soil-<climate>.png` (full-size archive).
 
 `node game/scripts/genUiTextures.mjs` regenerates the four UI chrome
@@ -565,9 +563,7 @@ phases are implemented.
 
 - The game is under active construction; `docs/BACKLOG.md` is the source of
   truth for what is done (`[x]`), in progress (`[~]`) and not started (`[ ]`).
-- Commit `39fdbbe` removed the historical Jekyll site, including the
-  whitepaper, economics pages and publishing workflow. Historical copies
-  can describe obsolete rules. Use the design corpus above and the
-  in-game Player Codex for the current game.
+- The historical Jekyll site is absent from the repository. The game's rules
+  are in the design corpus above and in the in-game Player Codex.
 - Staging/production Compose files and deployment do not exist yet; they
   arrive with the first deployment (DAT §6, PROD contract per CLAUDE.md §12).

@@ -6,19 +6,14 @@
 > covers everything it leaves open (focus, forms, confirmations, states,
 > evidence). Named deviations are listed in §12.
 
-> **STATUS: FINAL v1.1** (2026-07-23). v1 was validated against four generated UI
-> prototypes (`docs/design/prototypes/01–04`, model `gpt-image-2`), each
-> visually reviewed — see §11 for the review findings and corrections. v1.1
-> adds the owner-validated icon-first command-deck language (§5.1), integrating
-> it with the already implemented surfaces listed in §5. This document keeps
-> evolving with the product; changes go through the same
-> specify-build-observe-amend loop.
+> It covers the icon-first command deck (§5.1), the surfaces of §5 and the 3D
+> client (§14). A change follows the same loop: specify, build, observe, amend.
 
 ## 1. Art direction
 
 **A live-action space opera seen on a 1990s tube set (§14.1).** Its dark base is
-the *Out There* mood crossed with the game's own 2021 visual identity (deep blacks, dark purples, vivid yellows — see
-`docs/GAME_BIBLE.md` §9 and `assets/palette.jpeg`), rebuilt on the P2Enjoy chart,
+the *Out There* mood crossed with the game's 2021 visual identity (deep blacks, dark purples, vivid yellows — see
+`docs/GAME_BIBLE.md` §9 and `assets/palette.jpeg`), on the P2Enjoy chart,
 shaded darker (documented exception to the light-theme default, CLAUDE.md §4
 — owner decision).
 
@@ -105,9 +100,9 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   rail nav (galaxy · planets · fleet · market · comms · factions). Compact,
   keyboard-navigable, collapsible.
 - **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
-- **Game card (hand)** — bottom-docked fan of construction/NPC cards: sprite
+- **Game card (hand)** — bottom-docked fan of construction/NPC cards: object
   art, cost chips (resource icons + qty), politics-lock badge, disabled state
-  with reason ("no free tile", "mask denies"). AO's resting deck exposes a
+  with reason ("no free tile", "mask denies"). The resting deck exposes a
   **64 px pointer-safe spine** per non-last card (name readable, target ≥44 px);
   hover, keyboard focus or selection raises the complete card, straightens it
   and exposes the unchanged action. Reduced-motion removes the transition,
@@ -123,7 +118,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   threshold and its estimated UTC crossing at current rates, or say why
   there is no date. Keyboard focus exposes the figures and the rule in
   words. Refresh in place without moving focus or animating the graph.
-- **Planet stats page (implemented, chunk BC)** — object-first command
+- **Planet stats page** — object-first command
   ledger: loud water/food/oxygen forecast cards (stock-out + total-loss
   dates), C/A/S pyramid and consuming-idle share, employment/unemployment,
   raw/effective illness with clinic reduction, Ē/M_life/natality, signed net
@@ -147,25 +142,26 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   double-fee disclosure, mask disclosure on planet listings.
 - **Mission/policy editor** — the instruction-block builder (predefined
   strategy library in MVP): stacked condition chips, readable as a sentence.
-- **Comms screen (implemented, chunk I)** — two panes: left = incoming hails
+- **Comms screen** — two panes: left = incoming hails
   (accent-bordered cards, `Ping back` accent button — the historic gesture),
   open channels, sent hails (muted); right = chat (mine = primary bubble
   right-aligned, theirs = raised bubble left with author name in accent-200),
   input + Send. Empty state is lore-flavored ("The Silence is total…").
   Ping entry point: accent button on a foreign-owned planet panel (galaxy).
-- **Infrastructure panel (implemented, chunk I; telescope contract superseded
-  2026-07-20)** — planet sidebar section listing the remaining no-tile
+- **Infrastructure panel** — planet sidebar section listing the no-tile
   building (`probe_pad`) as `key Ln — status` (status colored
   success/warning); its card builds directly from the hand and the row is its
-  only on-screen proof. Telescope now uses the board tile flow and its standard
-  building panel.
-- **Ship panel: cargo hold & landing (implemented, chunk J)** — hold section
+  only on-screen proof. The row carries a violet chip-button
+  "Level up → L{n+1}" (visible when active and below max). The telescope uses
+  the board tile flow and its standard building panel for level-up, workforce
+  and demolition.
+- **Ship panel: cargo hold & landing** — hold section
   (mono manifest `res · X.X T`, `used/total containers` count), success-green
   `Land` when hovering over a world, neutral `Undock` when docked; the
   load/unload mini-form (resource select + tons + Load primary / Unload
   neutral) appears only when docked at an owned world. Spaceport building
   panel gains the landing-policy select (Self only / Everyone).
-- **Spaceport docks (implemented, chunk S)** — the spaceport panel's
+- **Spaceport docks** — the spaceport panel's
   Landing policy section opens with a mono usage line
   (`data-testid="docks-usage"`): `Docks S x/2 · M y/2 · L z/2 ·
   N visitors aground · R reserved for own fleet · max stay H game h`
@@ -173,10 +169,9 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   size, so a shipyard overfill honestly reads `S 3/2`). Below it, an
   inline field pair — numeric `Visitor ground stay (game hours, 1–720)`
   and a 0/1/2 select `Docks reserved for own fleet` — applied by the
-  standard block `Apply` button. Landing refusals surface the server
-  message verbatim in the status notice (structural "no dock ≥ size"
-  vs congestion "docks saturés" are distinct messages).
-- **AMM pools (implemented, chunk U)** — market panel L2+: "AMM pool
+  standard block `Apply` button. A landing refusal is shown in the bridge
+  language (§14.55) and tells a missing dock size from docks that are full.
+- **AMM pools** — market panel L2+: "AMM pool
   (L2+)" section with the canon hint; live pools as mono lines
   (`#i · x ⇄ y · rx/ry T · spot s · lp+house bp`,
   `data-testid="amm-pool-line"`) each with an Add-liquidity field pair
@@ -187,7 +182,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   "Market offers" (`AMM x ⇄ y · rx/ry T · spot · fees`), give-leg
   select + tons + accent `Swap`; the settlement notice carries the
   post-trade spot (price drift is felt, never hidden).
-- **Route swap & triad nudge (implemented, chunk V)** — docked ship
+- **Route swap & triad nudge** — docked ship
   panel: a "Route swap (best execution)" block closes the Market offers
   section (give/get selects + tons + accent `Route`); the settlement
   notice names the intermediate and the fee count (`via fuel cells,
@@ -195,17 +190,11 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   AMM section opens with a warning-tone triad line
   (`data-testid="triad-nudge"`) whenever no food pair exists within
   telescope range — it disappears the moment one is seeded.
-- **Planet board terrain (implemented, chunk X — owner request)** — the
-  iso board sits on an ORGANIC climate terrain slab (reference:
-  prototype 02-iso-colony): noise-wobbled outline stable per planet,
-  darker 24 px rim, three-shade procedural speckle, aura/shadow sized
-  to the grid. Tile slots are GHOSTS (alpha .2, thin accent seams):
-  hover reveals (alpha 1 + steel/gold tint), arming a card makes free
-  tiles PULSE (static at .72 under prefers-reduced-motion), occupied
-  tiles fade to .08 so sprites own the scene. Per-tile cliffs are gone;
-  the 148×74 interactive diamond is unchanged (pointer/E2E contracts).
-  Replaced by the 3D terrain (§14).
-- **Governance (implemented, chunk W)** — planet sidebar section
+- **Planet board terrain** — 3D ground, §14. Tile slots stay discreet: hover
+  reveals a slot, arming a card makes free tiles PULSE (static under
+  prefers-reduced-motion) and an occupied tile leaves the scene to its
+  building.
+- **Governance** — planet sidebar section
   (Landmark icon): right-aligned mono badge `n/required seats · G ×x`
   (success when fully governed, danger otherwise), accent note
   "Personal ship parked — acting governor", danger warning
@@ -218,39 +207,38 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   name) → destructive-styled `Install forever` enabled ONLY on exact
   match. This is the reference implementation of "irreversible action =
   typed confirmation, never a simple OK".
-- **UI texturing (implemented, chunk AA)** — four generated tileable
+- **UI texturing** — four generated tileable
   backgrounds (`/generated/ui-{panel,card,shell,veil}.webp`, 512²,
   near-black indigo, extremely low contrast) sit as the MIDDLE layer of
   existing multi-layer backgrounds (tint gradients above at ~0.9 alpha,
   base color below): command panels & deck cards, galaxy panel, planet
   inspector & plaque, command rail, modal veil. Chrome texturing only —
-  never game art; text contrast is the hard constraint (§22).
+  never game art; text contrast is the hard constraint (§8).
   Regenerate with `node game/scripts/genUiTextures.mjs`.
-- **Grounds** — 3D terrain, §14 and ASSET_PIPELINE §10.3. The generated soil
-  slabs of July are an archive.
-- **Crew survival (implemented, chunk AB)** — crewed ship panels gain a
+- **Grounds** — 3D terrain, §14 and ASSET_PIPELINE §10.3.
+- **Crew survival** — crewed ship panels gain a
   "Crew survival" section: mono gauge `N crew · X food / Y water T
   stores`, a drain line (`-0.01 T/d · draining while the crew lives
   aboard` vs `host feeds the crew`), the flee policy state in
   success-green (armed) or danger-red (DISARMED) and its toggle button;
-  cargo/combat hulls now expose `Assign pilot` (was civil-only).
+  civil, cargo and combat hulls expose `Assign pilot`.
   Derelicts simply vanish from the fleet and contact index — absence is
   the statement.
-- **Hover auto-trade (implemented, chunk AM)** — ship panels (non
+- **Hover auto-trade** — ship panels (non
   personal/probe) carry a collapsible "Auto-trade (foreign hover)"
   details card: three rule rows (resource select + `below T` + `buy T`
   number inputs, `step=any`) and an `Apply rules` button; the hint
   shows the shared multiplier of the latest census conversion, parity
   before the first census, both pool fees and continued tank use on a
   miss. Confirm with "Auto-trade rules applied."
-- **Stargate consent (implemented, chunk AL)** — the yard's Stargates
+- **Stargate consent** — the yard's Stargates
   section gains a second form, `Propose to a foreign world (50/50
   split)` (select of visible foreign-owned worlds, `owner — name`
   labels); the TARGET world's view shows a "Gate proposals" inbox card
   (`<proposer> proposes a 50/50 gate from <world>`) with `Accept & pay
   half` / `Decline` buttons. Notices spell out the money: "both halves
   are paid on acceptance."
-- **Stargates (implemented, chunk AK)** — the stargate_yard panel opens
+- **Stargates** — the stargate_yard panel opens
   a "Stargates" section (Orbit icon): per-gate mono lines
   (`→ <far world> · active · toll N res`) with an inline toll form
   (resource + amount + Apply), and a build form (destination select
@@ -261,7 +249,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   target reads `Open space near <world>` with the accent line `Far world
   lost · no gate back`, also spoken in the button's name. The yard and the
   gate view say `one-way exit · far world lost`.
-- **Salvage claims (implemented, chunk AJ)** — the contact index gains
+- **Salvage claims** — the contact index gains
   a "Wrecks" optgroup (radar of ownerless derelicts, `† category size`
   suffix); a stationary rigged ship within 1 pc shows a success-green
   `Claim <name>` button (Anchor icon), swapped, while the hold
@@ -270,7 +258,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   that ended without recovery. `Fit claim
   rig` joins the dockside fitting buttons. Notice: "the graveyard is a
   market."
-- **Junk fields (implemented, chunk AI)** — ships in space with cargo
+- **Junk fields** — ships in space with cargo
   get a Jettison row in the hold section (resource select scoped to the
   hold + tons + neutral `Dump` button); standing in a junk cell shows an
   amber field card `Junk field here — X T · hazard −Y HP/day` with a
@@ -286,17 +274,17 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   repeats them in a `Harvest attribution` fold beside `Debris attribution`.
   Neither list is a target control. Neither shows a reserve or a hull
   position. Text wraps anywhere. Labels follow the bridge language.
-- **Workshop repair (implemented, chunk AH)** — while a docked hull is
+- **Workshop repair** — while a docked hull is
   regaining HP the hull card swaps the amber wear line for a
   success-green mono `+96.0 HP/day · under repair — the workshop bills
   steel per HP`; the bar stays green.
-- **Hull & shields (implemented, chunk AG)** — every ship panel shows a
+- **Hull & shields** — every ship panel shows a
   "Hull — X/Y HP" card (Shield icon) with a 6 px bar (success-green;
   danger-red while wearing) and, when a toll runs, an amber mono line
   `−4.0 HP/day · wearing — hostile environment, no matching shield`.
   The shield of a climate comes from the metamorphic hull, fitted by
   default, one adaptation active at a time (GEAR_CATALOG). No direct fitting.
-- **Star harvest (implemented, chunk AF)** — the rig is an
+- **Star harvest** — the rig is an
   accessory made, stored and installed like the others;
   idle rigged hulls within 8 pc of a star show a success-green
   `Harvest <star> (+N u/day)` button with the live net-yield preview,
@@ -305,14 +293,14 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   harvesting starlight`). Star panels add a danger chip `FLARING — the
   star is nearly spent. Evacuate.` when the 5% warning burns, and
   annihilated worlds a muted "Annihilated — ash of a supernova." line.
-- **Provisioning (implemented, chunk AE)** — crewed non-personal hulls
+- **Provisioning** — crewed non-personal hulls
   docked/hovering/stranded on an owned world get a neutral `Provision`
   button (Soup icon) beside `Refuel`; success notice "Provisions loaded
   — crew stores topped up.", refusals surface the server reason. While
   the planet below feeds the crew (own-world hover, served), the
   survival section keeps the calm "host feeds the crew" line — the
   danger drain line only appears when the ship itself pays.
-- **Vehicle warehouse (implemented, chunk AD)** — docked ships on an
+- **Vehicle warehouse** — docked ships on an
   owned world (personal/probe excluded) get a neutral `Warehouse`
   button (Warehouse icon) after Undock; a warehoused hull swaps it for
   a muted hint line ("Zero upkeep… crew was released on entry;
@@ -322,14 +310,14 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   The warehouse building panel opens with a mono balance line
   (`data-testid="vehicles-usage"`): `Vehicles S 1/8 · M 0/6 · L 0/2`
   plus the separate-balances hint, above the visibility select.
-- **Retool (implemented, chunk Y)** — the industry tuning section ends
+- **Retool** — the industry tuning section ends
   with a violet `Retool` button (active buildings only) that reopens the
   same RecipePicker used at placement; during the swap the panel shows a
   warning `Retooling · <recipe>` OperationTimer and the status pill
   reads `retooling`; notices distinguish the Industrialist instant path
   ("Forge world: instant retool") from the standard pause ("production
   paused (24 game h)").
-- **Manual channel (implemented, chunk T)** — three surfaces. Warehouse
+- **Manual channel** — three surfaces. Warehouse
   building panel: "Warehouse visibility" select (Private — hidden
   reserve / Public — browsable dockside) with an explanatory subtitle
   (public = advertisement AND leak). Docked ship panel on a foreign
@@ -341,23 +329,24 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   planet sidebar: "Manual offers" inbox (hidden when empty) — rows
   `buyer · X T res ← Y T res` with success `Accept` / danger-outline
   `Decline`; refusals and results surface via the status notice.
-- **Hospitality (implemented, chunk L)** — merchant worlds only (governance
+- **Hospitality** — merchant worlds only (governance
   gate): planet-sidebar section (accent Store icon, published offers in
   mono `sell @ price want/T · floor N T · X T on offer`, sells/for selects +
   price + floor + accent `Publish offer`); visitor side: "Hospitality"
   cards in the ship panel, served while docked OR hovering.
-- **Market slot & offers (implemented, chunk K)** — owner side: "Trade slot"
+- **Market slot & offers** — owner side: "Trade slot"
   form in the market building panel (buys/pays selects, rate, daily limit,
   accent `Post offer` button — accent = the merchant gesture); visitor side:
   "Market offers" cards in the docked ship panel (`give → get @ rate ·
+  "Market offers" cards in the docked ship panel (`give → get @ rate ·
   stock T` in mono, tons input + accent `Trade`), refusals surface the
-  server's reason verbatim in the notice bar.
-- **Shipyard panel (implemented, chunk M)** — "lay a keel" section in the
+  server's reason in the notice bar, in the bridge language (§14.55).
+- **Shipyard panel** — "lay a keel" section in the
   shipyard building panel: category/size selects (locked sizes disabled
   WITH the reason — L hulls need a level 3 yard), live cost line in mono,
   name input, primary `Lay the keel`; the under-construction queue lists
   `name (category SIZE) — ETA` in warning color.
-- **Ship panel: settlers & colonization (implemented, chunk N)** —
+- **Ship panel: settlers & colonization** —
   "Settlers — n/pax" section; the colonizer travels in
   the hold; docked-owned controls: spinbutton + `Embark`/`Disembark`,
   `Assign pilot` (shows the NPC's rarity and risk
@@ -365,15 +354,15 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   `Colonize` button (accent = the historic gesture); while `colonizing`,
   the panel shows the warning-colored "Establishing colony — ETA"
   countdown and no movement controls.
-- **Programs section (implemented, chunk N)** — planet sidebar region
+- **Programs section** — planet sidebar region
   (FlaskConical icon) for tile-less tech programs (today:
   `colony program`): unlock button with cost, or the success-green
   "Unlocked — colony fittings enabled here." line. Programs are never
   hidden by the mask — locked states carry the reason.
-- **Colony grace badge (implemented, chunk N)** — violet chip in the
+- **Colony grace badge** — violet chip in the
   planet header ("Colony grace until <date>", title = the protection
   hint). Starters wear it too: a starter IS a fresh colony.
-- **Ship panel: fuel gauge & stranding (implemented, chunk O)** — "Fuel —
+- **Ship panel: fuel gauge & stranding** — "Fuel —
   x/tank u <type>" in mono with a 6 px progress bar (success-green fill;
   danger-red when stranded); beneath it either the amber mono drain rate
   ("−0.2 u/day") or the explanatory "loitering paid by the planet below"
@@ -383,15 +372,15 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   `Refuel` button (Fuel icon) when docked/hovering/stranded on an owned
   world; "Transfer fuel" mini-form (target select limited to own hulls
   within 1 pc + units + accent Transfer) on tank-bearing hulls.
-- **Market screen: Census tab (implemented, chunk P)** — Market rail
-  entry now opens a tabbed screen: Census, Recruitment, Trading,
-  Auctions and Claims are open. Census = meta line (snapshot timestamp + "4× per game day"),
+- **Market screen: Census tab** — Market rail
+  entry opens a tabbed screen: Census, Recruitment, Trading,
+  Auctions and Claims. Census = meta line (snapshot timestamp + "4× per game day"),
   the canon-rule chip ("Global totals only — per-planet breakdowns are
   never published", violet chip), and a semantic <table> (th scope,
   row headers) of the FULL resource catalog grouped by tier — zeros
   displayed, mono right-aligned totals. Explicit loading/error(+retry)/
   empty states.
-- **Foreign-body intel panel (implemented, chunk Q)** — the galaxy body
+- **Foreign-body intel panel** — the galaxy body
   panel for non-owned planets composes by tier: primary chip badge
   ("Intel L1..L3", "Deep sight" at 4, Telescope icon), then Development /
   Strategic / Deep sight blocks as they unlock; locked tiers show a
@@ -399,12 +388,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   "Deep sight needs a scientific eye — or a probe on site") — UI shows
   the path, the rule lives server-side. Deposit presence chips carry no
   tonnage before deep sight; quality never appears below tier 4.
-- **Infrastructure level-up (implemented, chunk Q; telescope moved to board
-  2026-07-20)** — the tile-less `probe_pad` row gains a violet chip-button
-  "Level up → L{n+1}" (visible when active and below max). Telescope uses the
-  standard building panel opened from its surface tile for level-up,
-  workforce and demolition.
-- **Market screen: Recruitment tab (implemented, chunk R)** — the pod
+- **Market screen: Recruitment tab** — the pod
   flow: pay-with select shows the LIVE per-resource price in each option
   (mono), from-world select, accent "Open pod — N T" button (accent =
   the gamble gesture). Reveal card: role + RARITY in its color ramp
@@ -412,7 +396,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   legendary accent) + people + rolled stat in mono + paid line with the
   60-day account-bind date. Roster below lists every owned character
   (role, rarity color, stats, host binding or "unassigned", bind date).
-  Refusals surface the server reason verbatim in the status line. For accounts
+  Refusals surface the server reason in the status line. For accounts
   younger than 45 days, the console additionally presents a persistent lock
   explanation **before interaction**, including the server-derived unlock
   date; the Open action is disabled with the same reason. The POST refusal
@@ -429,7 +413,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   lead + an expandable "Exact rule & formula" disclosure (numbers/curves).
   Tokens & Lucide icons per this system; **no emoji-as-icon** (§9). Concept
   diagrams are inline SVG plotted from the real `@atg/shared` functions (never
-  drift). The delivered population chapter includes the optional medical burn
+  drift). The population chapter includes the optional medical burn
   and its C/A/S weights from live constants. Spec: `docs/MANUAL_PLAN.md`.
 
 ### 5.1 Icon-first command deck (owner directive 2026-07-23)
@@ -462,9 +446,9 @@ ATG keeps its dark palette, type and semantic colors.
 - A fabricated item is represented by its own item icon from recipe choice,
   through the timed fabrication queue, warehouse balance, cargo container and
   installed slot. The image/key is stable across all five contexts.
-- Until final art exists, a deliberate **item stub** is valid: slot-family
-  silhouette, two-letter key mark, `STUB` micro-label, category-colored edge
-  and accessible full name. A text-only item row is not a valid fallback.
+- An item shows its rendered specimen (§9). Without an image, the fallback is a
+  slot-family silhouette with a two-letter key mark, a category-colored edge
+  and the accessible full name. A text-only item row is not a valid fallback.
 - Enhanced grade is a visible corner pip and label; state is separate:
   fabricating = amber scan line, installed = blue corner bolts,
   active = green lamp, disabled/starved = warning mark, destructive target =
@@ -560,77 +544,35 @@ scroll within their own container.
 - **Resource icons** use the rendered specimens
   `/generated/models/resource-{key}.webp`. Their DOM wrapper, label and fallback are shared; do not hand-roll
   per-screen image styles.
-- **Item icons** use the shared item-stub component until dedicated final
-  assets exist. The stub is deterministic per item key and visually anchored
-  to its real slot family, so the same fabricated object remains recognizable
-  in recipe, queue, warehouse, cargo and hull contexts. Replacing a stub must
-  preserve the accessible name and component dimensions.
-- Live geometry follows **`docs/ASSET_PIPELINE.md`** §10. The HTML prop sheet
-  `docs/design/props/index.html` belongs to the 2D set of July.
+- **Item icons** use the rendered specimens `/generated/models/gear-{key}.webp`.
+  The same fabricated object remains recognizable in recipe, queue, warehouse,
+  cargo and hull contexts. Replacing an image must preserve the accessible
+  name and component dimensions.
+- Live geometry follows **`docs/ASSET_PIPELINE.md`** §10.
 
-## 10. Prototype kit (EXECUTED 2026-07-12 — kept for regeneration)
+## 10. Prototype kit
 
-Four prototypes, 1536×1024, model `gpt-image-2` (env var `OPEN_AI_KEY`),
-saved to `docs/design/prototypes/`, vision-reviewed against §2 tokens (§12):
+The static references `01` to `06` live in `docs/design/prototypes/`. Screens follow §5
+and §14. The method to draw a new reference is in ASSET_PIPELINE §7.
 
-1. **Galaxy map** — "dark colourful space-game UI, near-black `#060810`
-   violet-nebula 3D starfield, 2D navigation, planet sprites with fog of war,
-   left rail HUD in `#111A30`, yellow `#D9CF4A` selection glow, Orbitron-style
-   headings, old-school isometric-sprite charm, intentional composition, no
-   generic AI gloss."
-2. **Isometric colony** — "isometric 2D-sprite planet colony over flat-3D
-   ground, 8–10 tiles, mines/refinery with violet-black-yellow palette, card
-   hand fanned at bottom with resource cost chips, efficiency bell-curve
-   widget in a side panel."
-3. **Market screen** — "dense dark trading UI, pair pools, depth bars, yellow
-   accent on cells, humans/robots/rich-alien portraits as market flavor."
-4. **Governance preview** — "allow/deny mask matrix, three governor
-   portraits, permanence warning modal, dark blue panels, red danger accents."
+## 11. Reference renders and canon limits
 
-## 11. Prototype review — findings & corrections (2026-07-12)
+- The **efficiency bell-curve widget** of `02` (curve, live dot, green sweet
+  spot, red overload) is the reference render of §5.
+- The **governance matrix** of `04` is the reference render of §5 and §6:
+  per-governor columns, ✓/✗ cells, yellow intersection column, "PERMANENT
+  APPOINTMENT" modal with typed confirmation and visible focus ring.
+- The **market scene strip** of `03` (poor human, robot, rich alien, scattered
+  ship parts, GAME_BIBLE §7) is a flavor band for market screens.
 
-All four prototypes observed with vision against §1–§9. Verdict: **the
-groovy-dark direction is validated** — deep violet-black space, dark blue
-panels, yellow signature accent, dense-but-readable management UI all land.
-
-**Prototype findings (the 2D medium is superseded by §14):**
-- *(Superseded by §14.1.)* **Pixel-sprite treatment was the identity** (02/03/04 shine): iso planet
-  chunks floating in violet space, pixel buildings with crystal scatter and
-  glowing yellow fuel cells, pixel character portraits. Adopt pixel-sprite
-  rendering for *all* game entities — including planets on the galaxy map.
-- The **efficiency bell-curve widget** (02, right panel: curve + live dot +
-  green sweet-spot + red overload) matches §5 exactly — canonize this render.
-- The **governance matrix** (04): per-governor columns, ✓/✗ cells, yellow
-  intersection column, "PERMANENT APPOINTMENT" modal with typed confirmation
-  and visible focus ring — matches §5/§6 exactly — canonize.
-- The **market scene strip** (03): poor human / robot / rich alien with
-  scattered ship parts = GAME_BIBLE §7 verbatim. Keep as a flavor band on
-  market screens.
-
-**Round 2 (2026-07-12, prototypes 05–06 — HTML-fed technique):**
-- **05-card-html-render**: feeding the card prop's actual HTML/CSS to
-  gpt-image-2 produced a near-pixel-faithful render (badge, name, cost chips,
-  yellow-accent copy, stats block) with finished pixel art in the 512² art
-  zone. **HTML-fed prompting is now the official iteration method** for any
-  UI surface (ASSET_PIPELINE §7); the card prop layout is validated as-is.
-- **06-layered-lighting-scene**: the engine's north-star render — emissive
-  light pools spreading onto terrain and neighboring sprites (yellow cells,
-  blue engines, orange heat), a smog weather overlay reading as a distinct
-  layer, bump-lit relief. This is the acceptance reference for the WebGL
-  lighting pass (ASSET_PIPELINE §3).
-
-**Corrections (prompt artifacts that CONTRADICT canon — never reproduce):**
-1. **No "CREDITS", ever** (01/02/03 show them). There is no currency
-   (GAMEBOOK §13): trading pairs are always resource↔resource; HUD balances
-   show per-resource stocks, with **fuel cells** as the natural featured
-   figure — never a money counter.
-2. **No "END TURN"** (02). The game is a real-time tick simulation; the slot
+**Never on a screen:**
+1. **No "CREDITS".** There is no currency (GAMEBOOK §13): trading pairs are
+   always resource↔resource; HUD balances show per-resource stocks, with
+   **fuel cells** as the featured figure — never a money counter.
+2. **No "END TURN".** The game is a real-time tick simulation; the slot
    belongs to mission/alert controls, not turn controls.
-3. *(Superseded by §14 on 2026-12-23.)* **Planets are sprites, not photoreal renders** (01's right panel drifted
-   photoreal). Galaxy-map bodies use the pixel-sprite planet set
-   (`assets/icons/planets/`-style), consistent with 02.
-4. Minor palette drift toward generic blue in 01 — anchor panels on
-   `bg.raised #111A30` and keep the violet nebula depth present.
+3. **No generic blue.** Anchor panels on `bg.raised #111A30` and keep the
+   violet nebula depth present.
 
 ## 12. Écarts / documented deviations
 
@@ -657,8 +599,7 @@ industrial, space-station texture, never generic stock loops.
 - **Mix buses & default levels (the "background volume"):** `master` 1.0 ·
   `music` **0.35** (BGM sits low, under gameplay) · `ambience` 0.50 · `sfx`
   0.70. Rendered live from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never hardcode.
-- **Three BGM contexts** cross-faded on screen change: `menu`, `galaxy`,
-  `planet` (`comms`/`market` reuse `galaxy`).
+- **Music** follows the local situation, from the score of AUDIO_PLAN §10.
 - **Building ambience** follows individual sources on the surface. See §14.19.
 - **Selection stinger** is a one-shot on `sfx`; a new selection interrupts the
   previous (StarCraft feel).
@@ -671,15 +612,14 @@ industrial, space-station texture, never generic stock loops.
   under `atg.audio` **only after** an explicit slider/mute action; defaults
   apply otherwise; audio never blocks a feature.
 
-## 14. The living chart (O1, 2026-12-23)
+## 14. The living chart (O1)
 
-The owner now requests full 3D. This replaces the 2D medium specified in
-the original prototype notes and §5, including the sprite in the opened
-hangar. Preserve the silhouettes, dark indigo, vibrant climate colours, warm
-signal yellow, three type families and physical equipment cells. Light the
-world behind the instruments. Use a distinct cold rim for orientation,
-point lights at work sites and warm cabin windows for scale. Keep text sharp
-on stable backgrounds. No bright fog behind captions or false controls in art.
+The game is full 3D. Preserve the silhouettes, dark indigo, vibrant climate
+colours, warm signal yellow, three type families and physical equipment
+cells. Light the world behind the instruments. Use a distinct cold rim for
+orientation, point lights at work sites and warm cabin windows for scale.
+Keep text sharp on stable backgrounds. No bright fog behind captions or false
+controls in art.
 
 Keep the HUD quiet until there is something to inspect. Preserve the
 accessible contact list, readable body labels, focus equivalents for the
@@ -690,7 +630,7 @@ Use a playable control list if graphics initialization fails.
 
 ### 14.1. Broadcast picture
 
-Owner direction of 2026-12-23. Render a live-action space opera as seen
+Render a live-action space opera as seen
 on a well-kept 1990s CRT. Use restrained realistic hues, warm rays,
 near-black ink shadows, amber navigation lights, colored reflections,
 motion and falloff. The scene itself supplies scale and spectacle. The
@@ -708,7 +648,7 @@ moves, at 1280 × 800 and at normal desktop resolution.
 
 ### 14.2. Strategic camera
 
-Owner direction of 2026-12-23. Keep the pseudo-isometric 2.75D playfield.
+Keep the pseudo-isometric 2.75D playfield.
 The models, relief, light and atmosphere are three-dimensional. Navigation,
 destination choice, distances, tiles and orders stay on the original plane.
 Use an orthographic tactical camera that starts obliquely above the board.
@@ -722,7 +662,7 @@ freely present a hull from underneath.
 
 ### 14.3. Compact bridge instruments
 
-Owner direction of 2026-12-23. Treat the UI as the practical set of a
+Treat the UI as the practical set of a
 retro space opera. Use the existing navy, indigo, amber, yellow and cyan.
 Give controls depth with softly worn enamel, seams, grooves, small luminous
 status lights, tinted phosphor glass and tactile keys. Use an original

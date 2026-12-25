@@ -31,7 +31,7 @@ the same receipt.
 
 ## 2. Establish the habitat
 
-For this release the owned construction area is the parent's own
+The owned construction area is the parent's own
 unaided observation disc. Select any unoccupied coordinate within it,
 at least one parsec from any other body [TUNE]. Only actual bodies
 constrain the space, including stars, other stations and black holes.

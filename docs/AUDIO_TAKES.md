@@ -4,7 +4,7 @@
 
 ## Direction and selection
 
-OpenAI Sound supplied four separate foley reels and 24 speech renders. The latter consist of 20 roles and four replacement performances. Speech used the VoiceCaster catalogue. Casting numbers below are local zero-based audition indices, meaningful only for this catalogue session. Only fixed fictional roles and the scripts printed here went to the voice service. Each final role has a different voice. Previews were used for casting only. No account data, bulletin, order text or player name was spoken.
+The sources are four separate foley reels and 20 speech reels, one per role. A name ending in `-b` is a kept retake. Speech used the VoiceCaster catalogue. Casting numbers below are local zero-based audition indices, meaningful only for this catalogue session. Only fixed fictional roles and the scripts printed here went to the voice service. Each final role has a different voice. Previews were used for casting only. No account data, bulletin, order text or player name was spoken.
 
 Each speech reel is 30 s at the requested English setting. The script runs twice so that a damaged syllable can be replaced by the same speaker. The vocal direction quoted for each reel is the generation prompt. Requested timing supplied to Sound follows this table. It differs from the measured cuts below.
 
@@ -28,11 +28,11 @@ The sources are stereo 48 kHz signed 16-bit PCM. The game receives only the enco
 
 1. Fold speech to centre mono with equal weights. Use a 135 Hz high-pass and 6.5 kHz low-pass for field radio. Add 1.6 dB at 2.16 kHz, Q 1. The heavy turret already has a radio texture and uses 100 Hz to 9.2 kHz without that boost. Studio idents use 85 Hz to 9.6 kHz, with Sable at 145 Hz to 7.1 kHz. Fade speech in over 3 ms and out over 45 ms.
 
-2. Measure integrated speech loudness and true peak. Where the peak exceeds integrated loudness by over 15 dB, use peak compression at 2.3 to 1 with 0.25 ms attack, 65 ms release and a threshold 12 dB below the original peak, floored at −48 dBFS. Set constant gain toward −19 LUFS-I. Where predicted peaks exceed −5.25 dBTP, use an oversampled 192 kHz limiter at 0.546 with 4 ms attack, 55 ms release, latency compensation and no automatic boost. Recheck gain after limiting and return to 48 kHz. All gain and threshold values are in the CSV.
+2. Measure integrated speech loudness and true peak. Where the peak exceeds integrated loudness by over 15 dB, use peak compression at 2.3 to 1 with 0.25 ms attack, 65 ms release and a threshold 12 dB below the original peak, floored at −48 dBFS. Set constant gain toward −19 LUFS-I. Where predicted peaks exceed −5.25 dBTP, use an oversampled 192 kHz limiter at 0.546 with 4 ms attack, 55 ms release, latency compensation and no automatic boost. Recheck gain after limiting and return to 48 kHz.
 
 3. Keep stereo for foley. High-pass at 25 Hz, fade in over 1.5 ms and fade out over 18% of the cue up to 90 ms. Set peak targets of −7.5 dBFS for ticker, −8 for bell, −7 for teletype, −5.5 for load and −6 for delivery, constrained by a pre-encode true peak of −4.9 dBTP. I shortened quiet tails on bell 2, bell 3, load 1 and delivery 2 after checking the first exports.
 
-4. Use FFmpeg’s asplit on the same processed signal. Encode Ogg Vorbis with libvorbis quality 6 and MP3 with libmp3lame quality 2 at 48 kHz. Strip input metadata. The duration column in the CSV is the edit length before coding. [MEASUREMENTS.csv](MEASUREMENTS.csv) contains actual decoded lengths. Neither voice speed nor pitch was shifted.
+4. Use FFmpeg’s asplit on the same processed signal. Encode Ogg Vorbis with libvorbis quality 6 and MP3 with libmp3lame quality 2 at 48 kHz. Strip input metadata. Neither voice speed nor pitch was shifted.
 
 ## Station idents
 
@@ -289,29 +289,7 @@ The sources are stereo 48 kHz signed 16-bit PCM. The game receives only the enco
 | `radio/personal-accept-2` | Your order, received. | 8.155–9.665 | +18.930 |
 | `radio/personal-accept-3` | Understood, Sovereign. | 10.175–11.480 | +19.270 |
 
-## Retakes and repairs
-
-The four original reels below were superseded in full. They used the same scripts as their replacements. Each reason records a listening judgment. The spare take on the Sable reel also had an unclear name and was discarded. All three kept idents come from its first set.
-
-**`tank_ground` · original cast 1 → `tank_ground-b` · cast 1**
-The opening cluster in “Tracks” was unclear.
-
-> A seasoned ground tank driver. Speak plainly with brisk, matter of fact confidence. Six independent short voice cues. For the first three takes answer a call and listen for instructions. For the next three, confirm receipt only, a little firmer. Natural compact conversational speed, each phrase on one breath, crisp endings. Leave a clean silent gap after every line. Fixed close studio microphone. Dry speech alone.
-
-**`tank_antiair` · original cast 172 → `tank_antiair-b` · cast 172**
-The end of “watch” sounded like “wash”.
-
-> An alert air defence operator, concentrated, measured and concise. Keep every consonant clear. Six independent short voice cues. For the first three takes answer a call and listen for instructions. For the next three, confirm receipt only, a little firmer. Natural compact conversational speed, each phrase on one breath, crisp endings. Leave a clean silent gap after every line. Fixed close studio microphone. Dry speech alone.
-
-**`cargo_s` · original cast 170 → `cargo_s-b` · cast 95**
-The light freight readings changed timbre and one final consonant was unclear. I changed the speaker.
-
-> A light courier pilot checking in during a routine freight shift. Informal, economical, cheerful without joking. Six independent short voice cues. For the first three takes answer a call and listen for instructions. For the next three, confirm receipt only, a little firmer. Natural compact conversational speed, each phrase on one breath, crisp endings. Leave a clean silent gap after every line. Fixed close studio microphone. Dry speech alone.
-
-**`probe` · original cast 126 → `probe-b` · cast 126**
-The opening “pr” in “probe” was indistinct.
-
-> An automated survey link. Evenly articulated, clipped and calm, each packet clearly separated. Six independent short voice cues. For the first three takes answer a call and listen for instructions. For the next three, confirm receipt only, a little firmer. Natural compact conversational speed, each phrase on one breath, crisp endings. Leave a clean silent gap after every line. Fixed close studio microphone. Dry speech alone.
+## Kept takes
 
 For `combat_s-select-1` I kept a single complete “Bee here” after a repeated entrance. For `cargo_m-accept-1` I joined the clean “Freighter” from the spare read to “copies” from the first accepted-order take. The table gives the actual intervals. The other multi-part edits shorten natural pauses. On `exchange/delivery-3` the air release and the latch come from two adjacent delivery slots on the same reel.
 
@@ -397,7 +375,7 @@ For `combat_s-select-1` I kept a single complete “Bee here” after a repeated
 
 ## Source integrity
 
-The following SHA-256 values identify the original WAVs for a future edit with the private masters. Keep source material and retrieval data out of the web tree. Only the numbered Ogg and MP3 exports belong in the catalogue. [SHA256SUMS](SHA256SUMS) covers those public files.
+The following SHA-256 values identify the original WAVs for a future edit with the private masters. Keep source material and retrieval data out of the web tree. Only the numbered Ogg and MP3 exports belong in the catalogue.
 
 | Source | Bytes | WAV SHA-256 |
 |---|---|---|
@@ -411,19 +389,15 @@ The following SHA-256 values identify the original WAVs for a future edit with t
 | `turret_light` | 5760044 | `5cc5d3cd60ee9c5b4f996cdc640853cd8b834447573df2e6d6e4170ba668de6f` |
 | `turret_heavy` | 5760044 | `b30f9a01dbc6b8c368770892267f60aa3d2fa7960ba9cd2767363896e2be266a` |
 | `cannon` | 5760044 | `cc6f4480d23fcb9c443819b9a59ba4559e0194d28f3bde6972cb32956838d62c` |
-| `tank_ground` | 5760044 | `75f6d068c40d57bc75fd1a6973c9b1b2a75394488e3af0be9a09f163d175c7ee` |
-| `tank_antiair` | 5760044 | `8d707b2fb5d4785248f15fad45a44de8c89b1e703dd86c0f9a6927cd80723433` |
 | `tank_combined` | 5760044 | `1c71872f6ef251865f24423c9c9bb81852e3f290941f7e31be94b77175106769` |
 | `combat_s` | 5760044 | `48106d173dfec6ed3d486a3fccf53f9029db55d16e20a94a12a613bf6808c521` |
 | `combat_m` | 5760044 | `ee9f6323d74794011c6fd3715699136c9d8ba7337238c1898fa86f93f837517c` |
 | `combat_l` | 5760044 | `f0634ad545a81cf82ae3c54589993fcc490c1d0c79ff1efac4eff7db4e939a12` |
-| `cargo_s` | 5760044 | `51855139947c65df8b4647672b3e838d4dbb7c18fa1075723d6950cb7868b568` |
 | `cargo_m` | 5760044 | `6cc53e63c514f75eaa1f5a20dc9fb309f0cd34a5fe7e4f9bc7639335a4a0b94e` |
 | `cargo_l` | 5760044 | `83e396d0142c738a7053f5cf5565b358eae84ae5a722f3e0c74bfd46a0c9caa7` |
 | `civil_s` | 5760044 | `929bd92f524824b011dd36b5c488c98178a69a33b7e4d83ec153e51c074dc20a` |
 | `civil_m` | 5760044 | `495fb480e7223d1740c29ec5277e8debbdeb502e6f483245727bfdd60d5cccff` |
 | `civil_l` | 5760044 | `db3a88918f7a5e04de405cc10f383c4f229a01e8bf11c99e2df398c4b99e6459` |
-| `probe` | 5760044 | `833cdb54a6d4543bc9508b67aadde789d54aa4af89fc48ab8077752dccd08c28` |
 | `personal` | 5760044 | `e9fc90af8bf265f9f767251c3ccb1d3e2ff96ef65698d4a22d3c600e84874c1a` |
 | `tank_ground-b` | 5760044 | `25f41542f877bf1afd2ac79010d0f1532fe7ab10714ba2c61734cdd9219f20be` |
 | `tank_antiair-b` | 5760044 | `e7777ac8e47b3f7cf9f598351db8af86ca97bbd7ffcbdacafd57628b3878d05c` |

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Documents réécrits une fois : chaque chapitre dit seulement la règle en vigueur. Les anciennes formulations restent dans l’historique Git (O6.50).
+
 - Licence propriétaire du dépôt (`LICENSE`) et fichiers de méthode alignés sur l’organisation réelle : plusieurs missions, plusieurs sessions, ancien site retiré, direction 3D réaliste.
 
 - **Contrôles de jeu** — Quatre parcours joués couvrent la vente d’un relevé daté, le signal adressé à une faction, la vente d’un monde gouverné et l’accès d’un chasseur à un sanctuaire, aux deux tailles d’écran. Une nouvelle partie de démonstration, `sanctuary`, prépare un port neutre avec son Diplomate.

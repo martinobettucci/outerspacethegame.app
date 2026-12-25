@@ -1,8 +1,8 @@
 # SCHEMA — PostgreSQL authoritative schema (ATG)
 
 > Source of truth for the applied schema: `game/packages/server/migrations/`
-> (SQL, versioned, transactional). This document explains the DESIGN — the
-> conventions and the why — and is updated in the same chunk as any
+> (SQL, versioned, transactional). This document explains the design, the
+> conventions and the reasons, and changes in the same commit as any
 > migration (CLAUDE.md §24). Aggregate overview: `docs/DAT.md` §3.
 
 ## Conventions
@@ -21,7 +21,7 @@
   `SeededStream`) — tech DNA is *recomputed*, never persisted (GB §18).
 - **Hidden information stays server-side**: `bodies.star_fuel_stock` is
   never exposed by any API (GB §22 — no gauge; only the <5% flare event is
-  public). Same discipline applies to future private-warehouse contents.
+  public). The contents of a private warehouse follow the same rule.
 - Quantities are `double precision` (tons/units); money does not exist.
 
 ## Tables (001_baseline)
@@ -30,13 +30,13 @@
 |---|---|---|
 | `players` | account, politics archetype | politics = personal-ship identity (GB §21) |
 | `sessions` | server-side auth sessions | token stored hashed |
-| `bodies` | planets, stars, black holes | planet: size/climate/quality/tiles/owner/population TOTALE + pyramide v2 (`pop_children`/`pop_seniors`, actives dérivés — DG §3.2-v2), illness, `clock_deadlines` (horloges de mort, échéances fixes), `demo_counters` (morts/exodés par catégorie, intel BD); star: class/fuel_type/hidden stock/`r_nova`; spatial index on 64 pc grid (DG §9.2) |
+| `bodies` | planets, stars, black holes | planet: size/climate/quality/tiles/owner/total population + pyramid (`pop_children`/`pop_seniors`, actives derived, DG §3.2-v2), illness, `clock_deadlines` (death clocks, fixed dates), `demo_counters` (deaths and departures per age, read by intel); star: class/fuel_type/hidden stock/`r_nova`; spatial index on 64 pc grid (DG §9.2) |
 | `deposits` | finite per-planet deposits | lazy `(amount_t, rate_t_per_day, as_of)`; dry-forever at 0 (GB §3) |
 | `planet_stock` | ready fungible stock per planet | lazy; capped by base allowance + depots (DG §3.3b) at evaluation |
 | `buildings` | placed instances | `status ∈ constructing/active/demolishing`, `completes_at`; one tile per building (`UNIQUE(body_id, tile_index)`) except tile-free `probe_pad`; `recipe` for industry, `run_pct`, `workforce` |
 | `tech_unlocks` | per-planet unlocked nodes | unlock = permanent knowledge (GB §18) |
 | `npcs` | characters | people/role/rarity + individual `stat_rolls` (GB §12), binding host, account-bind timer |
-| `ships` | hulls incl. personal & probe | tanks/survival/cargo as jsonb v0; missions arrive in P3 |
+| `ships` | hulls incl. personal & probe | tanks/survival/cargo as jsonb; missions: 002 |
 | `events` | simulation event queue | partial index on unprocessed |
 | `schema_migrations` | migration ledger | managed by the runner |
 
@@ -66,12 +66,11 @@ channel except through the canonical pair, and the only writer of
 - `ships.hover_body_id` — arrival keeps the body under the hull; landing
   is an explicit command (`docked` ⇄ `hovering` moves the reference
   between `docked_body_id` and `hover_body_id`; departure clears both).
-- `buildings.config jsonb` — per-building configuration: today the
-  spaceport landing policy (`{"landing": "self"|"everyone"}`, default
-  self); market trade slots will live here next. Cargo itself needs no
-  schema change: `ships.cargo` (jsonb, tons per resource) existed since
-  001; capacity is enforced in code via `containersUsed` (1 container =
-  1 T of one fungible, partial tons monopolize — mirrors DG §7).
+- `buildings.config jsonb` — per-building configuration: spaceport landing
+  policy (`{"landing": "self"|"everyone"}`, default self, extended by 044),
+  market slots (005). Cargo sits in `ships.cargo` (jsonb, tons per
+  resource, 001). Capacity is enforced in code via `containersUsed`
+  (1 container = 1 T of one fungible, partial tons monopolize — DG §7).
 
 ## 005_market_trades (fixed-rate market L1, GB §9/§13)
 
@@ -87,20 +86,19 @@ evaluated stock.
 
 ## 006_innate_trading (merchant-world hospitality, GB §9)
 
-- `bodies.config jsonb` — per-body configuration; today the innate offers
+- `bodies.config jsonb` — per-body configuration; the innate offers
   of a merchant world (`innateOffers`: sell/want/price/keepFloorT). Offers
   are stored data but only SERVED while governance stays all-mercantile
   (re-checked at read and trade time).
 - `trades.market_building_id` becomes nullable: innate trades journal with
-  a NULL building and `slot_index = -1` — every trade flow feeds the same
-  ledger (future census reads one table).
+  a NULL building and `slot_index = -1`, so that every trade flow feeds the
+  same ledger.
 
 ## 007_colonization (settlers & the second planet, GB §19/§12, DG §3.2/§12)
 
 - `ships.settlers int` (CHECK ≥ 0), `ships.settlers_origin_body_id uuid
   REFERENCES bodies` (one origin per load — the toll is a property of the
-  ROUTE), `ships.colony_kit boolean` — the fitting that turns a Civil M/L
-  into a one-shot colony ship.
+  ROUTE). `ships.colony_kit boolean` is no longer read: see 041.
 - `ships.status` gains `'colonizing'` (establishment window; the hull is
   consumed by the `colony_established` event).
 - `settler_routes` — deterministic-toll accumulator per (origin, dest)
@@ -112,7 +110,7 @@ evaluated stock.
 ## 008_hover_drain (loitering drains & stranding, GB §7/§13, DG §3.5)
 
 - `ships.fuel_rate_u_per_day` + `ships.fuel_as_of` — the tank becomes a
-  LAZY quantity (amount stays in `ships.fuel` jsonb, mono-type v1):
+  LAZY quantity (amount stays in `ships.fuel` jsonb):
   hovering/idle hulls burn 0.2/0.4/0.8 u/day (S/M/L [TUNE]) continuously.
   Hovering over your OWN world drains the planet's `fuel_<type>` stock
   instead (GB §7 — resupply round-trips), computed inside the planet's
@@ -121,7 +119,7 @@ evaluated stock.
   rebase time.
 - Edge event `ship_fuel_out` (events table, no schema change): purge +
   reschedule on every tank rebase (same pattern as `stock_edge`); firing
-  with an empty tank flips the hull to `stranded` (status existed since
+  with an empty tank flips the hull to `stranded` (status of
   001). Recovery paths: `refuel` from an owned world below, or
   ship-to-ship `transfer-fuel` within 1 pc [TUNE-GAP].
 
@@ -133,8 +131,7 @@ evaluated stock.
   per-source breakdown (planet stock vs ship cargo) INTERNAL — for
   debugging and future server-side valuations (plunder, bonds); the API
   publishes `totalT` only, never any breakdown. `meta.sources` records
-  which sources were counted (pools/escrow join with their chunks — the
-  gap is written into every snapshot).
+  which sources were counted.
 
 ## 010_pods (recruitment pods, GB §12/§13, DG §11.4)
 
@@ -142,7 +139,7 @@ evaluated stock.
   daily cap (10/account [TUNE]) and feeds the IMMEDIATE price impact
   (tons paid since the last census snapshot are subtracted from S_r
   before pricing). The rolled NPC lands in `npcs` with
-  `account_bound_until` = opening + 60 days [TUNE] (column existed since
+  `account_bound_until` = opening + 60 days [TUNE] (column of
   001) — recruitment is a sink, not a mint.
 
 The authenticated pricing projection also carries the current player's
@@ -184,8 +181,8 @@ exact command time.
 
 ## 014_survival (death clocks & derelict, GB §6 / DG §3.5)
 
-- `ships.owner_id` becomes NULLABLE: survival-out STRIPS ownership — a
-  derelict is an ownerless salvageable wreck (claims arrive with items).
+- `ships.owner_id` is NULLABLE: survival-out STRIPS ownership — a
+  derelict is an ownerless salvageable wreck.
 - `ships.survival_rate_t_per_day` + `survival_as_of`: lazy survival
   stores (single rate applied to both food and water in the `survival`
   jsonb, 008 fuel pattern); edges live in the events queue
@@ -193,81 +190,79 @@ exact command time.
 - `ships.flee_armed boolean DEFAULT true`: the anti-extortion
   auto-flee-home policy (DG §3.5), disarmable per ship.
 
-## 015_harvest.sql (chunk AF)
+## 015_harvest.sql
 
-- `ships.harvest_rig boolean NOT NULL DEFAULT false` — accessoire monté.
-- `ships.harvesting_star_id uuid REFERENCES bodies(id)` — récolte en cours
-  (index partiel `ships_harvesting`).
-- `bodies.star_fuel_rate_u_per_day / star_fuel_as_of` — stock d'étoile
-  PARESSEUX (Σ rendements des récolteurs).
-- `bodies.star_fuel_initial` — stock initial CACHÉ (seuil du flare 5 %).
+- `ships.harvest_rig boolean NOT NULL DEFAULT false` — effect flag of the
+  mounted accessory (034).
+- `ships.harvesting_star_id uuid REFERENCES bodies(id)` — harvest in progress
+  (partial index `ships_harvesting`).
+- `bodies.star_fuel_rate_u_per_day / star_fuel_as_of` — LAZY star stock
+  (sum of the harvesters' yields).
+- `bodies.star_fuel_initial` — HIDDEN initial stock (flare threshold 5 %).
 
-## 016_wear.sql (chunk AG)
+## 016_wear.sql
 
-- `ships.hull_hp / hull_wear_hp_per_day / hull_as_of` — HP de coque
-  PARESSEUX (NULL = coque neuve ; plancher 1 HP pour l'usure, §101 pour
-  les débris, qui peuvent détruire la coque).
-- `ships.shield_hot / shield_cold / shield_radio` — boucliers d'atelier.
+- `ships.hull_hp / hull_wear_hp_per_day / hull_as_of` — LAZY hull HP
+  (NULL = new hull; wear stops at 1 HP, debris of §101 can destroy the
+  hull).
+- `ships.shield_hot / shield_cold / shield_radio` — active climate shield.
 
-## 017_junk.sql (chunk AI)
+## 017_junk.sql
 
-- `junk_fields` — un champ par CELLULE de 0,5 pc (UNIQUE cell_x, cell_y),
-  tonnage à décroissance exponentielle 10 %/j (amount_t + as_of, évalué à
-  la lecture), created_by (auteur du premier dépôt, conservé pour
-  l'historique). L'attribution lit `junk_contributors` (102).
-- `ships.junk_collector` — accessoire d'atelier L2.
-- `ships.dump_day (text) / dump_count` — quota 5 largages/jour réel
-  (jour UTC en TEXTE : une colonne date re-lue dérive selon la TZ).
-- `ships.last_junk_scoop` — cooldown du scoop (24 h-jeu).
+- `junk_fields` — one field per CELL of 0.5 pc (UNIQUE cell_x, cell_y),
+  mass decaying exponentially at 10 %/day (amount_t + as_of, evaluated on
+  read), created_by (author of the first dump). Attribution reads
+  `junk_contributors` (102).
+- `ships.junk_collector` — effect flag of the accessory.
+- `ships.dump_day (text) / dump_count` — quota of 5 dumps per real day
+  (UTC day as TEXT: a date column read back drifts with the time zone).
+- `ships.last_junk_scoop` — cooldown of the scoop (24 game hours).
 
-## 018_claim.sql (chunk AJ)
+## 018_claim.sql
 
-- `ships.claim_rig` — accessoire d'atelier L2 (réclamation d'épaves).
-- `ships.claiming_target_id` — épave en cours de réclamation
-  (ON DELETE SET NULL : une cible annihilée retombe proprement).
+- `ships.claim_rig` — effect flag of the accessory (claims wrecks).
+- `ships.claiming_target_id` — wreck being claimed (ON DELETE SET NULL, so
+  an annihilated target falls back cleanly).
 
-## 019_stargates.sql (chunk AK)
+## 019_stargates.sql
 
-- `stargates` — paire d'endpoints UNIQUE (CASCADE sur une ligne supprimée).
-  Un endpoint annihilé garde sa ligne et sa position : le gate actif reste
-  comme sortie à sens unique, le chantier et le gate sans monde vivant sont
-  supprimés (DESIGN_GUIDE §9.3). Statut
-  building/active, péage (resource + amount), horodatage par direction
-  (capacité 1/tick/direction).
+- `stargates` — UNIQUE pair of endpoints (CASCADE on a deleted row). An
+  annihilated endpoint keeps its row and its position: the active gate stays
+  as a one-way exit, a gate under construction and a gate without a living
+  world are deleted (DESIGN_GUIDE §9.3). Status building/active, toll
+  (resource + amount), timestamp per direction (capacity 1/tick/direction).
 
-## 020_stargate_proposals.sql (chunk AL)
+## 020_stargate_proposals.sql
 
-- `stargate_proposals` — consentement 50/50 (canon) : proposition
-  épinglée (open/accepted/declined/cancelled/expired), TTL 48 h réelles
-  balayé paresseusement ; l'acceptation paie les deux moitiés et crée le
-  gate (table stargates).
+- `stargate_proposals` — 50/50 consent (canon): pinned proposal
+  (open/accepted/declined/cancelled/expired), TTL of 48 real hours swept
+  lazily. Acceptance pays both halves and creates the gate (table stargates).
 
-## 021_auto_trade.sql (chunk AM)
+## 021_auto_trade.sql
 
-- `ships.auto_trade (jsonb)` — règles d'auto-trade du survol étranger
-  ({resource, belowT, buyT} × 3 max [TUNE-v1]) ; évaluation paresseuse
-  par l'événement auto_trade_check.
+- `ships.auto_trade (jsonb)` — auto-trade rules of the foreign hover
+  ({resource, belowT, buyT} × 3 max [TUNE-v1]), evaluated lazily by the
+  `auto_trade_check` event.
 
-## 022_pop_v2.sql (chunk BA)
+## 022_pop_v2.sql
 
-- `bodies.pop_children` / `pop_seniors` ventilent le total `population` ; les
-  actifs restent dérivés. Le backfill applique la pyramide stationnaire v2.
-- `clock_deadlines` porte les échéances fixes eau/vivres et `demo_counters`
-  les morts/départs C/A/S cumulés destinés à l'intel.
+- `bodies.pop_children` / `pop_seniors` split the total `population`. Actives
+  are derived. The backfill applies the stationary pyramid.
+- `clock_deadlines` holds the fixed water and food dates, `demo_counters` the
+  cumulated C/A/S deaths and departures for intel.
 
-## 023_pop_v2_unemployment.sql (chunk BB)
+## 023_pop_v2_unemployment.sql
 
-- `bodies.unemp_over_days` accumule les jours consécutifs au-dessus de la
-  tolérance de chômage avant les vagues de mortalité.
+- `bodies.unemp_over_days` accumulates the consecutive days above the
+  tolerance of unemployment before the waves of deaths.
 
-## 024_pop_v2_settler_categories.sql (chunk BD)
+## 024_pop_v2_settler_categories.sql
 
-- `ships.settlers_children/actives/seniors` matérialisent le manifeste ; la
-  contrainte `ships_settler_manifest_total` garantit que leur somme égale
-  toujours le total historique `settlers`. Le backfill fidèle place les
-  settlers antérieurs dans la seule catégorie alors embarquable : actifs.
+- `ships.settlers_children/actives/seniors` hold the manifest. The constraint
+  `ships_settler_manifest_total` keeps their sum equal to `settlers`. The
+  backfill places earlier settlers among the actives.
 
-## 025_telescope_tile.sql (unique surface telescope, owner decision 2026-07-20)
+## 025_telescope_tile.sql (unique surface telescope, owner decision, 2026-07-20)
 
 - Existing single telescope rows receive the lowest available surface tile,
   deterministically. The migration aborts with an explicit diagnostic if a
@@ -282,7 +277,7 @@ exact command time.
 
 ## 026–040. Flight, equipment and fabrication
 
-These are the changes applied at each step. Later changes extend some
+Each row gives the change of one migration. Later migrations extend some
 of the initial constraints. See FLIGHT §§8–14 and MASTER_PLAN W1–W9.
 
 | Migration | Data and invariants |
@@ -295,7 +290,7 @@ of the initial constraints. See FLIGHT §§8–14 and MASTER_PLAN W1–W9.
 | 031_gear_items.sql | Each `planet_items` UUID identifies a physical unit with body, item key and creation time. The body reference cascades on deletion and has an index. Ship accessories start as an empty JSON array and upgrades as an empty JSON object. `installing_item` and `install_started_at` describe work in progress. |
 | 032_work_orders.sql | Each planetary order identifies a ship or item job with JSONB payload and cost, steps completed (0), total steps (20), running or starved status and creation time. Factory and time form an index. Removing the factory clears the reference. Deleting the parent world cascades. See 038 and 040. |
 | 033_crusader.sql | Adds nullable `crusader_stock`, `crusader_pop` and `crusader_infra` JSONB. Deleting the lead ship clears `follow_ship_id`. Berthed or stored large combat craft with a known berth return to hover at that body and lose their berth timestamps. |
-| 034_rigs_as_accessories.sql | Merges existing harvest, junk and claim fittings into the accessory array, retaining other entries and removing duplicates on affected hulls. Legacy effect flags remain. |
+| 034_rigs_as_accessories.sql | Merges existing harvest, junk and claim fittings into the accessory array, retaining other entries and removing duplicates on affected hulls. The effect flags of 015, 017 and 018 stay. |
 | 035_metamorphic_hull.sql | Adds a single `metamorphic_hull` where missing on hulls with slots. Excludes personal craft and probes. Removal and subsequent refitting are player decisions. |
 | 036_conversions.sql | Each ship gets a non-null `conversions` JSONB object, empty until a conversion is recorded. |
 | 037_deep_scan_intel.sql | `player_body_intel` keeps a tier from 1 to 4 and its grant time per player and body. Both references cascade on deletion. The pair is the primary key. |
@@ -316,26 +311,17 @@ work in progress. Deleting columns cannot reconstruct those records.
   transfer** (conquest/trade), so a conquered world that already spent its free
   colonizer receives no new one. Down: `ALTER TABLE bodies DROP COLUMN
   free_colonizer_granted`.
-- **No other schema change.** The rest of the reform is code, not data:
-  - `spaceport_S` joins the **never-seed-masked** set in `techtree.ts` — DNA is a
-    pure function of `(DAG, seed)` recomputed at read time (no stored tree), so
-    making the base spaceport universal needs **no migration**.
-  - The **colonizer accessory** is a new item key in the `@atg/shared` catalog,
-    carried in the existing `ships.item_cargo` (migration 039) and held in
-    `planet_items` (migration 031) — **no new table/column**.
+- **No other schema change.**
+  - `spaceport_S` is in the **never-seed-masked** set in `techtree.ts`. DNA is a
+    pure function of `(DAG, seed)` recomputed at read time, with no stored tree.
+  - The **colonizer accessory** is an item key of the `@atg/shared` catalog,
+    carried in `ships.item_cargo` (039) and held in `planet_items` (031).
   - The **spaceport colonizer recipe** (producer `spaceport`, minLevel 1,
-    basics-only deposit-biased cost) lives in `recipes.ts`; the retired
-    workshop-L2 terraform-core recipe is removed there.
-  - `ships.colony_kit` (migration 007) is **superseded**: colonize eligibility
-    now checks the hull carries a colonizer accessory item, not the boolean
-    fitting. The column is left in place for a later cleanup (documented, not
-    dropped here).
-- **Dev backfill note.** Preproduction only; no deployed DB. On reseed the rule
-  applies naturally. On an already-simulated dev DB, existing spaceport worlds
-  mint one free colonizer on the next grant check (acceptable — dev data is
-  reseedable, CLAUDE.md §8); a stricter backfill (`free_colonizer_granted = true`
-  for bodies with an active spaceport at migration time) is available if a
-  no-retro-grant dev run is wanted.
+    basics-only deposit-biased cost) lives in `recipes.ts`.
+  - Colonize eligibility checks that the hull carries a colonizer accessory.
+    The column `ships.colony_kit` (007) stays in place, unread.
+- **Development data.** On a simulated development database, a world with an
+  active spaceport mints one free colonizer on the next grant check.
 
 ## Rollback
 
@@ -345,7 +331,7 @@ documented down-path or an explicit "irreversible" statement
 (`docs/PROD_MIGRATIONS.md`). Migration 025's specific non-lossless board-position
 rollback is documented in its own section above.
 
-## O3–O4 • applied in development after 041
+## O3–O4. Protection, diplomacy, exchange and combat (042–062)
 
 The protection record (042) is the prerequisite to all title movements.
 See [Combat §1 and §6](COMBAT.md). Original title and shield forfeiture
@@ -367,7 +353,7 @@ vehicle occupancy (060), then engagements, orders, delayed operations,
 damage and reports (061). Revalidate timers at settlement. A replay cannot
 pay, kill, transfer or plunder twice.
 
-### Applied in isolated development on 2026-12-23
+### Migrations 042 to 061
 
 | Change | Scope |
 |---|---|
@@ -378,22 +364,11 @@ pay, kill, transfer or plunder twice.
 | 060 | Ground orders, vehicle location, cargo count maintained in the database |
 | 061 | Engagements, operations, reports, patrol index, building damage |
 
-Fresh PostgreSQL 16 boot applied 47 files through 061. Immediate replay
-applied zero. Genuine seed created all three accounts, including two
-starters on the lucky account, and the neighbour's opening water offer.
-The separate upgrade from populated 041 and gameplay checks remain distinct.
-
 ### 062. Unit card projection
 
-A review of the pre-existing unlock path showed that unit rights already
-have one authoritative owner in tech_unlocks. Replace the unpopulated 060
-card table by a projection of the same keys. Refuse migration if any rows
-would be lost. Upgrading the populated 041 development universe to 061
-retained all four original titles and three primary planets.
-
-062 applied successfully on the upgraded local universe. A second
-migration pass was empty. Existing research cards remain authoritative
-through the projection.
+Unit rights have one authoritative owner, `tech_unlocks`. The card table of
+060 is a projection of the same keys. The migration refuses to run if any row
+of that table would be lost.
 
 ### 070. Flight programme
 

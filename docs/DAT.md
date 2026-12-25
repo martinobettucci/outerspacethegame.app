@@ -1,9 +1,9 @@
 # DAT — Dossier d'Architecture Technique / Technical Architecture Dossier
 
-> Living architecture dossier for ATG (Across The Galaxies). The application
-> is under active implementation in `game/`; this document distinguishes the
-> implemented state from remaining target architecture. Mechanics and numbers
-> live in `docs/DESIGN_GUIDE.md`; rules canon in `docs/GAME_BOOK.md`.
+> Architecture dossier of ATG (Across The Galaxies). The application lives in
+> `game/`. This document says what is built and names what is specified but
+> not served. Mechanics and numbers live in `docs/DESIGN_GUIDE.md`; rules
+> canon in `docs/GAME_BOOK.md`.
 
 ## 1. System overview
 
@@ -34,23 +34,23 @@
   common material library carries the albedo, registered normals, relief
   and emissive channels of each model. Scene geometry remains independent
   of the DOM menus, projected hit targets and timer labels. See §12 and
-  ASSET_PIPELINE §10 for lighting and the retirement of the 2D prototype.
+  ASSET_PIPELINE §10 for lighting.
   Design system: `docs/DESIGN_SYSTEM_APP.md`; DOM contract:
   `docs/design/props/index.html`. Client is **never authoritative**; it
   renders lazily-evaluated server state and interpolates.
 - **Audio subsystem (client-only)** — Web Audio graph
   `source → voiceGain → busGain → masterGain → destination` with four buses
   (`master`/`music`/`ambience`/`sfx`). Music, places, machines and replies
-  follow AUDIO_PLAN §§8–11. The opening catalogue of July is part of them. `AudioContext` starts suspended (autoplay
+  follow AUDIO_PLAN §§8–11. `AudioContext` starts suspended (autoplay
   policy); the first user gesture resumes it. Assets are generated offline via
-  `game/scripts/genAudio.mjs` (fal `fal-ai/stable-audio`, `FAL_KEY` in root
+  `game/scripts/genAudio.mjs` (`FAL_KEY` in root
   `.env`, never committed) and shipped as `.ogg`+`.mp3` under
   `client/public/audio/`. The id↔building/unit/context mapping and default bus
   levels live in `@atg/shared/audio.ts` (anti-drift, also rendered by the
   Codex). User volume/mute persist in `localStorage` (`atg.audio`) only after an
   explicit action (CLAUDE.md §11). Spec: `docs/AUDIO_PLAN.md`; pipeline:
   `docs/ASSET_PIPELINE.md` §9. Client is never authoritative for audio state.
-- **Player Codex (in-app manual, first slice implemented — P2.codex)** — client-only,
+- **Player Codex (in-app manual, P2.codex)** — client-only,
   player-facing help reachable from every screen (left-rail entry →
   `useDialogFocus` dialog overlay, contextual deep-link by `view.kind`). Spec:
   `docs/MANUAL_PLAN.md`. **Architecturally the key rule is anti-drift:** the
@@ -70,27 +70,26 @@
 - **Tick worker** — advances the simulation (tick = 60 s): event queue
   (arrivals, interceptions, auction closes, deposit-dry, supernova, packing),
   lazy `(value, rate, t0)` evaluation, deterministic combat resolution.
-  **Language: TypeScript (Node 22) — DECIDED 2026-07-12 (JOURNAL session
-  30).** Rationale: lazy evaluation runs in BOTH the API (reads) and the
+  **Language: TypeScript (Node 22).**
+  Lazy evaluation runs in BOTH the API (reads) and the
   worker (event materialization) and must be bit-identical (DG §1); a single
   language/runtime removes the dual-implementation divergence class, and
   types are shared across client/API/worker via `@atg/shared`. Trade-off:
   departs from the Python backend preference (CLAUDE.md §3, "when suited");
   Python remains the choice for offline AI/ML tooling (e.g. balance
   campaigns).
-- **Census jobs (implemented, chunk P)** — recurring `census_run` event
-  in the events queue (no cron; CENSUS_PER_DAY=4 [TUNE], worker re-seeds
-  the chain at boot). Aggregates planet stocks (lazy-evaluated) + ship
-  cargos (all statuses); deposits excluded (unextracted ≠ supply); AMM
-  pools and auction escrow join with their chunks (gap recorded in
-  `meta.sources`). Publishes GLOBAL per-resource totals only
-  (`GET /census/latest`, session required) — breakdowns never leave the
-  server (DG §11.5). Will drive recruitment-pod pricing.
-- **NFT relayer** — the only blockchain surface: watches Mint/Burn events,
+- **Census jobs** — recurring `census_run` event in the events queue (no
+  cron; CENSUS_PER_DAY=4 [TUNE], worker re-seeds the chain at boot).
+  Aggregates planet stocks (lazy-evaluated), ship cargos (all statuses),
+  AMM pools and exchange escrow; deposits are excluded (unextracted ≠
+  supply). `meta.sources` names what was counted. Publishes GLOBAL
+  per-resource totals only (`GET /census/latest`, session required) —
+  breakdowns never leave the server (DG §11.5). Prices recruitment pods.
+- **NFT relayer** (specified, not served) — the only blockchain surface: watches Mint/Burn events,
   reconciles DB lock state (packing → frozen → burn-return). Chain: Polygon
   PoS; contracts reused from `outerspacethegame.app.blockchain` (minus
   `GameEngine.sol`).
-- **Stripe integration** — fiat planet purchases (the game's only real-money
+- **Stripe integration** (specified, not served) — fiat planet purchases (the game's only real-money
   entry). Webhook → planet generator.
 
 ## 3. Data model (principal aggregates)
@@ -110,10 +109,10 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
 - `markets`, `amm_pools` (per market per pair, LP liens), `auctions` +
   system-held `escrow`, `trades`.
 - `pings`, `channels`, `shares`, `routes`/`stargates` (tolls).
-- `settler_routes` (implemented, 007): deterministic settler-toll
+- `settler_routes` (007): deterministic settler-toll
   accumulator per (origin, destination) pair — fractional expectation
   carried between trips so small cohorts still pay (DG §3.2).
-- Lazy ship tank (implemented, 008): `ships.fuel` (amount, jsonb) +
+- Lazy ship tank (008): `ships.fuel` (amount, jsonb) +
   `fuel_rate_u_per_day`/`fuel_as_of`. Loitering (hovering/idle) drains
   continuously; `ship_fuel_out` edge events follow the stock_edge
   purge-and-reschedule pattern; empty tank ⇒ status `stranded`.
@@ -128,11 +127,11 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    arrival state → junk creation → salvage claims.
 3. **Economy:** physical co-location enforced at API level; AMM swaps mutate
    pool reserves on the planet; census job aggregates supply → pod pricing.
-4. **NFT extract/burn:** packing (48 h, cancellable by damage) → relayer mints
+4. **NFT extract/burn (specified, not served; local registry in §§14.19–14.25):** packing (48 h, cancellable by damage) → relayer mints
    → DB lock; burn observed → asset rematerializes (minter-only 60 d).
-5. **Purchase:** Stripe webhook → spawn generator (§2.2 DESIGN_GUIDE) →
+5. **Purchase (specified, not served; local grants in §14.19):** Stripe webhook → spawn generator (§2.2 DESIGN_GUIDE) →
    planet minted near buyer.
-5b. **Registration spawn (§2.2 + §2.2b DESIGN_GUIDE, owner directive
+5b. **Registration spawn (§2.2 + §2.2b DESIGN_GUIDE, owner decision
    2026-07-20):** one transaction — pocket-luck draws first on the pocket
    stream (starters 1/2/3 at 98.9%/1%/0.1%, wilds 2/3/4 likewise; every
    extra starter is born colonized + fully granted, ships/pilot unique on
@@ -150,13 +149,13 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    served by `worldTechAvailability` (pure roll with `richness` +
    force-union of standing building keys, cap ≥ inherited level). No new
    tables: bodies/deposits/buildings/planet_stock/config only.
-6. **Colonization (implemented, GB §19.3, DG §12, migration 041):** the
-   base spaceport becomes never-seed-masked; a world's **first colonizer
-   accessory is free** on active spaceport L1 + `colony_program` (persisted
+6. **Colonization (GB §19.3, DG §12, migration 041):** the base spaceport
+   is never seed-masked; a world's **first colonizer accessory is free** on
+   active spaceport L1 + `colony_program` (persisted
    `bodies.free_colonizer_granted`, once ever, survives ownership transfer);
    further colonizers are crafted at the spaceport for a basics-only,
-   deposit-biased cost; workshop L2 and the terraform core drop out of the
-   chain.
+   deposit-biased cost. Neither workshop L2 nor the terraform core is
+   required.
    Embark an explicit C/A/S manifest (active
    spaceport, pax caps, available cohorts, no moral guard; assigned staff is
    reduced pro rata when actives leave) → fly to a hovered wild non-poison planet →
@@ -164,17 +163,16 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    `colony_established` event: ownership, population/pyramid = exact delivered
    C/A/S manifest, hull converted to depot L1 + spaceport L1 (tiles 0/1),
    provisions + fuel unloaded, governor-grade crew (rarity ≥ rare) bound
-   to the planet — commons return to the roster unhosted [amended, chunk
-   W] — ship deleted.
+   to the planet — commons return to the roster unhosted
+   — ship deleted.
    Arrival toll is deterministic (base 5 % − bound-pilot reductions,
    `settler_routes` accumulator quantized 1e-9); integer route deaths are split
    by category via largest remainder. Fresh colonies carry a
-   14-day grace (`colonized_at`; badge + API today, enforcement lands
-   with combat). At population zero, the centralized extinction transition
+   14-day grace (`colonized_at`). At population zero, the centralized extinction transition
    strips ownership and kills hosted governors while preserving buildings,
    unlocks, stocks and deposits; a later landing receives those assets and a
    fresh grace period.
-7. **Loitering drains (implemented, chunk O):** hovering/idle hulls burn
+7. **Loitering drains:** hovering/idle hulls burn
    fuel continuously (0.2/0.4/0.8 u/day S/M/L [TUNE]; personal & probe
    exempt). Over your OWN world the planet's `fuel_<type>` stock pays
    (need injected into the rate rebase, served after population
@@ -186,22 +184,19 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    `transfer-fuel` (own hulls, ≤ 1 pc [TUNE-GAP], same fuel type,
    instantaneous [TUNE-v1]). Departure auto-load fills the FULL tank
    from an owned world's stock and rebases the departed world.
-   IMPORTANT time-model note (UPDATED — unified game clock, JOURNAL
-   2026-07-24): TIME_SCALE now accelerates the WHOLE simulation
-   consistently. Lazy drift (stocks, tanks, star fuel, population) scales
-   too — `evalLazy`/`whenReaches`/`rebase` take a `timeScale` (elapsed real
-   time × scale = game time; deadlines returned in real ms = game duration ÷
-   scale), and the daily-cadence sim (`pop_daily`, `crusader_daily`,
-   `pop_clock` death clocks, colony grace) reschedules via
-   `gameDaysToRealMs(days, scale)`. Timestamps stay stored in REAL ms (no
-   migration); at `timeScale=1` every formula reduces to the historical
-   real-time behavior. The fixed release setting remains undecided. Only
-   SOCIAL/real-world timers stay
+   Time model: TIME_SCALE accelerates the WHOLE simulation. Lazy drift
+   (stocks, tanks, star fuel, population) scales — `evalLazy`/`whenReaches`/
+   `rebase` take a `timeScale` (elapsed real time × scale = game time;
+   deadlines returned in real ms = game duration ÷ scale), and the
+   daily-cadence sim (`pop_daily`, `crusader_daily`, `pop_clock` death
+   clocks, colony grace) reschedules via `gameDaysToRealMs(days, scale)`.
+   Timestamps stay stored in REAL ms. Only SOCIAL/real-world timers stay
    real: account age (45 d), manual-offer TTL/quota, sessions. Dev runs
    `TIME_SCALE=3600` + `TICK_MS=1000` via `runDev.sh`; the value is one
    deployment constant shared by API and worker, preserving the
-   reader-independent determinism of DG §1.
-8. **Recruitment pods (implemented, chunk R):** priced against the
+   reader-independent determinism of DG §1. The release setting is
+   undecided.
+8. **Recruitment pods:** priced against the
    latest census (S_r minus pod tons paid since the snapshot — immediate
    impact), paid PHYSICALLY from an owned world's stock (co-location;
    the sink removes real tons and rebases rates). Account age ≥ 45 days
@@ -212,26 +207,26 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    age-gate state (eligible/minimum/unlock timestamp), allowing the client to
    explain and disable the action before a refused click. `POST /pods/open`
    still locks and rechecks the player row; the projection grants no authority.
-   Strictest-bind inheritance on host transfers ships with auctions/NFT
-   (P4).
-8a. **Unique surface telescope (owner decision 2026-07-20; queued file AO):**
+   When a bound host changes hands, it inherits the strictest account bind of
+   its people (DG §11.4).
+8a. **Unique surface telescope (owner decision 2026-07-20):** the
    telescope uses the ordinary tile-placement command and standard building
    panel, with one instance per body enforced both by the shared catalog/server
-   and a partial database unique index. Migration 025 deterministically assigns
+   and by a partial database unique index. Migration 025 deterministically assigns
    a free tile to a compatible legacy telescope and aborts rather than deleting
    assets or expanding a full world. `probe_pad` remains the sole tile-free
    building and keeps the Infrastructure sidebar path. Scope queries read the
    level of that unique active instrument; +200 pc/level is unchanged.
-9. **Spaceport docks (implemented, chunk S):** landing throughput is
+9. **Spaceport docks:** landing throughput is
    bounded by CUMULATIVE dock counts of active spaceports (L1 = 2 S,
    L2 = +2 M, L3 = +2 L [TUNE]); a hull fits any dock ≥ its size and
    feasibility is checked greedily (S spills to M then L). Capacity
    applies to EVERYONE (owner included) as soon as an active port
    exists; the bootstrap exception [TUNE-v1] keeps "your own world
-   without an active spaceport always welcomes you" (starters spawn
-   building-less). Exemptions: personal, probe, Combat-S — and Combat-S
-   lands ANYWHERE, ignoring landing policy and wild status [announced
-   interp; sanctuary/siege arbitrates in P5]. Per-port
+   without an active spaceport always welcomes you" (starters are born
+   without buildings). Exemptions: personal, probe, Combat-S. A Combat-S
+   also lands on a wild world without a port. On an owned world it obeys
+   the landing policy, sanctuary and siege rules (DIPLOMACY). Per-port
    `reservedForSelf` (0–2 [TUNE], default 0) is subtracted from the
    VISITOR pool smallest-docks-first; owners ignore reservations. Every
    visitor landing on an OWNED world schedules a `dock_eviction` event
@@ -241,13 +236,13 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    it was scheduled for, so undock+re-land expires stale evictions;
    eviction returns the hull to hovering with the tank drain armed.
    Yard-built hulls are born docked even over capacity (docks bound
-   LANDINGS, not production — announced). `landShip` locks BODY before
+   LANDINGS, not production). `landShip` locks BODY before
    ship (refuel idiom): concurrent landings on one world serialize;
    ship ownership is checked before any state (no state oracle on
    foreign hulls, §10). `planetDetail.docks` aggregates
    total/occupied-by-size/visitors/reserved/dwell for the owner's UI.
 
-10. **Manual trade channel (implemented, chunk T):** each warehouse
+10. **Manual trade channel:** each warehouse
    carries a public/private visibility (config, default PRIVATE
    [TUNE-v1]); a world with ≥ 1 ACTIVE public warehouse exposes its
    fungible stock (amounts only — never rates) to buyers DOCKED there
@@ -259,15 +254,12 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    OWNER accepts (physical settlement: stock ↔ pinned ship's cargo,
    container accounting, net-delta storage check per §3.3b, trades
    journal slot −2, rate rebase) or declines; the buyer may withdraw.
-   Lock order: offer → body → ship. v1 announced: item = pooled
-   fungible (per-warehouse inventories, vehicles/items with auctions
-   P4), orbital ally browse with share grant (factions P4),
-   counter-offer = decline + new offer. Test instrumentation (§15):
-   POST /test/relocate-ship (own ship, gated) — spawn pockets are
-   disjoint and v1 cargo range makes cross-pocket flight
-   non-deterministic; landing still goes through the real dock path.
+   Lock order: offer → body → ship. Item sales and the other channels are
+   in EXCHANGE §§2–4. Test instrumentation (§15): POST /test/relocate-ship
+   (own ship, gated) — spawn pockets are disjoint, so a cross-pocket flight
+   is not deterministic; landing still goes through the real dock path.
 
-11. **AMM pools, market L2+ (implemented, chunk U):** a pool is ONE
+11. **AMM pools, market L2+:** a pool is ONE
    market trade slot holding a constant-product pair (`buildings.config`
    variant — no schema change; a withdrawn slot leaves a reusable null
    hole). The owner's initial deposit ratio IS the initial price; both
@@ -280,11 +272,10 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    PHYSICAL planet stock: counted against the storage cap (pooledT in
    computeRates/storageUsedT/cap checks) and in the census (`ammPoolT`
    bucket, sources +'amm_pools'). Spot is NEVER an oracle (pods stay on
-   the census). v1 announced: owner-only LP (visitor LP, guaranteed
-   withdrawal and conquest liens with shares P4); cells-star routing +
-   double-fee cross trades are a dedicated backlog item.
+   the census). Visitor liquidity, guaranteed withdrawal and conquest liens
+   are in EXCHANGE §3.
 
-12. **Cells-star routing & triad nudge (implemented, chunk V):**
+12. **Cells-star routing & triad nudge:**
    POST /planets/:id/amm-route performs BEST EXECUTION give→get across
    the planet's AMM pools: direct pools (single fee) compete with
    two-leg routes through a shared intermediate (each leg pays ITS
@@ -293,14 +284,14 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    deterministic tie-break; atomic settlement (the intermediate never
    enters the hold, one `trades` row per leg, per-leg house fees to
    planet stock, net-delta storage). A route may span two market
-   buildings on the same world [announced interp: the marketplace is
+   buildings on the same world [interp: the marketplace is
    planetary]; locks: markets (ascending id) → body → ship. Triad
    nudge (DG §11.2): `planetDetail.triadNudge` is true when the world
    runs an ACTIVE market but NO food pair (fixed or AMM) exists within
    the owner's TELESCOPE scope (ship vision excluded — canon wording;
    innate hospitality is not a pair [interp]); null without an active
    market.
-13. **Governance v1 (implemented, chunk W):** per-size governor
+13. **Governance v1:** per-size governor
    requirements S 0 / M 1 / L 3 (= install caps, canon); the effective
    G multiplier (1.0 fully governed, 0.5 under-requirement — canon for
    large, generalized to medium [TUNE-v1]; +2% × 1-based rarity tier of
@@ -309,32 +300,32 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    The owner's parked personal ship counts as ONE temp governor
    (requirement + mask; no rarity bonus). Installation is PERMANENT
    (governor-grade = rarity ≥ rare; owned, unhosted NPC; no removal
-   path exists by design — conquest will transfer governors with the
-   world, P5). The canon-required PREVIEW is computed server-side
+   path exists by design — conquest transfers governors with the
+   world). The canon-required PREVIEW is computed server-side
    (candidates re-validated; returns archetypes, resulting mask, LOST
    nodes vs current, G) and the UI gates install behind a TYPED planet
-   name confirmation. Colonization amendment: only governor-grade
+   name confirmation. Only governor-grade
    founding crew takes a colony seat. Test instrumentation (§15):
    POST /test/grant-npc (pod rolls are seeded by playerId — not
    precomputable in E2E specs).
 
-14. **Industry retooling & delivery overfill (implemented, chunk Y):**
+14. **Industry retooling & delivery overfill:**
    re-targeting an ACTIVE industry writes the new recipe immediately and
    pauses production (status `retooling`, migration 013) until
    `retool_complete` at +24 game h [TUNE]; all-Industrialist governance
    retools INSTANTLY, at most one free switch per 24 h window
    (`config.lastInstantRetoolMs`) — beyond it the standard retool
    applies [TUNE-v1 interp]; recipe validation is shared with placement
-   (max-1-extractor-per-deposit, self-excluded). Canon §3.3b alignment:
-   deliveries and swaps ALWAYS land (six historical cap refusals lifted
-   across cargo unload, fixed trade, innate trade, AMM swap/route,
-   manual accept) — only production halts at cap via the storage brake.
+   (max-1-extractor-per-deposit, self-excluded). Storage (DG §3.3b):
+   deliveries and swaps ALWAYS land (cargo unload, fixed trade, innate
+   trade, AMM swap/route, manual accept) — only production halts at cap
+   via the storage brake.
 
-15. **Survival clocks & derelicts (implemented, chunk AB):** crewed
+15. **Survival clocks & derelicts:** crewed
    hulls burn 0.01 T/day of food AND water per crew member [TUNE]
    wherever the crew lives aboard — foreign/wild hover, idle, TRANSIT
    (the flight death clock), stranded; exempt: docked/warehoused (the
-   host feeds), own-world hover WHEN SERVED (chunk AE: the planet stock
+   host feeds), own-world hover WHEN SERVED (the planet stock
    feeds the crew — food family + water consumed AFTER population
    survival, all-or-nothing per family [TUNE-v1]; a dry world flips the
    clock back onto ship stores at the next planet recompute, fuel
@@ -343,13 +334,13 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    (survivalCrewDays × 0.01 × crew) from the planet stock. Lazy stores (migration 014, fuel
    pattern) rebase in piggyback of every drain rebase + transit
    departure + crew changes; the clock only ARMS when stores exist
-   [TUNE-v1 — announced]. At 25% of hull capacity
+   [TUNE-v1]. At 25% of hull capacity
    (survivalCrewDays × 0.01 × crew) the default-armed auto-flee-home
    policy (disarmable) routes the ship to the nearest OWNED world
    within tank range. survival_out kills the crew (host-fate), strips
    ownership (owner NULL) and leaves a DERELICT wreck — gone from the
-   owner's fleet; salvage claims (items P4) and hijack (P5) pending.
-16. **Vehicle warehouse (implemented, chunk AD):** per-size SEPARATE
+   owner's fleet, open to a salvage claim (point 20).
+16. **Vehicle warehouse:** per-size SEPARATE
    balances on each owned world — ground buffer 2 M + 2 S (never L)
    plus, per ACTIVE warehouse, 6 S / 4 M / 2 L × level multiplier
    (L1 ×1, L2 ×2, L3 ×3). `POST /ships/:id/warehouse` (docked on an
@@ -362,10 +353,10 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    free dock at launch (landing capacity rules; bootstrap exception
    without an active spaceport) and refuses double redeployment.
    Fleet view exposes `retrievesAt`; planet detail exposes
-   `vehicles {capacity, stored}`. Item balances (50/level) and factory
-   blocking stay dormant until unit factories exist; allied parking P4.
+   `vehicles {capacity, stored}`. A warehouse also holds 50 items per
+   level. Allied parking follows DIPLOMACY (`guestParking`).
 
-17. **Star harvest & Starfall (implemented, chunk AF):** stars carry a
+17. **Star harvest & Starfall:** stars carry a
    HIDDEN lazy fuel ledger (amount/rate/as_of + initial, never exposed —
    canon: no gauge). A workshop-fitted harvest rig (20 steelL +
    5 crystal + 5 gold [TUNE]) lets an IDLE hull within 8 pc of a
@@ -380,26 +371,25 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    initial stock is a public boolean on visible stars. Departure auto-stops harvest.
    Hull damage inside d_safe is part of the hull wear (point 18).
 
-18. **Hull wear & shields (implemented, chunk AG):** environmental
-   toll (GB §27 SETTLED) — 5% max-HP/day per UNSHIELDED hostile source,
+18. **Hull wear & shields:** environmental
+   toll (GB §27) — 5% max-HP/day per UNSHIELDED hostile source,
    additive [TUNE-v1]: hot/cold world under the hull (docked or
    hovering), ≤ 5 pc of a black hole or FLARING star (radio shield),
    plus harvest-rig proximity damage below d_safe (no shield mitigates
    [TUNE-v1]). Lazy hull ledger (migration 016; NULL = pristine),
-   rebased piggyback on every ship-state seam; floor 1 HP — a toll, never a kill. Debris alone can destroy a hull (§14.67). Under the W5
-   amendment to DESIGN_GUIDE §8.8 an installed metamorphic hull
+   rebased piggyback on every ship-state seam; floor 1 HP — a toll, never a kill. Debris alone can destroy a hull (§14.67). An installed metamorphic hull
    supports one heat, cold or radio chemistry at a time. Removing
    the accessory removes the adaptation. Temperate worlds and buildings
    never require shields. Warehoused, colonizing and derelict hulls are exempt from the local climate [TUNE-v1]. A hull in transit pays for each field along its course (§14.67).
-   The Nox winch exposes an unadapted hull during active pulls (§14.18). **Workshop repair (chunk AH, DG §8.7):** docked
+   The Nox winch exposes an unadapted hull during active pulls (§14.18). **Workshop repair (DG §8.7):** docked
    on an OWNED world with an active workshop, damaged hulls regain
    5% max-HP/hour × level mult (1/2/4, best workshop [TUNE-v1]);
-   steel_l is billed to the planet stock at 0.1 T/HP [TUNE-v1]
+   light steel is billed first at 0.1 T/HP and heavy steel covers the rest at 0.05 T/HP [TUNE]
    (all-or-nothing family, recompute flip — dry steel stops repair);
    the `hull_repaired` edge stops billing at full; wear and repair NET
-   on hostile worlds; foreign worlds never serve (whom-to-serve P4).
+   on hostile worlds. The owner chooses which visitors a workshop repairs (DIPLOMACY).
 
-19. **Junk fields (implemented, chunk AI):** dumping cargo in the void
+19. **Junk fields:** dumping cargo in the void
    (hover/idle/stranded, 5/real-day/ship [TUNE], forbidden strictly
    within 50 pc of a founding world while it is its Sovereign's only planet) deposits junk into a 0.5 pc CELL — one field per
    cell, contributions merge, exponential 10%/day decay evaluated at
@@ -421,15 +411,15 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    Harvest rows carry the hull and owner names at the star's position, never
    the hull's coordinates or the reserve.
 
-20. **Salvage claims (implemented, chunk AJ):** ownerless derelicts
+20. **Salvage claims:** ownerless derelicts
    (survival-out, GB §6 "no honor") are claimable. Claim rig
    (workshop L2, 25 steelL + 5 gold [TUNE]); claiming requires being
    STATIONARY within 1 pc [TUNE-v1] and holds for 2 game-hours [TUNE] —
    the `salvage_claimed` event re-verifies everything at expiry
    (leaving or drifting aborts; an already-claimed wreck refuses) then
    transfers ownership: the wreck becomes an owned IDLE hull, crewless
-   (re-crewing still needs a dock; towing/proximity crew transfer are
-   P4, announced). Wrecks are visible under the standard vision scopes
+   (re-crewing still needs a dock). Wrecks are visible under the standard
+   vision scopes
    (`derelicts` in /galaxy). moveShip cancels an in-flight claim.
    O2.27: the event binds claimant, wreck and owner. Expiry rechecks the
    pending event, owner, fitted rig, status, fuel, life support and distance.
@@ -440,43 +430,38 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    `POST /ships/:id/claim/cancel` takes `targetId` and `claimsAt` and answers
    409 when that exact order is no longer pending.
 
-21. **Stargates v1 (implemented, chunk AK):** the SAFE network path
-   (GB §6). Built at an ACTIVE stargate_yard (250 cells + 400 steelH +
-   100 climate crystal [TUNE]; 48 game-hours [TUNE-v1]; 1 concurrent
-   build per yard level; unique pair) — v1 requires BOTH endpoints
-   owned by the builder (the canonical 50/50 split with cross-player
-   consent ships with its own consent flow, announced). Traversal is
-   INSTANT and fuel-free: hard-gate toll from the ship's HOLD for
-   non-owners (credited to the ENTRY world's stock [interp]), capacity
-   1 ship/tick/direction [TUNE], exit SCATTERED U(0–15) pc via seeded
-   hash(shipId, tick) — deterministic, camper-proof. Gates die with
-   either endpoint (CASCADE + supernova purge). Personal ships only
-   traverse toward their owner's worlds (GB §21). **50/50 consent
-   (chunk AL):** a proposal pins from an active-yard world to ANOTHER
-   player's world (nothing debited; 48 real-hours TTL [TUNE-v1], lazy
-   sweep); only the TARGET owner responds; accepting re-verifies
-   everything, pays BOTH halves (each on their own world,
-   climate-resolved crystal) and starts the build. Both endpoint owners
-   are toll-EXEMPT (co-payers [interp]).
+21. **Stargates:** the SAFE network path (GB §6). Built at an ACTIVE
+   stargate_yard (250 cells + 400 steelH + 100 climate crystal [TUNE];
+   48 game-hours [TUNE-v1]; 1 concurrent build per yard level; unique
+   pair). Traversal is INSTANT and fuel-free: hard-gate toll from the
+   ship's HOLD for non-owners (credited to the ENTRY world's stock
+   [interp]), capacity 1 ship/tick/direction [TUNE], exit SCATTERED
+   U(0–15) pc via seeded hash(shipId, tick) — deterministic, camper-proof.
+   When one end is annihilated, a finished gate stays on the other world as
+   a one-way exit to the ashes; a gate under construction, or without any
+   world left, is removed (DG §9.3, O2.24). Personal ships only traverse
+   toward their owner's worlds (GB §21). **50/50 consent:** a proposal pins
+   from an active-yard world to ANOTHER player's world (nothing debited;
+   48 real-hours TTL [TUNE-v1], lazy sweep); only the TARGET owner
+   responds; accepting re-verifies everything, pays BOTH halves (each on
+   their own world, climate-resolved crystal) and starts the build. Both
+   endpoint owners are toll-EXEMPT (co-payers [interp]).
 
-22. **Hover auto-trade (implemented, chunk AM):** the canonical
-   "if food < 20, buy 200 best effort". Up to 3 per-ship rules
-   ({resource, belowT, buyT} [TUNE-v1]); hovering a FOREIGN world, when
-   the destination reserve (tank for the embarked fuel type, survival
-   stores for food/water families, hold otherwise) drops below the
-   threshold, the ship buys at the FIRST active fixed slot the world
-   SELLS the resource on — counterpart paid from the HOLD into the
-   world's stock, price bound ≤ 3 T per received T [TUNE-v1 interp of
-   "3× census median" — census price medians don't exist yet], physical
-   caps respected, trade journaled (slot −3). LAZY triggering:
-   auto_trade_check scheduled at whenReaches of the nearest threshold
-   (immediate when already below), armed on real hover entries
-   (arrival, undock, §15 relocate). AMM slots stay out of scope v1
-   (announced).
+22. **Hover auto-trade:** the canonical "if food < 20, buy 200 best
+   effort". Up to 3 per-ship rules ({resource, belowT, buyT} [TUNE-v1]);
+   hovering a FOREIGN world, when the destination reserve (tank for the
+   embarked fuel type, survival stores for food/water families, hold
+   otherwise) drops below the threshold, the ship buys at the first
+   eligible path in tile and slot order, fixed pair or pool — counterpart
+   paid from the HOLD into the world's stock, gross price at most 3 × the
+   latest census conversion [TUNE] (EXCHANGE §3), physical caps respected,
+   trade journaled. LAZY triggering: auto_trade_check scheduled at
+   whenReaches of the nearest threshold (immediate when already below),
+   armed on real hover entries (arrival, undock, §15 relocate).
 
 ### Population v2 — demographics, jobs and observability
 
-Implemented in chunks BA–BD plus the medicine follow-up (DG §3.2-v2).
+Rules: DG §3.2.
 
 Population is three ages (`bodies.population` = TOTAL; `pop_children` /
 `pop_seniors` columns; actives derived), materialized daily by the v2
@@ -492,21 +477,22 @@ at the exact `stock_edge` zero-crossing AND daily. Per-category
 death/exodus counters persist in `bodies.demo_counters` and are read through
 the strict tier-3 intel whitelist. Colony kits carry 20 T oxygen.
 
-Chunk BB made `BASE_JOBS` exhaustive over all 29 buildings, scaled each
-optimum by population and level, removed `E_planet`, and added the 7 %
-unemployment clock. Chunk BC centralizes owner observability in
+`BASE_JOBS` covers every building of the catalogue and scales each optimum by
+population and level. A 7 % unemployment clock applies. Owner observability is
+centralized in
 `populationIndicators` / `survivalForecasts`: the same server values feed
 the daily simulation and the planet ledger (C/A/S pyramid, consuming-idle
 share, employment, illness after clinic reduction, natality factors, signed
 net flows and per-building jobs). Water/food forecast their fixed-deadline
 loss; hostile-climate oxygen forecasts an instant loss at its projected
 stock edge. The clinic is catalog/tech building 29 (T2, politics-free
-`[TUNE-v1]`, −0.10/−0.20/−0.35 illness). Chunk BD adds the constrained
-C/A/S ship manifest, category-aware route history, centralized extinction,
-exact-manifest recolonization and tier-3 demographic history. Ownerless
+`[TUNE-v1]`, −0.10/−0.20/−0.35 illness). Ships carry a constrained C/A/S
+manifest and a category-aware route history. Extinction is centralized,
+recolonization uses the exact manifest and tier 3 reads the demographic
+history. Ownerless
 worlds always rebase with a zero production multiplier.
 
-The post-BD medicine follow-up uses a second demographic burden, distinct
+Medicine uses a second demographic burden, distinct
 from survival rations: C/A/S weights 1.25/1/1.5 feed the 0.1 T/1 000/day burn.
 `computeRates` drains `med_1→med_3` while a reserve is positive, switches at
 the exact lazy `stock_edge`, accepts full live production at zero and may burn
@@ -514,9 +500,9 @@ a partial live flow without granting mitigation. Only full coverage reaches
 `pop_daily` as medicated; medicine never enters `clock_deadlines` or
 `pop_clock`. Output above burn remains a positive ordinary `planet_stock`
 rate. The compatibility `habitability()` helper excludes medicine, keeping it
-out of natality as required by v2.
+out of natality.
 
-### Intel tiers (implemented, chunk Q)
+### Intel tiers
 
 Planetary intel is computed SERVER-SIDE per request (no persistence —
 live truth): tier = best active telescope level among owned worlds whose
@@ -526,12 +512,12 @@ deep sight, mere visibility ⇒ tier 1, otherwise 404 (same answer as a
 nonexistent id — no existence oracle). Projection is a strict shared
 WHITELIST per tier. Tier 3 includes normalized C/A/S `demographicHistory`
 (deaths and departures); the field is absent below that tier, not merely
-redacted. `/galaxy` no longer leaks quality for foreign
+redacted. `/galaxy` never carries the quality of foreign
 bodies; `/planets/:id` stays owner-only even at tier 4.
 
 ## 5. Authentication & authorization
 
-- Account auth (implemented, chunk D): e-mail + password — scrypt (Node
+- Account auth: e-mail + password — scrypt (Node
   crypto, self-describing hash format), server-side sessions (opaque token
   in an httpOnly cookie; only the SHA-256 of the token is stored; 30 d).
   OAuth may be added later as a second method.
@@ -548,7 +534,7 @@ Postgres in a container, recreatable database, reproducible seed
 Stripe/webhook and chain-relayer mocks with documented contracts. E2E:
 Playwright.
 
-**Verified development state, 2026-12-24.** The pnpm workspace in
+**Development state.** The pnpm workspace in
 `game/` contains shared rules, a Fastify API and simulation worker,
 the React and Three.js client, and a separate browser package. The
 root README defines the launch procedure, including the PostgreSQL 16
@@ -660,10 +646,9 @@ Game (from `game/`):
 
 ## 11. Known compromises
 
-- The archive of raster layers describes the initial 2D lighting prototype
-  (JOURNAL session 30). Runtime scenes use 3D meshes, a directional light
-  and local emitters. Printed inventory views are separate static renders
-  of the models. The client needs WebGL 2 for live views.
+- Runtime scenes use 3D meshes, a directional light and local emitters.
+  Printed inventory views are separate static renders of the models. The
+  client needs WebGL 2 for live views.
 - Game quantities use SQL NUMERIC parsed to JS doubles; determinism relies on
   identical float operations in the single V8 runtime shared by API/worker
   (documented in `game/packages/server/src/db/pool.ts`).
@@ -673,14 +658,14 @@ Game (from `game/`):
   is 30 real days after issue, independent of the simulation clock.
 - Artificial-planet NFT deed semantics under war need v2 UX review
   (BALANCE_LOG round-2 patch 47).
-- Row-lock ordering (chunk O, extended chunk S): new commands take BODY
-  before SHIP (refuel, land — landShip moved to this order for dock
-  capacity serialization), while historic commands (moveShip, undock)
+- Row-lock ordering: most commands take BODY
+  before SHIP (refuel, land — for dock
+  capacity serialization), while moveShip and undock
   lock the ship first and may rebase a body afterwards. A rare deadlock window
   exists between a command and a worker rebase touching the same
   (body, hovering ship) pair: PostgreSQL aborts one side, the
   at-least-once event queue replays, the API surfaces a retryable
-  error. Accepted for v1; revisit if observed in telemetry.
+  error. Accepted; revisit if observed in telemetry.
 
 ## 12. 3D client (O1)
 
@@ -1273,9 +1258,8 @@ login page loads its own form and nothing of three.js. `loadGraph.test.ts`
 fails when a static import brings a station or the renderer back into the
 first download. Style order is fixed in `styles/bridgeCascade.ts`, so the
 order of arrival cannot change the look. A browser does not ask again for a
-file that failed, so the only honest recovery is a reload, offered by the
-failure message. Measured on 24 December: 280 kB instead of 2,703 kB before
-login (95 kB and 890 kB compressed).
+file that failed, so the recovery is a reload, offered by the
+failure message. The login page weighs 280 kB (95 kB compressed).
 
 ### 14.31. Galactic Exchange
 
@@ -1478,7 +1462,7 @@ The surface reuses the service pier order and land indices from the board. Resol
 
 Use one settlement under the existing world lock for the daily count of a settled world and for an embarkation. Compare adults before and after at the same precision as the saved census (thousandths). No loss on equality, no hiring on growth. A reduction acts on the total employed population in proportion to the surviving adults. Whole seats cannot exceed either occupied seats or whole remaining adults. Round down once for the world. Carry its unused fractional entitlement at billionth precision to the next loss, so a sequence of small drops cannot take a full seat on every count. This carry is neither a person nor production. Discard excess at the adult ceiling, and discard the fraction when no shift remains. Preserve it in an ordinary save. Empty worlds and newly founded colonies start clean.
 
-Apportion retained whole seats by old shift size, distributing residual seats by largest remainder with a stable building id tie break. Each shift stays between zero and its old value. Sum exactly to the new budget, independent of SQL row order. Use integer arithmetic, and avoid updates to unchanged buildings. Do not change the separate Crusader capacity cap, death rates, depletion dates, costs or recruitment. Recompute the rates once with the final allocation. Test a loss smaller than one seat, repeated losses, a nearly full workforce, exact boundaries, ties, multiple climates, departure, complete loss and the grace opening by both development clocks. Measure the effect on production and survival against the old per-site floor.
+Apportion retained whole seats by old shift size, distributing residual seats by largest remainder with a stable building id tie break. Each shift stays between zero and its old value. Sum exactly to the new budget, independent of SQL row order. Use integer arithmetic, and avoid updates to unchanged buildings. Do not change the separate Crusader capacity cap, death rates, depletion dates, costs or recruitment. Recompute the rates once with the final allocation. Test a loss smaller than one seat, repeated losses, a nearly full workforce, exact boundaries, ties, multiple climates, departure, complete loss and the grace opening by both development clocks.
 
 For recovery, retain edited values during a live refresh until saved, corrected or cancelled. Unedited fields follow the world, and commands send only the edited settings. Keep the focus in an active dialog after its focused command becomes disabled or leaves the DOM.
 

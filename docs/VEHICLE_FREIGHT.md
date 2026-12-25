@@ -9,7 +9,7 @@ BACKLOG §P2, Fret de véhicules. GAME_BOOK §§9, 14, 16, DESIGN_GUIDE
   Combat hull can make the same trip, empty and uncrewed. Storage releases
   the crew. Keep the same serial, damage, fittings, tanks and supplies.
   A hull returned to the captain who stowed it keeps its standing orders.
-  A new captain starts from the defaults (COMBAT §14). Loading a hull
+  A new captain starts from the defaults (COMBAT §§9 and 12.1). Loading a hull
   removes it from its fleet. Rejoining is a new order.
   Exclude personal ships, probes, flying colonies, passengers, nested
   freight, pending launches, active work and committed assets. The
