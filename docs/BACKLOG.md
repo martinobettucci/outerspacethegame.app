@@ -27,19 +27,20 @@
 
 Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what was observed. It does not interrupt the item in progress. Finish the top item (code, documents, proof, commit, push), remove its line, then take the next one.
 
-1. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
-2. O1.52, O1.51 and O4.20.
-3. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
-4. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-5. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
-6. O1.62, raw item keys on French screens: found while proving O1.56, not started.
-7. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
-8. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
-9. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
-10. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
-11. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
-12. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
-13. Full campaign on the synchronised tree, then statuses and report.
+1. O6.47, the documents agree with each other and with the owner’s decisions: owner request, in progress before any new design work.
+2. O4.18, O4.19, O2.37 and O3.5, O1.53, O3.6: missions still running, to read and integrate as they return.
+3. O1.52, O1.51 and O4.20.
+4. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
+5. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
+6. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+7. O1.62, raw item keys on French screens: found while proving O1.56, not started.
+8. O1.63, the ship panel shows one family of orders at a time, under real tabs: owner feedback, specified, not started.
+9. O1.64, the trip selector shows its target, and never reveals an unknown one: owner feedback, specified, not started.
+10. O1.65, the radar of the selected ship is drawn and every radar range moves: owner feedback, specified, not started.
+11. O1.66, every window still in the former interface moves to the bridge look, after a full inventory: owner feedback, inventory under way.
+12. O2.38, then O2.39: supplies by people aboard, then mixed populations on each world. Owner decision, specified, not started.
+13. O1.67, space debris look alike and are hard to notice: owner feedback, specified, not started.
+14. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -274,6 +275,9 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O3-5"></a>
 - [ ] O3.5 · Allied vaults follow the opt-in of each warehouse. DIPLOMACY §4, DESIGN_GUIDE §6, VEHICLE_FREIGHT. A guest can store a hull that is docked at an allied world with an active opted-in warehouse and a free private place of its size. Today the control exists only on an owned world. Ground freight must read the opt-in of the chosen room: a guest with parking only can still be given a closed room.
+
+<a id="O6-47"></a>
+- [ ] O6.47 · One coherent design state. Owner request, 2026-12-25, after a crew rule was registered against a decision of 23 December. Compare the Bible, the rule book, the guide, the journal, this backlog, the master plan and every other document, starting from the owner’s own messages. When two entries disagree, the most recent one wins. Deliver: (1) `docs/OWNER_DIRECTIVES.md`, every request, rule and accepted proposal of the owner, dated, with where it is written and whether it is in the game. (2) `docs/DESIGN_STATE.md`, one line per subject with the decision in force, its date, its authoritative chapter and its state: served, specified, studied only, dropped. It points to the chapters and copies no rule. (3) The outdated chapters corrected in place. (4) A second job then reviews the gaps, documents against documents and documents against the game. A decision never put into the game becomes a unit here. A recent agent entry that reverses an owner decision is listed for the owner instead of winning silently.
 
 <a id="O6-46"></a>
 - [~] O6.46 · Play the development game from a phone on the local network. DAT §14.69, README. `ATG_LAN=1 ./runDev` opens the client to the network and prints its address. Order identifiers no longer need a secure page. A phone shows the desktop layout scaled to its screen, DESIGN_SYSTEM_APP §7. Checked by touch at the network address, portrait and landscape, on the login, chart, colony and market. The other stations still need the owner's feedback.

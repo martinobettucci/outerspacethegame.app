@@ -9287,3 +9287,12 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Observé. À 11:13, le noyau a tué un `python3` de 7,6 Go dans le terminal, plafonné à 24 Go. systemd (`OOMPolicy=stop`) a ensuite arrêté tout l'onglet. Une simple boucle serait morte avec Claude.
 - Point tranché. Claude reçoit son propre scope avec `OOMPolicy=continue`. Un service systemd est écarté : il n'aurait pas le terminal.
 - Point tranché. Relance sur SIGKILL et signaux de plantage seulement, avec `--continue`, et arrêt après cinq plantages rapides.
+
+### 2026-12-25 · O6.47 · Cohérence de la conception, et persister avant d’agir
+
+- Demande du responsable. Un job de cohérence entre la bible, le journal, le backlog et tous les documents. Dans le doute, l’entrée la plus récente gagne. Consolider l’état global de conception, puis un second job relit les écarts.
+- Consigne du responsable. Persister d’abord, agir ensuite. La règle était dans CLAUDE.md §5 et n’a pas été suivie assez strictement. CLAUDE_PROJECT.md la précise et crée le registre `docs/OWNER_DIRECTIVES.md`.
+- Cause observée. Le coordinateur travaillait d’après des résumés de conversation, sans relire les messages d’origine. Des accords du type « j’accepte tes propositions » n’y disent plus ce qui a été accepté.
+- Point tranché. Une entrée récente écrite par un agent qui renverse une décision du responsable ne gagne pas en silence. Elle est listée pour le responsable.
+- Incident. À 11:13, un script du coordinateur a chargé en mémoire des journaux de session de plusieurs gigaoctets. Le noyau l’a tué et toutes les missions se sont arrêtées. Leurs fichiers sont intacts. Le script lit désormais ligne par ligne avec un plafond de 2 Go.
+- Incident. À 11:05, une mission a lancé les tests d’intégration sans adresse de base. Ils ont atteint le serveur de développement du responsable et y ont migré et vidé la base de test `atg_test`. La base du jeu `atg` n’a pas changé de version.

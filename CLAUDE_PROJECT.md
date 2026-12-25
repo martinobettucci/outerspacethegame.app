@@ -151,6 +151,14 @@ Les commandes font foi dans `README.md`. Correspondance pour
   annoncé est une faute. Toute valeur ou contenu non testé reste `[TUNE]` et
   déclenche un tour d'équilibrage/vérification avant d'être considéré fiable.
   En cas de doute sur le périmètre : demander, jamais réduire en silence.
+- **Persister d’abord, agir ensuite (exigence du responsable, 25 décembre 2026).**
+  Tout message du responsable qui porte une demande, une règle, un retour ou un
+  accord est écrit dans `docs/OWNER_DIRECTIVES.md`, puis dans l’unité ou le
+  chapitre concerné, committé et poussé avant toute autre action. Un accord
+  donné à une proposition y recopie la proposition acceptée, pas seulement le
+  « oui ». Après un résumé de contexte ou un redémarrage, relire ce registre
+  avant d’agir ou d’inscrire une décision. Entre deux documents, l’entrée la
+  plus récente l’emporte.
 - **Player Codex — porte de la Definition of Done (exigence du responsable).**
   Le jeu embarque un manuel joueur in-game (« le Codex », `game/packages/client/src/codex/`,
   spec `docs/MANUAL_PLAN.md`). **Tout chunk qui change ce que le joueur VOIT ou
