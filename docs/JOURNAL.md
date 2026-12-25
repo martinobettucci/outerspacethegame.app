@@ -9432,3 +9432,11 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché en attendant : un métier est un bonus, jamais une condition. Sinon, les mondes existants s’arrêteraient le jour de la migration.
 - Ordre : métiers après la population mixte (mêmes compteurs), puis descente, occupation et reddition.
 - Précision du responsable après l’essai : les sous-agents Opus et Sonnet du forfait Claude passent d’abord. Sonnet et Haiku par OpenCode viennent ensuite, quand le forfait se serre. Seuils fixés par le responsable : 85 % consommés sur cinq heures, ou moins de 15 % restants sur la semaine, donc avant l’arrêt des départs à 90 %.
+
+### 2026-12-25 · O6.55 · Répartition du travail entre modèles
+
+- Le responsable accepte les propositions et fixe l’ordre : l’efficacité du coût, puis la vitesse. Le jeu sera open source, son code n’est donc pas confidentiel. Les secrets et les références privées restent exclus.
+- Constat : 24 % du forfait consommés pour 58 % de la semaine écoulée. La fenêtre de cinq heures, la machine et l’intégration limitent plus que le choix du modèle.
+- Tranché : trente minutes pour « proche du renouvellement », dix points pour l’écart de rythme, quatre livraisons en attente. Ce sont des choix, à revoir avec le bilan des missions.
+- Tranché : le script conseille et ne lance rien. Écarté : un lanceur automatique, qui déciderait à la place de l’agent.
+- Défaut trouvé au premier relevé réel : un journal Codex de 2,5 Go ne se lit pas en entier. Seule la fin est lue.

@@ -1586,3 +1586,18 @@ declared as an OpenAI-compatible provider named `lelabs` in
 the key is in the repository. On a new machine, both are set again by hand.
 Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
 call to a model.
+
+## 14.75 — What to launch and where
+
+O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launches
+nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex logs,
+`opencode stats` for the Anthropic spending of the month, the load and the free
+memory of the machine, and the first table of `docs/MISSIONS.md`. It prints the
+readings, the ways that are open, what is forbidden now and the pace of the week.
+The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning.
+
+A reading that fails closes its way and is never estimated. The Codex reading is
+as old as the last Codex session. The API spending covers what OpenCode ran on
+this machine, for every project, and nothing spent elsewhere with the same key.
+Linux only, because of `/proc/meminfo`.
+Proof: `node --test tests/ventilation/test-ventilation.mjs`.

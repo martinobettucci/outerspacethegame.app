@@ -1,0 +1,88 @@
+// @spec docs/BACKLOG.md#O6-55 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-55 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// Lancer : node --test tests/ventilation/test-ventilation.mjs
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { decide, parseClaude, parseMissions, parseReset, tail } from '../../scripts/ventilation.mjs';
+
+const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
+const make = (claude = {}, rest = {}) => decide({
+  now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
+  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, ...rest,
+});
+const has = (list, text) => list.some((l) => l.includes(text));
+
+test('forfait à l’aise : forfait ouvert, crédit API non proposé', () => {
+  const r = make();
+  assert(r.launch && has(r.allowed, 'Opus pour le difficile') && !has(r.allowed, 'OpenCode :'));
+  assert(has(r.notes, 'au rythme'));
+});
+test('à partir de 75 %, plus de longue mission, toujours pas de crédit API', () => {
+  const r = make({ used5h: 75 });
+  assert(has(r.allowed, 'aucune longue mission') && !has(r.allowed, 'OpenCode :'));
+});
+test('à partir de 85 % loin du renouvellement, OpenCode s’ouvre', () => {
+  assert(!has(make({ used5h: 84 }).allowed, 'OpenCode :'));
+  assert(has(make({ used5h: 85 }).allowed, 'Haiku pour les tâches bornées'));
+});
+test('près du renouvellement, attendre plutôt que payer', () => {
+  const r = make({ used5h: 95, reset5h: now + 30 * min });
+  assert(has(r.notes, 'attendre') && !has(r.allowed, 'OpenCode :') && has(r.refused, 'aucun départ'));
+  assert(has(make({ used5h: 95, reset5h: now + 31 * min }).allowed, 'OpenCode :'));
+});
+test('90 % permet encore, au-delà refuse', () => {
+  assert(has(make({ used5h: 90 }).allowed, 'exige Opus'));
+  assert(has(make({ used5h: 91 }).refused, 'aucun départ'));
+});
+test('semaine presque finie : le renouvellement des cinq heures n’y change rien', () => {
+  const r = make({ usedWeek: 86, used5h: 10, reset5h: now + min });
+  assert(has(r.allowed, 'exige Opus') && has(r.allowed, 'OpenCode :'));
+  assert(!has(make({ usedWeek: 85 }).allowed, 'OpenCode :'));
+  assert(has(make({ usedWeek: 93 }).refused, 'restants sur la semaine'));
+});
+test('rythme de la semaine', () => {
+  assert(has(make({ usedWeek: 24 }).notes, 'en retard'));
+  assert(has(make({ usedWeek: 70 }).notes, 'en avance'));
+});
+test('budget du crédit API', () => {
+  const at = (spent) => make({ used5h: 86 }, { spent });
+  assert(has(at(79).allowed, 'Sonnet pour le délicat'));
+  assert(has(at(80).allowed, 'Haiku seul'));
+  assert(has(at(95).refused, 'arrêt') && !has(at(95).allowed, 'OpenCode :'));
+});
+test('un relevé impossible ferme la voie, sans estimation', () => {
+  assert(has(make({}, { claude: null }).refused, 'Forfait Claude : relevé impossible'));
+  assert(has(make({}, { codex: null }).refused, 'Codex : relevé impossible'));
+  assert(has(make({ used5h: 86 }, { spent: null }).refused, 'illisible'));
+  assert.equal(make({}, { missions: null }).launch, false);
+});
+test('Codex : seuils et renouvellement', () => {
+  const at = (used, reset = now + day) => make({}, { codex: { used, reset } });
+  assert(has(at(92).allowed, 'Codex') && has(at(93).refused, 'aucun départ') && has(at(96).refused, 'urgence'));
+  assert(has(at(100, now - min).notes, 'renouvelé'));
+});
+test('machine et livraisons en attente', () => {
+  const load = (l, freeGb = 20) => make({}, { machine: { load: l, cores: 16, freeGb } });
+  assert(load(17).launch && has(load(17).refused, 'campagne'));
+  assert(!load(33).launch && !load(5, 5).launch);
+  assert(make({}, { missions: { waiting: 3, running: 1 } }).launch);
+  assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
+});
+test('lecture des relevés', () => {
+  const text = 'x\nCurrent session: 75% used · 3h of 5h · resets Dec 25, 6:50pm (Europe/Paris)\nCurrent week (all models): 24% used · day 5 of 7 · resets Dec 28, 4pm (Europe/Paris)\n';
+  const c = parseClaude(text, now);
+  assert.deepEqual(c, { used5h: 75, usedWeek: 24, reset5h: new Date(2026, 11, 25, 18, 50).getTime(), resetWeek: new Date(2026, 11, 28, 16).getTime() });
+  assert.equal(parseClaude('erreur', now), null);
+  assert.equal(parseReset('Jan 2, 12am', now), new Date(2027, 0, 2).getTime());
+  assert.deepEqual(parseMissions('| Run | État |\n|---|---|\n| a | lancé |\n| b | livré 25/12 |\n\n## Bilan\n| c | livré |\n'), { waiting: 1, running: 1 });
+});
+test('seule la fin d’un journal est lue', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'ventilation-')), 'journal');
+  writeFileSync(file, 'début-fin');
+  assert.equal(tail(file, 3), 'fin');
+  assert.equal(tail(file), 'début-fin');
+  rmSync(dirname(file), { recursive: true });
+});

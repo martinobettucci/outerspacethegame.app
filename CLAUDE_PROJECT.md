@@ -81,11 +81,25 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
 - **Forfait d'abord, crédit API ensuite (exigence du responsable, 25 décembre
   2026).** Une mission va d'abord à un sous-agent du forfait Claude : Opus pour
   la conception, la 3D, l'architecture et le difficile, Sonnet
-  (`--model claude-sonnet-5-6`) pour les tâches bornées. Sonnet et Haiku par
-  OpenCode, payés par le crédit API, sont le deuxième choix, quand le forfait
-  commence à se serrer : 85 % consommés sur la fenêtre de cinq heures, ou moins
-  de 15 % restants sur la semaine. DeepSeek et Qwen, gratuits, restent
-  utilisables à tout moment pour épargner le forfait, dans leurs usages.
+  (`--model claude-sonnet-5-6`) pour les tâches bornées, Haiku
+  (`--model claude-haiku-5-5`) pour les petites. Sonnet et Haiku par OpenCode,
+  payés par le crédit API, sont le deuxième choix, quand le forfait commence à
+  se serrer : 85 % consommés sur la fenêtre de cinq heures, ou moins de 15 %
+  restants sur la semaine. DeepSeek et Qwen, gratuits, restent utilisables à
+  tout moment pour épargner le forfait, dans leurs usages.
+- **Quoi lancer, et par quelle voie (exigence du responsable, 25 décembre
+  2026).** L'efficacité du coût décide d'abord, la vitesse de production ensuite.
+  Lancer `node scripts/ventilation.mjs` avant chaque lot et suivre sa réponse
+  (DAT §14.75). Il applique les seuils de ce chapitre et ceux-ci :
+  - Rythme : comparer la part consommée de la semaine à sa part écoulée. En
+    retard de dix points, utiliser chaque fenêtre de cinq heures. En avance
+    d'autant, préférer Sonnet, Haiku et les modèles gratuits. Ne jamais lancer
+    un travail inutile pour rattraper un retard.
+  - Renouvellement : à trente minutes ou moins de la fenêtre suivante, attendre
+    et intégrer au lieu de payer le crédit API, sauf si un travail est bloqué.
+  - Au-delà de 75 % de la fenêtre de cinq heures, aucune longue mission Opus.
+  - À quatre livraisons en attente, intégrer avant tout nouveau départ.
+  - Une seule campagne de tests lourde à la fois.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
   quatre modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
   dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53) :
@@ -104,7 +118,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Qwen 3.6, `lelabs/qwen3.6:35b`, serveur privé du responsable, sans limite :
     tâche très simple et jamais pressée, sur un ou deux fichiers nommés.
     Libellé, classe CSS, recherche d'un nom, premier résumé. Une mission à la
-    fois, dix minutes au plus. Jamais un défaut à corriger, un relevé exhaustif
+    fois, dix minutes au plus. Lui donner un lot d'au moins cinq petites tâches :
+    pour une seule, la faire soi-même coûte moins. Jamais un défaut à corriger, un relevé exhaustif
     ni un chiffre lu sur un écran.
   - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
     limite. Ne pas insister, passer à Sonnet du forfait, ou s'il se serre à
@@ -176,7 +191,11 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   registre d’abord, le lancement ensuite. Chaque travail en arrière-plan est
   inscrit dans `docs/MISSIONS.md`, committé et poussé avant son départ ou sa
   reprise : identifiant, script, dossier, unités, état. Après un plantage, la
-  reprise part de ce registre. Une mission terminée et intégrée en est retirée.
+  reprise part de ce registre. Une mission livrée et pas
+  encore intégrée y porte un état qui commence par « livré ». Une mission
+  terminée et intégrée en est retirée et laisse une ligne dans son « Bilan » :
+  modèle, voie, durée, coût, puis acceptée, retouchée ou refaite. Revoir les
+  usages des modèles d'après ce bilan.
 - **Écriture.** Une mission déléguée écrit seulement dans son dossier exclusif
   sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Les
   images, les sons et la musique sont confiés à Codex.

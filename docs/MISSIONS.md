@@ -20,6 +20,15 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `wf_15ffe2d5-c37` | ship-panel-sight-conquest | `ship-tabs` (O1.63), `trip-sight` (O1.64, O1.65), `conquest-proofs` (O4.20) | arrêté 11:13, repris 25/12 13:55 |
 | OpenCode, DeepSeek | `.tmp/claude/oc-docs2-u/MISSION.md` | seconde lecture de `docs-tech` (O6.50) ; les deux réécritures sont fusionnées dans `solo-main/repo4` | lancé 25/12 16:20 |
 
+Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
+
+## Bilan
+
+Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouchée ou refaite.
+
+| Date | Mission | Modèle | Voie | Durée | Coût | Issue |
+|---|---|---|---|---|---|---|
+
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |

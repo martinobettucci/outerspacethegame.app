@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+// @spec docs/BACKLOG.md#O6-55 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
+// Usage : node scripts/ventilation.mjs [--json]
+import { execFile } from 'node:child_process';
+import { closeSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
+import { cpus, homedir, loadavg } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
+export const LIMITS = {
+  stop5h: 90, tight5h: 85, long5h: 75, nearResetMin: 30,
+  stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
+  budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
+};
+
+/** « Dec 25, 6:50pm », heure locale. L'année est celle qui rend la date proche. */
+export function parseReset(text, now) {
+  const m = /(\w{3}) (\d+), (\d+)(?::(\d+))?(am|pm)/.exec(text ?? '');
+  if (!m) return null;
+  const hour = (Number(m[3]) % 12) + (m[5] === 'pm' ? 12 : 0);
+  const at = (year) => new Date(`${m[1]} ${m[2]}, ${year} ${hour}:${m[4] ?? '00'}`).getTime();
+  const year = new Date(now).getFullYear();
+  const t = at(year) < now - WEEK ? at(year + 1) : at(year);
+  return Number.isFinite(t) ? t : null;
+}
+
+export function parseClaude(text, now) {
+  const line = (name) => text.split('\n').find((l) => l.startsWith(name)) ?? '';
+  const used = (l) => { const m = /(\d+(?:\.\d+)?)% used/.exec(l); return m ? Number(m[1]) : null; };
+  const session = line('Current session'), week = line('Current week (all models)');
+  if (used(session) === null || used(week) === null) return null;
+  return {
+    used5h: used(session), reset5h: parseReset(session.split('resets')[1], now),
+    usedWeek: used(week), resetWeek: parseReset(week.split('resets')[1], now),
+  };
+}
+
+/** Lignes du premier tableau du registre. Une livraison en attente s'écrit « livré ». */
+export function parseMissions(text) {
+  const rows = text.split('\n## ')[0].split('\n').filter((l) => l.startsWith('|')).slice(2);
+  const states = rows.map((l) => l.split('|').at(-2).trim().toLowerCase());
+  const waiting = states.filter((s) => s.startsWith('livré')).length;
+  return { waiting, running: states.length - waiting };
+}
+
+/** `null` veut dire « relevé impossible » : la voie concernée reste fermée. */
+export function decide({ now, claude, codex, spent, machine, missions }) {
+  const L = LIMITS, allowed = [], refused = [], notes = [];
+  const api = () => {
+    if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
+    if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt.`);
+    allowed.push(spent >= L.budgetHaikuOnly ? 'OpenCode : Haiku seul (budget).' : 'OpenCode : Haiku pour les tâches bornées, Sonnet pour le délicat ou le pressé.');
+  };
+
+  if (!claude) refused.push('Forfait Claude : relevé impossible, ne rien lancer dessus.');
+  else {
+    const left = 100 - claude.usedWeek;
+    const wait = claude.reset5h === null ? null : Math.max(0, Math.round((claude.reset5h - now) / MIN));
+    const weekOver = left < L.stopWeekLeft, shortOver = claude.used5h > L.stop5h;
+    const tight = claude.used5h >= L.tight5h || left < L.tightWeekLeft;
+    if (weekOver) refused.push(`Forfait Claude : ${left} % restants sur la semaine, aucun départ.`);
+    else if (shortOver) refused.push(`Forfait Claude : ${claude.used5h} % de la fenêtre de 5 h, aucun départ.`);
+    else if (tight) allowed.push('Forfait Claude : seulement ce qui exige Opus, en mission courte.');
+    else if (claude.used5h >= L.long5h) allowed.push('Forfait Claude : missions courtes, aucune longue mission Opus.');
+    else allowed.push('Forfait Claude : Opus pour le difficile, Sonnet pour les tâches bornées, Haiku pour les petites.');
+    if (tight || shortOver) {
+      const weekFine = left >= L.tightWeekLeft;
+      if (weekFine && wait !== null && wait <= L.nearResetMin) {
+        notes.push(`Fenêtre de 5 h renouvelée dans ${wait} min : attendre et intégrer, sans payer le crédit API, sauf blocage.`);
+      } else api();
+    }
+    if (claude.resetWeek !== null) {
+      const gone = Math.round(100 * Math.min(1, Math.max(0, 1 - (claude.resetWeek - now) / WEEK)));
+      const gap = claude.usedWeek - gone;
+      if (gap <= -L.paceGap) notes.push(`Semaine en retard : ${claude.usedWeek} % consommés pour ${gone} % écoulés. Utiliser chaque fenêtre de 5 h.`);
+      else if (gap >= L.paceGap) notes.push(`Semaine en avance : ${claude.usedWeek} % consommés pour ${gone} % écoulés. Préférer Sonnet, Haiku et les modèles gratuits.`);
+      else notes.push(`Semaine au rythme : ${claude.usedWeek} % consommés pour ${gone} % écoulés.`);
+    }
+  }
+
+  if (!codex) refused.push('Codex : relevé impossible, ne rien lancer dessus.');
+  else if (codex.reset <= now) notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission courte.');
+  else {
+    const left = 100 - codex.used, until = new Date(codex.reset).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    if (left < L.otherWeekLeft) refused.push(`Codex : ${left} % restants, réservé à l'urgence jusqu'au ${until}.`);
+    else if (left < L.stopWeekLeft) refused.push(`Codex : ${left} % restants, aucun départ jusqu'au ${until}.`);
+    else allowed.push(`Codex : ${left} % restants. Images, sons, musique et développement.`);
+  }
+  allowed.push('Gratuits : DeepSeek pour la logique, une mission à la fois. Qwen pour un lot de tâches très simples.');
+
+  let launch = true;
+  if (missions === null) { launch = false; refused.push('Registre des missions illisible, ne rien lancer.'); }
+  else if (missions.waiting >= L.waiting) { launch = false; refused.push(`${missions.waiting} livraisons attendent : intégrer avant tout nouveau départ.`); }
+  if (machine.load > 2 * machine.cores || machine.freeGb < L.minFreeGb) {
+    launch = false; refused.push(`Machine saturée (charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres) : ne rien lancer.`);
+  } else if (machine.load > machine.cores) refused.push(`Charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs : aucune nouvelle campagne de tests, aucun build.`);
+  else notes.push('Une seule campagne de tests lourde à la fois.');
+  return { launch, allowed, refused, notes };
+}
+
+const run = (cmd, args) => new Promise((done) => {
+  const child = execFile(cmd, args, { timeout: 45_000, maxBuffer: 1 << 24 }, (error, out) => done(error ? null : out));
+  child.stdin?.end();
+});
+const attempt = (read) => { try { return read(); } catch { return null; } };
+
+/** Fin d'un fichier. Un journal de Codex peut peser plusieurs gigaoctets. */
+export function tail(file, bytes = 4 << 20) {
+  const { size } = statSync(file), length = Math.min(size, bytes), buffer = Buffer.alloc(length);
+  const fd = openSync(file, 'r');
+  try { readSync(fd, buffer, 0, length, size - length); } finally { closeSync(fd); }
+  return buffer.toString('utf8');
+}
+
+/** Dernier relevé écrit par Codex, à la fin de ses vingt journaux les plus récents. */
+function readCodex() {
+  const root = join(homedir(), '.codex/sessions');
+  const files = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.jsonl'))
+    .map((f) => join(root, f)).map((f) => [statSync(f).mtimeMs, f]).sort((a, b) => b[0] - a[0]).slice(0, 20);
+  let best = null;
+  for (const [, file] of files) {
+    for (const line of tail(file).split('\n')) {
+      if (!line.includes('"rate_limits"')) continue;
+      const entry = attempt(() => JSON.parse(line));
+      const p = (entry?.payload?.rate_limits ?? entry?.rate_limits)?.primary;
+      if (p?.window_minutes === 10_080 && (!best || entry.timestamp > best.at)) best = { at: entry.timestamp, used: p.used_percent, reset: p.resets_at * 1000 };
+    }
+  }
+  return best;
+}
+
+async function main() {
+  const now = Date.now(), root = join(import.meta.dirname, '..');
+  const [usage, stats] = await Promise.all([
+    run('claude', ['-p', '/usage']),
+    // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
+    run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
+  ]);
+  const input = {
+    now, claude: usage && parseClaude(usage, now), codex: attempt(readCodex),
+    spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
+    machine: { load: loadavg()[0], cores: cpus().length, freeGb: Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576 },
+    missions: attempt(() => parseMissions(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8'))),
+  };
+  const result = decide(input);
+  if (process.argv.includes('--json')) return console.log(JSON.stringify({ input, result }, null, 2));
+  const { claude, codex, spent, missions, machine } = input;
+  console.log(`Claude : ${claude ? `${claude.used5h} % sur 5 h, ${claude.usedWeek} % sur la semaine` : 'illisible'}`);
+  console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
+  console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur 100`}`);
+  console.log(`Machine : charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres`);
+  console.log(`Missions : ${missions ? `${missions.running} en cours, ${missions.waiting} à intégrer` : 'illisibles'}`);
+  console.log(`\n${result.launch ? 'Départs possibles' : 'AUCUN DÉPART'}`);
+  const show = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((l) => `- ${l}`).join('\n')}`);
+  show(result.launch ? 'Voies ouvertes' : 'Voies ouvertes une fois le blocage levé', result.allowed); show('Interdit maintenant', result.refused); show('À savoir', result.notes);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
