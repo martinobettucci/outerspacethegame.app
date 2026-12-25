@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -74,6 +75,7 @@ import { CarrierBerth } from '../components/CarrierBerth';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 import { frameScope, telescopeSweep } from './three/telescope';
+import { arcEdge } from './debrisField';
 import { CarrierOperations } from '../components/CarrierOperations';
 import { ProbeService } from '../components/ProbeService';
 import { rendezvous, validFix, identity, position } from '../components/Rendezvous';
@@ -236,7 +238,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     if(!fix||error)return
     setSelected(null)
     setSelectedShip(null)
-    sceneRef.current?.focus(fix.point)
+    sceneRef.current?.focus(fix.point,s.id)
     tune(s)
   }
 
@@ -639,6 +641,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       else closeContact();
     },
     release:()=>setFreeFrom(selectedShip?.id??null),
+    title:kind=>kind==='junk'?(lang==='fr'?'Débris':'Debris'):recovery.distressBeacon,
     cancel:closeContact,
     update(next,pose,plots,marks){
       setMarks(marks);
@@ -656,6 +659,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       listen:(points,zoom)=>audio.listener.field(mount,points,zoom),
       cancel:()=>handlers.current?.cancel(),
       release:()=>handlers.current?.release(),
+      title:kind=>handlers.current?.title?.(kind)??'',
       update:(labels,pose,plots,marks)=>handlers.current?.update(labels,pose,plots,marks),
     };
     let main:ReturnType<typeof createChart>|undefined;
@@ -994,16 +998,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       </label>
       <svg className="chart-leaders" aria-hidden="true" focusable="false">
         {labels.map(l=>l.leader&&<line key={l.id} {...l.leader} data-lit={l.id===selected?.id?'selected':l.owned?'owned':undefined}/>)}
-        {plots.filter(p=>Math.hypot(p.originX-p.x,p.originY-p.y)>4).map(p=>
+        {plots.filter(p=>!p.arc&&Math.hypot(p.originX-p.x,p.originY-p.y)>4).map(p=>
           <g key={p.id} className="chart-signal-leader">
             <line x1={p.originX} y1={p.originY} x2={p.x} y2={p.y}/>
             <circle cx={p.originX} cy={p.originY} r={1.85}/>
           </g>)}
+        {plots.map(p=>p.arc&&
+          <g key={p.id} className="chart-field-arc" data-lit={p.id===signal?.id||undefined}>
+            <path d={arcEdge(p.arc,p.arc.band)}/><path d={arcEdge(p.arc,-p.arc.band)}/>
+          </g>)}
       </svg>
       {plots.filter(p=>codes.has(p.id)).map(p=>
         <span key={p.id} role="img" aria-label={(p.kind==='wreck'?`${legends.wreck} `:`${legends.debrisTitle} `)+codes.get(p.id)}
-          className={'chart-signal'+(p.id===signal?.id?' chart-signal--on':'')}
-          style={{left:p.x,top:p.y,width:2*p.r,height:2*p.r}}/>)}
+          className={'chart-signal'+(p.arc?' chart-signal--arc':p.id===signal?.id?' chart-signal--on':'')}
+          style={{left:p.x,top:p.y,width:2*(p.arc?.band??p.r),height:2*(p.arc?.band??p.r)}}/>)}
       {labels.filter(l=>l.owned||l.id===selected?.id||l.id===shelterId).map(l=>
         <span key={l.id} aria-hidden className={'chart-reticle'+((selected?.id??shelterId)===l.id?' chart-reticle--on':'')}
           style={{left:l.x,top:l.y,width:l.radius*2+18,height:l.radius*2+18}}/>)}

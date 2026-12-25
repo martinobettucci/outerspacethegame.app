@@ -774,3 +774,7 @@ In the flight chapter, after the reading of the helm, explain in both languages 
 ## 10.81 — The settlement dome (O1.72)
 
 The population chapter says, in both languages, that the people of an inhabited world live under a glass dome, that it costs nothing and asks for no order, how to select it and what its card opens. A second paragraph explains the dark dome of a free world and the survey level that opens Look at the ruins. The level is read from the shared rules. No world, resource or faction is named.
+
+## 10.82 — Debris fields (O1.67)
+
+The flight chapter says, in both languages, what marks a debris field, the five kinds of wreckage, the arc near a world, the cloud in deep space, and that only the fields within sensor range appear. It then explains the card, the Send a ship list, what a hull that cannot leave shows, and where the collector is made. The workshop level is read live from `ITEMS.junk_collector`. No kind of wreckage is tied to a reward, because none exists.

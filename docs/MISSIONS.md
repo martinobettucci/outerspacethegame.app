@@ -15,7 +15,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Opus | `.tmp/claude/space-debris-u/MISSION.md` | `space-debris` (O1.67) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, O2.43, O3.7) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/codex-chapters-u/MISSION.md` | `codex-chapters` (O1.53, chapitres découverte et gouvernance) | en cours, lancée 25/12 19:46, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | en cours, lancée 25/12 19:46, deux heures au plus |
@@ -47,6 +46,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `french-names` (O1.52, O1.62) | Opus | forfait | non relevée | forfait | retouchée, une lecture des rapports en double retirée, textes de la Constellation gardés |
 | 25/12 | `settlement-dome` (O1.72) | Opus | forfait | 58 min | forfait | acceptée |
 | 25/12 | `gear-table` (O2.44) | DeepSeek | OpenCode | 2 min, deux départs | gratuit | refaite par le coordinateur, limite gratuite atteinte |
+| 25/12 | `space-debris` (O1.67) | Opus | forfait | 80 min | forfait | acceptée, une bulle traduite à l’intégration |
 
 ## Preuves du coordinateur
 

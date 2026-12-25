@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -7,7 +8,7 @@
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import {RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
+import {ITEMS, RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
 /** @verifies docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
@@ -115,7 +116,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
       crossingRisk: SETTLER_TRIP_RISK_BASE,
       settleHours: COLONY_ESTABLISH_HOURS,
       grace: COLONY_GRACE_DAYS,
-      rescue:{radius:CLAIM_RADIUS_PC,hours:CLAIM_HOURS,cell:JUNK_CELL_PC,tonnes:JUNK_SCOOP_T,cooldown:JUNK_SCOOP_COOLDOWN_HOURS},
+      rescue:{radius:CLAIM_RADIUS_PC,hours:CLAIM_HOURS,cell:JUNK_CELL_PC,tonnes:JUNK_SCOOP_T,cooldown:JUNK_SCOOP_COOLDOWN_HOURS,collectorLevel:ITEMS.junk_collector.producerMinLevel},
       lineDistance: SERVICE_DISTANCE_PC,
       dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
       dailyAir: CREW_OXYGEN_PER_DAY,

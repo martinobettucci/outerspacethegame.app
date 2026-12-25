@@ -1,8 +1,9 @@
+/** @verifies docs/BACKLOG.md#O1-67 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import { describe, it, expect } from 'vitest';
 import type { ShipView, DerelictView, JunkFieldView } from '../api';
-import { recoveryChoices, pressure, recoveryCraft, recoveryMark, sameCell } from './recovery';
+import { debrisCraft, recoveryChoices, pressure, recoveryCraft, recoveryMark, sameCell } from './recovery';
 import { CLAIM_RADIUS_PC, JUNK_CELL_PC, OXYGEN_RATION_RATIO } from '@atg/shared';
 
 const derelict = {
@@ -91,5 +92,37 @@ describe('Reserve instruments', () => {
         ?.days,
     ).toBeCloseTo(1);
     expect(pressure({ ...manifest, survival: { ...manifest.survival, oxygen: null } })?.air).toBeNull();
+  });
+});
+
+describe('Ships for a debris field', () => {
+  const ship = (id: string, x: number, over: Partial<ShipView> = {}) =>
+    make(id, x, { hullCategory: 'cargo', crewCount: 1, junkCollector: false, ...over } as Partial<ShipView>);
+  it('lists the hulls with a collector first, ready ones before the others, then by distance', () => {
+    const list = debrisCraft(scrap, [
+      ship('near', 53),
+      ship('scout', 52.6, { hullCategory: 'probe' } as Partial<ShipView>),
+      ship('coat', 52.6, { hullCategory: 'personal' } as Partial<ShipView>),
+      ship('dry', 54, { junkCollector: true, status: 'stranded' }),
+      ship('far', 90, { junkCollector: true }),
+      ship('close', 70, { junkCollector: true }),
+    ]);
+    expect(list.map((c) => c.ship.id)).toEqual(['close', 'far', 'dry', 'near']);
+    expect(list.map((c) => c.collector)).toEqual([true, true, true, false]);
+  });
+  it.each([
+    [{ status: 'transit' }, 'flight'],
+    [{ followShipId: 'lead' }, 'escort'],
+    [{ status: 'warehoused' }, 'stored'],
+    [{ status: 'stranded' }, 'fuel'],
+    [{ claimingTargetId: 'wreck' }, 'claim'],
+    [{ crewCount: 0 }, 'crew'],
+    [{ status: 'hovering' }, undefined],
+  ] as [Partial<ShipView>, string | undefined][])('%o holds a ship for: %s', (over, reason) => {
+    expect(debrisCraft(scrap, [ship('a', 60, over)])[0]!.reason).toBe(reason);
+  });
+  it('asks a docked ship at the site to undock and lets a stopped one collect', () => {
+    expect(debrisCraft(scrap, [ship('a', 52, { status: 'docked' })])[0]).toMatchObject({ here: true, reason: 'undock' });
+    expect(debrisCraft(scrap, [ship('a', 52, { crewCount: 0 })])[0]).toMatchObject({ here: true, reason: undefined });
   });
 });

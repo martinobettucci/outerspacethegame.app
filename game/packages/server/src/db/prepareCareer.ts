@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
@@ -50,6 +51,7 @@ if (
     'salvage',
     'scrap',
     'twins',
+    'debris',
     'nox',
     'flare',
     'flight',

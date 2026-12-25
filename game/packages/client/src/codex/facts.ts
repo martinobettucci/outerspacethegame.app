@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
@@ -9,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import {RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
+import {ITEMS, RECIPES, NOX_PULL_T, NOX_PULL_HOURS,CLIMATE_WEAR_RATIO_PER_DAY} from '@atg/shared'
 /** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -128,7 +129,7 @@ export const CODEX_FACTS = {
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
     crew: MIN_CREW,
     programmes: { min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS },
-    rescue: {radius:CLAIM_RADIUS_PC, hours:CLAIM_HOURS, tonnes:JUNK_SCOOP_T, cell:JUNK_CELL_PC,cooldown:JUNK_SCOOP_COOLDOWN_HOURS},
+    rescue: {radius:CLAIM_RADIUS_PC, hours:CLAIM_HOURS, tonnes:JUNK_SCOOP_T, cell:JUNK_CELL_PC,cooldown:JUNK_SCOOP_COOLDOWN_HOURS,collectorLevel:ITEMS.junk_collector.producerMinLevel},
     lineDistance: SERVICE_DISTANCE_PC,
     dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
     dailyAir: CREW_OXYGEN_PER_DAY,

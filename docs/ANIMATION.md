@@ -195,3 +195,7 @@ The surviving ring has a three-dimensional directional indicator, legible at res
 ## 16. Craft around a world
 
 O1.57. An orbit takes 90 seconds around the disc, outside it, and widens smoothly past the name plate. Several craft share evenly spaced places, then a second ring. The nose follows the path. A winch at work and reduced motion hold a fixed angle. A hull at anchor does not drift. The wake appears only during a flight. Docked and landed hulls are still. Only the freight tenders above the roof of the port move, and no decorative hull uses a berth.
+
+## 17. Debris fields
+
+Each fragment tumbles on its own axis at its own slow rate. The centrepiece turns much more slowly, so that it reads as a heavy hull part. In deep space the whole cloud drifts around its centre. On an orbit each fragment sways by a few pixels around its own place, so the arc never enters the ring of the ships. With reduced motion everything stands still in the same place. The seed is the field id, so the pose survives a reload.

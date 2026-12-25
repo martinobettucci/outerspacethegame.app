@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 import { TAU } from './atelier';
 import type { Footprint } from './chartTraffic';
@@ -58,8 +59,25 @@ export function orbitLane(
   return { x: disc.x + reach * Math.cos(angle), y: disc.y + reach * Math.sin(angle), r: hull, angle };
 }
 
+/** The outermost ring that `count` craft use around one world. A world
+ * without any craft still keeps the room of its first ring.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export function outerRing(r: number, count: number, hull: number) {
+  let base = r + hull + clearance,
+    left = count;
+  for (;;) {
+    left -= Math.max(1, Math.floor((TAU * base) / (hull * 2 + 8)));
+    if (left <= 0) return base;
+    base += hull * 2 + 6;
+  }
+}
+
 export type WorldMark = { id: string; count: number; x: number; y: number };
 export const MARK = { w: 46, h: 36 };
+/** The place of the marks, as discs that a debris field avoids.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export const markDiscs = (marks: readonly WorldMark[]): Footprint[] =>
+  marks.map(({ x, y }) => ({ x, y, r: Math.hypot(MARK.w, MARK.h) / 2 }));
 /** A mark sits on the shoulder of its world. It takes another shoulder when a
  * name plate, a panel or another mark is already there, and is never dropped. */
 export function placeMarks(

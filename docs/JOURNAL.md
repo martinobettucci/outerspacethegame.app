@@ -9736,6 +9736,25 @@ n'atteint.
 - Helium et 3.8 Flash écartés : libellé juste mais mission non finie en sept minutes, comme Hydrogen ce jour-là, sur un service surchargé ; Helium a échoué à la relecture. Hydrogen gardé seul en réserve.
 - OpenCode abandonne au quota par minute : trois missions de Flash Lite y sont mortes. Tranché : le lanceur nomme la session, attend le délai donné par Google et reprend. Vérifié en réel sur la tâche des défauts, reprise après 33 secondes.
 
+### 2026-12-25 · O1.67 · Cinq familles de débris, en orbite et dans l'espace profond
+
+**Problème.** Tous les champs partageaient quatre pièces lisses et sans matière. Un champ voisin d'un monde se dessinait par-dessus ce monde et son nom. La fiche ne disait ni comment envoyer un vaisseau, ni quoi faire sans collecteur.
+
+**Décisions.**
+1. Famille = `seedOf(id du champ) % 5`. Aucune donnée ajoutée au serveur. Une colonne dédiée est écartée : même résultat, une migration de plus.
+2. « Près d'un monde » = centre du champ à 1 pc au plus d'une planète, naturelle ou artificielle. Une étoile ou un trou noir garde un nuage : aucun vaisseau n'y est en orbite sur la carte.
+3. L'arc passe hors de l'anneau des vaisseaux, dont une place reste toujours réservée : il ne saute pas quand un vaisseau arrive. Il évite les noms, les autres astres, les repères d'appareils posés, les panneaux et le cercle radar du vaisseau sélectionné. S'il n'y a pas de place, il s'éloigne d'un à trois rayons. Il garde son angle tant qu'il n'est pas gêné.
+4. Le cercle réservé à un champ couvre tous ses fragments. Avant, le nuage débordait du double. À fort zoom, ce cercle grandit un peu pour que la grande épave reste lisible à côté des mondes.
+5. La fiche n'a qu'un ordre, « Envoyer un vaisseau ». Il ouvre la liste, collecteurs d'abord. Un vaisseau qui ne peut pas partir garde sa ligne et sa raison ; le choisir ouvre ses commandes, où se trouve le remède. Griser la ligne est écarté : le joueur n'aurait pas su quoi faire.
+6. Les cartes de surface sont celles déjà livrées. Aucune nouvelle image.
+7. Choisir dans le répertoire un champ dont l'arc sort du cadre recentre la carte sur l'arc, pas seulement sur le point exact.
+8. Quand la vue est trop pleine, un nuage peut passer devant un monde. Le clic revient alors à celui dont le centre est le plus proche, en proportion de sa taille. Donner toujours la priorité au monde est écarté : le champ devenait impossible à choisir.
+9. La carte ne défile plus, même par programme (`overflow: clip`). Masquer seulement les repères hors cadre est écarté : tout nouveau repère aurait rouvert le défaut.
+
+**Intégration.** La bulle de survol et les noms de contact suivent la langue. L’image de la cible dans la vérification de la route garde un dessin 2D générique : consigné au registre d’incohérences.
+
+**Vérifications.** Client et serveur unitaires verts. Intégration `debrisSight` et `junk` 15 sur 15 à ×1 et ×3600. Essai technique aux trois tailles. Preuve jouée 5 sur 5 depuis l’accueil, collecte comprise. Non prouvé : vrai téléphone, anglais à 1152 × 720. Le dessin des champs prend environ deux fois plus de temps qu’avant.
+
 ### 2026-12-25 · O6.59 · NVIDIA NIM essayé puis exclu
 
 - **Problème.** Le responsable a proposé NVIDIA NIM comme fournisseur gratuit de

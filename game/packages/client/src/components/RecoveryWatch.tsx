@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -16,10 +17,10 @@ import {
   CLAIM_HOURS,
   CLAIM_RADIUS_PC,
   claimTimeMult,
-  JUNK_CELL_PC,
   JUNK_HAZARD_HP_PER_T_PER_DAY,
 } from '@atg/shared';
 import type { ShipView } from '../api';
+import { DebrisWatch } from './DebrisWatch';
 import { identity } from './Rendezvous';
 import { recoveryCraft, type RecoveryMark, sameCell } from './recovery';
 import type { JunkFieldView } from '../api';
@@ -131,9 +132,9 @@ export function RecoveryWatch({
 }) {
   const lang = usePanelLanguage();
   const legends = fleetLabels[lang];
-  const craft = recoveryCraft(mark, fleet);
   const rescue = mark.kind === 'wreck';
-  const field = rescue ? scrap.find((f) => sameCell(f, mark.point)) : mark.point;
+  const craft = rescue ? recoveryCraft(mark, fleet) : undefined;
+  const field = scrap.find((f) => sameCell(f, mark.point));
   const amount = field?.amountT ?? 0;
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -160,86 +161,84 @@ export function RecoveryWatch({
           <X size={15} aria-hidden />
         </button>
       </header>
-      <div className="watch-ident">
-        <b>{rescue ? mark.point.name : legends.driftingMetal}</b>
-        <span>
-          {rescue ? term(lang, mark.point.hullCategory) + ' ' + (mark.point.hullSize ?? '') : legends.cell} · {signal}
-        </span>
-      </div>
-      {craft && (
-        <Display
-          height={88}
-          paint={(ctx, t, still) => search(ctx, 260, 88, craft.bearing, craft.distance, amount, t, still, lang)}
-        />
-      )}
-      <dl>
-        <dt>Position</dt>
-        <dd>
-          {mark.point.x.toFixed(2)} · {mark.point.y.toFixed(2)} pc
-        </dd>
-        {amount > 0 && (
-          <>
-            <dt>Fragments</dt>
-            <dd>
-              {amount.toLocaleString(localeFor(lang), { maximumFractionDigits: 2 })} T · −
-              {+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3)} {legends.hpD}
-            </dd>
-          </>
-        )}
-        <dt>{legends.equipment}</dt>
-        <dd>{rescue ? legends.claimRig : legends.junkCollector}</dd>
-        {craft && (
-          <>
-            <dt>{legends.range}</dt>
-            <dd>{craft.distance.toFixed(2)} pc</dd>
-          </>
-        )}
-      </dl>
-      <Dumpers names={field?.dumpers} />
-      <p>
-        {rescue
-          ? `${legends.holdWithin} ` +
-            CLAIM_RADIUS_PC +
-            ` ${legends.pcFor} ` +
-            hours +
-            ` ${legends.gameHoursARecoveredHull}`
-          : `${legends.stopInTheSame} ` +
-            JUNK_CELL_PC +
-            ` ${legends.pcCellMakeRoomIn}`}
-      </p>
-      {!craft ? (
-        <p>
-          {legends.fitA} {rescue ? legends.claimRigInline : legends.junkCollectorInline} {legends.toAShipInStorage}
-        </p>
+      {mark.kind === 'junk' ? (
+        <DebrisWatch key={mark.id} field={mark.point} fleet={fleet} codes={codes} select={select} />
       ) : (
         <>
-          <div className="watch-craft">
-            <b>{craft.here ? legends.onStation : legends.recoveryShip}</b>
-            <span>{identity(craft.ship,codes,lang)}</span>
+          <div className="watch-ident">
+            <b>{mark.point.name}</b>
+            <span>
+              {term(lang, mark.point.hullCategory) + ' ' + (mark.point.hullSize ?? '')} · {signal}
+            </span>
           </div>
-          {!craft.available && (
-            <p>
-              {craft.ship.status === 'stranded'
-                ? legends.refuelTheShipBeforeWorking
-                : craft.here
-                  ? legends.undockToWorkTheSite
-                  : legends.assignACrewBeforeDeparture}
-            </p>
+          {craft && (
+            <Display
+              height={88}
+              paint={(ctx, t, still) => search(ctx, 260, 88, craft.bearing, craft.distance, amount, t, still, lang)}
+            />
           )}
-          {craft.ship.claimingTargetId && <p>{legends.claimInProgressHoldPosition}</p>}
-          {!craft.here &&
-            craft.ship.status !== 'stranded' &&
-            craft.ship.crewCount > 0 &&
-            !craft.ship.claimingTargetId && (
-              <button className="chart-key chart-key--hot" onClick={() => select(craft.ship, true)}>
-                <Anchor aria-hidden size={16} />
-                {legends.reviewApproach}
-              </button>
+          <dl>
+            <dt>Position</dt>
+            <dd>
+              {mark.point.x.toFixed(2)} · {mark.point.y.toFixed(2)} pc
+            </dd>
+            {amount > 0 && (
+              <>
+                <dt>Fragments</dt>
+                <dd>
+                  {amount.toLocaleString(localeFor(lang), { maximumFractionDigits: 2 })} T · −
+                  {+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3)} {legends.hpD}
+                </dd>
+              </>
             )}
-          <button className="chart-key" onClick={() => select(craft.ship, false)}>
-            <Settings2 size={16} aria-hidden />
-            {legends.commandRecoveryShip}
-          </button>
+            <dt>{legends.equipment}</dt>
+            <dd>{legends.claimRig}</dd>
+            {craft && (
+              <>
+                <dt>{legends.range}</dt>
+                <dd>{craft.distance.toFixed(2)} pc</dd>
+              </>
+            )}
+          </dl>
+          <Dumpers names={field?.dumpers} />
+          <p>
+            {`${legends.holdWithin} ` + CLAIM_RADIUS_PC + ` ${legends.pcFor} ` + hours + ` ${legends.gameHoursARecoveredHull}`}
+          </p>
+          {!craft ? (
+            <p>
+              {legends.fitA} {legends.claimRigInline} {legends.toAShipInStorage}
+            </p>
+          ) : (
+            <>
+              <div className="watch-craft">
+                <b>{craft.here ? legends.onStation : legends.recoveryShip}</b>
+                <span>{identity(craft.ship, codes, lang)}</span>
+              </div>
+              {!craft.available && (
+                <p>
+                  {craft.ship.status === 'stranded'
+                    ? legends.refuelTheShipBeforeWorking
+                    : craft.here
+                      ? legends.undockToWorkTheSite
+                      : legends.assignACrewBeforeDeparture}
+                </p>
+              )}
+              {craft.ship.claimingTargetId && <p>{legends.claimInProgressHoldPosition}</p>}
+              {!craft.here &&
+                craft.ship.status !== 'stranded' &&
+                craft.ship.crewCount > 0 &&
+                !craft.ship.claimingTargetId && (
+                  <button className="chart-key chart-key--hot" onClick={() => select(craft.ship, true)}>
+                    <Anchor aria-hidden size={16} />
+                    {legends.reviewApproach}
+                  </button>
+                )}
+              <button className="chart-key" onClick={() => select(craft.ship, false)}>
+                <Settings2 size={16} aria-hidden />
+                {legends.commandRecoveryShip}
+              </button>
+            </>
+          )}
         </>
       )}
     </aside>

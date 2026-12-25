@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -77,6 +78,61 @@ export function recoveryCraft(mark: RecoveryMark, fleet: ShipView[]) {
       a.ship.id.localeCompare(b.ship.id),
   );
   return list[0];
+}
+
+/** Why a ship cannot leave for a debris field now. */
+export type HoldReason = 'flight' | 'escort' | 'stored' | 'fuel' | 'crew' | 'undock' | 'claim';
+export interface DebrisCraft {
+  ship: ShipView;
+  collector: boolean;
+  distance: number;
+  /** Already in the cell of the field. */
+  here: boolean;
+  reason?: HoldReason;
+}
+
+/** Ships that a captain can send to a debris field. Those that carry the
+ * collector come first. A ship that cannot leave keeps its row and says why.
+ * The course review and the server still decide.
+ * @spec docs/BACKLOG.md#O1-67 | docs/FLIGHT.md §§13, 15, 22 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export function debrisCraft(field: { x: number; y: number }, fleet: readonly ShipView[]): DebrisCraft[] {
+  return fleet
+    .filter((s) => s.junkCollector || !['personal', 'probe'].includes(s.hullCategory))
+    .map((ship) => {
+      const here = sameCell(ship, field);
+      const reason: HoldReason | undefined =
+        ship.mission || ship.status === 'transit'
+          ? 'flight'
+          : ship.followShipId
+            ? 'escort'
+            : ship.status === 'warehoused'
+              ? 'stored'
+              : ship.status === 'stranded'
+                ? 'fuel'
+                : ship.claimingTargetId
+                  ? 'claim'
+                  : here
+                    ? ship.status === 'docked'
+                      ? 'undock'
+                      : undefined
+                    : ship.crewCount > 0
+                      ? undefined
+                      : 'crew';
+      return {
+        ship,
+        collector: !!ship.junkCollector,
+        distance: Math.hypot(ship.x - field.x, ship.y - field.y),
+        here,
+        reason,
+      };
+    })
+    .sort(
+      (a, b) =>
+        Number(b.collector) - Number(a.collector) ||
+        Number(!!a.reason) - Number(!!b.reason) ||
+        a.distance - b.distance ||
+        (a.ship.id < b.ship.id ? -1 : 1),
+    );
 }
 
 type ClaimFleet = readonly Pick<ShipView, 'id' | 'claimingTargetId'>[];

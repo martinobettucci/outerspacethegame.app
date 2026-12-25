@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
@@ -19,11 +20,12 @@ import { gateState, gateModel } from './gate';
 import * as T from 'three';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
 import { halo, paint as p, seedOf, TAU } from './atelier';
-import { driftWreckage } from './driftWreckage';
+import { driftWreckage, FIELD_REACH } from './driftWreckage';
+import { arcPoint, debrisFamily } from '../debrisField';
 import { locator } from './blackBox';
 import { buildVessel, hullSignature } from './vessels';
 import { cartographicRadius } from './celestials';
-import type { Plot } from './signalBerths';
+import { plotDiscs, type Plot } from './signalBerths';
 import { interpolatedShip } from './chartLayout';
 import type { PlanCamera } from './orbit';
 
@@ -55,15 +57,15 @@ export function navigationAids(
 ) {
   const group = new T.Group();
   const lost = new Map<string, { hull: T.Group; flare: T.Group; marker: T.Group }>();
-  const scraps = new Map<string, T.Group>();
+  const scraps = new Map<string, ReturnType<typeof driftWreckage>>();
   const ties = new Map<string, T.Vector3>();
   const cues: Array<(seconds: number, still: boolean) => void> = [];
   for (const field of junk) {
     if (!(field.amountT > 0)) continue;
-    const debris = driftWreckage(seedOf(field.id), field.amountT);
+    const debris = driftWreckage(seedOf(field.id), field.amountT, debrisFamily(field.id));
     debris.root.name = 'scrap-' + field.id;
     debris.root.position.set(field.x, 0, field.y);
-    scraps.set(field.id, debris.root);
+    scraps.set(field.id, debris);
     ties.set(field.id, debris.root.position);
     group.add(debris.root);
     cues.push(debris.tick);
@@ -168,10 +170,26 @@ export function navigationAids(
         } else {
           const field = scraps.get(p.id);
           if (!field) continue;
-          field.position.set(world.x, 0, world.z);
-          field.scale.setScalar(radius / 3);
+          const { root, settle } = field,
+            { arc } = p,
+            unit = radius / FIELD_REACH;
+          root.position.set(world.x, 0, world.z);
+          root.scale.setScalar(unit);
+          // Each fragment takes its place along the orbit as the present view
+          // shows it. The true position of the field is unchanged.
+          settle(
+            arc && {
+              half: arc.half,
+              band: (arc.band / p.r) * FIELD_REACH,
+              place: (turn, across, height) => {
+                const at = arcPoint(arc, turn, (across * p.r) / FIELD_REACH),
+                  spot = rig.ground(at.x, at.y, height * unit);
+                return new T.Vector3((spot.x - world.x) / unit, height, (spot.z - world.z) / unit);
+              },
+            },
+          );
         }
-        occupied.push(p);
+        occupied.push(...plotDiscs(p));
       }
       for (const post of relays) {
         const { body, hit, r, model } = post;
@@ -296,6 +314,10 @@ const LOCATOR_R = 3.8;
 const hullReach = (scale: number) => Math.max(12, scale * HULL_R);
 /** Clearance of the orbit, and the widening past a name plate, in pixels. */
 const ORBIT_ROOM = 48;
+/** Room of one craft on a ring, and of the first craft where there is none yet.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export const ringRoom = (s: ShipView, chartScale: number) => hullReach(hullPx(s, chartScale));
+export const freeBerth = (chartScale: number) => hullReach(T.MathUtils.clamp(1.36 * chartScale, 4, 36));
 /** Farthest pixel of a hull and its locator from its position on the chart.
  * At a world the hull circles the globe, wider where the name plate sits.
  * @spec docs/BACKLOG.md#O1-64 | docs/DESIGN_SYSTEM_APP.md §14.96 */

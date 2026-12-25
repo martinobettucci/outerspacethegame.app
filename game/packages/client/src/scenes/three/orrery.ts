@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/DAT.md §14.80 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
@@ -10,7 +11,7 @@ import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import {starfall} from './starfall';
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
-import { hitSignal, type Plot } from './signalBerths';
+import { hiddenArc, hitSignal, type Plot } from './signalBerths';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -27,7 +28,7 @@ import { aperture } from './aperture';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
-import { carryScope, sweepAngle } from './telescope';
+import { carryScope, scopeClearance, sweepAngle, type LocalScope } from './telescope';
 import type { GalaxyBody, DerelictView, JunkFieldView, ShipView, StargateView } from '../../api';
 import { celestial, nearestSun } from './celestials';
 import { gateState } from './gate';
@@ -36,13 +37,14 @@ import {
   interpolatedShip,
   chartFootprints,
   chartPanels,
+  nameDiscs,
   recoveryPlots,
   chartLabels,
   frameHeight,
   prepareChart,
   type ChartLabel,
 } from './chartLayout';
-import { markerSignature, navigationAids, shipMarker, type Footprint } from './chartTraffic';
+import { freeBerth, markerSignature, navigationAids, ringRoom, shipMarker, type Footprint } from './chartTraffic';
 import { deepSky } from './deepSky';
 import { courseLine, type PlannedCourse } from './courseLine';
 import { worldPortrait } from './worldPortrait';
@@ -51,7 +53,7 @@ import { Picture } from './picture';
 import type { PlanView } from './orbit';
 import { SurfaceLibrary } from './surfaces';
 import { chartStations, type Station } from '../whereabouts';
-import { ORBIT_PERIOD, orbitLane, placeMarks, type Plate, type WorldMark } from './chartOrbit';
+import { ORBIT_PERIOD, markDiscs, orbitLane, placeMarks, type Plate, type WorldMark } from './chartOrbit';
 
 export type ChartPick = {
   x: number;
@@ -65,6 +67,8 @@ export interface ChartActions {
   update: (labels: ChartLabel[], pose: PlanView, plots: Plot[], marks: WorldMark[]) => void;
   cancel: () => void;
   release: () => void;
+  /** Hover title of a recovery contact, in the captain's language. */
+  title?: (kind: import('../../components/recovery').Signal['kind']) => string;
   listen?: (sources: Emission[], zoom: number) => void;
 }
 
@@ -197,6 +201,11 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   let stations = new Map<string, Station>();
   let held = new Map<string, number>();
   const plates = new Map<string, Plate>();
+  /** Angle of each debris field around its world. */
+  const berths = new Map<string, number>();
+  let sensor: T.Object3D | undefined;
+  /** Craft in orbit, by world, as far as they change the room of a ring. */
+  let traffic = '';
   // Fixed obstacles of the current view: worlds, names, gates and salvage.
   let settled: Footprint[] = [];
 
@@ -217,20 +226,33 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     for (const label of labels) {
       const y = label.y + label.lift + 11;
       plates.set(label.id, { x: label.captionX - label.x, y: y - label.y, w: label.captionWidth, h: 22 });
-      // Thin overlapping capsules reserve the full width of a name.
-      const half = Math.max(0, label.captionWidth / 2 - 12);
-      const steps = Math.max(1, Math.ceil(half / 10));
-      for (let j = 0; j <= steps; j++)
-        obstacles.push({ x: label.captionX + half * ((j * 2) / steps - 1), y, r: 13 });
+      obstacles.push(...nameDiscs(label));
     }
-    plots = recoveryPlots(rig, wrecks, junk, obstacles, selected);
     const names = labels.map((l) => ({
       x: l.captionX - l.captionWidth / 2,
       y: l.y + l.lift,
       w: l.captionWidth,
       h: 22,
     }));
-    actions.update(labels, { ...rig.view }, plots, placeMarks(discs, held, [...names, ...panels], rig));
+    const marks = placeMarks(discs, held, [...names, ...panels], rig);
+    const rings = new Map<string, number[]>();
+    for (const s of ships) {
+      const { place, bodyId } = stations.get(s.id)!;
+      if (place === 'orbit') rings.set(bodyId!, [...(rings.get(bodyId!) ?? []), ringRoom(s, rig.scale)]);
+    }
+    sensor = scene.getObjectByName('tele-scan-sweep');
+    const scope = sensor?.userData.scope as LocalScope | undefined;
+    plots = recoveryPlots(rig, wrecks, junk, [...obstacles, ...markDiscs(marks)], selected, {
+      bodies,
+      discs: screenRadius,
+      rings,
+      berth: freeBerth(rig.scale),
+      plates,
+      panels,
+      scope: scope && scopeClearance(rig, scope),
+      kept: berths,
+    });
+    actions.update(labels, { ...rig.view }, plots, marks);
     invalidate();
   }
   function frame(w: number, h: number) {
@@ -294,11 +316,18 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     const counted =
       reading.held.size !== held.size || [...reading.held].some(([id, n]) => held.get(id) !== n);
     ({ stations, held } = reading);
-    if (changed || lightsChanged || counted) layout();
-    positionsDirty = true;
     formation = stationLeaders(fleet);
     ships = formation.ordered.filter((s) => reading.drawn.includes(s));
     fleet = reading.drawn;
+    const orbits = ships
+      .map((s) => ({ s, at: stations.get(s.id) }))
+      .filter(({ at }) => at?.place === 'orbit')
+      .map(({ s, at }) => [at!.bodyId, s.hullCategory, s.hullSize].join(':'))
+      .join();
+    const rerouted = junk.length > 0 && orbits !== traffic;
+    traffic = orbits;
+    if (changed || lightsChanged || counted || rerouted) layout();
+    positionsDirty = true;
     const ids = new Set(fleet.map((s) => s.id));
     for (const [id, m] of markers)
       if (!ids.has(id)) {
@@ -414,6 +443,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     if (!dirty && now - last < (motion ? 1000 / 40 : ships.some((s) => s.mission) ? 250 : Infinity))
       return;
     follow();
+    // The sensor of another craft was switched on: fields leave its edge.
+    if (junk.length && scene.getObjectByName('tele-scan-sweep') !== sensor) layout();
     dirty = false;
     last = now;
     const seconds = motion ? now * 0.001 : 0;
@@ -458,13 +489,16 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
   function pick(px: number, py: number) {
     const at = rig.ground(px, py);
     const result: ChartPick = { x: at.x, y: at.z };
-    let best = Infinity;
+    let best = Infinity,
+      share = 0;
     for (const [i, w] of worlds.entries()) {
       const b = bodies[i]!;
       const p = rig.project(b.x, b.y);
       const d = Math.hypot(px - p.x, py - p.y);
-      if (d < best && d <= Math.max(10, w.radius * w.root.scale.x * rig.scale)) {
+      const r = Math.max(10, w.radius * w.root.scale.x * rig.scale);
+      if (d < best && d <= r) {
         best = d;
+        share = d / r;
         result.body = b;
       }
     }
@@ -483,7 +517,11 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
         }
       }
     }
-    if (!result.body && !result.ship) result.signal = hitSignal(plots, px, py);
+    if (!result.ship) {
+      // O1.67: a field drawn over a world for want of room stays selectable.
+      result.signal = hitSignal(plots, px, py, result.body ? (targeting ? 0 : share) : 1);
+      if (result.signal) delete result.body;
+    }
     return result;
   }
   function manualLayout() {
@@ -502,7 +540,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       surface.title =
         found.ship?.name ??
         found.body?.name ??
-        (found.signal?.kind === 'junk' ? 'Debris' : found.signal ? 'Distress beacon' : '');
+        (found.signal ? (actions.title?.(found.signal.kind) ?? '') : '');
     },
     leave: () => {
       surface.style.cursor = targeting ? 'crosshair' : '';
@@ -544,8 +582,14 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       if (aim && !document.querySelector('[aria-modal=true]')) surface.focus({ preventScroll: true });
       layout();
     },
-    focus(point: { x: number; y: number }) {
+    focus(point: { x: number; y: number }, contact?: string) {
       rig.focus(point.x, point.y);
+      layout();
+      // Close to a large world its orbit can be out of the view.
+      const away = contact ? hiddenArc(plots, contact, rig) : undefined;
+      if (!away) return;
+      const at = rig.ground(away.x, away.y);
+      rig.focus(at.x, at.z);
       layout();
     },
     key(name: string) {

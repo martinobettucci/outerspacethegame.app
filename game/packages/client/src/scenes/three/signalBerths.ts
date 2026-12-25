@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /**
  * Berths for projected distress signals on the tactical chart.
@@ -8,10 +9,19 @@
  * contacts, never on their order or on the previous frame.
  */
 
+import type { FieldArc } from '../debrisField';
+
 export type Disc = { x: number; y: number; r: number };
 export type Contact = Disc & { id: string; kind: 'wreck' | 'junk' };
 /** `x`/`y` is where the marker is drawn; the origin is where the signal is. */
-export type Plot = Contact & { originX: number; originY: number };
+export type Plot = Contact & {
+  originX: number;
+  originY: number;
+  /** A field along an orbit, and the discs that cover it.
+   * @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 */
+  arc?: FieldArc;
+  beads?: readonly Disc[];
+};
 
 type Point = { x: number; y: number };
 type Identity = Pick<Contact, 'id' | 'kind'>;
@@ -21,7 +31,7 @@ type Berth = Point & { far: number; dx: number; dy: number };
 /** Edge-to-edge clearance between a marker and any other disc. */
 const GAP = 6;
 /** Smallest pointer target radius, for markers drawn smaller than that. */
-const MIN_HIT_RADIUS = 11;
+const MIN_HIT_RADIUS = 22;
 /** Berths sit this far outside the clearance, to absorb float rounding. */
 const SLACK = 1e-6;
 /** Below this distance two centres count as the same point. */
@@ -226,19 +236,43 @@ export function signalBerths(
   });
 }
 
-/** The signal under the pointer: nearest centre, then wreck, then ID. */
-export function hitSignal(plots: readonly Plot[], x: number, y: number): Identity | undefined {
+/** Discs that a plot occupies on the screen. */
+export const plotDiscs = (plot: Plot): readonly Disc[] => plot.beads ?? [plot];
+
+/** The middle of an arc that the frame does not show whole.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export function hiddenArc(plots: readonly Plot[], id: string, frame: { width: number; height: number }) {
+  const plot = plots.find((p) => p.id === id);
+  if (!plot?.arc) return;
+  const whole = plotDiscs(plot).every(
+    ({ x, y, r }) => x >= r && y >= r && x <= frame.width - r && y <= frame.height - r,
+  );
+  return whole ? undefined : { x: plot.x, y: plot.y };
+}
+
+/** The signal under the pointer: nearest centre, then wreck, then ID.
+ * `within` is the share of a disc that counts. A crowded view can leave no room
+ * beside a world: the mark in front of it then answers wherever the pointer is
+ * nearer its middle than the middle of the world, in proportion to their sizes. */
+export function hitSignal(
+  plots: readonly Plot[],
+  x: number,
+  y: number,
+  within = 1,
+): Identity | undefined {
   let best: Plot | undefined;
   let bestSquare = Infinity;
   for (const plot of plots) {
-    if (!usable(plot)) continue;
-    const square = (plot.x - x) ** 2 + (plot.y - y) ** 2;
-    // Written so that a NaN pointer hits nothing.
-    if (!(square <= Math.max(plot.r, MIN_HIT_RADIUS) ** 2)) continue;
-    const tied = best !== undefined && square === bestSquare && byRank(plot, best) < 0;
-    if (square < bestSquare || tied) {
-      best = plot;
-      bestSquare = square;
+    for (const disc of plotDiscs(plot)) {
+      if (!usable(disc)) continue;
+      const square = (disc.x - x) ** 2 + (disc.y - y) ** 2;
+      // Written so that a NaN pointer hits nothing.
+      if (!(square <= (Math.max(disc.r, MIN_HIT_RADIUS) * within) ** 2)) continue;
+      const tied = best !== undefined && square === bestSquare && byRank(plot, best) < 0;
+      if (square < bestSquare || tied) {
+        best = plot;
+        bestSquare = square;
+      }
     }
   }
   return best && { id: best.id, kind: best.kind };

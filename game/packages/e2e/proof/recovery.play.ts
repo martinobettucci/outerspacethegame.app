@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
+/** @verifies docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -52,8 +54,11 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   const first = process.env.ATG_RECOVERY === 'scrap' ? 'Debris' : 'First hauler';
   await list(index, first);
   await expect(card).toContainText(first === 'Debris' ? 'Junk collector' : 'Claim rig');
-  await expect(card).toContainText(/75\.[0-9]{2} pc/);
-  await expect(button('Review approach')).toBeVisible();
+  if (first === 'Debris') await expect(button('Send a ship')).toBeVisible();
+  else {
+    await expect(card).toContainText(/75\.[0-9]{2} pc/);
+    await expect(button('Review approach')).toBeVisible();
+  }
   await page.waitForTimeout(850);
   const tag = (await card.locator('.watch-ident span').innerText()).split(' · ').pop()!;
   await shot('01-distress');
@@ -98,7 +103,14 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   await key('Escape');
   await expect(button('Send ship')).toBeVisible();
   await list(index, first);
-  await button('Review approach').click();
+  if (first === 'Debris') {
+    // O1.67. One order opens the list, the hull with the collector first.
+    await button('Send a ship').click();
+    const ready = card.locator('.watch-fleet li button').first();
+    await expect(ready).toContainText(/Junk collector · 75\.\d pc/);
+    await wheelTo(ready);
+    await ready.click();
+  } else await button('Review approach').click();
   await expect(review).toContainText(first === 'Debris' ? /Debris/i : /wreck/i);
   await button('Launch').click();
   await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.');

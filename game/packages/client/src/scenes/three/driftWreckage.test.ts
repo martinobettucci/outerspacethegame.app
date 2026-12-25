@@ -1,7 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 */
+/** @verifies docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 import * as T from 'three';
 import { describe, expect, it } from 'vitest';
-import { driftWreckage } from './driftWreckage';
+import { debrisFamilies } from '../debrisField';
+import { driftWreckage as field, FIELD_REACH } from './driftWreckage';
+
+const driftWreckage = (seed: number, tonnes: number, family = debrisFamilies[0] as (typeof debrisFamilies)[number]) =>
+  field(seed, tonnes, family);
 
 const FRAME = 1 / 60;
 
@@ -12,7 +18,12 @@ function meshesOf(root: T.Object3D): T.InstancedMesh[] {
   });
   return found;
 }
-const countOf = (root: T.Object3D): number => meshesOf(root).reduce((sum, mesh) => sum + mesh.count, 0);
+/** The centrepiece has one mesh per surface and counts once. */
+const countOf = (root: T.Object3D): number => {
+  const meshes = meshesOf(root),
+    centre = meshes.filter((mesh) => mesh.name === 'centre');
+  return meshes.reduce((sum, mesh) => sum + (mesh.name === 'centre' ? 0 : mesh.count), centre[0]?.count ?? 0);
+};
 
 function snapshot(root: T.Object3D): number[] {
   const out: number[] = [],
@@ -53,10 +64,11 @@ describe('driftWreckage', () => {
     [6, 8],
     [200, 42],
     [5000, 60],
-  ])('%d tonnes gives %d pieces in four single-material meshes', (tonnes, pieces) => {
+  ])('%d tonnes gives %d pieces, one draw for each kind', (tonnes, pieces) => {
     const { root } = driftWreckage(7, tonnes);
     const meshes = meshesOf(root);
-    expect(meshes).toHaveLength(4);
+    expect(meshes.filter((mesh) => mesh.name.startsWith('piece-'))).toHaveLength(3);
+    expect(meshes.length).toBeLessThanOrEqual(7);
     expect(meshes.every((mesh) => !Array.isArray(mesh.material))).toBe(true);
     expect(countOf(root)).toBe(pieces);
   });
@@ -75,20 +87,16 @@ describe('driftWreckage', () => {
     const small = meshesOf(driftWreckage(11, 200).root),
       large = meshesOf(driftWreckage(11, 230).root);
     small.forEach((mesh, kind) => {
+      if (mesh.name === 'centre') return; // the heavy wreck grows with the field
       const other = large[kind];
       if (!other) throw new Error('missing mesh');
       const matrices = Array.from(mesh.instanceMatrix.array);
       expect(Array.from(other.instanceMatrix.array).slice(0, matrices.length)).toEqual(matrices);
-      for (let i = 0; i < mesh.count; i++) {
-        expect(other.geometry.getAttribute('loss').getX(i)).toBe(
-          mesh.geometry.getAttribute('loss').getX(i),
-        );
-      }
     });
   });
 
-  it.each([0, 41.3, 900])('fills but never leaves the 5.96 unit radius at t=%d', (seconds) => {
-    const cloud = driftWreckage(5, 5000);
+  it.each(debrisFamilies.flatMap((family) => [0, 41.3, 900].map((t) => [family, t] as const)))('%s fills but never leaves the 5.96 unit radius at t=%d', (family, seconds) => {
+    const cloud = driftWreckage(5, 5000, family);
     cloud.tick(seconds, false);
     const reach = extent(cloud.root);
     expect(reach).toBeLessThanOrEqual(5.96 + 1e-3);
@@ -131,5 +139,65 @@ describe('driftWreckage', () => {
     paused.tick(90 + FRAME, false);
     reference.tick(10 + FRAME, false);
     expect(largestStep(snapshot(paused.root), snapshot(reference.root))).toBeLessThan(1e-5);
+  });
+
+  it.each(debrisFamilies)('%s has a dominant centrepiece, shipped surfaces and stays in the triangle budget', (family) => {
+    const { root } = driftWreckage(3, 5000, family);
+    const meshes = meshesOf(root),
+      size = (mesh: T.InstancedMesh) => {
+        mesh.geometry.computeBoundingSphere();
+        return mesh.geometry.boundingSphere!.radius;
+      };
+    const faces = (mesh: T.InstancedMesh) =>
+      ((mesh.geometry.index ?? mesh.geometry.getAttribute('position')).count / 3) * mesh.count;
+    expect(meshes.reduce((sum, mesh) => sum + faces(mesh), 0)).toBeLessThanOrEqual(23_520);
+    const centre = meshes.filter((mesh) => mesh.name === 'centre'),
+      small = meshes.filter((mesh) => mesh.name !== 'centre');
+    expect(Math.max(...centre.map(size))).toBeGreaterThan(1.8 * Math.max(...small.map(size)));
+    for (const mesh of meshes) {
+      expect(mesh.userData.skin).toBeTruthy();
+      for (const name of ['uv', 'normal', 'color']) {
+        const data = mesh.geometry.getAttribute(name);
+        expect(data, name).toBeTruthy();
+        expect(Array.from(data.array).every(Number.isFinite)).toBe(true);
+      }
+    }
+  });
+
+  it('gives each family its own shapes', () => {
+    const shapes = debrisFamilies.map((family) =>
+      meshesOf(driftWreckage(3, 60, family).root).map((mesh) => mesh.geometry.getAttribute('position').count).join(),
+    );
+    expect(new Set(shapes).size).toBe(debrisFamilies.length);
+  });
+
+  it('spreads along an orbit inside its band and returns to its cloud', () => {
+    const cloud = driftWreckage(5, 5000, 'cargo');
+    cloud.tick(12, false);
+    const drifting = snapshot(cloud.root);
+    const reach = 30,
+      half = 0.4,
+      band = FIELD_REACH / 2;
+    cloud.settle({
+      half,
+      band,
+      place: (turn, across, height) =>
+        new T.Vector3((reach + across) * Math.sin(turn), height, (reach + across) * Math.cos(turn) - reach),
+    });
+    const m = new T.Matrix4(),
+      at = new T.Vector3();
+    let widest = 0;
+    for (const mesh of meshesOf(cloud.root))
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        at.setFromMatrixPosition(m).z += reach;
+        const turn = Math.atan2(at.x, at.z);
+        expect(Math.abs(Math.hypot(at.x, at.z) - reach)).toBeLessThan(band + 0.05);
+        expect(Math.abs(turn)).toBeLessThan(half + 0.01);
+        widest = Math.max(widest, Math.abs(turn));
+      }
+    expect(widest).toBeGreaterThan(0.8 * half);
+    cloud.settle();
+    expect(largestStep(drifting, snapshot(cloud.root))).toBeLessThan(1e-6);
   });
 });

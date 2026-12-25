@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -458,7 +459,7 @@ function FlightBody() {
       <p>{copy.recover}</p>
       <p>{copy.callsign}</p>
       <p>{copy.fleetWatch}</p>
-      <p>{copy.salvage}</p>
+      <p>{copy.salvage(f.rescue.collectorLevel)}</p>
       <ul>
         <li>
           {copy.near} · {f.rescue.radius} pc

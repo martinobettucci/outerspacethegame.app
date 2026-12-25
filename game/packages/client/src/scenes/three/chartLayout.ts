@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import type { DerelictView, JunkFieldView } from '../../api';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
-import { signalBerths, type Disc } from './signalBerths';
+import { signalBerths, type Contact, type Disc, type Plot } from './signalBerths';
+import { arcBeads, arcPoint, fieldWorld, placeArc } from '../debrisField';
+import { outerRing, type Plate } from './chartOrbit';
 import { projectedRadii } from './projectedRadii';
 import { BADGE_HEIGHT, placeBadges, leaderSegment, type Segment, type PanelRect } from './placeBadges';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -191,6 +194,40 @@ export function chartPanels(mount: HTMLElement) {
     }));
 }
 
+/** Thin overlapping discs reserve the full width of a name.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export function nameDiscs({ captionX, captionWidth, y, lift }: ChartLabel): Disc[] {
+  const half = Math.max(0, captionWidth / 2 - 12);
+  const steps = Math.max(1, Math.ceil(half / 10));
+  return Array.from({ length: steps + 1 }, (_, j) => ({
+    x: captionX + half * ((j * 2) / steps - 1),
+    y: y + lift + 11,
+    r: 13,
+  }));
+}
+
+/** Screen radius of a whole field. It grows with the view so that a close
+ * look shows the wreckage in detail.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 */
+export const fieldRadius = (scale: number) =>
+  Math.max(22, Math.min(62, scale * 6)) + 1.2 * Math.max(0, scale - 10.4);
+
+/** What the fields must keep clear of in the present view.
+ * @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 */
+export interface FieldSky {
+  bodies: readonly GalaxyBody[];
+  discs: ReadonlyMap<string, number>;
+  /** Screen radius of each craft in orbit, by world. */
+  rings: ReadonlyMap<string, readonly number[]>;
+  /** Screen radius that a world without craft keeps free for the first one. */
+  berth: number;
+  plates: ReadonlyMap<string, Plate>;
+  panels: readonly PanelRect[];
+  scope?: (p: { x: number; y: number }) => number;
+  /** The angle each field has now, so that a live update never moves it. */
+  kept: Map<string, number>;
+}
+
 /** Only contact symbols can offset their position. Survey coordinates, body
  * discs, sight sources and course quotes always retain the original point. */
 export function recoveryPlots(
@@ -199,27 +236,49 @@ export function recoveryPlots(
   scrap: readonly JunkFieldView[],
   obstacles: readonly Disc[],
   preferred: string | null,
-) {
-  return signalBerths(
-    [
-      ...wrecks.map((w) => ({
-        ...rig.project(w.x, w.y),
-        r: Math.max(16, Math.min(42, rig.scale * 3.3)),
-        kind: 'wreck' as const,
-        id: w.id,
-      })),
-      ...scrap
-        .filter((s) => s.amountT > 0)
-        .map((f) => ({
-          ...rig.project(f.x, f.y),
-          r: Math.max(12, Math.min(34, rig.scale * 3)),
-          kind: 'junk' as const,
-          id: f.id,
-        })),
-    ],
-    obstacles,
+  sky?: FieldSky,
+): Plot[] {
+  const taken = [...obstacles];
+  const plots = signalBerths(
+    wrecks.map((w) => ({
+      ...rig.project(w.x, w.y),
+      r: Math.max(16, Math.min(42, rig.scale * 3.3)),
+      kind: 'wreck' as const,
+      id: w.id,
+    })),
+    taken,
     rig.width,
     rig.height,
     preferred,
   );
+  taken.push(...plots);
+  const r = fieldRadius(rig.scale);
+  const adrift: Contact[] = [];
+  const fields = scrap.filter((f) => f.amountT > 0).sort((a, b) => (a.id < b.id ? -1 : 1));
+  for (const f of fields) {
+    const origin = rig.project(f.x, f.y);
+    const world = sky && fieldWorld(f, sky.bodies);
+    if (!sky || !world) {
+      adrift.push({ ...origin, r, kind: 'junk', id: f.id });
+      continue;
+    }
+    const ring = sky.rings.get(world.id) ?? [];
+    const hull = ring.length ? Math.max(...ring) : sky.berth;
+    const disc = { ...rig.project(world.x, world.y), r: sky.discs.get(world.id) ?? 0 };
+    const belt = { disc, ring: outerRing(disc.r, ring.length, hull), hull, plate: sky.plates.get(world.id) };
+    const arc = placeArc(f.id, r, belt, taken, sky.panels, rig, sky.scope, sky.kept.get(f.id));
+    sky.kept.set(f.id, arc.angle);
+    const beads = arcBeads(arc);
+    taken.push(...beads);
+    plots.push({ ...arcPoint(arc, 0), r, kind: 'junk', id: f.id, originX: origin.x, originY: origin.y, arc, beads });
+  }
+  // A drifting cloud stays out of the rings where craft circle a world.
+  if (adrift.length && sky)
+    for (const [id, ring] of sky.rings) {
+      const world = sky.bodies.find((b) => b.id === id);
+      if (!world || !ring.length) continue;
+      const hull = Math.max(...ring);
+      taken.push({ ...rig.project(world.x, world.y), r: outerRing(sky.discs.get(id) ?? 0, ring.length, hull) + hull });
+    }
+  return plots.concat(signalBerths(adrift, taken, rig.width, rig.height, preferred));
 }

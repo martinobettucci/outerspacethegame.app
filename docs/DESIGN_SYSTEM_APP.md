@@ -1912,3 +1912,14 @@ Every inhabited world shows a small dome where its people live (GAME_BOOK §10).
 - **Card.** `SettlementCard` uses the station card. It shows the residents and four keys, Population, Supplies, Government and Statistics, which open the existing windows. Escape closes it and returns the focus to the marker. A derelict dome shows one sentence and no order.
 - **Ruins.** `RuinSurface` is read only. It opens from `.ruin-key` on the chart panel and says that the layout is estimated.
 - **Without the picture.** `.surface-settlement` heads the parcels and opens the same card.
+
+## 14.100 — Debris fields (O1.67)
+
+- **Five families.** Broken hull frames, burst cargo containers, torn engine block, solar and antenna wreckage, crushed plating and slag. Each has one large centrepiece and three small pieces of its own. The field id picks the family, so every captain sees the same one. Colours are worn: ochre, oxide, blue-grey and bare metal, never a pure hue.
+- **On an orbit.** A field within 1 pc of a planet is an arc outside the ring of the ships. One place is always kept free on that ring. The arc avoids name plates, other bodies, the count of landed craft, the panels and the radar circle of the selected ship. It moves outward when there is no room and keeps its angle until something is in its way.
+- **In deep space.** The field is a drifting cloud. When it must step aside, a dotted leader ends on the exact recovery point. An arc has no leader: its world says where it is.
+- **Selection.** At rest an arc has two faint dashed edges. Selected, the edges are solid amber. A cloud uses the four amber brackets of the other contacts. Any part of an arc answers the pointer. The target radius is never under 22 px.
+- **Crowded view.** At the largest zoom a cloud can stand in front of a world. The pointer then takes whichever centre is nearer, in proportion to its size.
+- **The frame never scrolls.** `.galaxy-scene` uses `overflow: clip`. A mark beyond the edge cannot slide the bridge.
+- **Card.** Family and code, position, fragments, danger, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
+- **Out of range.** No field, no mark, no line in the index.

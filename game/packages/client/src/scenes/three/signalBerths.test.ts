@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 import { describe, expect, it } from 'vitest';
 import { hitSignal, signalBerths } from './signalBerths.js';
@@ -258,20 +259,34 @@ describe('signalBerths', () => {
 describe('hitSignal', () => {
   const at = (contact: Contact): Plot => ({ ...contact, originX: contact.x, originY: contact.y });
 
-  it('hits inside the circle only, with an 11 px minimum', () => {
-    const plots = [at(wreck('big', 100, 100, 20)), at(junk('small', 300, 100, 4))];
-    expect(hitSignal(plots, 119.9, 100)).toEqual({ id: 'big', kind: 'wreck' });
-    expect(hitSignal(plots, 120.1, 100)).toBeUndefined();
-    expect(hitSignal(plots, 311, 100)).toEqual({ id: 'small', kind: 'junk' });
-    expect(hitSignal(plots, 311.1, 100)).toBeUndefined();
+  it('hits inside the circle only, with a 22 px minimum for a finger', () => {
+    const plots = [at(wreck('big', 100, 100, 30)), at(junk('small', 300, 100, 4))];
+    expect(hitSignal(plots, 129.9, 100)).toEqual({ id: 'big', kind: 'wreck' });
+    expect(hitSignal(plots, 130.1, 100)).toBeUndefined();
+    expect(hitSignal(plots, 322, 100)).toEqual({ id: 'small', kind: 'junk' });
+    expect(hitSignal(plots, 322.1, 100)).toBeUndefined();
     expect(hitSignal(plots, NaN, 100)).toBeUndefined();
     expect(hitSignal([], 100, 100)).toBeUndefined();
+  });
+  it('answers over a world only when nearer its own middle', () => {
+    const plots = signalBerths([junk('front', 100, 100, 50)], [], 400, 400);
+    expect(hitSignal(plots, 110, 100, 0.9)).toEqual({ id: 'front', kind: 'junk' });
+    expect(hitSignal(plots, 110, 100, 0.1)).toBeUndefined();
+    expect(hitSignal(plots, 130, 100, 0)).toBeUndefined();
   });
 
   it('targets the drawn marker, not the origin of its leader', () => {
     const plots: Plot[] = [{ ...junk('moved', 200, 200), originX: 100, originY: 100 }];
     expect(hitSignal(plots, 100, 100)).toBeUndefined();
     expect(hitSignal(plots, 200, 200)).toEqual({ id: 'moved', kind: 'junk' });
+  });
+
+  it('accepts any point of a field along an orbit, and nothing in its hollow', () => {
+    const beads = [-60, 0, 60].map((x) => ({ x: 200 + x, y: 100 + Math.abs(x) / 4, r: 24 }));
+    const plots: Plot[] = [{ ...junk('ring', 200, 100, 52), originX: 200, originY: 300, beads }];
+    for (const { x, y } of beads) expect(hitSignal(plots, x, y)).toEqual({ id: 'ring', kind: 'junk' });
+    expect(hitSignal(plots, 200, 150)).toBeUndefined();
+    expect(hitSignal(plots, 200, 300)).toBeUndefined();
   });
 
   it('takes the nearest centre, then the wreck, then the lowest ID', () => {

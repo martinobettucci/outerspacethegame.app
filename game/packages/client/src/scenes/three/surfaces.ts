@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -379,7 +380,7 @@ export class SurfaceLibrary {
         : kind === 'service' ? 'service-panels'
         : kind === 'ceramic' ? 'plating'
         : kind === 'mineral' ? 'cliff-basalt' : 'brushed-metal';
-      if (isFinish(key) && !this.patterns.has(key)) {
+      if ((isFinish(key) || obj.userData.sampled) && !this.patterns.has(key)) {
         // Acquire once per view and revisit only live objects on completion.
         // Never capture an outgoing model in the asynchronous callback.
         this.patterns.add(key);

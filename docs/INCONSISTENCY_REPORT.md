@@ -97,3 +97,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : la commande de remise reste offerte sur un monde sans spatioport. Depuis O2.37, le vaisseau n’en ressort que vers un quai. Un nouveau joueur peut donc remiser son seul cargo, puis ne plus pouvoir s’en servir avant son premier spatioport. Rien ne le prévient avant l’ordre.
 - Mesure : `stationTabs.play.ts` sur un compte neuf, bouton Retrieve sans effet après Warehouse.
+
+### L’image d’un champ de débris dans la vérification de la route
+
+- Status: open
+- Constat : la carte montre cinq familles de débris depuis O1.67. La vérification de la route garde un dessin plat, le même pour toutes.
+- Mesure : choisir un champ comme destination, puis lire l’image de la cible. `components/Rendezvous.ts` ne transmet pas la famille.
