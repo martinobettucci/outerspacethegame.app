@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DESIGN_SYSTEM_APP.md §14.102 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
@@ -165,6 +166,7 @@ import { BearingControls } from '../components/BearingControls';
 import { X, Crosshair, Home, Scan } from 'lucide-react';
 import { hasRuins } from './settlement';
 import { settlementLabels } from '../i18n/settlementLabels';
+import { ScanStamp } from '../components/ScanStamp';
 import '../styles/scenes.css';
 
 const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({default:m.FlightDesk})));
@@ -2984,6 +2986,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               </span>
               <HelpMark topic="levels" />
               </div>
+              {/* A deep scan dates what live sight does not reach (O2.42). */}
+              {intel.data.scan && (intel.data.scan.from ?? 0) <= 2 && (
+                <ScanStamp scan={intel.data.scan} lang={lang} />
+              )}
               {intel.data.tier >= 2 ? (
                 <div style={{ color: 'var(--text-secondary)', display: 'grid', gap: 2 }}>
                   <strong style={{ color: 'var(--text-primary)' }}>
@@ -3023,6 +3029,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   <Lock size={11} aria-hidden /> {t.galaxy.intelLockedL2}
                 </span>
               )}
+              {intel.data.scan?.from === 3 && <ScanStamp scan={intel.data.scan} lang={lang} />}
               {intel.data.tier >= 3 ? (
                 <div style={{ color: 'var(--text-secondary)', display: 'grid', gap: 2 }}>
                   <strong style={{ color: 'var(--text-primary)' }}>

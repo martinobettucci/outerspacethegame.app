@@ -33,21 +33,20 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 1. O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
 2. O1.66, every window still in the former interface moves to the bridge look: owner feedback, inventory done, 10 batches left, the planet inspector first.
 3. O2.39, mixed populations on each world, on the table served by O2.38. Owner decision, specified, not started.
-4. O2.42, a dated deep scan, an owner decision that the game applies only in part: found by O6.47, not started.
-5. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
-6. O6.49, a second planet inside its window: found by O6.47, not started.
-7. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
-8. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
-9. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
-10. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
-11. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
-12. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
-13. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
-14. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
-15. O1.74, French figures with a point: found while proving O1.52, not started.
-16. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
-17. O2.50, the probe cradle and the transponder, after O2.46: described, not started.
-18. Full campaign on the synchronised tree, then statuses and report.
+4. O2.40 and O1.68, characters whose statistics and face are their own: found by O6.47, not started.
+5. O6.49, a second planet inside its window: found by O6.47, not started.
+6. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
+7. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
+8. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
+9. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
+10. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
+11. O6.54, the production clock at six real hours per game day and the first recruitment after 45 game days, and O5.22, a medium world without a governor at 75 %, O5.23, service buildings that follow their staff, and O2.49, a secret threshold for each star: owner decisions, not started.
+12. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
+13. O1.73, the world keys follow a conquest from every station: found while proving O4.20, not started.
+14. O1.74, French figures with a point: found while proving O1.52, not started.
+15. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
+16. O2.50, the probe cradle and the transponder, after O2.46: described, not started.
+17. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -296,7 +295,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O2.41 · Discover an accessory before making it. GEAR_CATALOG §4, GAME_BOOK §18. Owner decision, 2026-12-25: each world draws the accessories it can learn, a study unlocks one, the host building still makes it, a bought item mounts anywhere without study. The colonizer, the metamorphic hull and the harvest rig are never masked. Parts already made stay valid. Existing worlds draw at the migration and keep what they already make. Write the draw and the cost of a study first, measure that every accessory exists somewhere in a galaxy of 100 players. Migration, tests, Codex, played proof.
 
 <a id="O2-42"></a>
-- [ ] O2.42 · A deep scan is a dated picture. GEAR_CATALOG §3, DESIGN_GUIDE §9.2. Accepted by the owner on 2026-07-22 as a picture that ages and never reaches the fourth step. Measured: `server/src/services/conversions.ts:206-213` stores the step only and `world.ts:348-368` applies it to live data, so an old scan keeps showing the present state. Store what was visible at that time, show its date and age, never later changes. Live sight wins when it exists. Scans already made keep their date and are filled at the next pulse. Migration, direct request test, both languages, played proof.
+- [~] O2.42 · A deep scan is a dated picture. GEAR_CATALOG §3, DESIGN_GUIDE §9.2. Accepted by the owner on 2026-07-22 as a picture that ages and never reaches the fourth step. Measured: `server/src/services/conversions.ts:206-213` stores the step only and `world.ts:348-368` applies it to live data, so an old scan keeps showing the present state. Store what was visible at that time, show its date and age, never later changes. Live sight wins when it exists. Scans already made keep their date and are filled at the next pulse. Migration, direct request test, both languages, played proof. Code and targeted proofs done: migration 114 `player_body_intel.picture`; the pulse keeps the step 3 reading with its instant; `GET /bodies/:id/intel` returns live sight first and fills only the steps it does not reach from that picture, marked `scan.takenAt` / `scan.from`; a scan made before the migration keeps its date and has no picture until the next pulse; port notices read live sight only. Chart note and Player Codex in both languages. Proved by `scanPicture.test.ts` (shared, and database at TIME_SCALE 1 and 3600), `ScanStamp.test.tsx`, `scan.spec.ts` and the played proof `scan.play.ts` at three sizes in both languages. No full suite or full browser campaign; remaining before `[x]`: full campaign and deployment.
 
 <a id="O2-43"></a>
 - [~] O2.43 · A Crusader leaves with its whole orbit. GAME_BOOK §14, FLIGHT §14. Owner decision, 2026-07-21: everything hovering with the Crusader moves with it. Today only the hulls ordered into escort follow. Decided: every own hull hovering at the Crusader joins its escort by default and a visible control keeps one behind. The departure review names those who follow and those who stay, with the fuel of each. Unit test, database test, played proof. Delivered: the server settles the company under the departure locks (`orbitCompany.ts`), `GET /ships/:id/company` lists it, both departure reviews name who follows and who stays with the fuel of each, and Keep behind holds one hull for one departure. Proved by `orbitCompany.test.ts` (database, TIME_SCALE 1 and 3600), `company.test.ts`, `OrbitCompany.test.tsx` and the played proof `company.play.ts`. No migration. Remaining before `[x]`: full campaign. An expedition that has not taken its founding supplies (O2.37) stays, with the reason, unless ordered into escort.

@@ -265,6 +265,9 @@ exercise 1152 × 720 with reduced motion.
 | orbital standing | orbital.play.ts, programme.play.ts, marketplace.play.ts, circuit.play.ts |
 | carrier | wing.play.ts, patrol.play.ts |
 | carrier, separate new career | longwatch.play.ts |
+| sounding | scan.play.ts |
+
+`prepareCareer.ts sounding` prints two world names. Pass them as `ATG_PROOF_SOUNDED` and `ATG_PROOF_OLDER`, on a fresh database at TIME_SCALE=3600.
 
 The first route signs a two-way shuttle, establishes two markets in Rysh
 and settles a circuit through a gate. The wing shares fuel and escorts

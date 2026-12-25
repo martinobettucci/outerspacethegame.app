@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/SCHEMA.md §114 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Telescope intel”; docs/GAME_BOOK.md §4/§20; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * Intel planétaire par paliers (GB §20 « depending on telescope level »,
@@ -100,7 +101,17 @@ export interface PlanetIntelFull {
   techDna: { available: string[]; maxLevel: Record<string, number> };
 }
 
+/** What a deep scan adds to a reading: a picture, never a live view. */
+export interface ScanStamp {
+  /** When the pulse ended: the instant the picture shows. */
+  takenAt: string;
+  /** Lowest step read from the picture; null when the scan kept none. */
+  from: IntelTier | null;
+}
+
 export interface PlanetIntel {
+  /** Present on a reading that owes something to a deep scan. */
+  scan?: ScanStamp;
   tier: IntelTier;
   id: string;
   bodyType: string;
@@ -175,4 +186,26 @@ export function projectPlanetIntel(tier: IntelTier, full: PlanetIntelFull): Plan
     out.techDna = full.techDna;
   }
   return out;
+}
+
+/**
+ * Live sight wins, field by field; a deep scan picture fills only the steps
+ * that live sight does not reach, and says from when. `live` is null for a
+ * world out of every sight. A scan made before pictures were kept has none:
+ * the reading stays live and says when the scan ran.
+ */
+export function withScanPicture(
+  live: PlanetIntel | null,
+  scan: { tier: IntelTier; takenAt: string; picture: PlanetIntel | null } | null,
+): PlanetIntel | null {
+  if (!scan || (live && live.tier >= scan.tier)) return live;
+  const { picture, takenAt } = scan;
+  if (!picture) return live && { ...live, scan: { takenAt, from: null } };
+  if (!live) return { ...picture, scan: { takenAt, from: INTEL_TIER_SILHOUETTE } };
+  return {
+    ...picture,
+    ...live,
+    tier: picture.tier,
+    scan: { takenAt, from: (live.tier + 1) as IntelTier },
+  };
 }

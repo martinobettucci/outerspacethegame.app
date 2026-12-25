@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -20,10 +21,9 @@ import {
   intelTierFromSources,
   starFieldRadiusPc,
   surveyIntelCap,
-  normalizeDemographicCounters,
   BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, SIGNAL_MIRROR_SCAN_PC, SPATIAL_GRID_CELL_PC as width,
-  planetTechAvailability,
   projectPlanetIntel,
+  withScanPicture,
   starIsFlaring,
   INTEL_TIER_STRATEGIC,
   type FactionBanner,
@@ -35,7 +35,7 @@ import {
 import { evalStarFuel, workingRigs } from './harvest.js';
 import type pg from 'pg';
 import { config } from '../config.js';
-import { evalLazy, whenReaches } from '../sim/lazy.js';
+import { readPlanetFull, readScan } from './planetReading.js';
 import { CommandError, governingArchetypes } from './planets.js';
 import { asBanner } from './diplomacyCore.js';
 
@@ -251,7 +251,7 @@ export async function bodyIntel(
   playerId: string,
   bodyId: string,
   nowMs: number,
-  options: { ownSourcesOnly?: boolean } = {},
+  options: { ownSourcesOnly?: boolean; liveOnly?: boolean } = {},
 ): Promise<PlanetIntel> {
   // A transfer can occur between the rights check and the last query for
   // defenses. Always project from a single revision, including reads from
@@ -343,132 +343,32 @@ export async function bodyIntel(
   if (presenceRows.length > 0) visible = true;
   if (body.owner_id === playerId) visible = true;
 
-  // W9e deep_scan_pulse : un instantané PERSISTÉ fixe un PLANCHER de
-  // palier (v1 : la connaissance acquise ne se périme pas — annoncé).
-  const { rows: snapshotRows } = await pool.query(
-    `SELECT GREATEST(
-       COALESCE((SELECT tier FROM player_body_intel WHERE player_id=$1 AND body_id=$2),0),
-       CASE WHEN NOT $3::boolean AND EXISTS (SELECT 1 FROM active_planet_shares
-         WHERE guest_id=$1 AND body_id=$2 AND kind='planet') THEN $4::int ELSE 0 END
-     ) AS tier`,
-    [playerId, bodyId, !!options.ownSourcesOnly, INTEL_TIER_STRATEGIC],
+  // A full planet share opens the strategic step while it lasts.
+  const { rows: shareRows } = await pool.query(
+    `SELECT 1 FROM active_planet_shares
+     WHERE NOT $3::boolean AND guest_id=$1 AND body_id=$2 AND kind='planet' LIMIT 1`,
+    [playerId, bodyId, !!options.ownSourcesOnly],
   );
-  const snapshotFloor = Number(snapshotRows[0]?.tier ?? 0);
+  const shareFloor = shareRows.length > 0 ? INTEL_TIER_STRATEGIC : 0;
   const tier =
     body.owner_id === playerId
       ? 4
       : Math.max(
-          snapshotFloor,
+          shareFloor,
           (() => {
             const base = intelTierFromSources(sources, { visible, probeOnSite });
             return surveyCap > base ? Math.min(surveyCap, base + 1) : base;
           })(),
         );
-  if (tier === 0) throw notFound;
 
-  // Données brutes — chargées quel que soit le palier, la PROJECTION
-  // (liste blanche partagée) décide seule de ce qui sort.
-  const { rows: buildingRows } = await pool.query(
-    `SELECT key, level, status, tile_index, config FROM buildings
-     WHERE body_id = $1 ORDER BY created_at, id`,
-    [bodyId],
-  );
-  const spaceports = buildingRows.filter(
-    (b) => b.key === 'spaceport' && b.status === 'active',
-  );
-  const spaceportOpen =
-    spaceports.length === 0
-      ? null
-      : spaceports.some((b) => b.config?.landing === 'everyone');
-  const marketPairs = buildingRows
-    .filter((b) => b.key === 'market' && b.status === 'active')
-    .flatMap((b) =>
-      ((b.config?.slots ?? []) as { give?: string; get?: string }[])
-        .filter((s) => s?.give && s?.get)
-        .map((s) => ({ give: String(s.give), get: String(s.get) })),
-    );
-  const innateOffers = (
-    (body.config?.innateOffers ?? []) as {
-      sell?: string;
-      want?: string;
-      price?: number;
-    }[]
-  )
-    .filter((o) => o?.sell && o?.want)
-    .map((o) => ({
-      sell: String(o.sell),
-      want: String(o.want),
-      price: Number(o.price),
-    }));
-
-  const { rows: depositRows } = await pool.query(
-    `SELECT resource, initial_t, amount_t, rate_t_per_day, as_of
-     FROM deposits WHERE body_id = $1 ORDER BY resource`,
-    [bodyId],
-  );
-  const deposits = depositRows.map((d) => {
-    const remaining = evalLazy(
-      {
-        amount: Number(d.amount_t),
-        ratePerDay: Number(d.rate_t_per_day),
-        asOfMs: new Date(d.as_of).getTime(),
-      },
-      nowMs,
-      config.TIME_SCALE,
-      { min: 0 },
-    );
-    const dryMs =
-      Number(d.rate_t_per_day) < -1e-9
-        ? whenReaches(
-            { amount: remaining, ratePerDay: Number(d.rate_t_per_day), asOfMs: nowMs },
-            0,
-            config.TIME_SCALE,
-          )
-        : null;
-    return {
-      resource: d.resource,
-      remainingT: Math.floor(remaining * 100) / 100,
-      initialT: Number(d.initial_t),
-      dryAt: dryMs ? new Date(dryMs).toISOString() : null,
-    };
-  });
-  const availability = planetTechAvailability(body.seed);
-  const defenseCount = tier >= INTEL_TIER_STRATEGIC
-    ? (await pool.query(
-        `SELECT count(*)::int AS n FROM ground_units WHERE body_id=$1 AND status='installed' AND powered`,
-        [bodyId],
-      )).rows[0]?.n ?? 0
-    : 0;
-
-  return projectPlanetIntel(tier as IntelTier, {
-    id: body.id,
-    bodyType: body.body_type,
-    name: body.name,
-    x: Number(body.x),
-    y: Number(body.y),
-    size: body.size,
-    climate: body.climate,
-    ownerId: body.owner_id,
-    ownerName: body.owner_name,
-    isStarter: !!body.is_starter,
-    tiles: Number(body.tiles ?? 0),
-    tilesUsed: buildingRows.filter((b) => b.tile_index !== null).length,
-    population: Number(body.population ?? 0),
-    spaceportOpen,
-    defenseCount,
-    marketPairs,
-    innateOffers,
-    buildings: buildingRows.map((b) => ({
-      key: b.key,
-      level: Number(b.level),
-      status: b.status,
-    })),
-    demographicHistory: normalizeDemographicCounters(body.demo_counters),
-    quality: body.quality,
-    deposits,
-    techDna: {
-      available: [...availability.available].sort(),
-      maxLevel: Object.fromEntries(availability.maxLevel),
-    },
-  });
+  const live = tier === 0
+    ? null
+    : projectPlanetIntel(tier as IntelTier, await readPlanetFull(pool, body, nowMs, tier as IntelTier));
+  // W9e deep_scan_pulse: a dated picture of what the pulse saw. It never
+  // raises live sight, and a sale or a port notice never reads it (O2.42).
+  const out = options.ownSourcesOnly || options.liveOnly || tier >= INTEL_TIER_STRATEGIC
+    ? live
+    : withScanPicture(live, await readScan(pool, playerId, bodyId));
+  if (!out) throw notFound;
+  return out;
 }

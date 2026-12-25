@@ -9983,3 +9983,20 @@ Points tranchés :
 **Vérifications.** Mission : BALANCE_LOG, tour 35, et neuf parcours joués, trois peuples aux trois tailles, dans les deux langues.
 
 **Intégration.** Le contrôle des réserves lit maintenant l’équipage dans la base. L’escorte laissée au départ d’un Crusader (O2.43), livrée entre-temps, l’appelait encore à l’ancienne : corrigée, sinon ce contrôle n’aurait plus bloqué une escorte sans provisions. L’examen d’une escorte passe aussi l’heure du calcul au contrôle de l’équipage. Après cette fusion : types et build réussis, essais unitaires 2 356, 3 423 et 9 765 réussis, douze fichiers d’intégration, 123 essais sur 123, aux deux horloges, cinq essais de navigateur sur cinq. Les parcours joués n’ont pas été rejoués sur l’arbre fusionné, et le retour arrière des deux fonctions d’abordage n’a pas été essayé.
+
+### 2026-12-25 · O2.42 · Le scan profond est une image datée
+
+Constat : l'impulsion n'écrivait qu'un palier ; la lecture l'appliquait aux données vivantes, un vieux scan montrait donc le présent.
+
+Points tranchés :
+- **Ce qui est gardé.** La projection de palier 3 faite à la fin de l'impulsion (la même liste blanche que la vue vivante, donc jamais de tonnage, de qualité ni d'ADN technique), avec son instant. Une nouvelle impulsion sur le même monde remplace l'image et la date.
+- **La vue vivante gagne, champ par champ.** Ce que la vue présente couvre vient du présent ; seul le détail qu'elle n'atteint pas vient de l'image, et il est daté. Faire gagner toute vue vivante sur toute l'image aurait caché le scan dès que le monde est dans le ciel de base ; faire gagner l'image aurait montré du périmé à côté d'un télescope.
+- **Les scans déjà faits** gardent leur date et n'ont pas d'image : « remplis à la prochaine impulsion » est lu comme la prochaine impulsion du sondeur. Les remplir au redémarrage aurait daté d'hier un état d'aujourd'hui, ce que « jamais un changement ultérieur » interdit. Jusque-là l'écran dit la date et qu'aucune image n'a été gardée.
+- **Rien de vivant derrière un scan.** La fiche de port (politique d'accostage, places libres) se décide sur la vue présente seule.
+- **Monde hors de vue.** La requête directe rend l'image datée, identité comprise. La carte ne montre toujours que la vue présente : ajouter des mondes hors de vue n'est pas demandé.
+
+**Vérifications.** Tests partagés, client et d’intégration (TIME_SCALE 1 et
+3600), essai technique de navigateur, parcours joué à 1440×900, 1152×720 et sur
+téléphone, en anglais et en français. Campagne complète non jouée.
+
+**Intégration.** Le chapitre Découverte (O1.53), livré entre-temps, disait qu’un relevé d’équipement garde son niveau. La règle de l’image datée y remplace cette phrase, au lieu d’aller dans Vol. Après cette fusion : types, build et options réussis, essais unitaires 2 362, 3 423 et 9 768 réussis, sept fichiers d’intégration, 53 essais sur 53, aux deux horloges, `scan.spec.ts` et `codex-chapters.spec.ts` réussis. Le parcours joué n’a pas été rejoué sur l’arbre fusionné.

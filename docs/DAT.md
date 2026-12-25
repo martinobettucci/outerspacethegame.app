@@ -1965,3 +1965,13 @@ The first pilot is drawn before the reserves of the hauler are written, from the
 Cargo carried in the hold is separate. Cells bought in orbit stay there. They reach the reserve by the Provision order, by a transfer from hold to reserve, or by a paid delivery.
 
 Known limit: a Forged carried by a carrier without cells counts as awake in combat while it stays attached.
+
+## 14.85 — The deep scan picture (O2.42)
+
+A deep scan is stored, not recomputed. When the pulse ends, `keepScan` (`server/src/services/planetReading.ts`) reads the body with the same reader as live sight (`readPlanetFull`), passes it through the shared whitelist at step 3 and writes the result and its instant in `player_body_intel`. Nothing later changes it.
+
+`bodyIntel` computes live sight from instruments, presence, ownership and planet shares. The stored row no longer raises that step. When live sight stops below the scanned step, the shared `withScanPicture` overlays the live projection on the picture: live fields win, the picture supplies the fields of the higher steps, and the reading carries `scan: { takenAt, from }`, `from` being the lowest step read from the picture (1 when the world is out of every sight, null for a row without a picture). Without live sight and without a picture the answer stays 404.
+
+Two callers never read the picture: the port notice (`portBrief`, option `liveOnly`), so that an old scan discloses nothing about a dock today, and a report offered for sale (`ownSourcesOnly`), which already needs step 4. The chart still lists only what is seen now; the direct request answers for a scanned world out of sight.
+
+Limit: the picture is taken when the server processes the end of the pulse. After a worker outage its date is that later instant, which matches the data it holds.

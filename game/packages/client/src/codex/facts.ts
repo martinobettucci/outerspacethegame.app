@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -119,8 +120,15 @@ function primerCharge() {
   return { ...charge!, enhancedDurationMult: charge!.boostDurationMult * ENHANCED_RATE_MULT };
 }
 
+/** How long a sounding pulse runs and how far its picture goes (O2.42). */
+function deepScan() {
+  const pulse = CONVERSIONS.deep_scan_pulse as BatchDef;
+  return { hours: pulse.processHours, step: pulse.scanSnapshotTier! };
+}
+
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
+  deepScan: deepScan(),
   retoolHours: RETOOL_HOURS,
   instantRetoolHours: INSTANT_RETOOL_WINDOW_HOURS,
   daySeconds: GAME_DAY_SECONDS,

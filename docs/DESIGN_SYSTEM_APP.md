@@ -1976,3 +1976,7 @@ The instrument above the rows shows three tubes. A larger crew shows the three l
 The figure of days on the instrument follows the language of the panel, as the names of the tubes do. In flight on a phone, the panel keeps two rows of the list in view and scrolls to the others.
 
 Reference captures: `crewPeoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. States of standby and emergency: `crew-peoples.spec.ts`.
+
+## 14.102 — The date of a deep scan (O2.42)
+
+On the chart's survey sheet, a note with the `Clock` icon and an accent left rule sits immediately above the first part that comes from a deep scan picture, after the step badge. It gives, in this order: the date and time in UTC, the age in game time and real time, and one sentence saying what the date covers: from here on, the whole reading, or an older scan that kept no picture and what to do about it. It is `role="note"`, never a toast or a tooltip, and its meaning does not rest on colour. The parts above the note are live.

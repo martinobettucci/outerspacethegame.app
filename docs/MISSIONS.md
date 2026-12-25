@@ -20,7 +20,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, migration 114 ; O3.7 et O2.43 intégrées) | livré 26/12 00:40, à intégrer par la session du jeu : `PATCH-3-O2-42.diff` seulement |
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | livré le 26/12 00:12, contrôlé par `oc-peoples-check` avant usage ; `.tmp/claude/oc-peoples-map-u/RESULT.md` |
 | OpenCode, DeepSeek | `.tmp/claude/oc-peoples-check-u/MISSION.md` | `oc-peoples-check` (contrôle du relevé pour O2.39, lecture seule) | en cours, relancée 26/12 00:45, une heure au plus ; le lanceur reprend seul après un refus de la limite gratuite |
@@ -30,6 +29,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/specialities-u/MISSION.md` | `specialities` (O2.40 ; DAT §14.97, migration 119) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus ; Sonnet car il faut une base et un navigateur, fermés aux modèles gratuits |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -68,6 +70,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `battlefields` (O4.22) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, fusionnée avec le dôme à l’intégration |
 | 26/12 | `codex-chapters` (O1.53) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, une phrase d’O2.45 reportée à l’intégration |
 | 26/12 | `crew-peoples` (O2.38) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, un appel d’O2.43 corrigé à l’intégration |
+| 26/12 | `owner-rules` (O3.7, O2.43, O2.42) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, la règle du scan placée dans le chapitre Découverte à l’intégration |
 
 ## Preuves du coordinateur
 

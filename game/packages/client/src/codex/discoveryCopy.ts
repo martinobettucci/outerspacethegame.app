@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
 /** Words of the discovery chapter. Every number arrives from the shared rules. */
 export const discoveryCopy = {
   en: {
@@ -19,7 +20,9 @@ export const discoveryCopy = {
       `A scientific voice on the telescope’s own world adds ${bonus} level, once: a Scientist governor, or your ship landed there if your politics are Scientific. See the Governance chapter.`,
     gear: 'Some ship equipment raises what a craft reads where it stands, or records a reading.',
     agingTitle: 'How knowledge ages',
-    aging: 'The card shows the world as it is now, at the level you reach now. An earlier look is not kept: move the probe away or lose the telescope’s cover, and the deeper lines lock again. A reading recorded by equipment keeps its level.',
+    aging: 'The card shows the world as it is now, at the level you reach now. An earlier look is not kept: move the probe away or lose the telescope’s cover, and the deeper lines lock again.',
+    scanPicture: (lasts: string, step: number) =>
+      `A dated note on a survey sheet means that part comes from a deep scan. It shows the world as it was when the pulse ended, with its date and age, and never a later change. What your instruments see now always comes first. A pulse takes ${lasts} and reaches intel step ${step} at most. A new pulse on the same world replaces the picture. An older scan without a picture says so.`,
     copies: 'A scan report is different: it keeps the day it was taken and never changes. A lent view stays current and ends when it is withdrawn. Both travel through Comms, under Charts. See the Comms & diplomacy chapter for their terms and price.',
     radarTitle: 'Ship radar',
     radar: (ship: number, probe: number) =>
@@ -56,7 +59,9 @@ export const discoveryCopy = {
       `Une voix scientifique sur le monde du télescope ajoute ${bonus} niveau, une seule fois : un gouverneur Scientifique, ou votre vaisseau posé là si votre politique est Scientifique. Voir le chapitre Salle du conseil.`,
     gear: 'Certains équipements de vaisseau élèvent ce qu’un appareil lit sur place, ou enregistrent un relevé.',
     agingTitle: 'L’âge du savoir',
-    aging: 'La fiche montre le monde tel qu’il est, au niveau que vous atteignez maintenant. Un regard passé n’est pas conservé : éloignez la sonde ou perdez la couverture du télescope, et les lignes profondes se verrouillent de nouveau. Un relevé enregistré par un équipement garde son niveau.',
+    aging: 'La fiche montre le monde tel qu’il est, au niveau que vous atteignez maintenant. Un regard passé n’est pas conservé : éloignez la sonde ou perdez la couverture du télescope, et les lignes profondes se verrouillent de nouveau.',
+    scanPicture: (lasts: string, step: number) =>
+      `Une note datée sur une fiche de relevé indique que cette partie vient d’un scan profond. Elle montre le monde tel qu’il était à la fin de l’impulsion, avec sa date et son ancienneté, et jamais un changement ultérieur. Ce que vos instruments voient maintenant passe toujours en premier. Une impulsion dure ${lasts} et atteint au plus le palier de renseignement ${step}. Une nouvelle impulsion sur le même monde remplace l’image. Un scan ancien sans image le signale.`,
     copies: 'Un rapport de sondage est différent : il garde le jour de sa prise et ne change plus. Une vue prêtée reste à jour et cesse quand elle est retirée. Les deux passent par Communications, onglet Cartes. Voyez le chapitre Salon des ambassades pour leurs conditions et leur prix.',
     radarTitle: 'Radar de bord',
     radar: (ship: number, probe: number) =>

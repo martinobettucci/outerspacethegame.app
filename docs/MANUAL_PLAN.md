@@ -818,3 +818,7 @@ Neither chapter names a planet type, a crystal, a faction or a place. A rule wri
 ## 10.90 — What each people needs
 
 In the flight chapter, after the watch of the fleet, both languages. Say that each people lives on its own reserves, and list them for one person and one day, read from `PEOPLE_NEEDS`. Give the emergency diet of the Vess. Explain standby: what stops, what goes on, how to wake a Forged. Say that the cells of the crew are apart from the tank and the hold. Give the allowance of the first pilot from `STARTER_ALLOWANCE_DAYS`. Do not say where cultured meals, cells or silicon come from: the reader learns it from the screens that show them.
+
+## 10.85 — Dated scans (O2.42)
+
+Codex, chapter Discovery & telescopes, under How knowledge ages: what a dated note on a survey sheet means, that live sight comes first, how long a pulse runs and the highest step it reaches (both read from `CONVERSIONS.deep_scan_pulse`), that a new pulse replaces the picture and that an older scan says it kept none. It names no accessory, no slot and no way to obtain one.

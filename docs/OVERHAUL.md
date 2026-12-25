@@ -525,8 +525,8 @@ closer to a probe ten parsecs off the intended target. Exercise
 the rule on a reproducible pair within the scan radius. Put the
 scanner close enough for a strict distance order and check that
 the ship's persisted target agrees. Move the ship before the
-conversion event. Verify persistence of the tier on the original
-body, no incidental grant to the other, and the same floor back
+conversion event. Verify the dated picture of the original
+body, no incidental grant to the other, and the same picture
 outside local range. Include the matched setup in both development
 clock checks and rerun full integration.
 

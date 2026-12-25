@@ -67,7 +67,7 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 | cell_decompressor | accessory | fuelcell_plant | 1 fuel_cell → 24 h / 16 h → +50 fuel moteur (au réservoir) | ✔ |
 | cryo_stasis_pod | accessory | lab | stase 7 j — survie ET vieillissement GELÉS, coque immobile ; réveil à la demande en 10 min ; L2 (enhanced) : AUTOPILOTE — durée choisie (≤ 100 j), voyage en stase, irréveillable | ✔ |
 | jump_primer | engine | shipyard | charge LIBRE (1 h–10 j, gratuite, à l'arrêt) → boost vitesse ×1,5 pendant 3 × la charge (enhanced : ×4,5) | ✔ |
-| deep_scan_pulse | obs | research_center | 12 h → instantané d'intel L3 PERSISTÉ du corps sous scan le plus proche (plancher, figé à l'activation ; en jeu seul le palier est figé, les données restent vivantes : BACKLOG O2.42) | ✔ |
+| deep_scan_pulse | obs | research_center | 12 h → IMAGE DATÉE du corps sous scan le plus proche (cible figée à l'activation) : la lecture de palier 3 à la fin de l'impulsion, avec son instant. La vue vivante l'emporte champ par champ, l'image ne complète que les paliers qu'elle n'atteint pas, jamais le 4ᵉ. Une nouvelle impulsion remplace l'image | ✔ |
 | hull_patch_kit | accessory | workshop | 1 T steel_l → 12 h → +25 % des HP MAX (borné au plein) | ✔ |
 | kedge_winch | accessory | spaceport | 1 j → 5 pc SANS carburant vers une cible ; MODE BOOST (< 1 u restant) : tout brûlé, 10 pc | ✔ |
 | electrolysis_vat | accessory | workshop | 20 eau → 22 O2 + 22 H, 12 h (rendement +10 %) | ✔ |

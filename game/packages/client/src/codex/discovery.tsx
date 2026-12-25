@@ -1,15 +1,19 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 | docs/MANUAL_PLAN.md §10.85 */
 import { Telescope } from 'lucide-react';
 import type { CodexSection } from './sections.tsx';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
+import { durationPair, useTimeBasis } from '../hooks/durations';
 import { discoveryCopy } from './discoveryCopy.ts';
 
 export function DiscoveryBody() {
   const { c, lang, count } = useBook();
   const text = discoveryCopy[lang];
   const f = CODEX_FACTS.sight;
+  const basis = useTimeBasis();
+  const pulse = CODEX_FACTS.deepScan;
   const rows: [string, number][] = [
     [text.exact.colony, f.colony],
     ...f.telescopes.map(({ level, range }): [string, number] => [text.exact.telescope(level), range]),
@@ -36,6 +40,7 @@ export function DiscoveryBody() {
       <p>{text.gear}</p>
       <h4>{text.agingTitle}</h4>
       <p>{text.aging}</p>
+      <p>{text.scanPicture(durationPair(pulse.hours * 3_600_000, basis, lang), pulse.step)}</p>
       <p>{text.copies}</p>
       <h4>{text.radarTitle}</h4>
       <p>{text.radar(f.ship, f.probe)}</p>

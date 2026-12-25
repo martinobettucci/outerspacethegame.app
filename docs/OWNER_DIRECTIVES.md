@@ -130,7 +130,7 @@ with the owner.
 - **Three classes.** Passive, continuous (works anywhere, by steps of 5 %, burns fuel) and batch (ship stopped, fixed time, no fuel, better yield). Many come in pairs. Specified: GEAR_CATALOG §§1–3. In the game.
 - **The catalogue is accepted.** Nineteen passive, the continuous and the batch accessories, including electrolyser, vivarium, cell cracker, cryogenic sleep with automatic flight, jump primer, hull patch and kedge winch. Specified: GEAR_CATALOG §§1–3, balanced in BALANCE_LOG round 11. In the game. Four others are set aside: BACKLOG O2.45.
 - **Final table.** A table of the gear is promised to the owner after the balance round. Not found: BACKLOG O2.44.
-- **Deep scan.** Twelve hours give a picture of one body that ages and never reaches the fourth step. Specified: GEAR_CATALOG §3. In the game the picture does not age: BACKLOG O2.42.
+- **Deep scan.** Twelve hours give a picture of one body that ages and never reaches the fourth step. Specified: GEAR_CATALOG §3. Served: BACKLOG O2.42 (DAT §14.85).
 - **Repairs.** A docked hull is repaired with light or heavy steel. The Crusader repairs itself with its own accessory. Specified: DESIGN_GUIDE §8.7. In the game.
 
 ## 2026-07-23 to 2026-07-25

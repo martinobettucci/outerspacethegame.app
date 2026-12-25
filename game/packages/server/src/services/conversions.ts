@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { notices } from '../messages/catalogue.js';
 import { holdLoad } from './hold.js';
+import { keepScan } from './planetReading.js';
 import { requireLiveCrew,refreshOrbit } from './lifeSupport.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { assertShipFree, assertOffSiege } from './combatRules.js';
@@ -201,16 +203,9 @@ export async function settleConversion(
         ]);
       }
     }
-    // W9e deep_scan_pulse : instantané d'intel PERSISTÉ (plancher).
+    // W9e deep_scan_pulse : une image datée de ce que la vue verrait (O2.42).
     if (def.scanSnapshotTier && state.targetBodyId) {
-      await client.query(
-        `INSERT INTO player_body_intel (player_id, body_id, tier)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (player_id, body_id)
-         DO UPDATE SET tier = GREATEST(player_body_intel.tier, EXCLUDED.tier),
-                       granted_at = now()`,
-        [ship.owner_id, state.targetBodyId, def.scanSnapshotTier],
-      );
+      await keepScan(client, ship.owner_id, state.targetBodyId, def.scanSnapshotTier, nowMs);
     }
     delete conversions[itemKey];
     ship.conversions = conversions;

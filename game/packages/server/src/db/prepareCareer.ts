@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
+/** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md §O3.6 | docs/DIPLOMACY.md §1/§3 | docs/COMBAT.md §1 | docs/EXCHANGE.md §7 */
 /** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/OVERHAUL.md §O6.1 */
@@ -68,6 +69,7 @@ if (
     'saturated',
     'sanctuary',
     'conquest',
+    'sounding',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||

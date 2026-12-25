@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Un scan profond est une image datée (O2.42).** Le relevé d’un monde sondé montre ce que l’impulsion a vu, avec sa date et son ancienneté, et plus jamais l’état présent. Ce que vos instruments voient maintenant passe d’abord ; l’image ne complète que le reste, et n’atteint jamais le quatrième palier. Les scans faits avant ce changement gardent leur date et se remplissent à la prochaine impulsion. La fiche de port ne se lit plus sur un ancien scan. Migration 114.
 - **Chaque peuple vit de ses propres provisions à bord (O2.38).** Un Humain consomme des vivres, de l’eau et de l’oxygène. Un Forgé consomme l’eau de son circuit et des piles à combustible, gardées dans une réserve à part. Un Vess consomme des repas de culture, de l’eau et de l’oxygène, ou à défaut des vivres ordinaires avec du silicium. Une personne consomme maintenant autant à bord que sur un monde : 1 kg de vivres et 1 kg d’eau par jour.
 - Un Forgé sans piles ou sans eau passe en veille. Il ne meurt pas, ne donne plus de bonus et se réveille dès qu’il est ravitaillé. Un vol en cours continue. Un départ est refusé si l’équipage actif est inférieur au minimum de la coque.
 - Le panneau du vaisseau, la flotte, l’examen de la route, les prévisions, les alarmes et le Codex montrent les réserves de l’équipage réel et nomment la première perte à venir, en français et en anglais.
