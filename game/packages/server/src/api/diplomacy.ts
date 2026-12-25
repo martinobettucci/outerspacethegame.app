@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§9.4/§15 | docs/DAT.md §2/§4 | docs/MANUAL_PLAN.md §5. */
-import {localizedMessage, validation} from './problem.js';
+import { invalidInput } from './problem.js';
+import { validation } from '../messages/catalogue.js';
 import {
   ALL_RESOURCE_IDS, CHARTER_NAME_MAX, CHARTER_NAME_MIN, CHARTER_TAG_MAX, CHARTER_TAG_MIN,
   DOCK_RESERVED_SELF_MAX, DOCK_DWELL_HOURS_MIN, DOCK_DWELL_HOURS_MAX,
@@ -126,9 +128,7 @@ export function registerDiplomacy(
     const actor = await requirePlayer(req);
     const order = orderSchema.safeParse(req.body);
     if (!order.success) {
-      return reply.status(400).send({
-        error: 'invalid_input', message: localizedMessage(reply,validation.diplomacy),
-      });
+      return reply.status(400).send(invalidInput(reply, validation.diplomacy));
     }
     return wrap(reply, async () => ({ ok: true, ...await issue(pool, actor.id, order.data) }));
   });

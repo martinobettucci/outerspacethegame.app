@@ -1,14 +1,12 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { describe, it, expect } from 'vitest';
 import type pg from 'pg';
 import { buildServer } from '../../src/api/server.js';
 import { loadConfig } from '../../src/config.js';
 import { CommandError } from '../../src/services/planets.js';
-import { notices, type Description } from '../../src/messages/catalogue.js';
-import { guards } from '../../src/messages/guards.js';
-import { decimal } from '../../src/messages/facts.js';
-import { manifest } from '../../src/messages/manifest.js';
-import { validation } from '../../src/api/problem.js';
+import { guards, manifest, notices, validation, type Notice } from '../../src/messages/catalogue.js';
+import { decimal, refusalText } from '@atg/shared';
 
 const all = Object.entries({ ...notices, ...guards, ...manifest, ...validation });
 describe('Public command notices', () => {
@@ -21,14 +19,14 @@ describe('Public command notices', () => {
   });
   it.each(all)('keeps the public quantities of %s', (key, entry) => {
     const sample =
-      typeof entry === 'function' ? (entry as (...args: number[]) => Description)(13, 208, 47, 19) : entry;
-    expect(Object.keys(sample).sort()).toEqual(['en', 'fr']);
+      typeof entry === 'function' ? (entry as (...args: any[]) => Notice)(...(key === 'fittingReason' ? [guards.noTarget] : [13, 208, 47, 19])) : entry;
+    expect(Object.keys(sample).sort()).toEqual(['args', 'en', 'fr', 'key']);
     for (const text of [sample.en, sample.fr]) {
       expect(text).toBeTruthy();
       expect(text).not.toMatch(/undefined|NaN|\[object Object\]|\$\{/u);
     }
     expect(sample.fr).not.toBe(sample.en);
-    if (key !== 'reopensAt' && key !== 'fittingReason')
+    if (key !== 'reopensAt')
       expect(sample.fr.match(/[0-9]+/g) ?? []).toEqual(sample.en.match(/[0-9]+/g) ?? []);
   });
   it('keeps a custom ship name and translates only sanctioned tokens', () => {
@@ -44,16 +42,16 @@ describe('Public command notices', () => {
     const failure = new CommandError('not_available', notices.planetNotYours);
     expect(failure.message).toBe('You do not own this planet.');
     expect(failure.code).toBe('not_available');
-    expect(failure.french).toBe('Cette planète ne vous appartient pas.');
+    expect(failure.refusal.fr).toBe('Cette planète ne vous appartient pas.');
   });
 
-  it('negotiates on the actual Fastify handler without cross-viewer state, new fields, or raw exceptions', async () => {
+  it('negotiates on the actual Fastify handler without cross-viewer state or raw exceptions', async () => {
     const app = await buildServer({ pool: {} as pg.Pool, config: loadConfig({}) });
     app.post('/notice-check', async (req, reply) => {
       reply.header('Vary', 'Origin');
       const which = (req.body as { test: string }).test;
       if (which === 'unknown') throw Error('private data not for display');
-      if (which === 'generic') throw new CommandError('forbidden', 'You do not control this world.');
+      if (which === 'generic') throw new CommandError('forbidden', guards.emptyTerritory);
       throw new CommandError('not_available', notices.missingStock('water', '2.50', 6));
     });
     try {
@@ -83,13 +81,21 @@ describe('Public command notices', () => {
           message: french
             ? 'Stock insuffisant pour cette ressource · Eau (2,50/6 T).'
             : 'Not enough water in stock (2.50/6 T).',
+          detail: {
+            key: 'notices.missingStock', args: ['water', '2.50', 6],
+            en: 'Not enough water in stock (2.50/6 T).',
+          },
         });
+        // Whatever language the request asked for, the page can write both.
+        expect(refusalText(res.json().detail, 'fr')).toBe('Stock insuffisant pour cette ressource · Eau (2,50/6\u00a0T).');
+        expect(refusalText(res.json().detail, 'en')).toBe('Not enough water in stock (2.50/6 T).');
       }
       const limited = await request('fr', 'generic');
       expect(limited.statusCode).toBe(403);
       expect(limited.json()).toEqual({
         error: 'forbidden',
-        message: 'Vous n’avez pas les droits nécessaires pour cet ordre.',
+        message: 'Aucun monde occupé ici.',
+        detail: { key: 'guards.emptyTerritory', en: 'There is no occupied world here.' },
       });
       const unexpected = await request('fr', 'unknown');
       expect(unexpected.statusCode).toBe(500);

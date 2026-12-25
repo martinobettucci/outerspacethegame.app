@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §3 | docs/DESIGN_GUIDE.md §9.2 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -25,7 +26,7 @@ import { interruptAnchorTransfer } from './ships.js';
 import { restartImpounds } from './combatGround.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, type Fighter } from './combatHulls.js';
 import { resolveShips, ownTacticReceipts } from './fleetTactics.js';
-import { combatMs, type CombatReader, groundRestriction, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
+import { combatMs, type CombatReader, groundGuard, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
 import { roundMs, scheduleRound, identifies } from './combatOrders.js';
 import { projectSalvo, reportCombat, type SalvoSubject } from './combatReports.js';
 
@@ -48,7 +49,7 @@ async function defendingSite(
   const site = rows[0];
   if (!site?.owner_id) return null;
   if (battle.mode === 'raid') {
-    if (site.owner_id !== battle.defender_id || await groundRestriction(c, site.id, nowMs, false)) return null;
+    if (site.owner_id !== battle.defender_id || await groundGuard(c, site.id, nowMs, false)) return null;
     if (shieldCovers((await shieldsFor(c,[site.owner_id])).get(site.owner_id), site, nowMs)) return null;
   } else if (await isSanctuary(c, site.id)) return null;
   const { rows: active } = await c.query(

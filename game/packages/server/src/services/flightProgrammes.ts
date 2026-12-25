@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
@@ -10,6 +11,7 @@ import {
   type FlightRecord,
   type FlightProgramme,
   type ProgrammeChange,
+  refusalDetail,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { enqueue, type EventHandler } from '../sim/events.js';
@@ -34,6 +36,7 @@ function record(row: pg.QueryResultRow): FlightRecord {
     slot: Number(row.slot),
     due: row.due_at?.getTime() ?? null,
     blocked: row.blocked,
+    blockedDetail: row.blocked_detail,
     lastAction: row.last_action,
     lastAt: row.last_at?.getTime() ?? null,
   };
@@ -138,7 +141,7 @@ export function amendFlight(
     }
     await assertIndependentFlight(c,shipId);
     if (!r.blocked) denied(notices.currentOrderAlreadyActive);
-    const resumed = { ...r, blocked: null, wake: r.wake + 1, due: Math.max(now, r.lastAt ?? r.anchor) };
+    const resumed = { ...r, blocked: null, blockedDetail: null, wake: r.wake + 1, due: Math.max(now, r.lastAt ?? r.anchor) };
     await save(c, resumed, r.wake);
     return resumed;
   });
@@ -147,7 +150,7 @@ export function amendFlight(
 async function save(c: pg.PoolClient, r: FlightRecord, expected: number) {
   const updated = await c.query(
     `UPDATE ship_programmes SET wake=$1,phase=$2,progress=$3,due_at=$4,blocked=$5,
-       completed=$6,slot=$7,last_action=$8,last_at=$9
+       completed=$6,slot=$7,last_action=$8,last_at=$9,blocked_detail=$13
        WHERE ship_id=$10 AND id=$11 AND wake=$12`,
     [
       r.wake,
@@ -162,6 +165,7 @@ async function save(c: pg.PoolClient, r: FlightRecord, expected: number) {
       r.shipId,
       r.id,
       expected,
+      r.blocked === null ? null : r.blockedDetail ?? null,
     ],
   );
   if (updated.rowCount !== 1) throw Error('Concurrent modification under flight lock');
@@ -208,7 +212,8 @@ export const fleetInstruction: EventHandler = async (c, event) => {
     next = {
       ...r,
       due: null,
-      blocked: error.message.trim().slice(0, 500) || 'Review this step.',
+      blocked: error.message.slice(0, 500),
+      blockedDetail: refusalDetail(error.refusal),
       wake: r.wake + 1,
     };
   }

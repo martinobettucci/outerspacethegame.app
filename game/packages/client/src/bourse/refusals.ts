@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+import { detailText } from '../i18n/problems';
 import { Refusal } from './api';
 import { copy } from './copy';
 import type { Language } from './market';
@@ -73,49 +75,12 @@ const codes: Record<string, keyof typeof reasons> = {
   protection: 'protection', receipt_limit: 'allowance', receive_limit: 'allowance', allowance: 'allowance',
 };
 
-// Command refusals can carry a more precise explanation than their general
-// category. Translate the public messages received from the exchange.
-const frenchMessages: Record<string, string> = {
-  'Check the exchange terms.': 'Vérifiez les conditions de l’échange.',
-  'Only the current owner can manage this place.': 'Seul le propriétaire actuel peut gérer la place.',
-  'A Merchant must govern here to open the exchange.': 'Un Marchand doit gouverner ici pour ouvrir la place.',
-  'You do not control this depot.': 'Ce dépôt n’est pas à vous.',
-  'Choose an exchange resource.': 'Choisissez une ressource échangeable.',
-  'This exchange has changed. Check the latest receipt.': 'La place a changé. Vérifiez le dernier reçu.',
-  'Use local collection at this exchange.': 'Utilisez le retrait local sur cette place.',
-  'Select one of your worlds.': 'Choisissez un de vos mondes.',
-  'There is no unpledged title available on site.': 'Aucun titre libre n’est disponible sur place.',
-  'This shipment has already left.': 'Ce chargement est déjà parti.',
-  'Withdraw the current offer first.': 'Retirez d’abord l’offre en cours.',
-  'Choose a depot you own.': 'Choisissez un dépôt qui vous appartient.',
-  'The reward exceeds the available exchange share or protected stores.': 'La prime dépasse la part disponible ou entame les réserves protégées.',
-  'This trip has no carrier offer.': 'Ce trajet n’a pas d’offre de transport.',
-  'Choose a vessel with free containers.': 'Choisissez un vaisseau avec des conteneurs libres.',
-  'Load enough to earn at least one milli-tonne of this reward.': 'Chargez assez pour obtenir une part de la prime.',
-  'The selected vessel has no loading mandate.': 'Ce vaisseau n’est pas autorisé à charger ce colis.',
-  'Select a crewed, independent vessel.': 'Choisissez un vaisseau indépendant avec équipage.',
-  'Check the remaining shipment and free containers.': 'Vérifiez la quantité restante et les conteneurs libres.',
-  'Load this shipment first.': 'Chargez ce colis avant de le livrer.',
-  'Select a canonical pair.': 'Vérifiez le sens de cotation de la paire.',
-  'Choose two different exchange resources.': 'Choisissez deux ressources échangeables différentes.',
-  'Choose one of your own vessels.': 'Choisissez un de vos vaisseaux.',
-  'Bring a vessel to the pickup world.': 'Amenez le vaisseau au monde indiqué.',
-  'Life support expired. Wait for the distress report.': 'Réserves de survie épuisées. Attendez le rapport de détresse.',
-};
-
 export function protectionNote(value: string | null, lang: Language) {
   if (!value) return copy[lang].conditional;
   if (lang === 'en') return value;
   if (value === 'An execution ends your initial protection.') return 'Une exécution lève votre protection initiale.';
   const left = /^(\d+(?:\.\d+)?) T remaining on ([\d-]+) UTC\.$/.exec(value);
   return left ? left[1]!.replace('.', ',') + ' T restantes le ' + left[2] + ' UTC.' : value;
-}
-
-function explanation(value: string, lang: Language) {
-  if (lang === 'en') return value;
-  const crew = /^Crew aboard (\d+\/\d+)\. Assign crew in the fleet before launch\.$/.exec(value);
-  if (crew) return 'Équipage à bord · ' + crew[1] + '. Affectez un équipage dans la flotte avant le départ.';
-  return Object.hasOwn(frenchMessages, value) ? frenchMessages[value]! : value;
 }
 
 export function uncertain(error: unknown) {
@@ -129,16 +94,17 @@ export function describeError(error: unknown, lang: Language, write = false): st
   if (error.status === 401) return t.session;
   if (error.status === 429) return t.tooMany;
   if (error.code === 'unavailable' || error.status >= 500) return write ? t.unknownWrite : t.unavailable;
+  // The server names its refusals. Without a name, its sentence exists in one language only.
+  const written = detailText(error.detail, lang);
+  if (written) return written;
   if (error.message && ['not_available', 'invalid_input', 'forbidden', 'insufficient_resources'].includes(error.code))
-    return error.language === 'fr'
-      ? (lang==='fr' ? error.message : t.refused)
-      : explanation(error.message, lang);
+    return (error.language ?? 'en') === lang ? error.message : t.refused;
   const raw = error.code.replace(/^bourse_/i, '');
   const match = /^(self_match|self_trade|self_cross)[: ]+(.+)$/i.exec(raw);
   const code = (match?.[1] ?? raw).toLowerCase();
   const key = Object.hasOwn(codes, code) ? codes[code] : undefined;
   const reason = key ? reasons[key][lang === 'fr' ? 1 : 0]
     : error.status === 403 ? t.forbidden : t.refused;
-  const detail = match ? t.conflict + ' · ' + match[2] : explanation(error.message, lang) || (!key && code !== 'refused' ? error.code : '');
+  const detail = match ? t.conflict + ' · ' + match[2] : error.message || (!key && code !== 'refused' ? error.code : '');
   return detail && detail !== reason ? reason + ' ' + detail : reason;
 }

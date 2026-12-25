@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Hover auto-trade”; docs/GAME_BOOK.md §7; docs/DESIGN_GUIDE.md §3.5. */
 /** Auto-trade du survol (GB §7, DG §3.5) — destinations, validation. */
@@ -40,17 +41,17 @@ describe('validateAutoTradeRules — bornes et unicité', () => {
           belowT: 1,
           buyT: 1,
         })),
-      ),
+      )?.en,
     ).toMatch(/Set at most/);
     expect(
       validateAutoTradeRules([
         { resource: 'ore', belowT: 1, buyT: 1 },
         { resource: 'ore', belowT: 2, buyT: 2 },
-      ]),
+      ])?.en,
     ).toMatch(/one auto-trade rule per resource/);
-    expect(validateAutoTradeRules([{ resource: 'ore', belowT: -1, buyT: 1 }]))
+    expect(validateAutoTradeRules([{ resource: 'ore', belowT: -1, buyT: 1 }])?.en)
       .toMatch(/trigger level/);
-    expect(validateAutoTradeRules([{ resource: 'ore', belowT: 1, buyT: 0 }]))
+    expect(validateAutoTradeRules([{ resource: 'ore', belowT: 1, buyT: 0 }])?.en)
       .toMatch(/purchase quantity/);
   });
 

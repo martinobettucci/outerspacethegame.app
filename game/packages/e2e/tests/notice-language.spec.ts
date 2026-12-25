@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { expect, test, type Page } from '@playwright/test';
@@ -73,8 +74,10 @@ test('a visible notice of the chart and of recruitment follows the bridge langua
   await expect(refusal).toHaveText('Recruitment refused — Not enough stock to open a pod (0/5 T of steel_h).');
   const sent = orders.length;
   await speak(page, 'fr');
-  // The service wrote its detail in English only. French gives the general reason of the same code.
-  await expect(refusal).toHaveText('Recrutement refusé — Ressources insuffisantes. Vérifiez le stock disponible.');
+  // The service sent the key and the quantities. The sentence keeps them in French.
+  await expect(refusal).toHaveText(
+    /^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \(0\/5\sT d’acier lourd\)\.$/i,
+  );
   await shot(page, 'notice-02-recruit-fr');
   expect(await page.locator('body').evaluate(collectClipping)).toEqual([]);
   await speak(page, 'en');

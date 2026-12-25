@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -15,6 +16,7 @@ import {
   AUCTION_HOURS, AUCTION_MARKET_LEVEL, clearSealedSale, exchangeDeadline, isAmmSlot,
   isExchangeResource, validExchangeQuantity, type ExchangeAssetKind, type ExchangeDuration,
   type ExchangeLot, type SealedBid,
+  readRefusal,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -82,14 +84,14 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
     await assertSlotUnlisted(c, market.id, input.slotIndex);
     const [asset] = await saleAssets(c, port, seller, nowMs, input);
     if (!asset) unavailable(notices.selectedAssetNoLongerAvailable);
-    if (asset.blocked) forbidden(asset.blocked);
+    if (asset.blocked) forbidden(readRefusal(asset.blockedDetail) ?? notices.selectedAssetNoLongerAvailable);
     if (asset.relistAt) unavailable(notices.reopensAt(asset.relistAt));
     if (input.kind === 'planet' && input.confirmedName !== asset.name) {
       unavailable(notices.typeExactWorldNameListing);
     }
     if (input.bond !== asset.bond) unavailable(notices.censusBondChanged);
     await moveStock(c, port.id, { fuel_cells: -asset.bond }, nowMs);
-    const { bond, blocked: _blocked, relistAt: _relist, ...lot } = asset;
+    const { bond, blocked: _blocked, blockedDetail: _detail, relistAt: _relist, ...lot } = asset;
     if (lot.kind === 'item') {
       const { rowCount } = await c.query(
         'DELETE FROM available_planet_items WHERE id=$1 AND body_id=$2 AND warehouse_id=$3',

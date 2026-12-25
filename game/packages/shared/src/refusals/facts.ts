@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { resourceName, term } from '@atg/shared';
+import { resourceName } from '../vocabulary/terms.js';
+import { term } from '../vocabulary/catalogue.js';
 
 export type Description = Readonly<{ en: string; fr: string }>;
 export type Argument = string | number | null | undefined;
@@ -36,6 +38,12 @@ export function label(value: Argument): string {
   if (vocabulary.has(key)) return vocabulary.get(key)!;
   const name = resourceName('fr', key);
   return name === key.replaceAll('_', ' ') ? term('fr', key) : name;
+}
+/** A quantity of a resource: « 5 T d’acier lourd ». */
+export function ofResource(value: Argument): string {
+  const name = label(value);
+  const common = name.charAt(0).toLocaleLowerCase('fr') + name.slice(1);
+  return (/^[aeiouyhéèêœ]/iu.test(common) ? 'd’' : 'de ') + common;
 }
 /** Numeric arguments can have a meaningful server-specified number of trailing zeros. */
 export function decimal(value: Argument): string {

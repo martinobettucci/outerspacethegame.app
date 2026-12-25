@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.3/§O6.10 | docs/COMBAT.md §10–10.1 | docs/MANUAL_PLAN.md §7 */
@@ -16,6 +17,7 @@
 import type pg from 'pg';
 import { GAME_DAY_SECONDS, POD_MIN_ACCOUNT_AGE_DAYS, type Archetype } from '@atg/shared';
 import { SpawnSaturationError, spawnStarterSystem, type SpawnResult } from '../gen/spawn.js';
+import { registration, type Notice } from '../messages/catalogue.js';
 import { hashPassword } from './passwords.js';
 
 /**
@@ -44,9 +46,9 @@ export interface RegisterResult {
 export class RegistrationError extends Error {
   constructor(
     public readonly code: 'email_taken' | 'invalid_input' | 'universe_saturated',
-    message: string,
+    public readonly refusal: Notice,
   ) {
-    super(message);
+    super(refusal.en);
   }
 }
 
@@ -66,21 +68,21 @@ export async function registerPlayer(
         source.protocol !== 'postgres:' || source.search ||
         !/^\/atg_dev_proof_(?:returning|voyage|gate|carrier|damage|orbital|nox)_[a-z0-9_]+$/.test(source.pathname) ||
         !input.email.endsWith('@atg.local') || nowMs > Date.now()) {
-      throw new RegistrationError('invalid_input', 'Invalid local career.');
+      throw new RegistrationError('invalid_input', registration.localCareer);
     }
     joinedAt -= POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) {
-    throw new RegistrationError('invalid_input', 'Enter a valid e-mail address.');
+    throw new RegistrationError('invalid_input', registration.emailInvalid);
   }
   if (input.password.length < 10) {
     throw new RegistrationError(
       'invalid_input',
-      'Use at least 10 characters for your password.',
+      registration.passwordShort(10),
     );
   }
   if (input.displayName.trim().length < 2) {
-    throw new RegistrationError('invalid_input', 'Use at least 2 characters for your Sovereign name.');
+    throw new RegistrationError('invalid_input', registration.nameShort(2));
   }
 
   const passwordHash = await hashPassword(input.password);
@@ -92,7 +94,7 @@ export async function registerPlayer(
       [input.email.toLowerCase()],
     );
     if (existing.rowCount) {
-      throw new RegistrationError('email_taken', 'This e-mail already has a Sovereign. Log in or use another address.');
+      throw new RegistrationError('email_taken', registration.emailTaken);
     }
     const { rows } = await client.query<{ id: string }>(
       `INSERT INTO players (email, password_hash, display_name, politics, created_at)
@@ -122,7 +124,7 @@ export async function registerPlayer(
     if (err instanceof SpawnSaturationError) {
       throw new RegistrationError(
         'universe_saturated',
-        'No free region can hold a founding world right now. Nothing was created. Try again later.',
+        registration.saturated,
       );
     }
     throw err;

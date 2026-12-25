@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { label, decimal, pair, type Argument } from './facts.js';
+import { label, decimal, ofResource, pair, type Argument } from './facts.js';
 
 export const manifest = {
   settlers: (minimum: number) =>
@@ -17,8 +18,8 @@ export const manifest = {
       'Store full. Make room for ' + tons + ' T of ' + resource + ' before resuming.',
       'Dépôt plein. Libérez de la place pour ' +
         decimal(tons) +
-        ' T de ' +
-        label(resource) +
+        ' T ' +
+        ofResource(resource) +
         ' avant la reprise.',
     ),
   stock: (resource: Argument, available: number, tons: number, floor: number) =>
@@ -36,7 +37,7 @@ export const manifest = {
   toll: (due: number, unit: Argument) =>
     pair(
       'Bring ' + due + ' T of ' + unit + ' for this toll, separate from the consignment.',
-      'Prévoyez ' + decimal(due) + ' T de ' + label(unit) + ' pour ce péage, en plus du lot.',
+      'Prévoyez ' + decimal(due) + ' T ' + ofResource(unit) + ' pour ce péage, en plus du lot.',
     ),
   floor: (value: number) =>
     pair(

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Merchant-planet innate trading”; docs/GAME_BOOK.md §9/§13; docs/DESIGN_GUIDE.md §11.1–§11.2. */
 /**
  * Unitaires marché taux fixe (chunk K) — GB §9 (slots = niveau), DG §11.1
@@ -37,17 +38,17 @@ describe('validateMarketSlot', () => {
   });
 
   it('ressources inconnues ou identiques : refus', () => {
-    expect(validateMarketSlot({ ...base, give: 'unobtainium' })).toContain('market to buy');
-    expect(validateMarketSlot({ ...base, get: 'unobtainium' })).toContain('market to pay with');
-    expect(validateMarketSlot({ ...base, get: 'ore' })).toContain('two different resources');
+    expect(validateMarketSlot({ ...base, give: 'unobtainium' })?.en).toContain('market to buy');
+    expect(validateMarketSlot({ ...base, get: 'unobtainium' })?.en).toContain('market to pay with');
+    expect(validateMarketSlot({ ...base, get: 'ore' })?.en).toContain('two different resources');
   });
 
   it('taux et limites : bornes vérifiées', () => {
-    expect(validateMarketSlot({ ...base, rate: 0 })).toContain('exchange rate');
-    expect(validateMarketSlot({ ...base, rate: -1 })).toContain('exchange rate');
-    expect(validateMarketSlot({ ...base, rate: Number.NaN })).toContain('exchange rate');
-    expect(validateMarketSlot({ ...base, dailyLimitT: -1 })).toContain('daily limit');
-    expect(validateMarketSlot({ ...base, absoluteLimitT: -1 })).toContain('lifetime limit');
+    expect(validateMarketSlot({ ...base, rate: 0 })?.en).toContain('exchange rate');
+    expect(validateMarketSlot({ ...base, rate: -1 })?.en).toContain('exchange rate');
+    expect(validateMarketSlot({ ...base, rate: Number.NaN })?.en).toContain('exchange rate');
+    expect(validateMarketSlot({ ...base, dailyLimitT: -1 })?.en).toContain('daily limit');
+    expect(validateMarketSlot({ ...base, absoluteLimitT: -1 })?.en).toContain('lifetime limit');
   });
 });
 
@@ -75,11 +76,11 @@ describe('commerce inné du monde marchand (GB §9)', () => {
   it('validation : hors périmètre, paiement inconnu, prix/plancher invalides', () => {
     const ok = { sell: 'water', want: 'ore', price: 2, keepFloorT: 10 };
     expect(validateInnateOffer(ok)).toBeNull();
-    expect(validateInnateOffer({ ...ok, sell: 'ore' })).toContain('Hospitality offers can sell only');
-    expect(validateInnateOffer({ ...ok, want: 'unobtainium' })).toContain('known payment resource');
-    expect(validateInnateOffer({ ...ok, want: 'water' })).toContain('different resource for payment');
-    expect(validateInnateOffer({ ...ok, price: 0 })).toContain('price greater than zero');
-    expect(validateInnateOffer({ ...ok, keepFloorT: -1 })).toContain('reserve floor');
+    expect(validateInnateOffer({ ...ok, sell: 'ore' })?.en).toContain('Hospitality offers can sell only');
+    expect(validateInnateOffer({ ...ok, want: 'unobtainium' })?.en).toContain('known payment resource');
+    expect(validateInnateOffer({ ...ok, want: 'water' })?.en).toContain('different resource for payment');
+    expect(validateInnateOffer({ ...ok, price: 0 })?.en).toContain('price greater than zero');
+    expect(validateInnateOffer({ ...ok, keepFloorT: -1 })?.en).toContain('reserve floor');
   });
 
   it('plancher keep-for-self : seul le surplus se vend', () => {

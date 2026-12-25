@@ -177,7 +177,7 @@ with the owner.
   - A manifest lists what remains to carry. The owner flies it or looks for a carrier, who sees the route and the pay and delivers a sealed cargo without buying it.
   - If a place loses its merchant, new orders stop. Withdrawals and obligations remain.
   - Forward contracts and covered options, each with an end date and an automatic settlement. Full cover from the start. No overdraft.
-- **One language per screen.** Clear names on the Exchange, no mix of French and English. The owner also asks whether files, classes, tables and columns mix languages: the answer is in the journal of the day. Specified: DESIGN_SYSTEM_APP §14.54. In the game, last texts: BACKLOG O1.51, O1.52, O1.62.
+- **One language per screen.** Clear names on the Exchange, no mix of French and English. The owner also asks whether files, classes, tables and columns mix languages: the answer is in the journal of the day. Specified: DESIGN_SYSTEM_APP §14.54. In the game, last texts: BACKLOG O1.52, O1.62.
 - **Hidden speed.** The speed factor exists to shorten tests in development. It is never shown or named in play. Game time and its real equivalent are shown. The production value is not decided. Specified: OVERHAUL §O6.34. In the game, value to be given by the owner.
 - **Fleet battles, accepted with changes.** Specified: COMBAT §§11–14. In the game.
   - Two formations with a tactical field between them, live command when the captain is present, a standing plan otherwise, incomplete information and several objectives.

@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
-/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -17,20 +18,21 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§2/§4/§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§11.3 | docs/MANUAL_PLAN.md §6 */
-import { notices } from '../messages/catalogue.js';
+import { guards, notices } from '../messages/catalogue.js';
 import { instrumentGrid } from './combatGrid.js';
 import { workingRigs } from './harvest.js';
 import {
   colonyGraceUntilMs, combatDistance, evalJunkAmount, isLiveJunk, INTEL_TIER_STRATEGIC, shieldDeadlineMs,
   type CombatBoard, type CombatOperation, type CombatShip, type DefenseWorld, type GroundWorld,
   type RaidWorld, type ShipContact, type Vec2,
+  refusalDetail,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
 import { evalShipHull } from '../sim/shipDrain.js';
 import { CommandError } from './planets.js';
 import {
-  combatMs, type CombatReader, groundRestriction, isSanctuary,
+  combatMs, type CombatReader, groundGuard, isSanctuary,
   receivedToday, shieldCovers, shieldsFor,
 } from './combatRules.js';
 import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './combatHulls.js';
@@ -247,12 +249,13 @@ async function raidTargets(
   const targets: RaidWorld[] = [];
   for (const row of rows) {
     const accountShield = shieldCovers(shields.get(row.owner_id), row, nowMs);
-    const raidLock = accountShield ? 'This colony is under account protection.'
-      : await groundRestriction(c, row.id, nowMs, false);
+    const raid = accountShield ? guards.protectedColony : await groundGuard(c, row.id, nowMs, false);
+    const occupy = raid ?? await groundGuard(c, row.id, nowMs, true);
     const target: RaidWorld = {
-      id: row.id, name: row.name, ownerName: row.display_name, x: row.x, y: row.y, raidLock,
+      id: row.id, name: row.name, ownerName: row.display_name, x: row.x, y: row.y,
+      raidLock: raid?.en ?? null, raidDetail: raid && refusalDetail(raid),
       appearance:{climate:row.climate,size:row.size,artificial:!!row.artificial},
-      occupyLock: raidLock ?? await groundRestriction(c, row.id, nowMs, true),
+      occupyLock: occupy?.en ?? null, occupyDetail: occupy && refusalDetail(occupy),
     };
     if (contactTier(scopes, row) === 3) {
       const { rows: buildings } = await c.query(

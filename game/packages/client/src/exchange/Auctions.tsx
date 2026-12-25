@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -11,6 +12,8 @@ import {
   ChoiceBar, Countdown, Details, Empty, Form, Heading, LotArt, LotLabel, LotPreview,
   PlanetDetails, Quantity, Resource, ResourceSelect, deliveryHelp, lotName,
 } from './controls';
+import { detailText } from '../i18n/problems';
+import { useLanguage } from '../i18n/session';
 import { usePortText } from './portText';
 import {post,useDesk,type Market,type ReviewRow,type SalePanel} from './desk';
 
@@ -101,6 +104,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
 
 function Seller() {
   const messages=usePortText(); const {exchangeText: t, date}=messages;
+  const lang = useLanguage();
   const { port, local, board, trade, visit, open, nowMs } = useDesk();
   const homes = board.ports.filter((p) => p.own);
   if (!port.own) return <Empty icon={Tag} title={t.mySales} message={t.sellHome}>
@@ -113,7 +117,7 @@ function Seller() {
     <button className="ex-action" type="button" onClick={() => trade('pairs')}>{t.slots}</button>
   </Empty> : null;
   if (!local.assets.length) return noSlot ?? <Empty icon={Tag} title={t.unlisted} message={t.unlistedHelp} />;
-  const reason = (lot: ExchangeAsset) => lot.blocked ||
+  const reason = (lot: ExchangeAsset) => detailText(lot.blockedDetail, lang) || lot.blocked ||
     (lot.relistAt && Date.parse(lot.relistAt) > nowMs ? `${t.unlock} · ${date(lot.relistAt)}` : '')
     || ((local.stock.fuel_cells ?? 0) < lot.bond ? t.noBond : '');
   return <>

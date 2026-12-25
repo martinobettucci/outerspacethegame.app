@@ -790,3 +790,7 @@ instead of testing the category of the hull. A new trigger
 still interrupts as before. No table, column or stored row changes. Roll
 back by restoring `combat_break_hold` from 061, then dropping the trigger
 and the two new functions.
+
+### 113 — Refusal details
+
+O1.51, DAT §14.76. `113_refusal_details.sql` adds `ship_programmes.blocked_detail`, null or an object with a string `key`, only while `blocked` is set. It holds the name and arguments of the refusal that suspended the programme. `blocked` keeps the English sentence. Rows suspended before the migration keep null and their English sentence until they resume. Rollback: drop the column before restarting the previous code, which would otherwise clear `blocked` alone and break the check.

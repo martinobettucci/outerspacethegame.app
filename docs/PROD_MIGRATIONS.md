@@ -94,6 +94,7 @@ aucun service déployé, aucun secret provisionné.
 | 103 | `103_vehicle_freight.sql` | Ranger une coque inerte en soute et partager le compteur de conteneurs des unités au sol | 060, 084, 085 | Restaurer ensemble les coques, unités et événements de la sauvegarde avant migration si un transfert a eu lieu |
 | 104 | `104_claim_owners.sql` | Inscrire le propriétaire sur les récupérations d’épave en cours | 018 | Aucun : la clé ajoutée est ignorée par l’ancien code. Une récupération signée par l’ancienne API après la migration se libère à l’échéance sans transfert |
 | 112 | `112_boarding_resistance.sql` | Interrompre un abordage seulement quand la cible a de nouveau du carburant utilisable et quelqu’un à bord | 061 | Rétablir `combat_break_hold` de 061, puis DROP du déclencheur `combat_crew_hold` et des deux fonctions. Aucune ligne modifiée |
+| 113 | `113_refusal_details.sql` | Garder la clé et les arguments du refus qui suspend un ordre de vol | 078 | DROP de la colonne `blocked_detail` avant de relancer l’ancien code : il remet `blocked` à null sans vider le détail, ce que la contrainte refuse |
 
 Les numéros absents entre les groupes sont réservés et ne désignent pas des
 migrations manquantes. Appliquer le lot complet sur une base de développement

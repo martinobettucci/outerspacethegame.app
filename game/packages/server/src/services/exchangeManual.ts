@@ -1,6 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
-import { pair } from '../messages/facts.js';
 import { notices } from '../messages/catalogue.js';
 import {display} from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -145,7 +145,7 @@ export function postProposal(
     );
     const limits={ openForItem: usage.active, createdLast24h: usage.recent };
     const refusal = canOpenOffer(limits);
-    if (refusal) unavailable(legacy ? pair(refusal, canOpenOffer(limits,'fr')!) : usage.active
+    if (refusal) unavailable(legacy ? refusal : usage.active
       ? notices.alreadyOpenProposalObjectPort
       : notices.dailyProposals(MANUAL_OFFER_DAILY_MAX));
     const { rows: [row] } = await c.query(

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -32,7 +33,7 @@ import { colonyQuote } from './flightIndustry.js';
  * l'ancien n'est pas rendu [TUNE-v1 annoncé]).
  */
 import {
-  canFitGear,
+  fitRefusal,
   COLONIZER_ITEM_KEY,
   containersUsedTotal,
   DISASSEMBLE_REFUND_FRACTION,
@@ -384,9 +385,8 @@ export async function installGear(
     const accessories: string[] = Array.isArray(ship.accessories)
       ? ship.accessories
       : [];
-    const fitIn = (lang: 'en' | 'fr') => canFitGear(def, accessories, ship.upgrades, { ...hull.slots }, lang, hull.category);
-    const fit = fitIn('en');
-    if (!fit.ok) throw new CommandError('not_available', notices.fittingReason(fit.reason, fitIn('fr').reason));
+    const unfit = fitRefusal(def, accessories, ship.upgrades, { ...hull.slots }, hull.category);
+    if (unfit) throw new CommandError('not_available', notices.fittingReason(unfit));
     let itemId: string | null;
     if (hostCrusaderId) {
       // W8e : item et coût pris sur le BORD (balance + stock du Crusader).

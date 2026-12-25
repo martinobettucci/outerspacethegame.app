@@ -1,7 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §2 | docs/DESIGN_GUIDE.md §6 */
 /** Backward-compatible dock forms use the same quota and physical settlement as Market. */
-import { pair } from '../messages/facts.js';
 import { notices } from '../messages/catalogue.js';
 import { isExchangeResource, validateManualOffer, type ManualOfferBundle } from '@atg/shared';
 import type pg from 'pg';
@@ -65,7 +65,7 @@ export async function createManualOffer(
   pool: pg.Pool, buyerId: string, bodyId: string, bundle: ManualOfferBundle, nowMs = Date.now(),
 ): Promise<ManualOfferView> {
   const invalid = validateManualOffer(bundle, isExchangeResource);
-  if (invalid) throw new CommandError('not_available', pair(invalid, validateManualOffer(bundle, isExchangeResource, 'fr')!));
+  if (invalid) throw new CommandError('not_available', invalid);
   const row = await postProposal(pool, buyerId, {
     bodyId, get: { kind: 'resource', key: bundle.getResource, tons: bundle.getTons },
     give: { kind: 'resource', key: bundle.giveResource, tons: bundle.giveTons },

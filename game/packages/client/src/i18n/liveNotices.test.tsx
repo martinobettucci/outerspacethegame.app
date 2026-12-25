@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 /**
  * One notice stays on each screen while the bridge changes language. The sentence must change at
@@ -5,7 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { ALL_RESOURCE_IDS, blueprint, habitatManifest, type ExchangeBoard } from '@atg/shared';
+import { ALL_RESOURCE_IDS, blueprint, habitatManifest, refusalDetail, refusals, type ExchangeBoard, type Notice } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import type { View } from '../state';
 import { ShipOrders } from '../exchange/AutoOrders';
@@ -102,6 +103,20 @@ describe('market', () => {
     expect(screen.orders()).toHaveLength(1);
   });
 
+  it('rewrites why a lot cannot be listed', async () => {
+    const bondedCrew = refusals.notices.characterStillAccountBound;
+    const lot = {
+      id: 'hold-1', kind: 'ship', key: 'cargo_s', name: 'Tern', bond: 0, relistAt: null, public: true,
+      blocked: bondedCrew.en, blockedDetail: refusalDetail(bondedCrew),
+      hull: { hullCategory: 'cargo', hullSize: 's', engineType: 'cold', upgrades: {}, accessories: [], probeLevel: 1 },
+    };
+    const own = { ...board, selected: { ...board.selected, assets: [lot] } };
+    screen = await mountScreen(<ExchangeDeck page="auctions" onPage={() => {}} />, () => ({ body: own }));
+    await screen.press(screen.find('button', 'Sell an asset'));
+    await follow(() => screen.all('.ex-caution')[0]!, bondedCrew.en, bondedCrew.fr);
+    expect(screen.orders()).toHaveLength(0);
+  });
+
   it('passes the confirmation of automatic orders to the chart without a finished sentence', async () => {
     const heard: unknown[] = [];
     const ship = hull({ autoTrade: [{ resource: 'ore', belowT: 1, buyT: 1 }] });
@@ -150,6 +165,18 @@ describe('recruitment', () => {
       'Recruitment refused — Insufficient resources. Check available stock.',
       'Recrutement refusé — Ressources insuffisantes. Vérifiez le stock disponible.',
     );
+  });
+  it('repeats a refusal with its name and quantities', async () => {
+    const short = refusals.notices.missingStock('steel_h', 0, 5);
+    const body = { error: 'insufficient_resources', message: short.en, detail: { ...refusalDetail(short), en: short.en } };
+    screen = await mountScreen(<MarketScreen />, pods({ status: 409, body }));
+    await screen.press(screen.all('.recruit-open')[0]!);
+    await follow(
+      place,
+      'Recruitment refused — Not enough steel_h in stock (0/5 T).',
+      'Recrutement refusé — ' + short.fr.replace(/\u00a0/g, ' '),
+    );
+    expect(screen.orders()).toHaveLength(1);
   });
 });
 
@@ -291,20 +318,21 @@ describe('civil engineering', () => {
     screen = await mountScreen(<Atmosphere world={world()} site={site} scale={1} refresh={still} locate={() => {}} />);
     await follow(() => screen.find('status'), 'Research this protocol first', 'Recherchez d’abord ce protocole');
   });
-  const yard = (changes: object, cabins: string | null = null, readyAt: string | null = null) =>
+  const yard = (changes: object, cabins: Notice | null = null, readyAt: string | null = null) =>
     world({
       buildings: [{ id: 'b1', key: 'stargate_yard', status: 'active' }],
       orbital: {
         hull: { ...blueprint('artificial_planet_yard', 1), id: 'h', startedAt: readyAt && '2025-12-01T00:00:00Z', readyAt },
         course: null,
-        cabins: { issue: cabins },
+        cabins: { issue: cabins?.en ?? null, detail: cabins && refusalDetail(cabins) },
       },
       tech: { available: [], unlocked: [], maskAllowed: ['artificial_planet_yard'], researchCostFactor: 0, maxLevel: {} },
       ...changes,
     });
   const past = '2025-12-02T00:00:00Z';
-  // The service sends this survey line in English. The desk words it again from the same stock.
+  // The service sends the key of this survey line beside its English sentence.
   const crew = { pyramid: { children: 0, actives: 0, seniors: 0 } };
+  const empty = habitatManifest(crew.pyramid, {}, 'temperate').refusal!;
   it.each([
     ['no active yard', yard({ buildings: [] }), 'Waiting for an active yard.', 'En attente d’un chantier actif.'],
     ['no council permit', yard({ tech: { maskAllowed: [], unlocked: [] } }),
@@ -313,8 +341,8 @@ describe('civil engineering', () => {
       'Seuls les colonisateurs stockés ici comptent. Produisez-en d’autres au spatioport.'],
     ['assembly', yard({}, null, '2099-01-01T00:00:00Z'), 'The hull will stay here until you commission it.',
       'La coque restera ici jusqu’à sa mise en service.'],
-    ['cabins', yard(crew, habitatManifest(crew.pyramid, {}, 'temperate', 'en').issue, past),
-      habitatManifest(crew.pyramid, {}, 'temperate', 'en').issue!, habitatManifest(crew.pyramid, {}, 'temperate', 'fr').issue!],
+    ['cabins', yard(crew, empty, past),
+      empty.en, empty.fr],
   ])('repeats what the habitat yard waits for: %s', async (_case, planet, english, french) => {
     expect(french).not.toBe(english);
     screen = await mountScreen(<YardDesk world={planet} site="b1" open={() => {}} deliver={() => {}} />);
@@ -370,6 +398,27 @@ describe('programmes', () => {
     expect(screen.orders()).toHaveLength(1);
     await screen.wait(400);
     expect(screen.all('.fd-flash')).toHaveLength(0);
+  });
+  it('flight desk: rewrites the reason that holds a programme, with its quantities', async () => {
+    const short = refusals.manifest.stock('ore', 9, 1.5, 9);
+    const sites = ['a', 'b'].map((id, i) => ({ id, name: id === 'a' ? 'Éridan' : 'Borée', bodyType: 'planet', x: 10 + i, y: 10 }));
+    const record = {
+      id: 'order-1', shipId: 'patrol-ship', wake: 3, phase: 'wait', progress: { index: 0, arrived: false }, completed: 0,
+      anchor: 0, slot: 0, due: null, blocked: short.en, blockedDetail: refusalDetail(short), lastAction: null, lastAt: null,
+      signature: {
+        kind: 'patrol', period: 1, engage: 'hold', checks: [], start: { x: 10, y: 10 },
+        points: sites.map(({ id, name, x, y }) => ({ id, name, x, y })),
+      },
+    };
+    const ship = hull({ id: 'patrol-ship', hullCategory: 'combat', name: 'Heron' });
+    const book = { rows: [record], ready: true, fault: false, read: still, amend: () => {} };
+    screen = await mountScreen(
+      <FlightDesk ship={ship} fleet={[ship]} bodies={sites as never} gates={[]} book={book as never} viewer="pilot-1"
+        close={() => {}} refresh={still} />,
+    );
+    const place = () => screen.all('p, small, span').filter((e) => /plus 9 T to keep|supplémentaires à conserver/.test(words(e))).at(-1)!;
+    await follow(place, short.en, short.fr.replace(/\u00a0/g, ' '));
+    expect(words(place())).toContain('1.5 T');
   });
   const ports = [
     { id: 'a', name: 'Éridan', x: 0, y: 0 },

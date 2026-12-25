@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
  * Canal manuel (GB §9, DG §6 round 7) : validation des bundles, limites
@@ -27,17 +28,17 @@ describe('validateManualOffer', () => {
 
   it('ressources inconnues, identiques, quantités nulles/négatives/infinies refusées', () => {
     const base = { getResource: 'ore', getTons: 1, giveResource: 'water', giveTons: 1 };
-    expect(validateManualOffer({ ...base, getResource: 'unobtainium' }, isRes)).toMatch(/Unknown resource/);
-    expect(validateManualOffer({ ...base, giveResource: 'unobtainium' }, isRes)).toMatch(/Unknown resource/);
+    expect(validateManualOffer({ ...base, getResource: 'unobtainium' }, isRes)?.en).toMatch(/Unknown resource/);
+    expect(validateManualOffer({ ...base, giveResource: 'unobtainium' }, isRes)?.en).toMatch(/Unknown resource/);
     expect(
-      validateManualOffer({ ...base, giveResource: 'ore' }, isRes),
+      validateManualOffer({ ...base, giveResource: 'ore' }, isRes)?.en,
     ).toMatch(/Request a different resource/);
-    expect(validateManualOffer({ ...base, getTons: 0 }, isRes)).toMatch(/requested quantity must be greater than zero/);
-    expect(validateManualOffer({ ...base, giveTons: -1 }, isRes)).toMatch(/offered quantity must be greater than zero/);
+    expect(validateManualOffer({ ...base, getTons: 0 }, isRes)?.en).toMatch(/requested quantity must be greater than zero/);
+    expect(validateManualOffer({ ...base, giveTons: -1 }, isRes)?.en).toMatch(/offered quantity must be greater than zero/);
     expect(
-      validateManualOffer({ ...base, getTons: Number.POSITIVE_INFINITY }, isRes),
+      validateManualOffer({ ...base, getTons: Number.POSITIVE_INFINITY }, isRes)?.en,
     ).toMatch(/requested quantity must be greater than zero/);
-    expect(validateManualOffer({ ...base, giveTons: 2_000_000 }, isRes)).toMatch(/offered quantity is too large/);
+    expect(validateManualOffer({ ...base, giveTons: 2_000_000 }, isRes)?.en).toMatch(/offered quantity is too large/);
   });
 });
 
@@ -45,9 +46,9 @@ describe('canOpenOffer — limites round 7', () => {
   it('libre sous les plafonds ; 1 seule ouverte par item ; 20 créations/24 h', () => {
     expect(canOpenOffer({ openForItem: 0, createdLast24h: 0 })).toBeNull();
     expect(canOpenOffer({ openForItem: 0, createdLast24h: MANUAL_OFFER_DAILY_MAX - 1 })).toBeNull();
-    expect(canOpenOffer({ openForItem: 1, createdLast24h: 0 })).toMatch(/already have an open offer for this resource/);
+    expect(canOpenOffer({ openForItem: 1, createdLast24h: 0 })?.en).toMatch(/already have an open offer for this resource/);
     expect(
-      canOpenOffer({ openForItem: 0, createdLast24h: MANUAL_OFFER_DAILY_MAX }),
+      canOpenOffer({ openForItem: 0, createdLast24h: MANUAL_OFFER_DAILY_MAX })?.en,
     ).toMatch(/reached the limit/);
   });
 });

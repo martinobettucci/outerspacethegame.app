@@ -1,9 +1,7 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @verifies docs/BACKLOG.md#O6-29 | docs/DESIGN_SYSTEM_APP.md */
-import { notices, type Description } from '../../src/messages/catalogue.js';
-import { guards } from '../../src/messages/guards.js';
-import { manifest } from '../../src/messages/manifest.js';
-import { validation } from '../../src/api/problem.js';
+import { refusals, type Notice } from '@atg/shared';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -85,10 +83,13 @@ it('keeps command refusals and API messages in English', () => {
 
 it('also checks the default English wording behind the named command references', () => {
   const issues: string[] = [];
-  for (const [key, entry] of Object.entries({ ...notices, ...guards, ...manifest, ...validation })) {
+  // The three nested entries only join sentences that are checked by themselves.
+  const nested = ['unmetCheck', 'fleetMember', 'fittingReason'];
+  for (const [key, entry] of Object.values(refusals).flatMap((group) => Object.entries(group as Record<string, unknown>))) {
+    if (nested.includes(key)) continue;
     const reason = typeof entry === 'function'
-      ? (entry as (...args: number[]) => Description)(1, 2, 3, 4)
-      : entry;
+      ? (entry as (...args: number[]) => Notice)(1, 2, 3, 4)
+      : (entry as Notice);
     if (french.some((pattern) => pattern.test(reason.en))) issues.push(key + ' ' + reason.en);
   }
   expect(issues).toEqual([]);

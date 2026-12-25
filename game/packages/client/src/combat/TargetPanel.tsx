@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
@@ -27,7 +28,7 @@ import { useCombatText } from './copy';
 
 import { HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
 import { GearLabel, gearKeys } from './Refit';
-import { commandLock, contactLocks, strikeCandidates, raidChoice } from './tactics';
+import { commandLock, contactLocks, planetLocks, strikeCandidates, raidChoice } from './tactics';
 import type { Controls } from './useDefense';
 
 export function ContactManifest({ contact }: { contact: ShipContact }) {
@@ -161,9 +162,10 @@ function SiegeOrders({ planet, board, ship, controls }: {
   const {chosen,lost}=raidChoice(planet,focus);
   const fr=useLanguage()==='fr';
   const brief = approachBriefing(fr,!!chosen);
-  const reason = commandLock(ship,{copy,format}) ?? planet.raidLock;
+  const locks = planetLocks(planet, fr ? 'fr' : 'en');
+  const reason = commandLock(ship,{copy,format}) ?? locks.raid;
   const { shipIds, names, menu, group, blocked } = useGroup(board,ship,planet,reason);
-  const lock = reason ?? planet.occupyLock ?? (ship.size !== 'm' ? copy.mediumOnly
+  const lock = reason ?? locks.occupy ?? (ship.size !== 'm' ? copy.mediumOnly
     : !board.militaryAuthority ? copy.authority : null);
   const target = planet.name + ' · ' + planet.ownerName;
   return <div className="def-stack">

@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14.31 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3–§5 | docs/DESIGN_GUIDE.md §2.2/§4.1/§6/§10/§18 | docs/MANUAL_PLAN.md §6 */
-import { guards } from '../messages/guards.js';
-import { notices, type Description } from '../messages/catalogue.js';
+import { guards } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
 import {
   COMBAT,
   combatDistance,
@@ -137,10 +138,7 @@ export async function worldTitle(c: CombatReader, bodyId: string): Promise<Title
   return rows[0];
 }
 
-export function titleRestriction(t: Title | undefined, nowMs: number): string | null {
-  return titleGuard(t,nowMs)?.en ?? null;
-}
-export function titleGuard(t: Title | undefined, nowMs: number): Description | null {
+export function titleGuard(t: Title | undefined, nowMs: number): Notice | null {
   if (!t?.owner_id) return guards.missingRuler;
   if (t.is_starter && (!t.account_bound_until || combatMs(t.account_bound_until) > nowMs)) {
     return guards.initialBond;
@@ -166,12 +164,9 @@ export async function assertWorldTransferable(
   if (rows[0]) throw new CommandError('not_available', notices.occupationAlreadyProgress);
 }
 
-export async function groundRestriction(c:CombatReader,bodyId:string,nowMs:number,conquest:boolean):Promise<string|null>{
- return (await groundGuard(c,bodyId,nowMs,conquest))?.en ?? null;
-}
 export async function groundGuard(
   c: CombatReader, bodyId: string, nowMs: number, conquest: boolean,
-): Promise<Description | null> {
+): Promise<Notice | null> {
   const world = await worldTitle(c, bodyId);
   if (!world?.owner_id) return guards.emptyTerritory;
   if (await isSanctuary(c, bodyId)) return guards.protectedGround;

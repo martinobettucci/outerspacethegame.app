@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
-import {commandProblem, localizedMessage, validation} from './problem.js';
+import { commandProblem, refusalBody } from './problem.js';
+import { validation } from '../messages/catalogue.js';
 import { notices } from '../messages/catalogue.js';
 import { registerBourseRoutes } from './bourse.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -387,7 +389,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return reply.status(COMMAND_HTTP[error.code]).send(commandProblem(reply, error));
     }
     const status = (error as { statusCode?: number } | null)?.statusCode;
-    if (status === 401) return reply.status(401).send({ error: 'unauthorized', message: localizedMessage(reply,validation.identity) });
+    if (status === 401) return reply.status(401).send(refusalBody(reply, 'unauthorized', validation.identity));
     if (status === 403) return reply.status(403).send({ error: 'forbidden' });
     if (status === 400 || status === 413 || status === 415) {
       return reply.status(status).send({ error: 'invalid_input' });
@@ -457,7 +459,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (err instanceof RegistrationError) {
         return reply
           .status(err.code === 'email_taken' ? 409 : err.code === 'universe_saturated' ? 503 : 400)
-          .send({ error: err.code, message: err.message });
+          .send(refusalBody(reply, err.code, err.refusal));
       }
       throw err;
     }

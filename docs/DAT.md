@@ -1480,7 +1480,7 @@ Project the private roster into the current language when rendering the fleet, i
 
 ## 14.65 — Notices kept by meaning
 
-A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `i18n/notices.ts` joins the two dictionaries and rejects a missing key at compile time. `scenes/chartNotice.ts` is the reference for a screen with several components. The detail written by the server exists in one language only: after a switch, the general reason of the same code is shown.
+A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `i18n/notices.ts` joins the two dictionaries and rejects a missing key at compile time. `scenes/chartNotice.ts` is the reference for a screen with several components. A refusal of the server follows §14.76.
 
 ## 14.66 — Vehicle freight
 
@@ -1585,3 +1585,25 @@ as old as the last Codex session. The API spending covers what OpenCode ran on
 this machine, for every project, and nothing spent elsewhere with the same key.
 Linux only, because of `/proc/meminfo`.
 Proof: `node --test tests/ventilation/test-ventilation.mjs`.
+
+## 14.76 — A refusal travels by name
+
+O1.51. `@atg/shared/src/refusals` holds every refusal sentence, in both languages, under a stable key `group.name`. The groups are `notices`, `guards`, `manifest`, `validation`, `checks`, `fittings`, `flights`, `registration`, `services` and `worlds`. `server/src/messages/catalogue.ts` only passes them on.
+
+A decision throws a `Notice`: the sentence with its key and raw arguments. `CommandError` and `RegistrationError` accept nothing else. The reply is
+
+```json
+{ "error": "insufficient_resources",
+  "message": "Not enough stock to open a pod (0/5 T of steel_h).",
+  "detail": { "key": "notices.podStock", "args": [0, 5, "steel_h"], "en": "Not enough stock to open a pod (0/5 T of steel_h)." } }
+```
+
+`message` follows `X-ATG-Language` as in §14.33. `detail.en` is always English, for logs and for a page older than the key. A reason inside a reason is a nested detail, three levels at most. The same detail sits beside the English string in four readings: `raidDetail` and `occupyDetail` of a target world, `blockedDetail` of an exchange asset and of a flight programme, `cabins.detail` of a habitat.
+
+The client keeps the received detail and calls `refusalText` when it renders. A plain argument is a string or a finite number. The five entries with another shape (a side, a nested reason, a signed check, a reading) declare it in `index.ts`. An unknown key, a wrong number of arguments or an argument of the wrong shape gives no sentence: the screen shows the received sentence if its language matches, else the general reason of the code. An uncertain outcome (no reply, 408, 5xx) stays uncertain even with a detail.
+
+An argument must appear in the sentence. Anything else would leak through the network. `refusals.test.ts` checks it for the whole catalogue.
+
+Replies without a sentence keep only their code: malformed input on the older routes, `forbidden`, `not_found`, `session_changed`, `bad_credentials`, `internal_error` and the codes of the Bourse. The client words them in both languages. They name no quantity.
+
+Stop the API and the worker, apply migration 113, then start them together and ship the client.

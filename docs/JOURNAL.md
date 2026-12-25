@@ -9476,3 +9476,16 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Deux secondes lectures par d’autres modèles. Pertes restaurées : une phrase tronquée du DAT sur le télescope, une demande de juillet sur les formats d’images, deux demandes affaiblies. Un renvoi vers un fichier absent est retiré.
 - Fusion avec les réponses du responsable du même jour : deux conflits, COMBAT §28 et OVERHAUL §O6.34, résolus par la décision la plus récente.
 - Preuve : tous les liens et ancres des documents sont vérifiés par script.
+
+### 2026-12-25 · O1.51 · Un refus garde ses chiffres dans les deux langues
+
+- Constat. Le serveur envoyait une phrase terminée. Après un changement de langue, « 0/5 T of steel_h » laissait la place au motif général. Les motifs de raid et d’occupation, ceux d’un lot invendable, d’un monde artificiel et d’un ordre de vol suspendu n’existaient qu’en anglais.
+- Point tranché. Le catalogue des refus quitte `server/src/messages` pour `shared/src/refusals`. Le serveur envoie la clé et les arguments, le client écrit la phrase avec la même fonction. Un second catalogue côté client aurait divergé. Envoyer les deux phrases aurait doublé chaque réponse et laissé les nombres sans format commun.
+- Point tranché. `CommandError` et `RegistrationError` n’acceptent plus qu’un refus nommé. Une phrase libre ne compile pas, donc aucun refus futur ne peut perdre sa traduction.
+- Point tranché. `message` suit toujours la langue demandée et `detail.en` garde la phrase anglaise, pour les journaux et pour une page plus ancienne que la clé. `raidLock`, `occupyLock`, `blocked` et `issue` restent à côté de leur détail pour la même raison.
+- Point tranché. Un argument doit être visible dans la phrase, sinon il fuirait par le réseau. Un test parcourt tout le catalogue et le vérifie.
+- Point tranché. Une clé inconnue, un argument manquant, en trop ou d’une forme imprévue (`null`, un objet, un relevé incomplet) ne donnent aucune phrase. La phrase reçue s’affiche si elle est dans la bonne langue, sinon le motif général. Jamais « undefined ».
+- Point tranché. Le motif d’un ordre de vol suspendu est enregistré avec sa clé (113). Les ordres suspendus avant la migration gardent leur phrase anglaise : la reconstituer à partir du texte serait une supposition.
+- Corrigé en passant. Le français écrivait « 5 T de acier lourd » et gardait un nom anglais pour un lot en cours (« cryo stasis pod »). Il écrit maintenant « 5 T d’acier lourd » et « capsule de cryostase ». « Pour les moteurs chaud » devient « pour un moteur chaud » et « Débloquez d’abord extracteur » devient « Débloquez d’abord cette technologie · extracteur ».
+- Hors du périmètre. Les titres et détails des rapports de combat et le motif de clôture d’une vente sont de l’historique, pas des refus. Ils restent en anglais.
+- Observé sans correction. La phrase anglaise montre les identifiants internes des ressources (`steel_h`). Le nom d’un vaisseau donné au lancement reste tel qu’envoyé dans un refus.

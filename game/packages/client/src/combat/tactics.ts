@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
@@ -6,6 +7,8 @@ import {
   type CombatShip, type GroundVehicle, type GroundWorld, type RaidWorld,
   type ShipContact, type Vec2,
 } from '@atg/shared';
+import { detailText } from '../i18n/problems';
+import type { Language } from '../i18n/terms';
 import { english } from './copy';
 
 export function commandLock(ship: CombatShip, {copy,format}:Pick<typeof english,"copy"|"format">=english): string | null {
@@ -29,6 +32,14 @@ export function contactLocks(ship: CombatShip, contact: ShipContact, {copy,forma
     : distance > COMBAT.boardingPc ? copy.boardRange
     : !['idle','hovering','stranded','docked'].includes(contact.status) ? copy.noBoard : null);
   return { distance, fire, board };
+}
+
+/** Why the server refuses a raid or an occupation of this world, in the active language. */
+export function planetLocks(world: RaidWorld, lang: Language): { raid: string | null; occupy: string | null } {
+  return {
+    raid: detailText(world.raidDetail, lang) ?? world.raidLock,
+    occupy: detailText(world.occupyDetail, lang) ?? world.occupyLock,
+  };
 }
 
 export function strikeCandidates(

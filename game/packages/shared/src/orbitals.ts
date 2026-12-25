@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
-import {checkText} from './vocabulary/checks.js';
+import { refusals, type Notice, type RefusalDetail } from './refusals/index.js';
 import { BASE_SKY_PC, UNIVERSE_SIZE_PC } from './constants.js';
 import { popCap, POP_NEEDS_PER_1000_PER_DAY } from './formulas.js';
 import { breathesFromStock, weightedHeads, OXYGEN_PER_1000_PER_DAY, type Pyramid } from './popv2.js';
@@ -56,8 +57,11 @@ export interface OrbitalContribution {
 export interface CabinReview {
   residents: Pyramid;
   supplies: ResourceBundle;
+  /** English sentence, for a page that does not know `detail`. */
   issue: string | null;
+  detail?: RefusalDetail | null;
 }
+export type CabinPlan = Pick<CabinReview, 'residents' | 'supplies'> & { refusal: Notice | null };
 export interface HabitatLaunch extends Plot {
   buildingId: string;
   id: string;
@@ -95,19 +99,19 @@ export function populationLimit(size: PlanetSize, quality: Quality, artificial: 
     ? Math.floor(popCap(HABITAT.size, HABITAT.grade) * HABITAT.capacityFactor)
     : popCap(size, quality);
 }
-export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate: Climate, lang:'en'|'fr'='en'): CabinReview {
+export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate: Climate): CabinPlan {
   const { children, actives, seniors } = source;
   const total = children + actives + seniors,
     count = HABITAT.population;
   const residents: Pyramid = { children: 0, actives: 0, seniors: 0 };
   const supplies: ResourceBundle = { fuel_cells: HABITAT.cells, water: HABITAT.water };
-  const stop = (issue: string | null) => ({ residents, supplies, issue });
+  const stop = (refusal: Notice | null) => ({ residents, supplies, refusal });
   if (
     !Object.values(source).every((x) => Number.isFinite(x) && x >= 0) ||
     total < count + HABITAT.leaveAtHome ||
     actives < 2
   )
-    return stop(checkText.homePopulation(lang, HABITAT.leaveAtHome));
+    return stop(refusals.checks.homePopulation(HABITAT.leaveAtHome));
   // Bound the allocation in each age class before distributing any remainder.
   residents.children = Math.floor((children * count) / total);
   residents.seniors = Math.floor((seniors * count) / total);
@@ -117,7 +121,7 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
   residents.children += add;
   residents.seniors += left - add;
   if (residents.seniors > Math.floor(seniors) || residents.actives < 1)
-    return stop(checkText.crew(lang));
+    return stop(refusals.checks.crew);
   let food = 0,
     needed: number = HABITAT.food;
   for (const key of FOOD_RESOURCES) {
@@ -134,12 +138,12 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
       seniors: seniors - residents.seniors,
     }) / 1000;
   if (food < HABITAT.food + people * POP_NEEDS_PER_1000_PER_DAY.food)
-    return stop(checkText.food(lang));
+    return stop(refusals.checks.food);
   if ((stock.water ?? 0) < HABITAT.water + people * POP_NEEDS_PER_1000_PER_DAY.water)
-    return stop(checkText.water(lang));
+    return stop(refusals.checks.water);
   if (breathesFromStock(climate) && (stock.oxygen ?? 0) < people * OXYGEN_PER_1000_PER_DAY)
-    return stop(checkText.air(lang));
-  if ((stock.fuel_cells ?? 0) < HABITAT.cells) return stop(checkText.cells(lang, HABITAT.cells));
+    return stop(refusals.checks.air);
+  if ((stock.fuel_cells ?? 0) < HABITAT.cells) return stop(refusals.checks.cells(HABITAT.cells));
   return stop(null);
 }
 export function distancePc(a: Plot, b: Plot) {

@@ -1,7 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
-import { pair } from '../messages/facts.js';
-import { notices, type Description } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
 import { transition } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import type pg from 'pg';
@@ -23,6 +23,7 @@ import {
   type OrbitalCourse,
   type OrbitalContribution,
   type Pyramid,
+  refusalDetail,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -33,7 +34,7 @@ import { chronicleColony, chronicleGate } from './chronicle.js';
 import { assertOffSiege } from './combatRules.js';
 
 type Client = pg.PoolClient;
-const denied = (reason: string | Description) => new CommandError('not_available', reason);
+const denied = (reason: Notice) => new CommandError('not_available', reason);
 export async function orbitTransaction<T>(
   pool: pg.Pool,
   work: (c: Client) => Promise<T>,
@@ -118,7 +119,10 @@ export async function orbitalDesk(c: Client, s: ProductionSnapshot): Promise<Orb
   const {
     rows: [r],
   } = await c.query('SELECT * FROM orbital_courses WHERE body_id=$1', [s.bodyId]);
-  return { hull, course: r ? asCourse(r) : null, cabins: habitatManifest(s.pyramid, s.stocks, s.climate) };
+  const { residents, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate);
+  return { hull, course: r ? asCourse(r) : null, cabins: {
+    residents, supplies, issue: refusal?.en ?? null, detail: refusal && refusalDetail(refusal),
+  } };
 }
 async function yard(c: Client, player: string, world: string, building: string) {
   const planet = await loadOwnedPlanet(c, player, world);
@@ -235,8 +239,8 @@ export function launchHabitat(
       await assertClear(c, proposal, proposal, null);
       const s = await loadProductionSnapshot(c, world, at, { forUpdate: true });
       if (!s) throw denied(notices.yardNoLongerAvailable);
-      const { residents: r, supplies, issue } = habitatManifest(s.pyramid, s.stocks, s.climate);
-      if (issue) throw denied(pair(issue,habitatManifest(s.pyramid,s.stocks,s.climate,'fr').issue!));
+      const { residents: r, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate);
+      if (refusal) throw denied(refusal);
       if (
         r.actives !== proposal.residents.actives ||
         r.children !== proposal.residents.children ||

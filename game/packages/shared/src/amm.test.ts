@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
 /**
  * AMM (GB §13, DG §11.2) : produit constant, frais 25 bp LP + 25 bp
@@ -27,11 +28,11 @@ describe('ammSpot & seed (le ratio du dépôt EST le prix)', () => {
   it('validation : ressources, paire distincte, réserves ≥ 1 T', () => {
     const base = { x: 'ore', y: 'water', depositX: 100, depositY: 50 };
     expect(validateAmmSeed(base, isRes)).toBeNull();
-    expect(validateAmmSeed({ ...base, x: 'unobtainium' }, isRes)).toMatch(/Unknown resource/);
-    expect(validateAmmSeed({ ...base, y: 'ore' }, isRes)).toMatch(/two different resources/);
-    expect(validateAmmSeed({ ...base, depositX: 0.5 }, isRes)).toMatch(/Deposit x must be at least/);
+    expect(validateAmmSeed({ ...base, x: 'unobtainium' }, isRes)?.en).toMatch(/Unknown resource/);
+    expect(validateAmmSeed({ ...base, y: 'ore' }, isRes)?.en).toMatch(/two different resources/);
+    expect(validateAmmSeed({ ...base, depositX: 0.5 }, isRes)?.en).toMatch(/Deposit x must be at least/);
     expect(
-      validateAmmSeed({ ...base, depositY: Number.NaN }, isRes),
+      validateAmmSeed({ ...base, depositY: Number.NaN }, isRes)?.en,
     ).toMatch(/Deposit y must be at least/);
   });
 });

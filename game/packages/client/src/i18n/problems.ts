@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { refusalText, type RefusalDetail } from '@atg/shared';
 import type { Language } from './terms';
 
 /** BridgeLanguage owns the document. No pilot preference on the server or in module state. */
@@ -38,11 +40,25 @@ const fallback = {
   },
 } as const;
 
+export type ReceivedDetail = RefusalDetail & { en?: string };
+
+/**
+ * Write a refusal from its key and arguments. A page loaded before a server update does not
+ * know a new key: in English the sentence of the server still answers.
+ */
+export function detailText(detail: ReceivedDetail | null | undefined, lang: Language): string | null {
+  const written = refusalText(detail, lang);
+  if (written !== null) return written;
+  return lang === 'en' && typeof detail?.en === 'string' && detail.en.trim() ? detail.en : null;
+}
+
 export interface BridgeProblem {
   status: number;
   error: string;
   message?: string;
   language?: Language;
+  /** Key and arguments of the refusal. The sentence is written from them in the active language. */
+  detail?: ReceivedDetail;
 }
 
 export function problemText(error: unknown, lang: Language, write = false) {
@@ -52,6 +68,8 @@ export function problemText(error: unknown, lang: Language, write = false) {
   if (status === 0 || status >= 500 || status === 408) return write ? t.uncertain : t.connection;
   if (status === 401) return t.session;
   if (status === 429) return t.limit;
+  const written = detailText(problem.detail, lang);
+  if (written) return written;
   if (typeof problem.message === 'string' && problem.message.trim() && (problem.language ?? 'en') === lang)
     return problem.message;
   if (status === 403 || problem.error === 'forbidden') return t.forbidden;
@@ -79,6 +97,7 @@ export function readProblem(
         ? raw.message
         : undefined,
     language: language === 'fr' ? 'fr' : 'en',
+    ...(raw.detail && typeof raw.detail === 'object' && { detail: raw.detail }),
   };
   return { ...problem, message: problemText(problem, lang, write), language: lang };
 }

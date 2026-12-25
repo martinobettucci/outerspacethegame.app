@@ -696,3 +696,7 @@ duration from the shared rules. Do not say where a primer comes from.
 ## 10.72 — Combat rules felt in Defense
 
 Defense chapter. Three short additions in both languages. The price of a unit card already includes the savings of the world and matches the research tree. Friendly OBS coverage follows the ship that provides it, even in flight. A boarding ends when the target moves, or has both fuel and crew aboard again. The text gives no figure and names no hull that the screen does not show.
+
+## 10.73 — Refusals and the bridge language
+
+O1.51. In the bridge settings chapter say that a refusal on screen is written again when the language changes, with the same names and quantities, and so is the reason that holds an order or a ship. Keep the sentence about older logs, whose wording does not change.

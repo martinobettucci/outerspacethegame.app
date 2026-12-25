@@ -1,6 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
-import { pair } from '../messages/facts.js';
 import { notices } from '../messages/catalogue.js';
 import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -41,7 +41,7 @@ export function setMarketSlot(
 ) {
   return exchangeTransaction(pool, async (c) => {
     const invalid = validateMarketSlot(input);
-    if (invalid) unavailable(pair(invalid, validateMarketSlot(input, 'fr')!));
+    if (invalid) unavailable(invalid);
     validateTerms(input);
     await ownWorld(c, bodyId, player);
     const { slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
@@ -130,7 +130,7 @@ export function seedAmmPool(
 ) {
   return exchangeTransaction(pool, async (c) => {
     const invalid = validateAmmSeed(input, isExchangeResource);
-    if (invalid) unavailable(pair(invalid, validateAmmSeed(input, isExchangeResource, 'fr')!));
+    if (invalid) unavailable(invalid);
     validateTerms(input);
     const nowMs = opts.nowMs ?? Date.now();
     await ownWorld(c, bodyId, player);
@@ -214,7 +214,7 @@ export function setInnateOffers(pool: pg.Pool, player: string, bodyId: string, o
     const seen = new Set<string>();
     for (const offer of offers) {
       const invalid = validateInnateOffer(offer);
-      if (invalid) unavailable(pair(invalid, validateInnateOffer(offer, 'fr')!));
+      if (invalid) unavailable(invalid);
       if (seen.has(offer.sell)) unavailable(notices.offerEachHospitalityResourceOnce);
       seen.add(offer.sell);
     }

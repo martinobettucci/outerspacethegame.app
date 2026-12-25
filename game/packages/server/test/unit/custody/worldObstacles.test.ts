@@ -1,13 +1,13 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { refusals } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import {
   allObstacles,
   isWorldObstacles,
-  unverifiedAdvice,
-  worldAdvice,
+  worldRefusal,
   worldObstacle,
   worldRisk,
-  type WorldLanguage,
   type WorldObstacles,
   type WorldRisk,
 } from '../../../src/custody/worldObstacles.js';
@@ -209,6 +209,9 @@ describe('malformed state fails closed', () => {
   });
 });
 
+const worldAdvice = (code: Code, language: 'en' | 'fr') => worldRefusal(code)[language];
+const unverifiedAdvice = (language: 'en' | 'fr') => refusals.worlds.unverified[language];
+
 describe('advice', () => {
   it('gives each obstacle its own copy in each language', () => {
     const copy = LANGUAGES.flatMap((language) => [
@@ -244,10 +247,4 @@ describe('advice', () => {
       }
     },
   );
-
-  it('falls back to English for an unknown language', () => {
-    const language = 'de' as WorldLanguage;
-    expect(worldAdvice('dead', language)).toBe(worldAdvice('dead', 'en'));
-    expect(unverifiedAdvice(language)).toBe(unverifiedAdvice('en'));
-  });
 });

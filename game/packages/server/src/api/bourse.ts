@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
-import {localizedMessage, validation} from './problem.js';
+import { invalidInput } from './problem.js';
+import { validation } from '../messages/catalogue.js';
 import { bourseRules as rules, isExchangeResource } from '@atg/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
@@ -55,7 +57,7 @@ const location = z.object({ bodyId: id }).strict();
 const trip = z.object({ tripId: id }).strict();
 
 function invalid(reply: FastifyReply) {
-  return reply.status(400).send({ error: 'invalid_input', message: localizedMessage(reply,validation.bourse) });
+  return reply.status(400).send(invalidInput(reply, validation.bourse));
 }
 
 /** Authenticate before validating terms. No command takes the acting

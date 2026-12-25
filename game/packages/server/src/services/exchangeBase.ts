@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
-import { notices, type Description } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
 import { holdCapacity } from './hold.js';
 export { holdCapacity };
 import {requireWorldService} from '../custody/worldAccess.js'
@@ -33,19 +34,19 @@ export type Row = pg.QueryResultRow;
 export const ms = (date: Date | string) => new Date(date).getTime();
 export const iso = (date: Date | string | number) => new Date(date).toISOString();
 
-export function unavailable(message: string | Description): never {
+export function unavailable(message: Notice): never {
   throw new CommandError('not_available', message);
 }
 
-export function forbidden(message: string | Description): never {
+export function forbidden(message: Notice): never {
   throw new CommandError('forbidden', message);
 }
 
-export function missing(message: string | Description): never {
+export function missing(message: Notice): never {
   throw new CommandError('not_found', message);
 }
 
-export function insufficient(message: string | Description): never {
+export function insufficient(message: Notice): never {
   throw new CommandError('insufficient_resources', message);
 }
 

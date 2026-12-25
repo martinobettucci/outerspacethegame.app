@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
-import { languageHeader } from '../i18n/problems';
+import { languageHeader, type ReceivedDetail } from '../i18n/problems';
 import { boursePair, isExchangeResource, type BourseBook, type BourseOptionInput, type BourseOptionReceipt, type BourseOptionRow, type BourseOrderInput, type BourseTermDays, type BourseDesk, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
 
 export type Ticket = BourseOrderInput;
@@ -35,6 +36,8 @@ export class Refusal extends Error {
     readonly conflict = '',
     readonly status = 0,
     readonly language?: 'en' | 'fr',
+    /** Key and arguments of a named refusal of the server. */
+    readonly detail?: ReceivedDetail,
   ) {
     super(message);
   }
@@ -67,6 +70,7 @@ export function bourseApi(viewer: string) {
         typeof conflict === 'string' ? conflict : '',
         response.status,
         response.headers?.get?.('Content-Language') === 'fr' ? 'fr' : undefined,
+        data?.detail && typeof data.detail === 'object' ? data.detail : undefined,
       );
     }
     if (!data && response.status !== 204) throw new Refusal('unavailable');

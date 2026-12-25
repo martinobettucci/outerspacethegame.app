@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { pair, decimal, label, moment, equipmentLevel, type Argument } from './facts.js';
+import { pair, decimal, label, moment, equipmentLevel, ofResource, type Argument, type Description } from './facts.js';
 
 export const details = {
   notEnoughSeats: (seats: Argument, capacity: Argument) =>
@@ -104,8 +105,8 @@ export const details = {
       `This ship already has ${slot} L${current}. Choose a higher level.`,
       `Ce vaisseau dispose déjà de cet équipement · ${label(slot)} N${decimal(current)}. Choisissez un niveau supérieur.`,
     ),
-  fittingReason: (english: Argument, french: Argument) =>
-    pair(`Cannot install this item. ${english}`, `Impossible d’installer cet article. ${french}`),
+  fittingReason: (reason: Description) =>
+    pair(`Cannot install this item. ${reason.en}`, `Impossible d’installer cet article. ${reason.fr}`),
   mobileStockShort: (resource: Argument, available: Argument, required: Argument) =>
     pair(
       `Not enough ${resource} aboard the Crusader (${available}/${required} T).`,
@@ -144,7 +145,7 @@ export const details = {
   unknownTechnology: (technology: Argument) =>
     pair(`Unknown technology (${technology}).`, `Technologie inconnue (${label(technology)}).`),
   missingPrerequisite: (technology: Argument) =>
-    pair(`Unlock ${technology} first.`, `Débloquez d’abord ${label(technology)}.`),
+    pair(`Unlock ${technology} first.`, `Débloquez d’abord cette technologie · ${label(technology)}.`),
   facilityRecipe: (building: Argument) =>
     pair(`Choose a valid recipe for ${building}.`, `Choisissez une recette valide pour ${label(building)}.`),
   unknownBuilding: (building: Argument) =>
@@ -192,7 +193,7 @@ export const details = {
   podStock: (available: Argument, price: Argument, resource: Argument) =>
     pair(
       `Not enough stock to open a pod (${available}/${price} T of ${resource}).`,
-      `Stock insuffisant pour ouvrir une capsule (${decimal(available)}/${decimal(price)} T de ${label(resource)}).`,
+      `Stock insuffisant pour ouvrir une capsule (${decimal(available)}/${decimal(price)} T ${ofResource(resource)}).`,
     ),
   departureState: (status: Argument) =>
     pair(
@@ -201,7 +202,7 @@ export const details = {
     ),
   pendingBatch: (process: Argument) =>
     pair(
-      `A batch is running (${process}). Wait for it to finish before departure.`,
+      `A batch is running (${String(process).replaceAll('_', ' ')}). Wait for it to finish before departure.`,
       `Un lot est en cours (${label(process)}). Attendez la fin du cycle avant le départ.`,
     ),
   flightRange: (remaining: Argument, required: Argument, fuel: Argument) =>
@@ -309,7 +310,7 @@ export const details = {
   retoolForEngine: (engine: Argument) =>
     pair(
       `No shipyard is ready for ${engine} engines. Retool the shipyard first.`,
-      `Aucun chantier naval n’est prêt pour les moteurs ${label(engine)}. Changez d’abord l’outillage du chantier.`,
+      `Aucun chantier naval n’est prêt pour un moteur ${label(engine)}. Changez d’abord l’outillage du chantier.`,
     ),
   yardGrade: (level: Argument, size: Argument) =>
     pair(
@@ -326,6 +327,6 @@ export const details = {
   tollCargo: (toll: Argument, resource: Argument) =>
     pair(
       `Not enough cargo for the toll. Carry ${toll} T of ${resource} in the hold.`,
-      `Fret insuffisant pour le péage. Emportez ${decimal(toll)} T de ${label(resource)} en soute.`,
+      `Fret insuffisant pour le péage. Emportez ${decimal(toll)} T ${ofResource(resource)} en soute.`,
     ),
 };

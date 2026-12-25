@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
 /**
@@ -22,7 +23,7 @@
  * au propriétaire au retrait) ; la commission maison va directement au
  * stock planétaire.
  */
-import {checkText} from './vocabulary/checks.js';
+import { refusals, type Notice } from './refusals/index.js';
 import type { ResourceId } from './resources.js';
 
 /** Jambe LP par défaut (bp). [TUNE] */
@@ -56,17 +57,16 @@ export function ammSpot(pool: Pick<AmmPool, 'rx' | 'ry'>): number {
 export function validateAmmSeed(
   input: { x: string; y: string; depositX: number; depositY: number },
   isResource: (r: string) => boolean,
-  lang: 'en' | 'fr' = 'en',
-): string | null {
-  if (!isResource(input.x)) return checkText.validLeft(lang, input.x);
-  if (!isResource(input.y)) return checkText.validRight(lang, input.y);
-  if (input.x === input.y) return checkText.distinct(lang);
+): Notice | null {
+  if (!isResource(input.x)) return refusals.checks.unknownResource(input.x);
+  if (!isResource(input.y)) return refusals.checks.unknownResource(input.y);
+  if (input.x === input.y) return refusals.checks.distinct;
   for (const [leg, t] of [
     ['x', input.depositX],
     ['y', input.depositY],
   ] as const) {
     if (!Number.isFinite(t) || t < AMM_MIN_RESERVE_T) {
-      return checkText.liquidityFloor(lang, leg, AMM_MIN_RESERVE_T);
+      return refusals.checks.liquidityFloor(leg, AMM_MIN_RESERVE_T);
     }
   }
   return null;

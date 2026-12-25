@@ -6,6 +6,8 @@
 
 - Licence propriétaire du dépôt (`LICENSE`) et fichiers de méthode alignés sur l’organisation réelle : plusieurs missions, plusieurs sessions, ancien site retiré, direction 3D réaliste.
 
+- **Refus dans votre langue** — Un refus affiché change maintenant de langue avec la passerelle sans perdre ses chiffres ni ses noms. « 0/5 T » reste lisible dans les deux langues. Il en va de même pour le motif qui bloque un raid, un atterrissage forcé, une mise en vente, le lancement d’un monde artificiel ou un ordre de vol. Un ordre de vol déjà suspendu avant la mise à jour garde son motif en anglais jusqu’à sa reprise.
+
 - **Contrôles de jeu** — Quatre parcours joués couvrent la vente d’un relevé daté, le signal adressé à une faction, la vente d’un monde gouverné et l’accès d’un chasseur à un sanctuaire, aux deux tailles d’écran. Une nouvelle partie de démonstration, `sanctuary`, prépare un port neutre avec son Diplomate.
 
 - **Développement** — `./runClaude` lance Claude Remote Control dans le dossier courant et le relance après un manque de mémoire, sans perdre l’onglet du terminal.

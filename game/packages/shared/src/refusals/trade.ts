@@ -1,7 +1,24 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
 
 export const trade = {
+  characterStillAccountBound: pair(
+    'This character is still account-bound.',
+    'Ce personnage est encore lié au compte.',
+  ),
+  reserveNotPublic: pair(
+    'Move this reserve to an active public warehouse.',
+    'Déplacez cette réserve dans un entrepôt public actif.',
+  ),
+  saleOperationRunning: pair(
+    'Wait for the current operation to finish.',
+    'Attendez la fin de l’opération en cours.',
+  ),
+  saleHoldOccupied: pair(
+    'Unload the hold and disembark settlers before sale.',
+    'Videz la soute et débarquez les colons avant la vente.',
+  ),
   choosePaymentResourcePositivePrice: pair(
     'Choose a payment resource and a positive price.',
     'Choisissez une ressource de paiement et un prix positif.',

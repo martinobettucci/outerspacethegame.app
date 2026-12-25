@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import type { GateCheck } from './conditionBook.js';
 import { routeOf } from './orderMachine.js';
 import { departure } from './fleetClock.js';
+import type { RefusalDetail } from '../refusals/index.js';
 import type { ResourceId } from '../resources.js';
 
 export const DEFAULT_PROGRAMME_REFILL = 30;
@@ -71,7 +73,9 @@ export type FlightRecord = {
   anchor: number;
   slot: number;
   due: number | null;
+  /** English sentence, for a page that does not know `blockedDetail`. */
   blocked: string | null;
+  blockedDetail?: RefusalDetail | null;
   lastAction: string | null;
   lastAt: number | null;
 };

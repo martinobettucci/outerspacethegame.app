@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -22,7 +23,7 @@ import {
 } from '@atg/shared';
 import { config } from '../config.js';
 import { stoppedHere } from '../custody/worldAccess.js';
-import { notices } from '../messages/catalogue.js';
+import { flights, notices } from '../messages/catalogue.js';
 import { crossingTime, evalLazy, gameDaysToRealMs } from '../sim/lazy.js';
 import {
   evaluatedSlots,
@@ -253,10 +254,7 @@ export async function assessFlight(
         });
       } catch (error) {
         if (!(error instanceof CommandError)) throw error;
-        throw new CommandError(error.code, {
-          en: r.name + ' · ' + error.message,
-          fr: r.name + ' · ' + (error.french ?? error.message),
-        });
+        throw new CommandError(error.code, flights.fleetMember(r.name, error.refusal));
       }
     }
     const { id, name, crew, days, fuelType, consumed } = r;

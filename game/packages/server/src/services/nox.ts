@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import { notices, type Description } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import {
@@ -33,7 +34,7 @@ function capacity(s: ShipRow) {
     vehicleContainers: Number(s.vehicle_containers ?? 0),
   });
 }
-function unavailable(message: string | Description): never {
+function unavailable(message: Notice): never {
   throw new CommandError('not_available', message);
 }
 /** Lock the current world first, just like gate passage and departure.

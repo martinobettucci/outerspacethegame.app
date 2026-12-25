@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -6,7 +7,8 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9/§10 | docs/DAT.md §4 | docs/MANUAL_PLAN.md §6 */
-import {localizedMessage, validation} from './problem.js';
+import { invalidInput } from './problem.js';
+import { validation } from '../messages/catalogue.js';
 import {
   ALL_UNIT_KEYS, FLEET_TACTICS, COMBAT_POSTURES, COMBAT_PRIORITIES, type CombatOrder, type UnitKey,
 } from '@atg/shared';
@@ -72,7 +74,7 @@ const orderSchema: z.ZodType<CombatOrder> = z.discriminatedUnion('action', [
 ]);
 
 function invalid(reply: FastifyReply) {
-  return reply.status(400).send({ error: 'invalid_input', message: localizedMessage(reply,validation.combat) });
+  return reply.status(400).send(invalidInput(reply, validation.combat));
 }
 
 /** Read the rights and their projections in a single snapshot. A world

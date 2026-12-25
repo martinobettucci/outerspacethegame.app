@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
@@ -6,6 +7,7 @@ import type {ReserveGauge} from './reserves.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/MANUAL_PLAN.md §5 */
 import { AMM_FEE_HOUSE_BP, ammQuote, type AmmQuote } from './amm.js';
 import type { AutoTradeRule } from './autoTrade.js';
+import type { RefusalDetail } from './refusals/index.js';
 import { podPrices } from './pods.js';
 import { ALL_RESOURCE_IDS, type ResourceBundle, type ResourceId } from './resources.js';
 import type { Archetype, NpcRole, People, Rarity, VehicleSize } from './types.js';
@@ -171,6 +173,8 @@ export interface ExchangeAsset extends ExchangeLot {
   bond: number;
   /** A server refusal is authoritative, including for previously available lots. */
   blocked: string | null;
+  /** The same refusal, for a page that writes it in the active language. */
+  blockedDetail?: RefusalDetail | null;
   relistAt: string | null;
 }
 

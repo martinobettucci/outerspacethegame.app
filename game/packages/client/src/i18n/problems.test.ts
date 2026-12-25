@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { languageHeader, replyLanguage, problemText, readProblem } from './problems';
 import { call } from '../api';
 import { bourseApi, Refusal } from '../bourse/api';
 import { describeError } from '../bourse/refusals';
+import { refusalDetail, refusals } from '@atg/shared';
 
 vi.mock('../audio/orders', () => ({ acknowledge: vi.fn() }));
 vi.mock('../audio/effects', () => ({ orderCue: () => undefined, sound: vi.fn() }));
@@ -146,5 +148,39 @@ describe('Order delivery on a bilingual bridge', () => {
     const absent = await bridge.desk(new AbortController().signal).catch((err) => err);
     expect(describeError(absent, 'fr')).not.toMatch(/hidden name/);
     expect(absent.message).toBe('');
+  });
+});
+
+describe('A refusal written from its key and arguments', () => {
+  const short = refusals.notices.missingStock('water', 7.05, 9);
+  const body = { error: 'insufficient_resources', message: short.en, detail: { ...refusalDetail(short), en: short.en } };
+  it('keeps the names and quantities in the other language, whichever language the reply came in', () => {
+    for (const received of ['en', 'fr'] as const) {
+      const kept = readProblem(409, { ...body, message: short[received] }, received, received, true);
+      expect(kept.message).toBe(short[received]);
+      expect(problemText(kept, 'fr')).toBe(short.fr);
+      expect(problemText(kept, 'en')).toBe(short.en);
+    }
+    expect(short.fr).toContain('7,05/9');
+  });
+  it('falls back to the sentence of the server, then to the general reason, for an unknown key', () => {
+    const later = { ...body, detail: { key: 'notices.notWrittenYet', args: [3], en: 'Three more.' }, message: 'Three more.' };
+    const kept = readProblem(409, later, 'en', 'en', true);
+    expect(problemText(kept, 'en')).toBe('Three more.');
+    expect(problemText(kept, 'fr')).toBe('Ressources insuffisantes. Vérifiez le stock disponible.');
+  });
+  it.each([
+    ['missing argument', { key: 'notices.missingStock', args: ['water'] }],
+    ['extra argument', { key: 'validation.combat', args: [1] }],
+    ['inherited name', { key: 'notices.constructor' }],
+    ['no key', { args: [] }],
+    ['a list', []],
+  ])('never writes a wrong sentence: %s', (_case, detail) => {
+    const kept = readProblem(409, { error: 'not_available', message: 'As sent.', detail }, 'en', 'en', true);
+    expect(problemText(kept, 'en')).toBe('As sent.');
+    expect(problemText(kept, 'fr')).toBe('Cet ordre est indisponible. Vérifiez les conditions actuelles.');
+  });
+  it.each([500, 0])('an uncertain outcome (%i) stays uncertain, even with a detail', (status) => {
+    expect(readProblem(status, body, 'en', 'en', true).message).toMatch(/Order unconfirmed/);
   });
 });

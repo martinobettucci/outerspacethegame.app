@@ -61,3 +61,13 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : `pnpm typecheck` passe sur `packages/e2e` sans rien vérifier, faute de script et de configuration dans ce paquet.
 - Mesure : trois paquets sur quatre vérifiés dans la sortie de la commande.
+
+### En anglais, un refus montre des identifiants et une date bruts
+- Status: open
+- Constat : les phrases anglaises des refus citent l’identifiant interne d’une ressource, d’un bâtiment ou d’une technologie, et une date ISO. Le français montre les vrais noms et une date lisible. O1.51 garde la phrase anglaise telle quelle pour les journaux et les anciennes pages.
+- Mesure : « Not enough stock to open a pod (0/5 T of steel_h). » et « Relisting opens at 2026-12-25T09:49:13.018Z. ». `game/packages/shared/src/refusals/details.ts`, premier argument de chaque `pair`.
+
+### L’atelier fabrique les accessoires dès le premier niveau
+- Status: open
+- Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue n’impose aucun niveau.
+- Mesure : `game/packages/shared/src/items.ts`, aucun niveau minimal sur les accessoires de l’atelier. Trouvé en récrivant les documents (O6.50).

@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
-import { guards } from '../messages/guards.js';
-import { notices, type Description } from '../messages/catalogue.js';
+import { guards } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
 import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
@@ -29,7 +30,7 @@ import { conquer } from './combatPlunder.js';
 type Hold = pg.QueryResultRow;
 type Operation = Extract<CombatOrder, { action: 'board' | 'occupy' | 'cancel' }>;
 
-function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold): Description | null {
+function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold): Notice | null {
   if (!ship || ship.row.owner_id !== ownerId || ship.row.hull_category !== 'combat') {
     return guards.actorHull;
   }
@@ -44,7 +45,7 @@ function actorReason(ship: Fighter | undefined, ownerId: string, hold?: Hold): D
   return null;
 }
 
-function boardReason(actor: Fighter, target: Fighter | undefined): Description | null {
+function boardReason(actor: Fighter, target: Fighter | undefined): Notice | null {
   if (!target || target.protected || target.row.owner_id === actor.row.owner_id) return guards.noTarget;
   if (!['idle','hovering','stranded','docked'].includes(target.row.status)
       || target.row.engagement_id || target.row.operation_id || target.row.installing_item

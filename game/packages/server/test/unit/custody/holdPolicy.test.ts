@@ -1,6 +1,7 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { describe, expect, it } from 'vitest';
-import { deniedDuring, serviceNotice } from '../../../src/custody/holdPolicy.js';
+import { deniedDuring, serviceRefusal } from '../../../src/custody/holdPolicy.js';
 import type { Access, SuspensionMode } from '../../../src/custody/holdPolicy.js';
 
 type Denials = Readonly<Record<SuspensionMode, boolean>>;
@@ -101,7 +102,10 @@ describe('deniedDuring', () => {
   });
 });
 
-describe('serviceNotice', () => {
+const serviceNotice = (mode: SuspensionMode, action: Access, lang: 'fr' | 'en') =>
+  serviceRefusal(mode, action)?.[lang] ?? null;
+
+describe('serviceRefusal', () => {
   it('returns a sentence exactly when the service is denied', () => {
     for (const mode of MODES) {
       for (const action of ACTIONS) {
@@ -167,11 +171,5 @@ describe('serviceNotice', () => {
         }
       }
     }
-  });
-
-  it('falls back to English for an unsupported language', () => {
-    expect(serviceNotice('sealed', 'production', forged('de'))).toBe(
-      serviceNotice('sealed', 'production', 'en'),
-    );
   });
 });

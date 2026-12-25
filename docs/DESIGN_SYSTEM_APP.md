@@ -1622,7 +1622,7 @@ The compact treaty buttons must keep words intact and wrap a whole button as nec
 
 ## 14.85 — A notice changes language with the bridge
 
-§14.81 states this rule for the colony. It holds on every screen. A confirmation, refusal or progress line that is visible when the captain switches language is shown again in the new language at the same place, with the same names, quantities and dates. The command is not sent again, the notice timer does not restart and focus does not move. Numbers and dates use the format of the active language. Names given by a player stay as written. The quantities inside a server refusal are the exception: the other language shows the general reason of the same code.
+§14.81 states this rule for the colony. It holds on every screen. A confirmation, refusal or progress line that is visible when the captain switches language is shown again in the new language at the same place, with the same names, quantities and dates. The command is not sent again, the notice timer does not restart and focus does not move. Numbers and dates use the format of the active language. Names given by a player stay as written. A server refusal follows the same rule: it is written from its key and arguments, never kept as a finished sentence. The reason under a disabled control, such as a raid, a forced landing, a listing or a held flight order, does too. A refusal that this page does not know yet falls back to the general reason of its code. A reason under a control has no code: until the page is reloaded it keeps the English sentence of the server.
 
 ## 14.86 — Vehicles in the vault and the hold
 

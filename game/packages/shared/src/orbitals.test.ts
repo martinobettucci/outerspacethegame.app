@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { expect, test } from 'vitest';
 import {
@@ -39,33 +40,33 @@ test('independent ledgers, a sealed cap and unchanged planetary grades', () => {
 
 test('cargo is taken in ration order and leaves the parent its own exact weighted daily reserve', () => {
   const trip = habitatManifest(split, rations, 'temperate');
-  expect(trip.issue).toBeNull();
+  expect(trip.refusal).toBeNull();
   expect(trip.residents).toEqual({ children: 50, actives: 100, seniors: 50 });
   expect(trip.supplies).toEqual({ food_1: 10.25, food_2: 34.5, food_3: 5.25, water: 50, fuel_cells: 200 });
   const heads = weightedHeads(trip.residents) / 1000;
   const exact = { food_1: 50 + heads, water: 50 + heads, fuel_cells: 200, oxygen: heads * 0.6 };
-  expect(habitatManifest(split, exact, 'poison').issue).toBeNull();
+  expect(habitatManifest(split, exact, 'poison').refusal).toBeNull();
   for (const k of ['food_1', 'water', 'oxygen', 'fuel_cells'] as const) {
     const short = { ...exact, [k]: exact[k] - 0.000001 };
-    expect(habitatManifest(split, short, 'cold').issue).toBeTruthy();
+    expect(habitatManifest(split, short, 'cold').refusal).toBeTruthy();
   }
-  expect(habitatManifest(split, rations, 'hot').issue).toMatch(/oxygen/);
+  expect(habitatManifest(split, rations, 'hot').refusal?.en).toMatch(/oxygen/);
   expect(rations.food_3).toBe(7);
 });
 
 test('both worlds require a whole adult and two hundred residents', () => {
-  expect(habitatManifest({ ...split, actives: 199.999 }, rations, 'temperate').issue).toBeTruthy();
+  expect(habitatManifest({ ...split, actives: 199.999 }, rations, 'temperate').refusal).toBeTruthy();
   expect(
-    habitatManifest({ children: 400, actives: 1.999, seniors: 100 }, rations, 'temperate').issue,
+    habitatManifest({ children: 400, actives: 1.999, seniors: 100 }, rations, 'temperate').refusal,
   ).toBeTruthy();
   expect(
-    habitatManifest({ children: NaN, actives: 200, seniors: 200 }, rations, 'temperate').issue,
+    habitatManifest({ children: NaN, actives: 200, seniors: 200 }, rations, 'temperate').refusal,
   ).toBeTruthy();
   for (let n = 0; n < 200; n++) {
     const source = { children: n + 0.975, actives: 2 + (n % 10) * 3.125, seniors: 400 - n + 0.025 };
     const trip = habitatManifest(source, rations, 'temperate');
     const group = trip.residents;
-    expect(trip.issue).toBeNull();
+    expect(trip.refusal).toBeNull();
     expect(group.children + group.actives + group.seniors).toBe(200);
     for (const k of ['children', 'actives', 'seniors'] as const) {
       expect(Number.isInteger(group[k])).toBe(true);

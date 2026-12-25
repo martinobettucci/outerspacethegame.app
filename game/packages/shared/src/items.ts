@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/GEAR_CATALOG.md §6 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -16,7 +17,7 @@
  * A working host of the required level unlocks its accessories.
  * No separate technology tree is needed.
  */
-import { term } from './vocabulary/catalogue.js';
+import { refusals, type Notice } from './refusals/index.js';
 import { UPGRADE_EFFECTS } from './ships.js';
 import { FREE_GROUND_BUFFER } from './units.js';
 import {BUILDINGS, type BuildingKey} from './buildings.js';
@@ -393,6 +394,29 @@ export function slotFamilyUsage(
  * qui REMPLACE un niveau inférieur de sa famille : pas de slot
  * supplémentaire.
  */
+export function fitRefusal(
+  def: GearDef,
+  accessories: readonly string[],
+  upgrades: Record<string, number> | null | undefined,
+  slots: Record<string, number>,
+  category?: string,
+): Notice | null {
+  const { fittings } = refusals;
+  if (def.freightOnly) return fittings.cargoOnly;
+  const family = def.slot;
+  if (def.kind === 'upgrade') {
+    if (family === 'cargo' && category !== 'cargo') return fittings.needsCargoHull;
+    if ((upgrades?.[family] ?? 0) >= (def.level ?? 0)) return fittings.gradeInstalled;
+  } else if (accessories.includes(def.key)) return fittings.alreadyInstalled;
+  const cap = slots[family] ?? 0;
+  if (cap <= 0) return fittings.noSlot(family);
+  const usage = slotFamilyUsage(accessories, upgrades);
+  const replacing = def.kind === 'upgrade' && !!(upgrades ?? {})[family];
+  const needed = replacing ? 0 : 1;
+  return usage[family] + needed > cap ? fittings.slotsFull(family, usage[family], cap) : null;
+}
+
+/** The same rule, already written in the language of a screen. */
 export function canFitGear(
   def: GearDef,
   accessories: readonly string[],
@@ -401,29 +425,8 @@ export function canFitGear(
   lang: 'en' | 'fr' = 'en',
   category?: string,
 ): { ok: boolean; reason: string | null } {
-  const fr = lang === 'fr';
-  if (def.freightOnly) return { ok: false, reason: fr ? 'Transport en soute uniquement' : 'Cargo only' };
-  const family = def.slot;
-  if (def.kind === 'upgrade') {
-    if (family === 'cargo' && category !== 'cargo') {
-      return { ok: false, reason: fr ? 'Les extensions de soute exigent une coque cargo.' : 'Hold extensions require a Cargo hull.' };
-    }
-    if ((upgrades?.[family] ?? 0) >= (def.level ?? 0)) {
-      return { ok: false, reason: fr ? 'Un niveau égal ou supérieur est déjà installé.' : 'An equal or higher grade is already installed.' };
-    }
-  } else if (accessories.includes(def.key)) {
-    return { ok: false, reason: fr ? 'Déjà installé' : 'Already installed' };
-  }
-  const cap = slots[family] ?? 0;
-  const label = family === 'cargo' ? 'soute' : term(lang, family);
-  if (cap <= 0) return { ok: false, reason: fr ? `Aucun emplacement · ${label}` : `No ${family} slot` };
-  const usage = slotFamilyUsage(accessories, upgrades);
-  const replacing = def.kind === 'upgrade' && !!(upgrades ?? {})[family];
-  const needed = replacing ? 0 : 1;
-  if (usage[family] + needed > cap) {
-    return { ok: false, reason: fr ? `Emplacements occupés · ${label} (${usage[family]}/${cap})` : `${family} slots full (${usage[family]}/${cap})` };
-  }
-  return { ok: true, reason: null };
+  const refusal = fitRefusal(def, accessories, upgrades, slots, category);
+  return { ok: !refusal, reason: refusal?.[lang] ?? null };
 }
 
 /** Upgrades installés d'une coque : {slot: niveau}. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 import { useState } from 'react';
@@ -13,7 +14,7 @@ import {
 } from '@atg/shared';
 import { useLanguage } from '../i18n/session';
 import { useCombatText } from './copy';
-import { commandLock, contactLocks } from './tactics';
+import { commandLock, contactLocks, planetLocks } from './tactics';
 import { Inactive } from './Instruments';
 import type { Controls } from './useDefense';
 
@@ -48,7 +49,7 @@ export function useStrikeWing(board: CombatBoard, ship: CombatShip, target: Raid
       const reason =
         'raidLock' in target
           ? (commandLock(s, { copy, format }) ??
-            (s.status !== 'hovering' || s.bodyId !== target.id ? copy.noPlanet : target.raidLock))
+            (s.status !== 'hovering' || s.bodyId !== target.id ? copy.noPlanet : planetLocks(target, fr ? 'fr' : 'en').raid))
           : contactLocks(s, target, { copy, format }).fire;
       return reason ? [{ name: s.name, id: s.id, reason }] : [];
     });

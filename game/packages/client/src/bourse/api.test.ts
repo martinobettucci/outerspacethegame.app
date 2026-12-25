@@ -1,8 +1,10 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BourseReceipt } from '@atg/shared';
 import { bourseApi, Refusal, type Instruction, type Ticket } from './api';
+import { refusalDetail, refusals } from '@atg/shared';
 import { describeError, protectionNote, uncertain } from './refusals';
 import { copy } from './copy';
 
@@ -156,9 +158,13 @@ describe('Private receiver transport', () => {
   });
 
   it('localizes player notices, preserving uncertain and known outcomes separately', () => {
-    const noHold = new Refusal('not_available','Choose a vessel with free containers.');
+    const { chooseVesselFreeContainers: noRoom } = refusals.notices;
+    const noHold = new Refusal('not_available',noRoom.en,null,'',409,undefined,refusalDetail(noRoom));
     expect(uncertain(noHold)).toBe(false);
-    expect(describeError(noHold,'fr')).toMatch(/conteneurs libres/);
+    expect(describeError(noHold,'fr')).toBe(noRoom.fr);
+    expect(describeError(noHold,'en')).toBe(noRoom.en);
+    // Without a name the sentence has one language only.
+    expect(describeError(new Refusal('not_available',noRoom.en),'fr')).toBe(copy.fr.refused);
     expect(uncertain(new Refusal('unavailable'))).toBe(true);
     expect(uncertain(new Error())).toBe(true);
     expect(describeError(new Refusal('self_match AZ-1'),'fr')).toContain('Ordre en conflit · AZ-1');

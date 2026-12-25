@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Manual channel”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
@@ -22,7 +23,7 @@
  */
 
 /** Expiration automatique d'une offre ouverte (heures réelles). [TUNE] */
-import {checkText} from './vocabulary/checks.js';
+import { refusals, type Notice } from './refusals/index.js';
 export const MANUAL_OFFER_TTL_HOURS = 48;
 /** Créations d'offres par tranche de 24 h et par compte. [TUNE] */
 export const MANUAL_OFFER_DAILY_MAX = 20;
@@ -46,26 +47,25 @@ export interface ManualOfferBundle {
 export function validateManualOffer(
   bundle: ManualOfferBundle,
   isResource: (r: string) => boolean,
-  lang: 'en' | 'fr' = 'en',
-): string | null {
+): Notice | null {
   if (!isResource(bundle.getResource)) {
-    return checkText.knownItem(lang, bundle.getResource);
+    return refusals.checks.unknownResource(bundle.getResource);
   }
   if (!isResource(bundle.giveResource)) {
-    return checkText.knownOther(lang, bundle.giveResource);
+    return refusals.checks.unknownResource(bundle.giveResource);
   }
   if (bundle.getResource === bundle.giveResource) {
-    return checkText.requestDifferent(lang);
+    return refusals.checks.requestDifferent;
   }
   for (const [label, tons] of [
     ['requested', bundle.getTons],
     ['offered', bundle.giveTons],
   ] as const) {
     if (!Number.isFinite(tons) || tons <= 0) {
-      return checkText.amountPositive(lang, label);
+      return refusals.checks.amountPositive(label);
     }
     if (tons > MANUAL_OFFER_MAX_TONS) {
-      return checkText.reduceAmount(lang, label);
+      return refusals.checks.reduceAmount(label);
     }
   }
   return null;
@@ -78,12 +78,12 @@ export function validateManualOffer(
 export function canOpenOffer(input: {
   openForItem: number;
   createdLast24h: number;
-}, lang: 'en' | 'fr' = 'en'): string | null {
+}): Notice | null {
   if (input.openForItem >= MANUAL_OFFER_PER_ITEM_MAX) {
-    return checkText.openOffer(lang);
+    return refusals.checks.openOffer;
   }
   if (input.createdLast24h >= MANUAL_OFFER_DAILY_MAX) {
-    return checkText.offerLimit(lang, MANUAL_OFFER_DAILY_MAX);
+    return refusals.checks.offerLimit(MANUAL_OFFER_DAILY_MAX);
   }
   return null;
 }

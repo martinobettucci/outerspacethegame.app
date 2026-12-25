@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
-import { guards } from '../messages/guards.js';
-import { notices } from '../messages/catalogue.js';
+import { guards } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
 import {assertMovable,mobileKind,activeSubjects} from '../custody/mobileGuard.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -18,6 +19,7 @@ import {
   type Archetype, type BuildingKey, type CostBundle, type ExchangeAsset, type ExchangeAssetKind,
   type ExchangeLot, type HullCategory, type HullSize, type NpcRole, type ResourceBundle,
   type UnitKey, type VehicleSize,
+  refusalDetail,
 } from '@atg/shared';
 import type pg from 'pg';
 import { activeRooms } from './storageRooms.js';
@@ -96,12 +98,12 @@ export async function warehouseAssets(
      ORDER BY unit_key,level,id${lockSql}`, args,
   );
   const assets: ExchangeAsset[] = [];
-  function add(row: Row, lot: ExchangeLot, blocked: string | null = null) {
+  function add(row: Row, lot: ExchangeLot, blocked: Notice | null = null) {
     const visible = open.has(row.warehouse_id);
     if (!own && (!visible || blocked)) return;
     assets.push({
       ...lot, public: visible, warehouseId: row.warehouse_id,
-      blocked: blocked ?? (visible ? null : 'Move this reserve to an active public warehouse.'),
+      ...obstacle(blocked ?? (visible ? null : notices.reserveNotPublic)),
       bond: 0, relistAt: null,
     });
   }
@@ -113,12 +115,12 @@ export async function warehouseAssets(
     const key = `${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`;
     const equipment = [...(ship.accessories ?? []), ...installedUpgradeKeys(ship.upgrades)];
     const blocked = ship.launching || ship.installing_item || ship.morphing_shield
-      ? 'Wait for the current operation to finish.'
+      ? notices.saleOperationRunning
       : (ship.settlers > 0 || ship.vehicle_containers > 0 || ship.item_cargo?.length ||
           Object.values(ship.cargo ?? {}).some((n) => Number(n) > 0))
-        ? 'Unload the hold and disembark settlers before sale.'
+        ? notices.saleHoldOccupied
         : ship.bound_until && ms(ship.bound_until) > nowMs
-          ? 'A crew member is still account-bound.'
+          ? notices.crewMemberStillAccountBound
           : null;
     add(ship, {
       kind: 'ship', id: ship.id, key, name: ship.name, size: ship.hull_size,
@@ -203,6 +205,10 @@ export async function releaseSaleCrew(c: pg.PoolClient, shipId: string, seller: 
   );
 }
 
+/** Only the seller receives these reasons. A visitor does not see a blocked lot at all. */
+const obstacle = (refusal: Notice | null) =>
+  ({ blocked: refusal?.en ?? null, blockedDetail: refusal && refusalDetail(refusal) });
+
 export async function worldLot(
   c: pg.PoolClient, world: Row, seller: string, nowMs: number, lock = false,
 ): Promise<ExchangeAsset> {
@@ -244,7 +250,7 @@ export async function worldLot(
   if (lock && blocked) forbidden(blocked);
   return {
     id: world.id, name: world.name, kind: 'planet', key: world.climate, size: world.size,
-    bond: 0, relistAt: null, blocked:blocked?.en??null,
+    bond: 0, relistAt: null, ...obstacle(blocked),
     planet: {
       tiles: Number(world.tiles), deposits: deposits.map((r) => r.resource),
       governors: permanent, temporary: temp?.politics ?? null,
@@ -304,8 +310,8 @@ export async function saleAssets(
       if(held.has('npc:'+row.id)) continue;
       assets.push({
         kind: 'npc', key: row.role, id: row.id, name: row.role, bond: 0, relistAt: null,
-        blocked: row.account_bound_until && ms(row.account_bound_until) > nowMs
-          ? 'This character is still account-bound.' : null,
+        ...obstacle(row.account_bound_until && ms(row.account_bound_until) > nowMs
+          ? notices.characterStillAccountBound : null),
         npc: { role: row.role, people: row.people, rarity: row.rarity, rolls: row.stat_rolls },
       });
     }

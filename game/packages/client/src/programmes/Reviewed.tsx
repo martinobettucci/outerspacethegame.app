@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+import { detailText } from '../i18n/problems';
 import { formatWatch } from '../i18n/displayUnits';
 import type { FlightProgramme, FlightRecord, Shuttle } from '@atg/shared';
 import { LogSlips, slipText } from './LogSlips';
@@ -144,7 +146,7 @@ export function Reviewed({
                 ? 'Dernière opération'
                 : 'Last receipt'}
           </strong>
-          {record.blocked && <p>{record.blocked}</p>}
+          {record.blocked && <p>{detailText(record.blockedDetail, lang) ?? record.blocked}</p>}
           {record.lastAction && (
             <p>
               {slipText(record.lastAction, lang)} ·{' '}

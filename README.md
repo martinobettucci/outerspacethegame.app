@@ -411,6 +411,10 @@ asset leaves the development universe.
   Use `ATG_SMALL_VIEW=1` to compare reduced-motion surface frames.
   Run `proof/damage.play.ts` separately in a fresh `damage` universe
   at `TIME_SCALE=400` for attack, fire, cordon, payment and recovery.
+  Run `proof/refusalLanguage.play.ts` in the same kind of universe at the
+  same scale. It reads a held landing and a refused recruitment in both
+  languages. `ATG_SMALL_VIEW=1` and `ATG_PHONE_VIEW=1` select the other
+  two views.
 * For a planetary shutdown use a fresh development database and
   prepare `gate link` at `TIME_SCALE=3600`. Run
   `proof/hibernate.play.ts` at the same scale. The home interlock,

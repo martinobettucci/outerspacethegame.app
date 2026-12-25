@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import {
   freightRefusal, isCrusader, type FreightBlock, type FreightCarrier, type FreightDeck,
@@ -16,7 +17,7 @@ import { visitorRule } from './diplomacyAccess.js';
 import { assertShipUnlisted, assertUnitUnlisted } from './exchangeInventory.js';
 import { CommandError } from './planets.js';
 import { notices } from '../messages/catalogue.js';
-import type { Description } from '../messages/facts.js';
+import type { Notice } from '../messages/catalogue.js';
 
 type Row = pg.QueryResultRow;
 type Scope = { shipId: string } | { bodyId: string };
@@ -25,7 +26,7 @@ const noCarrier = () => new CommandError('not_found', notices.dockCarrierCargoSp
 
 /** Sale, seal, siege and pause have their own guards, which name the exact
  * commitment. These entries stay as the last word if a reading disagrees. */
-const plain: Record<Exclude<FreightBlock, 'parking' | 'full'>, Description> = {
+const plain: Record<Exclude<FreightBlock, 'parking' | 'full'>, Notice> = {
   dock: notices.dockCarrierCargoSpaceHere,
   siege: notices.freightSiege,
   paused: notices.freightPaused,
@@ -37,14 +38,14 @@ const plain: Record<Exclude<FreightBlock, 'parking' | 'full'>, Description> = {
   hold: notices.freightLaden,
   location: notices.freightElsewhere,
 };
-function refusal(reason: FreightBlock, own: boolean, kind: FreightKind): Description {
+function refusal(reason: FreightBlock, own: boolean, kind: FreightKind): Notice {
   if (reason === 'parking') return kind === 'unit' ? notices.worldDoesNotAcceptReserves : notices.storageRequiresFriendlyPort;
   if (reason !== 'full') return plain[reason];
   return own ? notices.vehicleStorageFull : kind === 'unit' ? notices.noGuestVehicleSpace : notices.noGuestHullSpace;
 }
 
 /** A ground order names the side it expected the unit on. */
-const misplaced = (direction: FreightOrder['direction']): Description =>
+const misplaced = (direction: FreightOrder['direction']): Notice =>
   direction === 'load' ? notices.reserveOrUnitAwaitingCollection : notices.vehicleNotAboardCarrier;
 
 function storedHullBlock(row: Row): FreightBlock | null {

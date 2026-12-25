@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/COMBAT.md §4 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -15,6 +16,7 @@ import {
   ALL_UNIT_KEYS, COMBAT, UNIT_INSTALL_CONCURRENCY, UNITS, combatStats, unitBuildCost, unitStats,
   type CombatBoard, type CombatWatch, type CombatReport, type CombatShip, type GroundCard,
   type GroundLine, type GroundVehicle, type GroundWorld, type ShipContact,
+  refusalDetail, refusals,
 } from '@atg/shared';
 import { AccountDefense, Confirmation, HullArt } from './Instruments';
 import { ReportDetail } from './CombatReports';
@@ -27,7 +29,7 @@ import { ContactManifest, TargetPanel } from './TargetPanel';
 import { deploymentReason, freightReason } from './VehicleCommands';
 import {rosters,shownRows,historicalShots} from './fleet/formation';
 import { combatText, copy, format, unitNames, english } from './copy';
-import { raidChoice, commandLock, contactLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
+import { raidChoice, commandLock, contactLocks, planetLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
 import { mergeReports } from './useDefense';
 
 const noop = () => undefined;
@@ -338,4 +340,18 @@ it('requires a new choice after loss of a precision target',()=>{
  expect(raidChoice({...target,buildings:[a]},'b')).toEqual({chosen:undefined,lost:true})
  expect(raidChoice(target,'b').lost).toBe(true)
  expect(raidChoice(target,'').lost).toBe(false)
+})
+
+describe('the reasons sent by the server for a foreign world',()=>{
+  const { protectedColony, initialBond } = refusals.guards;
+  const world={...site,id:'world',name:'Zeta',ownerName:'Guest',raidLock:null,occupyLock:initialBond.en,occupyDetail:refusalDetail(initialBond)}
+  it('are written in the active language',()=>{
+    expect(planetLocks(world,'fr')).toEqual({raid:null,occupy:initialBond.fr})
+    expect(planetLocks(world,'en')).toEqual({raid:null,occupy:initialBond.en})
+    const covered={...world,raidLock:protectedColony.en,raidDetail:refusalDetail(protectedColony)}
+    expect(planetLocks(covered,'fr').raid).toBe(protectedColony.fr)
+  })
+  it('keep the English sentence of a server that sends no detail',()=>{
+    expect(planetLocks({...world,occupyDetail:undefined},'fr').occupy).toBe(initialBond.en)
+  })
 })
