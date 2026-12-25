@@ -9232,5 +9232,5 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 
 ### 2026-12-25 · O1.66 · Plus aucune fenêtre à l’ancienne interface
 
-- Demande du responsable : depuis les cartes de la vue planétaire, la fenêtre descriptive de la ferme porte encore l’ancienne interface. Il faut découvrir tous les écrans restés ainsi, puis les migrer.
+- Demande du responsable : le sélecteur de production affiché à la pose d’un bâtiment, vu avec la ferme, porte encore l’ancienne interface (`RecipePicker.tsx`). Il faut découvrir tous les écrans restés ainsi, puis les migrer.
 - Point tranché. L’inventaire est complet et croisé : un relevé des styles et des composants, et un relevé joué à l’écran. Il est conservé dans DESIGN_SYSTEM_APP. La migration suit l’inventaire et s’ajoute à O1.61, qui traite déjà les statistiques et l’ADN.
