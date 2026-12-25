@@ -1854,6 +1854,11 @@ event is also a dated line of `EVENTS.log` in the mission folder, so nothing
 depends on a session that has stopped. The dashboard shows « En attente du
 forfait » with the time of the resumption, and the number of resumptions.
 
+An OpenCode mission waits in its own launcher (§14.74). As long as that launcher
+lives, the mission reads « En attente du quota » and keeps its place, because it
+restarts without asking. A Claude mission that waits for its plan frees its place:
+the runner checks the places again before it resumes.
+
 The register needs no second entry: a mission is written there before its launch
 as « en cours » and stays so until `terminée`, its resumptions included. The
 runner never touches Git nor a tracked file. `scripts/mission --stop <folder>`
