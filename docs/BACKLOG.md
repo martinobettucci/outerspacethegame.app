@@ -341,7 +341,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] O1.46 · Inspectable cargo, stock icons and the local telescope. O1.38, ASSET_PIPELINE §10.12, DESIGN_SYSTEM_APP §§5.1, 14.9, 14.80, MANUAL_PLAN §10.60, DAT §14.60.
 
 <a id="O6-37"></a>
-- [~] O6.37 · Open construction cards after placing another site. OVERHAUL §O6.37 and DESIGN_SYSTEM_APP §§5, 14.24.
+- [x] O6.37 · Open construction cards after placing another site. OVERHAUL §O6.37 and DESIGN_SYSTEM_APP §§5, 14.24.
 
 ## P0 — Préproduction
 

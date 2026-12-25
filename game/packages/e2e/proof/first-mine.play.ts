@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
+/** @spec docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §10.59 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** A new Sovereign spends the ore of the first mine, reads the notice in both languages, then builds the mine. */
@@ -53,7 +55,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     await expect(studies).toHaveCount(left - 1);
   }
   // Depots of 10 T could end on 8 or 9 T, still enough for the mine. The probe pad breaks that series.
-  const stock = page.getByRole('article').filter({ has: page.getByRole('img', { name: 'Ore', exact: true }) }).locator('strong');
+  const stock = page.getByRole('button', { name: /^Ore .* T / }).locator('strong');
   const reading = await stock.innerText();
   if (parseInt(reading, 10) % 10 >= 8) {
     const pad = card(/^probe pad/);

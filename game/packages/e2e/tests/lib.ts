@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
+/** @spec docs/BACKLOG.md#O6-37 | docs/OVERHAUL.md §O6.37 | docs/DESIGN_SYSTEM_APP.md §§5, 14.24 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec All declarations and algorithms in this file implement: CLAUDE.md §15/§16; docs/DAT.md §6. */
@@ -82,7 +84,23 @@ export async function revealCard(card: Locator): Promise<void> {
  */
 export async function openCard(card: Locator): Promise<void> {
   await revealCard(card);
-  await card.click({ position: { x: 16, y: 24 } });
+  // A second locator action tries to centre the whole 291 px face again,
+  // even when the pointer is already over a useful part of its spine.
+  // Lift the pointer from the action strip to the art and press only
+  // while that point still belongs to this card.
+  const mouse = card.page().mouse;
+  const box = await card.boundingBox();
+  if (!box) throw new Error('Construction card left the rack');
+  const x = box.x + 19, y = box.y + 52;
+  await mouse.move(x, y);
+  const onFace = await card.evaluate((face, point) => {
+    const target = document.elementFromPoint(point.x, point.y);
+    return target?.closest('article') === face && !target.closest('button');
+  }, { x, y });
+  expect(onFace, 'The exposed edge must still belong to the requested plan').toBe(true);
+  await mouse.down();
+  await mouse.up();
+  await expect(card).toHaveAttribute('data-spread', 'true', { timeout: 1500 });
 }
 
 /**
