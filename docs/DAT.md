@@ -1647,3 +1647,42 @@ migration is added.
 The chart keeps one instrument per selected hull or world. `carryScope` in `scenes/three/telescope.ts` moves its mesh at each frame, from the same interpolated position as the hull. A new reading of the fleet does not rebuild it. The backup chart uses the same object.
 
 When the graphics context is lost, the dead canvas is hidden with priority over the inline style of the 3D library. Its place goes to the backup chart.
+
+## 14.87 — Dashboard of the delegated agents
+
+O6.56. `node scripts/dashboard.mjs` serves one page and `GET /api/jobs`, without
+any dependency. `scripts/mission <folder> <command…>` starts the dashboard if it
+does not answer, then runs the agent in its mission folder. `node
+scripts/dashboard.mjs --ensure` does only the first part, for the agents that are
+not a command: sub-agents and workflows of the main session.
+
+| Agent | Where it is read | Way |
+|---|---|---|
+| Claude, by command | processes `claude -p` or `--bg` under `.tmp/claude/` | plan |
+| Claude, sub-agent or workflow | transcripts of the sessions of this project, written in the last thirty minutes | plan |
+| Codex | processes `codex exec` under `.tmp/claude/` | plan |
+| OpenCode | processes of `scripts/opencode-sandbox` | API credit for Sonnet and Haiku, free for DeepSeek and Qwen |
+
+The first table of `docs/MISSIONS.md` gives the units and the state, and its
+« Bilan » the outcome. A mission present in the register without a process is
+shown as delivered, or as stopped when the register still says it is running.
+
+The server keeps nothing. The page copies each job it sees into the IndexedDB of
+the browser. A job the server no longer gives is shown under « Archives », from
+that copy only. Another browser does not have it, and clearing the site data
+erases it.
+
+A job that comes and goes while no page is open is never copied. Its outcome
+stays in the « Bilan ».
+
+| Variable | Role | Format | Default |
+|---|---|---|---|
+| `ATG_DASHBOARD_PORT` | port of the page | 1 to 65535 | 4180 |
+| `ATG_DASHBOARD_HOST` | address it listens on | IPv4 address | `0.0.0.0`, the whole local network |
+| `ATG_DASHBOARD` | `off` starts nothing, for the tests | `off` | unset |
+
+All are optional. By default a phone on the same network can read the page,
+without a password. `127.0.0.1` keeps it on the machine. The page has no control
+over a mission. The text given to an agent and its answer are never sent to it.
+Linux only, because of `/proc`.
+Proof: `node --test tests/dashboard/test-dashboard.mjs`.

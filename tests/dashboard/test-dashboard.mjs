@@ -1,0 +1,190 @@
+// @spec docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87
+// @verifies docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87
+// Lancer : node --test tests/dashboard/test-dashboard.mjs
+import assert from 'node:assert/strict';
+import { execFile, spawn } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
+import { promisify } from 'node:util';
+import { addresses, isFinished, mergeJobs, modelName, readProcess, readRegister, serve, wayOf } from '../../scripts/dashboard.mjs';
+
+const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
+const at = (argv, folder = 'essai-u') => readProcess({ argv, cwd: `/r/.tmp/claude/${folder}` }, '/r');
+const REGISTER = `# M
+| Run | Script | Missions et unités | État |
+|---|---|---|---|
+| \`wf_1\` | lot | \`un\` (O1.1), relecture \`deux\` (O1.2, O1.3) | en cours |
+| \`claude -p\`, Sonnet | x | \`trois\` (O2.1) | livré, à relire |
+| OpenCode, Haiku | y | \`quatre\` | en cours |
+
+## Bilan
+
+| Date | Mission | Modèle | Voie | Durée | Coût | Issue |
+|---|---|---|---|---|---|---|
+| 25/12 | \`ancien\` (O0.1) | Opus | forfait | 10 min | forfait | acceptée |
+
+## Preuves
+| Preuve | Pour | État |
+|---|---|---|
+| \`autre\` | x | y |
+`;
+const merge = (extra) => mergeJobs({ live: [], agents: [], register: readRegister(REGISTER), activity: () => null, ...extra });
+const by = (jobs, id) => jobs.find((j) => j.id === id);
+
+test('chaque agent délégué est reconnu à sa commande', () => {
+  assert.deepEqual(at(['claude', '-p', '--model', 'claude-opus-5-6', 'mission']), { tool: 'claude', name: 'essai', model: 'claude-opus-5-6' });
+  assert.equal(at(['node', '/x/codex', 'exec', '-m', 'gpt-6.3-astra', 'mission']).tool, 'codex');
+  assert.deepEqual(at(['bwrap', '--chdir', '/r/.tmp/claude/oc-u', '/h/opencode', 'run', '-m', 'anthropic/claude-haiku-5-5', 'x']),
+    { tool: 'opencode', name: 'oc', model: 'anthropic/claude-haiku-5-5' });
+});
+
+test('les autres programmes ne sont pas des agents délégués', () => {
+  assert.equal(at(['claude', '-p', '/usage']), null, 'relevé du forfait');
+  assert.equal(at(['claude']), null, 'session du responsable');
+  assert.equal(at(['codex']), null);
+  assert.equal(at(['timeout', '60', 'claude', '-p', 'x']), null, 'enveloppe');
+  assert.equal(readProcess({ argv: ['claude', '-p', 'x'], cwd: '/ailleurs' }, '/r'), null);
+  assert.equal(readProcess({ argv: ['claude', '-p', 'x'], cwd: null }, '/r'), null);
+});
+
+test('forfait, crédit API et gratuit', () => {
+  assert.equal(wayOf('claude', 'claude-sonnet-5-6'), 'forfait');
+  assert.equal(wayOf('codex', 'gpt-6.3-astra'), 'forfait');
+  assert.equal(wayOf('opencode', 'anthropic/claude-sonnet-5-6#medium'), 'api');
+  assert.equal(wayOf('opencode', 'opencode/deepseek-v4.1-flash-free'), 'gratuit');
+  assert.equal(modelName('anthropic/claude-sonnet-5-6#medium'), 'sonnet 5.6 (medium)');
+  assert.equal(modelName('lelabs/qwen3.6:35b'), 'qwen3.6:35b');
+  assert.equal(modelName(null), null);
+});
+
+test('le registre donne les unités, l’état et l’issue', () => {
+  const { missions, outcomes } = readRegister(REGISTER);
+  assert.deepEqual([...missions.keys()], ['un', 'deux', 'trois', 'quatre']);
+  assert.equal(missions.get('deux').units, 'O1.2, O1.3');
+  assert.deepEqual(outcomes, { ancien: { date: '25/12', duration: '10 min', cost: 'forfait', issue: 'acceptée' } });
+});
+
+test('une mission sans processus est livrée ou sans activité, jamais en cours', () => {
+  const jobs = merge();
+  assert.equal(by(jobs, 'un').state, 'arrete'); assert.equal(by(jobs, 'un').kind, 'workflow');
+  assert.equal(by(jobs, 'trois').state, 'livre'); assert.equal(by(jobs, 'trois').model, 'sonnet');
+  assert.equal(by(jobs, 'quatre').tool, 'opencode'); assert.equal(by(jobs, 'quatre').way, 'api');
+});
+
+test('un processus et une transcription complètent le registre sans doublon', () => {
+  const agent = { id: 'agent-1', tool: 'claude', name: 'un', model: null, kind: 'workflow', role: 'verify', started: 1, active: 2, finished: false };
+  const jobs = merge({ live: [{ tool: 'claude', name: 'trois', model: 'claude-opus-5-6', started: 5 }], agents: [agent, { ...agent, id: 'agent-2', name: 'libre', finished: true }] });
+  assert.equal(jobs.length, 5);
+  assert.deepEqual([by(jobs, 'un').state, by(jobs, 'un').units, by(jobs, 'un').role], ['cours', 'O1.1', 'verify']);
+  assert.deepEqual([by(jobs, 'trois').state, by(jobs, 'trois').started, by(jobs, 'trois').model], ['cours', 5, 'opus 5.6']);
+  assert.equal(by(jobs, 'agent-2').state, 'livre');
+});
+
+test('une transcription close est finie, un outil en attente ne l’est pas', () => {
+  const line = (type, stop_reason) => JSON.stringify({ type, message: { stop_reason } });
+  assert.equal(isFinished(`coupé\n${line('user')}\n${line('assistant', 'end_turn')}\n`), true);
+  assert.equal(isFinished(line('assistant', 'tool_use')), false);
+  assert.equal(isFinished(`${line('assistant', 'end_turn')}\n${line('user')}`), false);
+  assert.equal(isFinished(''), false);
+});
+
+test('l’adresse du réseau local est donnée, sans les cartes virtuelles', () => {
+  const card = (address, internal = false) => [{ family: 'IPv4', address, internal }];
+  const cards = { lo: card('127.0.0.1', true), wlan0: card('192.168.1.5'), docker0: card('172.17.0.1') };
+  assert.equal(addresses({ port: 4180, host: '0.0.0.0' }, cards), 'http://127.0.0.1:4180/ (réseau local : http://192.168.1.5:4180/)');
+  assert.equal(addresses({ port: 4180, host: '127.0.0.1' }, cards), 'http://127.0.0.1:4180/');
+});
+
+const free = () => new Promise((done) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
+const holder = async (port) => Number(/pid=(\d+)/.exec((await run('ss', ['-ltnpH', `sport = :${port}`])).stdout)?.[1]);
+
+test('une mission ouvre le tableau une seule fois, et part même s’il est en panne', async () => {
+  mkdirSync(join(root, '.tmp/claude'), { recursive: true });
+  const work = mkdtempSync(join(root, '.tmp/claude/dashboard-test-')), port = await free();
+  const env = { ...process.env, ATG_DASHBOARD_PORT: String(port) };
+  delete env.ATG_DASHBOARD; delete env.ATG_DASHBOARD_HOST;
+  const launch = (more = {}, folder = work) => run(join(root, 'scripts/mission'), [folder, 'pwd'], { env: { ...env, ...more } });
+  let pid;
+  try {
+    const [first, second] = await Promise.all([launch(), launch()]);
+    assert.equal(first.stdout.trim(), work); assert.equal(second.stdout.trim(), work);
+    pid = await holder(port);
+    assert.match((await run('ss', ['-ltnH', `sport = :${port}`])).stdout, /0\.0\.0\.0:/, 'ouvert au réseau local par défaut');
+    assert.match((await launch()).stderr, /déjà ouvert/);
+    assert.equal(await holder(port), pid, 'un seul serveur');
+    assert.ok(Array.isArray((await (await fetch(`http://127.0.0.1:${port}/api/jobs`)).json()).jobs));
+    assert.equal((await fetch(`http://127.0.0.1:${port}/api/jobs`, { method: 'POST' })).status, 405);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/docs/BACKLOG.md`)).status, 404);
+    const other = createServer((q, r) => r.end('autre')); const taken = await free();
+    await new Promise((done) => other.listen(taken, '127.0.0.1', done));
+    try {
+      const result = await launch({ ATG_DASHBOARD_PORT: String(taken) });
+      assert.match(result.stderr, /autre programme/); assert.equal(result.stdout.trim(), work);
+    } finally { other.close(); }
+    await assert.rejects(launch({}, root), /sous .tmp\/claude/);
+  } finally { if (pid) process.kill(pid); rmSync(work, { recursive: true, force: true }); }
+});
+
+test('un vrai processus de mission est relevé, puis disparaît', async () => {
+  const { snapshot } = await import('../../scripts/dashboard.mjs');
+  mkdirSync(join(root, '.tmp/claude'), { recursive: true });
+  const work = mkdtempSync(join(root, '.tmp/claude/dashboard-live-')), name = work.split('/').at(-1);
+  // Copie de Node nommée « claude » : /proc montre un vrai processus de ce nom.
+  const bin = join(work, 'claude'); writeFileSync(bin, readFileSync(process.execPath)); chmodSync(bin, 0o755);
+  const child = spawn(bin, ['-e', 'console.log(1); setInterval(()=>{}, 1000)', '--', '-p', '--model', 'claude-haiku-5-5', 'texte privé'], { cwd: work, argv0: 'claude' });
+  try {
+    await new Promise((done) => child.stdout.once('data', done));
+    const reading = snapshot(), job = by(reading.jobs, name);
+    assert.deepEqual([job.state, job.model, job.way], ['cours', 'haiku 5.5', 'forfait']);
+    assert.ok(Math.abs(Date.now() - job.started) < 60_000);
+    assert.ok(!JSON.stringify(reading).includes('texte privé'), 'la mission donnée à l’agent reste privée');
+  } finally { child.kill(); await new Promise((done) => child.once('exit', done)); rmSync(work, { recursive: true, force: true }); }
+  assert.equal(by(snapshot().jobs, name), undefined);
+});
+
+test('la page classe par type et garde une mission retirée dans le navigateur seulement', async (t) => {
+  const { chromium } = await import(join(root, 'game/packages/e2e/node_modules/@playwright/test/index.mjs'));
+  const captures = process.env.ATG_CAPTURES;
+  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ live: [
+    { tool: 'claude', name: 'trois', model: 'claude-sonnet-5-6', started: Date.now() - 4_000_000 },
+    { tool: 'codex', name: 'une-mission-au-nom-vraiment-tres-long-pour-voir-le-retour-a-la-ligne', model: 'gpt-6.3-astra', started: Date.now() - 60_000 },
+    { tool: 'opencode', name: 'gratuite', model: 'opencode/deepseek-v4.1-flash-free', started: Date.now() }] }) };
+  const port = await free(), server = await serve({ port, host: '127.0.0.1' }, () => ({ ...reading, at: Date.now() }));
+  const browser = await chromium.launch(); t.after(async () => { await browser.close(); server.close(); });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await context.newPage();
+  const errors = []; page.on('console', (m) => m.type() === 'error' && errors.push(m.text())); page.on('pageerror', (e) => errors.push(String(e)));
+  const shot = async (name) => captures && page.screenshot({ path: join(captures, `${name}.jpg`), type: 'jpeg', quality: 85, fullPage: true });
+  const region = (name) => page.getByRole('region', { name });
+  await page.goto(`http://127.0.0.1:${port}/`);
+  await region('Claude').getByRole('row', { name: /trois.*En cours.*Forfait.*sonnet 5\.6.*1 h 06/ }).waitFor();
+  await region('Codex').getByRole('row', { name: /tres-long.*En cours.*Forfait/ }).waitFor();
+  await region('OpenCode').getByRole('row', { name: /quatre.*Sans activité.*Crédit API/ }).waitFor();
+  await region('OpenCode').getByRole('row', { name: /gratuite.*Gratuit/ }).waitFor();
+  await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
+  await shot('tableau');
+
+  reading = { ...reading, jobs: reading.jobs.filter((j) => j.id !== 'trois'), outcomes: { trois: { date: '25/12', duration: '28 min', cost: 'forfait', issue: 'acceptée' } } };
+  await region('Archives').getByRole('row', { name: /trois.*Claude.*Forfait.*acceptée/ }).waitFor({ timeout: 8000 });
+  assert.equal(await region('Claude').getByRole('row', { name: /trois/ }).count(), 0);
+  reading = { ...reading, outcomes: {} };
+  await page.reload();
+  await region('Archives').getByRole('row', { name: /trois.*acceptée/ }).waitFor();
+  await shot('archives');
+  const other = await (await browser.newContext()).newPage(); await other.goto(`http://127.0.0.1:${port}/`);
+  await other.getByRole('region', { name: 'Codex' }).getByRole('row').nth(1).waitFor();
+  assert.equal(await other.getByRole('row', { name: /trois/ }).count(), 0, 'rien côté serveur');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de défilement horizontal');
+  await shot('telephone');
+  reading = { ...reading, complete: false, jobs: [] };
+  await page.getByRole('alert').getByText(/registre des missions est illisible/).waitFor({ timeout: 8000 });
+  await region('Archives').getByRole('row', { name: /trois/ }).waitFor();
+  assert.equal(await region('Archives').getByRole('row', { name: /gratuite/ }).count(), 0, 'rien n’est archivé à tort');
+  assert.deepEqual(errors, []);
+  server.closeAllConnections(); server.close();
+  await page.getByRole('alert').getByText(/ne répond plus/).waitFor({ timeout: 8000 });
+  await shot('panne');
+});

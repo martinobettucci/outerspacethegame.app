@@ -11,6 +11,7 @@ witness="$root/.tmp/claude/sandbox-test-witness.$$"
 trap 'rm -rf "$work" "$bin" "$witness"' EXIT
 echo secret > "$witness"
 failed=0
+export ATG_DASHBOARD=off
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "KO   $1 : attendu « $3 », lu « $2 »"; failed=1; fi; }
 
 cat > "$bin/opencode" <<'FAKE'

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
+# Lance un agent délégué dans le dossier de sa mission, tableau de bord ouvert.
+# Usage : scripts/mission <dossier de mission> <commande…>
+# Exemple : scripts/mission .tmp/claude/essai-u claude -p --model … "<mission>"
+set -euo pipefail
+fail() { printf '[mission] %s\n' "$*" >&2; exit 2; }
+[ $# -ge 2 ] || fail "usage : scripts/mission <dossier de mission> <commande…>"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+[ -d "$1" ] || fail "dossier de mission absent : $1"
+work="$(cd "$1" && pwd -P)"
+case "$work" in "$root"/.tmp/claude/?*) ;; *) fail "le dossier de mission doit être sous .tmp/claude/ du dépôt" ;; esac
+shift
+# Un tableau de bord en panne ne retient pas une mission.
+node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[mission] départ sans tableau de bord\n' >&2
+cd "$work"
+exec "$@" </dev/null

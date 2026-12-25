@@ -188,6 +188,13 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Quatre missions OpenCode au plus en même temps, comptées dans les douze.
   - Donner une durée maximale à chaque mission et vérifier, après une coupure,
     qu'aucune ne tourne encore avant de la relancer.
+- **Tableau de bord (exigence du responsable, 25 décembre 2026).** Il s'ouvre avec
+  chaque agent délégué, sauf s'il tourne déjà (DAT §14.87).
+  - Claude et Codex par commande : `scripts/mission <dossier> <commande…>`, qui
+    lance la commande dans le dossier de la mission et ferme son entrée.
+  - OpenCode : `scripts/opencode-sandbox` l'ouvre lui-même.
+  - Sous-agent ou workflow d'une session : lancer d'abord
+    `node scripts/dashboard.mjs --ensure`.
 - **Registre des missions (exigence du responsable, 25 décembre 2026).** Le
   registre d’abord, le lancement ensuite. Chaque travail en arrière-plan est
   inscrit dans `docs/MISSIONS.md`, committé et poussé avant son départ ou sa

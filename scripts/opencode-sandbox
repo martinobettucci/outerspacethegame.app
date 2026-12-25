@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/AUTOMATION.md | docs/DAT.md §14.74
+# @spec docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/BACKLOG.md#O6-56 | docs/AUTOMATION.md | docs/DAT.md §14.74, §14.87
 # Lance OpenCode confiné au dépôt local.
 # Usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>
 #
@@ -47,6 +47,9 @@ while IFS= read -r item; do
 done < <(git -C "$root" ls-files -- docs scripts tests tools game '*.md' \
   | awk -F/ '$1=="game"{print (NF>4)?$1"/"$2"/"$3"/"$4:$0; next} /^(assets|\.)/{next} {print (NF>1)?$1"/"$2:$0}' | sort -u)
 args+=(--ro-bind "$root/.git" "$root/.git" --bind "$work" "$work" --chdir "$work")
+
+# Un tableau de bord en panne ne retient pas une mission.
+node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[opencode-sandbox] départ sans tableau de bord\n' >&2
 
 exec bwrap "${args[@]}" \
   --clearenv --setenv HOME "$HOME" --setenv USER "${USER:-dev}" --setenv LANG C.UTF-8 \

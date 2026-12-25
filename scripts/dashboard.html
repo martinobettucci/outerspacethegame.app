@@ -1,0 +1,162 @@
+<!doctype html>
+<!-- @spec docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents délégués</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%2323468C'/%3E%3Ccircle cx='8' cy='4.5' r='2' fill='white'/%3E%3Ccircle cx='4.5' cy='11' r='2' fill='white'/%3E%3Ccircle cx='11.5' cy='11' r='2' fill='white'/%3E%3C/svg%3E">
+<style>
+:root {
+  --color-brand: #23468C; --color-brand-soft: #E4EAF6; --color-brand-on-soft: #1C3870;
+  --color-success-soft: #E1F2E3; --color-success-on-soft: #1A6626;
+  --color-accent: #D9CF4A; --color-accent-soft: #F8F5D6; --color-accent-on-soft: #5E5710;
+  --color-danger-soft: #FDE4E4; --color-danger-on-soft: #A31D1D;
+  --color-ink: #0D0D0D; --color-bg: #F7F8FA; --color-surface: #FFFFFF; --color-border: #E5E7EB;
+  --color-text-2: #4B5563; --color-hover: #F3F4F6; --radius-lg: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font: 15px/1.55 ui-sans-serif, system-ui, sans-serif; }
+header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+header > div, main { max-width: 1280px; margin: 0 auto; padding: 16px 24px; }
+header > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0; }
+h2 { font-size: 20px; line-height: 1.25; margin: 0; }
+#reading { margin: 0; color: var(--color-text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+main { display: grid; gap: 24px; padding-block: 24px 48px; }
+#alert { margin: 0; padding: 12px 16px; border-radius: var(--radius-lg); background: var(--color-danger-soft); color: var(--color-danger-on-soft); }
+[hidden] { display: none !important; }
+section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: 0 1px 3px rgb(0 0 0 / .06); overflow: hidden; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 16px; }
+.head p { margin: 0; color: var(--color-text-2); font-size: 13px; }
+.empty { margin: 0; padding: 0 16px 16px; color: var(--color-text-2); }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th, td { padding: 8px 16px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+thead th { background: var(--color-bg); border-block: 1px solid var(--color-border); color: var(--color-text-2); font-size: 13px; font-weight: 600; }
+tbody tr + tr > * { border-top: 1px solid var(--color-border); }
+tbody tr:hover { background: var(--color-hover); }
+tbody th { font-weight: 700; }
+small { display: block; color: var(--color-text-2); font-size: 13px; font-weight: 400; }
+.time { font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 999px; font-size: 13px; line-height: 24px; white-space: nowrap; background: var(--color-hover); color: var(--color-text-2); }
+.pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill.plain::before { display: none; }
+.brand { background: var(--color-brand-soft); color: var(--color-brand-on-soft); }
+.success { background: var(--color-success-soft); color: var(--color-success-on-soft); }
+.accent { background: var(--color-accent-soft); color: var(--color-accent-on-soft); }
+.danger { background: var(--color-danger-soft); color: var(--color-danger-on-soft); }
+@media (max-width: 767px) {
+  header > div, main { padding-inline: 12px; }
+  table, tbody, tr, tbody th, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr { padding: 12px 16px; border-top: 1px solid var(--color-border); }
+  tbody tr > * { border: 0 !important; padding: 4px 0; }
+  td { display: flex; gap: 12px; }
+  td:empty { display: none; }
+  td::before { content: attr(data-label); flex: 0 0 112px; color: var(--color-text-2); font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<header><div><h1>Agents délégués</h1><p id="reading" role="status">Lecture en cours…</p></div></header>
+<main>
+  <p id="alert" role="alert" hidden></p>
+  <div id="types" style="display:contents"></div>
+  <section aria-labelledby="archives-title">
+    <div class="head"><h2 id="archives-title">Archives</h2><p>Missions retirées du registre, gardées dans ce navigateur</p></div>
+    <p class="empty" id="archives-empty">Aucune mission archivée dans ce navigateur.</p>
+    <div id="archives"></div>
+  </section>
+</main>
+<script>
+const TYPES = [['claude', 'Claude'], ['codex', 'Codex'], ['opencode', 'OpenCode']];
+const WAYS = { forfait: ['Forfait', 'brand'], api: ['Crédit API', 'accent'], gratuit: ['Gratuit', ''] };
+const STATES = { cours: ['En cours', 'success'], livre: ['Livré, à intégrer', 'brand'], arrete: ['Sans activité', 'danger'] };
+const EVERY = 5000;
+const $ = (id) => document.getElementById(id);
+const el = (tag, content, attributes = {}) => {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.append(...[content].flat().filter((c) => c !== null && c !== undefined && c !== ''));
+  return node;
+};
+const pill = ([text, tone] = ['Inconnu', ''], plain) => el('span', text, { class: `pill ${tone}${plain ? ' plain' : ''}` });
+const span = (ms) => {
+  const min = Math.max(0, Math.floor(ms / 60000));
+  if (min < 1) return 'moins d’une minute';
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  return h < 24 ? `${h} h ${String(min % 60).padStart(2, '0')}` : `${Math.floor(h / 24)} j ${h % 24} h`;
+};
+const day = (at) => new Date(at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+const table = (caption, columns, rows) => el('table', [
+  el('thead', el('tr', columns.map(([title, width]) => el('th', title, { scope: 'col', style: `width:${width}%` })))),
+  el('tbody', rows.map((row) => el('tr', row.map((content, i) => i === 0
+    ? el('th', content, { scope: 'row' })
+    : el('td', content === null || content === '' ? [] : el('div', content, { class: 'time' }), { 'data-label': columns[i][0] }))))),
+], { 'aria-label': caption });
+const title = (job) => [job.name, el('small', [job.kind === 'commande' ? null : job.kind, job.role].filter(Boolean).join(', ')), job.units ? el('small', job.units) : null];
+
+const LIVE = [['Mission', 24], ['État', 17], ['Paiement', 13], ['Modèle', 14], ['Durée', 12], ['Dernière activité', 20]];
+function showTypes(jobs, now) {
+  $('types').replaceChildren(...TYPES.map(([tool, label]) => {
+    const own = jobs.filter((j) => j.tool === tool), running = own.filter((j) => j.state === 'cours').length;
+    return el('section', [
+      el('div', [el('h2', label, { id: `type-${tool}` }), el('p', own.length ? `${running} en cours, ${plural(own.length, 'mission suivie', 'missions suivies')}` : '')], { class: 'head' }),
+      own.length ? table(label, LIVE, own.map((j) => [
+        title(j), pill(STATES[j.state]), pill(WAYS[j.way], true), j.model,
+        j.state === 'cours' && j.started ? span(now - j.started) : null, j.active ? `il y a ${span(now - j.active)}` : null,
+      ])) : el('p', 'Aucun agent délégué en ce moment.', { class: 'empty' }),
+    ], { 'aria-labelledby': `type-${tool}` });
+  }));
+}
+
+const PAST = [['Mission', 24], ['Type', 12], ['Paiement', 13], ['Modèle', 14], ['Vue la dernière fois', 15], ['Issue', 22]];
+function showArchives(jobs) {
+  $('archives-empty').hidden = jobs.length > 0;
+  $('archives').replaceChildren(...(jobs.length ? [table('Archives', PAST, jobs.sort((a, b) => b.seen - a.seen).map((j) => [
+    title(j), TYPES.find(([tool]) => tool === j.tool)?.[1] ?? 'Inconnu', pill(WAYS[j.way], true), j.model, day(j.seen),
+    j.outcome ? [j.outcome.issue, el('small', [j.outcome.duration, j.outcome.cost].filter(Boolean).join(', '))] : 'Issue non relevée',
+  ]))] : []));
+}
+
+const wait = (request) => new Promise((done, fail) => { request.onsuccess = () => done(request.result); request.onerror = () => fail(request.error); });
+let base;
+function open() {
+  return base ??= new Promise((done, fail) => {
+    const request = indexedDB.open('atg-missions', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('jobs', { keyPath: 'id' });
+    request.onsuccess = () => done(request.result); request.onerror = () => fail(request.error);
+  });
+}
+
+/** Copie ce que le serveur donne. Ce qu'il ne donne plus est archivé, avec son issue. */
+async function remember({ at, jobs, outcomes }) {
+  const store = (await open()).transaction('jobs', 'readwrite').objectStore('jobs');
+  const current = new Set(jobs.map((j) => j.id));
+  const past = (await wait(store.getAll())).filter((j) => !current.has(j.id));
+  for (const job of jobs) store.put({ ...job, seen: at });
+  for (const job of past) if (!job.outcome && outcomes[job.name]) { job.outcome = outcomes[job.name]; store.put(job); }
+  return past;
+}
+
+function warn(text) { if ($('alert').textContent !== text) $('alert').textContent = text; $('alert').hidden = !text; }
+async function refresh() {
+  try {
+    const reply = await fetch('api/jobs', { signal: AbortSignal.timeout(10000) });
+    if (!reply.ok) throw new Error();
+    const reading = await reply.json();
+    showTypes(reading.jobs, reading.at);
+    const text = `${plural(reading.jobs.filter((j) => j.state === 'cours').length, 'agent en cours', 'agents en cours')}, relevé de ${new Date(reading.at).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}`;
+    if ($('reading').textContent !== text) $('reading').textContent = text;
+    if (!reading.complete) return warn('Le registre des missions est illisible. Les archives ne sont pas mises à jour.');
+    try { showArchives(await remember(reading)); warn(''); }
+    catch { warn('Ce navigateur refuse d’enregistrer les archives.'); }
+  } catch { warn('Le tableau de bord ne répond plus. Les missions affichées datent du dernier relevé.'); }
+}
+(async function loop() { await refresh(); setTimeout(loop, EVERY); })();
+</script>
+</body>
+</html>

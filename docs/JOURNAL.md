@@ -9621,3 +9621,10 @@ n'atteint.
 **Vérifications.** Suites unitaires et typage verts. Tests de navigateur verts, après mise à jour des textes attendus. Parcours joués : population, évacuation et voyage. Captures regardées en français et en anglais. `landfall.play.ts` n’a pas été rejoué : il ouvre le registre local, que le serveur réserve à la base de développement du port 55432.
 
 - Correction d’un essai : `colonization.spec.ts` ignorait la vérification avant déblocage ajoutée par O1.60. Il la confirme maintenant.
+
+### 2026-12-25 · O6.56 · Tableau de bord des agents délégués
+
+- L’autre session principale avait écrit un brouillon testé, puis a laissé le travail à celle-ci sur demande du responsable. Le brouillon est repris.
+- Le responsable veut suivre les agents depuis son téléphone : la page écoute sur `0.0.0.0` par défaut. Conséquence : tout appareil du réseau local la lit, sans mot de passe. Elle ne montre que des noms de mission, des unités, des modèles et des durées, et n’agit sur rien.
+- Tranché : le lancement passe par les scripts et par une règle pour les sous-agents internes. Écarté : un crochet dans les réglages de Claude, qui s’appliquerait à toute session sans que le responsable l’ait demandé.
+- Vérifié dans un navigateur : missions réelles sur 1280 px et au format téléphone par l’adresse du réseau, mission retirée gardée après rechargement, absente d’un autre navigateur, serveur arrêté. Non vérifié : un vrai téléphone.
