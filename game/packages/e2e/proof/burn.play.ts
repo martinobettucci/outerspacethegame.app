@@ -41,7 +41,7 @@ test('Fly one hauler from a cold berth to a hovering stop', async ({ page }, inf
   await expect(telemetry).toContainText('docked');
   await wait(1450);
   const phase = page.locator('.drive-indicator span');
-  await expect(phase).toHaveText('cold');
+  await expect(phase).toHaveText('idle');
   await shot('01-berth');
   await button('Command ship').click();
   await button('Send ship').click();

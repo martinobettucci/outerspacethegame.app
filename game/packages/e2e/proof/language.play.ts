@@ -49,8 +49,8 @@ test('Follow the same player through each station and the television', async ({ 
       ],
     ],
     fleet: [
-      ['Orbital command', 'Drive cold', 'metamorphic hull'],
-      ['Commandement orbital', 'Moteur froid', 'coque métamorphe'],
+      ['Orbital command', 'Drive idle', 'metamorphic hull'],
+      ['Commandement orbital', 'Moteur à l’arrêt', 'coque métamorphe'],
     ],
     defense: [
       ['Garrison', 'Reports', 'Docked', atParity ? 'Shield expired' : 'Founder shield'],
