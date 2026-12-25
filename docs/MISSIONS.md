@@ -33,6 +33,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/auto-resume-u/MISSION.md` | `auto-resume` (O6.62, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, deux heures au plus |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/oc-memory-only-u/MISSION.md` | `oc-memory-only` (O6.63, outillage, suivie par `dev-abstract-moth`) | en cours, lancée 26/12, quinze minutes au plus ; Gemini si DeepSeek refuse |
+| `scripts/opencode-sandbox`, Gemini | `.tmp/claude/oc-free-limit-u/MISSION.md` | `oc-free-limit` (O6.64, outillage, suivie par `dev-abstract-moth`) | en attente d’une place Gemini, vingt minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

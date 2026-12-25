@@ -1579,6 +1579,12 @@ the owner on 2026-12-25: 15 requests a minute and 500 a day for 3.5 Flash Lite,
 Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
 call to a model.
 
+O6.64. DeepSeek ends with code 0 when its free limit is reached. The launcher reads
+that message in the last lines and treats it as a cut: it waits eleven minutes,
+then resumes the same session, three times at most. After the last refusal it ends
+with code 75, never 0. The time limit given by the caller counts these waits, so a
+mission of twenty minutes needs an hour.
+
 ## 14.75 — What to launch and where
 
 O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launches
