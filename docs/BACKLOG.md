@@ -336,6 +336,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-59"></a>
+- [~] O6.59 · NVIDIA NIM in OpenCode. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74, §14.75 and §14.87. After Gemini, validate this second provider with the key of the owner: list its text models of the last generations, find its free limits, prove that one works through the sandbox on the tasks of O6.53, then decide its use and its number of missions. The key lives in the user's OpenCode settings, never in the repository. Proof: as for O6.58.
+
 <a id="O6-58"></a>
 - [~] O6.58 · Gemini in OpenCode, one mission at a time. Owner request, 2026-12-25. CLAUDE_PROJECT.md, DAT §14.74, §14.75 and §14.87. List the models that the key of the owner opens, configure them in OpenCode, prove that one works through the sandbox, then add one place for Gemini. The key lives in the user's OpenCode settings, never in the repository. Its uses are decided on the tasks of O6.53. Proof: `tests/opencode-sandbox/test-sandbox`, `tests/ventilation/`, `tests/dashboard/`, and real tasks through the sandbox.
 
