@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 import {thinShifts} from './shifts.js';
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -1750,7 +1751,7 @@ export const survivalOut: EventHandler = async (client, event) => {
   if (!shipId) return;
   const { rows: ships } = await client.query(
     `SELECT * FROM ships WHERE id = $1
-       AND status NOT IN ('derelict', 'docked', 'warehoused', 'colonizing')
+       AND status NOT IN ('derelict', 'docked', 'warehoused', 'cargo', 'colonizing')
      FOR UPDATE`,
     [shipId],
   );
@@ -1924,7 +1925,7 @@ export const starSupernova: EventHandler = async (client, event) => {
             AND least(origin_y,dest_y)<$2+$3 AND greatest(origin_y,dest_y)>$2-$3))
      )
      SELECT s.* FROM ships s JOIN exposed e ON e.id=coalesce(s.follow_ship_id,s.id)
-       WHERE s.status<>'warehoused' AND s.hull_category<>'personal'
+       WHERE s.status NOT IN ('warehoused','cargo') AND s.hull_category<>'personal'
        ORDER BY s.follow_ship_id NULLS LAST,s.id FOR UPDATE OF s`,[star.x,star.y,rNova],
   );
   const points=new Map(ships.map(s=>[s.id,shipPosition(s,nowMs)]));
@@ -1945,8 +1946,8 @@ export const starSupernova: EventHandler = async (client, event) => {
   await burnNovaFreight(client, blast, exposed.map((s) => s.id), nowMs);
   for (const ship of exposed) {
     const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
-    losses.add(ship.owner_id, 'ships');
-    await destroyShip(client, ship, pos, nowMs, 'nova');
+    const lost = await destroyShip(client, ship, pos, nowMs, 'nova');
+    losses.add(ship.owner_id, 'ships', lost);
   }
 
   // Remaining vaults and liens can now enter neutral custody in any order.

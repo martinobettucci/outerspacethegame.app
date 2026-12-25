@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -53,11 +54,14 @@ export function ContactManifest({ contact }: { contact: ShipContact }) {
       <details className="def-fold">
         <summary>{copy.manifest}</summary>
         <div className="def-stack">
-          {!items.length && !stock.length && !cargo.units.length && <p className="def-hint">{copy.emptyHold}</p>}
+          {!items.length && !stock.length && !cargo.units.length && !cargo.hulls?.length && <p className="def-hint">{copy.emptyHold}</p>}
           {stock.map(([resource, amount]) =>
             <ResourceInline key={resource} resource={resource} amount={amount} suffix=" T" size={30} />)}
           {cargo.units.map(({ key, level }, i) => <div key={i} className="def-token">
             <UnitArt kind={key} level={level} size={44} /><UnitName kind={key} level={level} />
+          </div>)}
+          {cargo.hulls?.map((hull, i) => <div key={i} className="def-token">
+            <HullArt ship={hull} size={44} />{format.hull(hull)}
           </div>)}
           {cargo.items.map((key,i) => <GearLabel key={i} itemKey={key} />)}
           {(cargo.accessories.length > 0 || !!gearKeys(cargo.upgrades).length) && <h4>{copy.shipFit}</h4>}

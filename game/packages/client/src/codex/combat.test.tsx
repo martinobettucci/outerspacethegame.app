@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @verifies docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -102,6 +103,9 @@ it('states the conditional objective and never asserts that a hidden battery exi
     expect(html).not.toMatch(/Crusader|Orbital refit|@atg|Velix|Battalion|Vanguard/i);
     expect(render(<OrbitalRefit />)).toContain('Orbital refit');
     const slots = VEHICLE_CARGO_CONTAINERS;
-    expect(render(<VehicleFreight />)).toContain([slots.s,slots.m,slots.l].join(' / '));
+    const freight = render(<VehicleFreight />);
+    expect(freight).toContain([slots.s,slots.m,slots.l].join(' / '));
+    for (const step of ['Vehicles ashore', 'Vehicle vaults', 'Load vehicle', 'Unload vehicle', 'guest parking', 'stranded'])
+      expect(freight).toContain(step);
   });
 });

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -107,7 +108,7 @@ export function routeResources(recipe: string): string[] {
 
 export function BuildingPanel({
   site,
-  lang: selectedLanguage,
+  lang: selectedLanguage, bodyId, refresh,
   storage,
   world,
   building,climate='temperate',machining,partial=false,launchWorld,civilTools,
@@ -141,6 +142,8 @@ export function BuildingPanel({
 }: {
   lang?:'en'|'fr';
   site:SiteReading;
+  bodyId: string;
+  refresh: () => Promise<unknown>;
   building: PlanetBuilding;
   storage: StorageReading;
   /** The world whose stock pays the orders of this panel. */
@@ -594,7 +597,7 @@ export function BuildingPanel({
       )}
 
       {warehouseOpen && building.key === 'warehouse' && (
-        <WarehouseModal lang={lang}
+        <WarehouseModal lang={lang} bodyId={bodyId} refresh={refresh}
           warehouseLevel={building.level}
           colony={colony}
           items={gearInventory?.items ?? []}

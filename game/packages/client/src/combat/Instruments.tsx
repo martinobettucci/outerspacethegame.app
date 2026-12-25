@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
 import type { ReactNode } from 'react';
@@ -13,7 +14,7 @@ import { useCombatText } from './copy';
 
 import type { Controls, PendingOrder } from './useDefense';
 
-export function HullArt({ ship, size = 64 }: { ship: HullIdentity; size?: number }) {
+export function HullArt({ ship, size = 64 }: { ship: Pick<HullIdentity, 'category' | 'size' | 'probeLevel'>; size?: number }) {
   const model = ship.category === 'probe' ? 'probe_' + (ship.probeLevel ?? 1)
     : ship.category === 'personal' ? 'personal' : ship.category + '_' + ship.size;
   return <img alt="" className="def-art" src={'/generated/models/hull-' + model + '.webp'}

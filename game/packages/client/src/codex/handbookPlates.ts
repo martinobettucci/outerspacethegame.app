@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -209,10 +210,11 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
   cargo: {
     en: {
       title: 'Cargo Terminal',
-      body: 'Check hold capacity, load freight at a spaceport and unload at the next berth.',
+      body: 'Check hold capacity, load vehicles and goods, then unload at the next berth.',
       terms: [
         'cargo',
         'freight',
+        'vehicles',
         'payload',
         'holds',
         'hauling',
@@ -223,10 +225,11 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
     },
     fr: {
       title: 'Terminal de fret',
-      body: 'Vérifiez la capacité des soutes et les conditions de chargement et de déchargement au spatioport.',
+      body: 'Chargez les véhicules à quai et vérifiez les places de même taille à destination.',
       terms: [
         'cargaison',
         'fret',
+        'véhicules',
         'charge utile',
         'soutes',
         'transport',

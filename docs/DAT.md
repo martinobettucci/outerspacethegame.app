@@ -1452,3 +1452,7 @@ Project the private roster into the current language when rendering the fleet, i
 ## 14.65 — Notices kept by meaning
 
 A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `scenes/siteNotice.ts` is the first example.
+
+## 14.66 — Vehicle freight
+
+`services/vehicleFreight.ts` owns every transfer between a ground balance and a hold, for ground units and stored hulls. The Garrison `unit_transfer` order delegates to it. `POST /ships/:shipId/vehicle-freight` takes `bodyId`, `vehicleId`, `kind` and `direction`. `GET /ships/:shipId/vehicles` and `GET /planets/:bodyId/vehicles` return the owner's private manifest and are never cached. Lock the planet, the carrier, then the vehicle, and read commitments after the last lock. The pure rule `freightRefusal` in `@atg/shared` serves both the API and the controls. A packed hull has `status='cargo'`, no owner and no berth. Its carrier is the only source of title and position. See VEHICLE_FREIGHT.md and SCHEMA §103.

@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
+import { freightLabels } from '../i18n/freightLabels';
 import { textFor } from '../i18n/language';
 import { TicketFooter } from './Machining';
 import type {ItemTicket} from '@atg/shared';
@@ -12,7 +14,10 @@ import type {ItemTicket} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck” and §P2 “Warehouse”; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6; docs/DESIGN_SYSTEM_APP.md §5.1/§8/§9. */
 import {lazy,Suspense} from 'react';
-import { useMemo, useState } from 'react';
+import {
+  FreightCells, FreightDossier, FreightNotice, reservedPlaces, useVehicleFreight, vehicleKey,
+} from './VehicleFreight';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Boxes, Rocket, Trash2, Warehouse, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { GEAR, type ItemSlot } from '@atg/shared';
@@ -35,7 +40,7 @@ const SLOT_FAMILIES: readonly ItemSlot[] = [
 
 const Lane=lazy(()=>import('../custody/WarehouseLane'));
 export function WarehouseModal({
-  lang='en',
+  lang='en', bodyId, refresh,
   warehouseLevel,
   colony,
   items,
@@ -48,6 +53,8 @@ export function WarehouseModal({
   onClose,
 }: {
   lang?:'en'|'fr';
+  bodyId: string;
+  refresh: () => Promise<unknown>;
   warehouseLevel: number;
   colony?:PlanetDetail['colony'];
   items: { itemKey: string; count: number }[];
@@ -60,8 +67,32 @@ export function WarehouseModal({
   onClose: () => void;
 }) {
   const spoken = usePanelLanguage(lang), legends = colonyLabels[spoken], words = textFor(spoken).planet;
+  const vf = freightLabels[spoken];
+  const freight = useVehicleFreight('/planets/' + bodyId + '/vehicles', spoken, refresh);
+  const [picked, pick] = useState<string | null>(null);
+  const vehicle = freight.vehicles.find(v => vehicleKey(v) === picked);
+  const collection = freight.stored.filter(v => v.kind === 'unit' && v.escrow);
+  const opener = useRef<HTMLElement | null>(null);
+  const banks = useRef<HTMLElement>(null);
+  const dossier = useRef<HTMLElement>(null);
+  function closeVehicle() {
+    pick(null);
+    const target = opener.current?.isConnected ? opener.current : banks.current;
+    target?.focus({ preventScroll: true });
+  }
+  function selectVehicle(key: string) {
+    if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement;
+    setSelectedItem(null);
+    setConfirmTrash(false);
+    pick(key);
+  }
+  useLayoutEffect(() => {
+    if (picked && !vehicle) closeVehicle();
+    if (dossier.current) dossier.current.scrollTop = 0;
+  }, [picked, !!vehicle]);
   const dialogRef = useDialogFocus(()=>{
     if(confirmTrash)setConfirmTrash(false);
+    else if(picked)closeVehicle();
     else if(selectedItem)setSelectedItem(null);
     else onClose();
   });
@@ -129,6 +160,7 @@ export function WarehouseModal({
                             count={item.count}
                             selected={selectedItem === item.itemKey}
                             onSelect={() => {
+                              pick(null);
                               setSelectedItem(item.itemKey);
                               setConfirmTrash(false);
                             }}
@@ -175,7 +207,7 @@ export function WarehouseModal({
               </section>
             )}
 
-            <section className="cmd-deck-bank" aria-label={legends.vehicleBalances}>
+            <section ref={banks} tabIndex={-1} className="cmd-deck-bank vf-banks" aria-label={legends.vehicleBalances}>
               <header>
                 <span><Rocket size={14} aria-hidden /> {legends.vehicleVaults}</span>
                 <small>{legends.docksReady} {docks ? Object.values(docks.total).reduce((a, b) => a + b, 0) : 0}</small>
@@ -185,6 +217,8 @@ export function WarehouseModal({
                   const cap = vehicles?.capacity[size] ?? 0;
                   const stored = vehicles?.stored[size] ?? 0;
                   const free = vehicles?.privateFree?.[size] ?? 0;
+                  const available = freight.stored.filter(v => v.size === size && !(v.kind === 'unit' && v.escrow));
+                  const reserved = reservedPlaces(freight.value, stored, available.length);
                   return (
                     <article className="cmd-vehicle-bank" key={size}>
                       <header>
@@ -192,14 +226,9 @@ export function WarehouseModal({
                         <strong>{stored}/{cap}</strong>
                       </header>
                       {vehicles?.privateFree && <small>{words.privateFree} · {free}</small>}
-                      <div className="cmd-cell-grid">
-                        {Array.from({ length: Math.min(stored, 8) }, (_, index) => (
-                          <span className="cmd-hull-cell" key={`used-${index}`}>
-                            <Rocket size={26} aria-hidden />
-                            <strong>{size.toUpperCase()}</strong>
-                            <small>{legends.storedHull}</small>
-                          </span>
-                        ))}
+                      <div className="vf-cells">
+                        <FreightCells lang={spoken} vehicles={available} selected={picked} select={selectVehicle} />
+                        {reserved > 0 && <span className="vf-reserved">{vf.reservedPlaces(reserved)}</span>}
                         {Array.from({ length: Math.min(free, Math.max(1, 8 - stored)) }, (_, index) => (
                           <EmptyGridCell key={`free-${index}`} label={`Free ${size.toUpperCase()} berth`} />
                         ))}
@@ -209,12 +238,32 @@ export function WarehouseModal({
                   );
                 })}
               </div>
+              {collection.length > 0 && <>
+                <header>{vf.awaiting}</header>
+                <div className="vf-cells">
+                  <FreightCells lang={spoken} vehicles={collection} selected={picked} select={selectVehicle} />
+                </div>
+              </>}
+              {freight.value?.carriers.map(c => {
+                const loaded = freight.aboard.filter(v => v.carrierId === c.id);
+                if (!loaded.length) return null;
+                return <article className="cmd-vehicle-bank" key={c.id}>
+                  <header><span>{vf.aboard} · {c.name} · #{c.id.slice(0, 6)}</span>
+                    <strong>{c.used}/{c.containers}</strong>
+                  </header>
+                  <div className="vf-cells">
+                    <FreightCells vehicles={loaded} lang={spoken} selected={picked} select={selectVehicle} />
+                  </div>
+                </article>;
+              })}
             </section>
           </div>
 
-          <aside className="cmd-dossier" aria-live="polite">
+          <aside className="cmd-dossier" ref={dossier} aria-live="polite">
             <span className="ls-panel-kicker">{legends.selectedObject}</span>
-            {selectedItem && selected ? (
+            <FreightNotice freight={freight} />
+            {vehicle ? <FreightDossier key={picked} freight={freight} vehicle={vehicle} />
+              : selectedItem && selected ? (
               <>
                 <ObjectStage name={displayKey(selectedItem)} stockKey={selectedItem}/>
                 <h3>{displayKey(selectedItem)} × {held?.count}</h3>
@@ -255,7 +304,7 @@ export function WarehouseModal({
             ) : (
               <div className="cmd-dossier__empty">
                 <Boxes size={30} aria-hidden />
-                <p>{legends.selectAnItemCellIts}</p>
+                <p>{vf.selectObject}</p>
               </div>
             )}
           </aside>

@@ -1,0 +1,64 @@
+/* @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
+.cmd-modal .vf-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(114px, 100%), 1fr));
+  gap: 7px;
+  min-width: 0;
+}
+.cmd-modal .vf-cell {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  font: 12px/1.3 var(--font-mono);
+  min-height: 108px;
+  padding: 6px 3px;
+}
+.cmd-modal .vf-cell strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmd-modal .cmd-deck-bank .vf-cell small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  white-space: nowrap;
+  letter-spacing: normal;
+  color: var(--light-blue);
+  font-size: 12px;
+  text-transform: none;
+}
+.cmd-modal .vf-lock { position: absolute; top: 5px; right: 5px; color: var(--light-warm) }
+.cmd-modal .vf-cell img, .cmd-modal .vf-portrait img { object-fit: contain; max-width: 100% }
+.cmd-modal .vf-portrait {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #21536680, transparent 70%), var(--smoke);
+  border-radius: 6px;
+  box-shadow: var(--well);
+}
+.cmd-modal .vf-dossier, .cmd-modal .vf-dossier label {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  color: var(--light-blue);
+  font: 12px/1.4 var(--font-mono);
+}
+.cmd-modal .vf-dossier h3, .cmd-modal .vf-dossier dd { overflow-wrap: anywhere }
+.cmd-modal .vf-dossier h3 { margin: 0; font-size: 15px; text-transform: none }
+.cmd-modal .vf-dossier dl > div { font-size: 12px }
+.cmd-modal .vf-dossier select { min-width: 0; max-width: 100%; min-height: 44px }
+.cmd-modal .vf-dossier select:disabled { color: var(--light-blue); opacity: 1 }
+.cmd-modal .cmd-dossier .vf-effect, .cmd-modal .cmd-dossier .vf-receipt { color: var(--light-blue); margin: 0 }
+.cmd-modal .cmd-dossier .vf-stop { color: var(--light-warm) }
+.cmd-modal .cmd-dossier .vf-send:enabled { color: #16222c; background: linear-gradient(150deg,#ffe4a3,#f1b34d) }
+.cmd-modal .cmd-dossier .vf-send:enabled:hover { color: #121b22 }
+.cmd-modal .cmd-dossier .vf-send:disabled { color: #b1c6cd; box-shadow: var(--well); background: #1b2832 }
+.cmd-modal .vf-banks, .cmd-modal .vf-banks article { min-width: 0; align-content: start }
+.cmd-modal .vf-banks header, .cmd-modal .vf-banks small, .cmd-modal .vf-reserved { font: 12px/1.4 var(--font-mono) }
+.cmd-modal .vf-reserved { align-self: center; padding: 6px; color: var(--light-blue) }
+.vehicle-reservation.vf-reserved { text-align: center }
+.cmd-modal .cmd-dossier .vf-dossier dl dd { text-transform: none }

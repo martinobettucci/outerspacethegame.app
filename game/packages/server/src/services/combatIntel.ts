@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -31,7 +32,7 @@ import {
   receivedToday, shieldCovers, shieldsFor,
 } from './combatRules.js';
 import { EXPOSED_HULL, fighters, hullPoint, hullRows, sanctuaryDock } from './combatHulls.js';
-import { asGroundVehicle, groundBalances, groundSlots, privateVehicleSpace } from './combatStorage.js';
+import { asGroundVehicle, freightAccess, groundBalances, groundSlots, privateVehicleSpace } from './combatStorage.js';
 import { districtAuthority, hasMilitaryAuthority, unitCards, unitLines } from './combatIndustry.js';
 import { visitorRule } from './diplomacyAccess.js';
 import {fleetRegister} from './fleetRoster.js';
@@ -69,9 +70,13 @@ async function scopedContacts(
     return tier === undefined ? [] : [{ row, point, tier }];
   });
   const shields = await shieldsFor(c, visible.map(({ row }) => row.owner_id));
+  const manifests = visible.filter(v => v.tier === 3).map(v => v.row.id);
   const { rows: units } = await c.query(
-    'SELECT ship_id,unit_key,level FROM ground_units WHERE ship_id=ANY($1::uuid[]) ORDER BY id',
-    [visible.filter((v) => v.tier === 3).map((v) => v.row.id)],
+    'SELECT ship_id,unit_key,level FROM ground_units WHERE ship_id=ANY($1::uuid[]) ORDER BY id', [manifests],
+  );
+  const { rows: hulls } = await c.query(
+    'SELECT freight_ship_id,hull_category,hull_size FROM ships WHERE freight_ship_id=ANY($1::uuid[]) ORDER BY id',
+    [manifests],
   );
   const contacts: ShipContact[] = [];
   for (const { row, point, tier } of visible) {
@@ -91,6 +96,7 @@ async function scopedContacts(
     if (tier >= 3) {
       ship.manifest = {
         cargo: row.cargo ?? {}, items: row.item_cargo ?? [], accessories: row.accessories ?? [],
+        hulls: hulls.filter(h => h.freight_ship_id === row.id).map(h => ({ category: h.hull_category, size: h.hull_size })),
         units: units.filter((u) => u.ship_id === row.id).map((u) => ({ key: u.unit_key, level: u.level })),
         upgrades: row.upgrades ?? {}, engineType: row.engine_type ?? undefined,
         harvesting: !!row.harvesting_star_id, ...evalShipHull(row, nowMs),
@@ -289,10 +295,12 @@ export async function garrisonWorld(
         ORDER BY u.created_at,u.id`, [bodyId, playerId, world.own],
   );
   const balances = await groundBalances(c, bodyId);
+  const { delivery, pickupPaused } = await freightAccess(c, bodyId, privileges, balances);
   const supplies: Record<string, number> = {};
   const result: GroundWorld = {
     ...world, nowMs, timeScale: config.TIME_SCALE, canInstall, sanctuary: await isSanctuary(c, bodyId),
     military: false, bindUntil: null, graceUntil: null,
+    freight: { delivery: delivery.unit, pickupPaused },
     capacity: visibleStorage ? balances.capacity : { s: 0, m: 0, l: 0 },
     stored: visibleStorage ? balances.stored : { s: 0, m: 0, l: 0 },
     ...(canInstall ? await groundSlots(c, bodyId) : { slots: 0, occupied: 0, transitions: 0 }),

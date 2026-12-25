@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -21,7 +22,12 @@ import { combatCommand } from '../services/combatOrders.js';
 import { combatReports } from '../services/combatReports.js';
 import { combatTransaction } from '../services/combatRules.js';
 
+import { moveVehicleFreight, vehicleDeck } from '../services/vehicleFreight.js';
+
 const id = z.string().uuid();
+const freight = z.object({
+  bodyId: id, vehicleId: id, kind: z.enum(['unit', 'ship']), direction: z.enum(['load', 'unload']),
+}).strict();
 const shipIds = z.array(id).min(1);
 const group=z.object({id,revision:z.number().int().positive().max(2147483647)}).strict()
 const wing=z.union([z.object({solo:id}).strict(),z.object({group}).strict()])
@@ -108,6 +114,30 @@ export function registerCombatRoutes(
       }
     })
   })
+  app.get('/ships/:shipId/vehicles', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const parsed = z.object({ shipId: id }).strict().safeParse(req.params);
+    if (!parsed.success) return invalid(reply);
+    reply.header('Cache-Control', 'private, no-store');
+    return wrap(reply, () => readBoard(pool, c => vehicleDeck(c, player.id, parsed.data)));
+  });
+  app.get('/planets/:bodyId/vehicles', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const parsed = z.object({ bodyId: id }).strict().safeParse(req.params);
+    if (!parsed.success) return invalid(reply);
+    reply.header('Cache-Control', 'private, no-store');
+    return wrap(reply, () => readBoard(pool, c => vehicleDeck(c, player.id, parsed.data)));
+  });
+  app.post('/ships/:shipId/vehicle-freight', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const carrier = z.object({ shipId: id }).strict().safeParse(req.params);
+    const order = freight.safeParse(req.body);
+    if (!carrier.success || !order.success) return invalid(reply);
+    return wrap(reply, async () => {
+      await combatTransaction(pool, c => moveVehicleFreight(c, player.id, carrier.data.shipId, order.data));
+      return { accepted: true };
+    });
+  });
   app.get('/combat', async (req, reply) => {
     const player = await requirePlayer(req);
     reply.header('Cache-Control', 'private, no-store');

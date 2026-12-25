@@ -9068,3 +9068,15 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Les captures ont montré trois défauts corrigés : codes internes dans le rapport de sonde, « Rupture prévue » à une date passée sous un décompte actif, bouton Appliquer doré alors qu’il est désactivé.
 - Développement, ×2 400, points de test désactivés. Carrière complète en 1 440 × 900 (8 min 36 s, avant corrections) puis après corrections en 1 152 × 720 (6 min 54 s) et en 1 440 × 900 (10 min 6 s, machine chargée). Copie privée du parcours en 390 × 844, format non pris en charge, terminée en 6 min 42 s.
 - La même relecture a trouvé le parcours joué de la diplomatie cassé à son dernier chapitre. Le Codex a maintenant deux zones d’état, le compte de chapitres et le calculateur. Le parcours vise le calculateur.
+
+### 2026-12-25 · P2 · Fret de véhicules
+
+- Les unités au sol voyageaient déjà par la garnison. Il manquait les coques remisées et le choix d’un véhicule précis dans l’entrepôt et la soute. Garnison, entrepôt et soute utilisent maintenant la même commande verrouillée.
+- Une coque en soute n’a ni propriétaire ni position propres. Le transporteur porte les deux. Écarté : garder le propriétaire sur la coque, car un abordage ou une épave laisserait deux titres contradictoires.
+- Droits de l’hôte, repris de la règle en vigueur pour les réserves. L’autorisation de garnison admet une unité au sol, jamais une coque. Le stationnement admet les deux dans une salle privée ouverte aux invités. Sans salle adaptée, le refus est un manque de place. Un visiteur à quai peut toujours reprendre ses biens.
+- Une expédition qui fonde une colonie remplit d’abord les places privées libres, puis garde l’excédent dans la réserve privée de son propriétaire.
+- Les noms fournis au départ suivent la langue dans ces commandes (O1.48).
+- La campagne PostgreSQL a révélé un code de refus modifié pour un invité sans salle disponible. La règle antérieure est rétablie. Le parcours joué a révélé une majuscule ajoutée au numéro de série par la feuille de style. Corrigé.
+- Une coque rendue au commandant qui l’a chargée garde ses consignes de combat. La perte de titre pendant le rangement les remettait aux valeurs par défaut. Elles sont conservées dans `ships.freight_orders`, vidé au déchargement. Un nouveau propriétaire part des consignes par défaut (COMBAT §14). Le chargement retire la coque de sa flotte.
+- Les refus précis de Garnison (transporteur à mettre à quai, véhicule cédé, unité installée, véhicule absent de la soute) sont conservés.
+- Migration 103 essayée sur une base arrêtée à 097 avec un transporteur chargé et une coque remisée. Lignes inchangées, compteur 2 puis 4 puis 2 après un aller-retour.

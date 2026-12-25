@@ -1,20 +1,20 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
-import { notices } from '../messages/catalogue.js';
-import { requireWorldService } from '../custody/worldAccess.js'
+import { deniedDuring } from '../custody/holdPolicy.js';
+import { worldMode } from '../custody/worldAccess.js';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
 import {
   COMBAT, automaticStorage, containersUsedTotal, effectiveContainers, GARRISON_SLOTS_PER_TILE,
-  HULLS, VEHICLE_CARGO_CONTAINERS, vehicleCapacity, type StorageRequest,
+  HULLS, vehicleCapacity, type FreightKind, type FreightStop, type StorageRequest,
   type GroundVehicle, type VehicleSize, type HullCategory, type HullSize,
 } from '@atg/shared';
 import type pg from 'pg';
-import { type CombatReader, combatMs, assertOffSiege, assertShipFree } from './combatRules.js';
+import { type CombatReader, combatMs } from './combatRules.js';
 import { activeRooms } from './storageRooms.js';
-import { visitorRule } from './diplomacyAccess.js';
-import { CommandError } from './planets.js';
+import type { visitorRule } from './diplomacyAccess.js';
 
 /** Null addresses the unbuilt buffer. Omitting the last argument counts
  * all balances. Installing and withdrawing reserve their physical home
@@ -75,6 +75,33 @@ export async function freeGroundPosition(
   return groundSpace(await groundBalances(c, bodyId), size, { allowBuffer }).place;
 }
 
+type Storage = Awaited<ReturnType<typeof groundBalances>>;
+type Visitor = Awaited<ReturnType<typeof visitorRule>>;
+
+/** Hulls follow guest parking, units follow the garrison rule of
+ * privateStorage. The same request answers the reading and the delivery. */
+export async function freightAccess(c: CombatReader, bodyId: string, visitor: Visitor, storage: Storage) {
+  const mode = await worldMode(c, bodyId);
+  const position = (kind: FreightKind, size: VehicleSize) => {
+    const garrison = kind === 'unit' && visitor.garrison;
+    if (!visitor.owner && !visitor.parking && !garrison) return;
+    return groundSpace(storage, size, {
+      allowBuffer: visitor.owner, guestParking: !visitor.owner && !garrison,
+    }).place;
+  };
+  const stop = (kind: FreightKind, size: VehicleSize): FreightStop | null => {
+    if (deniedDuring(mode, 'garrison')) return 'paused';
+    if (position(kind, size)) return null;
+    return visitor.owner || visitor.parking || (kind === 'unit' && visitor.garrison) ? 'full' : 'parking';
+  };
+  const delivery = (kind: FreightKind) => ({ s: stop(kind, 's'), m: stop(kind, 'm'), l: stop(kind, 'l') });
+  return {
+    position,
+    pickupPaused: deniedDuring(mode, visitor.owner ? 'garrison' : 'guestPickup'),
+    delivery: { unit: delivery('unit'), ship: delivery('ship') },
+  };
+}
+
 export async function groundSlots(c: CombatReader, bodyId: string) {
   const { rows } = await c.query(
     `SELECT b.tiles,
@@ -119,61 +146,7 @@ export async function moveUnitFreight(
   c: pg.PoolClient, playerId: string, bodyId: string, unitId: string, shipId: string,
   direction: 'load' | 'unload',
 ) {
-  const { rows: bodies } = await c.query(
-    "SELECT owner_id FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [bodyId],
-  );
-  const { rows: ships } = await c.query(
-    `SELECT * FROM ships WHERE id=$1 AND owner_id=$2 AND docked_body_id=$3 AND status='docked'
-       AND hull_category IN ('cargo','civil','combat') FOR UPDATE`, [shipId, playerId, bodyId],
-  );
-  const ship = ships[0];
-  if (!ship || !bodies[0]) throw new CommandError('not_found', notices.dockCarrierCargoSpaceHere);
-  const { rows } = await c.query(
-    'SELECT * FROM ground_units WHERE id=$1 AND owner_id=$2 FOR UPDATE', [unitId, playerId],
-  );
-  const unit = rows[0];
-  if (!unit) throw new CommandError('not_found', notices.vehicleNoLongerYours);
-  await assertOffSiege(c, bodyId);
-  // A paid vehicle already belongs to its visitor. Loading that exact
-  // property is an exit. Unloading would create a new local obligation.
-  const collecting=direction==='load'&&bodies[0].owner_id!==playerId
-  await requireWorldService(c,bodyId,collecting?'guestPickup':'garrison',true);
-  await assertShipFree(c, shipId);
-  const { assertUnitUnlisted, assertShipUnlisted } = await import('./exchange.js');
-  await assertShipUnlisted(c, shipId);
-  await assertUnitUnlisted(c, unitId);
-  if (direction === 'load') {
-    if (unit.body_id !== bodyId || !['stored','escrow'].includes(unit.status)) {
-      throw new CommandError('not_available', notices.reserveOrUnitAwaitingCollection);
-    }
-    // The carrier is actually docked and both it and this unlisted unit
-    // belong to the same player. This covers purchases and collection
-    // after eviction. A revoked guest cannot deliver new reserves.
-    const { containers, used } = holdBalance(ship);
-    if (used + VEHICLE_CARGO_CONTAINERS[unit.size as VehicleSize] > containers) {
-      throw new CommandError('not_available', notices.carrierTooFewEmptyContainers);
-    }
-    await c.query(
-      `UPDATE ground_units SET status='cargo',ship_id=$2,body_id=NULL,warehouse_id=NULL,
-          powered=false,service_at=NULL,transition_at=NULL WHERE id=$1`, [unitId, shipId],
-    );
-  } else {
-    if (unit.status !== 'cargo' || unit.ship_id !== shipId) {
-      throw new CommandError('not_available', notices.vehicleNotAboardCarrier);
-    }
-    const privileges = await visitorRule(c, bodyId, playerId);
-    if (!privileges.owner && !privileges.garrison && !privileges.parking) {
-      throw new CommandError('forbidden', notices.worldDoesNotAcceptReserves);
-    }
-    const { place } = groundSpace(await groundBalances(c, bodyId), unit.size, {
-      allowBuffer: privileges.owner,
-      guestParking: !privileges.owner && !privileges.garrison,
-    });
-    if (!place) throw new CommandError('not_available',
-      privileges.owner ? notices.vehicleStorageFull : notices.noGuestVehicleSpace);
-    await c.query(
-      `UPDATE ground_units SET status='stored',ship_id=NULL,body_id=$2,warehouse_id=$3 WHERE id=$1`,
-      [unitId, bodyId, place.id],
-    );
-  }
+  // The Garrison order and the physical hold use one locked command.
+  const { moveVehicleFreight } = await import('./vehicleFreight.js');
+  await moveVehicleFreight(c, playerId, shipId, { bodyId, kind: 'unit', vehicleId: unitId, direction });
 }

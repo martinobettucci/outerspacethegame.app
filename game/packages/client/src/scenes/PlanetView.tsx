@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -610,7 +611,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             const b = planet.buildings.find((x) => x.id === selectedBuildingId);
             if (!b) return null;
             return (
-              <BuildingPanel lang={lang} site={readWorksite(planet,b,me?.timeScale??1)}
+              <BuildingPanel lang={lang} bodyId={planet.id} refresh={refresh} site={readWorksite(planet,b,me?.timeScale??1)}
                 // Remonte le panneau à CHAQUE bâtiment sélectionné : sans
                 // cette clé, l'instance est réutilisée et les états locaux
                 // (workforce, run %, slot marché, confirmation) initialisés

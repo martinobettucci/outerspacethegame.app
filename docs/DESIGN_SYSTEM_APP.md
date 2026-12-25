@@ -1668,3 +1668,7 @@ The compact treaty buttons must keep words intact and wrap a whole button as nec
 ## 14.85 — A notice changes language with the bridge
 
 §14.81 states this rule for the colony. It holds on every screen. A confirmation, refusal or progress line that is visible when the captain switches language is shown again in the new language at the same place, with the same names, quantities and dates. The command is not sent again, the notice timer does not restart and focus does not move. Numbers and dates use the format of the active language. Names given by a player stay as written.
+
+## 14.86 — Vehicles in the vault and the hold
+
+One cell per physical vehicle: portrait, name, size, container cost and serial. The dossier shows the port, the carrier, the hold before and after, then one action. A disabled action is followed by its remedy in the warm color. Never preselect among several carriers or substitute one that left. Escape closes the dossier and returns focus to the cell. Keep the serial in lower case everywhere in these panels.

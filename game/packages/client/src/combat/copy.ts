@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -589,6 +590,7 @@ function messages(french: boolean) {
     transferWait: french
       ? 'Seul un transporteur à quai peut déplacer ce véhicule.'
       : 'Only a docked carrier can move this vehicle.',
+    portPaused: french ? 'Les transferts sont suspendus ici.' : 'Transfers are paused here.',
     fitLock: french
       ? 'Ce transporteur participe à une autre opération.'
       : 'This carrier is committed to another operation.',
@@ -677,7 +679,7 @@ function messages(french: boolean) {
     pct: (n: number) => (french ? `${reading(n * 100, 1)} %` : `${reading(n * 100, 1)}%`),
     integrity: (now: number, max: number) =>
       french ? `${reading(now, 1)} / ${reading(max, 1)} PV` : `${reading(now, 1)} / ${reading(max, 1)} HP`,
-    hull: (ship: HullIdentity) =>
+    hull: (ship: Pick<HullIdentity, 'category' | 'size' | 'probeLevel'>) =>
       ship.category === 'probe'
         ? ship.probeLevel
           ? french
@@ -783,6 +785,7 @@ export const {
   success,
   format,
 } = english;
+export const combatText = (lang: 'en' | 'fr') => (lang === 'fr' ? fr : english);
 export function useCombatText() {
-  return useLanguage() === 'fr' ? fr : english;
+  return combatText(useLanguage());
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -16,6 +17,7 @@ import type { BuildingKey } from './buildings.js';
 import type {CommandFleet,FleetRevision} from './expeditions.js';
  import type { TechNodeKey } from './techtree.js';
 import type { InstalledUpgrades } from './items.js';
+import type { FreightPort } from './vehicleFreight.js';
 import type { UnitKey } from './units.js';
 import type { HullSize, NpcRole, Vec2, VehicleSize } from './types.js';
 
@@ -43,6 +45,7 @@ export interface ShipContact extends HullIdentity {
     cargo: Record<string, number>;
     items: string[];
     units: Array<{ key: UnitKey; level: number }>;
+    hulls?: Array<{ category: import('./types.js').HullCategory; size: VehicleSize }>;
     accessories: string[];
     upgrades: InstalledUpgrades;
     hp: number;
@@ -250,6 +253,7 @@ export interface GroundWorld extends DefenseWorld {
   nowMs: number;
   timeScale: number;
   canInstall: boolean;
+  freight?: { delivery: FreightPort['delivery']['unit']; pickupPaused: boolean };
   sanctuary: boolean;
   military: boolean;
   bindUntil: number | null;

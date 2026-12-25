@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 import { loseHost } from '../custody/incidents.js';
@@ -54,8 +55,8 @@ export async function evacuateStores(
     [id],
   );
   for (const ship of hulls) {
-    losses.add(ship.owner_id, 'ships');
-    await destroyShip(c, ship, { x, y }, at, 'nova');
+    const lost = await destroyShip(c, ship, { x, y }, at, 'nova');
+    losses.add(ship.owner_id, 'ships', lost);
   }
   const { rows: goods } = await c.query(
     'DELETE FROM planet_items WHERE body_id=$1 RETURNING id,item_key',

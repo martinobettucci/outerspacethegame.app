@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -66,7 +67,11 @@ export const combatFr = {
   orbital:
     'En vol stationnaire au-dessus d’une de vos planètes, sélectionnez le vaisseau dans Défense et ouvrez Rééquipement orbital. L’installation prélève les équipements et matériaux sur ce monde. Une amélioration supérieure remplace la précédente. Le retrait peut entraîner le démontage d’un accessoire si le stock est plein à la fin de l’opération. Le vaisseau doit attendre la fin du rééquipement pour voyager.',
   freight: (weight: string) =>
-    `Chaque véhicule est suivi individuellement. Les modèles petits, moyens et grands occupent respectivement ${weight} conteneurs. Dans Défense, ouvrez Garnison et choisissez une réserve pour charger le véhicule dans un transporteur à quai. Utilisez Transporteurs pour le décharger. Les équipements et marchandises partagent la même soute.`,
+    `Les véhicules petits, moyens et grands occupent respectivement ${weight} conteneurs, partagés avec les marchandises et l’équipement. Mettez votre transporteur à quai. Dans Examiner la coque, choisissez un véhicule sous Véhicules à terre. Dans Ouvrir l’entrepôt, sélectionnez-le dans Hangars à véhicules, puis choisissez le transporteur. Vérifiez son numéro et le nouveau total de la soute, puis choisissez Charger le véhicule. Les unités terrestres voyagent aussi par Garnison et Transporteurs dans Défense.`,
+  freightArrival:
+    'Après l’atterrissage, sélectionnez le véhicule en soute et choisissez Décharger le véhicule. Il lui faut une place privée libre de sa taille. Si seules des salles publiques ont de la place, rendez d’abord un entrepôt privé. Chez un allié, l’hôte doit autoriser le stationnement sur la planète et dans un entrepôt privé. Un droit de garnison suffit pour les unités terrestres. Un visiteur à quai peut toujours récupérer ses biens après la fin de l’autorisation. Un siège bloque les transferts dans les deux sens.',
+  freightRisk:
+    'Débarquez les colons et videz la soute avant de remiser un vaisseau. La mise en réserve libère l’équipage. Avant le chargement, laissez-le sans équipage, terminez les travaux, annulez la vente et levez les scellés. Les véhicules en soute restent à l’arrêt. En cas de panne, récupérez le transporteur et mettez-le à quai. Son prochain propriétaire prend le chargement. Sa destruction fait perdre tout ce qui est à bord.',
   sizes:
     'Les valeurs séparées par une barre oblique suivent les tailles petite, moyenne et grande ou les niveaux croissants.',
   age: 'Rayon du bouclier fondateur et durée réelle',

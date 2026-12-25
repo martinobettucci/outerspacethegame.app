@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { refreshTracking } from './pursuitWatch.js';
@@ -102,12 +103,24 @@ export async function damageHull(c: pg.PoolClient, shipId: string, remaining: nu
 }
 
 export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, nowMs: number,cause:'combat'|'nova'='combat',aggressor?:{ship:string,owner:string}) {
-  if (ship.hull_category === 'personal') return;
-  const { rows: stillHere } = await c.query('SELECT id FROM ships WHERE id=$1 FOR UPDATE', [ship.id]);
-  if (!stillHere.length) return;
-  // Battle salvage and stellar wrecks retain their distinct schedules.
-  const debris=cause==='nova'?(JUNK_CARCASS_T[ship.hull_size]??10)+physicalMass(ship.cargo)
-    :(await hullMass(c, ship))*COMBAT.salvageFraction;
+  if (ship.hull_category === 'personal') return 0;
+  const { rows: stillHere } = await c.query(
+    "SELECT id FROM ships WHERE id=$1 AND status<>'cargo' FOR UPDATE", [ship.id],
+  );
+  if (!stillHere.length) return 0;
+  // One debris field at the carrier position. A packed hull cannot own
+  // freight itself, and has no separate wreck or independent trajectory.
+  const { rows: packed } = await c.query<ShipRow>(
+    'SELECT * FROM ships WHERE freight_ship_id=$1 ORDER BY id FOR UPDATE', [ship.id],
+  );
+  let debris = cause === 'nova' ? (JUNK_CARCASS_T[ship.hull_size] ?? 10) + physicalMass(ship.cargo)
+    : (await hullMass(c, ship)) * COMBAT.salvageFraction;
+  for (const hull of packed) {
+    const frame = HULLS[`${hull.hull_category}_${hull.hull_size}` as keyof typeof HULLS];
+    debris += cause === 'nova' ? (JUNK_CARCASS_T[hull.hull_size] ?? 10)
+      : physicalMass(frame.buildCost) * COMBAT.salvageFraction;
+    await hullLoss(c, hull, nowMs, cause);
+  }
   const { rows: holds } = await c.query(
     'SELECT * FROM combat_operations WHERE actor_id=$1 OR target_id=$1 FOR UPDATE', [ship.id],
   );
@@ -141,6 +154,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   await depositJunkAt(c, point.x, point.y, debris, nowMs, cause==='nova'?ship.owner_id??null:null,aggressor);
   const supportWorld = ship.docked_body_id ?? ship.hover_body_id;
   if (supportWorld) await recomputePlanetRates(c, supportWorld, nowMs);
+  return 1 + packed.length;
 }
 
 export async function destroyUnit(c: pg.PoolClient, id: string, point: Vec2, nowMs: number) {

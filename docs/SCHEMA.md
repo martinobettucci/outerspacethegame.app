@@ -716,3 +716,27 @@ Add bodies.workforce_remainder, an integer in [0, 1000000000), non-null with zer
 ### 097 — Names assigned to the starting pair
 
 Add ships.issued_name, a nullable discriminator for the personal anchor and first hauler. Shipyard orders default to no discriminator. Stamp the two initial inserts explicitly. For older accounts recognise the personal craft by its reserved class and default name. Recognise an older hauler only by an unambiguous original pair with identical owner and creation timestamp and the original cargo name. Leave ambiguous or custom names unchanged. Never change a name, ship id, owner, right, order or hull. Apply safely to a new database and to an existing one. Roll back by returning to the earlier views before removing this optional column.
+
+### 103 — Vehicle freight
+
+VEHICLE_FREIGHT.md, GAME_BOOK §9, DESIGN_GUIDE §§6–7. A stored ship can
+enter `ships.status='cargo'` with a single `freight_ship_id` referencing its
+physical carrier. Its independent owner, berth and host links are null.
+Only the parent gives it position and title. A packed hull is neither a
+contact nor a claimable derelict. The same row returns to `warehoused` with
+the carrier's current owner at the destination. Its equipment, supplies,
+damage and serial survive. Ground units keep the relation from 060.
+
+`ships.freight_orders` holds the stowing captain's id and standing orders
+(posture, priority, retaliation, evasion, maneuver) while the hull is
+packed, because 061 and 089 reset them on any change of title. Landing
+restores them for that captain only and clears the column. A check keeps
+it null for every other status.
+
+`maintain_hull_containers` adds to the existing `vehicle_containers`
+meter. This counter also includes ground units (060) and sealed parcels
+(085). Sizes S/M/L cost 1/2/4. The zero-content check forbids nested
+carriers. The indexed parent key cascades deletion. Only the carrier's
+loss event accounts for its contents. No backfill is needed. Apply before
+deploying services. Restore the common pre-migration backup of inventories,
+ships, events and observations for rollback once freight has moved.

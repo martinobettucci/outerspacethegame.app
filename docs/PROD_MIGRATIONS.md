@@ -88,6 +88,7 @@ aucun service déployé, aucun secret provisionné. Le site Jekyll historique
 | 93 | `093_relief_queue.sql` | Rang d’entrée des renforts dans un combat | 092 | Solder les combats en cours, puis DROP de la colonne |
 | 94 | `094_hunt_receipt.sql` | Lien entre une poursuite et le combat rejoint | 093 | Solder les poursuites engagées, puis DROP de l’index, de la contrainte et de la colonne |
 | 95 | `095_flight_leg.sql` | Reçu de l’étape payée (`ships.flight_leg`) et index des événements en attente par étape, pour le changement de cap en vol. Un vol déjà parti sans reçu se termine sous ses anciens plans | 094 | Restaurer une sauvegarde cohérente si des vaisseaux sont en vol. Sinon DROP de l’index et de la colonne. Redéployer l’API et le worker ensemble |
+| 103 | `103_vehicle_freight.sql` | Ranger une coque inerte en soute et partager le compteur de conteneurs des unités au sol | 060, 084, 085 | Restaurer ensemble les coques, unités et événements de la sauvegarde avant migration si un transfert a eu lieu |
 
 **Lot O3–O4 vérifié sur base de développement vierge.** Les numéros réservés entre les groupes ne
 désignent pas des migrations manquantes. Appliquer le lot complet sur une

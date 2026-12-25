@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
@@ -43,10 +44,11 @@ const day = gameDaysToRealMs(1, config.TIME_SCALE);
 const days = (d: number) => Math.round(day * d);
 
 export async function seedGate(pool: pg.Pool, mobile = false, radio = false, stage = 'link') {
-  if (!['link', 'founders', 'short-pier', 'supply', 'lost'].includes(stage))
-    throw Error('Use link, founders, supply, short-pier or lost for the gate career.');
+  if (!['link', 'founders', 'short-pier', 'supply', 'lost', 'freight'].includes(stage))
+    throw Error('Use link, founders, supply, short-pier, freight or lost for the gate career.');
   const lost = stage === 'lost';
-  const founders = stage !== 'link' && !lost;
+  const freight = stage === 'freight';
+  const founders = stage !== 'link' && !lost && !freight;
   const shortPier = stage === 'short-pier';
   const convoy = stage === 'supply';
   const end = Date.now();
@@ -99,7 +101,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     await story.close((b) => b.key === 'residential');
     await story.build(['spaceport']);
     await story.settleLine();
-    const light = convoy ? 880 : radio ? 840 : lost ? 810 : founders && !shortPier ? 750 : 678;
+    const light = convoy || freight ? 880 : radio ? 840 : lost ? 810 : founders && !shortPier ? 750 : 678;
     await story.produce({ ore: 390, carbon: 42, steel_l: light, uranium: 185, fuel_cells: 200 });
     await story.mark('light phase two');
     await story.close((b) => b.recipe === 'extract:carbon');
@@ -334,6 +336,23 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       await story.produce({ore:160})
       await story.upgrade(b=>b.key==='spaceport')
       await story.mark('medium return berth paid')
+    }
+    if (freight) {
+      // Finance an actual spare hull at home. The player chooses its
+      // carrier and the destination only after the history has ended.
+      await story.produce({ ore: 160 });
+      await story.build(['warehouse']);
+      await story.settleLine();
+      const spare = await buildShip(pool, playerId, bodyId, {
+        category: 'civil', size: 's', name: 'Kestrel',
+      }, story.opts);
+      await host.tick(+spare.completesAt);
+      const ships = await fleet(pool, playerId, host.nowMs);
+      const hull = ships.find(v => v.name === 'Kestrel');
+      const carrier = ships.find(v => v.name === 'First hauler');
+      if (!hull || !carrier) throw Error('Missing freight pair.');
+      await warehouseShip(pool, playerId, hull.id, story.opts);
+      await story.mark('spare hull in storage');
     }
     if(convoy){
       await story.produce({ore:320})

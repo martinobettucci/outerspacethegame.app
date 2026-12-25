@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/COMBAT.md §4 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -23,7 +24,7 @@ import { StandingOrders } from './StandingOrders';
 import { ContactManifest, TargetPanel } from './TargetPanel';
 import { deploymentReason, freightReason } from './VehicleCommands';
 import {rosters,shownRows,historicalShots} from './fleet/formation';
-import { copy, format, unitNames, english } from './copy';
+import { combatText, copy, format, unitNames, english } from './copy';
 import { raidChoice, commandLock, contactLocks, cycleGroup, firingBand, scopeGroups, strikeCandidates } from './tactics';
 import { mergeReports } from './useDefense';
 
@@ -113,6 +114,30 @@ describe('Defense · contact instruments', () => {
     for (const token of [copy.destination, copy.flight, copy.harvesting, 'gear-obs_l3.webp', 'unit-tank_ground-2.webp',
       'resource-ore.webp', 'gear-trim_vanes.webp', 'gear-harvest_rig.webp', '7.5 / 60 HP']) expect(high).toContain(token);
     expect(render(<HullArt ship={{ ...sight, category: 'probe', size: null, probeLevel: 3 }} />)).toContain('hull-probe_3.webp');
+  });
+
+  it('names a packed hull like any other hull, in both languages, and only at the strategic grade', () => {
+    const seen: ShipContact = { ...sight, tier: 3, manifest: { cargo: {}, items: [], accessories: [], upgrades: {},
+      hp: 60, maxHp: 60, harvesting: false, units: [], hulls: [{ category: 'civil', size: 'm' }] } };
+    for (const lang of ['en', 'fr'] as const) {
+      const html = render(<LanguageScope lang={lang}><ContactManifest contact={seen} /></LanguageScope>);
+      expect(html).toContain('hull-civil_m.webp');
+      expect(html).toContain(combatText(lang).format.hull({ category: 'civil', size: 'm' }));
+      expect(html).not.toContain(combatText(lang).copy.emptyHold);
+    }
+  });
+
+  it('reads the server’s own answer for a ground unit before the order is sent', () => {
+    const open = { s: null, m: null, l: null };
+    const port = (delivery: Partial<NonNullable<GroundWorld['freight']>['delivery']>, pickupPaused = false): GroundWorld =>
+      ({ ...world, freight: { delivery: { ...open, ...delivery }, pickupPaused } });
+    const aboard = { ...vehicle, status: 'cargo' as const };
+    expect(freightReason(port({}), aboard, ops)).toBeNull();
+    expect(freightReason(port({ [vehicle.size]: 'full' }), aboard, ops)).toBe(copy.privateFull);
+    expect(freightReason({ ...port({ [vehicle.size]: 'full' }), own: false }, aboard, ops)).toBe(copy.noSpace);
+    expect(freightReason(port({ [vehicle.size]: 'parking' }), aboard, ops)).toBe(copy.landDenied);
+    expect(freightReason(port({ [vehicle.size]: 'paused' }), aboard, ops)).toBe(copy.portPaused);
+    expect(freightReason(port({}, true), vehicle, ops)).toBe(copy.portPaused);
   });
 
   it('shows ship condition, unsupported fire, shield status and hails while explicitly locking a protected target', () => {

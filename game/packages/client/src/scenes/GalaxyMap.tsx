@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
@@ -1369,8 +1370,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 {containersUsedTotal(selectedShip.cargo, selectedShip.itemCargo, selectedShip.vehicleContainers)}/
                 {selectedShip.containers} {t.galaxy.containers}
               </strong>
+              <button type="button" className="ls-button" aria-haspopup="dialog" onClick={() => setOpenHullId(selectedShip.id)}>
+                <Boxes size={16} aria-hidden /> {t.galaxy.vehicleFreight}
+              </button>
               {Object.keys(selectedShip.cargo).length === 0 ? (
-                <span>{t.galaxy.cargoEmpty}</span>
+                !selectedShip.itemCargo.length && !selectedShip.vehicleContainers && <span>{t.galaxy.cargoEmpty}</span>
               ) : (
                 Object.entries(selectedShip.cargo).map(([res, tons]) => (
                   <span key={res} style={{ fontFamily: 'var(--font-mono)' }}>
@@ -2688,7 +2692,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         </LoadingPanel>}
         {openHullId === selectedShip.id && (
           <ShipCommandDeck
-            ship={selectedShip}
+            ship={selectedShip} refresh={refreshShips}
             key={'hold-'+selectedShip.id+'-'+(servicing?.id??'')+'-'+(gearSource?.id??'')}
             availableItems={guestHost?aboardItems:gearSource?installGearList:[]}
             refitWorld={refitWorld?.name}

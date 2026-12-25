@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -43,7 +44,11 @@ function sizes(record: { s: number; m: number; l: number }) {
 
 export function VehicleFreight() {
   const { c: codexEn } = useBook();
-  return <p>{codexEn.combat.freight(sizes(CODEX_FACTS.combat.vehicles))}</p>;
+  return <>
+    <p>{codexEn.combat.freight(sizes(CODEX_FACTS.combat.vehicles))}</p>
+    <p>{codexEn.combat.freightArrival}</p>
+    <p className="ls-codex-warn">{codexEn.combat.freightRisk}</p>
+  </>;
 }
 
 /** Included in the ownership-gated large-ship chapter only. */

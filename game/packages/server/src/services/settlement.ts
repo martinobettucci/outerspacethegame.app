@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import {chronicleGovernors} from './chronicle.js';
@@ -10,6 +11,7 @@ import {
   isGovernorGrade, paxMult, type HullSize, type PlanetSize, type Rarity,
 } from '@atg/shared';
 import type pg from 'pg';
+import { landFreightHulls } from './vehicleFreight.js';
 import { freeGroundPosition } from './combatStorage.js';
 import { groundItemDestination, storeItem } from './itemStorage.js';
 import { cargoItemIds } from './exchangeManifest.js';
@@ -85,6 +87,8 @@ export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,c
       [unit.id, body.id, place?.id ?? null],
     );
   }
+
+  await landFreightHulls(client, ship.id, ship.owner_id, body.id, nowMs);
 
   const {rows:[used]}=await client.query(
     "SELECT count(*)::int AS n FROM npcs WHERE bound_host_type='planet' AND bound_host_id=$1",
