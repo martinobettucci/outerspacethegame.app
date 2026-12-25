@@ -495,8 +495,9 @@ async function revisit(host: Page, proof: TestInfo) {
   await expect(manual.getByRole('heading', { name: 'Comms & diplomacy' })).toBeVisible();
   await choose(field(host, 'District level'), '3');
   await choose(field(host, 'Diplomatic voices'), '3');
-  await expect(manual.getByRole('status')).toContainText('70');
-  await expect(manual.getByRole('status')).toContainText('12');
+  const allowance = manual.getByRole('status').filter({ hasText: '70' });
+  await expect(allowance).toBeVisible();
+  await expect(allowance).toContainText('12');
   await frame(host, proof, '29-allowance-calculator');
   await read(host, 'Exact rule & formula').click();
   await expect(manual.getByText('Read each row in order', { exact: false })).toBeVisible();

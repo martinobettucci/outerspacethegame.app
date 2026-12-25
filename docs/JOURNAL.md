@@ -9058,3 +9058,13 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Effet constaté en lecture seule. La base est passée de 084 à 097, par les migrations déjà committées que `runDev` aurait appliquées. Elle a aussi reçu `102_junk_contributors.sql`, encore en revue. Trois joueurs, six vaisseaux et aucun champ de débris après coup. Aucun relevé d’avant ne permet de comparer les autres données.
 - Point tranché. Intégrer cette migration sous ce nom et avec ce contenu, plutôt que de la renuméroter. Le migrateur ignore un fichier déjà enregistré et applique ceux qui manquent, même de numéro inférieur. La base reste cohérente sans seconde écriture. Les numéros 098 à 101 peuvent donc rester libres.
 - Consigne ajoutée aux missions. Vérifier que l’adresse de base désigne leur propre conteneur avant toute commande, et s’arrêter sinon.
+
+### 2026-12-25 · P0.4 · La partie solo et l’univers complet
+
+- HEAD joue déjà les dix points de contrôle dans une seule carrière (soloWorld, commit 9b16e42). Le reste de la mission est le refus d’inscription, resté sans preuve jouée, et les mentions périmées de MVP.md.
+- L’univers se remplit avec des commandes ordinaires : un monde habité et cinq sondes de niveau 1 en station à 187 pc. La préparation `saturated` passe par les services du jeu et paie chaque sonde. Le parcours fullSky lit le message, recommence avec la même adresse, constate qu’aucun compte n’existe, puis connecte le seul Souverain présent.
+- La règle qui permet ce blocage est remplacée par O6.43. Le parcours fullSky et la préparation `saturated` changent avec elle.
+- La relecture a trouvé les mêmes codes internes, et des noms anglais en français, dans la copie de rapport reçue par la messagerie. Corrigé avec `Report.test.tsx`.
+- Les captures ont montré trois défauts corrigés : codes internes dans le rapport de sonde, « Rupture prévue » à une date passée sous un décompte actif, bouton Appliquer doré alors qu’il est désactivé.
+- Développement, ×2 400, points de test désactivés. Carrière complète en 1 440 × 900 (8 min 36 s, avant corrections) puis après corrections en 1 152 × 720 (6 min 54 s) et en 1 440 × 900 (10 min 6 s, machine chargée). Copie privée du parcours en 390 × 844, format non pris en charge, terminée en 6 min 42 s.
+- La même relecture a trouvé le parcours joué de la diplomatie cassé à son dernier chapitre. Le Codex a maintenant deux zones d’état, le compte de chapitres et le calculateur. Le parcours vise le calculateur.

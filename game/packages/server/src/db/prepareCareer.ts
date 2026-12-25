@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O6-26 | docs/MVP.md §1 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
@@ -53,6 +54,7 @@ if (
     'civil',
     'orbital',
     'evacuation',
+    'saturated',
   ].includes(career) ||
   !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
   !/^\/atg_dev_proof_[a-z0-9_]+$/.test(url.pathname) ||

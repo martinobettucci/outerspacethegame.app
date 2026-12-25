@@ -7,10 +7,17 @@ import { Archive, Box, Clock3, FileSearch, Orbit, Ship } from 'lucide-react';
 import { RESOURCES, type PlanetIntel, type ScanCopy } from '@atg/shared';
 import { ResourceIcon } from '../components/InventoryVisuals.js';
 import { useAppState } from '../state.tsx';
-import { count, date, labelOf, quantity, useCouncil } from './orders.js';
+import { surveyName } from '../i18n/surveyNames';
+import { resourceName } from '../i18n/terms';
+import { count, date, quantity, useCouncil } from './orders.js';
 
+/** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/MANUAL_PLAN.md §§5/10.32
+ * A copy received from another Sovereign reads like the report on the chart. */
 export function Observation({ report }: { report: PlanetIntel }) {
-  const legends = diplomacyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = diplomacyLabels[lang];
+  const level = lang === 'fr' ? 'N' : 'L';
+  const nameOf = (key: string) => surveyName(lang, key).replace(/^./, (c) => c.toUpperCase());
   const strata = report.deposits ?? [];
   const buildings = report.buildings ?? [];
   const nodes = report.techDna?.available ?? [];
@@ -20,7 +27,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
       <h3 className="dip-eyebrow"><FileSearch size={16} aria-hidden /> {legends.recordedIntelTier} {report.tier}</h3>
       <dl className="dip-facts">
         <div><dt>Position</dt><dd>{count(report.x)}, {count(report.y)} pc</dd></div>
-        <div><dt>{legends.world}</dt><dd>{report.size?.toUpperCase()} · {labelOf(report.climate ?? 'unknown')}</dd></div>
+        <div><dt>{legends.world}</dt><dd>{report.size?.toUpperCase()} · {report.climate ? nameOf(report.climate) : '—'}</dd></div>
         <div><dt>{legends.ruler}</dt><dd>{report.ownerName ?? legends.unclaimed}</dd></div>
         <div><dt>{legends.quality}</dt><dd>{report.quality ?? '—'}</dd></div>
         <div><dt>{legends.populationEstimate}</dt><dd>{count(report.populationEstimate ?? 0)}</dd></div>
@@ -34,7 +41,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
         <div className="dip-list">
           {strata.map((d) => (
             <div className="dip-receipt" key={d.resource}>
-              <span className="dip-line"><ResourceIcon resource={d.resource} size={25} />{labelOf(d.resource)}</span>
+              <span className="dip-line"><ResourceIcon resource={d.resource} size={25} />{resourceName(lang, d.resource)}</span>
               <span className="dip-contact"><strong>{count(d.remainingT)} / {count(d.initialT)} T</strong>
                 {d.dryAt && <span>{legends.dryBy} {date(d.dryAt)}</span>}</span>
             </div>
@@ -46,8 +53,8 @@ export function Observation({ report }: { report: PlanetIntel }) {
         <summary>{legends.buildings} {buildings.length}</summary>
         <div className="dip-list">
           {buildings.map((b, index) => (
-            <div className="dip-receipt" key={index}><span>{labelOf(b.key)} · L{b.level}</span>
-              <span>{labelOf(b.status)}</span></div>
+            <div className="dip-receipt" key={index}><span>{nameOf(b.key)} · {level}{b.level}</span>
+              <span>{nameOf(b.status)}</span></div>
           ))}
           {!buildings.length && <p>{legends.noBuildingsRecorded}</p>}
         </div>
@@ -55,7 +62,7 @@ export function Observation({ report }: { report: PlanetIntel }) {
       <details className="dip-details">
         <summary>{legends.techTree} {nodes.length}</summary>
         <ul className="dip-tags">
-          {nodes.map((id) => <li key={id}>{labelOf(id)} · L{report.techDna?.maxLevel[id] ?? 1}</li>)}
+          {nodes.map((id) => <li key={id}>{nameOf(id)} · {level}{report.techDna?.maxLevel[id] ?? 1}</li>)}
         </ul>
       </details>
       <details className="dip-details">
@@ -63,11 +70,11 @@ export function Observation({ report }: { report: PlanetIntel }) {
         <div className="dip-stack">
           <h4>{legends.marketPairs}</h4>
           {report.marketPairs?.length ? report.marketPairs.map((pair, i) => (
-            <p key={i}>{labelOf(pair.give)} → {labelOf(pair.get)}</p>
+            <p key={i}>{resourceName(lang, pair.give)} → {resourceName(lang, pair.get)}</p>
           )) : <p>{legends.noPairsRecorded}</p>}
           <h4>{legends.hospitality}</h4>
           {report.innateOffers?.length ? report.innateOffers.map((item, i) => (
-            <p key={i}>{labelOf(item.sell)} → {count(item.price)} {labelOf(item.want)}</p>
+            <p key={i}>{resourceName(lang, item.sell)} → {count(item.price)} {resourceName(lang, item.want)}</p>
           )) : <p>{legends.noOffersRecorded}</p>}
           {demo && <>
             <h4>{legends.recordedLossesByAge}</h4>

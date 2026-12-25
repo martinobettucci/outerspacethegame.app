@@ -81,7 +81,7 @@ export const codexFr = {
     exactMedicine: 'Consommation de base de médicaments par millier d’habitants pondérés et par jour.',
     exactMedicineWeights: 'Pondération des besoins médicaux des enfants, des actifs et des seniors.',
     exactClocks:
-      'Délais après épuisement de l’eau ou des vivres. La population diminue régulièrement jusqu’à l’échéance. Des rations complètes et un jour de réserve arrêtent le compte à rebours.',
+      'Délais après épuisement de l’eau ou des vivres. La population diminue régulièrement jusqu’à l’échéance. L’alerte indique la date d’épuisement et celle de la perte totale. Des rations complètes et un jour de réserve arrêtent le compte à rebours.',
     exactClinic: 'Réduction de l’indice de maladie selon le niveau de la clinique (N1 / N2 / N3).',
     exactStarter: 'Population initiale d’un monde natal, répartie selon la pyramide stable.',
     diagramCaption: 'Pyramide des âges vers laquelle tend une population constante.',

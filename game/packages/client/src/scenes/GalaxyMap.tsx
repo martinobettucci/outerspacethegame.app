@@ -101,7 +101,7 @@ import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldV
 import type { PlanetIntel } from '@atg/shared';
 import { localFleet } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
-import { term } from '../i18n/catalogue';
+import { surveyName } from '../i18n/surveyNames';
 import { resourceName } from '../i18n/terms';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
@@ -124,8 +124,8 @@ const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({defa
 export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const legends = bridgeLabels[usePanelLanguage(lang)];
   const t = textFor(lang);
-  const localResource=(id:string)=>lang==='fr'?resourceName(lang,id):id;
-  const localTerm=(id:string)=>lang==='fr'?term(lang,id):id;
+  const localResource=(id:string)=>resourceName(lang,id);
+  const localTerm=(id:string)=>surveyName(lang,id);
   const localZoom=(v:number)=>v.toFixed(2).replace('.',lang==='fr'?',':'.')+'×';
   const chartPc=(n:number)=>n.toFixed(2).replace('.',lang==='fr'?',':'.');
   const { view, setView, refreshMe, me } = useAppState();

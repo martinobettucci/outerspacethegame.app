@@ -73,9 +73,13 @@ Check the output, the lesson record and the food balance separately.
   compares opening bills with starter stores. The played
   [firstwatch.play.ts](../game/packages/e2e/proof/firstwatch.play.ts) returns
   to a previous account. [spawn-saturation.test.ts](../game/packages/server/test/integration/spawn-saturation.test.ts)
-  forces saturation and checks the refusal and rollback. For the
+  forces saturation and checks the refusal and rollback. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  registers from `/` and returns to the same holding. The played
+  [fullSky.play.ts](../game/packages/e2e/proof/fullSky.play.ts) reads the
   [form message](../game/packages/client/src/screens/LoginScreen.tsx)
-  there is **no proof yet** by play.
+  in a universe that ordinary probe orders have filled, and finds no
+  account afterwards.
 
 ## 2. First watch
 
@@ -141,8 +145,9 @@ Check the output, the lesson record and the food balance separately.
   [Server intel tests](../game/packages/server/test/integration/intel.test.ts)
   check visibility and [shared intel tests](../game/packages/shared/src/intel.test.ts)
   check the report fields. [shipLog.test.ts](../game/packages/client/src/school/shipLog.test.ts)
-  explicitly accepts a wild target without a foreign signal. For this
-  whole flight in an otherwise empty sector there is **no proof yet** by play.
+  explicitly accepts a wild target without a foreign signal. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  makes this whole flight in an otherwise empty sector.
 
 ## 4. Build a Mine and Depot
 
@@ -173,8 +178,10 @@ Check the output, the lesson record and the food balance separately.
   and [card-hand-regression.spec.ts](../game/packages/e2e/tests/card-hand-regression.spec.ts)
   check the folded hand and Telescope limit. The played
   [surface.play.ts](../game/packages/e2e/proof/surface.play.ts) places sites
-  and reopens an occupied tile by keyboard. For the complete keyboard-only
-  placement and a measured Depot capacity change in that run there is **no proof yet**.
+  and reopens an occupied tile by keyboard. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  measures the Depot's capacity before and after activation and places
+  later sites with the keyboard alone.
 
 ## 5. Research the survival chain
 
@@ -204,8 +211,9 @@ Check the output, the lesson record and the food balance separately.
   checks card states. [api.test.ts](../game/packages/server/test/integration/api.test.ts)
   checks separate charges and rejected commands using the Workshop. The
   played [surface.play.ts](../game/packages/e2e/proof/surface.play.ts)
-  unlocks and places both survival sites through the hand. For those same
-  purchases from the DNA graph there is **no proof yet** by play.
+  unlocks and places both survival sites through the hand. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  buys the Waterworks from the hand and the Farm from the DNA graph.
 
 ## 6. Staff a shift
 
@@ -237,8 +245,14 @@ Check the output, the lesson record and the food balance separately.
   and [shipLog.test.ts](../game/packages/client/src/school/shipLog.test.ts)
   check confirmation. [colony-loop.test.ts](../game/packages/server/test/integration/colony-loop.test.ts)
   checks refusal and permitted reductions. [formulas.test.ts](../game/packages/shared/src/formulas.test.ts)
-  covers the curve. For the over-limit warning followed by a corrected
-  submission in the same played session there is **no proof yet**.
+  covers the curve. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  reads the over-limit warning and corrects it in place.
+  [shifts.test.ts](../game/packages/server/test/integration/shifts.test.ts)
+  checks that a small daily loss costs the planet one worker, and not
+  one in every building.
+  [useSavedDraft.test.ts](../game/packages/client/src/components/useSavedDraft.test.ts)
+  checks that an untouched setting follows such a loss while its panel is open.
 
 ## 7. Produce and read the balance
 
@@ -270,7 +284,9 @@ Check the output, the lesson record and the food balance separately.
   covers limits and trace extraction. The played
   [graduate.play.ts](../game/packages/e2e/proof/graduate.play.ts) checks
   working sites and [surface.play.ts](../game/packages/e2e/proof/surface.play.ts)
-  adds the feed mines. Neither asserts a lasting surplus.
+  adds the feed mines. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  reads a positive flow for both families before and after a daily count.
 
 ## 8. Survive a population update
 
@@ -301,8 +317,9 @@ Check the output, the lesson record and the food balance separately.
   [population.test.ts](../game/packages/server/test/unit/population.test.ts)
   checks forecast dates, [popv2.test.ts](../game/packages/shared/src/popv2.test.ts)
   the population rules and [colony-loop.test.ts](../game/packages/server/test/integration/colony-loop.test.ts)
-  the daily effects, including fatal water loss. For this stocked,
-  unaided census observed through the UI there is **no proof yet**.
+  the daily effects, including fatal water loss. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  observes this stocked, unaided census through *Planet stats*.
 
 ## 9. Learn from failure
 
@@ -335,11 +352,12 @@ Check the output, the lesson record and the food balance separately.
   separate state with a recorded deadline. Restore supply while this
   deficit is still a projection.
 - **Evidence** — [colony-loop.test.ts](../game/packages/server/test/integration/colony-loop.test.ts)
-  checks `deposit_taken` and the water clock. [codex.spec.ts](../game/packages/e2e/tests/codex.spec.ts)
+  checks `deposit_taken`, the untouched bill and the water clock. [codex.spec.ts](../game/packages/e2e/tests/codex.spec.ts)
   opens the relevant chapters. [population.test.ts](../game/packages/server/test/unit/population.test.ts)
-  distinguishes a stored deadline from a projection. For the visible
-  refusal, diagnosis and deliberate supply interruption together there is
-  **no proof yet**.
+  distinguishes a stored deadline from a projection. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  reads the refusal, finds the bill untouched, opens the chapter, then
+  stops the Waterworks until *Death clock active*.
 
 ## 10. Recover on the same world
 
@@ -394,25 +412,22 @@ Check the output, the lesson record and the food balance separately.
   resettlement. The played
   [evacuation.play.ts](../game/packages/e2e/proof/evacuation.play.ts)
   shows a prepared colony becoming unclaimed after its last residents
-  embark. For the full same-world supply rescue through the next census
-  and reconnect there is **no proof yet** by play.
+  embark. The played
+  [soloWorld.play.ts](../game/packages/e2e/proof/soloWorld.play.ts)
+  restores supply with the same controls, sees the alarm lifted, signs in
+  again and finds the colony alive after the old deadline.
 
 ## Gaps in the current slice
 
-1. **One continuous solo run.** The played surface route exercises a fresh
-   colony. Graduation uses another account. No single played script covers
-   registration, a wild survey, both positive reserves through a census,
-   failure, recovery and a fresh reading of that same colony. A completely
-   quiet sector also leaves *Sector watch* open.
-2. **Controls and charges.** Mixed input covers much of the route. There is
-   no complete keyboard-only run through recipe, empty tile, DNA unlock,
-   launch and repair of a deficit. The played scripts do not compare Depot
-   capacity before and after activation, correct an excessive shift in place
-   or show the duplicate extractor refusal, unchanged bill and successful
-   alternative on the same tile. The registration refusal in a saturated
-   universe has service and API coverage. The form still needs a played check.
-3. **Rescue and its limit.** The database suite proves that a real
-   delivery lifts the clock and that the colony outlives the old date
-   (`deathClock.test.ts`). No played case does it with the visible controls.
-   Inheritance after a prepared resettlement
+1. **Room for the next Sovereign.** Five basic probes on station around the
+   only inhabited world leave no centre for another pocket, and every
+   registration is then refused. `fullSky.play.ts` relies on it.
+   DG §2.2 now ignores hulls when no pocket is free. The code follows in O6.43.
+2. **Sector watch.** A completely quiet sector leaves this lesson open. The
+   solo run checks that it stays open with nobody else in the universe.
+3. **Controls.** The solo run plays registration, the first mines and the
+   Depot with the mouse, then the launch, DNA unlock, recipes, tiles, shortage
+   and rescue with the keyboard. No run covers registration and the first
+   placements with the keyboard alone.
+4. **Restart after a loss.** Inheritance after a prepared resettlement
    gives no evidence of an unaided restart after losing the only holding.

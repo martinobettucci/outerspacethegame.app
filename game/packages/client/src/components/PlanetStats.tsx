@@ -19,6 +19,7 @@ import { ALL_RESOURCE_IDS, efficiency } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { resourceName } from '../i18n/terms';
+import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
 import { ResourceInline } from './InventoryVisuals.tsx';
 import { StorageCurve } from './StorageCurve';
@@ -34,6 +35,11 @@ function statusTone(status: string): 'success' | 'warning' | 'danger' {
 type Forecast = NonNullable<
   PlanetDetail['survivalForecasts']['water']
 >;
+
+/** @spec docs/BACKLOG.md §P0.4 | docs/MVP.md §9 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/MANUAL_PLAN.md §10.4
+ * A running death clock starts at a stock-out that already happened. */
+export const stockOutLabel = (state: Forecast['state'], text: TextCatalogue) =>
+  state === 'countdown' ? text.planet.statsDrySince : text.planet.statsDryAt;
 
 function forecastTone(
   forecast: Forecast,
@@ -172,7 +178,8 @@ export function PlanetStats({
                   </span>
                   {forecast.dryAt && (
                     <span>
-                      {t.planet.statsDryAt} {dateLabel(forecast.dryAt)}
+                      {stockOutLabel(forecast.state, t)}{' '}
+                      {dateLabel(forecast.dryAt)}
                     </span>
                   )}
                   {forecast.deathAt && (

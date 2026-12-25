@@ -79,6 +79,7 @@ const french = {
   tank_ground: 'char terrestre',
   tank_antiair: 'char antiaérien',
   tank_combined: 'char polyvalent',
+  colony_program: 'programme colonial',
   combat: 'combat',
   cargo: 'cargo',
   civil: 'civil',

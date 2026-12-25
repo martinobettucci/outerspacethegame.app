@@ -167,6 +167,14 @@ describe('boucle colonie', () => {
       timeScale: 100_000,
       recipe: 'extract:ore',
     });
+    const purse = async () =>
+      (
+        await pool.query(
+          `SELECT resource, amount_t, rate_t_per_day FROM planet_stock WHERE body_id = $1 ORDER BY 1`,
+          [planetId],
+        )
+      ).rows;
+    const before = await purse();
     await expect(
       placeBuilding(pool, playerId, planetId, 'mine', 1, {
         nowMs: t0,
@@ -174,12 +182,20 @@ describe('boucle colonie', () => {
         recipe: 'extract:ore',
       }),
     ).rejects.toMatchObject({ code: 'deposit_taken' });
+    expect(await purse()).toEqual(before);
     await expect(
       placeBuilding(pool, playerId, planetId, 'mine', 1, {
         nowMs: t0,
         timeScale: 100_000,
       }),
     ).rejects.toMatchObject({ code: 'recipe_invalid' });
+    // The refused tile is still free for another resource, which is paid for.
+    await placeBuilding(pool, playerId, planetId, 'mine', 1, {
+      nowMs: t0,
+      timeScale: 100_000,
+      recipe: 'extract:silicon',
+    });
+    expect(await purse()).not.toEqual(before);
   });
 
   it('gisement à sec : événement deposit_dry → 0 pour toujours, extracteur arrêté', async () => {

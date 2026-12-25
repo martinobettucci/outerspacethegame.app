@@ -429,6 +429,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [x] **Balance Round 7 — topologie de marché & canal manuel** : VIABLE (guide v0.8) — étoile-cellules physiquement obligatoire, triade d'hospitalité, anti-DoS docks (dwell 24 h + browse orbital allié), rate-limit d'offres, census global uniquement
 - [x] Postgres schema draft (docs/SCHEMA.md) derived from DESIGN_GUIDE — écrit ET appliqué (001_baseline.sql, vérifié par tests d'intégration sur vraie base)
 - [x] MVP specification (docs/MVP.md) — the solo-planet vertical slice, acceptance criteria
+- [x] Played proof of the solo slice. `soloWorld.play.ts` covers the ten checkpoints of docs/MVP.md in one career, `fullSky.play.ts` the registration refused in a full universe. MVP §§1, 3, 6, 9, DESIGN_SYSTEM_APP §14.55, MANUAL_PLAN §§10.4/10.33.
 
 ## P1 — Fondations techniques (**GO responsable donné le 2026-07-12** — JOURNAL session 30)
 

@@ -276,10 +276,15 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(station.getByRole('alert')).toHaveText(/Choose up to \d+ whole workers\./);
   await expect(crew).toHaveAccessibleDescription(/Choose up to \d+ whole workers\./);
   await expect(apply).toBeDisabled();
+  // Gold announces an order ready to send. This one cannot be sent.
+  await expect(apply).toHaveAttribute('data-preview', 'true');
+  const ready = /rgb\(255, 223, 148\)/;
+  await expect(apply).not.toHaveCSS('background-image', ready);
   await shot('shift-refused');
   await hand.type(crew, '15');
   await expect(station.getByRole('alert')).toHaveCount(0);
   await expect(station).toContainText('Preview');
+  await expect(apply).toHaveCSS('background-image', ready);
   await station.locator('.ls-efficiency').click();
   await hand.press(apply);
   await expect(notice).toHaveText('Settings applied.');
@@ -360,6 +365,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await hand.press(plate(wild));
   await expect(page.getByRole('region', { name: 'Intel L4' })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('region', { name: 'Intel L4' })).toContainText('Deep sight');
+  // Deposits and technologies carry their names, not the keys of the survey.
+  await expect(page.getByRole('region', { name: 'Intel L4' })).not.toContainText('_');
   await shot('wild-report');
 
   // 7–8. Both reserves grow, and still do after a daily count.
@@ -439,6 +446,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   expect(speed).toBeGreaterThan(0);
   const deadline = Date.now() + (3 * 86_400_000) / speed;
   expect((await reserve('Water')).amount).toBe(0);
+  await expect(alarm('Water')).toContainText('Ran out');
   await expect(alarm('Water')).toContainText('Total loss by');
   await shot('death-clock');
   await closeStats();

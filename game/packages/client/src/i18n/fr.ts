@@ -471,6 +471,7 @@ export const fr = {
     statsProjected: 'Épuisement prévu',
     statsCountdown: 'Décompte des décès en cours',
     statsDryAt: 'Rupture prévue',
+    statsDrySince: 'Réserve épuisée le',
     statsInstantDeath: 'Perte totale immédiate le',
     statsTotalLoss: 'Perte totale au plus tard le',
     statsCapacity: 'capacité',

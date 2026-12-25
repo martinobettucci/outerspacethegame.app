@@ -135,7 +135,7 @@ export const codexEn = {
     exactMedicine: 'Optional medicine base burn, per thousand weighted heads per day.',
     exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
     exactClocks:
-      'Death-clock delays once water or food runs out. People die steadily until that date. Full rations and a day in reserve stop the clock.',
+      'Death-clock delays once water or food runs out. People die steadily until that date. The alarm shows when the stock ran out and when nobody will be left. Full rations and a day in reserve stop the clock.',
     exactClinic: 'Illness-index reduction by clinic level (L1 / L2 / L3).',
     exactStarter: 'A starter world begins at this population, on the stable pyramid.',
     diagramCaption: 'The stable age pyramid that a steady population settles into.',

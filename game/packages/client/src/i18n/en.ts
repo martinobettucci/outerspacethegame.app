@@ -477,6 +477,7 @@ export const t = {
     statsProjected: 'Projected depletion',
     statsCountdown: 'Death clock active',
     statsDryAt: 'Stock-out projected',
+    statsDrySince: 'Ran out',
     statsInstantDeath: 'Instant total loss at',
     statsTotalLoss: 'Total loss by',
     statsCapacity: 'capacity',

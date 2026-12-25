@@ -163,8 +163,13 @@
 - **O3.2b et O3.2c · Serveur de la Bourse et convois scellés.** Places,
   ordres, titres, règlement au coffre, colis, mandats de transport et
   échéances. Migration 085. L’écran suit dans O3.2d.
+- **Rapports de sonde et alertes.** Le rapport d’un monde observé nomme les
+  gisements et les technologies au lieu d’afficher leur code interne, dans les
+  deux langues. La copie reçue d’un autre Souverain fait de même. Quand le
+  décompte des décès est lancé, l’alerte indique depuis quand la réserve est
+  épuisée. Le bouton Appliquer ne s’allume plus pour un effectif impossible.
 - **Tranche solo.** `docs/MVP.md` décrit la première partie sur un seul monde,
-  ses dix points de contrôle et les preuves jouées qui manquent encore.
+  ses dix points de contrôle et les parties jouées qui les vérifient.
 - **O6.25 · Moteur de simulation.** Arrêt propre sur SIGINT et SIGTERM, même
   pendant le démarrage ou un rattrapage, sans interrompre le lot en cours.
   Un seul recensement au démarrage simultané de deux moteurs. Identifiant de
