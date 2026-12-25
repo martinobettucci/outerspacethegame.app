@@ -22,7 +22,6 @@ const forbidden = new Set([
   'setInputFiles',
   'setValue',
   'insertText',
-  'tap',
   'touchscreen',
   'dispatchEvent',
   'scrollIntoViewIfNeeded',

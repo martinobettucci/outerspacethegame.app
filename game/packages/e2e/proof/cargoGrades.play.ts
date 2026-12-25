@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
+import { wheelTo } from './wheelTo';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -181,7 +182,7 @@ test('Read the same orders, rules and hull dossier in French', async ({ page }, 
   await expect(button('Fabriquer extension de soute N1', shop)).toBeEnabled();
   await expect(button('Fabriquer extension de soute N2', shop)).toBeEnabled();
   await expect(shop).toContainText('Soute d’origine ×3 avant le filet');
-  await button('Fabriquer extension de soute N2', shop).scrollIntoViewIfNeeded();
+  await wheelTo(button('Fabriquer extension de soute N2', shop));
   await shot('10-fr-chantier');
   await key('Escape');
   await button('Flotte', nav).click();

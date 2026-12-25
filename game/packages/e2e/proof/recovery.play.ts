@@ -7,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/OVERHAUL.md §O6.1/§O6.15 */
 import { expect, test } from '@playwright/test';
+import { wheelTo } from './wheelTo';
 const compact = process.env.ATG_SMALL_VIEW === '1';
 const viewport = compact ? { width: 1152, height: 720 } : { width: 1366, height: 840 };
 test.use({ viewport, contextOptions: { reducedMotion: compact ? 'reduce' : 'no-preference' } });
@@ -112,7 +113,7 @@ test('Locate the derelict by its beacon and recover the physical hull or scatter
   if (metal) {
     // O2.31. The load is announced beside the order.
     await expect(panel).toContainText(/Loads (?:<?\d+(?:\.\d+)?) T\./);
-    await scoop.scrollIntoViewIfNeeded();
+    await wheelTo(scoop);
     await shot('06a-junk-forecast');
     await scoop.click();
     await expect(page.locator('.galaxy-notice')).toContainText('Scoop complete');

@@ -21,6 +21,15 @@ const apart = async (a: Locator, b: Locator) => {
   return p.x + p.width <= q.x || q.x + q.width <= p.x || p.y + p.height <= q.y || q.y + q.height <= p.y;
 };
 
+/** A native list opened on a phone keeps its keys: move in it as a player would. */
+async function pick(list: Locator, wanted: string | number) {
+  const names = await list.locator('option').allInnerTexts();
+  const goal = typeof wanted === 'number' ? wanted : names.indexOf(wanted);
+  expect(goal).toBeGreaterThan(0);
+  await list.press('Home');
+  for (let i = 0; i < goal; i++) await list.press('ArrowDown');
+}
+
 test('Leave a course at every step with one finger', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -52,14 +61,13 @@ test('Leave a course at every step with one finger', async ({ page }, info) => {
     const send = page.getByRole('button', { name: fr ? 'Envoyer le vaisseau' : 'Send ship' });
 
     // The personal craft has nowhere to go: the bridge says so before the course starts.
-    await index.selectOption({ label: fr ? 'Ancre souveraine' : 'Sovereign anchor' });
+    await pick(index, fr ? 'Ancre souveraine' : 'Sovereign anchor');
     await expect(send).toBeDisabled();
     await expect(send).toHaveAccessibleDescription(fr ? /pas encore d’autre à rejoindre/ : /no other one to visit yet/);
-    await send.scrollIntoViewIfNeeded();
     await shot(tag + '-1-grounded');
 
     // The cargo may aim. The television is on the air; the cancel button stays clear of it.
-    await index.selectOption({ label: fr ? 'Premier cargo' : 'First hauler' });
+    await pick(index, fr ? 'Premier cargo' : 'First hauler');
     const toggle = page.locator('.relay-toggle');
     await toggle.tap();
     await expect(page.locator('#relay-receiver')).toBeVisible();
@@ -76,9 +84,9 @@ test('Leave a course at every step with one finger', async ({ page }, info) => {
     await expect(goals).toHaveCount(0);
 
     // From the review sheet, both the reason and the way out are in view at once.
-    await index.selectOption({ label: fr ? 'Premier cargo' : 'First hauler' });
+    await pick(index, fr ? 'Premier cargo' : 'First hauler');
     await send.tap();
-    await goals.selectOption({ index: 2 });
+    await pick(goals, 2);
     const sheet = page.getByRole('dialog', { name: fr ? 'Vérifier la route' : 'Review course' });
     await expect(sheet).toBeVisible();
     const leave = sheet.getByRole('button', { name: fr ? 'Annuler la route' : 'Cancel course' });

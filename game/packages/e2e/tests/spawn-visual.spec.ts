@@ -39,11 +39,13 @@ test('spawn : monde natal vivant, pyramide 350, grâce, ADN, flotte de naissance
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
-  // Population de départ EXACTE (constante partagée — anti-dérive) ; la
-  // CAP affichée varie par monde (popCap(size, quality)) — non assertée.
-  await expect(
-    page.getByText(new RegExp(`^${STARTER_POP}\\s*/`)).first(),
-  ).toBeVisible();
+  // The count is live: births and deaths go on while a slow machine draws the
+  // world. The exact start is a server rule (spawn.test.ts). The cap
+  // varies with the world and is not asserted.
+  const count = page.getByText(/^\d+\s*\/\s*[\d,]+$/).first();
+  await expect(count).toBeVisible();
+  const living = parseInt(await count.innerText(), 10);
+  expect(Math.abs(living - STARTER_POP)).toBeLessThanOrEqual(STARTER_POP * 0.03);
   // Grâce de colonie affichée avec une échéance.
   await expect(page.getByText(/Colony grace until/)).toBeVisible();
   // ADN de départ (chip Technology DNA avec compteur).

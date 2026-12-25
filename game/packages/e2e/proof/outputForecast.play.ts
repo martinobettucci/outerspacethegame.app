@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §9 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
+import { wheelTo } from './wheelTo';
 
 const small = process.env.ATG_SMALL_VIEW === '1';
 test.use({
@@ -71,8 +72,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   const forecast = deck.locator('.cmd-output-forecast');
   const chooseFullOutput = async () => {
     await button(/electrolyzer/i, installed).click();
-    await deck.getByRole('slider', { name: 'Output throttle' }).focus();
-    await key('End');
+    await deck.getByRole('slider', { name: 'Output throttle' }).press('End');
   };
 
   // The small freighter has one accessory slot, taken by its original hull skin.
@@ -101,7 +101,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   await expect(forecast).toHaveAttribute('data-forecast', 'clipped');
   await expect(forecast).toContainText('3 T will be lost');
   await expect(button('Activate system', deck)).toBeEnabled();
-  await forecast.scrollIntoViewIfNeeded();
+  await wheelTo(forecast);
   await shot('01-lost-output');
   await button('Close hull', deck).click();
 
@@ -113,7 +113,7 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   await chooseFullOutput();
   await expect(forecast).toHaveAttribute('data-forecast', 'fits');
   await expect(forecast).not.toContainText('lost');
-  await forecast.scrollIntoViewIfNeeded();
+  await wheelTo(forecast);
   await shot('02-enlarged-hold');
   await button('Activate system', deck).click();
   await expect(rack).toContainText('6/9 containers', { timeout: 45_000 });
@@ -134,7 +134,7 @@ test('Read the same forecast in French before the order', async ({ page }, info)
   const manual = page.getByRole('dialog', { name: 'Codex' });
   await button('Atelier d’équipement', manual).click();
   const rule = manual.getByText(/Avant de lancer une conversion/);
-  await rule.scrollIntoViewIfNeeded();
+  await wheelTo(rule);
   await shot('10-fr-codex');
   await key('Escape');
   await button('Flotte', nav).click();
@@ -148,8 +148,7 @@ test('Read the same forecast in French before the order', async ({ page }, info)
   const system = button(/électrolyseur/i, deck.getByRole('region', { name: 'Équipement installé à bord' }));
   const full = async () => {
     await system.click();
-    await deck.getByRole('slider', { name: 'Cadence de production' }).focus();
-    await key('End');
+    await deck.getByRole('slider', { name: 'Cadence de production' }).press('End');
   };
   await expect(rack).toContainText('6/9 conteneurs');
   await full();
@@ -170,7 +169,7 @@ test('Read the same forecast in French before the order', async ({ page }, info)
   await expect(forecast).toContainText('Perte de 3 T');
   await expect(forecast).toContainText('Déchargez d’abord ou agrandissez la soute.');
   await expect(forecast).not.toContainText(/lost|Hydrogen|Oxygen|hours/);
-  await forecast.scrollIntoViewIfNeeded();
+  await wheelTo(forecast);
   await shot('12-fr-lost');
   await button('Activer le système', deck).click();
   await expect(button(/Oxygène/i, rack)).toHaveCount(6, { timeout: 45_000 });
