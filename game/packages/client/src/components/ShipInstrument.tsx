@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+import { HelpMark } from '../codex/help';
 import { bankHeadings,bankKeys,establishing,lampNotes,type Bank } from '../i18n/banks';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -132,7 +134,10 @@ export function ShipInstrument({ship,contacts,fleet,hidden,bank:chosen,chooseBan
     <header className="helm-plate">
       <img src={hullPortrait(ship)} width={87} height={59} alt="" draggable={false}/>
       <div>
-        <small>{aircraft(ship,lang)}</small>
+        {/* Beside the class of the craft: the plate keeps its two keys on one row. */}
+        {ship.hullCategory==='personal'
+          ?<div className="ls-help-title"><small>{aircraft(ship,lang)}</small><HelpMark topic="sovereign"/></div>
+          :<small>{aircraft(ship,lang)}</small>}
         <h2>{ship.name}</h2>
       </div>
       <button type="button" className="chart-close helm-follow" aria-label={legends.trackShip} aria-pressed={tracking}

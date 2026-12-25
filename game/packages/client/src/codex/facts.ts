@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -51,6 +52,9 @@ import {
   RETOOL_HOURS,
   INSTANT_RETOOL_WINDOW_HOURS,
   GAME_DAY_SECONDS,
+  BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, telescopeRangePc, DEEP_SIGHT_BONUS_TIERS,
+  GOVERNORS_REQUIRED, GOVERNANCE_UNDERSTAFFED_G, GOVERNANCE_RARITY_BONUS_PER_TIER,
+  RARITY_TIER_INDEX, governanceMultiplier,
   STAR_FLARE_FRACTION, INTEL_TIER_STRATEGIC, JUNK_DUMPS_PER_DAY, JUNK_NO_DUMP_STARTER_PC,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
@@ -102,6 +106,9 @@ import {
   CRUSADER,
   crusaderDocks,
   itemCapacity,
+  BUILD_HOURS_BY_LEVEL,
+  PROBE_TELESCOPE_LEVEL,
+  hullRadar,
 } from '@atg/shared';
 
 /** Charge and boost of the jump primer, from its live definition. */
@@ -121,7 +128,6 @@ export const CODEX_FACTS = {
   },
   flight: {
     minimum: MIN_FLIGHT_PC,
-    radar: { ship: SHIP_SCAN_PC, probe: PROBE_SCAN_PC },
     hazards: {
       radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
       cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
@@ -135,7 +141,6 @@ export const CODEX_FACTS = {
     lineDistance: SERVICE_DISTANCE_PC,
     dailyRation: HOVER_SURVIVAL_T_PER_CREW_PER_DAY,
     dailyAir: CREW_OXYGEN_PER_DAY,
-    padSlots: PROBE.buildCapPerDayPerPad,
     scoopDistance: PROBE.scoopRangePc,
     heat:HARVEST_D_SAFE_PC,workRange:HARVEST_D_MAX_PC,
     scoopCost: PROBE.scoopHullDamage,
@@ -147,6 +152,26 @@ export const CODEX_FACTS = {
     settleHours: COLONY_ESTABLISH_HOURS,
     grace: COLONY_GRACE_DAYS,
     prudentParty: minimumEmbarkation(),
+  },
+  sight: {
+    colony: BASE_SKY_PC,
+    perLevel: TELESCOPE_SCOPE_PC_PER_LEVEL,
+    telescopes: BUILD_HOURS_BY_LEVEL.map((_hours, i) => ({ level: i + 1, range: telescopeRangePc(i + 1) })),
+    ship: SHIP_SCAN_PC,
+    probe: PROBE_SCAN_PC,
+    probeTelescope: hullRadar({ hullCategory: 'probe', probeLevel: PROBE_TELESCOPE_LEVEL }).radiusPc,
+    scienceBonus: DEEP_SIGHT_BONUS_TIERS,
+    padSlots: PROBE.buildCapPerDayPerPad,
+  },
+  governance: {
+    seats: GOVERNORS_REQUIRED,
+    understaffed: GOVERNANCE_UNDERSTAFFED_G,
+    gradeStep: GOVERNANCE_RARITY_BONUS_PER_TIER,
+    /** Bonus of a full council whose lowest appointed grade is Rare, Epic, Legendary. */
+    grades: (['rare', 'epic', 'legendary'] as const).map((rarity) =>
+      RARITY_TIER_INDEX[rarity] * GOVERNANCE_RARITY_BONUS_PER_TIER),
+    /** Seats the landed personal ship covers, asked of the shared rule. */
+    shipSeats: governanceMultiplier({ size: 'm', installedTiers: [], personalShipParked: true }).governedCount,
   },
   combat: combatFacts,
   diplomacy: diplomacyFacts,

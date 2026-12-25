@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -30,7 +31,7 @@ export const diplomacyFr = {
     'Payer un rapport ou un passage constitue un échange. Les deux parties perdent leur protection initiale. Le plafond de réception quotidien des nouveaux comptes reste en vigueur.',
   grantsTitle: 'Gérer ses autorisations',
   grants:
-    'Chaque niveau de district diplomatique et chaque voix diplomatique supplémentaire sur un monde augmentent vos plafonds. Un laissez-passer privé occupe aussi une autorisation permanente. Si votre capacité baisse, les autorisations existantes restent en place. Attendez de libérer une place pour en accorder une nouvelle.',
+    'Chaque niveau de district diplomatique et chaque voix diplomatique supplémentaire sur un monde augmentent vos plafonds. Un laissez-passer privé occupe aussi une autorisation permanente. Si votre capacité baisse, les autorisations existantes restent en place. Attendez de libérer une place pour en accorder une nouvelle. Le chapitre Salle du conseil explique qui porte une voix sur un monde.',
   illustrate: 'Essayer avec un seul monde',
   preview:
     'Modifiez le district et les voix pour mesurer leur apport sur un compte sans autre avantage. Cet essai ne conserve rien.',
@@ -42,7 +43,7 @@ export const diplomacyFr = {
   access:
     'Dans Accès, choisissez une colonie. La règle Amis admet un allié local ou un membre actuel de la même faction. La règle Voisins exige un vol direct depuis une planète proche. Un détour ou une porte ne convient pas. Parmi les ports actifs, la règle la plus souple et le séjour le plus long prévalent.',
   visit:
-    'Les réservations occupent d’abord les plus petits quais. Si tous les quais adaptés à votre coque sont pris, attendez en orbite. Si aucun n’est assez grand, cherchez un autre port. À la fin du séjour, le visiteur retourne en orbite et recommence à consommer du carburant. Un vaisseau personnel peut rejoindre vos mondes et ceux de vos alliés. Dans un sanctuaire, tout vaisseau de combat visiteur exige une autorisation explicite, même pour se poser hors port. Les limites portuaires et les risques en orbite demeurent.',
+    'Les réservations occupent d’abord les plus petits quais. Si tous les quais adaptés à votre coque sont pris, attendez en orbite. Si aucun n’est assez grand, cherchez un autre port. À la fin du séjour, le visiteur retourne en orbite et recommence à consommer du carburant. Dans un sanctuaire, tout vaisseau de combat visiteur exige une autorisation explicite, même pour se poser hors port. Les limites portuaires et les risques en orbite demeurent.',
   facilities:
     'L’hôte choisit qui peut se faire réparer à l’atelier et paie l’acier. Le remisage d’un allié exige l’accord du monde et un entrepôt privé ouvert aux invités, avec une place de sa taille. À quai chez l’hôte, choisissez Remiser chez cet allié. Sur la carte, la ligne Stationnement des visiteurs de la fiche du monde indique les tailles qui ont encore une place. Un véhicule admis par ce seul stationnement n’entre pas dans une salle fermée aux invités. La réserve au sol reste à l’hôte. Le vaisseau d’un invité reste caché même si la salle s’ouvre plus tard. L’hôte choisit aussi s’il accepte les unités terrestres alliées. Il paie l’entretien. L’invité garde le commandement.',
   guest:
@@ -53,13 +54,6 @@ export const diplomacyFr = {
   war: 'Dans Accès, déclarez la guerre à un contact direct. Ouvrir le feu peut aussi déclencher les hostilités. La guerre suspend le commerce, les autorisations mutuelles et les droits des alliés entre les deux empires. Une interdiction locale se limite à la colonie choisie. Les unités terrestres alliées risquent une saisie dès la perte des droits.',
   peace:
     'Proposez la paix dans Guerre et paix. L’autre souverain doit l’accepter. Une nouvelle attaque peut interrompre les négociations. La paix peut rétablir les anciens droits sauf en présence d’une interdiction locale.',
-  council: 'Gouvernance',
-  mask: 'Seules les branches autorisées par tous les gouverneurs peuvent être débloquées et construites. À quai sur votre monde, votre vaisseau personnel apporte votre voix politique. Il ne remplace pas un siège permanent dans un sanctuaire. Plusieurs voix identiques renforcent certains avantages.',
-  branches:
-    'Les réductions de construction portent sur la durée. La production continue dépend toujours du personnel et du stockage. Un gouvernement civique annule l’usure à l’atterrissage et réduit le risque des colons à chaque extrémité du vol. Des stabilisateurs gyroscopiques à bord réduisent aussi l’usure à l’atterrissage. Le bonus scientifique à la portée du télescope s’applique une seule fois.',
-  science:
-    'Pour un déblocage, le meilleur centre, le meilleur scientifique en poste et les voix scientifiques supplémentaires réduisent successivement le coût restant, dans la limite du plafond. Le montant est arrondi au supérieur selon la précision du registre de stock. La construction se paie séparément.',
-  byVoices: 'Chaque ligne se lit par nombre croissant de voix',
   exact: {
     messages: 'Messages récents par canal',
     lengths: 'Longueur du message ou de la charte',
@@ -76,7 +70,6 @@ export const diplomacyFr = {
     tier: 'Niveau de partage d’une planète',
     deep: 'Niveau de copie de rapport',
     report: 'Fourchette de prix d’un rapport',
-    science: 'Bonus de portée scientifique',
     young: 'Plafond de réception par jour UTC',
     age: 'Durée du plafond de réception',
     distance: 'Distance maximale du vol direct',
@@ -87,18 +80,6 @@ export const diplomacyFr = {
     guestCrew: 'Équipage par taille',
     retrieval: 'Déploiement par taille',
     impound: 'Durée de la saisie',
-    industrial: 'Durée de construction',
-    civicRisk: 'Risque des colons à chaque extrémité',
-    civicDecay: 'Recul de la maladie',
-    mercantile: 'Plafond du marché',
-    military: 'Cadence de production des unités terrestres',
-    diplomatic: 'Appels supplémentaires',
-    slots: 'Autorisations permanentes supplémentaires',
-    research: 'Réduction scientifique supplémentaire',
-    centre: 'Centre de recherche par niveau',
-    scientist: 'Meilleur scientifique par rang de rareté',
-    cap: 'Réduction maximale du déblocage',
-    retool: 'Délai de reconversion industrielle instantanée',
   },
   units: {
     hours: 'h de jeu',

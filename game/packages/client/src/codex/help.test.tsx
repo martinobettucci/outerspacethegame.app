@@ -167,6 +167,11 @@ describe('the ? button', () => {
     const rack = <ProbeRack bodyId="home" ships={[]} send={nothing} refresh={async () => {}} feedback={nothing} />;
     expect(marks(withDesk(rack))).toEqual(['probes']);
   });
+  it('stands beside the reach of a telescope', () => {
+    const marked = panel({ key: 'telescope', recipe: null, workforceU: null });
+    expect(marked).toContain('telescope');
+    expect(marked.filter((topic) => topic === 'telescope')).toHaveLength(1);
+  });
   it('stands beside the shift of a service', () => {
     expect(panel({ key: 'clinic', recipe: null, workforceU: null })).toEqual(['shift']);
   });

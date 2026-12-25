@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 /** @verifies docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 import { describe, expect, it } from 'vitest';
@@ -55,6 +57,8 @@ describe('coverage', () => {
       'efficiency',
       'buildings',
       'flight',
+      'discovery',
+      'governance',
       'cargo',
       'gear',
       'diplomacy',
@@ -147,6 +151,14 @@ describe('search terms', () => {
     ['flight', 'fr', 'navette'],
     ['flight', 'fr', 'phares'],
     ['flight', 'fr', 'carlingue'],
+    ['discovery', 'en', 'telescope'],
+    ['discovery', 'en', 'radar'],
+    ['discovery', 'fr', 'télescope'],
+    ['discovery', 'fr', 'sonde'],
+    ['governance', 'en', 'governor'],
+    ['governance', 'en', 'sovereign'],
+    ['governance', 'fr', 'gouverneur'],
+    ['governance', 'fr', 'souverain'],
     ['cargo', 'en', 'payload'],
     ['cargo', 'fr', 'charge utile'],
     ['cargo', 'fr', 'soutes'],

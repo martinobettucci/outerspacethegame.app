@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
@@ -1107,13 +1108,16 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           {/* Gouvernance (GB §11) : exigence par taille, G, installation
               PERMANENTE avec préview canon-obligatoire + confirmation typée. */}
           <section data-desk="government" tabIndex={-1} aria-label={t.planet.governanceTitle} style={{ display: 'grid', gap: 6, fontSize: 12 }}>
-            <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
+            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 13 }}>
               <Landmark size={14} color="var(--accent-400)" aria-hidden />
               {t.planet.governanceTitle}
+              <HelpMark topic="governors" />
               <span
                 data-testid="governance-g"
                 style={{
                   marginLeft: 'auto',
+                  // On a narrow panel the reading drops to its own line, whole.
+                  whiteSpace: 'nowrap',
                   fontFamily: 'var(--font-mono)',
                   color: planet.governance.fullyGoverned ? 'var(--success-500)' : 'var(--danger-500)',
                 }}

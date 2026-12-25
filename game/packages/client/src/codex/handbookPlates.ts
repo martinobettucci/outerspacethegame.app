@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -29,6 +30,8 @@ export const HANDBOOK_PLATE_IDS = [
   'efficiency',
   'buildings',
   'flight',
+  'discovery',
+  'governance',
   'cargo',
   'gear',
   'diplomacy',
@@ -214,6 +217,30 @@ export const HANDBOOK_PLATES: Readonly<Record<HandbookPlateId, LocalizedHandbook
         'phares',
         'carlingue',
       ],
+    },
+  },
+  discovery: {
+    en: {
+      title: 'Observatory',
+      body: 'See farther with telescopes and probes, and learn what each level of knowledge of a world lets you read.',
+      terms: ['observatory', 'discovery', 'telescope', 'probe', 'radar', 'signal', 'intelligence', 'knowledge', 'scouting'],
+    },
+    fr: {
+      title: 'Observatoire',
+      body: 'Voyez plus loin avec les télescopes et les sondes, et découvrez ce que chaque niveau de connaissance d’un monde permet de lire.',
+      terms: ['observatoire', 'découverte', 'télescope', 'sonde', 'radar', 'signal', 'renseignement', 'connaissance', 'reconnaissance'],
+    },
+  },
+  governance: {
+    en: {
+      title: 'Council Room',
+      body: 'Appoint governors to your worlds, and see what your own presence aboard the personal ship brings.',
+      terms: ['governance', 'governor', 'sovereign', 'personal ship', 'council', 'privileges', 'politics', 'appointment'],
+    },
+    fr: {
+      title: 'Salle du conseil',
+      body: 'Nommez les gouverneurs de vos mondes et voyez ce qu’apporte votre présence à bord du vaisseau personnel.',
+      terms: ['gouvernance', 'gouverneur', 'souverain', 'vaisseau personnel', 'conseil', 'privilèges', 'politique', 'nomination'],
     },
   },
   cargo: {

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { describe, expect, it } from 'vitest';
@@ -24,6 +26,8 @@ const samples = {
   efficiency: 'courbe',
   buildings: 'Les bâtiments uniques',
   flight: 'vaisseau',
+  discovery: 'télescope',
+  governance: 'gouverneur',
   cargo: 'capacité',
   gear: 'équipement',
   exchange: 'port',

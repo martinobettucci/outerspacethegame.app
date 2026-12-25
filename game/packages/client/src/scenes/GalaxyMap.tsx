@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -2908,7 +2909,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   ? [t.galaxy.star, selected.starClass?.toUpperCase(), selected.starFuelType && (lang==='fr'?resourceName(lang,'fuel_'+selected.starFuelType):selected.starFuelType+' '+t.galaxy.fuel)].filter(Boolean).join(' · ')
                   : t.galaxy.blackHole}
             </dd>
-            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd style={{margin:0}}>{scopeButton}</dd></>}
+            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd style={{margin:0,display:'flex',alignItems:'center',gap:8}}>{scopeButton}<HelpMark topic="telescope"/></dd></>}
             <dt>Position</dt>
             <dd style={{ margin: 0, fontFamily: 'var(--font-mono)' }}>
               {selected.x.toFixed(0)} · {selected.y.toFixed(0)} pc
@@ -2962,12 +2963,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               aria-label={`${t.galaxy.intelBadge}${intel.data.tier}`}
               style={{ display: 'grid', gap: 8, fontSize: 12 }}
             >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  justifySelf: 'start',
                   background: 'var(--primary-600)',
                   color: 'var(--text-primary)',
                   borderRadius: 'var(--radius-chip)',
@@ -2980,6 +2981,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   ? t.galaxy.intelDeepSight
                   : `${t.galaxy.intelBadge}${intel.data.tier}`}
               </span>
+              <HelpMark topic="levels" />
+              </div>
               {intel.data.tier >= 2 ? (
                 <div style={{ color: 'var(--text-secondary)', display: 'grid', gap: 2 }}>
                   <strong style={{ color: 'var(--text-primary)' }}>

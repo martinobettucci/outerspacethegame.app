@@ -164,8 +164,8 @@ they have discovered.
    render **live** from `@atg/shared` (`free_colonizer_granted`, the colonizer
    recipe) — never hardcoded. Backlog: *Réforme colonisation anti-soft-lock*.
 5. Movement, travel & fuel — chapter `flight`.
-6. Discovery & telescopes (systems only) — no chapter of its own, O1.53.
-7. Governance & the personal ship — no chapter of its own, O1.53.
+6. Discovery & telescopes (systems only) — chapter `discovery` (§10.89).
+7. Governance & the personal ship — chapter `governance` (§10.89).
 8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims and pool shares, with one headed part per tab in tab order (§10.75).
 9. Combat resolution — chapter `combat`.
 10. Getting started (first session flow) — the first watch, FIRST_HOUR.
@@ -711,7 +711,11 @@ In both languages the Buildings chapter explains how to change what a running bu
 | Keel form | Flight: new hull |
 | Gear fabrication | Ship gear |
 | Active gear of a ship | Ship gear: use active gear |
-| Probe orders | Flight: order a probe |
+| Probe orders | Discovery: order a probe |
+| Local telescope on the chart, panel of a telescope | Discovery: what a telescope sees |
+| Knowledge badge of another world | Discovery: levels of knowledge |
+| Governance panel | Governance: appoint a governor |
+| Helm of the personal ship | Governance: your personal ship |
 | Crusader workshops | Flying colony: workshops |
 | Garrison production queue | Defense: production and deployment |
 | Market slots, automated pool, Pairs, market offers of a ship | Market: pairs |
@@ -800,3 +804,13 @@ read from `@atg/shared`.
 ## 10.91 — One battlefield per range
 
 In "From hover to occupation", under "Read the battlefield", in both languages: each range has its own battlefield, what each one shows, where to read its name, that a field shows only the units that fight at that range, that a weapon that cannot fire there leaves an empty emplacement, that a unit of another field stays in the list with the name of that field, and how to see it. End on what does not change: rules, targets and the time of the next shot. Name no weapon, world or place that the reader has not met. No figure.
+
+## 10.89 — Discovery and Governance
+
+Both chapters sit after Flight, in English and French, and every figure is read from `@atg/shared` through `facts.ts`.
+
+`discovery` explains the sight of a colony, of each telescope level, of a probe and of a ship radar; the four levels of knowledge and what each one shows; that the best single instrument counts and that a scientific voice adds one level once; that the card shows the world as it is now; and that a dated scan report differs from a lent view. Its parts are What a telescope sees, Levels of knowledge and Order a probe.
+
+`governance` explains the required seats, the factor G with a seat empty and with a full council, the appointment and its permanence, the crew who take seats at a founding, the personal ship (what it brings where it lands and what leaves with it) and what each political voice changes. Its parts are Appoint a governor and Your personal ship.
+
+Neither chapter names a planet type, a crystal, a faction or a place. A rule written here is not repeated in Flight, Population or Comms: those chapters point here. The index names them Observatory and Council Room.

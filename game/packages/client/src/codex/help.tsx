@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75/§10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105 | docs/DAT.md §14.78 */
 /**
  * Help at the station. A topic names one titled part of one Codex chapter.
  * The same table gives the `?` buttons their label and the parts their
@@ -21,7 +21,11 @@ export const HELP_TOPICS = {
   retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },
   press: { section: 'buildings', en: 'Print and use building plans', fr: 'Imprimer et utiliser un plan' },
   hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },
-  probes: { section: 'flight', en: 'Order a probe', fr: 'Commander une sonde' },
+  telescope: { section: 'discovery', en: 'What a telescope sees', fr: 'La vue d’un télescope' },
+  levels: { section: 'discovery', en: 'Levels of knowledge', fr: 'Niveaux de connaissance' },
+  probes: { section: 'discovery', en: 'Order a probe', fr: 'Commander une sonde' },
+  governors: { section: 'governance', en: 'Appoint a governor', fr: 'Nommer un gouverneur' },
+  sovereign: { section: 'governance', en: 'Your personal ship', fr: 'Votre vaisseau personnel' },
   gear: { section: 'gear', en: 'Make and fit accessories', fr: 'Fabriquer et monter des accessoires' },
   conversions: { section: 'gear', en: 'Use active gear', fr: 'Utiliser l’équipement actif' },
   workshops: { section: 'crusader', en: 'Workshops on board', fr: 'Ateliers de bord' },

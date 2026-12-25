@@ -57,6 +57,8 @@ import { ExchangeCodexSection } from './exchange';
 import { bourseChapter } from './bourse';
 import { diplomacySection } from './diplomacy';
 import { combatChapter, OrbitalRefit, VehicleFreight } from './combat';
+import { discoveryChapter } from './discovery';
+import { governanceChapter } from './governance';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Codex chapter registry — spoiler-free "systems only" content
@@ -483,11 +485,7 @@ function FlightBody() {
       <p className="ls-codex-warn">{copy.supplies}</p>
       <p>{copy.pump}</p>
       <p>{copy.purchase}</p>
-      <h4>{copy.radarTitle}</h4>
-      <p>{copy.radar(f.radar.ship, f.radar.probe)}</p>
-      <p>{copy.radarWay}</p>
-      <Passage topic="probes" />
-      <p>{copy.probes}</p>
+      <p>{copy.scouting}</p>
       <p>{copy.meet}</p>
       <h4>{copy.rigTitle}</h4>
       <p>{copy.rig}</p>
@@ -521,7 +519,6 @@ function FlightBody() {
           <Fact label={copy.dailyRation} value={String(f.dailyRation)} />
           <Fact label={copy.dailyAir} value={String(f.dailyAir)} />
           <Fact label={copy.lineDistance} value={String(f.lineDistance)} />
-          <Fact label={copy.production} value={count(f.padSlots)} />
           <Fact label={copy.safeDistance} value={count(f.heat)} />
           <Fact label={copy.workRange} value={count(f.workRange)} />
           <Fact label={copy.scoopDistance} value={count(f.scoopDistance)} />
@@ -719,6 +716,8 @@ export const CODEX_SECTIONS: CodexSection[] = [
     Body: BuildingsBody,
   },
   { id: 'flight', translated: true, title: c.flight.title, icon: <Orbit size={16} />, Body: FlightBody },
+  discoveryChapter,
+  governanceChapter,
   { id: 'cargo', translated: true, title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
   { id: 'gear', translated: true, title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
   ExchangeCodexSection,

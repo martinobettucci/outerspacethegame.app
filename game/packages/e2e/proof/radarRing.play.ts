@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§6/10.89 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** Played from the home page: read the radar rule, see the circle, frame it, then fly with it. */
@@ -6,12 +7,12 @@ import { devices, expect, test, type Locator } from '@playwright/test';
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
   en: {
-    codex: 'Codex', flight: /Flight & settlement/, circle: /Select a ship to see its radar on the chart/, follows: /The circle travels with the ship/,
+    codex: 'Codex', chapter: /Discovery & telescopes/, circle: /Select a ship to see its radar on the chart/, follows: /The circle travels with the ship/,
     fleet: 'Fleet', roster: 'Fleet roster', hauler: /First hauler/i, command: 'Command ship', radar: 'Ship radar', frame: 'Frame range',
     send: 'Send ship', review: 'Review course', launch: 'Launch', turn: 'Change course',
   },
   fr: {
-    codex: 'Codex', flight: /Tour de contrôle/, circle: /Sélectionnez un vaisseau pour voir son radar/, follows: /Le cercle suit le vaisseau/,
+    codex: 'Codex', chapter: /Observatoire/, circle: /Sélectionnez un vaisseau pour voir son radar/, follows: /Le cercle suit le vaisseau/,
     fleet: 'Flotte', roster: 'Liste des vaisseaux', hauler: /First hauler|Premier cargo/i, command: 'Commander le vaisseau', radar: 'Radar de bord', frame: 'Cadrer la portée',
     send: 'Envoyer le vaisseau', review: 'Vérifier la route', launch: 'Lancer', turn: 'Changer de cap',
   },
@@ -56,7 +57,7 @@ for (const [name, lang, use] of [
         await page.keyboard.press('Escape');
       }
       await press(button(w.codex));
-      await press(page.getByRole('button', { name: w.flight }).first());
+      await press(page.getByRole('button', { name: w.chapter }).first());
       for (const [i, text] of [w.circle, w.follows].entries()) {
         await page.getByText(text).hover();
         await expect(page.getByText(text)).toBeInViewport();

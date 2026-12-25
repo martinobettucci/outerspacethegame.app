@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @verifies docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
@@ -86,6 +87,7 @@ import {
   itemCapacity,
 } from '@atg/shared';
 import { CODEX_FACTS, count, days, pct, perDay } from './facts.ts';
+import * as shared from '@atg/shared';
 
 describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('simulation clock', () => {
@@ -95,7 +97,6 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('crew, exploration and settlement', () => {
     expect(CODEX_FACTS.flight).toEqual({
       minimum: MIN_FLIGHT_PC,
-      radar: { ship: SHIP_SCAN_PC, probe: PROBE_SCAN_PC },
       hazards: {
         radius: HAZARD_RADIUS_PC, floor: HULL_WEAR_FLOOR_HP, percent: HULL_WEAR_FRACTION_PER_DAY * 100,
         cell: JUNK_CELL_PC, impact: JUNK_IMPACT_HP_PER_T, stopped: JUNK_HAZARD_HP_PER_T_PER_DAY,
@@ -105,7 +106,6 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
       crew: MIN_CREW,
       programmes:{min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS},
-      padSlots: PROBE.buildCapPerDayPerPad,
       scoopDistance: PROBE.scoopRangePc,
       heat:HARVEST_D_SAFE_PC,workRange:HARVEST_D_MAX_PC,
       scoopCost: PROBE.scoopHullDamage,
@@ -154,6 +154,32 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(CODEX_FACTS.clinicReductionByLevel).toEqual(CLINIC_REDUCTION);
     expect(CODEX_FACTS.overcapDeathsCoef).toBe(OVERCAP_DEATHS_COEF);
     expect(CODEX_FACTS.starterPop).toBe(STARTER_POP);
+  });
+
+  it('sight: what worlds, telescopes, ships and probes see (O1.53)', () => {
+    const f = CODEX_FACTS.sight;
+    expect(f.colony).toBe(shared.BASE_SKY_PC);
+    expect(f.perLevel).toBe(shared.TELESCOPE_SCOPE_PC_PER_LEVEL);
+    expect(f.telescopes).toEqual([1, 2, 3].map((level) => ({ level, range: shared.telescopeRangePc(level) })));
+    expect(f.ship).toBe(SHIP_SCAN_PC);
+    expect(f.probe).toBe(PROBE_SCAN_PC);
+    expect(f.probeTelescope).toBe(shared.telescopeRangePc(1));
+    expect(f.scienceBonus).toBe(shared.DEEP_SIGHT_BONUS_TIERS);
+    expect(f.padSlots).toBe(PROBE.buildCapPerDayPerPad);
+  });
+
+  it('governance: seats, output and grades (O1.53)', () => {
+    const f = CODEX_FACTS.governance;
+    expect(f.seats).toBe(shared.GOVERNORS_REQUIRED);
+    expect(f.understaffed).toBe(shared.GOVERNANCE_UNDERSTAFFED_G);
+    expect(f.gradeStep).toBe(shared.GOVERNANCE_RARITY_BONUS_PER_TIER);
+    for (const [i, rarity] of (['rare', 'epic', 'legendary'] as const).entries()) {
+      const tier = shared.RARITY_TIER_INDEX[rarity];
+      expect(f.grades[i]).toBeCloseTo(
+        shared.governanceMultiplier({ size: 'm', installedTiers: [tier], personalShipParked: false }).g - 1,
+      );
+    }
+    expect(f.shipSeats).toBe(1);
   });
 
   it('cargo & the hold', () => {

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§6/10.89 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { collectClipping } from '../tests/clipping';
@@ -53,6 +54,8 @@ test('Read the operational handbook, figures, exact rules and auction in both la
       ['efficiency', 'Salle des opérations'],
       ['buildings', 'Chantier de construction'],
       ['flight', 'Tour de contrôle'],
+      ['discovery', 'Observatoire'],
+      ['governance', 'Salle du conseil'],
       ['cargo', 'Terminal de fret'],
       ['gear', 'Atelier d’équipement'],
       ['exchange', 'Halle marchande'],
@@ -63,7 +66,7 @@ test('Read the operational handbook, figures, exact rules and auction in both la
       ['audio', 'Cabine d’écoute'],
     ];
     const total = await chapter.count();
-    expect(total).toBe(13);
+    expect(total).toBe(15);
     for (const [n, [id, frenchName]] of inventory.entries()) {
       const row = chapter.nth(n);
       if (fr) await expect(row).toHaveText(frenchName!);

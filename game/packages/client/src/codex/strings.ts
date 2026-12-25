@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -153,7 +154,7 @@ export const codexEn = {
     clinic:
       'Illness is an index that climbs the more you exceed a world’s capacity, and an unmedicated population accumulates that pressure faster. A clinic is a separate defence: each level lowers the illness that actually reaches your citizens. Medical supply controls new pressure; the clinic reduces its lethal effect.',
     extinction:
-      `In Governance, check the installed officers. The personal craft at its own dock can cover one post while it stays there. It never replaces an appointed governor. Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
+      `Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
     exactIntro: 'The fixed schedules and rates:',
     exactAges: 'Age spans (children / actives / seniors), in game-days.',
     exactRation: 'Children and seniors each use this share of an active’s survival ration.',
@@ -291,7 +292,7 @@ export const codexEn = {
     debris:
       'A large wreck among tumbling fragments marks a debris field. It can come from a hull, from cargo, from an engine, from solar panels or from crushed plating. Near a world the fragments spread along the orbit, outside the ring of the ships. In deep space they drift as a cloud. You see only the fields within range of your sensors. Click any part of one to select it. Its mass can damage a ship. A dark hull with an amber beacon is a derelict. Inspect it before committing a ship to a recovery attempt. When beacons overlap, a dotted line connects each displaced marker to the exact recovery point.',
     first:
-      'Before placing a build order, check the shipyard readout for crew, hold, speed and base duration. Open Fleet to inspect a hull. First hauler launches with its pilot at the controls. You command Sovereign anchor yourself. It visits only your worlds and those of your allies, so its Send ship command stays locked until there is another one. Cancel course leaves the review without spending anything. In your fleet these two starting names follow the bridge language. Names you choose at the yard stay as written. Check Crew manifest before ordering a departure. Other professions can occupy seats. The pilot contributes to passenger safety.',
+      'Before placing a build order, check the shipyard readout for crew, hold, speed and base duration. Open Fleet to inspect a hull. First hauler launches with its pilot at the controls. You command Sovereign anchor yourself. The Governance chapter says where it can go. Cancel course leaves the review without spending anything. In your fleet these two starting names follow the bridge language. Names you choose at the yard stay as written. Check Crew manifest before ordering a departure. Other professions can occupy seats. The pilot contributes to passenger safety.',
     crew: 'Assign an available recruit at a permitted berth or from a warehouse. A stopped Crusader can also receive recruits for its docked ships and escorts. A vessel leaving during flight starts at the carrier’s current position. Return a ship to a warehouse to release its crew. Stranded in open space? Bring an independent, crewed escort close to your stopped hull and use the manifest to ferry a recruit aboard. An unmanned scout cannot do this.',
     whereabouts:
       'The look of a hull on the chart tells what it is doing. A wake and a nose on its heading mean flight. A still hull with a white light is at anchor in open space. A hull turning slowly around a world is in orbit there. Craft that have landed leave the chart. The numbered mark on a world counts yours on the ground, at the dock and in the warehouse. Select the mark or the world to open the list, then pick a craft to command it. If your selected ship is on a world, the reticle rests on that world.',
@@ -319,13 +320,6 @@ export const codexEn = {
     turnMinimum: 'Minimum ordinary flight distance',
     supplies:
       'A full hold costs speed and fuel. Check food, water and oxygen before flight. The shortest reserve sets endurance. A legacy manifest starts counting oxygen on its first air delivery. The cyan circle shows crew endurance. Keep a margin for the crossing. An empty life-support reserve on arrival kills the crew. The white stop on the course gauge marks fuel at launch. Red cells need more fuel. The lower track budgets the same load for the return at normal thrust, with no pickups. The wreck can be recovered where the supplies ran out, with only the remaining stock. A survival alarm can order a real return only while the ship can still fly.',
-    radarTitle: 'Ship radar',
-    radar: (ship: number, probe: number) =>
-      `Select a ship to see its radar on the chart: a solid blue circle with a turning beam, usually ${ship} pc around the hull. A simple probe reaches ${probe} pc. Some equipment extends the circle. Under Flight, press the range in parsecs to frame it.`,
-    radarWay:
-      'The circle travels with the ship and shows how close another ship must come to be detected. A ship in flight charts no new world until it stops. Only a probe with a telescope charts on the way. A ship docked aboard a carrier shows no circle: the carrier watches for other ships. Dashed circles are different: they show the limits of fuel and supplies. If you reduce motion, the beam rests and the circle stays.',
-    probes:
-      'A telescope extends your view around the colony. Its blue sweep shows the local radius on the chart. The onboard telescope of a probe has its own sweep, in flight too. For a closer look, select the colony on the chart and order a probe. Each active pad adds production capacity over the last game day. Losing a probe does not refund its place. The pad level controls which designs you can build. Open Fleet to inspect the scout, telescope or tanker. Look for the telescopic mirror, the high-gain dish and, on the tanker, the jointed fuel boom and twin tanks. Set the order of its reserves before you leave. Hovering also consumes fuel.',
     plan: 'Load a portable colonizer into the hold of a Civil M or L and embark settlers at the origin. A passenger manifest records children, active adults and seniors separately. Use Plan to split the suggested number of people in the proportions of the home population. You can move the slider or edit each group before you press Embark. The safety estimate includes the pilot and a possible fraction of a loss carried over from earlier crossings. Local Civic benefits may improve the result. Pick All aboard and Disembark to return everyone to a port.',
     founding:
       'An expedition carries the first stock of its colony. When a transport leaves one of your worlds for a world that is not yours, with a colonizer and enough settlers aboard, the food, water and oxygen listed below are taken from the departure world. They do not use cargo space. The course review shows each amount, what stays at home and what is missing. The ship cannot leave while something is missing. The supplies are lost with the settlers. They return to the stock when the last settler lands on one of your worlds. If you abandon a world, the last people to board take them when the stock is sufficient. Review departure says so before you confirm. Load the colonizer first. Your people keep eating at home, so leave them a reserve.',
@@ -342,6 +336,7 @@ export const codexEn = {
     mobile:
       'Use a current chart contact to plot a route to a mobile world. Recheck the course if either berth moves during review. Once you launch, the crew flies to the coordinates you paid for. If the world has moved, you arrive in open space. Select the world again to close even a short gap. The gate follows its endpoint and disperses travellers nearby.',
     crewRequirement: 'Crew required on S / M / L',
+    scouting: 'Telescopes, probes and radar have their own chapter: Discovery & telescopes.',
     meet: 'Select Ready probe to send a particular instrument from the rack. A stopped probe near a fuel star can refill its spare capacity with Star scoop. Check the hull first. Confirming a fatal scoop loses the probe and all reserves.',
     relays:
       'For a rescue, select the tanker in Fleet. Choose Command ship, Send ship, then find your stopped ship under Rendezvous in the destination list. You can also mark wrecks and debris. The course ends at those coordinates even if the contact moves. On arrival, use Systems to anchor, choose the recipient and check its engine type. Set the fader or type the amount to pump. Both ships remain exposed until you finish or cancel. Cancelling delivers the share already pumped.',
@@ -367,7 +362,6 @@ export const codexEn = {
     scoopCost: 'Hull lost per scoop in HP',
     tankerDistance: 'Maximum anchor distance in pc',
     flow: 'Fuel units per game hour at anchor',
-    production: 'Probe orders per active pad per rolling game day',
     settlers: 'Settlers needed at arrival',
     foundingFood: 'Founding food, tonnes, any meal',
     foundingWater: 'Founding water, tonnes',

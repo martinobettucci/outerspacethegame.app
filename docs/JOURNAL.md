@@ -9915,3 +9915,20 @@ Points tranchés :
 **Observed.** On the real page, `refusal-language` and a file name stood as stopped missions, because every word between backticks named one. Three missions that had finished well stood in red.
 **Decision.** The folder of the « Script » column names the mission. The success written by `scripts/mission` makes it « Livré, à intégrer ». A mission started the former way has no such trace: its row is written by hand.
 **Checks.** 63 of 63 tests, then the real page on port 4180.
+
+### 2026-12-25 · O1.53 · Les chapitres Découverte et Gouvernance
+
+- Constat : MANUAL_PLAN §6 laissait les points 6 et 7 sans chapitre. Leurs règles étaient dispersées dans Vol, Population et Communications.
+- Tranché : une règle vit dans un seul chapitre. Le radar et la commande de sondes passent de Vol à Découverte. Le tableau des voix politiques et la gouvernance passent de Communications à Gouvernance. Les phrases de gouvernance de Population sont retirées. Chaque ancien chapitre garde un renvoi d’une phrase là où le lecteur la cherche.
+- Tranché : le partage et la vente d’un rapport restent dans Communications, avec leurs conditions et leur prix. Découverte dit seulement qu’un rapport est daté et qu’une vue prêtée reste à jour, puis renvoie.
+- Tranché : « radar et signal » se lit comme le radar de bord, avec un renvoi vers Défense pour les contacts et vers Communications pour les appels. « Siège du souverain » se lit comme le siège de gouverneur que le vaisseau personnel posé couvre.
+- Tranché : un renvoi nomme le chapitre tel que l’index l’affiche. En français, c’est le titre de la plaque (Observatoire, Salle du conseil), comme pour les autres chapitres.
+- Mesure : le bonus d’un conseil complet vaut 2 % par rang, commun comptant pour 1 (`RARITY_TIER_INDEX`), soit 6, 8 et 10 % pour Rare, Épique et Légendaire. Le chapitre écrit « commun comptant pour le premier ».
+- Vu à l’écran : le `?` du vaisseau personnel faisait passer la croix à la ligne. Il se tient à côté de la classe de la coque. Sur un panneau étroit, la lecture « sièges · G » passe entière à la ligne.
+- Preuve jouée : la molette de `wheelTo` vise le milieu de l’écran et cale sur les panneaux courts du téléphone. `codexChapters.play.ts` vise le milieu du panneau qui défile, à la molette seule.
+- Limite de la preuve du manuel : le chapitre du registre n’existe que sur la base locale au port 55432. `manual.play.ts` attend 15 chapitres et n’a été rejoué ici que sans ce chapitre, à 14.
+- Preuve jouée, téléphone : la page est mise en page plus large que l’écran et un cran de molette défile environ une fois et demie plus loin. Les captures sautaient des paragraphes. La preuve ramène le pas à cette échelle et refuse tout écran qui ne recouvre pas le précédent.
+- Vu à l’écran : la table française des voix écrivait « ×2.5 » et « ×1.5 », héritage de Communications. Les deux multiplicateurs suivent la marque décimale de la langue.
+- Aucun changement de serveur ni de schéma.
+- Intégration : la phrase sur les stabilisateurs gyroscopiques (O2.45), ajoutée entre-temps à Communications, a suivi les règles des voix dans Gouvernance, en deux langues. Les écarter aurait perdu une règle livrée.
+- Après cette fusion : types sans erreur, client et build réussis, `codex-chapters.spec.ts` rejoué. Les parcours joués ne l’ont pas été.

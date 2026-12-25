@@ -1956,3 +1956,9 @@ A unit of another field carries the icon and the name of that field in the list,
 On a phone held sideways, two weapons on neighbouring emplacements can have tags that touch in hover. The enlarged monitor separates them.
 
 Reference captures: `battlefields.play.ts` and `battlefields.spec.ts`, at 1440 × 900 in English, 1152 × 720 in French and on a phone.
+
+## 14.105 — Help marks of discovery and governance
+
+O1.53. The round `?` of §14.93 also stands beside the local telescope reading on the chart, beside the orbital chart key of a telescope panel, beside the knowledge badge of another world, in the title row of the governance panel, and beside the class of the personal ship in its helm plate. The helm plate keeps its follow and close keys on one row. The governance reading (seats and G) never breaks: on a narrow panel it takes its own line, whole.
+
+Reference captures: `codexChapters.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.

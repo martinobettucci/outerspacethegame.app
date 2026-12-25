@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §3.2/§4.1/§5.1/§6/§8/§15 | docs/MANUAL_PLAN.md §5. */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -18,7 +19,7 @@ describe('O3 · Player Codex', () => {
     expect(diplomacySection.id).toBe('diplomacy');
     expect(diplomacySection.title).toBe(c.diplomacy.title);
     for (const text of [c.diplomacy.signals, c.diplomacy.tables, c.diplomacy.members,
-      c.diplomacy.copies, c.diplomacy.guest, c.diplomacy.peace, c.diplomacy.science]) {
+      c.diplomacy.copies, c.diplomacy.guest, c.diplomacy.peace]) {
       expect(section).toContain(text);
     }
     expect(section).toContain('class="ls-codex-exact"><summary>Exact rule &amp; formula</summary>');
@@ -49,23 +50,6 @@ describe('O3 · Player Codex', () => {
     expect(rows.get(label.limits)).toBe(`${shared.DOCK_DWELL_HOURS_MIN}–${shared.DOCK_DWELL_HOURS_MAX} game h`);
     expect(rows.get(label.impound)).toBe(`${shared.COMBAT.impoundHours} game h`);
     expect(rows.get(label.wear)).toBe(pct(shared.LANDING_WEAR_FRACTION));
-    expect(rows.get(label.retool)).toBe(`${shared.INSTANT_RETOOL_WINDOW_HOURS} game h`);
   });
 
-  it('derives every governance row from the shared benefits applied on the server', () => {
-    const byVoice = (a: shared.Archetype, value: (g: shared.GovernancePrivileges) => string) =>
-      Array.from({ length: shared.GOVERNANCE_PRIVILEGE_CAP }, (_v, i) =>
-        value(shared.governancePrivileges(Array.from({ length: i + 1 }, () => a)))).join(' / ');
-    expect(rows.get(label.industrial)).toBe(byVoice('industrialist', (v) => pct(v.industrialDuration)));
-    expect(rows.get(label.military)).toBe(byVoice('militarist', (v) => pct(v.militaryInterval)));
-    expect(rows.get(label.diplomatic)).toBe(byVoice('diplomatic', (v) => `+${v.extraPings}`));
-    expect(rows.get(label.slots)).toBe(byVoice('diplomatic', (v) => `+${v.extraShares}`));
-    expect(rows.get(label.civicRisk)).toBe(byVoice('civic', (v) => `÷${1 / v.settlerRisk}`));
-    expect(rows.get(label.civicDecay)).toBe(byVoice('civic', (v) => `×${v.illnessDecay}`));
-    expect(rows.get(label.mercantile)).toBe(byVoice('mercantile', (v) => `×${v.mercantileLimit}`));
-    expect(rows.get(label.research)).toBe(byVoice('scientific', (v) => pct(v.scientificDiscount)));
-    expect(rows.get(label.cap)).toBe(pct(shared.MAX_RESEARCH_DISCOUNT));
-    expect(rows.get(label.scientist)).toBe(pct(shared.SCIENTIST_DISCOUNT_PER_TIER));
-    expect(rows.get(label.centre)).toBe(pct(shared.RESEARCH_CENTER_DISCOUNT));
-  });
 });

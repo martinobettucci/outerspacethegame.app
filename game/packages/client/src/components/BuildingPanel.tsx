@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -416,8 +417,12 @@ export function BuildingPanel({
       </section>}
       {openDefense&&['warehouse','military_district','weapon_foundry'].includes(building.key)&&
         <button className="ls-button" type="button" onClick={openDefense}>{legends.openGarrison}</button>}
-      {openChart&&['probe_pad','spaceport','telescope'].includes(building.key)&&
+      {openChart&&['probe_pad','spaceport'].includes(building.key)&&
         <button className="ls-button" type="button" onClick={openChart}>{legends.openOrbitalChart}</button>}
+      {building.key==='telescope'&&<div className="ls-help-row">
+        {openChart?<button className="ls-button" type="button" onClick={openChart}>{legends.openOrbitalChart}</button>:<span/>}
+        <HelpMark topic="telescope" />
+      </div>}
       {machining?<ProgressLine order={machining} details/>:building.completesAt && building.status !== 'active' && (
         <OperationTimer
           completesAt={building.completesAt}
