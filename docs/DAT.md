@@ -1586,6 +1586,12 @@ with code 75, never 0. The time limit given by the caller counts these waits, so
 mission of twenty minutes needs an hour. `ATG_FREE_LIMIT_WAIT`, in seconds, optional,
 default 660, is for the tests only. Without `bwrap`, or when it fails, nothing starts.
 
+O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
+`~/.config/opencode/openrouter.key`, readable by the user only. The key has a
+spending limit of 0 $, so the paid models that OpenCode lists cannot be used.
+Free models: 20 requests a minute and 50 a day. The launcher does not accept
+`nvidia/nemotron-3.5-super-vl:free`: its provider may train on the contents.
+
 ## 14.75 — What to launch and where
 
 O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launches

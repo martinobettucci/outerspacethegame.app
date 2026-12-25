@@ -9932,3 +9932,19 @@ Points tranchés :
 - Aucun changement de serveur ni de schéma.
 - Intégration : la phrase sur les stabilisateurs gyroscopiques (O2.45), ajoutée entre-temps à Communications, a suivi les règles des voix dans Gouvernance, en deux langues. Les écarter aurait perdu une règle livrée.
 - Après cette fusion : types sans erreur, client et build réussis, `codex-chapters.spec.ts` rejoué. Les parcours joués ne l’ont pas été.
+
+### 2026-12-26 · O6.66 · Nemotron gratuit par OpenRouter
+
+- **Demande.** Tester et configurer Nemotron 3.5 Ultra dans OpenCode.
+- **Observations.** Ce modèle n'est pas au catalogue d'OpenRouter. Nemotron 3
+  Ultra gratuit y figure, mais NVIDIA répond 404. Nemotron 3.5 Super VL gratuit
+  répond. Dans OpenCode, sur un fichier inventé, il a trouvé et corrigé 3 défauts
+  sur 3, puis écrit et passé ses tests, en 44 secondes. Le banc O6.53 n'a pas été
+  joué, car il contient du code du projet.
+- **Quotas.** 20 requêtes par minute et 50 par jour ; 1 000 par jour après 10 $ de
+  crédits achetés. La clé est plafonnée à 0 $.
+- **Données.** Une requête qui interdit la collecte est refusée, avec le motif
+  « Free model training ». Le seul fournisseur du modèle est NVIDIA. C'est la
+  raison qui avait fait exclure NIM (O6.59).
+- **Décision.** Configuré, mais pas accepté par le lanceur : aucun fichier du
+  projet n'est envoyé avant la réponse du responsable.
