@@ -1151,6 +1151,8 @@ whom to serve (canon). The Crusader never docks — its repair path is the
 ### 9.1 Free flight
 Straight segment A→B at `speedEff`; burns `burnEff`/pc + idle rates when
 loitering. Course changes any time (new segment from interpolated position).
+A world within 1 pc of the line is a stop of at least one day [TUNE] (FLIGHT §29,
+BACKLOG O2.47, not served).
 
 ### 9.2 Detection & interception
 - **Telescope intel** (canon): L1 heading; L2 + destination estimate; L3 +
@@ -1280,6 +1282,9 @@ pairs, rate mode (fixed | AMM), absolute & daily limits, whitelist (canon).
 Landing rights gate access. Fixed-rate re-pricing ≤ 1/min [TUNE].
 
 ### 11.2 AMM & liquidity (the no-currency answer)
+- **Star-fuel is accepted in payment everywhere**, at the rate of each world,
+  with a proposed fair value (EXCHANGE §11, BACKLOG O3.8, not served). It is
+  sold only as a pair of a market.
 - **Pool = one market trade SLOT = ONE pair** (owner canon — slots = market
   level, L1/L2/L3 = 1/2/3; pairs are physical). Reserves x, y, constant
   product.

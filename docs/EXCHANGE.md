@@ -345,3 +345,69 @@ and discard earlier refreshes arriving late. Keep the existing server
 refusals on direct access, and all checks for manual offers. Test a
 private foreign berth through the ship command, a public one through
 the ordinary trade panel and the version that has changed while open.
+
+## 11. Fuel is always accepted
+
+O3.8 and O3.9. Owner decision, 2026-12-25. Specified, not served.
+
+### 11.1. The rates of a world
+
+Each inhabited world has a rate for each good against each of the three
+star-fuels, cold, hot and gas. Its owner edits them. No rate may be empty, zero
+or without limit, and no type can be refused. A rate that the owner has not set
+follows the fair value. Items and services follow the same rule: the asked price
+is converted good by good, or the owner names a price in fuel. A change of
+rate never touches an order already signed.
+
+### 11.2. What can be paid in fuel
+
+Everything offered against goods: fixed listings, pools, buy-now items, sealed
+bids, the Exchange, port services, repairs, recruitment, gate and passage
+tolls, and an accepted manual offer. A bid in fuel is compared at the rate of
+the world on the day the auction opened. A pool keeps its two goods: the fuel
+goes to the stock of the world, which delivers the asked good at the pool's
+price, impact and fees included, or refuses if its free stock is short. What
+is not for sale does not become so.
+
+The fuel leaves the hold first, then the tank, and enters the stock of the
+world in the same transaction. A full depot never refuses it. The surplus
+counts in the stock and slows production like any other.
+
+### 11.3. Buying fuel
+
+Fuel is never created by a payment or a conversion. It can be bought only where
+a market offers it in a pair. A mercantile world may offer fuel without a
+market building only if its owner opened that pair (DESIGN_GUIDE §11.2). Existing
+worlds keep what they offer today.
+
+### 11.4. The last resort
+
+Each ship, each automatic order of a ship and each automatic order of a world has:
+
+- the most it accepts to pay in fuel for a tonne of the good, or for a service;
+- the fuel it never spends.
+
+The order of payment is fixed: the good asked for, then fuel. The default is
+active and safe: the known limit of automatic purchases (DESIGN_GUIDE §3.5)
+and a reserve that covers the rest of the trip plus one day of hover. A ship
+without a trip keeps enough to reach the nearest world of its owner, or a full
+day of hover if none is in range. The player sees the cost and what remains
+in the tank before signing by hand.
+
+### 11.5. The fair value
+
+The game proposes a fair value to the owner who sets a rate. It uses the global
+shares of the last census (DESIGN_GUIDE §11.5), nothing local and nothing the
+owner may not know. It is rounded, changes only with the census, and is marked
+as a proposal. Neither the screen, the Codex, a message nor an answer of the
+server says how it is computed or gives its terms. A buyer sees the asked price
+only.
+
+### 11.6. Proof
+
+Conservation of every tonne, refusal below the reserve, competing payments,
+rate changed between review and signature, full depot, conquest between two
+payments, each surface of §11.2 paid in each fuel, direct requests that find
+no formula and no private stock, both clocks, both languages, played journeys.
+Balance round on fuel: share spent as payment, hulls out of fuel, price
+extortion, hoarding by worlds close to a star.

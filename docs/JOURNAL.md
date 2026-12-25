@@ -9345,3 +9345,17 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Résultat : 13 surfaces entièrement anciennes, 41 mixtes, 28 dans l’allure de la passerelle. Tableau en DESIGN_SYSTEM_APP §14.91.
 - Quelques états rares ont été posés en base ou dans le navigateur pour les voir. Ils prouvent l’allure, pas la règle qui y mène.
 - Tranché : la fenêtre de production d’abord, demandée par le responsable, puis les surfaces les plus fréquentes. L’ordre est un jugement, aucun usage n’a été mesuré.
+
+### 2026-12-25 · O2.47, O3.8, O3.9 · Mondes croisés en route et carburant accepté partout
+
+- Demande du responsable : un trajet qui croise un monde s’y arrête au moins un jour, même s’il était inconnu au départ. Tout s’achète avec du carburant, pour qu’aucun joueur ne reste bloqué.
+- Changement de canon : « aucune monnaie, jamais » (11 juillet) devient « aucune monnaie inventée ». Le carburant reste une marchandise physique, extraite ou produite, mais aucun monde ne peut le refuser.
+- Tranché : « croiser » veut dire passer à 1 pc au plus, la plus petite distance entre deux corps [TUNE]. La fréquence est à mesurer avant de servir la règle.
+- Tranché : au départ, rien ne laisse deviner un monde inconnu, ni la date d’arrivée, ni un refus. Le jeu dit seulement qu’un tel monde peut rallonger le trajet.
+- Tranché : tous les vaisseaux s’arrêtent, sondes comprises, sauf le vaisseau personnel, qui ne porte rien et n’a rien à craindre.
+- Tranché : un péage impayé ferme la route, jamais le retour. Un joueur sans moyen de payer garde une issue.
+- Tranché : par défaut, un vaisseau paie en carburant en gardant de quoi finir son trajet et un jour de vol stationnaire. Écarté : désactivé par défaut, ce qui laisserait le blocage que la règle veut supprimer.
+- Tranché : la juste valeur est proposée à celui qui fixe le prix, pas à l’acheteur. Elle vient du recensement global, elle est arrondie et son calcul n’est écrit nulle part dans le jeu.
+- Conséquence : un monde marchand ne vend du carburant sans marché que si son propriétaire a ouvert cette paire. Les mondes existants gardent leur offre.
+- Ordre : le paiement (O3.8), ses limites (O3.9), puis les arrêts et leur péage (O2.47), qui en dépendent.
+- Deux aides d’appoint s’ajoutent, par OpenCode CLI. Un essai d’une phrase a répondu sur chacune.

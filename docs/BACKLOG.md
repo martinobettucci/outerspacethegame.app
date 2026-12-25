@@ -53,7 +53,8 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 19. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
 20. O2.41 and O4.21, waiting for an answer of the owner (DESIGN_STATE, last section): found by O6.47.
 21. O5.20, the regulator of purchased worlds, before any real sale: found by O6.47, not started.
-22. Full campaign on the synchronised tree, then statuses and report.
+22. O3.8, O3.9, then O2.47, fuel accepted everywhere, its limits, and the worlds met on the way: owner decision, specified, not started.
+23. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -310,6 +311,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O2-46"></a>
 - [ ] O2.46 · What a Crusader can build. GAME_BOOK §14, DESIGN_GUIDE §8.1. Owner decision, 2026-07-21: a Crusader makes everything aboard. The game refuses another Crusader (`server/src/services/ships.ts:2918-2923`), a colonizer (`server/src/services/gear.ts:308`), probes (`ships.ts:993-1013`, `:2915`), printed plans (`gear.ts:289`) and ground vehicles (`services/combatIndustry.ts:200`). Decided: probes, printed plans and ground vehicles follow the decision and are to be served aboard, without waiting. Shipboard stores, berths, storage and the daily limit of probes apply as on a world. The first limit was left to the owner on 2026-07-22 and never answered. **The two other refusals wait for the owner: confirm them or lift them.** Recommendation: keep both, because a new Crusader takes a quarter of the people of a world and a colonizer belongs to a port on the ground. If confirmed, date the decision in GAME_BOOK §14.
 
+<a id="O2-47"></a>
+- [ ] O2.47 · A world on the line is a stop. FLIGHT §29, GAME_BOOK §§6, 7, DESIGN_GUIDE §9.1, DIPLOMACY §4. Owner decision, 2026-12-25. A leg that passes within 1 pc of a world stops there for one day at least, even if the world was unknown. It appears when the ship sees it. Automatic trades and events apply. The world may ask a toll, paid if possible, otherwise the mission waits for the player. Decided: every hull but the personal ship, one stop per world and per leg, nothing in the review or in a direct request reveals an unknown world, the way back is always free. Rejected: an invisible delay at departure, which would betray the unknown world. After O3.8. Measure the frequency of the stops first. Migration, unit, database and direct request tests, Codex, played proof in both languages.
+
 <a id="O2-37"></a>
 - [ ] O2.37 · Berths for new hulls and supplies of a founding expedition. GAME_BOOK §§9, 14, 19, DESIGN_GUIDE §§3.2, 4.2, 12, FLIGHT §5. Decided: a hull leaves the yard or a vault only into a free berth of an eligible port. Without one, a new hull waits in a private place or the order is refused before payment. The exceptions of GAME_BOOK §14 and the first departure of an M colony ship stay. Decided: the 30 T of food, 30 T of water and 20 T of oxygen of a founding are taken from the departure world with the order, travel with the settlers and are lost with them. Nothing is created on arrival, because GAME_BOOK §19 says that the seed stock is loaded. Rejected: a free gift on arrival, which makes goods from nothing. The review shows the debit and what is missing. The new colony names the next berth upgrade when it is available. Measure the time to the second colony before and after.
 
@@ -339,6 +343,12 @@ and W/R rows remain the inventory for individual mechanics.
 
 <a id="O3-7"></a>
 - [ ] O3.7 · The share exposed on the Exchange is free. BOURSE §§3, 11, SCHEMA §087. Owner decision, 2026-12-24: each planet freely sets the share of its stock exposed. The game refuses more than 50 % (`server/src/bourse/places.ts:54`, `shared/src/bourse.ts:17`, also `server/src/api/bourse.ts:104`, `shared/src/bourse.ts:270`, `client/src/bourse/Command.tsx:31`, `client/src/bourse/review.ts:39`), a limit added by an agent the same day so that plunder keeps something to take. Decided: allow 0 to 100 %, keep 50 % by default, keep the vital minimum, and say on the screen what a raid can no longer take. Orders in force do not move. Balance round on plunder. If the owner prefers the limit, close this unit and date the decision in BOURSE §3.
+
+<a id="O3-8"></a>
+- [ ] O3.8 · Fuel is accepted everywhere. EXCHANGE §§11.1–11.3, 11.5, GAME_BOOK §13, DESIGN_GUIDE §§11.2, 11.5. Owner decision, 2026-12-25: nobody is stuck for lack of the asked good. Each world sets its rate for each good against the three star-fuels and can refuse none. Everything offered can be paid in fuel. Fuel itself is sold only as a pair of a market. The game proposes a fair value from the census to the owner who sets a rate, without saying how. One shared payment function for every surface, never one per screen. Start with tolls, listings, pools and port services, then items, auctions, recruitment and the Exchange: the unit closes when all are covered. Migration, tests of EXCHANGE §11.6, Codex, played proof.
+
+<a id="O3-9"></a>
+- [ ] O3.9 · Fuel as a last resort, with its limits. EXCHANGE §11.4, DESIGN_GUIDE §3.5. Owner decision, 2026-12-25. Each ship and each automatic order sets the most it pays in fuel and the fuel it never spends. The good comes first, fuel last. Active by default with a safe reserve. After O3.8. Tests of the reserve at its limit, balance round on hulls out of fuel, Codex, played proof.
 
 <a id="O5-20"></a>
 - [ ] O5.20 · Purchased worlds and the inflation of cells. DESIGN_GUIDE §§16, 19, OBSERVATORY §2. The measure M1 exists (`server/src/observatory/report.ts:30`), the regulator does not: no trigger, no reduction, no notice to the buyer. Define the trigger from M1, the reduction of the deposits and what the quote shows before payment. A quote already accepted never changes. To close before any real sale.

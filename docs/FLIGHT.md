@@ -792,3 +792,61 @@ authority on all these refusals.
 ## 28. Reading a one-way passage
 
 O2.24, O2.36 and O6.36. Follow GAME_BOOK §6 and DESIGN_GUIDE §9.3. After the loss of one endpoint, represent only the surviving portal. A missing receiver has no mesh, receiving light, entry, targeting hit or return action. Preserve any other working routes at a shared berth. Do not track a lost world or reveal unobserved data. Retain the single seeded dispersion and the actual traversal decision on the server. An ordinary endpoint with a temporarily inactive host is distinct from a destroyed one.
+
+## 29. A world on the line
+
+O2.47. Owner decision, 2026-12-25. Specified, not served.
+
+**Which worlds.** A leg meets a world when its straight line passes within
+1 pc of it [TUNE], the smallest distance between two bodies. The world at
+each end of the leg does not count. Every world counts: owned, foreign, wild,
+known or unknown. Stars and black holes keep §21. A passage through a gate
+crosses nothing.
+
+**Which hulls.** Every hull that flies, probes included. A formation stops as
+one. The personal ship passes without stopping: it cannot be attacked, carries
+no cargo and visits only owned and allied worlds.
+
+**Before departure.** The review lists the stops at worlds the player already
+sees, with their day of hover, their toll and the later arrival. It says that
+an unknown world may add others. It never says that one exists: no figure, date,
+delay or refusal may differ because of a world outside the player's sight. The
+same holds for a direct request.
+
+**On the way.** When the sight of the ship reaches the world, the world joins
+the chart, the stop is announced and the arrival date moves.
+
+**The stop.** The hull hovers for one day of game time at the very least
+[TUNE]. The usual rules of a hover apply: consumption, automatic trades,
+contacts, attack. The player may prolong the stop or give a new course.
+
+**The toll.** The owner of a world may ask one toll per hull that stops on its
+way, with the same exemptions as a gate (DIPLOMACY §4). Off by default. The
+ship pays from its hold, then in fuel within the limit set by its
+owner (EXCHANGE §11). The payment and the right to go on are one transaction.
+One payment covers the stop, whatever its length.
+
+**Going on.** After the day, the ship leaves by itself when the toll is paid, no
+battle holds it, and its fuel and provisions still cover the rest of the
+trip. Otherwise the mission waits, with a notice that names the reason and
+the possible actions: pay with another good, change the fuel limit, refuel, or turn back. An
+unpaid toll closes every course but the way back to the start of the leg.
+Turning back is always free, so that a toll never holds a ship.
+
+**One stop per world and per leg.** A new course that leaves from the world does
+not stop there again. Several worlds on one line make several stops.
+
+**What else moves.** The arrival of a delivery, of reinforcements and of
+settlers includes the stops known at that time. Provisions advised at
+departure keep one spare day.
+
+Measure before serving: how often a leg meets a world in the pocket, on the
+frontier and between distant colonies, the fuel spent on stops, probes lost,
+settlers lost. If a probe with a full tank no longer comes back from the
+range of the best telescope, change its hover burn and not the rule.
+
+Proof: geometry at both limits, a stop at a known and an unknown world, a
+review and a direct request that reveal nothing, two worlds on one line, a
+formation, an attack during the stop, toll paid in a good, in fuel, refused,
+the way back, a battle at the end of the day, both clocks, played journeys in
+both languages.

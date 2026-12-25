@@ -118,6 +118,13 @@ produce.** Scarcity, logistics and diplomacy are the game.
      *safe* path. Not mandatory.
   2. **Free-flight** — a straight line to any coordinate, over time, burning
      fuel + survival per distance.
+- **A world on the line is a stop** (owner, 2026-12-25). When the straight
+  line of a trip crosses a world, the ship stops there, even if nobody knew
+  that world at departure. The world appears when the ship's own sight reaches
+  it. The hull hovers at least one day. Its automatic trades run and events can
+  reach it, an attack for example. If the world asks a toll, the ship pays when
+  it can. Otherwise its mission stops and waits for the player. A gate
+  crosses nothing. Full rule: FLIGHT §29. Specified, not served (BACKLOG O2.47).
 - **A Stargate route exists only if** you own both endpoints and build the
   Stargate, **or** the price is split between the two owners.
 - **Stargates are tied to their planet endpoints.** If a destination planet
@@ -134,7 +141,7 @@ produce.** Scarcity, logistics and diplomacy are the game.
   (§25) carries its own Stargate and drifts **slowly**, so that Stargate's exit
   coordinate moves with it — mobile network infrastructure.
 - **Tolls are hard gates:** no resources to pay ⇒ you cannot take that Stargate.
-  Full stop.
+  Full stop. Fuel is always accepted in payment (§13).
 - **Two depletion clocks per ship in transit:**
   - **Fuel runs out → stranded, still owned.** The owner can recover it.
   - **Survival (water / food / oxygen) runs out → crew dead, ownership stripped
@@ -440,9 +447,17 @@ spec → simulated balance → code.)*
 
 ## 13. Economy & trading
 
-- **There is no currency in the game. Ever. At any moment.** All value is
-  denominated in **resources available in the universe**; the seller decides
-  which resource(s) they want.
+- **There is no invented currency. Ever.** All value is denominated in
+  **resources available in the universe**; the seller decides which resource(s)
+  they want.
+- **Fuel is accepted everywhere** (owner, 2026-12-25, changes the rule above).
+  Whatever is offered, a good, a service, an item or a passage, can be paid in
+  pure star-fuel: cold, hot or gas. Every world sets its own rate for each type
+  and cannot refuse one. This is the way out when a buyer lacks the good that
+  the seller asked for. Fuel stays a physical good: it is only extracted or
+  produced, it is carried, and it can be **bought only where a market offers
+  it in a pair**. Paying a toll in fuel is therefore a real choice. Full rule:
+  EXCHANGE §11. Specified, not served (BACKLOG O3.8, O3.9).
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —
