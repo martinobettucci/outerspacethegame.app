@@ -37,7 +37,8 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 8. O1.52, O1.51 and O4.20.
 9. O1.57, see where every unit is, then O1.58, inside the spaceport and the warehouse, then O1.59, inside every other building: owner proposal, specified, not started.
 10. O1.60, a confirmation before unlocking a technology: owner feedback, specified, not started.
-11. Full campaign on the synchronised tree, then statuses and report.
+11. O1.61, planet statistics and technology DNA still wear the former interface: owner feedback, not started.
+12. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
 
@@ -436,6 +437,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O1.58 · Walk into the spaceport and the warehouse. Follows O1.57. Owner proposal, 2026-12-25, with the cutaway base of XCOM 2 as reference. Opening the building shows a 2.75D cutaway of its inside, built from its real state: berths and hulls, bays, stock, loose items, crew at work. Selecting an object opens its existing controls. The current panel stays available, for speed, keyboard and small screens. One interior loaded at a time, usable on a phone. A private warehouse of another player stays closed.
 - [ ] O1.59 · Walk into every other building. Follows O1.58, same scene kit and same rules. All building types are covered, one distinct interior each, with its workers, recipe, stock, level and condition. List the types and their status here when the work starts. New textures belong to Codex and wait for its allowance.
 - [ ] O1.60 · Unlocking a technology asks first. Owner feedback, 2026-12-25: a player can pay for a technology without understanding what the price buys, and there is no way back. Every unlock control opens one confirmation: what is paid now, that it only grants the right to build here, then the separate construction price with what the colony holds, and whether a suitable plot is free. Missing materials or a missing plot are a warning, not a refusal: unlocking early stays allowed. Closing pays nothing. The same dialog serves the technology tree, the card hand, the colony programme and the combat screens; an unlock paid with a plan states that the plan is consumed. Keyboard, phone, both languages, Codex in the same commit.
+- [ ] O1.61 · Planet statistics and technology DNA wear the bridge hardware. DESIGN_SYSTEM_APP §14. Owner feedback, 2026-12-25: both windows still look like the former interface. They use the first modal styles (`ls-command-panel`, `ls-stat-tile`, `ls-section` in `planet-panels.css`, and `tech-tree.css`) while the stations around them moved to the bezel, wells, phosphor text and gauges. Dress both with the shared hardware tokens and instruments, remove the styles left without a user, and list every other window that still wears the former look, then convert those too. Same data and same controls. Desktop and phone captures in both languages.
 
 <a id="O6-42"></a>
 - [x] O6.42 · Recheck the last departure and a permanent governor with the current population. O6.14, O6.39, OVERHAUL §O6.42, DESIGN_SYSTEM_APP §14.84, MANUAL_PLAN §10.65.
