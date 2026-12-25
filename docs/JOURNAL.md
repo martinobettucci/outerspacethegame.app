@@ -9123,3 +9123,7 @@ L’existant tranche simultanément chaque minute de jeu, y compris hors connexi
 - Point tranché. Un largage ou une collecte n’attend jamais la coque d’un voisin. Deux commandants qui larguaient ensemble dans la même case se bloquaient mutuellement et l’un d’eux perdait son ordre. Le worker termine les coques occupées.
 - Point tranché. Les rapports de débris restent enregistrés en anglais, comme les autres rapports, et la passerelle les traduit à la lecture.
 - La feuille de style du nouveau panneau avait d’abord été chargée hors de l’ordre fixé par O6.31. Le test de la cascade l’a signalé. Elle y a maintenant son rang.
+
+### 2026-12-25 · P3–P5 · Le backlog rattrape le code
+
+Quinze lignes de P3 à P5 restaient « non commencées » alors que l’audit du 24 décembre retrouve leur code, leurs routes et leurs tests. Une passe en « terminé » (icônes de stock, prouvées par O1.38). Quatorze passent « en cours », chacune avec le seul écart restant et l’unité qui le porte. Aucune ne passe à « terminé » sans sa preuve jouée. Trois parcours n’apparaissent dans aucun fichier de navigateur : occupation, abordage réussi et recyclage d’une épave. L’unité O4.20 les reprend, avec le plafond de trois voix de gouverneur.
