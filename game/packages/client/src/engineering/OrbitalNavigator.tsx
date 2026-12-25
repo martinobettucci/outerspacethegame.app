@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { cabinIssue } from './projects';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { formatPeople } from '../i18n/displayUnits';
 import { industryLabels } from '../i18n/industryLabels';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -333,7 +335,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
               <>
                 <div className="orbital-stamp">
                   <span data-lit={!cabins.issue} />
-                  {legends.passengerManifest} <b>{crew.children + crew.actives + crew.seniors}</b>
+                  {legends.passengerManifest} <b>{formatPeople(lang, crew.children + crew.actives + crew.seniors)}</b>
                 </div>
                 <label className="orbit-name">
                   {legends.habitatName}{' '}
@@ -351,7 +353,7 @@ export function OrbitalNavigator({ world, yard, scale, close, complete }: Props)
                 <dl className="orbit-inventory">
                   <dt>{legends.childrenActivesSeniors}</dt>
                   <dd>
-                    {crew.children} · {crew.actives} · {crew.seniors}
+                    {formatPeople(lang, crew.children)} · {formatPeople(lang, crew.actives)} · {formatPeople(lang, crew.seniors)}
                   </dd>
                   <dt>{legends.foodWater}</dt>
                   <dd>

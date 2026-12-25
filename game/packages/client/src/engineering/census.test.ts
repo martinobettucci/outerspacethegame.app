@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 // census.test.ts
 import { describe, expect, it } from 'vitest';
@@ -198,20 +199,20 @@ describe('census', () => {
 
   it('shows whole totals plainly and fractions to three decimals', () => {
     const { calls } = render([0.25, 0.25, 0.25], { travelling: [1, 2, 3] });
-    expect(total(calls, 'left')).toBe('0.750');
-    expect(total(calls, 'right')).toBe('6');
-    expect(texts(calls)).toContain('0.250');
-    expect(total(render([0.0004, 0, 0]).calls, 'left')).toBe('<.001');
+    expect(total(calls, 'left')).toBe('0.750k');
+    expect(total(calls, 'right')).toBe('6k');
+    expect(texts(calls)).toContain('0.250k');
+    expect(total(render([0.0004, 0, 0]).calls, 'left')).toBe('<.001k');
   });
 
   it('agrees with itself at the threshold', () => {
     const below = render([0.9996, 0, 0]).calls;
-    expect(total(below, 'left')).toBe('0.999');
+    expect(total(below, 'left')).toBe('0.999k');
     expect(texts(below)).toContain('EMPTY');
 
     // In binary floating point 0.7 + 0.2 + 0.1 falls just short of 1.
     const exact = render([0.7, 0.2, 0.1]).calls;
-    expect(total(exact, 'left')).toBe('1');
+    expect(total(exact, 'left')).toBe('1k');
     expect(texts(exact)).toContain('OCCUPIED');
     expect(texts(exact)).not.toContain('EMPTY');
   });

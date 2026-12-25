@@ -9592,3 +9592,32 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 
 - Un vaisseau en orbite tourne maintenant autour de son monde (O1.57). Le cadrage de la route réserve tout le tour, passage autour du nom compris. L’essai de cadrage vérifie douze points de l’orbite.
 - Un vaisseau posé reste suivi par la carte, sauf pendant la vérification d’une route, qui garde son propre cadrage.
+
+### 2026-12-25 · O1.71 · La population affichée en milliers
+
+**Problème.** Chaque écran écrivait à sa façon un nombre d'habitants qui doit
+désormais se lire en milliers, sans changer une valeur.
+
+**Décisions.**
+- Un seul module, `shared/src/people.ts` : `people(nombre, langue, décimales)`
+  pour les écrans, `peopleUnit(chiffres)` pour un nombre déjà mis en forme
+  (gravures sur canvas, phrases de refus). Deux formats parallèles sont écartés.
+- Le zéro et le tiret restent sans unité. Jamais de conversion en millions.
+- Une quantité en milliers prend le pluriel ; seul zéro reste au singulier en
+  français.
+- Les phrases de refus portent l'unité. La phrase anglaise renvoyée par le
+  serveur change donc avec elles ; la clé, les arguments, les codes et les
+  valeurs sont inchangés. L'ajouter côté client seul est écarté : la même
+  phrase aurait eu deux lectures.
+- Les taux par mille personnes simulées se lisent « pour 1 000k habitants ».
+- Le curseur d'embarquement, jusqu'ici anglais dans les deux langues, est
+  traduit : son nom devait dire « milliers ».
+
+**Constats hors unité.** « seniors » est écrit en dur dans
+`CarrierOperations`, `LastDeparture` et `diplomacy/Report`. L'instrument
+d'évacuation abrège en M au-delà d'un million, valeur qu'aucun manifeste
+n'atteint.
+
+**Vérifications.** Suites unitaires et typage verts. Tests de navigateur verts, après mise à jour des textes attendus. Parcours joués : population, évacuation et voyage. Captures regardées en français et en anglais. `landfall.play.ts` n’a pas été rejoué : il ouvre le registre local, que le serveur réserve à la base de développement du port 55432.
+
+- Correction d’un essai : `colonization.spec.ts` ignorait la vérification avant déblocage ajoutée par O1.60. Il la confirme maintenant.

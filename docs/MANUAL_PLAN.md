@@ -745,3 +745,11 @@ Flight & settlement chapter, under its own heading before Known hazards. Say tha
 ## 10.79 — Ship radar
 
 Flight & settlement chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Say that the circle travels with the ship, that a ship in flight charts no new world until it stops, and that only a probe with a telescope charts on the way. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.
+
+## 10.80 — Population counted in thousands (O1.71)
+
+The population chapter says, in both languages, that population is counted in
+thousands: 1k stands for one thousand inhabitants. Every head count rendered by
+the Codex, live figures included, goes through the shared formatter. The oxygen
+and medicine rates read "per 1,000k inhabitants"; their values are unchanged.
+Nothing else is revealed.

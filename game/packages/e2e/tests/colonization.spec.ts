@@ -1,4 +1,6 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+import { confirmUnlock } from '../proof/confirmUnlock';
 import { takeColonizer,transportCrew } from './lib.js'
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Settlers & colonization”; docs/GAME_BOOK.md §12/§19; docs/DESIGN_GUIDE.md §3.2-v2/§12. */
@@ -127,6 +129,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     const btn = programs.getByRole('button', { name: /colony program/ });
     if (await btn.isVisible().catch(() => false)) {
       await btn.click().catch(() => undefined);
+      await confirmUnlock(page);
     }
     await expect(
       programs.getByText(/This world has issued its free colonizer/),
@@ -201,10 +204,10 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Seniors' }).fill('60');
   await arkPanel.getByRole('button', { name: 'Embark', exact: true }).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Settlers transferred.')
-  await expect(arkPanel).toContainText('300/800')
+  await expect(arkPanel).toContainText('300k/800k')
   await expect(
     arkPanel.getByRole('group', {
-      name: 'Manifest by age: C 60, A 180, S 60',
+      name: 'Manifest by age: C 60k, A 180k, S 60k',
     }),
   ).toBeVisible();
   await shot(page, 'col-02-ark-ready');
@@ -431,7 +434,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await expect(phoenixPanel).toBeVisible();
   await expect(
     phoenixPanel.getByRole('group', {
-      name: 'Manifest by age: C 40, A 120, S 40',
+      name: 'Manifest by age: C 40k, A 120k, S 40k',
     }),
   ).toBeVisible();
   await shot(page, 'col-06-extinct-recolonization-ready');

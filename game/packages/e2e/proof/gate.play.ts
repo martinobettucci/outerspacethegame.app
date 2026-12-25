@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -7,6 +9,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { people } from '@atg/shared';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -79,7 +82,7 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await shot('02a-shift');
   if (revised !== assigned) {
     await button('Apply shift', shift).click();
-    await expect(openShift).toContainText(revised + ' crew');
+    await expect(openShift).toContainText(people(revised, 'en') + ' crew');
   }
   await openShift.click();
   await key('Escape');
@@ -208,6 +211,6 @@ test('Build a paid yard and an interplanetary link, set a toll and cross the ape
   await button('Close TV', tv).click();
   await key('Escape');
   await pressTile(button(/Tile \d+ — shipyard L3/i));
-  await expect(openShift).toContainText(revised + ' crew');
+  await expect(openShift).toContainText(people(revised, 'en') + ' crew');
   await expect(failures).toEqual([]);
 });

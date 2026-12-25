@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
@@ -72,6 +73,7 @@ import { exchangeEn } from './exchangeStrings';
 import { bourseCopy } from './bourseCopy';
 import { diplomacyEn } from './diplomacyStrings';
 import { combatCopy } from './combatCopy';
+import { people } from '@atg/shared';
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
  * Codex prose (English). Centralised here as a dedicated i18n namespace.
@@ -127,7 +129,7 @@ export const codexEn = {
 
   population: {
     title: 'Population',
-    lead: 'Your people live in three ages — children, actives and seniors — and only actives work. Everyone ages on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page.',
+    lead: `Your people live in three ages — children, actives and seniors — and only actives work. Everyone ages on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
     consumers:
       'Children and seniors produce nothing but still consume. Their food, water and hostile-climate oxygen ration is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',
     natality:
@@ -141,12 +143,12 @@ export const codexEn = {
     clinic:
       'Illness is an index that climbs the more you exceed a world’s capacity, and an unmedicated population accumulates that pressure faster. A clinic is a separate defence: each level lowers the illness that actually reaches your citizens. Medical supply controls new pressure; the clinic reduces its lethal effect.',
     extinction:
-      'In Governance, check the installed officers. The personal craft at its own dock can cover one post while it stays there. It never replaces an appointed governor. Before a final departure, check the whole passengers in each age group. When the three age groups together fall below one resident, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.',
+      `In Governance, check the installed officers. The personal craft at its own dock can cover one post while it stays there. It never replaces an appointed governor. Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
     exactIntro: 'The fixed schedules and rates:',
     exactAges: 'Age spans (children / actives / seniors), in game-days.',
     exactRation: 'Children and seniors each use this share of an active’s survival ration.',
-    exactOxygen: 'Hostile-climate oxygen draw, per thousand heads per day.',
-    exactMedicine: 'Optional medicine base burn, per thousand weighted heads per day.',
+    exactOxygen: `Hostile-climate oxygen draw, per ${people(1000, 'en')} inhabitants per day.`,
+    exactMedicine: `Optional medicine base burn, per ${people(1000, 'en')} weighted inhabitants per day.`,
     exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
     exactClocks:
       'Death-clock delays once water or food runs out. People die steadily until that date. The alarm shows when the stock ran out and when nobody will be left. Full rations and a day in reserve stop the clock.',
@@ -316,7 +318,7 @@ export const codexEn = {
     purchase:
       'At a trading world, open Trade to see the local hospitality offers. Carry what the seller asks for in the hold. Set the quantity and flip Direct delivery to feed the tank or crew straight away. Otherwise you need cargo space. Choose Buy, check the destination and maximum cost, then confirm. A price increase cancels the order. The first successful transfer ends initial protection for both Sovereigns.',
     departure:
-      'Check the number staying at home. If the remaining age groups total less than one person, Review departure shows who will board and what you will lose. Use Keep the colony to change your manifest. Departures and deaths are counted separately.',
+      `Check the number staying at home. If the remaining age groups total less than ${people(1, 'en')} people, Review departure shows who will board and what you will lose. Use Keep the colony to change your manifest. Departures and deaths are counted separately.`,
     dailyRation: 'Food and water, tonnes of each per crew member per game day',
     dailyAir: 'Oxygen, tonnes per crew member per game day',
     lineDistance: 'Maximum distance between ships for a supply line, in pc',

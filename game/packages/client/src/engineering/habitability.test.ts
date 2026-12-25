@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 // habitability.test.ts
 import { describe, expect, it } from 'vitest';
@@ -143,7 +144,7 @@ describe('habitability', () => {
 
   it('engraves exact numerals and labels in legible type', () => {
     const text = frame(0, 10, 123456, 999999, true).calls.filter((c) => c.name === 'fillText');
-    expect(new Set(text.map((c) => c.args[0]))).toEqual(new Set(['NOW', '123456', 'GOAL', '999999']));
+    expect(new Set(text.map((c) => c.args[0]))).toEqual(new Set(['NOW', '123456k', 'GOAL', '999999k']));
     for (const { font } of text) {
       expect(Number(/(\d+)px/.exec(font)?.[1])).toBeGreaterThanOrEqual(11);
     }

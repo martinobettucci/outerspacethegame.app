@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { formatPeople } from '../i18n/displayUnits';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { routeValue } from '../i18n/issuedNames';
 import {
@@ -80,8 +82,8 @@ export function YardReadout({
         <>
           <strong>{legends.atLaunch} {world.name}</strong>
           <p>
-            {CRUSADER.migrationFraction * 100}{legends.ofResidentsBoardUpTo} {CRUSADER.popCap}{legends.atTodaySCensus} <b>{estimate.migration.total}</b> {legends.leaveIncluding} {estimate.migration.actives}{' '}
-            {legends.workingAgeAdults} {estimate.remaining} {legends.stay}
+            {CRUSADER.migrationFraction * 100}{legends.ofResidentsBoardUpTo} {formatPeople(lang, CRUSADER.popCap)}{legends.atTodaySCensus} <b>{formatPeople(lang, estimate.migration.total)}</b> {legends.leaveIncluding} {formatPeople(lang, estimate.migration.actives)}{' '}
+            {legends.workingAgeAdults} {formatPeople(lang, estimate.remaining)} {legends.stay}
           </p>
           <div className="yard-tanks">
             {estimate.stores.map((store) => (

@@ -22,7 +22,6 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `claude -p`, Opus | `.tmp/claude/settlement-dome-u/MISSION.md` | `settlement-dome` (O1.72) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/space-debris-u/MISSION.md` | `space-debris` (O1.67) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, O2.43, O3.7) | en cours, lancée 25/12 18:58, deux heures au plus |
-| `claude -p`, Sonnet | `.tmp/claude/kilo-population-u/MISSION.md` | `kilo-population` (O1.71) | livré 18:05, à relire et à jouer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -42,6 +41,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `codex-backfill` (O1.53) | Opus | forfait | non relevée | forfait | acceptée |
 | 25/12 | `unlock-look` (O1.60, O1.61) | Opus | forfait | non relevée | forfait | retouchée, un prix calculé deux fois |
 | 25/12 | `trip-sight` (O1.64, O1.65) | Opus | forfait | non relevée | forfait | retouchée, cadrage adapté à l’orbite |
+| 25/12 | `kilo-population` (O1.71) | Sonnet | forfait | 28 min | forfait | acceptée, textes attendus d’un essai complétés |
 
 ## Preuves du coordinateur
 

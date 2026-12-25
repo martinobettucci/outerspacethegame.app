@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { peoplePlural } from '@atg/shared';
 import { formatPeople } from '../i18n/displayUnits';
 import { useId } from 'react';
 import './sustainPanel.css';
@@ -372,8 +374,7 @@ export function formatDays(
 export function formatResidents(residents: number, lang: SustainLang): string {
   const { residentOne, residentMany } = COPY[lang];
   if (!Number.isFinite(residents) || residents < 0) return `${NO_READING}${NBSP}${residentMany}`;
-  const count = Math.round(residents);
-  const noun = isSingular(count, lang) ? residentOne : residentMany;
+  const noun = peoplePlural(residents, lang) ? residentMany : residentOne;
   return `${formatPeople(lang, residents)}${NBSP}${noun}`;
 }
 

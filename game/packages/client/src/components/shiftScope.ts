@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
-import { term, localeFor } from '../i18n/catalogue';
+import { term } from '../i18n/catalogue';
+import { formatPeople } from '../i18n/displayUnits';
 import { colonyLabels } from '../i18n/colonyLabels';
 import type { Language } from '../i18n/terms';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -16,7 +18,6 @@ export type Census = Pick<PlanetDetail, 'workforceAssignable' | 'planetEfficienc
 
 export function shiftScope(world: Census, lang: Language = 'en') {
   const legends = colonyLabels[lang];
-  const locale = localeFor(lang);
   const crews = world.buildings.filter(
     (b) => b.status === 'active' && b.workforce > 0 && b.workforceOptimal > 0,
   );
@@ -35,7 +36,7 @@ export function shiftScope(world: Census, lang: Language = 'en') {
   const average = markers.length ? world.planetEfficiency : null;
   const label =
     average === null ? legends.noShifts : Math.round(100 * average) + (lang === 'fr' ? ' %' : '%');
-  const jobs = assigned.toLocaleString(locale) + ' / ' + adults.toLocaleString(locale);
+  const jobs = formatPeople(lang, assigned) + ' / ' + formatPeople(lang, adults);
   const shifts = markers
     .map((m) => m.name + legends.shiftPair(Math.round(m.u * 100), Math.round(m.e * 100)))
     .join('. ');

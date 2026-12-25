@@ -272,3 +272,9 @@ textarea::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80
+ * A field whose plain number is a head count, with its unit beside it. */
+.people-field { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.people-field > input { flex: 0 1 auto; width: 100%; min-width: 0; }
+.people-unit { flex: none; font: 12px var(--font-mono); font-style: normal; }

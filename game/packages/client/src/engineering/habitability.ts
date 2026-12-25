@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 // habitability.ts: 260x80 carrying-capacity comparison instrument.
 // Draws in CSS pixels under the caller's transform (apply any DPR scale first).
 // `t` is in milliseconds, e.g. a requestAnimationFrame timestamp.
 
+import { peopleUnit } from '@atg/shared';
 type Point = readonly [x: number, y: number];
 type Blade = { readonly outline: readonly Point[]; readonly facet: readonly Point[] };
 
@@ -311,9 +313,9 @@ export function habitability(ctx: CanvasRenderingContext2D): {
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     engrave('NOW', 17.5, LABEL_FONT, NOW_COLOR);
-    engrave(String(presentLimit), 31, NUMERAL_FONT, NUMERAL_COLOR);
+    engrave(peopleUnit(String(presentLimit)), 31, NUMERAL_FONT, NUMERAL_COLOR);
     engrave('GOAL', 49, LABEL_FONT, GOAL_COLOR);
-    engrave(String(futureLimit), 62.5, NUMERAL_FONT, NUMERAL_COLOR);
+    engrave(peopleUnit(String(futureLimit)), 62.5, NUMERAL_FONT, NUMERAL_COLOR);
   };
 
   const drawGlass = (): void => {

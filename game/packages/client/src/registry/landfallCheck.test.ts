@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { describe, expect, it } from 'vitest';
@@ -321,24 +322,24 @@ describe('translations', () => {
     );
     const board: NextStep = { kind: 'board-settlers', action: 'fleet', minimum: 20, missing: 8 };
     expect(plain(describeNextStep(board, 'fr'))).toBe(
-      'Portez le transport civil posé à 20 colons : il en manque 8.',
+      'Portez le transport civil posé à 20k colons : il en manque 8k.',
     );
   });
 
   it('agrees in number', () => {
-    expect(plain(LANDFALL_COPY.en.settlers(1))).toBe('At least 1 settler aboard');
-    expect(plain(LANDFALL_COPY.fr.settlers(2))).toBe('Au moins 2 colons à bord');
+    expect(plain(LANDFALL_COPY.en.settlers(1))).toBe('At least 1k settlers aboard');
+    expect(plain(LANDFALL_COPY.fr.settlers(2))).toBe('Au moins 2k colons à bord');
     expect(plain(LANDFALL_COPY.fr.progress(0, 3))).toBe('0 condition remplie sur 3');
     expect(plain(LANDFALL_COPY.fr.progress(2, 3))).toBe('2 conditions remplies sur 3');
     expect(plain(LANDFALL_COPY.en.settled(1))).toBe(
-      '1 resident on the ground. The first landing is complete.',
+      '1k residents on the ground. The first landing is complete.',
     );
   });
 
   it('explains settler counts, including missing ones', () => {
     const short = assessOpen({ aboard: 12 }).settlers;
-    expect(describeSettlers(short, true, 'en')).toBe('12 aboard, 8 more needed');
-    expect(describeSettlers(short, true, 'fr')).toBe('12 à bord, il en manque 8');
+    expect(describeSettlers(short, true, 'en')).toBe('12k aboard, 8k more needed');
+    expect(describeSettlers(short, true, 'fr')).toBe('12k à bord, il en manque 8k');
     const unread = assessOpen({ aboard: Number.NaN }).settlers;
     expect(describeSettlers(unread, true, 'en')).toBe('Count unavailable');
     expect(describeSettlers(unread, false, 'fr')).toContain('sans transport civil');

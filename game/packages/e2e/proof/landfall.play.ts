@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -198,7 +200,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     helm = page.getByRole('complementary', { name: /Invitation/i });
     hold = helm.getByRole('region', { name: 'Cargo hold' });
   }
-  await expect(settlers).toContainText('211/800');
+  await expect(settlers).toContainText('211k/800k');
   await expect(hold).toContainText('Hold empty');
   await move('water', 'Load');
   await move('food 3', 'Load');
@@ -257,7 +259,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   await review.click();
   await button('Confirm landing', settlers).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Colony founded · ' + destination);
-  await expect(settlers).toContainText('0/800');
+  await expect(settlers).toContainText('0/800k');
   await expect(settlers).toContainText('Activate a spaceport');
   await shot('06-landed');
   if (watcher) {
@@ -266,7 +268,7 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await watcher.close();
   }
   await plot('Ormir', '07-return');
-  await expect(settlers).toContainText('0/800');
+  await expect(settlers).toContainText('0/800k');
   if (!narrow) await shot('08-back');
   await button('Log out').click();
   await login();

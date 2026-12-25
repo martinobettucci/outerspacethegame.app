@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -9,6 +10,7 @@ import {useReducedMotion} from '../access/useReducedMotion';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 import { useState, useRef, useMemo, useEffect, type ReactNode } from 'react';
 import { conditionAt, EMERGENCY_HOURS, type StructureCondition } from '@atg/shared';
+import { formatPeople } from '../i18n/displayUnits';
 import { panelHealth } from '../scenes/three/panelHealth';
 import { durationPair, remainingPair } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
@@ -104,7 +106,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
           </button>
           <div className="condition-signal">
             <span>{legends.crewAssigned}</span>
-            <strong>{building.workforce}</strong>
+            <strong>{formatPeople(lang, building.workforce)}</strong>
           </div>
           {!restoring && (
             <>

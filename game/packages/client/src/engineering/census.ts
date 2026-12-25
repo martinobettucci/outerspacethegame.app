@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 // census.ts
 // Pure canvas painter: every frame depends only on its arguments.
 // `t` is in seconds. Strata are ordered youngest to oldest.
+
+import { peopleUnit } from '@atg/shared';
 
 type Triple = readonly [number, number, number];
 type Stop = readonly [offset: number, colour: string];
@@ -118,9 +121,10 @@ function saturate(v: number): number {
 /**
  * Whole numbers stay whole; fractions get three decimals. Truncating rather
  * than rounding keeps 0.9996 from reading as 1.000 while the alarm is lit.
+ * Every figure here counts inhabitants and carries their unit.
  */
 function figure(value: number): string {
-  if (value > 0 && value < 0.001) return '<.001';
+  if (value > 0 && value < 0.001) return peopleUnit('<.001');
   const [scaled, suffix]: readonly [number, string] =
     value >= 1e12
       ? [value / 1e12, 'T']
@@ -131,9 +135,9 @@ function figure(value: number): string {
           : value >= 1e5 && !Number.isInteger(value)
             ? [value / 1e3, 'K']
             : [value, ''];
-  if (Number.isInteger(scaled)) return `${scaled}${suffix}`;
+  if (Number.isInteger(scaled)) return peopleUnit(`${scaled}${suffix}`);
   const thousandths = Math.floor(scaled * 1000 + 1e-7);
-  return `${(thousandths / 1000).toFixed(3)}${suffix}`;
+  return peopleUnit(`${(thousandths / 1000).toFixed(3)}${suffix}`);
 }
 
 // ---------------------------------------------------------------- primitives
@@ -297,7 +301,7 @@ function drawBay(
   drawDrums(ctx, figure(total), { x: b.x + 5, y: b.y + b.h * 0.16, w: b.w - 10, h: b.h * 0.29 }, tint);
 
   const nameSize = 8.5 * s;
-  const figureW = b.w - 22 * s - 5 * ADVANCE * nameSize;
+  const figureW = b.w - 20 * s - 5 * ADVANCE * nameSize;
 
   for (const [i, name] of STRATA) {
     const value = values[i];

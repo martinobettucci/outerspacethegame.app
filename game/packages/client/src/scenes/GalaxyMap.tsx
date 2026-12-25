@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.9/14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -3012,15 +3013,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)' }}>
                     {t.galaxy.intelDeaths} :{' '}
-                    {Math.round(intel.data.demographicHistory?.deaths.children ?? 0)}/
-                    {Math.round(intel.data.demographicHistory?.deaths.actives ?? 0)}/
-                    {Math.round(intel.data.demographicHistory?.deaths.seniors ?? 0)}
+                    {formatPeople(lang, intel.data.demographicHistory?.deaths.children ?? 0)}/
+                    {formatPeople(lang, intel.data.demographicHistory?.deaths.actives ?? 0)}/
+                    {formatPeople(lang, intel.data.demographicHistory?.deaths.seniors ?? 0)}
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)' }}>
                     {t.galaxy.intelExodus} :{' '}
-                    {Math.round(intel.data.demographicHistory?.exodus.children ?? 0)}/
-                    {Math.round(intel.data.demographicHistory?.exodus.actives ?? 0)}/
-                    {Math.round(intel.data.demographicHistory?.exodus.seniors ?? 0)}
+                    {formatPeople(lang, intel.data.demographicHistory?.exodus.children ?? 0)}/
+                    {formatPeople(lang, intel.data.demographicHistory?.exodus.actives ?? 0)}/
+                    {formatPeople(lang, intel.data.demographicHistory?.exodus.seniors ?? 0)}
                   </span>
                 </div>
               ) : (

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -7,6 +8,7 @@ import { ConsentKey } from '../engineering/Gauges';
 import { Instrument } from '../engineering/OrbitalInstruments';
 import { AlertTriangle } from 'lucide-react';
 import type { Pyramid } from '@atg/shared';
+import { formatPeople } from '../i18n/displayUnits';
 import { useDialogFocus } from './useDialogFocus';
 
 export function LastDeparture({
@@ -24,7 +26,8 @@ export function LastDeparture({
   cancel: () => void;
   confirm: () => void;
 }) {
-  const legends = colonyLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = colonyLabels[lang];
   const ref = useDialogFocus(() => {
     if (!busy) cancel();
   });
@@ -49,7 +52,7 @@ export function LastDeparture({
         <Instrument kind="evacuation" crew={crew} />
         <div className="project-terms" id="last-departure">
           <b>
-            {crew.children} {legends.children} {crew.actives} {legends.workingAdults} {crew.seniors} seniors
+            {formatPeople(lang, crew.children)} {legends.children} {formatPeople(lang, crew.actives)} {legends.workingAdults} {formatPeople(lang, crew.seniors)} seniors
           </b>
           <span>
             {legends.everyoneWillBoardWithNo}

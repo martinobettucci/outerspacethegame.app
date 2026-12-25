@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.81 | docs/MANUAL_PLAN.md §6 */
@@ -278,8 +280,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   // 6. An excessive shift is explained in place, then corrected.
   await inspect(2);
   await hand.type(crew, '999');
-  await expect(station.getByRole('alert')).toHaveText(/Choose up to \d+ whole workers\./);
-  await expect(crew).toHaveAccessibleDescription(/Choose up to \d+ whole workers\./);
+  await expect(station.getByRole('alert')).toHaveText(/Choose up to (0|\d[\d,]*k) whole workers\./);
+  await expect(crew).toHaveAccessibleDescription(/Choose up to (0|\d[\d,]*k) whole workers\./);
   await expect(apply).toBeDisabled();
   // Field, reason and key read together, on the small window too (O1.50).
   await expect(apply).toBeInViewport({ ratio: 1 });

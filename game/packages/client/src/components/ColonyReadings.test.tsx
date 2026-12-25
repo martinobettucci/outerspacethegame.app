@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 import type { ReactNode } from 'react';
@@ -66,14 +67,14 @@ describe('planet ledger', () => {
   });
 
   it('counts whole residents, as the rest of the bridge does', () => {
-    expect(ledger('en')).toContain('>344</strong>');
+    expect(ledger('en')).toContain('>344k</strong>');
     expect(ledger('en')).not.toContain('343.7');
-    expect(ledger('fr')).toContain('>344</strong>');
-    expect(ledger('fr', { popCap: 1200.4 })).toContain('1 200 ');
+    expect(ledger('fr')).toContain('>344k</strong>');
+    expect(ledger('fr', { popCap: 1200.4 })).toContain('1 200k ');
   });
 
   it('keeps the decimals of a rate', () => {
-    expect(ledger('en')).toContain('1.3 /day');
+    expect(ledger('en')).toContain('1.3k /day');
   });
 
   it('dates a reserve in UTC and says so', () => {
@@ -194,8 +195,8 @@ describe('residents left on the ground', () => {
     const site = { id: 't', status: 'active' } as unknown as PlanetBuilding;
     const text = (lang: Lang) =>
       show(<Atmosphere world={planet} site={site} scale={1} refresh={async () => undefined} locate={() => undefined} />, lang);
-    expect(text('en')).toMatch(/>3,400 → \d+,\d{3}</);
-    expect(text('fr')).toMatch(/>3 400 → \d+ \d{3}</);
+    expect(text('en')).toMatch(/>3,400k → \d+,\d{3}k</);
+    expect(text('fr')).toMatch(/>3 400k → \d+ \d{3}k</);
   });
 
   it('counts the losses of an observed world in whole people', () => {
@@ -207,8 +208,8 @@ describe('residents left on the ground', () => {
       },
     };
     const text = (lang: Lang) => show(<Observation report={report as never} />, lang).replace(/<[^>]+>/g, '');
-    expect(text('en')).toMatch(/ · 1 children · 1,204 active · 0 seniors/);
-    expect(text('fr')).toMatch(/ · 1 \S+ · 1 204 /);
+    expect(text('en')).toMatch(/ · 1k children · 1,204k active · 0 seniors/);
+    expect(text('fr')).toMatch(/ · 1k \S+ · 1 204k /);
   });
 });
 

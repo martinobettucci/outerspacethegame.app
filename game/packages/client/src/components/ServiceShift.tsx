@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.51, 14.81 | docs/MANUAL_PLAN.md §§4–6 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -6,7 +7,8 @@
 import { useId } from 'react';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
-import { EFFICIENCY_MU } from '@atg/shared';
+import { EFFICIENCY_MU, PEOPLE_UNIT } from '@atg/shared';
+import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
 import { UsersRound } from 'lucide-react';
 import { Analog } from './Hardware';
 import { useRefusedKey } from './refusal';
@@ -52,41 +54,45 @@ export function ServiceShift({
         <UsersRound size={15} aria-hidden />
         <span>{warning ? legends.shortShift : legends.serviceShift}</span>
         <b>
-          {current} {legends.crew}
+          {formatPeople(lang, current)} {legends.crew}
         </b>
       </summary>
       <div>
         <p className="service-employment">
           <span>{legends.adultsPlanet}</span>
-          <strong>{adults}</strong>
+          <strong>{formatPeople(lang, adults)}</strong>
           <span>{legends.otherShifts}</span>
-          <strong>{elsewhere}</strong>
+          <strong>{formatPeople(lang, elsewhere)}</strong>
           <span>{balance < 0 ? legends.overbooked : legends.freeAfterChange}</span>
-          <strong data-low={balance < 0}>{Math.abs(balance)}</strong>
+          <strong data-low={balance < 0}>{formatPeople(lang, Math.abs(balance))}</strong>
         </p>
         <label className="ls-field">
           <span>{legends.workforce}</span>
-          <input
-            className="ls-input"
-            type="number"
-            step={1}
-            min={0}
-            max={limit}
-            value={value}
-            aria-invalid={!possible}
-            aria-describedby={!possible ? noticeId : undefined}
-            onChange={(e) => edit(Math.max(0, Number(e.target.value)))}
-          />
+          <span className="people-field">
+            <input
+              aria-label={peopleFieldName(lang, legends.workforce)}
+              className="ls-input"
+              type="number"
+              step={1}
+              min={0}
+              max={limit}
+              value={value}
+              aria-invalid={!possible}
+              aria-describedby={!possible ? noticeId : undefined}
+              onChange={(e) => edit(Math.max(0, Number(e.target.value)))}
+            />
+            <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
+          </span>
         </label>
         <Analog
           kind="horizontal"
-          name={lang === 'fr' ? 'Personnel de service' : 'Service workers'}
+          name={peopleFieldName(lang, lang === 'fr' ? 'Personnel de service' : 'Service workers')}
           max={Math.max(1, limit)}
           disabled={limit === 0}
           value={Math.min(limit, value)}
           step={1}
           onValue={edit}
-          formatted={value + (lang === 'fr' ? ' personnes' : ' workers')}
+          formatted={formatPeople(lang, value) + (lang === 'fr' ? ' personnes' : ' workers')}
         />
         <div className="ls-help-row">
           <small>
@@ -96,7 +102,7 @@ export function ServiceShift({
         </div>
         {!possible && (
           <small role="alert" id={noticeId} className="shift-limit">
-            {legends.chooseAWholeNumberUp} {limit}.
+            {legends.chooseAWholeNumberUp} {formatPeople(lang, limit)}.
           </small>
         )}
         <footer>
@@ -106,7 +112,7 @@ export function ServiceShift({
             onClick={() => edit(Math.min(fit, limit))}
             disabled={!limit}
           >
-            {limit >= fit ? `${legends.target} ` + fit : `${legends.fit} ` + limit + ' / ' + fit}
+            {limit >= fit ? `${legends.target} ` + formatPeople(lang, fit) : `${legends.fit} ` + formatPeople(lang, limit) + ' / ' + formatPeople(lang, fit)}
           </button>
           <button
             ref={applyKey}

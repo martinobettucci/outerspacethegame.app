@@ -1,17 +1,19 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { peopleUnit } from '../people.js';
 import { pair, decimal, label, moment, equipmentLevel, ofResource, type Argument, type Description } from './facts.js';
 
 export const details = {
   notEnoughSeats: (seats: Argument, capacity: Argument) =>
     pair(
-      `Too many settlers for the available seats (${seats}/${capacity}). Take fewer aboard.`,
-      `Trop de colons pour les places disponibles (${decimal(seats)}/${decimal(capacity)}). Réduisez le nombre de passagers.`,
+      `Too many settlers for the available seats (${peopleUnit(String(seats))}/${peopleUnit(String(capacity))}). Take fewer aboard.`,
+      `Trop de colons pour les places disponibles (${peopleUnit(decimal(seats))}/${peopleUnit(decimal(capacity))}). Réduisez le nombre de passagers.`,
     ),
   colonyManifestShort: (minimum: Argument, aboard: Argument) =>
     pair(
-      `A colony needs at least ${minimum} settlers. You have ${aboard} aboard.`,
-      `Une colonie exige au moins ${decimal(minimum)} colons. Vous en transportez ${decimal(aboard)}.`,
+      `A colony needs at least ${peopleUnit(String(minimum))} settlers. You have ${peopleUnit(String(aboard))} aboard.`,
+      `Une colonie exige au moins ${peopleUnit(decimal(minimum))} colons. Vous en transportez ${peopleUnit(decimal(aboard))}.`,
     ),
   combatCrewMissing: (shipName: Argument) =>
     pair(
@@ -167,8 +169,8 @@ export const details = {
     ),
   crewAvailable: (available: Argument) =>
     pair(
-      `Only ${available} adults are available for this shift.`,
-      `Seuls ${decimal(available)} adultes sont disponibles pour cette équipe.`,
+      `Only ${peopleUnit(String(available))} adults are available for this shift.`,
+      `Seuls ${peopleUnit(decimal(available))} adultes sont disponibles pour cette équipe.`,
     ),
   technologyCap: (technology: Argument, maximum: Argument) =>
     pair(

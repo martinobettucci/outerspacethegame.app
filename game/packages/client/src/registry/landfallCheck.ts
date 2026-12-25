@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
@@ -8,6 +9,8 @@
  *  - a reading that is missing or impossible is `null`, never a silent zero;
  *  - rounding never flatters: reserves round down, shortfalls round up.
  */
+
+import { people, peoplePlural } from '@atg/shared';
 
 export type LandfallLang = 'en' | 'fr';
 export type LandfallClimate = 'temperate' | 'hot' | 'cold' | 'poison';
@@ -266,10 +269,15 @@ export function formatKg(kg: number | null, lang: LandfallLang): string {
   return measured(kg, lang, 'kg', 'kg');
 }
 
+/** Inhabitants are written in thousands; days and kilograms keep `counted`. */
+function heads(value: number, lang: LandfallLang, one: string, many: string): string {
+  return `${people(value, lang, 1)}${NBSP}${peoplePlural(value, lang, 1) ? many : one}`;
+}
+
 function formatSettlers(count: number, lang: LandfallLang): string {
   return lang === 'fr'
-    ? counted(count, lang, 'colon', 'colons')
-    : counted(count, lang, 'settler', 'settlers');
+    ? heads(count, lang, 'colon', 'colons')
+    : heads(count, lang, 'settler', 'settlers');
 }
 
 /* ---------- Copy ---------- */
@@ -324,7 +332,7 @@ export const LANDFALL_COPY: Readonly<Record<LandfallLang, LandfallCopy>> = {
     settlers: (minimum) =>
       minimum === null ? 'Minimum settlers aboard' : `At least ${formatSettlers(minimum, 'en')} aboard`,
     settled: (residents) =>
-      `${counted(residents, 'en', 'resident', 'residents')} on the ground. The first landing is complete.`,
+      `${heads(residents, 'en', 'resident', 'residents')} on the ground. The first landing is complete.`,
   },
   fr: {
     title: 'Premier débarquement',
@@ -358,7 +366,7 @@ export const LANDFALL_COPY: Readonly<Record<LandfallLang, LandfallCopy>> = {
     settlers: (minimum) =>
       minimum === null ? 'Minimum de colons à bord' : `Au moins ${formatSettlers(minimum, 'fr')} à bord`,
     settled: (residents) =>
-      `${counted(residents, 'fr', 'habitant', 'habitants')} au sol. Le premier débarquement est terminé.`,
+      `${heads(residents, 'fr', 'habitant', 'habitants')} au sol. Le premier débarquement est terminé.`,
   },
 };
 
@@ -375,7 +383,7 @@ export function describeNextStep(step: NextStep, lang: LandfallLang): string {
         ? `Posez un transport civil avec au moins ${formatSettlers(step.minimum, lang)} à bord.`
         : `Land a Civil transport with at least ${formatSettlers(step.minimum, lang)} aboard.`;
     case 'board-settlers': {
-      const missing = NUMBERS[lang].format(step.missing);
+      const missing = people(step.missing, lang, 1);
       return fr
         ? `Portez le transport civil posé à ${formatSettlers(step.minimum, lang)}${NBSP}: il en manque ${missing}.`
         : `Bring the landed Civil transport up to ${formatSettlers(step.minimum, lang)}: ${missing} more needed.`;
@@ -419,12 +427,12 @@ export function describeSettlers(
   }
   if (check.aboard === null) return fr ? 'Décompte indisponible' : 'Count unavailable';
 
-  const aboard = `${NUMBERS[lang].format(check.aboard)} ${fr ? 'à bord' : 'aboard'}`;
+  const aboard = `${people(check.aboard, lang, 1)} ${fr ? 'à bord' : 'aboard'}`;
   if (check.missing === null) {
     return `${aboard}, ${fr ? 'minimum indisponible' : 'minimum unavailable'}`;
   }
   if (check.missing === 0) return aboard;
-  const missing = NUMBERS[lang].format(check.missing);
+  const missing = people(check.missing, lang, 1);
   return fr ? `${aboard}, il en manque ${missing}` : `${aboard}, ${missing} more needed`;
 }
 

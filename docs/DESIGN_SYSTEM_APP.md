@@ -99,7 +99,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **HUD frame** — persistent top bar (player, cells balance, alerts) + left
   rail nav (galaxy · planets · fleet · market · comms · factions). Compact,
   keyboard-navigable, collapsible.
-- **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
+- **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. The number carries the thousands unit of §14.98. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
 - **Game card (hand)** — bottom-docked fan of construction/NPC cards: object
   art, cost chips (resource icons + qty), politics-lock badge, disabled state
   with reason ("no free tile", "mask denies"). The resting deck exposes a
@@ -1852,3 +1852,24 @@ The chart moves so that ship, course and target stay whole in the part of the gl
 Galaxy. A selected ship shows one solid blue circle at its real range, with a turning beam and a fading wake behind it. The boundary lights up where the beam passes. Range marks stand every 5 pc up to 100 pc and every 25 pc beyond. Line widths are in screen pixels, so 20 pc on a phone reads like 460 pc on a desktop. Dashed circles stay reserved for fuel and supplies.
 
 Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.
+
+## 14.98 — Population reads in thousands (O1.71)
+
+One person of the simulation reads as one thousand inhabitants (GAME_BOOK §10).
+The unit is display only: stored values, rules, costs, rates and request bodies
+keep the plain number.
+
+- `packages/shared/src/people.ts` is the only writer of the unit:
+  `people(count, lang, digits)` for a count, `peopleUnit(figure)` for figures
+  already formatted (canvas instruments, refusal sentences). No screen types it.
+- The unit follows the number as that screen writes it: `12,300k`,
+  `12 300k` in French. Never `12.3M`. Zero is `0`, an unreadable count a dash.
+- A field keeps the plain number and shows the unit beside it
+  (`.people-field`, `.people-unit`, hidden from assistive technology). Its
+  accessible name ends with "(thousands)" / "(milliers)" (`peopleFieldName`).
+- A count in thousands is plural; only zero is singular in French
+  (`peoplePlural`).
+- A rate per counted unit reads "per 1k inhabitants"; a rate per thousand
+  counted units reads "per 1,000k inhabitants".
+- Named characters, crew seats, governors, players, goods, money and energy
+  carry no population unit.

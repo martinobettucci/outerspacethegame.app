@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -123,7 +124,7 @@ export function WinterSurface({
                 {b.key.replaceAll('_', ' ')} · L{b.level}
               </b>
               <p>
-                {t('Assigned staff', 'Personnel affecté')} · {b.workforce}
+                {t('Assigned staff', 'Personnel affecté')} · {formatPeople(lang, b.workforce)}
               </p>
               <span>
                 {b.condition?.repairOre

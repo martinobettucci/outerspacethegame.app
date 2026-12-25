@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
@@ -14,6 +15,7 @@ import { shiftScope, type Census } from './shiftScope';
  */
 import { useId } from 'react';
 import { efficiency, EFFICIENCY_MU } from '@atg/shared';
+import { formatPeople } from '../i18n/displayUnits';
 import { useText } from '../i18n/language';
 import '../styles/planet-panels.css';
 
@@ -177,7 +179,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
                 <title>
                   {m.name} ·{' '}
                   {legends.workerShift(
-                    m.workers.toLocaleString(localeFor(lang)),
+                    formatPeople(lang, m.workers),
                     Math.round(m.u * 100),
                     Math.round(m.e * 100),
                   )}

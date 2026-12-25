@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
@@ -153,7 +154,7 @@ function DepositsBody() {
 }
 
 function PopulationBody() {
-  const { c, count, days, perDay, pct } = useBook();
+  const { c, lang, count, days, perDay, pct } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -189,7 +190,7 @@ function PopulationBody() {
             label={c.population.exactClinic}
             value={f.clinicReductionByLevel.slice(1).map(pct).join(' / ')}
           />
-          <Fact label={c.population.exactStarter} value={count(f.starterPop)} />
+          <Fact label={c.population.exactStarter} value={formatPeople(lang, f.starterPop)} />
         </ul>
       </ExactRule>
     </>
@@ -257,12 +258,12 @@ function OrbitalManual({ yard }: { yard: boolean }) {
               />
               <Fact label={extra.cores} value={count(h.price.cores)} />
               <Fact label={extra.time} value={count(h.buildingDays)} />
-              <Fact label={extra.travelers} value={formatPeople(lang, h.population) + ' / ' + count(h.leaveAtHome)} />
+              <Fact label={extra.travelers} value={formatPeople(lang, h.population) + ' / ' + formatPeople(lang, h.leaveAtHome)} />
               <Fact label={extra.supplies} value={[h.food, h.water, h.cells].map(count).join(' / ')} />
               <Fact label={extra.placement} value={h.clearancePc + '–' + h.placementPc} />
             </>
           )}
-          <Fact label={extra.capacity} value={count(limit)} />
+          <Fact label={extra.capacity} value={formatPeople(lang, limit)} />
           <Fact label={extra.drive} value={h.minTripPc + '–' + h.maxTripPc} />
           <Fact label={extra.clearance} value={count(h.clearancePc)} />
           <Fact label={extra.speed} value={String(h.pcPerDay)} />
@@ -515,9 +516,9 @@ function FlightBody() {
           <Fact label={copy.scoopCost} value={count(f.scoopCost)} />
           <Fact label={copy.tankerDistance} value={count(f.tankerDistance)} />
           <Fact label={copy.flow} value={count(f.flow)} />
-          <Fact label={copy.settlers} value={count(f.minSettlers)} />
+          <Fact label={copy.settlers} value={formatPeople(lang, f.minSettlers)} />
           <Fact label={copy.risk} value={pct(f.crossingRisk)} />
-          <Fact label={copy.cautious} value={count(f.prudentParty)} />
+          <Fact label={copy.cautious} value={formatPeople(lang, f.prudentParty)} />
           <Fact label={copy.duration} value={count(f.settleHours)} />
           <Fact label={copy.protection} value={days(f.grace)} />
         </ul>
@@ -605,7 +606,7 @@ function GearBody() {
 }
 
 function CrusaderBody() {
-  const { c, count, pct } = useBook();
+  const { c, lang, count, pct } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -621,10 +622,10 @@ function CrusaderBody() {
       <ExactRule>
         <p>{c.crusader.exactIntro}</p>
         <ul className="ls-codex-facts">
-          <Fact label={c.crusader.exactPop} value={count(f.crusaderPopCap)} />
+          <Fact label={c.crusader.exactPop} value={formatPeople(lang, f.crusaderPopCap)} />
           <Fact label={c.crusader.exactStock} value={`${count(f.crusaderStockCapT)} T`} />
           <Fact label={c.crusader.exactMigration} value={pct(f.crusaderMigrationFraction)} />
-          <Fact label={c.crusader.exactJobs} value={count(f.crusaderFixedJobs)} />
+          <Fact label={c.crusader.exactJobs} value={formatPeople(lang, f.crusaderFixedJobs)} />
           <Fact
             label={c.crusader.exactDocks}
             value={`${f.crusaderDocksPerSize.s} / ${f.crusaderDocksPerSize.m} / ${f.crusaderDocksPerSize.l}`}

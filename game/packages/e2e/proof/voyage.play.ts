@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -137,7 +139,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(notice).toContainText('Loaded · Food');
   await button('Load colonizer', settlers).click();
   await expect(settlers).toContainText('Colonizer aboard');
-  await expect(settlers).toContainText('Board · 211');
+  await expect(settlers).toContainText('Board · 211k');
   await button(/^Open hull/, ship).click();
   const hull = page.getByRole('dialog', { name: /Open hull/ });
   const supplies = hull.getByRole('region', { name: 'Supplies ashore' });
@@ -155,19 +157,19 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await passengerFader.click();
   await key('Home');
   for (let i = 0; i < 20; i++) await key('ArrowRight');
-  await expect(settlers).toContainText('Board · 20');
+  await expect(settlers).toContainText('Board · 20k');
   await shot('09-adjust');
-  await button('Plan 211', settlers).click();
-  await expect(settlers).toContainText('Board · 211');
+  await button('Plan 211k', settlers).click();
+  await expect(settlers).toContainText('Board · 211k');
   await shot('10-manifest');
   await button('Embark', settlers).click();
-  await expect(settlers).toContainText('211/800');
+  await expect(settlers).toContainText('211k/800k');
   await button('All aboard', settlers).click();
   await button('Disembark', settlers).click();
-  await expect(settlers).toContainText('0/800');
-  await button('Plan 211', settlers).click();
+  await expect(settlers).toContainText('0/800k');
+  await button('Plan 211k', settlers).click();
   await button('Embark', settlers).click();
-  await expect(settlers).toContainText('211/800');
+  await expect(settlers).toContainText('211k/800k');
   await shot('11-passengers');
   await button('Send ship', ship).click();
   const review = page.getByRole('dialog', { name: 'Review course' });

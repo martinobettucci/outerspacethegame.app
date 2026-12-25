@@ -1,10 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @verifies docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { expect, test, type Page, type Locator } from '@playwright/test';
+import { people } from '@atg/shared';
 
 test.use({ viewport: { width: 1280, height: 800 } });
+/** A head count as the screen writes it, and back to the simulation's number. */
+const heads = (count: number) => people(count, 'en');
+const count = (text: string) => Number(text.replace(/[k,]/g, ''));
 test('Protect residual residents or review and commit the last sailing from Draxath', async ({
   page,
 }, info) => {
@@ -55,7 +61,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   let lastCount = 0;
   async function plan() {
     await command();
-    await expect(cabin).toContainText('0/800');
+    await expect(cabin).toContainText('0/800k');
     await expect(slider).toBeEnabled();
     await slider.click();
     await key('End');
@@ -64,7 +70,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
     expect(capacity).toBeLessThanOrEqual(800);
     if (!lastCount) lastCount = capacity;
     await expect(slider).toHaveValue(String(lastCount));
-    await expect(cabin).toContainText(/\d+ stay home/);
+    await expect(cabin).toContainText(/(\b0|\d[\d,]*k) stay home/);
   }
   await page.goto('/');
   await enter('E-mail', 'atlas-30476766@atg.local');
@@ -77,7 +83,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await wait(1350);
   await shot('01-origin');
   await plan();
-  const remaining = Number((await cabin.innerText()).match(/(\d+) stay home/)![1]);
+  const remaining = count((await cabin.innerText()).match(/(\b0|\d[\d,]*k) stay home/)![1]!);
   if (remaining > 0) {
     // At most two whole residents can remain after flooring three classes.
     expect(remaining).toBeLessThanOrEqual(2);
@@ -85,15 +91,15 @@ test('Protect residual residents or review and commit the last sailing from Drax
     await expect(leave).toHaveCount(0);
     await expect(button('Embark', cabin)).toBeEnabled();
     await key('ArrowLeft');
-    await expect(cabin).toContainText(remaining + 1 + ' stay home');
+    await expect(cabin).toContainText(heads(remaining + 1) + ' stay home');
     await key('End');
-    await expect(cabin).toContainText(remaining + ' stay home');
+    await expect(cabin).toContainText(heads(remaining) + ' stay home');
     await expect(leave).toHaveCount(0);
     await shot('02-protected');
     await reconnect();
     await expect(home).toBeVisible();
     await plan();
-    await expect(cabin).toContainText(remaining + ' stay home');
+    await expect(cabin).toContainText(heads(remaining) + ' stay home');
     await expect(leave).toHaveCount(0);
     await expect(ledger).toHaveCount(0);
     await shot('03-kept');
@@ -102,7 +108,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   }
   await expect(leave).toBeEnabled();
   await key('ArrowLeft');
-  await expect(cabin).toContainText('1 stay home');
+  await expect(cabin).toContainText('1k stay home');
   await expect(button('Embark', cabin)).toBeEnabled();
   await expect(leave).toHaveCount(0);
   await key('End');
@@ -110,11 +116,11 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await shot('02-last-seat');
   await leave.click();
   await expect(ledger).toContainText('Leave Draxath unclaimed?');
-  const receipt = /(\d+) children · (\d+) working adults · (\d+) seniors/;
+  const receipt = /(\b0|\d[\d,]*k) children · (\b0|\d[\d,]*k) working adults · (\b0|\d[\d,]*k) seniors/;
   await expect(ledger).toContainText(receipt);
-  const [children, adults, seniors] = (await ledger.innerText()).match(receipt)!.slice(1).map(Number);
+  const [children, adults, seniors] = (await ledger.innerText()).match(receipt)!.slice(1).map(count);
   expect(children + adults + seniors).toBe(lastCount);
-  const manifest = 'C ' + children + ', A ' + adults + ', S ' + seniors;
+  const manifest = 'C ' + heads(children) + ', A ' + heads(adults) + ', S ' + heads(seniors);
   console.info('Passenger manifest', lastCount, manifest);
   await expect(button('Keep the colony', ledger)).toBeFocused();
   await wait(670);
@@ -132,14 +138,14 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await key('Enter');
   await expect(ledger).toHaveCount(0);
   await expect(home).toHaveCount(0);
-  await expect(cabin).toContainText(lastCount + '/800');
+  await expect(cabin).toContainText(heads(lastCount) + '/800k');
   await expect(cabin.getByRole('group', { name: manifest })).toBeVisible();
   await expect(slider).toHaveCount(0);
   await shot('04-exodus');
   await reconnect();
   await expect(home).toHaveCount(0);
   await command();
-  await expect(cabin).toContainText(lastCount + '/800');
+  await expect(cabin).toContainText(heads(lastCount) + '/800k');
   await expect(slider).toHaveCount(0);
   await expect(cabin.getByRole('group', { name: manifest })).toBeVisible();
   await shot('05-aboard');

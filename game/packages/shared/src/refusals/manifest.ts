@@ -1,12 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+import { peopleUnit } from '../people.js';
 import { label, decimal, ofResource, pair, type Argument } from './facts.js';
 
 export const manifest = {
   settlers: (minimum: number) =>
     pair(
-      'At least ' + minimum + ' survivors must disembark together.',
-      'Au moins ' + decimal(minimum) + ' survivants doivent débarquer ensemble.',
+      'At least ' + peopleUnit(String(minimum)) + ' survivors must disembark together.',
+      'Au moins ' + peopleUnit(decimal(minimum)) + ' survivants doivent débarquer ensemble.',
     ),
   air: (mass: number) =>
     pair(

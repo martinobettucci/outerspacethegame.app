@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
 import { fleetLabels } from '../i18n/fleetLabels';
 import {lazy as loadTemplate,Suspense} from 'react'
 import {call} from '../api'
@@ -26,6 +28,7 @@ import {
   COLONIZER_ITEM_KEY,
   COLONY_ESTABLISH_HOURS,
   COLONY_MIN_SETTLERS,
+  PEOPLE_UNIT,
   containersUsedTotal,
   hullCarriesColonizer,
   minimumEmbarkation,
@@ -66,7 +69,8 @@ export function settlementReadout(body: GalaxyBody,lang:'en'|'fr'='en') {
 }
 
 export function PassageRisk({ count, risk }: { count: number; risk: number }) {
-  const legends = fleetLabels[usePanelLanguage()];
+  const language = usePanelLanguage();
+  const legends = fleetLabels[language];
   const margin = arrivalMargin(count, risk);
   return (
     <div className="voyage-risk" aria-label={legends.passengerSurvival} role="group">
@@ -77,16 +81,16 @@ export function PassageRisk({ count, risk }: { count: number; risk: number }) {
       <span>{legends.pilotMitigation}</span>
       <strong>{Number(((margin.risk - SETTLER_TRIP_RISK_BASE) * 100).toFixed(2))} pts</strong>
       <span>{legends.conservativeLoad}</span>
-      <strong>{margin.target}</strong>
+      <strong>{formatPeople(language, margin.target)}</strong>
       <span>{legends.requiredAtArrival}</span>
-      <strong>{COLONY_MIN_SETTLERS}</strong>
+      <strong>{formatPeople(language, COLONY_MIN_SETTLERS)}</strong>
       {!!count && (
         <>
           <span>{legends.afterNextCrossing}</span>
-          <strong data-low={!margin.safe}>{margin.low} {legends.orMore}</strong>
+          <strong data-low={!margin.safe}>{formatPeople(language, margin.low)} {legends.orMore}</strong>
           {!margin.safe && (
             <small>
-              {legends.allowFor} {margin.pilotTarget} {legends.travellersWithThisCrewThe}
+              {legends.allowFor} {formatPeople(language, margin.pilotTarget)} {legends.travellersWithThisCrewThe}
             </small>
           )}
         </>
@@ -112,7 +116,8 @@ export function SettlementPanel({
   refresh: () => Promise<void>;
   feedback: (message: ChartNotice) => void;
 }) {
-  const legends = fleetLabels[usePanelLanguage(lang)];
+  const language = usePanelLanguage(lang);
+  const legends = fleetLabels[language];
   const t = textFor(lang);
   const captions = {
     children: t.planet.statsChildren,
@@ -219,25 +224,25 @@ export function SettlementPanel({
   return (
     <section className="passenger-office" aria-label={t.galaxy.settlersLabel}>
       <strong>
-        <Users size={15} aria-hidden /> {t.galaxy.settlersLabel} — {ship.settlers}/{ship.settlersPax}
+        <Users size={15} aria-hidden /> {t.galaxy.settlersLabel} — {formatPeople(language, ship.settlers)}/{formatPeople(language, ship.settlersPax)}
       </strong>
       <div
         role="group"
         aria-label={
           t.galaxy.settlersManifest +
           ': C ' +
-          ship.settlerManifest.children +
+          formatPeople(language, ship.settlerManifest.children) +
           ', A ' +
-          ship.settlerManifest.actives +
+          formatPeople(language, ship.settlerManifest.actives) +
           ', S ' +
-          ship.settlerManifest.seniors
+          formatPeople(language, ship.settlerManifest.seniors)
         }
         className="passenger-list"
       >
         <span>{t.galaxy.settlersManifest}</span>
         {groups.map((key) => (
           <b key={key}>
-            {captions[key][0]} {ship.settlerManifest[key]}
+            {captions[key][0]} {formatPeople(language, ship.settlerManifest[key])}
           </b>
         ))}
       </div>
@@ -283,29 +288,32 @@ export function SettlementPanel({
                       {groups.map((k) => (
                         <label key={k}>
                           {captions[k]}
-                          <input
-                            aria-label={t.galaxy.settlersLabel + ' — ' + captions[k]}
-                            type="number"
-                            step={1}
-                            min={0}
-                            value={shown[k]}
-                            onChange={(e) => setDraft({ ...shown, [k]: e.target.value })}
-                          />
-                          <small>{Math.floor(available![k])} {legends.home}</small>
+                          <span className="people-field">
+                            <input
+                              aria-label={peopleFieldName(language, t.galaxy.settlersLabel + ' — ' + captions[k])}
+                              type="number"
+                              step={1}
+                              min={0}
+                              value={shown[k]}
+                              onChange={(e) => setDraft({ ...shown, [k]: e.target.value })}
+                            />
+                            <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
+                          </span>
+                          <small>{formatPeople(language, Math.floor(available![k]))} {legends.home}</small>
                         </label>
                       ))}
                     </div>
                     <div className="passenger-range">
-                      <span>{legends.board} {valid ? count : 0}</span>
-                      <b>{remaining === null ? freeSeatCount + ` ${legends.seats}` : remaining + ` ${legends.stayHome}`}</b>
+                      <span>{legends.board} {formatPeople(language, valid ? count : 0)}</span>
+                      <b>{remaining === null ? formatPeople(language, freeSeatCount) + ` ${legends.seats}` : formatPeople(language, remaining) + ` ${legends.stayHome}`}</b>
                     </div>
                     <Analog
                       kind="horizontal"
-                      name="People to embark"
+                      name={peopleFieldName(language, language === 'fr' ? 'Personnes à embarquer' : 'People to embark')}
                       min={0}
                       max={Math.max(1, max)}
                       value={valid ? Math.min(max, count) : 0}
-                      formatted={valid ? Math.min(max, count) + ' people' : '0 people'}
+                      formatted={formatPeople(language, valid ? Math.min(max, count) : 0) + (language === 'fr' ? ' personnes' : ' people')}
                       disabled={busy || !max || ship.mixedOrigin}
                       onValue={(n) => setDraft(suggested(n))}
                     />
@@ -316,7 +324,7 @@ export function SettlementPanel({
                         disabled={busy || !recommendation || ship.mixedOrigin}
                         onClick={() => setDraft(null)}
                       >
-                        {canFound ? `${legends.plan} ` + Math.min(margin, ship.settlers + max) : legends.fillSeats}
+                        {canFound ? `${legends.plan} ` + formatPeople(language, Math.min(margin, ship.settlers + max)) : legends.fillSeats}
                       </button>
                       <button
                         type="button"
@@ -439,7 +447,7 @@ export function SettlementPanel({
               <div className="passenger-range">
                 {legends.requiredAtArrival}{' '}
                 <strong>
-                  {ship.settlers} / {COLONY_MIN_SETTLERS}
+                  {formatPeople(language, ship.settlers)} / {formatPeople(language, COLONY_MIN_SETTLERS)}
                 </strong>
               </div>
               {confirm && (
@@ -463,7 +471,7 @@ export function SettlementPanel({
               </button>
               {!ready && (
                 <small>
-                  {legends.bringAFullCrewOne} {COLONY_MIN_SETTLERS} {legends.settlers}
+                  {legends.bringAFullCrewOne} {formatPeople(language, COLONY_MIN_SETTLERS)} {legends.settlers}
                 </small>
               )}
               {confirm && (

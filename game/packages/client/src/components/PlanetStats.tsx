@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -17,7 +18,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { ALL_RESOURCE_IDS, efficiency } from '@atg/shared';
+import { ALL_RESOURCE_IDS, efficiency, people } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -320,7 +321,7 @@ export function PlanetStats({
                 <div>
                   <dt>{t.planet.statsBirths}</dt>
                   <dd>
-                    {NUMBER.format(planet.demographics.birthsPerDay)}{' '}
+                    {people(planet.demographics.birthsPerDay, lang, 1)}{' '}
                     {t.planet.perDay}
                   </dd>
                 </div>

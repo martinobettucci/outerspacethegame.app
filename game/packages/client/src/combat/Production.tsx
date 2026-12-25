@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -88,7 +89,7 @@ export function ProductionGrid({ world, variant, district, selectLine, choose }:
     {district ? <>
       <div className="def-stats def-triple">
         <Readout label={copy.line} icon={Factory}>{format.level(district.level)}</Readout>
-        <Readout label={copy.staff} icon={Users}>{format.count(district.workforce,district.optimal)}</Readout>
+        <Readout label={copy.staff} icon={Users}>{format.staffing(district.workforce,district.optimal)}</Readout>
         <Readout label={copy.rate} icon={Gauge}>{format.pct(district.runPct/100)}</Readout>
       </div>
       {!district.jobs.length && <p className="def-hint">{copy.emptyQueue}</p>}

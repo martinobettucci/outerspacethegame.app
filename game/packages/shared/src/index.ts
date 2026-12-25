@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 export { decimal, refusals, refusalDetail, refusalText, readRefusal, type Refusals, type Notice, type RefusalDetail, type RefusalFact } from './refusals/index.js';
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -98,3 +99,4 @@ export * as magazine from './registry/magazine.js';
 export { type Language, resourceName, peopleNames, roleNames } from './vocabulary/terms.js';
 export { localeFor, term, titleTerm } from './vocabulary/catalogue.js';
 export * from './holdOutput.js';
+export * from './people.js';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.51, 14.81 | docs/MANUAL_PLAN.md §§4–6 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -19,7 +20,7 @@
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { BuildingCondition } from './BuildingCondition';
-import { tankLabel } from '../i18n/displayUnits';
+import { tankLabel, formatPeople, peopleFieldName } from '../i18n/displayUnits';
 import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
@@ -71,6 +72,7 @@ import {
   type HullCategory,
   type HullSize,
   type StorageReading,
+  PEOPLE_UNIT,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
@@ -1318,21 +1320,25 @@ export function BuildingPanel({
           )}
           <label className="ls-field production-workforce">
             <span>
-              {t.planet.workforce} <small>({workforceAssigned}/
-              {workforceAssignable} {legends.assignedPlanetWide}</small>
+              {t.planet.workforce} <small>({formatPeople(lang, workforceAssigned)}/
+              {formatPeople(lang, workforceAssignable)} {legends.assignedPlanetWide}</small>
             </span>
-            <input
-              className="ls-input"
-              type="number"
-              min={0}
-              max={crewLimit} aria-invalid={illegalShift} aria-describedby={illegalShift?noticeId:undefined}
-              value={workforce}
-              onChange={(event) =>
-                setWorkforce(Math.max(0, Number(event.target.value)))
-              }
-            />
+            <span className="people-field">
+              <input
+                aria-label={peopleFieldName(lang, `${t.planet.workforce} (${formatPeople(lang, workforceAssigned)}/${formatPeople(lang, workforceAssignable)} ${legends.assignedPlanetWide})`)}
+                className="ls-input"
+                type="number"
+                min={0}
+                max={crewLimit} aria-invalid={illegalShift} aria-describedby={illegalShift?noticeId:undefined}
+                value={workforce}
+                onChange={(event) =>
+                  setWorkforce(Math.max(0, Number(event.target.value)))
+                }
+              />
+              <i className="people-unit" aria-hidden="true">{PEOPLE_UNIT}</i>
+            </span>
           </label>
-          {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {crewLimit} {legends.wholeWorkers}</small>}
+          {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {formatPeople(lang, crewLimit)} {legends.wholeWorkers}</small>}
           <label className="ls-field">
             <span>
               {t.planet.runPct} {runPct}%

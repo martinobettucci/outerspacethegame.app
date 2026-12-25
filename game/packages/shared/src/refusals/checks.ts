@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { decimal, pair, type Argument } from './facts.js';
+import { peopleUnit } from '../people.js';
 
 type Side = 'requested' | 'offered';
 const side = (value: Side) => (value === 'requested' ? 'demandée' : 'proposée');
@@ -77,8 +79,8 @@ export const checks = {
   minimumReserve: pair('Set the reserve floor to zero or more.', 'Fixez la réserve minimale à zéro ou plus.'),
   homePopulation: (leaveAtHome: number) =>
     pair(
-      `Keep ${leaveAtHome} people at home and a working adult in both colonies.`,
-      `Gardez ${leaveAtHome} personnes sur le monde d’origine et un adulte actif dans chaque colonie.`,
+      `Keep ${peopleUnit(String(leaveAtHome))} people at home and a working adult in both colonies.`,
+      `Gardez ${peopleUnit(decimal(leaveAtHome))} personnes sur le monde d’origine et un adulte actif dans chaque colonie.`,
     ),
   crew: pair('No working crew available.', 'Aucun équipage actif disponible.'),
   food: pair(

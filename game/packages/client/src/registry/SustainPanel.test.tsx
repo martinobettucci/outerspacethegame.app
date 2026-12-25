@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -346,10 +347,11 @@ describe('formatDays', () => {
 
 describe('formatResidents', () => {
   it('counts residents in both languages', () => {
-    expect(plainSpaces(formatResidents(1, 'en'))).toBe('1 resident');
+    expect(plainSpaces(formatResidents(1, 'en'))).toBe('1k residents');
+    expect(plainSpaces(formatResidents(1, 'fr'))).toBe('1k résidents');
     expect(plainSpaces(formatResidents(0, 'en'))).toBe('0 residents');
     expect(plainSpaces(formatResidents(0, 'fr'))).toBe('0 résident');
-    expect(plainSpaces(formatResidents(1_200, 'fr'))).toBe('1 200 résidents');
+    expect(plainSpaces(formatResidents(1_200, 'fr'))).toBe('1 200k résidents');
   });
 
   it('does not invent a count', () => {
@@ -371,7 +373,7 @@ describe('SustainPanel', () => {
     const html = render({ lang: 'fr', foodT: 0.1 });
     const { water, food } = rowsOf(html);
     expect(html).toContain('lang="fr"');
-    expect(textOf(html)).toContain('Réserves vitales 40 résidents Hostile');
+    expect(textOf(html)).toContain('Réserves vitales 40k résidents Hostile');
     expect(textOf(water)).toContain('Eau Disponible 3 T Besoin 1 T/j par jour');
     expect(textOf(food)).toContain('À décharger pour un jour ▼ 300 kg');
     expect(textOf(html)).toContain('Limitant Rations Jours pleins 0 jour');

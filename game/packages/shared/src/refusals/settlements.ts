@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
+import { peopleUnit } from '../people.js';
 
 export const settlements = {
   planetNotYours: pair('You do not own this planet.', 'Cette planète ne vous appartient pas.'),
@@ -75,8 +77,8 @@ export const settlements = {
     'Indiquez un nombre entier positif ou nul de colons dans chaque tranche d’âge.',
   ),
   selectLeastOneSettlerTransfer: pair(
-    'Select at least one settler to transfer.',
-    'Sélectionnez au moins un colon à transférer.',
+    `Select at least ${peopleUnit('1')} settlers to transfer.`,
+    `Sélectionnez au moins ${peopleUnit('1')} colons à transférer.`,
   ),
   civilShipsCarrySettlers: pair(
     'Only Civil ships can carry settlers.',

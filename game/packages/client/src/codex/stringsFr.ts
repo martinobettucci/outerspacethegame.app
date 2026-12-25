@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
@@ -28,6 +29,7 @@ import { exchangeFr } from './exchangeFr';
 import { combatFr } from './combatFr';
 import { diplomacyFr } from './diplomacyFr';
 import { bourseCopy } from './bourseCopy';
+import { people } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/MANUAL_PLAN.md §5 */
 const bare = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 12 });
 
@@ -73,7 +75,7 @@ export const codexFr = {
 
   population: {
     title: 'Population',
-    lead: 'La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire.',
+    lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,
     consumers:
       'Les enfants et les seniors consomment sans produire. Ils ont besoin de moins d’eau, de vivres et, en climat hostile, d’oxygène que les actifs. En revanche, ils utilisent davantage de médicaments. Prévoyez le ravitaillement de toute la population.',
     natality:
@@ -87,12 +89,12 @@ export const codexFr = {
     clinic:
       'L’indice de maladie augmente avec le surpeuplement. Sans médicaments, il progresse plus vite. Les cliniques constituent une deuxième défense. Chaque niveau réduit la maladie qui atteint réellement les habitants. Les médicaments ralentissent l’accumulation et la clinique limite les décès.',
     extinction:
-      'Consultez les titulaires dans Gouvernance. Le vaisseau personnel peut couvrir un poste tant qu’il reste à son propre quai. Les gouverneurs en poste conservent leur mandat. Avant le dernier départ, vérifiez le nombre entier de voyageurs dans chaque classe d’âge. Lorsque les trois groupes d’âge totalisent moins d’un habitant, le recensement quotidien ou le départ final libère le monde. Vous perdez la colonie et ses gouverneurs meurent. Bâtiments, recherches, provisions et gisements restent sur place pour la prochaine expédition. Une confirmation est demandée avant d’embarquer les derniers habitants.',
+      `Consultez les titulaires dans Gouvernance. Le vaisseau personnel peut couvrir un poste tant qu’il reste à son propre quai. Les gouverneurs en poste conservent leur mandat. Avant le dernier départ, vérifiez le nombre entier de voyageurs dans chaque classe d’âge. Lorsque les trois groupes d’âge totalisent moins de ${people(1, 'fr')} habitants, le recensement quotidien ou le départ final libère le monde. Vous perdez la colonie et ses gouverneurs meurent. Bâtiments, recherches, provisions et gisements restent sur place pour la prochaine expédition. Une confirmation est demandée avant d’embarquer les derniers habitants.`,
     exactIntro: 'Durées et taux fixes',
     exactAges: 'Durée de chaque âge en jours de jeu, dans l’ordre enfants, actifs et seniors.',
     exactRation: 'Part de la ration de survie d’un actif consommée par un enfant ou un senior.',
-    exactOxygen: 'Oxygène en climat hostile, par millier d’habitants et par jour.',
-    exactMedicine: 'Consommation de base de médicaments par millier d’habitants pondérés et par jour.',
+    exactOxygen: `Oxygène en climat hostile, pour ${people(1000, 'fr')} habitants et par jour.`,
+    exactMedicine: `Consommation de base de médicaments pour ${people(1000, 'fr')} habitants pondérés et par jour.`,
     exactMedicineWeights: 'Pondération des besoins médicaux des enfants, des actifs et des seniors.',
     exactClocks:
       'Délais après épuisement de l’eau ou des vivres. La population diminue régulièrement jusqu’à l’échéance. L’alerte indique la date d’épuisement et celle de la perte totale. Des rations complètes et un jour de réserve arrêtent le compte à rebours.',
@@ -263,7 +265,7 @@ export const codexFr = {
     purchase:
       'Sur un monde marchand, ouvrez Commerce pour consulter les offres d’accueil. Emportez le paiement demandé dans votre soute. Réglez la quantité et activez la livraison directe pour alimenter aussitôt le réservoir ou l’équipage. Sinon, prévoyez de la place en soute. Choisissez Acheter, vérifiez la destination et le coût maximal puis confirmez. Une hausse du prix annule l’ordre. Le premier transfert réussi lève la protection initiale des deux souverains.',
     departure:
-      'Contrôlez le nombre d’habitants restants. Si leur total tombe sous une personne, l’examen du départ indique qui embarquera et ce que vous perdrez. Garder la colonie permet de revoir le manifeste. Les départs et les décès sont comptés séparément.',
+      `Contrôlez le nombre d’habitants restants. Si leur total tombe sous ${people(1, 'fr')} personnes, l’examen du départ indique qui embarquera et ce que vous perdrez. Garder la colonie permet de revoir le manifeste. Les départs et les décès sont comptés séparément.`,
     dailyRation: 'Vivres et eau en tonnes de chaque ressource par membre d’équipage et par jour de jeu',
     dailyAir: 'Oxygène en tonnes par membre d’équipage et par jour de jeu',
     lineDistance: 'Distance maximale entre les deux vaisseaux reliés pour le ravitaillement, en pc',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { Language } from '../i18n/terms';
 import { term } from '../i18n/catalogue';
+import { formatPeople } from '../i18n/displayUnits';
 import { useReducedMotion } from '../access/useReducedMotion';
 import { useDialogFocus } from './useDialogFocus';
 import {
@@ -219,7 +221,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
             <span>
               {b.condition?.repairOre
                 ? word('Integrity', 'Intégrité') + ' ' + b.condition.hp + ' / ' + b.condition.maxHp
-                : word('Personnel', 'Personnel') + ' ' + b.workforce}
+                : word('Personnel', 'Personnel') + ' ' + formatPeople(fr ? 'fr' : 'en', b.workforce)}
             </span>
           </div>
           <button

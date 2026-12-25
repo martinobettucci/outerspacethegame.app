@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+import { people, peoplePlural } from '@atg/shared';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import {
@@ -162,7 +164,8 @@ const NUMBERS: Record<Lang, Intl.NumberFormat> = {
   fr: new Intl.NumberFormat('fr', { maximumFractionDigits: 3 }),
 };
 
-const showCount = (lang: Lang, value: number): string => NUMBERS[lang].format(value);
+// Every count on this desk is a head count; amounts of oxygen go through showKg.
+const showCount = (lang: Lang, value: number): string => people(value, lang, 3);
 
 function showKg(lang: Lang, value: number): string {
   const format = NUMBERS[lang];
@@ -170,7 +173,7 @@ function showKg(lang: Lang, value: number): string {
 }
 
 function showPeople(lang: Lang, count: number): string {
-  return WORDS[lang].headcount(showCount(lang, count), count === 1);
+  return WORDS[lang].headcount(showCount(lang, count), !peoplePlural(count, lang, 3));
 }
 
 function Cohorts({ id, lang, people }: { id?: string; lang: Lang; people: Pyramid }) {
@@ -292,7 +295,7 @@ function verdictOf(lang: Lang, plan: LandingPlan): string {
   if (plan.ready) return words.ready;
   const lines: string[] = [];
   if (plan.missingPeople > 0) {
-    lines.push(words.shortPeople(showCount(lang, plan.missingPeople), plan.missingPeople === 1));
+    lines.push(words.shortPeople(showCount(lang, plan.missingPeople), !peoplePlural(plan.missingPeople, lang, 3)));
   }
   if (plan.air.kind === 'stocked' && plan.air.surfaceKg < plan.air.needKg) lines.push(words.shortAir);
   return lines.join(' ');

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @spec docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
@@ -164,7 +166,7 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await expect(station.locator('.ls-status-pill').first()).toHaveText('active', { timeout: 12000 });
   await input(workers, '9999');
   await expect(workers).toHaveAttribute('aria-invalid', 'true');
-  await expect(station.getByRole('alert')).toHaveText(/Choose up to \d+ whole workers\./);
+  await expect(station.getByRole('alert')).toHaveText(/Choose up to (0|\d[\d,]*k) whole workers\./);
   await expect(apply).toBeDisabled();
   // A wheel over the focused number field can silently change the pending shift.
   const assigned = station.getByText(/assigned planet-wide/i);

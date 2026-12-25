@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { tankLabel, reserveLabel } from './displayUnits';
@@ -296,10 +297,11 @@ it('translates all shipboard grades and the limiting consumable independently of
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
 describe('formatPeople', () => {
   it('rounds to whole people and groups thousands', () => {
-    expect(formatPeople('en', 343.7)).toBe('344');
-    expect(formatPeople('en', 343.4)).toBe('343');
-    expect(formatPeople('en', 12_345.2)).toBe('12,345');
-    expect(formatPeople('fr', 12_345.2)).toBe(`12${T}345`);
+    expect(formatPeople('en', 343.7)).toBe('344k');
+    expect(formatPeople('en', 343.4)).toBe('343k');
+    expect(formatPeople('en', 12_345.2)).toBe('12,345k');
+    expect(formatPeople('fr', 12_345.2)).toBe(`12${T}345k`);
+    expect(formatPeople('en', 0.4)).toBe('0');
     expect(formatPeople('en', Number.NaN)).toBe(DASH);
   });
 });

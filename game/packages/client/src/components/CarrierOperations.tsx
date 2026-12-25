@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -33,7 +34,7 @@ import { ProgressLine } from './Machining';
 import { HelpMark } from '../codex/help';
 import { cargoMass } from './freight';
 import { EngineComparison } from './EngineComparison';
-import { tankLabel } from '../i18n/displayUnits';
+import { tankLabel, formatPeople } from '../i18n/displayUnits';
 
 const bays = crusaderDocks();
 const parts = ALL_GEAR_KEYS.filter((k) => !GEAR[k]?.freightOnly);
@@ -106,14 +107,14 @@ export function CarrierOperations({
             <div>
               <Users size={14} aria-hidden />
               <b>
-                {label.cruPop} · {pop.total}
+                {label.cruPop} · {formatPeople(lang, pop.total)}
               </b>{' '}
-              / {CRUSADER.popCap}
+              / {formatPeople(lang, CRUSADER.popCap)}
             </div>
             <div className="carrier-cohorts">
-              <span>{pop.children} {legends.young}</span>
-              <span>{pop.actives} {legends.adults}</span>
-              <span>{pop.seniors} seniors</span>
+              <span>{formatPeople(lang, pop.children)} {legends.young}</span>
+              <span>{formatPeople(lang, pop.actives)} {legends.adults}</span>
+              <span>{formatPeople(lang, pop.seniors)} seniors</span>
             </div>
           </>
         )}

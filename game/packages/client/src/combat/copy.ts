@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -14,6 +15,7 @@ import { useLanguage } from '../i18n/session';
 import {
   COMBAT,
   MIN_CREW,
+  people,
   UNIT_INSTALL_CONCURRENCY,
   UNIT_UPKEEP_CELLS_PER_DAY,
   type CombatOrder,
@@ -677,6 +679,11 @@ function messages(french: boolean) {
       Number(n.toFixed(2)).toLocaleString(french ? 'fr-FR' : 'en-US', { maximumFractionDigits: 2 }),
     position: (p: { x: number; y: number }) => `${reading(p.x, 1, true)}  /  ${reading(p.y, 1, true)} pc`,
     count: (a: number, b: number) => `${a} / ${b}`,
+    /** District workers are inhabitants; `count` stays for cards. */
+    staffing: (at: number, optimal: number) => {
+      const lang = french ? 'fr' : 'en';
+      return `${people(at, lang)} / ${people(optimal, lang)}`;
+    },
     fuel: (n: number) => `${reading(n, 1)} u`,
     cells: (n: number) => `${reading(n, 2)} ${copy.cells}`,
     speed: (n: number) => (french ? `${reading(n, 1)} pc/j` : `${reading(n, 1)} pc/d`),

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /**
@@ -6,6 +7,8 @@
  * Every function is total: an input that cannot be displayed yields an em dash
  * instead of throwing or leaking "NaN" into the interface.
  */
+
+import { people } from '@atg/shared';
 
 export type L = 'en' | 'fr';
 
@@ -170,7 +173,13 @@ export function formatWatch(l: L, epochMs: number, showSeconds: boolean, withYea
  * Residents, workers and seats are whole people. The model keeps fractions;
  * every screen rounds them the same way, as the server rounds the age groups. */
 export function formatPeople(l: L, count: number): string {
-  return formatMetric(l, count, '', 0);
+  return people(count, l);
+}
+
+/** @spec docs/BACKLOG.md#O1-71 | docs/DESIGN_SYSTEM_APP.md §14.98
+ * The accessible name of a field or dial whose plain number is a head count. */
+export function peopleFieldName(l: L, name: string): string {
+  return `${name} (${l === 'fr' ? 'milliers' : 'thousands'})`;
 }
 
 /** Tank grade names are presentation only. The key on the order stays stable. */
