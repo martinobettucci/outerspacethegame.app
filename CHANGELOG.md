@@ -132,9 +132,7 @@
 - **O3.3 · Des arrivées toujours privées.** Un objet, un véhicule ou une coque
   qui arrive va dans une salle privée, puis dans la réserve au sol, jamais dans
   une salle ouverte au public. Une fabrication payée attend une place libre et
-  reprend sans second paiement. Un vaisseau en survol n’achète plus au-delà de
-  trois fois la conversion du dernier recensement, frais compris. Il puise alors
-  dans ses propres réserves.
+  reprend sans second paiement.
 - **O1.39 · Garder le minerai de la première mine.** Tant qu’une colonie n’a
   ni mine de minerai, ni chantier de mine, ni cargaison de minerai en route,
   un ordre qui entame le minerai de cette mine le signale à côté du bouton,
