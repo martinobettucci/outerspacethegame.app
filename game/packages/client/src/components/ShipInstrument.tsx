@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -7,6 +8,8 @@
 import { bankHeadings,bankKeys,establishing,type Bank } from '../i18n/banks';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
+import { helmLabels } from '../i18n/helmLabels';
+import { grounded } from './courseReach';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LocateFixed, Anchor, Boxes, Crosshair, Hammer, Send, Users, X, ArrowLeftRight } from 'lucide-react';
 import {jointFlight,stageLabel} from '../watch/fleetIndex'
@@ -92,6 +95,7 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
   const fr=lang==='fr'
   const wing=jointFlight(ship)
   const flying=ship.status==='transit';
+  const stay=!wing&&grounded(ship,contacts);
   const position=host?.name??body?.name??(ship.mission?(fr?'Vol libre':'Free flight'):(fr?'Espace profond':'Deep space'));
   return <aside
     aria-label={ship.name}
@@ -136,9 +140,11 @@ export function ShipInstrument({ship,contacts,fleet,hidden,tracking,toggleTracki
         <Hammer size={16} aria-hidden/> {legends.showActiveWinch}
       </button>:flying&&(!!wing||!ship.mission?.payment)?
       <small>{legends.waitForArrivalCourse}</small>
-      :(flying||['docked','hovering','idle'].includes(ship.status))&&
-      <button type="button" ref={aiming} className="chart-key chart-key--hot chart-launch" onClick={launch}>
+      :(flying||['docked','hovering','idle'].includes(ship.status))&&<>
+      {stay&&<small id="helm-stay">{helmLabels[lang].noDestination}</small>}
+      <button type="button" ref={aiming} className={'chart-key chart-launch'+(stay?'':' chart-key--hot')}
+        disabled={stay} aria-describedby={stay?'helm-stay':undefined} onClick={launch}>
         <Send size={16} aria-hidden /> {wing?<>{fr?'Commander':'Command'} <b className="helm-formation">{wing.name}</b> · {wing.size}</>:flying?legends.changeCourse:t.galaxy.sendShip}
-      </button>}
+      </button></>}
   </aside>
 }

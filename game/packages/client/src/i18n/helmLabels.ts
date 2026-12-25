@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -85,6 +86,8 @@ const en = {
   mobileHabitatFlightEndsAt:
     'Mobile habitat · Flight ends at the original fix. If the habitat moves, approach again before docking or using its gate.',
   adjustCourse: 'Adjust course',
+  cancelCourse: 'Cancel course',
+  noDestination: 'The Sovereign visits only your worlds and those of your allies. There is no other one to visit yet.',
   transmitting: 'Transmitting…',
   launch: 'Launch',
   openHull: 'Open hull',
@@ -258,6 +261,8 @@ const fr: typeof en = {
   mobileHabitatFlightEndsAt:
     'Habitat mobile · Le vol s’arrête aux coordonnées initiales. Si l’habitat bouge, rapprochez-vous avant d’accoster ou d’emprunter sa porte.',
   adjustCourse: 'Modifier la route',
+  cancelCourse: 'Annuler la route',
+  noDestination: 'Le Souverain ne visite que vos mondes et ceux de vos alliés. Il n’y en a pas encore d’autre à rejoindre.',
   transmitting: 'Transmission…',
   launch: 'Lancer',
   openHull: 'Examiner la coque',

@@ -9186,3 +9186,11 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Le poste de Bourse garde ses huit bureaux, ses routes et ses règles. Il cesse de lire le serveur dès qu’on le quitte.
 - Défaut trouvé sur la vue téléphone : la télévision dépassait le bas de l’écran, et ses commandes de lecture restaient hors de vue. Sous 640 px de haut, l’image se réduit et la bande magnétique est masquée. La preuve jouée refuse tout défilement du poste.
 - La clé d’une touche mémorisée 4 est relue comme 1, sans migration.
+
+### 2026-12-25 · O1.56 · Un cap a toujours une issue
+
+- Reproduit avec le capitaine de démonstration : avec une seule colonie, le vaisseau personnel entrait en visée sans destination permise. L’examen ne proposait que de modifier la route ou un lancement verrouillé, et le motif restait sous la partie visible.
+- Le serveur refusait déjà ces voyages. Seul l’écran change : `components/courseReach.ts` applique la même règle avant l’ordre.
+- Point tranché. Un monde interdit désigné sur la carte ouvre toujours l’examen, avec son motif : un clic sans réponse serait pire.
+- La preuve sur téléphone a montré deux défauts de plus, corrigés : la règle du Souverain était écrite deux fois sur son panneau, et le message de la carte passait sous la télévision puis, en français, sur le bouton d’annulation.
+- Vérifié : `courseReach.test.ts`, `tests/sovereign-course.spec.ts`, `proof/wayOut.play.ts` en anglais et en français, captures relues.

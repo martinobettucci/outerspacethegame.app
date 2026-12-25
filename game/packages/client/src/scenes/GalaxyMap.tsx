@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+import { destinations, grounded } from '../components/courseReach';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import {useVisitorStock} from '../watch/useVisitorStock';
@@ -426,7 +428,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [course,setCourse]=useState<CourseTarget|null>(null);
   const subject=ships.find(s=>s.id===targeting?.shipId);
   const legId = targeting?.kind === 'ship' ? targeting.legId : undefined;
-  const contacts=subject?rendezvous(ships,derelicts,junkFields,subject.id,codes):[];
+  // The personal craft lands on a friendly world, never on a bare fix.
+  const contacts=subject&&subject.hullCategory!=='personal'?rendezvous(ships,derelicts,junkFields,subject.id,codes):[];
   useEffect(()=>{
     if(targeting&&!subject){setTargeting(null);setCourse(null);setNotice(tellChart('lost'));}
   },[subject,targeting]);
@@ -858,7 +861,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         legId={legId}
         programmeRunning={!!signedFlight && !signedFlight.blocked && signedFlight.shipId === subject.id}
         expired={!validFix(contacts,course)}
-        back={()=>setCourse(null)} launch={issueOrder}/>}
+        back={()=>setCourse(null)} cancel={closeContact} launch={issueOrder}/>}
       {targeting&&<>
         <Crosshair size={33} className="chart-sight" aria-hidden/>
         <button type="button" className="chart-abort" onClick={closeContact}><X size={15} aria-hidden/>{legends.cancelCourseEsc}</button>
@@ -903,7 +906,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             {targeting ? legends.selectDestination : legends.selectContact}
           </option>
           <optgroup label={lang==='fr'?'Astres connus':'Known bodies'}>
-            {bodies.map((body) => (
+            {(subject?destinations(subject,bodies):bodies).map((body) => (
               <option key={body.id} value={`body:${body.id}`}>
                 {body.name}
               </option>
@@ -1024,7 +1027,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                <b>{selectedShip.formation.name} · {selectedShip.formation.size}</b>
                {jointFlight(selectedShip)&&<span>{lang==='fr'?'Pour voler seul, retirez ce vaisseau dans Modifier la flotte.':'For a solo flight, release this ship in Edit fleet.'}</span>}
              </div>}
-            {selectedShip.hullCategory==='personal'&&<small>{legends.theSovereignCanTravelTo}</small>}
+            {selectedShip.hullCategory==='personal'&&!grounded(selectedShip,bodies)&&<small>{legends.theSovereignCanTravelTo}</small>}
             {scanHalo&&selectedShip.hullCategory==='probe'&&selectedShip.probeLevel>=2&&<div className="helm-coords"><b>{legends.probeTelescope}</b>{scopeButton}</div>}
             <Meters ship={selectedShip} bodies={bodies} />
             {selectedShip.hullCategory!=='personal'&&(

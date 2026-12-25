@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -96,7 +97,7 @@
 .galaxy-panel>dl dd{color:#e0f9f8}
 .galaxy-scene .galaxy-notice{bottom:102px;pointer-events:none;max-width:min(500px,42%);padding:7px 12px;color:var(--light-blue);background:var(--smoke);border:1px solid #8eafbe58;border-radius:5px;line-height:1.55}
 .chart-sight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:var(--light-warm);z-index:5;filter:drop-shadow(0 1px 3px #000)}
-.chart-abort{position:absolute;z-index:11;bottom:22px;right:264px;display:flex;gap:5px;width:auto;padding:0 12px;color:var(--light-warm);font-size:12px}
+.chart-abort{position:absolute;z-index:11;bottom:110px;left:17px;display:flex;gap:5px;width:auto;padding:0 12px;color:var(--light-warm);font-size:12px}
 .galaxy-scene[data-aim] .fleet-operations{display:none}
 
 .ls-shell .galaxy-zoom{width:254px;justify-content:space-between}
@@ -167,7 +168,13 @@
 .course-slip dd{color:var(--light-blue);text-align:right;text-shadow:var(--phosphor)}
 .course-slip p{font-size:12px;line-height:1.45;color:#d2e0ed;margin:10px 6px}
 .course-slip [data-alert],.course-slip [data-low=true],.probe-cost [data-low=true]{color:#ffb779;text-shadow:var(--phosphor-amber)}
-.course-slip footer{padding-top:5px}
+.course-slip footer{padding:7px 0 14px;margin-bottom:-14px;position:sticky;bottom:-14px;z-index:2;flex-wrap:wrap;
+  background:linear-gradient(transparent,#17232c 9px)}
+.course-slip footer p{flex:1 1 100%;margin:4px 6px 0;padding:7px 11px;background:var(--smoke);border-radius:5px;box-shadow:var(--well)}
+/* On a low screen the receiver on the right would hide the end of the message. */
+@media (max-height:639px){.ls-shell:has(.relay-set:not([data-edge=left])) .galaxy-scene .galaxy-notice{left:auto;right:446px;transform:none;animation:none;max-width:310px}}
+/* A receiver moved to the left edge covers that corner. */
+.ls-shell:has(.relay-set[data-edge=left]) .chart-abort{left:auto;right:264px;bottom:22px}
 .course-slip footer button{flex:1;min-height:42px}
 
 .galaxy-scene .fleet-operations {
@@ -231,7 +238,7 @@
 .course-slip .course-meter{width:100%;height:auto;display:block;margin:0 auto 6px;max-width:415px;filter:drop-shadow(0 0 4px #93f6ec3a)}
 .course-slip .course-route{display:flex;align-items:center;justify-content:space-between;font:600 14px var(--font-mono);color:var(--light-blue);text-shadow:var(--phosphor)}
 .course-slip .course-strip p{margin:4px 0 0;font:12px/1.35 var(--font-body)}
-.course-slip footer{gap:20px}
+.course-slip footer{gap:8px 14px}
 @media (max-width:790px){.course-slip .course-console[data-powered=true]{grid-template-columns:1fr}}
 
 .course-slip .course-route[data-low=true]{color:#ffb779;text-shadow:var(--phosphor-amber)}

@@ -805,6 +805,14 @@ interior an emissive, translucent effect when powered. Reduced motion
 freezes its wave fronts. Keep passage clickable with models or motion
 disabled.
 
+Keep the actions of the course review and the reason of a refusal pinned
+to the bottom of the sheet while its figures scroll. Never let a locked
+command be the only visible answer. The chart's cancel key sits at the
+bottom left, away from the television, and moves right when the receiver
+is on the left edge.
+On a low screen the chart's message stops before the television and never
+touches the cancel key.
+
 ### 14.6. Works and material controls
 
 On planets with L3 machining, distinguish immediate research and placement

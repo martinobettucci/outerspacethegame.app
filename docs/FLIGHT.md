@@ -767,6 +767,16 @@ The captain's command to launch a member of a multi-hull formation from the map 
 
 This applies to conventional, player-directed flights in §23. Keep the existing rules for urgent survival, point defense, local maneuvers and emergency withdrawal, berthing, arrival and non-flight actions. No exemption creates free movement. A ship's private flight programme cannot override its multi-hull formation. See FLEET_INSTRUCTIONS §11.
 
+### 27.1. A course always has a way out
+
+The personal craft may only visit owned and allied worlds (GAME_BOOK §21).
+While no such world exists besides its current position, lock the send
+command and give the reason beside it. Otherwise list only the permitted
+worlds, without rendezvous points. A forbidden world picked on the chart
+still opens the review, with its reason. Every course review offers three
+actions: cancel the course, adjust it, launch it. The server keeps the
+authority on all these refusals.
+
 ## 28. Reading a one-way passage
 
 O2.24, O2.36 and O6.36. Follow GAME_BOOK §6 and DESIGN_GUIDE §9.3. After the loss of one endpoint, represent only the surviving portal. A missing receiver has no mesh, receiving light, entry, targeting hit or return action. Preserve any other working routes at a shared berth. Do not track a lost world or reveal unobserved data. Retain the single seeded dispersion and the actual traversal decision on the server. An ordinary endpoint with a temporarily inactive host is distinct from a destroyed one.

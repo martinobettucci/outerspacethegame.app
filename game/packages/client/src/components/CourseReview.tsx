@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -29,7 +30,7 @@ import { CourseHazards, flownLeg } from './CourseHazards';
 import type { JunkFieldView } from '../api';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Crosshair, Fuel, Lock, Orbit, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Crosshair, Fuel, Lock, Orbit, Users, X } from 'lucide-react';
 import {
   containersUsedTotal,
   flightDrive,
@@ -55,6 +56,7 @@ import { routeValue } from '../i18n/issuedNames';
 import { roundTripFuelSvg } from './fuelIndicator';
 import { duty } from './CrewBoard';
 import { useDialogFocus } from './useDialogFocus';
+import { mayVisit } from './courseReach';
 
 import type { Beacon } from './Rendezvous';
 export type CourseTarget = { x: number; y: number; id?: string; beacon?: Beacon };
@@ -96,6 +98,7 @@ export function CourseReview({
   surveyLive,
   launch,
   back,
+  cancel,
 }: {
   lang?:'en'|'fr';
   ship: ShipView;
@@ -111,6 +114,7 @@ export function CourseReview({
   surveyLive: boolean;
   launch: (target:CourseTarget) => Promise<void>;
   back: () => void;
+  cancel: () => void;
 }) {
   const legends = helmLabels[usePanelLanguage(lang)];
   const [busy, setBusy] = useState(false);
@@ -203,7 +207,7 @@ export function CourseReview({
         ? legends.blockedNear
         : target.x < 0 || target.y < 0 || target.x >= UNIVERSE_SIZE_PC || target.y >= UNIVERSE_SIZE_PC
           ? legends.blockedOutside
-          : ship.hullCategory === 'personal' && !body?.owned && !body?.ally
+          : !mayVisit(ship, body)
             ? legends.blockedSovereign
             : loaded && body?.bodyType !== 'planet'
               ? legends.blockedSettlers
@@ -452,12 +456,15 @@ export function CourseReview({
             {legends.mobileHabitatFlightEndsAt}
           </p>
         )}
-        {blocked && (
-          <p id="course-blocked" role="status" data-alert>
-            {blocked}
-          </p>
-        )}
         <footer>
+          {blocked && (
+            <p id="course-blocked" role="status" data-alert>
+              {blocked}
+            </p>
+          )}
+          <button type="button" className="chart-key" disabled={busy} onClick={cancel}>
+            <X size={16} aria-hidden /> {legends.cancelCourse}
+          </button>
           <button type="button" className="chart-key" disabled={busy} onClick={back}>
             <ArrowLeft size={16} /> {legends.adjustCourse}
           </button>
