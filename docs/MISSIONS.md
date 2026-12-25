@@ -21,6 +21,11 @@ session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 | `claude -p`, Opus | `.tmp/claude/settlement-dome-u/MISSION.md` | `settlement-dome` (O1.72) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/space-debris-u/MISSION.md` | `space-debris` (O1.67) | en cours, lancée 25/12 18:58, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/owner-rules-u/MISSION.md` | `owner-rules` (O2.42, O2.43, O3.7) | en cours, lancée 25/12 18:58, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/codex-chapters-u/MISSION.md` | `codex-chapters` (O1.53, chapitres découverte et gouvernance) | en cours, lancée 25/12 19:46, deux heures au plus |
+| `claude -p`, Opus | `.tmp/claude/crew-peoples-u/MISSION.md` | `crew-peoples` (O2.38) | en cours, lancée 25/12 19:46, deux heures au plus |
+| `claude -p`, Opus | `.tmp/claude/battlefields-u/MISSION.md` | `battlefields` (O4.22) | en cours, lancée 25/12 19:46, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, lancée 25/12 19:46, deux heures au plus |
+| OpenCode, DeepSeek | `.tmp/claude/gear-table-u/mission.txt` | `gear-table` (O2.44) | en cours, lancée 25/12 19:46, quarante minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
