@@ -27,7 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | livré le 26/12 00:12, contrôlé par `oc-peoples-check` avant usage ; `.tmp/claude/oc-peoples-map-u/RESULT.md` |
 | OpenCode, DeepSeek | `.tmp/claude/oc-peoples-check-u/MISSION.md` | `oc-peoples-check` (contrôle du relevé pour O2.39, lecture seule) | en cours par petits lots, relancée après chaque pause de la limite gratuite |
-| OpenCode, Gemini Flash Lite | `.tmp/claude/oc-red-refusal-u/MISSION.md` | `oc-red-refusal` (cause de l’essai rouge refusal-language, lecture seule) | en cours, lancée 26/12 00:16 par la session du jeu, vingt minutes au plus |
+| à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
@@ -70,3 +70,4 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | Preuve | Pour | État |
 |---|---|---|
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |
+| 26/12 | `oc-red-refusal` (essai rouge) | Gemini Flash Lite | OpenCode | 4 min, pauses de quota comprises | gratuit | acceptée, cause vérifiée dans la source |
