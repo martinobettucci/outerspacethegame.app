@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -230,7 +231,7 @@ export const codexEn = {
     bearings:
       'When contacts are close, their symbols shrink around their true positions. A fine line leads from a displaced name to its contact. Zoom in or use the contact index to pick a destination by name. Flight distance is measured from the centre of each contact.',
     recover:
-      'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Leaving early cancels the claim.',
+      'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Use Cancel claim to release the rig early. Moving, running dry or losing the rig also ends the attempt. The same ship must still be yours and in position when the clock runs out. A rival can recover the wreck first.',
     salvage:
       'Fit a junk collector for loose fragments. Enter the same cell, stop, then use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.',
     fleetWatch:
@@ -289,8 +290,7 @@ export const codexEn = {
     noxCells: 'Cell production',
     rigTitle: 'Working a star',
     rig: 'Choose a ship fitted with a Harvest rig and a tank that accepts the star’s fuel. In Send ship, select the star. Turn on Collector approach and slide Working distance to preview collection and heat loss. Confirm Launch. Once stopped in open space choose Harvest. Direct flight leaves you in orbit, where you cannot lower the rig. On the Systems panel, the trace follows net intake. Read the ship’s tank beside it. Collection stops at a full tank. Choose Stop harvest to stow the rig sooner.',
-    flare:
-      'A flaring star can explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.',
+    flare: (threshold: string) => `A star flares only below ${threshold} of its original stock. Its remaining reserve is hidden. A flaring star can explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.`,
     stores:
       'Evacuate ships from warehouses, including allied berths. Withdraw and carry away physical stock. An open sale returns the item to the store before the blast destroys it. Settled claims and bid refunds in neutral custody can still be collected on another world you own.',
     safeDistance: 'Minimum distance without collection heat, pc',
@@ -307,6 +307,8 @@ export const codexEn = {
     protection: 'New colony grace period',
   },
   cargo: {
+    dump: (radius: number, limit: number, level: number) =>
+      `In open space, use Hold to dump cargo. Each ship can make ${limit} dumps per UTC day. Stay at least ${radius} pc from a founding world while it is its Sovereign’s only world. With Level ${level} telescope coverage, inspect a debris field to see everyone who dumped there. The record disappears with the field.`,
     clock:
       'Open Durations on the command ribbon to compare an hour, a day or a week of game time with the real wait. Shipyards, flights, life support and combat continue while you are away. Account age, messaging limits and session expiry use real time only.',
     clockFact: 'A day on board',

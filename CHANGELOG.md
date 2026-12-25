@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Débris, étoiles et épaves** — Sous un télescope de niveau 3, un champ de débris nomme tous les Souverains qui y ont largué du fret, jusqu’à sa disparition. Une étoile couverte par ce télescope nomme les vaisseaux qui la récoltent, même s’ils se tiennent hors de portée, sans jamais révéler sa réserve. L’interdiction de larguer à moins de 50 pc protège un monde fondateur tant qu’il reste le seul monde de son Souverain. Une étoile n’entre en éruption qu’en dessous de 5 % de son stock d’origine. Une récupération d’épave affiche son échéance et peut s’annuler. Une panne sèche, un départ, un halage au treuil, un changement de propriétaire ou le démontage du module libère aussitôt le vaisseau et l’épave. La première récupération réussie libère les concurrents.
+
 - **Bourse et télévision** — La Bourse a son entrée dans le menu de gauche, sous le Marché, avec la touche X. La télévision ne garde que l’information et ses trois touches : la molette, qui faisait double emploi, et la chaîne 4 disparaissent. Un poste réglé sur l’ancienne chaîne 4 s’ouvre sur la chaîne 1. Sur un écran bas, l’image se réduit et toutes les commandes restent visibles.
 
 - **Cap du Souverain** — Le vaisseau personnel ne visite que vos mondes et ceux de vos alliés. Tant qu’il n’y en a pas d’autre, Envoyer le vaisseau reste verrouillé et dit pourquoi. La liste ne propose plus que les mondes permis. L’examen de la route garde toujours en vue le motif d’un refus et un bouton Annuler la route.

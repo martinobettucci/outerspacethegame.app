@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -14,8 +15,8 @@ export const combatFr = {
     'Rencontre rapproche les deux modèles sélectionnés pour en faciliter l’observation. Lisez la distance en parsecs ou consultez le radar pour connaître leur séparation réelle. Glissez pour déplacer la vue. Maintenez Maj en glissant pour pivoter et incliner. Quand la caméra a le focus, les flèches déplacent la vue. Q et E la font pivoter. Page haut et Page bas règlent l’inclinaison, plus et moins le zoom. Début réinitialise la vue. Agrandir la rencontre ouvre une vue plus large. Échap revient aux instruments.',
   replay:
     'Dans Rapports, ouvrez une salve et sélectionnez la caméra à côté d’un impact. Revoir la salve montre cet échange, la riposte et les pertes. Un éclair signale un coup enregistré. Consultez le tableau des dégâts pour connaître le résultat exact. Un repère simple figure les cibles inconnues. Suspendre l’animation fige l’image. Les ordres continuent. Les écrans d’ordres et de déploiement indiquent la durée en jeu et le temps réel correspondant.',
-  sight:
-    'Un balayage local identifie le visiteur. Une meilleure couverture télescopique révèle son cap, une destination estimée, puis un manifeste avec équipement, cargaison et état de la coque. Au niveau maximal, vous identifiez aussi les collectes stellaires et les rejets de débris. Appelez le vaisseau pour ouvrir une conversation sans tirer.',
+  sight: (level: number) =>
+    `Un balayage local identifie le visiteur. Une meilleure couverture télescopique révèle son cap, une destination estimée, puis un manifeste avec équipement, cargaison et état de la coque. Appelez le vaisseau pour ouvrir une conversation sans tirer. Un télescope de niveau ${level} qui couvre un champ de débris nomme tous les Souverains qui y ont largué du fret, jusqu’à la disparition du champ. Les épaves et les collectes n’ajoutent aucun nom à ce registre. Au-dessus d’une étoile, le même télescope identifie les vaisseaux collecteurs en activité et leurs propriétaires, même hors du balayage. La position indiquée est celle de l’étoile. Ce relevé ne donne ni verrouillage de tir ni niveau de réserve.`,
   shield:
     'Ouvrez le bouclier près des onglets pour consulter la zone de fondation et son état. Un appareil peut franchir sa limite en vol. Il s’expose en sortant et retrouve sa protection en revenant tant que le bouclier reste actif.',
   forfeiture:

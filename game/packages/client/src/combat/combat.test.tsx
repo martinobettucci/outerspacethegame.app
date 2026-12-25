@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/COMBAT.md §4 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
@@ -47,7 +48,7 @@ const sight: ShipContact = {
 const board: CombatBoard = {
   nowMs: 200, timeScale: 100, shieldUntil: 100, shieldVoided: false, primary: site,
   receivedToday: 0, militaryAuthority: false, ships: [ops], contacts: [sight], worlds: [],
-  targets: [], operations: [], dumping: [],
+  targets: [], operations: [], dumping: [], harvesting: [],
 };
 const vehicle: GroundVehicle = {
   id: 'ion', name: 'Sovereign', own: true, key: 'turret_light', level: 1, size: 's',
@@ -84,6 +85,17 @@ it('keeps the paid line available and explains private-space limits before commi
 });
 
 describe('Defense · contact instruments', () => {
+  it('attributes activity at the covered site without needing a ship contact', () => {
+    const view = { ...board, contacts: [],
+      dumping: [{ ...site, ownerName: 'North' }, { ...site, ownerName: 'South' }],
+      harvesting: [{ ...site, starName: 'Amber', shipName: 'Dawn', ownerName: 'East' }],
+    };
+    const html = render(<TargetPanel board={view} contacts={[]} select={noop} ground={false}
+      openGround={noop} controls={controls} />);
+    for (const name of ['North', 'South', 'Amber', 'Dawn', 'East']) expect(html).toContain(name);
+    expect(html).not.toContain('Hail ship');
+  });
+
   it('plots true positions, cycles coincident ships without omitting one and clips the outer boundary', () => {
     const next = { ...sight, id: 'next', x: site.x + 0.02 };
     const edge = { ...sight, id: 'edge', x: site.x + COMBAT.baseRadiusPc };

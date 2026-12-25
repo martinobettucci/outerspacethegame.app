@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Universe gen” and §P3 “Star harvest”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §2.1/§8.8. */
 /** Récolte stellaire (GB §22, DG §8.8) — gradient, flare, bornes. */
 import { describe, expect, it } from 'vitest';
@@ -36,10 +37,12 @@ describe('harvestHullDamagePerDay — le prix de la proximité (préview)', () =
   });
 });
 
-describe('starIsFlaring — la seule jauge de l\'univers (canon ≤ 5 %)', () => {
-  it('flare à 5 % du stock INITIAL, pas avant ; jamais sur stock initial nul', () => {
+describe('starIsFlaring', () => {
+  it('warns strictly below the threshold and requires a positive initial stock', () => {
     expect(starIsFlaring(0.051e6, 1e6)).toBe(false);
-    expect(starIsFlaring(0.05e6, 1e6)).toBe(true);
+    expect(starIsFlaring(0.05e6, 1e6)).toBe(false);
+    expect(starIsFlaring(0.05e6 - 0.001, 1e6)).toBe(true);
+    expect(starIsFlaring(0.15, 3)).toBe(false);
     expect(starIsFlaring(0, 1e6)).toBe(true);
     expect(starIsFlaring(0, 0)).toBe(false);
   });

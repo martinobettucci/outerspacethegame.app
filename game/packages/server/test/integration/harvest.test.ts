@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
@@ -258,7 +259,7 @@ describe('double ledger paresseux + arrêts', () => {
   });
 });
 
-describe('flare ≤ 5 % : la seule jauge de l\'univers', () => {
+describe('A star flares strictly below the threshold', () => {
   it('sous 5 % du stock initial : flaring true ; au-dessus : false', async () => {
     const st = await star(starId);
     const initial = Number(st.star_fuel_initial);

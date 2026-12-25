@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
@@ -426,7 +427,7 @@ function FlightBody() {
       <p>{copy.meet}</p>
       <h4>{copy.rigTitle}</h4>
       <p>{copy.rig}</p>
-      <p className="ls-codex-warn">{copy.flare}</p>
+      <p className="ls-codex-warn">{copy.flare(pct(CODEX_FACTS.attribution.flare))}</p>
       <h4>{copy.noxTitle}</h4>
       <p>{copy.nox}</p>
       <p className="ls-codex-warn">{copy.hazard}</p>
@@ -490,6 +491,7 @@ function CargoBody({lang='en'}: CodexBodyContext) {
         ? 'Le conditionnement animé est un exemple. Consultez le stock et le solde quotidien sur le moniteur, et le tonnage du manifeste pour les marchandises à bord. L’inspection ne déplace aucune cargaison.'
         : 'The animated packaging is an example. Check the monitor for colony stock and daily balance, and the manifest for actual mass aboard. Inspection never moves cargo.'}</p>
       <p>{c.cargo.items}</p>
+      <p>{c.cargo.dump(f.attribution.radius, f.attribution.dumps, f.attribution.level)}</p>
       <VehicleFreight />
       <p>{c.cargo.capacity}</p>
       <p>{c.cargo.netting}</p>

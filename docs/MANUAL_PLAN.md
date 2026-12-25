@@ -289,6 +289,10 @@ occupied accessory slot. Describe positioning, delays and flight after
 recovery. Explain the difference between the normal resupply target,
 the actual stores on board, and the threshold used by emergency return.
 
+State the founding-world distance and the daily dump limit from shared
+values. Explain that a level-3 telescope names everyone who dumped into a
+field, and that the record goes with the field.
+
 ### 10.8. Flight programmes and first watch
 
 Provide access to the first watch from the manual and describe the
@@ -302,6 +306,9 @@ the programme stops. Keep manual controls discoverable.
 Explain how to match the ship's short code to the distress receiver,
 find the recovered hull in Fleet, identify nearby alternatives and
 read the outcome of an interrupted claim.
+
+Explain Cancel claim and every way an attempt ends early. Say that a rival
+can recover the wreck first.
 
 ### 10.10. Optional services
 

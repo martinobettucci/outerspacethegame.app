@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxWearPerDay} from '@atg/shared'
@@ -43,6 +44,7 @@ import { chargeLeg } from './legHazards.js';
 import { scheduleLoss, stoppedRates } from './stoppedHazards.js';
 import { config } from '../config.js';
 import { enqueue } from './events.js';
+import { holdsRig, releaseClaim } from './claimLinks.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
 
 /**
@@ -134,6 +136,10 @@ export async function rebaseShipDrain(
   const slots=evaluatedSlots(ship,nowMs);
   const evaluated = shipFuelState({...ship,fuel:slots});
   const units = Math.max(0, opts.setUnits ?? evaluated.units);
+  // A delivery cannot undo an interruption that preceded it.
+  if (ship.claiming_target_id && !holdsRig(ship, Math.min(evaluated.units, units))) {
+    await releaseClaim(client, ship);
+  }
   const perDay=await hoverFuelDue(client,ship);
   const rate = target === 'tank' && perDay > 0 ? -perDay : 0;
 
@@ -191,6 +197,9 @@ export async function setTankBalance(
 ){
   const {type}=shipFuelState(ship);
   const fuel={...ship.fuel,[type]:Math.max(0,units)};
+  if (ship.claiming_target_id && !holdsRig(ship, Math.min(evalShipFuel(ship, nowMs).units, fuel[type]))) {
+    await releaseClaim(client, ship);
+  }
   const at=new Date(nowMs);
   await client.query('UPDATE ships SET fuel=$2, fuel_as_of=$3 WHERE id=$1',[ship.id,fuel,at]);
   ship.fuel=fuel;

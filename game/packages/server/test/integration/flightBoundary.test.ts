@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
@@ -112,7 +113,7 @@ it('stops a lost ship halfway along its leg and keeps precisely the frozen store
   expect(await one('SELECT 1 FROM npcs WHERE bound_host_id=$1', [id])).toBeUndefined();
   now += day + 1000;
   const helper = await ship(512, 1);
-  await pool.query('UPDATE ships SET claim_rig=true WHERE id=$1', [helper]);
+  await pool.query(`UPDATE ships SET claim_rig=true,accessories='["claim_rig"]' WHERE id=$1`, [helper]);
   const { claimsAt } = await startClaim(pool, owner, helper, id, {
     nowMs: now,
     timeScale: config.TIME_SCALE,

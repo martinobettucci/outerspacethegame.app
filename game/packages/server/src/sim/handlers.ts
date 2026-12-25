@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 import {thinShifts} from './shifts.js';
@@ -84,7 +85,7 @@ import {
   breathesFromStock,
   BUILD_FUEL_FRACTION,
   BUILDINGS,
-  CLAIM_RADIUS_PC,
+  claimInReach,
   CLOCK_DAYS,
   clockDeaths,
   canColonizeBody,
@@ -133,6 +134,8 @@ import { populationIndicators } from './population.js';
 import { isStarving } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
 import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
+import { holdsRig, releaseClaim, releaseWreck } from './claimLinks.js';
+import { survivalOverdue } from './shipDrain.js';
 import { runAutoTrade, scheduleAutoTradeCheck } from '../services/hoverTrade.js';
 import { CommandError } from '../services/planets.js';
 import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/ships.js';
@@ -749,6 +752,7 @@ export const itemUninstalled: EventHandler = async (client, event) => {
     claim_rig: 'claim_rig',
   };
   const clearFlag = rigFlags[itemKey];
+  if (itemKey === 'claim_rig' && ship.claiming_target_id) await releaseClaim(client, ship);
   const clearShields = itemKey === 'metamorphic_hull';
   // @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1. Preserve this copy across refit.
   const itemId = ship.accessory_ids?.[itemKey] ?? null;
@@ -1303,6 +1307,7 @@ export const shipFuelOut: EventHandler = async (client, event) => {
     await refreshOrbit(client,ship,nowMs);
     return;
   }
+  if (ship.claiming_target_id) await releaseClaim(client, ship);
   if(ship.nox_work)await rebaseShipHull(client,ship,nowMs)
   await client.query(
     `UPDATE ships SET status = 'stranded', fuel = $2,
@@ -2070,40 +2075,44 @@ export const hullRepaired: EventHandler = async (client, event) => {
 };
 
 /**
- * salvage_claimed { shipId, targetId } — échéance des 2 h de proximité
- * (GB §6) : RE-VÉRIFIE tout — réclamant vivant, stationnaire, toujours
- * lié à CETTE cible, à portée ; cible toujours épave sans propriétaire —
- * puis transfère : l'épave devient une coque IDLE possédée (sans
- * équipage — la re-crewer exige un quai, annoncé). Idempotent.
+ * salvage_claimed { shipId, targetId, ownerId }. Check the signed order,
+ * both hulls, their current owners and the working distance before taking
+ * title. A recovered wreck keeps its cargo and needs a new crew.
  */
 export const salvageClaimed: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   const targetId = String(event.payload.targetId ?? '');
   if (!shipId || !targetId) return;
-  const { rows: claimers } = await client.query(
-    `SELECT * FROM ships WHERE id = $1 AND claiming_target_id = $2
-       AND status IN ('hovering', 'idle') FOR UPDATE`,
-    [shipId, targetId],
+  const nowMs = event.dueAt.getTime();
+  // A replay of a withdrawn order must not touch a later attempt, even
+  // if the same two hulls meet again. Lock before testing eligibility.
+  const { rows: [claimer] } = await client.query(
+    `SELECT s.*, e.payload->>'ownerId' AS ordered_by FROM ships s JOIN events e
+       ON e.id=$3 AND e.kind='salvage_claimed' AND e.processed_at IS NULL AND e.due_at=$4
+       AND lower(e.payload->>'shipId')=s.id::text
+       AND lower(e.payload->>'targetId')=s.claiming_target_id::text
+     WHERE s.id=$1 AND s.claiming_target_id=$2 FOR UPDATE OF s`,
+    [shipId, targetId, event.id, event.dueAt],
   );
-  const claimer = claimers[0];
-  if (!claimer) return; // parti, détourné ou détruit : réclamation morte
+  if (!claimer) return;
+  if (!claimer.owner_id || claimer.owner_id !== claimer.ordered_by ||
+      claimer.owner_id !== event.payload.ownerId || survivalOverdue(claimer, nowMs) ||
+      !holdsRig(claimer, evalShipFuel(claimer, nowMs).units)) {
+    await releaseClaim(client, claimer, event.id);
+    return;
+  }
   const { rows: targets } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND owner_id IS NULL
        AND status = 'derelict' FOR UPDATE`,
     [targetId],
   );
   const target = targets[0];
-  await client.query(
-    `UPDATE ships SET claiming_target_id = NULL WHERE id = $1`,
-    [shipId],
-  );
-  if (!target) return; // réclamée par un autre entre-temps
-  if (
-    Math.hypot(claimer.x - target.x, claimer.y - target.y) > CLAIM_RADIUS_PC
-  ) {
-    return; // dérivé hors de portée : la proximité n'a pas tenu
+  if (target && !claimInReach(claimer, target)) {
+    await releaseClaim(client, claimer, event.id);
+    return;
   }
-  const nowMs = event.dueAt.getTime();
+  await releaseWreck(client, claimer.claiming_target_id, event.id);
+  if (!target) return;
   await client.query(
     "UPDATE ships SET owner_id = $2, status = 'idle', hover_body_id=NULL,docked_body_id=NULL,docked_at=NULL, auto_trade='[]' WHERE id = $1",
     [targetId, claimer.owner_id],

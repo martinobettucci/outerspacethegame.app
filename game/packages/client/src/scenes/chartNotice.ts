@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/MANUAL_PLAN.md §10.9 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81, 14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import type { ShipView } from '../api';
 import { gradeList } from '../components/courseTurn';
@@ -7,6 +8,7 @@ import { exchangeText } from '../exchange/en';
 import { marketFr } from '../exchange/fr';
 import { localeFor, term } from '../i18n/catalogue';
 import { reserveLabel, tankLabel } from '../i18n/displayUnits';
+import { fleetLabels } from '../i18n/fleetLabels';
 import { routeValue } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
 import { noticeBook, type Told } from '../i18n/notices';
@@ -43,6 +45,7 @@ const goods = (lang: Language, r: Receipt, digits: number) =>
 function shared(lang: Language) {
   const { galaxy: t, errors } = textFor(lang);
   const port = lang === 'fr' ? marketFr : exchangeText;
+  const recovery = fleetLabels[lang];
   const reason = (error: unknown) => problemText(error, lang, true);
   const arrival = (at: string) => t.eta + ' ' + new Date(at).toLocaleString(localeFor(lang));
   const course = (at: string, burned: number) =>
@@ -54,7 +57,9 @@ function shared(lang: Language) {
     failed: (error: unknown) => reason(error),
     undockFailed: (error: unknown) => errors.generic + ' ' + reason(error),
     harvestRefused: (error: unknown) => t.harvestRefused + ' · ' + reason(error),
-    recovered: (code: string) => t.claimComplete + ' · ' + code,
+    claimsSettled: (ended: { recovered: boolean; code: string | null }[]) =>
+      ended.map(({ recovered, code }) =>
+        (recovered ? t.claimComplete : recovery.claimEnded) + ' · ' + (code ?? recovery.wreckSignal)).join(' / '),
     claiming: (hours: number) => t.claimStarted + ' · ' + routeValue(hours, lang) + ' h',
     turned: ({ x, y, returned }: Turn, arrivesAt: string, burned: number) => {
       const fr = lang === 'fr';
@@ -89,6 +94,7 @@ const book = noticeBook(
   {
     ...english,
     lost: 'Selected vessel lost.',
+    claimWithdrawn: fleetLabels.en.claimCancelled,
     starfall: (names: string[]) => `Starfall · ${names.join(' / ')} · Loss recorded in Defense › Reports.`,
     provisioned: (food: number, water: number, oxygen: number) => {
       const amount = (n: number) => Number(n.toPrecision(4)) + ' T';
@@ -131,6 +137,7 @@ const book = noticeBook(
   {
     ...french,
     lost: 'Vaisseau sélectionné perdu.',
+    claimWithdrawn: fleetLabels.fr.claimCancelled,
     starfall: (names) => `Supernova · ${names.join(' / ')} · Perte inscrite dans Défense › Rapports.`,
     provisioned: (food, water, oxygen) => {
       const amount = (n: number) => routeValue(Number(n.toPrecision(4)), 'fr') + ' T';

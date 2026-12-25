@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {config} from "../../src/config.js";
@@ -92,6 +93,8 @@ beforeAll(async () => {
   ownerStarter = a.spawn.starterPlanetId;
   cargo = a.spawn.cargoShipId;
   other = b.playerId;
+  // One awakening in a hundred brings a twin founding world, which lifts the ban.
+  await pool.query('UPDATE bodies SET owner_id=NULL WHERE owner_id=$1 AND id<>$2', [owner, ownerStarter]);
   const { rows } = await pool.query(`SELECT x, y FROM bodies WHERE id = $1`, [
     ownerStarter,
   ]);
@@ -122,7 +125,7 @@ afterAll(async () => {
 });
 
 describe('largage : zone starter, quota, fusion, décroissance', () => {
-  it('à ≤ 50 pc d\'un starter : refus (anti-grief canon)', async () => {
+  it('inside the ban around a sole founding planet', async () => {
     await pool.query(
       `UPDATE ships SET status = 'hovering', hover_body_id = docked_body_id,
          docked_body_id = NULL, cargo = '{"ore": 20}' WHERE id = $1`,

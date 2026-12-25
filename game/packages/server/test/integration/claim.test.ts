@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Junk fields” and “Salvage claims”; docs/GAME_BOOK.md §6/§22; docs/DESIGN_GUIDE.md §8.8/§10.4. */
 /**
@@ -111,6 +112,8 @@ describe('claim rig — accessoire du pipeline (erratum 2026-07-22)', () => {
       [cargo],
     ); // fixture §15
     expect((await ship(cargo)).claim_rig).toBe(true);
+    // The starter hauler is delivered dry. Supply the recovery shift.
+    await setShipFuelForTest(pool, owner, cargo, { units: 30 });
   });
 });
 

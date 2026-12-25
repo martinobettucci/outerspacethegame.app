@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -12,6 +13,8 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { destinations, grounded } from '../components/courseReach';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { fleetLabels } from '../i18n/fleetLabels';
+import { ClaimLine, Dumpers, Harvesters } from '../components/Attribution';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import {useVisitorStock} from '../watch/useVisitorStock';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -36,7 +39,7 @@ import {CassetteTape as TapeIcon} from 'lucide-react';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import {RecoveryWatch} from '../components/RecoveryWatch'
 import { junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
-import {recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
+import {observeClaims,signClaim,withdrawClaim,type ClaimWatch,recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -94,6 +97,8 @@ import {
   Boxes,
 } from 'lucide-react';
 import {
+  canHoldClaim,
+  JUNK_NO_DUMP_STARTER_PC,
   conversionOf,
   ALL_RESOURCE_IDS,
   containersUsedTotal,
@@ -134,6 +139,7 @@ const FlightDesk=lazyPanel(()=>import('../programmes/FlightDesk').then(m=>({defa
 export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const panelLang = usePanelLanguage(lang);
   const legends = bridgeLabels[panelLang];
+  const recovery = fleetLabels[lang];
   const t = textFor(lang);
   const localResource=(id:string)=>resourceName(lang,id);
   const localTerm=(id:string)=>surveyName(lang,id);
@@ -439,14 +445,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     return ()=>clearTimeout(timer);
   },[notice,targeting]);
   const [chartRevision,reloadPositions]=useState(0)
-  const [awaitingHull,expectHull]=useState<string|null>(null)
-  useEffect(()=>{
-    if(!awaitingHull||!ships.some(s=>s.id===awaitingHull))return
-    const code=codes.get(awaitingHull)
-    expectHull(null)
-    setNotice(tellChart('recovered',code??''))
-    reloadPositions(n=>n+1)
-  },[awaitingHull,ships,codes])
+  // A fast claim can finish between fleet polls. Remember the signed
+  // order as well as work observed when reopening the chart. Compare raw
+  // readings: a language switch renames the fleet without a new one.
+  const pendingClaims = useRef<ClaimWatch>({ fleet: rawShips, targets: new Map() });
+  useEffect(() => {
+    const { state, ended } = observeClaims(pendingClaims.current, rawShips);
+    pendingClaims.current = state;
+    if (ended.length) {
+      setNotice(tellChart('claimsSettled', ended.map(({ id, recovered }) => ({ recovered, code: codes.get(id) ?? null }))));
+      reloadPositions(n => n + 1);
+    }
+  }, [rawShips, codes]);
   function colonyReleased(id:string) {
     // Drop private stores and port services before refreshing the passenger
     // manifest. The ordinary survey can be several seconds behind a sale.
@@ -1533,7 +1543,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             Number(dumpTons),
                           )
                           .then((r) => {
-                            setNotice(tellChart('line',r.sunk ? 'dumpedSunk' : 'dumped'));
+                            setNotice(tellChart('line', r.sunk ? 'dumpedSunk' : 'dumped'));
+                            setDumpRes('');
+                            reloadPositions(n => n + 1);
                             void refreshShips();
                           })
                           .catch((err: ApiError) =>
@@ -1552,6 +1564,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     >
                       {t.galaxy.dump}
                     </button>
+                    <small style={{ flexBasis: '100%' }}>
+                      {recovery.foundingBan(JUNK_NO_DUMP_STARTER_PC)}
+                    </small>
                   </div>
                 )}
               {selectedShip.status === 'docked' &&
@@ -2313,6 +2328,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   {t.galaxy.junkFieldHere} — {field.amountT.toFixed(2)} T ·{' '}
                   {t.galaxy.junkHazard} −{(selectedShip.hull.kineticPerDay ?? field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY * junkDamageMult(selectedShip.accessories)).toFixed(2)} {legends.hpDay}
                 </span>
+                {!error && <Dumpers names={field.dumpers} />}
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
                 {selectedShip.junkCollector && selectedShip.status!=='stranded' && (
                   <p id="junk-intake" data-full={intake.full || undefined}>{intake.text}</p>
@@ -2354,9 +2370,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             );
           })()}
           {(selectedShip.harvestRig || selectedShip.harvestingStarId)&&
-            <Collector key={selectedShip.id} ship={selectedShip} bodies={bodies} notice={setNotice} refresh={refreshShips}/>}
-          {['hovering', 'idle'].includes(selectedShip.status) &&
-            !selectedShip.followShipId && selectedShip.claimRig &&
+            <Collector key={selectedShip.id} ship={selectedShip} bodies={bodies} notice={setNotice}
+              refresh={() => { reloadPositions(n => n + 1); return refreshShips(); }} />}
+          {canHoldClaim({
+            status: selectedShip.status, followShipId: selectedShip.followShipId,
+            claimRig: selectedShip.claimRig && selectedShip.accessories.includes('claim_rig'),
+            fuelUnits: selectedShip.fuel[selectedShip.fuelType] ?? 0,
+          }) &&
             !selectedShip.claimingTargetId &&
             recoveryChoices(derelicts,selectedShip,approaches[selectedShip.id]??null).map(near=>(
                 <button key={near.w.id}
@@ -2364,10 +2384,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   onClick={() =>
                     api
                       .claim(selectedShip.id, near.w.id)
-                      .then(() => {
-                        expectHull(near.w.id);
+                      .then(({ claimsAt }) => {
+                        pendingClaims.current = signClaim(pendingClaims.current, near.w.id, Date.parse(claimsAt));
                         setNotice(tellChart('claiming',CLAIM_HOURS*claimTimeMult(selectedShip.accessories)));
-                        void refreshShips();
+                        reloadPositions(n => n + 1);
                       })
                       .catch((err: ApiError) =>
                         setNotice(tellChart('refused','claimRefused',err)),
@@ -2393,17 +2413,19 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 </button>
               ))}
           {selectedShip.claimingTargetId && selectedShip.claimsAt && (
-            <p
-              style={{
-                margin: 0,
-                color: 'var(--warning-500)',
-                fontFamily: 'var(--font-mono)',
-                fontSize: 12,
-              }}
-            >
-              {t.galaxy.claiming} —{' '}
-              {new Date(selectedShip.claimsAt).toLocaleTimeString(localeFor(lang))}
-            </p>
+            <ClaimLine key={selectedShip.claimsAt} signal={codes.get(selectedShip.claimingTargetId) ?? recovery.wreckSignal}
+              claimsAt={selectedShip.claimsAt} cancel={async () => {
+                const { id, claimingTargetId, claimsAt } = selectedShip;
+                if (!claimingTargetId || !claimsAt) return;
+                try {
+                  await api.cancelClaim(id, claimingTargetId, claimsAt);
+                  pendingClaims.current = withdrawClaim(pendingClaims.current, claimingTargetId);
+                  setNotice(tellChart('claimWithdrawn'));
+                } catch (error) {
+                  setNotice(tellChart('failed', error));
+                }
+                reloadPositions(n => n + 1);
+              }} />
           )}
 
           {/* W9b : actifs de conversion des accessoires montés. */}
@@ -2812,6 +2834,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               {t.galaxy.starWarning}
             </p>
           )}
+          {!error && selected.bodyType === 'star' && <Harvesters names={selected.harvesters} />}
           {selected.bodyType === 'star' && selected.flaring && (
             <p
               style={{

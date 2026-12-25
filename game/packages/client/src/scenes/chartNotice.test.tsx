@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §10.9 */
 /** @verifies docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
@@ -96,4 +97,46 @@ it('explains in the new language why the collector must wait', async () => {
   expect(button.textContent.trim()).toBe('Disconnect the fuel line first');
   await screen.speak('fr');
   expect(button.textContent.trim()).toBe('Débranchez d’abord la conduite de carburant');
+});
+
+it('repeats the withdrawal of a claim in the new language and sends the exact order once', async () => {
+  const claimsAt = '2026-03-25T02:03:04.000Z';
+  const ship = hull({ claimRig: true, accessories: ['claim_rig'] as never, claimingTargetId: 'wreck-1', claimsAt });
+  screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([ship], () => ({ body: { ok: true } })));
+  await screen.press(screen.find('button', /^Cancel claim$/));
+  expect(line()).toBe('Claim cancelled.');
+  await screen.speak('fr');
+  expect(line()).toBe('Récupération annulée.');
+  expect(screen.orders()).toHaveLength(1);
+  expect(screen.orders()[0]).toMatchObject({ path: `/ships/${ship.id}/claim/cancel`, body: { targetId: 'wreck-1', claimsAt } });
+});
+
+it('keeps the reason of a refused withdrawal in both languages', async () => {
+  const ship = hull({ claimingTargetId: 'wreck-1', claimsAt: '2026-03-25T02:03:04.000Z' });
+  screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([ship], () => ({ status: 409, body: { error: 'not_available' } })));
+  await screen.press(screen.find('button', /^Cancel claim$/));
+  expect(line()).toBe('This order is not available. Check the current conditions.');
+  await screen.speak('fr');
+  expect(line()).toBe('Cet ordre est indisponible. Vérifiez les conditions actuelles.');
+});
+
+it('does not take a language switch for a new fleet reading that ends a signed claim', async () => {
+  const wreck = { id: '22222222-2222-4222-8222-222222222222', name: 'Drift', hullCategory: 'cargo', hullSize: 's', x: 10, y: 10 };
+  const ship = hull({ claimRig: true, accessories: ['claim_rig'] as never });
+  const answer = service([ship], () => ({ body: { claimsAt: new Date(Date.now() + 100).toISOString() } }));
+  let online = true;
+  screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, (r) => {
+    if (r.path === '/galaxy' && r.method === 'GET')
+      return { body: { bodies: [sun()], junkFields: [], derelicts: [wreck], stargates: [], starfall: [] } };
+    if (r.path === '/fleet' && !online) return { status: 503, body: { error: 'unavailable' } };
+    return answer(r);
+  });
+  await screen.press(screen.all('button').find((b) => /claim/i.test(b.textContent))!);
+  const signed = line();
+  expect(signed).toMatch(/^Claim under way/);
+  // The deadline passes while no fleet reading arrives. Nothing is known yet.
+  online = false;
+  await screen.wait(200);
+  await screen.speak('fr');
+  expect(line()).toMatch(/^Récupération en cours/);
 });

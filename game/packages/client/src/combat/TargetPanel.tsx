@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
@@ -222,6 +223,11 @@ function HostileOrder({target,shipId}:{target:ShipContact;shipId?:string}){
  </div>
 }
 
+// The disclosure can sit at the foot of the scrollable contact column.
+function revealAttribution({ currentTarget }: { currentTarget: HTMLDetailsElement }) {
+  if (currentTarget.open) currentTarget.querySelector('.def-readout')?.scrollIntoView({ block: 'nearest' });
+}
+
 export function TargetPanel({ board, ship, contacts, selected, select, ground, openGround, controls }: {
   board: CombatBoard; ship?: CombatShip; contacts: ShipContact[]; selected?: ShipContact;
   select: (id: string) => void; ground: boolean; openGround: (value: boolean) => void; controls: Controls;
@@ -264,7 +270,15 @@ export function TargetPanel({ board, ship, contacts, selected, select, ground, o
           <ContactManifest contact={selected} />
         </> : !!contacts.length && <State title={copy.noTarget} icon={Target}>{copy.sightLost}</State>}
       </>}
-    {board.dumping.length > 0 && <details className="def-fold">
+    {board.harvesting.length > 0 && <details className="def-fold" onToggle={revealAttribution}>
+      <summary>{copy.harvest} · {board.harvesting.length}</summary>
+      {board.harvesting.map((site, i) => (
+        <Readout key={i} label={site.shipName + ' · ' + site.ownerName}>
+          {site.starName} · {format.position(site)}
+        </Readout>
+      ))}
+    </details>}
+    {board.dumping.length > 0 && <details className="def-fold" onToggle={revealAttribution}>
       <summary>{copy.dump} · {board.dumping.length}</summary>
       {board.dumping.map((field,i) => <Readout key={i} label={field.ownerName}>{format.position(field)}</Readout>)}
     </details>}

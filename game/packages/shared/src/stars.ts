@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Universe gen” and §P3 “Star harvest”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §2.1/§8.8. */
 /**
  * Étoiles & récolte (GB §22, DG §2.1/§8.8) — règles PURES.
@@ -21,8 +22,9 @@ export const HARVEST_D_SAFE_PC = 5;
 export const HARVEST_R_MAX_U_PER_DAY = 120;
 /** Dégâts maximaux au contact (HP/jour) [TUNE] — usure : chunk dédié. */
 export const HARVEST_D_MAX_HP_PER_DAY = 80;
-/** Fraction du stock INITIAL sous laquelle l'étoile flare (canon ~5 %). */
-export const STAR_FLARE_FRACTION = 0.05;
+/** A flare begins below one twentieth of the original reserve. */
+const STAR_FLARE_DIVISOR = 20;
+export const STAR_FLARE_FRACTION = 1 / STAR_FLARE_DIVISOR;
 
 /** Coût du harvest rig (accessoire atelier, DG §8.8) [TUNE]. */
 export const HARVEST_RIG_COST: Partial<Record<ResourceId, number>> = {
@@ -52,9 +54,9 @@ export function harvestHullDamagePerDay(dPc: number): number {
   return HARVEST_D_MAX_HP_PER_DAY * x * x;
 }
 
-/** L'étoile flare-t-elle ? (stock courant ≤ 5 % du stock initial). */
+/** Division avoids rounding an exact boundary (e.g. 3 × .05) upwards. */
 export function starIsFlaring(currentStockU: number, initialStockU: number): boolean {
-  return initialStockU > 0 && currentStockU <= STAR_FLARE_FRACTION * initialStockU;
+  return initialStockU > 0 && currentStockU < initialStockU / STAR_FLARE_DIVISOR;
 }
 
 /** Private simulation clock. Test whole milliseconds with the sky's own

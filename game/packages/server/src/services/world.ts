@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
@@ -25,11 +26,12 @@ import {
   starIsFlaring,
   INTEL_TIER_STRATEGIC,
   type FactionBanner,
+  type StarHarvester,
   type IntelTier,
   type PlanetIntel,
 } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
-import { evalStarFuel } from './harvest.js';
+import { evalStarFuel, workingRigs } from './harvest.js';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
@@ -45,17 +47,14 @@ export const SHIP_SCAN_PC = 20;
  * The sixth parameter excludes borrowed optics when licensing a report.
  * A direct world share is handled separately, it never projects a radius. */
 const sight = (owned: string) => `WITH scopes AS (
-      SELECT b.x, b.y,
-             $2::float + COALESCE((
-               SELECT max($3::float * t.level)
-               FROM buildings t
-               WHERE t.body_id = b.id AND t.key = 'telescope'
-                 AND t.status = 'active'
-             ), 0) AS radius
-      FROM bodies b
+      SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) AS radius,
+             COALESCE(max(t.level),0) AS telescope_level
+      FROM bodies b LEFT JOIN buildings t ON t.body_id=b.id
+        AND t.key='telescope' AND t.status='active'
       WHERE b.owner_id ${owned}
+      GROUP BY b.id
       UNION ALL
-      SELECT b.x,b.y,$2::float + $3::float * t.level
+      SELECT b.x,b.y,$2::float + $3::float * t.level,t.level
         FROM active_planet_shares sh JOIN bodies b ON b.id=sh.body_id
         JOIN buildings t ON t.id=sh.telescope_id
        WHERE NOT $6::boolean AND sh.guest_id ${owned} AND sh.kind='telescope'
@@ -72,7 +71,7 @@ const sight = (owned: string) => `WITH scopes AS (
                WHEN s.accessories @> '["signal_mirror_enhanced"]'::jsonb THEN 100
                WHEN s.accessories @> '["signal_mirror"]'::jsonb THEN 60
                ELSE $5::float
-             END
+             END, CASE WHEN s.hull_category='probe' AND s.probe_level>=2 THEN 1 ELSE 0 END
       FROM ships s
       WHERE s.owner_id ${owned} AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
       UNION ALL
@@ -80,7 +79,7 @@ const sight = (owned: string) => `WITH scopes AS (
       -- y compris en transit (position interpolée sur la mission).
       SELECT s.origin_x + (s.dest_x - s.origin_x) * frac.f,
              s.origin_y + (s.dest_y - s.origin_y) * frac.f,
-             $2::float + $3::float
+             $2::float + $3::float, 1
       FROM ships s
       CROSS JOIN LATERAL (
         SELECT GREATEST(0, LEAST(1,
@@ -93,6 +92,12 @@ const sight = (owned: string) => `WITH scopes AS (
         AND s.departed_at IS NOT NULL AND s.arrives_at IS NOT NULL
     )`;
 export const sightScopes = sight('= $1');
+
+/** Grade and range must belong to the same instrument. */
+export function strategicAt(site: 'b' | 'j') {
+  return `EXISTS (SELECT 1 FROM scopes s WHERE s.telescope_level >= ${INTEL_TIER_STRATEGIC}
+    AND (${site}.x-s.x)^2 + (${site}.y-s.y)^2 <= s.radius^2)`;
+}
 
 /** @spec docs/BACKLOG.md#O6-26 | docs/DESIGN_GUIDE.md §2.2b | docs/GAME_BOOK.md §19 */
 /** The same footprint for every Sovereign at once. World generation must
@@ -126,7 +131,8 @@ export interface VisibleBody {
   banner: FactionBanner | null;
   ally: boolean;
   shared: boolean;
-  /** Étoile en flare (≤ 5 % du stock initial — GB §22). */
+  /** Only present for a star covered by a strategic telescope. */
+  harvesters?: StarHarvester[];
   flaring: boolean;
   /** Monde annihilé par supernova (cendre — jamais recolonisable). */
   awaitingFounders:boolean;
@@ -145,6 +151,7 @@ export async function visibleBodies(
   playerId: string,
   options: { ownSourcesOnly?: boolean; bodyId?: string } = {},
 ): Promise<VisibleBody[]> {
+  const nowMs = Date.now();
   const { rows } = await pool.query(
     `
     ${sightScopes}, visible AS (
@@ -171,6 +178,11 @@ export async function visibleBodies(
            b.star_class, b.star_fuel_type, b.r_nova,
            b.star_fuel_stock, b.star_fuel_rate_u_per_day, b.star_fuel_as_of,
            b.star_fuel_initial,
+           CASE WHEN b.body_type='star' AND ${strategicAt('b')} THEN ARRAY(
+             SELECT jsonb_strip_nulls(jsonb_build_object('ownerName',r.owner_name,'shipName',r.ship_name,
+               'issuedName',CASE WHEN r.owner_id=$1 THEN r.issued_name END))
+             FROM (${workingRigs('$8')}) r WHERE r.star_id=b.id ORDER BY r.owner_name,r.ship_name
+           ) END AS harvesters,
            (b.config->>'annihilated') IS NOT NULL AS annihilated,
            b.config @> '{"artificial":true}' AS artificial
     FROM visible v JOIN bodies b ON b.id=v.id
@@ -186,7 +198,7 @@ export async function visibleBodies(
     ORDER BY b.id
     `,
     [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC,
-      !!options.ownSourcesOnly,options.bodyId??null],
+      !!options.ownSourcesOnly,options.bodyId??null,new Date(nowMs)],
   );
   return rows.map((r) => ({
     id: r.id,
@@ -208,12 +220,13 @@ export async function visibleBodies(
     isStarter: r.is_starter,
     starClass: r.star_class,
     starFuelType: r.star_fuel_type,
+    ...(r.harvesters != null && { harvesters: r.harvesters }),
     // Flare (GB §22) : la SEULE jauge que l'univers donne — un booléen,
     // jamais le stock. Visible dès que l'étoile l'est (scope/vision).
     flaring:
       r.body_type === 'star'
         ? starIsFlaring(
-            evalStarFuel(r, Date.now()),
+            evalStarFuel(r, nowMs),
             Number(r.star_fuel_initial ?? 0),
           )
         : false,

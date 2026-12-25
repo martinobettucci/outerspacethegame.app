@@ -270,8 +270,10 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **Salvage claims (implemented, chunk AJ)** — the contact index gains
   a "Wrecks" optgroup (radar of ownerless derelicts, `† category size`
   suffix); a stationary rigged ship within 1 pc shows a success-green
-  `Claim <name>` button (Anchor icon), swapped for an amber mono
-  `Claiming — HH:MM:SS` line while the two-hour hold runs. `Fit claim
+  `Claim <name>` button (Anchor icon), swapped, while the hold
+  runs, for a group naming the claimed beacon, its deadline as
+  `HH:MM:SS UTC` and a `Cancel claim` button. The notice reports a claim
+  that ended without recovery. `Fit claim
   rig` joins the dockside fitting buttons. Notice: "the graveyard is a
   market."
 - **Junk fields (implemented, chunk AI)** — ships in space with cargo
@@ -281,7 +283,15 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   success-green `Collect junk` button when the collector is fitted.
   `Fit junk collector` (Package icon) joins the fitting buttons at dock.
   Notices distinguish the black-hole sink ("fed to the black hole") from
-  a spreading field.
+  a spreading field. A permanent line under the Jettison row states the
+  founding-world distance. With level-3 coverage the field card and the
+  recovery watch list `Dumped by` with one name per line, or `No recorded
+  dumps`. Without that coverage nothing is shown.
+- **Harvest attribution (O2.27)** — a star's card lists `Harvesters` as
+  `hull · owner` under level-3 coverage, or `No active harvesters`. Defense
+  repeats them in a `Harvest attribution` fold beside `Debris attribution`.
+  Neither list is a target control. Neither shows a reserve or a hull
+  position. Text wraps anywhere. Labels follow the bridge language.
 - **Workshop repair (implemented, chunk AH)** — while a docked hull is
   regaining HP the hull card swaps the amber wear line for a
   success-green mono `+96.0 HP/day · under repair — the workshop bills

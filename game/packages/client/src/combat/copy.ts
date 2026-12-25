@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-12 | docs/COMBAT.md §§4–5/14/23 | docs/DAT.md §14.52 | docs/DESIGN_SYSTEM_APP.md §14.72 | docs/MANUAL_PLAN.md §10.51 */
@@ -226,6 +227,7 @@ function messages(french: boolean) {
     manifest: french ? 'Manifeste' : 'Manifest',
     harvesting: french ? 'Collecte de lumière stellaire' : 'Harvesting starlight',
     dump: french ? 'Origine des débris' : 'Debris attribution',
+    harvest: french ? 'Collectes stellaires' : 'Harvest attribution',
     cargo: french ? 'Cargaison' : 'Cargo',
     emptyHold: french ? 'Soute vide' : 'Empty hold',
     detected: french ? 'Vaisseaux détectés' : 'Detected ships',

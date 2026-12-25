@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -183,6 +184,14 @@ export interface RaidWorld extends Vec2 {
   buildings?: KnownStructure[];
 }
 
+/** A name at the star confers no targeting rights or ship coordinates. */
+export interface StarHarvester {
+  ownerName: string;
+  shipName: string;
+  /** Present only on the viewer's own hull (DAT §14.64). */
+  issuedName?: import('./ships.js').IssuedName;
+}
+
 export interface CombatBoard {
   nowMs: number;
   timeScale: number;
@@ -201,6 +210,7 @@ export interface CombatBoard {
   battles?: CombatWatch[];
   latestSalvo?: CombatReport;
   dumping: Array<Vec2 & { ownerName: string }>;
+  harvesting: Array<Vec2 & StarHarvester & { starName: string }>;
 }
 
 export type UnitState = 'stored' | 'cargo' | 'installing' | 'installed' | 'returning' | 'impounded' | 'escrow';

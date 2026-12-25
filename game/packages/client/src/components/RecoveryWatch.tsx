@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
+import { Dumpers } from './Attribution';
 import { motionSignal } from '../access/motionSignal';
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -127,7 +129,8 @@ export function RecoveryWatch({
   const legends = fleetLabels[usePanelLanguage()];
   const craft = recoveryCraft(mark, fleet);
   const rescue = mark.kind === 'wreck';
-  const amount = rescue ? (scrap.find((f) => sameCell(f, mark.point))?.amountT ?? 0) : mark.point.amountT;
+  const field = rescue ? scrap.find((f) => sameCell(f, mark.point)) : mark.point;
+  const amount = field?.amountT ?? 0;
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true });
@@ -188,6 +191,7 @@ export function RecoveryWatch({
           </>
         )}
       </dl>
+      <Dumpers names={field?.dumpers} />
       <p>
         {rescue
           ? `${legends.holdWithin} ` +

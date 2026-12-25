@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -52,6 +53,7 @@ import {
   visibleStargates,
 } from '../services/stargates.js';
 import {
+  cancelClaim,
   collectJunk,
   dumpCargo,
   startClaim,
@@ -1592,6 +1594,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       startClaim(deps.pool, player.id, id, parsed.data.targetId, {
         timeScale: deps.config.TIME_SCALE,
       }),
+    );
+  });
+
+  app.post('/ships/:id/claim/cancel', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const ship = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const order = z.object({ targetId: z.string().uuid(), claimsAt: z.string().datetime() }).strict().safeParse(req.body);
+    if (!ship.success || !order.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () =>
+      cancelClaim(deps.pool, player.id, ship.data.id, order.data).then(() => ({ ok: true })),
     );
   });
 

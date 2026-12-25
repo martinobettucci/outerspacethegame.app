@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
@@ -12,8 +13,7 @@
  * net = rendement − entretien idle, le stock CACHÉ de l'étoile descend de
  * Σ rendements. Bords : harvest_full (réservoir plein → la récolte
  * s'arrête, annoncé) et star_supernova (stock 0 → annihilation, handler).
- * Le stock d'étoile n'est JAMAIS exposé (canon : pas de jauge) — seul le
- * flare ≤ 5 % est visible sous scope.
+ * Only the flare is visible. The star's reserve is private.
  */
 import { notices } from '../messages/catalogue.js';
 import {
@@ -27,6 +27,7 @@ import type pg from 'pg';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { scheduleFlare } from '../sim/stoppedHazards.js';
 import { enqueue } from '../sim/events.js';
+import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { config } from '../config.js';
 import { crossingTime, evalLazy, whenReaches } from '../sim/lazy.js';
 import { CommandError } from './planets.js';
@@ -50,6 +51,19 @@ async function lockOwnedShip(
     throw new CommandError('forbidden', notices.doNotCommandShip);
   }
   return ship;
+}
+
+/** Use hull IDs only for internal joins. Show the names at the extraction
+ * site without coordinates of the hull, cargo or stellar reserves. */
+export function workingRigs(at: '$1' | '$4' | '$8') {
+  return `SELECT h.id AS ship_id, h.harvesting_star_id AS star_id, h.name AS ship_name, h.issued_name, h.owner_id, p.display_name AS owner_name
+    FROM ships h JOIN players p ON p.id=h.owner_id
+    WHERE h.harvesting_star_id IS NOT NULL AND h.status='idle' AND h.harvest_rig
+      AND NOT EXISTS (
+        SELECT 1 FROM events e WHERE e.kind IN ('harvest_full','survival_out')
+          AND e.processed_at IS NULL AND lower(e.payload->>'shipId')=h.id::text
+          AND e.due_at <= ${at}::timestamptz
+      )`;
 }
 
 /** Stock d'étoile ÉVALUÉ à nowMs (jamais négatif) — usage INTERNE
@@ -175,6 +189,8 @@ export async function startHarvest(
       // arrive) — refus neutre, JAMAIS de jauge (canon).
       throw new CommandError('not_available', notices.rigCollectingNoFuelHere);
     }
+    // Starting the pump cannot erase a previous dry interval.
+    if (ship.claiming_target_id && !holdsRig(ship, units)) await releaseClaim(client, ship);
     // Coque : taux NET positif + bord harvest_full au réservoir plein.
     await client.query(
       `UPDATE ships SET harvesting_star_id = $2, fuel = $3,
@@ -185,8 +201,8 @@ export async function startHarvest(
     await client.query(
       `DELETE FROM events
        WHERE processed_at IS NULL AND kind IN ('ship_fuel_out', 'harvest_full')
-         AND payload->>'shipId' = $1`,
-      [shipId],
+         AND lower(payload->>'shipId') = $1`,
+      [ship.id],
     );
     const fullAt = whenReaches(
       { amount: units, ratePerDay: netPerDay, asOfMs: nowMs },
@@ -194,7 +210,7 @@ export async function startHarvest(
       config.TIME_SCALE,
     );
     if (fullAt !== null) {
-      await enqueue(client, 'harvest_full', crossingTime(fullAt,nowMs), { shipId });
+      await enqueue(client, 'harvest_full', crossingTime(fullAt,nowMs), { shipId: ship.id });
     }
     // Étoile : Σ rendements BRUTS (le drawdown ignore l'entretien).
     await settleStarHarvest(client, star, nowMs, -yieldPerDay);
@@ -286,7 +302,7 @@ export async function releaseHarvest(
   await client.query(
     `DELETE FROM events
      WHERE processed_at IS NULL AND kind = 'harvest_full'
-       AND payload->>'shipId' = $1`,
+       AND lower(payload->>'shipId') = $1`,
     [ship.id],
   );
   await client.query(

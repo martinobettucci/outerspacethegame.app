@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-34 | docs/COMBAT.md §19 | docs/FLIGHT.md §26 | docs/DAT.md §14.42 | docs/MANUAL_PLAN.md §10.42 */
@@ -108,7 +109,7 @@ import { evalLazy, crossingTime } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { evalShipFuel, evalShipHull, evalShipSurvival, rebaseShipDrain, rebaseShipSurvival, type ShipRow } from '../sim/shipDrain.js';
 import { releaseHarvest } from './harvest.js';
-import { releaseClaim } from './junk.js';
+import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
 import { type HullTicket } from '@atg/shared';
 import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
@@ -358,8 +359,10 @@ export async function fleet(
     retrieving.map((e) => [e.ship_id, new Date(e.due_at).toISOString()]),
   );
   const { rows: claiming } = await pool.query(
-    `SELECT payload->>'shipId' AS ship_id, due_at FROM events
-     WHERE kind = 'salvage_claimed' AND processed_at IS NULL`,
+    `SELECT s.id AS ship_id, e.due_at FROM events e JOIN ships s
+       ON lower(e.payload->>'shipId')=s.id::text AND lower(e.payload->>'targetId')=s.claiming_target_id::text
+     WHERE e.kind = 'salvage_claimed' AND e.processed_at IS NULL AND s.owner_id=$1`,
+    [playerId],
   );
   const claimsBy = new Map(
     claiming.map((e) => [e.ship_id, new Date(e.due_at).toISOString()]),
@@ -474,7 +477,7 @@ export async function fleet(
       junkCollector: !!r.junk_collector,
       claimRig: !!r.claim_rig,
       claimingTargetId: r.claiming_target_id ?? null,
-      claimsAt: claimsBy.get(r.id) ?? null,
+      claimsAt: r.claiming_target_id ? claimsBy.get(r.id) ?? null : null,
       survival: evalShipSurvival(r,nowMs),
       crewCount: Number(crewBy.get(r.id)?.crew ?? 0),
       passengerRisk: settlerTripRisk(crewBy.get(r.id)?.reductions ?? []),
@@ -1419,6 +1422,8 @@ export async function settleAnchorTransfer(
     target.upgrades,
   );
   const targetTank = evalShipFuel(target, nowMs);
+  // Preserve the interruption even if the pump beats the fuel alarm.
+  if (target.claiming_target_id && !holdsRig(target, targetTank.units)) await releaseClaim(client, target);
   const targetSlots = { ...((target.fuel ?? {}) as Record<string, number>) };
   targetSlots[targetTank.type] = targetTank.units;
   const capLeft = Math.max(0, targetTankU - targetTank.units);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -128,6 +129,7 @@ export interface DerelictView {
 }
 
 export interface JunkFieldView {
+  dumpers?: string[];
   id: string;
   x: number;
   y: number;
@@ -152,7 +154,8 @@ export interface GalaxyBody {
   isStarter: boolean;
   starClass: string | null;
   starFuelType: string | null;
-  /** Étoile en flare (≤ 5 % du stock initial — la seule jauge, GB §22). */
+  harvesters?: import('@atg/shared').StarHarvester[];
+  /** Strictly below the flare threshold. No reserve is exposed. */
   flaring: boolean;
   /** Monde annihilé par supernova (cendre). */
   annihilated: boolean;
@@ -923,6 +926,8 @@ export const api = {
     ),
   claim: (shipId: string, targetId: string) =>
     call<{ claimsAt: string }>('POST', `/ships/${shipId}/claim`, { targetId }),
+  cancelClaim: (shipId: string, targetId: string, claimsAt: string) =>
+    call<{ ok: boolean }>('POST', `/ships/${shipId}/claim/cancel`, { targetId, claimsAt }),
   collectJunk: (shipId: string) =>
     call<{ collected: number; fieldLeftT: number }>(
       'POST',

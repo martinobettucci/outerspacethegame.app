@@ -379,8 +379,8 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    host-fate crews, planets wiped to ash `config.annihilated`, L-class
    leaves a black hole, S/M vanish; residual-rounding reschedules the
    event rather than dropping it). Starters are generated AT R_nova
-   exactly and stay safe (strict bound). Flare ≤ 5% of initial stock is
-   a public boolean on visible stars. Departure auto-stops harvest.
+   exactly and stay safe (strict bound). Flare strictly below 5% of
+   initial stock is a public boolean on visible stars. Departure auto-stops harvest.
    Hull damage inside d_safe is part of the hull wear (point 18).
 
 18. **Hull wear & shields (implemented, chunk AG):** environmental
@@ -403,8 +403,8 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    on hostile worlds; foreign worlds never serve (whom-to-serve P4).
 
 19. **Junk fields (implemented, chunk AI):** dumping cargo in the void
-   (hover/idle/stranded, 5/real-day/ship [TUNE], forbidden within 50 pc
-   of ANY starter) deposits junk into a 0.5 pc CELL — one field per
+   (hover/idle/stranded, 5/real-day/ship [TUNE], forbidden strictly
+   within 50 pc of a founding world while it is its Sovereign's only planet) deposits junk into a 0.5 pc CELL — one field per
    cell, contributions merge, exponential 10%/day decay evaluated at
    read (no linear rate, no edge event). Within 5 pc of a black hole
    the cargo vanishes (clean sink, canon). Loitering in a junk cell
@@ -416,6 +416,13 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    for the recycler economy. Fields are visible under the same vision
    scopes as bodies. Migration 017 (dump_day stored as TEXT — a date
    column re-read through local TZ drifts a day).
+   Attribution (O2.27, FLIGHT §22): `junk_contributors` stores one row per
+   field and deliberate dumper. `GET /galaxy` returns `dumpers` on a field and
+   `harvesters` on a star only where one level-3 telescope covers that point.
+   `GET /combat` returns the same facts as `dumping` and `harvesting`. An
+   unauthorized reading omits the property, an authorized empty one is `[]`.
+   Harvest rows carry the hull and owner names at the star's position, never
+   the hull's coordinates or the reserve.
 
 20. **Salvage claims (implemented, chunk AJ):** ownerless derelicts
    (survival-out, GB §6 "no honor") are claimable. Claim rig
@@ -427,6 +434,14 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    (re-crewing still needs a dock; towing/proximity crew transfer are
    P4, announced). Wrecks are visible under the standard vision scopes
    (`derelicts` in /galaxy). moveShip cancels an in-flight claim.
+   O2.27: the event binds claimant, wreck and owner. Expiry rechecks the
+   pending event, owner, fitted rig, status, fuel, life support and distance.
+   Running dry, leaving, being winched away, docking, removing the rig,
+   losing the hull or withdrawing releases the
+   claimant in the same transaction (`sim/claimLinks.ts`). The first success or
+   the loss of the wreck releases every competitor.
+   `POST /ships/:id/claim/cancel` takes `targetId` and `claimsAt` and answers
+   409 when that exact order is no longer pending.
 
 21. **Stargates v1 (implemented, chunk AK):** the SAFE network path
    (GB §6). Built at an ACTIVE stargate_yard (250 cells + 400 steelH +

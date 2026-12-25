@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -18,8 +19,9 @@
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§2/§4/§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§11.3 | docs/MANUAL_PLAN.md §6 */
 import { notices } from '../messages/catalogue.js';
 import { instrumentGrid } from './combatGrid.js';
+import { workingRigs } from './harvest.js';
 import {
-  colonyGraceUntilMs, combatDistance, evalJunkAmount, JUNK_FIELD_EPSILON_T, shieldDeadlineMs,
+  colonyGraceUntilMs, combatDistance, evalJunkAmount, isLiveJunk, INTEL_TIER_STRATEGIC, shieldDeadlineMs,
   type CombatBoard, type CombatOperation, type CombatShip, type DefenseWorld, type GroundWorld,
   type RaidWorld, type ShipContact, type Vec2,
 } from '@atg/shared';
@@ -78,6 +80,15 @@ async function scopedContacts(
     'SELECT freight_ship_id,hull_category,hull_size FROM ships WHERE freight_ship_id=ANY($1::uuid[]) ORDER BY id',
     [manifests],
   );
+  const rigs = visible.filter(v => v.tier === INTEL_TIER_STRATEGIC && v.row.harvesting_star_id);
+  const pumping = new Set<string>();
+  if (rigs.length) {
+    const { rows } = await c.query(
+      `SELECT ship_id FROM (${workingRigs('$1')}) active WHERE ship_id=ANY($2::uuid[])`,
+      [new Date(nowMs), rigs.map(v => v.row.id)],
+    );
+    for (const rig of rows) pumping.add(rig.ship_id);
+  }
   const contacts: ShipContact[] = [];
   for (const { row, point, tier } of visible) {
     const ship: ShipContact = {
@@ -99,7 +110,7 @@ async function scopedContacts(
         hulls: hulls.filter(h => h.freight_ship_id === row.id).map(h => ({ category: h.hull_category, size: h.hull_size })),
         units: units.filter((u) => u.ship_id === row.id).map((u) => ({ key: u.unit_key, level: u.level })),
         upgrades: row.upgrades ?? {}, engineType: row.engine_type ?? undefined,
-        harvesting: !!row.harvesting_star_id, ...evalShipHull(row, nowMs),
+        harvesting: pumping.has(row.id), ...evalShipHull(row, nowMs),
       };
     }
     contacts.push(ship);
@@ -109,16 +120,32 @@ async function scopedContacts(
 }
 
 async function visibleDumps(c: CombatReader, scopes: Scope[], nowMs: number): Promise<CombatBoard['dumping']> {
-  const strategic = scopes.filter((s) => s.level === 3);
+  const strategic = scopes.filter((s) => s.level === INTEL_TIER_STRATEGIC);
   if (!strategic.length) return [];
   const { rows } = await c.query(
-    `SELECT j.x,j.y,j.amount_t,j.as_of,p.display_name FROM junk_fields j JOIN players p ON p.id=j.created_by
+    `SELECT j.x,j.y,j.amount_t,j.as_of,p.display_name FROM junk_fields j
+      JOIN junk_contributors jc ON jc.field_id=j.id JOIN players p ON p.id=jc.player_id
       WHERE EXISTS (SELECT 1 FROM unnest($1::float8[],$2::float8[],$3::float8[]) AS v(x,y,r)
-        WHERE (j.x-v.x)^2+(j.y-v.y)^2 <= v.r^2) ORDER BY j.id`,
+        WHERE (j.x-v.x)^2+(j.y-v.y)^2 <= v.r^2) ORDER BY j.id,p.display_name,p.id`,
     [strategic.map((s) => s.x), strategic.map((s) => s.y), strategic.map((s) => s.radius)],
   );
-  return rows.filter((j) => evalJunkAmount(j.amount_t, combatMs(j.as_of), nowMs,config.TIME_SCALE) > JUNK_FIELD_EPSILON_T)
+  return rows.filter(j => isLiveJunk(evalJunkAmount(j.amount_t, combatMs(j.as_of), nowMs, config.TIME_SCALE)))
     .map((j) => ({ x: j.x, y: j.y, ownerName: j.display_name }));
+}
+
+async function visibleHarvests(c: CombatReader, playerId: string, scopes: Scope[], nowMs: number): Promise<CombatBoard['harvesting']> {
+  const strategic = scopes.filter(s => s.level === INTEL_TIER_STRATEGIC);
+  if (!strategic.length) return [];
+  const { rows } = await c.query(
+    `SELECT b.name AS "starName", b.x, b.y, r.owner_name AS "ownerName", r.ship_name AS "shipName",
+       CASE WHEN r.owner_id=$5 THEN r.issued_name END AS "issuedName"
+     FROM (${workingRigs('$4')}) r JOIN bodies b ON b.id=r.star_id AND b.body_type='star'
+     WHERE EXISTS (SELECT 1 FROM unnest($1::float8[],$2::float8[],$3::float8[]) AS v(x,y,radius)
+       WHERE (b.x-v.x)^2+(b.y-v.y)^2 <= v.radius^2)
+     ORDER BY b.id,r.owner_name,r.ship_name`,
+    [strategic.map(s => s.x), strategic.map(s => s.y), strategic.map(s => s.radius), new Date(nowMs), playerId],
+  );
+  return rows.map(({ issuedName, ...site }) => ({ ...site, ...(issuedName && { issuedName }) }));
 }
 
 async function operations(c: CombatReader, playerId: string): Promise<CombatOperation[]> {
@@ -270,6 +297,7 @@ export async function combatBoard(c: CombatReader, playerId: string, nowMs = Dat
     ships,wings,...(wingSupport.length&&{wingSupport}),contacts,battles:await activeBattles(c,playerId,nowMs,ships,contacts,wings,targets),
     worlds: await managedWorlds(c, playerId), targets,
     operations: await operations(c, playerId), dumping: await visibleDumps(c, scopes, nowMs),
+    harvesting: await visibleHarvests(c, playerId, scopes, nowMs),
     latestSalvo: await recentSalvo(c, playerId, nowMs),
   };
 }

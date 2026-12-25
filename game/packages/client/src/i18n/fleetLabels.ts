@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5/14.54 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 const en = {
@@ -91,6 +92,17 @@ const en = {
   rigHeat: 'Rig heat',
   hpD: 'HP/d',
   flare: 'FLARE',
+  dumpedBy: 'Dumped by',
+  noRecordedDumps: 'No recorded dumps',
+  harvesters: 'Harvesters',
+  noActiveHarvesters: 'No active harvesters',
+  activeClaim: 'Active claim',
+  claimingSignal: 'Claiming',
+  cancelClaim: 'Cancel claim',
+  claimEnded: 'Claim ended',
+  claimCancelled: 'Claim cancelled.',
+  wreckSignal: 'Wreck',
+  foundingBan: (pc: number) => `Stay at least ${pc} pc from a founding world while it is its Sovereign’s only world.`,
   leaveTheBlastRadiusTo: 'Leave the blast radius to survive.',
   transmitting: 'Transmitting…',
   uDay: 'u/day)',
@@ -452,6 +464,17 @@ const fr: typeof en = {
   rigHeat: 'Température du module',
   hpD: 'PV/j',
   flare: 'ÉRUPTION',
+  dumpedBy: 'Largué par',
+  noRecordedDumps: 'Aucun largage enregistré',
+  harvesters: 'Collecteurs',
+  noActiveHarvesters: 'Aucun collecteur en activité',
+  activeClaim: 'Récupération en cours',
+  claimingSignal: 'Récupération de',
+  cancelClaim: 'Annuler la récupération',
+  claimEnded: 'Récupération interrompue',
+  claimCancelled: 'Récupération annulée.',
+  wreckSignal: 'Épave',
+  foundingBan: (pc: number) => `Restez à ${pc} pc au moins d’un monde fondateur tant qu’il est le seul monde de son Souverain.`,
   leaveTheBlastRadiusTo: 'Quittez le rayon de l’explosion pour survivre.',
   transmitting: 'Transmission…',
   uDay: 'u/jour)',

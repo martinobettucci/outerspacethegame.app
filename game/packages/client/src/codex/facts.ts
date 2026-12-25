@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -40,6 +41,7 @@ import { combatFacts } from './combatFacts';
 import {
   BUILDINGS,
   GAME_DAY_SECONDS,
+  STAR_FLARE_FRACTION, INTEL_TIER_STRATEGIC, JUNK_DUMPS_PER_DAY, JUNK_NO_DUMP_STARTER_PC,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
   PROBE,
   FUEL_TRANSFER_RADIUS_PC,
@@ -89,6 +91,10 @@ import {
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
   daySeconds: GAME_DAY_SECONDS,
+  attribution: {
+    level: INTEL_TIER_STRATEGIC, flare: STAR_FLARE_FRACTION,
+    radius: JUNK_NO_DUMP_STARTER_PC, dumps: JUNK_DUMPS_PER_DAY,
+  },
   flight: {
     minimum: MIN_FLIGHT_PC,
     hazards: {

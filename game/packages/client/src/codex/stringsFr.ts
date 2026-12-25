@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -177,7 +178,7 @@ export const codexFr = {
     bearings:
       'Quand les contacts se rapprochent, leurs symboles rétrécissent autour de leurs positions réelles. Un trait fin relie un nom décalé à son contact. Zoomez ou utilisez le répertoire des contacts pour choisir une destination par son nom. La distance de vol se mesure depuis le centre de chaque contact.',
     recover:
-      'Sélectionnez la balise sur la carte ou dans le répertoire. Installez un module de revendication à l’entrepôt puis récupérez le vaisseau. Vérifiez la distance et le coût de l’approche avant de signer. À l’arrivée, ouvrez Systèmes et comparez le code court. Le signal examiné indique la coque visée. Chaque épave proche a sa propre commande. Maintenez votre position jusqu’à ce qu’elle rejoigne votre flotte. Un départ anticipé annule la revendication.',
+      'Sélectionnez la balise sur la carte ou dans le répertoire. Installez un module de revendication à l’entrepôt puis récupérez le vaisseau. Vérifiez la distance et le coût de l’approche avant de signer. À l’arrivée, ouvrez Systèmes et comparez le code court. Le signal examiné indique la coque visée. Chaque épave proche a sa propre commande. Maintenez votre position jusqu’à ce qu’elle rejoigne votre flotte. Utilisez « Annuler la récupération » pour libérer le module plus tôt. Un déplacement, une panne sèche ou la perte du module met aussi fin à la tentative. Le même vaisseau doit encore vous appartenir et tenir sa position à l’échéance. Un rival peut récupérer l’épave avant vous.',
     salvage:
       'Pour les fragments libres, installez un collecteur de débris. Rejoignez la même case, arrêtez-vous et lancez la collecte dans Systèmes. Vérifiez la place disponible et la masse restante dans le champ. Le collecteur doit refroidir entre deux utilisations.',
     fleetWatch:
@@ -236,8 +237,8 @@ export const codexFr = {
     noxCells: 'Production de piles',
     rigTitle: 'Exploiter une étoile',
     rig: 'Choisissez un vaisseau équipé d’un collecteur stellaire et d’un réservoir compatible avec le carburant de l’étoile. Dans Envoyer le vaisseau, sélectionnez l’étoile. Activez l’approche de collecte et ajustez la distance de travail pour estimer le débit et les dégâts thermiques. Confirmez le lancement. Une fois à l’arrêt dans l’espace, commencez la collecte. Un vol direct place le vaisseau en orbite, où le collecteur ne peut pas descendre. Sous Systèmes, la courbe donne le débit net à côté du niveau du réservoir. La collecte s’arrête quand le réservoir est plein. Vous pouvez l’interrompre plus tôt.',
-    flare:
-      'Une étoile en éruption peut exploser sans autre avertissement. Quittez le rayon de souffle. Ni la protection thermique ni la distance de travail habituelle ne protègent d’une explosion stellaire. La limite exacte est sûre. Dans Défense, consultez Rapports pour vérifier les pertes. La disparition d’une étoile du champ de vision ne suffit pas à confirmer son sort. Votre vaisseau personnel survit.',
+    flare: (threshold: string) =>
+      `Une étoile n’entre en éruption qu’en dessous de ${threshold} de son stock d’origine. La réserve restante demeure secrète. Une étoile en éruption peut exploser sans autre avertissement. Quittez le rayon de souffle. Ni la protection thermique ni la distance de travail habituelle ne protègent d’une explosion stellaire. La limite exacte est sûre. Dans Défense, consultez Rapports pour vérifier les pertes. La disparition d’une étoile du champ de vision ne suffit pas à confirmer son sort. Votre vaisseau personnel survit.`,
     stores:
       'Évacuez les vaisseaux des entrepôts, y compris ceux des quais alliés. Retirez et transportez les stocks physiques. Une vente ouverte renvoie l’objet au dépôt avant que le souffle ne le détruise. Les créances réglées et les remboursements d’enchères sous garde neutre restent disponibles sur un autre de vos mondes.',
     safeDistance: 'Distance minimale sans échauffement de collecte, en pc',
@@ -254,6 +255,8 @@ export const codexFr = {
     protection: 'Délai de grâce de la nouvelle colonie',
   },
   cargo: {
+    dump: (radius: number, limit: number, level: number) =>
+      `En espace libre, ouvrez la soute pour larguer du fret. Chaque vaisseau peut effectuer ${limit} largages par jour UTC. Restez à ${radius} pc au moins d’un monde fondateur tant qu’il est le seul monde de son Souverain. Sous la couverture d’un télescope de niveau ${level}, inspectez un champ de débris pour voir tous ceux qui y ont largué du fret. Ce registre disparaît avec le champ.`,
     clock:
       'Ouvrez Durées dans le bandeau de commande pour connaître la durée réelle d’une heure, d’un jour ou d’une semaine de jeu. Les chantiers, les vols, la consommation de vivres et les combats se poursuivent en votre absence. L’âge du compte, les limites de messagerie et l’expiration de la session suivent toujours le temps réel.',
     clockFact: 'Un jour à bord',

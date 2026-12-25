@@ -213,7 +213,8 @@ exact command time.
 
 - `junk_fields` — un champ par CELLULE de 0,5 pc (UNIQUE cell_x, cell_y),
   tonnage à décroissance exponentielle 10 %/j (amount_t + as_of, évalué à
-  la lecture), created_by (attribution L3 future).
+  la lecture), created_by (auteur du premier dépôt, conservé pour
+  l'historique). L'attribution lit `junk_contributors` (102).
 - `ships.junk_collector` — accessoire d'atelier L2.
 - `ships.dump_day (text) / dump_count` — quota 5 largages/jour réel
   (jour UTC en TEXTE : une colonne date re-lue dérive selon la TZ).
@@ -747,6 +748,22 @@ A matching old damage report identifies a paid impact on a flight
 already in progress. For rollback restore hulls, stars, fields, damage
 reports and events from a single pre-migration snapshot.
 
+### 102 — Debris contributors
+
+O2.27, FLIGHT §22. `102_junk_contributors.sql` stores a set of
+`(field_id, player_id)` pairs with a composite primary key. Both keys
+reference existing records. Deleting a field cascades to its contributors.
+A deposit into a dissipated field replaces it, so reuse of the cell cannot
+restore old names. Only deliberate dumps add a row. Collection and hull
+loss never add an identity. A fresh universe needs no contributor seed.
+
+The migration retains the sole recorded legacy origin, `junk_fields.created_by`,
+where available. Older merged authors cannot be reconstructed. Earlier
+Starfall debris could also record a hull owner in that column, without
+a source marker. New reads use the set exclusively. Reverting to the old
+column loses merged authors. Restore a consistent pre-migration backup
+to revert both the schema and the affected simulation history.
+
 ### 103 — Vehicle freight
 
 VEHICLE_FREIGHT.md, GAME_BOOK §9, DESIGN_GUIDE §§6–7. A stored ship can
@@ -770,3 +787,11 @@ carriers. The indexed parent key cascades deletion. Only the carrier's
 loss event accounts for its contents. No backfill is needed. Apply before
 deploying services. Restore the common pre-migration backup of inventories,
 ships, events and observations for rollback once freight has moved.
+
+### 104 — Owner of a pending claim
+
+O2.27, FLIGHT §22. New `salvage_claimed` events bind the original owner to
+the claimant and wreck. `104_claim_owners.sql` records the current owner of
+each claiming hull on the claims already under way, so they finish normally.
+An order that still names no owner releases its line at completion without
+transferring title. Data only. The added key is ignored by earlier code.

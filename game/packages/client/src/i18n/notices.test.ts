@@ -12,7 +12,7 @@ const receipt = { gotT: 1234.56, gotResource: 'ore' };
 const examples: ChartNotice[] = [
   tellChart('line', 'harvestStarted'), tellChart('port', 'configured'), tellChart('refused', 'marketRefused', refusal),
   tellChart('failed', refusal), tellChart('undockFailed', refusal), tellChart('harvestRefused', refusal),
-  tellChart('recovered', 'AB12'), tellChart('claiming', 12.5),
+  tellChart('claimsSettled', [{ recovered: true, code: 'AB12' }, { recovered: false, code: null }]), tellChart('claiming', 12.5),
   tellChart('turned', { x: 1.25, y: 2, returned: { cold: 1.5, hot: 0, gas: 0 } }, at, 3.5),
   tellChart('probeSent', at), tellChart('underway', at, 12.5), tellChart('traded', receipt),
   tellChart('pooled', { ...receipt, spotAfter: 1.234 }), tellChart('scooped', 3.5), tellChart('feedStopped', 0.004, 'cold'),
