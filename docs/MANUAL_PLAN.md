@@ -649,3 +649,7 @@ Tell both language audiences how to identify a live building number or a P-numbe
 ## 10.63 — A shrinking workforce
 
 Explain in both languages how losing adults or embarking settlers can reduce the staff on several sites. Show the difference between a shift and an output setting. Point to the maximum beside the field and the action needed to restore water before the alarm deadline. Carry no development acceleration value into the manual.
+
+## 10.64 — Naming the starting pair
+
+In the fleet chapter give the default names of the free cargo vessel and the personal anchor in the language being read. Explain the distinction between those labels and a name chosen in the yard. Keep the ordinary flight and fuel explanations in both languages. Check a language change on an already selected vessel.

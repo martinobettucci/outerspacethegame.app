@@ -1656,3 +1656,7 @@ The notice, all construction labels, the protection date, the stock control's ac
 ## 14.82 — A shift during an emergency
 
 When the census changes while a player adjusts production, retain the edited setting and refresh each untouched one. If the typed headcount no longer fits, attach the actual shortfall or maximum to the numeric field, make the invalid state visible without relying on colour, and clearly disable the command. Do not rewrite an untouched shift when the player only changes output. Preserve Tab, Shift+Tab and Escape in a dialog when an action disables or replaces its focused button. Confirm these transitions using the keyboard in a live career, during a water shortage and after an actual rescue.
+
+## 14.83 — The captain’s own ships on the chart
+
+With a French bridge use « Premier cargo » and « Ancre souveraine » for the automatic starting names in the private roster. Restore the original English forms on a language change. Never translate another captain's choice of name or a shipyard order, even a literal match. Show both legs of a round trip on the fuel ruler with short native labels and a native limit mark. Keep the two scales aligned, with room for French letters at the narrowest width. Use the same decimal conventions and units as the rest of the route panel. Retain the numeric readout outside the drawing. Verify the change-of-course review and the registry of active hulls on both language settings.

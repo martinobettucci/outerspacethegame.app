@@ -712,3 +712,7 @@ to revert while ships are in flight.
 ### 096 — Remainder of an ordinary colony's staffing calculation
 
 Add bodies.workforce_remainder, an integer in [0, 1000000000), non-null with zero default. The stored value is the fractional part of the last retained staffing total in billionths of one job. Do not expose it as an inhabitant, a worker, a seat, an available passenger or a public reading. Read and write under the colony lock. Reset at depopulation or refounding. Existing worlds start with the actual saved staff, with no attempt to recreate earlier losses. A rollback restores the pre-change backup if the old staffing history is needed.
+
+### 097 — Names assigned to the starting pair
+
+Add ships.issued_name, a nullable discriminator for the personal anchor and first hauler. Shipyard orders default to no discriminator. Stamp the two initial inserts explicitly. For older accounts recognise the personal craft by its reserved class and default name. Recognise an older hauler only by an unambiguous original pair with identical owner and creation timestamp and the original cargo name. Leave ambiguous or custom names unchanged. Never change a name, ship id, owner, right, order or hull. Apply safely to a new database and to an existing one. Roll back by returning to the earlier views before removing this optional column.

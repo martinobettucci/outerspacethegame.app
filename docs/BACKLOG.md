@@ -358,6 +358,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-41"></a>
 - [x] O6.41 · Keep keyboard and mouse evidence separate from technical browser setup. OVERHAUL §§O6.32 and O6.41, FLIGHT §20, COMBAT §§26–27.
 
+<a id="O1-48"></a>
+- [~] O1.48 · Translate the names assigned at launch in the private fleet, its chart and its course review without translating a captain’s own names. O1.40, DESIGN_SYSTEM_APP §14.83, DAT §14.64, SCHEMA §097 and MANUAL_PLAN §10.64.
+
 ## P0 — Préproduction
 
 ### P0.1 Design canon
