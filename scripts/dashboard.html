@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -45,6 +45,20 @@ small { display: block; color: var(--color-text-2); font-size: 13px; font-weight
 .success { background: var(--color-success-soft); color: var(--color-success-on-soft); }
 .accent { background: var(--color-accent-soft); color: var(--color-accent-on-soft); }
 .danger { background: var(--color-danger-soft); color: var(--color-danger-on-soft); }
+h3 { font-size: 16px; line-height: 1.25; margin: 0; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--color-border); }
+.plan { display: grid; align-content: start; gap: 12px; padding: 16px; }
+.plan + .plan { border-left: 1px solid var(--color-border); }
+.plan header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border: 0; }
+.plan p { margin: 0; font-variant-numeric: tabular-nums; }
+.plan .places { font-weight: 700; }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.bar { height: 8px; margin-block: 4px; border-radius: 999px; background: var(--color-border); overflow: hidden; }
+.bar div { height: 100%; border-radius: 999px; background: var(--color-brand); }
+@media (max-width: 1023px) {
+  .plans { grid-template-columns: 1fr; }
+  .plan + .plan { border-left: 0; border-top: 1px solid var(--color-border); }
+}
 @media (max-width: 767px) {
   header > div, main { padding-inline: 12px; }
   table, tbody, tr, tbody th, td { display: block; }
@@ -61,6 +75,10 @@ small { display: block; color: var(--color-text-2); font-size: 13px; font-weight
 <header><div><h1>Agents délégués</h1><p id="reading" role="status">Lecture en cours…</p></div></header>
 <main>
   <p id="alert" role="alert" hidden></p>
+  <section aria-labelledby="plans-title">
+    <div class="head"><h2 id="plans-title">Places et forfaits</h2><p id="plans-at"></p></div>
+    <div class="plans" id="plans"></div>
+  </section>
   <div id="types" style="display:contents"></div>
   <section aria-labelledby="archives-title">
     <div class="head"><h2 id="archives-title">Archives</h2><p>Missions retirées du registre, gardées dans ce navigateur</p></div>
@@ -113,6 +131,47 @@ function showTypes(jobs, now) {
   }));
 }
 
+const OPEN = { ouvert: ['Ouvert', 'success'], serre: ['Se serre', 'accent'], ferme: ['Fermé', 'danger'], pause: ['En pause', 'accent'], renouvele: ['Renouvelé, à relever', 'brand'], inconnu: ['Non relevé', ''] };
+const number = (n) => n.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const measure = (label, used, value, detail) => el('div', [
+  el('p', [el('span', label), el('span', value)], { class: 'line' }),
+  el('div', el('div', [], { style: `width:${Math.min(100, Math.max(0, used))}%` }), { class: 'bar', 'aria-hidden': 'true' }),
+  detail ? el('small', detail) : null,
+]);
+const unread = (label) => el('p', [el('span', label), el('span', 'Relevé impossible')], { class: 'line' });
+
+/** Places : comptées sur les agents en cours, à chaque relevé. Forfaits : dernier relevé connu. */
+function showPlans(plans, jobs, now) {
+  $('plans-at').textContent = plans ? `Forfaits relevés à ${new Date(plans.now).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : 'Relevé des forfaits en cours…';
+  if (!plans) return $('plans').replaceChildren();
+  const { claude, codex, spent, limits, freeLimitAt } = plans, running = (test) => jobs.filter((j) => j.state === 'cours' && test(j)).length;
+  const until = (at) => at ? `Renouvelé le ${day(at)}, dans ${span(at - now)}` : null;
+  const card = (tool, label, state, lines) => {
+    const busy = running((j) => j.tool === tool), most = limits.agents[tool], free = Math.max(0, most - busy);
+    return el('article', [
+      el('header', [el('h3', label), state ? pill(OPEN[state] ?? OPEN.inconnu) : null]),
+      el('p', state === 'ferme' ? `Aucun départ possible, ${busy} en cours sur ${most}` : `${plural(free, 'place libre', 'places libres')} sur ${most}`, { class: 'places' }), ...lines,
+    ], { class: 'plan', 'aria-label': label });
+  };
+  const ofModel = (name) => `${running((j) => j.model?.includes(name))} en cours sur ${limits[name]}`;
+  $('plans').replaceChildren(
+    card('claude', 'Claude', plans.ways.claude, claude ? [
+      measure('Cinq heures', claude.used5h, `${number(claude.used5h)} % consommés`, until(claude.reset5h)),
+      measure('Semaine', claude.usedWeek, `${number(claude.usedWeek)} % consommés`, until(claude.resetWeek)),
+    ] : [unread('Forfait')]),
+    card('codex', 'Codex', plans.ways.codex, codex ? [
+      measure('Semaine', codex.used, `${number(codex.used)} % consommés`, codex.reset > now ? until(codex.reset) : null),
+      el('small', `Relevé du ${day(codex.at)}`),
+    ] : [unread('Forfait')]),
+    card('opencode', 'OpenCode', null, [
+      el('div', [el('p', [el('span', 'DeepSeek, gratuit'), pill(OPEN[plans.ways.deepseek])], { class: 'line' }),
+        el('small', plans.ways.deepseek === 'pause' ? `Limite atteinte, à réessayer à ${new Date(freeLimitAt + limits.pauseMin * 60000).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : ofModel('deepseek'))]),
+      el('p', [el('span', 'Qwen, gratuit'), el('span', ofModel('qwen'))], { class: 'line' }),
+      spent === null ? unread('Crédit API du mois') : measure('Crédit API du mois', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, 'Sonnet et Haiku, sur cette machine'),
+    ]),
+  );
+}
+
 const PAST = [['Mission', 24], ['Type', 12], ['Paiement', 13], ['Modèle', 14], ['Vue la dernière fois', 15], ['Issue', 22]];
 function showArchives(jobs) {
   $('archives-empty').hidden = jobs.length > 0;
@@ -148,6 +207,7 @@ async function refresh() {
     const reply = await fetch('api/jobs', { signal: AbortSignal.timeout(10000) });
     if (!reply.ok) throw new Error();
     const reading = await reply.json();
+    showPlans(reading.plans, reading.jobs, reading.at);
     showTypes(reading.jobs, reading.at);
     const text = `${plural(reading.jobs.filter((j) => j.state === 'cours').length, 'agent en cours', 'agents en cours')}, relevé de ${new Date(reading.at).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}`;
     if ($('reading').textContent !== text) $('reading').textContent = text;

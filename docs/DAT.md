@@ -1578,9 +1578,16 @@ nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex log
 `opencode stats` for the Anthropic spending of the month, the load and the free
 memory of the machine, the agents that run now as the dashboard counts them
 (§14.87), and the first table of `docs/MISSIONS.md`. At most twelve Claude agents,
-four Codex and four OpenCode run at once. It prints the
+four Codex and four OpenCode run at once. Among the four of OpenCode, at most two
+are DeepSeek and one is Qwen. DeepSeek comes first for every bounded task, in
+addition to the plan, and the script says when it is idle. It prints the
 readings, the ways that are open, what is forbidden now and the pace of the week.
 The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning.
+
+The free limit of DeepSeek is read from the end of the OpenCode log. After the
+last refusal the way stays closed for ten minutes. Measured on 2026-12-25: four
+starts together were refused twice, one mission passed again about four minutes
+after a refusal, and two started one minute later were refused.
 
 A reading that fails closes its way and is never estimated. The Codex reading is
 as old as the last Codex session. The API spending covers what OpenCode ran on
@@ -1669,7 +1676,14 @@ The first table of `docs/MISSIONS.md` gives the units and the state, and its
 « Bilan » the outcome. A mission present in the register without a process is
 shown as delivered, or as stopped when the register still says it is running.
 
-The server keeps nothing. The page copies each job it sees into the IndexedDB of
+O6.57. « Places et forfaits » gives for each tool the places left, the state of
+its plan, what is consumed and the time of renewal. Under OpenCode it also gives
+DeepSeek, Qwen and the API credit of the month. The readings and the states come
+from `scripts/ventilation.mjs` (§14.75), kept three minutes in memory. The places
+follow the agents that run at each refresh. A closed plan shows no free place. A
+reading that failed is written as such.
+
+The server writes nothing to disk. The page copies each job it sees into the IndexedDB of
 the browser. A job the server no longer gives is shown under « Archives », from
 that copy only. Another browser does not have it, and clearing the site data
 erases it.

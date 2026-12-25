@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -184,6 +184,24 @@ export function addresses({ port, host }, cards = networkInterfaces()) {
   return found.length ? `${local} (réseau local : ${found.join(', ')})` : local;
 }
 
+/** Garde les relevés des forfaits trois minutes : les lire lance deux programmes.
+ * Une demande n'attend jamais, elle reçoit le dernier relevé connu. */
+export function cached(read, every = 3 * 60_000) {
+  let value = null, at = -Infinity, busy = false;
+  return () => {
+    if (!busy && Date.now() - at >= every) {
+      busy = true;
+      read().then((fresh) => { value = fresh; }, (error) => { console.error(error); }).finally(() => { at = Date.now(); busy = false; });
+    }
+    return value;
+  };
+}
+
+async function plans() {
+  const { LIMITS, readPlans, ways } = await import('./ventilation.mjs'), reading = await readPlans();
+  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, pauseMin: LIMITS.deepseekPauseMin, budget: 100 } };
+}
+
 const settings = () => {
   const port = Number(process.env.ATG_DASHBOARD_PORT || 4180), host = process.env.ATG_DASHBOARD_HOST || '0.0.0.0';
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('ATG_DASHBOARD_PORT doit être un port, de 1 à 65535');
@@ -234,6 +252,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     if (process.env.ATG_DASHBOARD === 'off') console.log('Tableau de bord désactivé (ATG_DASHBOARD=off)');
     else if (process.argv.includes('--ensure')) console.log(await ensure(settings()));
-    else { const chosen = settings(); await serve(chosen); console.log(`Tableau de bord : ${addresses(chosen)}`); }
+    else { const chosen = settings(), latest = cached(plans); await serve(chosen, () => ({ ...snapshot(), plans: latest() })); console.log(`Tableau de bord : ${addresses(chosen)}`); }
   } catch (error) { console.error(`[dashboard] ${error.message}`); process.exitCode = 1; }
 }

@@ -9629,3 +9629,11 @@ n'atteint.
 - Tranché : le lancement passe par les scripts et par une règle pour les sous-agents internes. Écarté : un crochet dans les réglages de Claude, qui s’appliquerait à toute session sans que le responsable l’ait demandé.
 - Vérifié dans un navigateur : missions réelles sur 1280 px et au format téléphone par l’adresse du réseau, mission retirée gardée après rechargement, absente d’un autre navigateur, serveur arrêté. Non vérifié : un vrai téléphone.
 - Précision du responsable : douze agents au plus pour Claude, quatre pour Codex, quatre pour OpenCode, vingt en tout si les conditions s’y prêtent. Le script de répartition compte les agents en cours avec le relevé du tableau de bord (O6.55, O6.56).
+
+### 2026-12-25 · O6.57 · Places libres, forfaits et emploi de DeepSeek
+
+- Demande du responsable : voir les places libres et les forfaits, et employer davantage DeepSeek. Il fixe Qwen à une mission et DeepSeek à deux, dans les quatre places d’OpenCode.
+- Mesure de la limite gratuite de DeepSeek : quatre départs ensemble refusés à 15 h 28 et à 19 h 12. Une mission seule refusée à 19:13:02, 19:13:44, 19:14:31 et 19:15:13, acceptée à 19:16:06. Deux ensemble refusées à 19:17:09.
+- Lecture : la limite semble porter sur un volume dans une courte fenêtre, pas seulement sur le nombre de missions ensemble. Les essais répétés ont pu la prolonger. La mesure est arrêtée là : deux missions ensemble n’ont donc pas été vues réussir.
+- Tranché : attendre dix minutes après un refus. Écarté : quatre ou cinq minutes, car le quota était de nouveau épuisé une minute après la reprise.
+- Tranché : un forfait fermé affiche « Aucun départ possible ». Afficher quatre places libres pour Codex alors que son forfait est épuisé trompait le lecteur.

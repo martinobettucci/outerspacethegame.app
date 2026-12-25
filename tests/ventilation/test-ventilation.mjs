@@ -1,17 +1,17 @@
-// @spec docs/BACKLOG.md#O6-55 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-55 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { decide, parseClaude, parseMissions, parseReset, tail } from '../../scripts/ventilation.mjs';
+import { decide, parseClaude, parseFreeLimit, parseMissions, parseReset, tail, ways } from '../../scripts/ventilation.mjs';
 
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 
@@ -72,13 +72,36 @@ test('machine et livraisons en attente', () => {
   assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
 });
 test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
-  const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode } });
+  const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode, deepseek: 0, qwen: 0 } });
   assert(!has(at(11, 3, 3).refused, 'au plus') && has(at(11, 3, 3).notes, 'Claude 1, Codex 1, OpenCode 1'));
   const full = at(12, 0, 0);
   assert(full.launch && has(full.refused, 'Claude : 12 agents') && has(full.notes, 'Codex 4, OpenCode 4'));
   assert(has(at(0, 4, 0).refused, 'Codex : 4 agents') && has(at(0, 0, 4).refused, 'OpenCode : 4 agents'));
   assert.equal(at(12, 4, 4).launch, false);
   assert.equal(make({}, { running: null }).launch, false);
+});
+test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
+  const at = (deepseek, opencode = deepseek, more = {}) => make({}, { running: { claude: 0, codex: 0, opencode, deepseek, qwen: 0 }, ...more });
+  assert(at(0).allowed[0].startsWith('DeepSeek d') && has(at(0).notes, 'inactif'));
+  assert(has(at(1).allowed, '1 mission de plus') && !has(at(1).notes, 'inactif'));
+  assert(!has(at(2).allowed, 'DeepSeek d') && !has(at(0, 4).allowed, 'DeepSeek d'));
+  const limited = at(0, 0, { freeLimitAt: now - 9 * min });
+  assert(has(limited.refused, 'réessayer à 17:01') && !has(limited.allowed, 'DeepSeek d') && !has(limited.notes, 'inactif'));
+  assert(has(at(0, 0, { freeLimitAt: now - 10 * min }).allowed, 'DeepSeek d'));
+  assert.equal(parseFreeLimit('timestamp=2026-12-25T10:00:00.000Z Free usage limit reached\ntimestamp=2026-12-25T11:00:00.000Z Free usage limit reached\nautre'), Date.parse('2026-12-25T11:00:00Z'));
+  assert.equal(parseFreeLimit('rien'), null);
+});
+test('Qwen : une seule mission, dans les quatre places d’OpenCode', () => {
+  const at = (qwen, opencode) => has(make({}, { running: { claude: 0, codex: 0, opencode, deepseek: 0, qwen } }).allowed, 'Qwen');
+  assert.deepEqual([at(0, 3), at(1, 1), at(0, 4)], [true, false, false]);
+});
+test('état des voies', () => {
+  const at = (o) => ways({ now, claude: null, codex: null, spent: null, freeLimitAt: null, ...o });
+  assert.deepEqual(at({}), { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert' });
+  const c = (used5h, usedWeek) => at({ claude: { used5h, usedWeek } }).claude;
+  assert.deepEqual([c(84, 85), c(85, 0), c(0, 86), c(91, 0), c(0, 93)], ['ouvert', 'serre', 'serre', 'ferme', 'ferme']);
+  assert.deepEqual([at({ codex: { used: 100, reset: now + min } }).codex, at({ codex: { used: 100, reset: now } }).codex], ['ferme', 'renouvele']);
+  assert.deepEqual([79, 80, 95].map((spent) => at({ spent }).api), ['ouvert', 'serre', 'ferme']);
 });
 test('lecture des relevés', () => {
   const text = 'x\nCurrent session: 75% used · 3h of 5h · resets Dec 25, 6:50pm (Europe/Paris)\nCurrent week (all models): 24% used · day 5 of 7 · resets Dec 28, 4pm (Europe/Paris)\n';

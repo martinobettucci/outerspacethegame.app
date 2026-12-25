@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -14,7 +14,7 @@ export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75, nearResetMin: 30,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
   budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
-  agents: { claude: 12, codex: 4, opencode: 4 },
+  agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 2, qwen: 1, deepseekPauseMin: 10,
 };
 
 /** « Dec 25, 6:50pm », heure locale. L'année est celle qui rend la date proche. */
@@ -47,8 +47,27 @@ export function parseMissions(text) {
   return { waiting, running: states.length - waiting };
 }
 
+/** État de chaque voie. Sert au conseil et au tableau de bord. */
+export function ways({ now, claude, codex, spent, freeLimitAt }) {
+  const L = LIMITS, left = claude && 100 - claude.usedWeek, codexLeft = codex && 100 - codex.used;
+  return {
+    claude: !claude ? 'inconnu' : left < L.stopWeekLeft || claude.used5h > L.stop5h ? 'ferme'
+      : claude.used5h >= L.tight5h || left < L.tightWeekLeft ? 'serre' : 'ouvert',
+    codex: !codex ? 'inconnu' : codex.reset <= now ? 'renouvele' : codexLeft < L.stopWeekLeft ? 'ferme' : 'ouvert',
+    api: spent === null ? 'inconnu' : spent >= L.budgetStop ? 'ferme' : spent >= L.budgetHaikuOnly ? 'serre' : 'ouvert',
+    deepseek: freeLimitAt && now - freeLimitAt < L.deepseekPauseMin * MIN ? 'pause' : 'ouvert',
+  };
+}
+
+/** Dernier refus de la limite gratuite, d'après le journal d'OpenCode. */
+export function parseFreeLimit(text) {
+  const line = text.split('\n').findLast((l) => l.includes('Free usage limit reached'));
+  return Date.parse(/timestamp=(\S+)/.exec(line ?? '')?.[1]) || null;
+}
+
 /** `null` veut dire « relevé impossible » : la voie concernée reste fermée. */
-export function decide({ now, claude, codex, spent, machine, missions, running }) {
+export function decide({ now, claude, codex, spent, machine, missions, running, freeLimitAt = null }) {
+  const state = ways({ now, claude, codex, spent, freeLimitAt });
   const L = LIMITS, allowed = [], refused = [], notes = [];
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
@@ -61,13 +80,13 @@ export function decide({ now, claude, codex, spent, machine, missions, running }
     const left = 100 - claude.usedWeek;
     const wait = claude.reset5h === null ? null : Math.max(0, Math.round((claude.reset5h - now) / MIN));
     const weekOver = left < L.stopWeekLeft, shortOver = claude.used5h > L.stop5h;
-    const tight = claude.used5h >= L.tight5h || left < L.tightWeekLeft;
+    const tight = state.claude !== 'ouvert';
     if (weekOver) refused.push(`Forfait Claude : ${left} % restants sur la semaine, aucun départ.`);
     else if (shortOver) refused.push(`Forfait Claude : ${claude.used5h} % de la fenêtre de 5 h, aucun départ.`);
     else if (tight) allowed.push('Forfait Claude : seulement ce qui exige Opus, en mission courte.');
     else if (claude.used5h >= L.long5h) allowed.push('Forfait Claude : missions courtes, aucune longue mission Opus.');
     else allowed.push('Forfait Claude : Opus pour le difficile, Sonnet pour les tâches bornées, Haiku pour les petites.');
-    if (tight || shortOver) {
+    if (tight) {
       const weekFine = left >= L.tightWeekLeft;
       if (weekFine && wait !== null && wait <= L.nearResetMin) {
         notes.push(`Fenêtre de 5 h renouvelée dans ${wait} min : attendre et intégrer, sans payer le crédit API, sauf blocage.`);
@@ -83,14 +102,21 @@ export function decide({ now, claude, codex, spent, machine, missions, running }
   }
 
   if (!codex) refused.push('Codex : relevé impossible, ne rien lancer dessus.');
-  else if (codex.reset <= now) notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission courte.');
+  else if (state.codex === 'renouvele') notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission courte.');
   else {
     const left = 100 - codex.used, until = new Date(codex.reset).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
     if (left < L.otherWeekLeft) refused.push(`Codex : ${left} % restants, réservé à l'urgence jusqu'au ${until}.`);
     else if (left < L.stopWeekLeft) refused.push(`Codex : ${left} % restants, aucun départ jusqu'au ${until}.`);
     else allowed.push(`Codex : ${left} % restants. Images, sons, musique et développement.`);
   }
-  allowed.push('Gratuits : DeepSeek pour la logique, une mission à la fois. Qwen pour un lot de tâches très simples.');
+  const again = freeLimitAt && new Date(freeLimitAt + L.deepseekPauseMin * MIN).toLocaleTimeString('fr-FR', { timeStyle: 'short' });
+  const busy = running?.deepseek ?? 0;
+  const space = (tool) => running ? Math.max(0, Math.min(L[tool] - running[tool], L.agents.opencode - running.opencode)) : 0;
+  const room = space('deepseek');
+  if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
+  else if (room) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : ${room} mission${room > 1 ? 's' : ''} de plus pour toute tâche bornée, sauf conception et 3D.`);
+  if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
+  if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 
   let launch = true;
   if (running === null) { launch = false; refused.push('Agents en cours illisibles, ne rien lancer.'); }
@@ -140,20 +166,30 @@ function readCodex() {
   return best;
 }
 
-async function main() {
-  const now = Date.now(), root = join(import.meta.dirname, '..');
+/** Relevés des forfaits et du budget. `null` pour ce qui n'a pas pu être lu. */
+export async function readPlans() {
+  const now = Date.now();
   const [usage, stats] = await Promise.all([
     run('claude', ['-p', '/usage']),
     // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
     run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
   ]);
-  const input = {
+  return {
     now, claude: usage && parseClaude(usage, now), codex: attempt(readCodex),
+    freeLimitAt: attempt(() => parseFreeLimit(tail(join(homedir(), '.local/share/opencode/log/opencode.log')))),
     spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
+  };
+}
+
+async function main() {
+  const root = join(import.meta.dirname, '..');
+  const input = {
+    ...await readPlans(),
     machine: { load: loadavg()[0], cores: cpus().length, freeGb: Number(/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1]) / 1048576 },
     running: attempt(() => {
       const live = snapshot().jobs.filter((j) => j.state === 'cours');
-      return Object.fromEntries(Object.keys(LIMITS.agents).map((tool) => [tool, live.filter((j) => j.tool === tool).length]));
+      const count = Object.keys(LIMITS.agents).map((tool) => [tool, live.filter((j) => j.tool === tool).length]);
+      return { ...Object.fromEntries(count), ...Object.fromEntries(['deepseek', 'qwen'].map((name) => [name, live.filter((j) => j.model?.includes(name)).length])) };
     }),
     missions: attempt(() => parseMissions(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8'))),
   };
@@ -163,6 +199,7 @@ async function main() {
   console.log(`Claude : ${claude ? `${claude.used5h} % sur 5 h, ${claude.usedWeek} % sur la semaine` : 'illisible'}`);
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
   console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur 100`}`);
+  console.log(`DeepSeek : ${ways(input).deepseek === 'pause' ? 'limite atteinte, en pause' : 'disponible'}`);
   console.log(`Machine : charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres`);
   console.log(`Agents en cours : ${running ? Object.entries(LIMITS.agents).map(([tool, most]) => `${tool} ${running[tool]} sur ${most}`).join(', ') : 'illisibles'}`);
   console.log(`Registre : ${missions ? `${missions.running + missions.waiting} missions, dont ${missions.waiting} à intégrer` : 'illisible'}`);

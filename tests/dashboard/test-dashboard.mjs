@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87
-// @verifies docs/BACKLOG.md#O6-56 | docs/DAT.md §14.87
+// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87
+// @verifies docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/DAT.md §14.87
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { addresses, isFinished, mergeJobs, modelName, readProcess, readRegister, serve, wayOf } from '../../scripts/dashboard.mjs';
+import { addresses, cached, isFinished, mergeJobs, modelName, readProcess, readRegister, serve, wayOf } from '../../scripts/dashboard.mjs';
 
 const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
 const at = (argv, folder = 'essai-u') => readProcess({ argv, cwd: `/r/.tmp/claude/${folder}` }, '/r');
@@ -97,6 +97,15 @@ test('l’adresse du réseau local est donnée, sans les cartes virtuelles', () 
   assert.equal(addresses({ port: 4180, host: '127.0.0.1' }, cards), 'http://127.0.0.1:4180/');
 });
 
+test('un relevé lent n’est lu qu’une fois et ne fait pas attendre', async () => {
+  let reads = 0, release; const read = cached(() => { reads++; return new Promise((done) => { release = done; }); }, 50);
+  assert.equal(read(), null); assert.equal(read(), null); assert.equal(reads, 1);
+  release('a'); await new Promise((next) => setTimeout(next, 5));
+  assert.equal(read(), 'a'); assert.equal(reads, 1);
+  await new Promise((next) => setTimeout(next, 60));
+  assert.equal(read(), 'a', 'l’ancien relevé reste pendant le suivant'); assert.equal(reads, 2);
+});
+
 const free = () => new Promise((done) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); }); });
 const holder = async (port) => Number(/pid=(\d+)/.exec((await run('ss', ['-ltnpH', `sport = :${port}`])).stdout)?.[1]);
 
@@ -163,6 +172,16 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await region('OpenCode').getByRole('row', { name: /quatre.*Sans activité.*Crédit API/ }).waitFor();
   await region('OpenCode').getByRole('row', { name: /gratuite.*Gratuit/ }).waitFor();
   await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
+  await page.getByText('Relevé des forfaits en cours…').waitFor();
+  const hour = 3_600_000, plans = { now: Date.now(), claude: { used5h: 86, reset5h: Date.now() + 2.5 * hour, usedWeek: 28, resetWeek: Date.now() + 60 * hour },
+    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, freeLimitAt: Date.now(),
+    ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 12, codex: 4, opencode: 4 }, deepseek: 2, qwen: 1, pauseMin: 10, budget: 100 } };
+  reading = { ...reading, plans };
+  const plan = (name) => page.getByRole('article', { name });
+  await plan('Claude').getByText('11 places libres sur 12').waitFor({ timeout: 8000 });
+  for (const text of ['Se serre', '86 % consommés', '28 % consommés']) await plan('Claude').getByText(text).waitFor();
+  for (const text of ['Aucun départ possible, 1 en cours sur 4', 'Fermé', '100 % consommés']) await plan('Codex').getByText(text).waitFor();
+  for (const text of ['3 places libres sur 4', 'En pause', '0 en cours sur 1', /Limite atteinte, à réessayer/, /3,21 \$ sur 100/]) await plan('OpenCode').getByText(text).waitFor();
   await shot('tableau');
 
   reading = { ...reading, jobs: reading.jobs.filter((j) => j.id !== 'trois'), outcomes: { trois: { date: '25/12', duration: '28 min', cost: 'forfait', issue: 'acceptée' } } };
@@ -176,6 +195,11 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await other.getByRole('region', { name: 'Codex' }).getByRole('row').nth(1).waitFor();
   assert.equal(await other.getByRole('row', { name: /trois/ }).count(), 0, 'rien côté serveur');
 
+  reading = { ...reading, plans: { ...plans, claude: null, codex: null, spent: null, ways: { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert' } } };
+  await plan('Claude').getByText('Relevé impossible').waitFor({ timeout: 8000 });
+  await plan('Codex').getByText('Non relevé').waitFor(); await plan('OpenCode').getByText('1 en cours sur 2').waitFor();
+  reading = { ...reading, plans };
+  await plan('Claude').getByText('Se serre').waitFor({ timeout: 8000 });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de défilement horizontal');
   await shot('telephone');
