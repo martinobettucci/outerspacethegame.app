@@ -9194,3 +9194,10 @@ Décision : la Bourse devient un poste de la passerelle, sous le Marché, avec l
 - Point tranché. Un monde interdit désigné sur la carte ouvre toujours l’examen, avec son motif : un clic sans réponse serait pire.
 - La preuve sur téléphone a montré deux défauts de plus, corrigés : la règle du Souverain était écrite deux fois sur son panneau, et le message de la carte passait sous la télévision puis, en français, sur le bouton d’annulation.
 - Vérifié : `courseReach.test.ts`, `tests/sovereign-course.spec.ts`, `proof/wayOut.play.ts` en anglais et en français, captures relues.
+
+### 2026-12-25 · O1.63 · De vrais onglets sur le panneau d’un vaisseau
+
+- Demande du responsable : les raccourcis de section du panneau d’un vaisseau sont une bonne idée, mais ils prêtent à confusion. Ils doivent devenir des onglets.
+- Constat : `ShipInstrument.tsx` empile les six familles d’ordres dans une seule colonne, et chaque touche fait seulement défiler cette colonne.
+- Point tranché. Une seule famille est visible à la fois. Le nom, l’état, le minuteur et la touche de départ restent hors des onglets. Un voyant signale l’onglet qui contient un élément urgent ou en cours, sinon un onglet fermé cacherait une alerte.
+- Inscrit en bas de la pile de travail, sans interrompre l’unité en cours.
