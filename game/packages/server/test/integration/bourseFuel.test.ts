@@ -340,7 +340,7 @@ describe.each([1, 3600])('Fuel on the Exchange at ×%i', (scale) => {
     await s.post(pilot, 'accept', { tripId, shipId: pilot.ship });
     await s.post(pilot, 'load', { tripId, shipId: pilot.ship, mT: 1000 });
     await exchangeTransaction(lab.pool, async (c) => {
-      const { rows: [hull] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [pilot.ship]);
+      const { rows: [hull] } = await c.query('SELECT * FROM ships WHERE id=$1', [pilot.ship]);
       const point = { x: Number(hull.x), y: Number(hull.y) };
       await destroyShip(c, hull, point, Date.now());
       await destroyShip(c, hull, point, Date.now());
