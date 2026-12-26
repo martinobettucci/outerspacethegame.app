@@ -240,4 +240,4 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Order of work | A stack, the current item first, feedback at the bottom | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | in force | – |
 | Persist first | Every request is written, committed and pushed before anything else | 2026-12-25 | [OWNER_DIRECTIVES](OWNER_DIRECTIVES.md) | in force | – |
 | Several writers | Several sessions may commit on the branch, each stages only its own files. Missions write in their own folder and the main agent integrates | 2026-12-25 | [CLAUDE_PROJECT](../CLAUDE_PROJECT.md) | in force | – |
-| Pace of missions | Six Claude missions at most | 2026-12-26 | [CLAUDE_PROJECT](../CLAUDE_PROJECT.md) | in force | – |
+| Pace of missions | Four Claude missions at most, every other open way in use | 2026-12-26 | [CLAUDE_PROJECT](../CLAUDE_PROJECT.md) | in force | – |

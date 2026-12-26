@@ -1589,13 +1589,18 @@ O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launche
 nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex logs,
 `opencode stats` for the Anthropic spending of the month, the load and the free
 memory of the machine, the agents that run now as the dashboard counts them
-(§14.87), and the first table of `docs/MISSIONS.md`. At most six Claude agents,
+(§14.87), and the first table of `docs/MISSIONS.md`. At most four Claude agents,
 four Codex and four OpenCode run at once. Among the four of OpenCode, at most one
 is DeepSeek, one is Qwen and one is Gemini. DeepSeek comes first for every bounded task, in
 addition to the plan, and the script says when it is idle. It prints the
 readings, the ways that are open, what is forbidden now and the pace of the week.
 The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning. Free memory
 is the only limit of the machine. The load is printed and forbids nothing.
+
+The images and voices on the API credit (§14.105) are one more way: the script gives
+what is left of the seven days. Each free place must be filled, or the coordinator
+writes why it stays empty: the script lists them way by way, for the plan written
+at each launch and at each integration (O6.77).
 
 The free limit of DeepSeek is read from the end of the OpenCode log. After the
 last refusal the way stays closed for ten minutes. Measured on 2026-12-25: four
@@ -1867,8 +1872,8 @@ a background command of the coordinator, then follows it.
 
 Only a command that runs `claude -p` or `--print` is resumed, directly or behind
 `timeout`, `env`, `nice` or `node`. Codex, OpenCode, `claude --bg` and every other
-command run as before. The time limit of a mission is the `timeout` written
-inside the command: `scripts/mission <folder> timeout 2h claude -p …`. Each
+command run as before. CLAUDE_PROJECT.md forbids any time
+limit on a mission. The runner still reads a `timeout` written inside the command: `scripts/mission <folder> timeout 2h claude -p …`. Each
 resumption gets what is left of it, so waits are not counted. A `timeout` placed
 around `scripts/mission` would only end the follow-up. A `--session-id` is dropped
 from a resumption. Three resumptions at most, then the mission stays stopped and
@@ -2243,7 +2248,7 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 | `… voice --text-file F --out O --mission M` | One voice. Options: `--voice` (default cedar), `--instructions-file F`. |
 
 - **Files outside the repository.** `~/.config/atg-media/openai.key` and `ledger.jsonl`, both readable by the user alone, and `lock.db`, an empty SQLite file used as the lock: the system frees it when its holder dies. Node 22.13 or later is needed for it. Never delete the ledger: the total would start again from zero. The script refuses a key file that others can read. It never prints the key and erases anything that looks like one from an error.
-- **Limit.** 20 $ in all, never renewed, written as a constant in the script. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when spent plus reserved plus this cost passes the limit. After the answer, the real cost replaces the reservation.
+- **Limit.** 20 $ over any seven days in a row, written as a constant in the script. A call counts from the date of its reservation. A cost leaves the total seven days later, so the limit has no day on which it doubles. `status` gives the spending of the seven days and of all time. The ledger is never cut. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when spent plus reserved plus this cost passes the limit. After the answer, the real cost replaces the reservation.
 - **Cost of an image.** Prices per million tokens: text in 5 $, image in 8 $, image out 30 $. The reservation takes the published output tokens of the size and quality, one token per byte of prompt, and 0.10 $ per reference. The real cost comes from `usage` in the answer. Without `usage`, the reservation stays. A bill higher than the reservation is written as it is, so the total can pass the limit by the excess of the last calls. Measured on 2026-12-26 at medium quality: 0.034 $ for 1536x1024, 0.056 $ for 1024x1024 with one reference of 1536x1024, which costs about 0.012 $.
 - **Cost of a voice.** The service returns no consumption. The reservation is the cost: 0.0001 $ per character, about twice the real price of slow speech, and 4,096 characters at most.
 - **Failures.** A refusal (4xx) frees the reservation. A server error, a cut or a delay of five minutes keeps it, because the call may have been billed. The script never tries again by itself.

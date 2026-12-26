@@ -10535,3 +10535,16 @@ Arrêté avant les deux épreuves d’algorithme : la condition fixée, au moins
 juste en dix minutes, ne pouvait plus être remplie. La machine locale était très
 chargée pendant le long document, ce qui a pu fausser cette seule épreuve ; les
 autres suffisent. Le 3.8 reste réglé dans OpenCode, sans usage pour ce projet.
+
+### 2026-12-26 · O6.62 et O6.64 : les deux reprises vues pour de vrai
+
+- Forfait Claude (O6.62). La fenêtre de cinq heures s’est fermée vers 12:40.
+  `interiors-wiring`, `debris-maps`, `fuel-payment` et `service-staff` ont été
+  coupées, puis sont reparties seules entre 15:01 et 15:04. Les deux dernières ont
+  livré à 15:16 et 15:24. `planet-ledger` a été tuée à 12:38 par sa durée maximale
+  de deux heures : le responsable interdit désormais ces durées.
+- DeepSeek (O6.64). `ds-post-effects`, lancée à 12:10, a été refusée quatre fois à
+  onze minutes d’intervalle, puis le lanceur a abandonné à 12:43 avec le message
+  prévu. Une mission refusée ne passe plus pour finie.
+- Les sessions principales, elles, ne reprennent pas seules : cinq messages du
+  responsable sont restés sans réponse de 13:10 à 15:29.
