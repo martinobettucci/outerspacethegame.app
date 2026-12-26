@@ -29,9 +29,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fuel-rest-u/MISSION.md` | `fuel-rest` (O3.8 : carburant accepté pour les offres manuelles, les enchères scellées, les ordres, primes, exercices et transports de la bourse, puis manche d’équilibrage ; Sonnet sur forfait, car il faut une base et un navigateur) | lancée le 26/12 (charge prévue : 3 h, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/lock-order-u/MISSION.md` | `lock-order` (O6.74 : un seul ordre de verrous sur le serveur ; Opus, car c’est de la concurrence sur 28 chemins) | lancée le 26/12 (charge prévue : 3 h, 20 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-alarms-u/MISSION.md` | `sn-alarms` (registre : alarme d’eau, carte perdue pendant une compilation, gouverneurs montrés avant la fondation ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | lancée le 26/12 (charge prévue : 45 min, 3 $) |
-| `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-small-gaps-u/MISSION.md` | `hk-small-gaps` (registre : quatre petits écarts ; Haiku, car le quota du jour de Gemini est atteint) | lancée le 26/12 (charge prévue : 20 min, 0,50 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-pilot-u/MISSION.md` | `sn-pilot` (registre : le grade d’un pilote compte pour les colons, avec sa manche d’équilibrage ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | lancée le 26/12 (charge prévue : 40 min, 2,50 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-transponder-u/MISSION.md` | `sn-transponder` (O2.50, première moitié : la balise d’identification ; Sonnet par l’API, car le travail touche aux droits de lecture et dépasse les modèles gratuits) | lancée le 26/12 (charge prévue : 1 h 15, 5 $) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/port-sign-u/MISSION.md` | `port-sign` (registre : enseigne d’un port hors de l’image au téléphone, parcours de l’équipage à une horloge, texte d’un atelier plafonné) | lancée le 26/12 (charge prévue : 30 min, gratuit ; Sonnet par l’API si DeepSeek refuse encore, 2 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -175,6 +175,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `gm-workshop-level` (registre) | Gemini, puis Haiku | OpenCode puis API | environ 25 min pour 20 prévues | coût non isolé, 0,50 $ prévu | retouchée : un texte d’essai oublié ; les mondes plafonnés au niveau 1, hors de sa demande, confiés à `sn-level-cap` |
 | 26/12 | `interior-entry` (O1.76) | Opus | forfait | plusieurs heures pour 90 min prévues | forfait | acceptée : première image d’une pièce en moins d’une seconde |
 | 26/12 | `sn-level-cap` (registre, O2.41) | Sonnet | API | environ 12 min pour 25 prévues | environ 1 $ pour 2 $ prévus | acceptée ; trois essais de base non jouables par elle, corrigés à l’intégration |
+| 26/12 | `hk-small-gaps` (registre, quatre petits écarts) | Haiku | API | 11 min | non relevé seul, 2,60 $ au plus | acceptée |
 
 ## Preuves du coordinateur
 
