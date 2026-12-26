@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 .magazine-room {
@@ -8,7 +9,7 @@
   gap: 8px;
   padding: 12px;
   background:
-    linear-gradient(114deg, #07122277, #070e16f7),
+    linear-gradient(114deg, #08141977, #060e12f7),
     url('/generated/bridge-enamel.webp') center/680px;
   color: #d5e7ee;
   font:
@@ -82,9 +83,7 @@
   --ccx-glass: #041a20;
 }
 .magazine-room .ccx-case {
-  background:
-    linear-gradient(#132537ee, #06121be8),
-    url('/generated/bridge-enamel.webp') center/610px;
+  background: var(--bezel);
 }
 .magazine-room .ccx-plate {
   padding-block: 0.45rem;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 import { formatWatch } from '../i18n/displayUnits';
@@ -86,9 +87,9 @@ export function StorageCurve({ storage, lang = 'en' }: { storage: StorageReading
       </figcaption>
       <div className="storage-curve__screen" aria-hidden="true">
         <svg width="100%" height="44">
-          <rect width={x(start)} height="100%" fill="var(--success-500)" opacity=".08" />
-          <rect x={x(start)} width={x(halt - start)} height="100%" fill="var(--warning-400)" opacity=".09" />
-          {u > halt && <rect x={x(halt)} width={x(u - halt)} height="100%" fill="var(--danger-400)" opacity=".1" />}
+          <rect width={x(start)} height="100%" fill="var(--light-blue)" opacity=".07" />
+          <rect x={x(start)} width={x(halt - start)} height="100%" fill="#ffbe60" opacity=".1" />
+          {u > halt && <rect x={x(halt)} width={x(u - halt)} height="100%" fill="#ff8868" opacity=".13" />}
           {STORAGE_EDGE_FRACTIONS.map((edge) => (
             <line key={edge} x1={x(edge)} x2={x(edge)} y2="100%" stroke="currentColor" strokeDasharray="2 2" />
           ))}
@@ -99,8 +100,8 @@ export function StorageCurve({ storage, lang = 'en' }: { storage: StorageReading
               fill="none" stroke="var(--light-blue)" strokeWidth="2" vectorEffect="non-scaling-stroke"
             />
           </svg>
-          <line x1={x(u)} x2={x(u)} y2="100%" stroke="var(--accent-400)" />
-          <circle cx={x(u)} cy={scale(1 - factor)} r="4" fill="var(--accent-400)" stroke="var(--bg-space)" />
+          <line x1={x(u)} x2={x(u)} y2="100%" stroke="var(--light-warm)" />
+          <circle cx={x(u)} cy={scale(1 - factor)} r="4" fill="var(--light-warm)" stroke="var(--bg-space)" />
         </svg>
         <div className="storage-curve__bar">
           <i style={{ width: x(ready / cap) }} />

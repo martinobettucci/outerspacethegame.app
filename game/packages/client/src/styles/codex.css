@@ -1,7 +1,8 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
 /**
- * Player Codex overlay (DESIGN_SYSTEM_APP §5). Groovy-dark tokens only; no
- * hardcoded palette. Self-contained so it never collides with panel styles.
+ * Player Codex overlay (DESIGN_SYSTEM_APP §§5, 14.114): painted housing, dark
+ * glass pages, one latched key for the open chapter. Hardware tokens only.
  */
 
 .ls-codex-layer {
@@ -11,9 +12,7 @@
   display: grid;
   place-items: center;
   padding: clamp(12px, 3vh, 32px);
-  background:
-    radial-gradient(120% 120% at 50% 0%, rgba(35, 70, 140, 0.22), transparent 60%),
-    rgba(6, 8, 16, 0.78);
+  background: rgb(2 6 9 / 82%);
   backdrop-filter: blur(3px);
 }
 
@@ -23,8 +22,8 @@
   width: min(920px, 100%);
   max-height: min(88vh, 760px);
   overflow: hidden;
-  background: var(--bg-elevated);
-  border: 1px solid var(--stroke-strong);
+  background: var(--bezel);
+  border: 1px solid #557080;
   border-radius: var(--radius-card);
   box-shadow: var(--elevation-floating);
 }
@@ -36,8 +35,8 @@
   gap: var(--space-3);
   align-items: start;
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--stroke-subtle);
-  background: var(--surface-glass);
+  border-bottom: 1px solid #2f4650;
+  background: var(--bezel);
 }
 .ls-codex-sigil {
   display: grid;
@@ -45,13 +44,14 @@
   width: 42px;
   height: 42px;
   border-radius: var(--radius-chip);
-  color: var(--accent-400);
-  background: var(--surface-glass-soft);
-  border: 1px solid var(--stroke-subtle);
+  color: var(--light-warm);
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border: 0;
 }
 .ls-codex-eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -71,19 +71,18 @@
 .ls-codex-close {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--stroke-subtle);
+  width: 44px;
+  height: 44px;
+  color: #dbe8ec;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  border: 0;
   border-radius: var(--radius-button);
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-command),
-    border-color var(--duration-fast) var(--ease-command);
+  transition: color var(--duration-fast) var(--ease-command);
 }
 .ls-codex-close:hover {
-  color: var(--text-primary);
-  border-color: var(--stroke-strong);
+  color: var(--light-warm);
 }
 
 /* ---- body: nav + content -------------------------------------------- */
@@ -98,14 +97,14 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--space-3);
-  border-right: 1px solid var(--stroke-subtle);
-  background: var(--bg-raised);
+  border-right: 1px solid #2f4650;
+  background: rgb(4 12 18 / 55%);
   overflow-y: auto;
 }
 .ls-codex-nav__heading {
   padding: var(--space-2) var(--space-2) var(--space-1);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-tertiary);
@@ -127,17 +126,12 @@
 }
 .ls-codex-nav__item:hover {
   color: var(--text-primary);
-  background: var(--surface-glass-soft);
-}
-.ls-codex-nav__item.is-active {
-  color: var(--text-primary);
-  background: var(--surface-glass);
-  border-color: var(--stroke-subtle);
+  background: var(--cap);
 }
 .ls-codex-nav__icon {
   display: grid;
   place-items: center;
-  color: var(--accent-400);
+  color: var(--light-warm);
 }
 
 .ls-codex-content {
@@ -159,9 +153,9 @@
 }
 .ls-codex-warn {
   padding: var(--space-3);
-  border-left: 2px solid var(--warning-400);
-  background: rgba(217, 207, 74, 0.06);
-  border-radius: 0 var(--radius-button) var(--radius-button) 0;
+  background: var(--smoke);
+  box-shadow: var(--well), inset 3px 0 #ffc77d;
+  border-radius: 4px;
   color: var(--text-primary) !important;
 }
 .ls-codex-caption {
@@ -174,9 +168,9 @@
 .ls-codex-fig {
   margin: var(--space-3) 0 var(--space-2);
   padding: var(--space-3);
-  background: var(--bg-void);
-  border: 1px solid var(--stroke-subtle);
-  border-radius: var(--radius-card);
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-radius: 5px;
   display: grid;
   place-items: center;
 }
@@ -184,9 +178,9 @@
 /* ---- exact-rule disclosure ------------------------------------------ */
 .ls-codex-exact {
   margin-top: var(--space-4);
-  border: 1px solid var(--stroke-subtle);
-  border-radius: var(--radius-card);
-  background: var(--bg-raised);
+  border-radius: 5px;
+  background: var(--smoke);
+  box-shadow: var(--well);
   overflow: hidden;
 }
 .ls-codex-exact > summary {
@@ -195,12 +189,12 @@
   font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-400);
+  color: var(--light-warm);
   cursor: pointer;
   user-select: none;
 }
 .ls-codex-exact[open] > summary {
-  border-bottom: 1px solid var(--stroke-subtle);
+  border-bottom: 1px solid #2f4650;
 }
 .ls-codex-exact__body {
   padding: var(--space-3) var(--space-4) var(--space-4);
@@ -223,7 +217,7 @@
   align-items: baseline;
   gap: var(--space-4);
   padding-bottom: var(--space-2);
-  border-bottom: 1px dashed var(--stroke-faint);
+  border-bottom: 1px dashed #2f4650;
 }
 .ls-codex-fact span {
   font-size: 12px;
@@ -238,7 +232,7 @@
 
 /* ---- rail entry button ---------------------------------------------- */
 .ls-rail-button__icon .ls-codex-badge {
-  color: var(--accent-400);
+  color: var(--light-warm);
 }
 
 /* ---- responsive: stack nav above content on tablets ----------------- */
@@ -250,7 +244,7 @@
     flex-direction: row;
     flex-wrap: wrap;
     border-right: none;
-    border-bottom: 1px solid var(--stroke-subtle);
+    border-bottom: 1px solid #2f4650;
   }
   .ls-codex-nav__heading {
     width: 100%;
@@ -273,7 +267,12 @@
   width: fit-content;
 }
 .ls-codex-passage:focus {
-  outline: 2px solid var(--accent-400);
+  outline: 2px solid var(--light-warm);
   outline-offset: 4px;
   border-radius: 2px;
+}
+
+.ls-codex-content a {
+  color: var(--light-blue);
+  text-underline-offset: 3px;
 }

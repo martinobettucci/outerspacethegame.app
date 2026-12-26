@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /*
  * SurfaceWatch: every selector, custom property, container and keyframe is
@@ -196,14 +197,15 @@
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  min-inline-size: 1.5rem;
-  min-block-size: 1.5rem;
+  min-inline-size: 2.5rem;
+  min-block-size: 2.5rem;
   margin: 0;
   padding: 0.125rem 0.375rem;
   border: 1px solid var(--whi-edge);
   border-radius: 3px;
   appearance: none;
-  background: rgb(158 190 198 / 0.12);
+  background: var(--cap);
+  box-shadow: var(--raised);
   color: var(--whi-ink);
   cursor: pointer;
   font: inherit;
@@ -245,7 +247,7 @@
   background: transparent;
   color: var(--whi-ink-soft);
   font-family: inherit;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1;
   text-align: center;
 }
@@ -281,13 +283,6 @@
 
   .world-hold-indicator__deck {
     font-size: 0.75rem;
-  }
-}
-
-@media (pointer: coarse) {
-  .world-hold-indicator__open {
-    min-inline-size: 2.5rem;
-    min-block-size: 2.5rem;
   }
 }
 

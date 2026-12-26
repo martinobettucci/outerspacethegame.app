@@ -250,9 +250,9 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
             key={tick.label}
             x={xFor(tick.u)}
             y={H - 8}
-            fill="var(--text-disabled)"
+            fill="#a9c4c6"
             fontFamily="var(--font-mono)"
-            fontSize="8"
+            fontSize="12"
             textAnchor={tick.u === 0 ? 'start' : tick.u === U_MAX ? 'end' : 'middle'}
           >
             {tick.label}

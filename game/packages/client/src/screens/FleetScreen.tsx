@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.49/14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -33,6 +34,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Box, Fuel, Orbit, Users, Shield, Focus, RadioTower } from 'lucide-react';
 import { PortWatch } from '../components/PortWatch';
 import { readyCrew } from '../watch/crewReserves';
+import { SignalState } from '../components/SignalState';
 import { CrewBoard, duty } from '../components/CrewBoard';
 import { containersUsedTotal, survivalDrainMult, totalFuelUnits } from '@atg/shared';
 import { ExpeditionDesk } from '../watch/ExpeditionDesk';
@@ -202,12 +204,12 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
         </small>
         <WatchMode lang={lang} value={mode} counts={counts} onChange={setMode} />
         <div className="atg-fleet-list" ref={list} onKeyDown={(e) => walk(e)}>
-          {error && (
-            <p role="alert">
-              {legends.telemetryInterrupted} <button onClick={() => setAttempt((a) => a + 1)}>{legends.retry}</button>
-            </p>
+          {error && roster && (
+            <div className="fleet-silence" role="alert">
+              <span>{legends.telemetryInterrupted}</span>
+              <button type="button" onClick={() => setAttempt((a) => a + 1)}>{legends.retry}</button>
+            </div>
           )}
-          {roster === null && !error && <p>{legends.locatingShips}</p>}
           {roster && !hits.length && (
             <p role="status">{fr ? 'Aucun résultat pour ce filtre.' : legends.noShipsMatchThisSearch}</p>
           )}
@@ -420,19 +422,28 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
           </div>
         </section>
       )}
-      {!current && roster && (
-        <div className="scene-state">
-          {query || mode !== 'all' ? (
-            <button type="button" className="ls-button" onClick={reset}>
-              {fr ? 'Afficher toute la flotte' : legends.showWholeFleet}
-            </button>
-          ) : fr ? (
-            'Lancez un premier vaisseau depuis votre colonie.'
-          ) : (
-            legends.launchYourFirstCraftFrom
+      {!roster && (
+        <SignalState
+          kind={error ? 'failed' : 'wait'}
+          area
+          actions={error && (
+            <button type="button" onClick={() => setAttempt((a) => a + 1)}>{legends.retry}</button>
           )}
-        </div>
+        >
+          {error ? legends.telemetryInterrupted : legends.locatingShips}
+        </SignalState>
       )}
+      {!current && roster && (query || mode !== 'all' ? (
+        <SignalState
+          kind="empty"
+          area
+          actions={<button type="button" onClick={reset}>{legends.showWholeFleet}</button>}
+        >
+          {legends.noShipsMatchThisSearch}
+        </SignalState>
+      ) : (
+        <SignalState kind="empty" area>{legends.launchYourFirstCraftFrom}</SignalState>
+      ))}
     </div>
   );
 }

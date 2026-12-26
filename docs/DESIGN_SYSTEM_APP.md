@@ -1670,61 +1670,9 @@ throughout. **Mixed**: a bridge frame with former parts, or the reverse.
 moves to the bridge list in the same commit. A new window is added here with
 its verdict, so that none escapes the inventory.
 
-### Former
+### Former and mixed
 
-| Surface | Opened by | Component | What is former |
-|---|---|---|---|
-| App start and session check | Opening the site | App.tsx | Thin orbit ring on a void |
-| Screen loading ("Tuning station") | Any screen while its code loads | stations/StationGate.tsx | Same ring |
-| Screen that did not load, full page and small panel | A screen or the Codex whose code fails | stations/StationGate.tsx | Navy card, flat navy keys |
-| Galaxy loading and failure | Galaxy before data or after a failed call | scenes/GalaxyMap.tsx:823, 830 | Violet halo, one line, no retry key |
-| Planet loading, failure and refusal | Planet before data, after a failed call, or on a lost world | scenes/PlanetView.tsx:389, 395 | Same |
-| Market loading and failure body | Market before data or after a failed call | screens/MarketScreen.tsx | Navy gradient block, thin ring; header and Retry are bridge |
-| Comms loading and failure body | Comms before data or after a failed call | screens/CommsScreen.tsx | Dotted void, thin ring; Try again is bridge |
-| Flight range ("Charter location odds") | Registry > Flight range | registry/OrbitalProbability.tsx | Navy panel and chips, thin borders; only the plot is glass |
-
-### Mixed
-
-| Surface | Opened by | Component | What is former |
-|---|---|---|---|
-| Login and refused login | Site home | screens/LoginScreen.tsx | Flat navy sheet, thin border, flat inputs, flat red bar; CRT switch is bridge |
-| Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx | Same, plus six flat politics cards |
-| Planet plaque | Planet, top | scenes/PlanetView.tsx | Violet technology counter only |
-| Planet inspector: storage curve | Planet, right column; also Planet Stats and depot panel | components/StorageCurve.tsx | Black and navy card, thin border, flat blue bar |
-| Planet inspector: Colony diplomacy | Planet, right column | diplomacy/EntryPoints.tsx:138 | Violet card; its keys are bridge |
-| Planet inspector: Infrastructure and Programs | Planet, right column | scenes/PlanetView.tsx:929, 991 | Plain rows and labels |
-| Planet inspector: Governance choice, preview, typed confirmation | Planet inspector, with a rare recruit | scenes/PlanetView.tsx:1025-1185 | Flat cobalt preview box; keys are bridge |
-| Planet inspector: gate proposals | Another player proposes a gate | scenes/PlanetView.tsx:1195 | Flat cobalt boxes |
-| Planet inspector: manual offers | Another player makes an offer | scenes/PlanetView.tsx:1259 | Flat cobalt boxes |
-| Planet inspector: Hospitality | World with an all-mercantile council | scenes/PlanetView.tsx:1342 | Plain labels; keys and wells are bridge |
-| First-mine notice | Any order that takes the ore kept for the first mine: cards, inspector, technology, building, probe, market, exchange, fleet and cargo orders | components/FirstMineNotice.tsx | Flat amber box, thin border |
-| Building panels, common shell (26 building types seen) | Planet > click a building | components/BuildingPanel.tsx | Flat route bar, status line, green pill, cost chips; shell, gauges, faders and keys are bridge |
-| Building panels: fabrication and stores | Workshop, spaceport, stargate yard, observation station, depot, warehouse | components/BuildingPanel.tsx | Flat dark boxes, thin borders |
-| Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx | Amber thin-line boxes |
-| Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx | Navy category cells and former veil |
-| Galaxy body panel: own, foreign, wild, star | Galaxy > click a body | scenes/GalaxyMap.tsx:2773-3066 | Blue Intel pill, flat Manage garrison key, flat yellow Ping |
-| Survey rack | Galaxy > own world with a probe pad | components/ProbeRack.tsx | Navy probe cells |
-| Local diplomacy card | Galaxy > another player's world | diplomacy/EntryPoints.tsx:81 | Flat navy Open Signals key |
-| Ship panel: rows of filled market offers, pool swap, route swap, transfer fuel, claims | Galaxy > own ship, in the matching situation | scenes/GalaxyMap.tsx:1079-2657 | Inline flat backgrounds inside bridge sections (read in the code only) |
-| Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx | Flat dark header, thin border, flat Max key |
-| Exchange: Book and Depots | Exchange | bourse/Book.tsx, exchange/* | Blue-to-violet place strip, thin-border columns, navy Depots header |
-| Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* | Violet orbit art and notice, amber lock box, navy icon wells, flat rows |
-| Recruit pod reveal | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 | Violet gradient card, flat rarity pill |
-| Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx | Violet orbit, flat blue key, navy header and composer, blue bubble |
-| Comms: Tables | Comms > Tables | diplomacy/Tables.tsx | Thin-border blocks |
-| Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx | Thin-border member rows, flat gold, cobalt and red keys |
-| Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx | Same |
-| Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx | Same, amber icon tile when empty |
-| Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx | Flat tinted bar |
-| Hail ship key | Defense > contact | diplomacy/EntryPoints.tsx:67 (combat/TargetPanel.tsx:267) | Flat navy key |
-| Fleet loading and failure | Fleet | screens/FleetScreen.tsx:206, 422 | Empty void, and a browser-grey Retry button with no style; the roster frame is bridge |
-| Flight programmes | Ship panel > Flight programmes | programmes/FlightDesk.tsx:725 | Only the "cannot run" card |
-| Survey archive | Registry > Archive | registry/SurveyArchive.tsx | Brown and black sheet, thin border, no bezel |
-| Custody counter, packing terms, receipts | Registry > Custody | custody/CustodyCounter.tsx, CustodyArchive.tsx, PersonnelPass.tsx | Navy step box and filter keys; receipts are paper on purpose |
-| Planet hibernation | Registry > Custody > Planet | custody/CustodyRoom.tsx | Flat blue Visit surface key |
-| Sleeping world | Planet, once sealed | custody/WinterSurface.tsx, SleepWork.tsx, SurfaceWatch.tsx | Thin navy "Work on hold" table; stores and controls are bridge |
-| Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx | Navy search card, amber warning box, figure and fact cards |
-| Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx | Navy panels inside the screwed cabinet |
+None since 2026-12-26.
 
 ### Bridge
 
@@ -1742,7 +1690,19 @@ its verdict, so that none escapes the inventory.
 | Construction hand and raised cards | Planet, bottom | components/CardHand.tsx |
 | Placement hint, notices, Active Works, camera console | Planet | scenes/PlanetView.tsx |
 | Planet without WebGL | Planet, no 3D | scenes/ColonyBoard.tsx |
-| Shift efficiency curve, stock cells, deposits | Planet, right column | components/EfficiencyCurve.tsx, scenes/PlanetView.tsx |
+| App start, screen loading, screen that did not load (page and overlay) | Opening the site or a screen | App.tsx, stations/StationGate.tsx, components/SignalState.tsx |
+| Galaxy, planet, ruins, market, comms and fleet: wait, failure, refusal, nothing to show | The screen before data or after a failed call | components/SignalState.tsx |
+| Planet plaque | Planet, top | scenes/PlanetView.tsx |
+| Planet inspector, whole column: people, storage, stock, deposits, colony diplomacy, infrastructure, programmes, governance, gate proposals, manual offers, hospitality | Planet, right column | scenes/PlanetView.tsx, components/StorageCurve.tsx, components/EfficiencyCurve.tsx, diplomacy/EntryPoints.tsx |
+| Galaxy body panel: own, foreign, wild, star, with intel, traffic, survey rack, ping and garrison | Galaxy > click a body | scenes/GalaxyMap.tsx, components/ProbeRack.tsx |
+| Ship panel: filled market offers, pool swap, route swap, fuel transfer, claims | Galaxy > own ship, in the matching situation | scenes/GalaxyMap.tsx |
+| Galaxy chart without any contact | Galaxy, nothing charted | scenes/GalaxyMap.tsx |
+| First-mine notice | Any order that takes the ore kept for the first mine | components/FirstMineNotice.tsx |
+| Local diplomacy card, Hail ship key | Galaxy > another player's world; Defense > contact | diplomacy/EntryPoints.tsx |
+| Building panels: shell, route, status, queue, costs, fabrication, stores, 26 building types | Planet > click a building | components/BuildingPanel.tsx |
+| Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
+| Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
+| Inside the spaceport and the warehouse, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
 | Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
 | Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
 | Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
@@ -1766,33 +1726,41 @@ its verdict, so that none escapes the inventory.
 | Recovery watch, Nox station, solar approach, collector, supply line, settlement, carrier operations, one-way pass, port clearance, probe service, last departure (read in the code only) | Galaxy > ship, in the matching situation | components/*, diplomacy/OneWayPass.tsx |
 | Option review, signature and receipt (read in the code only) | Exchange > Options | bourse/OptionReview.tsx, Approval.tsx, AgreementReceipt.tsx |
 | First freight manifest (read in the code only) | Planet with an empty hand | components/FirstManifest.tsx |
+| Login and refused login | Site home | screens/LoginScreen.tsx |
+| Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx |
+| Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* |
+| Recruit pod reveal (seen with sample answers only) | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 |
+| Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx |
+| Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx |
+| Exchange: Book and Depots | Exchange | bourse/Book.tsx, exchange/* |
+| Comms: Tables | Comms > Tables | diplomacy/Tables.tsx |
+| Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx |
+| Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx |
+| Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx |
+| Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx |
+| Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx |
+| Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx |
+| Flight range ("Charter location odds") (seen with sample answers only) | Registry > Flight range | registry/OrbitalProbability.tsx |
+| Flight programmes, "cannot run" card (seen with sample answers only) | Ship panel > Flight programmes | programmes/FlightDesk.tsx:725 |
+| Survey archive (seen with sample answers only) | Registry > Archive | registry/SurveyArchive.tsx |
+| Custody counter, packing terms, receipts (seen with sample answers only) | Registry > Custody | custody/CustodyCounter.tsx, CustodyArchive.tsx, PersonnelPass.tsx |
+| Planet hibernation (seen with sample answers only) | Registry > Custody > Planet | custody/CustodyRoom.tsx |
+| Sleeping world (seen with sample answers only) | Planet, once sealed | custody/WinterSurface.tsx, SleepWork.tsx, SurfaceWatch.tsx |
+| Locked goods of a warehouse (seen with sample answers only) | Warehouse, once something is sealed | custody/WarehouseLane.tsx, LockedInventory.tsx |
 
-### Order of conversion
-
-By how often a player meets the surface, a judgement and not a measure.
-
-| Order | Batch | Surfaces | Files |
-|---|---|---|---|
-| 1 | Planet inspector | Storage curve, Colony diplomacy, Infrastructure, Programs, Governance, gate proposals, manual offers, Hospitality, first-mine notice, local diplomacy card, Hail ship key | scenes/PlanetView.tsx, components/StorageCurve.tsx and .css, components/FirstMineNotice.tsx, styles/first-mine.css, diplomacy/EntryPoints.tsx, diplomacy/entries.css |
-| 2 | Loading and failure | App start, screen loading, screen failed, galaxy, planet and fleet states, violet technology counter | App.tsx, stations/StationGate.tsx, stations/stationGate.css, styles/shell.css, styles/scenes.css, screens/FleetScreen.tsx |
-| 3 | Building panels | Route bar, status line, pill, queue, cost chips, fabrication, stores, plan press, warehouse deck, Manage garrison key | components/BuildingPanel.tsx, components/WarehouseModal.tsx, plans/DesignPress.tsx, plans/designPress.css, styles/planet-panels.css, styles/command-deck.css |
-| 4 | Galaxy panels | Intel pill, Ping, survey rack, nested ship blocks | scenes/GalaxyMap.tsx, components/ProbeRack.tsx, styles/cartography.css |
-| 5 | Entrance | Login, registration, politics cards | screens/LoginScreen.tsx, styles/transmission.css |
-| 6 | Market and signals | Market tabs, loading and failure, pod reveal, Signals, conversation, Comms loading | screens/MarketScreen.tsx, screens/CommsScreen.tsx, diplomacy/Signals.tsx, diplomacy/Conversation.tsx, styles/operations.css |
-| 7 | Exchange | Place strip, Depots header, port-service dialogs | exchange/*, bourse/Book.tsx, bourse/channel.css |
-| 8 | Diplomacy | Tables, Factions, Charts, Access, notices | diplomacy/Tables.tsx, Charters.tsx, Roster.tsx, Charts.tsx, Report.tsx, Access.tsx, Facilities.tsx, diplomacy.css |
-| 9 | Settings and Codex | Display and Commands panels, search card, warning, figure and fact boxes | access/BridgeAccess.*, access/BridgeCommands.*, codex/*, styles/codex.css |
-| 10 | Registry, custody, programmes | Flight range, Survey archive, custody counter, hibernation, sleeping world, "cannot run" card | registry/*, custody/*, programmes/FlightDesk.tsx, programmes/flight.css |
+### Shared sheets
 
 `styles/station-windows.css` holds the common frame (§14.95). The building panels
 remove the old rules of `styles/planet-panels.css`. A new shared sheet is declared
 in `styles/bridgeCascade.ts`.
 
-Not opened during the inventory: the ship panel blocks listed as read in the
-code, option signature and receipt, the delay banner of Comms, the first
-freight manifest, the panels of the fuel-cell plant, the weapon foundry and the
-commerce district, French text, high contrast and large text. Only some
-surfaces were seen on a phone. Each batch closes these for its own surfaces.
+Converted, never opened on screen: the ship panel blocks for a filled market, a
+pool swap, a route swap, a fuel transfer and a claim; option signature and
+receipt; the delay banner of Comms; the first freight manifest; the panels of the
+fuel-cell plant, the weapon foundry and the commerce district; the Exchange
+dialogs other than Move cargo, and an order book with offers. High contrast and
+text at 120% were looked at on a wide desk in English only: settings, colony,
+building, Market, Exchange, Comms, ship panel, Codex.
 
 ## 14.92 — Where every craft is
 
@@ -2009,3 +1977,53 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - **Without a picture.** The same objects are keys in a list, with a key to try again.
 - **Reduced motion.** The crew stands still and the picture is drawn only when something changes.
 - **Never.** No invented content: a place without identity is shrouded, and an empty bay is empty.
+
+## 14.110 — The planet inspector on the bridge (O1.66)
+
+- **One sheet.** `styles/planet-inspector.css` alone dresses the right column of a world. The view carries no inline style there. Shared parts stay shared: `hw-block` plates, keys and wells.
+- **One subject, one plate.** Title in phosphor capitals with an amber Lucide icon, its reading at the right end: blue when good, amber when neutral, salmon when bad. The reading always has its words or figures; colour never stands alone.
+- **Installations.** The name is a key and opens the panel. A lamp and a word give the state. The upgrade key follows.
+- **Slips.** A proposal from another captain, an offer, a permanent choice: a dark glass with its figures, then its keys. Amber text marks the key that commits; the red key is kept for what cannot be undone.
+- **Storage curve.** Dark glass, 5 px radius, amber point, segmented gauge. Blue, amber then salmon follow the three states, already named in words.
+- **First-mine warning.** One strip: dark glass, amber left edge, warning icon. Compact inside a cost line.
+- **Diplomacy cards.** A plate of the bridge in every host, keys of 44 px.
+
+## 14.111 — Waits and failures (O1.66)
+
+- **One receiver.** `components/SignalState.tsx` shows every wait, failure and empty state of a station: painted bezel, dark glass, a signal trace, the message, then the keys. `area` fills the screen; without it the receiver sits in the waiting panel.
+- **Three traces.** A blue carrier sweeps while the answer is on its way. An amber noise line means no answer. A dim flat line means there is nothing to show. The words always say the same thing.
+- **Always a way out.** A failure has Retry. A world that did not answer, or that answers to another captain, also has the key back to the galaxy chart. A filter without result has the key that removes it.
+- **Said once.** A failure is an alert, a wait and an empty state are polite. A list already on screen stays there when a reading fails; an amber strip says so with its Retry key.
+- **Less motion.** The trace stands still.
+
+## 14.112 — Building panels, plan press and warehouse (O1.66)
+
+- **The shared classes are the bridge.** `styles/planet-panels.css` and `styles/command-deck.css` draw keys, wells, fields, status lamps, timers, queues, cost chips, stock and gear cells with the hardware tokens (`--cap`, `--smoke`, `--bezel`, `--well`, `--raised`). A station changes size or place, never the material.
+- **Status.** A lamp and a word: blue when it works, amber when it waits, salmon when it is broken.
+- **What limits the output.** One dark strip with a lit left edge: blue at full rate, amber when an input or the crew is short, salmon when stopped.
+- **Keys.** Metal cap, 40 px at least, 44 px in the panels. The amber key commits. Salmon text marks what destroys; its confirmation is a red key.
+- **Selected cell.** An amber bar under the cell and a warmer glass, never a colour alone.
+- **Text.** 11 px is the smallest size of these panels.
+- **Plan press.** Same plates and wells as the building around it; it has no palette of its own.
+
+## 14.113 — Galaxy panels (O1.66)
+
+- **One sheet.** `styles/galaxy-panel.css` dresses every panel of the chart: a world, a star, a ship. `styles/cartography.css` only places them. The panel carries no inline style except a value that the game computes, such as the width of a gauge.
+- **Same parts as a world.** Painted bezel, glass header with an amber icon, readings in a dark well, `gx-*` blocks for a list, an order or a note.
+- **Intel.** Each reading that the instruments cannot reach yet has a padlock and names the instrument that opens it. Words, never a pill of colour alone.
+- **Orders.** One amber key opens or sends. Manage garrison, Ping, build and send a probe are metal keys of 44 px. Removing something keeps its salmon text.
+- **Survey rack.** Probe levels are keys with an amber bar under the chosen one.
+- **Nothing charted.** The chart stays visible behind a small plate of dark glass. It is a polite status and not the full receiver, because the chart itself did answer.
+- **No reserved gutter.** The scrollbar is thin and appears only when the panel is taller than the screen.
+- **Ship orders are dressed at once.** The key of the flight programmes is styled in `styles/shipInstruments.css`, loaded with the bridge, and not in the sheet of the desk that it opens.
+- **Guard.** `components/stationWindows.test.ts` reads the sheets, and `packages/e2e/tests/bridgeLook.ts` reads the painted panel: no cobalt or violet, no border of the browser, no text under 11 px, no key under 40 px, no cut word, no sideways scroll.
+
+## 14.114 — Entrance, stations, settings, Codex and archives (O1.66)
+
+- **The scope is remapped, not each rule.** A station that has its own words for its colours (`--ex-*`, `--dip-*`, `--ccx-*`, `--op-*`, `--iris-*`) gives them the hardware values once, at its root. Its panels, wells and keys take `--bezel`, `--smoke`, `--well`, `--cap` and `--raised`.
+- **Two keys, one meaning.** The amber key commits: sign, buy, send, enter. Every other key is a metal cap. A chosen tab, filter or row is a latched key with an amber bar along one edge. Red stays for what destroys.
+- **Entrance.** The view of the ship and the sky stays. Only the console changes: painted housing, dark glass, inputs in wells, politics as latched keys. A refusal is a dark strip with a salmon edge above the key.
+- **Market, signals and diplomacy.** Rows sit in dark glass. The picture of a header stays. No orbit drawn in violet, no halo behind a message: a conversation is a list of slips on glass.
+- **Exchange.** The place strip and the titles of the order book are painted plates. A dialog is a bezel around a glass body.
+- **Settings and Codex.** Same housing as the rest. A warning is a dark strip with an amber edge. The high contrast profile keeps its own plain colours. The brass tuner of the Codex stays brass: it is one instrument, not a window.
+- **Paper stays paper.** Receipts, passes, signed offers and the printed strip of the archive are documents. Only the case around them is hardware.

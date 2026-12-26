@@ -853,3 +853,15 @@ is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacue
 ## 10.94 — Inside the spaceport and the warehouse (O1.58)
 
 The buildings chapter says, in both languages, how to go inside, what the room shows, what selecting each kind of object opens, how to come back, and that nobody else can go in. The number of tiers and the size of the crew are read live. The help mark beside « Go inside » opens this paragraph. Only the two buildings that have a room are named.
+
+## 10.95 — Waits and failures (O1.66)
+
+"Bridge settings", in both languages, explains the receiver of a screen that has
+no reading yet. A moving blue wave means that it waits. A broken amber line means
+that no answer came, and the key under it calls again. A world that stays silent
+also has a key back to the chart. A flat line means that there is nothing to show
+yet. The text names no screen that the reader has not opened.
+
+A second paragraph gives the meaning of the keys: amber carries out what the
+captain has prepared, a lit bar marks what is chosen, a red edge destroys or
+gives up.

@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
 /* @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 */
 /* Doubled class: the text rules of a host panel must not repaint the notice. */
 .first-mine-notice.first-mine-notice {
@@ -8,11 +9,12 @@
   gap: 7px;
   min-width: 0;
   margin: 0;
-  padding: 7px 9px;
-  border: 1px solid rgba(232, 163, 61, 0.28);
-  border-radius: 6px;
-  background: rgba(232, 163, 61, 0.09);
-  color: #f3c477;
+  padding: 7px 9px 7px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff9e2926, #221b1599), var(--smoke);
+  box-shadow: var(--well), inset 3px 0 #ffbe60;
+  color: #ffd9a0;
   font-size: 12px;
   font-weight: 400;
   line-height: 1.4;
@@ -22,6 +24,7 @@
 .first-mine-notice > svg {
   flex: none;
   margin-top: 1px;
+  color: #ffbe60;
 }
 
 /* A construction card has a fixed height. The portrait gives up its room, so
@@ -47,6 +50,6 @@
   gap: 4px;
 }
 .ls-card-action-zone .first-mine-notice {
-  padding: 3px 7px;
+  padding: 3px 7px 3px 10px;
   line-height: 1.35;
 }

@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, §14.111, §14.110 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_SYSTEM_APP.md §14.108 */
@@ -96,6 +97,7 @@ import { CardHand, type CardAction } from '../components/CardHand.tsx';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
 import { StorageCurve } from '../components/StorageCurve';
+import { SignalState } from '../components/SignalState';
 import { RecipePicker } from '../components/RecipePicker.tsx';
 import {readWorksite} from './three/worksite/site';
 import { BuildingPanel, routeResources } from '../components/BuildingPanel.tsx';
@@ -470,13 +472,28 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   },[guide,planet,error,planetId,setView]);
   if (error) {
     return (
-      <div role="alert" className="scene-state scene-state--error">
-        {t.errors[error]}
-      </div>
+      <SignalState
+        kind="failed"
+        area
+        actions={
+          <>
+            {error === 'generic' && (
+              <button type="button" onClick={() => void refresh()}>
+                {t.status.retry}
+              </button>
+            )}
+            <button type="button" onClick={() => setView({ kind: 'galaxy' })}>
+              {t.planet.backToGalaxy}
+            </button>
+          </>
+        }
+      >
+        {error === 'generic' ? t.errors.worldSilent : t.errors.forbidden}
+      </SignalState>
     );
   }
   if (!planet) {
-    return <div className="scene-state">{t.status.loading}</div>;
+    return <SignalState area>{t.status.loading}</SignalState>;
   }
 
   if(held)return <WinterSurface world={planet} lang={lang} craft={craft}/>;
@@ -544,24 +561,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             onClick={() => setView({ kind: 'galaxy' })}
             title={t.planet.backToGalaxy}
             aria-label={t.planet.backToGalaxy}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              background: 'none',
-              border: 'none',
-              color: 'var(--primary-300)',
-              cursor: 'pointer',
-              fontSize: 13,
-            }}
           >
             <ArrowLeft size={16} aria-hidden />{' '}
             <span className="back-caption">{t.planet.backToGalaxy}</span>
           </button>
-          <h2 title={planet.name} style={{ fontSize: 16 }}>
-            {planet.name}
-          </h2>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+          <h2 title={planet.name}>{planet.name}</h2>
+          <span>
             {planet.size.toUpperCase()} · {planet.civil?.artificial ? legends.sealed : term(lang,planet.climate)} ·{' '}
             {planet.quality} · {planet.tiles - usedTiles}{' '}
             {planet.tiles - usedTiles === 1 ? legends.freeTile : t.planet.tilesFree}
@@ -580,18 +585,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           <button
             type="button"
             onClick={() => setStatsOpen(true)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              background: 'var(--bg-overlay)',
-              border: '1px solid var(--stroke-subtle)',
-              borderRadius: 'var(--radius-button)',
-              color: 'var(--text-primary)',
-              padding: '4px 10px',
-              fontSize: 12,
-              cursor: 'pointer',
-            }}
           >
             <BarChart3 size={13} aria-hidden /> {t.planet.statsPage}
           </button>
@@ -939,11 +932,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           className="planet-inspector"
           hidden={planet.buildings.some((b) => b.id === selectedBuildingId)}
         >
-          <div data-desk="population" tabIndex={-1} role="group" aria-label={t.planet.population} style={{ display: 'grid', gap: 6 }}>
-            <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-              <Users size={14} color="var(--primary-300)" aria-hidden />
-              {t.planet.population} :{' '}
-              <strong style={{ fontFamily: 'var(--font-mono)' }}>
+          <div data-desk="population" tabIndex={-1} role="group" aria-label={t.planet.population} className="insp-desk">
+            <span className="hw-block__title">
+              <Users size={14} aria-hidden />
+              {t.planet.population}
+              <strong className="insp-reading" data-tone="good">
                 {formatPeople(lang, planet.population)} /{' '}
                 {formatPeople(lang, planet.popCap)}
               </strong>
@@ -951,7 +944,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
           </div>
 
-          <div data-desk="supplies" tabIndex={-1} role="group" aria-label={t.planet.stock} style={{ display: 'grid', gap: 6 }}>
+          <div data-desk="supplies" tabIndex={-1} role="group" aria-label={t.planet.stock} className="insp-desk">
             <StorageCurve storage={planet} lang={lang} />
             <span className="ls-panel-kicker">{t.planet.stock} {legends.completeCatalogue}</span>
             <ResourceStockDeck stock={planet.stock} />
@@ -962,35 +955,27 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               <strong>{legends.sealedDecks}</strong>{legends.importMaterialsByGateOr}
             </div>
           ) : (
-            <div style={{ display: 'grid', gap: 4 }}>
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                <Mountain size={14} color="var(--primary-300)" aria-hidden />
+            <div className="insp-desk">
+              <span className="hw-block__title">
+                <Mountain size={14} aria-hidden />
                 {t.planet.deposits}
               </span>
-              <table style={{ fontSize: 12, borderSpacing: 0 }}>
+              <table className="insp-lodes">
                 <tbody>
                   {planet.deposits.map((d) => (
                     <tr key={d.resource}>
-                      <td style={{ color: 'var(--text-secondary)', paddingRight: 10 }}>
+                      <td>
                         <ResourceInline resource={d.resource} size={22} />
                       </td>
-                      <td style={{ fontFamily: 'var(--font-mono)', textAlign: 'right' }}>
-                        {Math.round(d.remainingT).toLocaleString(localeFor(lang))} T
-                      </td>
-                      <td
-                        style={{
-                          fontFamily: 'var(--font-mono)',
-                          textAlign: 'right',
-                          paddingLeft: 8,
-                          fontSize: 10,
-                          color: d.dryAt ? 'var(--warning-500)' : 'var(--text-disabled)',
-                        }}
-                      >
-                        {d.dryAt
-                          ? `${t.planet.dryOn} ${formatWatch(lang, Date.parse(d.dryAt), false)}`
-                          : d.ratePerDay < 0
-                            ? `${d.ratePerDay}${t.planet.perDay}`
-                            : ''}
+                      <td>
+                        <b>{Math.round(d.remainingT).toLocaleString(localeFor(lang))} T</b>
+                        {(d.dryAt || d.ratePerDay < 0) && (
+                          <small>
+                            {d.dryAt
+                              ? `${t.planet.dryOn} ${formatWatch(lang, Date.parse(d.dryAt), false)}`
+                              : `${d.ratePerDay.toLocaleString(localeFor(lang))}${t.planet.perDay}`}
+                          </small>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -1001,42 +986,28 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
           {/* Keep the infrastructure register usable even when the pier is off-screen. */}
           <ColonyTreaties bodyId={planet.id} />
-          <section aria-label={t.planet.infrastructure} style={{ display: 'grid', gap: 4 }}>
-            <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-              <Satellite size={14} color="var(--primary-300)" aria-hidden />
+          <section className="hw-block" aria-label={t.planet.infrastructure}>
+            <span className="hw-block__title">
+              <Satellite size={14} aria-hidden />
               {t.planet.infrastructure}
             </span>
             {planet.buildings.filter((b) => b.tileIndex === null).length === 0 ? (
-              <span style={{ fontSize: 11, color: 'var(--text-disabled)' }}>
+              <span className="insp-note">
                 {t.planet.infrastructureNone}
               </span>
             ) : (
               planet.buildings
                 .filter((b) => b.tileIndex === null)
                 .map((b) => (
-                  <div key={b.id} style={{ display: 'grid', gap: 4 }}>
-                    <span
-                      style={{
-                      fontSize: 12,
-                      fontFamily: 'var(--font-mono)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}
-                  >
-                    <button type="button" onClick={() => setSelectedBuildingId(b.id)}>
+                  <div key={b.id} className="insp-plant">
+                    <button type="button" className="insp-plant__name" onClick={() => setSelectedBuildingId(b.id)}>
                       {term(lang,b.key)} {levelMark(lang, b.level)}
                     </button>
-                    <span
-                      style={{
-                        color: b.status === 'active' ? 'var(--success-500)' : 'var(--warning-500)',
-                      }}
-                    >
-                      {term(lang,b.status)}
-                    </span>
+                    <span className="insp-lamp" data-status={b.status}>{term(lang,b.status)}</span>
                     {b.status === 'active' && b.level < 3 && (
                       <button
                         type="button"
+                        data-tone="go"
                         aria-label={`${t.planet.levelUp} ${term(lang,b.key)}`}
                         aria-describedby={b.id + '-first-mine'}
                         onClick={async () => {
@@ -1048,20 +1019,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                             setNotice({error:err});
                           }
                         }}
-                        style={{
-                          background: 'var(--violet-700)',
-                          color: 'var(--accent-200)',
-                          border: 'none',
-                          borderRadius: 'var(--radius-chip)',
-                          padding: '1px 8px',
-                          fontSize: 11,
-                          cursor: 'pointer',
-                        }}
                       >
                         {t.planet.levelUp} → {levelMark(lang, b.level + 1)}
                       </button>
                     )}
-                    </span>
                     {b.status === 'active' && b.level < 3 && (
                       <FirstMineNotice
                         id={b.id + '-first-mine'}
@@ -1078,17 +1039,17 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           <NextBerths planet={planet} open={setSelectedBuildingId} />
 
           {/* One grant per body. The server supplies stock and cost separately. */}
-          <section aria-label={t.planet.programs} style={{ display: 'grid', gap: 4 }}>
-            <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-              <FlaskConical size={14} color="var(--primary-300)" aria-hidden />
+          <section className="hw-block" aria-label={t.planet.programs}>
+            <span className="hw-block__title">
+              <FlaskConical size={14} aria-hidden />
               {t.planet.programs}
             </span>
-            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            <span className="insp-note">
               {t.planet.programColonyDesc}
             </span>
             <ColonyGrant quote={planet.colony} />
             {planet.tech.unlocked.includes('colony_program') ? (
-              <span style={{ fontSize: 12, color: 'var(--success-500)' }}>
+              <span className="insp-note" data-tone="good">
                 {t.planet.programColony} — {t.planet.programUnlocked}
               </span>
             ) : (
@@ -1103,19 +1064,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 type="button"
                 aria-describedby="programme-first-mine"
                 onClick={() => setUnlocking('colony_program')}
-                style={{
-                  justifySelf: 'start',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  background: 'var(--violet-500)',
-                  color: 'var(--text-primary)',
-                  border: 'none',
-                  borderRadius: 'var(--radius-button)',
-                  padding: '5px 10px',
-                  fontSize: 12,
-                  cursor: 'pointer',
-                }}
+                data-tone="go"
               >
                 {t.planet.unlockFirst} {t.planet.programColony}
               </button>
@@ -1125,53 +1074,48 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
 
           {/* Gouvernance (GB §11) : exigence par taille, G, installation
               PERMANENTE avec préview canon-obligatoire + confirmation typée. */}
-          <section data-desk="government" tabIndex={-1} aria-label={t.planet.governanceTitle} style={{ display: 'grid', gap: 6, fontSize: 12 }}>
-            <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 13 }}>
-              <Landmark size={14} color="var(--accent-400)" aria-hidden />
+          <section data-desk="government" tabIndex={-1} aria-label={t.planet.governanceTitle} className="hw-block">
+            <span className="hw-block__title">
+              <Landmark size={14} aria-hidden />
               {t.planet.governanceTitle}
               <HelpMark topic="governors" />
               <span
                 data-testid="governance-g"
-                style={{
-                  marginLeft: 'auto',
-                  // On a narrow panel the reading drops to its own line, whole.
-                  whiteSpace: 'nowrap',
-                  fontFamily: 'var(--font-mono)',
-                  color: planet.governance.fullyGoverned ? 'var(--success-500)' : 'var(--danger-500)',
-                }}
+                className="insp-reading"
+                data-tone={planet.governance.fullyGoverned ? 'good' : 'bad'}
               >
                 {planet.governance.governors.length}/{planet.governance.required}{' '}
                 {t.planet.governanceSeats} · G ×{String(planet.governance.g).replace('.',lang === 'fr' ? ',' : '.')}
               </span>
             </span>
             {planet.governance.personalShipParked && (
-              <span style={{ color: 'var(--accent-200)', fontSize: 11 }}>
+              <span className="insp-note" data-tone="warm">
                 {planet.governance.governors.length < planet.governance.required
                   ? t.planet.governanceShipActing : t.planet.governanceShipParked}
               </span>
             )}
             {!planet.governance.fullyGoverned && (
-              <span style={{ color: 'var(--danger-500)', fontSize: 11 }}>
+              <span className="insp-note" data-tone="bad">
                 {t.planet.governanceUnderstaffed}
               </span>
             )}
             {planet.governance.governors.map((g) => (
-              <span key={g.id} data-testid="governor" style={{ display: 'grid', gap: 4 }}>
-                <span style={{ fontFamily: 'var(--font-mono)' }}>
+              <span key={g.id} data-testid="governor" className="insp-governor">
+                <span className="insp-line">
                   {term(lang,g.role)} · {term(lang,g.rarity)} · {term(lang,g.people)} → {term(lang,g.archetype)}
                 </span>
                 <SpecialityLines person={{ ...g, boundHostType: 'planet' }} />
               </span>
             ))}
             {planet.governance.governors.length < planet.governance.max && (
-              <div style={{ display: 'grid', gap: 6 }}>
+              <div className="insp-desk">
                 {govCandidates.length === 0 ? (
-                  <span style={{ color: 'var(--text-disabled)', fontSize: 11 }}>
+                  <span className="insp-note">
                     {t.planet.governanceNoCandidates}
                   </span>
                 ) : (
                   <>
-                    <label style={{ display: 'grid', gap: 2 }}>
+                    <label className="insp-field">
                       <span>{t.planet.governanceInstallLabel}</span>
                       <select
                         aria-label={t.planet.governanceInstallLabel}
@@ -1180,17 +1124,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           setGovPick(e.target.value);
                           setGovPreview(null);
                           setGovConfirm('');
-                        }}
-                        style={{
-                          // The longest name never widens the panel.
-                          width: 0,
-                          minWidth: '100%',
-                          textOverflow: 'ellipsis',
-                          background: 'var(--bg-overlay)',
-                          border: '1px solid var(--stroke-subtle)',
-                          borderRadius: 'var(--radius-button)',
-                          color: 'var(--text-primary)',
-                          padding: '4px 8px',
                         }}
                       >
                         <option value="">—</option>
@@ -1216,36 +1149,20 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           .then((r) => setGovPreview(r))
                           .catch((err) => setNotice({error:err}))
                       }
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: govPick ? 'var(--text-primary)' : 'var(--text-disabled)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '5px 10px',
-                        cursor: govPick ? 'pointer' : 'not-allowed',
-                      }}
                     >
                       {t.planet.governancePreview}
                     </button>
                     {govPreview && (
                       <div
                         data-testid="governance-preview"
-                        style={{
-                          display: 'grid',
-                          gap: 4,
-                          background: 'var(--bg-overlay)',
-                          borderRadius: 'var(--radius-button)',
-                          padding: 8,
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 11,
-                        }}
+                        className="insp-slip"
                       >
-                        <span>
+                        <span className="insp-line">
                           → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{String(govPreview.g).replace('.',lang === 'fr' ? ',' : '.')}
                         </span>
                         <GovernanceMask allowed={govPreview.maskAllowed.length} lost={govPreview.maskLost} />
-                        <label style={{ display: 'grid', gap: 2 }}>
-                          <span style={{ color: 'var(--warning-500, #E8A33D)' }}>
+                        <label className="insp-field">
+                          <span className="insp-note" data-tone="warm">
                             {t.planet.governanceConfirmHint}
                           </span>
                           <input
@@ -1253,18 +1170,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                             value={govConfirm}
                             onChange={(e) => setGovConfirm(e.target.value)}
                             placeholder={planet.name}
-                            style={{
-                              background: 'var(--bg-raised)',
-                              border: '1px solid var(--stroke-subtle)',
-                              borderRadius: 'var(--radius-button)',
-                              color: 'var(--text-primary)',
-                              padding: '4px 8px',
-                            }}
                           />
                         </label>
                         <button
                           type="button"
                           disabled={govConfirm !== planet.name}
+                          data-tone="grave"
                           onClick={() =>
                             api
                               .installGovernor(planetId, govPick)
@@ -1278,16 +1189,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                               })
                               .catch((err) => setNotice({error:err}))
                           }
-                          style={{
-                            background:
-                              govConfirm === planet.name ? 'var(--danger-700)' : 'var(--bg-overlay)',
-                            color:
-                              govConfirm === planet.name ? 'var(--text-primary)' : 'var(--text-disabled)',
-                            border: 'none',
-                            borderRadius: 'var(--radius-button)',
-                            padding: '6px 10px',
-                            cursor: govConfirm === planet.name ? 'pointer' : 'not-allowed',
-                          }}
                         >
                           {t.planet.governanceInstall}
                         </button>
@@ -1304,32 +1205,25 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           {gateProposals.length > 0 && (
             <section
               aria-label={t.planet.stargateProposalsTitle}
-              style={{ display: 'grid', gap: 6, fontSize: 12 }}
+              className="hw-block"
             >
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                <Orbit size={14} color="var(--accent-400)" aria-hidden />
+              <span className="hw-block__title">
+                <Orbit size={14} aria-hidden />
                 {t.planet.stargateProposalsTitle}
               </span>
               {gateProposals.map((prop) => (
                 <div
                   key={prop.id}
-                  style={{
-                    display: 'flex',
-                    gap: 8,
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    background: 'var(--bg-overlay)',
-                    borderRadius: 'var(--radius-card-sm, 10px)',
-                    padding: '6px 10px',
-                  }}
+                  className="insp-slip"
                 >
-                  <span>
+                  <span className="insp-note">
                     {prop.proposerName} {t.planet.stargateProposalLine}{' '}
                     <strong>{prop.fromBodyName}</strong>
                   </span>
+                  <div className="insp-keys">
                   <button
                     type="button"
-                    className="ls-button"
+                    data-tone="go"
                     onClick={() =>
                       void api
                         .respondStargateProposal(prop.id, true)
@@ -1347,7 +1241,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   </button>
                   <button
                     type="button"
-                    className="ls-button"
                     onClick={() =>
                       void api
                         .respondStargateProposal(prop.id, false)
@@ -1361,6 +1254,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   >
                     {t.planet.stargateDecline}
                   </button>
+                  </div>
                 </div>
               ))}
             </section>
@@ -1368,25 +1262,19 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           {manualInbox.length > 0 && (
             <section
               aria-label={t.planet.manualOffersTitle}
-              style={{ display: 'grid', gap: 6, fontSize: 12 }}
+              className="hw-block"
             >
-              <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                <Store size={14} color="var(--accent-400)" aria-hidden />
+              <span className="hw-block__title">
+                <Store size={14} aria-hidden />
                 {t.planet.manualOffersTitle}
                 <HelpMark topic="proposals" />
               </span>
               {manualInbox.map((o) => (
                 <div
                   key={o.id}
-                  style={{
-                    display: 'grid',
-                    gap: 4,
-                    background: 'var(--bg-overlay)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: 8,
-                  }}
+                  className="insp-slip"
                 >
-                  <span style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="insp-line">
                     {o.buyerName ?? '?'} · {o.getTons} T {term(lang, o.getResource)} ← {o.giveTons} T{' '}
                     {term(lang, o.giveResource)}
                   </span>
@@ -1395,10 +1283,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     world={planet}
                     oreT={o.getResource === 'ore' ? o.getTons : 0}
                   />
-                  <div style={{ display: 'flex', gap: 6 }}>
+                  <div className="insp-keys">
                     <button
                       type="button"
                       aria-describedby={o.id + '-first-mine'}
+                      data-tone="go"
                       aria-label={`${t.planet.manualOfferAccept} ${term(lang, o.getResource)}`}
                       onClick={() =>
                         api
@@ -1410,15 +1299,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           })
                           .catch((err) => setNotice({error:err}))
                       }
-                      style={{
-                        background: 'var(--success-500)',
-                        color: '#0D0D0D',
-                        border: 'none',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 10px',
-                        fontSize: 12,
-                        cursor: 'pointer',
-                      }}
                     >
                       {t.planet.manualOfferAccept}
                     </button>
@@ -1434,15 +1314,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           })
                           .catch((err) => setNotice({error:err}))
                       }
-                      style={{
-                        background: 'transparent',
-                        color: 'var(--danger-300, #F24141)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 10px',
-                        fontSize: 12,
-                        cursor: 'pointer',
-                      }}
                     >
                       {t.planet.manualOfferDecline}
                     </button>
@@ -1456,38 +1327,32 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               mercantile — l'UI est une aide, le serveur re-vérifie. */}
           {planet.tech.governingArchetypes.length > 0 &&
             planet.tech.governingArchetypes.every((a) => a === 'mercantile') && (
-              <section aria-label={t.planet.hospitality} style={{ display: 'grid', gap: 6, fontSize: 12 }}>
-                <span style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 }}>
-                  <Store size={14} color="var(--accent-400)" aria-hidden />
+              <section className="hw-block" aria-label={t.planet.hospitality}>
+                <span className="hw-block__title">
+                  <Store size={14} aria-hidden />
                   {t.planet.hospitality}
                   <HelpMark topic="hospitality" />
                 </span>
-                <span style={{ color: 'var(--text-disabled)', fontSize: 11 }}>
+                <span className="insp-note">
                   {t.planet.hospitalityHint}
                 </span>
                 {hospOffers.length === 0 ? (
-                  <span style={{ color: 'var(--text-disabled)' }}>{t.planet.hospitalityNone}</span>
+                  <span className="insp-note">{t.planet.hospitalityNone}</span>
                 ) : (
                   hospOffers.map((o) => (
-                    <span key={o.offerIndex} style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span key={o.offerIndex} className="insp-line">
                       {term(lang, o.sell)} @ {o.price} {term(lang, o.want)}/T
                       {' · '}{legends.floor} {o.keepFloorT} T · {o.availableT} T {t.galaxy.hospitalityAvailable}
                     </span>
                   ))
                 )}
-                <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div className="insp-pair">
+                  <label className="insp-field">
                   <span>{t.planet.hospitalitySells}</span>
                   <select
                     aria-label={t.planet.hospitalitySells}
                     value={hospSell}
                     onChange={(e) => setHospSell(e.target.value)}
-                    style={{
-                      background: 'var(--bg-overlay)',
-                      border: '1px solid var(--stroke-subtle)',
-                      borderRadius: 'var(--radius-button)',
-                      color: 'var(--text-primary)',
-                      padding: '4px 6px',
-                    }}
                   >
                     {INNATE_TRADABLE.map((r) => (
                       <option key={r} value={r}>
@@ -1495,18 +1360,13 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       </option>
                     ))}
                   </select>
+                  </label>
+                  <label className="insp-field">
                   <span>{t.planet.hospitalityFor}</span>
                   <select
                     aria-label={t.planet.hospitalityFor}
                     value={hospWant}
                     onChange={(e) => setHospWant(e.target.value)}
-                    style={{
-                      background: 'var(--bg-overlay)',
-                      border: '1px solid var(--stroke-subtle)',
-                      borderRadius: 'var(--radius-button)',
-                      color: 'var(--text-primary)',
-                      padding: '4px 6px',
-                    }}
                   >
                     {ALL_RESOURCE_IDS.map((r) => (
                       <option key={r} value={r}>
@@ -1514,8 +1374,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       </option>
                     ))}
                   </select>
+                  </label>
                 </div>
-                <label style={{ display: 'grid', gap: 3 }}>
+                <label className="insp-field">
                   <span>{t.planet.hospitalityPrice}</span>
                   <input
                     type="number"
@@ -1523,16 +1384,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     step={0.01}
                     value={hospPrice}
                     onChange={(e) => setHospPrice(e.target.value)}
-                    style={{
-                      background: 'var(--bg-overlay)',
-                      border: '1px solid var(--stroke-subtle)',
-                      borderRadius: 'var(--radius-button)',
-                      color: 'var(--text-primary)',
-                      padding: '4px 8px',
-                    }}
                   />
                 </label>
-                <label style={{ display: 'grid', gap: 3 }}>
+                <label className="insp-field">
                   <span>{t.planet.hospitalityFloor}</span>
                   <input
                     type="number"
@@ -1540,17 +1394,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     step={1}
                     value={hospFloor}
                     onChange={(e) => setHospFloor(e.target.value)}
-                    style={{
-                      background: 'var(--bg-overlay)',
-                      border: '1px solid var(--stroke-subtle)',
-                      borderRadius: 'var(--radius-button)',
-                      color: 'var(--text-primary)',
-                      padding: '4px 8px',
-                    }}
                   />
                 </label>
                 <button
                   type="button"
+                  data-tone="go"
                   onClick={async () => {
                     try {
                       await api.setInnateOffers(planetId, [
@@ -1566,15 +1414,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                     } catch (err) {
                       setNotice({error:err});
                     }
-                  }}
-                  style={{
-                    background: 'var(--accent-400)',
-                    color: '#0D0D0D',
-                    border: 'none',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '6px 12px',
-                    fontSize: 12,
-                    cursor: 'pointer',
                   }}
                 >
                   {t.planet.hospitalityPublish}

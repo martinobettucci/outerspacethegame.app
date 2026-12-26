@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 | docs/DAT.md §14.82 */
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -7,6 +8,7 @@ import { useAppState } from '../state';
 import { term } from '../i18n/catalogue';
 import { settlementLabels } from '../i18n/settlementLabels';
 import { ColonyBoard } from './ColonyBoard';
+import { SignalState } from '../components/SignalState';
 import { hasRuins, type SurfaceWorld } from './settlement';
 
 /** The survey names each building and its level, never its parcel or its
@@ -73,10 +75,9 @@ export function RuinSurface({ bodyId, lang }: { bodyId: string; lang: 'en' | 'fr
   );
   if (!world)
     return (
-      <div className="scene-state" role="status">
-        <p>{world === null ? words.lost : words.reading}</p>
-        {back}
-      </div>
+      <SignalState kind={world === null ? 'empty' : 'wait'} area actions={back}>
+        {world === null ? words.lost : words.reading}
+      </SignalState>
     );
   return (
     <div className="planet-scene ruin-surface" data-climate={world.climate}>

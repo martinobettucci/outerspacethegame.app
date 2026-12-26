@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
 /* @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
@@ -263,6 +264,10 @@
 .atg-roster h1 small {font-size:15px;color:var(--light-blue);margin-left:auto}
 .atg-roster input {min-height:44px;background:var(--smoke);box-shadow:var(--well);border:0}
 .atg-fleet-list {margin-top:5px}
+.fleet-silence {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:4px;background:var(--smoke);
+  box-shadow:var(--well),inset 3px 0 #ffbe60;color:#ffd9a0;font:500 13px/1.4 var(--font-body)}
+.fleet-silence button {min-height:44px;margin-left:auto;padding:6px 12px;border:0;border-radius:4px;background:var(--cap);
+  box-shadow:var(--raised);color:#dbe8ee;font:650 13px/1.25 var(--font-body);cursor:pointer}
 .fleet-choice,.atg-fleet-link {background:var(--cap);box-shadow:var(--raised);border:0}
 .fleet-choice {min-height:82px;grid-template-columns:34% minmax(0,1fr);padding:4px 7px;border-radius:4px 12px 4px 4px}
 .fleet-choice img {filter:drop-shadow(0 3px 4px #010811)}

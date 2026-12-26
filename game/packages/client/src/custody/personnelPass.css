@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /*
  * Personnel pass. Every selector starts at .ppass and every keyframe name is
@@ -6,13 +7,13 @@
  */
 
 .ppass {
-  --ppass-enamel: #17263d;
-  --ppass-enamel-deep: #101b2d;
-  --ppass-enamel-edge: #33486a;
+  --ppass-enamel: #25373d;
+  --ppass-enamel-deep: #1b282d;
+  --ppass-enamel-edge: #48616a;
   --ppass-ivory: #ece6d6;
   --ppass-ivory-dim: #b9c1cd;
   --ppass-paper: #dcd4c0;
-  --ppass-ink: #15181e;
+  --ppass-ink: #181d1e;
   --ppass-ink-soft: #3d3d35;
   --ppass-alert-ink: #741b11;
   --ppass-brass: #b99b5c;
@@ -67,13 +68,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
   padding: 0.625rem;
-  border: 1px solid #0a121f;
+  border: 1px solid #121c1f;
   border-radius: 0.625rem;
-  background: linear-gradient(176deg, #1b2b45, var(--ppass-enamel) 40%, #142136);
-  box-shadow:
-    inset 0 1px 0 var(--ppass-enamel-edge),
-    inset 0 -2px 0 var(--ppass-enamel-deep),
-    0 0.375rem 1rem rgb(3 8 16 / 45%);
+  background: var(--bezel);
+  box-shadow: var(--raised);
 }
 
 .ppass .ppass-head {
@@ -121,7 +119,7 @@
   /* The lower rail carries the latch pivots. */
   padding: 0.375rem 0.375rem 0.875rem;
   border-radius: 0.375rem;
-  background: linear-gradient(#0a111c, #1d2838);
+  background: linear-gradient(#11191c, #273438);
   box-shadow:
     inset 0 2px 4px rgb(0 0 0 / 70%),
     0 1px 0 var(--ppass-enamel-edge);
@@ -153,10 +151,10 @@
       rgb(255 255 255 / 9%) 58.2% 70%,
       transparent 70.2%
     ),
-    linear-gradient(rgb(14 24 38 / 15%), rgb(14 24 38 / 9%));
+    linear-gradient(rgb(23 34 38 / 15%), rgb(23 34 38 / 9%));
   box-shadow:
-    inset 0 0 0 1px rgb(12 20 32 / 55%),
-    inset 0 0.25rem 0.75rem rgb(12 20 32 / 28%);
+    inset 0 0 0 1px rgb(20 29 32 / 55%),
+    inset 0 0.25rem 0.75rem rgb(20 29 32 / 28%);
   pointer-events: none;
 }
 
@@ -218,10 +216,10 @@
   inset: -0.1875rem;
   z-index: 1;
   background:
-    linear-gradient(135deg, #26354b 0.55rem, transparent 0.58rem) top left,
-    linear-gradient(225deg, #26354b 0.55rem, transparent 0.58rem) top right,
-    linear-gradient(45deg, #26354b 0.55rem, transparent 0.58rem) bottom left,
-    linear-gradient(315deg, #26354b 0.55rem, transparent 0.58rem) bottom right;
+    linear-gradient(135deg, #34454b 0.55rem, transparent 0.58rem) top left,
+    linear-gradient(225deg, #34454b 0.55rem, transparent 0.58rem) top right,
+    linear-gradient(45deg, #34454b 0.55rem, transparent 0.58rem) bottom left,
+    linear-gradient(315deg, #34454b 0.55rem, transparent 0.58rem) bottom right;
   background-repeat: no-repeat;
   background-size: 50% 50%;
   content: '';
@@ -341,9 +339,9 @@
   position: absolute;
   inset: 0 0 auto;
   height: 0.3125rem;
-  border-bottom: 1px solid #070c14;
-  background: linear-gradient(#5b6a7f, #2a3648 55%, #1a2331);
-  box-shadow: 0 1px 2px rgb(8 14 24 / 50%);
+  border-bottom: 1px solid #0c1214;
+  background: linear-gradient(#69797f, #354348 55%, #232d31);
+  box-shadow: 0 1px 2px rgb(14 21 24 / 50%);
   content: '';
 }
 
@@ -399,11 +397,11 @@
   z-index: 4;
   width: 0.5rem;
   height: 1.375rem;
-  border: 1px solid #171d26;
+  border: 1px solid #1d2426;
   border-radius: 0.25rem;
   background:
-    radial-gradient(circle at 50% calc(100% - 0.21rem), #1b222d 0 0.08rem, transparent 0.11rem),
-    linear-gradient(90deg, #a9b2bd, #75808e 55%, #535d6b);
+    radial-gradient(circle at 50% calc(100% - 0.21rem), #222a2d 0 0.08rem, transparent 0.11rem),
+    linear-gradient(90deg, #a9b2bd, #75808e 55%, #5c676b);
   transform-origin: 50% calc(100% - 0.25rem);
   transition: transform 0.25s ease-out;
   pointer-events: none;
@@ -455,16 +453,16 @@
   gap: 0.375rem;
   padding: 0.3125rem;
   border-radius: 0.75rem;
-  background: #0a121e;
+  background: #121b1e;
   box-shadow: 0 1px 0 var(--ppass-enamel-edge);
 }
 
 .ppass .ppass-led {
   width: 0.5625rem;
   height: 0.5625rem;
-  border: 1px solid #05090f;
+  border: 1px solid #090d0f;
   border-radius: 50%;
-  background: #2b3542;
+  background: #343e42;
   transition: background-color 0.2s linear;
 }
 
@@ -531,7 +529,7 @@
 }
 
 .ppass .ppass-strip-holes {
-  fill: #0d1521;
+  fill: #151e21;
 }
 
 .ppass .ppass-strip-wires {

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -29,6 +30,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ALL_RESOURCE_IDS, RESOURCES, type ResourceTier } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
+import { SignalState } from '../components/SignalState';
 import {term, localeFor} from '../i18n/catalogue';
 import {resourceName} from '../i18n/terms';
 import { useText } from '../i18n/language';
@@ -383,27 +385,24 @@ const legends = bridgeLabels[lang];
         )}
 
         {tab === 'census' && state.kind === 'loading' && (
-          <div className="ops-state ops-panel">
-            <span className="ops-loader" aria-hidden="true" />
-            <p>{t.status.loading}</p>
-          </div>
+          <SignalState>{t.status.loading}</SignalState>
         )}
 
         {tab === 'census' && state.kind === 'error' && (
-          <div className="ops-state ops-state--error ops-panel">
-            <Database size={22} aria-hidden />
-            <p>{t.market.censusError}</p>
-            <button type="button" onClick={load} className="ops-button">
-              {t.market.retry}
-            </button>
-          </div>
+          <SignalState
+            kind="failed"
+            actions={
+              <button type="button" onClick={load}>
+                {t.market.retry}
+              </button>
+            }
+          >
+            {t.market.censusError}
+          </SignalState>
         )}
 
         {tab === 'census' && state.kind === 'ready' && !state.census && (
-          <div className="ops-state ops-panel">
-            <Database size={22} aria-hidden />
-            <p>{t.market.censusEmpty}</p>
-          </div>
+          <SignalState kind="empty">{t.market.censusEmpty}</SignalState>
         )}
 
         {tab === 'census' && state.kind === 'ready' && state.census && (

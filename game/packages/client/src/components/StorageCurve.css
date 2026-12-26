@@ -1,7 +1,8 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /* @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 .storage-curve {
-  --signal: var(--success-500);
+  --signal: var(--light-blue);
   display: grid;
   align-content: center;
   min-width: 0;
@@ -10,14 +11,14 @@
   padding: var(--space-2);
   background: var(--smoke);
   border: 0;
-  border-radius: var(--radius-button);
+  border-radius: 5px;
   box-shadow: var(--well);
-  color: var(--text-secondary);
+  color: #b9cfd4;
   font: 12px/1.4 var(--font-body);
   font-variant-numeric: tabular-nums;
 }
-.storage-curve[data-state='braking'] { --signal: var(--warning-400); }
-.storage-curve:is([data-state='full'], [data-state='over']) { --signal: var(--danger-400); }
+.storage-curve[data-state='braking'] { --signal: #ffbe60; }
+.storage-curve:is([data-state='full'], [data-state='over']) { --signal: #ff8868; }
 .storage-curve:focus-visible {
   outline: 2px solid var(--accent-400);
   outline-offset: -2px;
@@ -30,17 +31,21 @@
   column-gap: var(--space-2);
 }
 .storage-curve :is(b, time) {
-  color: var(--text-primary);
+  color: #e5efee;
   font: 500 12px/1.4 var(--font-mono);
 }
 .storage-curve figcaption b {
-  color: var(--accent-200);
-  font-size: 14px;
+  color: var(--light-warm);
+  font-size: 15px;
+  text-shadow: var(--phosphor-amber);
 }
-.storage-curve strong { color: var(--signal); }
+.storage-curve strong {
+  color: var(--signal);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--signal) 45%, transparent);
+}
 .storage-curve__screen {
   margin: var(--space-1) var(--space-4) 0;
-  color: var(--text-secondary);
+  color: #7fa6b5;
   background: var(--lines);
 }
 /* All marks follow the latest sample directly, even with motion enabled. */
@@ -62,9 +67,12 @@
 .storage-curve__ticks[data-condensed='true'] span:last-child { transform: none; }
 .storage-curve__bar {
   display: flex;
-  height: var(--space-2);
+  height: 10px;
   margin-top: var(--space-2);
-  background: var(--stroke-subtle);
+  overflow: hidden;
+  border-radius: 1px;
+  background: #40676478;
+  mask-image: repeating-linear-gradient(90deg, black 0 5px, transparent 5px 7px);
 }
 .storage-curve i {
   display: inline-block;
@@ -79,7 +87,7 @@
   margin-right: var(--space-1);
 }
 .storage-curve__next {
-  border-top: 1px solid var(--stroke-subtle);
+  border-top: 1px solid #7fa6b526;
   padding-top: var(--space-1);
 }
 .storage-curve__next time { flex-basis: 100%; }

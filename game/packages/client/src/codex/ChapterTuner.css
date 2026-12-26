@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 /* ChapterTuner: brass bezel, graphite fascia, smoked blue glass. */
 
@@ -59,9 +60,9 @@
     margin: 0;
     clip-path: none;
     color: #ecd59b;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
-    line-height: 12px;
+    line-height: 13px;
     text-align: center;
     text-shadow: 0 -1px 0 #000;
     white-space: normal;
@@ -194,9 +195,9 @@
 }
 
 .chtuner-reset {
-  flex: 0 0 30px;
+  flex: 0 0 40px;
   align-self: center;
-  height: 30px;
+  height: 40px;
   margin: 0;
   padding: 0;
   border: 1px solid #3b2a10;

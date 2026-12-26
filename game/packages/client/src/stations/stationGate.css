@@ -1,50 +1,24 @@
-/* @spec docs/BACKLOG.md#O6-31 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 */
+/* @spec docs/BACKLOG.md#O6-31 | docs/BACKLOG.md#O1-66 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §§5, 8, 14.111 | CLAUDE.md §21/22 */
 /* A station that is already there within a few frames shows no wait at all. */
 .station-wait {
+  height: 100%;
   animation: station-wait 200ms ease 140ms both;
 }
 @keyframes station-wait {
   from { opacity: 0; }
 }
 .station-failure {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--space-4);
   height: 100%;
-  padding: var(--space-5);
-  background: var(--bg-space);
-  color: var(--text-primary);
-  font: 500 14px/1.5 var(--font-body);
-  text-align: center;
 }
+/* Over a station: the receiver alone, near the bottom of the screen. */
 .station-failure[data-overlay] {
   position: fixed;
   z-index: 1000;
   inset: auto 50% var(--space-6) auto;
+  width: min(440px, 100vw);
   height: auto;
-  max-width: min(440px, calc(100vw - 32px));
-  border: 1px solid var(--stroke-strong);
-  border-radius: var(--radius-card);
-  background: var(--bg-overlay);
-  box-shadow: var(--elevation-floating);
   transform: translateX(50%);
 }
-.station-failure p { margin: 0; }
-.station-failure div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
-.station-failure button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--stroke-strong);
-  border-radius: var(--radius-button);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  font: 600 14px/1.35 var(--font-body);
-  cursor: pointer;
-}
-.station-failure button:hover { border-color: var(--primary-300); }
-.station-failure button:focus-visible { outline: 2px solid var(--accent-400); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .station-wait { animation-duration: 1ms; }
 }

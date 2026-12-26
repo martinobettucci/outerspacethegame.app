@@ -1,12 +1,13 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 .locked-inventory {
   --li-ink: #e6edf7;
   --li-ink-soft: #a9b8cc;
-  --li-coat: #14213a;
-  --li-coat-lit: #1d2e4d;
-  --li-well: #091122;
-  --li-edge-lit: #3b5275;
-  --li-edge-dark: #050a15;
+  --li-coat: #22343a;
+  --li-coat-lit: #2f454d;
+  --li-well: #121e22;
+  --li-edge-lit: #516b75;
+  --li-edge-dark: #0b1215;
   --li-amber: #f2a62b;
   --li-amber-dark: #a5630c;
   --li-cyan: #5fe6f5;
@@ -21,26 +22,13 @@
   min-inline-size: min(290px, 100%);
   max-inline-size: 560px;
   padding: 10px 12px;
-  border: 1px solid var(--li-edge-dark);
+  border: 0;
   border-radius: 7px;
   color: var(--li-ink);
   font-size: 13px;
   line-height: 1.35;
-  background-color: var(--li-coat);
-  /* Powder coat: two offset grains over a light falling from above. */
-  background-image:
-    radial-gradient(circle at 1px 1px, rgb(255 255 255 / 5%) 0.6px, transparent 1px),
-    radial-gradient(circle at 2px 3px, rgb(0 0 0 / 22%) 0.6px, transparent 1px),
-    linear-gradient(180deg, var(--li-coat-lit), var(--li-coat) 45%);
-  background-size:
-    4px 4px,
-    5px 5px,
-    100% 100%;
-  box-shadow:
-    inset 0 1px 0 var(--li-edge-lit),
-    inset 1px 0 0 rgb(59 82 117 / 55%),
-    inset 0 -2px 0 rgb(0 0 0 / 45%),
-    0 6px 16px rgb(0 0 0 / 35%);
+  background: var(--bezel);
+  box-shadow: var(--raised);
 }
 
 .locked-inventory *,
@@ -58,7 +46,7 @@
   inline-size: 5px;
   block-size: 5px;
   border-radius: 50%;
-  background: linear-gradient(35deg, #8b9bb0 42%, #1a2536 43% 57%, #66768c 58%);
+  background: linear-gradient(35deg, #99aab0 42%, #253136 43% 57%, #74868c 58%);
 }
 
 .locked-inventory::before {
@@ -99,11 +87,11 @@
   background: var(--li-well);
   box-shadow:
     inset 0 1px 2px #000,
-    0 1px 0 rgb(59 82 117 / 60%);
+    0 1px 0 rgb(81 107 117 / 60%);
 }
 
 .locked-inventory__filter-button {
-  min-block-size: 26px;
+  min-block-size: 40px;
   margin: 0;
   padding: 2px 9px;
   border: 0;
@@ -116,11 +104,9 @@
 }
 
 .locked-inventory__filter-button[aria-pressed='true'] {
-  background: #2a3f63;
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 #4d6a95,
-    0 1px 1px #000;
+  background: var(--latched);
+  color: #ffe4b2;
+  box-shadow: var(--lit-switch), var(--well);
 }
 
 .locked-inventory__filter-button:hover:not([aria-disabled='true']) {
@@ -128,7 +114,7 @@
 }
 
 .locked-inventory__filter-button[aria-disabled='true'] {
-  color: #7d8da3;
+  color: #8b9da3;
   cursor: default;
 }
 
@@ -150,7 +136,7 @@
   background: var(--li-well);
   box-shadow:
     inset 0 2px 5px #000,
-    0 1px 0 rgb(59 82 117 / 70%);
+    0 1px 0 rgb(81 107 117 / 70%);
 }
 
 .locked-inventory__step {
@@ -159,7 +145,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: linear-gradient(180deg, #273a5b, #182743);
+  background: linear-gradient(180deg, #3b525b, #283c43);
   box-shadow:
     inset 0 1px 0 var(--li-edge-lit),
     inset 0 -2px 0 rgb(0 0 0 / 40%);
@@ -178,11 +164,11 @@
 }
 
 .locked-inventory__step:hover:not([aria-disabled='true']) {
-  background: linear-gradient(180deg, #344c75, #20345a);
+  background: linear-gradient(180deg, #4d6a75, #36505a);
 }
 
 .locked-inventory__step[aria-disabled='true'] {
-  color: #56677f;
+  color: #66787f;
   cursor: default;
 }
 
@@ -209,8 +195,8 @@
   scrollbar-width: none; /* The step buttons and arrow keys already do this job. */
   /* Rollers under a rubber tread; "local" makes them travel with the objects. */
   background-image:
-    linear-gradient(180deg, #56657a, #1c2635 3px, transparent 3px),
-    radial-gradient(circle at 8px 8px, #8391a5 0 1px, #3a475a 1.5px 3.5px, #111a29 4px);
+    linear-gradient(180deg, #64747a, #263135 3px, transparent 3px),
+    radial-gradient(circle at 8px 8px, #909fa5 0 1px, #46555a 1.5px 3.5px, #1a2529 4px);
   background-repeat: repeat-x;
   background-position: 0 76px;
   background-size: 16px 13px;
@@ -248,12 +234,12 @@
 }
 
 .locked-inventory__bay:hover .locked-inventory__stage {
-  background: linear-gradient(180deg, transparent, rgb(116 150 200 / 14%));
+  background: linear-gradient(180deg, transparent, rgb(148 186 200 / 14%));
 }
 
 .locked-inventory__bay[aria-selected='true'] .locked-inventory__stage {
-  background: linear-gradient(180deg, rgb(116 150 200 / 8%), rgb(116 150 200 / 32%));
-  box-shadow: inset 0 0 0 1px #6f8fbe;
+  background: linear-gradient(180deg, rgb(148 186 200 / 8%), rgb(148 186 200 / 32%));
+  box-shadow: inset 0 0 0 1px #8db1be;
 }
 
 .locked-inventory__caption {
@@ -285,8 +271,8 @@
   border-radius: 1px;
   /* Index notches over brushed steel. */
   background-image:
-    repeating-linear-gradient(180deg, transparent 0 6px, rgb(5 10 21 / 55%) 6px 7px),
-    linear-gradient(90deg, #46546a, #c3cedb 45%, #55647a);
+    repeating-linear-gradient(180deg, transparent 0 6px, rgb(11 18 21 / 55%) 6px 7px),
+    linear-gradient(90deg, #54646a, #c3cedb 45%, #63747a);
 }
 
 .locked-inventory__rail--left {
@@ -332,8 +318,8 @@
   border-radius: 50%;
   background: #22384a;
   box-shadow:
-    0 0 0 1px #050a15,
-    0 1px 0 1px #3b5275;
+    0 0 0 1px #0b1215,
+    0 1px 0 1px #516b75;
 }
 
 .locked-inventory__bay[data-phase='sealed'] .locked-inventory__light {
@@ -378,7 +364,7 @@
 }
 
 .locked-inventory__shade {
-  fill: #54647b;
+  fill: #63757b;
 }
 
 .locked-inventory__trim {
@@ -386,7 +372,7 @@
 }
 
 .locked-inventory__bay[data-kind='ship'] .locked-inventory__trim {
-  fill: #35689c;
+  fill: #5c8b9c;
 }
 
 .locked-inventory__bay[data-kind='unit'] .locked-inventory__hull {
@@ -398,7 +384,7 @@
 }
 
 .locked-inventory__bay[data-kind='npc'] .locked-inventory__shade {
-  fill: #24405a;
+  fill: #39515a;
 }
 
 .locked-inventory__bay[data-kind='npc'] .locked-inventory__trim {
@@ -414,11 +400,11 @@
 }
 
 .locked-inventory__bay[data-kind='card'] .locked-inventory__hull {
-  fill: #c9c2e4;
+  fill: #cfd6d8;
 }
 
 .locked-inventory__bay[data-kind='card'] .locked-inventory__shade {
-  fill: #5a4f86;
+  fill: #5b686c;
 }
 
 .locked-inventory__bay[data-kind='world'] .locked-inventory__hull {
@@ -472,27 +458,25 @@
 }
 
 .locked-inventory__open {
-  min-block-size: 36px;
+  min-block-size: 40px;
   margin: 0;
   padding: 6px 14px;
-  border: 1px solid #050a15;
+  border: 0;
   border-radius: 5px;
-  background: linear-gradient(180deg, #dfe8f3, #aebdd0);
-  box-shadow:
-    inset 0 1px 0 #fff,
-    0 1px 0 rgb(59 82 117 / 70%);
-  color: #0c172b;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e3edf3;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .locked-inventory__open:hover {
-  background: linear-gradient(180deg, #f3f7fb, #c4d0df);
+  filter: brightness(1.12);
 }
 
 .locked-inventory__open:active {
-  box-shadow: inset 0 2px 3px rgb(5 10 21 / 45%);
+  box-shadow: var(--well);
 }
 
 .locked-inventory__status {

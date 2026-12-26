@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 html[data-access-text='110'] {
   font-size: 110%;
@@ -79,7 +80,7 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
   padding: 9px;
 }
 .cab-opt :is(.cab-opt-tab, .cab-opt-close) {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 0.885rem;
 }
 .ots-grid,
@@ -235,27 +236,26 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
   min-width: 0;
   text-align: left;
   box-shadow: var(--raised);
-  border: 1px solid #4d6976;
+  border: 0;
   border-radius: 4px;
   color: #c2dfe5;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 1px 6px;
-  min-height: 31px;
+  min-height: 40px;
   background: var(--cap);
   font:
     0.83rem/1.2 'JetBrains Mono',
     monospace;
 }
 .ots-shortcuts > button[aria-current='page'] {
-  color: #ffdc91;
-  box-shadow: var(--well);
-  border-color: #e4b46a;
+  color: #ffe4b2;
+  background: var(--latched);
+  box-shadow: var(--lit-switch), var(--well);
 }
 .ots-shortcuts > button:is(:hover, :focus-visible) {
   color: #fcf9e3;
-  border-color: #94f3d9;
   outline: 2px solid #94f3d9;
 }
 .ots-shortcuts > button span {
@@ -263,7 +263,7 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.ots-shortcuts > button:nth-of-type(6) {
+.ots-shortcuts > button:last-of-type:nth-of-type(odd) {
   grid-column: span 2;
 }
 .ots-shortcuts kbd {

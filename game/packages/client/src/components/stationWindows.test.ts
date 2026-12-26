@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110–14.114 */
+/** @verifies docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110–14.114 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @verifies docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 | docs/MANUAL_PLAN.md §§5, 10.77 */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -67,6 +69,82 @@ describe('windows over a station', () => {
       if (used.test(code)) continue;
       for (const sheet of sheets) expect(read(sheet), sheet).not.toMatch(new RegExp(`\\.${name}(?![\\w-])`));
     }
+  });
+
+  it('dresses the planet inspector from one sheet of the bridge', () => {
+    const sheet = read('styles/planet-inspector.css');
+    const scene = read('scenes/PlanetView.tsx');
+    const column = scene.slice(scene.indexOf('className="planet-inspector"'));
+    const worn = [...new Set([...column.matchAll(/insp-[a-z_]+(?:-[a-z]+)*/g)].map(([name]) => name))];
+    expect(worn.length).toBeGreaterThan(5);
+    for (const name of worn) expect(sheet, name).toContain(`.${name}`);
+    expect(column.slice(0, column.indexOf('</aside>'))).not.toMatch(/style=\{\{/);
+    expect(read('styles/scenes.css')).not.toContain('planet-inspector');
+    expect(read('styles/bridgeCascade.ts')).toContain('./planet-inspector.css');
+  });
+
+  it('dresses the panels of the galaxy chart from one sheet of the bridge', () => {
+    const sheet = read('styles/galaxy-panel.css');
+    const scene = read('scenes/GalaxyMap.tsx');
+    const worn = [...new Set([...scene.matchAll(/gx-[a-z]+(?:-{1,2}[a-z]+)*/g)].map(([name]) => name))];
+    expect(worn.length).toBeGreaterThan(15);
+    for (const name of worn) expect(sheet, name).toMatch(new RegExp(`\\.${name}(?![\\w-])`));
+    const body = scene.slice(scene.indexOf('className="galaxy-panel galaxy-panel--body"'));
+    expect(body).not.toMatch(/style=\{\{/);
+    expect(scene).not.toMatch(/cmd-open-hull|--(violet|cobalt|accent|surface|stroke)-/);
+    for (const old of ['styles/scenes.css', 'styles/cartography.css'])
+      expect(read(old), old).not.toMatch(/\.galaxy-panel(\[hidden\]|::before)?\s*[{,]/);
+    expect(read('styles/command-deck.css')).not.toContain('cmd-open-hull');
+    expect(read('styles/bridgeCascade.ts')).toContain('./galaxy-panel.css');
+  });
+
+  // One line per converted sheet: a colour of the former interface, written in the
+  // sheet or borrowed from the former palette, turns this red.
+  it.each([
+    'styles/transmission.css',
+    'styles/operations.css',
+    'exchange/exchange.css',
+    'bourse/channel.css',
+    'bourse/SeriesSwitch.css',
+    'bourse/OfferSlip.css',
+    'diplomacy/diplomacy.css',
+    'diplomacy/entries.css',
+    'diplomacy/gate.css',
+    'styles/codex.css',
+    'codex/reader.css',
+    'codex/HandbookMatches.css',
+    'codex/exchange.css',
+    'codex/diplomacy.css',
+    'access/AccessCabinet.css',
+    'access/BridgeAccess.css',
+    'access/BridgeCommands.css',
+    'access/optics.css',
+    'registry/orbital-probability.css',
+    'registry/log-counter.css',
+    'custody/custody.css',
+    'custody/SafetyCover.css',
+    'custody/drawers.css',
+    'custody/lockedInventory.css',
+    'custody/personnelPass.css',
+    'custody/custodyCounter.css',
+    'custody/surfaceWatch.css',
+    'custody/SleepWork.css',
+    'custody/worldDrawer.css',
+    'programmes/flight.css',
+  ])('%s keeps no cobalt and no violet', (path) => {
+    const sheet = read(path).replace(/\/\*[^]*?\*\//g, '');
+    expect(sheet).not.toMatch(/var\(--(violet|cobalt|glow-primary|primary-[4-9]00)/);
+    const shades = [
+      ...[...sheet.matchAll(/#([\da-f]{6})(?:[\da-f]{2})?\b/gi)].map(([, hex]) => [0, 2, 4].map((at) => parseInt(hex!.slice(at, at + 2), 16))),
+      ...[...sheet.matchAll(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/g)].map(([, ...rgb]) => rgb.map(Number)),
+    ] as [number, number, number][];
+    const former = shades.filter(([r, g, b]) => {
+      const top = Math.max(r, g, b), span = top - Math.min(r, g, b);
+      if (span < 30 || top < 46) return false;
+      const hue = ((top === r ? (g - b) / span : top === g ? (b - r) / span + 2 : (r - g) / span + 4) * 60 + 360) % 360;
+      return hue > 214 && hue < 330 && span / top > 0.35;
+    });
+    expect(former).toEqual([]);
   });
 
   it('has its handbook text in both languages', () => {

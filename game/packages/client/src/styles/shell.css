@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DESIGN_SYSTEM_APP.md §2–§8. */
 /*
@@ -6,8 +7,7 @@
  */
 
 .ls-auth,
-.ls-shell,
-.ls-bootstrap {
+.ls-shell {
   --ls-void: #030711;
   --ls-night: #07101f;
   --ls-panel: rgba(9, 18, 34, 0.88);
@@ -27,100 +27,9 @@
   color: var(--ls-text);
 }
 
-/* Session bootstrap ------------------------------------------------------- */
-
+/* The first frame of the site, before any screen. */
 .ls-bootstrap {
-  position: relative;
-  display: grid;
-  width: 100%;
   height: 100%;
-  place-content: center;
-  justify-items: center;
-  gap: 20px;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 46%, rgba(74, 108, 173, 0.16), transparent 25%),
-    radial-gradient(circle at 22% 14%, rgba(64, 45, 130, 0.18), transparent 34%),
-    var(--ls-void);
-}
-
-.ls-bootstrap::before,
-.ls-bootstrap::after {
-  position: absolute;
-  inset: -30%;
-  content: '';
-  pointer-events: none;
-}
-
-.ls-bootstrap::before {
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.78) 0 1px, transparent 1.5px),
-    radial-gradient(circle, rgba(139, 216, 255, 0.48) 0 1px, transparent 1.4px);
-  background-position: 0 0, 38px 54px;
-  background-size: 96px 96px, 138px 138px;
-  opacity: 0.34;
-  animation: ls-drift 24s linear infinite;
-}
-
-.ls-bootstrap::after {
-  background:
-    linear-gradient(rgba(95, 139, 194, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(95, 139, 194, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle, black, transparent 58%);
-}
-
-.ls-bootstrap p {
-  z-index: 1;
-  margin: 0;
-  color: var(--ls-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.ls-bootstrap__signal {
-  position: relative;
-  z-index: 1;
-  width: 70px;
-  height: 70px;
-  border: 1px solid var(--ls-line-bright);
-  border-radius: 50%;
-  box-shadow:
-    inset 0 0 24px rgba(92, 141, 255, 0.12),
-    0 0 34px rgba(92, 141, 255, 0.12);
-}
-
-.ls-bootstrap__signal::before,
-.ls-bootstrap__signal::after,
-.ls-bootstrap__signal span {
-  position: absolute;
-  border-radius: 50%;
-  content: '';
-}
-
-.ls-bootstrap__signal::before {
-  inset: 8px;
-  border-top: 1px solid var(--ls-gold);
-  border-right: 1px solid transparent;
-  animation: ls-spin 1.7s linear infinite;
-}
-
-.ls-bootstrap__signal::after {
-  inset: 20px;
-  border: 1px solid rgba(139, 216, 255, 0.42);
-}
-
-.ls-bootstrap__signal span {
-  top: 50%;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  background: var(--ls-gold-bright);
-  box-shadow: 0 0 14px var(--ls-gold);
-  transform: translate(-50%, -50%);
-  animation: ls-pulse 1.4s ease-in-out infinite;
 }
 
 .ls-spin { animation: ls-spin 900ms linear infinite; }
@@ -687,18 +596,6 @@
 }
 
 @media (max-width: 1080px) {
-  .ls-auth {
-    grid-template-columns: minmax(360px, 0.85fr) minmax(540px, 1fr);
-  }
-
-  .ls-auth__story {
-    padding-right: 24px;
-    padding-left: 44px;
-  }
-
-  .ls-auth__story h2 {
-    font-size: 44px;
-  }
 
   .ls-ribbon__location > span,
   .ls-ribbon__location svg {
@@ -711,118 +608,21 @@
   }
 }
 
-@media (max-width: 899px) {
-  .ls-auth {
-    display: block;
-    overflow-y: auto;
-  }
-
-  .ls-auth__story {
-    display: none;
-  }
-
-  .ls-auth__ambience {
-    position: fixed;
-  }
-
-  .ls-auth__ambience::after {
-    z-index: 4;
-    background:
-      linear-gradient(180deg, rgba(2, 6, 14, 0.24), rgba(2, 6, 14, 0.6)),
-      radial-gradient(circle at 35% 45%, transparent 0 20%, rgba(2, 6, 14, 0.28) 75%);
-  }
-
-  .ls-auth__vista {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-position: 35% center;
-  }
-
-  .ls-auth__planet {
-    right: -260px;
-    bottom: -260px;
-    left: auto;
-    width: 620px;
-  }
-
-  .ls-auth__deck {
-    min-height: 100dvh;
-    padding: 34px clamp(18px, 6vw, 48px);
-    border-left: 0;
-    background: rgba(4, 10, 20, 0.58);
-  }
-
-  .ls-auth-form {
-    align-self: center;
-    padding: 20px;
-    border: 1px solid var(--ls-line);
-    border-radius: 12px;
-    background: rgba(7, 15, 29, 0.88);
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
-    backdrop-filter: blur(18px);
-  }
-
-  .ls-auth-field input {
-    font-size: 16px;
-  }
-}
-
-@media (max-width: 620px) {
-  .ls-auth-form__fields,
-  .ls-auth-form--login .ls-auth-form__fields {
-    grid-template-columns: 1fr;
-  }
-
-  .ls-auth-field--wide {
-    grid-column: auto;
-  }
-
-  .ls-archetypes__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ls-auth__deck {
-    align-items: start;
-    padding: 18px 10px;
-  }
-
-  .ls-auth-form {
-    gap: 18px;
-    padding: 18px 14px;
-  }
-
-  .ls-auth-form__header h1 {
-    font-size: 16px;
-  }
-}
-
 @media (pointer: coarse) {
-  .ls-auth-form__submit,
-  .ls-auth-form__switch,
   .ls-ribbon__logout,
-  .ls-rail-button,
-  .ls-archetype__surface {
+  .ls-rail-button {
     min-height: 48px;
   }
 
-  .ls-archetype__surface {
-    min-height: 78px;
-  }
 }
 
 @media (prefers-contrast: more) {
-  .ls-auth-field input,
-  .ls-archetype__surface,
   .ls-rail-button,
   .ls-command-rail,
   .ls-ribbon {
     border-color: rgba(213, 232, 255, 0.48);
   }
 
-  .ls-auth-form__tagline,
-  .ls-auth-field,
   .ls-ribbon__location,
   .ls-rail-button {
     color: #d8e4f4;
@@ -830,46 +630,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ls-auth__vista,
-  .ls-auth__vessel,
-  .ls-bootstrap::before,
-  .ls-bootstrap__signal::before,
-  .ls-bootstrap__signal span,
   .ls-spin {
     animation: none;
   }
 
-  .ls-auth-form {
-    animation: none;
-  }
-}
-
-@keyframes ls-vista-breathe {
-  from {
-    transform: scale(1.01);
-  }
-
-  to {
-    transform: scale(1.045) translate3d(-0.35%, -0.25%, 0);
-  }
 }
 
 @keyframes ls-spin {
   to {
     transform: rotate(1turn);
-  }
-}
-
-@keyframes ls-pulse {
-  50% {
-    opacity: 0.35;
-    transform: translate(-50%, -50%) scale(0.68);
-  }
-}
-
-@keyframes ls-drift {
-  to {
-    transform: translate3d(54px, 30px, 0);
   }
 }
 

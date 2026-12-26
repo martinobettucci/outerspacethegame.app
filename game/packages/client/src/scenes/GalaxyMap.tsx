@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -30,6 +31,7 @@
 import { destinations, grounded } from '../components/courseReach';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { BoostLeft } from '../components/PrimerBoost';
+import { SignalState } from '../components/SignalState';
 import type { HullSize } from '@atg/shared';
 import { AlliedVault } from '../diplomacy/AlliedVault';
 import { berthLabels } from '../i18n/berthLabels';
@@ -863,16 +865,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 
   if (error&&!bodies) {
     return (
-      <div role="alert" className="scene-state scene-state--error">
-        {t.errors.generic}
-      </div>
+      <SignalState
+        kind="failed"
+        area
+        actions={<button type="button" onClick={() => reloadPositions((n) => n + 1)}>{t.status.retry}</button>}
+      >
+        {t.errors.chartSilent}
+      </SignalState>
     );
   }
   if (!bodies) {
     return (
-      <div className="scene-state">
-        {t.status.loading}
-      </div>
+      <SignalState area>{t.status.loading}</SignalState>
     );
   }
 
@@ -1124,7 +1128,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
              </button>}
             <CrewBoard key={'crew-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}/>
           {selectedShip.anchoredProbeId && (
-            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            <span className="gx-note">
               <Anchor size={12} aria-hidden style={{ verticalAlign: -2 }} />{' '}
               {t.galaxy.anchoredNote}
             </span>
@@ -1148,19 +1152,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     setNotice(tellChart('refused','landRefused',err)),
                   )
               }
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                justifyContent: 'center',
-                background: 'var(--success-500)',
-                color: '#0D0D0D',
-                border: 'none',
-                borderRadius: 'var(--radius-button)',
-                padding: '8px 12px',
-                cursor: 'pointer',
-              }}
-            >
+              className="chart-key chart-key--hot"
+>
               <ArrowDownToLine size={14} aria-hidden /> {t.galaxy.land}
             </button>
           )}
@@ -1178,19 +1171,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     setNotice(tellChart('undockFailed',err)),
                   )
               }
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                justifyContent: 'center',
-                background: 'var(--bg-overlay)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--stroke-subtle)',
-                borderRadius: 'var(--radius-button)',
-                padding: '8px 12px',
-                cursor: 'pointer',
-              }}
-            >
+              className="chart-key"
+>
               <ArrowUpFromLine size={14} aria-hidden /> {t.galaxy.undock}
             </button>
           )}
@@ -1216,20 +1198,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       setNotice(tellChart('refused','warehouseRefused',err)),
                     )
                 }
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  justifyContent: 'center',
-                  background: 'var(--bg-overlay)',
-                  color: 'var(--text-primary)',
-                  border: '1px solid var(--stroke-subtle)',
-                  borderRadius: 'var(--radius-button)',
-                  padding: '8px 12px',
-                  cursor: selectedShip.withoutPort ? 'not-allowed' : 'pointer',
-                  opacity: selectedShip.withoutPort ? 0.55 : 1,
-                }}
-              >
+                className="chart-key"
+>
                 <WarehouseIcon size={14} aria-hidden /> {t.galaxy.warehouseAction}
               </button>
               {selectedShip.withoutPort && <small id="store-needs-port"
@@ -1267,19 +1237,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         setNotice(tellChart('refused','refuelRefused',err)),
                       )
                   }
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    justifyContent: 'center',
-                    background: 'var(--bg-overlay)',
-                    color: 'var(--text-primary)',
-                    border: '1px solid var(--stroke-subtle)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                  }}
-                >
+                  className="chart-key"
+>
                   <Fuel size={14} aria-hidden /> {t.galaxy.refuel}
                 </button>
               );
@@ -1308,19 +1267,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         setNotice(tellChart('refused','provisionRefused',err)),
                       )
                   }
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    justifyContent: 'center',
-                    background: 'var(--bg-overlay)',
-                    color: 'var(--text-primary)',
-                    border: '1px solid var(--stroke-subtle)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                  }}
-                >
+                  className="chart-key"
+>
                   <Soup size={14} aria-hidden /> {host?legends.provisionFromCarrier:t.galaxy.provision}
                 </button>
               );
@@ -1347,39 +1295,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               return (
                 <section
                   aria-label={t.galaxy.transferFuelTitle}
-                  style={{
-                    fontSize: 12,
-                    color: 'var(--text-secondary)',
-                    display: 'grid',
-                    gap: 6,
-                  }}
-                >
+                  className="gx-stack"
+>
                   <strong
-                    style={{
-                      color: 'var(--text-primary)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
+                    className="gx-line"
+>
                     <Fuel size={13} aria-hidden /> {t.galaxy.transferFuelTitle}
                   </strong>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <div className="gx-row">
                     <select
                       aria-label={t.galaxy.transferTarget}
                       value={target}
                       onChange={(e) => setTransferTo(e.target.value)}
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                        flex: '1 1 100%',
-                        minWidth: 0,
-                      }}
-                    >
+                      className="gx-field gx-field--wide"
+>
                       {nearby.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
@@ -1393,15 +1322,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       step={1}
                       value={transferUnits}
                       onChange={(e) => setTransferUnits(e.target.value)}
-                      style={{
-                        width: 58,
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                      }}
+                      className="gx-field gx-field--tons"
                     />
                     <button
                       type="button"
@@ -1419,16 +1340,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             setNotice(tellChart('refused','transferRefused',err)),
                           )
                       }
-                      style={{
-                        background: 'var(--accent-500, #D9CF4A)',
-                        color: '#0D0D0D',
-                        border: 'none',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 10px',
-                        fontSize: 12,
-                        cursor: 'pointer',
-                      }}
-                    >
+                      className="chart-key chart-key--hot"
+>
                       {t.galaxy.transferDo}
                     </button>
                   </div>
@@ -1445,21 +1358,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {selectedShip.containers > 0 && (
             <section
               aria-label={t.galaxy.cargoTitle}
-              style={{
-                fontSize: 12,
-                color: 'var(--text-secondary)',
-                display: 'grid',
-                gap: 4,
-              }}
-            >
+              className="gx-stack"
+>
               <strong
-                style={{
-                  color: 'var(--text-primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
-              >
+                className="gx-line"
+>
                 <Package size={13} aria-hidden /> {t.galaxy.cargoTitle} —{' '}
                 {containersUsedTotal(selectedShip.cargo, selectedShip.itemCargo, selectedShip.vehicleContainers)}/
                 {selectedShip.containers} {t.galaxy.containers}
@@ -1471,14 +1374,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 !selectedShip.itemCargo.length && !selectedShip.vehicleContainers && <span>{t.galaxy.cargoEmpty}</span>
               ) : (
                 Object.entries(selectedShip.cargo).map(([res, tons]) => (
-                  <span key={res} style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span key={res} className="gx-figure">
                     {term(lang, res)} · {tons.toFixed(1)} {t.galaxy.tons}
                   </span>
                 ))
               )}
               {/* W6c-b1 : items en soute (un conteneur chacun) — décharge à quai. */}
               {selectedShip.itemCargo.length > 0 && (
-                <span style={{ fontFamily: 'var(--font-mono)' }}>
+                <span className="gx-figure">
                   {t.galaxy.itemHold} :{' '}
                   {selectedShip.itemCargo
                     .map((k) => term(lang, k))
@@ -1488,24 +1391,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               {selectedShip.status === 'docked' &&
                 selectedShip.dockedBodyId &&
                 installGearList.length > 0 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <div className="gx-row">
                     <select
                       aria-label={t.galaxy.itemLoad}
                       value={itemLoadSel || installGearList[0]?.itemKey || ''}
                       onChange={(e) => setItemLoadSel(e.target.value)}
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontFamily: 'var(--font-body)',
-                        fontSize: 12,
-                        // The longest fitting is read whole: the list has its own line.
-                        flex: '1 1 100%',
-                        minWidth: 0,
-                      }}
-                    >
+                      className="gx-field gx-field--wide"
+>
                       {installGearList.map((i) => (
                         <option key={i.itemKey} value={i.itemKey}>
                           {titleTerm(lang, i.itemKey)} ×{i.count}
@@ -1529,16 +1421,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             setNotice(tellChart('refused','itemFreightRefused',err)),
                           )
                       }
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 10px',
-                        fontSize: 12,
-                        cursor: 'pointer',
-                      }}
-                    >
+                      className="chart-key"
+>
                       {t.galaxy.itemLoad}
                     </button>
                   </div>
@@ -1562,38 +1446,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           setNotice(tellChart('refused','itemFreightRefused',err)),
                         )
                     }
-                    style={{
-                      background: 'var(--bg-overlay)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--stroke-subtle)',
-                      borderRadius: 'var(--radius-button)',
-                      padding: '4px 10px',
-                      fontSize: 12,
-                      cursor: 'pointer',
-                      justifySelf: 'start',
-                    }}
-                  >
+                    className="chart-key gx-start"
+>
                     {t.galaxy.itemUnload}
                   </button>
                 )}
               {!selectedShip.followShipId && ['hovering', 'idle', 'stranded'].includes(selectedShip.status) &&
                 Object.keys(selectedShip.cargo).length > 0 && (
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <div className="gx-row">
                     <select
                       aria-label={legends.dumpResource}
                       value={dumpRes}
                       onChange={(e) => setDumpRes(e.target.value)}
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                        flex: '1 1 100%',
-                        minWidth: 0,
-                      }}
-                    >
+                      className="gx-field gx-field--wide"
+>
                       {Object.keys(selectedShip.cargo).map((r) => (
                         <option key={r} value={r}>
                           {resourceName(lang, r)}
@@ -1607,15 +1473,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       step={0.1}
                       value={dumpTons}
                       onChange={(e) => setDumpTons(e.target.value)}
-                      style={{
-                        width: 58,
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                      }}
+                      className="gx-field gx-field--tons"
                     />
                     <button
                       type="button"
@@ -1636,19 +1494,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             setNotice(tellChart('refused','dumpRefused',err)),
                           )
                       }
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 10px',
-                        fontSize: 12,
-                        cursor: 'pointer',
-                      }}
-                    >
+                      className="chart-key"
+>
                       {t.galaxy.dump}
                     </button>
-                    <small style={{ flexBasis: '100%' }}>
+                    <small className="gx-whole">
                       {recovery.foundingBan(JUNK_NO_DUMP_STARTER_PC)}
                     </small>
                   </div>
@@ -1663,16 +1513,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       aria-label={legends.resource}
                       value={cargoRes}
                       onChange={(e) => setCargoRes(e.target.value)}
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                        maxWidth: 110,
-                      }}
-                    >
+                      className="gx-field gx-field--short"
+>
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
                           {resourceName(lang, r)}
@@ -1686,15 +1528,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       step={0.1}
                       value={cargoTons}
                       onChange={(e) => setCargoTons(e.target.value)}
-                      style={{
-                        width: 58,
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                      }}
+                      className="gx-field gx-field--tons"
                     />
                     <FirstMineNotice
                       id="helm-first-mine"
@@ -1723,22 +1557,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                               setNotice(tellChart('refused','cargoFailed',err)),
                             )
                         }
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          background:
-                            direction === 'load'
-                              ? 'var(--primary-400)'
-                              : 'var(--bg-overlay)',
-                          color: 'var(--text-primary)',
-                          border: '1px solid var(--stroke-subtle)',
-                          borderRadius: 'var(--radius-button)',
-                          padding: '4px 8px',
-                          fontSize: 11,
-                          cursor: 'pointer',
-                        }}
-                      >
+                        className="chart-key"
+>
                         {direction === 'load' ? (
                           <ArrowUpFromLine size={11} aria-hidden />
                         ) : (
@@ -1757,55 +1577,36 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             (selectedShip.custody?<button className="ls-button" onClick={()=>setView({kind:'registry',custody:true,drawer:'ship',world:selectedShip.dockedBodyId??undefined,subject:selectedShip.id})}>
             {selectedShip.custody==='sealed'?legends.sealed:legends.packing} {legends.inspectSeal}</button>:selectedShip.retrievesAt ? (
               <p
-                style={{
-                  margin: 0,
-                  color: 'var(--warning-500)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: 12,
-                }}
-              >
+                className="gx-note gx-warm"
+>
                 {selectedShip.waitingForBerth ? berthLabels[lang].berthWaiting : <>{t.galaxy.retrieving} —{' '}
                 {formatWatch(lang, Date.parse(selectedShip.retrievesAt), true, false)}</>}
               </p>
             ) : (
               <>
                 <p
-                  style={{
-                    margin: 0,
-                    color: 'var(--text-secondary)',
-                    fontSize: 12,
-                  }}
-                >
+                  className="gx-note"
+>
                   {t.galaxy.warehousedHint}
                 </p>
                 {/* W6 : installation d'items sur la coque entreposée. */}
                 {selectedShip.installingItem ? (
                   <span
-                    style={{
-                      fontSize: 12,
-                      color: 'var(--warning-500)',
-                      fontFamily: 'var(--font-mono)',
-                    }}
-                  >
+                    className="gx-note gx-warm"
+>
                     {t.galaxy.gearInstalling} —{' '}
                     {term(lang, selectedShip.installingItem)}
                   </span>
                 ) : fittings.length > 0 ? (
-                  <div style={{ display: 'grid', gap: 6 }}>
-                    <label style={{ display: 'grid', gap: 2, fontSize: 12 }}>
+                  <div className="gx-stack">
+                    <label className="gx-label">
                       <span>{t.galaxy.gearInstall}</span>
                       <select
                         aria-label={t.galaxy.gearInstall}
                         value={installSel}
                         onChange={(e) => setInstallSel(e.target.value)}
-                        style={{
-                          background: 'var(--bg-overlay)',
-                          color: 'var(--text-primary)',
-                          border: '1px solid var(--stroke-subtle)',
-                          borderRadius: 'var(--radius-button)',
-                          padding: '4px 8px',
-                        }}
-                      >
+                        className="gx-field"
+>
                         <option value="">—</option>
                         {fittings.map((i) => (
                           <option key={i.itemKey} value={i.itemKey}>
@@ -1829,16 +1630,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             setNotice(tellChart('refused','gearInstallRefused',err)),
                           )
                       }
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '6px 10px',
-                        cursor: 'pointer',
-                        justifySelf: 'start',
-                      }}
-                    >
+                      className="chart-key gx-start"
+>
                       {t.galaxy.gearInstall}
                     </button>
                   </div>
@@ -1856,19 +1649,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         setNotice(tellChart('refused','retrieveRefused',err)),
                       )
                   }
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    justifyContent: 'center',
-                    background: 'var(--success-500)',
-                    color: '#0D0D0D',
-                    border: 'none',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                  }}
-                >
+                  className="chart-key chart-key--hot"
+>
                   <WarehouseIcon size={14} aria-hidden /> {t.galaxy.retrieve}
                 </button>
               </>
@@ -1876,7 +1658,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {/* W6 : équipement monté (accessoires + upgrades). */}
           {(selectedShip.accessories.length > 0 ||
             Object.keys(selectedShip.upgrades).length > 0) && (
-            <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+            <span className="gx-note">
               {selectedShip.accessories.length > 0 &&
                 `${t.galaxy.gearAccessories} : ${selectedShip.accessories
                   .map((a) => term(lang, a))
@@ -1904,9 +1686,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {innate.length > 0 && onSiteAt && (
             <section
               aria-label={t.galaxy.hospitalityTitle}
-              style={{ display: 'grid', gap: 6, fontSize: 12 }}
-            >
-              <strong className="ls-help-title" style={{ color: 'var(--accent-200)' }}>
+              className="gx-stack"
+>
+              <strong className="ls-help-title gx-title">
                 {t.galaxy.hospitalityTitle}
                 <HelpMark topic="hospitality" />
               </strong>
@@ -1924,26 +1706,17 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             !bodies.find((b) => b.id === dockedAt)?.owned && (
               <section
                 aria-label={t.galaxy.warehouseTitle}
-                style={{ display: 'grid', gap: 6, fontSize: 12 }}
-              >
-                <strong className="ls-help-title" style={{ color: 'var(--accent-200)' }}>
+                className="gx-stack"
+>
+                <strong className="ls-help-title gx-title">
                   {t.galaxy.warehouseTitle}
                   <HelpMark topic="proposals" />
                 </strong>
                 <div
-                  style={{
-                    display: 'grid',
-                    gap: 2,
-                    maxHeight: 120,
-                    overflowY: 'auto',
-                    background: 'var(--bg-overlay)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: 8,
-                    fontFamily: 'var(--font-mono, monospace)',
-                  }}
-                >
+                  className="gx-slip gx-slip--scroll"
+>
                   {warehouse.stock.length === 0 && (
-                    <span style={{ color: 'var(--text-secondary)' }}>
+                    <span className="gx-note">
                       {t.galaxy.warehouseEmpty}
                     </span>
                   )}
@@ -1953,16 +1726,16 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     </span>
                   ))}
                 </div>
-                <div style={{ display: 'grid', gap: 6 }}>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <label style={{ display: 'grid', gap: 2, flex: 1 }}>
+                <div className="gx-stack">
+                  <div className="gx-row">
+                    <label className="gx-label gx-label--wide">
                       <span>{t.galaxy.offerGet}</span>
                       <select
                         aria-label={t.galaxy.offerGet}
                         value={offerGet}
                         onChange={(e) => setOfferGet(e.target.value)}
-                        style={{ width: '100%' }}
-                      >
+                        className="gx-field gx-field--wide"
+>
                         <option value="">—</option>
                         {warehouse.stock.map((s) => (
                           <option key={s.resource} value={s.resource}>
@@ -1971,7 +1744,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         ))}
                       </select>
                     </label>
-                    <label style={{ display: 'grid', gap: 2, width: 72 }}>
+                    <label className="gx-label gx-label--tons">
                       <span>{t.galaxy.tons}</span>
                       <input
                         aria-label={`${t.galaxy.offerGet} ${t.galaxy.tons}`}
@@ -1983,15 +1756,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       />
                     </label>
                   </div>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <label style={{ display: 'grid', gap: 2, flex: 1 }}>
+                  <div className="gx-row">
+                    <label className="gx-label gx-label--wide">
                       <span>{t.galaxy.offerGive}</span>
                       <select
                         aria-label={t.galaxy.offerGive}
                         value={offerGive}
                         onChange={(e) => setOfferGive(e.target.value)}
-                        style={{ width: '100%' }}
-                      >
+                        className="gx-field gx-field--wide"
+>
                         {ALL_RESOURCE_IDS.map((r) => (
                           <option key={r} value={r}>
                             {resourceName(lang, r)}
@@ -1999,7 +1772,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         ))}
                       </select>
                     </label>
-                    <label style={{ display: 'grid', gap: 2, width: 72 }}>
+                    <label className="gx-label gx-label--tons">
                       <span>{t.galaxy.tons}</span>
                       <input
                         aria-label={`${t.galaxy.offerGive} ${t.galaxy.tons}`}
@@ -2030,15 +1803,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           setNotice(tellChart('refused','offerRefused',err)),
                         )
                     }
-                    style={{
-                      background: offerGet ? 'var(--accent-400)' : 'var(--bg-overlay)',
-                      color: offerGet ? '#0D0D0D' : 'var(--text-disabled)',
-                      border: 'none',
-                      borderRadius: 'var(--radius-button)',
-                      padding: '6px 10px',
-                      cursor: offerGet ? 'pointer' : 'not-allowed',
-                    }}
-                  >
+                    className="chart-key chart-key--hot"
+>
                     {t.galaxy.offerSend}
                   </button>
                 </div>
@@ -2047,16 +1813,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   .map((o) => (
                     <div
                       key={o.id}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 6,
-                        background: 'var(--bg-overlay)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 8px',
-                      }}
-                    >
+                      className="gx-slip gx-spread"
+>
                       <span>
                         {o.getTons} {t.galaxy.tons} {term(lang, o.getResource)} ←{' '}
                         {o.giveTons} {t.galaxy.tons} {term(lang, o.giveResource)}
@@ -2070,16 +1828,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             .then(() => refreshManual())
                             .catch(() => undefined)
                         }
-                        style={{
-                          background: 'transparent',
-                          color: 'var(--danger-300, #F24141)',
-                          border: '1px solid var(--stroke-subtle)',
-                          borderRadius: 'var(--radius-button)',
-                          padding: '2px 8px',
-                          fontSize: 11,
-                          cursor: 'pointer',
-                        }}
-                      >
+                        className="chart-key gx-grave"
+>
                         {t.galaxy.offerCancel}
                       </button>
                     </div>
@@ -2089,9 +1839,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {selectedShip.status === 'docked' && markets.length > 0 && (
             <section
               aria-label={t.galaxy.marketTitle}
-              style={{ display: 'grid', gap: 6, fontSize: 12 }}
-            >
-              <strong className="ls-help-title" style={{ color: 'var(--text-primary)' }}>
+              className="gx-stack"
+>
+              <strong className="ls-help-title gx-title">
                 {t.galaxy.marketTitle}
                 <HelpMark topic="pairs" />
               </strong>
@@ -2104,20 +1854,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     return (
                       <div
                         key={key}
-                        style={{
-                          display: 'grid',
-                          gap: 4,
-                          background: 'var(--bg-overlay)',
-                          borderRadius: 'var(--radius-button)',
-                          padding: 8,
-                        }}
-                      >
-                        <span style={{ fontFamily: 'var(--font-mono)' }}>
+                        className="gx-slip"
+>
+                        <span className="gx-figure">
                           AMM {term(lang, s.x)} ⇄ {term(lang, s.y)} ·{' '}
                           {s.rx}/{s.ry} {t.galaxy.tons} {legends.spot} {s.spot} ·{' '}
                           {s.lpFeeBp}+{s.houseFeeBp} {legends.bp}
                         </span>
-                        <div style={{ display: 'flex', gap: 6 }}>
+                        <div className="gx-row">
                           <select
                             aria-label={`${t.galaxy.ammGiveLeg} ${term(lang, s.x)} ${term(lang, s.y)}`}
                             value={give}
@@ -2127,15 +1871,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                 [key]: e.target.value,
                               }))
                             }
-                            style={{
-                              background: 'var(--bg-raised)',
-                              color: 'var(--text-primary)',
-                              border: '1px solid var(--stroke-subtle)',
-                              borderRadius: 'var(--radius-button)',
-                              padding: '4px 6px',
-                              fontSize: 12,
-                            }}
-                          >
+                            className="gx-field"
+>
                             {[s.x, s.y].map((r) => (
                               <option key={r} value={r}>
                                 {resourceName(lang, r)}
@@ -2149,15 +1886,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             step={0.1}
                             value={tradeT}
                             onChange={(e) => setTradeT(e.target.value)}
-                            style={{
-                              width: 58,
-                              background: 'var(--bg-raised)',
-                              color: 'var(--text-primary)',
-                              border: '1px solid var(--stroke-subtle)',
-                              borderRadius: 'var(--radius-button)',
-                              padding: '4px 6px',
-                              fontSize: 12,
-                            }}
+                            className="gx-field gx-field--tons"
                           />
                           <button
                             type="button"
@@ -2181,19 +1910,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                   setNotice(tellChart('refused','marketRefused',err)),
                                 )
                             }
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 5,
-                              background: 'var(--accent-400)',
-                              color: '#0D0D0D',
-                              border: 'none',
-                              borderRadius: 'var(--radius-button)',
-                              padding: '4px 10px',
-                              fontSize: 12,
-                              cursor: 'pointer',
-                            }}
-                          >
+                            className="chart-key chart-key--hot"
+>
                             {t.galaxy.ammTrade}
                           </button>
                         </div>
@@ -2203,21 +1921,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   return (
                   <div
                     key={`${m.buildingId}:${s.slotIndex}`}
-                    style={{
-                      display: 'grid',
-                      gap: 4,
-                      background: 'var(--bg-overlay)',
-                      borderRadius: 'var(--radius-button)',
-                      padding: 8,
-                    }}
-                  >
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>
+                    className="gx-slip"
+>
+                    <span className="gx-figure">
                       {term(lang, s.give)} → {term(lang, s.get)} @{' '}
                       {s.rate}
                       {' · '}
                       {s.payableStockT} {t.galaxy.tons} {t.galaxy.marketStock}
                     </span>
-                    <div style={{ display: 'flex', gap: 6 }}>
+                    <div className="gx-row">
                       <input
                         aria-label={`${t.galaxy.marketTrade} ${term(lang, s.give)}`}
                         type="number"
@@ -2225,15 +1937,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         step={0.1}
                         value={tradeT}
                         onChange={(e) => setTradeT(e.target.value)}
-                        style={{
-                          width: 58,
-                          background: 'var(--bg-raised)',
-                          color: 'var(--text-primary)',
-                          border: '1px solid var(--stroke-subtle)',
-                          borderRadius: 'var(--radius-button)',
-                          padding: '4px 6px',
-                          fontSize: 12,
-                        }}
+                        className="gx-field gx-field--tons"
                       />
                       <button
                         type="button"
@@ -2256,19 +1960,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                               setNotice(tellChart('refused','marketRefused',err)),
                             )
                         }
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 5,
-                          background: 'var(--accent-400)',
-                          color: '#0D0D0D',
-                          border: 'none',
-                          borderRadius: 'var(--radius-button)',
-                          padding: '4px 10px',
-                          fontSize: 12,
-                          cursor: 'pointer',
-                        }}
-                      >
+                        className="chart-key chart-key--hot"
+>
                         {t.galaxy.marketTrade}
                       </button>
                     </div>
@@ -2278,31 +1971,18 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               )}
               {markets.some((m) => m.slots.some((s) => 'mode' in s)) && (
                 <div
-                  style={{
-                    display: 'grid',
-                    gap: 6,
-                    background: 'var(--bg-overlay)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: 8,
-                  }}
-                >
-                  <span style={{ color: 'var(--accent-200)', fontSize: 12 }}>
+                  className="gx-slip"
+>
+                  <span className="gx-note gx-warm">
                     {t.galaxy.routeTitle}
                   </span>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <div className="gx-row">
                     <select
                       aria-label={t.galaxy.ammGiveLeg}
                       value={routeGive}
                       onChange={(e) => setRouteGive(e.target.value)}
-                      style={{
-                        background: 'var(--bg-raised)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                      }}
-                    >
+                      className="gx-field"
+>
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
                           {resourceName(lang, r)}
@@ -2313,15 +1993,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       aria-label={t.galaxy.routeGet}
                       value={routeGet}
                       onChange={(e) => setRouteGet(e.target.value)}
-                      style={{
-                        background: 'var(--bg-raised)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                      }}
-                    >
+                      className="gx-field"
+>
                       {ALL_RESOURCE_IDS.map((r) => (
                         <option key={r} value={r}>
                           {resourceName(lang, r)}
@@ -2335,15 +2008,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       step={0.1}
                       value={tradeT}
                       onChange={(e) => setTradeT(e.target.value)}
-                      style={{
-                        width: 58,
-                        background: 'var(--bg-raised)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 6px',
-                        fontSize: 12,
-                      }}
+                      className="gx-field gx-field--tons"
                     />
                     <button
                       type="button"
@@ -2367,16 +2032,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                             setNotice(tellChart('refused','marketRefused',err)),
                           )
                       }
-                      style={{
-                        background: 'var(--accent-400)',
-                        color: '#0D0D0D',
-                        border: 'none',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 10px',
-                        fontSize: 12,
-                        cursor: 'pointer',
-                      }}
-                    >
+                      className="chart-key chart-key--hot"
+>
                       {t.galaxy.routeGo}
                     </button>
                   </div>
@@ -2402,16 +2059,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             const intake = junkIntake(selectedShip, field.amountT, panelLang);
             return (
               <div
-                style={{
-                  display: 'grid',
-                  gap: 6,
-                  background: 'var(--bg-overlay)',
-                  borderRadius: 'var(--radius-card-sm, 10px)',
-                  padding: '8px 10px',
-                  fontSize: 12,
-                }}
-              >
-                <span style={{ color: 'var(--warning-400, #D9CF4A)' }}>
+                className="gx-slip"
+>
+                <span className="gx-note gx-warm">
                   {t.galaxy.junkFieldHere} — {field.amountT.toFixed(2)} T ·{' '}
                   {t.galaxy.junkHazard} −{(selectedShip.hull.kineticPerDay ?? field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY * junkDamageMult(selectedShip.accessories)).toFixed(2)} {legends.hpDay}
                 </span>
@@ -2438,18 +2088,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           setNotice(tellChart('refused','collectRefused',err)),
                         )
                     }
-                    style={{
-                      background: 'var(--success-500)',
-                      color: '#0D0D0D',
-                      border: 'none',
-                      borderRadius: 'var(--radius-button)',
-                      padding: '6px 10px',
-                      fontSize: 12,
-                      cursor: intake.full ? 'not-allowed' : 'pointer',
-                      opacity: intake.full ? 0.5 : 1,
-                      justifySelf: 'start',
-                    }}
-                  >
+                    className="chart-key chart-key--hot gx-start"
+>
                     {t.galaxy.collectJunk}
                   </button>
                 )}
@@ -2480,22 +2120,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         setNotice(tellChart('refused','claimRefused',err)),
                       )
                   }
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    justifyContent: 'center',
-                    background: 'var(--success-500)',
-                    color: '#0D0D0D',
-                    border: 'none',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                  }}
-                >
+                  className="chart-key chart-key--hot"
+>
                   <Anchor size={14} aria-hidden />
                   <span>{t.galaxy.claim} {near.w.name} · {codes.get(near.w.id)}
-                    <small style={{display:'block'}}>{near.reviewed?`${legends.reviewedSignal} `:''}{near.d.toFixed(2)} pc</small>
+                    <small className="gx-whole">{near.reviewed?`${legends.reviewedSignal} `:''}{near.d.toFixed(2)} pc</small>
                   </span>
                 </button>
               ))}
@@ -2525,24 +2154,16 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 <section
                   key={a}
                   aria-label={`${t.galaxy.convTitle} — ${term(lang, a)}`}
-                  style={{
-                    fontSize: 12,
-                    color: 'var(--text-secondary)',
-                    display: 'grid',
-                    gap: 6,
-                    border: '1px solid var(--stroke-subtle)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: 8,
-                  }}
-                >
+                  className="gx-stack"
+>
                   <div className="ls-help-title">
-                    <strong style={{ color: 'var(--text-primary)' }}>
+                    <strong className="gx-title">
                       {term(lang, a)} — {t.galaxy.convTitle}
                     </strong>
                     <HelpMark topic="conversions" />
                   </div>
                   {state && (
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span className="gx-figure">
                       {def.mode === 'batch'
                         ? state.boostUntilMs
                           ? <BoostLeft until={state.boostUntilMs} />
@@ -2558,7 +2179,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   {def.mode === 'batch' &&
                     (def.charge || (def.stasis && a.endsWith('_enhanced'))) &&
                     !state?.processEndsAtMs && (
-                      <label style={{ display: 'grid', gap: 2 }}>
+                      <label className="gx-label">
                         <span>{t.galaxy.convHours}</span>
                         <input
                           type="number"
@@ -2569,22 +2190,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           onChange={(e) =>
                             setConvHours((c) => ({ ...c, [a]: Number(e.target.value) }))
                           }
-                          style={{
-                            background: 'var(--bg-overlay)',
-                            color: 'var(--text-primary)',
-                            border: '1px solid var(--stroke-subtle)',
-                            borderRadius: 'var(--radius-button)',
-                            padding: '4px 8px',
-                            width: 120,
-                          }}
+                          className="gx-field gx-field--code"
                         />
                       </label>
                     )}
                   {/* W9e kedge_winch : cible du halage. */}
                   {def.mode === 'batch' && def.kedge && !state?.processEndsAtMs && (
-                    <div style={{ display: 'flex', gap: 6 }}>
+                    <div className="gx-row">
                       {(['x', 'y'] as const).map((axis) => (
-                        <label key={axis} style={{ display: 'grid', gap: 2 }}>
+                        <label key={axis} className="gx-label">
                           <span>
                             {axis === 'x' ? t.galaxy.convTargetX : t.galaxy.convTargetY}
                           </span>
@@ -2601,21 +2215,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                 },
                               }))
                             }
-                            style={{
-                              background: 'var(--bg-overlay)',
-                              color: 'var(--text-primary)',
-                              border: '1px solid var(--stroke-subtle)',
-                              borderRadius: 'var(--radius-button)',
-                              padding: '4px 8px',
-                              width: 100,
-                            }}
+                            className="gx-field gx-field--code"
                           />
                         </label>
                       ))}
                     </div>
                   )}
                   {def.mode === 'continuous' && (
-                  <label style={{ display: 'grid', gap: 2 }}>
+                  <label className="gx-label">
                     <span>{t.galaxy.convRun}</span>
                     <select
                       aria-label={`${t.galaxy.convRun} ${a}`}
@@ -2623,14 +2230,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       onChange={(e) =>
                         setConvPct((c) => ({ ...c, [a]: Number(e.target.value) }))
                       }
-                      style={{
-                        background: 'var(--bg-overlay)',
-                        color: 'var(--text-primary)',
-                        border: '1px solid var(--stroke-subtle)',
-                        borderRadius: 'var(--radius-button)',
-                        padding: '4px 8px',
-                      }}
-                    >
+                      className="gx-field"
+>
                       {Array.from({ length: 21 }, (_, i) => i * 5).map((p) => (
                         <option key={p} value={p}>
                           {p}%
@@ -2640,7 +2241,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   </label>
                   )}
                   {def.mode === 'continuous' && def.reversible && (
-                    <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <label className="gx-line">
                       <Switch
                         checked={convRev[a] ?? false}
                         onChange={(e) =>
@@ -2685,16 +2286,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           setNotice(tellChart('refused','convRefused',err)),
                         )
                     }
-                    style={{
-                      background: 'var(--bg-overlay)',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--stroke-subtle)',
-                      borderRadius: 'var(--radius-button)',
-                      padding: '6px 10px',
-                      cursor: 'pointer',
-                      justifySelf: 'start',
-                    }}
-                  >
+                    className="chart-key gx-start"
+>
                     {def.mode === 'batch'
                       ? state?.processEndsAtMs
                         ? def.stasis
@@ -2713,14 +2306,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               une chimie à la fois (plus d'accessoire d'atelier). */}
           {selectedShip.morphingShield && (
             <span
-              style={{
-                fontSize: 12,
-                color: 'var(--text-secondary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
+              className="gx-line"
+>
               <ShieldIcon size={12} aria-hidden />{' '}
               {t.galaxy.morphInProgress} → {selectedShip.morphingShield}
             </span>
@@ -2754,19 +2341,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                         setNotice(tellChart('refused','shieldRefused',err)),
                       )
                   }
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    justifyContent: 'center',
-                    background: 'var(--bg-overlay)',
-                    color: 'var(--text-primary)',
-                    border: '1px solid var(--stroke-subtle)',
-                    borderRadius: 'var(--radius-button)',
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                  }}
-                >
+                  className="chart-key"
+>
                   <ShieldIcon size={14} aria-hidden /> {label}
                 </button>
               ))}
@@ -2844,14 +2420,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         </>
       )}
       {bodies.length === 0 && (
-        <p
-          style={{
-            position: 'absolute',
-            inset: 'auto 0 40% 0',
-            textAlign: 'center',
-            color: 'var(--text-secondary)',
-          }}
-        >
+        <p className="galaxy-empty" role="status">
           {t.galaxy.emptyHint}
         </p>
       )}
@@ -2859,30 +2428,16 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
         <aside
           aria-label={selected.name}
           className="galaxy-panel galaxy-panel--body" hidden={!!targeting}
-          style={{
-            position: 'absolute',
-            right: 18,
-            top: 18,
-            width: 318,
-            maxHeight: 'calc(100% - 36px)',
-            overflowY: 'auto',
-            background: 'var(--bg-raised)',
-            borderRadius: 'var(--radius-card)',
-            boxShadow: 'var(--elevation-raised)',
-            padding: 'var(--space-4)',
-            display: 'grid',
-            gap: 'var(--space-3)',
-          }}
-        >
-          <header style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+>
+          <header>
             {selected.bodyType === 'planet' ? (
-              <Globe2 size={18} color="var(--accent-400)" aria-hidden />
+              <Globe2 size={18} aria-hidden />
             ) : selected.bodyType === 'star' ? (
-              <Sun size={18} color="var(--warning-500)" aria-hidden />
+              <Sun size={18} aria-hidden />
             ) : (
-              <CircleDot size={18} color="var(--violet-500)" aria-hidden />
+              <CircleDot size={18} aria-hidden />
             )}
-            <h2 style={{ fontSize: 16 }}>{selected.name}</h2>
+            <h2>{selected.name}</h2>
             <button type="button" className="chart-close" aria-label={legends.closeContact} onClick={closeContact}><X size={16}/></button>
           </header>
           {roster.length>0&&<section className="world-craft" aria-label={whereLabels[lang].craftHere} aria-busy={portPending}>
@@ -2896,17 +2451,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               }}/>}
           </section>}
           <dl
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'auto 1fr',
-              gap: '4px 12px',
-              margin: 0,
-              fontSize: 12,
-              color: 'var(--text-secondary)',
-            }}
-          >
+>
             <dt>Type</dt>
-            <dd style={{ margin: 0 }}>
+            <dd>
               {selected.bodyType === 'planet'
                 ? [lang==='fr'?'Planète':'Planet', selected.size?.toUpperCase(), selected.climate && localTerm(selected.climate), selected.quality]
                     .filter(Boolean)
@@ -2915,73 +2462,57 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   ? [t.galaxy.star, selected.starClass?.toUpperCase(), selected.starFuelType && (lang==='fr'?resourceName(lang,'fuel_'+selected.starFuelType):selected.starFuelType+' '+t.galaxy.fuel)].filter(Boolean).join(' · ')
                   : t.galaxy.blackHole}
             </dd>
-            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd style={{margin:0,display:'flex',alignItems:'center',gap:8}}>{scopeButton}<HelpMark topic="telescope"/></dd></>}
+            {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd className="gx-aided">{scopeButton}<HelpMark topic="telescope"/></dd></>}
             <dt>Position</dt>
-            <dd style={{ margin: 0, fontFamily: 'var(--font-mono)' }}>
+            <dd>
               {selected.x.toFixed(0)} · {selected.y.toFixed(0)} pc
             </dd>
             {selected.ownerName && (
               <>
                 <dt>{legends.owner}</dt>
-                <dd style={{ margin: 0 }}>
+                <dd>
                   {selected.owned ? t.galaxy.yourWorld : selected.ownerName}
                 </dd>
               </>
             )}
           </dl>
           {selected.bodyType === 'star' && (
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--warning-500)' }}>
+            <p className="gx-note gx-warm">
               {t.galaxy.starWarning}
             </p>
           )}
           {!error && selected.bodyType === 'star' && <Harvesters names={selected.harvesters} />}
           {selected.bodyType === 'star' && selected.flaring && (
             <p
-              style={{
-                margin: 0,
-                fontSize: 12,
-                color: '#ffd7d7',
-                background: 'var(--danger-700, #7f1d1d)',
-                borderRadius: 'var(--radius-chip)',
-                padding: '4px 10px',
-              }}
-            >
+              className="gx-alarm"
+>
               {t.galaxy.flaring}
             </p>
           )}
           {selected.bodyType === 'planet' && selected.annihilated && (
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>
+            <p className="gx-note">
               {t.galaxy.annihilatedWorld}
             </p>
           )}
           {intel?.kind === 'loading' && (
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--text-secondary)' }}>
+            <p className="gx-note">
               {t.status.loading}
             </p>
           )}
           {intel?.kind === 'error' && (
-            <p style={{ margin: 0, fontSize: 12, color: 'var(--danger-500, #F24141)' }}>
+            <p className="gx-note gx-bad">
               {t.galaxy.intelError}
             </p>
           )}
           {intel?.kind === 'ready' && (
             <section
               aria-label={`${t.galaxy.intelBadge}${intel.data.tier}`}
-              style={{ display: 'grid', gap: 8, fontSize: 12 }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              className="gx-stack"
+>
+              <div className="gx-aided">
               <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  background: 'var(--primary-600)',
-                  color: 'var(--text-primary)',
-                  borderRadius: 'var(--radius-chip)',
-                  padding: '2px 10px',
-                  fontSize: 11,
-                }}
-              >
+                className="gx-reading"
+>
                 <Telescope size={12} aria-hidden />
                 {intel.data.tier >= 4
                   ? t.galaxy.intelDeepSight
@@ -2994,8 +2525,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 <ScanStamp scan={intel.data.scan} lang={lang} />
               )}
               {intel.data.tier >= 2 ? (
-                <div style={{ color: 'var(--text-secondary)', display: 'grid', gap: 2 }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>
+                <div className="gx-stack">
+                  <strong className="gx-title">
                     {t.galaxy.intelDevTitle}
                   </strong>
                   <span>
@@ -3028,14 +2559,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   )}
                 </div>
               ) : (
-                <span style={{ color: 'var(--text-disabled)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span className="gx-line gx-dim">
                   <Lock size={11} aria-hidden /> {t.galaxy.intelLockedL2}
                 </span>
               )}
               {intel.data.scan?.from === 3 && <ScanStamp scan={intel.data.scan} lang={lang} />}
               {intel.data.tier >= 3 ? (
-                <div style={{ color: 'var(--text-secondary)', display: 'grid', gap: 2 }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>
+                <div className="gx-stack">
+                  <strong className="gx-title">
                     {t.galaxy.intelStratTitle}
                   </strong>
                   <span>
@@ -3046,14 +2577,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                           .map((b) => `${localTerm(b.key)} ${lang==='fr'?'N':'L'}${b.level} (${localTerm(b.status)})`)
                           .join(', ')}
                   </span>
-                  <span
-                    style={{
-                      color:
-                        (intel.data.defenseCount ?? 0) > 0
-                          ? 'var(--danger-500, #F24141)'
-                          : undefined,
-                    }}
-                  >
+                  <span data-tone={(intel.data.defenseCount ?? 0) > 0 ? 'bad' : undefined}>
                     {t.galaxy.intelDefenses} : {intel.data.defenseCount ?? 0}
                   </span>
                   <span>
@@ -3062,13 +2586,13 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       ? '—'
                       : intel.data.depositsPresent!.map(localResource).join(', ')}
                   </span>
-                  <span style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="gx-figure">
                     {t.galaxy.intelDeaths} :{' '}
                     {formatPeople(lang, intel.data.demographicHistory?.deaths.children ?? 0)}/
                     {formatPeople(lang, intel.data.demographicHistory?.deaths.actives ?? 0)}/
                     {formatPeople(lang, intel.data.demographicHistory?.deaths.seniors ?? 0)}
                   </span>
-                  <span style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="gx-figure">
                     {t.galaxy.intelExodus} :{' '}
                     {formatPeople(lang, intel.data.demographicHistory?.exodus.children ?? 0)}/
                     {formatPeople(lang, intel.data.demographicHistory?.exodus.actives ?? 0)}/
@@ -3076,20 +2600,20 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   </span>
                 </div>
               ) : (
-                <span style={{ color: 'var(--text-disabled)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span className="gx-line gx-dim">
                   <Lock size={11} aria-hidden /> {t.galaxy.intelLockedL3}
                 </span>
               )}
               {intel.data.tier >= 4 ? (
-                <div style={{ color: 'var(--text-secondary)', display: 'grid', gap: 2 }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>
+                <div className="gx-stack">
+                  <strong className="gx-title">
                     {t.galaxy.intelDeepTitle}
                   </strong>
                   <span>
                     {t.galaxy.intelQuality} : {intel.data.quality ?? '—'}
                   </span>
                   {(intel.data.deposits?.length ?? 0) > 0 && (
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span className="gx-figure">
                       {intel.data.deposits!
                         .map(
                           (d) =>
@@ -3104,7 +2628,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   </span>
                 </div>
               ) : (
-                <span style={{ color: 'var(--text-disabled)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span className="gx-line gx-dim">
                   <Lock size={11} aria-hidden /> {t.galaxy.intelLockedL4}
                 </span>
               )}
@@ -3126,24 +2650,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             <button
               type="button"
               className="chart-key chart-key--hot" onClick={() => setView({ kind: 'planet', planetId: selected.id })}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                justifyContent: 'center',
-                background: 'var(--primary-400)',
-                color: 'var(--text-primary)',
-                border: 'none',
-                borderRadius: 'var(--radius-button)',
-                padding: '8px 12px',
-                cursor: 'pointer',
-              }}
-            >
+>
               <Rocket size={14} aria-hidden /> {t.galaxy.openPlanet}
             </button>
           )}
           {!selected.owned && selected.bodyType === 'planet' && selected.ownerId && <DiplomacyCard key={selected.id} bodyId={selected.id} />}
-          {selected.owned && !selected.awaitingFounders && <button type="button" className="cmd-open-hull"
+          {selected.owned && !selected.awaitingFounders && <button type="button" className="chart-key"
             onClick={() => setView({kind:'combat', tab:'garrison', bodyId:selected.id})}>
             <ShieldIcon size={16} aria-hidden /> {legends.manageGarrison}
           </button>}
@@ -3158,33 +2670,14 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   setNotice(tellChart('failed',err));
                 }
               }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                justifyContent: 'center',
-                background: 'var(--accent-400)',
-                color: '#0D0D0D',
-                border: 'none',
-                borderRadius: 'var(--radius-button)',
-                padding: '8px 12px',
-                cursor: 'pointer',
-              }}
-            >
+              className="chart-key chart-key--hot"
+>
               <Radar size={14} aria-hidden /> {t.galaxy.ping}
             </button>
           )}
           {!selected.owned && selected.bodyType === 'planet' && !selected.ownerId && (
             <p
-              style={{
-                margin: 0,
-                fontSize: 12,
-                color:
-                  !settlementReadout(selected,lang).ok
-                    ? 'var(--danger-500)'
-                    : 'var(--accent-200)',
-              }}
-            >
+              className="gx-note" data-tone={settlementReadout(selected,lang).ok ? 'good' : 'bad'}>
               {settlementReadout(selected,lang).label}
             </p>
           )}

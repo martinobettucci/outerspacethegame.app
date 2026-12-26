@@ -1,18 +1,17 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /* Charter-location odds console. Every selector is scoped to .orbital-probability. */
 
 .orbital-probability {
-  --op-navy-deep: #060d1c;
-  --op-navy: #0b1730;
-  --op-navy-raised: #14264a;
-  --op-edge-light: #35507f;
+  --op-ground: #07161a;
+  --op-edge-light: #3a525b;
   --op-edge-dark: #02060e;
   --op-text: #e4f1ea;
   --op-muted: #b0c5cc;
-  --op-lcd: #8ff2a6;
-  --op-remote: #7fb4e6;
-  --op-amber: #ffc355;
-  --op-ruler: #dbe6ff;
+  --op-lcd: var(--light-blue);
+  --op-remote: #d9b98a;
+  --op-amber: var(--light-warm);
+  --op-ruler: #e2ecec;
   --op-thumb: 22px;
 
   box-sizing: border-box;
@@ -20,15 +19,9 @@
   width: 100%;
   min-width: 0;
   max-width: 800px;
-  border: 1px solid var(--op-edge-light);
-  border-radius: 10px;
-  background:
-    radial-gradient(120% 90% at 12% 0%, rgb(48 82 140 / 38%), transparent 62%),
-    radial-gradient(90% 80% at 100% 100%, rgb(16 60 74 / 34%), transparent 66%),
-    linear-gradient(168deg, var(--op-navy), var(--op-navy-deep));
-  box-shadow:
-    inset 0 1px 0 rgb(150 185 240 / 22%),
-    inset 0 -2px 0 rgb(0 0 0 / 45%);
+  border-radius: 6px;
+  background: var(--bezel);
+  box-shadow: var(--raised);
   color: var(--op-text);
   color-scheme: dark;
   font-size: 0.875rem;
@@ -71,15 +64,9 @@
 
 .orbital-probability__frame {
   overflow: hidden;
-  border: 1px solid var(--op-edge-dark);
-  border-radius: 6px;
-  background:
-    repeating-linear-gradient(0deg, rgb(143 242 166 / 4%) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgb(143 242 166 / 3%) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #071a1f, #050f18);
-  box-shadow:
-    inset 0 2px 6px rgb(0 0 0 / 60%),
-    0 1px 0 rgb(150 185 240 / 22%);
+  border-radius: 5px;
+  background: var(--smoke);
+  box-shadow: var(--well);
 }
 
 .orbital-probability__chart {
@@ -141,7 +128,7 @@
 }
 
 .orbital-probability__crosshair circle {
-  fill: var(--op-navy-deep);
+  fill: var(--op-ground);
   stroke-width: 2;
 }
 
@@ -180,9 +167,9 @@
   justify-content: space-between;
   gap: 2px 8px;
   padding: 6px 10px;
-  border: 1px solid var(--op-edge-light);
-  border-radius: 6px;
-  background: rgb(5 12 26 / 60%);
+  border-radius: 5px;
+  background: var(--smoke);
+  box-shadow: var(--well);
 }
 
 .orbital-probability__share dt {
@@ -206,7 +193,7 @@
 }
 
 .orbital-probability__share--remote dt::before {
-  background: repeating-linear-gradient(135deg, var(--op-remote) 0 2px, var(--op-navy-deep) 2px 5px);
+  background: repeating-linear-gradient(135deg, var(--op-remote) 0 2px, var(--op-ground) 2px 5px);
   color: var(--op-remote);
 }
 
@@ -246,7 +233,7 @@
 
 .orbital-probability__slider {
   --op-stop: calc(var(--op-thumb) / 2 + (100% - var(--op-thumb)) * var(--op-fraction));
-  --op-track: linear-gradient(90deg, var(--op-lcd) 0 var(--op-stop), #2c4468 var(--op-stop) 100%);
+  --op-track: linear-gradient(90deg, var(--op-lcd) 0 var(--op-stop), #33464c var(--op-stop) 100%);
 
   display: block;
   width: 100%;
@@ -261,14 +248,14 @@
 
 .orbital-probability__slider::-webkit-slider-runnable-track {
   height: 8px;
-  border: 1px solid #7f99bd;
+  border: 1px solid #7b9197;
   border-radius: 4px;
   background: var(--op-track);
 }
 
 .orbital-probability__slider::-moz-range-track {
   height: 8px;
-  border: 1px solid #7f99bd;
+  border: 1px solid #7b9197;
   border-radius: 4px;
   background: var(--op-track);
 }
@@ -295,7 +282,7 @@
 
 .orbital-probability__quartiles {
   position: relative;
-  height: 42px;
+  height: 52px;
 }
 
 /* Each key is centred under the matching thumb position. */
@@ -304,16 +291,13 @@
   top: 8px;
   left: calc(var(--op-thumb) / 2 + (100% - var(--op-thumb)) * var(--op-fraction));
   width: 50px;
-  height: 34px;
+  height: 44px;
   margin: 0;
   padding: 0;
-  border: 1px solid;
-  border-color: #6d8ab8 #3f5c8c #3f5c8c #6d8ab8;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #213a69, var(--op-navy-raised));
-  box-shadow:
-    inset 0 1px 0 rgb(200 220 255 / 26%),
-    0 2px 0 var(--op-edge-dark);
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: var(--raised);
   color: var(--op-text);
   cursor: pointer;
   font: inherit;
@@ -343,8 +327,8 @@
 
 .orbital-probability__quartile[aria-pressed='true'] {
   border-color: var(--op-amber);
-  background: #2f2610;
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / 60%);
+  background: var(--smoke);
+  box-shadow: var(--well);
   color: var(--op-amber);
 }
 

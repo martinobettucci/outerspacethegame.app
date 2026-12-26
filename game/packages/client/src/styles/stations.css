@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.112 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/DIPLOMACY.md §1–7 | docs/EXCHANGE.md §1–8 | docs/COMBAT.md §1–8 */
 
@@ -45,8 +47,6 @@
 .ls-shell :is(.def-btn,.dip-button,.dip-icon,.dip-tab,.ops-tab,.ex-action,.ops-button):enabled:active,
 .ls-codex-shell button:active {transform:translateY(1px);box-shadow:var(--well)}
 .ls-shell .def .def-btn[aria-pressed=true]:enabled,
-.ls-shell .dip-screen .dip-button[aria-pressed=true]:enabled,
-.ls-shell .dip-screen .dip-row[aria-pressed=true],
 .ls-shell .def .def-choice[aria-pressed=true] {
   background:var(--smoke);
   color:var(--light-blue);
@@ -57,6 +57,7 @@
 .ls-shell .market-screen .market-tabs .ops-tab[data-active]:enabled,
 .ls-shell .def-header nav .def-btn[aria-pressed=true]:enabled,
 .ls-shell .dip-top .dip-tab[aria-selected=true]:enabled,
+.ls-shell .dip-screen :is(.dip-button,.dip-row)[aria-pressed=true]:enabled,
 .ls-codex-shell .ls-codex-nav__item.is-active {
   background:var(--latched);
   color:var(--light-warm);
@@ -138,7 +139,6 @@
    the small aircraft levers aligned to the physical control column. */
 .ls-shell .operations-page.dip-screen {
   --dip-gutter:clamp(12px,1.1vw,21px);
-  --dip-cobalt:#144046;
   --dip-plate:var(--cap);
   background:#03070c;
   gap:5px;
@@ -253,7 +253,6 @@
   font-size:14px;
 }
 .ls-shell .market-screen .census-table tbody tr:nth-child(even) {background:#80bfc510}
-.ls-shell .market-screen .tier-chip {border-radius:3px}
 .ls-shell .market-screen :is(.recruit-intro,.roster-panel,.ex-port,.ex-info,.ex-card) {
   background:var(--housing);
   border-radius:6px;
@@ -488,7 +487,7 @@
 .vehicle-reservation{display:grid;place-content:center;color:#ffc669;font:11px var(--font-mono)}
 
 .cmd-modal .cmd-empty-cell{color:#8aa4b6;border:1px dashed #769cb44b;place-items:center;place-content:center;justify-items:center;text-align:center;padding:5px}
-.cmd-modal .cmd-empty-cell small{letter-spacing:.03em;text-align:center;line-height:1.28;font-size:10px}
+.cmd-modal .cmd-empty-cell small{letter-spacing:0;text-align:center;text-transform:none;font:500 11px/1.28 var(--font-body);overflow-wrap:anywhere}
 .cmd-modal .cmd-slot-cell span{color:#c9e6f4}
 .cmd-modal .cmd-slot-cell[aria-pressed=true] span{color:#ffd697}
 .cmd-modal .cmd-deck-bank .cmd-cargo-cell small{font-weight:500;line-height:1.26}

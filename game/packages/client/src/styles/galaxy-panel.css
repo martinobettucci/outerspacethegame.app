@@ -1,0 +1,276 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
+/* The panels over the galaxy chart: a painted plate, one glass per subject. */
+.galaxy-scene .galaxy-panel {
+  position: absolute;
+  z-index: 10;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 318px;
+  max-height: calc(100% - 122px);
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--bezel);
+  box-shadow: var(--raised), 0 8px 18px #0008;
+  scrollbar-color: #647688 #061522;
+  scrollbar-width: thin;
+  animation: inspector-enter 260ms var(--ease-command) both;
+}
+.galaxy-scene .galaxy-panel[hidden] {
+  display: none;
+}
+.galaxy-panel header {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+}
+.galaxy-panel header:first-child {
+  padding: 5px 5px 5px 10px;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: var(--light-blue);
+}
+.galaxy-panel header h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--light-blue);
+  font-size: 16px;
+  letter-spacing: 0.045em;
+  overflow-wrap: anywhere;
+  text-shadow: var(--phosphor);
+}
+.galaxy-panel header > svg {
+  flex-shrink: 0;
+  color: var(--light-warm);
+}
+.galaxy-panel .chart-close {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.galaxy-panel section {
+  position: relative;
+  padding: 10px;
+}
+.galaxy-panel > :is(dl, section) {
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.galaxy-panel--body > dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 10px;
+  color: #b9cfd4;
+  font: 500 12px/1.4 var(--font-body);
+}
+.galaxy-panel--body > dl dd {
+  margin: 0;
+  color: #e0f9f8;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.galaxy-panel > .gx-note {
+  padding: 2px 4px;
+}
+/* A subject inside a glass: a hairline apart, never a box in a box. */
+.galaxy-panel .gx-stack {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  color: #c0d2d8;
+  font: 500 12px/1.45 var(--font-body);
+}
+/* A reading or a key with its help mark beside it (O1.53). */
+.galaxy-panel .gx-aided {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gx-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--light-blue);
+  font: 650 13px/1.3 var(--font-body);
+}
+.gx-title > svg {
+  flex-shrink: 0;
+  color: var(--light-warm);
+}
+.gx-note {
+  margin: 0;
+  color: #c0d2d8;
+  font: 500 12px/1.45 var(--font-body);
+}
+.gx-warm,
+.gx-note[data-tone='good'] {
+  color: var(--light-warm);
+}
+.gx-bad,
+.galaxy-panel [data-tone='bad'] {
+  color: #ffb29c;
+}
+.gx-figure {
+  color: #e0f9f8;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.gx-whole {
+  display: block;
+  flex-basis: 100%;
+}
+.gx-row,
+.gx-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.gx-line {
+  flex-wrap: nowrap;
+  gap: 7px;
+  color: #c0d2d8;
+  font-size: 12px;
+}
+.gx-line > svg {
+  flex-shrink: 0;
+}
+.gx-dim {
+  color: #9fb9c1;
+}
+.gx-slip {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  padding: 9px;
+  border-radius: 4px;
+  background: #0b1b24a6;
+  box-shadow: inset 0 0 0 1px #7fa6b52e;
+}
+.gx-slip.gx-spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gx-slip--scroll {
+  max-height: 120px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+}
+/* How far the instruments see, engraved, with its lamp. */
+.gx-reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  justify-self: start;
+  color: var(--light-blue);
+  font: 600 12px/1.3 var(--font-mono);
+  text-shadow: var(--phosphor);
+}
+.gx-alarm {
+  margin: 0;
+  padding: 8px 10px 8px 13px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #a52f1f45, #221b1599), var(--smoke);
+  box-shadow: var(--well), inset 3px 0 #ff8868;
+  color: #ffd7c9;
+  font: 500 12px/1.45 var(--font-body);
+}
+.gx-label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: #c0d2d8;
+  font: 500 12px/1.4 var(--font-body);
+}
+.gx-label--wide {
+  flex: 1;
+}
+.gx-label--tons {
+  width: 78px;
+}
+.galaxy-panel :is(input:not([type='range'], [type='checkbox']), select) {
+  min-width: 0;
+  min-height: 40px;
+  border: 0;
+  border-radius: 3px;
+  background-color: #07121d;
+  box-shadow: var(--well);
+  color: #b9ffef;
+}
+.galaxy-panel .gx-field {
+  padding: 5px 8px;
+  font: 500 13px/1.3 var(--font-mono);
+}
+.galaxy-panel .gx-field--wide {
+  width: 100%;
+  flex: 1 1 100%;
+}
+.galaxy-panel .gx-field--tons {
+  width: 68px;
+}
+.galaxy-panel .gx-field--code {
+  width: 124px;
+}
+.galaxy-panel .gx-field--short {
+  max-width: 124px;
+}
+.galaxy-panel .chart-key {
+  min-height: 44px;
+}
+.galaxy-panel .gx-start {
+  justify-self: start;
+}
+.galaxy-panel .chart-key.gx-grave {
+  color: #ffa984;
+}
+/* The three hulls of the survey rack, each on its key. */
+.probe-grade button[aria-pressed='true'] {
+  background: linear-gradient(#ffc75c1f, #ff9e290d), var(--smoke);
+  box-shadow: var(--well), inset 0 -3px #ffbd61;
+  color: var(--light-warm);
+}
+.galaxy-panel :is(button, input, select):focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+.galaxy-empty {
+  position: absolute;
+  z-index: 5;
+  bottom: 40%;
+  left: 50%;
+  width: max-content;
+  max-width: min(430px, calc(100% - 32px));
+  margin: 0;
+  padding: 12px 18px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: #e5efee;
+  font: 500 14px/1.45 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-scene .galaxy-panel {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .galaxy-panel,
+  .gx-slip {
+    border: 1px solid CanvasText;
+  }
+}

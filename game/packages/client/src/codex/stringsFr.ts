@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -413,6 +414,10 @@ export const codexFr = {
       'Glissez la poignée striée dans sa rainure pour régler un niveau. Maintenez Maj pour un mouvement fin. Tournez le sélecteur de zoom autour de son centre ou cliquez sur une graduation. Pour avancer par pas précis, placez le focus sur la commande et utilisez les flèches. Début et Fin atteignent les limites. Un levier relevé avec un voyant allumé signale un circuit actif.',
     bridge:
       'Les touches des postes sont indiquées à gauche. G ouvre la galaxie, P le premier monde, F la flotte, D la défense, M le marché, C les communications et B les factions. La touche ? ouvre le Codex. Ces raccourcis sont suspendus pendant la saisie et dans les boîtes de dialogue. Chaque poste se charge à sa première ouverture. Si la liaison échoue, rechargez la passerelle. Les ordres confirmés sont conservés.',
+    keys:
+      'Une touche ambre exécute ce que vous avez préparé, comme un message ou un achat. Une barre ambre allumée signale la page, le filtre ou la ligne que vous avez choisis. Une touche bordée de rouge détruit un bien ou y renonce.',
+    receiver:
+      'Quand un écran attend son relevé, un récepteur affiche une onde bleue en mouvement. Une ligne ambre brisée signale une absence de réponse. Appuyez sur la touche placée dessous pour rappeler. Si un monde ne répond pas, une seconde touche ramène à la carte. Une ligne plate indique qu’il n’y a encore rien à afficher.',
     signal:
       'La touche CRT alterne entre écran au phosphore et image directe. Les commandes restent nettes dans les deux modes. La réduction des mouvements arrête les animations d’ambiance et les interférences. Le réglage du signal reste sur cet appareil.',
     title: 'Son',

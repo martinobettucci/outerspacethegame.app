@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -5,6 +6,7 @@
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { diplomacyLabels } from '../i18n/diplomacyLabels';
 import { Switch as FlightSwitch } from '../components/Hardware';
+import { SignalState } from '../components/SignalState';
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -87,16 +89,20 @@ export function Waiting({ error, retry, label }: {
   const legends = diplomacyLabels[lang];
   return (
     <div className="dip-wait" aria-busy={!error}>
-      {error ? <>
-        <AlertTriangle size={23} aria-hidden />
-        <p role="alert">{error}</p>
-        <button type="button" className="dip-button" onClick={retry}>
-          <RefreshCw size={15} aria-hidden /> {legends.tryAgain}
-        </button>
-      </> : <>
-        <span className="ops-loader" aria-hidden />
-        <p>{label ?? legends.openingRelay}…</p>
-      </>}
+      {error ? (
+        <SignalState
+          kind="failed"
+          actions={
+            <button type="button" onClick={retry}>
+              <RefreshCw size={15} aria-hidden /> {legends.tryAgain}
+            </button>
+          }
+        >
+          {error}
+        </SignalState>
+      ) : (
+        <SignalState>{label ?? legends.openingRelay}…</SignalState>
+      )}
     </div>
   );
 }

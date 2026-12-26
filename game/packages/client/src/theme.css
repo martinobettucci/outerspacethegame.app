@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DESIGN_SYSTEM_APP.md §2–§8. */
 /*
  * The Luminous Silence — shared presentation tokens.
@@ -110,10 +111,7 @@ html {
 
 body {
   min-width: 1000px;
-  background:
-    radial-gradient(circle at 18% 10%, rgba(55, 37, 105, 0.22), transparent 38%),
-    radial-gradient(circle at 85% 80%, rgba(35, 70, 140, 0.14), transparent 42%),
-    var(--bg-space);
+  background: var(--bg-space);
   color: var(--text-primary);
   font-family: var(--font-body);
   font-size: 14px;

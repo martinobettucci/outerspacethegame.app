@@ -10110,3 +10110,45 @@ Points tranchés :
 **Vérifications.** Essais unitaires du client : 9 695 sur 9 695. Types, options de campagne (90 sur 90) et build sans erreur. Essai direct du serveur aux échelles de temps 1 et 3 600. Essai technique du navigateur : 2 sur 2. Preuve jouée : 4 sur 4, à 1440×900 en anglais, à 1152×720 en français au clavier seul, et sur téléphone dans les deux langues. Toutes les captures ont été regardées. La campagne complète n’a pas été lancée.
 
 **Intégration.** Mêmes contrôles après fusion que l’entrée « O1.73 et registre d’incohérences » : types, build et options verts (91 sur 91) ; 2 381 essais du paquet partagé, 3 429 du serveur, 9 808 du client ; campagne d’intégration complète, 143 fichiers, verte aux horloges 3600 et 1. Essais de navigateur `interiors` (2 sur 2) et `warehouse` verts, captures regardées : pièces vides et remplies, port, liste sans image. Le parcours joué n’a pas été rejoué après fusion.
+
+
+## 2026-12-26 — O1.66, lots 1 à 4 : inspecteur de planète, attentes et pannes, bâtiments, galaxie
+
+**Problème.** L’inventaire du 25 décembre comptait 82 surfaces, dont dix lots encore à l’ancienne allure. Les trois premiers lots étaient codés sans avoir été regardés, le quatrième commencé.
+
+**Observé en regardant chaque écran.** La touche « Réessayer » de Comms écrivait une lettre par ligne, car une règle du récepteur visait toute image de la page. La touche des programmes de vol n’avait aucun dessin avant la première ouverture de son bureau : sa règle était dans la feuille chargée avec lui. Des textes de 8 et 9 px restaient dans la courbe d’efficacité et l’entrepôt. Des champs gardaient la bordure du navigateur.
+
+**Points tranchés.**
+- **Une carte sans contact garde la carte.** Une petite plaque de verre, et non le récepteur plein écran : la carte a répondu, elle est seulement vide.
+- **Icônes d’en-tête en ambre partout.** Une couleur par sorte de corps doublait le mot « Type » et ramenait l’ancien bleu et l’ancien violet.
+- **La touche des programmes de vol est habillée par `shipInstruments.css`**, toujours chargée. Charger la feuille du bureau plus tôt est écarté : elle est lourde et ne sert qu’à lui.
+- **Pas de gouttière réservée** au bord des panneaux de la galaxie. Elle laissait une bande vide à droite des panneaux courts.
+- **Le bandeau de la planète suit le lot 1.** Il gardait des styles écrits dans la vue, alors que l’inventaire n’y voyait que le compteur violet.
+- **La courbe d’efficacité est reprise** bien qu’elle ait été classée « passerelle » : textes trop petits et lignes cobalt.
+- **11 px au moins et touches de 44 px** s’appliquent aussi au panneau du vaisseau, que le lot 4 touche.
+- **Les pannes sont prouvées par l’essai technique et non par le parcours joué.** Un commandant ne peut pas provoquer une panne avec la souris et le clavier. Le parcours joué lit l’explication dans le Codex.
+
+**Garde.** `stationWindows.test.ts` lit les feuilles. `tests/bridgeLook.ts` lit le panneau peint : teintes cobalt et violettes, bordure du navigateur, texte sous 11 px, touche sous 40 px, mot coupé, défilement latéral.
+
+**Preuves.** `tests/bridge-windows.spec.ts` : 3 essais verts, à 1440 × 900, 1152 × 720 et en vue téléphone, en anglais et en français.
+`proof/bridgeWindows.play.ts` : 3 parcours verts depuis la page d’accueil, à la souris à 1440 × 900, au clavier à 1152 × 720 et sur téléphone couché, dans les deux langues. Aucun ordre n’y est donné.
+
+## 2026-12-26 — O1.66, lots 5 et suivants : entrée, stations, réglages, Codex, registre
+
+**Points tranchés.**
+- **On change les couleurs d’une station à sa racine**, pas règle par règle. Bourse, diplomatie, garde, réglages et probabilités d’orbite ont déjà leurs propres noms de couleur : les relier au matériel commun corrige tout l’écran et garde les profils à fort contraste. Réécrire chaque règle est écarté : plus long, et un oubli laisserait un écran à moitié ancien.
+- **La touche ambre engage, partout.** La touche bleue « principale » de la Bourse et la touche dorée de la diplomatie deviennent ambre. Deux couleurs pour le même geste enseignaient une règle fausse.
+- **L’entrée garde son image.** Seule la console est convertie : la vue du vaisseau n’est pas une fenêtre.
+- **Les reçus, laissez-passer et bandes d’archive restent en papier.** Ce sont des documents, comme l’inventaire le notait. Seul leur meuble change.
+- **Le cadran du Codex reste en laiton.** C’est un instrument, déjà conforme.
+- **Les règles sans utilisateur partent** : orbites violettes du marché et de Comms, halo de la conversation, cartes de politique de l’ancien écran d’accueil.
+- **La touche qui engage est ambre aussi en Communications**, et une rubrique choisie y est une touche enfoncée ambre. Elles étaient vertes, comme un simple relevé.
+- **Le registre et la garde ont été regardés avec des réponses d’exemple.** Leur station ne s’ouvre que sur la base locale du projet, à laquelle ce travail n’avait pas accès. Le serveur n’a pas été modifié pour l’ouvrir. Ce contrôle a trouvé un capot de sécurité encore cobalt et des rubriques de 33 px, corrigés.
+- **Contraste élevé et texte à 120 % regardés sur grand écran**, en anglais, sur huit écrans. Rien n’est coupé dans les panneaux. « First watch » est abrégé dans la colonne de gauche à 120 %.
+- **Un liseré violet reste sur les cartes de construction à débloquer.** C’est le code d’un état, écrit aussi en toutes lettres, et le plateau était déjà classé « passerelle ». Il reste tel quel, comme la couleur d’une rareté.
+- **Les biens sous scellés d’un entrepôt manquaient à l’inventaire.** Ils y entrent, convertis. Comme le monde en veille, la capsule de recrutement et la carte « impossible à exécuter », ils ont été regardés avec des réponses d’exemple. Ce contrôle a trouvé une touche blanche de 36 px, devenue un capuchon de métal de 40 px.
+
+**Preuves.** `tests/bridge-stations.spec.ts` : 3 essais verts, à 1440 × 900, 1152 × 720 et en vue téléphone, en anglais et en français.
+`proof/bridgeStations.play.ts` : 3 parcours verts depuis la page d’accueil, à la souris à 1440 × 900, au clavier seul à 1152 × 720 et sur téléphone couché, dans les deux langues. Aucun ordre n’y est donné.
+
+**Intégration.** Après fusion : types, build et options verts (91 sur 91) ; essais unitaires du client verts (9 845). Essais de navigateur verts : `bridge-windows` (3), `bridge-stations` (3), `gear`, `station-windows` (4), `governance`, `interiors` (2), `help-at-station` (3) et `item-cargo` ; captures regardées. La fusion a montré une régression, corrigée ici : l’effet de survol d’une carte de politique couvrait son bouton invisible, et le choix ne répondait plus à la souris. Les parcours joués n’ont pas été rejoués après fusion.

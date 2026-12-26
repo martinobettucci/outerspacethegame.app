@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /*
  * Forward delivery key bank. Every selector starts with .series-switch, and
@@ -6,12 +7,8 @@
  */
 
 .series-switch {
-  --ss-panel: #0d1b33;
-  --ss-panel-edge: #33496f;
-  --ss-well: #060d1b;
-  --ss-key-top: #2f4c7c;
-  --ss-key-bottom: #1d3459;
-  --ss-key-down: #12223f;
+  --ss-panel: var(--bezel);
+  --ss-well: #050f12;
   --ss-text: #f3ecd8;
   --ss-text-down: #ffdf8a;
   --ss-text-busy: #aeb9cd;
@@ -25,12 +22,9 @@
   min-inline-size: 215px;
   max-inline-size: 600px;
   padding: 8px;
-  border: 1px solid var(--ss-panel-edge);
   border-radius: 6px;
   background: var(--ss-panel);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 14%),
-    inset 0 -2px 0 rgb(0 0 0 / 45%);
+  box-shadow: var(--raised);
   color: var(--ss-text);
   font-family: Verdana, Geneva, 'DejaVu Sans', sans-serif;
   font-size: 0.75rem;
@@ -106,12 +100,10 @@
   block-size: 100%;
   min-block-size: 46px;
   padding: 6px 3px;
-  border: 1px solid #45608f;
-  border-radius: 3px;
-  background: linear-gradient(var(--ss-key-top), var(--ss-key-bottom));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 25%),
-    0 3px 0 #0a1428;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
   color: var(--ss-text);
 }
 
@@ -135,20 +127,19 @@
 .series-switch .series-switch__led {
   inline-size: 14px;
   block-size: 5px;
-  border: 1px solid #0a1428;
+  border: 1px solid #0a1214;
   border-radius: 2px;
   background: #4a1d18;
 }
 
 .series-switch .series-switch__input:hover + .series-switch__face {
-  border-color: #8ba6d6;
+  border-color: #8fa9ad;
 }
 
 /* Interlock: the selected key stays down with its LED lit. */
 .series-switch .series-switch__input:checked + .series-switch__face {
-  border-color: #6d86b3;
-  background: var(--ss-key-down);
-  box-shadow: inset 0 3px 5px rgb(0 0 0 / 65%);
+  background: var(--latched);
+  box-shadow: var(--lit-switch), var(--well);
   color: var(--ss-text-down);
   transform: translateY(2px);
 }
@@ -169,8 +160,7 @@
 }
 
 .series-switch[data-busy='true'] .series-switch__face {
-  border-color: #33435f;
-  background: #1a2842;
+  background: #17252a;
   color: var(--ss-text-busy);
 }
 
@@ -232,7 +222,7 @@
 }
 
 .series-switch .series-switch__readout[data-status='spot'] {
-  --ss-lamp: #9cc4ff;
+  --ss-lamp: var(--light-blue);
 }
 
 .series-switch .series-switch__readout[data-status='unlisted'],

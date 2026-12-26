@@ -11,17 +11,17 @@ export function GovernanceMask({ allowed, lost }: { allowed: number; lost: reado
   const lang = useLanguage();
   const t = textFor(lang);
   return <>
-    <span>
+    <span className="insp-line">
       {colonyLabels[lang].mask} {allowed}
       {lost.length > 0 && <>
         {' · '}
-        <span style={{ color: 'var(--danger-500)' }}>
+        <span className="insp-note" data-tone="bad">
           −{lost.length} {lost.length === 1 ? t.planet.governanceLostOne : t.planet.governanceLost}
         </span>
       </>}
     </span>
     {lost.length > 0 && (
-      <span style={{ color: 'var(--danger-500)' }}>
+      <span className="insp-note" data-tone="bad">
         {lost.map((key) => term(lang, key)).join(', ')}
       </span>
     )}

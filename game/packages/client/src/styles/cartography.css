@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
@@ -80,22 +81,7 @@
 .bearing-controls button:hover,.chart-abort:hover,.galaxy-panel .chart-close:hover,
 .galaxy-zoom .galaxy-zoom__btn:hover{color:var(--light-warm);box-shadow:var(--raised),inset 0 0 9px #ffbd4947}
 .bearing-controls button:active,.chart-abort:active,.galaxy-zoom .galaxy-zoom__btn:active{box-shadow:var(--well);transform:translateY(1px)}
-.galaxy-scene .galaxy-panel {
-  background:var(--bezel)!important;
-  box-shadow:var(--raised),0 8px 18px #0008!important;
-  border:0!important;border-radius:6px!important;padding:10px!important;
-  gap:8px!important;max-height:calc(100% - 122px)!important;
-  scrollbar-color:#647688 #061522;
-  overscroll-behavior:contain;
-}
-.galaxy-scene .galaxy-panel[hidden]{display:none!important}
 .galaxy-scene:has(.galaxy-panel--ship:not([hidden])) .galaxy-scene__readout{display:none}
-.galaxy-panel::before{display:none}
-.galaxy-panel header:first-child{padding:5px 5px 5px 10px;box-shadow:var(--well);background:var(--smoke);border-radius:4px;color:var(--light-blue)}
-.galaxy-panel header:first-child h2{margin:0;color:var(--light-blue);text-shadow:var(--phosphor)}
-.galaxy-panel .chart-close{margin-left:auto;width:36px;height:36px;flex-shrink:0}
-.galaxy-panel>dl,.galaxy-panel>section{background:var(--smoke)!important;box-shadow:var(--well);padding:10px;border:0!important;border-radius:4px!important}
-.galaxy-panel>dl dd{color:#e0f9f8}
 .galaxy-scene .galaxy-notice{bottom:102px;pointer-events:none;max-width:min(500px,42%);padding:7px 12px;color:var(--light-blue);background:var(--smoke);border:1px solid #8eafbe58;border-radius:5px;line-height:1.55}
 .chart-sight{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;color:var(--light-warm);z-index:5;filter:drop-shadow(0 1px 3px #000)}
 .chart-abort{position:absolute;z-index:11;bottom:110px;left:17px;display:flex;gap:5px;width:auto;padding:0 12px;color:var(--light-warm);font-size:12px}

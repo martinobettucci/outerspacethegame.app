@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /*
  * Supply agreement slip: a blue steel terminal case around a smoked glass
@@ -6,10 +7,10 @@
  */
 
 .offer-slip {
-  --slip-steel-high: #5b7591;
-  --slip-steel: #35495e;
-  --slip-steel-low: #223140;
-  --slip-edge: #101820;
+  --slip-steel-high: #5f747b;
+  --slip-steel: #37484f;
+  --slip-steel-low: #223036;
+  --slip-edge: #0f1719;
   --slip-glass: #0b1319;
   --slip-glass-line: #263946;
   --slip-ink: #e6eef4;
@@ -291,7 +292,7 @@
   padding: 8px 14px;
   border: 1px solid var(--slip-edge);
   border-radius: 4px;
-  background: linear-gradient(#4a627a, #33475b);
+  background: linear-gradient(#4d6067, #33454b);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 30%),
     0 2px 0 var(--slip-edge);
@@ -314,7 +315,7 @@
 }
 
 .offer-slip__key[aria-disabled='true'] {
-  background: #2a3a49;
+  background: #2a393f;
   box-shadow: none;
   color: var(--slip-ink-soft);
   cursor: not-allowed;

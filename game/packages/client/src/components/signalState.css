@@ -1,0 +1,130 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§7–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
+.signal-state {
+  display: grid;
+  width: 100%;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.signal-state[data-area] {
+  height: 100%;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 42%, #0d2430, #04090f 62%, #02050a);
+}
+.signal-state__set {
+  display: grid;
+  width: min(430px, 100%);
+  gap: 10px;
+  padding: 16px;
+  box-sizing: border-box;
+  border: 1px solid #7691a0;
+  border-radius: 10px;
+  background:
+    var(--fastener) left 3px top 3px / 11px 11px no-repeat,
+    var(--fastener) right 3px top 3px / 11px 11px no-repeat,
+    var(--bezel);
+  box-shadow: inset 0 1px 1px #dce5ed55, 0 0 0 2px #03070a, 0 10px 34px #000a;
+}
+.signal-state__glass {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: var(--light-blue);
+}
+.signal-state__glass > svg {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+.signal-state__glass > svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.signal-state[data-kind='wait'] .signal-state__glass > svg path {
+  stroke-dasharray: 34 66;
+  animation: signal-sweep 1.8s linear infinite;
+}
+.signal-state[data-kind='empty'] .signal-state__glass > svg path {
+  opacity: 0.5;
+}
+.signal-state[data-kind='failed'] .signal-state__glass {
+  color: var(--light-warm);
+}
+.signal-state p {
+  margin: 0;
+  color: #e5efee;
+  font: 500 14px/1.45 var(--font-body);
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.signal-state[data-kind='wait'] p {
+  color: var(--light-blue);
+  font-family: var(--font-mono);
+  text-shadow: var(--phosphor);
+}
+.signal-state__keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.signal-state .signal-state__keys button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #dbe8ee;
+  font: 650 14px/1.25 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.signal-state__keys button:hover {
+  filter: brightness(1.25);
+}
+.signal-state .signal-state__keys button:active {
+  box-shadow: var(--well);
+}
+.signal-state__keys button[aria-disabled='true'] {
+  opacity: 0.64;
+  cursor: default;
+}
+.signal-state__keys button:focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+@keyframes signal-sweep {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-state[data-kind='wait'] .signal-state__glass > svg path {
+    stroke-dasharray: none;
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .signal-state__glass {
+    border: 1px solid CanvasText;
+  }
+  .signal-state__glass > svg path {
+    stroke: CanvasText;
+    forced-color-adjust: none;
+  }
+}

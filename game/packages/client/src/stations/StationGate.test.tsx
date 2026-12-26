@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
 /** @verifies docs/BACKLOG.md#O6-31 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §5/§8 | CLAUDE.md §21/22 | CLAUDE.md §23 */
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -10,7 +11,8 @@ import { stationCopy } from './stationCopy';
 describe('StationGate', () => {
   it('announces the wait politely in the language of the bridge', () => {
     const html = renderToStaticMarkup(<StationWait lang="fr" />);
-    expect(html).toContain('<p role="status" lang="fr">' + stationCopy.fr.loading + '</p>');
+    expect(html).toMatch(/data-area="true" lang="fr"/);
+    expect(html).toContain('<p role="status">' + stationCopy.fr.loading + '</p>');
     expect(html).not.toContain('tabindex');
   });
 

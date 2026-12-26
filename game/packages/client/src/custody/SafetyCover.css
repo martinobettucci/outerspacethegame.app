@@ -1,5 +1,6 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
-/* SafetyCover: navy flight-console panel with a hinged red safety cover.
+/* SafetyCover: painted flight-console panel with a hinged red safety cover.
    Everything is scoped under .safe-hinge and drawn with gradients only. */
 
 .safe-hinge {
@@ -19,23 +20,14 @@
   inline-size: 100%;
   max-inline-size: 17rem;
   padding: 0.75rem 1.125rem 0.875rem;
-  border: 1px solid #060a13;
+  border: 0;
   border-radius: 0.375rem;
   color: var(--sh-paint);
   font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.2;
-  /* Two fine crossed hatches at unrelated pitches read as sprayed enamel. */
-  background:
-    repeating-linear-gradient(37deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(-52deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 5px),
-    radial-gradient(120% 90% at 22% 0%, #30456f 0%, transparent 62%),
-    linear-gradient(168deg, #22345a 0%, #182643 48%, #101a30 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(190 210 250 / 0.38),
-    inset 1px 0 0 rgb(190 210 250 / 0.12),
-    inset 0 -2px 3px rgb(0 0 0 / 0.55),
-    0 2px 5px rgb(0 0 0 / 0.5);
+  background: var(--bezel);
+  box-shadow: var(--raised);
 }
 
 .safe-hinge *,
@@ -335,7 +327,7 @@
   min-inline-size: 0;
   padding: 0.625rem 0.375rem 0.375rem;
   border-radius: 0.25rem;
-  background: linear-gradient(180deg, #03060c, #0c1424);
+  background: linear-gradient(180deg, #020809, #0b181b);
   box-shadow:
     inset 0 3px 6px #000,
     0 1px 0 rgb(170 195 240 / 0.28);
@@ -405,27 +397,24 @@
   justify-self: center;
   min-inline-size: 5.5rem;
   max-inline-size: 100%;
-  min-block-size: 2rem;
+  min-block-size: 2.5rem;
   padding: 0.3125rem 0.75rem;
-  border: 1px solid #8fa3cc;
+  border: 1px solid transparent;
   border-radius: 0.1875rem;
   color: #fff;
-  background: linear-gradient(180deg, #324772, #1b2a4a);
-  box-shadow:
-    inset 0 1px 0 rgb(210 225 255 / 0.4),
-    0 2px 2px rgb(0 0 0 / 0.5);
+  background: var(--cap);
+  box-shadow: var(--raised);
   overflow-wrap: anywhere;
 }
 
 .safe-hinge__cancel:active {
-  background: linear-gradient(180deg, #17233f, #26385e);
+  box-shadow: var(--well);
 }
 
 .safe-hinge__cancel[aria-disabled='true'] {
-  border-color: #46587f;
-  color: #a7b3cd;
-  background: #17223b;
-  box-shadow: none;
+  color: #a9b9bf;
+  background: var(--smoke);
+  box-shadow: var(--well);
 }
 
 @media (pointer: coarse) {

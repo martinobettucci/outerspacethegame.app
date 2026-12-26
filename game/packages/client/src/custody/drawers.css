@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 .cr-rack {
   display: flex;
@@ -16,7 +17,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  min-height: 33px;
+  min-height: 40px;
   padding: 5px 14px;
   flex: auto;
   justify-content: center;
@@ -39,9 +40,9 @@
 }
 .cr-rack .ls-button[aria-pressed='true'] {
   color: var(--light-warm);
-  box-shadow: var(--well);
-  background: #193238;
-  border: 1px solid #84704d;
+  background: var(--latched);
+  box-shadow: var(--lit-switch), var(--well);
+  border-color: transparent;
 }
 .cr-rack .ls-button[aria-pressed='true']::before {
   box-shadow: 0 0 7px #f7b46699;
@@ -80,7 +81,6 @@
     padding: 3px;
   }
   .cr-rack .ls-button {
-    min-height: 30px;
     font-size: 12px;
     padding: 4px 8px;
   }

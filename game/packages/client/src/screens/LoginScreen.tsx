@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.114 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -115,7 +116,6 @@ export function LoginScreen() {
         <p className="wake-line">{legends.oneWorldASilentSky}</p>
       </section>
       <section className="ls-auth__deck">
-        <div className="ls-auth__deck-edge" aria-hidden="true" />
         <form
           className={`ls-auth-form ls-auth-form--${mode}`}
           onSubmit={submit}
@@ -199,7 +199,6 @@ export function LoginScreen() {
                           <ArchetypeIcon size={19} strokeWidth={1.6} />
                         </span>
                         <span>{t.archetypes[a]}</span>
-                        <span className="ls-archetype__check" aria-hidden="true" />
                       </span>
                     </label>
                   );

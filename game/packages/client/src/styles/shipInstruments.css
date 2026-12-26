@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -80,9 +81,9 @@
 .helm-bank>section [role=progressbar]>div{
   background:repeating-linear-gradient(90deg,transparent 0 10px,#081119c0 10px 12px),linear-gradient(0deg,#40acac,#94fde3)!important;
 }
-.helm-bank button:not(.chart-key,.crew-trigger,.hw-toggle,.cmd-open-hull,.gate-go,.ls-help-mark){
+.helm-bank button:not(.chart-key,.crew-trigger,.hw-toggle,.gate-go,.ls-help-mark){
   border-radius:4px!important;box-shadow:var(--raised);font-size:12px!important;font-weight:500;
-  background:var(--cap)!important;color:#e3f0fc!important;border:none!important;min-height:38px;cursor:pointer;
+  background:var(--cap)!important;color:#e3f0fc!important;border:none!important;min-height:44px;cursor:pointer;
 }
 .helm-bank button:disabled,.helm-bank .chart-key:disabled{
   opacity:.56;cursor:not-allowed;box-shadow:var(--well);
@@ -120,14 +121,14 @@
 .helm .helm-pair button:first-child{color:var(--light-warm)!important}
 .helm-pair button:only-child{grid-column:span 2}
 .helm-freight>:is(select,input){width:100%!important;max-width:none!important}
-.helm .helm-freight>:is(select,input){min-height:36px}
+.helm .helm-freight>:is(select,input){min-height:40px}
 /** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /* The longest material is read whole beside its tonnage. */
 .helm-freight{grid-template-columns:repeat(4,minmax(0,1fr))}
 .helm-freight>select{grid-column:span 3}
 .helm-freight>button{grid-column:span 2}
-.helm .helm-bank .crew-trigger{min-height:39px}
-.helm .helm-bank>details summary{display:flex;min-height:32px;align-items:center}
+.helm .helm-bank .crew-trigger{min-height:44px}
+.helm .helm-bank>details summary{display:flex;min-height:40px;align-items:center}
 .helm .helm-bank>details summary::before{content:'+';font:17px var(--font-mono);color:var(--light-warm);padding-right:7px}
 .helm .helm-bank>details[open] summary::before{content:'−'}
 
@@ -306,3 +307,46 @@
 .helm-formation-info{display:grid;gap:4px;padding:8px 10px;background:var(--smoke);box-shadow:var(--well);border-radius:4px;line-height:1.35;overflow-wrap:anywhere}
 .helm-formation-info b{color:var(--sea)}
 .helm-formation-info span{font-size:12px;color:#c1d9e3}
+
+/* @spec docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.30, 14.33, 14.113 */
+/* The key of the flight programmes, on the ship panel before the desk itself is loaded. */
+.flight-tape {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  width: 100%;
+  margin: 2px 0 5px;
+}
+.flight-tape small {
+  margin-left: auto;
+  font:
+    600 11px 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+}
+.flight-tape[data-signal='held'] small {
+  color: #ffb29c;
+}
+.flight-tape[data-signal='working'] small {
+  color: var(--light-blue);
+}
+.flight-tape::after {
+  content: '';
+  margin-left: auto;
+  border-radius: 4px;
+  width: 6px;
+  height: 7px;
+  background: #627b86;
+  box-shadow: 0 0 0 2px #09111c;
+}
+.flight-tape[data-signal='working']::after {
+  margin-left: 0;
+  background: #9fffde;
+  box-shadow: 0 0 8px #6fffc9;
+}
+.flight-tape[data-signal='held']::after {
+  margin-left: 0;
+  background: #ff8868;
+  box-shadow: 0 0 6px #ff5e39;
+}

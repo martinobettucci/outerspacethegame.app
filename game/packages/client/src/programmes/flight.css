@@ -1,44 +1,6 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
-.flight-tape {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 31px;
-  width: 100%;
-  margin: 2px 0 5px;
-}
-.flight-tape small {
-  margin-left: auto;
-  font:
-    600 10px 'JetBrains Mono',
-    monospace;
-  text-transform: uppercase;
-}
-.flight-tape[data-signal='held'] small {
-  color: #ffb29c;
-}
-.flight-tape[data-signal='working'] small {
-  color: var(--light-blue);
-}
-.flight-tape::after {
-  content: '';
-  margin-left: auto;
-  border-radius: 4px;
-  width: 6px;
-  height: 7px;
-  background: #627b86;
-  box-shadow: 0 0 0 2px #09111c;
-}
-.flight-tape[data-signal='working']::after {
-  margin-left: 0;
-  background: #9fffde;
-  box-shadow: 0 0 8px #6fffc9;
-}
-.flight-tape[data-signal='held']::after {
-  margin-left: 0;
-  background: #ff8868;
-  box-shadow: 0 0 6px #ff5e39;
-}
 .tape-start {
   position: fixed;
   inset: 40% auto auto 50%;
@@ -448,17 +410,18 @@
 .fd-idle {
   min-height: 202px;
   padding: 22px;
-  border: 1px solid #34475b;
-  border-radius: 8px;
+  border-radius: 5px;
+  box-shadow: var(--well);
   color: var(--lit);
   background:
-    linear-gradient(90deg, #030817e7, #060c15a9),
+    linear-gradient(90deg, #03100ff0, #06110fb8),
     url('/generated/drydock.webp') center / cover;
 }
 .fd-idle p {
   font: 600 13px/1.45 var(--mono);
   color: var(--light-warm);
 }
+.fd-idle small { font-size: 12px; }
 .fd-period {
   gap: 12px;
   padding: 10px;

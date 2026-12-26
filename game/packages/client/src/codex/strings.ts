@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -465,6 +466,10 @@ export const codexEn = {
       'Drag the ribbed handle along a slot to set a level. Hold Shift while dragging for fine control. Turn the zoom dial around its centre or click a graduation. For exact steps, focus the control and use the arrow keys. Home and End reach the limits. A lifted switch and a lit lamp indicate an active circuit.',
     bridge:
       'The left console shows the key for each station. Press G for the chart, P for your first world, F for Fleet, D for Defense, M for Market, C for Comms or B for Factions. Press ? to open the Codex. These shortcuts pause while typing or using a dialog. A station loads when you first open it. If the link drops, choose Reload the bridge. Confirmed orders are kept.',
+    keys:
+      'An amber key carries out what you have prepared, such as a message or a purchase. A lit amber bar marks the page, the filter or the row that you have chosen. A key edged in red destroys something or gives it up.',
+    receiver:
+      'While a screen waits for its reading, a receiver shows a moving blue wave. A broken amber line means that no answer came. Press the key under it to call again. If a world does not answer, a second key takes you back to the chart. A flat line means that there is nothing to show yet.',
     signal:
       'The CRT key switches the glass displays between phosphor and direct picture. Both keep the controls sharp. With reduced motion enabled, ambient movement and interference stop. The signal choice stays on this device.',
     title: 'Audio',

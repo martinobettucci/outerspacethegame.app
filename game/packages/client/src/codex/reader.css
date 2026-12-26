@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
 .ls-codex-layer .ls-codex-shell {
   width: min(1090px, 100%);
@@ -40,8 +41,8 @@
   box-shadow: var(--raised);
   border: 1px solid #395262;
   border-radius: 4px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
   color: #ffdd9e;
 }
@@ -57,7 +58,7 @@
   grid-template-columns: 264px minmax(0, 1fr);
 }
 .ls-codex-shell .ls-codex-content {
-  background: linear-gradient(115deg, #0b1c29f0, #07111bea), var(--smoke);
+  background: linear-gradient(115deg, #0a1c20e0, #061213e0), var(--smoke);
   box-shadow: inset 2px 6px 21px #0007;
   min-width: 0;
   outline-offset: -3px;
@@ -66,15 +67,8 @@
 .ls-codex-shell .ls-codex-nav__item {
   font-size: 13px;
   flex-shrink: 0;
-  min-height: 33px;
+  min-height: 40px;
   padding: 7px 10px;
-}
-.ls-codex-shell .ls-codex-nav__item.is-active {
-  background: var(--smoke);
-  color: #abffe9;
-  box-shadow: var(--well);
-  border-color: #39746d;
-  border-left: 3px solid #88f2cf;
 }
 .hb-inscription {
   display: flex;
@@ -88,7 +82,7 @@
   box-shadow: var(--well);
 }
 .hb-inscription b {
-  font: 600 10px/1.45 var(--font-mono);
+  font: 600 11px/1.45 var(--font-mono);
   color: #ffd18b;
   letter-spacing: 0.08em;
 }
@@ -145,7 +139,7 @@
     display: flex;
     flex-direction: row;
     overflow-x: auto;
-    max-height: 65px;
+    max-height: 69px;
     flex-wrap: nowrap;
   }
   .ls-codex-nav #watch-instructions,
@@ -162,7 +156,6 @@
     padding: 16px;
   }
   .hb-guide {
-    font-size: 10px;
     padding: 5px;
   }
 }

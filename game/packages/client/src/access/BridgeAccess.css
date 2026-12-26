@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
 /* @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /*
  * Bridge access panel. Every selector is prefixed with iris-.
@@ -7,16 +8,16 @@
 
 .iris-access {
   --iris-scale: var(--iris-host-scale, 1);
-  --iris-ground: #0b1524;
-  --iris-panel: #101d30;
-  --iris-well: #070e19;
-  --iris-line: #5f7f97;
+  --iris-ground: var(--bezel);
+  --iris-panel: rgb(4 12 16 / 46%);
+  --iris-well: var(--smoke);
+  --iris-line: #55707a;
   --iris-etch: rgb(160 200 220 / 5%);
   --iris-cream: #f3e8cf;
   --iris-muted: #bcc3c4;
-  --iris-teal: #70e2d0;
+  --iris-teal: var(--light-blue);
   --iris-ink: #06111a;
-  --iris-amber: #ffc772;
+  --iris-amber: var(--light-warm);
   --iris-focus-color: #fff6dc;
   --iris-focus-width: 2px;
   --iris-focus-offset: 2px;
@@ -36,7 +37,7 @@
   border-radius: 10px;
   background:
     repeating-linear-gradient(90deg, var(--iris-etch) 0 1px, transparent 1px 4px),
-    linear-gradient(160deg, #1a2c45 0%, var(--iris-ground) 45%, #0d1a2c 100%);
+    var(--iris-ground);
   box-shadow:
     inset 0 1px 0 rgb(220 240 255 / 18%),
     inset 0 -1px 0 rgb(0 0 0 / 60%);
@@ -134,12 +135,13 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
-  min-block-size: 2.15em;
+  min-block-size: max(2.15em, 40px);
   margin: 0;
   padding: 0.3em 0.8em;
   border: 1px solid var(--iris-line);
   border-radius: 5px;
-  background: linear-gradient(#263c57, #14243a);
+  background: var(--cap);
+  box-shadow: var(--raised);
   color: var(--iris-cream);
   font: inherit;
   cursor: pointer;
@@ -328,7 +330,7 @@
   display: block;
   border: 1px solid var(--iris-line);
   border-radius: 5px;
-  background: linear-gradient(135deg, #52677b, #22344a 55%, #3b5166);
+  background: linear-gradient(135deg, #5c6c72, #263338 55%, #44545a);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
 }
 
@@ -339,9 +341,9 @@
   inset-inline-start: 50%;
   inline-size: 1.3em;
   block-size: 1.3em;
-  border: 1px solid #0a121d;
+  border: 1px solid #0b1214;
   border-radius: 50%;
-  background: radial-gradient(circle, #05090f 0 34%, #8fa3b3 38% 52%, #3c4f61 58%);
+  background: radial-gradient(circle, #05090a 0 34%, #9aa8aa 38% 52%, #435054 58%);
   content: '';
   transform: translate(-50%, -50%);
 }
@@ -353,7 +355,7 @@
   inset-inline-start: 50%;
   inline-size: 0.62em;
   block-size: 1.25em;
-  border: 1px solid #0a121d;
+  border: 1px solid #0b1214;
   border-radius: 0.31em 0.31em 0.16em 0.16em;
   background: linear-gradient(90deg, #7b8c99, #f5f8fa 40%, #6b7c8a);
   transform: translateX(-50%) scaleY(-1);
@@ -437,9 +439,15 @@
 }
 
 .iris-option-input:checked + .iris-option-face {
+  background: var(--latched);
+  box-shadow: var(--lit-switch), var(--well);
+  color: var(--iris-amber);
+  font-weight: 650;
+}
+
+.iris-access[data-iris-contrast='high'] .iris-option-input:checked + .iris-option-face {
   background: var(--iris-teal);
   color: var(--iris-ink);
-  font-weight: 650;
 }
 
 .iris-option-input:checked + .iris-option-face::before {
