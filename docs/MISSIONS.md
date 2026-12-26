@@ -29,7 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; à assembler |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | en cours, lancée 26/12 10:15 |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/media-gen-u/MISSION.md` | `media-gen` (O6.71 : images et voix par l’API ; Sonnet, car l’outil tient une clé et une dépense, usage fermé à Gemini, et DeepSeek refusait ce matin) | en cours, lancée le 26/12 par la session de l’outillage |
 | OpenCode, Qwen 3.8 | banc de O6.53 | `bench-q38low` (O6.68, réflexion réduite) | en cours, lancée 26/12 10:55 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -118,6 +117,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `register-fixes-3` (O6.72) | Sonnet | forfait | 1 h environ | forfait | acceptée |
 | 26/12 | relevé `gm-port-services` (O3.10) | DeepSeek, puis Gemini 3.5 Flash Lite | OpenCode | non relevée | gratuit | refusée ; DeepSeek à sa limite, Gemini sans aucune ligne de code et avec des faits inexacts sur le carburant. Relevé trop large pour lui ; il revient à la mission O3.10 |
 | 26/12 | `hk-gemini-day` (O6.70) | Haiku 5.5 | OpenCode, API | moins de 10 min | crédit API | acceptée |
+| 26/12 | `media-gen` (O6.71) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
 
 ## Preuves du coordinateur
 

@@ -263,7 +263,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   sessions principales peuvent committer sur la branche : chacune prévient les
   autres, n'indexe que ses propres fichiers, nommés un par un, et laisse les
   modifications des autres. Les
-  images, les sons et la musique sont confiés à Codex.
+  bruitages et la musique sont confiés à Codex, les images et les voix aussi,
+  ou à `scripts/media-gen.mjs` tant que son forfait est fermé.
 
 ## Commandes et worker planifié
 

@@ -10508,3 +10508,14 @@ O6.73, passe. Navigateur, neuf fichiers : 28 sur 29. L’échec est
 quand trois mondes se serrent. Rejoué cinq fois, il passe cinq fois, car la
 carte est tirée au hasard. Le défaut est réel, il est au registre. La campagne
 complète du navigateur reste à passer.
+
+### 2026-12-26 · O6.71 : images et voix par l’API d’OpenAI
+
+Un appel direct remplace l’agent Codex prévu d’abord : sa réflexion aurait été
+payée sur les mêmes 20 $. Essais de l’outil : 26 sur 26 à leur place définitive.
+Trois vrais appels ensemble, 0,0965 $ en tout : un ciel 1536x1024 (0,0343 $), un
+portrait avec une planche de référence (0,0560 $) et une voix de 4,8 secondes
+(0,0062 $). Les deux images ont été regardées : nettes, réalistes, fidèles à la
+demande, sans texte. La voix a un signal normal (crête −5,4 dB) mais personne ne
+l’a écoutée. Une planche de référence coûte environ 0,012 $, bien moins que les
+0,10 $ réservés.
