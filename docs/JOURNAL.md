@@ -10441,3 +10441,7 @@ natal voit maintenant à 260 pc, donc l'endroit « non vu » de l'essai est plac
 plus loin.
 
 **Intégration d'O6.49 et d'O5.21, ensemble.** 2 479 essais partagés, 3 480 du serveur, 9 925 du client, types et build verts. Intégration complète : 1 367 sur 1 367 à l'échelle 1 ; 1 366 sur 1 367 à l'échelle 3600. L'échec est l'essai des verrous d'une nova, déjà publié avec O6.71 : cause et mesure au registre. Navigateur, fichiers touchés et voisins : 13 essais verts, cinq échecs, les mêmes cinq que sur la version publiée, inscrits au registre. Les parties jouées n'ont pas été rejouées après l'assemblage. La campagne complète du navigateur reste à faire : les deux unités restent en cours.
+
+### 2026-12-26 · Ordre des verrous : une entrée du registre devient O6.74
+
+L'entrée nommait trois chemins. Le relevé complet du serveur en trouve dix-neuf qui prennent une coque avant son monde ou son étoile, et neuf autres hors de l'ordre des identifiants. Vérifié dans la source pour les trois cas les plus dangereux. Aucun blocage reproduit : l'unité commence par là. La correction dépasse une reprise de registre, l'entrée est donc convertie en unité.

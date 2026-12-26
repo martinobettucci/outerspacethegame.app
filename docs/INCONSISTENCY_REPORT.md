@@ -126,16 +126,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `e2e/tests/exchange.spec.ts`, premier essai, 26 décembre : trois places, « Ilrim », « Nula », « Orxax ». Vert au rejeu.
 - Issue retenue : l’essai compte les mondes du capitaine et attend autant de places. La même attente est dans `sovereign-course`, `berths-supplies` et `colonization`, et dans les preuves jouées `exchange` et `homecoming` : même correction.
 
-### D’autres chemins peuvent encore prendre deux verrous dans l’ordre inverse
-
-- Status: open
-- Constat : relevé en corrigeant O6.71, hors de son périmètre. Trois chemins ne garantissent pas l’ordre des identifiants.
-  1. Une coque en vol dans des débris (`chargeLeg`) atteint `destroyShip` depuis des appelants qui la tiennent déjà.
-  2. La formation d’un convoi verrouille les invitées après le porteur.
-  3. `lockStationedShip` prend le monde puis le vaisseau, le changement d’équipement fait l’inverse. La nova prend l’étoile avant les coques, à l’inverse des ordres de récolte.
-- Mesure : lecture du code, 26 décembre. Aucun blocage reproduit.
-- Issue retenue : un seul ordre partout, monde ou étoile puis coques par identifiant, avec `services/hullLocks.ts`.
-
 ### Quatre fichiers d’intégration écrivent l’adresse de la base en dur
 
 - Status: open

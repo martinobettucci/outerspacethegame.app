@@ -23,7 +23,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | livré le 26/12, montré au responsable ; branchement et autres intérieurs attendent son accord |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-3-u/MISSION.md` | `register-fixes-3` (O6.72 : seconde série de corrections du registre ; Sonnet, car le travail écrit du code sur plusieurs paquets et se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; assemblé, contrôles complets en cours |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/mass-loss-u/MISSION.md` | `mass-loss` (O6.73 : une perte groupée règle chaque case une fois, et cinq essais du navigateur ; Sonnet, même raison) | livré le 26/12, relu, accepté ; assemblé, contrôles complets avec `register-fixes-3` |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/ds-lock-order-u/MISSION.md` | `ds-lock-order` (relevé de l’ordre des verrous dans tout le serveur, entrée « deux verrous dans l’ordre inverse » du registre ; Sonnet, car DeepSeek a abandonné à sa limite gratuite à 09:38 et le relevé lit trop de fichiers pour Gemini) | en cours, lancée 26/12 10:03 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | en cours, lancée 26/12 10:15 |
@@ -113,6 +112,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `anywhere-world` (O5.21) | Opus | forfait | non relevée | forfait | acceptée, reportée ensuite sur les trois peuples |
 | 26/12 | `anywhere-port` (O5.21) | Sonnet | forfait | 1 h 20 environ | forfait | acceptée |
 | 26/12 | relevé `gm-crusader-screen` (O1.70) | Gemini 3.5 Flash Lite | OpenCode | 3 min environ | gratuit | acceptée ; rapport écrit dans un sous-dossier imbriqué, donner le nom du fichier seul |
+| 26/12 | relevé `ds-lock-order` (O6.74) | DeepSeek, puis Sonnet | gratuit, puis forfait | 5 min environ pour Sonnet | forfait | acceptée ; DeepSeek n’a rien rendu, limite gratuite atteinte à chaque essai |
 
 ## Preuves du coordinateur
 
