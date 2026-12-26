@@ -6,6 +6,9 @@ Ce registre permet de reprendre après un plantage. Il est écrit, committé et
 poussé **avant** chaque lancement ou reprise. Une mission terminée et intégrée
 est retirée du fichier ; son résultat vit dans le backlog et le journal.
 
+Une livraison finie est relue, essayée et publiée avant que sa place serve à une
+nouvelle mission (demande du responsable, 26 décembre 2026).
+
 Après un plantage ou un arrêt de la machine : relire d'abord toute la
 conversation du coordinateur (`CLAUDE_PROJECT.md`). Ensuite lire ce fichier, comparer avec les processus vivants,
 puis reprendre chaque ligne par son script et son identifiant. Une mission
