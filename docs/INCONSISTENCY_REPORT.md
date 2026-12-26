@@ -141,3 +141,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` ont des valeurs par défaut écrites dans le code. PROD_MIGRATIONS exige des valeurs propres, mais un serveur déployé démarre sans elles. Il signerait alors ses sessions avec un secret connu, et ses capsules seraient tirées d’une graine connue.
 - Mesure : `game/packages/server/src/config.ts:34-51`. Lecture du code, 26 décembre. Aucune production n’existe encore.
 - Issue retenue : en staging et en production, le serveur refuse de démarrer si l’une des trois manque ou garde sa valeur de développement, comme il refuse déjà une autre vitesse. À faire avant tout déploiement.
+
+### Un quai ouvert peut se refermer quand l’équipe du port s’en va
+
+- Status: open
+- Constat : DESIGN_GUIDE §3.4.1 dit qu’une coque déjà à quai au départ de l’équipe n’attend pas de nouveau. Le code compte l’attente depuis l’arrivée à quai avec le taux du moment. Une petite coque arrivée depuis une heure, quai ouvert, attend donc encore 5,4 h si l’équipe part. Au-delà de l’attente entière (6,4 h, 19 h ou 38 h), rien ne se referme.
+- Mesure : `game/packages/server/src/services/serviceRates.ts`, `quayOpensAt`. Trouvé en relisant O5.23, 26 décembre.
+- Issue retenue : une coque dont le quai a déjà ouvert le garde ouvert. L’essai part d’un port au complet, puis retire l’équipe.
