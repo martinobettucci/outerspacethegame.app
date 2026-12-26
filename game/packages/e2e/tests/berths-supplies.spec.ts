@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { expect, test, type Page } from '@playwright/test';
@@ -146,7 +147,10 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   answer();
   await page.unrouteAll({ behavior: 'wait' });
   await expect(bill.getByRole('row', { name: /Oxygen/ })).toContainText('missing', { timeout: 30_000 });
-  await expect(bill.getByRole('row', { name: /Oxygen/ })).toContainText(COLONY_SEED_STOCK.oxygen + ' T');
+  // "Taken" is what would leave, the rest of the load is named as missing.
+  const oxygen = bill.getByRole('row', { name: /Oxygen/ });
+  await expect(oxygen.getByRole('cell').first()).toHaveText('2 T');
+  await expect(oxygen).toContainText(COLONY_SEED_STOCK.oxygen! - 2 + ' T missing');
   await expect(review.getByRole('status')).toContainText('Founding supplies missing');
   await expect(review.getByRole('button', { name: 'Launch', exact: true })).toBeDisabled();
   await bill.scrollIntoViewIfNeeded();
@@ -190,9 +194,10 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await expect(card.getByTestId('supplies-aboard')).toBeVisible();
   await card.getByTestId('supplies-aboard').scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('05-aboard.png') });
+  const held = (await get<{ planets: unknown[] }>('/me')).planets.length;
   await card.getByRole('button', { name: 'Colonize', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm establishment' }).click();
-  await expect.poll(async () => (await get<{ planets: unknown[] }>('/me')).planets.length, { timeout: 120_000 }).toBe(2);
+  await expect.poll(async () => (await get<{ planets: unknown[] }>('/me')).planets.length, { timeout: 120_000 }).toBe(held + 1);
   const colony = await world(wild.id);
   for (const key of goods) expect(colony.stock[key]!.amount).toBeGreaterThan(COLONY_SEED_STOCK[key]! - 6);
   await main(page).getByRole('button', { name: wild.name }).click();

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
@@ -13,6 +14,7 @@ import {
   type NewCharter,
 } from '@atg/shared';
 import { createTestPool } from './helpers.js';
+import { LOCAL_STACK_MARK } from './reservation.js';
 import { buildServer } from '../../src/api/server.js';
 import { loadConfig } from '../../src/config.js';
 import { localRegistry } from '../../src/api/registry.js';
@@ -25,7 +27,7 @@ let a: Owner, b: Owner;
 const settings = {
   ...loadConfig(),
   ATG_LOCAL_REGISTRY: true,
-  DATABASE_URL: 'postgres://atg:atg@localhost:55432/atg_test',
+  DATABASE_URL: LOCAL_STACK_MARK,
 };
 const root = '/registry/charters';
 async function register(tag: string) {

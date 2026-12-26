@@ -1171,7 +1171,14 @@ running, so a busy port is an error and not a target.
 
 ### 14.27. Development integration fixtures
 
-IR-009, O6.24. Test files run serially against a local PostgreSQL test
+IR-009, O6.24. The integration files refuse to run without `DATABASE_URL`
+(`test/setup/databaseAddress.ts`, O6.72): the default address of the
+development stack serves the API, the worker and the scripts, never a
+test. The local registry only opens for port 55432 (`api/registry.ts`), so
+the suites that open it set `LOCAL_STACK_MARK` in the settings of their
+server: a mark that nothing connects to, their server using the test pool.
+
+Test files run serially against a local PostgreSQL test
 database. The test helper must resolve an unambiguous loopback address,
 select the literal database `atg_test` and verify the actual database
 name before running migrations or removing any previous fixture.
@@ -1775,7 +1782,7 @@ Proof: `node --test tests/dashboard/test-dashboard.mjs`.
 
 A stored hull is retrieved into a real berth. `ship_retrieved` waits in the same way when the port closed during the preparation, and the fleet view returns `waitingForBerth`. The owner’s medium hulls beyond the medium and large berths of a port stand on deployment berths and take no place from a smaller hull. `mediumBerths` in `@atg/shared` gives this limit to `canAcceptLanding` and to the course forecast.
 
-`services/foundingSupplies.ts` loads and returns the supplies. A departure is a founding expedition when the hull is a civil M or L with a colonizer and at least `COLONY_MIN_SETTLERS` settlers, leaves a world of its owner and goes to a world that its owner does not hold. `dispatchFlight` debits, in the transaction of the order, what `foundingSupplies` draws for the peoples of each expedition; `COLONY_SEED_STOCK` sizes the load of a group of humans (§14.98). Meals of any grade count, the simplest first. A missing ton refuses the whole order. A fleet order adds the needs of all its expeditions against one stock and debits it once, before the hulls leave (`commitFlights`). Its review carries, for each hull, the lines of its own part (`takenLines`) as `foundingSupplies`. The signature binds only their presence, so a drifting stock refuses nothing more. A course change in flight loads nothing. `ships.founding_supplies` holds the exact draw. The last settler ashore on an owned world puts it back in stock. Any other loss of the settlers clears it. `colonizeShip` and the end of the settlement refuse a hull without supplies, and `settlement.ts` turns them into the first stock.
+`services/foundingSupplies.ts` loads and returns the supplies. A departure is a founding expedition when the hull is a civil M or L with a colonizer and at least `COLONY_MIN_SETTLERS` settlers, leaves a world of its owner and goes to a world that its owner does not hold. `dispatchFlight` debits, in the transaction of the order, what `foundingSupplies` draws for the peoples of each expedition; `COLONY_SEED_STOCK` sizes the load of a group of humans (§14.98). Meals of any grade count, the simplest first. A missing ton refuses the whole order. A fleet order adds the needs of all its expeditions against one stock and debits it once, before the hulls leave (`commitFlights`). The escorts that follow a Crusader of the fleet count among these hulls (`formation`, the call of the departure itself), except those kept behind: the check names their load on their company entry and the same debit pays it. Its review carries, for each hull, the lines of its own part (`takenLines`) as `foundingSupplies`. The signature binds only their presence, so a drifting stock refuses nothing more. A course change in flight loads nothing. `ships.founding_supplies` holds the exact draw. The last settler ashore on an owned world puts it back in stock. Any other loss of the settlers clears it. `colonizeShip` and the end of the settlement refuse a hull without supplies, and `settlement.ts` turns them into the first stock.
 
 The same review warns when a launch leaves too little at home (O6.49). `homeAfterLaunch` in `founding.ts` takes the passenger groups of the departure, as `foundingSupplies` does, subtracts their load and the fuel of the course from the stock, then divides by the measured rates, which hold what those who stay consume. It reads each line the travellers take: food of any grade, cultured meals, silicon, fuel cells, water and oxygen. `stockRunway` holds that division and `survivalForecasts` uses it too, so the review and the world screen cannot disagree. Under `HOME_RESERVE_WARNING_DAYS` a good is named with its days. `lowAtHome` in `foundingSupplies.ts` feeds the fleet review (`DeparturePlan.home`), and the course review of one ship reads the open world detail. Nothing is refused: the dispatch does not know this reading.
 
@@ -2098,11 +2105,13 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Food balance.** The cultured harvest serves the Vess first, up to their need. Every other food harvest counts for the humans, and a ration taken from a reserve counts against nobody. `culturedMeals` gives the cultured meals really eaten, `served − emergency share × need`, never below zero; births aboard a mobile world use it too. `computeRates` reports `culturedByOthers`, the cultured meals that humans or hover crews took.
 
+**Dates of the table.** The cultured meals, the food alarm and the spare parts of the Forged take their dates from one walk, `reserveDates` (O6.72). It advances the three foods and silicon phase by phase: a phase ends when one of them empties, silicon first stopping at its floor, and `computeRates` gives the rates of the next one, so the humans who turn to the cultured meals and the Vess who turn to silicon are counted. Every other stock keeps today's figures, as for the other dates. A sealed world is not walked.
+
 **Reserve of the Vess.** Its forecast reads both diets. The death date follows the end of the last one, also when the cultured meals are already gone; the reserve is then dated empty now.
 
 **Expeditions.** What a departure takes from the world is shared between its hulls by `shareFoundingSupplies`: cultured meals to the Vess first, then each resource in proportion to the need of each hull. The parts add up to what was taken.
 
-**Workshop.** `workshopDay` counts its work to the inhabitant (0.001 of a unit of population). Each job of a day is the smallest of what waits, the work of the day, the free places and what each material covers, after the previous job is paid; silicon kept for Vess meals is set aside first. The bill is that exact quantity and never takes more than the stock. What is under one inhabitant is not a job: the rounding of the census settles it, so nothing waits for ever and no material is named for it. `chassisCapacity` is the work of the active workshops at their real crew, floored to the inhabitant. A crew does its best at 70 % of the posts and does less, never nothing, on either side. `workshopCrew` says whether there is no workshop, no crew, or a crew under or over the best one, and gives the best crew in whole units (`GET /planets/:id`, `peoples.workshop.crew`). Either whole neighbour of 70 % counts as best. The standing order is stored to the inhabitant (`numeric(9,3)`); the player still types whole units.
+**Workshop.** `workshopDay` counts its work to the inhabitant (0.001 of a unit of population). Each job of a day is the smallest of what waits, the work of the day, the free places and what each material covers, after the previous job is paid; silicon kept for Vess meals is set aside first. The bill is that exact quantity and never takes more than the stock. What is under one inhabitant is not a job: the rounding of the census settles it, so nothing waits for ever and no material is named for it. `chassisCapacity` is the work of the active workshops at their real crew, floored to the inhabitant. A crew does its best at 70 % of the posts and does less, never nothing, on either side. `workshopCrew` says whether there is no workshop, no crew, or a crew under or over the best one, and gives the best crew in whole units (`GET /planets/:id`, `peoples.workshop.crew`). Either whole neighbour of 70 % counts as best. The standing order is stored to the inhabitant (`numeric(9,3)`); the player still types whole units. The daily tick wears the chassis before the workshop opens, so the view applies one day of wear (`wearChassis`) before it asks `workshopDay`, and sends the work of the overhauls (`peoples.workshop.overhauls`); the panel gives it as a share of `capacity`.
 
 **Edges.** A world is recomputed when a reserve ends, and also when a changed team reaches its first and its fourth day. Both use `stock_edge`, so a late worker finds the same result as a punctual one.
 
@@ -2116,7 +2125,9 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 `GET /planets/:id` adds `peoples`, for the owner only: counts, service of the Forged, needs, next shortage, workshop, and the estimate of the six possible silicon orders. The estimate supposes that only the arrivals are left, so a world where no silicon arrives promises 0 % to every order. The reading of another world shows none of it.
 
-Known limits: a military district and a foundry read plain staffing and ignore the mix of the team and the Forged on standby. A mobile world has no workshop, so its worn Forged wait until they land.
+**District and foundry.** `districtTeam` reads the team of the world as the industries do: hands in service, mix of the peoples, spare parts of the Forged. `districtClock` applies them when an order is given, and slows the part of the work that falls within the settling days of a team just changed. An order in the queue keeps the duration it was given.
+
+Known limits: a mobile world has no workshop, so its worn Forged wait until they land.
 
 ## 14.100 — Industry aboard a Crusader (O2.46)
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import type { FastifyInstance } from 'fastify';
@@ -5,6 +6,7 @@ import type pg from 'pg';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { createTestPool } from './helpers.js';
+import { LOCAL_STACK_MARK } from './reservation.js';
 import { buildServer } from '../../src/api/server.js';
 import { loadConfig } from '../../src/config.js';
 import {
@@ -29,7 +31,7 @@ let a: Owner, b: Owner;
 const settings = {
   ...loadConfig(),
   ATG_LOCAL_REGISTRY: true,
-  DATABASE_URL: 'postgres://atg:atg@localhost:55432/atg_test',
+  DATABASE_URL: LOCAL_STACK_MARK,
 };
 const root = '/registry/custody';
 async function register(tag: string) {

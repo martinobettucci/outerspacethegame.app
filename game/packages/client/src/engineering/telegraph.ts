@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // drawTelegraph.ts
@@ -116,7 +117,7 @@ function label(
   ctx.fillText(text, x, y, maxWidth);
 }
 
-function drawDial(ctx: Ctx, fuel: FuelReading | null, phase: number): void {
+function drawDial(ctx: Ctx, fuel: FuelReading | null, phase: number, lang: Language): void {
   const { x, y, r } = DIAL;
   const angle = (ratio: number): number => Math.PI * (1 + ratio);
   const spoke = (ratio: number, from: number, to: number, width: number): void => {
@@ -165,7 +166,7 @@ function drawDial(ctx: Ctx, fuel: FuelReading | null, phase: number): void {
   ctx.beginPath();
   ctx.arc(x, y, 4, 0, 2 * Math.PI);
   ctx.fill();
-  label(ctx, 'PROPELLANT % OF NEED', x, 70, 6, PALE, 'center', 100);
+  label(ctx, engravings[lang].drive.dial, x, 70, 6, PALE, 'center', 100);
 }
 
 function drawHours(ctx: Ctx, seconds: number, scale: number, lang: Language): void {
@@ -226,7 +227,7 @@ export function drawTelegraph(
   ctx.scale(scale, scale);
   ctx.textBaseline = 'middle';
   box(ctx, [2, 2, 356, 72], '#232825');
-  drawDial(ctx, fuel, phase);
+  drawDial(ctx, fuel, phase, lang);
   label(ctx, plates.title, 126, 14, 11, PALE);
   ctx.globalAlpha = short ? 0.8 + 0.2 * Math.cos(phase * 2 * Math.PI) : 1;
   box(ctx, [214, 7, 136, 14], short ? '#b3160f' : fuel ? '#0f3d2c' : '#6b4500');

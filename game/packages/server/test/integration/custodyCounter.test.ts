@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -17,6 +18,7 @@ import { collectExchangeClaim } from '../../src/services/exchangeBase.js';
 import { listPlanetGear, loadItemCargo, disassembleGear } from '../../src/services/gear.js';
 import { useBuildingPlan } from '../../src/services/planets.js';
 import { CombatSite } from './combatFixtures.js';
+import { LOCAL_STACK_MARK } from './reservation.js';
 import { extinguishPlanet } from '../../src/sim/extinction.js';
 import { enqueue } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -27,7 +29,7 @@ let a: Owner, b: Owner;
 const settings = {
   ...loadConfig(),
   ATG_LOCAL_REGISTRY: true,
-  DATABASE_URL: 'postgres://atg:atg@localhost:55432/atg_test',
+  DATABASE_URL: LOCAL_STACK_MARK,
 };
 const root = '/registry/custody';
 async function register(tag: string) {

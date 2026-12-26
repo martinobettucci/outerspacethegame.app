@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 
+import type { SupplyLine } from './founding.js';
 import type { IssuedName } from './ships.js';
 
 /** The range of the escort order. A hull this close to a Crusader is with it. */
@@ -20,6 +21,9 @@ export interface CompanyHull {
   follows: boolean;
   settlers: number;
   fuel: { units: number; capacity: number; grade: string };
+  /** What it takes from the departure world to found its colony, fleet check only.
+   * @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
+  foundingSupplies?: Pick<SupplyLine, 'key' | 'tons'>[];
   /** Why it stays, or why the departure would be refused with it. */
   reason?: { en: string; fr: string };
 }

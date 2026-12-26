@@ -24,7 +24,7 @@ function peoples(change: Partial<PlanetDetail['peoples']> = {}): PlanetDetail['p
     counts: mixed, boardable: emptyResidents(), forged: { awake: 30, standby: 10, maintained: 0.5 }, vessEmergency: 0.25,
     needs: { food: 0.2, cultured: 0.05, water: 0.3, oxygen: 0.2, cells: 0.04, coolant: 0.01, parts: 0.016 },
     next: { supply: 'cells', at: '2026-12-25T21:07:00.000Z', now: false },
-    workshop: { capacity: 4, order: 12, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 } },
+    workshop: { capacity: 4, order: 12, overhauls: 0, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 } },
     silicon: { order: ['parts', 'meals', 'fleet'], stockT: 1, floorT: 0.02, short: true, estimates },
     ...change,
   } as PlanetDetail['peoples'];
@@ -62,7 +62,7 @@ describe('the peoples of a world', () => {
   });
 
   const desk = (lang: Lang, workshop: Partial<PlanetDetail['peoples']['workshop']> = {}) => panel(lang, { workshop: {
-    capacity: 4, order: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 }, ...workshop } })
+    capacity: 4, order: 0, overhauls: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 }, ...workshop } })
     .split('data-testid="forged-workshop"')[1]!.split('</article>')[0]!;
   const orderKey = (html: string) => html.match(/<button[^>]*>(Order|Commander)<\/button>/)![0];
 
@@ -70,6 +70,14 @@ describe('the peoples of a world', () => {
     expect(panel('en')).toContain('Waiting for stock · Light steel.');
     expect(desk('en', { order: 2, hold: 'room' })).toContain('This world is full.');
     expect(desk('en')).not.toMatch(/Cancel the rest|Waiting for stock|people-hold/);
+  });
+
+  it('says what share of the day the overhauls take, when they take any', () => {
+    expect(desk('en', { capacity: 4, overhauls: 4 })).toContain('Overhauls take 100% of the day’s work.');
+    expect(desk('en', { capacity: 4, overhauls: 1 })).toContain('Overhauls take 25% of the day’s work.');
+    expect(desk('fr', { capacity: 4, overhauls: 1 })).toContain('Les révisions prennent 25 % du travail du jour.');
+    expect(desk('en', { capacity: 4, overhauls: 0.01 })).not.toContain('Overhauls take');
+    expect(desk('en', { capacity: 0, overhauls: 0 })).not.toContain('Overhauls take');
   });
 
   it('tells apart no workshop, no crew, a crew too small and one too large, in both languages', () => {

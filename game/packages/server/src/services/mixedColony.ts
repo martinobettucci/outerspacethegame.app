@@ -5,14 +5,14 @@
  * uses the rates of the simulation, so the screen computes nothing by itself.
  */
 import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, culturedMeals, emptyResidents, isSiliconOrder, residentTotals, SILICON_ORDERS, siliconFloor,
-  workshopCrew, workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
+  wearChassis, workshopCrew, workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { computeRates } from '../sim/production.js';
-import type { SurvivalFamily, SurvivalForecast } from '../sim/population.js';
+import { reserveDates, type SurvivalFamily, type SurvivalForecast } from '../sim/population.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { CommandError, loadOwnedPlanet } from './planets.js';
 
@@ -37,7 +37,8 @@ export interface ColonyPeoples {
   /** Tonnes per day. */
   needs: ResidentNeeds;
   next: { supply: ColonySupply; at: string; now: boolean } | null;
-  workshop: { capacity: number; order: number; hold: ChassisHold | null; crew: WorkshopCrew };
+  /** `overhauls` is the work of the day that the worn chassis take, in the unit of `capacity`. */
+  workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
   /** Null when nobody here depends on silicon. */
   silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean; estimates: SiliconEstimate[] } | null;
 }
@@ -69,14 +70,16 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     const at = survival[family]?.dryAt;
     if (at && needs[family] > 1e-12) shortages.push({ supply: family, atMs: Date.parse(at) });
   }
-  const runsOut = (supply: 'cells' | 'parts', left: number, rate: number, served: number) => {
+  const runsOut = (supply: 'cells', left: number, rate: number, served: number) => {
     if (!(needs[supply] > 1e-12)) return;
     if (served < 1 - 1e-6) shortages.push({ supply, atMs: nowMs });
     else if (rate < -1e-9) shortages.push({ supply, atMs: nowMs + gameDaysToRealMs(Math.max(0, left) / -rate, config.TIME_SCALE) });
   };
   if (snap.sealedMs == null) {
     runsOut('cells', snap.stocks.fuel_cells ?? 0, rates.stockRates.fuel_cells ?? 0, rates.forgedAwake);
-    runsOut('parts', stock - floor, rates.stockRates.silicon ?? 0, rates.maintained);
+    // The Vess take silicon once their meals are gone: the parts end sooner.
+    const parts = needs.parts > 1e-12 ? reserveDates(snap).parts : null;
+    if (parts !== null) shortages.push({ supply: 'parts', atMs: nowMs + gameDaysToRealMs(parts, config.TIME_SCALE) });
   }
   shortages.sort((a, b) => a.atMs - b.atMs);
   const first = shortages[0];
@@ -84,7 +87,9 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   const workshops = snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active');
   const capacity = chassisCapacity(workshops.map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })),
     snap.population);
-  const shop = workshopDay({ worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks, capacity,
+  // The day wears the chassis before the workshop opens (the daily tick).
+  const worn = wearChassis(residents, rates.forgedAwake, rates.maintained).forged.seniors;
+  const shop = workshopDay({ worn, order: snap.chassisOrder, stock: snap.stocks, capacity,
     room: popCap - snap.population, reserve: floor });
 
   const standby = Math.min(counts.forged.actives, Math.round(counts.forged.actives * (1 - rates.forgedAwake)));
@@ -96,7 +101,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     vessEmergency: rates.vessEmergency,
     needs,
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
-    workshop: { capacity, order: snap.chassisOrder, hold: shop.hold,
+    workshop: { capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
       crew: workshopCrew(workshops, snap.population, snap.hands) },
     silicon: mixed ? {
       order: snap.siliconOrder, stockT: stock, floorT: floor,

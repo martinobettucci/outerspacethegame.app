@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -39,6 +40,12 @@ describe('founding supplies in the course review', () => {
     expect(page).toContain('<strong>7,5 T manquants</strong>');
     expect(page).toContain(`<strong>${AIR} T manquants</strong>`);
     expect(page.match(/data-short/g)).toHaveLength(3);
+  });
+
+  it('writes what leaves in the taken column, and what is missing beside it', () => {
+    const page = review({ stock: { food_1: FOOD - 2.2, water: WATER, oxygen: AIR } });
+    const food = page.split('<tr').find((row) => row.includes('>Food</th>'))!;
+    expect(food).toContain('<td>9.8 T</td><td>9.8 T</td><td><strong>2.2 T missing</strong></td>');
   });
 
   it('asks for one load per expedition', () => {

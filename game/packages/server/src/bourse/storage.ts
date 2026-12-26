@@ -193,10 +193,8 @@ export async function inventories(c: Reader, ids: string[], player: string, now:
   return result;
 }
 
-export async function stockAt(c: Reader, world: Row, now: number, lock = false) {
-  const { rows: [sleep] } = await c.query('SELECT sealed_ms FROM sleeping_worlds WHERE body_id=$1', [world.id]);
-  const stock = await inventories(c, [world.id], world.owner_id, sleep ? Number(sleep.sealed_ms) : now, lock);
-  const { freeMt, held, sharePct } = stock.get(world.id)!;
+/** The residents that the vital reserve counts, in the units of the trade rules. */
+function reserveResidents(world: Row) {
   const unitsPerHead = 1_000_000;
   const children = Number(world.pop_children ?? 0), seniors = Number(world.pop_seniors ?? 0);
   const actives = Math.max(0, Number(world.population ?? 0) - children - seniors);
@@ -204,6 +202,25 @@ export async function stockAt(c: Reader, world: Row, now: number, lock = false) 
   const { forged, vess } = residentsOf({ children, actives, seniors }, world.peoples);
   const group = (p: Pyramid) => ({ children: scale(p.children), actives: scale(p.actives), seniors: scale(p.seniors) });
   const population = { ...group({ children, actives, seniors }), others: { forged: group(forged), vess: group(vess) } };
+  return { population, unitsPerHead };
+}
+
+/** @spec docs/BACKLOG.md#O6-72 | docs/MANUAL_PLAN.md §10.30
+ * The reserves that not every world keeps: oxygen where residents breathe the
+ * stock, silicon where Vess live. */
+export function keptReserves(world: Row) {
+  const { population, unitsPerHead } = reserveResidents(world);
+  return {
+    oxygen: rules.bourseVitalMinimumMt('oxygen', population, world.climate, unitsPerHead) > 0,
+    silicon: Object.values(population.others.vess).some((heads) => heads > 0),
+  };
+}
+
+export async function stockAt(c: Reader, world: Row, now: number, lock = false) {
+  const { rows: [sleep] } = await c.query('SELECT sealed_ms FROM sleeping_worlds WHERE body_id=$1', [world.id]);
+  const stock = await inventories(c, [world.id], world.owner_id, sleep ? Number(sleep.sealed_ms) : now, lock);
+  const { freeMt, held, sharePct } = stock.get(world.id)!;
+  const { population, unitsPerHead } = reserveResidents(world);
   function cover(key: ResourceId): rules.BourseWorldStock {
     return { freeMt, population, unitsPerHead, climate: world.climate, lockedMt: held[key] ?? 0,
       sharePct: sharePct[key] ?? rules.BOURSE_DEFAULT_SHARE_PCT };

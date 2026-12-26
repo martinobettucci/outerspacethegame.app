@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/DESIGN_SYSTEM_APP.md §14.101 */
 /** @verifies docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -39,6 +40,14 @@ describe('the orbit list of a departing Crusader', () => {
     expect(scout).toContain(probe.en);
     expect(scout).toContain('No fuel tank');
     expect(scout).not.toContain('<button');
+  });
+
+  it('names what an escort takes from the port, only when it leaves', () => {
+    const list = [hull('e', 'Follower', { place: 'escort', settlers: 250,
+      foundingSupplies: [{ key: 'food', tons: 12 }, { key: 'oxygen', tons: 8.5 }] })];
+    expect(render('en', [], list)).toContain('Founding supplies from port · Food 12\u00a0T · Oxygen 8.5\u00a0T');
+    expect(render('fr', [], list)).toContain('Provisions de fondation depuis le port · Nourriture 12\u00a0T · Oxygène 8,5\u00a0T');
+    expect(render('en', ['e'], list)).not.toContain('Founding supplies');
   });
 
   it('shows the kept hull as staying, in place, in both languages', () => {

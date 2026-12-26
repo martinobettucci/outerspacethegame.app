@@ -79,7 +79,7 @@ export function YardReadout({
         <div>
           <strong>{carrier ? 'Crusader' : term(lang, category) + ' ' + size.toUpperCase()}</strong>
           <span>
-            {MIN_CREW[size]} {legends.crewInline} {hull.containers} {legends.slots}
+            {MIN_CREW[size]} {MIN_CREW[size] === 1 ? legends.crewInlineOne : legends.crewInline} {hull.containers} {legends.slots}
           </span>
           <span>
             {routeValue(+(hull.speedPcPerDay * engineTravel(category, engine).speed).toFixed(2), lang)} {legends.pcDay} {SHIP_BUILD_HOURS[size]} {legends.hBase}

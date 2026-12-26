@@ -10481,3 +10481,19 @@ demande en plus que la console soit cachée.
 
 **Limites.** Des croiseurs détruits à des instants différents règlent encore une
 fois par instant. Les campagnes complètes restent à passer.
+
+## 2026-12-26 · O6.72, deuxième série de corrections du registre
+
+Treize entrées du registre sont corrigées et en sortent. Points tranchés :
+
+1. **Un seul parcours par phases pour les trois dates** (repas, vivres, pièces), plutôt que trois cas particuliers. Seules les trois nourritures et le silicium avancent : les autres stocks gardent les chiffres du jour, sinon la fin d’un intrant de ferme daterait très loin un monde nourri.
+2. **District et fonderie** : la même équipe que les industries, appliquée à la commande. La durée d’un travail en file ne change pas. Cas laissé tel quel : si tous les travailleurs d’un district sont des Forgés en veille, le refus demande encore de doter le district.
+3. **Image d’un plan vide** : l’image arrive ; la capture était prise avant. L’essai attend l’image, le jeu ne change pas.
+4. **Bourse** : le serveur dit, pour chaque dépôt, s’il garde l’oxygène et le silicium ; l’écran n’a plus sa propre liste.
+5. **Atelier** : l’aperçu applique l’usure du jour avant la révision, comme la journée. La part n’est pas écrite sous un demi pour cent.
+6. **Plusieurs mondes** : les essais comptent les mondes du capitaine ; celui du vaisseau personnel choisit une adresse à un seul monde, car son constat n’a de sens qu’ainsi.
+7. **Escorte de Crusader** : elle entre dans le débit unique de la flotte, avec l’appel du départ (`formation`).
+8. **Adresse 55432 des cinq fichiers d’intégration** (quatre au registre, `repeatExport` en plus). L’issue proposée, lire `DATABASE_URL`, est écartée : le registre local ne s’ouvre que sur le port 55432, et seize essais échouent sur une autre base. L’adresse n’est jamais ouverte, le serveur d’essai se sert du pool reçu. La porte reste telle quelle ; le repère est nommé une fois, `LOCAL_STACK_MARK`.
+9. **Sans `DATABASE_URL`**, chaque fichier d’intégration refuse de partir. La CI la nomme désormais dans son travail de base de données. L’adresse par défaut reste celle de la pile de développement.
+
+Preuves : essai rouge puis vert pour chaque entrée qui change le jeu ; l’image n’a qu’une attente d’essai. Le détail des campagnes est dans le rapport de livraison.

@@ -183,11 +183,15 @@ pnpm test:e2e           # Playwright E2E (starts API + client; DB must be up)
 pnpm build              # build all packages
 ```
 
-The integration suite uses a dedicated local `atg_test` database.
+The integration suite uses a dedicated local `atg_test` database. It needs
+`DATABASE_URL` and refuses to run without it, so that it never reaches a
+database that you did not name: after `pnpm runDev:db`, run
+`export DATABASE_URL=postgres://atg:atg@localhost:55432/atg`. The development
+stack keeps that address as its default.
 Run one integration command at a time. Each test file reserves it
 through the local PostgreSQL maintenance database before replacing its
 fixtures. A second integration writer receives a conflict instead of
-clearing the running file's worlds. Use the default development URL
+clearing the running file's worlds. Name the development database
 or a loopback `atg_dev_…` database without connection parameters.
 The helper never resets the database named by a development URL.
 

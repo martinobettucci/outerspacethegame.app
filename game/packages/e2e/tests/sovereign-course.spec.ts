@@ -1,9 +1,11 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @verifies docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
 import { expect, test } from '@playwright/test';
-import { registerSovereign } from './lib.js';
+import { pickEmailByWorlds, registerSovereign } from './lib.js';
 
 test('The authority refuses the personal craft the voyages that the bridge locks', async ({ page }) => {
-  await registerSovereign(page, 'course-' + Date.now() + '@test.local', 'Orin');
+  // With a second world the craft could go there: this proof needs a single one.
+  await registerSovereign(page, pickEmailByWorlds('course-' + Date.now(), 1), 'Orin');
   const { ships } = await (await page.request.get('/api/fleet')).json();
   const { bodies } = await (await page.request.get('/api/galaxy')).json();
   const craft = ships.find((s: { hullCategory: string }) => s.hullCategory === 'personal');

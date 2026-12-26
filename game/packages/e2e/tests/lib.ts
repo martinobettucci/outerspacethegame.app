@@ -18,6 +18,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, GEAR, PEOPLES, planetTechAvailability, SeededStream, TECH_NODES, term, type People } from '@atg/shared';
+import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
@@ -160,6 +161,20 @@ export function pickEmailByStarterSize(
     if (size === target) return email;
   }
   throw new Error(`aucun starter ${target} pour ${prefix}`);
+}
+
+/** First address born with this many worlds. The draw hashes the address with
+ * the development pepper (server/src/gen/rolls.ts, pocket luck): a few captains
+ * receive two or three worlds (GAME_BOOK §19).
+ * @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_GUIDE.md §2.2b */
+export function pickEmailByWorlds(prefix: string, worlds: 1 | 2): string {
+  const pepper = process.env.LUCK_PEPPER ?? 'dev-only-luck-pepper-change-me-0123456789';
+  for (let i = 0; i < 5000; i++) {
+    const email = `${prefix}-${i}@test.local`;
+    const u = new SeededStream(createHmac('sha256', pepper).update(email).digest('hex'), 'pocket-luck').float();
+    if ((u < 0.001 ? 3 : u < 0.011 ? 2 : 1) === worlds) return email;
+  }
+  throw new Error(`no address with ${worlds} worlds for ${prefix}`);
 }
 
 /** Inscription d'un Souverain neuf ; retourne l'id du monde starter. */

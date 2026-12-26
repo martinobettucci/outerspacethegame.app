@@ -67,78 +67,11 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur un écran de 1280 × 534, l'enseigne du port de la case 1 repose à 41 px au-dessus de l'image. Il faut faire glisser le sol pour la toucher. La vue remontée pour montrer tout le dôme (§14.99) y contribue, sans suffire à l'expliquer.
 - Mesure : `tests/whereabouts.spec.ts`, partie au doigt, avant le glissement.
 
-### Un nombre d’équipage reste sans singulier dans deux phrases
-
-- Status: open
-- Constat : le chantier naval écrit « 1 membres d’équipage » pour une petite coque. Le combat écrit « Complétez l’équipage de 1 personnes. » et « Supply 1 more crew members. ».
-- Mesure : `client/src/components/YardReadout.tsx` et `client/src/combat/copy.ts` (`resupply`), lecture du code, 26 décembre.
-- Issue retenue : le singulier dans les deux phrases, dans les deux langues.
-
 ### Au téléphone couché, un repère « 1 » est coupé de 1,7 px sur la surface d’un monde
 
 - Status: open
 - Constat : le bas du chiffre d’un repère sort de son cadre de 1,7 px. Il reste lisible.
 - Mesure : `tests/french-names.spec.ts`, vue téléphone, poste « planet » et les postes ouverts au-dessus.
-
-### L’image d’un plan de bâtiment est vide dans les ateliers d’un Crusader
-
-- Status: open
-- Constat : la facture d’un plan montre un cadre sombre sans image. Un article et un véhicule montrent la leur.
-- Mesure : `tests/crusaderBuild.spec.ts`, capture `crb-01-plan-bill`.
-- Cause probable, non prouvée par une exécution : la capture part avant l’image, dont le chargement est différé (`InventoryVisuals.tsx`). Les 27 images de plans existent, et un article a le même cadre vide sur `crb-10-plans-small-en`.
-- Issue retenue : l’essai attend l’image. Si elle reste vide après l’attente, c’est un défaut du jeu.
-
-### Le district militaire et la fonderie ignorent les peuples de leur équipe
-
-- Status: open
-- Constat : leur vitesse se calcule sur l’effectif seul. Elle ignore la composition de l’équipe, les Forgés en veille et le premier jour d’une équipe (O2.39).
-- Mesure : `server/src/services/combatIndustry.ts` et `gear.ts`, lecture du code. Cause : `districtClock` ne lit que l’effectif inscrit.
-- Issue retenue : lire `teamWork` et l’effectif en service comme `computeRates`. Un travail en file garde la durée fixée à la commande. DAT §14.98 cesse alors de déclarer cette limite.
-
-### L’atelier des Forgés ne dit pas que l’entretien prend tout le travail
-
-- Status: open
-- Constat : la révision passe avant la construction. Avec une équipe trop nombreuse et des Forgés usés, la commande n’avance presque pas et le panneau ne dit pas pourquoi.
-- Mesure : 51k Forgés dont 1k usés, 40k ouvriers, commande de 6k immobile pendant environ sept jours de jeu (mission `chassis-work`, 26 décembre).
-- Cause : `services/mixedColony.ts` calcule les révisions et ne les envoie pas. Son aperçu part des usés de la veille, alors que l’usure du jour passe avant l’atelier.
-- Issue retenue : le panneau dit la part du travail du jour prise par les révisions, usure du jour comprise. La règle ne change pas.
-
-### La Bourse n’annonce pas la réserve de silicium d’un monde de Vess
-
-- Status: open
-- Constat : la phrase de l’écran nomme l’eau, les vivres et l’oxygène. Le serveur garde aussi du silicium là où vivent des Vess.
-- Mesure : `shareVital`, `game/packages/client/src/bourse/copy.ts`. Cause : `bourse/Command.tsx` a sa propre liste des ressources vitales, et un dépôt ne dit pas si le monde abrite des Vess.
-- Même liste, second écart : elle annonce une réserve d’oxygène sur un monde tempéré, où le serveur n’en garde pas (`shared/src/bourse.ts`).
-- Issue retenue : la phrase nomme le silicium quand le monde abrite des Vess, et l’oxygène seulement là où il est gardé.
-
-### La date de fin des repas des Vess oublie que les humains en mangeront
-
-- Status: open
-- Constat : les humains passent aux repas de culture quand les vivres ordinaires manquent (DESIGN_GUIDE §4.2). L’alarme « Vivres » en tient compte, celle des repas de culture non. Elle annonce donc une fin trop tardive.
-- Mesure : `peoples-01-no-workshop.jpeg`, 26 décembre, échelle 7200. Repas de culture épuisés à 14:01, alors que tous les vivres, repas compris, le sont à 09:07. `vessForecast`, `server/src/sim/population.ts`. La date se corrige d’elle-même quand les vivres ordinaires finissent.
-- Même cause, relevée à la lecture et sans essai : l’alarme « Vivres » ignore que les Vess prendront des vivres ordinaires après leurs repas, et la date des pièces des Forgés (`services/mixedColony.ts`) ignore qu’ils prendront alors du silicium. Ces deux dates sont trop tardives.
-- Issue retenue : la prévision des Vess compte la part des humains à partir de la fin des vivres ordinaires. Les deux autres dates suivent la même règle.
-
-### Un essai de la Bourse échoue quand le capitaine reçoit plusieurs mondes de départ
-
-- Status: open
-- Constat : un compte sur cent reçoit deux mondes de départ, un sur mille trois (GAME_BOOK). `exchange.spec.ts` attend une seule place.
-- Mesure : `e2e/tests/exchange.spec.ts`, premier essai, 26 décembre : trois places, « Ilrim », « Nula », « Orxax ». Vert au rejeu.
-- Issue retenue : l’essai compte les mondes du capitaine et attend autant de places. La même attente est dans `sovereign-course`, `berths-supplies` et `colonization`, et dans les preuves jouées `exchange` et `homecoming` : même correction.
-
-### Quatre fichiers d’intégration écrivent l’adresse de la base en dur
-
-- Status: open
-- Constat : `custodyCounter`, `custodyMobile`, `worldCharters` et `refusalDetails` nomment le port 55432.
-- Mesure : recherche du port dans `server/test/integration`, 26 décembre.
-- Issue retenue : lire l’adresse de `DATABASE_URL`, comme les autres.
-
-### La carte des technologies nomme ses paliers de deux façons en français
-
-- Status: open
-- Constat : le sous-titre dit « N0 → N5 », les colonnes disent « T0 » à « T5 ».
-- Mesure : écran français, mission `fair-orders`, 26 décembre.
-- Issue retenue : « N » partout en français.
 
 ### La preuve jouée `printMine` ne peut plus ouvrir le port
 
@@ -147,28 +80,30 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `e2e/proof/printMine.ts`, relevé par la mission `repeat-export`, 26 décembre.
 - Issue retenue : ouvrir le port au clavier, comme `repeatExport.play.ts`, et lire le nom courant.
 
-### `vitest run` sans `DATABASE_URL` atteint la base locale partagée
+### Une carte de bâtiment garde « T1 » en français
 
 - Status: open
-- Constat : dans `packages/server`, l'adresse par défaut de la base vise le port local partagé. Lancer `vitest run` sans `DATABASE_URL` y exécute les essais d'intégration, au lieu de les refuser.
-- Mesure : `game/packages/server/src/config.ts`, valeur par défaut de `DATABASE_URL` ; une mission a ainsi atteint le port partagé le 26 décembre.
+- Constat : la carte des technologies dit « N1 », mais la main des bâtiments du monde écrit « T1 · bloqué ».
+- Mesure : `client/src/components/CardHand.tsx:304`, capture française du chantier naval, 26 décembre.
+- Issue retenue : la même lettre que la carte des technologies, dans les deux langues.
 
-### Les provisions d’une escorte de Crusader partent sans être nommées
-
-- Status: open
-- Constat : une escorte de compagnie d’un Crusader peut porter une expédition. Ses provisions sont prélevées après celles de la flotte, mais le contrôle du départ ne la compte pas parmi les coques.
-- Mesure : `server/src/services/fleetTravel.ts`, lecture du code (O6.49, 26 décembre). Aucun essai joué.
-- Issue retenue : le contrôle nomme aussi la charge de l’escorte, par le même appel que le prélèvement.
-
-### La colonne « Prélevé » d’un vaisseau seul affiche le besoin
+### La route d’un Crusader seul ne nomme pas les provisions de son escorte
 
 - Status: open
-- Constat : quand les repas de culture manquent, le tableau écrit « 3 T » prélevées pour 2,2 T en stock, avec « 0,8 T en moins » à côté. Le contrôle d’une flotte écrit ce qui part.
-- Mesure : `03-supplies-fr-1152`, preuve `homeReserve.play.ts`, 26 décembre.
-- Issue retenue : la colonne affiche ce qui part, comme la flotte. Le manque reste écrit à côté.
+- Constat : le contrôle d’une flotte les nomme (O6.72). La revue de route d’un Crusader seul ne les montre pas, alors que le départ les prélève.
+- Mesure : relevé par la mission O6.72, 26 décembre, lecture du code.
+- Issue retenue : la même ligne dans les deux revues.
 
-### La console de propulsion garde « PROPELLANT % OF NEED » en anglais
+### Le refus d’un district dont les Forgés sont en veille ne dit pas la cause
 
 - Status: open
-- Constat : en version française, le cadran de carburant de la console de propulsion affiche sa légende en anglais, « PROPELLANT % OF NEED ».
-- Mesure : `game/packages/client/src/engineering/telegraph.ts:168`, texte dessiné sans passer par les libellés traduits. Relevé par la mission O5.21, 26 décembre.
+- Constat : quand toute l’équipe est faite de Forgés en veille, la commande répond « ajoutez du personnel ».
+- Mesure : `server/src/services/combatIndustry.ts`, message `staffDistrictRaiseProductionRate`, relevé par la mission O6.72, 26 décembre. La fonderie suit le même chemin.
+- Issue retenue : nommer les Forgés en veille et les piles qui leur manquent.
+
+### Le nom de la destination peut passer sous la revue de route
+
+- Status: open
+- Constat : à 1152 de large, quand la destination est serrée contre deux autres mondes, son étiquette est repoussée sous la fiche. Le monde et son repère restent visibles.
+- Mesure : `trip-sight.spec.ts`, un échec en 1152 sur six passages, carte tirée au hasard, étiquette 13 px trop à droite, 26 décembre.
+- Issue retenue : une fiche ouverte compte comme un panneau pour le placement des étiquettes, et la destination choisie est placée la première.

@@ -8,7 +8,7 @@ const en = {
   life: { food: 'FOOD', water: 'WATER', air: 'AIR', days: 'DAYS', low: 'LOW', crit: 'CRIT', fault: 'FAULT' },
   drive: {
     title: 'CELL DRIVE', aboard: 'ABOARD', required: 'REQUIRED', transit: 'TRANSIT', hours: 'HRS', standby: 'STBY',
-    noData: 'NO FUEL DATA', shortfall: 'SHORTFALL', enough: 'FUEL OK',
+    noData: 'NO FUEL DATA', shortfall: 'SHORTFALL', enough: 'FUEL OK', dial: 'PROPELLANT % OF NEED',
   },
   room: { now: 'NOW', goal: 'GOAL' },
   climate: { climate: 'CLIMATE', index: 'INDEX', grade: 'GRADE', progress: 'PROGRESS' },
@@ -24,7 +24,7 @@ const fr: typeof en = {
   life: { food: 'VIVRES', water: 'EAU', air: 'AIR', days: 'JOURS', low: 'BAS', crit: 'CRIT.', fault: 'PANNE' },
   drive: {
     title: 'PROPULSION', aboard: 'À BORD', required: 'REQUIS', transit: 'TRAJET', hours: 'H', standby: 'VEILLE',
-    noData: 'CARBURANT INCONNU', shortfall: 'MANQUE', enough: 'CARBURANT OK',
+    noData: 'CARBURANT INCONNU', shortfall: 'MANQUE', enough: 'CARBURANT OK', dial: 'CARBURANT % DU BESOIN',
   },
   room: { now: 'ACTUEL', goal: 'CIBLE' },
   climate: { climate: 'INDICE', index: 'CLIMAT', grade: 'CLASSE', progress: 'AVANCÉE' },

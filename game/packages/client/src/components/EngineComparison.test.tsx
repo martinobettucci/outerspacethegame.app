@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §5 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -24,6 +25,13 @@ describe('Engine effects before the order', () => {
   it('shows the speed of the fitted engine in the yard readout', () => {
     expect(text(renderToStaticMarkup(<YardReadout category="cargo" size="s" engine="hot" />))).toContain('24.48 pc/day');
     expect(text(renderToStaticMarkup(<YardReadout category="cargo" size="s" engine="cold" />))).toContain('24 pc/day');
+  });
+  it('counts a crew of one in the singular', () => {
+    const yard = (size: 's' | 'm', lang: 'en' | 'fr') =>
+      text(renderToStaticMarkup(<LanguageScope lang={lang}><YardReadout category="cargo" size={size} /></LanguageScope>));
+    expect(yard('s', 'fr')).toContain('1 membre d’équipage ·');
+    expect(yard('m', 'fr')).toContain('3 membres d’équipage ·');
+    expect(yard('s', 'en')).toContain('1 crew ·');
   });
   it('writes signed effects in both languages and none for a neutral craft', () => {
     expect(engineShift(1.02, 'en')).toBe('+2%');

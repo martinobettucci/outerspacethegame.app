@@ -789,7 +789,10 @@ The flight chapter says, in both languages, what marks a debris field, the five 
 O3.7. In Depots, the share fader runs from nothing to the whole stock. Under it,
 and again on the review before signature, the screen gives the quantity that can
 at most be put out of a conqueror's reach, then what a conquest takes and what it
-cannot take. Water, food and oxygen add that the vital reserve stays. The Codex
+cannot take. A resource that keeps the residents' vital reserve adds one
+sentence naming the reserves of that world: water and food, oxygen where the
+residents breathe it from stock, silicon where Vess live. Oxygen and silicon
+carry it only where they are kept. The Codex
 Exchange chapter says the same in English and French, and its exact limits give
 the default share, the highest share and the conqueror's part, read from
 `@atg/shared`.
@@ -798,8 +801,9 @@ the default share, the highest share and the conqueror's part, read from
 
 O2.43. The departure review of a Crusader lists the hulls around it, those
 that follow and those that stay, with fuel and reason, and Keep behind holds
-one for that departure. The fleet desk review shows the same list. The Codex
-Flying colony chapter says the rule in English and French, with the range
+one for that departure. The fleet desk review shows the same list, and under an
+escort that carries an expedition, what it takes from the port. The Codex
+Flying colony chapter says both rules in English and French, with the range
 read from `@atg/shared`.
 
 ## 10.91 — One battlefield per range
@@ -869,7 +873,7 @@ gives up.
 
 ## 10.98 — Three peoples
 
-In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; what a mixed team changes; how to rank the uses of silicon. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
+In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; that overhauls come before the order and that the panel gives their share of the day; what a mixed team changes; how to rank the uses of silicon. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
 
 In the chapters on founding, the supplies are those of the people who travel, and the listed figures are for a group of humans.
 

@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104, §14.108 | docs/MANUAL_PLAN.md §10.87, §10.92 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+import type { SupplyLine } from '@atg/shared';
+
 const en = {
   yardExit: 'Leaving the yard',
   exits: {
@@ -34,6 +36,7 @@ const en = {
   missing: 'missing',
   shortfall: 'short, can wait',
   optionalNote: 'Without cultured meals, the Vess eat ordinary food with silicon. Without fuel cells, the Forged wait on standby.',
+  fromPort: 'Founding supplies from port',
   goods: { food: 'Food', cultured: 'Cultured meals', silicon: 'Silicon', cells: 'Fuel cells', water: 'Water', oxygen: 'Oxygen' },
   homeLow: (world: string) => `Little stays on ${world} after this launch`,
   homeRunway: (good: string, amount: string, time: string) => `${good}: ${amount} left, empty in ${time}`,
@@ -81,6 +84,7 @@ const fr: typeof en = {
   missing: 'manquants',
   shortfall: 'en moins, non bloquant',
   optionalNote: 'Sans repas de culture, les Vess mangent de la nourriture ordinaire avec du silicium. Sans piles, les Forgés attendent en veille.',
+  fromPort: 'Provisions de fondation depuis le port',
   goods: { food: 'Nourriture', cultured: 'Repas de culture', silicon: 'Silicium', cells: 'Piles à combustible', water: 'Eau', oxygen: 'Oxygène' },
   homeLow: (world) => `Il reste peu sur ${world} après ce départ`,
   homeRunway: (good, amount, time) => `${good}\u00a0: ${amount}, vide dans ${time}`,
@@ -96,3 +100,11 @@ const fr: typeof en = {
 };
 
 export const berthLabels = { en, fr };
+
+/** One line of the departure check: what a hull takes from the port to found its world.
+ * @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.104 */
+export function foundingLoad(lang: 'en' | 'fr', lines: readonly Pick<SupplyLine, 'key' | 'tons'>[]): string {
+  const words = berthLabels[lang], locale = lang === 'fr' ? 'fr-FR' : 'en-US';
+  return [words.fromPort, ...lines.map((line) =>
+    `${words.goods[line.key]} ${line.tons.toLocaleString(locale, { maximumFractionDigits: 2 })}\u00a0T`)].join(' · ');
+}

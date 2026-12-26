@@ -32,6 +32,12 @@ async function openShip(page: Page, id: string, name: string, lang: 'en' | 'fr' 
   }).toPass({ timeout: 30_000 });
   return panel;
 }
+/** The pictures of a bill load late: a capture or a reading waits for them. */
+async function drawn(view: Locator) {
+  const art = view.locator('.carrier-bill img').first();
+  await art.scrollIntoViewIfNeeded();
+  await expect.poll(() => art.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
+}
 const colony = (panel: Locator) => panel.getByRole('region', { name: /^(Crusader — flying colony|Crusader — colonie volante)$/ });
 
 test('Crusader: plans, ground vehicles and probes are built aboard', async ({ page, browser }) => {
@@ -53,6 +59,8 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
   const articles = desk.getByRole('combobox', { name: 'Fabricate aboard (auto work-order)' });
   await expect(articles.locator('option[value="colonizer"]')).toHaveCount(0);
   await articles.selectOption('plan_depot');
+  await expect(desk.locator('.carrier-bill img').first()).toHaveAttribute('src', /gear-plan_depot\.webp$/);
+  await drawn(desk);
   await articles.scrollIntoViewIfNeeded();
   await shot(page, 'crb-01-plan-bill');
   await desk.getByRole('button', { name: 'Fabricate' }).click();
@@ -167,6 +175,7 @@ test('Crusader: plans, ground vehicles and probes are built aboard', async ({ pa
         ['vehicles', view.getByRole('button', { name: lang === 'fr' ? 'Construire le véhicule' : 'Build vehicle' })],
         ['probes', view.locator('.probe-rack .probe-cost')],
       ] as const) {
+        if (name === 'plans') await drawn(view);
         await part.scrollIntoViewIfNeeded();
         await shot(screen, `crb-10-${name}-${size}-${lang}`);
       }

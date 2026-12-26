@@ -139,7 +139,9 @@ function PeopleCard({ people, planet, lang }: { people: People; planet: PlanetDe
 type Send = (order: () => Promise<unknown>) => void;
 
 function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang: Lang; busy: boolean; send: Send }) {
-  const words = peopleLabels[lang], { capacity, order, hold, crew } = planet.peoples.workshop;
+  const words = peopleLabels[lang], { capacity, order, overhauls, hold, crew } = planet.peoples.workshop;
+  // Under one in two hundred the share would read as nothing.
+  const overhaulShare = capacity > 0 && overhauls / capacity >= 0.005 ? overhauls / capacity : null;
   const [entry, setEntry] = useState('10');
   const count = Number(entry), valid = entry !== '' && Number.isInteger(count) && count > 0 && count <= CHASSIS_ORDER_MAX;
   // Who does the work and what it waits for are two sentences: both can be true.
@@ -159,6 +161,8 @@ function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang
         <div><dt>{words.overhaulCost}</dt><dd>{bill(lang, OVERHAUL_COST)}</dd></div>
       </dl>
       {staffing && <p className="ls-window-note people-hold"><Users size={14} aria-hidden /> {staffing}</p>}
+      {overhaulShare !== null && <p className="ls-window-note people-hold">
+        <Wrench size={14} aria-hidden /> {words.overhaulShare(percent(lang, overhaulShare))}</p>}
       {waiting && <p className="ls-window-note people-hold"><Hourglass size={14} aria-hidden /> {waiting}</p>}
       <div className="people-order">
         <label className="ls-field">

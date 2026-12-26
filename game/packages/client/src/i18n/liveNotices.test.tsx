@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -302,6 +303,20 @@ it.each([
   await screen.press(screen.all('.unlock-confirm')[0]!);
   await screen.speak('fr');
   expect(words(screen.all('.tech-dossier__commit p[role="status"]')[0]!)).toBe(`Ordre de déblocage accepté · ${name}.`);
+});
+
+it('research: marks the tiers with the letter of the language', async () => {
+  const world = {
+    id: 'home', name: 'Aube', stock: {}, buildings: [], hibernation: null, deposits: [], tiles: 0,
+    civil: { projects: {}, cycle: null }, climate: 'temperate',
+    tech: { available: ['mine'], unlocked: [], maskAllowed: ['mine'], researchCostFactor: 0, maxLevel: {} },
+  } as unknown as PlanetDetail;
+  screen = await mountScreen((lang) => <TechTree planet={world} lang={lang} onUnlock={async () => {}} onClose={() => {}} />);
+  const marks = () => screen.all('.tech-tree-tier span').map((plate) => plate.textContent);
+  expect(marks()).toEqual(['T0', 'T1', 'T2', 'T3', 'T4', 'T5']);
+  await screen.speak('fr');
+  expect(marks()).toEqual(['N0', 'N1', 'N2', 'N3', 'N4', 'N5']);
+  expect(words(screen.all('.tech-tree-overlay')[0] ?? screen.all('section')[0]!)).not.toMatch(/\bT[0-5]\b/);
 });
 
 describe('orders that need a confirmation', () => {

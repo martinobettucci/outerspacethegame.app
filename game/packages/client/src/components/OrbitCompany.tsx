@@ -6,6 +6,7 @@ import { people, travelsWith, type CompanyHull } from '@atg/shared';
 import { localFleet, routeValue } from '../i18n/issuedNames';
 import { tankLabel } from '../i18n/displayUnits';
 import { orbitLabels } from '../i18n/orbitLabels';
+import { foundingLoad } from '../i18n/berthLabels';
 import './orbitCompany.css';
 
 export function OrbitCompany({ lang, carrier, hulls: issued, failed, kept, codes, busy = false, onKeep }: {
@@ -54,6 +55,7 @@ export function OrbitCompany({ lang, carrier, hulls: issued, failed, kept, codes
                         : t.noTank}
                       {hull.settlers > 0 && ` · ${people(hull.settlers, lang)} ${t.settlers}`}
                     </span>
+                    {leaves && hull.foundingSupplies && <span>{foundingLoad(lang, hull.foundingSupplies)}</span>}
                     {hull.reason && <span data-alert>{hull.reason[lang]}</span>}
                     {!leaves && hull.follows && <span>{t.kept}</span>}
                   </div>

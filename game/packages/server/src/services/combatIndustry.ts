@@ -11,13 +11,15 @@ import { requireWorldService } from '../custody/worldAccess.js'
 import {
   ALL_UNIT_KEYS, efficiency, effectiveMask, governancePrivileges, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL,
   jobsOptimal, planetTechAvailability, TECH_NODES, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL,
-  UNITS, unitBuildCost, unitStats,
+  UNITS, unitBuildCost, unitStats, TEAM_DAYS, teamWork,
   type GroundCard, type GroundLine, type UnitKey, type PlanetSize,
   term,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, type GameEvent } from '../sim/events.js';
-import { recomputePlanetRates } from '../sim/rebase.js';
+import { config } from '../config.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
+import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError, governingArchetypes, localResearchPrice, payCost, studyCost } from './planets.js';
 import { governanceOf } from './governance.js';
 import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
@@ -62,19 +64,39 @@ type District = {
   level: 1 | 2 | 3;
   workforce: number;
   run_pct: number;
+  staffed_at: Date | null;
 };
+
+/** The team of a world at `nowMs`, read as its industries read it: hands in
+ * service, mix of the peoples and spare parts of the Forged. Reads only. */
+export async function districtTeam(c: CombatReader, bodyId: string, nowMs: number) {
+  const snap = await loadProductionSnapshot(c as pg.PoolClient, bodyId, nowMs);
+  return { nowMs, hands: snap?.hands ?? 1, maintained: snap?.rateInput.maintained ?? 1,
+    mix: snap?.rateInput.team ?? { forged: 0, vess: 0 } };
+}
 
 export function districtClock(
   building: District, population: number, authority: Awaited<ReturnType<typeof districtAuthority>>,
+  team: Awaited<ReturnType<typeof districtTeam>>,
 ) {
   const optimal = jobsOptimal(building.key, building.level, population);
   const hours = (building.key === 'weapon_foundry'
     ? ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL
     : UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL)[building.level - 1]!;
-  const rate = authority.military && building.workforce > 0 && optimal > 0
-    ? efficiency(building.workforce / optimal) * authority.g * (building.run_pct / 100)
+  const staff = building.workforce * team.hands;
+  const settled = teamWork(team.mix, Infinity, team.maintained).output;
+  const rate = authority.military && staff > 0 && optimal > 0
+    ? efficiency(staff / optimal) * authority.g * (building.run_pct / 100) * settled
     : 0;
-  return { optimal, durationMs: rate > 0 ? gameHoursMs(hours * authority.interval / rate) : null };
+  if (!(rate > 0)) return { optimal, durationMs: null };
+  const full = gameHoursMs(hours * authority.interval / rate);
+  // A team changed less than a day ago is slower until that day ends. The
+  // duration is fixed at the order, so only that part of the work is slowed.
+  const since = building.staffed_at
+    ? ((team.nowMs - building.staffed_at.getTime()) * config.TIME_SCALE) / 86_400_000 : Infinity;
+  const left = gameDaysToRealMs(Math.max(0, TEAM_DAYS.settling - since), config.TIME_SCALE);
+  const fresh = teamWork(team.mix, 0, team.maintained).output / settled;
+  return { optimal, durationMs: Math.round(left > 0 ? Math.min(full / fresh, full + left * (1 - fresh)) : full) };
 }
 
 export async function unitCards(
@@ -98,18 +120,21 @@ export async function unitCards(
 
 export async function unitLines(
   c: CombatReader, body: MilitaryWorld, authority: Awaited<ReturnType<typeof districtAuthority>>,
+  nowMs: number,
 ): Promise<GroundLine[]> {
   const { rows } = await c.query(
-    `SELECT id,key,level,workforce,run_pct FROM buildings WHERE body_id=$1 AND key='military_district'
+    `SELECT id,key,level,workforce,run_pct,staffed_at FROM buildings WHERE body_id=$1 AND key='military_district'
        AND status='active' ORDER BY tile_index,id`, [body.id],
   );
   const { rows: jobs } = await c.query(
     `SELECT * FROM unit_queue WHERE district_id=ANY($1::uuid[]) ORDER BY id`,
     [rows.map((d) => d.id)],
   );
+  if (!rows.length) return [];
+  const team = await districtTeam(c, body.id, nowMs);
   return rows.map((d) => ({
     id: d.id, level: d.level, workforce: d.workforce, runPct: d.run_pct,
-    ...districtClock(d, Number(body.population), authority),
+    ...districtClock(d, Number(body.population), authority, team),
     jobs: jobs.filter((q) => q.district_id === d.id).map((q) => ({
       id: String(q.id), key: q.unit_key, level: q.level, durationMs: Number(q.duration_ms),
       readyAt: q.ready_at ? combatMs(q.ready_at) : null, blocked: q.blocked,
@@ -147,7 +172,7 @@ export async function orderUnit(
   const authority = await districtAuthority(c, body);
   if (!authority.military) throw new CommandError('mask_denied', notices.militaryProductionRequiresMilitaristGovernment);
   const { rows: districts } = await c.query(
-    `SELECT id,key,level,workforce,run_pct FROM buildings
+    `SELECT id,key,level,workforce,run_pct,staffed_at FROM buildings
        WHERE id=$1 AND body_id=$2 AND key='military_district' AND status='active' FOR UPDATE`,
     [districtId, bodyId],
   );
@@ -165,7 +190,8 @@ export async function orderUnit(
     );
     if (!stores.length) throw new CommandError('not_available', notices.largeVehicleNeedsActiveWarehouse);
   }
-  const { durationMs } = districtClock(district, Number(body.population), authority);
+  const team = await districtTeam(c, bodyId, nowMs);
+  const { durationMs } = districtClock(district, Number(body.population), authority, team);
   if (!durationMs) throw new CommandError('workforce_invalid', notices.staffDistrictRaiseProductionRate);
   await payCost(c, bodyId, body.climate, unitBuildCost(key, level), nowMs);
   await c.query(

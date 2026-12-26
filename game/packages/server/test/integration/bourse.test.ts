@@ -209,6 +209,15 @@ describe('Known places, signing and atomic custody', () => {
       await s.post(visitor, 'share', { bodyId, resource: 'ore', pct }, 400);
     }
     expect((await s.desk(visitor)).depots.find(d => d.bodyId === bodyId)?.sharePct.ore).toBe(50);
+    // The screen names only the reserves that this world keeps.
+    const { rows: [before] } = await lab.pool.query('SELECT climate, peoples FROM bodies WHERE id=$1', [bodyId]);
+    const keeps = async (climate: string, peoples: object) => {
+      await lab.pool.query('UPDATE bodies SET climate=$2, peoples=$3 WHERE id=$1', [bodyId, climate, peoples]);
+      return (await s.desk(visitor)).depots.find(d => d.bodyId === bodyId)?.keeps;
+    };
+    expect(await keeps('temperate', {})).toEqual({ oxygen: false, silicon: false });
+    expect(await keeps('hot', { vess: { actives: 1 } })).toEqual({ oxygen: true, silicon: true });
+    await keeps(before.climate, before.peoples);
     await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 100 });
     await expect(lab.pool.query(
       "UPDATE bourse_shares SET pct=101 WHERE body_id=$1 AND resource='ore'", [bodyId],

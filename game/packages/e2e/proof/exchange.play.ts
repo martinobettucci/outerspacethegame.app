@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** The owner's view: a phone held sideways, with a finger and nothing else. */
@@ -52,7 +53,9 @@ test('Watch the news and open the Exchange from the rail with one finger', async
     const desk = page.getByRole('region', { name: fr ? 'Bourse galactique' : 'Galactic Exchange', exact: true });
     await expect(desk).toBeVisible({ timeout: 45_000 });
     await expect(entry).toHaveAttribute('aria-current', 'page');
-    await expect(desk.getByRole('group', { name: 'Places', exact: true }).getByRole('button')).toHaveCount(1);
+    // A few captains are born with two or three worlds: one place for each.
+    const { planets } = await (await page.request.get('/api/me')).json();
+    await expect(desk.getByRole('group', { name: 'Places', exact: true }).getByRole('button')).toHaveCount(planets.length);
     await shot(tag + '-exchange');
     // Every desk opens under the finger and stays inside the screen.
     const tabs = desk.getByRole('tab');

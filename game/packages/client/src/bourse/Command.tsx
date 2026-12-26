@@ -17,12 +17,15 @@ type Rows = [string, ReactNode][];
 function ShareReach({ item, pct }: { item: Extract<Action, { kind: 'share' }>; pct: number }) {
   const { f, t } = useMarket();
   const stockMt = item.depot.stock[item.resource] ?? 0;
-  const vital = item.resource === 'water' || item.resource === 'oxygen' ||
-    FOOD_RESOURCES.includes(item.resource as ResourceId);
+  const { oxygen, silicon } = item.depot.keeps;
+  const vital = item.resource === 'water' || FOOD_RESOURCES.includes(item.resource as ResourceId) ||
+    (item.resource === 'oxygen' && oxygen) || (item.resource === 'silicon' && silicon);
+  const reserve = oxygen && silicon ? t.shareVitalBoth : oxygen ? t.shareVitalOxygen
+    : silicon ? t.shareVitalSilicon : t.shareVital;
   return <>
     <Facts rows={[[t.shareReach, f.quantity(Math.floor(stockMt * pct / 100))]]} />
     <p className="b4-risk">{t.shareRaid.replace('{plunder}', String(COMBAT.plunderFraction * 100))}</p>
-    {vital && <small>{t.shareVital}</small>}
+    {vital && <small>{reserve}</small>}
   </>;
 }
 

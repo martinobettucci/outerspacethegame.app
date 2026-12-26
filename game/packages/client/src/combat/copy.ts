@@ -720,7 +720,7 @@ function messages(french: boolean) {
     ordinalHit: (total: number) => `${total} impacts`,
     selected: (n: number) => (french ? `Sélection · ${n}` : `${n} selected`),
     resupply: (n: number) =>
-      french ? `Complétez l’équipage de ${n} personnes.` : `Supply ${n} more crew members.`,
+      french ? `Complétez l’équipage de ${n} ${n === 1 ? 'personne' : 'personnes'}.` : `Supply ${n} more crew ${n === 1 ? 'member' : 'members'}.`,
     stationGrade: (n: number) =>
       n > 0 ? (french ? `Télescope N${n}` : `Telescope L${n}`) : french ? 'Balayage local' : 'Local scan',
     lead: (name: string) => (french ? `Tête de groupe · ${name}` : `Lead · ${name}`),

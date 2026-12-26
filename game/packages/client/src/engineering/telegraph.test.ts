@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // drawTelegraph.test.ts
 import { describe, expect, it, vi } from 'vitest';
@@ -56,6 +57,17 @@ describe('drawTelegraph', () => {
   it('formats transit and hours without rounding up', () => {
     expect([0.57, 0.99999, 1, null].map(formatTransit)).toEqual(['57.0%', '99.9%', '100.0%', 'STBY']);
     expect([3599, 3600, -1].map(formatHours)).toEqual(['00000.9', '00001.0', '-----.-']);
+  });
+  it('cuts the caption of the dial in the language of the captain', () => {
+    const caption = (lang: 'en' | 'fr') => {
+      const { ctx } = render();
+      ctx.fillText.mockClear();
+      drawTelegraph(ctx as unknown as CanvasRenderingContext2D, 360, 76, 0, 10, 20, 0.5, true, false, lang);
+      return ctx.fillText.mock.calls.map((call) => String(call[0]));
+    };
+    expect(caption('en')).toContain('PROPELLANT % OF NEED');
+    expect(caption('fr')).toContain('CARBURANT % DU BESOIN');
+    expect(caption('fr')).not.toContain('PROPELLANT % OF NEED');
   });
   it('exposes a text equivalent', () => {
     expect(describeTelegraph(3600, 1234.9, 1499.1, 0.5)).toBe(

@@ -335,7 +335,7 @@ export function TechTree({
                       style={{ left: x + nodeWidth / 2 }}
                       aria-hidden="true"
                     >
-                      <span>T{tier}</span>
+                      <span>{legends.tierMark}{tier}</span>
                       <i />
                     </div>
                   );
@@ -606,7 +606,7 @@ export function TechTree({
                       }}
                     >
                       {displayName(key)}
-                      <span>T{TECH_NODES[key].tier}</span>
+                      <span>{legends.tierMark}{TECH_NODES[key].tier}</span>
                     </button>
                   ))}
                 </div>

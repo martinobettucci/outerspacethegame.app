@@ -350,7 +350,7 @@ export async function garrisonWorld(
   const authority = await districtAuthority(c, body);
   result.military = authority.military;
   result.cards = await unitCards(c, body);
-  result.lines = await unitLines(c, body, authority);
+  result.lines = await unitLines(c, body, authority, nowMs);
   const { rows: stock } = await c.query('SELECT * FROM planet_stock WHERE body_id=$1', [bodyId]);
   for (const item of stock) {
     supplies[item.resource] = evalLazy({

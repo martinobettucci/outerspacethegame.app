@@ -58,7 +58,7 @@ import { CommandError, governingArchetypes } from './planets.js';
 import type {ItemTicket} from '@atg/shared';
 import { listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { assertOffSiege, assertShipFree } from './combatRules.js';
-import { districtAuthority, districtClock } from './combatIndustry.js';
+import { districtAuthority, districtClock, districtTeam } from './combatIndustry.js';
 import { batchProcessRunning } from './conversions.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 
@@ -201,7 +201,7 @@ export async function fabricateGear(
       ? resolveCost(def.fabricationCost,planet[0].climate) : def.fabricationCost)) as Record<string,number>;
     const minLevel = def.fabricatorMinLevel ?? 1;
     const { rows: host } = await client.query(
-      `SELECT id,key,level,workforce,run_pct FROM buildings
+      `SELECT id,key,level,workforce,run_pct,staffed_at FROM buildings
        WHERE body_id = $1 AND key = $2 AND status = 'active'
          AND level >= $3 AND ($4::uuid IS NULL OR id = $4)
        ORDER BY level DESC, workforce DESC, id LIMIT 1 FOR UPDATE`,
@@ -224,7 +224,8 @@ export async function fabricateGear(
     if (def.fabricator === 'weapon_foundry') {
       const authority = await districtAuthority(client, planet[0]);
       if (!authority.military) throw new CommandError('mask_denied', notices.militaristGovernmentRequiredWeaponProduction);
-      const { durationMs } = districtClock(host[0], Number(planet[0].population), authority);
+      const team = await districtTeam(client, planetId, nowMs);
+      const { durationMs } = districtClock(host[0], Number(planet[0].population), authority, team);
       if (!durationMs) throw new CommandError('workforce_invalid', notices.staffFoundryRaiseProductionRate);
       hours = durationMs * config.TIME_SCALE / 3_600_000;
     }

@@ -66,7 +66,9 @@ export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expedit
         {lines.map((line) => (
           <tr key={line.key} data-short={(line.missing > 0 && !line.optional) || undefined}>
             <th scope="row">{words.goods[line.key]}</th>
-            <td>{tons(line.tons, Math.round)}</td>
+            {/* What leaves, as the fleet check writes it: never more than the stock.
+              * @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.104 */}
+            <td>{line.missing > 0 ? tons(line.tons - line.missing, (n) => Math.floor(n + 1e-6)) : tons(line.tons, Math.round)}</td>
             <td>{tons(line.available, Math.floor)}</td>
             <td>
               {line.missing > 0

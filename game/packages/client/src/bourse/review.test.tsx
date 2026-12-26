@@ -23,7 +23,7 @@ import { confirmedCue, current, initialFields, instruction, oreTaken, type Actio
 
 const date = '2026-12-24T12:00:00Z';
 const place = { bodyId:'o', name:'Ornev', open:true, own:false, suspended:false, canOpen:false, x:1, y:3 };
-const depot = { bodyId:'d', name:'Dawn', stock:{water:20000}, free:{water:15000}, sharePct:{water:40} };
+const depot = { bodyId:'d', name:'Dawn', stock:{water:20000}, free:{water:15000}, sharePct:{water:40}, keeps:{oxygen:false,silicon:false} };
 const ship = { id:'s', name:'Pilot', bodyId:'d', freeContainers:4 };
 const title: BoursePosition = { maturityAt:null, bodyId:'o', place:place.name, resource:'ore', mT:3000, onSiteMt:2000,
   dueAt:null, depotBodyId:null, lockedMt:0, bondMt:0 };
@@ -165,6 +165,24 @@ describe('Command review', () => {
     const ore: Action = {kind:'share',depot,resource:'ore'};
     expect(render(<Edit item={ore} fields={{...fields,pct:0}} change={() => {}} />,desk,lang))
       .not.toContain(t.shareVital);
+  });
+
+  it.each(['en','fr'] as const)('names the reserves that this world keeps, and no other, in %s', lang => {
+    const note = (oxygen: boolean, silicon: boolean, resource: 'water' | 'oxygen' | 'silicon') => {
+      const item: Action = {kind:'share',depot:{...depot,keeps:{oxygen,silicon}},resource};
+      const markup = render(<Edit item={item} fields={initialFields(item,context(desk,lang))} change={() => {}} />,desk,lang);
+      return /<small>([^<]*(?:vital reserve|réserve vitale)[^<]*)<\/small>/.exec(markup)?.[1] ?? null;
+    };
+    const oxygenWord = lang === 'en' ? /oxygen/i : /oxygène/i, siliconWord = lang === 'en' ? /silicon/i : /silicium/i;
+    expect(note(false,false,'water')).not.toMatch(oxygenWord);
+    expect(note(false,false,'water')).not.toMatch(siliconWord);
+    expect(note(false,false,'oxygen')).toBeNull();
+    expect(note(false,false,'silicon')).toBeNull();
+    expect(note(true,false,'oxygen')).toMatch(oxygenWord);
+    expect(note(false,true,'silicon')).toMatch(siliconWord);
+    expect(note(false,true,'water')).not.toMatch(oxygenWord);
+    expect(note(true,true,'water')).toMatch(oxygenWord);
+    expect(note(true,true,'water')).toMatch(siliconWord);
   });
 
   it('takes an explicit reward depot and a ship at the origin for a partial load', () => {

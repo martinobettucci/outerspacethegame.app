@@ -23,10 +23,12 @@ import {
   PEOPLE_NEEDS,
   VESS_EMERGENCY,
   stockRunway,
+  siliconFloor,
   unemploymentRate,
 } from '@atg/shared';
 import type { ClockFamily, ResourceId } from '@atg/shared';
 import type { ProductionSnapshot } from './rebase.js';
+import { computeRates } from './production.js';
 import { isStarving } from './survival.js';
 
 export interface PopulationIndicators {
@@ -196,6 +198,68 @@ export interface SurvivalForecast {
   instantDeath: boolean;
 }
 
+/** Game days from now at which each supply of the table fails, or null. */
+export interface ReserveDates {
+  /** The store of cultured meals is empty. */
+  meals: number | null;
+  /** Neither diet of the Vess is served in full. */
+  vess: number | null;
+  /** The ordinary ration is no longer served. */
+  food: number | null;
+  /** The Forged no longer get all their spare parts. */
+  parts: number | null;
+}
+
+/** The reserves whose end moves an eater to another one. The other stocks, such
+ * as the inputs of the farms, keep today's figures, as for every other date. */
+const TABLE_RESERVES: readonly ResourceId[] = [...FOOD_RESOURCES, 'silicon'];
+
+/** Walks those reserves phase by phase. A phase ends when one of them empties:
+ * its eaters then turn to what the server gives them next (humans to the meals,
+ * the Vess to ordinary food and silicon), so the rates of the next phase come
+ * from the same calculation as the world itself. A sealed world is not walked. */
+export function reserveDates(snap: ProductionSnapshot): ReserveDates {
+  const dates: ReserveDates = { meals: null, vess: null, food: null, parts: null };
+  if (snap.sealedMs != null) return dates;
+  const floor = siliconFloor(snap.residents);
+  const stocks: ProductionSnapshot['stocks'] = { ...snap.stocks };
+  const short = (got: number, need: number) => need > 1e-9 && got < need - 1e-6;
+  let rates = snap.rates, days = 0, emptied: number | null = null;
+  const unfed = !(stocks.food_3! > 1e-9) && rates.vessEmergency > 1e-9;
+  // Each phase empties a reserve, or takes silicon down to its floor.
+  for (let phase = 0; phase < 16; phase++) {
+    const { popNeeds: need, popConsumption: got } = rates;
+    const bare = FOOD_RESOURCES.every((resource) => !(stocks[resource]! > 1e-9));
+    if (dates.vess === null && short(got.cultured, need.cultured)) dates.vess = days;
+    // Without humans, only the emergency diet of the Vess eats ordinary food.
+    if (dates.food === null && bare && (need.food > 1e-9 ? short(got.food, need.food) : short(got.cultured, need.cultured))) {
+      dates.food = days;
+    }
+    if (dates.parts === null && need.parts > 1e-12 && rates.maintained < 1 - 1e-6) dates.parts = days;
+
+    // The silicon stops once at the reserve kept from parts, then at zero.
+    const edge = (resource: string, amount: number) => (resource === 'silicon' && amount > floor + 1e-9 ? floor : 0);
+    const moving = TABLE_RESERVES.map((resource) => [resource, rates.stockRates[resource] ?? 0] as const);
+    let step = Infinity;
+    for (const [resource, rate] of moving) {
+      const amount = stocks[resource] ?? 0;
+      if (rate < -1e-9 && amount > 1e-9) step = Math.min(step, (amount - edge(resource, amount)) / -rate);
+    }
+    if (step === Infinity) break;
+    days += step;
+    for (const [resource, rate] of moving) {
+      const amount = stocks[resource] ?? 0, stop = edge(resource, amount), next = amount + rate * step;
+      stocks[resource] = rate < 0 && next < stop + 1e-9 ? Math.min(amount, stop) : Math.max(0, next);
+      if (resource === 'food_3' && amount > 1e-9 && stocks.food_3 === 0) emptied ??= days;
+    }
+    rates = computeRates({ ...snap.rateInput, stocks });
+  }
+  // Meals that never were in store run out when the Vess go short: already now
+  // for those on the emergency diet.
+  dates.meals = emptied ?? (dates.vess === null ? null : unfed ? 0 : dates.vess);
+  return dates;
+}
+
 /** Projection inverse du gisement : stock + débit net → date de zéro. */
 export function survivalForecasts(
   snap: ProductionSnapshot,
@@ -219,10 +283,15 @@ export function survivalForecasts(
       0,
     );
 
+  const dates = reserveDates(snap);
+  const realMs = (days: number) => nowMs + (days * GAME_DAY_MS) / scale;
+
   const forecast = (
     family: SurvivalFamily,
     resources: readonly ResourceId[],
     instantDeath: boolean,
+    /** Game days until it runs out, when the walk through the phases says so. */
+    walked?: number | null,
   ): SurvivalForecast => {
     const amountT = amountOf(resources);
     const ratePerDay = rateOf(resources);
@@ -243,12 +312,10 @@ export function survivalForecasts(
       };
     }
     const dry = family !== 'oxygen' && isStarving(snap, family);
-    const runway = stockRunway(amountT, ratePerDay);
+    const runway = walked === undefined ? stockRunway(amountT, ratePerDay) : walked;
     if (runway !== null || dry) {
-      const dryMs =
-        dry || amountT <= 1e-9
-          ? nowMs
-          : nowMs + (runway! * GAME_DAY_MS) / scale;
+      // A walked date already counts an empty store: arrivals can feed for a while.
+      const dryMs = dry || (walked === undefined && amountT <= 1e-9) ? nowMs : realMs(runway!);
       const deathMs = instantDeath
         ? dryMs
         : dryMs + (CLOCK_DAYS[family as ClockFamily] * GAME_DAY_MS) / scale;
@@ -274,33 +341,19 @@ export function survivalForecasts(
   };
 
   /** The Vess live until the last of their two diets fails: cultured meals,
-   * then ordinary food as long as the silicon lasts. */
+   * then ordinary food as long as the silicon lasts. The date of the meals is
+   * the day their store is empty. */
   const vessForecast = (): SurvivalForecast => {
-    const meals = forecast('cultured', ['food_3'], false);
-    const share = snap.rates.vessEmergency;
-    if (meals.state === 'countdown' || (meals.dryAt === null && !(share > 1e-9))) return meals;
-    const need = snap.rates.popNeeds.cultured;
-    const mealDays = meals.dryAt === null ? 0 : ((new Date(meals.dryAt).getTime() - nowMs) * scale) / GAME_DAY_MS;
-    // Between now and then the other two reserves keep moving at their own rate.
-    const cover = ([sources, key]: readonly [readonly ResourceId[], 'food' | 'silicon']) => {
-      const drawn = emergencyDraw(key, need) * share;
-      const others = rateOf(sources) + drawn;
-      const left = Math.max(0, amountOf(sources) + others * mealDays);
-      // Meals that last keep the emergency diet at its present share.
-      const net = others - (meals.dryAt === null ? drawn : emergencyDraw(key, need));
-      return net >= -1e-9 && (left > 1e-9 || others > 1e-9) ? Infinity : left / Math.max(1e-9, -net);
-    };
-    const days = Math.min(cover([['food_1', 'food_2'], 'food']), cover([['silicon'], 'silicon']));
-    if (days === Infinity) return meals.dryAt === null ? meals : { ...meals, deathAt: null, state: 'stable' };
-    const dryAt = meals.dryAt ?? new Date(nowMs).toISOString();
-    const endMs = new Date(dryAt).getTime() + (days * GAME_DAY_MS) / scale;
-    return { ...meals, state: 'projected', dryAt,
-      deathAt: new Date(endMs + (CLOCK_DAYS.cultured * GAME_DAY_MS) / scale).toISOString() };
+    const meals = forecast('cultured', ['food_3'], false, dates.meals);
+    if (meals.state === 'countdown') return meals;
+    if (dates.vess === null) return { ...meals, deathAt: null, state: 'stable' };
+    return { ...meals, state: 'projected', dryAt: new Date(realMs(dates.meals!)).toISOString(),
+      deathAt: new Date(realMs(dates.vess + CLOCK_DAYS.cultured)).toISOString() };
   };
 
   return {
     water: forecast('water', ['water'], false),
-    food: forecast('food', FOOD_RESOURCES, false),
+    food: forecast('food', FOOD_RESOURCES, false, dates.food),
     cultured: snap.rates.popNeeds.cultured > 1e-9 ? vessForecast() : null,
     oxygen:
       snap.rates.popNeeds.oxygen > 1e-9

@@ -276,7 +276,7 @@ describe('workshop, teams and silicon', () => {
     const at = Date.now();
     await rebase(home, at);
     expect((await planetDetail(pool, playerId, home, at)).peoples.workshop)
-      .toMatchObject({ capacity: 0.541, order: 2, crew: { state: 'large', crew: 40, best: 28 } });
+      .toMatchObject({ capacity: 0.541, order: 2, overhauls: 0.541, crew: { state: 'large', crew: 40, best: 28 } });
     await run1('pop_daily', { bodyId: home }, at + DAY);
     // One wears out in the day. At all its posts the workshop overhauls 0.541 of it.
     const day = await census(home);
@@ -335,6 +335,25 @@ describe('workshop, teams and silicon', () => {
     expect(view.peoples.next).toMatchObject({ supply: 'parts', now: true });
     await pool.query('UPDATE bodies SET chassis_order=7, owner_id=$2, is_starter=false WHERE id=$1', [home, other.playerId]);
     expect(await orders(home)).toEqual({ chassis_order: 0, silicon_order: ['parts', 'meals', 'fleet'] });
+  });
+
+  it('dates the meals and the food with the diet that each people turns to', async () => {
+    const { home, playerId } = await player();
+    await settle(home, ages, mix, { ...plenty });
+    const at = Date.now();
+    const { needs } = (await planetDetail(pool, playerId, home, at)).peoples;
+    // Ordinary food in tonnes that the Vess eat a day without their meals.
+    const emergency = needs.cultured / 0.8;
+    const dates = async (stock: Record<string, number>) => {
+      await settle(home, ages, mix, { water: 500, oxygen: 500, fuel_cells: 500, silicon: 500, ...stock });
+      return (await planetDetail(pool, playerId, home, at)).survivalForecasts;
+    };
+    // Two days of ordinary food, then the humans eat the meals with the Vess.
+    const meals = await dates({ food_1: needs.food * 2, food_3: needs.cultured * 2 + (needs.food + needs.cultured) * 2 });
+    expect((Date.parse(meals.cultured!.dryAt!) - at) / DAY).toBeCloseTo(4, 3);
+    // Two days of meals, then the Vess share the ordinary food.
+    const food = await dates({ food_1: needs.food * 4 + emergency * 2, food_3: needs.cultured * 2 });
+    expect((Date.parse(food.food!.dryAt!) - at) / DAY).toBeCloseTo(4, 3);
   });
 
   it('shows a world of humans without orders that would change nothing', async () => {

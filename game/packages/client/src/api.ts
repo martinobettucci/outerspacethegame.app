@@ -289,7 +289,7 @@ export interface PlanetDetail extends StorageReading {
     vessEmergency: number;
     needs: ResidentNeeds;
     next: { supply: 'water' | 'food' | 'cultured' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
-    workshop: { capacity: number; order: number; hold: ChassisHold | null; crew: WorkshopCrew };
+    workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
     silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean;
       estimates: { order: SiliconLane[]; parts: number; meals: number; emergency: number; cellsPerDay: number }[] } | null;
   };

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §7.2 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
 /** @verifies docs/BACKLOG.md#O6-38 | docs/OVERHAUL.md §§O6.32, O6.38 */
@@ -138,7 +139,9 @@ test('Awaken by keyboard, recover from both refusals and return to the same brid
     await expect(rail).toHaveAttribute('aria-current', 'page');
     const places = exchange.getByRole('group', { name: 'Places', exact: true });
     await expect(places).toContainText(home!, { timeout: 45000 });
-    await expect(places.getByRole('button')).toHaveCount(1);
+    // A few captains are born with two or three worlds: one place for each.
+    const { planets } = await (await page.request.get('/api/me')).json();
+    await expect(places.getByRole('button')).toHaveCount(planets.length);
     await expect(places).toContainText('Yours');
     await expect(exchange).toContainText('A Merchant must govern here to open the book.');
     await expect(button('Open place', exchange)).toBeDisabled();

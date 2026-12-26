@@ -2,6 +2,13 @@
 /** @spec docs/BACKLOG.md#O6-24 | docs/DAT.md §14.27 | CLAUDE.md §15 */
 import pg from 'pg';
 
+/** The address of the local stack, as the local registry reads it: a server
+ * with any other port keeps that service closed (api/registry.ts). It is a mark
+ * in the settings of a server under test, which only uses the pool given to it.
+ * Nothing opens it.
+ * @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
+export const LOCAL_STACK_MARK = 'postgres://atg:atg@localhost:55432/atg_test';
+
 const addressError = 'Use a local development PostgreSQL URL without options for integration tests.';
 
 /** Only the test and maintenance database can ever be opened through this path.

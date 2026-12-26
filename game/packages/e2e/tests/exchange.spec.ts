@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 import { expect, test } from '@playwright/test';
@@ -37,7 +38,9 @@ test('An old channel 4 opens channel 1, and the Exchange lives in the rail', asy
   await entry.click();
   await expect(desk).toBeVisible();
   await expect(entry).toHaveAttribute('aria-current', 'page');
-  await expect(desk.getByRole('group', { name: 'Places', exact: true }).getByRole('button')).toHaveCount(1);
+  // A few captains are born with two or three worlds: one place for each.
+  const { planets } = await (await page.request.get('/api/me')).json();
+  await expect(desk.getByRole('group', { name: 'Places', exact: true }).getByRole('button')).toHaveCount(planets.length);
 
   // Leaving the station ends its reads.
   await page.keyboard.press('g');

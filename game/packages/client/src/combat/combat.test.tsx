@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
@@ -178,6 +179,10 @@ describe('Defense · contact instruments', () => {
     expect(contactLocks(ops,{ ...sight, status: 'transit' }).board).toBe(copy.noBoard);
     expect(contactLocks(ops,{ ...sight, x: 100 }).fire).toBe(copy.outOfRange);
     expect(commandLock({ ...ops, crew: 0 })).toBe(format.resupply(1));
+    expect(format.resupply(1)).toBe('Supply 1 more crew member.');
+    expect(format.resupply(2)).toBe('Supply 2 more crew members.');
+    expect(combatText('fr').format.resupply(1)).toBe('Complétez l’équipage de 1 personne.');
+    expect(combatText('fr').format.resupply(2)).toBe('Complétez l’équipage de 2 personnes.');
     expect(commandLock({ ...ops, anchored: true })).toBe(copy.anchored);
     const helper = { ...ops, id: 'partner', status: 'hovering', bodyId: world.id };
     const team = [ops,helper,{ ...helper,id: 'out', x: 300 }, { ...helper,id: 'dock',status: 'docked' }];

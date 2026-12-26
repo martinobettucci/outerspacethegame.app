@@ -10,7 +10,8 @@ import { refreshAllyUnits, storedGroundCount } from '../../src/services/combatGr
 import { combatReports } from '../../src/services/combatReports.js';
 import { assertOffSiege, combatTransaction, gameHoursMs, isUnderSiege } from '../../src/services/combatRules.js';
 import { contactAtRest } from '../../src/services/combatWatch.js';
-import { installGear, loadItemCargo, uninstallGear } from '../../src/services/gear.js';
+import { fabricateGear, installGear, loadItemCargo, uninstallGear } from '../../src/services/gear.js';
+import { config } from '../../src/config.js';
 import { createTestPool } from './helpers.js';
 import { CombatSite } from './combatFixtures.js';
 
@@ -26,6 +27,37 @@ async function military(s: CombatSite, owner: string) {
 }
 
 describe('O4 · ground industry and logistics', () => {
+  it('reads the team of a district and a foundry as the industries do, and keeps a queued duration', async () => {
+    const s = new CombatSite(pool), owner = await s.player();
+    const { bodyId, districtId } = await military(s, owner);
+    const line = async () => (await garrisonWorld(pool, owner, bodyId, s.now)).lines[0]!;
+    const speed = async () => (await line()).durationMs;
+    const humans = (await speed())!;
+    // Every able resident is a Forged without cells: nobody is in service.
+    await pool.query(`UPDATE bodies SET peoples='{"forged":{"actives":4530}}' WHERE id=$1`, [bodyId]);
+    expect(await speed()).toBeNull();
+    for (const resource of ['fuel_cells', 'water', 'silicon']) await s.stock(bodyId, resource, 100);
+    expect(await speed()).toBeCloseTo(humans / 1.04, -1);
+    // A team changed just now works at nine tenths until its first day ends.
+    await pool.query('UPDATE buildings SET staffed_at=$2 WHERE id=$1', [districtId, new Date(s.now)]);
+    const fresh = (await speed())!, settled = humans / 1.04, day = 86_400_000 / config.TIME_SCALE;
+    expect(fresh).toBeCloseTo(Math.min(settled * 1.04 / 0.9, settled + day * (1 - 0.9 / 1.04)), -1);
+    await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES ($1,'unit_turret_light')", [bodyId]);
+    await s.stock(bodyId, 'steel_l', 100);
+    await s.order(owner, { action: 'unit_build', bodyId, districtId, key: 'turret_light', level: 1 });
+    await pool.query('UPDATE buildings SET staffed_at=NULL WHERE id=$1', [districtId]);
+    expect((await line()).jobs[0]!.durationMs).toBe(fresh);
+    // The foundry takes its duration from the same team.
+    const foundry = await s.building(bodyId, 'weapon_foundry', 2);
+    await s.stock(bodyId, 'steel_l', 200);
+    const made = async () => (await fabricateGear(pool, owner, bodyId, 'weapon_l2',
+      { nowMs: s.now, timeScale: config.TIME_SCALE, hostId: foundry })).completesAt.getTime() - s.now;
+    const first = await made();
+    await pool.query("DELETE FROM events WHERE kind='item_fabricated' AND payload->>'hostId'=$1", [foundry]);
+    await pool.query(`UPDATE bodies SET peoples='{}' WHERE id=$1`, [bodyId]);
+    expect((await made()) / first).toBeCloseTo(1.04, 3);
+  });
+
   it('uses the permanent card, charges once, serializes jobs and keeps a blocked output', async () => {
     const s = new CombatSite(pool), owner = await s.player();
     const { bodyId, districtId } = await military(s, owner);

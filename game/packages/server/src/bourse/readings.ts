@@ -26,7 +26,7 @@ import { freeContainers, visibleOffer } from './freight.js';
 import { datedBooks } from './forwards.js';
 import { optionRow } from './optionLedger.js';
 import { activeOrders } from './orders.js';
-import { giving, instant, inventories, merchant, visibleWorld } from './storage.js';
+import { giving, instant, inventories, keptReserves, merchant, visibleWorld } from './storage.js';
 
 type Client = pg.PoolClient;
 const fee = (own: boolean) => own ? 0 : rules.BOURSE_HOUSE_BP;
@@ -44,7 +44,7 @@ async function known(c: Client, player: string): Promise<Row[]> {
        SELECT id FROM bodies WHERE owner_id=$1 AND body_type='planet'
        UNION SELECT p.body_id FROM bourse_visits v JOIN bourse_places p USING(body_id) WHERE v.player_id=$1
      )
-     SELECT b.id,b.name,b.x,b.y,b.owner_id,p.is_open,
+     SELECT b.id,b.name,b.x,b.y,b.owner_id,p.is_open,b.climate,b.population,b.pop_children,b.pop_seniors,b.peoples,
        b.owner_id IS NOT NULL AND NOT b.awaiting_founders AND (
          EXISTS (SELECT FROM npcs n WHERE n.bound_host_type='planet' AND n.bound_host_id=b.id
                  AND n.role::text=ANY($2::text[]))
@@ -161,7 +161,7 @@ export function bourseDesk(pool: pg.Pool, player: string): Promise<BourseDesk> {
       const stock: Record<string, number> = { ...freeMt };
       for (const [resource, value] of Object.entries(held)) stock[resource] = (stock[resource] ?? 0) + value;
       for (const resource of Object.keys(stock)) sharePct[resource] ??= rules.BOURSE_DEFAULT_SHARE_PCT;
-      depots.push({ bodyId: world.id, name: world.name, stock, free: { ...freeMt }, sharePct });
+      depots.push({ bodyId: world.id, name: world.name, stock, free: { ...freeMt }, sharePct, keeps: keptReserves(world) });
     }
     const { rows: fleet } = await c.query(
       `SELECT * FROM ships WHERE owner_id=$1 AND hull_category NOT IN ('probe','personal')

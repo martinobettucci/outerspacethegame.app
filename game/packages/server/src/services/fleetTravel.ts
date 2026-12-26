@@ -40,7 +40,9 @@ import {
   readCrews,
   shipRation,
   survivalDeadline,
+  type ShipRow,
 } from '../sim/shipDrain.js';
+import { formation } from '../sim/convoy.js';
 import { fighters, hullPoint, hullRows, readyForOrder } from './combatHulls.js';
 import { roundMs } from './combatOrders.js';
 import { combatMs, combatTransaction } from './combatRules.js';
@@ -245,11 +247,16 @@ export async function assessFlight(
   // The expeditions of one wing share the stock of the world they leave.
   /** @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88, §14.98 */
   const world = instant || continuing ? null : await foundingWorld(c, player, ships, destination);
-  const pantry = world
-    ? { world, ships: ships.filter((h) => (h.docked_body_id ?? h.hover_body_id) === world) } : null;
+  const stocked = ships.filter((h) => (h.docked_body_id ?? h.hover_body_id) === world);
+  // The escorts of a Crusader leave with it: the same debit founds their colonies.
+  /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
+  if (world) for (const host of [...stocked].filter(carriesCompany))
+    stocked.push(...(await formation(c, host as ShipRow)).filter((e) => !choice.keepBehind.has(e.id)));
+  const pantry = world ? { world, ships: stocked } : null;
   const parts = pantry && await loadFoundingSupplies(c, pantry.world, pantry.ships, when, 'check');
-  const taken = new Map(ships.filter((h) => parts?.has(h.id))
+  const taken = new Map(stocked.filter((h) => parts?.has(h.id))
     .map((h) => [h.id, takenLines(parts!.get(h.id)!, passengersOf(h))]));
+  for (const hull of company) if (taken.has(hull.id)) hull.foundingSupplies = taken.get(hull.id)!;
   const paces = slowestPaces(runs.map((r) => r.paces));
   const speed = paces[0]!.speed;
   const arrivals = instant
@@ -304,7 +311,7 @@ export async function assessFlight(
     });
   }
   const home = await homeReading(c, player, world ?? ships[0]?.docked_body_id,
-    ships.filter((h) => taken.has(h.id)).map(passengersOf), charges, when);
+    stocked.filter((h) => taken.has(h.id)).map(passengersOf), charges, when);
   const fight = rally.fight;
   const skip = fight ? Math.max(0, 1 + Math.floor((arrivals - fight.nextAt) / roundMs())) : 0;
   const plan: DeparturePlan = {

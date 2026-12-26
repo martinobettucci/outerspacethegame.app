@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/§7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** An article leaves, comes back and leaves again, and its claim names who
  * made it. Refusals are asked over HTTP with the cookie of the person. */
@@ -18,6 +19,7 @@ import { processDueEvents, type GameEvent } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { CombatSite } from './combatFixtures.js';
 import { createTestPool } from './helpers.js';
+import { LOCAL_STACK_MARK } from './reservation.js';
 
 const day = 86_400_000;
 const root = '/registry/custody';
@@ -29,7 +31,7 @@ let app: FastifyInstance;
  * under test only uses the pool given to it. */
 const local = {
   ...config, ATG_LOCAL_REGISTRY: true, UNIVERSE_SEED: randomUUID(),
-  DATABASE_URL: 'postgres://atg:atg@localhost:55432/atg_test',
+  DATABASE_URL: LOCAL_STACK_MARK,
 };
 
 async function join(name: string): Promise<Person> {

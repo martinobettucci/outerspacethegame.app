@@ -1,13 +1,15 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /** Indicateurs/projections de la page stats — purs, sans base. */
-import { residentsOf } from '@atg/shared';
+import { emptyResidents, residentNeeds, residentsOf, siliconFloor } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ProductionSnapshot } from '../../src/sim/rebase.js';
 import {
   populationIndicators,
+  reserveDates,
   survivalForecasts,
 } from '../../src/sim/population.js';
+import { computeRates, type IndustryState, type RatesInput } from '../../src/sim/production.js';
 
 function snapshot(
   overrides: Partial<ProductionSnapshot> = {},
@@ -23,6 +25,8 @@ function snapshot(
     residents: residentsOf({ children: 180, actives: 550, seniors: 270 }, null),
     workforce: 550,
     hands: 1,
+    rateInput: { planetMultiplier: 1, population: 1_000, storageCapT: 100_000, stocks: overrides.stocks ?? { food_1: 20, water: 30, oxygen: 100 },
+      deposits: {}, industries: [] },
     clockDeadlines: {},
     demoCounters: {},
     unempOverDays: 0,
@@ -119,34 +123,93 @@ describe('food balance of a mixed world', () => {
   });
 });
 
+/** A world served by the real rates: 1000 adults of each people named. */
+function world(peoples: readonly ('human' | 'forged' | 'vess')[], stocks: RatesInput['stocks'],
+  industries: IndustryState[] = []) {
+  const residents = emptyResidents();
+  for (const people of peoples) residents[people].actives = 1_000;
+  const rateInput: RatesInput = { planetMultiplier: 1, population: 1_000 * peoples.length, residents,
+    storageCapT: 100_000, stocks: { water: 1_000, ...stocks }, deposits: {}, industries };
+  return snapshot({ residents, rateInput, stocks: rateInput.stocks, rates: computeRates(rateInput) });
+}
+
+describe('one walk through the reserves, phase by phase', () => {
+  const now = Date.UTC(2026, 6, 20), day = 86_400_000;
+  const needs = () => world(['human', 'vess'], {}).rates.popNeeds;
+
+  it('the meals end sooner once the humans eat them too', () => {
+    const { food, cultured } = needs();
+    // Two days of ordinary food, then both peoples eat the meals.
+    const meals = survivalForecasts(world(['human', 'vess'],
+      { food_1: food * 2, food_3: cultured * 2 + (food + cultured) * 2 }), now).cultured!;
+    expect(Date.parse(meals.dryAt!)).toBeCloseTo(now + 4 * day, -2);
+    expect(Date.parse(meals.deathAt!)).toBeCloseTo(now + 14 * day, -2);
+  });
+
+  it('the food alarm counts the ordinary food that the Vess take after their meals', () => {
+    const { food, cultured } = needs();
+    const emergency = cultured / 0.8; // tonnes of ordinary food a day for 1000 Vess
+    // Two days of meals, then two days of ordinary food for both peoples.
+    const forecast = survivalForecasts(world(['human', 'vess'],
+      { food_1: food * 4 + emergency * 2, food_3: cultured * 2, silicon: 100 }), now).food!;
+    expect(Date.parse(forecast.dryAt!)).toBeCloseTo(now + 4 * day, -2);
+    expect(Date.parse(forecast.deathAt!) - Date.parse(forecast.dryAt!)).toBeCloseTo(10 * day, -2);
+  });
+
+  it('the parts of the Forged end sooner once the Vess take silicon', () => {
+    const base = world(['forged', 'vess'], { food_3: 1, fuel_cells: 100, silicon: 100 });
+    const parts = base.rates.popConsumption.parts, floor = siliconFloor(base.residents);
+    const emergency = base.rates.popNeeds.cultured / 0.8 * 0.1; // silicon a day for 1000 Vess
+    const dates = reserveDates(world(['forged', 'vess'], { food_1: 1_000, fuel_cells: 100,
+      food_3: base.rates.popNeeds.cultured * 2, silicon: floor + parts * 2 + (parts + emergency) * 3 }));
+    expect(parts).toBeGreaterThan(0);
+    expect(dates.meals).toBeCloseTo(2, 6);
+    expect(dates.parts).toBeCloseTo(5, 6);
+    expect(residentNeeds(base.residents, false, 0).parts).toBeGreaterThan(0);
+  });
+
+  it('a world that keeps up has no date, and a sealed one is not walked', () => {
+    const calm = world(['human', 'vess'], { food_1: 10, food_3: 10 });
+    expect(reserveDates({ ...calm, sealedMs: now })).toEqual({ meals: null, vess: null, food: null, parts: null });
+    expect(reserveDates(world(['human'], {}))).toMatchObject({ food: 0, meals: null, vess: null, parts: null });
+  });
+});
+
 describe('survivalForecasts', () => {
+  const farm = (recipe: string, batches: number): IndustryState => {
+    const state = { buildingId: recipe, key: 'farm', level: 1 as const, recipe, baseBatchesPerDay: 1, workforce: 100, runPct: 100 };
+    const output = world([], { carbon: 1e3, silicon: 1e3, phosphor: 1e3, sulfur: 1e3 }, [state])
+      .rates.stockRates[recipe as 'food_3']!;
+    return { ...state, baseBatchesPerDay: batches / output };
+  };
+
   it('Vess already on the emergency diet: dates the end of it, never « stable »', () => {
     const now = Date.UTC(2026, 6, 20), day = 86_400_000;
     const vess = (snap: ProductionSnapshot) => survivalForecasts(snap, now).cultured!;
-    const whole = vess(table({ food_1: 4, silicon: 1 }, { food_1: -1, silicon: -0.1 }, 1, 0.8, 0));
+    const whole = vess(world(['vess'], { food_1: 4, silicon: 1 }));
     expect(whole.state).toBe('projected');
     expect(new Date(whole.dryAt!).getTime()).toBe(now);
     expect(new Date(whole.deathAt!).getTime()).toBe(now + 14 * day);
-    // Half of the meals are harvested: the silicon lasts for the other half.
-    const half = vess(table({ food_1: 100, silicon: 0.1 }, { food_1: -0.5, silicon: -0.05 }, 0.5, 0.8, 0));
-    expect(new Date(half.deathAt!).getTime()).toBe(now + 12 * day);
+    // Half of the meals are harvested until the silicon falls to the reserve
+    // kept for the emergency diet: the farm then stops, and the diet goes on.
+    const half = vess(world(['vess'], { food_1: 100, carbon: 1e3, sulfur: 1e3, silicon: 1 + 0.45 * 2 }, [farm('food_3', 0.4)]));
+    expect(Date.parse(half.deathAt!)).toBeCloseTo(now + 22 * day, -2);
     // Arrivals cover the emergency diet: it lasts.
-    expect(vess(table({}, {}, 1, 0.8, 0))).toMatchObject({ state: 'stable', dryAt: null, deathAt: null });
+    const quarry: IndustryState = { buildingId: 'quarry', key: 'ore_mine', level: 1, recipe: 'extract:silicon',
+      baseBatchesPerDay: 1, workforce: 100, runPct: 100 };
+    const fed = vess(world(['vess'], { carbon: 1e3, phosphor: 1e3, sulfur: 1e3 }, [farm('food_1', 2), quarry]));
+    expect(fed).toMatchObject({ state: 'stable', dryAt: null, deathAt: null });
   });
 
   it('Vess: the death date follows the emergency diet, not the last cultured meal', () => {
     const now = Date.UTC(2026, 6, 20), day = 86_400_000;
-    const base = snapshot();
-    const forecast = (silicon: number) => survivalForecasts(snapshot({
-      stocks: { food_1: 1000, food_3: 8, silicon },
-      rates: { ...base.rates, stockRates: { food_3: -0.8 }, vessEmergency: 0,
-        popNeeds: { ...base.rates.popNeeds, cultured: 0.8 }, popConsumption: { ...base.rates.popConsumption, cultured: 0.8 } },
-    }), now).cultured!;
+    const forecast = (silicon: number) =>
+      survivalForecasts(world(['vess'], { food_1: 1000, food_3: 8, silicon }), now).cultured!;
     // 1000 rations: ten days of meals, then 0.1 T of silicon a day, then ten days of hunger.
-    expect(new Date(forecast(0).deathAt!).getTime()).toBe(now + 20 * day);
-    expect(new Date(forecast(2).deathAt!).getTime()).toBe(now + 40 * day);
-    expect(new Date(forecast(2).dryAt!).getTime()).toBe(now + 10 * day);
-    expect(survivalForecasts(base, now).cultured).toBeNull();
+    expect(Date.parse(forecast(0).deathAt!)).toBeCloseTo(now + 20 * day, -2);
+    expect(Date.parse(forecast(2).deathAt!)).toBeCloseTo(now + 40 * day, -2);
+    expect(Date.parse(forecast(2).dryAt!)).toBeCloseTo(now + 10 * day, -2);
+    expect(survivalForecasts(snapshot(), now).cultured).toBeNull();
   });
 
 

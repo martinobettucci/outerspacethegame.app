@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
@@ -6,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { COLONIZER_ITEM_KEY, COLONY_SEED_STOCK } from '@atg/shared';
+import { COLONIZER_ITEM_KEY, COLONY_SEED_STOCK, CRUSADER } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { colonizeShip, transferSettlers } from '../../src/services/colonization.js';
@@ -234,6 +235,30 @@ describe('a fleet that carries an expedition', () => {
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
     expect((await read(lead))!.founding_supplies).toEqual(load);
     expect((await read(escort))!.founding_supplies).toBeNull();
+    expect(await held()).toMatchObject({ food_1: 38, water: 38, oxygen: 42 });
+  });
+
+  it('names the load of an escort that follows the Crusader, and debits what it named', async () => {
+    const { s, owner, home, wild, ark, read, held } = await expedition();
+    const carrier = await s.ship(owner, 'Eclipse', { size: 'l', hover: home });
+    await pool.query(
+      `UPDATE ships SET crusader_infra=$2, crusader_stock='{"food_1":40,"water":40,"oxygen":40,"fuel_cold":50}',
+         crusader_pop='{"children":5,"actives":50,"seniors":5}', fuel='{"cold":100}' WHERE id=$1`,
+      [carrier, CRUSADER.infra],
+    );
+    const escort = await ark('Follower');
+    await pool.query(
+      `UPDATE ships e SET status='hovering', docked_body_id=NULL, follow_ship_id=h.id, x=h.x, y=h.y
+         FROM ships h WHERE e.id=$1 AND h.id=$2`, [escort, carrier],
+    );
+    const group = await organizeFleet(pool, owner, { name: 'Dawn', members: [carrier] });
+    const draft = { wing: { group }, goal: { kind: 'orbit' as const, bodyId: wild } };
+    const plan = await reviewFlight(pool, owner, draft, s.now);
+    expect(plan.company?.find((entry) => entry.id === escort)?.foundingSupplies)
+      .toEqual([{ key: 'food', tons: 12 }, { key: 'water', tons: 12 }, { key: 'oxygen', tons: 8 }]);
+    expect(await held()).toMatchObject({ food_1: 50 });
+    await sendExpedition(pool, owner, draft, plan.signature, s.now);
+    expect((await read(escort))!.founding_supplies).toEqual(load);
     expect(await held()).toMatchObject({ food_1: 38, water: 38, oxygen: 42 });
   });
 

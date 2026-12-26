@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/SCHEMA.md §113 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
@@ -8,6 +9,7 @@ import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { CombatSite } from './combatFixtures.js';
 import { Lane } from './flightLab.js';
+import { LOCAL_STACK_MARK } from './reservation.js';
 
 /**
  * One real refusal of the server for each family of sentences, read over HTTP. The same order is
@@ -25,7 +27,7 @@ beforeAll(async () => {
   pool = lab.db;
   app = await buildServer({
     pool,
-    config: { ...config, ATG_LOCAL_REGISTRY: true, UNIVERSE_SEED: randomUUID(), DATABASE_URL: 'postgres://unused@localhost:55432/atg_test' },
+    config: { ...config, ATG_LOCAL_REGISTRY: true, UNIVERSE_SEED: randomUUID(), DATABASE_URL: LOCAL_STACK_MARK },
   });
   const made = await register({});
   expect(made.statusCode).toBe(201);
