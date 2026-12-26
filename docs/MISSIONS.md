@@ -26,7 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-moving-price-u/MISSION.md` | `gm-moving-price` (essai `refusal-language` : lire le prix dans la réponse) | en cours, lancée 26/12, trente minutes au plus |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-crusader-review-u/MISSION.md` | `oc-crusader-review` (relecture du serveur de O2.46, reprise de `ds-crusader-review`) | en cours, lancée 26/12, une heure au plus ; Sonnet par l’API car le forfait est à 99 % et DeepSeek à sa limite |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-review-u/MISSION.md` | `oc-peoples-review` (relecture du serveur et des règles partagées de O2.39) | en cours, lancée 26/12, une heure au plus ; même raison |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-clock-review-u/MISSION.md` | `gm-clock-review` (relecture de O5.22 et O6.54 contre leurs règles) | en cours, lancée 26/12, trente minutes au plus |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-faces-survey-u/MISSION.md` | `gm-faces-survey` (relevé pour O1.68 : où un personnage est créé, servi, montré et nommé) | en cours, lancée 26/12, trente minutes au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | livré le 26/12, intégration en cours |
 
@@ -83,6 +83,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `bridge-windows` (O1.66) | Opus | forfait | 1 h 50 environ, plus une première partie coupée à la fenêtre de cinq heures | forfait | acceptée ; à l’intégration, un bouton masqué par l’effet de survol corrigé par `gm-spec-fixes` |
 | 26/12 | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | Sonnet | forfait | 1 h 55 | forfait | retouchée : quatre essais encore fragiles, corrigés par trois missions Gemini |
 | 26/12 | `oc-api-now` (O6.69) | Sonnet | API, OpenCode | moins de 10 min | environ 0,5 $ | acceptée |
+| 26/12 | `gm-clock-review` (O5.22, O6.54) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ | gratuit | acceptée, mais superficielle : aucun défaut trouvé, quelques fichiers seulement au lieu de chacun |
 
 ## Preuves du coordinateur
 
