@@ -142,7 +142,6 @@ export const t = {
     bourse: 'Exchange',
     comms: 'Comms',
     factions: 'Factions',
-    comingP3: 'Arrives with phase P3 (movement & telescopes)',
     defense: 'Defense',
     logout: 'Log out',
   },

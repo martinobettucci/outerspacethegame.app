@@ -100,7 +100,7 @@ const fr: typeof en = {
     unit: (name, world) =>
       `Le droit de construire sur ${world}, pour toujours\u00a0: ${name}. Aucune unité n’est livrée.`,
     programme: (_name, world) =>
-      `Le droit de recevoir un colonisateur gratuit sur ${world}, puis d’en construire d’autres. Un port spatial les livre.`,
+      `Le droit de recevoir un colonisateur gratuit sur ${world}, puis d’en construire d’autres. Un spatioport les livre.`,
   },
   build: {
     building: 'Restera à payer pour un bâtiment',
@@ -116,14 +116,14 @@ const fr: typeof en = {
       : `Aucun emplacement libre sur ${total}.`,
   noPlot: 'Aucun emplacement nécessaire.',
   district: (open) => (open ? 'Un district militaire est actif ici.' : 'Aucun district militaire actif ici.'),
-  port: (open) => (open ? 'Un port spatial est actif ici.' : 'Aucun port spatial actif ici.'),
+  port: (open) => (open ? 'Un spatioport est actif ici.' : 'Aucun spatioport actif ici.'),
   waitTitle: 'Vous pouvez débloquer maintenant, mais pas encore construire.',
   waitLater: 'La construction devra attendre, même après le déblocage.',
   waits: {
     materials: 'Le stock ne couvrira pas la construction.',
     plot: 'Il faudra d’abord libérer un emplacement.',
     district: 'Il faut un district militaire actif.',
-    port: 'Il faut un port spatial actif.',
+    port: 'Il faut un spatioport actif.',
     deposit: 'Ce monde n’a pas de gisement de cristaux libre.',
     surface: 'La surface de ce monde ne peut pas le recevoir.',
     max: 'Ce monde en a déjà le maximum.',

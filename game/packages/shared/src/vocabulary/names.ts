@@ -58,7 +58,7 @@ export const buildingNames: Names<BuildingKey> = {
     crystal_extractor: 'extracteur de cristaux',
     refinery: 'raffinerie',
     fuelcell_plant: 'usine de piles',
-    spaceport: 'port spatial',
+    spaceport: 'spatioport',
     workshop: 'atelier',
     market: 'marché',
     residential: 'habitations',

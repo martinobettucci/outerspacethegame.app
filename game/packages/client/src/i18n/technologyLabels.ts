@@ -90,7 +90,7 @@ const fr: typeof en = {
   unlocking: 'Déblocage…',
   kinds: { building: 'bâtiment', unit_card: 'unité', program: 'programme' },
   colonyProgram:
-    'Une fois le programme achevé sur ce monde, un port spatial actif délivre un colonisateur gratuit. Chargez-le dans un vaisseau civil M ou L avec des colons et des provisions.',
+    'Une fois le programme achevé sur ce monde, un spatioport actif délivre un colonisateur gratuit. Chargez-le dans un vaisseau civil M ou L avec des colons et des provisions.',
 };
 
 export const technologyLabels = { en, fr };

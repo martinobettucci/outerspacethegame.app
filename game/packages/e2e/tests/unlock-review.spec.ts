@@ -262,7 +262,7 @@ test('a programme delivery says what it leaves for the construction', async ({ p
     }
     await page.getByRole('button', { name: fr ? /ADN technologique/ : /Technology DNA/ }).click();
     const tree = page.getByRole('dialog').filter({ has: page.locator('.tech-dossier') });
-    await tree.getByRole('button', { name: /^Terraformer/ }).first().click();
+    await tree.getByRole('button', { name: /^Terraforme/ }).first().click();
     await tree.locator('.tech-dossier__unlock').click();
     const funding = page.locator('.project-ledger');
     await funding.locator('.project-confirm').click();

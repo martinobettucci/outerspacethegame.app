@@ -44,13 +44,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la carte montre cinq familles de débris depuis O1.67. La vérification de la route garde un dessin plat, le même pour toutes.
 - Mesure : choisir un champ comme destination, puis lire l’image de la cible. `components/Rendezvous.ts` ne transmet pas la famille.
 
-### Un parcours joué compte les vaisseaux comme des armes
-
-- Status: open
-- Constat : `proof/groundOpener.play.ts` attend un seul `.planet-post` sur la colonie. Depuis O1.57, chaque vaisseau présent porte aussi cette classe, avec `.planet-craft` (`scenes/ColonyBoard.tsx`). Le parcours s’arrête avant le combat. Le défaut existe sans O4.22.
-- Mesure : deux repères au lieu d’un sur Velix, carrière `damage battery`, TIME_SCALE=3.
-- Issue proposée : lire `.planet-post:not(.planet-craft)` à la ligne 38.
-
 ### La préparation de la carrière `conquest occupation` échoue
 - Status: open
 - Constat : la préparation s’arrête sur « Ship unavailable (warehoused) » quand le militariste fait le plein de sa coque neuve. Elle échoue de même avec les sources serveur de la base d105199.
@@ -61,11 +54,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `setShipHullForTest` garde l’ordre que `setShipFuelForTest` avait. Le recalcul d’un monde verrouille dans l’ordre inverse.
 - Mesure : `game/packages/server/src/services/ships.ts`, `lockOwnedShip` sans `lockStationedShip`. Aucun interblocage relevé. La route n’existe pas hors des essais.
 
-### Un libellé annonce des déplacements qui existent déjà
-- Status: open
-- Constat : `comingP3` promet les déplacements et les télescopes, qui sont servis. Aucun écran ne le lit.
-- Mesure : `game/packages/client/src/i18n/en.ts` et `fr.ts`, aucun lecteur trouvé par recherche dans le client.
-
 ### La garnison alliée et les places d’invité restent invisibles au premier niveau d’observation
 - Status: open
 - Constat : le serveur envoie `mayInstall` et `guestPlaces` quel que soit le niveau, la fiche du monde ne les montre qu’avec le détail des ports.
@@ -75,16 +63,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : « Redéploiement en cours. » reste affiché quand le vaisseau est déjà à quai. L’avis ne part qu’à la main. La correction d’« Avis dépassé après un accord conclu » ne traite que les avis d’une offre en attente.
 - Mesure : `game/packages/client/src/scenes/GalaxyMap.tsx` (`retrieveStarted`), captures `entry11-4-out-again-1440` et `-1152`. Les autres avis de travail lancé n’ont pas été relevés.
-
-### Sur téléphone, la liste des vaisseaux de la fiche d’un monde garde la molette
-- Status: open
-- Constat : la molette tournée sur la liste « À quai / En orbite » ne fait pas défiler la fiche du monde, même quand la liste n’a rien à défiler. La suite de la fiche (autorisation de combat) n’est lue qu’en tournant la molette plus bas. Antérieur à cette livraison.
-- Mesure : parcours `landingClearance.play.ts`, vue Pixel 7 paysage. Cause probable, lue dans le code : `.galaxy-panel .world-craft` porte `overscroll-behavior: contain` (`cartography.css`). Le geste tactile n’a pas été essayé.
-
-### « Port spatial » et « spatioport » désignent le même bâtiment
-- Status: open
-- Constat : les tables de noms disent « port spatial », d’autres textes du jeu disent « spatioport ».
-- Mesure : `game/packages/client/src/i18n/colonyLabels.ts`, `whereLabels.ts` et `industryLabels.ts`, relevé pendant O1.58. Issue retenue : « spatioport » partout. Le texte français du jeu l’emploie 52 fois contre 9 ; changer la table coûte le moins et laisse une seule phrase à apprendre.
 
 ### La preuve jouée `gate` n'atteint plus le chantier naval au clavier
 
@@ -111,12 +89,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : sous « Survie de l'équipage », la passerelle française écrit « 1 membres · 2.00 nourriture / 2.00 eau (T) » : pas d'accord au singulier, et un point à la place de la virgule, alors que le reste du panneau emploie la virgule.
 - Mesure : ouvrir « Premier cargo », onglet Vol, en français (`captures/flight-programmes-key-first-opening-fr.jpeg`). Le mot vient de `client/src/i18n/colonyLabels.ts`, ligne 463. Lié à la limite déjà notée sous O1.52 (des décimales à point).
-
-### Au téléphone, l'avis de refus peut montrer un autre prix que la réponse lue
-
-- Status: open
-- Constat : essai `refusal-language` au téléphone, 26 décembre. La réponse gardée porte 37,22 T, l'avis à l'écran 36,8 T. Les deux tailles de bureau passent. Un ordre envoyé deux fois pour un seul toucher n'est pas exclu ; avec assez de stock, il pourrait être payé deux fois.
-- Mesure : `tests/refusal-language.spec.ts`, partie téléphone, ligne 54. Recherche de la cause confiée à la mission `ds-double-order`.
 
 ### Six défauts trouvés à la relecture d'O2.39, avant sa publication
 
@@ -151,3 +123,29 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : suite de la correction d'O2.46. Dans `sim/handlers.ts`, `itemUninstalled` prend le vaisseau amarré puis le porteur, à l'inverse des commandes. Un ordre reçu au même moment peut être annulé par la base. La nova (`handlers.ts`) et la destruction d'un porteur (`services/combatDamage.ts`) ont le même risque.
 - Mesure : lecture du code, sans exécution. Issue retenue : l'ordre des identifiants là aussi, par `services/hullLocks.ts`.
+
+### Au téléphone couché, un repère « 1 » est coupé de 1,7 px sur la surface d’un monde
+
+- Status: open
+- Constat : le bas du chiffre d’un repère sort de son cadre de 1,7 px. Il reste lisible.
+- Mesure : `tests/french-names.spec.ts`, vue téléphone, poste « planet » et les postes ouverts au-dessus.
+
+### L’image d’un plan de bâtiment est vide dans les ateliers d’un Crusader
+
+- Status: open
+- Constat : la facture d’un plan montre un cadre sombre sans image. Un article et un véhicule montrent la leur.
+- Mesure : `tests/crusaderBuild.spec.ts`, capture `crb-01-plan-bill`.
+
+### Une capsule peut être payée à un autre prix que celui du bouton
+
+- Status: open
+- Constat : le prix d'une capsule suit le stock de tout l'univers. Le serveur prend le prix du moment de la commande, qui peut dépasser celui que le bouton affiche ; après un refus, le bouton garde l'ancien prix.
+- Mesure : `services/pods.ts` et `screens/MarketScreen.tsx`, relevé par la mission `double-order`, 26 décembre.
+- Issue retenue : la commande porte le prix lu. Si le prix du moment est plus haut, elle est refusée avec le nouveau prix et le bouton se met à jour. S'il est plus bas, le joueur paie le plus bas.
+
+### Un identifiant tiré au hasard est pris pour un mot anglais
+
+- Status: open
+- Constat : l'essai `french-names` compare les textes français et anglais. Un identifiant de vaisseau fait surtout de lettres, « 00DABB », passe pour un mot non traduit. L'essai échoue selon le tirage.
+- Mesure : `tests/french-names.spec.ts`, ligne 96, vue 1440 × 900, station « fleet », 26 décembre. Vert à 1152 × 720 dans la même campagne.
+- Issue retenue : l'essai écarte les six signes de l'identifiant, et rien d'autre.

@@ -35,7 +35,7 @@ test('Open fire from an installed garrison and observe the visitor return fire i
   await page.getByRole('navigation').getByRole('button', { name: /Velix/ }).first().click();
   const map = page.getByTestId('planet-canvas');
   await expect(map).toHaveAttribute('data-surface', 'geology', { timeout: 35000 });
-  const marker = page.locator('.planet-post');
+  const marker = page.locator('.planet-post:not(.planet-craft)');
   await expect(marker).toHaveCount(1);
   await expect(marker).toHaveAccessibleName(
     fr ? /Garnison · G1 · Tourelle légère/ : /Garrison · G1 · Light turret/,

@@ -49,7 +49,7 @@ const en = {
 const fr: typeof en = {
   enter: 'Entrer',
   leave: 'Retour à la colonie',
-  inside: { spaceport: 'Dans le port spatial', warehouse: 'Dans l’entrepôt' },
+  inside: { spaceport: 'Dans le spatioport', warehouse: 'Dans l’entrepôt' },
   fold: 'Replier le panneau',
   unfold: 'Afficher le panneau',
   objects: 'Objets de la pièce',

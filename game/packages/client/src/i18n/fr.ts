@@ -135,7 +135,6 @@ export const fr = {
     bourse: 'Bourse',
     comms: 'Communications',
     factions: 'Factions',
-    comingP3: 'Déplacements et télescopes',
     defense: 'Défense',
     logout: 'Déconnexion',
   },

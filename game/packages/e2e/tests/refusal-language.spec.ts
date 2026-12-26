@@ -25,17 +25,13 @@ for (const view of views) {
     test('a refusal received in either language is rewritten with its quantities', async ({ page }) => {
       await registerSovereign(page, `e2e-refusal-${view.name}-${Date.now().toString(36)}@test.local`, 'Interpreter');
       expect((await page.request.post('/api/test/age-account', { data: { days: 46 } })).ok()).toBe(true);
-      const pricesReply = await page.request.get('/api/pods/prices');
-      expect(pricesReply.ok()).toBe(true);
-      const { prices } = (await pricesReply.json()) as { prices: Record<string, number> };
-      const price = prices.steel_h!;
 
       const replies: { message: string; detail: { key: string; args: unknown[]; en: string } }[] = [];
       page.on('response', async (r) => {
         if (r.url().includes('/pods/open')) replies.push(await r.json());
       });
-      const english = `Recruitment refused — Not enough stock to open a pod (0/${price} T of heavy steel).`;
-      const french = new RegExp(`^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \\(0\\/${decimal(price)}\\sT d’acier lourd\\)\\.$`, 'i');
+      const english = (price: number) => `Recruitment refused — Not enough stock to open a pod (0/${price} T of heavy steel).`;
+      const french = (price: number) => new RegExp(`^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \\(0\\/${decimal(price)}\\sT d’acier lourd\\)\\.$`, 'i');
       const refusal = page.locator('.ops-notice');
 
       await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Market' }).click();
@@ -52,23 +48,28 @@ for (const view of views) {
       };
 
       await page.locator('.recruit-open').click();
-      await expect(refusal).toHaveText(english);
+      await expect.poll(() => replies.length).toBe(1);
+      const first = replies[0]!.detail.args[1] as number;
+      expect(first).toBeGreaterThan(0);
+      await expect(refusal).toHaveText(english(first));
       await clean('01-en');
       await speak(page, 'fr');
-      await expect(refusal).toHaveText(french);
+      await expect(refusal).toHaveText(french(first));
       await clean('02-fr');
       expect(replies).toHaveLength(1);
 
       // The same order again, now sent from a French bridge.
       await page.locator('.recruit-open').click();
       await expect.poll(() => replies.length).toBe(2);
-      await expect(refusal).toHaveText(french);
+      const second = replies[1]!.detail.args[1] as number;
+      await expect(refusal).toHaveText(french(second));
       await speak(page, 'en');
-      await expect(refusal).toHaveText(english);
+      await expect(refusal).toHaveText(english(second));
       expect(replies).toHaveLength(2);
       expect(replies[1]!.message).not.toBe(replies[0]!.message);
-      expect(replies[1]!.detail).toEqual(replies[0]!.detail);
-      expect(replies[0]!.detail).toMatchObject({ key: 'notices.podStock', args: [0, price, 'steel_h'] });
+      for (const [reply, price] of [[replies[0]!, first], [replies[1]!, second]] as const) {
+        expect(reply.detail).toMatchObject({ key: 'notices.podStock', args: [0, price, 'steel_h'] });
+      }
     });
   });
 }

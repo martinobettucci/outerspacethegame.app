@@ -27,7 +27,7 @@ export const pressCopy = {
   },
   fr: {
     study: 'Plan en stock · Consulter l’ADN technologique',
-    available: 'Plan en stock',
+    available: 'En stock',
     invalid: 'Ce plan ne convient pas à cette surface.',
     unavailable: 'Lecteur de plans indisponible',
     stockOnly: 'Recherche par matériaux',

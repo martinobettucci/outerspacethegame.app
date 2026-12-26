@@ -10242,3 +10242,14 @@ Points tranchés :
 - **Sonde.** À bord, la charge de naissance entière, un quart du réservoir, doit être en soute. Ceci remplace « au plus un quart » du point 7 ci-dessus : une sonde payée puis perdue aussitôt n'apporte rien au joueur. Sur un monde, rien ne change. Le bouton, le refus et le Codex disent la même règle.
 
 **Vérifications.** Types et build verts. Essais unitaires verts : 2 387 du paquet partagé, 9 857 du client. Intégration complète verte aux horloges 3600 et 1 : 144 fichiers, 1 285 essais, dont vingt tours de deux ordres envoyés ensemble. Essais de navigateur sur ce code : `crusader` et `crusaderBuild` verts, captures regardées aux trois tailles et dans les deux langues. `french-names` vert à 1152 × 720. Deux rouges inscrits au registre : le repère coupé de 1,7 px au téléphone, et à 1440 × 900 un identifiant de vaisseau tiré au hasard, « 00DABB », pris pour un mot anglais.
+### 2026-12-26 · Registre d’incohérences : cinq entrées fermées
+
+- Un seul nom français pour le bâtiment : « spatioport ». La table des noms disait « port spatial », presque tous les autres textes disaient « spatioport ». Changer la table touche le moins de phrases.
+- Le libellé `comingP3`, que personne ne lisait, est supprimé.
+- La liste des vaisseaux d’un monde gardait la molette même sans rien à défiler (`overscroll-behavior: contain`). La règle est retirée : la fiche défile de nouveau.
+- `groundOpener.play` cherche une arme et non un vaisseau. Le parcours n’a pas été rejoué.
+- « 1 membres » et les décimales à point : tranchée sans changement. `ShipReadouts.tsx` accorde le mot et écrit les masses dans la langue du capitaine depuis O2.38 ; la capture citée était plus ancienne.
+- Carte des technologies : « Plan en stock » devient « En stock ». À 1152 × 720, l’état tenait encore sur deux lignes et poussait le texte hors de la touche. Le dossier du plan garde la phrase entière. Ceci remplace le refus d’abréger, écrit sous « Essais navigateur rouges ».
+- `refusal-language` lit le prix d’une capsule dans la réponse de chaque commande : ce prix suit le stock de tout l’univers et bougeait entre deux lectures. `unlock-review` cherche le nom français du terraformeur.
+
+**Vérifications.** Mêmes contrôles après fusion que l’entrée O5.22. Essais de navigateur : `crusader`, `vehicleFreight`, `interiors` et les six cas de `unlock-review` verts ; `french-names` vert à 1440 × 900 et 1152 × 720 ; `refusal-language` vert aux deux tailles de bureau. Au téléphone, un rouge connu : le repère coupé de 1,7 px, inscrit au registre. Un autre rouge, `refusal-language` au téléphone, était une erreur du coordinateur : l’essai avait été remplacé pendant qu’il tournait. Rejoué douze fois sur un clone neuf, il est vert, et un toucher envoie une seule commande.

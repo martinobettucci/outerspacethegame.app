@@ -17,8 +17,8 @@ const words = {
     fold: 'Fold the panel', unfold: 'Show the panel', desk: /^Duty board/, bays: /^Size S bays: 0 stored/,
   },
   fr: {
-    port: /^Case \d+ — port spatial/i, store: /^Case \d+ — entrepôt/i, enter: 'Entrer', leave: 'Retour à la colonie',
-    inPort: 'Dans le port spatial', inStore: 'Dans l’entrepôt', berth: /^Quai \d · S · coque S en visite/, landing: 'Autorisations d’atterrissage',
+    port: /^Case \d+ — spatioport/i, store: /^Case \d+ — entrepôt/i, enter: 'Entrer', leave: 'Retour à la colonie',
+    inPort: 'Dans le spatioport', inStore: 'Dans l’entrepôt', berth: /^Quai \d · S · coque S en visite/, landing: 'Autorisations d’atterrissage',
     article: /^Rayon .+ : [1-9]\d* en stock/, item: /× 1$/, reserve: /entrepôt/i, close: /Fermer l’entrepôt/,
     fold: 'Replier le panneau', unfold: 'Afficher le panneau', desk: /^Tableau de service/, bays: /^Baies de taille S : 0 en réserve/,
   },

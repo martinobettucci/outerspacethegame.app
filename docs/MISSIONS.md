@@ -22,13 +22,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | en cours, lancée 26/12 05:06, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-word-u/MISSION.md` | `gm-port-word` (registre : « port spatial » et « spatioport », `comingP3`, molette sur la liste des vaisseaux, repère de `groundOpener`) | livré le 26/12, dans la campagne d’intégration |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-held-word-u/MISSION.md` | `gm-held-word` (carte des technologies : « Plan en stock » déborde sur un écran portable, nom français dans `unlock-review`) | livré le 26/12, dans la campagne d’intégration |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-moving-price-u/MISSION.md` | `gm-moving-price` (essai `refusal-language` : lire le prix dans la réponse) | en cours, lancée 26/12, trente minutes au plus |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/double-order-u/MISSION.md` | `double-order` (registre : au téléphone, l’avis de refus montre un autre prix que la réponse ; reprise de `ds-double-order`) | en cours, lancée 26/12 05:15, une heure au plus ; Sonnet car DeepSeek a abandonné à sa limite |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-star-digits-u/MISSION.md` | `ds-star-digits` (essai `starThreshold` : une coordonnée prise pour un chiffre caché) | en cours, lancée 26/12 05:15, une heure au plus avec les attentes de quota |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-crusader-fixes-u/MISSION.md` | `oc-crusader-fixes` (deux corrections de O2.46 : ordre des verrous, carburant d’une sonde née à bord) | livré le 26/12, dans la campagne d’intégration |
-| `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-probe-words-u/MISSION.md` | `hk-probe-words` (O2.46 : textes et bouton de la sonde construite à bord) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | livré le 26/12, posé sur la pile d’intégration |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/chassis-work-u/MISSION.md` | `chassis-work` (O2.39 : l’atelier des Forgés travaille en continu, textes et Codex) | en cours, lancée 26/12 05:15, quatre-vingt-dix minutes au plus ; Sonnet car la correction touche trois paquets et demande un parcours joué |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
@@ -94,7 +88,10 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `hk-orbital-survey` (O5.21) | Haiku 5.5 | OpenCode, API | 9 min environ | crédit API | acceptée : règles, contrôles, lecteurs et essais cités ligne par ligne, doutes nommés |
 | 26/12 | `oc-chassis-review` (O2.39) | Sonnet 5.6 | OpenCode, API | 5 min environ | crédit API | acceptée : trois défauts vrais, un quatrième réfuté (la migration ne lui avait pas été donnée) |
 | 26/12 | `crusader-build` (O2.46) | Opus | forfait | 1 h 20 | forfait | acceptée ; seuls des en-têtes en conflit |
-
+| 26/12 | `oc-crusader-fixes` (O2.46) | Sonnet 5.6 | OpenCode, API | 5 min environ | crédit API | acceptée : verrous corrigés aussi au départ, au ravitaillement et au saut par porte |
+| 26/12 | `hk-probe-words` (O2.46) | Haiku 5.5 | OpenCode, API | 3 min environ | crédit API | acceptée telle quelle, avec ses deux essais |
+| 26/12 | `gm-port-word`, `gm-held-word`, `gm-moving-price` (registre) | Gemini 3.5 Flash Lite | OpenCode | quelques minutes chacune | gratuit | retouchées : trois points déclarés faits ne l’étaient pas ; relire tout le diff |
+| 26/12 | `ds-double-order` puis `double-order` (registre) | DeepSeek, puis Sonnet 5.6 | OpenCode, puis forfait | une heure perdue à la limite gratuite, puis 7 min | gratuit, puis forfait | acceptée : aucun défaut du jeu, l’essai avait été remplacé pendant son exécution |
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |

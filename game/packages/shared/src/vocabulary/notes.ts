@@ -94,7 +94,7 @@ const buildingEffectsFr: Record<BuildingKey, string> = {
     'chaîne réservée aux piles 40/80/160 lots/jour × E (2× une raffinerie du même niveau). Rendement des recettes inchangé',
   spaceport:
     'quais cumulés : N1 = 2 S, N2 = +2 M, N3 = +2 L. Un quai accepte les coques ≤ sa taille. Les quais fixent le nombre de visiteurs au sol et se réservent',
-  workshop: 'répare les coques et fabrique des accessoires dès N2 · les colonisateurs se font au port spatial',
+  workshop: 'répare les coques et fabrique des accessoires dès N2 · les colonisateurs se font au spatioport',
   market:
     'emplacements = niveau (1/2/3). N1 taux fixe. N2 réserves de liquidité et enchères. N3 commission des apporteurs 25→20 pb',
   residential:
