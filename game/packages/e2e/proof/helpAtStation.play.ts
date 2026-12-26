@@ -191,10 +191,10 @@ test('Read about a recipe change, start it and follow the stop', async ({ page }
   await key(page, 'Escape');
   await expect(station).toHaveCount(0);
   const others: [string, string, HelpTopic[]][] = [
-    ['8 — ', 'workshop', ['shift', 'gear']],
-    ['7 — ', 'warehouse', ['shift', 'warehouse', 'gear']],
-    ['6 — ', 'spaceport', ['shift', 'gear', 'press']],
-    ['12 — ', 'market', ['shift', 'pairs', 'pairs']],
+    ['8 — ', 'workshop', ['service', 'shift', 'gear']],
+    ['7 — ', 'warehouse', ['service', 'shift', 'warehouse', 'gear']],
+    ['6 — ', 'spaceport', ['service', 'shift', 'gear', 'press']],
+    ['12 — ', 'market', ['service', 'shift', 'pairs', 'pairs']],
   ];
   for (const [tile, name, topics] of others) {
     await choose(page, tile, station);
@@ -249,7 +249,7 @@ test('Lay a keel, then consult the workshops of the new Crusader', async ({ page
   const yard = page.getByRole('region', exact(say('Shipyard — lay a keel', 'Chantier naval — pose de quille')));
   await expect(yard).toBeVisible();
   await shot('40-yard');
-  await consultAll(page, station, ['shift', 'hull', 'retool', 'gear']);
+  await consultAll(page, station, ['service', 'shift', 'hull', 'retool', 'gear']);
   expect(await station.evaluate(collectClipping)).toEqual([]);
   await shot('41-yard-tooling');
   for (const [field, value] of [[say('Category', 'Catégorie'), 'combat'], [say('Size', 'Taille'), 'l']] as const) {

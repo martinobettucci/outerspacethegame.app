@@ -9,6 +9,7 @@
 import { expect as expected, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { LANGUAGES, VIEWS, type Lang } from './views';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 // The workstation is shared: a loaded machine draws the chart slowly.
 const expect = expected.configure({ timeout: 30_000 });
@@ -142,17 +143,18 @@ test('a flying colony leaves with its orbit', async ({ browser }, info) => {
   }
   await page.keyboard.press('Escape');
   await command(page, HOST);
+  await openTab(helm(page, HOST), 'Berth');
   await button('Provision', helm(page, HOST)).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Loaded');
 
   await command(page, HAULER);
+  await openTab(helm(page, HAULER), 'Berth');
   await button('Refuel', helm(page, HAULER)).click();
   await button('Provision', helm(page, HAULER)).click();
-  await button('Berth', helm(page, HAULER)).click();
   await button('Undock', helm(page, HAULER)).click();
   await expect(button('Land', helm(page, HAULER))).toBeVisible({ timeout: 60_000 });
   await command(page, ANCHOR);
-  await button('Berth', helm(page, ANCHOR)).click();
+  await openTab(helm(page, ANCHOR), 'Berth');
   await button('Undock', helm(page, ANCHOR)).click();
   await expect(button('Land', helm(page, ANCHOR))).toBeVisible({ timeout: 60_000 });
   await first.context.close();
@@ -242,11 +244,13 @@ test('a flying colony leaves with its orbit', async ({ browser }, info) => {
   const ops = out.page.getByRole('region', { name: 'Active fleet operations' });
   await expect(ops).toContainText(HOST);
   await command(out.page, HAULER);
+  await openTab(helm(out.page, HAULER), 'Berth');
   const port = out.page.getByRole('region', { name: 'Carrier berth' });
   await expect(port).toContainText('Escorting Crusader');
   await expect(port).toContainText(HOST);
   await shot(out.page, '5-following');
   await command(out.page, ANCHOR);
+  await openTab(helm(out.page, ANCHOR), 'Berth');
   await expect(button('Land', helm(out.page, ANCHOR))).toBeVisible();
   await expect(ops).toHaveCount(0, { timeout: 180_000 });
 

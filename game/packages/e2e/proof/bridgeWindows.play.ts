@@ -90,7 +90,7 @@ async function visit(page: Page, info: TestInfo, hand: 'mouse' | 'keyboard' | 'p
     await expect(deck).toHaveCount(0);
     await page.keyboard.press('Escape');
 
-    await tiles.getByRole('button', { name: fr ? /^Case .*(chantier naval|port spatial)/i : /^Tile .*(shipyard|spaceport)/i }).first().press('Enter');
+    await tiles.getByRole('button', { name: fr ? /^Case .*(chantier naval|spatioport)/i : /^Tile .*(shipyard|spaceport)/i }).first().press('Enter');
     await expect(building).toBeVisible();
     await shot(tag + '-05-shipyard');
     await readToTheEnd(building);

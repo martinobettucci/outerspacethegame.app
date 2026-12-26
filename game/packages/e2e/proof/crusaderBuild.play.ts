@@ -215,7 +215,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await shot('01-orders-await-stock');
   await wheelTo(desk.locator('.probe-rack .probe-cost'));
   await expect(button('Build probe', desk)).toBeDisabled();
-  await expect(desk.locator('.probe-rack')).toContainText('No star-fuel in the stores.');
+  await expect(desk.locator('.probe-rack')).toContainText('Not enough star-fuel in the stores for a new probe.');
   await shot('02-probe-refused');
 
   // --- The ferry brings every tonne ---------------------------------------

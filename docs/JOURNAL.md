@@ -11288,3 +11288,10 @@ d’un tiers. La décision en vigueur (§11.2, taux du monde) reste pour ses
 propres biens. Point tranché le 26 décembre : la juste valeur s’applique quand le
 vendeur n’est pas le propriétaire du port (O3.12), car personne ne fixe le prix des
 biens d’un autre. C’est déjà la règle de la Bourse, et elle se défait sans perte.
+
+### 2026-12-27 · O6.83 · The played journeys against the present screens
+
+- Problem: five of the first thirty played runs failed. A run takes two to three minutes, so finding the others one by one costs hours.
+- Reading: a script compares every expected text of the 166 played files and their helpers with the labels, the server messages and the seed. It raised 279 doubtful texts; most are names or figures made at run time. The ship tabs, the tabs of Planet stats and the help lists were then searched by hand.
+- Corrected: `helpAtStation` (the reading of the service adds one help mark, DESIGN_SYSTEM_APP §14.125), `crusaderBuild` (new words of the refusal), `company`, `settlementDome`, `scan` and `debrisField` (the tab is opened before its order), `bridgeWindows` (the French name of the spaceport). No expectation was removed or widened.
+- Not proven: none of the seven has been played since. The campaign plays them next. `longwatch` is treated with O1.89.

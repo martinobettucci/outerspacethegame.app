@@ -3,6 +3,7 @@
 /** Played from the home page. A new captain meets the dome of a world without buildings on three screens. A second one leaves Draxath, looks at the ruins, and settles it again. */
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
@@ -136,6 +137,7 @@ test('leave Draxath, look at its ruins and settle it again', async ({ page }, in
     await key('f');
     await button(/Steel Dawn/, page.getByRole('complementary', { name: 'Fleet roster' })).click();
     await button('Command ship').click();
+    await openTab(aboard, 'Cabin');
     await expect(cabin).toBeVisible();
   };
   await page.goto('/');
@@ -195,9 +197,11 @@ test('leave Draxath, look at its ruins and settle it again', async ({ page }, in
   await button('Galaxy chart').click();
 
   await command();
+  await openTab(aboard, 'Berth');
   const airborne = button('Undock', aboard);
   await wheelTo(airborne);
   await airborne.click();
+  await openTab(aboard, 'Cabin');
   const settle = button('Colonize', cabin);
   await expect(settle).toBeVisible({ timeout: 20_000 });
   await wheelTo(settle);

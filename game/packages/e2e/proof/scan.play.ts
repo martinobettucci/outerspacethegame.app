@@ -10,6 +10,7 @@
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { LANGUAGES, VIEWS, wheelIn, type Lang } from './views';
+import { openTab } from './shipTabs';
 
 test.use({ actionTimeout: 60_000 });
 expect.configure({ timeout: 30_000 });
@@ -97,7 +98,7 @@ test('a deep scan is a dated picture', async ({ browser }, info) => {
       await contact(page, SHIP, helm);
       const start = button(/^(Start process \(inputs consumed, hull held\)|Lancer la fabrication et consommer les ressources en immobilisant la coque)$/, helm);
       // On a phone the panel is short: its own tab, then the wheel over it.
-      await button(/^(Systems|Systèmes)$/, helm).click();
+      await openTab(helm, 'Systems');
       await wheelIn(helm.locator('.helm-scroll'), start);
       await shot(page, `${tag}-2-start`);
       await start.click();

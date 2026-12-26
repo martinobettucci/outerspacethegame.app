@@ -6,6 +6,7 @@ import { devices, expect, test, type Locator } from '@playwright/test';
 import { ITEMS } from '@atg/shared';
 import { debrisLabels } from '../../client/src/i18n/debrisLabels.js';
 import { wheelTo } from './wheelTo';
+import { openTab } from './shipTabs';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
@@ -166,9 +167,10 @@ for (const [name, lang, email, use] of [
       await press(button(w.launch));
       await expect(page.locator('.galaxy-notice')).toContainText(w.plotted);
       await shot('7-outbound');
-      const scoop = button('Collect junk');
+      const scoop = page.getByRole('button', { name: 'Collect junk', exact: true, includeHidden: true });
       await expect(scoop).toBeAttached({ timeout: 340_000 });
-      if (!(await scoop.isVisible())) await press(button(/^Systems/));
+      await openTab(page, 'Systems', { press: finger ? 'tap' : 'click' });
+      await expect(scoop).toBeVisible();
       await wheelTo(scoop);
       await shot('8-on-site');
       await press(scoop);
