@@ -668,11 +668,11 @@ One voice of the service for each people and gender, the same in both languages,
 One treatment for each people, applied after the recording:
 
 - **Human**: the radio band only.
-- **Forged**: an even level, three very short reflections of a metal body and a slight doubling. The owner heard the trial and asked for a clearly more robotic voice (26 December 2026): a stronger treatment is being made, on the same recordings.
+- **Forged**: a robot, chosen by the owner on 26 December 2026 among three levels. An even level, an intonation flattened to one pitch for each gender (she 176 Hz, he 109 Hz, androgynous 182 Hz), mixed with a quarter of the natural voice, a resonance of metal tuned to that pitch and two very short reflections. Not in `effects.json` yet: `finish` must first accept the filter that flattens the pitch (O6.81).
 - **Vess**: the voice and its resonance are lowered by 8 %, with a light doubling and a distant reflection.
 - **Probe**: a narrow band, a coarse digital grain and a rapid flutter.
 - **Sovereign's helm**: a wide band and a slow phase movement.
-- **Presenters** keep a studio band. Sable Nine has a lighter machine body, Iri Vaal the treatment of the Vess.
+- **Presenters** keep a studio band. Sable Nine has the treatment of the Forged, one step lighter, at 120 Hz, Iri Vaal the treatment of the Vess.
 
 Measured on 34 recordings of §11, each finished with its treatments within the loudness of §11. A local speech recogniser then read the same words in the original and in the treated file:
 

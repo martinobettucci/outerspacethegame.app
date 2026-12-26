@@ -1750,6 +1750,18 @@ The first table of `docs/MISSIONS.md` gives the units and the state, and its
 « Bilan » the outcome. A mission present in the register without a process is
 shown as delivered, or as stopped when the register still says it is running.
 
+O6.82. The page also follows the OpenAI credit. Images and voices come from the
+ledger of `scripts/media-gen.mjs` (§14.105). Codex by the API runs with its own folder,
+`~/.config/atg-media/codex-home`: `scripts/codex-credit.mjs` reads there the
+`token_usage_record` lines of the sessions and nothing else, never `auth.json`. It
+multiplies them by the published prices, read on 2026-12-26 for a million tokens:
+Astra 6.3, input 8 $, cached input 0.40 $, cache writing 10 $, output 40 $; above
+272,000 input tokens 16, 0.80, 20 and 60 $. The cached and written tokens are part of
+the input, the reasoning tokens part of the output. A model without a known price is
+named and makes the total « incomplete », never zero. It is a calculated cost, not the
+bill. This credit has no limit of its own yet. A Codex mission started with this
+folder is shown under « Crédit API ».
+
 O6.61. For such a mission the tool, the way and the model come from the « Run »
 column, never from the mission name or its folder. When the end of `run.log`
 in the mission folder shows that a plan or free limit was reached, the page says
@@ -2419,7 +2431,7 @@ The study price takes the level of the research centre times its rate, as a frac
 - **Cost of a line.** 0.0001 $ per character of text, plus 0.000001 $ per byte of instructions, and at least 0.001 $. `voiceCost` in `media-gen.mjs` is the only place that computes it. Prices read on 2026-12-26 on the page of the model: 0.60 $ per million tokens of text, 12 $ per million tokens of sound.
 - **Cut.** A small journal beside the originals is written before and after each call. A line sent without an answer is **uncertain**: it may have been billed. It is shown and left aside. `--retry-uncertain` makes it again. A run killed at the last moment can leave the paid sound in a `.part` file beside the originals: the line then names this file, to listen to it before paying again (O6.79). A line refused by the service is free and is named at the end. A refusal for too many requests waits and tries again, five times at most, and not at all past ten minutes. The run also stops when the key, the right or the model is refused, and after three uncertain lines in a row. An original removed by hand is never paid again without `--retry-uncertain`.
 - **Two runs.** A lock released by the system on the death of its holder forbids a second `make`.
-- **Effects.** JSON, `{people: {chain, gender?, speaker?}}`: one chain for each people, with an optional replacement by gender or speaker. The speaker comes before the gender. `anull` means no effect. Each chain is a list of ffmpeg audio filters. Only filters in a fixed list are accepted, none able to read or write a file or to reach the network. A people without a chain is an error: silence would hide it.
+- **Effects.** JSON, `{people: {chain, gender?, speaker?}}`: one chain for each people, with an optional replacement by gender or speaker. The speaker comes before the gender. `anull` means no effect. Each chain is a list of ffmpeg audio filters. Only filters in a fixed list are accepted, none able to read or write a file or to reach the network. `afftfilt`, which flattens the tone of a voice, also takes an expression, made only of numbers, `re`, `im`, `b`, `PI`, `cos`, `sqrt` and the signs `+ - * ( )`, 200 characters at most (O6.81). A people without a chain is an error: silence would hide it.
 - **Finish.** Mono at 48 kHz, silence cut at both ends, chain of the people, level brought between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP, then Ogg Vorbis quality 6 and MP3 quality 2 without metadata. The level is measured on both encoded files, not only before them. A recording outside the contract fails and is not put in the output folder. The output changes only when both formats are ready, so a line that fails keeps its previous files: the exit code is then 1. A line under 0.4 s is measured repeated over three seconds, because the standard measures nothing shorter. The same originals and the same settings give the same decoded sound.
 - **Not covered.** The ear. The tool cannot tell if a line is well said or still understood under its effect: the trial is heard by the owner (O1.79). The number of recordings expected by `game/scripts/checkAudio.mjs` changes with the table, in O1.79 (AUDIO_PLAN §12.8).
 - **Table of the game.** `game/content/voices/lines.jsonl`, written by `node scripts/voiceTable.mjs` from `game/` and never by hand. `--check` writes nothing and gives the number of lines, the characters, the cost and whether the table matches its sources. The words, the voices and the effects are specified in AUDIO_PLAN §12. `voiceTable.test.ts` in the client checks the whole set against the speakers, peoples and genders of the game.

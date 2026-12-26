@@ -355,6 +355,12 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-80"></a>
 - [~] O6.80 · The choice of the models, reviewed and repaired by Codex. Owner request, 2026-12-26. CLAUDE_PROJECT.md « Deux agents, deux forfaits », OWNER_DIRECTIVES, DAT §14.75. Codex CLI, Astra 6.3, medium effort, on the OpenAI API. It compares each owner request with the rule written for it, with `scripts/ventilation.mjs` and with the missions really launched. It removes contradictions, additions that the owner did not ask for and reasons to wait, then corrects the rules, the script and its tests. Proof: a report line by line, the tests, and one real reading.
 
+<a id="O6-81"></a>
+- [ ] O6.81 · A filter for the robotic voice of the Forged. Serves O1.79. DAT §14.130. `finish` of `scripts/voice-batch.mjs` accepts `afftfilt`, with a closed grammar for its expressions. Proof: a test that accepts the two real settings and one that refuses each expression outside the grammar.
+
+<a id="O6-82"></a>
+- [ ] O6.82 · The API credit of Codex on the dashboard. Owner request, 2026-12-26. DAT §14.87. The page shows the images and voices on their 20 $ of seven days, and what Codex CLI spends on the OpenAI API: the last seven days, the month, and the cost of each mission. Proof: tests of the count and of the page, on a computer and on a phone.
+
 <a id="O6-76"></a>
 - [x] O6.76 · Six Claude missions at most (four since O6.77), and the whole conversation read again after a crash. Owner requests, 2026-12-26. CLAUDE_PROJECT.md, DAT §14.75. The two rules are written and sent to the coordinator. `LIMITS.agents.claude` is 6 in `scripts/ventilation.mjs`, which every tool reads. Proof on 2026-12-26: `tests/ventilation/` 28, `tests/mission/` 26 and `tests/dashboard/` 19, all green; the real reading says « claude 5 sur 6 ».
 
