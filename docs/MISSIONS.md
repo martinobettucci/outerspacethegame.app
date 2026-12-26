@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule ; Gemini, DeepSeek ayant refusé à 23 h 47) | départ prévu le 27/12 à 9 h, au retour du quota de Gemini |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/interiors-check-u/MISSION.md` | `interiors-check` (O1.59 : essai qui compare le registre des intérieurs au code ; tâche très simple) | lancée le 26/12 (charge prévue : 30 min, 0 $) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/motion-choice-u/MISSION.md` | `motion-choice` (O1.80 : le joueur décide si les images bougent ; Sonnet sur forfait, car il faut un navigateur et la limite de DeepSeek et Gemini est atteinte) | lancée le 26/12 (charge prévue : 1 h, 6 % de la fenêtre) |
+| `scripts/opencode-sandbox`, Codex Astra 6.3 moyen | `.tmp/claude/played-sweep-u/MISSION.md` | `played-sweep` (O6.83 : accorder les essais joués aux écrans actuels, sauf `longwatch`, `civil`, `gate`, `interiors` ; Gemini et DeepSeek épuisés, crédit de Sonnet fermé, places Claude prises) ; suivie par la session de l’outillage | lancée le 27/12 (charge prévue : 40 min, 4 $ du crédit OpenAI, ni base ni navigateur) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
