@@ -24,6 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (registre : secrets de production, quai qui se referme, essai de scan instable, alarme contradictoire ; Sonnet, car les preuves demandent une base, fermée aux modèles gratuits) | lancée le 26/12 (charge prévue : 75 min, 5 % de la fenêtre) |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-staff-review-u/MISSION.md` | `ds-staff-review` (seconde lecture de O5.23, code du serveur) | abandonnée par le lanceur le 26/12, limite gratuite ; à relancer quand elle sera levée |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
