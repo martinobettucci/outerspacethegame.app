@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { notices } from '../messages/catalogue.js';
+import { retryStopped } from './orderTransaction.js';
 import {chronicleCharter} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2 | docs/GAME_BOOK.md §23 | docs/DESIGN_GUIDE.md §5.1/§15 | docs/MANUAL_PLAN.md §5. */
@@ -89,10 +90,10 @@ export function proposeFaction(pool: pg.Pool, actor: string, seatId: string, inp
 
 export async function reviseCharter(pool: pg.Pool, actor: string, id: string, charter: string) {
   const text = cleanText(charter, 0, MESSAGE_MAX_CHARS, 'Charter');
-  const { rowCount } = await pool.query(
+  const { rowCount } = await retryStopped(() => pool.query(
     'UPDATE factions SET charter=$3 WHERE id=$1 AND owner_id=$2 AND minted_at IS NOT NULL',
     [id, actor, text],
-  );
+  ), notices.changeArrivedNothingRecorded);
   if (!rowCount) throw refused();
 }
 

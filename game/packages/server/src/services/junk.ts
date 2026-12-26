@@ -6,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
 import { holdLoad } from './hold.js';
 import { observe } from '../observatory/journal.js';
 import {waitingCost} from '../observatory/business.js'
@@ -165,14 +166,12 @@ export async function dumpCargo(
   input: { resource: string; tons: number },
   opts: { nowMs?: number } = {},
 ): Promise<{ dumped: number; sunk: boolean }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const tons = Number(input.tons);
   if (!Number.isFinite(tons) || tons <= 0) {
     throw new CommandError('not_available', notices.positiveCargoRequired);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
     await lockGround(client, { hulls: [shipId], owner: playerId });
@@ -251,14 +250,8 @@ export async function dumpCargo(
     }
     // Le largueur s'attarde DANS sa propre cellule : l'usure s'arme.
     await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
-    await client.query('COMMIT');
     return { dumped: tons, sunk };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function collectJunk(
@@ -267,11 +260,9 @@ export async function collectJunk(
   shipId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ collected: number; fieldLeftT: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
     await lockGround(client, { hulls: [shipId], owner: playerId });
@@ -333,17 +324,11 @@ export async function collectJunk(
     }
     await refreshCell(client, Number(ship.x), Number(ship.y), nowMs);
     await rebaseShipDrain(client, { ...ship, cargo }, nowMs, 'tank');
-    await client.query('COMMIT');
     return {
       collected: Math.round(scoop * 100) / 100,
       fieldLeftT: Math.round(Math.max(0, left) * 100) / 100,
     };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function startClaim(
@@ -353,11 +338,9 @@ export async function startClaim(
   targetId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ claimsAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId, targetId] });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.claim_rig || !ship.accessories?.includes('claim_rig')) {
@@ -406,23 +389,15 @@ export async function startClaim(
     await enqueue(client, 'salvage_claimed', claimsAt, {
       shipId: ship.id, targetId: target.id, ownerId: ship.owner_id,
     });
-    await client.query('COMMIT');
     return { claimsAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** A delayed click must not withdraw a subsequent attempt on the same wreck. */
 export async function cancelClaim(
   pool: pg.Pool, playerId: string, shipId: string, order: { targetId: string; claimsAt: string },
 ): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     // The worker locks the event before the hull. Do not deadlock it at completion.
     await lockTimeline(client, 'order');
     const { rows: [ship] } = await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
@@ -436,13 +411,7 @@ export async function cancelClaim(
       throw new CommandError('not_available', notices.claimEndedOrChanged);
     }
     await releaseClaim(client, ship);
-    await client.query('COMMIT');
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 import { sightScopes, strategicAt, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC } from './world.js';

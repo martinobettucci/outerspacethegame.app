@@ -31,7 +31,7 @@ import {
 } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
 import { lockGround } from './hullLocks.js';
-import { lockStrike, screenOf } from './strikeGround.js';
+import { battleHulls, lockStrike, screenOf } from './strikeGround.js';
 import { changeUnit, groundPolicy } from './combatGround.js';
 import { moveUnitFreight } from './combatStorage.js';
 import { witness } from './fleetRadar.js';
@@ -148,15 +148,16 @@ export async function engageShip(
 ) {
   const ownerId = await visibleShipOwner(c, playerId, targetId, nowMs);
   if (!ownerId) throw new CommandError('not_found', notices.noVisibleHostileContact);
-  // Acquire the battle before hulls for both manual and named commands.
   // A concurrent first shot can have created a duel while we waited on
-  // a hull. Reject that changed picture without inverting the lock order.
+  // a hull. The picture is read before the locks and the changed one refused.
+  const seen = await c.query('SELECT engagement_id FROM combat_participants WHERE ship_id=$1',[targetId]);
+  const screen = held ?? await lockStrike(c, playerId, shipIds, { targetId, group }, nowMs);
+  // The row of the battle comes after the hulls, as for every order (DAT §14.134).
   const prior = await c.query(`SELECT e.* FROM combat_engagements e JOIN combat_participants p ON p.engagement_id=e.id
     WHERE p.ship_id=$1 FOR UPDATE OF e`,[targetId]);
-  const screen = held ?? await lockStrike(c, playerId, shipIds, { targetId, group }, nowMs);
   const { team, target } = await attackGroup(c, playerId, shipIds, nowMs, targetId, group);
   const latest = await c.query('SELECT engagement_id FROM combat_participants WHERE ship_id=$1',[targetId]);
-  const observed=prior.rows[0]?.id??null;
+  const observed=seen.rows[0]?.engagement_id??null;
   if((latest.rows[0]?.engagement_id??null)!==observed||(target?.row.engagement_id??null)!==observed){
     if(automatic)return;
     throw new CommandError('not_available',notices.contactMoved);
@@ -338,6 +339,8 @@ export async function issueTurn(
  c:pg.PoolClient, playerId:string, order:Extract<CombatOrder,{action:'tactic'}>, clock:CombatClock,
 ){
  const nowMs=clock()
+ // The hulls of the battle, then its row (DAT §14.134).
+ await lockGround(c,{hulls:()=>battleHulls(c,order.engagementId)})
  const {rows:[battle]}=await c.query(`SELECT e.* FROM combat_engagements e
    JOIN combat_participants p ON p.engagement_id=e.id JOIN ships s ON s.id=p.ship_id
    WHERE e.id=$1 AND s.id=$2 AND s.owner_id=$3 AND e.mode='duel' FOR UPDATE OF e`,

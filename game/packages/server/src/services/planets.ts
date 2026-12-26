@@ -13,6 +13,8 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 import { resourceLedger } from './resourceLedger.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
@@ -889,9 +891,7 @@ async function settleResearch(
 ): Promise<{unlocked:boolean}> {
   const node = TECH_NODES[nodeKey];
   if (!node) throw new CommandError('not_found', notices.unknownTechnology(nodeKey));
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const availability = await worldTechAvailability(client, {
       id: bodyId,
@@ -932,7 +932,6 @@ async function settleResearch(
       const complete = await fund(client,bodyId,planet,nodeKey,discount,nowMs,offer);
       if(!complete){
         await recomputePlanetRates(client,bodyId,nowMs);
-        await client.query('COMMIT');
         return {unlocked:false};
       }
     } else {
@@ -949,14 +948,8 @@ async function settleResearch(
       await maybeGrantFreeColonizer(client, bodyId);
     }
     await recomputePlanetRates(client, bodyId, nowMs);
-    await client.query('COMMIT');
     return {unlocked:true};
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Valide la recette demandée pour un bâtiment-industrie. */
@@ -1040,13 +1033,11 @@ export async function placeBuilding(
   tileIndex: number | null,
   opts: { nowMs?: number; timeScale?: number; recipe?: string | null } = {},
 ): Promise<{ buildingId: string; completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = opts.timeScale ?? 1;
   const def = BUILDINGS[buildingKey];
   if (!def) throw new CommandError('not_found', notices.unknownBuilding(buildingKey));
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     if (planet.tiles === 0) {
       throw new CommandError(
@@ -1165,14 +1156,8 @@ export async function placeBuilding(
       });
     }
     await recomputePlanetRates(client, bodyId, nowMs);
-    await client.query('COMMIT');
     return { buildingId: created[0]!.id, completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /**
@@ -1193,11 +1178,9 @@ export async function retoolBuilding(
   recipe: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ instant: boolean; completesAt: Date | null }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
       `SELECT id, key, level, status, recipe, config, repair_due_at FROM buildings
@@ -1252,7 +1235,6 @@ export async function retoolBuilding(
         [buildingId, recipe, nowMs],
       );
       await recomputePlanetRates(client, bodyId, nowMs);
-      await client.query('COMMIT');
       return { instant: true, completesAt: null };
     }
 
@@ -1267,14 +1249,8 @@ export async function retoolBuilding(
     );
     await enqueue(client, 'retool_complete', completesAt, { buildingId });
     await recomputePlanetRates(client, bodyId, nowMs);
-    await client.query('COMMIT');
     return { instant: false, completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Réglages d'un bâtiment : workforce et % de cadence (GB §9/§10). */
@@ -1293,9 +1269,7 @@ export async function setBuildingSettings(
   },
   nowMs = Date.now(),
 ): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
       `SELECT id, key, level, config, workforce, run_pct FROM buildings
@@ -1449,13 +1423,7 @@ export async function setBuildingSettings(
         'SELECT guest_id AS player FROM planet_shares WHERE telescope_id=$1 UNION SELECT $2::uuid', [buildingId, playerId]);
       for (const { player } of watchers) await refreshTracking(client, player, nowMs);
     }
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Crédite un panier au stock (remboursements) — l'overfill est permis
@@ -1550,9 +1518,7 @@ export async function levelUpBuilding(
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; newLevel: number }> {
   const timeScale = opts.timeScale ?? 1;
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
       `SELECT id, key, level, status, config, repair_due_at FROM buildings
@@ -1642,14 +1608,8 @@ export async function levelUpBuilding(
       await enqueue(client, 'construction_complete', completesAt, { buildingId });
     }
     await recomputePlanetRates(client, bodyId, nowMs);
-    await client.query('COMMIT');
     return { completesAt, newLevel: targetLevel };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /**
@@ -1664,9 +1624,7 @@ export async function demolishBuilding(
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; refunded: ResourceBundle }> {
   const timeScale = opts.timeScale ?? 1;
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
       `SELECT id, key, level, status, config, repair_due_at FROM buildings
@@ -1728,14 +1686,8 @@ export async function demolishBuilding(
     await closeProductionAt(client,buildingId);
     await enqueue(client, 'demolition_complete', completesAt, { buildingId });
     await recomputePlanetRates(client, bodyId, nowMs);
-    await client.query('COMMIT');
     return { completesAt, refunded };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeSeats } from '@atg/shared';

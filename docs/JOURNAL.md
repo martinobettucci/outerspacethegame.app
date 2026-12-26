@@ -11223,3 +11223,14 @@ tile, the list of accessories opened by migration 124 no longer takes later
 ones, and the two portraits were missing. The guide collars lay flat in the
 model; they now stand around the probe. French and phone views remain to be
 looked at.
+
+## 2026-12-26 · O6.74 : un ordre arrêté par la base repart
+
+- Constat : quand la base arrête un ordre (`40P01`, `55P03`, `40001`), seule la Bourse le rejoue. Les autres répondent 500.
+- Décision : une seule aide rejoue la transaction entière, trois essais au plus, après une attente courte et un peu aléatoire. Rien de ce qui est hors de la transaction n’est rejoué. Écarté : rejouer la requête HTTP, qui répéterait les écritures déjà validées d’un ordre en plusieurs temps.
+- Point tranché : une connexion perdue n’est pas rejouée, on ne sait pas toujours si la validation a eu lieu.
+- Point tranché : après le dernier essai, chaque surface garde une phrase qui existe et qui est vraie (poste à quai, monde, Bourse, reçu de garde, chartes). La diplomatie et l’inscription n’en ont aucune : une phrase neuve, dans les deux langues. Écarté : « Ce poste à quai a changé » partout, faux pour un bâtiment ou une table de faction.
+- Point tranché : chaque essai relit l’horloge, pour ne rien dater avant ce que l’autre ordre vient d’écrire.
+- La ligne d’une bataille : deux croisements reproduits sur les chemins réels, une attaque contre un raid puis contre un tir au sol. Un ordre pour tous : les coques, puis la ligne, comme pour toute autre ligne. L’attaque et la manœuvre d’un duel changent ; le raid, le tir au sol, le secours et la poursuite le suivaient déjà. La volée reste comme elle est : elle cède après 100 ms.
+- Point tranché : les essais de verrous comptent les arrêts de la base eux-mêmes. La reprise les cacherait.
+- Vu en passant, et corrigé parce que l’essai « connexion perdue » le demande : une connexion coupée pendant un ordre arrêtait le serveur, faute d’écouteur.

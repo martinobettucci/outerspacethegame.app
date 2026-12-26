@@ -6,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
 import { holdLoad } from './hold.js';
 import { keepScan } from './planetReading.js';
 import { requireLiveCrew,refreshOrbit } from './lifeSupport.js';
@@ -348,7 +349,6 @@ export async function setConversion(
   },
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ state: ConversionState | null }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = conversionOf(input.itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownActiveAccessory);
@@ -359,9 +359,8 @@ export async function setConversion(
   if (direction === 'reverse' && (def.mode !== 'continuous' || !def.reversible)) {
     throw new CommandError('not_available', notices.accessoryCannotRunReverse);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
@@ -575,12 +574,6 @@ export async function setConversion(
         await scheduleContinuousEdge(client, ship, input.itemKey, state, nowMs, timeScale);
       }
     }
-    await client.query('COMMIT');
     return { state };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }

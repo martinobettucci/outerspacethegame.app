@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§5 | docs/DESIGN_GUIDE.md §4.1/§5.1/§15. */
 import {
@@ -18,27 +19,12 @@ export type Db = pg.Pool | pg.PoolClient;
 
 /** A single writer transaction. All service calls below use this same
  * connection, never another pool connection with a different snapshot. */
-export async function diplomaticCommand<T>(
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140 */
+export function diplomaticCommand<T>(
   pool: pg.Pool,
   execute: (client: pg.PoolClient) => Promise<T>,
 ): Promise<T> {
-  const client = await pool.connect();
-  let failedRollback = false;
-  try {
-    await client.query('BEGIN');
-    const result = await execute(client);
-    await client.query('COMMIT');
-    return result;
-  } catch (error) {
-    try {
-      await client.query('ROLLBACK');
-    } catch {
-      failedRollback = true;
-    }
-    throw error;
-  } finally {
-    client.release(failedRollback);
-  }
+  return orderTransaction(pool, execute, notices.changeArrivedNothingRecorded);
 }
 
 export function asBanner(row: pg.QueryResultRow | undefined): FactionBanner | null {

@@ -9,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices, type Notice } from '../messages/catalogue.js';
+import { checkout, retryStopped, rolledBack } from './orderTransaction.js';
 import { holdCapacity } from './hold.js';
 export { holdCapacity };
 import {requireWorldService} from '../custody/worldAccess.js'
@@ -58,29 +59,37 @@ export function insufficient(message: Notice): never {
   throw new CommandError('insufficient_resources', message);
 }
 
-export async function exchangeTransaction<T>(
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140
+ * A world held by another order is waited for here. A transaction stopped by the database
+ * runs again as a whole, with the sentence of the Exchange unless the path names its own. */
+export function exchangeTransaction<T>(
   pool: pg.Pool,
   operation: (c: pg.PoolClient) => Promise<T>,
   readOnly = false,
+  refusal: Notice = notices.exchangeChangedCheckLatestReceipt,
 ): Promise<T> {
-  const c = await pool.connect();
-  try {
-    for (let attempt = 0; ; attempt++) {
-      try {
-        await c.query(readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
-        const result = await operation(c);
-        await c.query('COMMIT');
-        return result;
-      } catch (error) {
-        await c.query('ROLLBACK');
-        if (!(error instanceof WorldBusy)) throw error;
-        if (attempt >= 2) unavailable(notices.exchangeChangedCheckLatestReceipt);
-        await error.wait(c);
+  return retryStopped(async () => {
+    const { client: c, release } = await checkout(pool);
+    let broken = false;
+    try {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await c.query(readOnly ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN');
+          const result = await operation(c);
+          await c.query('COMMIT');
+          return result;
+        } catch (error) {
+          const end = await rolledBack(c, error);
+          broken = end.broken;
+          if (broken || !(end.error instanceof WorldBusy)) throw end.error;
+          if (attempt >= 2) unavailable(refusal);
+          await end.error.wait(c);
+        }
       }
+    } finally {
+      release(broken);
     }
-  } finally {
-    c.release();
-  }
+  }, refusal);
 }
 
 /** World before market and cargo. Planet deals may touch two worlds. */

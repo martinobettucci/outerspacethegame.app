@@ -6,6 +6,8 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { requireWorldService } from '../custody/worldAccess.js'
@@ -87,14 +89,12 @@ export async function buildStargate(
   destBodyId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ gateId: string; completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (yardBodyId === destBodyId) {
     throw new CommandError('not_available', notices.chooseTwoDifferentWorldsGate);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     // Verrou des deux mondes par id CROISSANT (anti-deadlock).
     const ids = [yardBodyId, destBodyId].sort();
     const { rows: bodies } = await client.query(
@@ -162,14 +162,8 @@ export async function buildStargate(
     await enqueue(client, 'stargate_built', completesAt, {
       gateId: created[0]!.id,
     });
-    await client.query('COMMIT');
     return { gateId: created[0]!.id, completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Configure le péage (propriétaire seulement — DG §9.4). */
@@ -188,9 +182,7 @@ export async function setStargateToll(
   if (!Number.isFinite(input.amount) || input.amount < 0) {
     throw new CommandError('not_available', notices.setTollZeroOrMore);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     // Same lock order as crossing and title transfer.
     const {rows:ends}=await client.query(
       'SELECT b.id FROM bodies b JOIN stargates g ON b.id IN (g.a_body_id,g.b_body_id) WHERE g.id=$1 ORDER BY b.id FOR UPDATE OF b',[gateId])
@@ -212,13 +204,7 @@ export async function setStargateToll(
       [gateId, input.resource, input.amount],
     );
     await chroniclePrice(client,rows[0],input);
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /**
@@ -474,9 +460,7 @@ export async function proposeStargate(
   if (fromBodyId === toBodyId) {
     throw new CommandError('not_available', notices.chooseTwoDifferentWorldsGate);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const ids = [fromBodyId, toBodyId].sort();
     const { rows: bodies } = await client.query(
       `SELECT * FROM bodies WHERE id = ANY($1) AND body_type = 'planet'
@@ -537,14 +521,8 @@ export async function proposeStargate(
        VALUES ($1, $2, $3) RETURNING id`,
       [playerId, fromBodyId, toBodyId],
     );
-    await client.query('COMMIT');
     return { proposalId: created[0]!.id };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Balayage paresseux du TTL (48 h réelles [TUNE-v1]). */
@@ -570,11 +548,9 @@ export async function respondStargateProposal(
   accept: boolean,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ gateId: string | null }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await expireStaleProposals(client);
     const { rows: props } = await client.query(
       `SELECT * FROM stargate_proposals WHERE id = $1 FOR UPDATE`,
@@ -600,7 +576,6 @@ export async function respondStargateProposal(
          WHERE id = $1`,
         [proposalId],
       );
-      await client.query('COMMIT');
       return { gateId: null };
     }
     for (const w of bodies) await requireWorldService(client,w.id,'newMarket',true);
@@ -664,14 +639,8 @@ export async function respondStargateProposal(
        WHERE id = $1`,
       [proposalId],
     );
-    await client.query('COMMIT');
     return { gateId: created[0]!.id };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Annule SA proposition ouverte. */
@@ -680,9 +649,7 @@ export async function cancelStargateProposal(
   playerId: string,
   proposalId: string,
 ): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const { rows } = await client.query(
       `SELECT * FROM stargate_proposals WHERE id = $1 FOR UPDATE`,
       [proposalId],
@@ -698,13 +665,7 @@ export async function cancelStargateProposal(
        WHERE id = $1`,
       [proposalId],
     );
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Propositions me concernant (entrantes par monde cible + sortantes). */
@@ -728,9 +689,7 @@ export async function listStargateProposals(
     status: string;
   }[];
 }> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     await expireStaleProposals(client);
     const { rows: incoming } = await client.query(
       `SELECT p.id, p.from_body_id, fb.name AS from_name, p.to_body_id,
@@ -752,7 +711,6 @@ export async function listStargateProposals(
        LIMIT 20`,
       [playerId],
     );
-    await client.query('COMMIT');
     return {
       incoming: incoming.map((r) => ({
         id: r.id,
@@ -770,10 +728,5 @@ export async function listStargateProposals(
         status: r.status,
       })),
     };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }

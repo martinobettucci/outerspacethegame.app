@@ -16,6 +16,8 @@
  * démonstration passent par le vrai flux applicatif (CLAUDE.md §8).
  */
 import type pg from 'pg';
+import { orderTransaction } from './orderTransaction.js';
+import { notices } from '../messages/catalogue.js';
 import { GAME_DAY_SECONDS, POD_MIN_ACCOUNT_AGE_DAYS, type Archetype } from '@atg/shared';
 import { SpawnSaturationError, spawnStarterSystem, type SpawnResult } from '../gen/spawn.js';
 import { registration, type Notice } from '../messages/catalogue.js';
@@ -81,9 +83,7 @@ export async function registerPlayer(
   }
 
   const passwordHash = await hashPassword(input.password);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const existing = await client.query(
       'SELECT 1 FROM players WHERE email = $1',
       [input.email.toLowerCase()],
@@ -110,12 +110,10 @@ export async function registerPlayer(
       universeSeed: input.universeSeed,
       luckPepper: input.luckPepper,
     });
-    await client.query('COMMIT');
     return { playerId, spawn };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
+  }, notices.changeArrivedNothingRecorded).catch((err: unknown) => {
     // R4 : univers saturé — état de jeu, erreur TYPÉE (le joueur
-    // fantôme est annulé par le ROLLBACK ci-dessus).
+    // fantôme est annulé par le ROLLBACK de la transaction).
     if (err instanceof SpawnSaturationError) {
       throw new RegistrationError(
         'universe_saturated',
@@ -123,7 +121,5 @@ export async function registerPlayer(
       );
     }
     throw err;
-  } finally {
-    client.release();
-  }
+  });
 }

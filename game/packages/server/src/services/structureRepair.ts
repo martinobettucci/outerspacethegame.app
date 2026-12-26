@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
-import { notices } from '../messages/catalogue.js';
+import { notices, worlds } from '../messages/catalogue.js';
 import type pg from 'pg';
 import { EMERGENCY_HOURS, siteQuote } from '@atg/shared';
 import { enqueue, type EventHandler } from '../sim/events.js';
@@ -55,7 +55,7 @@ export function orderSiteRepair(
     await enqueue(c, 'structure_mended', dueAt, { bodyId, playerId, buildingId, revision });
     await recomputePlanetRates(c, bodyId, now);
     return { revision, dueAt: dueAt.toISOString(), paidOre: repairOre };
-  });
+  }, worlds.pending);
 }
 
 /** Any intervening hit or change of title invalidates this exact event. */

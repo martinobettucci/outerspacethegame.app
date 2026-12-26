@@ -94,16 +94,9 @@ export async function lockDeadline(c: pg.PoolClient, place: string, depot?: stri
   await c.query('SELECT body_id FROM bourse_places WHERE body_id=$1 FOR UPDATE', [place]);
 }
 
-export async function transaction<T>(pool: pg.Pool, work: (c: pg.PoolClient) => Promise<T>) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await exchangeTransaction(pool, work);
-    } catch (error) {
-      const code = (error as { code?: string })?.code;
-      if (code !== '40P01' && code !== '55P03') throw error;
-      if (attempt >= 2) unavailable(notices.exchangeChangedCheckLatestReceipt);
-    }
-  }
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140 */
+export function transaction<T>(pool: pg.Pool, work: (c: pg.PoolClient) => Promise<T>) {
+  return exchangeTransaction(pool, work);
 }
 
 export function claim(c: pg.PoolClient, body: string, owner: string, resource: string, mT: number,

@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §2 | docs/DESIGN_GUIDE.md §6 */
 /** Backward-compatible dock forms use the same quota and physical settlement as Market. */
 import { notices } from '../messages/catalogue.js';
+import { retryStopped } from './orderTransaction.js';
 import { isExchangeResource, validateManualOffer, type ManualOfferBundle } from '@atg/shared';
 import type pg from 'pg';
 import { answerProposal, browsePublicStock, postProposal } from './exchangeManual.js';
@@ -123,13 +124,13 @@ export async function cancelManualOffer(
   buyerId: string,
   offerId: string,
 ): Promise<void> {
-  const { rows } = await pool.query(
+  const { rows } = await retryStopped(() => pool.query(
     `UPDATE manual_offers SET status = 'cancelled', resolved_at = now()
      WHERE id = $1 AND buyer_id = $2 AND status = 'open'
        AND get_asset IS NULL AND give_asset IS NULL AND revision = 0
      RETURNING id`,
     [offerId, buyerId],
-  );
+  ), notices.exchangeChangedCheckLatestReceipt);
   if (!rows[0]) {
     // Pas d'oracle : inconnue, close ou pas à vous → même refus.
     throw new CommandError('not_found', notices.offerClosedOrNoLonger);

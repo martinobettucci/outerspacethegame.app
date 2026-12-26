@@ -54,7 +54,7 @@ describe('transponder reading', () => {
 describe('transponder switch', () => {
   const pool = (ship: Record<string, unknown> | undefined) => {
     const query = vi.fn(async (sql: string) => ({ rows: sql.startsWith('SELECT') && ship ? [ship] : [] }));
-    return { query, pool: { connect: async () => ({ query, release: () => undefined }) } as unknown as pg.Pool };
+    return { query, pool: { connect: async () => ({ query, on: () => undefined, removeListener: () => undefined, release: () => undefined }) } as unknown as pg.Pool };
   };
   const hull = { id: 'ship', owner_id: 'captain', accessories: ['beacon_transponder'] };
 

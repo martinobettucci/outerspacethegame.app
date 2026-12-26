@@ -165,7 +165,7 @@ export function startWinch(
     };
     await record(c, s, at, work);
     return { work: publicWork(work)! };
-  });
+  }, false, notices.berthChangedCheckFleetRetrying);
 }
 export function stopWinch(pool: pg.Pool, player: string, id: string, run: string, now?: number) {
   return exchangeTransaction(pool, async (c) => {
@@ -176,7 +176,7 @@ export function stopWinch(pool: pg.Pool, player: string, id: string, run: string
     if (at >= work.due) unavailable(notices.pullSettlingCheckHoldStopping);
     await record(c, s, at, null);
     return { delivered: work.delivered };
-  });
+  }, false, notices.berthChangedCheckFleetRetrying);
 }
 export const noxPull: EventHandler = async (c, event) => {
   const at = event.dueAt.getTime();

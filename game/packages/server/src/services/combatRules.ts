@@ -4,6 +4,7 @@
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3–§5 | docs/DESIGN_GUIDE.md §2.2/§4.1/§6/§10/§18 | docs/MANUAL_PLAN.md §6 */
 import { guards } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import {
   COMBAT,
@@ -29,21 +30,11 @@ export function gameHoursMs(hours: number): number {
   return Math.max(1, Math.round(hours * 3_600_000 / config.TIME_SCALE));
 }
 
-export async function combatTransaction<T>(
-  pool: pg.Pool, action: (c: pg.PoolClient) => Promise<T>,
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140 */
+export function combatTransaction<T>(
+  pool: pg.Pool, action: (c: pg.PoolClient) => Promise<T>, refusal?: Notice,
 ): Promise<T> {
-  const c = await pool.connect();
-  try {
-    await c.query('BEGIN');
-    const result = await action(c);
-    await c.query('COMMIT');
-    return result;
-  } catch (error) {
-    await c.query('ROLLBACK').catch(() => undefined);
-    throw error;
-  } finally {
-    c.release();
-  }
+  return orderTransaction(pool, action, refusal);
 }
 
 /** With the body locked, a forfeited starter still remembers its founder.

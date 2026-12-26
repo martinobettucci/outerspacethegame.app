@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Deux ordres qui se croisent n’affichent plus d’erreur du serveur (O6.74).** Le serveur rejoue lui-même l’ordre arrêté par la base, jusqu’à trois essais, sans rien faire deux fois ; s’il échoue encore, le message demande de vérifier puis de réessayer. Attaquer pendant un raid ou un tir depuis le sol ne provoque plus ce croisement. Aucune migration.
+
 - **Atterrir sous le feu.** Un blindage ou une diversion permet de tenter la descente. Avant de donner l’ordre, vérifiez les risques : si le vaisseau est détruit, vous perdez tout ce qu’il transporte et toutes les personnes à bord.
 
 - **Berceau de sondes.** Emportez une sonde, ou deux avec le modèle amélioré, et lancez-la depuis votre vaisseau à l’arrêt sans la compter une deuxième fois dans la limite du jour.

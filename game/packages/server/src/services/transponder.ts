@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DIPLOMACY.md §4 | docs/SCHEMA.md §132 | docs/DAT.md §14.135 */
 import type pg from 'pg';
+import { orderTransaction } from './orderTransaction.js';
 import { carriesTransponder, transponderAudience, type TransponderBeacon } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { lockHulls } from './hullLocks.js';
@@ -77,9 +78,7 @@ export async function transponderBeacons(
 
 /** Only the captain turns it. The write locks the hull and nothing else. */
 export async function setTransponder(pool: pg.Pool, playerId: string, shipId: string, on: boolean) {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const [ship] = await lockHulls(client, [shipId]);
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) throw new CommandError('forbidden', notices.doNotCommandShip);
@@ -87,12 +86,6 @@ export async function setTransponder(pool: pg.Pool, playerId: string, shipId: st
       throw new CommandError('not_available', notices.noTransponderAboard);
     }
     await client.query('UPDATE ships SET transponder_on=$2 WHERE id=$1', [shipId, on]);
-    await client.query('COMMIT');
     return { on };
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }

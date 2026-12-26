@@ -2604,16 +2604,19 @@ The reading is a prepared statement: to plan it costs four times its execution. 
 
 **Worker.** One transaction holds up to 100 events, so two correct events can still take two worlds in the wrong order, and an order may wait for the row of the event itself. An event therefore waits 100 ms at most (`EVENT_WAIT_MS`, `lock_timeout` of the transaction, before the search for a deadlock, which starts after one second). Past this time the batch gives everything back, commits the events before the blocked one apart, and starts again from it. Nothing is skipped: the order of the dates stays. The size of the batch does not change, and a stop still waits for the end of the batch in progress.
 
+**The row of a battle.** Every order takes it after the hulls. A raid, a shot from the ground, a relief and a pursuit already did. An attack took it first, and so did a tactic of a duel: the attack met a raid or a shot from the ground on the same siege, and the database cancelled one of the two. The attack now reads the picture without a lock, takes the hulls, then the row, and refuses a changed picture as before. The tactic takes the hulls of the battle, then the row.
+
+An order which the database cancels runs again (§14.140), so `lockOrder.test.ts` counts the deadlocks of each pair and accepts none.
+
 **Guard.** `test/setup/lockOrder.ts` runs with every integration test. It wraps the client of PostgreSQL, notes the worlds, stars and hulls that each transaction takes, by `FOR UPDATE`, `UPDATE` or `DELETE`, and fails the test that leaves the order. A second group of hulls fails even when its identifiers happen to come later: the next draw would not be so kind. `LOCK_ORDER_LOG=<file>` writes the faults instead of failing. A new path needs no registration.
 
 **Left as it is.**
 
 - The sales, bids and manual offers of the Exchange (`fuelPayment.ts`, `exchange.ts`, `exchangeManual.ts`) take the hull of the buyer, then the hull sold or those above the world sold. They hold the world first. The guard names them in `TOLERATED`.
 - A foreign key takes a shared lock on the world named by a hull that is written. The recorder shows them (`implicit-world`). No path of the game takes one out of order any more. The guard does not judge them.
-- The row of a battle is taken before the hulls by an attack and by a round (COMBAT §21), after them by a raid and by a shot from the ground. Two orders on one battle can still meet. An event cannot: it yields after 100 ms.
-- An order stopped by the database (`40P01`) still answers 500. Only the Exchange tries again.
+- A round (COMBAT §21) takes the row of its battle, then the hulls. It is an event: it yields after 100 ms.
 
-**Tests.** `lockOrder.test.ts` plays eight pairs of real paths, all stopped by the database before the change. `lockGround.test.ts` covers the hull that moves, the bounded tries and the batch that is cut. `lockBook.test.ts` covers the guard. No migration, no new index.
+**Tests.** `lockOrder.test.ts` plays eleven pairs of real paths. Eight were stopped by the database before `lockGround`, two more before the row of a battle had its place; the last one guards the tactic. `lockGround.test.ts` covers the hull that moves, the bounded tries and the batch that is cut. `lockBook.test.ts` covers the guard. No migration, no new index.
 
 ## 14.135 — The beacon transponder (O2.50, first delivery)
 
@@ -2677,3 +2680,40 @@ these actions writes `probe_builds` (§14.100).
 
 401 without a session, 400 for malformed orders, 403 for another captain,
 404 for a missing ship, 409 for a game refusal including a stale load.
+
+## 14.140 — An order stopped by the database runs again (O6.74)
+
+**Rule.** PostgreSQL stops a transaction on a deadlock (`40P01`), a lock it will not wait for (`55P03`) or a serialization failure (`40001`). Nothing of it is written. The whole transaction runs again, three tries in all, after a short random wait. Nothing else is tried again: not a refusal of the game, not another database error, not a lost connection.
+
+**Helper.** `services/orderTransaction.ts`.
+
+- `retryStopped(run, refusal)` runs `run` again while the database stops it. The wait is 10 to 50 ms, then 20 to 60 ms. After the third try it throws `CommandError('not_available', refusal)`, so HTTP answers 409. `run` must have written nothing when it fails: one whole transaction, or one statement alone.
+- `orderTransaction(pool, work, refusal)` is the transaction of an order on top of it. Each try takes a connection, opens, commits or rolls back, and gives the connection back. If the rollback fails the connection is lost: it leaves the pool and the order does not run again.
+- `checkout(pool)` listens to the errors of the connection while an order holds it. Without a listener, a connection lost during a transaction stops the API process.
+- `combatTransaction`, `orbitTransaction` and `diplomaticCommand` are built on it. `exchangeTransaction` keeps its own loop for a busy world and runs inside `retryStopped`; `bourse/storage.ts` calls it and no longer has a loop of its own.
+
+**Sentence after the last try.** Each path keeps a sentence which existed and is true for it. The diplomacy and the registration had none.
+
+| Path | Sentence |
+|---|---|
+| Hulls: moves, probes, cargo, junk, harvest, combat, flights, fleets, winches, stores, flee policy | `berthChangedCheckFleetRetrying` |
+| Worlds: buildings, research, gear made or taken apart, conversions, pods, gates, governor, orbital habitats, site repair, shipyard, first holding | `worlds.pending` |
+| Exchange, remote markets, trade routes, fuel rates | `exchangeChangedCheckLatestReceipt` |
+| Custody of subjects | `receiptChangedCheckPhysicalStorage` |
+| Charters | `termsChangedRetrieveDocketReview` |
+| Diplomacy, comms, factions, registration | `changeArrivedNothingRecorded`, new, in both languages |
+
+The entry screen reads no refusal: after a refused registration it prints its own `genericError`, “The registration failed. Retry in a moment.”, as before.
+
+**Once only.** A try which the database stops has written nothing, events included: they are rows of the same transaction. No path sends a mail, writes a file, takes a real payment or sends a `NOTIFY`.
+
+- A random draw (pod, identifier, charter secret) is made inside the transaction and shown to nobody before the commit. Each try draws again.
+- The request identifier of a charter or of custody is read inside the transaction: a request already recorded answers as before.
+- Custody runs the due events before the transaction and outside the retry. The password is hashed before the registration, the session opened after it.
+- Each try reads the clock again, unless the caller fixed it, so that no date precedes what the other order has just written.
+- The line `work.queued` of the log may name an event which was rolled back. It already did not mean a commit.
+- `setFuelRates` writes, then reads the terms in a second transaction. If that reading fails three times, the captain gets the sentence although the rates are written.
+
+**Outside the rule.** The event worker (§14.134) and the census, which the worker replays. The read-only transactions. The test endpoint of `api/server.ts`. A unit test refuses any other `BEGIN` in `src/`.
+
+**Tests.** `orderRetry.test.ts`: a real deadlock between two connections, then the order succeeds once over HTTP; a trigger which always refuses, per code and per family; an ordinary refusal and a lost connection run once. `orderTransaction.test.ts`: the bounds and the static rule. No migration, no screen change.

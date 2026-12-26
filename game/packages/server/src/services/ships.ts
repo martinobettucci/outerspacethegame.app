@@ -23,6 +23,8 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { loadFoundingSupplies } from './foundingSupplies.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import { requireYardExit } from './hullExit.js';
 import { shipVoices } from './voices.js';
 import {assertIndependentFlight} from './fleetRoster.js';
@@ -714,22 +716,14 @@ export async function moveShip(
   opts: { nowMs?: number; timeScale?: number; keepBehind?: readonly string[] } = {},
 ): Promise<FlightResult> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     // Match the worker's lock order before replacing its pending events.
     await lockTimeline(client, 'order');
     const result = await dispatchFlight(client, playerId, shipId, dest, opts.nowMs, timeScale,
       'console', undefined, undefined, opts.keepBehind);
     await suspendForCourse(client, shipId, !!result.turn);
-    await client.query('COMMIT');
     return result;
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** One order path for the console and for the autonomous survival alarm.
@@ -1108,10 +1102,8 @@ export async function buildProbe(
   planetId: string,
   opts: { nowMs?: number; level?: 1 | 2 | 3; timeScale?: number } = {},
 ): Promise<{ probeId: string; level: 1 | 2 | 3 }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const { rows: planet } = await client.query(
       `SELECT id, x, y, owner_id, climate FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
@@ -1156,14 +1148,8 @@ export async function buildProbe(
       at: { x: planet[0].x, y: planet[0].y, status: 'hovering', bodyId: planetId, shipId: null },
     }, playerId, opts.level, nowMs);
     await recomputePlanetRates(client, planetId, nowMs);
-    await client.query('COMMIT');
     return { probeId, level };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** @spec docs/BACKLOG.md#O2-46 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -1238,10 +1224,8 @@ export async function buildProbeAboard(
   crusaderId: string,
   opts: { nowMs?: number; level?: ProbeLevel; timeScale?: number } = {},
 ): Promise<{ probeId: string; level: ProbeLevel }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [crusaderId], owner: playerId, port: true });
     const carrier = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildProbesAboard);
     if (!atRest(carrier)) throw new CommandError('not_available', notices.waitFlyingColonyStop);
@@ -1266,14 +1250,8 @@ export async function buildProbeAboard(
     await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [crusaderId, stock]);
     await rebaseShipDrain(client, hull, nowMs, 'tank');
     await contactAtRest(client, probeId, nowMs);
-    await client.query('COMMIT');
     return { probeId, level };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -1290,9 +1268,7 @@ export async function setProbeFuelOrder(
   if(!valid||order.length!==FUEL_ORDER_DEFAULT.length||new Set(order).size!==order.length){
     throw new CommandError('not_available',notices.setDrawOrderEachFuel);
   }
-  const client=await pool.connect();
-  try{
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     await lockGround(client,{hulls:[probeId],owner:playerId,port:true});
     const ship=await lockOwnedShip(client,playerId,probeId);
     if(ship.hull_category!=='probe')throw new CommandError('not_available',notices.probesCarryMixedReserves);
@@ -1300,11 +1276,7 @@ export async function setProbeFuelOrder(
     requireLiveProbe(ship,nowMs);
     await selectFuelReserve(client,ship,order,nowMs);
     await refreshOrbit(client,ship,nowMs);
-    await client.query('COMMIT');
-  }catch(error){
-    await client.query('ROLLBACK').catch(()=>undefined);
-    throw error;
-  }finally{client.release();}
+  });
 }
 
 /**
@@ -1319,10 +1291,8 @@ export async function scoopProbeFuel(
   probeId: string,
   opts: { nowMs?: number; acceptLoss?: boolean } = {},
 ): Promise<{ destroyed: boolean; hp: number; fuelUnits: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [probeId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
@@ -1366,7 +1336,6 @@ export async function scoopProbeFuel(
       // Le scoop de trop : la coque cède, la sonde est perdue.
       await client.query(`DELETE FROM ships WHERE id = $1`, [probeId]);
       await refreshOrbit(client,probe,nowMs);
-      await client.query('COMMIT');
       return { destroyed: true, hp: 0, fuelUnits: 0 };
     }
     // W1 multi-fuel : le scoop remplit le SLOT du type de l'étoile
@@ -1389,14 +1358,8 @@ export async function scoopProbeFuel(
     if (fresh[0] && !(await refreshOrbit(client,fresh[0],nowMs))) {
       await rebaseShipDrain(client, fresh[0], nowMs, 'tank');
     }
-    await client.query('COMMIT');
     return { destroyed: false, hp: newHp, fuelUnits: PROBE.tankU };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -1416,7 +1379,6 @@ export async function anchorTransferFuel(
   probeId: string,
   opts: { toShipId: string; units: number; nowMs?: number; timeScale?: number },
 ): Promise<{ endsAt: Date; unitsPlanned: number; fuelType: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (probeId === opts.toShipId) {
     throw new CommandError('not_available', notices.probeCannotRefuelItself);
@@ -1424,9 +1386,8 @@ export async function anchorTransferFuel(
   if (!(opts.units > 0)) {
     throw new CommandError('not_available', notices.positiveFuelRequired);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [probeId, opts.toShipId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -1532,14 +1493,8 @@ export async function anchorTransferFuel(
       probeId,
       startedAtMs: nowMs,
     });
-    await client.query('COMMIT');
     return { endsAt, unitsPlanned, fuelType };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -1656,11 +1611,9 @@ export async function cancelAnchorTransfer(
   probeId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ moved: number; fuelType: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [probeId], owner: playerId, fleet: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
@@ -1675,14 +1628,8 @@ export async function cancelAnchorTransfer(
       throw new CommandError('not_available', notices.noFuelTransferProgress);
     }
     const r = await interruptAnchorTransfer(client, probe, nowMs, timeScale);
-    await client.query('COMMIT');
     return r;
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -1702,14 +1649,12 @@ export async function morphShield(
   kind: ShieldKind,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (!(SHIELD_KINDS as readonly string[]).includes(kind)) {
     throw new CommandError('not_available', notices.unknownHullAdaptation);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (ship.hull_category === 'probe') {
@@ -1752,14 +1697,8 @@ export async function morphShield(
       shipId,
       startedAtMs: nowMs,
     });
-    await client.query('COMMIT');
     return { completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 
@@ -1777,13 +1716,11 @@ export async function dockAtCrusader(
   crusaderId: string,
   opts: { nowMs?: number } = {},
 ): Promise<{ docked: true }> {
-  const nowMs = opts.nowMs ?? Date.now();
   if (shipId === crusaderId) {
     throw new CommandError('not_available', notices.cannotDockWithSelf);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId, crusaderId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -1853,14 +1790,8 @@ export async function dockAtCrusader(
     await wakeCarrier(client,host.id,nowMs);
     await refreshOrbit(client,guest,nowMs);
     await leaveProgramme(client, shipId);
-    await client.query('COMMIT');
     return { docked: true };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 
@@ -1880,13 +1811,11 @@ export async function hoverAtCrusader(
   crusaderId: string,
   opts: { nowMs?: number } = {},
 ): Promise<{ hovering: true }> {
-  const nowMs = opts.nowMs ?? Date.now();
   if (shipId === crusaderId) {
     throw new CommandError('not_available', notices.cannotEscortSelf);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId, crusaderId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
@@ -1928,14 +1857,8 @@ export async function hoverAtCrusader(
     await attachEscort(client, guest, host, nowMs);
     await contactAtRest(client, shipId, nowMs);
     await leaveProgramme(client, shipId);
-    await client.query('COMMIT');
     return { hovering: true };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** Into the orbit of an own world the carrier is stopped over, or into open
@@ -1984,10 +1907,8 @@ export async function undockFromCrusader(
   shipId: string,
   opts: { nowMs?: number; orbitBodyId?: string; crusaderId?: string } = {},
 ): Promise<{ status: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     if (!!opts.orbitBodyId !== !!opts.crusaderId) {
       throw new CommandError('not_available', notices.specifyBothCarrierWorld);
     }
@@ -2016,14 +1937,8 @@ export async function undockFromCrusader(
       }
     }
     await leaveCarrier(client, ship, nowMs, opts.orbitBodyId ? body : undefined);
-    await client.query('COMMIT');
     return { status: opts.orbitBodyId ? 'hovering' : 'idle' };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -2151,9 +2066,7 @@ export async function undockShip(
   playerId: string,
   shipId: string,
 ): Promise<{ bodyId: string }> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'docked' || !ship.docked_body_id) {
       throw new CommandError('not_available', notices.shipNotDocked);
@@ -2184,14 +2097,8 @@ export async function undockShip(
     const { contactAtRest } = await import('./combatWatch.js');
     await contactAtRest(client, shipId, nowMs);
     await leaveProgramme(client, shipId);
-    await client.query('COMMIT');
     return { bodyId: ship.docked_body_id };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -2323,10 +2230,8 @@ export async function provisionShip(
   shipId: string,
   opts: { nowMs?: number } = {},
 ): Promise<{ loaded: Supplies; stores: ShipStores }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship=await lockStationedShip(client,playerId,shipId,notices.noMatchingMobileBerthCheck);
     await requirePortMovement(client,ship,nowMs);
     await requireClearLines(client,[ship]);
@@ -2426,14 +2331,8 @@ export async function provisionShip(
     const stores = await rebaseShipSurvival(client, ship, nowMs, { set });
     if(host)await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1',[host.id,mobileStock]);
     else await recomputePlanetRates(client, sourceBodyId, nowMs);
-    await client.query('COMMIT');
     return { loaded, stores };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -2589,9 +2488,7 @@ export async function setShipHullForTest(
   hp: number,
   nowMs = Date.now(),
 ): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     // World before ship, as for the fuel. @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92.
     await lockStationedShip(client, playerId, shipId);
     const ship = await lockOwnedShip(client, playerId, shipId);
@@ -2609,13 +2506,7 @@ export async function setShipHullForTest(
     if (ship.status === 'docked' && ship.docked_body_id) {
       await recomputePlanetRates(client, ship.docked_body_id, nowMs);
     }
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function setShipFuelForTest(
@@ -2624,10 +2515,8 @@ export async function setShipFuelForTest(
   shipId: string,
   opts: { units: number; nowMs?: number },
 ): Promise<void> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     // World before ship, as player orders do: a world recalculation locks in
     // that order. @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92.
     await lockStationedShip(client, playerId, shipId);
@@ -2648,13 +2537,7 @@ export async function setShipFuelForTest(
         ship.status === 'hovering' || ship.status === 'idle' ? 'tank' : 'none';
       await rebaseShipDrain(client, ship, nowMs, target, { setUnits: opts.units });
     }
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -2673,10 +2556,8 @@ export async function warehouseShip(
   shipId: string,
   opts: { nowMs?: number; warehouseId?: string } = {},
 ): Promise<{ bodyId: string; crewReleased: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship = await lockStationedShip(client, playerId, shipId);
     // W8 : le CRUSADER ne s'entrepose pas (il ne touche jamais le sol).
     if (isCrusader(ship.hull_category, ship.hull_size)) {
@@ -2707,14 +2588,8 @@ export async function warehouseShip(
     await stored(client,nowMs,{vessel:shipId})
     await rebaseShipDrain(client, { ...ship, status: 'warehoused' }, nowMs, 'none');
     await recomputePlanetRates(client, ship.docked_body_id, nowMs);
-    await client.query('COMMIT');
     return { bodyId: ship.docked_body_id, crewReleased: released.length };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -2729,11 +2604,9 @@ export async function retrieveShip(
   shipId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ readyAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship = await lockStationedShip(client, playerId, shipId);
     if (ship.status !== 'warehoused' || !ship.docked_body_id) {
       throw new CommandError('not_available', notices.shipNotWarehouse);
@@ -2764,14 +2637,8 @@ export async function retrieveShip(
       await serviceRateOf(client, ship.docked_body_id, 'warehouse');
     const readyAt = new Date(nowMs + (hours * 3_600_000) / timeScale);
     await enqueue(client, 'ship_retrieved', readyAt, { shipId: ship.id, bodyId: ship.docked_body_id, ownerId: playerId });
-    await client.query('COMMIT');
     return { readyAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** Instrumentation E2E (§15) : fixe les provisions de survie de SON
@@ -2783,19 +2650,11 @@ export async function setShipSurvivalForTest(
   opts: Partial<Supplies> & { nowMs?: number },
 ): Promise<void> {
   const { nowMs = Date.now(), ...set } = opts;
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     await rebaseShipSurvival(client, ship, nowMs, { set });
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** Arme/désarme la politique auto-flee-home (DG §3.5, anti-extorsion). */
@@ -2813,7 +2672,7 @@ export async function setFleePolicy(
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     await assertMovable(c, 'ship', ship.id);
     await c.query('UPDATE ships SET flee_armed = $2 WHERE id = $1', [ship.id, armed]);
-  });
+  }, false, notices.berthChangedCheckFleetRetrying);
 }
 
 export async function relocateShipForTest(
@@ -2823,9 +2682,7 @@ export async function relocateShipForTest(
   bodyId: string,
   nowMs = Date.now(),
 ): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     await lockGround(client, { hulls: [shipId], ports: [bodyId], owner: playerId, port: true });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
@@ -2876,13 +2733,7 @@ export async function relocateShipForTest(
     }
     // Survol étranger : l'auto-trade s'arme comme aux vraies entrées.
     await armAutoTradeOnHover(client, shipId, nowMs);
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -3075,7 +2926,6 @@ export async function buildShipAboard(
   input: { category: string; size: string; name: string; engine?: string },
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; cost: Record<string, number>; engine: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (!['combat', 'cargo', 'civil'].includes(input.category)) {
     throw new CommandError('not_found', notices.unknownHullCategory);
@@ -3099,9 +2949,8 @@ export async function buildShipAboard(
   if (name.length < 2 || name.length > 40) {
     throw new CommandError('not_available', notices.use240CharactersShip);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const host = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildShipsAboard);
     const engine = input.engine ?? String(host.engine_type ?? 'cold');
     const cost = shipBuildCost(hull, 3);
@@ -3123,18 +2972,12 @@ export async function buildShipAboard(
       nowMs,
       timeScale,
     });
-    await client.query('COMMIT');
     return {
       completesAt: r.completesAt,
       cost: cost as Record<string, number>,
       engine,
     };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 export async function buildShip(
@@ -3144,7 +2987,6 @@ export async function buildShip(
   input: { category: string; size: string; name: string; engine?: string;yardId?:string },
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; cost: Record<string, number>; engine: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   if (!['combat', 'cargo', 'civil'].includes(input.category)) {
     throw new CommandError('not_found', notices.unknownHullCategory);
@@ -3162,9 +3004,8 @@ export async function buildShip(
   if (name.length < 2 || name.length > 40) {
     throw new CommandError('not_available', notices.use240CharactersShip);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const { rows: planet } = await client.query(
       `SELECT id, owner_id, x, y FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
@@ -3236,7 +3077,6 @@ export async function buildShip(
         nowMs,
         timeScale,
       });
-      await client.query('COMMIT');
       return { completesAt: r.completesAt, cost: cost as Record<string, number>, engine };
     }
     for (const [resource, amount] of Object.entries(cost)) {
@@ -3280,14 +3120,8 @@ export async function buildShip(
       name,
       engine,
     });
-    await client.query('COMMIT');
     return { completesAt, cost: cost as Record<string, number>, engine };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Chantiers en cours d'une planète (événements ship_built non traités). */
@@ -3404,9 +3238,7 @@ export async function assignCrew(
   npcId: string,
   opts: { nowMs?: number; escortId?: string } = {},
 ): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
     const ship = opts.escortId
       ? await reliefPair(client, playerId, shipId, opts.escortId, nowMs)
@@ -3477,11 +3309,5 @@ export async function assignCrew(
       );
       if (worlds[0]) await recomputePlanetRates(client, ship.hover_body_id, nowMs);
     }
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }

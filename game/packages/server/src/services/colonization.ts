@@ -5,6 +5,7 @@ import { joinTrades, splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 import { loadFoundingSupplies, passengersOf, unloadFoundingSupplies } from './foundingSupplies.js';
+import { orderTransaction } from './orderTransaction.js';
 import {thinShifts} from '../sim/shifts.js';
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -100,7 +101,6 @@ export async function transferSettlers(
   input: SettlerManifest & { direction: 'embark' | 'disembark'; abandon?:string; peoples?: OtherPeoples },
   opts: { nowMs?: number } = {},
 ): Promise<{ settlers: number; manifest: SettlerManifest }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const manifest: SettlerManifest = {
     children: Number(input.children),
     actives: Number(input.actives),
@@ -115,9 +115,8 @@ export async function transferSettlers(
   }
   const count = settlerManifestTotal(manifest);
   if (count <= 0) throw new CommandError('not_available', notices.selectLeastOneSettlerTransfer);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship = await lockStationedShip(client, playerId, shipId);
     await requirePortMovement(client, ship, nowMs);
     if (ship.hull_category !== 'civil') {
@@ -284,7 +283,6 @@ export async function transferSettlers(
        FROM ships WHERE id = $1`,
       [shipId],
     );
-    await client.query('COMMIT');
     return {
       settlers: after[0].settlers,
       manifest: {
@@ -293,12 +291,7 @@ export async function transferSettlers(
         seniors: after[0].settlers_seniors,
       },
     };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -312,11 +305,9 @@ export async function colonizeShip(
   shipId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date; bodyId: string }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship = await lockStationedShip(client, playerId, shipId);
     await requirePortMovement(client, ship, nowMs);
     if (ship.status !== 'hovering' || !ship.hover_body_id) {
@@ -411,12 +402,6 @@ export async function colonizeShip(
       playerId,
       startedAt: nowMs,
     });
-    await client.query('COMMIT');
     return { completesAt, bodyId: body.id };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }

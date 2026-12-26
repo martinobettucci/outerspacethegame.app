@@ -139,5 +139,5 @@ export async function transferStores(
     const delivered = await fillReserve(c, receiver, resource, input.tons, nowMs);
     await c.query('UPDATE ships SET cargo=$2 WHERE id=$1', [source.id, source.cargo]);
     return { ...delivered, remaining: source.cargo[resource] ?? 0 };
-  });
+  }, false, notices.berthChangedCheckFleetRetrying);
 }

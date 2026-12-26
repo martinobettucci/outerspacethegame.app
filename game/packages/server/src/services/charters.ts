@@ -187,7 +187,7 @@ export async function requestCharter(pool: pg.Pool, owner: string, input: NewCha
       ],
     );
     return docket(c, k, r!, now);
-  });
+  }, false, notices.termsChangedRetrieveDocketReview);
 }
 
 /** Only the local, authenticated adapter can acknowledge a charge.
@@ -278,5 +278,5 @@ export async function resolveCharter(
     );
     if (!closed) throw Error('Missing docket at delivery.');
     return docket(c, k, closed, now);
-  });
+  }, false, notices.termsChangedRetrieveDocketReview);
 }

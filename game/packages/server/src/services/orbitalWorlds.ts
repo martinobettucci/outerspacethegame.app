@@ -8,6 +8,8 @@ import { splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { notices, type Notice } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import { transition } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import type pg from 'pg';
@@ -47,24 +49,16 @@ import { sightCircles, visibleBodies } from './world.js';
 
 type Client = pg.PoolClient;
 const denied = (reason: Notice) => new CommandError('not_available', reason);
-export async function orbitTransaction<T>(
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140 */
+export function orbitTransaction<T>(
   pool: pg.Pool,
   work: (c: Client) => Promise<T>,
   spatial = false,
 ) {
-  const c = await pool.connect();
-  try {
-    await c.query('BEGIN');
+  return orderTransaction(pool, async (c) => {
     if (spatial) await lockOrbitalSpace(c);
-    const result = await work(c);
-    await c.query('COMMIT');
-    return result;
-  } catch (e) {
-    await c.query('ROLLBACK').catch(() => undefined);
-    throw e;
-  } finally {
-    c.release();
-  }
+    return work(c);
+  }, worlds.pending);
 }
 
 export async function lockOrbitalSpace(c: Client) {

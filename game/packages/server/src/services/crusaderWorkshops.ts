@@ -12,6 +12,7 @@ import {
   type CrusaderWorkshops, type UnitKey, type VehicleSize,
 } from '@atg/shared';
 import type pg from 'pg';
+import { orderTransaction } from './orderTransaction.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import type { EventHandler } from '../sim/events.js';
 import { recordMaker } from '../custody/makers.js';
@@ -117,9 +118,7 @@ export async function orderUnitAboard(
   }
   const { size } = UNITS[key];
   const cost = unitBuildCost(key, input.level) as Record<string, number>;
-  const c = await pool.connect();
-  try {
-    await c.query('BEGIN');
+  return orderTransaction(pool, async (c) => {
     await commandWorkshops(c, player, shipId, notices.crusaderBuildVehiclesAboard);
     if (!await hasVehiclePlace(c, shipId, size)) {
       throw new CommandError('not_available',
@@ -131,14 +130,8 @@ export async function orderUnitAboard(
       cost, totalHours: CRUSADER_UNIT_HOURS,
       nowMs: opts.nowMs ?? Date.now(), timeScale: Math.max(opts.timeScale ?? 1, 1e-9),
     });
-    await c.query('COMMIT');
     return { completesAt, cost };
-  } catch (error) {
-    await c.query('ROLLBACK').catch(() => undefined);
-    throw error;
-  } finally {
-    c.release();
-  }
+  });
 }
 
 /** unit_built { shipId, playerId, unitKey, level, size }: the vehicle takes

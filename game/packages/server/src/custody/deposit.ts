@@ -285,7 +285,7 @@ async function guard<T>(pool: Pool, clock: Clock, body: (c: Conn, at: number) =>
       if ((await c.query(due, [horizon])).rowCount)
         unavailable(notices.anotherEventPendingReviewReceipt);
       return body(c, at);
-    });
+    }, false, notices.receiptChangedCheckPhysicalStorage);
   } catch (e) {
     if (e instanceof ReceiptError)
       unavailable(notices.receiptChangedCheckPhysicalStorage);

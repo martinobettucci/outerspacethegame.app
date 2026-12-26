@@ -1,10 +1,11 @@
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 | docs/DAT.md §14.100 */
-/** Worlds and stars by identifier, then hulls by identifier. Each pair below plays two real
- * paths of the server. Before that order, the database cancelled one of the two (40P01). */
+/** Worlds and stars by identifier, then hulls by identifier, then the other rows. Each pair below
+ * plays two real paths of the server. A wrong order makes the database cancel one of the two (40P01).
+ * The order then runs again (DAT §14.140), so the pair counts the cancellations themselves. */
 import { randomUUID } from 'node:crypto';
-import type pg from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import pg from 'pg';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { enqueue, processDueEvents, type EventKind } from '../../src/sim/events.js';
 import { disassembleGear, loadItemCargo } from '../../src/services/gear.js';
@@ -35,14 +36,27 @@ beforeEach(async () => {
 const waiting = async () => (await pool.query(
   "SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'")).rows[0].n;
 
-/** A third transaction holds the world. The rival asks for it first, the path second. When the
- * world is given back, the rival takes it: a path that already holds a hull stops them both. */
-async function meet(rival: () => Promise<unknown>, path: () => Promise<unknown>, held = world) {
+/** Counts the deadlocks that the client of PostgreSQL receives, whether or not the order runs again. */
+function deadlocks() {
+  const real = pg.Client.prototype.query as unknown as (this: pg.Client, ...input: unknown[]) => unknown;
+  let count = 0;
+  const spy = vi.spyOn(pg.Client.prototype, 'query').mockImplementation(function (this: pg.Client, ...input: unknown[]) {
+    const reply = real.apply(this, input);
+    if (reply instanceof Promise) reply.catch((error: { code?: string }) => { if (error.code === '40P01') count++; });
+    return reply as never;
+  });
+  return () => { spy.mockRestore(); return count; };
+}
+
+/** A third transaction holds the world, or a hull. The rival asks for it first, the path second. When
+ * it is given back, the rival takes it: a path that already holds what the rival wants stops them both. */
+async function meet(rival: () => Promise<unknown>, path: () => Promise<unknown>, held = world, table = 'bodies') {
   const holder = await pool.connect();
   const jobs: Promise<unknown>[] = [];
+  const stopped = deadlocks();
   try {
     await holder.query('BEGIN');
-    await holder.query('SELECT 1 FROM bodies WHERE id=$1 FOR UPDATE', [held]);
+    await holder.query(`SELECT 1 FROM ${table} WHERE id=$1 FOR UPDATE`, [held]);
     for (const [i, job] of [rival, path].entries()) {
       const started = job();
       started.catch(() => {});
@@ -54,6 +68,7 @@ async function meet(rival: () => Promise<unknown>, path: () => Promise<unknown>,
     holder.release();
   }
   const ends = await Promise.allSettled(jobs);
+  expect(stopped(), 'deadlocks').toBe(0);
   // `code` of the database, or of the failure that the worker carries.
   return ends.map((end) => end.status === 'fulfilled' ? 'done'
     : (end.reason.cause ?? end.reason).code ?? String(end.reason));
@@ -139,5 +154,47 @@ describe('a nova', () => {
     await due('star_supernova', { bodyId: star.id });
     expect(await meet(order, work)).toEqual(['done', 'done']);
     expect(await s.count('SELECT 1 FROM ships WHERE id=$1', [hull])).toBe(0);
+  });
+});
+
+/** The row of a battle is taken after the hulls, by every order. */
+describe('the row of a battle', () => {
+  let other: string;
+  let bird: string;
+  let guard: string;
+  beforeEach(async () => {
+    other = await s.player('Visitor');
+    bird = await s.ship(other, 'Bird', { hover: world });
+    guard = await s.ship(captain, 'Guard', { hover: world });
+  });
+  const attack = () => s.order(captain, { action: 'attack', shipIds: [guard], targetId: bird });
+
+  it('raids again while the owner of the world fires at the besieger', async () => {
+    const raid = () => s.order(other, { action: 'raid', bodyId: world, shipIds: [bird] });
+    await raid();
+    // The siege is not a duel: the attack is refused, once it holds everything it asked for.
+    expect(await meet(raid, attack)).toEqual(['done', 'not_available']);
+  });
+
+  it('fires from the ground while a hull of the world fires at the same visitor', async () => {
+    const gun = await s.unit(captain, world, 'turret_light', 1, true);
+    const fire = () => s.order(captain, { action: 'unit_fire', bodyId: world, unitId: gun, targetId: bird });
+    await fire();
+    expect(await meet(fire, attack)).toEqual(['done', 'not_available']);
+  });
+
+  it('gives a tactic while a second hull joins the duel', async () => {
+    // The hull which gives the tactic sorts below the target, and does not join the second shot.
+    const low = await s.ship(captain, 'First', { hover: world, id: `00000000-${randomUUID().slice(9)}` });
+    const prey = await s.ship(other, 'Prey', { hover: world, id: `ffffffff-${randomUUID().slice(9)}` });
+    await s.order(captain, { action: 'attack', shipIds: [low], targetId: prey });
+    const { rows: [battle] } = await pool.query('SELECT engagement_id FROM combat_participants WHERE ship_id=$1', [low]);
+    const tactic = () => s.order(captain,
+      { action: 'tactic', engagementId: battle.engagement_id, shipId: low, round: 1, tactic: 'battery' });
+    const join = () => s.order(captain, { action: 'attack', shipIds: [guard], targetId: prey });
+    const [given, joined] = await meet(tactic, join, low, 'ships');
+    // The tactic may be refused because another hull is due: the locks are the same.
+    expect(['done', 'not_available']).toContain(given);
+    expect(joined).toBe('done');
   });
 });

@@ -4,6 +4,8 @@
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   blueprint,
@@ -155,9 +157,7 @@ export async function commissionWorld(
   grade: Quality,
   clock?: number,
 ) {
-  const c = await pool.connect();
-  try {
-    await c.query('BEGIN');
+  return orderTransaction(pool, async (c) => {
     const planet = await loadOwnedPlanet(c, player, world);
     if (!(planet.population > 0))
       throw new CommandError('not_available', notices.settleWorldChangingAtmosphere);
@@ -192,14 +192,8 @@ export async function commissionWorld(
       [world, building, player, grade, new Date(now), dueAt],
     );
     await enqueue(c, 'terraform_complete', dueAt, { bodyId: world, orderId: order.id });
-    await c.query('COMMIT');
     return { dueAt: dueAt.toISOString() };
-  } catch (e) {
-    await c.query('ROLLBACK');
-    throw e;
-  } finally {
-    c.release();
-  }
+  }, worlds.pending);
 }
 
 export const finishClimate: EventHandler = async (c, event) => {

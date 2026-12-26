@@ -10,6 +10,8 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { cradleCapacity } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import { holdCapacity } from './hold.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -201,9 +203,7 @@ export async function fabricateGear(
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const { rows: planet } = await client.query(
       `SELECT id, owner_id, size, population, climate, seed, config FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
@@ -269,7 +269,6 @@ export async function fabricateGear(
         nowMs,
         timeScale,
       });
-      await client.query('COMMIT');
       return { completesAt: r.completesAt };
     }
     await payStock(client, planetId, cost, nowMs);
@@ -290,14 +289,8 @@ export async function fabricateGear(
       hostId,
     });
     await recomputePlanetRates(client, planetId, nowMs);
-    await client.query('COMMIT');
     return { completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /**
@@ -314,13 +307,11 @@ export async function fabricateGearAboard(
   itemKey: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship = await commandWorkshops(client, playerId, crusaderId, notices.crusaderFabricateItemsAboard);
     // Every design is known aboard, so a plan prints like any article. The
     // colonizer alone stays with the worlds (owner decision, 2026-12-25).
@@ -346,14 +337,8 @@ export async function fabricateGearAboard(
       nowMs,
       timeScale,
     });
-    await client.query('COMMIT');
     return { completesAt: r.completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -370,13 +355,11 @@ export async function installGear(
   itemKey: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship: Row | undefined = await lockWithCarrier(
       client, shipId, notices.storeHullOrDockCrusader, { owner: playerId, port: true },
     );
@@ -484,14 +467,8 @@ export async function installGear(
       startedAtMs: nowMs,
       bodyId: worldId,
     });
-    await client.query('COMMIT');
     return { completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** Items entreposés d'un monde (groupés) + fabrications en cours. */
@@ -567,9 +544,7 @@ export async function loadItemCargo(
 ): Promise<{ itemCargo: string[] }> {
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const ship: Row | undefined = await lockWithCarrier(
       client, shipId, notices.dockOneWorldsOrCrusader, { owner: playerId },
     );
@@ -654,14 +629,8 @@ export async function loadItemCargo(
     await client.query(`UPDATE ships SET item_cargo = $2, item_cargo_ids = $3 WHERE id = $1`, [
       shipId, JSON.stringify(itemCargo), JSON.stringify(ids),
     ]);
-    await client.query('COMMIT');
     return { itemCargo };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -677,9 +646,7 @@ export async function unloadItemCargo(
 ): Promise<{ itemCargo: string[] }> {
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     const ship: Row | undefined = await lockWithCarrier(
       client, shipId, notices.dockOneWorldsOrCrusaderUnload, { owner: playerId },
     );
@@ -742,14 +709,8 @@ export async function unloadItemCargo(
     await client.query(`UPDATE ships SET item_cargo = $2, item_cargo_ids = $3 WHERE id = $1`, [
       shipId, JSON.stringify(itemCargo), JSON.stringify(ids),
     ]);
-    await client.query('COMMIT');
     return { itemCargo };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** Reserve a removal. The simulation checks the hold again before returning
@@ -761,15 +722,13 @@ export async function uninstallGear(
   itemKey: string,
   opts: { nowMs?: number; timeScale?: number } = {},
 ): Promise<{ completesAt: Date }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = catalogueItem(itemKey);
   if (!def || !removableGear(def)) {
     throw new CommandError('not_found', notices.unknownAccessory);
   }
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const ship: Row | undefined = await lockWithCarrier(
       client, shipId, notices.storeHullOrDockCrusader, { owner: playerId, port: true },
     );
@@ -824,14 +783,8 @@ export async function uninstallGear(
       carrierId,
       reserved: space.available > 0,
     });
-    await client.query('COMMIT');
     return { completesAt };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -845,12 +798,10 @@ export async function disassembleGear(
   itemKey: string,
   opts: { nowMs?: number } = {},
 ): Promise<{ refunded: Record<string, number> }> {
-  const nowMs = opts.nowMs ?? Date.now();
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const { rows: planet } = await client.query(
       `SELECT owner_id FROM bodies WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
@@ -892,12 +843,6 @@ export async function disassembleGear(
       );
     }
     await recomputePlanetRates(client, planetId, nowMs);
-    await client.query('COMMIT');
     return { refunded };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }

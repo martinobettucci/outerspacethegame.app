@@ -20,6 +20,8 @@ async function locks(order: (pool: pg.Pool) => Promise<void>) {
       if (/^\s*UPDATE/.test(sql) || /planet_stock|combat_engagements/.test(sql)) throw stop;
       return { rows: /FROM ships/.test(sql) && !/transfer_target_id/.test(sql) ? [ship] : [] };
     },
+    on: () => undefined,
+    removeListener: () => undefined,
     release: () => undefined,
   };
   await expect(order({ connect: async () => client } as unknown as pg.Pool)).rejects.toBe(stop);

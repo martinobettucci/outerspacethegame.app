@@ -12,6 +12,8 @@ import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, culture
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { worldMode } from '../custody/worldAccess.js';
+import { orderTransaction } from './orderTransaction.js';
+import { worlds } from '../messages/catalogue.js';
 import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -143,19 +145,11 @@ function estimate(input: ProductionSnapshot['rateInput'], order: readonly Silico
 
 async function order(pool: pg.Pool, playerId: string, bodyId: string, nowMs: number,
   write: (client: pg.PoolClient) => Promise<unknown>): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
     await loadOwnedPlanet(client, playerId, bodyId);
     await write(client);
     await recomputePlanetRates(client, bodyId, nowMs);
-    await client.query('COMMIT');
-  } catch (error) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw error;
-  } finally {
-    client.release();
-  }
+  }, worlds.pending);
 }
 
 /** Chassis still to build. Zero cancels the rest: nothing was paid in advance. */

@@ -8,7 +8,7 @@ import { joinTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 import {manifest} from '../messages/catalogue.js';
 import { passengersOf, unloadFoundingSupplies } from './foundingSupplies.js';
-import { notices } from '../messages/catalogue.js';
+import { notices, worlds } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
   CHARTER_HULL_LIMIT,
@@ -129,5 +129,5 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     await chronicleColony(c, bodyId, owner, now);
     await recomputePlanetRates(c, bodyId, now);
     return { id: bodyId, people: group, residents };
-  });
+  }, worlds.pending);
 }

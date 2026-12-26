@@ -172,6 +172,11 @@ export const diplomacy = {
     'This berth changed. Check the fleet before retrying.',
     'Ce poste à quai a changé. Vérifiez la flotte avant de réessayer.',
   ),
+  /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.140 */
+  changeArrivedNothingRecorded: pair(
+    'Another change arrived at the same moment. Nothing was recorded. Try again.',
+    'Un autre changement est arrivé au même instant. Rien n’a été enregistré. Réessayez.',
+  ),
   finishWorkUnderWayAboard: pair(
     'Finish the work under way aboard this ship before moving it.',
     'Terminez les travaux en cours à bord de ce vaisseau avant de le déplacer.',

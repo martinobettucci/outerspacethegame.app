@@ -17,6 +17,7 @@
  * Only the flare is visible. The star's reserve is private.
  */
 import { notices } from '../messages/catalogue.js';
+import { orderTransaction } from './orderTransaction.js';
 import {
   harvestYieldPerDay,
   effectiveTankU,
@@ -136,10 +137,8 @@ export async function startHarvest(
   starId: string,
   opts: { nowMs?: number } = {},
 ): Promise<{ netPerDay: number; yieldPerDay: number; distancePc: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId], worlds: [starId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvest_rig) {
@@ -223,14 +222,8 @@ export async function startHarvest(
       { ...ship, harvesting_star_id: starId },
       nowMs,
     );
-    await client.query('COMMIT');
     return { netPerDay, yieldPerDay, distancePc: d };
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /** Arrête la récolte : réservoir matérialisé, retour au drain idle,
@@ -241,23 +234,15 @@ export async function stopHarvest(
   shipId: string,
   opts: { nowMs?: number } = {},
 ): Promise<void> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvesting_star_id) {
       throw new CommandError('not_available', notices.shipNotHarvestingStarlight);
     }
     await releaseHarvest(client, ship, nowMs);
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 /**
@@ -337,10 +322,8 @@ export async function setStarStockForTest(
   stockU: number,
   opts: { nowMs?: number } = {},
 ): Promise<void> {
-  const nowMs = opts.nowMs ?? Date.now();
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
     const { rows } = await client.query(
       `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
       [starId],
@@ -357,11 +340,5 @@ export async function setStarStockForTest(
       [starId],
     );
     await settleStarHarvest(client, after[0]!, nowMs, 0);
-    await client.query('COMMIT');
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
+  });
 }
