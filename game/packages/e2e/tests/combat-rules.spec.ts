@@ -20,7 +20,7 @@ async function speak(page: Page, lang: 'en' | 'fr') {
   await expect(page.getByRole('navigation', { name: lang === 'fr' ? 'Navigation principale' : 'Main' })).toBeVisible();
   await page.keyboard.press('Escape');
 }
-const figures = (cost: CostBundle) => Object.values(cost).map(String);
+const figures = (cost: CostBundle, lang = 'en') => Object.values(cost).map((v) => v.toLocaleString(lang));
 
 test('Defense quotes, compares and debits the research price of a unit card', async ({ page }) => {
   test.setTimeout(240_000);
@@ -57,9 +57,11 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   await send(`/planets/${home}/buildings/${buildingId}/levelup`);
   await expect.poll(async () => { const c = await centre(); return c?.status === 'active' && c.level; }, { timeout: 60_000 }).toBe(2);
 
-  const { name, tech } = await world();
-  const price = discountedUnlockCost(raw, tech.researchCostFactor);
-  expect(price).not.toEqual(raw);
+  const { name } = await world();
+  // The factor moves with the days of the world (staffing, population): every
+  // figure of the screen is compared with a quote read from the server at that attempt.
+  const quote = async () => discountedUnlockCost(raw, (await world()).tech.researchCostFactor);
+  expect(await quote()).not.toEqual(raw);
 
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail.getByRole('button', { name: new RegExp(name) }).click();
@@ -68,7 +70,10 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   // The chart reads the shared name table, in sentence case (DAT §14.93).
   await tree.getByRole('button', { name: /^Light turret/ }).click();
   const dossier = tree.getByRole('complementary');
-  for (const figure of figures(price)) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toBeVisible();
+  await expect(async () => {
+    for (const figure of figures(await quote())) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toBeVisible();
+    for (const figure of figures(raw)) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toHaveCount(0);
+  }).toPass({ timeout: 60_000 });
   await shot(page, 'combat-rules-01-research-price');
   await page.keyboard.press('Escape');
 
@@ -81,7 +86,10 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   };
   const assembly = await production();
   const bill = assembly.getByLabel('Resource cost').first();
-  await expect(bill.locator('strong')).toHaveText(figures(price));
+  await expect(async () => {
+    await expect(bill.locator('strong')).toHaveText(figures(await quote()));
+    await expect(bill.locator('strong')).not.toHaveText(figures(raw));
+  }).toPass({ timeout: 60_000 });
   await expect(assembly.getByText('Military production requires exclusively militarist government here.')).toBeVisible();
   await expect(assembly.getByRole('button', { name: 'Unlock card' })).toBeDisabled();
 
@@ -92,10 +100,11 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   const { npcId } = await send('/test/grant-npc', { role: 'soldier', rarity: 'rare' }) as { npcId: string };
   await send(`/planets/${home}/governors`, { npcId });
 
-  // Leave less light steel than the catalogue figure and enough for the bill.
+  // The centre still stands at its level, so its discount still applies.
   const settled = await world();
-  expect(settled.tech.researchCostFactor).toBeCloseTo(tech.researchCostFactor);
-  const target = (price.steel_l! + raw.steel_l!) / 2;
+  expect(settled.buildings.find((b) => b.key === 'research_center')).toMatchObject({ status: 'active', level: 2 });
+  // Leave less light steel than the current quote and enough for the bill, to the hundredth.
+  const target = Math.floor(((await quote()).steel_l! + raw.steel_l!) / 2 * 100) / 100;
   await grant('steel_l', target - (settled.stock.steel_l?.amount ?? 0));
   expect((await world()).stock.steel_l!.amount).toBeCloseTo(target, 3);
 
@@ -103,7 +112,10 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   const unlock = assembly.getByRole('button', { name: 'Unlock card' });
   await expect(unlock).toBeEnabled();
   await expect(assembly.getByText('Shortfall')).toHaveCount(0);
-  await expect(bill.locator('strong')).toHaveText(figures(price));
+  await expect(async () => {
+    await expect(bill.locator('strong')).toHaveText(figures(await quote()));
+    await expect(bill.locator('strong')).not.toHaveText(figures(raw));
+  }).toPass({ timeout: 60_000 });
   await shot(page, 'combat-rules-02-payable');
   await speak(page, 'fr');
   const montage = page.getByRole('region', { name: 'Assemblage' });
@@ -112,13 +124,19 @@ test('Defense quotes, compares and debits the research price of a unit card', as
     await page.getByRole('button', { name: 'Production', exact: true }).click();
     await page.getByRole('button', { name: /Tourelle légère/i }).first().click();
   }
-  await expect(montage.locator('.cmd-cost').first().locator('strong')).toHaveText(figures(price));
+  await expect(async () => {
+    await expect(montage.locator('.cmd-cost').first().locator('strong')).toHaveText(figures(await quote(), 'fr'));
+    await expect(montage.locator('.cmd-cost').first().locator('strong')).not.toHaveText(figures(raw, 'fr'));
+  }).toPass({ timeout: 60_000 });
   await expect(montage.getByRole('button', { name: 'Débloquer la carte' })).toBeEnabled();
   await shot(page, 'combat-rules-03-payable-fr');
+  const beforePay = await world();
   await montage.getByRole('button', { name: 'Débloquer la carte' }).click();
   await confirmUnlock(page);
   await expect(page.getByText('Carte d’unité débloquée.')).toBeVisible();
   const after = await world();
   expect(after.tech.unlocked).toContain(node);
-  expect(after.stock.steel_l!.amount).toBeCloseTo(target - price.steel_l!, 3);
+  // The server prices the study when it debits: the debit is one of the two quotes read around it.
+  const debit = +(beforePay.stock.steel_l!.amount - after.stock.steel_l!.amount).toFixed(2);
+  expect([beforePay, after].map((w) => discountedUnlockCost(raw, w.tech.researchCostFactor).steel_l)).toContain(debit);
 });
