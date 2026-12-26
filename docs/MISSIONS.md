@@ -21,6 +21,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-world-dna-u/MISSION.md` | `gm-world-dna` (registre : le relevé d’un monde riche annonce toutes ses technologies) | lancée le 26/12 (charge prévue : 5 min, gratuit) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/voice-table-u/MISSION.md` | `voice-table` (O1.79 : table des voix, répliques de chaque peuple, effets ; documents et données, aucun appel payant ; Opus, car c’est de l’écriture et de la conception) | prête, part sur la première place Claude libre (charge prévue : 60 min, 7 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/voice-batch-u/MISSION.md` | `voice-batch` (O6.78 : outil qui génère les voix en série et applique les effets ; Sonnet, car un script de dépense est fermé à Gemini et DeepSeek est à sa limite) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 40 min, 4 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
