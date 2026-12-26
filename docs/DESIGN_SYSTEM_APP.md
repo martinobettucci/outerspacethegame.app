@@ -2339,6 +2339,8 @@ One reading drives the machines, the lights and the sound of a thing: its real a
 
 Service buildings, homes, docks and stores have no output: their activity is their staff and their use. A hull at rest with its systems on hums and keeps its lights. A stored, stranded or abandoned hull is dark and silent. A unit of the garrison on watch scans slowly.
 
-Coming close means zooming on the colony or the chart, or opening the inspection. From far away, one hears the city, not each machine. Close to one building, its loop is clearly heard above the music at the default volumes. This is measured, not only judged by ear. A closed device or a muted bus stays silent, and the screen says that the sound is off.
+Coming close means zooming on the colony or the chart, or opening the inspection. From far away, one hears the city, not each machine. Close to one building, its loop is clearly heard above the music at the default volumes. This is measured, not only judged by ear. The sound settings have two separate sliders: **Ambience**, for nature and the air of a place, and **Machines**, for buildings, hulls, garrison, works and emergencies. Turning one never changes the other. An earlier setting is kept: its ambience level is given to both. Nature is quieter by default than today and steps back when one comes close to a thing that works, then returns.
+
+A closed device or a muted bus stays silent, and the screen says that the sound is off.
 
 With reduced motion (§14.137) the machines hold, and the lights and the sound still tell that the place works.
