@@ -26,7 +26,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/second-planet-port-u/MISSION.md` | `second-planet-port` (O6.49 : report sur O2.39, mesures refaites ; Sonnet, car le travail écrit du code sur plusieurs paquets et joue des essais de navigateur) | livré le 26/12, relu, accepté ; un correctif d’écran par `fleet-supplies` avant publication |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fleet-supplies-u/MISSION.md` | `fleet-supplies` (O6.49 : la ligne des provisions d’un départ de flotte dit la vraie charge ; Sonnet, car le correctif touche serveur et écran et se prouve en base et au navigateur, fermés aux modèles gratuits) | en cours, lancé le 26/12, une heure au plus |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-register-causes-2-u/MISSION.md` | `ds-register-causes-2` (cause de quatre autres défauts du registre, lecture seule) | en cours, lancé le 26/12, une heure et demie au plus |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fair-orders-u/MISSION.md` | `fair-orders` (registre : prix d’une capsule, ordre des verrous, date brute, nom anglais, essai `french-names`) | livré le 26/12, relu, accepté ; assemblé après O5.24 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | livré le 26/12, montré au responsable ; branchement et autres intérieurs attendent son accord |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
@@ -102,6 +101,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `own-faces` (O1.68) | Opus | forfait | non relevé | forfait | acceptée |
 | 26/12 | `repeat-export` (O5.24) | Opus | forfait | non relevé | forfait | acceptée ; deux personnages d’essai complétés à la fusion avec O1.68 |
 | 26/12 | `ds-register-causes` | DeepSeek, puis Sonnet | gratuit, puis forfait | 7 min pour Sonnet | forfait | acceptée ; trois causes prouvées sur quatre, celle de l’image reste probable ; DeepSeek n’a rien rendu, limite gratuite atteinte à chaque essai |
+| 26/12 | `fair-orders` (O6.71) | Sonnet | forfait | 1 h 25 environ | forfait | acceptée sans retouche ; cinq défauts corrigés, quatre autres relevés |
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
