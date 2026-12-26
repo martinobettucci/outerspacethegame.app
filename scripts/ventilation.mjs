@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json] [--memoire-go=N] [--echecs-gemini=N]
 import { execFile } from 'node:child_process';
@@ -8,12 +8,14 @@ import { cpus, homedir, loadavg } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { snapshot, takesPlace } from './dashboard.mjs';
+import { CODEX_MODEL, PURSE, readPurse, until } from './openai-purse.mjs';
 
 const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
 export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5,
-  budgetHaikuOnly: 80, budgetStop: 95,
+  budgetMonth: 100, budgetHaikuOnly: 80, budgetStop: 95,
+  codexApi: 85, geminiFailures: 2,
   agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1,
 };
 
@@ -52,8 +54,20 @@ export function parseMissions(text) {
   return { waiting, running: states.length - waiting };
 }
 
+/** Les agents Codex par OpenCode, sur la bourse OpenAI. Sans `running`, les places ne sont pas jugées ; `null` : illisibles. */
+export function codexOpenCode({ now, codex, purse, running }) {
+  const L = LIMITS;
+  const free = running === undefined ? 1 : running ? L.agents.opencode - running.opencode - (running.delivered?.opencode ?? 0) : 0;
+  const reason = codex && (codex.reset <= now || codex.used <= L.codexApi) ? `le forfait Codex d’abord, jusqu’à ${L.codexApi} % consommés`
+    : !purse || purse.closed ? `bourse OpenAI fermée, ${purse?.closed ?? 'compte non relevé'}`
+    : purse.left < PURSE.agentMinimum ? `moins de ${PURSE.agentMinimum} $ dans la bourse OpenAI`
+    : free <= 0 ? (running ? 'les places d’OpenCode sont prises' : 'agents en cours illisibles') : null;
+  return { state: reason ? 'ferme' : 'ouvert', reason };
+}
+
 /** État de chaque voie. Sert au conseil et au tableau de bord. */
-export function ways({ now, claude, codex, spent, freeLimitAt, freeSuccessAt, geminiDayReset }) {
+export function ways(input) {
+  const { now, claude, codex, spent, freeLimitAt, freeSuccessAt, geminiDayReset } = input;
   const L = LIMITS, left = claude && 100 - claude.usedWeek, codexLeft = codex && 100 - codex.used;
   return {
     claude: !claude ? 'inconnu' : left < L.stopWeekLeft || claude.used5h > L.stop5h ? 'ferme'
@@ -62,6 +76,7 @@ export function ways({ now, claude, codex, spent, freeLimitAt, freeSuccessAt, ge
     api: !Number.isFinite(spent) || spent < 0 ? 'inconnu' : spent >= L.budgetStop ? 'ferme' : spent >= L.budgetHaikuOnly ? 'serre' : 'ouvert',
     deepseek: freeLimitAt != null && !(freeSuccessAt > freeLimitAt) ? 'pause' : 'ouvert',
     gemini: geminiDayReset > now ? 'pause' : 'ouvert',
+    codexApi: codexOpenCode(input).state,
   };
 }
 
@@ -103,7 +118,7 @@ export function agentLine(running) {
 
 /** Les places d'OpenCode sont partagées. Chaque ligne donne une alternative. */
 export function decide(input) {
-  const { now, claude, codex, spent, media, machine, missions, running, geminiDayReset, geminiFailures = 0 } = input;
+  const { now, claude, codex, spent, media, purse, machine, missions, running, geminiDayReset, geminiFailures = 0 } = input;
   const state = ways(input), L = LIMITS, allowed = [], refused = [], notes = [], free = [];
   const result = () => ({ launch: free.length > 0, allowed, refused, notes, free, reminder: REMINDER });
   const places = (n) => `${n} ${n > 1 ? 'places libres' : 'place libre'}`;
@@ -129,9 +144,9 @@ export function decide(input) {
   }
 
   const limited = state.deepseek === 'pause', exhausted = state.gemini === 'pause';
-  const haiku = exhausted || geminiFailures >= 2;
+  const haiku = exhausted || geminiFailures >= L.geminiFailures;
   if (exhausted) refused.push(`Gemini : quota du jour épuisé, retour à ${new Date(geminiDayReset).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}.`);
-  else if (geminiFailures >= 2) notes.push('Deux échecs de Gemini sur cette tâche, Haiku permis.');
+  else if (geminiFailures >= L.geminiFailures) notes.push('Deux échecs de Gemini sur cette tâche, Haiku permis.');
   else notes.push('Pour les tâches simples réservées à Gemini, même occupé, aucun départ Haiku. Lancer un autre travail.');
   for (const [name, label, use] of [
     ['deepseek', 'DeepSeek', ' d’abord, gratuit, pour les tâches bornées hors conception et 3D'],
@@ -142,7 +157,7 @@ export function decide(input) {
     allowed.push(label + use + '.');
     free.push(`${label} : 1 place libre${shared}.`);
     if (name !== 'qwen') {
-      const next = name === 'gemini' && geminiFailures >= 2 ? 'une autre tâche' : 'une tâche adaptée';
+      const next = name === 'gemini' && geminiFailures >= L.geminiFailures ? 'une autre tâche' : 'une tâche adaptée';
       notes.push(`${label} est inactif : lui donner ${next} maintenant.`);
     }
   }
@@ -197,18 +212,31 @@ export function decide(input) {
   } else if (space('codex')) {
     const renewed = state.codex === 'renouvele';
     if (renewed) notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission.');
-    allowed.push('Codex : images, sons, musique et développement.');
+    allowed.push(!renewed && codex.used > L.codexApi
+      ? `Codex : images, sons et musique. Au-delà de ${L.codexApi} %, le développement passe par OpenCode.`
+      : 'Codex : images, sons, musique et développement.');
     free.push(`Codex : ${places(space('codex'))} sur ${L.agents.codex}${renewed ? ', forfait renouvelé à relever d’abord' : ''}.`);
+  }
+  const api = codexOpenCode(input);
+  if (api.reason) refused.push(`Codex par OpenCode : fermé, ${api.reason}.`);
+  else {
+    allowed.push(`Codex par OpenCode : ${CODEX_MODEL}, travail difficile et indépendant, crédit OpenAI.`);
+    free.push(`Codex par OpenCode : ${places(oc)}${shared}.`);
   }
   if (!media) refused.push('audiovisuel : relevé impossible');
   else if (state.codex === 'inconnu') refused.push('audiovisuel : forfait inconnu, vérifier Codex avant paiement.');
   else if (state.codex === 'ferme') {
-    const left = Math.round((media.limit - media.used) * 1e6) / 1e6;
-    if (left > 0) {
-      const line = `Images et voix par l'API : ${left} $ libres sur sept jours.`;
+    const round = (n) => Math.round(n * 1e6) / 1e6;
+    const week = round(media.limit - media.used);
+    if (week <= 0) refused.push(`Images et voix par l'API : ${media.used} $ sur ${media.limit} sur sept jours.`);
+    else if (!purse || purse.closed) refused.push(`Images et voix par l'API : bourse OpenAI fermée, ${purse?.closed ?? 'compte non relevé'}.`);
+    else if (purse.left <= 0) refused.push(`Images et voix par l'API : bourse OpenAI épuisée jusqu'au ${until(purse.to)}.`);
+    else {
+      const left = Math.min(week, round(purse.left));
+      const line = `Images et voix par l'API : ${left} $ libres ${left < week ? 'dans la bourse OpenAI' : 'sur sept jours'}.`;
       free.push(line);
       allowed.push(line + ' Vérifier la réservation par scripts/media-gen.mjs.');
-    } else refused.push(`Images et voix par l'API : ${media.used} $ sur ${media.limit} sur sept jours.`);
+    }
   }
   notes.push('Une seule campagne de tests lourde à la fois.');
   return result();
@@ -275,16 +303,17 @@ export async function readMedia(env = process.env) {
 /** Relevés des forfaits et du budget. `null` pour ce qui n'a pas pu être lu. */
 export async function readPlans() {
   const now = Date.now();
-  const [claude, media, stats] = await Promise.all([
+  const [claude, media, purse, stats] = await Promise.all([
     readClaude(),
     readMedia(),
+    readPurse({ now }),
     // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
     run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
   ]);
   const log = attempt(() => tail(join(homedir(), '.local/share/opencode/log/opencode.log')));
   const stamp = (name) => attempt(() => statSync(join(import.meta.dirname, '../.tmp/claude', name)).mtimeMs);
   return {
-    now, claude, media, codex: attempt(readCodex),
+    now, claude, media, purse, codex: attempt(readCodex),
     freeLimitAt: Math.max(stamp('.deepseek-refus'), attempt(() => parseFreeLimit(log))) || null,
     freeSuccessAt: stamp('.deepseek-succes'),
     geminiDayReset: attempt(() => parseGeminiDay(log)),
@@ -304,11 +333,13 @@ async function main() {
   };
   const result = decide(input);
   if (process.argv.includes('--json')) return console.log(JSON.stringify({ input, result }, null, 2));
-  const { claude, codex, spent, media, missions, machine, running } = input;
+  const { claude, codex, spent, media, purse, missions, machine, running } = input;
   console.log(`Claude : ${claude ? `${claude.used5h} % sur 5 h, ${claude.usedWeek} % sur la semaine` : 'illisible'}`);
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
-  console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur 100`}`);
+  console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur ${LIMITS.budgetMonth}`}`);
   console.log(media ? `Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.limit} sur sept jours` : 'audiovisuel : relevé impossible');
+  console.log(purse.closed ? `Crédit OpenAI : bourse fermée, ${purse.closed}`
+    : `Crédit OpenAI : ${purse.spent.toFixed(2)} $ sur ${purse.limit}, reste ${Math.max(0, Math.floor(purse.left * 100) / 100).toFixed(2)} $, jusqu'au ${until(purse.to)}`);
   console.log(`DeepSeek : ${ways(input).deepseek === 'pause' ? 'limite atteinte, en pause' : 'aucun refus actif'}`);
   console.log(`Gemini : ${ways(input).gemini === 'pause' ? 'quota du jour épuisé' : 'aucun refus actif'}`);
   console.log(`Machine : charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres`);

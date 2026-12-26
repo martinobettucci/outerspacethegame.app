@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -55,6 +55,20 @@ h3 { font-size: 16px; line-height: 1.25; margin: 0; }
 .line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .bar { height: 8px; margin-block: 4px; border-radius: 999px; background: var(--color-border); overflow: hidden; }
 .bar div { height: 100%; border-radius: 999px; background: var(--color-brand); }
+#help-open { margin-left: auto; align-self: center; }
+button { font: inherit; font-weight: 600; padding: 8px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-brand); cursor: pointer; }
+button:hover { background: var(--color-hover); }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-ink); overflow: hidden; }
+dialog::backdrop { background: rgb(13 13 13 / .5); }
+dialog[open] { display: flex; }
+.window { display: flex; flex-direction: column; min-height: 0; width: 100%; }
+.window .head { justify-content: space-between; border-bottom: 1px solid var(--color-border); }
+#help-body { display: grid; gap: 24px; padding: 16px; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+#help-body ul { margin: 8px 0 0; padding-left: 20px; }
+#help-body li { margin-bottom: 8px; }
+#help-body p { margin: 0; }
+#help-body .pill { white-space: normal; }
 @media (max-width: 1023px) {
   .plans { grid-template-columns: 1fr; }
   .plan + .plan { border-left: 0; border-top: 1px solid var(--color-border); }
@@ -72,7 +86,7 @@ h3 { font-size: 16px; line-height: 1.25; margin: 0; }
 </style>
 </head>
 <body>
-<header><div><h1>Agents délégués</h1><p id="reading" role="status">Lecture en cours…</p></div></header>
+<header><div><h1>Agents délégués</h1><p id="reading" role="status">Lecture en cours…</p><button type="button" id="help-open" aria-haspopup="dialog">Aide</button></div></header>
 <main>
   <p id="alert" role="alert" hidden></p>
   <section aria-labelledby="plans-title">
@@ -86,6 +100,12 @@ h3 { font-size: 16px; line-height: 1.25; margin: 0; }
     <div id="archives"></div>
   </section>
 </main>
+<dialog id="help" aria-labelledby="help-title">
+  <div class="window">
+    <div class="head"><h2 id="help-title">Les règles des missions</h2><button type="button" id="help-close">Fermer</button></div>
+    <div id="help-body" tabindex="0"><p>Règles en cours de lecture…</p></div>
+  </div>
+</dialog>
 <script>
 const TYPES = [['claude', 'Claude'], ['codex', 'Codex'], ['opencode', 'OpenCode']];
 const WAYS = { forfait: ['Forfait', 'brand'], api: ['Crédit API', 'accent'], gratuit: ['Gratuit', ''] };
@@ -161,10 +181,47 @@ const spending = (report) => {
   const why = [report.damaged ? 'fichier illisible ou ligne abîmée' : null, report.unknown.length ? `modèle sans prix connu (${report.unknown.join(', ')})` : null];
   return el('div', [
     el('p', [el('span', label), el('span', `${least}${dollars(report.week)} sur sept jours`)], { class: 'line' }),
-    el('small', `Mois en cours : ${least}${dollars(report.month)}. Coût calculé, sans plafond.`),
+    el('small', `Mois en cours : ${least}${dollars(report.month)}. Coût calculé, compté dans le crédit OpenAI.`),
     report.incomplete ? el('small', `Relevé incomplet : ${why.filter(Boolean).join(', ')}.`) : null,
   ], { role: 'group', 'aria-label': label });
 };
+
+/** Bourse commune aux images, aux voix et aux agents Codex. Sa fin se lit à l'heure de Paris. */
+const purse = (report) => {
+  const label = 'Crédit OpenAI';
+  if (!report) return unread(label);
+  const end = `${new Date(report.to).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' })} (Paris)`;
+  const node = report.closed
+    ? el('div', [el('p', [el('span', label), el('span', `Illisible, sur ${dollars(report.limit)}`)], { class: 'line' }), el('small', `Bourse fermée jusqu’à réparation : ${report.closed}. Fin de période le ${end}.`)])
+    : measure(label, 100 * report.spent / report.limit, `${dollars(report.spent)} sur ${report.limit}`, `Reste ${dollars(Math.max(0, report.left))}, jusqu’au ${end}`);
+  node.setAttribute('role', 'group'); node.setAttribute('aria-label', label);
+  return node;
+};
+const codexWay = (way) => el('div', [
+  el('p', [el('span', 'Codex par OpenCode'), pill(OPEN[way?.state ?? 'inconnu'])], { class: 'line' }),
+  way?.reason ? el('small', way.reason[0].toUpperCase() + way.reason.slice(1)) : null,
+], { role: 'group', 'aria-label': 'Codex par OpenCode' });
+
+/** Les règles viennent entières du serveur, nombres compris. La fenêtre garde sa place de lecture. */
+let shownHelp = '';
+function showHelp(help) {
+  const text = JSON.stringify(help);
+  if (!help || text === shownHelp) return;
+  shownHelp = text;
+  const body = $('help-body'), at = body.scrollTop;
+  body.replaceChildren(...help.map((section, i) => el('section', [
+    el('h3', section.title, { id: `help-${i}` }),
+    el('ul', section.rules.map((rule) => el('li', [
+      el('p', rule.text), rule.state ? pill([rule.state.text, rule.state.open ? 'success' : '']) : null,
+    ]))),
+  ], { 'aria-labelledby': `help-${i}`, style: 'border:0;box-shadow:none;overflow:visible' })));
+  body.scrollTop = at;
+}
+$('help-open').addEventListener('click', () => $('help').showModal());
+$('help-close').addEventListener('click', () => $('help').close());
+// Le contenu couvre toute la fenêtre : un clic reçu par elle vient du fond.
+$('help').addEventListener('click', (event) => { if (event.target === $('help')) $('help').close(); });
+$('help').addEventListener('close', () => $('help-open').focus());
 
 /** Places : comptées sur les agents en cours, à chaque relevé. Forfaits : dernier relevé connu. */
 function showPlans(plans, codexApi, jobs, now) {
@@ -196,6 +253,8 @@ function showPlans(plans, codexApi, jobs, now) {
         el('small', plans.ways.deepseek === 'pause' ? 'Limite atteinte, passer à la voie suivante' : ofModel('deepseek'))]),
       el('p', [el('span', 'Qwen, gratuit'), el('span', ofModel('qwen'))], { class: 'line' }),
       el('p', [el('span', 'Gemini, gratuit'), el('span', plans.ways.gemini === 'pause' ? 'Quota du jour épuisé' : ofModel('gemini'))], { class: 'line' }),
+      purse(plans.purse),
+      codexWay(plans.codexWay),
       spent === null ? unread('Claude par l’API') : measure('Claude par l’API', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, 'Ce mois-ci : Sonnet et Haiku, sur cette machine'),
       media ? measure('Images et voix par l’API', 100 * media.used / media.limit, `${number(media.used)} $ sur ${media.limit}`, 'Sur sept jours') : unread('Images et voix par l’API'),
       spending(codexApi),
@@ -240,6 +299,7 @@ async function refresh() {
     const reading = await reply.json();
     showPlans(reading.plans, reading.codexApi, reading.jobs, reading.at);
     showTypes(reading.jobs, reading.codexApi, reading.at);
+    showHelp(reading.help);
     const text = `${plural(reading.jobs.filter((j) => j.state === 'cours').length, 'agent en cours', 'agents en cours')}, relevé de ${new Date(reading.at).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}`;
     if ($('reading').textContent !== text) $('reading').textContent = text;
     if (!reading.complete) return warn('Le registre des missions est illisible. Les archives ne sont pas mises à jour.');

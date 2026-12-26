@@ -1648,7 +1648,10 @@ Run only one heavy test campaign at a time.
   closes. Above 75% of the five hours, avoid long Opus jobs. Compare usage
   with elapsed time. Existing spending controls allow Sonnet below $80 spent
   and stop API launches at $95 to protect the $100 cap. They never authorize
-  Haiku on their own.
+  Haiku on their own. The $100 run from the 7th of each month to the next
+  (Paris). O6.86: $20 over any seven days in a row apply too. At either limit
+  the way closes, running missions finish, and the reading says when enough
+  credit is back.
 - Use the Codex plan first for media when open or renewed. When closed,
   reserve the cost of images and voices against the API credit. Codex agents
   use this credit too, for hard independent work: above 85% of the Codex plan
@@ -1786,7 +1789,9 @@ Astra 6.3, input 8 $, cached input 0.40 $, cache writing 10 $, output 40 $; abov
 272,000 input tokens 16, 0.80, 20 and 60 $. The cached and written tokens are part of
 the input, the reasoning tokens part of the output. A model without a known price is
 named and makes the total « incomplete », never zero. It is a calculated cost, not the
-bill. This credit has no limit of its own yet. A Codex mission started with this
+bill. Its limit is the OpenAI purse (§14.75): `scripts/openai-purse.mjs` is the only
+source of its periods and limits, and adds the three counts. `scripts/rules.mjs` holds
+the text of the help; a test fails when a sentence it relies on leaves CLAUDE_PROJECT.md. A Codex mission started with this
 folder is shown under « Crédit API ».
 
 O6.61. For such a mission the tool, the way and the model come from the « Run »
@@ -2354,7 +2359,8 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 O6.80. Use the Codex plan first, including after renewal. When it is closed,
 only `scripts/media-gen.mjs` may spend the image and voice credit. Codex agents
 share the same purse (§14.75, O6.84): a call is refused when the purse would pass
-its limit, even under the 20 $ of the seven days.
+its limit, even under the 20 $ of the seven days. The script therefore needs `opencode`
+in the `PATH`: without it, or with an unreadable count, no call leaves.
 
 | Command | Effect |
 |---|---|
@@ -2555,3 +2561,14 @@ A Crusader has no rate: `crusader_daily` takes from the stores once a day and ea
 ## 14.114 — Shader reports
 
 Every renderer of the client is made by `createRenderer` (`scenes/three/renderer.ts`); a test refuses any other `new WebGLRenderer`. It gives `renderer.debug.checkShaderErrors` as a reading, not a stored value: true in development while the context is alive. A built game never reads a compile report, since each read makes the page wait for the card; a shader that does not compile is reported in development. A lost context answers `null` to every read, and three.js throws on it (`trim` of `null`); the context is asked at each read, because the loss can reach a program before the `webglcontextlost` event does. Each scene keeps its own fallback on that event.
+
+## 14.137 — The version played on the local network (O6.87)
+
+`game/scripts/live.sh` keeps one development stack open to the local network and up to date. It is separate from `runDev`, from the tests and from the clones of the missions.
+
+- **Copy.** A clone in `.tmp/live/repo`, checked out on the published commit without a branch. The follower reads the remote-tracking reference of the shared repository, never its working tree, so unpublished work is never played.
+- **Database.** Container `atg-live-db`, a named volume, bound to 127.0.0.1. Docker starts it again with the machine.
+- **Processes.** API, worker and Vite client, without a watcher: a file that changes during an update must not start new code on the old schema. The API starts with `ATG_PROOF=1`, which binds it to this machine only. Vite listens on the network (`ATG_LAN=1`, §14.69) and forwards `/api`. The key that signs the sessions is drawn at the first start and kept outside the repository, readable by its owner only.
+- **Update.** A publication that changes nothing under `game/` moves the copy without a stop. Otherwise the three processes stop, the database is dumped when the list of migrations changes, dependencies follow the lock file, `shared` is built, migrations run, and the game must answer through its network port before the version is said playable. The last ten dumps are kept in `.tmp/live/saves`.
+- **Failure.** The previous commit is checked out again and the dump restored. What was played after the start of the failed version is lost with it, a few seconds at most, since that version never answered. The refused commit is not tried again. If the dump itself cannot be restored, the follower stops and keeps it.
+- **Life.** A transient `systemd --user` service. A process that stops is started again. The service ends with the session of the user, and `start` opens it again.

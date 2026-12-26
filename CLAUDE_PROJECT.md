@@ -123,7 +123,8 @@ règlent les conflits et publient.
   aucune longue mission Opus au-delà de 75 % des cinq heures, aucun départ
   sur ce forfait au-delà de 90 %. Vérifier la réouverture. Comparer chaque
   semaine consommée au temps écoulé et accélérer si en retard.
-- Sonnet et Haiku ensemble, 100 $ par mois au plus. Conserver les protections
+- Sonnet et Haiku par l'API ensemble : 100 $ du 7 de chaque mois au suivant et
+  20 $ sur sept jours glissants. Au-delà, voie fermée, prendre la suivante. Conserver les protections
   de dépense du relevé (DAT §14.75). Vérifier aussi les engagements en cours
   et le coût prévu. Images et voix, 20 $ sur sept jours glissants, réservations
   comprises. Crédit OpenAI, images, voix et agents Codex ensemble : 35 $ du

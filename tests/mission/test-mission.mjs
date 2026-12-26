@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94
-// @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94, §14.75, §14.87
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94
+// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94, §14.75, §14.87
 // Lancer : node --test tests/mission/test-mission.mjs
 // Aucun appel au forfait : un faux « claude » répond aux missions et à « /usage ».
 import assert from 'node:assert/strict';
@@ -254,7 +254,7 @@ const usage = (used5h) => `Current session: ${used5h}% used · resets ${when(Dat
 
 describe('de vrais lancements', { concurrency: false }, () => {
   const root = mkdtempSync(join(tmpdir(), 'mission-')), bin = join(root, 'bin'), usageFile = join(root, 'usage');
-  for (const file of ['mission', 'mission.mjs', 'dashboard.mjs', 'ventilation.mjs']) cpSync(join(repo, 'scripts', file), join(root, 'scripts', file), { recursive: true });
+  for (const file of ['mission', 'mission.mjs', 'dashboard.mjs', 'ventilation.mjs', 'openai-purse.mjs', 'codex-credit.mjs']) cpSync(join(repo, 'scripts', file), join(root, 'scripts', file), { recursive: true });
   mkdirSync(bin); mkdirSync(join(root, 'docs')); mkdirSync(join(root, 'home'));
   writeFileSync(join(bin, 'claude'), FAKE); chmodSync(join(bin, 'claude'), 0o755);
   const env = {

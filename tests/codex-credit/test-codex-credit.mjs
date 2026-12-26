@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-82 | docs/DAT.md §14.87
-// @verifies docs/BACKLOG.md#O6-82 | docs/DAT.md §14.87
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-82 | docs/DAT.md §14.87
+// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-82 | docs/DAT.md §14.87
 // Lancer : node --test tests/codex-credit/test-codex-credit.mjs
 import assert from 'node:assert/strict';
 import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';

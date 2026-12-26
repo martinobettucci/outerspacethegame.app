@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Une version à jouer sur le réseau local, tenue à jour.** `game/scripts/live.sh start` ouvre le jeu aux appareils du réseau et suit chaque publication. Les parties sont gardées. Une publication qui ne démarre pas est refusée et la version précédente revient.
+
 - **Au téléphone, l’enseigne d’un port reste à l’écran, et un niveau hors de portée est dit tel.** L’enseigne d’un bâtiment au bord de l’image n’est plus rejetée au-dehors. Là où un niveau est exigé que ce monde ne permet pas d’atteindre, l’écran et le refus du serveur le disent ; le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.
 
 - **Le grade d’un pilote compte pour les colons.** Chaque pilote à bord retire du risque de traversée (5 %) un sixième du chiffre tiré. Un pilote commun laisse entre 4,7 et 4 % de risque, seul le meilleur pilote légendaire l’annule à lui seul. La fiche donne les points réellement retirés et le registre d’équipage ne compte plus un Forgé en veille.
