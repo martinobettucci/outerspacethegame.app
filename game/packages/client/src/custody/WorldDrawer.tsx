@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
@@ -9,6 +10,7 @@ import { ColdGlobe } from './ColdGlobe';
 import { SafetyCover } from './SafetyCover';
 import { SleepWork } from './SleepWork';
 import { readWork, workReading } from './workReading';
+import { formerReceipt, makerTerms } from './makerLabels';
 import { formatHeldDuration } from './heldDuration';
 import { worldVersion, serial, type Magazine, type PlanetStop } from './useCustody';
 import type { Lang, Ticket } from './CustodyCounter';
@@ -166,6 +168,13 @@ export function WorldDrawer({ stock, now, scale, lang, disabled, pending, owner,
               'Les attaques, les vols et les risques stellaires continuent.',
             )}
           </p>
+          {!r && (
+            <ul className="winter-maker">
+              {[...makerTerms(p.maker, lang), formerReceipt[lang]].map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
           {sealed && (
             <SleepWork groups={p.calendar.groups} language={lang} scale={scale} reduced={quiet} />
           )}

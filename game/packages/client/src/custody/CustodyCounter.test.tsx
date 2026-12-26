@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -115,11 +116,11 @@ const dockMarkup = (holding: Holding, locked = false) =>
   renderToStaticMarkup(
     <CommandDock holding={holding} lang="en" now={NOW} locked={locked} onOpen={noop} />,
   );
-const reviewMarkup = (lang: Lang, pending = false) =>
+const reviewMarkup = (lang: Lang, pending = false, holding = make(), action: 'pack' | 'release' = 'pack') =>
   renderToStaticMarkup(
     <ReviewSheet
-      holding={make()}
-      action="pack"
+      holding={holding}
+      action={action}
       lang={lang}
       uid="u"
       locked={pending}
@@ -190,6 +191,26 @@ describe('two-step confirmation', () => {
       expect(reviewMarkup('en')).toContain(text);
     for (const text of ['<strong>Kestrel</strong>', '48 heures de jeu', 'Ordre simulé'])
       expect(reviewMarkup('fr')).toContain(text);
+  });
+
+  it('says the share, who may ignore it and the void receipt before the order', () => {
+    const maker = { state: 'account', name: 'Nadia', own: false, shareBp: 500 } as const;
+    const html = reviewMarkup('en', false, make({ maker }));
+    const terms = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(([, text]) => text);
+    expect(terms[0]).toBe('The receipt names Nadia as maker and asks 5% of each resale for this account.');
+    expect(terms[1]).toBe('An outside marketplace may ignore this share. This local register pays nothing.');
+    expect(terms.at(-1)).toBe('A former receipt of this holding stays void for ever.');
+    expect(html.indexOf('may ignore this share')).toBeLessThan(html.indexOf('Confirm packing'));
+    expect(reviewMarkup('fr', false, make({ maker }))).toContain('peut ignorer cette part');
+    expect(reviewMarkup('en', false, make({ maker, phase: 'sealed' }), 'release')).not.toContain('Nadia');
+  });
+
+  it('shows the maker on the record sheet, and says when none was recorded', () => {
+    expect(sheetMarkup(make({ maker: { state: 'account', name: 'Nadia', own: true, shareBp: 500 } })))
+      .toContain('You · 5% of each resale');
+    const old = make({ maker: { state: 'unrecorded', name: null, own: false, shareBp: 0 } });
+    expect(sheetMarkup(old)).toContain('Not recorded: made before the register kept makers · no share');
+    expect(sheetMarkup(old, 'fr')).toContain('Non consigné');
   });
 
   it('returns to the record without sending or clearing the selection', () => {

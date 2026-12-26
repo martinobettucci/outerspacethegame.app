@@ -45,6 +45,7 @@ describe('the reserve turntable', () => {
   ])('fits %s into the same dry dock', (key) => {
     const unit: MobileCard = {
       id: '0307',
+      maker: { state: 'unrecorded', name: null, own: false, shareBp: 0 },
       key,
       kind: key.startsWith('t') ? 'unit' : 'ship',
       label: key,

@@ -1390,7 +1390,10 @@ listings disclose the governance mask (§11.3).
   **5 %** [TUNE] to the account that made the asset. The share is written in the
   token by the standard royalty interface (ERC-2981). A marketplace may ignore
   it, which the game says before the export. No maker, no share: discovered
-  worlds, recruited characters. BACKLOG O5.24.
+  worlds, recruited characters, hulls and modules given by the game. The maker
+  is the owner of the workshop at the delivery, so a conquered yard signs for
+  its new owner. An asset older than this rule names a maker only when the
+  records prove one. OPTIONAL_SERVICES §7.7, BACKLOG O5.24.
 - Mintable: planets, ships, NPCs, derived items, building cards (canon),
   **and ground units & ships-as-vehicles** (must be **warehoused** — the only freezable state; standard 48 h packing).
   Factions: DB entities in v0; banner mint = v2 [TUNE]. Starter planet never

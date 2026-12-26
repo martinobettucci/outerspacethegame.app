@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 // @vitest-environment node
 import { isValidElement, useState } from 'react';
@@ -52,6 +53,8 @@ function makeEntry(overrides: Partial<CustodyEntry> = {}): CustodyEntry {
     unlockMs: NOW + 50 * DAY,
     endedMs: null,
     reason: null,
+    maker: { state: 'account', name: 'Nadia', own: false, shareBp: 500 },
+    superseded: false,
     events: [
       { revision: 1, phase: 'packing', atMs: NOW - 11 * DAY, reason: null },
       { revision: 2, phase: 'sealed', atMs: NOW - 10 * DAY, reason: null },
@@ -66,7 +69,7 @@ function makeProps(
 ): CustodyArchiveProps {
   return {
     language: 'en',
-    history: { page: 0, total: entries.length, entries },
+    history: { page: 0, total: entries.length, entries, namedIn: [] },
     limit: 24,
     busy: false,
     onPage: () => undefined,
@@ -376,7 +379,7 @@ describe('CustodyArchive pagination', () => {
     overrides: Partial<CustodyArchiveProps> = {},
   ): CustodyArchiveProps {
     return makeProps([], {
-      history: { page, total: 60, entries: [makeEntry()] },
+      history: { page, total: 60, entries: [makeEntry()], namedIn: [] },
       onPage,
       ...overrides,
     });
@@ -415,7 +418,7 @@ describe('CustodyArchive pagination', () => {
 
   it('returns to the last real page after the archive shrinks', () => {
     const onPage = vi.fn();
-    const props = makeProps([], { history: { page: 9, total: 60, entries: [] }, onPage });
+    const props = makeProps([], { history: { page: 9, total: 60, entries: [], namedIn: [] }, onPage });
     press(props);
     expect(onPage.mock.calls).toEqual([[2]]);
     const html = renderToStaticMarkup(<CustodyArchive {...props} />);
@@ -435,7 +438,7 @@ describe('CustodyArchive pagination', () => {
 
   it('describes the current range with a smaller limit', () => {
     const entries = [makeEntry(), makeEntry({ id: OTHER_ID })];
-    const html = render(entries, { limit: 10, history: { page: 1, total: 12, entries } });
+    const html = render(entries, { limit: 10, history: { page: 1, total: 12, entries, namedIn: [] } });
     expect(html).toContain('Receipts 11–12 of 12');
     expect(html).toContain('Page 2 of 2');
   });
@@ -471,5 +474,27 @@ describe('CustodyArchive pending and empty states', () => {
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain('Updating the file…');
     expect(html).not.toMatch(/\sdisabled=/);
+  });
+});
+
+describe('CustodyArchive maker and share', () => {
+  const none = { state: 'none', name: null, own: false, shareBp: 0 } as const;
+  it('repeats the maker and the share on each receipt', () => {
+    const html = render([makeEntry(), makeEntry({ id: OTHER_ID, maker: none })]);
+    expect(html).toContain('Nadia · 5% of each resale');
+    expect(html).toContain('Nobody made it · no share');
+  });
+
+  it('marks a receipt followed by another export as void, in both languages', () => {
+    const entries = [makeEntry({ phase: 'released', endedMs: NOW, superseded: true })];
+    expect(render(entries)).toContain('Void: exported again since');
+    expect(render(entries, { language: 'fr' })).toContain('exporté de nouveau depuis');
+    expect(render([makeEntry()])).not.toContain('Void:');
+  });
+
+  it('tells a maker how many receipts name them, even with no receipt of their own', () => {
+    const history = { page: 0, total: 0, entries: [], namedIn: [{ shareBp: 500, claims: 2 }] };
+    expect(render([], { history })).toContain('2 receipts under seal name you as maker · 5% of each resale');
+    expect(render([])).not.toContain('name you as maker');
   });
 });

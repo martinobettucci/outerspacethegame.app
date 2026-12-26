@@ -110,6 +110,8 @@ export * from './structures.js';
 export * as custodyClock from './registry/receiptTime.js';
 export * as custodyGoods from './registry/groundReturn.js';
 export * as magazine from './registry/magazine.js';
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DAT.md §14.103 */
+export * as makerShare from './registry/makerShare.js';
 
 export { type Language, isResource, resourceName, peopleNames, roleNames } from './vocabulary/terms.js';
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 */

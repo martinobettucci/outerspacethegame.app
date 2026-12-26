@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -33,6 +34,7 @@ import { loadProductionSnapshot, recomputePlanetRates, type ProductionSnapshot }
 import { CommandError, loadOwnedPlanet, governingArchetypes, payCost } from './planets.js';
 import { consumeModules } from './civilEngineering.js';
 import { chronicleColony, chronicleGate } from './chronicle.js';
+import { recordMaker } from '../custody/makers.js';
 import { assertOffSiege } from './combatRules.js';
 
 type Client = pg.PoolClient;
@@ -305,6 +307,7 @@ export function launchHabitat(
       VALUES($1,$2,$3,'active',NULL,$4) RETURNING id`,
         [world, habitatId, player, date],
       );
+      await recordMaker(c, 'world', habitatId, player, at);
       await chronicleColony(c, habitatId, player, at);
       await chronicleGate(c, gate.id, date);
       await c.query(

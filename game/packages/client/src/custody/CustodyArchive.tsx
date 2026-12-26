@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { heldLabel } from '../i18n/storedLabels';
 import { formatWatch } from '../i18n/displayUnits';
+import type { makerShare } from '@atg/shared';
+import { makerField, makerLine, namedLine, voidReceipt } from './makerLabels';
 import { useId, useState } from 'react';
 import './custodyArchive.css';
 
@@ -21,6 +24,9 @@ export interface CustodyEvent {
 }
 
 export interface CustodyEntry {
+  readonly maker: makerShare.MakerTerms;
+  /** The same owner exported this subject again: this receipt is void. */
+  readonly superseded: boolean;
   readonly transferred?: boolean;
   readonly id: string;
   readonly kind: CustodyKind;
@@ -43,6 +49,8 @@ export interface CustodyHistory {
   readonly page: number;
   readonly total: number;
   readonly entries: readonly CustodyEntry[];
+  /** Receipts under seal, whoever holds them, that name this account as maker. */
+  readonly namedIn: readonly { readonly shareBp: number; readonly claims: number }[];
 }
 
 export interface CustodyArchiveProps {
@@ -524,6 +532,7 @@ function Receipt({
                   : 'Returned to the owner in place.'}
             </p>
           )}
+          {entry.superseded && <p>{voidReceipt[language]}</p>}
           {progress !== null && (
             <span className="ca-gauge" aria-hidden="true">
               <span className="ca-gauge__fill" style={{ width: `${progress}%` }} />
@@ -537,6 +546,10 @@ function Receipt({
         </div>
 
         <dl className="ca-dates">
+          <div className="ca-dates__cell ca-dates__cell--maker">
+            <dt>{makerField[language]}</dt>
+            <dd>{makerLine(entry.maker, language)}</dd>
+          </div>
           <DateCell term={copy.ordered} atMs={entry.orderedMs} language={language} />
           <DateCell term={copy.due} atMs={entry.dueMs} language={language} />
           {(entry.sealedMs !== null || entry.phase === 'sealed') && (
@@ -663,6 +676,12 @@ export function CustodyArchive({
             </p>
           </div>
         </header>
+
+        {history.namedIn.map((row) => (
+          <p key={row.shareBp} className="ca-named">
+            {namedLine(row, language)}
+          </p>
+        ))}
 
         {entries.length > 0 ? (
           <ul className="ca-list" role="list" aria-busy={busy}>

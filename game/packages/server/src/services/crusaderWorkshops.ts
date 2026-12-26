@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/COMBAT.md §4 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /**
  * What a Crusader builds with its own workshops. The orders are the
@@ -12,6 +13,7 @@ import {
 import type pg from 'pg';
 import { notices, type Notice } from '../messages/catalogue.js';
 import type { EventHandler } from '../sim/events.js';
+import { recordMaker } from '../custody/makers.js';
 import { reportCombat } from './combatReports.js';
 import { assertOffSiege, assertShipFree, type CombatReader } from './combatRules.js';
 import { requireClearLines, requirePortMovement } from './diplomacyPorts.js';
@@ -154,6 +156,7 @@ export const unitBuilt: EventHandler = async (c, event) => {
        VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
     [shipId, playerId, key, level, unitStats(key, level).hp, new Date(nowMs)],
   );
+  await recordMaker(c, 'unit', unit.id, ship.owner_id, nowMs);
   await reportCombat(c, [ship.owner_id], {
     incident: unit.id, when: nowMs, kind: 'ground', title: `Reserve ready · ${ship.name}`,
     detail: `${term('en', key)} L${level} entered the onboard warehouses.`,

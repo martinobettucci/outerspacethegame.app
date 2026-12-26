@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 import type { PoolClient } from 'pg';
+import { makerShare } from '@atg/shared';
 
 /**
  * Private, read-only history of custody receipts.
@@ -51,6 +53,10 @@ export interface ReceiptEntry {
   endedMs: number | null;
   recipientId: string | null;
   reason: string | null;
+  /** Written with the order, never read again from the article. */
+  maker: makerShare.MakerTerms;
+  /** The same owner opened a later receipt for this subject: this one is void. */
+  superseded: boolean;
   /** Complete timeline, in ascending revision order. */
   events: ReceiptEvent[];
 }
@@ -97,7 +103,7 @@ const RECEIPT_PAGE_SQL = `
 WITH scoped AS (
   SELECT r.id, r.kind, r.subject_id, r.host_id, r.label, r.phase, r.revision,
          r.ordered_ms, r.due_ms, r.sealed_ms, r.unlock_ms, r.ended_ms,
-         r.recipient_id, r.reason
+         r.recipient_id, r.reason, r.maker_state, r.maker_id, r.share_bp
   FROM custody_receipts r
   WHERE r.owner_id = $1::uuid
     AND r.universe = $2::uuid
@@ -108,7 +114,12 @@ WITH scoped AS (
 ), paged AS (
   SELECT s.id, s.kind, s.subject_id, s.host_id, s.label, s.phase, s.revision,
          s.ordered_ms, s.due_ms, s.sealed_ms, s.unlock_ms, s.ended_ms,
-         s.recipient_id, s.reason
+         s.recipient_id, s.reason, s.maker_state, s.share_bp,
+         (SELECT m.display_name FROM players m WHERE m.id = s.maker_id) AS maker_name,
+         COALESCE(s.maker_id = $1::uuid, false) AS maker_own,
+         EXISTS (SELECT 1 FROM custody_receipts l
+                 WHERE l.owner_id = $1::uuid AND l.universe = $2::uuid AND l.id <> s.id
+                   AND l.subject_id = s.subject_id AND l.ordered_ms >= s.ended_ms) AS superseded
   FROM scoped s
   ORDER BY s.ordered_ms DESC, s.id DESC
   LIMIT $4::integer OFFSET $5::bigint
@@ -121,6 +132,7 @@ SELECT n.total,
        p.unlock_ms::text AS unlock_ms,
        p.ended_ms::text AS ended_ms,
        p.recipient_id, p.reason,
+       p.maker_state, p.maker_name, p.maker_own, p.share_bp, p.superseded,
        e.revision AS event_revision,
        e.phase AS event_phase,
        e.at_ms::text AS event_at_ms,
@@ -265,6 +277,13 @@ function parseReceipt(row: RawRow, id: string): ReceiptEntry {
     endedMs,
     recipientId: row['recipient_id'] === null ? null : uuidField(row, 'recipient_id', id),
     reason: nullableTextField(row, 'reason', id),
+    maker: {
+      state: memberField(row, 'maker_state', id, makerShare.MAKER_STATES),
+      name: nullableTextField(row, 'maker_name', id),
+      own: row['maker_own'] === true,
+      shareBp: revisionField(row, 'share_bp', id),
+    },
+    superseded: row['superseded'] === true,
     events: [],
   };
 }

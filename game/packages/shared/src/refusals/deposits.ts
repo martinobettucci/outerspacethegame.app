@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM_APP.md §14.121 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
@@ -36,6 +37,10 @@ export const deposits = {
   ),
   receiptNotAvailable: pair('This receipt is not available.', 'Ce reçu est indisponible.'),
   reviewCurrentReceipt: pair('Review the current receipt.', 'Vérifiez le reçu actuel.'),
+  claimVoidExportedAgain: pair(
+    'This receipt is void for ever: this holding has been put under seal again since. Use its latest receipt.',
+    'Ce reçu est nul pour toujours : ce bien a été remis sous scellés depuis. Utilisez son dernier reçu.',
+  ),
   worldMayBeRestartedBy: pair(
     'A world may only be restarted by its controller.',
     'Seule la personne qui contrôle ce monde peut le réactiver.',

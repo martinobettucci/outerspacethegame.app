@@ -10315,3 +10315,21 @@ Points tranchés :
 Vérifications : essais écrits d’abord et vus rouges (8 partagés, 10 d’intégration, 2 fichiers du client qui ne se chargeaient pas). Ensuite 2 395 essais partagés et 9 870 du client, puis 242 essais d’intégration sur les 24 fichiers touchés, aux vitesses 1 et 3600. Le parcours `character-faces.spec.ts` passe à 1440, 1152 et sur téléphone, dans les deux langues. Le parcours joué `characterFaces.play.ts` passe aux trois tailles à la vitesse 1 : capsule payée, effectif de 162 personnes comparé une à une à la réponse du jeu, Codex, équipage, nomination, gouvernement et bulletin. Le livret du dépôt personnel et la vente d’un personnage ne sont pas joués dans le navigateur : le premier exige la base du port 55432, la seconde un marché que ce monde n’a pas. Les essais d’intégration les couvrent.
 
 Reste : les 162 images (ASSET_PIPELINE §10.14), puis l’ajout de leurs noms dans `DRAWN_FACES`.
+
+### 2026-12-26 · O5.24 · Export répétable et part du fabricant
+
+Constat : la base permettait déjà de remettre sous scellés un objet rendu. Mais une levée répétée avec le premier reçu recevait encore une réponse positive après un second export, et rien ne disait qui avait fabriqué un objet.
+
+Points tranchés :
+1. **Fabricant : le compte qui tient l’atelier à la livraison.** Même règle pour les articles, les plans, les coques, les véhicules et les mondes artificiels. Écarté : l’auteur de la commande. Une conquête prend déjà la production d’un chantier, et la file des véhicules ne garde pas l’auteur.
+2. **Une table à part, `asset_makers`.** Une ligne de `planet_items` est effacée et réécrite à chaque déplacement : une colonne y serait perdue. L’identité de l’article, elle, suit partout.
+3. **Trois réponses : un compte, personne, non consigné.** « Personne » couvre un monde naturel, une recrue, le premier cargo et le premier module offerts par le jeu. Confondre « personne » et « non consigné » ferait dire au comptoir une chose fausse.
+4. **Avant la migration, seulement les preuves.** Le rapport « Reserve ready » reçu par un seul compte prouve le fabricant d’un véhicule terrestre. La fondation, datée de la création, prouve celui d’un monde artificiel. L’événement de fin d’un article ou d’une coque nomme la personne qui a commandé, pas celle qui tenait l’atelier : aucun fabricant n’est écrit.
+5. **Un article fabriqué à bord d’un Crusader reçoit une identité dès sa naissance.** Il n’en avait pas, et son fabricant aurait été perdu au premier déchargement.
+6. **Le reçu fige le fabricant et la part.** Un réglage ultérieur ne réécrit pas un titre. La part est en points de base (500), l’unité des interfaces de redevance courantes.
+7. **Titre précédent nul.** Une levée avec un reçu suivi d’un autre export est refusée par son nom. Tant qu’aucun autre export n’existe, la même demande reçoit la même réponse : une réponse perdue peut être redemandée. Le refus ne regarde que les reçus du même compte. Le dire à un ancien détenteur révélerait ce que fait le nouveau (OPTIONAL_SERVICES §7.1).
+8. **Montrer la part à un fabricant qui a vendu.** Seul le nombre de titres sous scellés qui le nomment lui est donné. L’article, son détenteur et son lieu restent privés.
+9. **Les accessoires de naissance d’une coque reçoivent aussi une identité.** On peut les démonter et les garder à part : sans identité, leur fabricant serait perdu.
+10. **Sur un écran de moins de 800 px de haut, la touche d’ordre suit les conditions.** Collée en bas, elle les cachait à 1152 × 720 et sur téléphone : la part n’était pas lisible au moment de signer.
+
+Vérifications : `repeatExport.test` (15 cas, rouge avant le code pour 14 d’entre eux) aux vitesses 1 et 3600, avec les fichiers d’intégration touchés. Parcours joué `repeatExport.play` depuis l’accueil, en deux essais : un plan imprimé par l’ancien code avant la migration, un autre après, deux exports du second, lecture en anglais et en français à 1440, 1152 et sur téléphone. Le retour arrière de la migration 123 a été exécuté puis la migration rejouée sur cette base. Restent la campagne d’intégration entière et la campagne navigateur.

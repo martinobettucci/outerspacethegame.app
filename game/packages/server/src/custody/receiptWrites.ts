@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 /**
@@ -7,7 +8,8 @@
  * never ends it. Any thrown error means the caller must roll back.
  */
 import type { PoolClient } from 'pg';
-import { custodyClock } from '@atg/shared';
+import { custodyClock, makerShare } from '@atg/shared';
+import type { Origin } from './makers.js';
 
 const KINDS = ['world', 'ship', 'unit', 'npc', 'article', 'card'] as const;
 const PHASES = ['packing', 'sealed', 'released', 'interrupted', 'lost', 'conquered'] as const;
@@ -33,11 +35,12 @@ export interface Receipt {
   readonly endedMs: number | null;
   readonly recipientId: string | null;
   readonly reason: string | null;
+  readonly maker: Origin;
 }
 
 export type NewReceiptInput = Pick<
   Receipt,
-  'universe' | 'ownerId' | 'requestId' | 'kind' | 'subjectId' | 'hostId' | 'label' | 'orderedMs' | 'dueMs'
+  'universe' | 'ownerId' | 'requestId' | 'kind' | 'subjectId' | 'hostId' | 'label' | 'orderedMs' | 'dueMs' | 'maker'
 >;
 
 export interface NewReceiptResult {
@@ -109,6 +112,9 @@ type ReceiptRow = {
   ended_ms: PgBigint | null;
   recipient_id: string | null;
   reason: string | null;
+  maker_state: string;
+  maker_id: string | null;
+  share_bp: number;
 };
 
 type TransitionValues = Pick<Receipt, 'sealedMs' | 'unlockMs' | 'endedMs' | 'recipientId' | 'reason'>;
@@ -128,8 +134,9 @@ const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 // active-subject index, and waits for any in-flight transaction holding either.
 const INSERT_RECEIPT = `
   INSERT INTO custody_receipts
-    (universe, owner_id, request_id, kind, subject_id, host_id, label, phase, ordered_ms, due_ms)
-  VALUES ($1, $2, $3, $4, $5, $6, $7, 'packing', $8, $9)
+    (universe, owner_id, request_id, kind, subject_id, host_id, label, phase, ordered_ms, due_ms,
+     maker_state, maker_id, share_bp)
+  VALUES ($1, $2, $3, $4, $5, $6, $7, 'packing', $8, $9, $10, $11, $12)
   ON CONFLICT DO NOTHING
   RETURNING *`;
 
@@ -206,6 +213,9 @@ export async function newReceipt(c: PoolClient, input: NewReceiptInput): Promise
     label,
     orderedMs,
     dueMs,
+    input.maker.state,
+    input.maker.makerId,
+    input.maker.shareBp,
   ]);
   const insertedRow = inserted.rows[0];
   if (insertedRow !== undefined) {
@@ -367,8 +377,9 @@ async function recordEvent(c: PoolClient, receipt: Receipt, atMs: number): Promi
 function toReceipt(row: ReceiptRow): Receipt {
   const kind = oneOf(KINDS, row.kind);
   const phase = oneOf(PHASES, row.phase);
-  if (kind === undefined || phase === undefined) {
-    throw new ReceiptError('corrupt_row', `Receipt ${row.id} has an unknown kind or phase`, row.id);
+  const state = oneOf(makerShare.MAKER_STATES, row.maker_state);
+  if (kind === undefined || phase === undefined || state === undefined) {
+    throw new ReceiptError('corrupt_row', `Receipt ${row.id} has an unknown kind, phase or maker state`, row.id);
   }
   const readMs = (value: PgBigint): number => {
     const ms = Number(value);
@@ -402,6 +413,7 @@ function toReceipt(row: ReceiptRow): Receipt {
     endedMs: readOptionalMs(row.ended_ms),
     recipientId: row.recipient_id,
     reason: row.reason,
+    maker: { state, makerId: row.maker_id, shareBp: row.share_bp },
   };
 }
 

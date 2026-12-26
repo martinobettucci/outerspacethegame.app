@@ -878,3 +878,15 @@ Two stored copies are completed with the same rule, also for a character who has
 `face` has no upper bound in the base: `FACES_PER_LOOK` in `@atg/shared` sets how many are drawn, so a later unit can raise it without a migration. Lowering it would leave characters without a picture of their own.
 
 Rollback, with the former server stopped: `DROP TRIGGER npcs_look_kept ON npcs`, `DROP FUNCTION keep_npc_look()`, then drop both columns. The added part of the receipts and of the listings may stay: the former client ignores the listing keys and prints the fourth part of a label as it is.
+
+### 123 — Makers and repeated export
+
+O5.24, OPTIONAL_SERVICES §7.7, DAT §14.103.
+
+`asset_makers` holds one row per subject whose origin is recorded: `subject_id` (primary key, the identity that the article keeps from the store to the hold, the hull or the parcel), `kind` (`world`, `ship`, `unit`, `item`), `maker_id` and `made_at`. A NULL `maker_id` means that the game gave the subject and nobody made it. No row means that it was made before makers were recorded. A column on the article would be lost, because `planet_items` rows are deleted and written again at each move. A row is written once, never changed, and outlives its subject.
+
+`custody_receipts` gains `maker_state` (`account`, `none`, `unrecorded`), `maker_id` and `share_bp` (basis points). The account is present exactly when the state is `account`, and the share is zero otherwise. They are written with the order. `custody_maker` serves the count of the sealed claims that name an account.
+
+Rows written by the migration: the ground units proved by their delivery report to a single account, the artificial worlds proved by their founding, and `none` on the existing receipts of characters and natural worlds. Other existing receipts stay `unrecorded` with no share.
+
+Rollback: stop the server, drop the index, the three columns and the table. Receipts and articles are untouched, only the makers are lost.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { moveShip } from '../../src/services/ships.js';
@@ -176,6 +177,10 @@ describe('orbital industry', () => {
     expect(world.stock.water?.amount).toBe(50);
     expect((world.stock.food_1?.amount ?? 0) + (world.stock.food_2?.amount ?? 0)).toBeCloseTo(50, 1);
     expect(world.colony.stored).toBe(0);
+    expect(await s.row('SELECT kind,maker_id FROM asset_makers WHERE subject_id=$1', [id])).toEqual({
+      kind: 'world',
+      maker_id: a,
+    });
     expect((await planetDetail(pool, a, w)).orbital?.hull).toEqual({ ...blankHabitat(), revision: 2 });
   });
   it('blocks new mines, inherited trace mining and retargeting on fabricated surfaces', async () => {

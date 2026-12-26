@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -29,6 +30,8 @@ import { currentLeg } from './courseLeg.js';
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { activeSubjects } from '../custody/mobileGuard.js';
 import {finishPacking} from '../custody/deposit.js'
+import { recordHull, recordMaker } from '../custody/makers.js';
+import { randomUUID } from 'node:crypto';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -297,7 +300,7 @@ export const itemFabricated: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!bodyId && shipId) {
     const { rows } = await client.query(
-      `SELECT crusader_items,owner_id FROM ships WHERE id = $1 FOR UPDATE`,
+      `SELECT crusader_items,crusader_item_ids,owner_id FROM ships WHERE id = $1 FOR UPDATE`,
       [shipId],
     );
     if (!rows[0]?.owner_id || (event.payload.playerId && event.payload.playerId !== rows[0].owner_id)) return;
@@ -305,14 +308,20 @@ export const itemFabricated: EventHandler = async (client, event) => {
       ...((rows[0].crusader_items ?? {}) as Record<string, number>),
     };
     await article(client,event.dueAt.getTime(),event.id,'produced',itemKey)
+    // Without an identity, the maker would be lost at the first unloading.
+    const itemId = randomUUID();
+    await recordMaker(client, 'item', itemId, rows[0].owner_id, event.dueAt.getTime());
     items[itemKey] = (items[itemKey] ?? 0) + 1;
-    await client.query(`UPDATE ships SET crusader_items = $2 WHERE id = $1`, [
+    await client.query(`UPDATE ships SET crusader_items = $2, crusader_item_ids = $3 WHERE id = $1`, [
       shipId,
       JSON.stringify(items),
+      JSON.stringify(addStoredItem(rows[0], itemKey, itemId)),
     ]);
     return;
   }
-  if (!bodyId || !(await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId])).rowCount) return;
+  if (!bodyId) return;
+  const { rows: [world] } = await client.query('SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
+  if (!world) return;
   if (!await producerExists(client, event.payload, bodyId)) return;
   // The first completion time survives each retry. It keeps the turn of
   // this item and protects paid work if the factory is lost meanwhile.
@@ -326,7 +335,10 @@ export const itemFabricated: EventHandler = async (client, event) => {
     return;
   }
   await article(client, event.dueAt.getTime(), event.id, 'produced', itemKey);
-  await storeItem(client, bodyId, itemKey, place.id);
+  const itemId = await storeItem(client, bodyId, itemKey, place.id);
+  // A conquest takes the production of a yard, and its signature with it.
+  const maker = world.owner_id ?? event.payload.playerId;
+  if (maker) await recordMaker(client, 'item', itemId, String(maker), event.dueAt.getTime());
 };
 
 /**
@@ -1465,6 +1477,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
     );
     // À bord : réservoir gelé / survie servie par l'hôte (patron W8c/d).
     if (born[0]) {
+      await recordHull(client, born[0].id, host.owner_id, event.dueAt.getTime());
       await wakeCarrier(client,host.id,event.dueAt.getTime());
       await rebaseShipDrain(client, born[0], event.dueAt.getTime(), 'none', {
         survivalServed: true,
@@ -1648,6 +1661,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
       crusader ? JSON.stringify(CRUSADER.infra) : null, event.dueAt, stowed?.warehouseId ?? null,
     ],
   );
+  await recordHull(client, created.id, planet[0].owner_id ?? String(p.playerId), event.dueAt.getTime());
   if (stowed) await stored(client, event.dueAt.getTime(), { vessel: created.id });
   // Bind the daily alarm to the keel just delivered, even when names
   // and timestamps collide during catch-up. Settle the birth fuel now.

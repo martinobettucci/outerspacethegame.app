@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 import type { PoolClient } from 'pg';
 import { describe, expect, it } from 'vitest';
@@ -85,6 +86,9 @@ function row(overrides: Row = {}): Row {
     ended_ms: null,
     recipient_id: null,
     reason: null,
+    maker_state: 'account',
+    maker_id: OTHER,
+    share_bp: 500,
     ...overrides,
   };
 }
@@ -107,6 +111,7 @@ const packing: Receipt = {
   endedMs: null,
   recipientId: null,
   reason: null,
+  maker: { state: 'account', makerId: OTHER, shareBp: 500 },
 };
 
 const sealed: Receipt = {
@@ -134,9 +139,11 @@ const input: NewReceiptInput = {
   label: 'Survey ship',
   orderedMs: ORDERED,
   dueMs: DUE,
+  maker: { state: 'account', makerId: OTHER, shareBp: 500 },
 };
 
-const INSERT_PARAMS = [UNIVERSE, OWNER, REQUEST, 'ship', SUBJECT, HOST, 'Survey ship', ORDERED, DUE];
+const INSERT_PARAMS = [UNIVERSE, OWNER, REQUEST, 'ship', SUBJECT, HOST, 'Survey ship', ORDERED, DUE,
+  'account', OTHER, 500];
 
 /** The identity and state an update must match before it writes. */
 function expectedState(receipt: Receipt): unknown[] {

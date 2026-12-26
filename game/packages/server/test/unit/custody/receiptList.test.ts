@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 import type { PoolClient } from 'pg';
 import { describe, expect, it } from 'vitest';
@@ -73,6 +74,11 @@ function pageRow(overrides: Row = {}): Row {
     ended_ms: null,
     recipient_id: null,
     reason: null,
+    maker_state: 'unrecorded',
+    maker_name: null,
+    maker_own: false,
+    share_bp: 0,
+    superseded: false,
     event_revision: 0,
     event_phase: 'packing',
     event_at_ms: '1700000000000',
@@ -115,15 +121,19 @@ describe('readReceipts: query', () => {
     expect(placeholders(text)).toEqual(['$1', '$2', '$3', '$4', '$5']);
   });
 
-  it('reads the two custody tables only and never selects private columns', async () => {
+  it('reads the custody tables and the name of the maker, never a private column', async () => {
     const { client, calls } = scriptedClient([emptyPageRow('0')]);
     await readReceipts(client, OWNER, UNIVERSE);
 
     const { text } = onlyCall(calls);
-    expect(relations(text)).toEqual(['counted', 'custody_events', 'custody_receipts', 'paged', 'scoped']);
+    expect(relations(text)).toEqual(['counted', 'custody_events', 'custody_receipts', 'paged', 'players', 'scoped']);
     expect(text).not.toContain('request_id');
-    expect(text.match(/owner_id/g)).toHaveLength(1);
-    expect(text.match(/universe/g)).toHaveLength(1);
+    // Once for the page, once for a later receipt of the same owner.
+    expect(text.match(/owner_id = \$1::uuid/g)).toHaveLength(2);
+    expect(text.match(/owner_id/g)).toHaveLength(2);
+    expect(text.match(/universe = \$2::uuid/g)).toHaveLength(2);
+    // The account of the maker is compared here and never returned.
+    expect(text.slice(text.lastIndexOf('SELECT n.total'))).not.toContain('maker_id');
   });
 
   it('limits receipts before joining events, in a stable order', async () => {
@@ -180,6 +190,11 @@ describe('readReceipts: result', () => {
       ended_ms: '1700000100000',
       recipient_id: RECIPIENT,
       reason: 'delivered',
+      maker_state: 'account',
+      maker_name: 'Nadia',
+      maker_own: true,
+      share_bp: 500,
+      superseded: true,
     };
     const { client } = scriptedClient([
       pageRow(closed),
@@ -218,6 +233,8 @@ describe('readReceipts: result', () => {
           endedMs: 1700000100000,
           recipientId: RECIPIENT,
           reason: 'delivered',
+          maker: { state: 'account', name: 'Nadia', own: true, shareBp: 500 },
+          superseded: true,
           events: [
             { revision: 0, phase: 'packing', atMs: 1700000000000, reason: null },
             { revision: 1, phase: 'sealed', atMs: 1700000060000, reason: null },
@@ -239,6 +256,8 @@ describe('readReceipts: result', () => {
           endedMs: null,
           recipientId: null,
           reason: null,
+          maker: { state: 'unrecorded', name: null, own: false, shareBp: 0 },
+          superseded: false,
           events: [{ revision: 0, phase: 'packing', atMs: 1700000000000, reason: null }],
         },
       ],
@@ -319,6 +338,8 @@ describe('readReceipts: corrupted data', () => {
     ['an unknown phase', [pageRow({ phase: 'open' })]],
     ['an unknown event phase', [pageRow({ event_phase: 'open' })]],
     ['a missing label', [pageRow({ label: null })]],
+    ['an unknown maker state', [pageRow({ maker_state: 'guess' })]],
+    ['a negative share', [pageRow({ share_bp: -1 })]],
     ['a malformed host', [pageRow({ host_id: 'depot' })]],
     ['a malformed recipient', [pageRow({ recipient_id: 'someone' })]],
     ['a negative revision', [pageRow({ revision: -1 })]],

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type pg from 'pg';
@@ -62,6 +63,7 @@ function hold(subjectId: string = randomUUID()) {
     label: 'Engineering sample',
     orderedMs: 1_790_000_000_002,
     dueMs: 1_790_000_048_002,
+    maker: { state: 'unrecorded', makerId: null, shareBp: 0 } as const,
   };
 }
 describe('Real local receipt transactions', () => {

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §2.2/§3.2-v2 l/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
@@ -40,6 +41,7 @@
  * l'étoile de la poche est S et placée à 40 pc pile — signalé comme
  * TUNE-GAP au JOURNAL (bande [R_nova, 40] vide pour M/L).
  */
+import { recordHull } from '../custody/makers.js';
 import {
   otherPeoples, starterProvisions, starterResidents,
   GAME_DAY_SECONDS,
@@ -643,6 +645,8 @@ export async function spawnStarterSystem(
       new Date(now),
     ],
   );
+
+  await recordHull(client, csRows[0]!.id, null, now);
 
   // 5. Le pilote commun (rolls individuels — canon GB §12) [TUNE §11.4].
   const look = drawLook(opts.universeSeed, `starter-pilot:${opts.playerKey}`);

@@ -2076,3 +2076,11 @@ Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440
 - The names of the three peoples keep one form when they name the people and not a person: filters, species line of a pass.
 - A bulletin that names a governor shows the portrait at 40 px to the left of the text. The text keeps at least two thirds of the width.
 - Until a face has its picture, the present portrait of the people and the role stands in. Nothing on the screen says so.
+
+## 14.121 — The maker on the custody counter (O5.24)
+
+- **One field, four sentences.** The record sheet has a Maker field, as wide as the sheet: « You · 5% of each resale », the name of the account with the same figure, « Nobody made it · no share », or « Not recorded: made before the register kept makers · no share ». Never an empty cell, never a dash.
+- **Before the order.** The review of a packing opens its terms with the share, in the place where the captain confirms: who receives it or why nobody does and, when there is a share, that an outside marketplace may ignore it and that this local register pays nothing. The term about the former receipt comes last. The hibernation desk of a world says the same under its rules, before the cover. The bar that holds the order stays at the foot of the panel, except on a screen lower than 800 px, where it follows the terms: it would cover what it asks to accept.
+- **Receipts.** Each receipt repeats the maker and the share. A receipt followed by another export of the same subject is marked « Void: exported again since ».
+- **For a maker who sold.** One line above the receipts, with an amber edge, gives the number of receipts under seal that name the captain. It is absent at zero. The screen says receipt, never claim: Claims is the counter where parcels are collected.
+- **Figures.** The share comes from the shared constant and follows the language: « 5% », « 5 % ».

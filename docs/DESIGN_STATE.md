@@ -226,7 +226,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Purchased worlds | The only thing sold for money | 2026-07-11 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | partly served, simulated payment | P6 |
 | Regulator of purchased worlds | Would lower their richness when cells inflate | 2026-12-25 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | idea, only the measure exists | O5.20 |
 | Chain | An optional export. A local registry stands in | 2026-12-23 | [OPTIONAL_SERVICES §5](OPTIONAL_SERVICES.md#5-the-local-charter-counter) | partly served, development only | P6 |
-| Export of an asset | Repeatable. A small share of each resale goes to its maker | 2026-12-25 | [DESIGN_GUIDE §14](DESIGN_GUIDE.md#14-nft-bridge-opt-in-out-of-the-hot-path) | specified | O5.24 |
+| Export of an asset | Repeatable. A small share of each resale goes to its maker | 2026-12-25 | [DESIGN_GUIDE §14](DESIGN_GUIDE.md#14-nft-bridge-opt-in-out-of-the-hot-path) | in the code, not deployed | O5.24 |
 | Licence of the repository | Proprietary, all rights reserved. It may be opened later | 2026-12-25 | [LICENSE](../LICENSE) | in force | – |
 | Hibernation and custody | An exported asset is frozen and returns with its receipt | 2026-12-23 | [OPTIONAL_SERVICES §5](OPTIONAL_SERVICES.md#5-the-local-charter-counter) | partly served, development only | O5.6 |
 | Deployment | Never deployed | 2026-12-25 | [PROD_MIGRATIONS](PROD_MIGRATIONS.md) | specified | P7 |

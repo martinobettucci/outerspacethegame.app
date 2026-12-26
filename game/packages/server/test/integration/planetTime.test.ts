@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 import { randomUUID } from 'node:crypto';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
@@ -70,6 +71,7 @@ async function colony(c: PoolClient) {
     label: 'Kara',
     orderedMs: T - days(2),
     dueMs: T,
+    maker: { state: 'unrecorded', makerId: null, shareBp: 0 },
   });
   const schedule = async (kind: EventKind, offset: number, payload: Record<string, unknown>) => {
     const { id } = await one(

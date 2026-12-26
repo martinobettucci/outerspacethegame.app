@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
 import { automaticStorage, CRUSADER, itemCapacity, planetItemCapacity } from '@atg/shared';
@@ -45,10 +46,11 @@ export async function groundItemSpace(
 export async function storeItem(
   client: pg.PoolClient, bodyId: string, key: string, warehouseId: string | null, id?: string | null,
 ) {
-  await client.query(
+  const { rows: [item] } = await client.query<{ id: string }>(
     `INSERT INTO planet_items(body_id,item_key,warehouse_id,id)
-       VALUES($1,$2,$3,COALESCE($4::uuid,gen_random_uuid()))`, [bodyId, key, warehouseId, id ?? null],
+       VALUES($1,$2,$3,COALESCE($4::uuid,gen_random_uuid())) RETURNING id`, [bodyId, key, warehouseId, id ?? null],
   );
+  return item!.id;
 }
 
 export async function carrierItemSpace(

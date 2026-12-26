@@ -372,6 +372,11 @@ asset leaves the development universe.
   a fresh universe at normal speed to see the date restriction.
   These trips use the local development registry and require no
   wallet, external transfer, public payment or test endpoint.
+* To export the same plan twice and read its maker, prepare
+  `gate supply` at `TIME_SCALE=3600` and run
+  `proof/repeatExport.play.ts` at the same rate. Two packings last
+  two game days each. `ATG_OLD_PLAN=1` also reads a mine plan printed
+  before migration 123, when the warehouse holds one.
 * To follow a warehoused freighter, a turret and an unposted pilot,
   prepare `gate reserves` in a fresh development universe and run
   `proof/reserves.play.ts`, both at `TIME_SCALE=3600`. Use a new

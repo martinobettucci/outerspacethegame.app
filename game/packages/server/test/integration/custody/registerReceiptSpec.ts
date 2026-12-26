@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @verifies docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
@@ -60,6 +61,7 @@ export function registerReceiptPersistence(spec: ReceiptPersistenceSpec): void {
       label: 'Survey vessel',
       orderedMs: T0,
       dueMs: T0 + PACK_WALL_MS,
+      maker: { state: 'unrecorded', makerId: null, shareBp: 0 },
       ...over,
       ...(over.kind === 'world'
         ? ((id: string) => ({ hostId: id, subjectId: id }))(over.hostId ?? over.subjectId ?? randomUUID())
@@ -117,7 +119,8 @@ export function registerReceiptPersistence(spec: ReceiptPersistenceSpec): void {
   it('opens a packing receipt with exact numeric times and a first event', async () => {
     const { universe, ownerId } = spec;
     const times = { orderedMs: T0, dueMs: T0 + PACK_WALL_MS };
-    const input = { ...newIntent(), ...times, universe, ownerId, kind: 'npc', label: 'Pilot' } as const;
+    const maker = { state: 'account', makerId: ownerId, shareBp: 500 };
+    const input = { ...newIntent(), ...times, universe, ownerId, kind: 'npc', label: 'Pilot', maker } as const;
     const { receipt, created } = await spec.inTx((c) => newReceipt(c, input));
     expect(created).toBe(true);
     expect(receipt).toMatchObject({ ...input, phase: 'packing', revision: 0 });

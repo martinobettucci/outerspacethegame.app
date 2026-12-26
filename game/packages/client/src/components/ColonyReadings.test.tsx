@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+/** @verifies docs/BACKLOG.md#O5-24 | docs/DESIGN_SYSTEM_APP.md §14.121 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
@@ -250,7 +251,7 @@ describe('dates away from the colony', () => {
   it('announces the clock the custody receipts are written in', () => {
     const archive = (language: Lang) =>
       plain(renderToStaticMarkup(
-        <CustodyArchive history={{ state: 'ready', entries: [] } as never} limit={12} busy={false}
+        <CustodyArchive history={{ page: 0, total: 0, entries: [], namedIn: [] }} limit={12} busy={false}
           language={language} nowMs={0} onPage={() => undefined} onRelease={() => undefined} />,
       ));
     expect(archive('en')).toContain('All dates are real dates, in UTC.');

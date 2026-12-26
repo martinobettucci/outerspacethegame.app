@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -35,6 +36,14 @@ const en = {
   inspect:
     'Use Ships or Ground units to inspect a reserve. In Trade, move the vehicle out of surface storage into an active private warehouse on your own planet. Read the plate for space by size, damage and mounted equipment. Store the ship with its hold empty, passengers disembarked and orders stopped. Storing releases the crew. A vehicle under seal still uses a place. Its fittings, tank, life support and any existing damage go with it. Use Inspect seal from Fleet or Defense to return to the record. On the record, choose Inspect to bring the model onto the table. Drag or use the arrows to turn and tilt. Use the wheel, the fader or the plus and minus keys to zoom. Home resets the view. Escape returns to the same record. The flat preview is available without 3D. Neither view changes the order.',
   vehicles: 'Vehicles and personnel',
+  again:
+    'A holding that came back can go under seal again. Each time starts a new packing and gives a new receipt. The former receipt is void for ever and says so in Receipts.',
+  maker:
+    'Each record names its maker: the captain who held the workshop on the day of delivery. The maker stays the same after a sale. The receipt asks for the maker',
+  share:
+    'of each resale. An outside marketplace may ignore this share, and this local register pays nothing. If you sold something you made, the top of Receipts counts the receipts under seal that name you. It does not say who holds them.',
+  noMaker:
+    'Nobody made a discovered world, a recruited officer or what you were given at the start. They carry no share. Not recorded means that the article was made before the register kept makers. It carries no share either.',
   beneficiary:
     'real days under seal, you can instead select a player docked here. That player collects it from Market, Claims, at the same port. Leave room on the ship.',
   release:
@@ -126,6 +135,14 @@ const fr: typeof en = {
   inspect:
     'Ouvrez Vaisseaux ou Unités terrestres pour inspecter une réserve. Dans Échanges, déplacez le véhicule de la réserve de surface vers un entrepôt privé actif de votre planète. La plaque donne les places par taille, les dégâts et les équipements installés. Avant de remiser la coque, videz la soute, débarquez les passagers et arrêtez les ordres. Le remisage libère l’équipage. Un véhicule scellé occupe toujours une place. Il conserve son équipement, son réservoir, ses réserves vitales et ses dégâts. Depuis Flotte ou Défense, inspectez les scellés pour retrouver la fiche. Choisissez Inspecter pour poser le modèle sur la table. Glissez ou utilisez les flèches pour tourner et incliner. La molette, le curseur et les touches plus et moins règlent le zoom. Début rétablit la vue. Échap revient à la fiche. Un aperçu fixe reste disponible sans 3D. Ces vues ne modifient aucun ordre.',
   vehicles: 'Véhicules et personnel',
+  again:
+    'Un bien revenu peut repartir sous scellés. Chaque fois commence un nouveau conditionnement et donne un nouveau reçu. L’ancien reçu est nul pour toujours, et la page des reçus le signale.',
+  maker:
+    'Chaque dossier nomme le fabricant\u00a0: le capitaine qui tenait l’atelier le jour de la livraison. Ce nom reste le même après une vente. Le reçu demande pour ce compte',
+  share:
+    'de chaque revente. Une place de marché extérieure peut ignorer cette part, et ce registre local ne verse rien. Si vous avez vendu un bien fabriqué par vous, le haut de la page des reçus compte les reçus sous scellés qui vous nomment. Il ne dit pas qui les détient.',
+  noMaker:
+    'Personne n’a fabriqué un monde découvert, un officier recruté ou ce qui vous a été donné au départ. Ils ne portent aucune part. «\u00a0Non consigné\u00a0» veut dire que l’article a été fabriqué avant la tenue de ce registre. Il ne porte aucune part non plus.',
   beneficiary:
     'jours réels sous scellés, vous pouvez aussi choisir un joueur à quai ici. Celui-ci récupère l’objet au même port dans Marché puis Retraits. Prévoyez de la place à bord.',
   release:

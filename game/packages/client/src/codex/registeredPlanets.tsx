@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -13,6 +14,7 @@ import { formatPeople } from '../i18n/displayUnits';
 import { BookKey } from 'lucide-react';
 import {
   custodyClock,
+  makerShare,
   worldCharter as cp,
   GRADE_TICKETS as grades,
   CHARTER_QUOTE_MINUTES,
@@ -69,6 +71,11 @@ function Guidelines() {
       <p>
         {extra.release} {custodyClock.FIRST_HOLDER_DAYS} {extra.beneficiary}
       </p>
+      <p>{extra.again}</p>
+      <p>
+        {extra.maker} {makerShare.sharePercent(makerShare.MAKER_SHARE_BP, lang)} {extra.share}
+      </p>
+      <p>{extra.noMaker}</p>
       <h3>{extra.vehicles}</h3>
       <p>{extra.inspect}</p>
       <p>{extra.officers}</p>

@@ -517,3 +517,56 @@ continue. Keep the economy at the time of sealing, including
 the presentation of work remaining. A valid return by the
 controller restores operations in place. If the title has
 changed, a visit to the former receipt cannot return anything.
+
+### 7.7. Repeated export and the maker's share
+
+O5.24. GAME_BOOK §16, DESIGN_GUIDE §14. Local register only: no chain, no
+key, no payment. A receipt is the local claim.
+
+**Repeatable.** A subject whose receipt has ended may be packed again under
+the ordinary conditions of §§7.1–7.5. The new order has its own packing time,
+its own receipt and its own 60 days. There is no limit on the number of
+exports. One subject has at most one current receipt, so two orders sent
+together give one claim.
+
+**The former claim is void for ever.** Once its owner has opened a newer
+receipt for the same subject, a release sent with the former one is refused
+by name and changes nothing. Before that, repeating the release that ended a
+receipt returns the same answer, so a lost reply can be asked again. If the
+subject now belongs to someone else, the former holder is not told whether it
+was exported again.
+
+**Maker.** The account that owned the workshop, the yard or the ship at the
+instant of delivery. The same rule serves articles, building plans, hulls,
+ground units and artificial worlds. A conquered yard therefore signs for its
+new owner, as its production already goes to them. The maker never changes
+with a sale, a conquest or an export.
+
+Three answers exist, and the counter names them:
+
+| Answer | Subjects |
+|---|---|
+| An account | Built, printed or assembled since migration 123, or proved by the records |
+| Nobody made it | Natural worlds, recruited characters, starter ships, the first colonization module given by the game |
+| Not recorded | Made before migration 123 and not proved |
+
+Two records prove a maker for the time before: the report « Reserve ready »
+that a delivered ground unit sent to a single account, and the founding of an
+artificial world, dated at the instant of its creation. Hulls, articles and
+plans keep no such trace. An order names who asked, not who held the yard at
+the delivery, so it proves nothing.
+
+**Share.** 5 % [TUNE] of each resale, one shared constant in basis points.
+The receipt keeps the maker and the share read when it was ordered: a later
+tuning never rewrites a claim. Without a maker the share is zero.
+
+**What the counter says.** Before the order: who receives the share, or why
+nobody does and, when there is a share, that an outside marketplace may
+ignore it and that this local register pays nothing. It also says that a
+former receipt stays void. The receipt
+repeats the maker and the share.
+
+**Shown to the maker.** A maker who still holds the article reads their own
+name. One who sold it reads, on the receipts page, how many claims under seal
+name them. Only the count leaves the server: neither the article, nor its
+holder, nor its place (§7.1).

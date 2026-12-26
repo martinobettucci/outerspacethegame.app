@@ -1,6 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import { formatWatch } from '../i18n/displayUnits';
+import type { makerShare } from '@atg/shared';
+import { formerReceipt, makerField, makerLine, makerTerms } from './makerLabels';
 import { ReleaseDestination, settleDestination, type DestinationInput } from './ReleaseDestination';
 import { useState, useEffect, useId, useLayoutEffect, useReducer, useRef } from 'react';
 import type { FocusEvent, ReactNode, Ref } from 'react';
@@ -29,6 +32,7 @@ export interface Holding {
   restrictedUntil?: number;
   serial?: string;
   revisionLabel?: string;
+  maker?: makerShare.MakerTerms;
   transfer?: Pick<DestinationInput, 'owner' | 'recipients' | 'unlockMs'>;
 }
 
@@ -668,6 +672,11 @@ export function RecordSheet({
               <Stamp at={h.restrictedUntil} lang={lang} />
             </Field>
           )}
+          {h.maker && (
+            <Field name={makerField[lang]} wide>
+              {makerLine(h.maker, lang)}
+            </Field>
+          )}
           {h.receipt === undefined && h.phase === 'sealed' && (
             <Field name={copy.receipt} wide>
               <span className="ccx-void">{copy.unrecorded}</span>
@@ -762,6 +771,10 @@ export function ReviewSheet({
   now = 0,
 }: ReviewSheetProps) {
   const copy = COPY[lang];
+  const terms =
+    action === 'pack' && holding.maker
+      ? [...makerTerms(holding.maker, lang), ...copy.terms.pack, formerReceipt[lang]]
+      : copy.terms[action];
   const sheet = useRef<HTMLElement>(null);
   const [recipient, choose] = useState('');
   const target =
@@ -796,7 +809,7 @@ export function ReviewSheet({
       </p>
       {target && <ReleaseDestination {...target} busy={locked} lang={lang} onChange={choose} />}
       <ul className="ccx-terms" id={`${uid}-terms`}>
-        {copy.terms[action].map((term) => (
+        {terms.map((term) => (
           <li key={term}>{term}</li>
         ))}
       </ul>

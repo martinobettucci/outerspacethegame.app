@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.121 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -10,7 +11,7 @@ import { heldLabel } from '../i18n/storedLabels';
 import { requestId } from '../hooks/requestId';
 import { problemText } from '../i18n/problems';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Gender, IssuedName } from '@atg/shared';
+import type { Gender, IssuedName, makerShare } from '@atg/shared';
 import { call, type Me } from '../api';
 import { PackAttempts, type PackOrder } from './packAttempts';
 import type { Holding, Lang, Ticket } from './CustodyCounter';
@@ -26,6 +27,7 @@ export interface Held {
   unlockMs: number | null;
 }
 export interface StoredCopy {
+  maker: makerShare.MakerTerms;
   id: string;
   key: string;
   label: string;
@@ -35,6 +37,7 @@ export interface StoredCopy {
   receipt: Held | null;
 }
 export type PlanetStop = {
+  maker: makerShare.MakerTerms;
   population: number;
   receipt: Held | null;
   blocked:
@@ -80,6 +83,7 @@ type Reason =
 export interface MobileCard {
   /** Present while the server's own name still stands. */
   issuedName?: IssuedName;
+  maker: makerShare.MakerTerms;
   id: string;
   kind: 'ship' | 'unit' | 'npc';
   key: string;
@@ -210,6 +214,7 @@ export function register(
             ]),
       revisionLabel: r ? 'R' + r.revision : '–',
       kind: g.typeName,
+      maker: g.maker,
       location:
         g.kind === 'npc'
           ? lang === 'fr'

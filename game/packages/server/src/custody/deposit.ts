@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/OPTIONAL_SERVICES.md §3 | docs/DESIGN_GUIDE.md §1 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -17,6 +18,7 @@ import {
   magazine,
   custodyGoods,
   titleTerm,
+  type makerShare,
 } from '@atg/shared';
 import { assertOffSiege } from '../services/combatRules.js';
 import {
@@ -31,6 +33,7 @@ import { groundItemSpace } from '../services/itemStorage.js';
 import { enqueue, processDueEvents, type GameEvent } from '../sim/events.js';
 import { advanceReceipt, newReceipt, lockReceipt, type Receipt, ReceiptError } from './receiptWrites.js';
 import { readReceipts, type ReceiptListOptions } from './receiptList.js';
+import { claimsNaming, originOf, originsOf, termsFor } from './makers.js';
 import type { OrderSubjectBody, ReleaseSubjectBody } from './receiptInput.js';
 import { config } from '../config.js';
 
@@ -81,6 +84,7 @@ async function privateJournal(c: Conn, actor: string, universe: string, options:
   const history = await readReceipts(c, actor, universe, options);
   return {
     ...history,
+    namedIn: await claimsNaming(c, actor, universe),
     entries: history.entries.map(({ recipientId, ...ticket }) => ({
       ...ticket,
       transferred: !!recipientId && recipientId !== actor,
@@ -119,8 +123,13 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         due_ms: string;
         sealed_ms: string | null;
         unlock_ms: string | null;
+        maker_state: makerShare.MakerState;
+        maker_id: string | null;
+        maker_name: string | null;
+        share_bp: number;
       }>(
-        `SELECT id,revision,phase,subject_id,kind,ordered_ms,due_ms,sealed_ms,unlock_ms
+        `SELECT id,revision,phase,subject_id,kind,ordered_ms,due_ms,sealed_ms,unlock_ms,maker_state,maker_id,share_bp,
+      (SELECT display_name FROM players m WHERE m.id=maker_id) AS maker_name
     FROM custody_receipts WHERE ((host_id=$1 AND kind IN ('article','card','unit','ship','world')) OR (host_id=$2 AND kind='npc')) AND owner_id=$2 AND universe=$3
      AND phase IN ('packing','sealed')`,
         [id, actor, access.universe],
@@ -165,6 +174,15 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         ]),
       );
       const worldReceipt = map.get('world:' + id) ?? null;
+      const origins = await originsOf(c, [
+        ...stock,
+        ...reserves.map((v) => ({ id: v.id, natural: v.kind === 'npc' })),
+        { id, natural: b.artificial !== 'true' },
+      ]);
+      // A holding under seal keeps the terms written on its receipt.
+      for (const h of held)
+        origins.set(h.subject_id, { state: h.maker_state, makerId: h.maker_id, name: h.maker_name, shareBp: h.share_bp });
+      const maker = (subject: string) => termsFor(origins.get(subject)!, actor);
       const { problem } = await inspectWorld(c, id, actor, now, worldReceipt?.id);
       const calendar = await worldTimetable(c, worldReceipt?.id ?? null);
       const blocked = worldReceipt
@@ -188,6 +206,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
             label: titleTerm('en', row.item_key),
             blocked: r ? null : (blocked ?? (row.public ? 'displayed' : null)),
             receipt: r ?? null,
+            maker: maker(row.id),
           },
         ];
       });
@@ -212,6 +231,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         planet: {
           appearance:{climate:b.climate,size:b.size,quality:b.quality,x:b.x,y:b.y,artificial:b.artificial==='true',starter:b.is_starter},
           receipt: worldReceipt,
+          maker: maker(id),
           population: Math.floor(Number(b.population)),
           calendar,
           blocked: worldReceipt ? null : now < access.eligibleMs ? 'age' : problem,
@@ -223,7 +243,7 @@ export function custodyInventory(pool: Pool, actor: string, id: string, at?: num
         reserves: reserves.map((v) => {
           const receipt = map.get(v.kind + ':' + v.id) ?? null;
           const refusal = v.kind === 'npc' ? (now < access.eligibleMs ? 'age' : null) : blocked;
-          return { ...v, receipt, blocked: receipt ? null : (refusal ?? v.blocked) };
+          return { ...v, receipt, maker: maker(v.id), blocked: receipt ? null : (refusal ?? v.blocked) };
         }),
         recipients,
       };
@@ -308,8 +328,10 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
         unavailable(notices.useSettledControlledWorldOutside);
     }
     let label: string;
+    let natural = input.kind === 'npc';
     if (input.kind === 'world') {
       label = await admitWorld(c, input.hostId, actor, time);
+      natural = !(await artificial(c, input.hostId));
     } else if (mobileKind(input.kind)) {
       label = await admitMobile(c, actor, input.hostId, time, { kind: input.kind, id: input.subjectId });
     } else {
@@ -326,10 +348,21 @@ export function packSubject(pool: Pool, actor: string, input: OrderSubjectBody, 
       label,
       orderedMs: time,
       dueMs: custodyClock.packingDue(time, clock.scale ?? config.TIME_SCALE),
+      maker: await originOf(c, input.subjectId, natural),
     });
     if (created) await enqueue(c, 'custody_due', new Date(r.dueMs), { receiptId: r.id });
     return acknowledgment(r);
   });
+}
+const artificial = async (c: Conn, world: string) =>
+  !!(await c.query("SELECT 1 FROM bodies WHERE id=$1 AND config->>'artificial'='true'", [world])).rowCount;
+/** One owner, one subject: a later order voids this claim for ever. Orders of
+ * another account stay unknown to a former holder (OPTIONAL_SERVICES §7.7). */
+async function exportedAgain(c: Conn, r: Receipt) {
+  return r.endedMs !== null && !!(await c.query(
+    `SELECT 1 FROM custody_receipts WHERE owner_id=$1 AND universe=$2 AND subject_id=$3 AND id<>$4
+       AND ordered_ms>=$5 LIMIT 1`, [r.ownerId, r.universe, r.subjectId, r.id, r.endedMs],
+  )).rowCount;
 }
 async function target(c: Conn, id: string, actor?: string) {
   const {
@@ -401,6 +434,7 @@ export function releaseSubject(pool: Pool, actor: string, input: ReleaseSubjectB
     const t = await target(c, input.receiptId, actor);
     if (!t) missing(notices.receiptNotAvailable);
     const { r, world } = t;
+    if (await exportedAgain(c, r)) unavailable(notices.claimVoidExportedAgain);
     const recipient = input.recipientId ?? actor;
     if (r.phase === 'released' && input.revision === r.revision - 1 && r.recipientId === recipient)
       return acknowledgment(r);
