@@ -24,6 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/mission`, `codex exec`, Astra 6.3 moyen, API OpenAI | `.tmp/claude/codex-arbitration-u/MISSION.md` | `codex-arbitration` (O6.80, `SUITE2.md` : un essai écrit un faux retour de DeepSeek dans le vrai relevé ; Codex, car c’est un défaut de sa livraison) | reprise le 26/12 ; suivie par la session de l’outillage (charge prévue : 5 min, 1 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | lancée le 26/12 (charge prévue : 45 min, 4 $ environ) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-holder-u/MISSION.md` | `sn-voice-holder` (O1.79, AUDIO_PLAN §12.8 points 2 et 3 : le serveur dit qui parle ; Sonnet par l’API, places du forfait prises) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-credits-u/MISSION.md` | `sn-credits` (O1.79, AUDIO_PLAN §12.8 point 9 : page de crédits et mention des voix ; même raison) | livré le 26/12 ; en essai chez le coordinateur |
