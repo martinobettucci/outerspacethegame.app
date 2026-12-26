@@ -1645,8 +1645,14 @@ Run only one heavy test campaign at a time.
   and stop API launches at $95 to protect the $100 cap. They never authorize
   Haiku on their own.
 - Use the Codex plan first for media when open or renewed. When closed,
-  reserve the cost of images and voices against the API credit. The O6.80
-  exception gives no general permission to pay for code through this API.
+  reserve the cost of images and voices against the API credit. Codex agents
+  may use this credit too, for hard independent work Opus cannot take.
+- One purse holds images, voices and Codex agents (O6.84): 35 $ from
+  2026-12-26 21:31 (Paris) to 6 January 2027, then 100 $ from each 6th to the
+  next. Only spending after the start of the period counts. The 20 $ over
+  seven days of §14.105 stay inside it. No Codex agent starts below 10 $ left,
+  the cost of one long mission: 7.76 $ measured on O6.80. An unreadable count
+  closes the purse.
 
 Tests run with `node --test tests/ventilation/test-ventilation.mjs`.
 
@@ -2337,8 +2343,9 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 ## 14.105 — Images and voices on the OpenAI API credit (O6.75)
 
 O6.80. Use the Codex plan first, including after renewal. When it is closed,
-only `scripts/media-gen.mjs` may spend the image and voice credit. The 18:46
-approval for code via the API applies only to O6.80, outside this tool.
+only `scripts/media-gen.mjs` may spend the image and voice credit. Codex agents
+share the same purse (§14.75, O6.84): a call is refused when the purse would pass
+its limit, even under the 20 $ of the seven days.
 
 | Command | Effect |
 |---|---|

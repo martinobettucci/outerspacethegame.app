@@ -31,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-transponder-u/MISSION.md` | `sn-transponder` (O2.50, première moitié : la balise d’identification ; Sonnet par l’API, car le travail touche aux droits de lecture et dépasse les modèles gratuits) | lancée le 26/12 (charge prévue : 1 h 15, 5 $) |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/port-sign-u/MISSION.md` | `port-sign` (registre : enseigne d’un port hors de l’image au téléphone, parcours de l’équipage à une horloge, texte d’un atelier plafonné) | livré, en essai ; lancée le 26/12 (charge prévue : 30 min, gratuit ; Sonnet par l’API si DeepSeek refuse encore, 2 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-pause-u/MISSION.md` | `sn-pause` (registre : bâtiment en pause, alarme d’air, ligne de campagne ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | lancée le 26/12 (charge prévue : 40 min, 2,50 $) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/openai-purse-u/MISSION.md` | `openai-purse` (O6.84 : une bourse commune aux images, aux voix et aux agents Codex ; Sonnet, car des refus de dépense touchent quatre outils et DeepSeek et Gemini sont fermés) | lancée le 26/12 (charge prévue : 25 min, 3 $ environ) ; intégrée par la session de l’outillage |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -183,5 +184,5 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 
 | Preuve | Pour | État |
 |---|---|---|
-| Campagne du navigateur, tous les parcours préparés (`.tmp/browser-campaign-all.sh`, clone `.tmp/browser-campaign-clone`, base `atg-solo-main-pg`, verrou lourd rendu tous les dix passages) | O6.83 | lancée le 26/12 (charge prévue : 8 h, un seul navigateur) ; essai réel réussi, 7 passages sur 7 ; suivie par la session de l’outillage ; reprend par la même commande, qui saute ce qui est déjà joué |
+| Campagne du navigateur, tous les parcours préparés (`.tmp/browser-campaign-suite.sh ffd101b6`, clone `.tmp/browser-campaign-clone`, base `atg-solo-main-pg`, verrou lourd rendu tous les dix passages) | O6.83 | lancée le 26/12 (charge prévue : 8 h, un seul navigateur) ; essai réel réussi, 7 passages sur 7 ; suivie par la session de l’outillage ; reprend par la même commande, qui saute ce qui est déjà joué |
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |
