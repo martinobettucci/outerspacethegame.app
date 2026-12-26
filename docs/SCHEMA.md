@@ -844,7 +844,7 @@ O2.39, DESIGN_GUIDE §3.2-v2 n, DAT §14.98. `120_resident_peoples.sql`.
 | `ships.settlers_peoples` | the same for the settlers aboard |
 | `ships.crusader_pop.peoples` | the same inside the document of a mobile world |
 | `bodies.silicon_order` | the three uses `parts`, `meals`, `fleet`, first served first. Each appears once |
-| `bodies.chassis_order` | Forged still to build, 0 to 10,000 |
+| `bodies.chassis_order` | Forged still to build, 0 to 10,000, to the inhabitant (`numeric(9,3)`): a day of a workshop can build a part of a unit. An order is placed in whole units |
 | `buildings.staffed_at` | last change of the team. Null is a settled team |
 
 For the Forged, `actives` are the Forged in service or on standby and `seniors` the worn ones. They have no children.

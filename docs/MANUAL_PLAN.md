@@ -869,7 +869,7 @@ gives up.
 
 ## 10.98 — Three peoples
 
-In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged; what a mixed team changes; how to rank the uses of silicon. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
+In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; what a mixed team changes; how to rank the uses of silicon. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
 
 In the chapters on founding, the supplies are those of the people who travel, and the listed figures are for a group of humans.
 

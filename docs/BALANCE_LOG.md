@@ -1927,7 +1927,7 @@ The mix neither opens nor closes the window of days 30 to 45, which O6.49 takes 
 
 **Supplies.** A starting world holds 41 Forged and 63 Vess in the median. Its fuel cells and cultured meals last 129 days in the median and 115 in the lowest tenth, like its food and water. Its silicon would pay the parts for more than a thousand days if nothing else used it. No career put a Forged on standby.
 
-**Wear.** Without a workshop, 39 % of the Forged are worn out when the first expedition leaves, that is about 16 of 41. They wait and nothing is lost. A staffed level 1 workshop overhauls four a day and keeps 400 Forged in service.
+**Wear.** Without a workshop, 39 % of the Forged are worn out when the first expedition leaves, that is about 16 of 41. They wait and nothing is lost. A level 1 workshop at its best crew, 70 % of its posts, overhauls four a day and keeps 400 Forged in service. At all its posts it does 0.541 a day, which still keeps 54 in service.
 
 **Price of a Forged, changed.** The study proposed 12 kg of steel, 4 kg of silicon and 5 kg of cells. Over 100 days a maintained Forged then used 46 kg of material and a neglected one 12 kg: neglect was the better choice. The price of a new Forged and of an overhaul is now ten times higher.
 

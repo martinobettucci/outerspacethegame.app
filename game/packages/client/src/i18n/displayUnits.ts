@@ -172,9 +172,10 @@ export function formatWatch(l: L, epochMs: number, showSeconds: boolean, withYea
 
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81
  * Residents, workers and seats are whole people. The model keeps fractions;
- * every screen rounds them the same way, as the server rounds the age groups. */
-export function formatPeople(l: L, count: number): string {
-  return people(count, l);
+ * every screen rounds them the same way, as the server rounds the age groups.
+ * The work of the Forged workshop keeps `digits` decimals, to the inhabitant. */
+export function formatPeople(l: L, count: number, digits = 0): string {
+  return people(count, l, digits);
 }
 
 /** @spec docs/BACKLOG.md#O1-71 | docs/DESIGN_SYSTEM_APP.md §14.98

@@ -139,23 +139,27 @@ function PeopleCard({ people, planet, lang }: { people: People; planet: PlanetDe
 type Send = (order: () => Promise<unknown>) => void;
 
 function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang: Lang; busy: boolean; send: Send }) {
-  const words = peopleLabels[lang], { capacity, order, hold } = planet.peoples.workshop;
+  const words = peopleLabels[lang], { capacity, order, hold, crew } = planet.peoples.workshop;
   const [entry, setEntry] = useState('10');
   const count = Number(entry), valid = entry !== '' && Number.isInteger(count) && count > 0 && count <= CHASSIS_ORDER_MAX;
-  const reason = capacity === 0 ? words.hold.workshop : hold === null ? null
-    : hold === 'workshop' ? words.hold.workshop : hold === 'room' ? words.hold.room
-      : words.hold.stock(words.goods[hold as 'silicon']);
+  // Who does the work and what it waits for are two sentences: both can be true.
+  const best = formatPeople(lang, crew.best);
+  const staffing = crew.state === 'best' ? null : crew.state === 'none' ? words.hold.workshop
+    : crew.state === 'empty' ? words.crew.empty(best) : words.crew[crew.state](formatPeople(lang, crew.crew), best);
+  const waiting = capacity === 0 || hold === null || hold === 'workshop' ? null
+    : hold === 'room' ? words.hold.room : words.hold.stock(words.goods[hold as 'silicon']);
   return (
     <article className="hw-block" data-testid="forged-workshop">
       <div className="hw-block__title"><Wrench size={15} aria-hidden /> {words.workshop}</div>
       <p className="ls-window-note">{words.workshopHint}</p>
       <dl className="ls-factor-list">
-        <div><dt>{words.capacity}</dt><dd>{formatPeople(lang, capacity)}</dd></div>
-        <div><dt>{words.waiting}</dt><dd>{formatPeople(lang, order)}</dd></div>
+        <div><dt>{words.capacity}</dt><dd>{formatPeople(lang, capacity, 3)}</dd></div>
+        <div><dt>{words.waiting}</dt><dd>{formatPeople(lang, order, 3)}</dd></div>
         <div><dt>{words.buildCost}</dt><dd>{bill(lang, CHASSIS_COST)}</dd></div>
         <div><dt>{words.overhaulCost}</dt><dd>{bill(lang, OVERHAUL_COST)}</dd></div>
       </dl>
-      {reason && <p className="ls-window-note people-hold"><Hourglass size={14} aria-hidden /> {reason}</p>}
+      {staffing && <p className="ls-window-note people-hold"><Users size={14} aria-hidden /> {staffing}</p>}
+      {waiting && <p className="ls-window-note people-hold"><Hourglass size={14} aria-hidden /> {waiting}</p>}
       <div className="people-order">
         <label className="ls-field">
           <span>{words.toBuild}</span>

@@ -90,17 +90,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sous « Survie de l'équipage », la passerelle française écrit « 1 membres · 2.00 nourriture / 2.00 eau (T) » : pas d'accord au singulier, et un point à la place de la virgule, alors que le reste du panneau emploie la virgule.
 - Mesure : ouvrir « Premier cargo », onglet Vol, en français (`captures/flight-programmes-key-first-opening-fr.jpeg`). Le mot vient de `client/src/i18n/colonyLabels.ts`, ligne 463. Lié à la limite déjà notée sous O1.52 (des décimales à point).
 
-### Atelier des Forgés : trois défauts trouvés à la seconde relecture d'O2.39
-
-- Status: open
-- Constat : lecture de `shared/src/chassis.ts` et calcul des formules, 26 décembre.
-  1. Le dernier millier de Forgés usés n'est jamais révisé : l'usure est continue, mais l'atelier ne traite que des milliers entiers.
-  2. Un atelier de niveau 1 avec tout son personnel ne fait rien. L'efficacité culmine à 70 % des postes, comme dans tout le jeu, et le résultat, inférieur à 1, est arrondi à zéro.
-  3. Le panneau dit alors « Construisez un atelier et affectez-y une équipe », alors que les deux sont faits. Le Codex promet 4, 10 ou 20 par jour à « un atelier au complet ».
-- Issue retenue : l'atelier travaille en continu, une fraction de millier est faite et payée en proportion ; la commande et le reste à construire suivent. Garder l'arrondi en l'affichant a été écarté : une partie des Forgés resterait usée pour toujours. L'efficacité du jeu ne change pas. Les textes donnent le rendement au meilleur effectif, 70 % des postes, et le panneau distingue l'absence d'atelier d'une équipe trop petite ou trop nombreuse.
-- Une commande laissée par l'ancien propriétaire avait aussi été signalée : c'est faux, le déclencheur de la migration 120 la remet à zéro.
-- Correction confiée à la mission `chassis-work`. O2.39 n'est pas publiée avant.
-
 ### Le démontage terminé d'un article verrouille encore l'amarré avant son Crusader
 
 - Status: open
@@ -138,3 +127,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : leur vitesse se calcule sur l’effectif seul. Elle ignore la composition de l’équipe, les Forgés en veille et le premier jour d’une équipe (O2.39).
 - Mesure : `server/src/services/combatIndustry.ts` et `gear.ts`, lecture du code. Issue proposée : lire `teamWork` et l’effectif en service comme `computeRates`.
+
+### L’atelier des Forgés ne dit pas que l’entretien prend tout le travail
+
+- Status: open
+- Constat : la révision passe avant la construction. Avec une équipe trop nombreuse et des Forgés usés, la commande n’avance presque pas et le panneau ne dit pas pourquoi.
+- Mesure : 51k Forgés dont 1k usés, 40k ouvriers, commande de 6k immobile pendant environ sept jours de jeu (mission `chassis-work`, 26 décembre).
+- Issue retenue : le panneau dit la part du travail du jour prise par les révisions. La règle ne change pas.
+
+### La Bourse n’annonce pas la réserve de silicium d’un monde de Vess
+
+- Status: open
+- Constat : la phrase de l’écran nomme l’eau, les vivres et l’oxygène. Le serveur garde aussi du silicium là où vivent des Vess.
+- Mesure : `shareVital`, `game/packages/client/src/bourse/copy.ts`.
+- Issue retenue : la phrase nomme le silicium quand le monde abrite des Vess.

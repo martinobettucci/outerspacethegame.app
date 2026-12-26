@@ -12,8 +12,9 @@
 -- it still names is refused. Nobody disappears without being counted.
 --
 -- `silicon_order` says who receives silicon first when it is short, and
--- `chassis_order` how many Forged the workshop still has to build. Both belong
--- to the owner: they return to their default when the world changes hands.
+-- `chassis_order` how many Forged the workshop still has to build, to the
+-- inhabitant as the census counts them: a day can finish a part of one unit.
+-- Both belong to the owner: they return to their default when the world changes hands.
 -- `staffed_at` dates the last change of a team. Empty means a settled team, so
 -- nothing slows down at the migration.
 --
@@ -60,7 +61,7 @@ ALTER TABLE bodies
   ADD COLUMN silicon_order text[] NOT NULL DEFAULT '{parts,meals,fleet}'
     CONSTRAINT bodies_silicon_order_check
     CHECK (cardinality(silicon_order) = 3 AND silicon_order @> '{parts,meals,fleet}'),
-  ADD COLUMN chassis_order integer NOT NULL DEFAULT 0
+  ADD COLUMN chassis_order numeric(9,3) NOT NULL DEFAULT 0
     CONSTRAINT bodies_chassis_order_check CHECK (chassis_order BETWEEN 0 AND 10000);
 ALTER TABLE buildings ADD COLUMN staffed_at timestamptz;
 

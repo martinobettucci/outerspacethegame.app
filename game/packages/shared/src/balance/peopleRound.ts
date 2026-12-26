@@ -55,7 +55,7 @@ export function upkeepRound(days = 100) {
   neglected: { silicon: wear(WEAR_PER_DAY.neglected) * OVERHAUL_COST.silicon,
     steel: wear(WEAR_PER_DAY.neglected) * OVERHAUL_COST.steel_l, overhauls: wear(WEAR_PER_DAY.neglected) },
   chassis: CHASSIS_COST,
-  /** Forged a full workshop can keep in service for ever, by level. */
+  /** Forged that a workshop at its best crew can keep in service for ever, by level. */
   kept: WORKSHOP_CHASSIS_PER_DAY.map((n) => n / WEAR_PER_DAY.maintained),
   bestTeam: { forged: 1 + FORGED_OUTPUT, vessInputs: 1 - VESS_SAVING, firstDay: 1 - NEW_TEAM_LOSS } };
 }

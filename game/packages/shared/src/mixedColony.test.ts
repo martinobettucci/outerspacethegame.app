@@ -35,19 +35,20 @@ describe('wear and workshop of the Forged', () => {
 
   it('overhauls first, then builds, and pays for exactly that', () => {
     const day = workshopDay({ worn: 3.9, order: 50, capacity: 5, stock: plenty, room: 100 });
-    expect(day).toMatchObject({ overhauled: 3, built: 2, hold: null });
-    expect(day.bill.steel_l).toBeCloseTo(3 * OVERHAUL_COST.steel_l + 2 * CHASSIS_COST.steel_l, 12);
-    expect(day.bill.silicon).toBeCloseTo(3 * OVERHAUL_COST.silicon + 2 * CHASSIS_COST.silicon, 12);
-    expect(day.bill.fuel_cells).toBeCloseTo(2 * CHASSIS_COST.fuel_cells, 12);
+    expect(day).toMatchObject({ overhauled: 3.9, built: 1.1, hold: null });
+    expect(day.bill.steel_l).toBeCloseTo(3.9 * OVERHAUL_COST.steel_l + 1.1 * CHASSIS_COST.steel_l, 12);
+    expect(day.bill.silicon).toBeCloseTo(3.9 * OVERHAUL_COST.silicon + 1.1 * CHASSIS_COST.silicon, 12);
+    expect(day.bill.fuel_cells).toBeCloseTo(1.1 * CHASSIS_COST.fuel_cells, 12);
     const after = serviceChassis(mix(), day);
-    expect(after.forged).toEqual({ children: 0, actives: 105, seniors: 7 });
+    expect(after.forged.actives).toBeCloseTo(105, 12);
+    expect(after.forged.seniors).toBeCloseTo(6.1, 12);
   });
 
   it('names what holds the next chassis and never touches the silicon kept for meals', () => {
     const ask = (extra: object) => workshopDay({ worn: 0, order: 5, capacity: 10, stock: plenty, room: 100, ...extra });
-    expect(ask({ stock: { ...plenty, fuel_cells: 2.2 * CHASSIS_COST.fuel_cells } })).toMatchObject({ built: 2, hold: 'fuel_cells' });
+    expect(ask({ stock: { ...plenty, fuel_cells: 2.2 * CHASSIS_COST.fuel_cells } })).toMatchObject({ built: 2.2, hold: 'fuel_cells' });
     expect(ask({ reserve: 10 })).toMatchObject({ built: 0, hold: 'silicon', bill: {} });
-    expect(ask({ room: 1.5 })).toMatchObject({ built: 1, hold: 'room' });
+    expect(ask({ room: 1.5 })).toMatchObject({ built: 1.5, hold: 'room' });
     expect(ask({ capacity: 0 })).toMatchObject({ built: 0, hold: 'workshop' });
     expect(ask({ capacity: 0, order: 0 }).hold).toBeNull();
     expect(ask({})).toMatchObject({ built: 5, hold: null });

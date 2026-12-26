@@ -491,7 +491,7 @@ Findings that stay true:
 | Births | yes | yes | built in a workshop |
 | Share of a starting world | the rest | 12 to 24 % | 8 to 16 % |
 
-A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A fully staffed workshop finishes 4, 10 or 20 of either a day.
+A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A workshop at its best crew, 70 % of its posts, finishes 4, 10 or 20 of either a day, by level. With fewer or more workers it does less, never nothing while somebody works there. The work is counted to the inhabitant, so a day can finish a part of a thousand, and it pays exactly that part.
 
 A team has the mix of the residents able to work. Its Forged add 4 % of output while they receive their parts. Its Vess save 6 % of the inputs from the fourth day without a change. On the first day after a change, its Forged and Vess lose 10 % of output, its humans nothing.
 

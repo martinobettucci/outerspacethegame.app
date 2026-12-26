@@ -38,7 +38,7 @@ function humansOnly(human: { children: number; actives: number; seniors: number 
   return {
     counts: { human, forged: nobody, vess: nobody }, forged: { awake: 0, standby: 0, maintained: 1 }, vessEmergency: 0,
     needs: { food: 0.3, cultured: 0, water: 0.3, oxygen: 0, cells: 0, coolant: 0, parts: 0 },
-    next: null, workshop: { capacity: 0, order: 0, hold: null }, silicon: null,
+    next: null, workshop: { capacity: 0, order: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 } }, silicon: null,
   };
 }
 

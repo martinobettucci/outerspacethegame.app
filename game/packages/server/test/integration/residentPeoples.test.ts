@@ -267,6 +267,34 @@ describe('workshop, teams and silicon', () => {
     expect((await orders(home)).chassis_order).toBe(0);
   });
 
+  it('builds by parts at all its posts, keeps the fraction of the order and pays exactly each part', async () => {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, { ...mix, forged: { actives: 100 } }, { ...plenty, steel_l: 1 });
+    await building(home, 'workshop', 0, 40);
+    await orderChassis(pool, playerId, home, 2);
+    const at = Date.now();
+    await rebase(home, at);
+    expect((await planetDetail(pool, playerId, home, at)).peoples.workshop)
+      .toMatchObject({ capacity: 0.541, order: 2, crew: { state: 'large', crew: 40, best: 28 } });
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    // One wears out in the day. At all its posts the workshop overhauls 0.541 of it.
+    const day = await census(home);
+    expect(day.forged.seniors).toBeCloseTo(0.459, 3);
+    expect(await tons(home, 'steel_l')).toBeCloseTo(1 - 0.541 * 0.04, 6);
+    expect((await orders(home)).chassis_order).toBe(2);
+    // With two chassis worth of steel for one and a half, the order ends on a fraction.
+    await pool.query(`UPDATE bodies SET peoples=jsonb_set(peoples,'{forged}','{"actives":99}') WHERE id=$1`, [home]);
+    await pool.query('UPDATE buildings SET workforce=28 WHERE body_id=$1', [home]);
+    await pool.query(`UPDATE planet_stock SET amount_t=0.99*0.04+0.5405*0.12 WHERE body_id=$1 AND resource='steel_l'`, [home]);
+    await rebase(home, at + DAY);
+    await run1('pop_daily', { bodyId: home }, at + 2 * DAY);
+    expect((await orders(home)).chassis_order).toBe(1.46);
+    expect(await tons(home, 'steel_l')).toBeGreaterThanOrEqual(0);
+    expect((await planetDetail(pool, playerId, home, at + 2 * DAY)).peoples.workshop)
+      .toMatchObject({ order: 1.46, hold: 'steel_l', crew: { state: 'best' } });
+  });
+
   it('slows a team that has just changed and lets it settle by itself', async () => {
     const { home, playerId } = await player();
     await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);

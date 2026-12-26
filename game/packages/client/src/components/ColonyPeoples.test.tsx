@@ -24,7 +24,7 @@ function peoples(change: Partial<PlanetDetail['peoples']> = {}): PlanetDetail['p
     counts: mixed, boardable: emptyResidents(), forged: { awake: 30, standby: 10, maintained: 0.5 }, vessEmergency: 0.25,
     needs: { food: 0.2, cultured: 0.05, water: 0.3, oxygen: 0.2, cells: 0.04, coolant: 0.01, parts: 0.016 },
     next: { supply: 'cells', at: '2026-12-25T21:07:00.000Z', now: false },
-    workshop: { capacity: 4, order: 12, hold: 'steel_l' },
+    workshop: { capacity: 4, order: 12, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 } },
     silicon: { order: ['parts', 'meals', 'fleet'], stockT: 1, floorT: 0.02, short: true, estimates },
     ...change,
   } as PlanetDetail['peoples'];
@@ -61,11 +61,41 @@ describe('the peoples of a world', () => {
     expect(panel('en', { next: { supply: 'water', at: '2026-12-25T21:07:00.000Z', now: true } })).toContain('Short now');
   });
 
+  const desk = (lang: Lang, workshop: Partial<PlanetDetail['peoples']['workshop']> = {}) => panel(lang, { workshop: {
+    capacity: 4, order: 0, hold: null, crew: { state: 'best', crew: 28, best: 28 }, ...workshop } })
+    .split('data-testid="forged-workshop"')[1]!.split('</article>')[0]!;
+  const orderKey = (html: string) => html.match(/<button[^>]*>(Order|Commander)<\/button>/)![0];
+
   it('says why the workshop waits', () => {
     expect(panel('en')).toContain('Waiting for stock · Light steel.');
-    expect(panel('en', { workshop: { capacity: 0, order: 0, hold: null } })).toContain('Build a workshop and assign a crew to it.');
-    expect(panel('en', { workshop: { capacity: 4, order: 2, hold: 'room' } })).toContain('This world is full.');
-    expect(panel('en', { workshop: { capacity: 4, order: 0, hold: null } })).not.toMatch(/Cancel the rest|Waiting for stock/);
+    expect(desk('en', { order: 2, hold: 'room' })).toContain('This world is full.');
+    expect(desk('en')).not.toMatch(/Cancel the rest|Waiting for stock|people-hold/);
+  });
+
+  it('tells apart no workshop, no crew, a crew too small and one too large, in both languages', () => {
+    const cases = [
+      ['none', 0, 0, 'Build a workshop.', 'Construisez un atelier.'],
+      ['empty', 0, 0, 'The workshop has no crew. It works best with 28k.', 'L’atelier n’a pas d’équipe. Il travaille au mieux avec 28k.'],
+      ['small', 4, 0.708, 'The crew of 4k is too small. The workshop works best with 28k.', 'L’équipe de 4k est trop petite. L’atelier travaille au mieux avec 28k.'],
+      ['large', 40, 0.541, 'The crew of 40k is too large. The workshop works best with 28k.', 'L’équipe de 40k est trop nombreuse. L’atelier travaille au mieux avec 28k.'],
+    ] as const;
+    for (const [state, crew, capacity, en, fr] of cases) {
+      const workshop = { capacity, crew: { state, crew, best: state === 'none' ? 0 : 28 } };
+      expect(desk('en', workshop)).toContain(en);
+      expect(desk('fr', workshop)).toContain(fr);
+      expect(orderKey(desk('en', workshop)).includes('disabled')).toBe(capacity === 0);
+    }
+  });
+
+  it('keeps the crew and the missing material as two sentences', () => {
+    const html = desk('en', { capacity: 0.541, order: 3, hold: 'steel_l', crew: { state: 'large', crew: 40, best: 28 } });
+    expect(html).toContain('The crew of 40k is too large.');
+    expect(html).toContain('Waiting for stock · Light steel.');
+  });
+
+  it('shows the work and the order as served, down to one inhabitant', () => {
+    expect(desk('en', { capacity: 0.541, order: 9.459 })).toMatch(/Work each day<\/dt><dd>0\.541k<.*Still to build<\/dt><dd>9\.459k</);
+    expect(desk('fr', { capacity: 0.541, order: 9.459 })).toMatch(/Travail par jour<\/dt><dd>0,541k<.*Restent à construire<\/dt><dd>9,459k</);
   });
 
   it('ranks the three uses of silicon, and hides them where only humans live', () => {
@@ -117,6 +147,13 @@ describe('the peoples in the Codex', () => {
       expect(text).toContain(plain(`${CODEX_FACTS.peoples.forgedOutput * 100}${lang === 'fr' ? ' ' : ''}%`));
     }
     expect(peoplesCopy('fr').paragraphs).toHaveLength(peoplesCopy('en').paragraphs.length);
+    for (const [lang, label] of [['en', 'by level of a workshop at its best crew, 70% of its posts'],
+      ['fr', 'selon le niveau d’un atelier à sa meilleure équipe, 70 % de ses postes']] as const) {
+      const [name, value] = peoplesCopy(lang).facts.find(([name]) => plain(name!).includes(label))!;
+      expect(name).toBeDefined();
+      expect(plain(value!)).toBe('4k / 10k / 20k');
+      expect(plain(peoplesCopy(lang).paragraphs.join(' '))).not.toContain(lang === 'en' ? 'on the day it is finished' : 'le jour où il est terminé');
+    }
     expect(peoplesCopy('fr').facts).toHaveLength(peoplesCopy('en').facts.length);
   });
 });

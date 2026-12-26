@@ -14,6 +14,11 @@ import { localizedPlate } from './handbookPlates';
 import { searchTopics } from './topics';
 
 describe('Galactic Exchange manual', () => {
+  it.each([['en', /Vess.*cultured meals.*silicon/], ['fr', /Vess.*repas de culture.*silicium/]] as const)(
+    'says what the vital reserve keeps where Vess live, in %s', (lang, reserve) => {
+      expect(bourseCopy[lang].depots).toMatch(reserve);
+    });
+
   it.each(['en','fr'] as const)('uses the live limits and only the visible station mechanics in %s', lang => {
     const node = renderToStaticMarkup(<BourseBody lang={lang} planetId={null} />);
     const format = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB');

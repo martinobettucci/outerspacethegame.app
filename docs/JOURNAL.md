@@ -10286,3 +10286,12 @@ Points tranchés :
 **Vérifications.** Sur l’état livré : 2 392 tests partagés, 3 440 du serveur et 9 780 du client, types et build. Intégration complète aux échelles 1 et 3600 : 1 257 tests réussis à chaque échelle. Épreuve jouée depuis l’accueil en trois vues et deux langues, et trois épreuves techniques du navigateur. Non prouvé : une carrière jouée et la migration sur une copie de la production.
 
 **Intégration.** @@P@@
+
+### 2026-12-26 · O2.39 · L’atelier des Forgés travaille en continu
+
+- **Constat.** La journée de l’atelier était arrondie à l’unité de population, soit un millier d’habitants. Avec tous ses postes, un atelier de niveau 1 fait 0,54 par jour : il ne faisait donc rien, et le panneau demandait d’en construire un. Un millier à moitié usé n’était jamais révisé.
+- **Décision.** La journée se compte à l’habitant près. Chaque travail est payé à proportion exacte, sans dépasser le stock ni le silicium gardé aux Vess. Ce qui reste sous un habitant est réglé par l’arrondi du recensement : rien n’attend sans fin et aucun matériau n’est nommé pour cela.
+- **Écarté.** Accumuler une avance de travail d’un jour sur l’autre : elle demandait une colonne de plus et un chantier payé avant d’être fini. Arrondir au millier supérieur : l’atelier aurait travaillé plus que sa capacité.
+- **Commande.** `bodies.chassis_order` passe à `numeric(9,3)` dans la migration 120, qui n’est pas publiée. Le joueur saisit toujours des milliers entiers.
+- **Panneau.** La raison de l’attente (monde plein, matériau) et l’état de l’équipe (aucun atelier, aucune équipe, trop petite, trop nombreuse) sont deux phrases distinctes. La meilleure équipe est 70 % des postes, l’entier voisin de part et d’autre valant autant. Avec plusieurs ateliers, la phrase parle du moins efficace. Les quantités gardent trois décimales, pour redire les chiffres servis.
+- **Équilibrage.** Aucun chiffre du tour 39 ne bouge : ses tirages n’emploient pas d’atelier.

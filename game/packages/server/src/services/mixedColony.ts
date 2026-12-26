@@ -4,8 +4,9 @@
  * belong to them: chassis to build, and who receives silicon first. The reading
  * uses the rates of the simulation, so the screen computes nothing by itself.
  */
-import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, isSiliconOrder, residentTotals, SILICON_ORDERS, siliconFloor,
-  workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane } from '@atg/shared';
+import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, culturedMeals, emptyResidents, isSiliconOrder, residentTotals, SILICON_ORDERS, siliconFloor,
+  workshopCrew, workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
+  type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
@@ -36,7 +37,7 @@ export interface ColonyPeoples {
   /** Tonnes per day. */
   needs: ResidentNeeds;
   next: { supply: ColonySupply; at: string; now: boolean } | null;
-  workshop: { capacity: number; order: number; hold: ChassisHold | null };
+  workshop: { capacity: number; order: number; hold: ChassisHold | null; crew: WorkshopCrew };
   /** Null when nobody here depends on silicon. */
   silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean; estimates: SiliconEstimate[] } | null;
 }
@@ -80,8 +81,9 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   shortages.sort((a, b) => a.atMs - b.atMs);
   const first = shortages[0];
 
-  const capacity = chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')
-    .map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })), snap.population);
+  const workshops = snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active');
+  const capacity = chassisCapacity(workshops.map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })),
+    snap.population);
   const shop = workshopDay({ worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks, capacity,
     room: popCap - snap.population, reserve: floor });
 
@@ -94,7 +96,8 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     vessEmergency: rates.vessEmergency,
     needs,
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
-    workshop: { capacity, order: snap.chassisOrder, hold: shop.hold },
+    workshop: { capacity, order: snap.chassisOrder, hold: shop.hold,
+      crew: workshopCrew(workshops, snap.population, snap.hands) },
     silicon: mixed ? {
       order: snap.siliconOrder, stockT: stock, floorT: floor,
       short: stock <= floor + 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon')),
@@ -110,9 +113,10 @@ function estimate(input: ProductionSnapshot['rateInput'], order: readonly Silico
   const dry = computeRates({ ...input, siliconOrder: order,
     stocks: { ...input.stocks, silicon: Math.min(input.stocks.silicon ?? 0, floor), food_3: 0, fuel_cells: Math.max(1, input.stocks.fuel_cells ?? 0) } });
   const share = (got: number, need: number) => (need > 1e-12 ? Math.min(1, got / need) : 1);
+  const meals = culturedMeals({ cultured: dry.popConsumption.cultured, emergency: dry.vessEmergency }, dry.popNeeds.cultured);
   return {
     order: [...order], parts: dry.maintained, emergency: dry.vessEmergency,
-    meals: share(dry.popConsumption.cultured, dry.popNeeds.cultured) - dry.vessEmergency,
+    meals: share(meals, dry.popNeeds.cultured),
     cellsPerDay: (dry.stockRates.fuel_cells ?? 0) + dry.popConsumption.cells
       + (dry.hoverConsumption.fuel_cells ?? 0),
   };

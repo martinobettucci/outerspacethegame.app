@@ -13,7 +13,7 @@ const runId = Date.now().toString(36);
 interface Detail {
   population: number;
   pyramid: Record<'children' | 'actives' | 'seniors', number>;
-  peoples: { counts: Residents; workshop: { capacity: number; order: number; hold: string | null };
+  peoples: { counts: Residents; workshop: { capacity: number; order: number; hold: string | null; crew: { state: string; crew: number; best: number } };
     silicon: { order: string[]; estimates: unknown[] } | null };
 }
 const heads = (p: { children: number; actives: number; seniors: number }) => p.children + p.actives + p.seniors;
@@ -46,7 +46,7 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
   const peoples = stats.getByTestId('colony-peoples'), desk = stats.getByTestId('forged-workshop');
   await expect(peoples.locator('[data-people]')).toHaveCount(3);
-  await expect(desk).toContainText('Build a workshop and assign a crew to it.');
+  await expect(desk).toContainText('Build a workshop.');
   await expect(desk.getByRole('button', { name: 'Order', exact: true })).toBeDisabled();
   await shot(page, 'peoples-01-no-workshop');
   await page.keyboard.press('Escape');
@@ -54,12 +54,32 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   await board.placeCard('workshop', board.tilePx(0));
   await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 60_000 }).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Planet stats' }).click();
+  // The crew placed by default is the best one: the panel has nothing to say about it.
+  expect((await read()).peoples.workshop).toMatchObject({ capacity: 4, crew: { state: 'best', crew: 28, best: 28 } });
+  await expect(desk).not.toContainText('works best');
   await desk.getByRole('spinbutton', { name: /Forged to build/ }).fill('6');
   const before = heads((await read()).peoples.counts.forged);
   await desk.getByRole('button', { name: 'Order', exact: true }).click();
   // Days pass: the Forged join the colony and the order empties itself.
   await expect.poll(async () => (await read()).peoples.workshop.order, { timeout: 90_000 }).toBe(0);
   expect(heads((await read()).peoples.counts.forged)).toBeCloseTo(before + 6, 3);
+
+  // At all its posts the workshop still works, by parts of a thousand, and says which crew is best.
+  await page.keyboard.press('Escape');
+  const panel = page.getByRole('region', { name: 'Building settings' });
+  await expect(async () => {
+    await board.activateTile(board.tilePx(0));
+    await expect(panel).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 40_000 });
+  await panel.locator('summary').filter({ hasText: /crew/ }).first().click();
+  await panel.getByRole('spinbutton', { name: /Workforce/ }).fill('40');
+  await panel.getByRole('button', { name: 'Apply shift', exact: true }).click();
+  await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 30_000 }).toBe(0.541);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Planet stats' }).click();
+  await expect(desk).toContainText('The crew of 40k is too large. The workshop works best with 28k.', { timeout: 20_000 });
+  await expect(desk).toContainText('0.541k');
+  await shot(page, 'peoples-03-crew-too-large');
 
   // The order of silicon: an estimate first, then the order.
   const silicon = stats.getByTestId('silicon-order');
