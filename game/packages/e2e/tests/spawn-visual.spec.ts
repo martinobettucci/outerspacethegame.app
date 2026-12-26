@@ -42,9 +42,10 @@ test('spawn : monde natal vivant, pyramide 350, grâce, ADN, flotte de naissance
   // The count is live: births and deaths go on while a slow machine draws the
   // world. The exact start is a server rule (spawn.test.ts). The cap
   // varies with the world and is not asserted.
-  const count = page.getByText(/^Population\s*:/).locator('strong');
+  const count = page.locator('[data-desk="population"] strong.insp-reading');
   await expect(count).toBeVisible();
-  const living = parseInt(await count.innerText(), 10);
+  const raw = (await count.innerText()).split('/')[0];
+  const living = parseInt(raw.replace(/[^0-9]/g, ''), 10);
   expect(Math.abs(living - STARTER_POP)).toBeLessThanOrEqual(STARTER_POP * 0.03);
   // Grâce de colonie affichée avec une échéance.
   await expect(page.getByText(/Colony grace until/)).toBeVisible();
