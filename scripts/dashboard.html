@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -47,7 +47,7 @@ small { display: block; color: var(--color-text-2); font-size: 13px; font-weight
 .danger { background: var(--color-danger-soft); color: var(--color-danger-on-soft); }
 h3 { font-size: 16px; line-height: 1.25; margin: 0; }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--color-border); }
-.plan { display: grid; align-content: start; gap: 12px; padding: 16px; }
+.plan { display: grid; align-content: start; gap: 12px; padding: 16px; min-width: 0; overflow-wrap: anywhere; }
 .plan + .plan { border-left: 1px solid var(--color-border); }
 .plan header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border: 0; }
 .plan p { margin: 0; font-variant-numeric: tabular-nums; }
@@ -125,14 +125,14 @@ const table = (caption, columns, rows) => el('table', [
 const title = (job) => [job.name, el('small', [job.kind === 'commande' ? null : job.kind, job.role].filter(Boolean).join(', ')), job.units ? el('small', job.units) : null];
 
 const LIVE = [['Mission', 24], ['État', 17], ['Paiement', 13], ['Modèle', 14], ['Durée', 12], ['Dernière activité', 20]];
-function showTypes(jobs, now) {
+function showTypes(jobs, codexApi, now) {
   $('types').replaceChildren(...TYPES.map(([tool, label]) => {
     const own = jobs.filter((j) => j.tool === tool), running = own.filter((j) => j.state === 'cours').length;
     const held = own.filter((j) => j.state === 'attente' || j.state === 'quota').length;
     return el('section', [
       el('div', [el('h2', label, { id: `type-${tool}` }), el('p', own.length ? `${running} en cours, ${held ? `${held} en attente, ` : ''}${plural(own.length, 'mission suivie', 'missions suivies')}` : '')], { class: 'head' }),
       own.length ? table(label, LIVE, own.map((j) => [
-        title(j), [pill(STATES[j.state]), j.cause ? el('small', j.cause) : null, ...waiting(j, now)], pill(WAYS[j.way], true), j.model,
+        title(j), [pill(STATES[j.state]), j.cause ? el('small', j.cause) : null, ...waiting(j, now)], [pill(WAYS[j.way], true), costOf(j, codexApi)], j.model,
         takesPlace(j) && j.started ? span(now - j.started) : null, j.active ? `il y a ${span(now - j.active)}` : null,
       ])) : el('p', 'Aucun agent délégué en ce moment.', { class: 'empty' }),
     ], { 'aria-labelledby': `type-${tool}` });
@@ -148,14 +148,34 @@ const measure = (label, used, value, detail) => el('div', [
 ]);
 const unread = (label) => el('p', [el('span', label), el('span', 'Relevé impossible')], { class: 'line' });
 
+const dollars = (n) => `${number(n)} $`;
+const calculated = (cost) => `${dollars(cost.usd)}, coût calculé${cost.incomplete ? ', incomplet' : ''}`;
+/** Coût d'une mission Codex payée par l'API. */
+const costOf = (job, report) => job.tool !== 'codex' || job.way !== 'api' ? null
+  : el('small', job.cost ? calculated(job.cost) : !report ? 'Coût : relevé impossible' : report.incomplete ? 'Coût : relevé incomplet' : 'Aucun coût relevé');
+/** Dépense de Codex par l'API. Sans plafond, elle n'a pas de barre. */
+const spending = (report) => {
+  const label = 'Codex par l’API';
+  if (!report) return unread(label);
+  const least = report.incomplete ? 'au moins ' : '';
+  const why = [report.damaged ? 'fichier illisible ou ligne abîmée' : null, report.unknown.length ? `modèle sans prix connu (${report.unknown.join(', ')})` : null];
+  return el('div', [
+    el('p', [el('span', label), el('span', `${least}${dollars(report.week)} sur sept jours`)], { class: 'line' }),
+    el('small', `Mois en cours : ${least}${dollars(report.month)}. Coût calculé, sans plafond.`),
+    report.incomplete ? el('small', `Relevé incomplet : ${why.filter(Boolean).join(', ')}.`) : null,
+  ], { role: 'group', 'aria-label': label });
+};
+
 /** Places : comptées sur les agents en cours, à chaque relevé. Forfaits : dernier relevé connu. */
-function showPlans(plans, jobs, now) {
+function showPlans(plans, codexApi, jobs, now) {
   $('plans-at').textContent = plans ? `Forfaits relevés à ${new Date(plans.now).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : 'Relevé des forfaits en cours…';
   if (!plans) return $('plans').replaceChildren();
-  const { claude, codex, spent, limits, freeLimitAt } = plans, running = (test) => jobs.filter((j) => takesPlace(j) && test(j)).length;
+  const { claude, codex, spent, media, limits } = plans, running = (test) => jobs.filter((j) => takesPlace(j) && test(j)).length;
   const until = (at) => at ? `Renouvelé le ${day(at)}, dans ${span(at - now)}` : null;
   const card = (tool, label, state, lines) => {
-    const busy = running((j) => j.tool === tool), most = limits.agents[tool], free = Math.max(0, most - busy);
+    const busy = running((j) => j.tool === tool), most = limits.agents[tool];
+    const delivered = jobs.filter((j) => j.tool === tool && j.state === 'livre' && j.note != null).length;
+    const free = Math.max(0, most - busy - delivered);
     return el('article', [
       el('header', [el('h3', label), state ? pill(OPEN[state] ?? OPEN.inconnu) : null]),
       el('p', state === 'ferme' ? `Aucun départ possible, ${busy} en cours sur ${most}` : `${plural(free, 'place libre', 'places libres')} sur ${most}`, { class: 'places' }), ...lines,
@@ -173,10 +193,12 @@ function showPlans(plans, jobs, now) {
     ] : [unread('Forfait')]),
     card('opencode', 'OpenCode', null, [
       el('div', [el('p', [el('span', 'DeepSeek, gratuit'), pill(OPEN[plans.ways.deepseek])], { class: 'line' }),
-        el('small', plans.ways.deepseek === 'pause' ? `Limite atteinte, à réessayer à ${new Date(freeLimitAt + limits.pauseMin * 60000).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : ofModel('deepseek'))]),
+        el('small', plans.ways.deepseek === 'pause' ? 'Limite atteinte, passer à la voie suivante' : ofModel('deepseek'))]),
       el('p', [el('span', 'Qwen, gratuit'), el('span', ofModel('qwen'))], { class: 'line' }),
-      el('p', [el('span', 'Gemini, gratuit'), el('span', ofModel('gemini'))], { class: 'line' }),
-      spent === null ? unread('Crédit API du mois') : measure('Crédit API du mois', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, 'Sonnet et Haiku, sur cette machine'),
+      el('p', [el('span', 'Gemini, gratuit'), el('span', plans.ways.gemini === 'pause' ? 'Quota du jour épuisé' : ofModel('gemini'))], { class: 'line' }),
+      spent === null ? unread('Claude par l’API') : measure('Claude par l’API', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, 'Ce mois-ci : Sonnet et Haiku, sur cette machine'),
+      media ? measure('Images et voix par l’API', 100 * media.used / media.limit, `${number(media.used)} $ sur ${media.limit}`, 'Sur sept jours') : unread('Images et voix par l’API'),
+      spending(codexApi),
     ]),
   );
 }
@@ -185,7 +207,7 @@ const PAST = [['Mission', 24], ['Type', 12], ['Paiement', 13], ['Modèle', 14], 
 function showArchives(jobs) {
   $('archives-empty').hidden = jobs.length > 0;
   $('archives').replaceChildren(...(jobs.length ? [table('Archives', PAST, jobs.sort((a, b) => b.seen - a.seen).map((j) => [
-    title(j), TYPES.find(([tool]) => tool === j.tool)?.[1] ?? 'Inconnu', pill(WAYS[j.way], true), j.model, day(j.seen),
+    title(j), TYPES.find(([tool]) => tool === j.tool)?.[1] ?? 'Inconnu', [pill(WAYS[j.way], true), j.cost ? el('small', calculated(j.cost)) : null], j.model, day(j.seen),
     j.outcome ? [j.outcome.issue, el('small', [j.outcome.duration, j.outcome.cost].filter(Boolean).join(', '))] : 'Issue non relevée',
   ]))] : []));
 }
@@ -216,8 +238,8 @@ async function refresh() {
     const reply = await fetch('api/jobs', { signal: AbortSignal.timeout(10000) });
     if (!reply.ok) throw new Error();
     const reading = await reply.json();
-    showPlans(reading.plans, reading.jobs, reading.at);
-    showTypes(reading.jobs, reading.at);
+    showPlans(reading.plans, reading.codexApi, reading.jobs, reading.at);
+    showTypes(reading.jobs, reading.codexApi, reading.at);
     const text = `${plural(reading.jobs.filter((j) => j.state === 'cours').length, 'agent en cours', 'agents en cours')}, relevé de ${new Date(reading.at).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}`;
     if ($('reading').textContent !== text) $('reading').textContent = text;
     if (!reading.complete) return warn('Le registre des missions est illisible. Les archives ne sont pas mises à jour.');

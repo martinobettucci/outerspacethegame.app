@@ -24,10 +24,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/dash-codex-credit-u/MISSION.md` | `dash-codex-credit` (O6.82 : crédit API de Codex sur le tableau de bord ; Sonnet, car DeepSeek est à sa limite) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 15 min, 1 $) |
+| `scripts/mission`, `codex exec`, Astra 6.3 moyen, API OpenAI | `.tmp/claude/codex-arbitration-u/MISSION.md` | `codex-arbitration` (O6.80, `SUITE2.md` : un essai écrit un faux retour de DeepSeek dans le vrai relevé ; Codex, car c’est un défaut de sa livraison) | reprise le 26/12 ; suivie par la session de l’outillage (charge prévue : 5 min, 1 $) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | lancée le 26/12 (charge prévue : 45 min, 4 $ environ) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-holder-u/MISSION.md` | `sn-voice-holder` (O1.79, AUDIO_PLAN §12.8 points 2 et 3 : le serveur dit qui parle ; Sonnet par l’API, places du forfait prises) | livré le 26/12 ; en essai chez le coordinateur |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-credits-u/MISSION.md` | `sn-credits` (O1.79, AUDIO_PLAN §12.8 point 9 : page de crédits et mention des voix ; même raison) | lancée le 26/12 (charge prévue : 25 min, 1,50 $ environ) |
-| `scripts/mission`, `codex exec`, Astra 6.3 moyen, API OpenAI | `.tmp/claude/codex-arbitration-u/MISSION.md` | `codex-arbitration` (O6.80 : relire et réparer l’arbitrage des modèles ; Codex sur demande du responsable) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 30 min, coût lu à la fin) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-credits-u/MISSION.md` | `sn-credits` (O1.79, AUDIO_PLAN §12.8 point 9 : page de crédits et mention des voix ; même raison) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/voice-batch.mjs make`, sans agent | `.tmp/claude/voices-series-u/MISSION.md` | `voices-series` (O1.79 : 1 958 voix restantes, plafond 6,63 $, accord du responsable). Coupée : chercher un `.part` dans `.tmp/voices/`, puis relancer la même commande, qui ne paie pas deux fois | lancée le 26/12 (charge prévue : 2 à 3 h, 6,63 $ au plus) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/forged-robot-u/MISSION.md` | `forged-robot` (O1.79 : trois effets plus robotiques pour les Forgés ; Sonnet, car les places du forfait sont prises) | livré le 26/12 ; niveau B choisi par le responsable (`effects-B-flat.json`) ; à intégrer dès que le filtre est admis (O6.81) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
@@ -159,6 +159,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-register-small` (trois petits défauts du registre) | Sonnet | API | 12 min environ, pour 25 prévues | 1,50 $ environ | acceptée ; un essai de base ajouté à l’intégration, images regardées sur trois formats |
 | 26/12 | `sn-staff-fixes` (O5.23, cinq défauts) | Sonnet | API | 10 min environ, pour 25 prévues | 1 $ environ | acceptée sans retouche ; essais de base verts au premier passage |
 | 26/12 | `voice-fft` (O6.81) | Sonnet | API | environ 10 min | coût non isolé, 0,50 $ prévu | acceptée telle quelle, une proposition reçue écartée |
+| 26/12 | `codex-arbitration` (O6.80) | Codex, Astra 6.3 moyen | API OpenAI | 8 min, puis 2 min de retouches | 6,86 $ | acceptée après cinq retouches ; un essai en échec hors de son confinement, corrigé par lui |
+| 26/12 | `dash-codex-credit` (O6.82) | Sonnet | API | moins de 15 min | coût non isolé | acceptée ; fondue avec O6.80 à l’intégration, page regardée sur ordinateur et téléphone |
 
 ## Preuves du coordinateur
 

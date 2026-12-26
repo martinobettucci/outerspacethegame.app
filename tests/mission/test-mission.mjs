@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94
-// @verifies docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94, §14.75, §14.87
+// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94
+// @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94, §14.75, §14.87
 // Lancer : node --test tests/mission/test-mission.mjs
 // Aucun appel au forfait : un faux « claude » répond aux missions et à « /usage ».
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it, test } from 'node:test';
 import { promisify } from 'node:util';
-import { blocker, drive, limitOf, ORDER, readCommand, resumedCommand } from '../../scripts/mission.mjs';
+import { blocker, drive, limitOf, ORDER, readCommand, registration, resumedCommand } from '../../scripts/mission.mjs';
 import { LIMITS } from '../../scripts/ventilation.mjs';
 
 const repo = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
@@ -59,10 +59,10 @@ test('une coupure attend le renouvellement lu, puis reprend la même commande', 
   });
   assert.deepEqual(names(world), ['coupée', 'reprise', 'terminée']);
   assert.equal(world.end.outcome, 'réussie');
-  assert.deepEqual(world.sleeps, [3 * hour], 'une minute après l’heure lue, moins la minute de travail');
+  assert.deepEqual(world.sleeps, [3 * hour - minute], 'dès l’heure lue, moins la minute de travail');
   assert.deepEqual(world.calls.map((c) => [c.argv, c.resumption]), [[command, 0], [command, 1]]);
   const waiting = world.states.find((s) => s.state === 'attente');
-  assert.equal(waiting.resumeAt, world.start + 3 * hour + minute);
+  assert.equal(waiting.resumeAt, world.start + 3 * hour);
 });
 
 test('tout autre fin est définitive', async () => {
@@ -114,12 +114,12 @@ test('la dernière ligne non vide décide, apostrophe droite ou courbe', async (
   }
 });
 
-test('une coupure à code 0 garde les plafonds : trois reprises au plus, puis la durée de travail', async () => {
-  const world = await play([cutAtZero(), cutAtZero(), cutAtZero(), cutAtZero()]);
-  assert.equal(world.calls.length, 4);
-  assert.deepEqual(names(world), ['coupée', 'reprise', 'coupée', 'reprise', 'coupée', 'reprise', 'terminée']);
-  assert.match(world.end.outcome, /après 3 reprises/);
-  assert.equal(world.states.at(-1).resumptions, 3);
+test('coupure à code 0, quatrième reprise et ancienne durée de travail', async () => {
+  const world = await play([cutAtZero(), cutAtZero(), cutAtZero(), cutAtZero(), ok()]);
+  assert.equal(world.calls.length, 5);
+  assert.deepEqual(names(world), ['coupée', 'reprise', 'coupée', 'reprise', 'coupée', 'reprise', 'coupée', 'reprise', 'terminée']);
+  assert.equal(world.end.outcome, 'réussie');
+  assert.equal(world.states.at(-1).resumptions, 4);
   const spent = await play([cutAtZero(99_500)], { command: ['timeout', '100', 'claude', '-p', 'x'] });
   assert.equal(spent.end.outcome, 'durée maximale de travail atteinte');
 });
@@ -133,12 +133,12 @@ test('un arrêt volontaire n’est jamais repris, pendant le travail comme penda
   assert.deepEqual(names(waiting), ['coupée', 'terminée']);
 });
 
-test('trois reprises au plus, puis la mission reste arrêtée et le dit', async () => {
-  const world = await play([cut(), cut(), cut(), cut()]);
-  assert.equal(world.calls.length, 4);
-  assert.deepEqual(names(world), ['coupée', 'reprise', 'coupée', 'reprise', 'coupée', 'reprise', 'terminée']);
-  assert.match(world.end.outcome, /après 3 reprises/);
-  assert.equal(world.states.at(-1).resumptions, 3);
+test('quatre coupures successives restent suivies et reprennent', async () => {
+  const world = await play([cut(), cut(), cut(), cut(), ok()]);
+  assert.equal(world.calls.length, 5);
+  assert.deepEqual(names(world), ['coupée', 'reprise', 'coupée', 'reprise', 'coupée', 'reprise', 'coupée', 'reprise', 'terminée']);
+  assert.equal(world.end.outcome, 'réussie');
+  assert.equal(world.states.at(-1).resumptions, 4);
 });
 
 test('un forfait non relevé à l’heure dite fait attendre le relevé suivant', async () => {
@@ -157,28 +157,59 @@ test('sans relevé, rien n’est deviné : un nouvel essai plus tard', async () 
   assert.ok(world.states.some((s) => s.reason === 'Relevé du forfait impossible'));
 });
 
+test('une ligne retirée termine le suivi dès la coupure ou au contrôle suivant', async () => {
+  const header = '| Run | Script | Missions | État |\n|---|---|---|---|\n';
+  const row = '| claude -p | .tmp/claude/demo-u/MISSION.md | essai | lancée |';
+  assert.equal(registration(header + row, 'demo'), true);
+  assert.equal(registration(header + row.replace('lancée', 'livré'), 'demo'), false);
+  assert.equal(registration(header, 'demo'), false);
+  assert.equal(registration('', 'demo'), null);
+  for (const first of [false, true]) {
+    let checks = 0;
+    const world = await play([cut()], { readings: () => {
+      assert.ok(++checks <= 2);
+      return reading(OPEN, { registered: first && checks === 1 });
+    } });
+    assert.equal(world.calls.length, 1);
+    assert.equal(world.sleeps.length, Number(first));
+    assert.deepEqual(names(world), ['coupée', 'terminée']);
+    assert.match(world.end.outcome, /absente du registre/);
+    assert.equal(world.states.at(-1).resumeAt, null);
+  }
+});
+
+test('un registre illisible retarde la reprise sans la perdre', async () => {
+  let checks = 0;
+  const world = await play([cut(), ok()], { readings: () => reading(OPEN, { registered: ++checks < 3 ? null : true }) });
+  assert.equal(world.calls.length, 2);
+  assert.ok(world.states.some((s) => s.reason === 'Registre illisible'));
+  assert.equal(world.end.outcome, 'réussie');
+});
+
 test('une reprise respecte le forfait, les places, la mémoire et la réserve de la semaine', () => {
   const now = 1000, check = 10, held = (more, claude) => blocker(reading(claude, more), now, check)?.reason;
   assert.equal(held(), undefined);
+  assert.equal(held({ registered: false }), 'Mission absente du registre ou déjà livrée');
+  assert.equal(held({ running: { claude: 3, delivered: { claude: 1 } } }), 'Aucune place libre');
   assert.equal(held({ running: { claude: LIMITS.agents.claude - 1 } }), undefined);
   assert.equal(held({ running: { claude: LIMITS.agents.claude } }), 'Aucune place libre');
   assert.equal(held({ running: null }), 'Agents en cours illisibles');
   assert.equal(held({ machine: { load: 99, cores: 8, freeGb: 20 } }), undefined, 'la charge n’interdit rien');
-  assert.equal(held({ machine: { load: 1, cores: 8, freeGb: 1 } }), 'Mémoire insuffisante');
+  assert.equal(held({ machine: { load: 1, cores: 8, freeGb: 1, neededGb: 2 } }), 'Mémoire insuffisante');
   assert.equal(held({ machine: null }), 'Mémoire insuffisante');
   assert.equal(held({}, { ...OPEN, used5h: 91 }), 'Fenêtre de cinq heures fermée');
   const week = blocker(reading({ ...OPEN, used5h: 100, reset5h: 5000, usedWeek: 93, resetWeek: 900_000 }), now, check);
-  assert.deepEqual(week, { reason: 'Réserve de la semaine atteinte', at: 900_000 + check });
+  assert.deepEqual(week, { reason: 'Réserve de la semaine atteinte', at: 900_000 });
   assert.deepEqual(blocker(reading({ ...OPEN, used5h: 100, reset5h: 500 }), now, check), { reason: 'Fenêtre de cinq heures fermée', at: now + check }, 'heure passée');
 });
 
 test('la durée d’une mission compte son travail, pas ses attentes', async () => {
   const command = ['timeout', '-k', '5', '100', 'claude', '-p', 'x'];
   const world = await play([cut(40_000), cut(30_000), ok(1000)], {
-    command, readings: (now, start) => reading((now - start) % (5 * hour) < hour ? { ...OPEN, used5h: 100, reset5h: now + 5 * hour } : OPEN),
+    command, readings: (now, start) => reading(now < start + 5 * hour ? { ...OPEN, used5h: 100, reset5h: start + 5 * hour } : OPEN),
   });
   assert.deepEqual(world.calls.map((c) => c.argv[3]), ['100', '60s', '30s']);
-  assert.ok(world.at() > hour, 'les attentes ont duré des heures');
+  assert.ok(world.at() > 5 * hour, 'les attentes ont duré des heures');
   assert.equal(world.end.worked, 71_000);
   const spent = await play([cut(99_500)], { command });
   assert.equal(spent.end.outcome, 'durée maximale de travail atteinte');
@@ -234,6 +265,9 @@ describe('de vrais lancements', { concurrency: false }, () => {
   const mission = (name, ...steps) => {
     const folder = join(root, '.tmp/claude', `${name}-u`);
     mkdirSync(folder, { recursive: true });
+    const jobs = readdirSync(join(root, '.tmp/claude')).filter((dir) => dir.endsWith('-u') && state(join(root, '.tmp/claude', dir))?.state !== 'terminee');
+    writeFileSync(join(root, 'docs/MISSIONS.md'), ['| Run | Script | Missions | État |', '|---|---|---|---|',
+      ...jobs.map((dir) => `| claude -p | .tmp/claude/${dir}/MISSION.md | essai | lancée |`)].join('\n'));
     writeFileSync(join(folder, 'scenario'), steps.join('\n'));
     writeFileSync(usageFile, usage(10));
     return folder;
@@ -265,13 +299,15 @@ describe('de vrais lancements', { concurrency: false }, () => {
 
   it('limite puis réussite : même commande, ordre de reprise, run.log et EVENTS.log', { timeout: 60_000 }, async () => {
     const folder = mission('reprise', 'limit', 'ok');
-    const command = ['timeout', '60', 'claude', '-p', '--model', 'claude-x', 'le texte de mission'];
+    const command = ['claude', '-p', '--model', 'claude-x', 'le texte de mission'];
+    assert.match((await launch(folder, ['timeout', '60', ...command])).stderr, /Durée maximale interdite/);
+    assert.equal(calls(folder).length, 0);
     assert.equal((await new Promise((done) => background(folder, command).on('exit', done))), 0);
     const [first, second] = calls(folder);
     assert.deepEqual(second.args, first.args);
     assert.equal(first.input, ''); assert.equal(second.input, `${ORDER}\n`);
-    assert.match(read(folder, 'run.log'), /hit your 5-hour limit[\s\S]*reprise 1 sur 3[\s\S]*RAPPORT FINAL/);
-    assert.match(read(folder, 'EVENTS.log'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d coupée : [^\n]+\n[^\n]+ reprise : 1 sur 3\n[^\n]+ terminée : réussie\n$/);
+    assert.match(read(folder, 'run.log'), /hit your 5-hour limit[\s\S]*reprise 1[\s\S]*RAPPORT FINAL/);
+    assert.match(read(folder, 'EVENTS.log'), /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d coupée : [^\n]+\n[^\n]+ reprise : 1\n[^\n]+ terminée : réussie\n$/);
     assert.ok(!read(folder, 'mission.json').includes('le texte de mission'), 'le texte de la mission reste hors de l’état');
   });
 
@@ -288,7 +324,7 @@ describe('de vrais lancements', { concurrency: false }, () => {
     const folder = mission('suivi', 'limit 300', 'ok 300');
     const child = background(folder);
     assert.match(await option('--follow', folder), /coupée/);
-    assert.match(await option('--follow', folder), /reprise : 1 sur 3/);
+    assert.match(await option('--follow', folder), /reprise : 1/);
     assert.match(await option('--follow', folder), /terminée : réussie/);
     assert.match(await option('--follow', folder), /terminée : réussie/);
     await until('la fin de l’appelant', () => child.exitCode !== null);
@@ -354,6 +390,10 @@ describe('de vrais lancements', { concurrency: false }, () => {
     assert.match(await option('--stop', folder), /arrêtée volontairement/);
     await until('la fin de l’appelant', () => child.exitCode !== null);
     assert.equal(calls(folder).length, 1);
+    assert.equal(job().state, 'arrete', 'arrêtée et encore au registre');
+    const register = join(root, 'docs/MISSIONS.md');
+    const rows = readFileSync(register, 'utf8').split('\n');
+    writeFileSync(register, rows.filter((line) => !line.includes('/attente-u/')).join('\n'));
     assert.equal(job(), undefined, 'hors registre et terminée');
   });
 

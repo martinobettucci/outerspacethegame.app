@@ -10911,3 +10911,27 @@ Points tranchés :
 - Point tranché : une livraison automatique peut dépasser la place du monde dans tous les cas, équipe complète ou non, puisque la main le permet. Écarté : ne lever le refus que pour un dépôt en sous-effectif, ce qui aurait donné deux règles.
 - La liste des marchés donne le plafond du jour qui s’applique.
 - Preuves : unités 2534, 3537 et 10152 ; 49 essais de base aux vitesses 1 et 3600. Non joué dans le navigateur : l’attente du quai sur l’écran des retraits.
+
+### 2026-12-26 · O6.80 · L'arbitrage des modèles, repris par Codex
+
+- **Problème.** Des tâches prêtes attendaient une place ou un renouvellement
+  alors qu'une autre voie était ouverte. Le responsable a confié la relecture et
+  la réparation à Codex, Astra 6.3, effort moyen, sur le crédit API d'OpenAI.
+- **Constats de Codex.** Attente de trente minutes avant un renouvellement, reprises
+  de DeepSeek toutes les onze minutes, seuil fixe de 6 Go, livraisons intégrées à
+  partir de quatre seulement : aucun n'était demandé tel quel par le responsable.
+- **Corrections.** Règles réécrites en un ordre de choix. Un refus de DeepSeek rend la place
+  tout de suite. Une livraison garde sa place jusqu'à son intégration. Une mission
+  coupée reprend sans limite de nombre, et son suivi finit si elle quitte le registre.
+- **Preuves.** Hors confinement : arbitrage 55, missions 28, relais 5, tableau de bord 20,
+  médias 32, voix 24, plus confinement, `run-claude` et hooks. Un relevé réel.
+- **Reste au responsable.** Les protections à 80 $ et 95 $ sur le crédit Claude ne viennent
+  d'aucune demande datée. Elles sont gardées en attendant sa réponse.
+
+### 2026-12-26 · O6.66 · GLM 5.3 gratuit écarté
+
+- **Observation.** Trois nouveaux appels en fin de journée, trois refus (429). Aucun
+  appel n'a abouti de la journée.
+- **Décision.** Le modèle n'est pas retenu. Une voie qui ne répond pas ferait
+  attendre des tâches prêtes, ce que la règle O6.80 interdit. À rouvrir seulement sur
+  demande du responsable.

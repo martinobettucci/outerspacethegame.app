@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94, §14.75, §14.87 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.94, §14.75, §14.87 | CLAUDE_PROJECT.md
 // Mène une mission jusqu'à sa vraie fin, limites du forfait comprises.
 // S'appelle par scripts/mission. Ne touche ni à Git ni à un fichier suivi.
 import { spawn, spawnSync } from 'node:child_process';
@@ -8,10 +8,9 @@ import { appendFileSync, closeSync, existsSync, fstatSync, openSync, readFileSyn
 import { basename, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { alive, PLAN_LIMIT, startOf, stopCause } from './dashboard.mjs';
-import { LIMITS, readClaude, readMachine, readRunning, ways } from './ventilation.mjs';
+import { alive, PLAN_LIMIT, readRegister, startOf, stopCause } from './dashboard.mjs';
+import { LIMITS, memoryFits, parseMissions, readClaude, readMachine, readRunning, ways } from './ventilation.mjs';
 
-export const RESUMPTIONS = 3;
 export const ORDER = 'Reprise : la limite du forfait a coupé cette mission. Avant toute action, lis STATUS.md et l’état du clone, puis continue sans refaire ce qui est fait.';
 const ROOT = resolve(import.meta.dirname, '..');
 const UNITS = { '': 1, s: 1, m: 60, h: 3600, d: 86_400 };
@@ -58,20 +57,31 @@ function closedPlan(claude, now, check) {
   return {
     reason: week ? 'Réserve de la semaine atteinte' : 'Fenêtre de cinq heures fermée',
     // Une heure de renouvellement illisible ou passée ne se devine pas.
-    at: reset > now ? reset + Math.min(60_000, check) : now + check,
+    at: reset > now ? reset : now + check,
   };
 }
 
+// Une erreur de lecture ne prouve jamais que la mission a été retirée.
+export function registration(text, name) {
+  if (!parseMissions(text)) return null;
+  const entry = readRegister(text).missions.get(name);
+  return entry?.tool === 'claude' && !/^livré/i.test(entry.state);
+}
+
+const missing = 'Mission absente du registre ou déjà livrée';
+
 /** Ce qui retient une reprise, et quand regarder à nouveau. `null` : partir. */
-export function blocker({ claude, machine, running }, now, check) {
+export function blocker({ claude, machine, running, registered = true }, now, check) {
   const later = (reason) => ({ reason, at: now + check });
+  if (registered === false) return { reason: missing, final: true };
+  if (registered === null) return later('Registre illisible');
   if (!claude) return later('Relevé du forfait impossible');
   const shut = closedPlan(claude, now, check);
   if (shut) return shut;
   if (!running) return later('Agents en cours illisibles');
-  if (running.claude >= LIMITS.agents.claude) return later('Aucune place libre');
+  if (running.claude + (running.delivered?.claude ?? 0) >= LIMITS.agents.claude) return later('Aucune place libre');
   // La mémoire est la seule limite de la machine : la charge n'interdit rien.
-  if (!machine || machine.freeGb < LIMITS.minFreeGb) return later('Mémoire insuffisante');
+  if (!memoryFits(machine)) return later('Mémoire insuffisante');
   return null;
 }
 
@@ -91,7 +101,6 @@ function verdict({ code, signal, tails }, { stopped, resumptions, left }) {
   if (code === 0 && !cut) return { outcome: 'réussie', code };
   if (code === 124 && left !== null) return { outcome: 'durée maximale atteinte', code };
   if (!cut) return { outcome: `échec, code ${code}`, code };
-  if (resumptions >= RESUMPTIONS) return { outcome: `laissée arrêtée après ${RESUMPTIONS} reprises : limite du forfait`, code };
   return limited ? { outcome: 'durée maximale de travail atteinte', code } : null;
 }
 
@@ -123,6 +132,10 @@ export async function drive(command, { attempt, read, now, sleep, stopped, lock,
     const final = verdict(result, { stopped: stopped(), resumptions, left });
     if (final) return end(final);
     const first = await read(), seen = now();
+    if (first.registered === false) {
+      record('coupée', 'limite du forfait');
+      return end({ outcome: missing, code: 1 });
+    }
     let wait = (first.claude && closedPlan(first.claude, seen, check))
       ?? { at: seen + check, reason: first.claude ? null : 'Relevé du forfait impossible' };
     record('coupée', `limite du forfait, ${wait.reason ? `${wait.reason.toLowerCase()}, nouvel essai` : 'reprise prévue'} à ${hour(wait.at, seen)}`);
@@ -135,11 +148,12 @@ export async function drive(command, { attempt, read, now, sleep, stopped, lock,
       const held = blocker(await read(), now(), check);
       if (stopped()) return halted();
       if (!held) break;
+      if (held.final) return end({ outcome: held.reason, code: 1 });
       release(); release = null;
       wait = held;
     }
     resumptions++;
-    record('reprise', `${resumptions} sur ${RESUMPTIONS}`);
+    record('reprise', `${resumptions}`);
     argv = resumedCommand(command, limit - worked / 1000);
   }
 }
@@ -220,7 +234,7 @@ async function runner(folder, id, command) {
   try {
     const attempt = (argv, resumption) => new Promise((done) => {
       if (stopped()) return done({ code: null, signal: 'SIGTERM', tails: [] });
-      if (resumption) writeSync(2, `[mission] reprise ${resumption} sur ${RESUMPTIONS}\n`);
+      if (resumption) writeSync(2, `[mission] reprise ${resumption}\n`);
       const before = [fstatSync(1).size, fstatSync(2).size];
       // À une reprise, l'ordre passe par l'entrée standard : claude l'ajoute à la mission.
       const child = spawn(argv[0], argv.slice(1), { cwd: folder, stdio: [resumption ? 'pipe' : 'ignore', 1, 2], detached: true });
@@ -230,15 +244,23 @@ async function runner(folder, id, command) {
       if (child.pid) { agent = { pid: child.pid, start: startOf(child.pid) }; save({ agent }); }
     });
 
+    const registeredNow = () => attempted(() => registration(
+      readFileSync(join(ROOT, 'docs/MISSIONS.md'), 'utf8'), basename(folder).replace(/-u$/, '')
+    ));
     await drive(command, {
       attempt, save, check, spacing: Math.min(60_000, check),
       now: Date.now, stopped,
       record: (event, detail) => note(folder, event, detail),
       lock: () => acquire(join(ROOT, '.tmp/claude/.reprise.lock'), stopped).then((free) => free ?? (() => {})),
-      read: async () => ({ claude: await readClaude(), machine: attempted(readMachine), running: attempted(readRunning) }),
+      read: async () => {
+        const claude = await readClaude();
+        const registered = registeredNow();
+        return { claude, registered, machine: attempted(readMachine), running: attempted(readRunning) };
+      },
       // Par tranches : une machine mise en veille ne retarde pas la reprise.
       sleep: async (ms) => {
         for (const until = Date.now() + ms; !stopped() && Date.now() < until;) {
+          if (registeredNow() === false) return;
           await delay(Math.min(30_000, until - Date.now()), null, { signal: stopping.signal }).catch(() => {});
         }
       },
@@ -257,8 +279,9 @@ async function runner(folder, id, command) {
 async function start(folder, command) {
   setting();
   const paths = files(folder), previous = stateOf(folder);
+  if (limitOf(command)) throw new Error('Durée maximale interdite pour une mission');
   if (previous && previous.state !== 'terminee' && (alive(previous.runner) || alive(previous.agent))) {
-    throw new Error(`une mission est déjà suivie ici : scripts/mission --follow ou --stop ${folder}`);
+    throw new Error(`une mission est déjà suivie ici : scripts/mission --follow ${folder}`);
   }
   // Le runner doit survivre à l'appelant : ses sorties vont dans des fichiers.
   const isFile = (fd) => attempted(() => fstatSync(fd).isFile(), false);
