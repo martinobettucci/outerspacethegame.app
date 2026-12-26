@@ -2511,6 +2511,8 @@ project. No new dependency. Local development databases only.
   views to play, and whether the database can be shared. The values come from the README, from the head of the
   file and from the script of the careers, with the source named on each line. A file whose preparation cannot be established is
   listed as `unknown`, never guessed.
+  A missing clock may be chosen from what the journey waits for. Its `source` then begins with « horloge choisie » and gives the
+  reason. Only a passed run proves such a line: if it fails, check the clock before the game.
 - **Databases.** The server is given by `ATG_CAMPAIGN_PG`, a local address only. Each career is prepared once, then
   copied for each file. The command creates and drops only the databases that carry its own
   prefix and its own run identifier. It refuses `atg_dev` and any name it did not create.

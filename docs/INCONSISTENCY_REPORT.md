@@ -80,3 +80,24 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la carte de secours prend bien le relais, mais une erreur non retenue reste dans la page : « Cannot read properties of null (reading 'trim') ». Three.js lit le compte rendu d’un programme que le navigateur a déjà jeté.
 - Mesure : `trip-sight.spec.ts`, « a lost display », un passage sur deux, machine chargée, 26 décembre.
 - Issue retenue : ne lire ces comptes rendus qu’en développement et jamais après la perte, comme les pièces (`sideview/stage.ts`), pour toutes les scènes, en un seul endroit.
+
+### Le parcours de l’équipage attend un verrou que sa carrière n’a plus
+
+- Status: open
+- Constat : `crew.play.ts` attend le verrou d’âge du recrutement, alors que le compte de la carrière `flight` a 345 jours de jeu. La campagne prépare la base à ×3600 et joue à ×1 pour que le compte paraisse jeune.
+- Mesure : `game/packages/e2e/proof/crew.play.ts:62`, 26 décembre, lu dans le code.
+- Issue retenue : jouer le verrou d’âge avec un compte neuf, à part, et rendre à ce parcours une seule horloge.
+
+### Quatre petits écarts relevés à l’intégration du 26 décembre
+
+- Status: open
+- Constat : `CarrierOperations.tsx` écrit « seniors » en dur, sans traduction ; GEAR_CATALOG §4.2 ne cite pas la cassette de réparation (`repair_cassette`) ; `e2e/proof/carrier.play.ts` cherche `.carrier-ledger`, une classe qui ne prouve plus rien depuis le nouveau registre du Crusader ; `game/scripts/checkAudio.mjs` décode les fichiers un par un et prend 13 minutes pour 3 972 voix.
+- Mesure : lecture du code et durée relevée le 26 décembre.
+- Issue retenue : corriger les quatre dans un même lot, le contrôle audio en parallèle.
+
+### L’alarme d’eau d’un monde sans habitant qui boit date encore une perte
+
+- Status: open
+- Constat : sur un monde mixte dont seuls l’industrie ou le refroidissement prennent l’eau, l’alarme date encore une perte de population.
+- Mesure : signalé par la mission `sn-register-5`, lu dans le code, sans essai.
+- Issue retenue : la règle du 26 décembre, une date de perte demande quelqu’un qui vit de la réserve.

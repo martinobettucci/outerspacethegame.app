@@ -24,11 +24,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | livré le 26/12 ; en essai chez le coordinateur |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/campaign-recipes-u/MISSION.md` | `campaign-recipes` (O6.83 : préparation des 88 parcours sans recette, d’après les fichiers et les commandes déjà jouées ; Sonnet, car 88 fichiers sont à croiser avec les carrières) | lancée le 26/12 (charge prévue : 40 min, 4 $ environ) ; intégrée par la session de l’outillage |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-level-cap-u/MISSION.md` | `sn-level-cap` (registre : un monde dont l’atelier plafonne au niveau 1 ne vend plus l’accès à un accessoire qu’il ne peut pas fabriquer ; Sonnet par l’API, car DeepSeek est à sa limite et le quota du jour de Gemini est atteint, règle partagée avec le serveur) | lancée le 26/12 (charge prévue : 25 min, 2 $) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/careers-u/MISSION.md` | `careers` (registre : cinq carrières de démonstration à réparer, dont la campagne O6.83 a besoin ; Sonnet sur forfait, car il faut une base et un navigateur) | départ prévu le 26/12 à 20 h 01, au renouvellement de la fenêtre (charge prévue : 2 h 30, 10 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -163,6 +161,14 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `voices-series` (O1.79) | script, sans agent | API OpenAI | environ 45 min | 6,63 $ | 1 958 voix sur 1 958, aucun refus ; effets posés ensuite sans frais |
 | 26/12 | `browser-campaign` (O6.83) | Sonnet | API | moins de 45 min | coût non isolé, 4 $ prévus | acceptée ; 88 parcours sur 163 sans préparation écrite, signalés et non devinés |
 | 26/12 | `gm-unit-journeys` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | moins de 4 min | gratuit | retouchée : parcours justes, « seulement la campagne » trop souvent dit oui, à relire avant de clore |
+| 26/12 | `campaign-recipes` (O6.83) | Sonnet | API | environ 20 min pour 40 prévues | coût non isolé, 4 $ prévus | acceptée : 52 lignes sur 88, preuve et certitude dites ; pour presque toutes les autres, seule l’horloge manque |
+| 26/12 | `campaign-clocks` (O6.83) | Sonnet | API | moins de 15 min pour 20 prévues | coût non isolé, 3 $ prévus | acceptée telle quelle ; les 36 horloges choisies restent à prouver par la campagne |
+| 26/12 | `register-fixes-4` (registre) | Sonnet | forfait | non relevée | forfait | acceptée : sept défauts, dont le seed refusé en production |
+| 26/12 | `sn-voice-play` (O1.79) | Sonnet | API | environ 30 min pour 45 prévues | coût non isolé, 4 $ prévus | acceptée |
+| 26/12 | `sn-register-5` (registre) | Sonnet | API | environ 20 min pour 40 prévues | coût non isolé, 3 $ prévus | acceptée |
+| 26/12 | `sn-carrier-ledger` (O1.77) | Sonnet | API | environ 35 min pour 40 prévues | coût non isolé, 3 $ prévus | acceptée |
+| 26/12 | `gm-workshop-level` (registre) | Gemini, puis Haiku | OpenCode puis API | environ 25 min pour 20 prévues | coût non isolé, 0,50 $ prévu | retouchée : un texte d’essai oublié ; les mondes plafonnés au niveau 1, hors de sa demande, confiés à `sn-level-cap` |
+| 26/12 | `interior-entry` (O1.76) | Opus | forfait | plusieurs heures pour 90 min prévues | forfait | acceptée : première image d’une pièce en moins d’une seconde |
 
 ## Preuves du coordinateur
 

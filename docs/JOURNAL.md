@@ -11071,3 +11071,9 @@ Points tranchés :
 - Constat : un Crusader montrait ses quantités, sans dire qui les prend.
 - Point tranché : la colonie volante n’a pas de débit. Son registre dit ce qui quittera les stocks pendant le jour de jeu qui vient, calculé par les fonctions qui le prélèvent (DAT §14.132). Une commande à bord est une ligne de consommation. Un geste unique n’en est pas une. La vue propre du Crusader reste O1.70.
 - Preuves : `crusaderLedger.test.ts` joue le règlement du jour et les échéances sur les mêmes stocks et compare ; `CarrierOperations.test.tsx` dans les deux langues. L’essai d’intégration passe aux deux horloges, l’essai navigateur aux quatre tailles, images vues.
+
+## 2026-12-26 · Point tranché : un accessoire hors de portée du bâtiment n’est pas vendu
+
+- Constat : l’ADN d’un monde plafonne chaque bâtiment. Sur 4 000 mondes de départ tirés, 755 (19 %) ont un atelier plafonné au niveau 1. Les accessoires demandent le niveau 2 : ces mondes proposaient encore de payer leur déblocage, sans jamais pouvoir les fabriquer.
+- Décision : un accessoire que son bâtiment ne peut pas atteindre est absent de l’ADN du monde. L’écran et le refus du serveur sont ceux qui existent déjà.
+- Écarté : garantir le niveau 2 à tous les ateliers. Le plafond par monde est voulu par DESIGN_GUIDE §5.1 et fait vivre le commerce. Écarté aussi : un simple avertissement, qui laisserait payer pour rien.
