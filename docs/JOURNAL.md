@@ -11144,3 +11144,9 @@ Points tranchés :
 - Constat : sur un monde à l’atelier limité au niveau 1, « Exige atelier N2 » se lisait comme une montée possible. Le cas reste visible pour un accessoire débloqué avant la règle, et dans la fiche de l’arbre.
 - Décision : « Ce monde ne permet pas d’atteindre ce niveau. » suit l’exigence sur la fiche du bâtiment, dans l’arbre, sur la taille de coque verrouillée et dans les refus du serveur (atelier, chantier, quai, marché, rampe, quartier militaire). Aucun fait nouveau : le plafond est la profondeur que l’arbre montre déjà.
 - Preuve : `worldCap.test.tsx`, `worldLevelCap.test.ts`. Les refus ne sont pas joués contre une base.
+
+## 2026-12-26 · Une version à jouer sur le réseau local (O6.87)
+
+- Point tranché : horloge ×60. À ×3600, une nuit d’absence dure des années de jeu ; à ×4, le rythme de production, un essai prend des jours. `ATG_LIVE_SPEED` change ce choix.
+- Point tranché : pas de rechargement automatique des fichiers. Une mise à jour change le code, puis la base ; un service relancé entre les deux écrirait avec le mauvais schéma.
+- Observé sur une copie jetable : la première panne d’essai ne se déclenchait pas, l’erreur étant placée après l’attente de l’API. Placée en tête, la version est refusée, la table qu’elle avait créée disparaît et les comptes qu’elle avait modifiés reviennent.

@@ -2561,3 +2561,14 @@ A Crusader has no rate: `crusader_daily` takes from the stores once a day and ea
 ## 14.114 — Shader reports
 
 Every renderer of the client is made by `createRenderer` (`scenes/three/renderer.ts`); a test refuses any other `new WebGLRenderer`. It gives `renderer.debug.checkShaderErrors` as a reading, not a stored value: true in development while the context is alive. A built game never reads a compile report, since each read makes the page wait for the card; a shader that does not compile is reported in development. A lost context answers `null` to every read, and three.js throws on it (`trim` of `null`); the context is asked at each read, because the loss can reach a program before the `webglcontextlost` event does. Each scene keeps its own fallback on that event.
+
+## 14.137 — The version played on the local network (O6.87)
+
+`game/scripts/live.sh` keeps one development stack open to the local network and up to date. It is separate from `runDev`, from the tests and from the clones of the missions.
+
+- **Copy.** A clone in `.tmp/live/repo`, checked out on the published commit without a branch. The follower reads the remote-tracking reference of the shared repository, never its working tree, so unpublished work is never played.
+- **Database.** Container `atg-live-db`, a named volume, bound to 127.0.0.1. Docker starts it again with the machine.
+- **Processes.** API, worker and Vite client, without a watcher: a file that changes during an update must not start new code on the old schema. The API starts with `ATG_PROOF=1`, which binds it to this machine only. Vite listens on the network (`ATG_LAN=1`, §14.69) and forwards `/api`. The key that signs the sessions is drawn at the first start and kept outside the repository, readable by its owner only.
+- **Update.** A publication that changes nothing under `game/` moves the copy without a stop. Otherwise the three processes stop, the database is dumped when the list of migrations changes, dependencies follow the lock file, `shared` is built, migrations run, and the game must answer through its network port before the version is said playable. The last ten dumps are kept in `.tmp/live/saves`.
+- **Failure.** The previous commit is checked out again and the dump restored. What was played after the start of the failed version is lost with it, a few seconds at most, since that version never answered. The refused commit is not tried again. If the dump itself cannot be restored, the follower stops and keeps it.
+- **Life.** A transient `systemd --user` service. A process that stops is started again. The service ends with the session of the user, and `start` opens it again.
