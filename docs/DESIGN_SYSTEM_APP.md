@@ -2298,3 +2298,17 @@ Scenes and style sheets read the same result. A style sheet does not decide alon
 | Finished | Works done | The full model, unchanged. |
 
 The shares are `[TUNE]`. The colony and the inspection show the same stage at the same time. A change of level starts from the building that stands, and its stages show only the new parts. A demolition reads the table from the bottom to the top. A retooling keeps the full model, because nothing is built. The stage is also said in words, with the time left. With reduced motion the stages change without a transition.
+
+### 14.139 · The purpose before the price (O1.85)
+
+Wherever the player chooses, unlocks, places, makes, installs or buys something, its purpose is readable on the screen before any payment. It is never only in a mouse tooltip.
+
+The text has two parts, in this order. **What it is for**: one plain sentence that says what the player gains, for example « The crew uses fewer provisions, so the ship stays out longer. ». **What it changes**: the figures of that grade or level, taken from the rules of the game, for example « Provisions used by the crew −25 % ». For a level or an enhanced grade, the present value stands beside the new one. For an accessory, the screen also says on which hulls it fits and where it is installed.
+
+One source per thing, shared by every screen. A list shows the short sentence under the name; the full text opens with the selection, by click, finger or keyboard. A thing the player has not discovered yet stays unknown: no text reveals it.
+
+### 14.140 · The forecast of a production setting (O1.86)
+
+As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.
+
+The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
