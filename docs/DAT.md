@@ -2231,3 +2231,23 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 - **Stop in flight.** `advanceHabitat` keeps its rule and its refund. When an obstacle stops the course it writes `bodies.config.orbital_stop` (SCHEMA §077). `orbitalDesk` returns `stoppedAt` to the owner of that course only.
 - **`GET /galaxy/sight`** returns `{ circles }` to the signed-in captain, uncached. Only the navigator of a yard reads it, every eight seconds. It draws the lit areas and warns before the order; the command decides.
 - **Known limit.** A captain who sees the whole disc and still reads the neutral refusal can infer the course of another habitat. A body cannot be found this way: a seen body is on the chart.
+
+## 14.105 — Images and voices on the OpenAI API credit (O6.71)
+
+`scripts/media-gen.mjs` is the only way to spend this credit. It uses Node and nothing else.
+
+| Command | Effect |
+|---|---|
+| `node scripts/media-gen.mjs status` | Spent, reserved and left, then the last ten calls. No request. |
+| `… image --prompt-file F --out O --mission M` | One image. Options: `--size` 1024x1024 (default), 1536x1024 or 1024x1536; `--quality` low, medium (default), high, xhigh or max; `--transparent`; `--ref image`, up to four times, which sends the request to the edit service. |
+| `… voice --text-file F --out O --mission M` | One voice. Options: `--voice` (default cedar), `--instructions-file F`. |
+
+- **Files outside the repository.** `~/.config/atg-media/openai.key` and `ledger.jsonl`, both readable by the user alone. The script refuses a key file that others can read. It never prints the key and erases anything that looks like one from an error.
+- **Limit.** 20 $ in all, never renewed, written as a constant in the script. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when spent plus reserved plus this cost passes the limit. After the answer, the real cost replaces the reservation.
+- **Cost of an image.** Prices per million tokens: text in 5 $, image in 8 $, image out 30 $. The reservation takes the published output tokens of the size and quality, one token per byte of prompt, and 0.10 $ per reference. The real cost comes from `usage` in the answer. Without `usage`, the reservation stays.
+- **Cost of a voice.** The service returns no consumption. The reservation is the cost: 0.0001 $ per character, about twice the real price of slow speech, and 4,096 characters at most.
+- **Failures.** A refusal (4xx) frees the reservation. A server error, a cut or a delay of five minutes keeps it, because the call may have been billed. The script never tries again by itself.
+- **Output.** PNG for an image, MP3 for a voice. It refuses to replace a file, and to write outside `.tmp/`. Every output is looked at or listened to before it enters the game.
+- **Who runs it.** Main sessions, and Claude missions that name it in their order. OpenCode missions cannot: their sandbox does not hold the key.
+- **Not offered.** Sound effects and music. The voice model used, `gpt-4o-mini-tts`, closes on 6 January 2027; after that date voices wait for the plan of Codex.
+- **Tests.** `tests/media-gen/` uses a local stand-in. `ATG_MEDIA_HOME` moves the two files, `ATG_MEDIA_BASE` accepts only an address on 127.0.0.1, so the key cannot be sent elsewhere.

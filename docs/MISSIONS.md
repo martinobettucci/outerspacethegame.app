@@ -13,8 +13,8 @@ reprise repart des fichiers de son dossier (`STATUS.md`, `PATCH.diff`).
 Scripts : `~/.claude/projects/<projet>/<session>/workflows/scripts/<nom>-<run>.js`,
 session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
-Sessions principales : `dev-frolicking-meerkat` mène le jeu, `dev-abstract-moth`
-(session `d6a714f1`) l'outillage. Les missions du jeu ci-dessous sont suivies et
+Sessions principales : `atg coordinateur` (session `e55f4bc6`) mène le jeu,
+`atg tooling` (session `d6a714f1`) l'outillage. Les missions du jeu ci-dessous sont suivies et
 intégrées par la session du jeu. Travail inachevé remis avec elles :
 `.tmp/claude/relais-jeu/RELAIS.md`.
 
@@ -28,6 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | en cours, lancée 26/12 10:15 |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/media-gen-u/MISSION.md` | `media-gen` (O6.71 : images et voix par l’API ; Sonnet, car l’outil tient une clé et une dépense, usage fermé à Gemini, et DeepSeek refusait ce matin) | en cours, lancée le 26/12 par la session de l’outillage |
 | OpenCode, Qwen 3.8 | banc de O6.53 | `bench-q38low` (O6.68, réflexion réduite) | en cours, lancée 26/12 10:55 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
