@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
@@ -8,7 +9,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { MIN_CREW, starterStores, watchOf, type HullSize } from '@atg/shared';
+import { accessoryNode, MIN_CREW, starterStores, watchOf, type HullSize } from '@atg/shared';
 /** @verifies This test file verifies: CLAUDE.md §15; docs/DAT.md §6. */
 /**
  * Base de test dédiée (atg_test) sur la MÊME instance Postgres locale que
@@ -105,4 +106,14 @@ export function carriedTo(before: LazyQuantity, after: LazyQuantity): number {
 export async function humanPilot(pool: pg.Pool, shipId: string) {
   await pool.query("UPDATE npcs SET people='human' WHERE bound_host_type='ship' AND bound_host_id=$1", [shipId]);
   await pool.query('UPDATE ships SET survival=$2 WHERE id=$1', [shipId, starterStores(watchOf(['human']))]);
+}
+
+/** The world has already studied these accessories. For a test of the
+ * manufacture itself: the study has its own, in accessoryDiscovery.test.ts. */
+export async function studied(pool: pg.Pool, bodyId: string, ...items: string[]) {
+  const nodes = items.map((item) => accessoryNode(item));
+  if (nodes.includes(null)) throw new Error('One of these items needs no study.');
+  await pool.query(
+    'INSERT INTO tech_unlocks(body_id,node_key) SELECT $1,unnest($2::text[]) ON CONFLICT DO NOTHING', [bodyId, nodes],
+  );
 }

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110–14.114 */
 /** @verifies docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110–14.114 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
@@ -26,9 +27,12 @@ describe('technology chart', () => {
     }
   });
 
-  it('places every technology once and never one over another', () => {
+  // Accessories stay in the dossier of the site that makes them (O2.41).
+  const charted = Object.entries(TECH_NODES).filter(([, node]) => node.kind !== 'accessory');
+
+  it('places every technology but the accessories once, and never one over another', () => {
     const { nodes, nodeWidth } = layoutChart(780);
-    expect(nodes.map((n) => n.key).sort()).toEqual(Object.keys(TECH_NODES).sort());
+    expect(nodes.map((n) => n.key).sort()).toEqual(charted.map(([key]) => key).sort());
     const over = nodes.filter((a, i) =>
       nodes.some((b, j) => i < j && Math.abs(a.x - b.x) < nodeWidth && Math.abs(a.y - b.y) < NODE_HEIGHT),
     );
@@ -37,7 +41,7 @@ describe('technology chart', () => {
 
   it('puts a requirement to the left of what it opens, or in the same column', () => {
     const { at } = layoutChart(1010);
-    for (const [key, node] of Object.entries(TECH_NODES))
+    for (const [key, node] of charted)
       for (const need of node.prerequisites)
         expect(at.get(need)!.x, `${need} → ${key}`).toBeLessThanOrEqual(at.get(key as TechNodeKey)!.x);
   });

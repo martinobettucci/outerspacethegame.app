@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -56,11 +57,15 @@ import {
   Orbit,
   ChevronsUp,
   Gauge,
+  LockOpen,
   Store,
   Trash2,
   X,
 } from 'lucide-react';
 import {
+  accessoryNode,
+  technologySubject,
+  type TechNodeKey,
   UPGRADE_EFFECTS,
   ALL_RESOURCE_IDS,STARGATE_COST,STARGATE_SPLIT_COST,resolveCost,
   type ItemTicket,type HullTicket,type MachiningOrder,
@@ -151,6 +156,7 @@ export function BuildingPanel({
   onBuildShip,
   onRetoolRecipe,
   onFabricate,
+  onStudy,
   onDisassemble,
   gearInventory,
   shipBuilds,
@@ -251,6 +257,8 @@ export function BuildingPanel({
   onRetoolRecipe?: (recipe: string) => void;
   /** Order at this exact host, including on worlds with several of its kind. */
   onFabricate?: (itemKey: string) => void;
+  /** Opens the unlock review of an accessory this world has not studied yet. */
+  onStudy?: (node: TechNodeKey) => void;
   /** W9a : désassemblage depuis le command deck du warehouse. */
   onDisassemble?: (itemKey: string) => Promise<void> | void;
   gearInventory?: {
@@ -343,7 +351,18 @@ export function BuildingPanel({
   const gateTargets=stargateContext?.myPlanets.filter(p=>p.id!==stargateContext.bodyId&&!links.has(p.id))??[];
   const guestTargets=stargateContext?.foreignPlanets.filter(p=>!links.has(p.id))??[];
   const def = BUILDINGS[building.key];
-  const recipes = Object.values(GEAR).filter((d) => d.fabricator === building.key && !d.design);
+  /** The study this world still owes for an item, or its absence from the DNA.
+   * An item without a study, or a panel without a world, is ready to order. */
+  const studyOf = (itemKey: string): { node: TechNodeKey; learnable: boolean } | null => {
+    const node = accessoryNode(itemKey);
+    if (!node || !world || world.tech.unlocked.includes(node)) return null;
+    return { node, learnable: world.tech.available.includes(node) };
+  };
+  const recipes = Object.values(GEAR)
+    .filter((d) => d.fabricator === building.key && !d.design)
+    .map((d) => ({ d, study: studyOf(d.key) }))
+    // What this world will never learn closes the catalogue.
+    .sort((a, b) => Number(a.study?.learnable === false) - Number(b.study?.learnable === false));
   const localOrders = gearInventory?.fabricating.filter((item) => item.hostId === building.id) ?? [];
   const isIndustry = !!def.batchesPerDayByLevel;
   const {limit:crewLimit}=shiftBudget(building.workforce,workforceAssigned,workforceAssignable);
@@ -985,10 +1004,13 @@ export function BuildingPanel({
             )}
             {printDesk&&<div data-room-desk="press">{printDesk}</div>}
             <div className="cmd-fabrication-catalog">
-              {recipes.map((d) => {
+              {recipes.map(({ d, study }) => {
                 const colonizer = d.key === 'colonizer';
                 const required = d.fabricatorMinLevel ?? 1;
-                const reason = building.level < required
+                const reason = study && !study.learnable
+                  ? t.planet.gearNoDna
+                  : study ? null
+                  : building.level < required
                   ? t.planet.gearRequired(term(lang, building.key), required)
                   : colonizer && !colony?.researched ? legends.colonyProgramRequired : null;
                 const label = term(lang, d.key);
@@ -1008,11 +1030,25 @@ export function BuildingPanel({
                       <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)} · {d.fabricationHours} {legends.baseHours}{d.dormant ? ` ${legends.dormant}` : ''}</small>
                       {d.slot === 'cargo' && d.kind === 'upgrade' && <span>{legends.holdExtension(UPGRADE_EFFECTS.cargo.containersMult[d.level! - 1]!)}</span>}
                       <ResourceCost cost={colonizer && colony ? colony.cost : d.fabricationCost} size={22} />
+                      {study?.learnable && <span className="cmd-gear-study" id={d.key + '-study'}>{t.planet.gearStudy}</span>}
                       {reason
                         ? <span className="cmd-gear-unavailable" id={d.key + '-limit'}>{reason}</span>
+                        : study ? null
                         : <FirstMineNotice id={d.key + '-first-mine'} world={world} instalments={partial}
                             oreT={(colonizer && colony ? colony.cost : d.fabricationCost).ore ?? 0} />}
                     </div>
+                    {study?.learnable ? (
+                      <button
+                        type="button"
+                        className="ls-button"
+                        data-study
+                        aria-describedby={d.key + '-study'}
+                        aria-label={t.planet.unlockFirst + ' ' + term(lang, technologySubject(study.node))}
+                        onClick={() => onStudy?.(study.node)}
+                      >
+                        <LockOpen size={15} aria-hidden /> {t.planet.unlockFirst}
+                      </button>
+                    ) : (
                     <button
                       type="button"
                       className="ls-button"
@@ -1023,6 +1059,7 @@ export function BuildingPanel({
                     >
                       {t.planet.gearFabricate}
                     </button>
+                    )}
                   </article>
                 );
               })}

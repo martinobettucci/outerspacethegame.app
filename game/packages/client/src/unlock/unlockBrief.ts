@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 /**
  * What one unlock pays, what it allows and what it leaves to pay. Read again
@@ -8,8 +9,10 @@ import {
   BUILDINGS,
   CLIMATE_CRYSTAL,
   discountedUnlockCost,
+  GEAR,
   resolveCost,
   TECH_NODES,
+  technologySubject,
   unitBuildCost,
   type BuildingKey,
   type CostBundle,
@@ -39,23 +42,25 @@ export type Site =
   | { kind: 'plot'; free: number; total: number }
   | { kind: 'none' }
   | { kind: 'district'; open: boolean; free: number }
-  | { kind: 'port'; open: boolean };
+  | { kind: 'port'; open: boolean }
+  /** The building that makes an accessory, at the level the recipe asks for. */
+  | { kind: 'host'; key: BuildingKey; level: number; open: boolean };
 
 /** Reasons why building must wait. None of them forbids the unlock. */
-export type Wait = 'materials' | 'plot' | 'district' | 'port' | 'deposit' | 'surface' | 'max';
+export type Wait = 'materials' | 'copy' | 'host' | 'plot' | 'district' | 'port' | 'deposit' | 'surface' | 'max';
 
 /** What forbids the unlock itself, whatever is paid. */
 export type Bar = { why: 'dna' | 'governance' } | { why: 'prerequisite'; needs: TechNodeKey[] };
 
 export interface UnlockBrief {
-  kind: 'building' | 'unit' | 'programme';
+  kind: 'building' | 'unit' | 'programme' | 'accessory';
   known: boolean;
   bar: Bar | null;
   /** Printed plans here, when a plan pays for this unlock. */
   plans: number | null;
   price: MaterialLine[];
   payable: boolean;
-  /** Paid later, for one building, one unit or one further colonizer. */
+  /** Paid later, for one building, one unit, one further colonizer or one copy. */
   build: MaterialLine[];
   /** The construction is paid step by step by the machining line. */
   instalments: boolean;
@@ -85,6 +90,10 @@ export function unlockBar({ tech }: Pick<BriefWorld, 'tech'>, node: TechNodeKey)
   return needs.length ? { why: 'prerequisite', needs } : null;
 }
 
+const KINDS = {
+  building: 'building', unit_card: 'unit', program: 'programme', accessory: 'accessory',
+} as const satisfies Record<(typeof TECH_NODES)[TechNodeKey]['kind'], UnlockBrief['kind']>;
+
 /** 'instalments' is a programme: its deliveries are reviewed on their own bill. */
 export type Payment = 'materials' | 'plan' | 'instalments';
 
@@ -95,8 +104,9 @@ export function unlockBrief(
   payment: Payment = 'materials',
   delivery: ResourceBundle = {},
 ): UnlockBrief {
-  const kind =
-    TECH_NODES[node].kind === 'building' ? 'building' : TECH_NODES[node].kind === 'unit_card' ? 'unit' : 'programme';
+  const kind = KINDS[TECH_NODES[node].kind];
+  const subject = technologySubject(node);
+  const recipe = kind === 'accessory' ? GEAR[subject]! : null;
   const plans = payment === 'plan' ? (world.tech.plans?.[node as BuildingKey] ?? 0) : null;
   const price = payment !== 'materials' ? [] : lines(unlockPrice(node, world.tech.researchCostFactor), world, new Map());
   const spent = new Map<string, number>(Object.entries(delivery));
@@ -106,29 +116,36 @@ export function unlockBrief(
     kind === 'building'
       ? BUILDINGS[node as BuildingKey].placementCost
       : kind === 'unit'
-        ? unitBuildCost(node.replace(/^unit_/, '') as UnitKey, 1)
-        : (world.colony?.cost ?? {});
+        ? unitBuildCost(subject as UnitKey, 1)
+        : recipe
+          ? recipe.fabricationCost
+          : (world.colony?.cost ?? {});
   const build = lines(cost, world, spent);
 
   const taken = new Set(world.buildings.flatMap((b) => (b.tileIndex === null ? [] : [b.tileIndex]))).size;
   const free = Math.max(0, world.tiles - taken);
-  const open = (key: BuildingKey) => world.buildings.some((b) => b.key === key && b.status === 'active');
+  const open = (key: BuildingKey, level = 1) =>
+    world.buildings.some((b) => b.key === key && b.status === 'active' && b.level >= level);
+  const hostLevel = recipe?.fabricatorMinLevel ?? 1;
   const site: Site =
     kind === 'unit'
       ? { kind: 'district', open: open('military_district'), free }
       : kind === 'programme'
         ? { kind: 'port', open: open('spaceport') }
-        : BUILDINGS[node as BuildingKey].usesTile
-          ? { kind: 'plot', free, total: world.tiles }
-          : { kind: 'none' };
+        : recipe
+          ? { kind: 'host', key: recipe.fabricator, level: hostLevel, open: open(recipe.fabricator, hostLevel) }
+          : BUILDINGS[node as BuildingKey].usesTile
+            ? { kind: 'plot', free, total: world.tiles }
+            : { kind: 'none' };
 
-  const instalments = kind === 'building' && enablesMachining(world);
+  const instalments = (kind === 'building' || kind === 'accessory') && enablesMachining(world);
   const waits: Wait[] = [];
   // The first colonizer is free: the price of a further one is only information.
-  if (kind !== 'programme' && !instalments && build.some((line) => line.missing)) waits.push('materials');
+  if (kind !== 'programme' && !instalments && build.some((line) => line.missing)) waits.push(recipe ? 'copy' : 'materials');
   if (site.kind === 'plot' && !site.free) waits.push('plot');
   if (site.kind === 'district' && !site.open) waits.push('district');
   if (site.kind === 'port' && !site.open) waits.push('port');
+  if (site.kind === 'host' && !site.open) waits.push('host');
   if (kind === 'building') {
     const key = node as BuildingKey;
     const def = BUILDINGS[key];

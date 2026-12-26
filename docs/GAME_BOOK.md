@@ -699,6 +699,11 @@ The engine of specialization, progression and production-balancing.
   guarantees that **every ownable world can always host a launch base and mint
   a colonizer**, so a poor tech-DNA roll can never soft-lock expansion (§19.3).
   Higher spaceport levels (M/L docks) remain normal depth-capped tech.
+- **Accessories are part of the tree.** Each ship accessory is a node behind the
+  building that makes it. The seed decides which ones a world can learn, one study
+  unlocks one of them, and its building then makes it. The colonizer, the
+  metamorphic hull and the harvest rig are always available and need no study. A
+  bought accessory mounts anywhere without study. Draw and cost: GEAR_CATALOG §4.2.
 - **Two phases:**
   1. **Unlock** (once per planet): meet all prerequisites + pay the unlock
      resource cost → the card becomes available on that planet. **Unlock is

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories that the demo worlds can learn) */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Seed contract”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §2.2; CLAUDE.md §8. */
 /**
  * Seed de développement — contrat maintenu (CLAUDE.md §8).
@@ -14,6 +15,7 @@
  *   démontré par le vrai flux, jamais fabriqué.
  * Idempotent : ne recrée pas les comptes existants.
  */
+import { ACCESSORY_NODES } from '@atg/shared';
 import { config } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
@@ -83,6 +85,11 @@ export async function logDemoPyramid(
   console.log(
     `Seed : pyramide réelle ${starterId} — C/A/S ${children}/${actives}/${seniors} (P=${detail.population}).`,
   );
+  // O2.41 : ce que l'ADN du monde permet d'apprendre, lu par le vrai service.
+  // Un starter frais n'a pas d'acier : l'étude payée se joue avec la carrière
+  // `prepareCareer.ts commerce`, qui en paie quatre avec sa production.
+  const learnable = ACCESSORY_NODES.filter((key) => detail.tech.available.includes(key)).length;
+  console.log(`Seed : accessoires ${starterId} — ${learnable} à apprendre, ${ACCESSORY_NODES.length - learnable} hors ADN.`);
 }
 
 export async function seed(databaseUrl?: string): Promise<void> {

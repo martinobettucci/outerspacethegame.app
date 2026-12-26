@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
 import { FREE_GROUND_BUFFER, WAREHOUSE_L1_CAPACITY, type ExchangeBoard } from '@atg/shared';
@@ -6,7 +7,7 @@ import { boardHelpers, pickEmailByDna, registerSovereign } from './lib.js';
 test('a public-only warehouse cannot take a paid delivery, reopening private space releases it once', async ({ page }, proof) => {
   test.setTimeout(240_000);
   const email = pickEmailByDna(`storage-${Date.now().toString(36)}`,
-    ({ available }) => (['mine', 'workshop', 'warehouse'] as const).every(k => available.has(k)), 0);
+    ({ available }) => (['mine', 'workshop', 'warehouse', 'gear_hull_patch_kit'] as const).every(k => available.has(k)), 0);
   const planetId = await registerSovereign(page, email, 'Quartermaster', 'Scientific');
   const api = page.request, world = `/api/planets/${planetId}`;
   const detail = async () => (await (await api.get(world)).json()) as {
@@ -22,7 +23,7 @@ test('a public-only warehouse cannot take a paid delivery, reopening private spa
   for (const [resource, tons] of [['ore', 400], ['silicon', 120], ['steel_l', 200], ['gold', 40]] as const) {
     expect((await api.post('/api/test/grant', { data: { planetId, resource, tons } })).ok()).toBe(true);
   }
-  for (const node of ['depot', 'mine', 'workshop', 'warehouse']) {
+  for (const node of ['depot', 'mine', 'workshop', 'warehouse', 'gear_hull_patch_kit']) {
     const result = await api.post(`${world}/unlock`, { data: { node } });
     if (!result.ok()) expect((await result.json()).error).toBe('already_unlocked');
   }

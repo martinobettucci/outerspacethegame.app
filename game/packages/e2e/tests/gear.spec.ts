@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
@@ -11,6 +12,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { confirmUnlock } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
@@ -25,6 +27,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
     (av) =>
       av.available.has('mine') &&
       av.available.has('workshop') &&
+      av.available.has('gear_advanced_refueling_system') &&
       av.available.has('warehouse'),
     0,
   );
@@ -77,6 +80,9 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
   });
   await expect(gearSection).toBeVisible();
   await shot(page, 'gr-01-fabrication');
+  // The world studies the accessory once, from the same card.
+  await gearSection.getByRole('button', { name: 'Unlock advanced refueling system', exact: true }).click();
+  await confirmUnlock(page);
   await gearSection.getByRole('button',{name:'Fabricate advanced refueling system',exact:true})
     .click();
   await expect(page.getByRole('status')).toContainText('Fabrication started');

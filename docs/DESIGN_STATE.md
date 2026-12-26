@@ -136,7 +136,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Accessories and upgrades | Items made in a host building, installed in the slots of their family | 2026-07-22 | [GEAR_CATALOG §1](GEAR_CATALOG.md#1-accessoires-passifs) | served | – |
 | Three classes | Passive, continuous and batch | 2026-07-22 | [GEAR_CATALOG §3](GEAR_CATALOG.md#3-accessoires-actifs-batch-immobiles-zéro-carburant-efficaces) | served | – |
-| Discovery of accessories | Each world draws those it can learn, a study unlocks one | 2026-12-25 | [GEAR_CATALOG §4](GEAR_CATALOG.md#4-upgrades-rappel--pas-des-accessoires-mêmes-familles-de-slots) | specified | O2.41 |
+| Discovery of accessories | Each world draws those it can learn, a study unlocks one. The colonizer, the metamorphic hull and the harvest rig need none | 2026-12-25 | [GEAR_CATALOG §4.2](GEAR_CATALOG.md#42--discovering-an-accessory-o241) | served | O2.41 |
 | Metamorphic hull | Free on every new hull, gives the climate shield | 2026-07-22 | [GEAR_CATALOG](GEAR_CATALOG.md) | served | – |
 | Deep scan | A picture that ages | 2026-07-22 | [GEAR_CATALOG §3](GEAR_CATALOG.md#3-accessoires-actifs-batch-immobiles-zéro-carburant-efficaces) | served | O2.42 |
 | Gyro stabilizers | Landing wear −50 %, enhanced −75 % | 2026-12-25 | [GEAR_CATALOG §1](GEAR_CATALOG.md#1-accessoires-passifs) | served | O2.45 |

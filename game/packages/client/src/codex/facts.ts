@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -96,6 +97,7 @@ import {
   UNEMP_GRACE_DAYS,
   STARTER_POP,
   UNINSTALL_HOURS,
+  ACCESSORY_STUDY_COPIES,
   DISASSEMBLE_REFUND_FRACTION,
   ENHANCED_FABRICATOR_LEVEL,
   ENHANCED_RATE_MULT,
@@ -249,6 +251,7 @@ export const CODEX_FACTS = {
   // Ship gear
   gearUninstallHours: UNINSTALL_HOURS,
   gearRefundFraction: DISASSEMBLE_REFUND_FRACTION,
+  accessoryStudyCopies: ACCESSORY_STUDY_COPIES,
   gearEnhancedFabricatorLevel: ENHANCED_FABRICATOR_LEVEL,
   gearEnhancedRateMult: ENHANCED_RATE_MULT,
   gearRunPctStep: RUN_PCT_STEP,

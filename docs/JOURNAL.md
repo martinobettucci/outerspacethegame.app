@@ -10577,3 +10577,63 @@ Points tranchés :
 6. **« 1 membres »** : déjà tranché sous O2.38, rien à faire.
 
 Le parcours au navigateur a trouvé ce que l’essai laissait passer : « 0.2 piles » à la défense, une constante au nom sans indice. L’essai lit désormais le type des constantes, et laisse au côté anglais d’un choix de langue son point.
+
+## 2026-12-26 · O2.41 : découvrir un accessoire avant de le fabriquer
+
+**Demande.** Décision du responsable du 25 décembre 2026 : chaque monde tire les
+accessoires qu’il peut apprendre, une étude en débloque un, le bâtiment hôte le
+fabrique, un article acheté se monte partout. Restaient ouverts le tirage, le
+coût, la présentation et le sort des mondes existants.
+
+**Points tranchés avant le code.**
+
+1. **Un seul arbre.** Un accessoire est une technologie de plus, derrière son
+   bâtiment hôte. Écarté : un second arbre avec sa table et son écran, qui dirait
+   la même chose avec d’autres mots.
+2. **Le palier de l’hôte plus un**, avec les probabilités déjà en vigueur. Écarté :
+   le palier de l’hôte, qui laisse 95 % des accessoires d’un atelier et tous ceux
+   du télescope, et une table de probabilités par accessoire, qui ajouterait
+   44 nombres à justifier.
+3. **Un tirage par accessoire, adressé par sa clé.** Écarté : la suite du flux
+   commun, où chaque accessoire ajouté plus tard (O2.50, O2.44) déplacerait le
+   tirage des suivants sur les mondes existants.
+4. **Deux exemplaires pour une étude [TUNE]**, le rapport mesuré des bâtiments :
+   de 1,8 à 2,0 pour 28 sur 29, et 1 pour le dépôt.
+5. **La version améliorée suit la même étude** : le niveau 3 de l’hôte la garde
+   déjà. Une seconde étude ferait payer deux fois la même porte.
+6. **Pas de politique propre.** L’hôte la porte déjà et doit être débloqué avant.
+   Les listes de gouvernance ne nomment donc que ce que les gouverneurs décident.
+7. **Mondes existants.** Le tirage vient de la graine : rien à écrire. La
+   migration 124 garde ce qu’un monde a fabriqué ou fabrique, d’après les
+   livraisons et les ordres en cours. Écarté : déduire le savoir du contenu des
+   entrepôts, où un article peut avoir été acheté.
+8. **Crusader inchangé** : il fabrique tout à bord, sans étude.
+9. **Écran.** La carte des technologies garde ses 36 touches. La fiche d’un
+   bâtiment hôte liste ses accessoires et leur état. L’atelier montre
+   « Débloquer » à la place de « Fabriquer ». Écarté : 44 touches de plus sur une
+   carte qui tient aujourd’hui dans une fenêtre de téléphone.
+
+**Mesure.** 500 galaxies de 100 joueurs dans leur poche la plus pauvre : les 44
+accessoires s’apprennent quelque part dans chacune. Le plus rare est
+`stargate_caller` : 8,6 mondes en moyenne, un au minimum. Un monde en apprend 25
+sur 44 à la médiane, de 6 à 37 (BALANCE_LOG Round 45). L’ADN des bâtiments est
+identique avant et après, vérifié sur 1 000 graines.
+
+**Carrières préparées.** Le monde de `commerce` ne peut pas apprendre le treuil
+d’amarrage : son capitaine fabrique et vend un treuil d’ancrage à la place. Le
+monde de `flight` ne peut pas apprendre l’amorce de saut : `primer` a son propre
+capitaine, `primer-86@atg.local`. La partie de `flight cargo` dépense tout son acier
+sur sa coque : ses deux études sont payées avant l’ouverture. Écarté : écrire le savoir en base, ce que les
+carrières s’interdisent.
+
+**Preuves.** Essais rouges d’abord dans `shared` et dans le client. Intégration
+de 32 fichiers aux échelles 1 et 3600, 307 essais chacune. Navigateur :
+`accessory-discovery.spec.ts`, refus directs compris. Parties voisines rejouées :
+`cargoGrades.play.ts` et `outputForecast.play.ts`, dans les deux langues, et la
+vente du treuil d’ancrage de `commerce.play.ts`, sur une copie sans ses attentes
+périmées (registre d’incohérences). Partie jouée depuis la page d’accueil,
+`accessoryDiscovery.play.ts`, dans les deux langues, à la souris à 1440 et au
+format téléphone, au clavier seul à 1152.
+
+**Limites.** Le coût d’une étude reste [TUNE] : aucune partie longue ne l’a mis à
+l’épreuve. La campagne complète du navigateur reste à faire.

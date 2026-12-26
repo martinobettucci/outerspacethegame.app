@@ -2129,3 +2129,13 @@ Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and th
 - **One mark per language.** Every figure a player reads or hears takes the decimal mark of the screen: comma in French, point in English. This covers panels, notices, accessible names, figures drawn on a canvas and the Codex. Coordinates written with a comma between them in English take a middle dot in French, so that two commas never run together.
 - **What does not change.** The digits, the rounding and the units of each instrument. No thousands separator is added where there was none. Geometry, keys and typed values keep the point.
 - **Level letter.** French writes N before a level or a tier everywhere (§14.109): the construction card reads N1 as the technology chart does, and the site sight reads « N2 », not « Niv. 2 ». A column header keeps the word « Niv. ». A tile code is not a level.
+
+## 14.123 — Accessories to discover (O2.41)
+
+- **The chart keeps its size.** Technology DNA still draws the buildings, the units and the programmes only. 44 more keys would not fit the six columns of §14.95 on a phone. The three counts of the header include the accessories, since they are technologies.
+- **The file of the host lists them.** "Accessories made here" stands after the costs: one key of 44 px for each accessory, with the glyph of its state, its name and the word of that state, the same as on the chart. Those absent from the DNA close the list. A selected accessory opens in the same file, with the puzzle glyph, one copy and the site that makes it under "After Unlock", and its host as prerequisite, which leads back.
+- **The card of the workshop.** Unlock takes the place of Fabricate, with the open lock, until the world knows the accessory. One sentence says that it is paid once. An accessory that the DNA does not hold keeps its card, at the end of the catalogue, with its reason and a Fabricate key out of reach: the player learns that it exists and that another world may make it. The level asked by the site is only shown once the accessory is known, because it does not prevent the unlock.
+- **One review.** Both ways open the window of §14.94. It says "The right to make", the price of one copy, and the site and level that make it, active or not.
+- **Same words everywhere.** Unlock, Débloquer, and the states of the chart. The screens never say "study", which is the word of the documents.
+
+Reference captures: `accessoryDiscovery.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.

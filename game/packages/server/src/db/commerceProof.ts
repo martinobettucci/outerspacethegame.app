@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/OVERHAUL.md §O6.1 | docs/DIPLOMACY.md §7 | docs/FLIGHT.md §5 | docs/DESIGN_GUIDE.md §6/§8/§11 */
 /**
@@ -46,7 +47,7 @@ export async function seedCommerce(pool: pg.Pool, sealed=false) {
     if(held?.phase!=='sealed'||!held.unlockMs||held.unlockMs>arrivalBase)throw Error('Calendar wait incomplete.')
     console.log(JSON.stringify({phase:held.phase,gameHours:(held.dueMs-held.orderedMs)/3600000,days:(arrivalBase-held.dueMs)/86400000}))
   }
-  const items = ['junk_collector', 'metamorphic_hull', 'hull_patch_kit', 'electrolysis_vat', 'mooring_winch'];
+  const items = ['junk_collector', 'metamorphic_hull', 'hull_patch_kit', 'electrolysis_vat', 'kedge_winch'];
   let latest = host.nowMs;
   for (const key of items) {
     const { completesAt } = await fabricateGear(pool, host.playerId, host.bodyId, key, options());

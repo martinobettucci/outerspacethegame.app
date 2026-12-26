@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -640,6 +641,8 @@ export const fr = {
       'Un équipement neuf rejoint d’abord un entrepôt privé, puis votre réserve au sol. Les travaux en cours réservent leur place. Une commande payée attend si sa place disparaît.',
     gearRequired: (host: string, level: number) => `Exige ${host} N${level}`,
     gearFabricate: 'Fabriquer',
+    gearStudy: 'À débloquer une fois sur ce monde, puis à fabriquer à volonté.',
+    gearNoDna: 'Absent de l’ADN. Ce monde ne peut pas le fabriquer.',
     gearStarted: 'Fabrication lancée. L’objet sera livré à l’entrepôt.',
     gearRefused: 'Fabrication refusée',
     gearInventory: 'Objets en stock',

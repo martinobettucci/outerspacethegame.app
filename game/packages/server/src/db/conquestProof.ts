@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §§9, 11, 22 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
 import type pg from 'pg';
 import { MIN_CREW, isGovernorGrade, type Rarity, type ResourceId } from '@atg/shared';
@@ -224,7 +225,7 @@ async function seedRaider(pool: pg.Pool) {
   const host = await beginLocalCareer(pool, careers.flight, end - days(outfitting), 345, 'returning-local');
   const story = new Settlement(pool, host, 'flight', end - days(outfitting), 'Ornev', [
     ['telescope', 2], ['spaceport', 2], ['warehouse'], ['shipyard'], ['workshop', 2], ['smelter', 1, 'steel_l'],
-  ]);
+  ], undefined, ['junk_collector', 'arc_furnace']);
   await story.start();
   // The second smelter needs a trace of uranium that Ornev does not mine.
   await story.build(['mine', 1, 'extract:uranium']);

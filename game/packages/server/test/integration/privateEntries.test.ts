@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -17,7 +18,7 @@ import { accessDossier } from '../../src/services/diplomacyAccess.js';
 import { convertExpedition } from '../../src/services/settlement.js';
 import { warehouseShip } from '../../src/services/ships.js';
 import { CombatSite } from './combatFixtures.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, studied } from './helpers.js';
 
 let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
@@ -221,6 +222,7 @@ async function atelier() {
   const { s, owner, bodyId } = fixture;
   const recipe = GEAR[key]!;
   const factory = await s.building(bodyId, recipe.fabricator, recipe.fabricatorMinLevel ?? 1);
+  await studied(pool, bodyId, key);
   for (const [resource, count] of Object.entries(recipe.fabricationCost)) await s.stock(bodyId, resource, count * 5);
   const print = () => fabricateGear(pool, owner, bodyId, key, { nowMs: s.now, timeScale: config.TIME_SCALE });
   const gear = () => listPlanetGear(pool, owner, bodyId);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @verifies docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5
@@ -104,7 +105,7 @@ export async function playPrivateEntries(host: Page, guest: Page, proof: TestInf
   await refresh(guest);
   await expect(item(guest, kit)).toBeVisible();
   await expect(panel(guest).getByRole('article')).toHaveCount(1);
-  await expect(item(guest, 'Mooring winch')).toHaveCount(0);
+  await expect(item(guest, 'Kedge winch')).toHaveCount(0);
   await capture(guest, '08-only-selected');
   await host.bringToFront();
   await button(host, 'Make private').click();

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 import { describe, expect, it } from 'vitest';
@@ -17,6 +18,7 @@ import {
   resourceName,
   slotName,
   term,
+  technologySubject,
   unitNote,
 } from './index.js';
 import { buildingNames, gearNames, hullNames, recipeNames, slotNames, unitNames } from './vocabulary/names.js';
@@ -29,7 +31,7 @@ const catalogues = {
   fittings: Object.keys(GEAR),
   recipes: ALL_RECIPE_IDS,
   resources: ALL_RESOURCE_IDS,
-  technologies: ALL_TECH_KEYS.map((key) => key.replace(/^unit_/, '')),
+  technologies: ALL_TECH_KEYS.map(technologySubject),
 };
 /** Digits only: "×1.15" and "×1,15" carry the same figure. */
 const figures = (text: string) => (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(',', '.')).sort();

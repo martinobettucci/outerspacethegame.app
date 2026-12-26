@@ -2100,3 +2100,71 @@ ATG_OPENING_INDEX=<0|3|6|9> TIME_SCALE=1 DATABASE_URL=postgres://…/atg_dev_pro
 **What is retained.** A window of 30 game days [TUNE], the threshold of 20 % of §19, the share 120 / (100 + growth) and the floor of 50 % [TUNE]. The floor needs a growth of 140 % and no series reaches it.
 
 Not measured: real players, what they spend, purchased worlds worked with level 3 lines, and resold worlds.
+
+## Round 45. Every accessory exists somewhere
+
+BACKLOG O2.41, 26 December 2026. The rule under test is GEAR_CATALOG §4.2: an accessory has the tier of its host plus one, the keep probability already in force for that tier, and needs its host in the DNA.
+
+```sh
+# from game/packages/shared, after pnpm build. Eight seconds.
+node src/balance/runRounds.mjs discovery 500
+```
+
+**Two galaxies.** The first is the poorest pocket the spawn can give, for 100 captains: one starting world and two wild ones each, 300 worlds, no lucky draw and no rich world. The second keeps the 100 starting worlds alone. 500 galaxies of each, 200,000 worlds.
+
+**Result.** All 44 accessories can be learned somewhere in each of the 500 galaxies of 300 worlds. The rarest, `stargate_caller`, has 8.6 worlds on average and one at least. The next, `salvo_router`, never has fewer than 13. A world can learn 25 accessories at the median, 20 to 29 for eight worlds in ten, from 6 to 37 at the ends: none can learn everything.
+
+| Accessory | Host | Tier | Worlds that can learn it | Mean per galaxy | Fewest in a galaxy | Starting worlds only | Galaxies without it, starting worlds only |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `stargate_caller` | `stargate_yard` | 5 | 2.9 % | 8.6 | 1 | 3.0 % | 24 |
+| `salvo_router` | `weapon_foundry` | 4 | 9.0 % | 27.0 | 13 | 9.0 % | 0 |
+| `deep_scan_pulse` | `research_center` | 4 | 12.5 % | 37.6 | 24 | 12.5 % | 0 |
+| `course_optimizer` | `research_center` | 4 | 12.6 % | 37.7 | 22 | 12.6 % | 0 |
+| `survey_suite` | `research_center` | 4 | 12.6 % | 37.8 | 21 | 12.6 % | 0 |
+| `haggler_matrix` | `commerce_district` | 4 | 15.6 % | 46.8 | 28 | 15.9 % | 0 |
+| `escape_thrusters` | `military_district` | 4 | 16.5 % | 49.4 | 30 | 16.4 % | 0 |
+| `ballast_shielding` | `military_district` | 4 | 16.5 % | 49.6 | 32 | 16.2 % | 0 |
+| `cell_decompressor` | `fuelcell_plant` | 3 | 39.4 % | 118.2 | 94 | 39.5 % | 0 |
+| `cell_cracker` | `fuelcell_plant` | 3 | 39.6 % | 118.9 | 99 | 39.7 % | 0 |
+| `solar_sails` | `fuelcell_plant` | 3 | 39.8 % | 119.4 | 98 | 39.7 % | 0 |
+| `cryo_stasis_pod` | `lab` | 3 | 41.9 % | 125.7 | 103 | 41.8 % | 0 |
+| `apothecary_still` | `lab` | 3 | 41.9 % | 125.7 | 97 | 41.7 % | 0 |
+| `med_synth` | `lab` | 3 | 41.9 % | 125.8 | 100 | 41.9 % | 0 |
+| `cryo_larder` | `lab` | 3 | 42.0 % | 126.1 | 99 | 41.8 % | 0 |
+| `flare_dampers` | `obs_station` | 3 | 43.8 % | 131.5 | 107 | 44.1 % | 0 |
+| `gravity_sling` | `shipyard` | 3 | 47.4 % | 142.2 | 117 | 54.6 % | 0 |
+| `jump_primer` | `shipyard` | 3 | 47.5 % | 142.4 | 117 | 54.8 % | 0 |
+| `gyro_stabilizers` | `shipyard` | 3 | 47.6 % | 142.8 | 121 | 55.1 % | 0 |
+| `trim_vanes` | `shipyard` | 3 | 47.7 % | 143.2 | 117 | 55.1 % | 0 |
+| `ram_scoop` | `refinery` | 2 | 74.7 % | 224.2 | 202 | 79.9 % | 0 |
+| `heat_recycler` | `refinery` | 2 | 74.8 % | 224.4 | 202 | 79.9 % | 0 |
+| `claim_rig` | `workshop` | 2 | 75.6 % | 226.9 | 206 | 75.8 % | 0 |
+| `hull_patch_kit` | `workshop` | 2 | 75.9 % | 227.6 | 202 | 76.1 % | 0 |
+| `electrolysis_vat` | `workshop` | 2 | 75.9 % | 227.7 | 198 | 75.7 % | 0 |
+| `repair_cassette` | `workshop` | 2 | 75.9 % | 227.7 | 205 | 76.1 % | 0 |
+| `electrolyzer_l2` | `workshop` | 2 | 75.9 % | 227.8 | 207 | 75.9 % | 0 |
+| `advanced_refueling_system` | `workshop` | 2 | 76.0 % | 227.9 | 204 | 76.0 % | 0 |
+| `junk_collector` | `workshop` | 2 | 76.0 % | 228.0 | 203 | 76.2 % | 0 |
+| `berth_module` | `residential` | 2 | 76.0 % | 228.0 | 203 | 75.8 % | 0 |
+| `salvage_grapnel` | `workshop` | 2 | 76.0 % | 228.0 | 193 | 76.2 % | 0 |
+| `vivarium` | `workshop` | 2 | 76.0 % | 228.0 | 201 | 76.2 % | 0 |
+| `electrolyzer` | `workshop` | 2 | 76.0 % | 228.2 | 206 | 76.3 % | 0 |
+| `fab_bay` | `workshop` | 2 | 76.1 % | 228.4 | 207 | 76.2 % | 0 |
+| `mooring_winch` | `warehouse` | 2 | 77.1 % | 231.3 | 203 | 79.7 % | 0 |
+| `hydroponic_run` | `farm` | 2 | 77.3 % | 231.8 | 213 | 80.0 % | 0 |
+| `ore_hopper` | `smelter` | 2 | 77.3 % | 232.0 | 210 | 80.3 % | 0 |
+| `arc_furnace` | `smelter` | 2 | 77.3 % | 232.0 | 212 | 79.9 % | 0 |
+| `bilge_purifier` | `waterworks` | 2 | 77.4 % | 232.1 | 205 | 80.0 % | 0 |
+| `cargo_netting` | `warehouse` | 2 | 77.4 % | 232.1 | 210 | 79.9 % | 0 |
+| `smelting_run` | `smelter` | 2 | 77.4 % | 232.2 | 210 | 80.1 % | 0 |
+| `docking_clamps` | `spaceport` | 2 | 80.1 % | 240.2 | 221 | 80.0 % | 0 |
+| `kedge_winch` | `spaceport` | 2 | 80.1 % | 240.4 | 216 | 80.3 % | 0 |
+| `signal_mirror` | `telescope` | 1 | 95.0 % | 284.9 | 271 | 95.0 % | 0 |
+
+**The real rolls.** The same count with the luck and the climates of the real spawn, and without the poison worlds, where nobody builds (10 % of the wild ones): 500 galaxies, 141,218 worlds, none incomplete, `stargate_caller` on 8.2 worlds on average and one at least. With one rich world per captain at the lowest richness of a populated universe (0.4), still none incomplete and 7 worlds at least.
+
+**Limit.** With 8.2 worlds on average, about 3 galaxies in 10,000 would have no world for `stargate_caller` before anybody reaches a rich world. On starting worlds alone, 24 galaxies of 500 have none: its owner must settle a second world or buy the item, which the owner decision allows.
+
+**The tier of the host was set aside.** It would leave 95 % of the accessories of a workshop and all those of a telescope on every world that has the building: nothing to discover.
+
+**The price** follows the buildings: the unlock price over the placement price of the 29 buildings is between 1.8 and 2.0 for 28 of them, 1.0 for the depot. A study therefore costs two copies [TUNE]. Not measured: the effect of the study on the date of the first refit of a real player. The deterministic openings (Rounds 25 to 43) make no accessory before their second world, so their figures do not move.

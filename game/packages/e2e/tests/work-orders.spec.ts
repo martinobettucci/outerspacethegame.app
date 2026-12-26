@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -25,6 +26,7 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
       av.available.has('mine') &&
       (av.maxLevel.get('mine') ?? 0) >= 3 &&
       av.available.has('workshop') &&
+      av.available.has('gear_advanced_refueling_system') &&
       av.available.has('warehouse'),
     0,
   );
@@ -107,6 +109,8 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
     };
     return d.stock[resource]?.amount ?? 0;
   };
+  const study = await page.request.post(`/api/planets/${planetId}/unlock`, { data: { node: 'gear_advanced_refueling_system' } });
+  expect(study.ok(), await study.text()).toBe(true);
   const steelBefore = await stockOf('steel_l');
   const fb = await page.request.post(`/api/planets/${planetId}/items`, {
     data: { itemKey: 'advanced_refueling_system' },

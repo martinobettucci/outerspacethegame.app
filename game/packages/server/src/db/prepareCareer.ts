@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
@@ -38,7 +39,7 @@
 import { config } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
-import { seedIndustry } from './proofIndustry.js';
+import { careers, seedIndustry } from './proofIndustry.js';
 
 const career = process.argv[2] ?? '';
 const url = new URL(config.DATABASE_URL);
@@ -148,7 +149,9 @@ try {
     await seedGate(pool, true);
   } else if (career === 'flight' && process.argv[3] === 'cargo') {
     // The local cargo proof uses its own disposable input on this loopback port.
-    await seedIndustry(pool, 'flight', Date.now(), 'fresh', 'Hold-demo-' + (process.env.ATG_E2E_CLIENT_PORT ?? '5183'));
+    await seedIndustry(pool, 'flight', Date.now(), 'fresh', 'Hold-demo-' + (process.env.ATG_E2E_CLIENT_PORT ?? '5183'),
+      // The visit spends its steel on the hull: the two studies are paid beforehand.
+      { ...careers.flight, studies: ['cargo_netting', 'electrolyzer'] });
   } else if (career === 'flight' || career === 'voyage') {
     await seedIndustry(pool, 'flight', Date.now(), career === 'voyage' ? 'returning-local' : 'fresh');
   } else if (career === 'science') {

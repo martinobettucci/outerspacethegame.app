@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories studied before the yard makes them) */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DAT.md §14 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/BALANCE_LOG.md Round 33 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -16,8 +17,8 @@
  */
 import type pg from 'pg';
 import {
-  BUILDINGS, RECIPES, TECH_NODES, TRACE_MINING_T_PER_DAY,
-  type Archetype, type BuildingKey, type CostBundle, type RecipeId, type ResourceBundle, type ResourceId,
+  accessoryNode, BUILDINGS, RECIPES, TECH_NODES, TRACE_MINING_T_PER_DAY,
+  type Archetype, type BuildingKey, type CostBundle, type RecipeId, type ResourceBundle, type ResourceId, type TechNodeKey,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { enqueue, processDueEvents, type EventHandler, type EventKind } from '../sim/events.js';
@@ -38,6 +39,8 @@ interface Career {
   politics: Archetype;
   facilities: Facility[];
   reserve: ResourceBundle;
+  /** Accessories the world studies before the opening. Its own DNA teaches them. */
+  studies?: string[];
 }
 
 export const careers: Record<Profile, Career> = {
@@ -53,6 +56,7 @@ export const careers: Record<Profile, Career> = {
     email: 'exchange-176@atg.local', displayName: 'Portmaster', politics: 'mercantile',
     facilities: [['telescope', 2], ['spaceport'], ['warehouse'], ['workshop', 2], ['market', 2]],
     reserve: { ore: 100, carbon: 100, silicon: 100, steel_l: 110, crystal_temperate: 45, fuel_cells: 120 },
+    studies: ['junk_collector', 'hull_patch_kit', 'electrolysis_vat', 'kedge_winch'],
   },
   combat: {
     email: 'combat-1288@atg.local', displayName: 'Battalion', politics: 'militarist',
@@ -238,6 +242,7 @@ export class Settlement {
     readonly facilities: Facility[] = careers[career].facilities,
     /** Gas to keep when the wells close, for the crews of later ships. */
     readonly bottled: ResourceBundle = {},
+    readonly studies: string[] = careers[career].studies ?? [],
   ) {}
   get opts() { return { nowMs: this.host.nowMs, timeScale: config.TIME_SCALE }; }
   get world() { return this.host.detail(); }
@@ -340,7 +345,7 @@ export class Settlement {
 
   /** Research as soon as both the stock and prerequisite chain allow.
    * This frees depot space before accumulating the next construction bill. */
-  async produce(reserve: ResourceBundle, research: BuildingKey[] = []) {
+  async produce(reserve: ResourceBundle, research: TechNodeKey[] = []) {
     const outstanding = new Set(research);
     for (let shift = 0; shift < 100; shift++) {
       let world = await this.world;
@@ -449,13 +454,14 @@ export class Settlement {
     // Allow room for rebuilding the residential block, seasonal duties
     // and the usual rounding on a paid delivery to the last 0.01 T.
     add(budget, { ore: 45, carbon: 35, silicon: 15 });
-    const learn: BuildingKey[] = [];
+    const learn: TechNodeKey[] = [];
     for (const [key, level = 1] of facilities) {
       const item = BUILDINGS[key];
       add(budget, item.placementCost);
       for (let grade = 2; grade <= level; grade++) add(budget, item.levelUpCost[grade - 2]!);
       learn.push(key);
     }
+    for (const item of this.studies) learn.push(accessoryNode(item)!);
     if (this.career === 'combat') {
       // Two trace crews can work in parallel on a world with no uranium
       // deposit. Save the heavy steel bill for the retooled smelter.
@@ -600,10 +606,12 @@ export async function seedIndustry(
   pool: pg.Pool, profile: Profile, endingMs = Date.now(),
   history: 'fresh' | 'returning-local' = 'fresh',
   demoInput?: string,
+  /** Another captain on the same plan, or other studies before the opening. */
+  captain: Pick<Career, 'email' | 'displayName' | 'politics' | 'studies'> = careers[profile],
 ): Promise<IndustryHost> {
   endingMs = Math.trunc(endingMs);
-  const host = await beginLocalCareer(pool, careers[profile], endingMs, 345, history, demoInput);
-  const story = new Settlement(pool, host, profile, endingMs);
+  const host = await beginLocalCareer(pool, captain, endingMs, 345, history, demoInput);
+  const story = new Settlement(pool, host, profile, endingMs, undefined, undefined, undefined, captain.studies);
   try {
     await story.mark('registered');
     await story.start();

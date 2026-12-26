@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -36,6 +37,7 @@ import { lockWithCarrier } from './hullLocks.js';
  * l'ancien n'est pas rendu [TUNE-v1 annoncé]).
  */
 import {
+  accessoryNode,
   fitRefusal,
   COLONIZER_ITEM_KEY,
   containersUsedTotal,
@@ -46,6 +48,7 @@ import {
   HULLS,
   isCrusader,
   removableGear,
+  technologySubject,
   UNINSTALL_HOURS,
   type HullCategory,
   type HullSize,
@@ -54,7 +57,7 @@ import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
-import { CommandError, governingArchetypes } from './planets.js';
+import { CommandError, governingArchetypes, worldTechAvailability } from './planets.js';
 import type {ItemTicket} from '@atg/shared';
 import { listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { assertOffSiege, assertShipFree } from './combatRules.js';
@@ -163,8 +166,22 @@ async function payStock(
   }
 }
 
+/** A world makes an accessory only after its study. The refusal says whether a
+ * study is possible here. A Crusader and the installation never ask for one. */
+async function assertStudied(client: pg.PoolClient, world: Row, itemKey: string): Promise<void> {
+  const node = accessoryNode(itemKey);
+  if (!node) return;
+  const { rowCount } = await client.query(
+    'SELECT 1 FROM tech_unlocks WHERE body_id = $1 AND node_key = $2', [world.id, node],
+  );
+  if (rowCount) return;
+  const { available } = await worldTechAvailability(client, { id: world.id, seed: world.seed, config: world.config });
+  if (!available.has(node)) throw new CommandError('not_available', notices.technologyMissingPlanetTechDna);
+  throw new CommandError('not_unlocked', notices.missingPrerequisite(technologySubject(node)));
+}
+
 /**
- * Fabrique un item (non-fongible) : bâtiment hôte ACTIF, capacité
+ * Fabrique un item (non-fongible) : étude faite, bâtiment hôte ACTIF, capacité
  * d'items des warehouses respectée (lignes + fabrications en cours),
  * coût payé, bord `item_fabricated`.
  */
@@ -182,7 +199,7 @@ export async function fabricateGear(
   try {
     await client.query('BEGIN');
     const { rows: planet } = await client.query(
-      `SELECT id, owner_id, size, population, climate FROM bodies
+      `SELECT id, owner_id, size, population, climate, seed, config FROM bodies
        WHERE id = $1 AND body_type = 'planet' FOR UPDATE`,
       [planetId],
     );
@@ -197,6 +214,7 @@ export async function fabricateGear(
     if (program && !program.researched) {
       throw new CommandError('not_unlocked', notices.researchColonyProgramManufacturingColonizer);
     }
+    await assertStudied(client, planet[0] as Row, itemKey);
     const cost = (program?.cost ?? (def.design
       ? resolveCost(def.fabricationCost,planet[0].climate) : def.fabricationCost)) as Record<string,number>;
     const minLevel = def.fabricatorMinLevel ?? 1;

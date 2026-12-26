@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
@@ -643,6 +644,7 @@ function GearBody() {
               value={c.gear.extensionFittingCost(part.installCost.steel_l!, part.installHours)} />,
           ])}
           <Fact label={c.gear.exactUninstall} value={`${f.gearUninstallHours} h`} />
+          <Fact label={c.gear.exactStudy} value={`×${f.accessoryStudyCopies}`} />
           <Fact label={c.gear.exactRefund} value={pct(f.gearRefundFraction)} />
           <Fact label={c.gear.exactEnhanced} value={levelMark(lang, f.gearEnhancedFabricatorLevel)} />
           <Fact label={c.gear.exactEnhancedRate} value={`×${routeValue(f.gearEnhancedRateMult, lang)}`} />

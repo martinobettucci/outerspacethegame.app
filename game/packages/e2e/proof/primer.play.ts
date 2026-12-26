@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
@@ -19,7 +20,7 @@ test('Charge the primer, read a two-speed trip, launch, turn on the way and dock
     await page.keyboard.type(value);
   };
   await page.goto('/');
-  await enter('E-mail', 'flight-2628@atg.local');
+  await enter('E-mail', 'primer-86@atg.local');
   await enter('Password', 'OrbitStage-47');
   await key('Enter');
   const nav = page.getByRole('navigation', { name: 'Main' });

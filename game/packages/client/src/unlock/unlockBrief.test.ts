@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 import { describe, expect, it } from 'vitest';
 import { ALL_TECH_KEYS, BUILDINGS, CLIMATE_CRYSTAL, TECH_NODES, type BuildingKey, type TechNodeKey } from '@atg/shared';
@@ -140,6 +141,21 @@ describe('unlockBrief', () => {
         expect(unlockCopy[lang].grant[brief.kind]('X', 'Aube')).toContain('Aube');
       }
     }
+  });
+
+  it('names the site that makes an accessory, and the bill of one copy', () => {
+    const kit = (tech: object, buildings: BriefWorld['buildings'] = []) =>
+      unlockBrief(world({ steel_l: 50 }, { tech, buildings }), 'gear_hull_patch_kit');
+    const known = { unlocked: ['mine', 'workshop'] };
+    const ready = kit(known, [site('workshop')]);
+    expect(ready.kind).toBe('accessory');
+    expect(ready.price).toEqual([{ key: 'steel_l', need: 40, held: 50, missing: 0 }]);
+    // 10 T are left after the study, and one copy takes 20 T.
+    expect(ready.build).toEqual([{ key: 'steel_l', need: 20, held: 10, missing: 10 }]);
+    expect(ready.site).toEqual({ kind: 'host', key: 'workshop', level: 1, open: true });
+    expect(ready.waits).toEqual(['copy']);
+    expect(kit(known).waits).toEqual(['copy', 'host']);
+    expect(kit({ unlocked: ['mine'] }).bar).toEqual({ why: 'prerequisite', needs: ['workshop'] });
   });
 
   it('sees a new price, and ignores a new stock', () => {

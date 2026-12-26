@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/GEAR_CATALOG.md §6 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -14,8 +15,8 @@
  * (canon). Un upgrade L3 en stock s'installe DIRECTEMENT (pas de
  * « montée » L2→L3).
  *
- * A working host of the required level unlocks its accessories.
- * No separate technology tree is needed.
+ * A world studies an accessory before its host of the required level makes
+ * it (techtree.ts, GEAR_CATALOG §4.2). A mounted or bought part needs nothing.
  */
 import { refusals, type Notice } from './refusals/index.js';
 import { UPGRADE_EFFECTS } from './ships.js';

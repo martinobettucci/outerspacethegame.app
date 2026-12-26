@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §5 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
 /**
@@ -19,17 +20,35 @@
  * cf. NEVER_CAPPED) : L1 est garanti, L2/L3 restent une chance de seed.
  */
 import { BUILDINGS, type BuildingKey } from './buildings.js';
+import { GEAR } from './items.js';
 import type { CostBundle } from './resources.js';
 import { SeededStream } from './rng.js';
 import type { Archetype } from './types.js';
 import { UNITS, type UnitKey } from './units.js';
 
 export type UnitCardKey = `unit_${UnitKey}`;
-export type TechNodeKey = BuildingKey | UnitCardKey | 'colony_program';
+
+/** Every accessory that a world draws and studies (GEAR_CATALOG §4.2). The
+ * colonizer, the metamorphic hull and the harvest rig are absent: they are
+ * always available. A test compares the list with the catalogue both ways. */
+const DRAWN_ACCESSORIES = [
+  'advanced_refueling_system', 'junk_collector', 'claim_rig', 'electrolyzer', 'electrolyzer_l2',
+  'cell_decompressor', 'vivarium', 'heat_recycler', 'cryo_larder', 'docking_clamps', 'signal_mirror',
+  'survey_suite', 'ballast_shielding', 'flare_dampers', 'trim_vanes', 'berth_module', 'course_optimizer',
+  'cargo_netting', 'mooring_winch', 'bilge_purifier', 'stargate_caller', 'salvage_grapnel', 'haggler_matrix',
+  'ore_hopper', 'solar_sails', 'escape_thrusters', 'gyro_stabilizers', 'cell_cracker', 'arc_furnace',
+  'med_synth', 'fab_bay', 'electrolysis_vat', 'hydroponic_run', 'smelting_run', 'apothecary_still',
+  'salvo_router', 'repair_cassette', 'hull_patch_kit', 'ram_scoop', 'gravity_sling', 'jump_primer',
+  'kedge_winch', 'deep_scan_pulse', 'cryo_stasis_pod',
+] as const;
+export type AccessoryNodeKey = `gear_${(typeof DRAWN_ACCESSORIES)[number]}`;
+export const ACCESSORY_NODES = DRAWN_ACCESSORIES.map((key) => `gear_${key}` as const) satisfies AccessoryNodeKey[];
+
+export type TechNodeKey = BuildingKey | UnitCardKey | 'colony_program' | AccessoryNodeKey;
 
 export interface TechNodeDef {
   key: TechNodeKey;
-  kind: 'building' | 'unit_card' | 'program';
+  kind: 'building' | 'unit_card' | 'program' | 'accessory';
   tier: 0 | 1 | 2 | 3 | 4 | 5;
   /** Prérequis (arêtes du DAG). */
   prerequisites: readonly TechNodeKey[];
@@ -83,6 +102,37 @@ const u = (
   unlockCost: UNITS[key].cardUnlockCost,
 });
 
+/** Copies whose materials pay for one study: the ratio of the buildings. [TUNE] */
+export const ACCESSORY_STUDY_COPIES = 2;
+
+const a = (key: AccessoryNodeKey): [AccessoryNodeKey, TechNodeDef] => {
+  const { fabricator, fabricationCost } = GEAR[technologySubject(key)]!;
+  return [key, {
+    key,
+    kind: 'accessory',
+    tier: Math.min(5, BUILDINGS[fabricator].tier + 1) as TechNodeDef['tier'],
+    prerequisites: [fabricator],
+    // The host carries the politics and must be learned first.
+    politics: null,
+    neverMasked: false,
+    unlockCost: Object.fromEntries(
+      Object.entries(fabricationCost).map(([resource, amount]) => [resource, amount! * ACCESSORY_STUDY_COPIES]),
+    ),
+  }];
+};
+
+/** The catalogue key behind a node: a building, a unit, a programme or an item. */
+export function technologySubject(node: string): string {
+  return node.replace(/^(unit|gear)_/, '');
+}
+
+/** The study that an item needs, its enhanced grade included. Null when the
+ * item is always available, an upgrade or a printed plan. */
+export function accessoryNode(itemKey: string): AccessoryNodeKey | null {
+  const node = `gear_${itemKey.replace(/_enhanced$/, '')}`;
+  return ACCESSORY_NODES.find((key) => key === node) ?? null;
+}
+
 export const TECH_NODES: Record<TechNodeKey, TechNodeDef> = {
   // T0 — universels, sans prérequis.
   telescope: b('telescope', []),
@@ -135,6 +185,7 @@ export const TECH_NODES: Record<TechNodeKey, TechNodeDef> = {
   stargate_yard: b('stargate_yard', ['shipyard']),
   terraformer: b('terraformer', ['lab']),
   artificial_planet_yard: b('artificial_planet_yard', ['stargate_yard']),
+  ...(Object.fromEntries(ACCESSORY_NODES.map(a)) as Record<AccessoryNodeKey, TechNodeDef>),
 };
 
 export const ALL_TECH_KEYS = Object.keys(TECH_NODES) as TechNodeKey[];
@@ -188,6 +239,20 @@ export interface PlanetTechAvailability {
   available: Set<TechNodeKey>;
   /** Niveau max constructible par bâtiment (plafond de profondeur). */
   maxLevel: Map<TechNodeKey, 1 | 2 | 3>;
+  /** Accessories the seed teaches, whether or not their host is in the DNA. */
+  drawn: ReadonlySet<AccessoryNodeKey>;
+}
+
+/** An accessory has no levels: its host caps the enhanced grade. It can be
+ * learned as soon as its host is in the DNA or stands on the world, so call
+ * this again after adding a host. */
+export function withLearnableAccessories(availability: PlanetTechAvailability): PlanetTechAvailability {
+  for (const key of availability.drawn)
+    if (TECH_NODES[key].prerequisites.every((host) => availability.available.has(host))) {
+      availability.available.add(key);
+      availability.maxLevel.set(key, 1);
+    }
+  return availability;
 }
 
 /**
@@ -211,8 +276,13 @@ export function planetTechAvailability(
   const kept = new Set<TechNodeKey>();
   const maxLevel = new Map<TechNodeKey, 1 | 2 | 3>();
   // Ordre stable = ordre de déclaration (déterministe).
+  const chance = (tier: number) => {
+    const p0 = SEED_KEEP_PROBABILITY[tier] ?? 1;
+    return bonus !== null ? p0 + DNA_BONUS_KEEP_FACTOR * richness * (1 - p0) : p0;
+  };
   for (const key of ALL_TECH_KEYS) {
     const node = TECH_NODES[key];
+    if (node.kind === 'accessory') continue; // its own stream, below
     const roll = stream.float(); // consommé pour CHAQUE nœud (stabilité)
     const capRoll = stream.weighted(DEPTH_CAP_WEIGHTS);
     // Flux bonus : UN tirage par nœud, conservé ou non (stabilité du flux
@@ -220,10 +290,7 @@ export function planetTechAvailability(
     const capUplift =
       bonus !== null &&
       bonus.float() < DNA_BONUS_CAP_BASE + DNA_BONUS_CAP_SLOPE * richness;
-    const p0 = SEED_KEEP_PROBABILITY[node.tier] ?? 1;
-    const p =
-      bonus !== null ? p0 + DNA_BONUS_KEEP_FACTOR * richness * (1 - p0) : p0;
-    if (node.neverMasked || roll < p) {
+    if (node.neverMasked || roll < chance(node.tier)) {
       kept.add(key);
       const guaranteedL3 = NEVER_CAPPED.has(key);
       const base = guaranteedL3 ? 3 : capRoll + 1;
@@ -259,7 +326,11 @@ export function planetTechAvailability(
       maxLevel.set(key, 1);
     }
   }
-  return { available: kept, maxLevel };
+  // One stream per accessory: an addition to the catalogue moves no other draw.
+  const drawn = new Set(ACCESSORY_NODES.filter(
+    (key) => new SeededStream(seed, `tech-dna:${key}`).float() < chance(TECH_NODES[key].tier),
+  ));
+  return withLearnableAccessories({ available: kept, maxLevel, drawn });
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -11,7 +12,7 @@ import { useOwnerFocus } from '../components/useOwnerFocus';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import { type Language, resourceName } from '../i18n/terms';
-import { bill, nodeName, refusalReason, tonnes, unlockCopy } from './unlockCopy';
+import { bill, nodeName, refusalReason, siteText, tonnes, unlockCopy } from './unlockCopy';
 import { termsOf, unlockBrief, type MaterialLine, type UnlockBrief } from './unlockBrief';
 import './unlock.css';
 
@@ -52,7 +53,7 @@ export function UnlockOutcome({
   delivery?: { final: boolean };
 }) {
   const copy = unlockCopy[lang];
-  const { site } = brief;
+  const make = brief.kind === 'accessory';
   return (
     <>
       <section className="unlock-block" data-part="grant">
@@ -72,13 +73,7 @@ export function UnlockOutcome({
         <h3>
           <MapPin size={15} aria-hidden /> {copy.site[brief.kind]}
         </h3>
-        <p>
-          {site.kind === 'plot'
-            ? copy.plots(site.free, site.total)
-            : site.kind === 'none'
-              ? copy.noPlot
-              : copy[site.kind](site.open)}
-        </p>
+        <p>{siteText(brief.site, lang)}</p>
       </section>
       {brief.waits.length > 0 && (
         <div className="unlock-warning" role="note">
@@ -86,8 +81,8 @@ export function UnlockOutcome({
           <div>
             <strong>
               {brief.payable && !brief.bar && !brief.known && (delivery?.final ?? true)
-                ? copy.waitTitle
-                : copy.waitLater}
+                ? make ? copy.makeTitle : copy.waitTitle
+                : make ? copy.makeLater : copy.waitLater}
             </strong>
             <ul>
               {brief.waits.map((wait) => (

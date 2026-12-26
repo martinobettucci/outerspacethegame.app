@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O1-41 | docs/MVP.md §3 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { describe, expect, it } from 'vitest';
 import { RESOURCES, TECH_NODES, type ResourceId, type TechNodeKey } from '@atg/shared';
@@ -12,7 +13,7 @@ describe('names in a survey report', () => {
   });
   it('has a French name for every technology and work state', () => {
     // These words are spelled the same in both languages.
-    const shared = ['mine', 'casino'];
+    const shared = ['mine', 'casino', 'gear_vivarium'];
     for (const key of [...nodes, 'constructing', 'demolishing', 'retooling'])
       if (!shared.includes(key)) expect(surveyName('fr', key), key).not.toBe(surveyName('en', key));
   });

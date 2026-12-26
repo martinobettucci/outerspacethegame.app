@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
@@ -35,6 +36,7 @@ import {
   FlaskConical,
   GitBranch,
   LockKeyhole,
+  Puzzle,
   Shield,
   Sparkles,
   X,
@@ -44,7 +46,9 @@ import {
   CLIMATE_CRYSTAL,
   BUILDINGS,
   discountedUnlockCost,
+  GEAR,
   TECH_NODES,
+  technologySubject,
   type TechNodeKey,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
@@ -108,7 +112,7 @@ export function layoutChart(glass: number): Chart {
   const nodes: NodePosition[] = [];
 
   for (let tier = 0; tier < TIER_COUNT; tier++) {
-    const keys = ALL_TECH_KEYS.filter((key) => TECH_NODES[key].tier === tier);
+    const keys = CHART_KEYS.filter((key) => TECH_NODES[key].tier === tier);
     const gap = Math.max(5, (availableHeight - keys.length * NODE_HEIGHT) / (keys.length + 1));
     keys.forEach((key, index) => {
       nodes.push({
@@ -120,6 +124,10 @@ export function layoutChart(glass: number): Chart {
   }
   return { width, nodeWidth, nodes, at: new Map(nodes.map((node) => [node.key, node])) };
 }
+
+/** Accessories stay off the chart: the dossier of the site that makes them lists
+ * them, so the chart keeps its size and its readable keys (§14.123). */
+const CHART_KEYS = ALL_TECH_KEYS.filter((key) => TECH_NODES[key].kind !== 'accessory');
 
 const CHILDREN_BY_KEY = new Map<TechNodeKey, TechNodeKey[]>(
   ALL_TECH_KEYS.map((key) => [
@@ -156,6 +164,7 @@ function nodeState(planet: PlanetDetail, key: TechNodeKey): TechState {
 function NodeGlyph({ kind }: { kind: (typeof TECH_NODES)[TechNodeKey]['kind'] }) {
   if (kind === 'unit_card') return <Shield size={16} aria-hidden />;
   if (kind === 'program') return <FlaskConical size={16} aria-hidden />;
+  if (kind === 'accessory') return <Puzzle size={16} aria-hidden />;
   return <Factory size={16} aria-hidden />;
 }
 
@@ -184,7 +193,7 @@ export function TechTree({
 }) {
   const noticeLang = usePanelLanguage(lang);
   const legends = colonyLabels[noticeLang];
-  const { states: stateCopy, kinds, unlocking: unlockingCopy } = technologyLabels[noticeLang];
+  const { states: stateCopy, kinds, unlocking: unlockingCopy, ...accessoryCopy } = technologyLabels[noticeLang];
   const displayName = (key: TechNodeKey) => technologyName(noticeLang, key);
   const NUMBER = NUMBERS[noticeLang];
   const dialogRef = useDialogFocus(onClose);
@@ -194,14 +203,14 @@ export function TechTree({
   );
   const [selectedKey, setSelectedKey] = useState<TechNodeKey>(() => {
     return (
-      ALL_TECH_KEYS.find(
+      CHART_KEYS.find(
         (key) =>
           !!currentPlan(planet, key) && ['unlockable', 'resource-blocked'].includes(states.get(key) ?? ''),
       ) ??
-      ALL_TECH_KEYS.find((key) => states.get(key) === 'unlockable') ??
-      planet.tech.unlocked.at(-1) ??
+      CHART_KEYS.find((key) => states.get(key) === 'unlockable') ??
+      planet.tech.unlocked.findLast((key) => CHART_KEYS.includes(key)) ??
       planet.tech.available[0] ??
-      ALL_TECH_KEYS[0]!
+      CHART_KEYS[0]!
     );
   });
   const [review, setReview] = useState<{ node: TechNodeKey; withPlan: boolean } | null>(null);
@@ -235,7 +244,14 @@ export function TechTree({
   }, [selectedKey, chart, nodeWidth]);
   const selectedNode = TECH_NODES[selectedKey];
   const selectedState = states.get(selectedKey) ?? 'dna-absent';
-  const selectedChildren = CHILDREN_BY_KEY.get(selectedKey) ?? [];
+  const opened = CHILDREN_BY_KEY.get(selectedKey) ?? [];
+  const selectedChildren = opened.filter((key) => TECH_NODES[key].kind !== 'accessory');
+  // What this world will never learn closes the list.
+  const absent = (key: TechNodeKey) => Number(states.get(key) === 'dna-absent');
+  const accessories = opened
+    .filter((key) => TECH_NODES[key].kind === 'accessory')
+    .sort((a, b) => absent(a) - absent(b));
+  const recipe = selectedNode.kind === 'accessory' ? GEAR[technologySubject(selectedKey)]! : null;
   const relatedKeys = new Set<TechNodeKey>([
     selectedKey,
     ...selectedNode.prerequisites,
@@ -325,7 +341,7 @@ export function TechTree({
              >
                 {Array.from({ length: TIER_COUNT }, (_, tier) => {
                   const x = chart.at.get(
-                    ALL_TECH_KEYS.find((key) => TECH_NODES[key].tier === tier)!,
+                    CHART_KEYS.find((key) => TECH_NODES[key].tier === tier)!,
                   )?.x;
                   if (x === undefined) return null;
                   return (
@@ -365,7 +381,7 @@ export function TechTree({
                       <path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" />
                     </marker>
                   </defs>
-                  {ALL_TECH_KEYS.flatMap((childKey) =>
+                  {CHART_KEYS.flatMap((childKey) =>
                     TECH_NODES[childKey].prerequisites.map((parentKey) => {
                       const parent = chart.at.get(parentKey)!;
                       const child = chart.at.get(childKey)!;
@@ -589,6 +605,57 @@ export function TechTree({
                     </dd>
                   </div>
                 </dl>
+              </section>
+            )}
+
+            {recipe && (
+              <section className="hw-block">
+                <span className="hw-block__title">{legends.afterUnlock}</span>
+                <dl className="tech-dossier__facts">
+                  <div>
+                    <dt>{accessoryCopy.oneCopy}</dt>
+                    <dd>
+                      {Object.entries(recipe.fabricationCost)
+                        .map(
+                          ([resource, amount]) =>
+                            `${NUMBER.format(amount ?? 0)} ${resourceName(noticeLang, resolvedResource(resource, planet))}`,
+                        )
+                        .join(' · ')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{accessoryCopy.madeAt}</dt>
+                    <dd>
+                      {displayName(recipe.fabricator)} {levelMark(noticeLang, recipe.fabricatorMinLevel ?? 1)}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            )}
+
+            {accessories.length > 0 && (
+              <section className="hw-block">
+                <span className="hw-block__title">{accessoryCopy.accessories}</span>
+                <div className="tech-dossier__accessories">
+                  {accessories.map((key) => {
+                    const state = states.get(key) ?? 'dna-absent';
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        data-state={state}
+                        onClick={() => {
+                          setSelectedKey(key);
+                          setMessage(null);
+                        }}
+                      >
+                        <StateGlyph state={state} />
+                        <strong>{displayName(key)}</strong>
+                        <span>{stateCopy[state].short}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </section>
             )}
 

@@ -110,7 +110,7 @@ with the owner.
 - **Frontier richness.** Measured from the centre of the inhabited worlds, with a floor. The chance of an own star follows it. Ruins exclude the highest buildings and give no refund. Specified: DESIGN_GUIDE §2.2b. In the game.
 - **Probe of level 3.** It anchors to a stopped hull in open space and refuels it slowly, in an amount chosen by the player. Never another probe. Both are exposed meanwhile. All probes carry several fuels in a chosen order. Two probes at once need the advanced refuelling system. Specified: DESIGN_GUIDE §8.1. In the game.
 - **Engines.** One type per hull, fixed at build. A yard changes type after a retooling. Specified: DESIGN_GUIDE §8.3. In the game.
-- **Accessories.** Discovered in their own technology tree, made, stored as items, then installed on a laid-up hull for goods and time. Specified: GEAR_CATALOG §4. Made and installed in the game. The discovery is not: BACKLOG O2.41.
+- **Accessories.** Discovered in their own technology tree, made, stored as items, then installed on a laid-up hull for goods and time. Specified: GEAR_CATALOG §4.2. In the game, BACKLOG O2.41.
 - **No random slots.** A hull keeps its own slots. Specified: DESIGN_GUIDE §8.1. In the game.
 - **Upgrades are items.** A level 3 engine in stock installs directly, made here or bought elsewhere. Specified: DESIGN_GUIDE §8.8. In the game.
 - **Climate shield.** Every hull adapts on site, for time only. A star spreads its climate around it, over half its supernova radius, shown when it is selected. Crossing it without the right shield wears the hull. Specified: DESIGN_GUIDE §8.8, FLIGHT §21. In the game, through the metamorphic hull.
@@ -142,7 +142,7 @@ with the owner.
 - **One clock.** One scale speeds up the whole simulation. In development, one game hour per second. Specified: DESIGN_GUIDE §1. In the game. The production value is not decided (2026-12-24).
 - **Heavy steel for repairs.** 0.05 T per point, after the light steel. Specified: DESIGN_GUIDE §8.7. In the game.
 - **Item market.** A published offer that the other side accepts or refuses, for 48 hours. No automatic price. Specified: EXCHANGE §4. In the game.
-- **Accessory tree.** The owner thinks it needs an update. Its scope is to be defined first. BACKLOG O2.41.
+- **Accessory tree.** The owner thinks it needs an update. Its scope was accepted on 2026-12-25. Specified: GEAR_CATALOG §4.2. In the game, BACKLOG O2.41.
 
 ## 2026-12-23
 
@@ -223,7 +223,7 @@ with the owner.
 - **After 15:45 · A third model in OpenCode, for the most basic tasks.** Qwen 3.6, on a private server of the owner, joins Claude and DeepSeek in OpenCode. It takes only very simple tasks: change a CSS class or a label, reread a document and summarise it, find a code dependency. Specified: CLAUDE_PROJECT.md, DAT §14.74, BACKLOG O6.52. In force.
 - **Around 16:00 · Services are a trade.** A player may build a business on services, such as repairs. They are not a charity: the owner of the port must be able to charge for them. The main agent had decided on its own that these services stay free, which is withdrawn. Specified: EXCHANGE §12, BACKLOG O3.10. Not in the game: today the host even pays the steel used on a visitor.
 - **Evening · Open questions as choices.** The questions that wait for the owner are asked as a form, with several options to pick or tick and the pros and cons of each. The answers go to DESIGN_STATE and to their units. In progress.
-- **Evening · Accessories are discovered world by world.** Accepted proposal: each world draws the accessories it can learn, a study unlocks one, the host building then makes it. A bought item mounts anywhere without study. The colonizer, the metamorphic hull and the harvest rig are always available. Parts already made stay valid. BACKLOG O2.41. Not in the game.
+- **Evening · Accessories are discovered world by world.** Accepted proposal: each world draws the accessories it can learn, a study unlocks one, the host building then makes it. A bought item mounts anywhere without study. The colonizer, the metamorphic hull and the harvest rig are always available. Parts already made stay valid. Specified: GEAR_CATALOG §4.2. In the game, BACKLOG O2.41.
 - **Evening · What a Crusader builds.** Nothing more than the probes, printed plans and ground vehicles already decided: no other Crusader, no colonizer. BACKLOG O2.46.
 - **Evening · A Crusader is a mobile planet.** It is shown almost like a world on the ground, with its turrets and all the rest, in a view of its own and with its own specifications. BACKLOG O1.70. Not in the game.
 - **Evening · Contested landing accepted, with preparation.** Soldiers may land under fire after preparation. A hero aboard gives a boost that depends on the class of the hero. BACKLOG O4.21. Not in the game.

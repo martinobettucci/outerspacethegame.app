@@ -755,6 +755,8 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable.
 
 **Seed mask:** branch kept with probability by tier: T1 95%, T2 80%, T3 55%,
 T4 30%, T5 12% [TUNE]; kept branches roll a depth cap. Exempt nodes above.
+Ship accessories are nodes of the same mask, one tier above their host and at
+the price of two copies [TUNE] (GEAR_CATALOG §4.2, BALANCE_LOG Round 45).
 Unlock paid in on-planet resources (canon); the best scientist
 at work takes off the percentage of their own draw (§11.4), inside the
 −50 % cap [TUNE].

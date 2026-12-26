@@ -9,8 +9,8 @@
 > upgrades et accessoires PARTAGENT la capacité de famille.
 > Grade **enhanced** : fabriqué sur bâtiment hôte L3, figé à la
 > fabrication (continu ×1,5 débit ; batch ÷1,5 temps ; passif effet
-> supérieur). L'installation n'exige AUCUNE techno. Mesures :
-> BALANCE_LOG Round 11.
+> supérieur). L'installation n'exige AUCUNE techno ; la fabrication exige
+> une étude (§4.2). Mesures : BALANCE_LOG Round 11.
 
 Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 
@@ -104,10 +104,8 @@ and recycling rules apply (§1, EXCHANGE §8).
 
 Each active host offers its own recipes, including enhanced variants
 marked with their minimum level. The order follows the selected site,
-even if a more advanced one is present. The host and its level gate
-accessories. The owner asked on 2026-07-21 for a technology tree in which
-accessories are discovered. It is not served and its scope waits for the
-owner's answer: BACKLOG O2.41. The spaceport's
+even if a more advanced one is present. A world first studies an
+accessory (§4.2), then the host and its level make it. The spaceport's
 clamps and kedge winch are fittings. The colonizer is cargo. Printed
 construction plans remain freight in the separate Plan press (§O5.6a).
 
@@ -158,6 +156,48 @@ tank and cargo slot and can be built while the first flies. L1 costs
 more than a second S (40 and 10), whereas a second L takes 300 heavy
 steel and 150 cells. The larger the ship, the stronger the incentive to
 concentrate cargo and the larger the loss if that freighter is destroyed.
+
+### 4.2 · Discovering an accessory (O2.41)
+
+Owner decision, 2026-12-25: each world draws the accessories it can learn, a
+study unlocks one, the host building still makes it, and a bought item mounts
+anywhere without study. Parts already made stay valid.
+
+**One tree.** An accessory is a technology of the same tree as the buildings
+(GAME_BOOK §18). Its key is `gear_` and the key of the item, its only
+prerequisite is its host building. The study uses the same command, the same
+review, the same words and the same discounts. Nothing else is stored than a
+line of `tech_unlocks`.
+
+**The draw.** An accessory has the tier of its host plus one, five at most, and
+the probability of that tier: 95 / 80 / 55 / 30 / 12 % for tiers 1 to 5, raised
+by the same bonus on a rich world (DESIGN_GUIDE §5). With the tier of the host
+itself, a workshop world would learn 95 % of its accessories and a telescope
+all of them: nothing to discover. No new number is added. A world learns an
+accessory only if its technology DNA holds the host too, or if the host already
+stands there. Each accessory has a draw of its own, addressed by its key: a new
+accessory never changes what a world knew how to learn, and the building DNA of
+every existing world stays what it was.
+
+**The cost.** A study costs twice the materials of one standard copy [TUNE],
+less the research discounts. This is the ratio of the buildings: of the 29, 28
+ask for 1.8 to 2.0 times the price of one building, the depot for once.
+
+**What one study gives.** The accessory and its enhanced grade, which still
+needs a host of level 3. `electrolyzer_l2` is another machine: it has its own
+study. An accessory has no politics of its own: its host already carries it.
+
+**Never drawn, never studied.** The colonizer (its colony programme is
+unchanged), the metamorphic hull and the harvest rig. Upgrades and printed plans
+are not accessories. A Crusader makes everything it can carry, without study
+(GAME_BOOK §14).
+
+**Existing worlds.** The draw comes from the seed, so every world has one at
+once. Migration 124 writes as known each accessory that a world has made or is
+making. A part held in store proves nothing: it may have been bought. Orders
+under way finish.
+
+Measured: BALANCE_LOG Round 45.
 
 ## 5. Accessoires décrits, pas encore servis
 

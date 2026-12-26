@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -644,6 +645,8 @@ export const t = {
       'New gear uses a private warehouse first, then your ground buffer. Pending work reserves space. A paid job waits if its place becomes unavailable.',
     gearRequired: (host: string, level: number) => 'Requires ' + host + ' L' + level,
     gearFabricate: 'Fabricate',
+    gearStudy: 'Unlock it once on this world, then make as many as you like.',
+    gearNoDna: 'Absent from world DNA. This world cannot make it.',
     gearStarted: 'Fabrication started — the item will reach the warehouse.',
     gearRefused: 'Fabrication refused',
     gearInventory: 'Items in store',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W7; docs/GAME_BOOK.md §9; docs/DESIGN_GUIDE.md §6. */
 /**
@@ -17,7 +18,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fabricateGear, listPlanetGear } from '../../src/services/gear.js';
 import { buildShip, fleet } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, studied } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -163,6 +164,7 @@ describe('W7 — usinage partiel (usines L3)', () => {
     await setStock('steel_l', 3); // 30 requis → ~2 paliers payables (1,5/palier)
     await setStock('silicon', 100);
     await setStock('gold', 40);
+    await studied(pool, starter, 'advanced_refueling_system');
     await fabricateGear(pool, owner, starter, 'advanced_refueling_system', FAST);
     await pump(10, async () => (await orders()).some((o) => o.status === 'starved'));
     const { rows: starved } = await pool.query(

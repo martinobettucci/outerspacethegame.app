@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
 /** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
@@ -38,7 +39,8 @@ export async function seedFlare(pool: pg.Pool, full = false, winch = false) {
     if (sun.rowCount !== 1) throw Error('Scenario requires a new pocket');
     solarName = sun.rows[0].name;
   }
-  const settlement = new Settlement(pool, host, 'commerce', end - Math.ceil(gameDaysToRealMs(8, scale)));
+  const settlement = new Settlement(pool, host, 'commerce', end - Math.ceil(gameDaysToRealMs(8, scale)),
+    undefined, undefined, undefined, []);
   await settlement.start();
   await settlement.finance();
   await settlement.present();

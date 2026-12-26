@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -144,7 +145,7 @@ describe('Technology Constellation', () => {
       expect(technologyNote('fr', key), key).not.toBe(technologyNote('en', key));
     }
     const same = ALL_TECH_KEYS.filter((key) => technologyName('fr', key) === technologyName('en', key));
-    expect(same.sort()).toEqual(['casino', 'mine']);
+    expect(same.sort()).toEqual(['casino', 'gear_vivarium', 'mine']);
     expect(Object.keys(technologyLabels.fr.states)).toEqual(Object.keys(technologyLabels.en.states));
   });
 });

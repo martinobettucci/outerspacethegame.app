@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -256,7 +257,7 @@ async function barter(host: Page, guest: Page, proof: TestInfo) {
   await keepPrivate(host);
   await click(host, 'Open to visitors');
   await sign(host, 'Open to visitors', 'Display updated.');
-  for (const name of ['Junk collector', 'Mooring winch', purchaseLabel]) await display(host, name);
+  for (const name of ['Junk collector', 'Kedge winch', purchaseLabel]) await display(host, name);
   await shot(host, proof, '10-individual-display');
   await refresh(guest);
   await tab(guest, 'Warehouse').click();
@@ -341,14 +342,14 @@ async function purchase(host: Page, guest: Page, proof: TestInfo) {
 }
 
 async function seal(host: Page, guest: Page, proof: TestInfo) {
-  await list(host, 'Mooring winch', '0.25', true);
+  await list(host, 'Kedge winch', '0.25', true);
   await refresh(guest);
   await main(guest, 'Auctions').click();
   await tab(guest, 'Open sales').click();
-  await click(card(guest, 'Mooring winch'), 'Place sealed bid');
+  await click(card(guest, 'Kedge winch'), 'Place sealed bid');
   await order(guest, 'Review bid', 'Place sealed bid', 'Your maximum is sealed.');
   await tab(guest, 'Open sales').click();
-  await click(card(guest, 'Mooring winch'), 'Raise maximum');
+  await click(card(guest, 'Kedge winch'), 'Raise maximum');
   await expect(button(dialog(guest), 'Review bid')).toBeDisabled();
   await enter(number(dialog(guest), 'Maximum bid (T)'), '0.5');
   await click(dialog(guest), 'Review bid');
@@ -356,10 +357,10 @@ async function seal(host: Page, guest: Page, proof: TestInfo) {
   await shot(guest, proof, '14-incremental-bid');
   await sign(guest, 'Raise maximum', 'Your maximum is sealed.');
   await expect(text(port(guest), '1 T')).toBeVisible();
-  await expect(card(guest, 'Mooring winch')).toContainText('0.5 T');
+  await expect(card(guest, 'Kedge winch')).toContainText('0.5 T');
   await refresh(host);
-  await expect(card(host, 'Mooring winch')).toContainText('can no longer be withdrawn');
-  await expect(card(host, 'Mooring winch')).not.toContainText('0.5 T');
+  await expect(card(host, 'Kedge winch')).toContainText('can no longer be withdrawn');
+  await expect(card(host, 'Kedge winch')).not.toContainText('0.5 T');
   await expect(button(host, 'Withdraw listing')).toHaveCount(0);
   await shot(host, proof, '15-committed-sale');
   await guest.bringToFront();
@@ -421,7 +422,7 @@ async function tradeDuringSale(host: Page, guest: Page, proof: TestInfo) {
 async function settle(host: Page, guest: Page, proof: TestInfo) {
   await main(guest, 'Auctions').click();
   await tab(guest, 'Sale history').click();
-  const receipt = card(guest, 'Mooring winch');
+  const receipt = card(guest, 'Kedge winch');
   await expect(receipt).toContainText('Acquired', { timeout: 105_000 });
   await expect(receipt).toContainText('Settlement price');
   await expect(receipt).toContainText('0.25 T');
@@ -430,7 +431,7 @@ async function settle(host: Page, guest: Page, proof: TestInfo) {
   await expect(card(guest, 'Bid refund')).toContainText('0.25 T');
   await collect(guest, 'Bid refund');
   await expect(text(port(guest), '0.75 T')).toBeVisible();
-  await collect(guest, 'Mooring winch');
+  await collect(guest, 'Kedge winch');
   await expect(heading(guest, 'No parcels awaiting pickup')).toBeVisible();
 
   // Spend the fractional return in the reverse direction. Both trades
@@ -450,9 +451,9 @@ async function settle(host: Page, guest: Page, proof: TestInfo) {
   const destination = select(port(guest), 'Trading port');
   await expect(destination.getByRole('option', { name: /Zemi.*Visitor/ })).toHaveCount(1);
   await destination.press('End');
-  await expect(text(port(guest), 'Mooring winch')).toBeVisible();
+  await expect(text(port(guest), 'Kedge winch')).toBeVisible();
   await expect(text(port(guest), 'Carbon')).toHaveCount(0);
-  await expect(text(port(guest), 'Mooring winch')).toBeVisible();
+  await expect(text(port(guest), 'Kedge winch')).toBeVisible();
   await expect(port(guest).getByText(/^1\.7[0-4]\d* T$/)).toBeVisible();
   await expect(text(port(guest), '3 / 3')).toBeVisible();
   await shot(guest, proof, '19-delivered-and-reloaded');

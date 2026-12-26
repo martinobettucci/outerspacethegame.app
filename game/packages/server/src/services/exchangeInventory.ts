@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -16,7 +17,7 @@ import { display,stored } from '../observatory/clocks.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§5 | docs/DESIGN_GUIDE.md §4.1, §6, §11.3–§12 */
 import {
   ALL_TECH_KEYS, AUCTION_RELIST_HOURS, BUILDINGS, FREE_GROUND_BUFFER, GEAR, HULLS, installedUpgradeKeys,
-  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, roomCapacity,
+  RARITY_TIER_INDEX, ROLE_TO_ARCHETYPE, roomCapacity, TECH_NODES,
   censusValue, effectiveMask, exchangeDeadline, listingBond, podPrices, totalFuelUnits, unitBuildCost,
   type Archetype, type BuildingKey, type CostBundle, type ExchangeAsset, type ExchangeAssetKind,
   type ExchangeLot, type HullCategory, type HullSize, type NpcRole, type ResourceBundle,
@@ -229,7 +230,10 @@ export async function worldLot(
     'SELECT resource FROM deposits WHERE body_id=$1 ORDER BY resource', [world.id],
   );
   const permanent: Archetype[] = governors.map((g) => ROLE_TO_ARCHETYPE[g.role as NpcRole]);
-  const effective = effectiveMask(temp ? [...permanent, temp.politics] : permanent);
+  // An accessory follows its host: the list names what the governors decide.
+  const decided = (council: Parameters<typeof effectiveMask>[0]) =>
+    new Set([...effectiveMask(council)].filter((key) => TECH_NODES[key].kind !== 'accessory'));
+  const effective = decided(temp ? [...permanent, temp.politics] : permanent);
   const { rows: [bound] } = await c.query(
     `SELECT 1 FROM npcs n JOIN buildings b ON b.id=n.bound_host_id
      WHERE b.body_id=$1 AND n.bound_host_type='building' AND n.account_bound_until>$2 LIMIT 1`,
@@ -258,8 +262,8 @@ export async function worldLot(
     planet: {
       tiles: Number(world.tiles), deposits: deposits.map((r) => r.resource),
       governors: permanent, temporary: temp?.politics ?? null,
-      allowed: [...effective], denied: ALL_TECH_KEYS.filter((key) => !effective.has(key)),
-      permanentAllowed: [...effectiveMask(permanent)],
+      allowed: [...effective], denied: ALL_TECH_KEYS.filter((key) => TECH_NODES[key].kind !== 'accessory' && !effective.has(key)),
+      permanentAllowed: [...decided(permanent)],
     },
   };
 }

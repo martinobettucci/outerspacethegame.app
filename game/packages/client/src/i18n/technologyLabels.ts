@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
-import { TECH_NODES, type BuildingKey, type TechNodeKey, type UnitKey } from '@atg/shared';
-import { buildingEffect, titleTerm, unitNote } from './catalogue';
+import { TECH_NODES, technologySubject, type BuildingKey, type TechNodeKey, type UnitKey } from '@atg/shared';
+import { buildingEffect, gearNote, titleTerm, unitNote } from './catalogue';
 import type { Language } from './terms';
 
 const en = {
@@ -43,7 +44,10 @@ const en = {
     },
   },
   unlocking: 'Unlocking…',
-  kinds: { building: 'building', unit_card: 'unit card', program: 'program' },
+  kinds: { building: 'building', unit_card: 'unit card', program: 'program', accessory: 'accessory' },
+  accessories: 'Accessories made here',
+  oneCopy: 'One copy',
+  madeAt: 'Made at',
   colonyProgram:
     'An active spaceport issues a free colonizer once this world completes the program. Load it into a Civil M or L with settlers and provisions.',
 };
@@ -88,7 +92,10 @@ const fr: typeof en = {
     },
   },
   unlocking: 'Déblocage…',
-  kinds: { building: 'bâtiment', unit_card: 'unité', program: 'programme' },
+  kinds: { building: 'bâtiment', unit_card: 'unité', program: 'programme', accessory: 'accessoire' },
+  accessories: 'Accessoires fabriqués ici',
+  oneCopy: 'Un exemplaire',
+  madeAt: 'Fabriqué par',
   colonyProgram:
     'Une fois le programme achevé sur ce monde, un spatioport actif délivre un colonisateur gratuit. Chargez-le dans un vaisseau civil M ou L avec des colons et des provisions.',
 };
@@ -96,16 +103,15 @@ const fr: typeof en = {
 export const technologyLabels = { en, fr };
 export type TechState = keyof typeof en.states;
 
-const unitOf = (key: TechNodeKey) => key.replace(/^unit_/, '');
-
-/** A unit card is named after the unit it unlocks. */
+/** A unit card is named after the unit it unlocks, an accessory after itself. */
 export function technologyName(lang: Language, key: TechNodeKey): string {
-  return titleTerm(lang, unitOf(key));
+  return titleTerm(lang, technologySubject(key));
 }
 
 export function technologyNote(lang: Language, key: TechNodeKey): string {
   const { kind } = TECH_NODES[key];
   if (kind === 'building') return buildingEffect(lang, key as BuildingKey);
-  if (kind === 'unit_card') return unitNote(lang, unitOf(key) as UnitKey);
+  if (kind === 'unit_card') return unitNote(lang, technologySubject(key) as UnitKey);
+  if (kind === 'accessory') return gearNote(lang, technologySubject(key));
   return technologyLabels[lang].colonyProgram;
 }

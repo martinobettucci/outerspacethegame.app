@@ -169,7 +169,10 @@ deterministic tech DNA includes the waterworks → lab → clinic chain, so the
 demo account can exercise the Population v2 clinic, ledger, optional medicine
 chain and projected survival alarms through the real UI. The seed also
 validates and logs the starter pyramid produced by that real path
-(`C/A/S 64/191/95`, total 350);
+(`C/A/S 64/191/95`, total 350), and logs how many accessories each world can
+learn. A fresh world has no steel to study one: play the `commerce` career, whose
+world has paid for four studies, or `proof/accessoryDiscovery.play.ts` on a fresh
+`salvage` career;
 colonies likewise receive the exact manifest carried by their ship, without
 injecting fictitious demographic history.
 

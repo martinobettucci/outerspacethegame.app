@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
@@ -27,7 +28,7 @@ import {
   warehouseShip,
   morphShield,
 } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, studied } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -109,6 +110,7 @@ beforeAll(async () => {
       [starter, res, qty],
     );
   }
+  await studied(pool, starter, 'advanced_refueling_system', 'claim_rig');
 });
 
 afterAll(async () => {

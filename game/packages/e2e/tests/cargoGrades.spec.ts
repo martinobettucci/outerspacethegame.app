@@ -1,12 +1,14 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
+import { confirmUnlock } from '../proof/confirmUnlock';
 import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign } from './lib.js';
 
 test('Warehouse orders use the visible site and require its own level', async ({ page }, info) => {
   test.setTimeout(300_000);
   page.setDefaultTimeout(45_000);
   const email = pickEmailByDna('e2e-hold-' + Date.now().toString(36),
-    (dna) => dna.available.has('mine') && dna.available.has('workshop') && dna.available.has('warehouse'), 0);
+    (dna) => dna.available.has('mine') && dna.available.has('workshop') && dna.available.has('warehouse') && dna.available.has('gear_cargo_netting'), 0);
   const id = await registerSovereign(page, email, 'Dockmaster', 'Scientific');
   for (const [resource, tons] of [['ore', 400], ['steel_l', 200], ['silicon', 100]] as const) {
     const grant = await page.request.post('/api/test/grant', { data: { planetId: id, resource, tons } });
@@ -30,6 +32,8 @@ test('Warehouse orders use the visible site and require its own level', async ({
   await board.openPanel(board.tilePx(0), /warehouse · L1/i);
   const panel = board.panel.getByRole('region', { name: 'Gear fabrication' });
   await expect(panel).toBeVisible({ timeout: 20_000 });
+  await panel.getByRole('button', { name: 'Unlock cargo netting', exact: true }).first().click();
+  await confirmUnlock(page);
   const order = panel.getByRole('button', { name: 'Fabricate cargo netting', exact: true });
   await expect(order).toBeEnabled();
   const recipes = panel.getByRole('article');

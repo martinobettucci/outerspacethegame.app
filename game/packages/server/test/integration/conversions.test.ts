@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W9b; JOURNAL 2026-07-22 (taxonomie définitive : continus mobiles/gourmands, batch immobiles/efficaces). */
@@ -17,7 +18,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { fabricateGear } from '../../src/services/gear.js';
 import { moveShip } from '../../src/services/ships.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, studied } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -239,6 +240,7 @@ describe('W9b — vivarium continu + §10 + enhanced', () => {
         [starter, res, qty],
       );
     }
+    await studied(pool, starter, 'electrolyzer');
     await expect(
       fabricateGear(pool, owner, starter, 'electrolyzer_enhanced', FAST),
     ).rejects.toMatchObject({ code: 'not_available' });

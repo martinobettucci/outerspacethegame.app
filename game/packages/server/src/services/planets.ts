@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -75,7 +76,9 @@ import {
   type NpcRole,
   occupiesDock,
   type PlanetSize,
+  ACCESSORY_NODES,
   planetTechAvailability,
+  withLearnableAccessories,
   type PlanetTechAvailability,
   populationLimit, boardingCapacity,
   type OrbitalDesk,
@@ -334,14 +337,15 @@ export async function planetDetail(
       snap.rates.industries.map((i) => [i.buildingId, i]),
     );
 
+    const { rows: unlockRows } = await client.query<{ node_key: TechNodeKey }>(
+      'SELECT node_key FROM tech_unlocks WHERE body_id = $1',
+      [bodyId],
+    );
     const availability = await worldTechAvailability(
       client,
       body,
       buildingRows.map((b) => ({ key: b.key, level: b.level })),
-    );
-    const { rows: unlockRows } = await client.query(
-      'SELECT node_key FROM tech_unlocks WHERE body_id = $1',
-      [bodyId],
+      unlockRows.map((row) => row.node_key),
     );
     const archetypes = await governingArchetypes(client, bodyId, playerId);
     const mask = effectiveMask(archetypes);
@@ -737,11 +741,14 @@ function bonusDnaRho(config: unknown): number {
  * bonus) UNION les clés des bâtiments déjà debout — une ruine héritée ou
  * un bâtiment du kit de colonisation est un savoir de fait : il apparaît
  * dans l'ADN et son plafond couvre au moins son niveau atteint.
+ * Un accessoire tiré par la graine s'apprend dès que son bâtiment hôte est
+ * dans cet ADN, et un accessoire déjà connu y figure toujours (O2.41).
  */
-async function worldTechAvailability(
+export async function worldTechAvailability(
   client: pg.PoolClient,
   body: { id: string; seed: string; config?: unknown },
   prefetched?: { key: string; level: number }[],
+  learned?: string[],
 ): Promise<PlanetTechAvailability> {
   const availability = planetTechAvailability(
     body.seed,
@@ -765,6 +772,14 @@ async function worldTechAvailability(
       key,
       Math.max(cap, Math.min(3, Number(row.level))) as 1 | 2 | 3,
     );
+  }
+  withLearnableAccessories(availability);
+  const known = learned ?? (await client.query<{ node_key: string }>(
+    'SELECT node_key FROM tech_unlocks WHERE body_id = $1', [body.id],
+  )).rows.map((row) => row.node_key);
+  for (const key of ACCESSORY_NODES.filter((node) => known.includes(node))) {
+    availability.available.add(key);
+    availability.maxLevel.set(key, 1);
   }
   return availability;
 }

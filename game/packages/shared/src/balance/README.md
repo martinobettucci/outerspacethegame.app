@@ -56,7 +56,7 @@ node tools/balance/gear_v1_sim.mjs
 
 The complete output from Node 24.20.0 was 806,793 bytes including the final newline. Its SHA-256 was `5b5208ecfac4d02273624e101d0f2068f5a451d4f783251d50316f46f1b82fce`.
 
-For smaller reproductions use `runRounds.mjs accessories`, `starter 256`, `holdout 2048`, `combat` or `bourse 4096`. The command below prints one full decision history including each six-hour shift. Omitted resource keys have zero stock. Orders and receipts distinguish a refused launch from a failed research or recruitment invoice.
+For smaller reproductions use `runRounds.mjs accessories`, `starter 256`, `holdout 2048`, `combat`, `discovery 500` or `bourse 4096`. The command below prints one full decision history including each six-hour shift. Omitted resource keys have zero stock. Orders and receipts distinguish a refused launch from a failed research or recruitment invoice.
 
 ```sh
 node game/packages/shared/src/balance/runRounds.mjs trace 46 control 1 returning

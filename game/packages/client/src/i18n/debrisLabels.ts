@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, 15, 22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 import type { DebrisFamily } from '../scenes/debrisField';
 import type { HoldReason } from '../components/recovery';
@@ -64,7 +65,7 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
     distance: (pc) => `${en.pc(pc)} pc`,
     howTo: (cell) => `Stop in the same ${en.mass(cell)} pc cell with room in the hold, then collect.`,
     where: (level) =>
-      `The collector is made in a workshop, level ${level} or higher. Fit a junk collector to a ship in storage, then retrieve it to port.`,
+      `The collector is made in a workshop, level ${level} or higher, on a world that has unlocked it. Fit a junk collector to a ship in storage, then retrieve it to port.`,
   },
   fr: {
     families: {
@@ -100,6 +101,6 @@ export const debrisLabels: Record<'en' | 'fr', DebrisWords> = {
     howTo: (cell) =>
       `Arrêtez-vous dans la même case de ${fr.mass(cell)} pc avec de la place en soute, puis collectez.`,
     where: (level) =>
-      `Le collecteur se fabrique dans un atelier de niveau ${level} ou plus. Installez-le sur un vaisseau remisé, puis rappelez-le au port.`,
+      `Le collecteur se fabrique dans un atelier de niveau ${level} ou plus, sur un monde qui l’a débloqué. Installez-le sur un vaisseau remisé, puis rappelez-le au port.`,
   },
 };

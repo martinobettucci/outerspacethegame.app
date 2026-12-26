@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 */
 /* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /* @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §14.81 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
@@ -90,22 +91,27 @@
 }
 .tech-tree-legend li,
 .tech-tree-node,
+.tech-dossier__accessories button,
 .tech-dossier__status {
   --lamp: #f0b277;
 }
 .tech-tree-map [data-state='unlocked'],
+.tech-dossier__accessories [data-state='unlocked'],
 .tech-dossier__status[data-state='unlocked'] {
   --lamp: var(--light-blue);
 }
 .tech-tree-map [data-state='unlockable'],
+.tech-dossier__accessories [data-state='unlockable'],
 .tech-dossier__status[data-state='unlockable'] {
   --lamp: #ffe07a;
 }
 .tech-tree-map [data-state='governance-blocked'],
+.tech-dossier__accessories [data-state='governance-blocked'],
 .tech-dossier__status[data-state='governance-blocked'] {
   --lamp: #cdb6f5;
 }
 .tech-tree-map [data-state='dna-absent'],
+.tech-dossier__accessories [data-state='dna-absent'],
 .tech-dossier__status[data-state='dna-absent'] {
   --lamp: #8fa6af;
 }
@@ -333,11 +339,12 @@
   overflow-wrap: anywhere;
 }
 .tech-dossier__links,
+.tech-dossier__accessories,
 .tech-dossier__children {
   display: grid;
   gap: 6px;
 }
-.tech-dossier :is(.tech-dossier__links, .tech-dossier__children) button {
+.tech-dossier :is(.tech-dossier__links, .tech-dossier__accessories, .tech-dossier__children) button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -352,7 +359,7 @@
   text-align: left;
   cursor: pointer;
 }
-.tech-dossier :is(.tech-dossier__links, .tech-dossier__children) button:hover {
+.tech-dossier :is(.tech-dossier__links, .tech-dossier__accessories, .tech-dossier__children) button:hover {
   filter: brightness(1.25);
 }
 .tech-dossier__links svg {
@@ -360,6 +367,24 @@
 }
 .tech-dossier__links [data-satisfied] svg {
   color: var(--light-blue);
+}
+/* @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 */
+.tech-dossier .tech-dossier__accessories button {
+  min-height: 44px;
+}
+.tech-dossier__accessories svg,
+.tech-dossier__accessories span {
+  flex: none;
+  color: var(--lamp);
+}
+.tech-dossier__accessories strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tech-dossier__accessories span {
+  font: 600 12px/1.2 var(--font-mono);
 }
 .tech-dossier__children button {
   justify-content: space-between;

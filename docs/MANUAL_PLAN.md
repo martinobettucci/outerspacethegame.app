@@ -917,3 +917,7 @@ Bridge chapter, the passage on the reports of Relay, both languages: a founding 
 ## 10.110 — French figures (O1.74)
 
 No new passage. The figures of the Codex, read live from the game rules, follow the language of the Codex: decimal comma and French grouping in French, unchanged in English.
+
+## 10.105 — Accessories to discover (O2.41)
+
+Both languages. Ship gear chapter: a world must unlock an accessory once before it makes the first one, from its card or from Technology DNA; one unlock covers the enhanced grade; worlds do not all learn the same ones, and a missing one may be made elsewhere or bought; upgrades, the metamorphic hull and the harvest rig need none; fitting never needs an unlock. The price is read from `ACCESSORY_STUDY_COPIES`. Buildings chapter: the card shows Unlock instead of Fabricate, and what a card absent from the DNA means. Technology passage: the file of a site lists its accessories. Debris chapter: the collector is made once its world has unlocked it. Never list the accessories, never say how likely one is, and never name a world or a kind of world that teaches one.

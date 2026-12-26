@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/OVERHAUL.md §O6.1/§O6.15 */
@@ -113,7 +114,8 @@ export async function seedRecovery(pool: pg.Pool, collector = false, twins = fal
   // Let the home settlement grow in parallel with the long wait at sea.
   const late = departure + Math.round(gameDaysToRealMs(194, scale));
   if (late > end - Math.ceil(gameDaysToRealMs(6, scale))) throw Error('Missing drift interval');
-  const work = new Settlement(pool, host, 'commerce', late);
+  const key = collector ? 'junk_collector' : 'claim_rig';
+  const work = new Settlement(pool, host, 'commerce', late, undefined, undefined, undefined, [key]);
   await work.finance();
   await work.present();
   const spill = twins
@@ -121,7 +123,6 @@ export async function seedRecovery(pool: pg.Pool, collector = false, twins = fal
     : await dumpCargo(pool, guest.playerId, cargo, { resource: 'ore', tons: 2 }, now());
   if (spill?.sunk) throw Error('Nothing to recover after sink');
   const w = await host.detail();
-  const key = collector ? 'junk_collector' : 'claim_rig';
   const rescuer = host.spawn.cargoShipId;
   console.info(
     JSON.stringify({ gold: w.stock.gold?.amount, steel: w.stock.steel_l?.amount, site: w.name, fit: key }),

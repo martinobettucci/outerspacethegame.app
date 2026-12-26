@@ -902,3 +902,13 @@ Rollback: stop the server, drop the index, the three columns and the table. Rece
 O1.69, BROADCAST §7.1, DAT §14.109. `news_events` gains `settlers jsonb`, the headcount of the settlers who landed by people, for example `{"human": 210, "forged": 30, "vess": 60}`. `chronicleColony` writes it in the founding transaction. It is never updated. The check `news_settlers_subject` keeps it on `settled` rows only, as a JSON object. The column stays NULL on rows written before it: their peoples are not known and are not guessed. The counts stay in the base. `GET /news` sends only the names of the peoples, from the largest.
 
 Rollback, with the former server stopped: `ALTER TABLE news_events DROP CONSTRAINT news_settlers_subject, DROP COLUMN settlers`. The recorded mixes are lost and the reports keep their former text.
+
+### 124 — Accessory studies
+
+O2.41, GEAR_CATALOG §4.2, DAT §14.112.
+
+No table and no column. `tech_unlocks.node_key` also accepts `gear_<item>`: this world has studied this accessory. The draw of what a world can learn comes from its seed and is never stored.
+
+Rows written by the migration: one for each world and each accessory that the world has made (`events` of kind `item_fabricated`, delivered or due) or is making (`work_orders` of kind `item`). An enhanced grade counts for its base. The content of a store writes nothing, since an article may have been bought. Applying it twice changes nothing.
+
+Rollback: stop the server, then `DELETE FROM tech_unlocks WHERE node_key LIKE 'gear\_%'`. The former code would ignore these rows. The studies already paid are lost, the articles stay.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/EXCHANGE.md §4.1/8 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -16,7 +17,7 @@ import { holdCapacity } from '../../src/services/exchangeBase.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { moveVehicleFreight, vehicleDeck } from '../../src/services/vehicleFreight.js';
 import { warehouseAssets } from '../../src/services/exchangeInventory.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, studied } from './helpers.js';
 
 let pool: pg.Pool;
 const timeScale = loadConfig(process.env).TIME_SCALE;
@@ -89,6 +90,7 @@ beforeAll(async () => {
       [home, resource],
     );
   }
+  await studied(pool, home, 'cargo_netting');
   nowMs = Date.now();
 });
 afterAll(async () => { await pool?.end(); });

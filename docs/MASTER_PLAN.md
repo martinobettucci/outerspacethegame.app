@@ -37,8 +37,8 @@
   conteneur (chargement et déchargement à quai d'un monde possédé ou d'un
   Crusader, balance pleine refusée), marché des items (EXCHANGE), observation
   et armes actives en combat (COMBAT §2). Preuves : gear.test,
-  item-cargo.test, gear.spec. **Reste** : l'arbre ADN des accessoires, à
-  confirmer par le responsable, BACKLOG O2.41 (en jeu, l'atelier hôte suffit).
+  item-cargo.test, gear.spec. Chaque monde étudie un accessoire avant de le
+  fabriquer (GEAR_CATALOG §4.2, BACKLOG O2.41).
 - [x] **W7 — Usinage partiel (usines L3).** Commandes en 20 paliers de 5 %,
   rien d'avance, FIFO strict par usine, arrêt faute d'intrant et reprise
   automatique. Vaut aussi pour le placement et la montée de niveau sur un

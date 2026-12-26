@@ -1,0 +1,137 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §5 | docs/BALANCE_LOG.md Round 45 */
+import { describe, expect, it } from 'vitest';
+import { BUILDINGS, type BuildingKey } from './buildings.js';
+import { discountedUnlockCost } from './diplomacy.js';
+import { GEAR } from './items.js';
+import {
+  ACCESSORY_NODES, ALL_TECH_KEYS, accessoryNode, effectiveMask, planetTechAvailability, SEED_KEEP_PROBABILITY,
+  TECH_NODES, technologySubject, withLearnableAccessories, type AccessoryNodeKey,
+} from './techtree.js';
+
+const always = ['colonizer', 'metamorphic_hull', 'harvest_rig'];
+const seeds = Array.from({ length: 300 }, (_, i) => `discovery:wild:captain-${i}`);
+
+describe('an accessory is a technology of the common tree', () => {
+  it('gives one node to every accessory of the catalogue, and to nothing else', () => {
+    const expected = Object.values(GEAR)
+      .filter((def) => def.kind === 'accessory' && !def.design && !def.key.endsWith('_enhanced') && !always.includes(def.key))
+      .map((def) => `gear_${def.key}`);
+    expect([...ACCESSORY_NODES].sort()).toEqual(expected.sort());
+    expect(ACCESSORY_NODES).toHaveLength(44);
+  });
+
+  it('hangs each one behind its host, one tier above, without politics of its own', () => {
+    for (const key of ACCESSORY_NODES) {
+      const node = TECH_NODES[key], host = GEAR[technologySubject(key)]!.fabricator;
+      expect(node.kind).toBe('accessory');
+      expect(node.prerequisites, key).toEqual([host]);
+      expect(node.tier, key).toBe(Math.min(5, BUILDINGS[host].tier + 1));
+      expect(node.politics).toBeNull();
+      expect(node.neverMasked).toBe(false);
+    }
+  });
+
+  it('asks for two copies, less the research discount', () => {
+    for (const key of ACCESSORY_NODES) {
+      const copy = GEAR[technologySubject(key)]!.fabricationCost;
+      expect(Object.keys(TECH_NODES[key].unlockCost)).toEqual(Object.keys(copy));
+      for (const [resource, amount] of Object.entries(copy))
+        expect(TECH_NODES[key].unlockCost[resource as keyof typeof copy], `${key} ${resource}`).toBe(amount! * 2);
+    }
+    expect(discountedUnlockCost(TECH_NODES.gear_hull_patch_kit.unlockCost, 0.9)).toEqual({ steel_l: 36 });
+  });
+
+  it('keeps the ratio measured on the buildings', () => {
+    const ratios = (Object.keys(BUILDINGS) as BuildingKey[]).map((key) => {
+      const sum = (cost: object) => Object.values(cost).reduce((a: number, b: number) => a + b, 0);
+      return sum(BUILDINGS[key].unlockCost) / sum(BUILDINGS[key].placementCost);
+    });
+    expect(ratios.filter((ratio) => ratio > 1.8 && ratio <= 2)).toHaveLength(28);
+  });
+
+  it('answers for the item a world wants to make', () => {
+    expect(accessoryNode('hull_patch_kit')).toBe('gear_hull_patch_kit');
+    expect(accessoryNode('hull_patch_kit_enhanced')).toBe('gear_hull_patch_kit');
+    expect(accessoryNode('electrolyzer_l2')).toBe('gear_electrolyzer_l2');
+    for (const free of [...always, 'engine_l2', 'cargo_l1', 'weapon_l3', 'plan_mine', 'unknown', 'constructor'])
+      expect(accessoryNode(free), free).toBeNull();
+  });
+});
+
+describe('the draw of a world', () => {
+  it('leaves the technology DNA of every existing world unchanged', async () => {
+    const { createHash } = await import('node:crypto');
+    const digest = createHash('sha256');
+    for (const [kind, rho] of [['starter', 0], ['wild', 0], ['bonus', 0.25], ['bonus', 0.8]] as const)
+      for (let i = 0; i < 250; i++) {
+        const { maxLevel } = planetTechAvailability(`dna-golden:${kind}:captain-${i}`, rho);
+        digest.update(JSON.stringify([...maxLevel].filter(([key]) => !key.startsWith('gear_')).sort()));
+      }
+    expect(digest.digest('hex').slice(0, 16)).toBe('df592a107bf5079a');
+  });
+
+  it('is the same at each reading and never offers an accessory without its host', () => {
+    let masked = 0;
+    for (const seed of seeds) {
+      const a = planetTechAvailability(seed), b = planetTechAvailability(seed);
+      expect([...a.available]).toEqual([...b.available]);
+      for (const key of ACCESSORY_NODES)
+        if (a.available.has(key)) expect(a.available.has(TECH_NODES[key].prerequisites[0]!), `${seed} ${key}`).toBe(true);
+        else masked++;
+    }
+    expect(masked).toBeGreaterThan(0);
+  });
+
+  it('follows the probability of the tier', () => {
+    const worlds = Array.from({ length: 3000 }, (_, i) => planetTechAvailability(`tiers-${i}`));
+    for (const key of ['gear_signal_mirror', 'gear_hull_patch_kit', 'gear_trim_vanes', 'gear_course_optimizer'] as const) {
+      const host = TECH_NODES[key].prerequisites[0]!;
+      const hosts = worlds.filter((world) => world.available.has(host));
+      const share = hosts.filter((world) => world.available.has(key)).length / hosts.length;
+      expect(Math.abs(share - SEED_KEEP_PROBABILITY[TECH_NODES[key].tier]!), key).toBeLessThan(0.04);
+    }
+  });
+
+  it('teaches a rich world at least what the same seed teaches without wealth', () => {
+    let gained = 0;
+    for (const seed of seeds) {
+      const plain = planetTechAvailability(seed), rich = planetTechAvailability(seed, 0.8);
+      for (const key of plain.available) expect(rich.available.has(key)).toBe(true);
+      gained += rich.available.size - plain.available.size;
+    }
+    expect(gained).toBeGreaterThan(0);
+  });
+
+  it('gives its accessories back to a host that stands without being in the DNA', () => {
+    const lost = seeds.map((seed) => planetTechAvailability(seed))
+      .filter((world) => !world.available.has('workshop') && world.drawn.has('gear_hull_patch_kit'));
+    expect(lost.length).toBeGreaterThan(0);
+    for (const world of lost) {
+      expect(world.available.has('gear_hull_patch_kit')).toBe(false);
+      world.available.add('workshop');
+      withLearnableAccessories(world);
+      for (const key of ACCESSORY_NODES.filter((node) => TECH_NODES[node].prerequisites[0] === 'workshop'))
+        expect(world.available.has(key), key).toBe(world.drawn.has(key));
+    }
+  });
+
+  it('draws the accessories of the industry added to a starting world', () => {
+    const starters = Array.from({ length: 400 }, (_, i) => planetTechAvailability(`u:starter:captain-${i}`));
+    for (const world of starters)
+      for (const key of ACCESSORY_NODES)
+        expect(world.available.has(key)).toBe(world.drawn.has(key) && world.available.has(TECH_NODES[key].prerequisites[0]!));
+  });
+
+  it('is never closed by a governor', () => {
+    for (const mask of [effectiveMask([]), effectiveMask(['civic', 'militarist', 'mercantile'])])
+      for (const key of ACCESSORY_NODES) expect(mask.has(key)).toBe(true);
+  });
+});
+
+it('keeps every node name apart from the others', () => {
+  const subjects = ALL_TECH_KEYS.map(technologySubject);
+  expect(new Set(subjects).size).toBe(ALL_TECH_KEYS.length);
+  expect(technologySubject('unit_cannon')).toBe('cannon');
+  expect(technologySubject('gear_cryo_larder' satisfies AccessoryNodeKey)).toBe('cryo_larder');
+  expect(technologySubject('mine')).toBe('mine');
+});
