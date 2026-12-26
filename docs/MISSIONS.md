@@ -78,7 +78,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relecture `gm-review-fixes`, premier passage (correctifs 1, 2, 6, 10, 12) | Gemini Flash Lite | OpenCode | 2 min | gratuit | sans valeur de preuve : « rien trouvé, 100 % » pour chacun, sans aucune ligne citée |
 | 26/12 | `register-fixes` (O1.73 et onze entrées du registre) | Sonnet | forfait | 3 h environ, une coupure de cinq heures | forfait | acceptée ; à l’intégration, deux phrases du Codex placées dans les chapitres récents et deux erreurs de types corrigées ; relecture confiée à `gm-review-fixes` |
 | 26/12 | `star-thresholds` (O2.49) | Sonnet | forfait | 1 h 30 environ | forfait | acceptée |
-| 26/12 | `interiors` (O1.58) | Opus | forfait | 1 h 30 environ | forfait | acceptée |
+| 26/12 | `interiors` (O1.58) | Opus | forfait | 1 h 30 environ | forfait | acceptée à tort par le coordinateur ; aspect refusé par le responsable, à refaire (O1.76) |
 | 26/12 | relecture `gm-review-fixes`, second passage (correctifs 3, 4, 5, 7, 8, 9, 11) | Gemini Flash Lite | OpenCode | 5 min | gratuit | acceptée : aucun défaut, cause et essai cités pour chacun, six titres d’essai contrôlés dans la source |
 | 26/12 | `bridge-windows` (O1.66) | Opus | forfait | 1 h 50 environ, plus une première partie coupée à la fenêtre de cinq heures | forfait | acceptée ; à l’intégration, un bouton masqué par l’effet de survol corrigé par `gm-spec-fixes` |
 | 26/12 | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | Sonnet | forfait | 1 h 55 | forfait | retouchée : quatre essais encore fragiles, corrigés par trois missions Gemini |
