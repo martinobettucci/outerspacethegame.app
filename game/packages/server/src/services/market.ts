@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -13,7 +14,7 @@ import {
   EXCHANGE_SLOT_CUSTOMERS, INNATE_TRADABLE, REPRICE_MIN_INTERVAL_MS,
   innatePriceMult, isAmmSlot, isExchangeResource, tradableAboveFloor, validExchangeQuantity,
   validateAmmSeed, validateInnateOffer, validateMarketSlot,
-  type ExchangeTerms, type InnateOffer, type MarketSlot, type ResourceId, type SlotInput,
+  type ExchangeTerms, type FuelSignature, type InnateOffer, type MarketSlot, type ResourceId, type SlotInput,
 } from '@atg/shared';
 import type pg from 'pg';
 import { isExcluded } from './diplomacyAccess.js';
@@ -27,6 +28,7 @@ import {
   changeLiquidity, lockSlot, registerFixedPrice, registerPool, writeSlots,
 } from './exchangePools.js';
 import { executeSwap } from './exchangeSwap.js';
+import { settlePayment } from './fuelPayment.js';
 import { CommandError, governingArchetypes } from './planets.js';
 
 function validateTerms(terms: ExchangeTerms) {
@@ -263,7 +265,8 @@ export function listInnateOffers(
 
 export function executeInnateTrade(
   pool: pg.Pool, player: string, bodyId: string, offerIndex: number, shipId: string,
-  buyT: number, opts: { nowMs?: number; stores?:boolean; expected?: { sell: string; want: string; maxT: number } } = {},
+  buyT: number,
+  opts: { nowMs?: number; stores?:boolean; expected?: { sell: string; want: string; maxT: number }; fuel?: FuelSignature } = {},
 ) {
   return exchangeTransaction(pool, async (c) => {
     if (!validExchangeQuantity(buyT)) unavailable(notices.choosePositiveAmount);
@@ -286,7 +289,10 @@ export function executeInnateTrade(
     if (tradableAboveFloor(stock[offer.sell as ResourceId] ?? 0, offer.keepFloorT) < buyT) {
       insufficient(notices.remainingStockReservedByHost);
     }
-    changeCargo(ship, offer.want, -paidT);
+    const { received, receivedT, fuel } = await settlePayment(c, {
+      ship, bodyId, resource: offer.want, dueT: paidT, buying: offer.sell, nowMs,
+      tender: { fuel: opts.fuel }, channel: 'hospitality',
+    });
     if(!isExchangeResource(offer.sell))unavailable(notices.supplyTypeChanged);
     const delivery=opts.stores?await fillReserve(c,ship,offer.sell,buyT,nowMs):undefined;
     if(!delivery){
@@ -294,8 +300,8 @@ export function executeInnateTrade(
       changeCargo(ship, offer.sell, buyT);
     }
     await writeHold(c, ship);
-    await recordExchange(c, player, world.owner_id, paidT, buyT, nowMs);
-    await moveStock(c, bodyId, { [offer.want]: paidT, [offer.sell]: -buyT }, nowMs);
+    await recordExchange(c, player, world.owner_id, receivedT, buyT, nowMs);
+    await moveStock(c, bodyId, { ...received, [offer.sell]: -buyT }, nowMs);
     const {rows:[sale]} = await c.query(
       `INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,
                            got_resource,got_t,created_at)
@@ -304,6 +310,7 @@ export function executeInnateTrade(
     );
     await bargain(c,nowMs,{id:String(sale.id),trader:player,owner:world.owner_id,world:bodyId,ship:ship.id,channel:'innate_hospitality',
    give:offer.want,take:offer.sell,given:paidT,taken:buyT,fee:0});
-    return { boughtT: buyT, paidT, paidResource: offer.want as ResourceId,...(delivery?{delivery}:{}) };
+    return { boughtT: buyT, paidT, paidResource: offer.want as ResourceId,
+      ...(fuel && { paidFuel: { resource: fuel.resource, tons: fuel.tons } }),...(delivery?{delivery}:{}) };
   });
 }

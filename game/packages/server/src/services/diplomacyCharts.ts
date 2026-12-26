@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -10,7 +11,7 @@ import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §3 | docs/DESIGN_GUIDE.md §3.3b/§4.1/§6/§15 | docs/MANUAL_PLAN.md §5. */
 import {
   ALL_RESOURCE_IDS, INTEL_TIER_DEEP_SIGHT, validReportPrice,
-  type Charts, type PlanetIntel, type ResourceId, type ShareKind,
+  type Charts, type FuelSignature, type PlanetIntel, type ResourceId, type ShareKind,
 } from '@atg/shared';
 import type pg from 'pg';
 import {refreshTracking} from './pursuitWatch.js'
@@ -22,7 +23,9 @@ import {
 import { diplomaticCommand, lockSovereigns, requireContact, requireWorld, signalBudget, type Db } from './diplomacyCore.js';
 import { canUseTrade, isExcluded } from './diplomacyAccess.js';
 import { assertOffSiege, assertShipFree, recordTradeTransfer } from './combatRules.js';
+import { moveStock, writeHold } from './exchangeBase.js';
 import { assertShipUnlisted } from './exchangeInventory.js';
+import { settlePayment } from './fuelPayment.js';
 
 export function grantChart(
   pool: pg.Pool, actor: string, guestId: string, bodyId: string, kind: ShareKind,
@@ -109,7 +112,7 @@ export function offerReport(
 
 export function settleReport(
   pool: pg.Pool, actor: string, reportId: string,
-  action: 'withdraw' | 'buy' | 'decline', shipId?: string,
+  action: 'withdraw' | 'buy' | 'decline', shipId?: string, fuel?: FuelSignature,
 ) {
   return diplomaticCommand(pool, async (client) => {
     const { rows: offers } = await client.query(
@@ -139,7 +142,7 @@ export function settleReport(
       throw new CommandError('forbidden', notices.selectOwnShipDockedPayment);
     }
     const { rows: ships } = await client.query(
-      `SELECT id,cargo FROM ships WHERE id=$1 AND owner_id=$2 AND docked_body_id=$3
+      `SELECT * FROM ships WHERE id=$1 AND owner_id=$2 AND docked_body_id=$3
           AND status='docked' AND hull_category IN ('cargo','civil') FOR UPDATE`,
       [shipId, actor, portId],
     );
@@ -150,26 +153,19 @@ export function settleReport(
     }
     await assertShipFree(client, shipId);
     await assertShipUnlisted(client, shipId);
-    const cargo = { ...ships[0].cargo };
-    const resource = offer.resource as ResourceId;
-    const tons = Number(offer.tons);
-    const held = Number(cargo[resource] ?? 0);
-    if (held < tons) throw new CommandError('insufficient_resources', notices.selectedHoldCannotMeetPrice);
+    const [ship] = ships;
     const now = Date.now();
     const snap = await loadProductionSnapshot(client, portId, now, { forUpdate: true });
     if (!snap || snap.ownerId !== offer.giver_id) throw new CommandError('forbidden', notices.paymentPortChangedHands);
-    await recordTradeTransfer(client, actor, offer.giver_id, tons, now);
+    const paid = await settlePayment(client, {
+      ship, bodyId: portId, resource: offer.resource, dueT: Number(offer.tons), nowMs: now,
+      tender: { fuel }, channel: 'report', lacking: notices.selectedHoldCannotMeetPrice,
+    });
+    await recordTradeTransfer(client, actor, offer.giver_id, paid.receivedT, now);
     await recordTradeTransfer(client, offer.giver_id, actor, 0, now);
-    if (held === tons) delete cargo[resource];
-    else cargo[resource] = held - tons;
-    await client.query('UPDATE ships SET cargo=$2::jsonb WHERE id=$1', [shipId, JSON.stringify(cargo)]);
-    await client.query(
-      `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,$3,$4)
-       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=excluded.amount_t,as_of=excluded.as_of`,
-      [portId, resource, (snap.stocks[resource] ?? 0) + tons, new Date(now)],
-    );
+    await writeHold(client, ship);
+    await moveStock(client, portId, paid.received, now);
     await client.query("UPDATE scan_reports SET status='delivered',settled_at=now() WHERE id=$1", [reportId]);
-    await recomputePlanetRates(client, portId, now);
   });
 }
 
@@ -221,10 +217,12 @@ export async function chartDesk(db: Db, playerId: string, before?:string): Promi
   const { rows: reports } = await db.query(
     `SELECT r.id,r.giver_id=$1 AS outgoing,r.created_at,r.target_name,r.resource,r.tons,
         p.display_name AS other_name,b.name AS port_name,
+        CASE WHEN r.guest_id=$1 AND r.status='offered' THEN r.port_id END AS port_id,
         CASE WHEN r.giver_id=$1 OR r.status='delivered' THEN r.report END AS copy,
         CASE WHEN r.guest_id=$1 AND r.status='offered' THEN (
           SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id',s.id,'name',s.name,'issuedName',s.issued_name,
-              'held',COALESCE((s.cargo->>r.resource)::float,0))) ORDER BY s.name,s.id)
+              'held',COALESCE((s.cargo->>r.resource)::float,0),
+              'cargo',s.cargo,'fuel',s.fuel,'fuelType',s.engine_type)) ORDER BY s.name,s.id)
             FROM ships s WHERE s.docked_body_id=r.port_id AND s.owner_id=$1 AND s.status='docked'
               AND s.hull_category IN ('civil','cargo')
         ) END AS ships,r.status
@@ -244,7 +242,7 @@ export async function chartDesk(db: Db, playerId: string, before?:string): Promi
     })),
     before: reports.length>25 ? reports[24]!.id : null,
     reports: reports.slice(0,25).map((r) => ({
-      id: r.id, targetName: r.target_name, portName: r.port_name, otherName: r.other_name,
+      id: r.id, targetName: r.target_name, portId: r.port_id, portName: r.port_name, otherName: r.other_name,
       outgoing: r.outgoing, createdAt: new Date(r.created_at).toISOString(),
       resource: r.resource, tons: Number(r.tons), report: r.copy as PlanetIntel | null,
       ships: r.ships ?? [], offered: r.status === 'offered',

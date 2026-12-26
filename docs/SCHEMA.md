@@ -912,3 +912,15 @@ No table and no column. `tech_unlocks.node_key` also accepts `gear_<item>`: this
 Rows written by the migration: one for each world and each accessory that the world has made (`events` of kind `item_fabricated`, delivered or due) or is making (`work_orders` of kind `item`). An enhanced grade counts for its base. The content of a store writes nothing, since an article may have been bought. Applying it twice changes nothing.
 
 Rollback: stop the server, then `DELETE FROM tech_unlocks WHERE node_key LIKE 'gear\_%'`. The former code would ignore these rows. The studies already paid are lost, the articles stay.
+
+### 125 — Fuel rates of a world
+
+O3.8, EXCHANGE §§11.1, 11.7, DAT §14.106.
+
+`world_fuel_rates` holds one row per rate that an owner has set: `body_id`, `resource`, `fuel` (`fuel_cold`, `fuel_hot`, `fuel_gas`), the three together being the primary key, `rate` in tonnes of fuel for one tonne of the good, from 0.001 to 1,000, and `updated_at`. No row means that the world follows the proposal, which is computed at each reading and never stored. A fuel has no rate against itself. The rows go with the world, and a change of owner deletes them.
+
+`ships.auto_trade_refusal` is a JSON object, `{resource: {at, detail}}`, with one entry per automatic order that bought nothing at its last check. It is NULL when nothing was refused, it empties when the orders change, and only the owner of the ship reads it.
+
+No row is written by the migration.
+
+Rollback: stop the server, drop the table and the column. The rates chosen meanwhile are lost and every world returns to the proposal. No stock, hold or tank is touched.

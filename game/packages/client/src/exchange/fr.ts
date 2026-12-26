@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -179,7 +180,7 @@ export const marketFr = {
   swap: 'Échanger',
   quote: 'Vérifier l’échange',
   trade: 'Confirmer l’échange',
-  swapInfo: 'Paiement depuis la soute et livraison au même vaisseau.',
+  swapInfo: 'Le vaisseau qui paie reçoit la marchandise.',
   route: 'Meilleur itinéraire',
   routeHelp:
     'Comparez les fonds directs à deux échanges via une ressource commune. Chaque étape entraîne des frais.',
@@ -259,6 +260,7 @@ export const marketFr = {
   minimum: 'Sortie minimale',
   filled: 'Échange réglé.',
   configured: 'Conditions du marché mises à jour.',
+  ratesSaved: 'Taux du carburant enregistrés.',
   stopped: 'Paire fermée.',
   seeded: 'Fonds créé.',
   deposited: 'Votre part du fonds a augmenté.',
@@ -405,7 +407,7 @@ export const marketFr = {
   duration: 'Durée de l’enchère',
   gameHours: 'heures de jeu',
   bond: 'Dépôt de mise en vente',
-  bondHelp: `Le port paie ${routeValue(AUCTION_BOND_RATE * 100, 'fr')} % de l’estimation du recensement en piles à combustible. Ce dépôt reste acquis au marché. Attendez ${AUCTION_RELIST_HOURS} heures de jeu pour remettre en vente.`,
+  bondHelp: `Le port paie ${routeValue(AUCTION_BOND_RATE * 100, 'fr')} % de l’estimation du recensement en piles à combustible, ou en carburant stellaire pour les piles manquantes. Ce dépôt reste acquis au marché. Attendez ${AUCTION_RELIST_HOURS} heures de jeu pour remettre en vente.`,
   sealedHelp: `Votre maximum reste sous séquestre. Un seul enchérisseur paie le prix de réserve. Sinon, le prix correspond à la deuxième offre majorée de ${routeValue(AUCTION_SECOND_PRICE_BUMP * 100, 'fr')} %, dans la limite de votre maximum. Récupérez la différence sous Retraits.`,
   levelHelp: `Les plis fermés exigent un marché de niveau ${AUCTION_MARKET_LEVEL}.`,
   noSlot: 'Aucun emplacement libre ici. Fermez une paire fixe ou construisez un autre marché.',
@@ -417,7 +419,7 @@ export const marketFr = {
   noReceipts: 'Aucun historique de vente',
   noReceiptsHelp: 'Vos annonces, offres sous pli fermé et achats apparaissent ici.',
   unlock: 'Remise en vente possible',
-  noBond: 'Le port manque de piles à combustible pour le dépôt.',
+  noBond: 'Le port manque de piles à combustible pour le dépôt. Le carburant stellaire peut payer le reste.',
   seller: 'Vendeur',
   own: 'Votre annonce',
   bid: 'Enchérir sous pli fermé',

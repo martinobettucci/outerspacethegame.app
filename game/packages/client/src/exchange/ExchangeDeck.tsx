@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -30,7 +31,7 @@ import './exchange.css';
 
 /** The Codex part for each inner tab. Every tab has one. */
 export const PANEL_TOPICS = {
-  trading: { pairs: 'pairs', warehouse: 'warehouse', proposals: 'proposals', hospitality: 'hospitality' },
+  trading: { pairs: 'pairs', warehouse: 'warehouse', proposals: 'proposals', hospitality: 'hospitality', rates: 'fuelRates' },
   auctions: { live: 'sales', sell: 'sales', history: 'sales' },
   claims: { collect: 'collect', positions: 'positions' },
 } as const satisfies {

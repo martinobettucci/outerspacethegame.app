@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories that the demo worlds can learn) */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Seed contract”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §2.2; CLAUDE.md §8. */
 /**
  * Seed de développement — contrat maintenu (CLAUDE.md §8).
@@ -21,6 +22,7 @@ import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { registerPlayer } from '../services/players.js';
 import { setInnateOffers } from '../services/market.js';
+import { setFuelRates } from '../services/fuelRates.js';
 import { planetDetail } from '../services/planets.js';
 import { pocketLuckStream, rollPocketLuck } from '../gen/rolls.js';
 
@@ -151,6 +153,11 @@ export async function seed(databaseUrl?: string): Promise<void> {
           { sell: 'water', want: 'ore', price: 2, keepFloorT: 10 },
         ]);
         console.log(`Seed : ${account.email} — offre innée publiée (water @ 2 ore/T).`);
+        // Un taux fixé et deux laissés à la proposition : les deux états se lisent (O3.8).
+        await setFuelRates(pool, result.playerId, result.spawn.starterPlanetId, {
+          resource: 'ore', rates: { fuel_hot: 0.5 },
+        });
+        console.log(`Seed : ${account.email} — taux de carburant fixé (1 T ore = 0,5 T fuel_hot).`);
       }
     }
   } finally {

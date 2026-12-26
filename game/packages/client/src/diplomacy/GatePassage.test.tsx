@@ -31,6 +31,8 @@ const vessel = {
   crewPeople: { human: 0, forged: 0, vess: 0 },
   survival: { food: 0, cultured: 0, water: 0, oxygen: 0, cells: 0, silicon: 0, watch: null, standby: false },
   cargo: {},
+  fuel: { cold: 0, hot: 0, gas: 0 },
+  fuelType: 'cold',
   accessories: [],
 } as unknown as ShipView;
 const show = (ship: ShipView, bodies: unknown[], route = gate) =>

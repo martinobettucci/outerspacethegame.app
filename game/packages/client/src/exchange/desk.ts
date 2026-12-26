@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -12,13 +13,14 @@ import {
   type ExchangeParcel,
   type ExchangePort,
   type ExchangeShip,
+  type ResourceBundle,
   type ResourceId,
 } from '@atg/shared';
 import { call } from '../api';
 import { exchangeText as t, type PortCopy } from './en';
 
 export type MarketPage = 'trading' | 'auctions' | 'claims';
-export type TradePanel = 'pairs' | 'warehouse' | 'proposals' | 'hospitality';
+export type TradePanel = 'pairs' | 'warehouse' | 'proposals' | 'hospitality' | 'rates';
 export type SalePanel = 'live' | 'sell' | 'history';
 export type ClaimPanel = 'collect' | 'positions';
 export type Selected = NonNullable<ExchangeBoard['selected']>;
@@ -99,8 +101,13 @@ export function duration(ms: number, ended: string = t.ended) {
 }
 
 /** Preserve the weight of packed units which is included in the server's occupied count. */
-export function packAfter(ship: ExchangeShip, give?: ExchangeParcel, get?: ExchangeParcel) {
+export function packAfter(
+  ship: ExchangeShip, give?: ExchangeParcel, get?: ExchangeParcel, alsoGiven: ResourceBundle = {},
+) {
   const cargo = { ...ship.cargo };
+  for (const [key, tons] of Object.entries(alsoGiven) as [ResourceId, number][]) {
+    cargo[key] = Math.max(0, (cargo[key] ?? 0) - tons);
+  }
   let items = ship.items.length;
   const vehicles = ship.occupied - containersUsedTotal(ship.cargo, ship.items);
   if (give?.kind === 'resource') {

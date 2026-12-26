@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -12,6 +13,8 @@ import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from '
 import { AUCTION_HOURS, AUCTION_MARKET_LEVEL, validExchangeQuantity, type ExchangeAsset,
   type ExchangeDuration, type ExchangeListing, type ExchangeLot, type ResourceId } from '@atg/shared';
 import { useAppState } from '../state';
+import { FuelTender, useFuelReceipt } from '../payment/FuelTender';
+import { purseOf, useFuelTender } from '../payment/tender';
 import {
   ChoiceBar, Countdown, Details, Empty, Form, Heading, LotArt, LotLabel, LotPreview,
   PlanetDetails, Quantity, Resource, ResourceSelect, deliveryHelp, lotName,
@@ -50,13 +53,15 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
   const [resource, setResource] = useState<ResourceId>('ore');
   const [asking, setAsking] = useState('1');
   const reserveT = Number(asking);
-  const fuel = local.stock.fuel_cells ?? 0;
+  const cells = local.stock.fuel_cells ?? 0;
+  const tender = useFuelTender({ bodyId: port.id, resource: 'fuel_cells', dueT: lot.bond, purse: { cargo: local.stock } });
+  const fuelRows = useFuelReceipt(tender);
   const reason = !validExchangeQuantity(reserveT) ? t.tooSmall
-    : fuel < lot.bond ? t.noBond : timed && !slot.timed ? t.levelHelp : '';
+    : timed && !slot.timed ? t.levelHelp : tender.reason;
   const submit = () => {
     const rows: ReviewRow[] = [[t.port, port.name], [t.slot, slot.label], [t.asset, lotName(messages, lot)],
       [t.format, timed ? t.auction : t.buyNow], [timed ? t.reserve : t.price, <Resource id={resource} amount={reserveT} />],
-      [t.bond, <Resource id="fuel_cells" amount={lot.bond} />]];
+      [t.bond, <Resource id="fuel_cells" amount={tender.goodT} />], ...fuelRows];
     if (timed) rows.push([t.duration, `${hours} ${t.gameHours}`],
       [t.wallTime, wallDuration(hours, scale)]);
     const worldName = lot.kind === 'planet' ? lot.name : undefined;
@@ -66,10 +71,11 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
       // The offer lasts while this slot still holds our open listing.
       standing: (board) => !board.selected || board.selected.listings.some((l) =>
         l.own && l.status === 'open' && l.marketId === slot.marketId && l.slotIndex === slot.slotIndex),
-      execute: () => post('list', {
+      execute: () => tender.sign(() => post('list', {
         bodyId: port.id, marketId: slot.marketId, slotIndex: slot.slotIndex, assetId: lot.id, kind: lot.kind,
         resource, reserveT, bond: lot.bond, hours: timed ? hours : undefined, confirmedName: worldName,
-      }),
+        ...(tender.signature && { fuel: tender.signature }),
+      })),
     });
   };
   return <Form onSubmit={submit} label={t.reviewSale} reason={reason} footnote={t.bondHelp}>
@@ -106,7 +112,8 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
       <Quantity label={timed ? t.opening : t.fixedPrice} value={asking} onChange={setAsking} />
     </div>
     <Details rows={[[t.bond, <Resource id="fuel_cells" amount={lot.bond} />],
-      [t.stock, <Resource id="fuel_cells" amount={fuel} />]]} />
+      [t.stock, <Resource id="fuel_cells" amount={cells} />]]} />
+    <FuelTender tender={tender} />
   </Form>;
 }
 
@@ -126,14 +133,15 @@ function Seller() {
   </Empty> : null;
   if (!local.assets.length) return noSlot ?? <Empty icon={Tag} title={t.unlisted} message={t.unlistedHelp} />;
   const reason = (lot: ExchangeAsset) => detailText(lot.blockedDetail, lang) || (lot.blocked && lotBlock(lot.blocked)) ||
-    (lot.relistAt && Date.parse(lot.relistAt) > nowMs ? `${t.unlock} · ${date(lot.relistAt)}` : '')
-    || ((local.stock.fuel_cells ?? 0) < lot.bond ? t.noBond : '');
+    (lot.relistAt && Date.parse(lot.relistAt) > nowMs ? `${t.unlock} · ${date(lot.relistAt)}` : '');
+  /** Fuel can replace the missing cells: the port says it, and the sale stays open. */
+  const caution = (lot: ExchangeAsset) => reason(lot) || ((local.stock.fuel_cells ?? 0) < lot.bond ? t.noBond : '');
   return <>
     <Heading title={t.mySales} icon={Tag}>{t.bondHelp}</Heading>
     {noSlot}
     <AssetShelf assets={local.assets} info={(lot) => <>
       <small>{t.bond} · <Resource id="fuel_cells" amount={lot.bond} size={20} /></small>
-      {!!reason(lot) && <small className="ex-caution">{reason(lot)}</small>}
+      {!!caution(lot) && <small className="ex-caution">{caution(lot)}</small>}
     </>} controls={(lot) => <>
       <button type="button" className="ex-action" onClick={() => open(lotName(messages, lot), <LotPreview lot={lot} />)}>
         {t.inspect}
@@ -155,11 +163,14 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
   const amountT = Number(maximum);
   const debit = amountT - held;
   const available = ship?.cargo[resource] ?? 0;
+  const tender = useFuelTender({ bodyId: port.id, resource, dueT: endsAt ? 0 : debit,
+    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
+  const fuelRows = useFuelReceipt(tender);
   const closed = endsAt && Date.parse(endsAt) <= nowMs;
   const reason = closed ? t.ended
     : !ship?.docked || !ship.capacity || sale.bodyId !== port.id ? t.vesselNeeded
       : !validExchangeQuantity(amountT) || debit <= 0 || amountT < reserveT ? t.bidFloor
-        : debit > available ? t.poor : '';
+        : endsAt ? debit > available ? t.poor : '' : tender.reason;
   const rows: ReviewRow[] = [
     [endsAt ? t.reserve : t.price, <Resource id={resource} amount={reserveT} />],
     [t.availableHold, <Resource id={resource} amount={available} />],
@@ -168,16 +179,17 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
   const help = deliveryHelp(messages, lot);
   const submit = () => {
     const receipt: ReviewRow[] = [[t.asset, lotName(messages, lot)], [t.port, sale.port], [t.seller, sale.seller],
-      [t.vessel, ship?.name], [t.debit, <Resource id={resource} amount={debit} />]];
+      [t.vessel, ship?.name], [t.debit, <Resource id={resource} amount={endsAt ? debit : tender.goodT} />], ...fuelRows];
     if (endsAt) receipt.push([t.myBid, <Resource id={resource} amount={amountT} />], [t.closes, date(endsAt)]);
     review({
       title: endsAt ? t.reviewBid : t.reviewPurchase, rows: receipt, transfer: !endsAt,
       note: endsAt ? <>{help} {t.sealedHelp} {t.bidProtection}</> : help,
       confirm: endsAt ? held ? t.raise : t.bid : t.buyNow, done: endsAt ? 'signed' : 'bought',
       after: () => !endsAt && lot.kind === 'item' ? claims('collect') : sales('history'),
-      execute: () => post('purchase', {
+      execute: () => tender.sign(() => post('purchase', {
         listingId: sale.id, shipId: ship?.id, amountT, action: endsAt ? 'bid' : 'buy',
-      }),
+        ...(tender.signature && { fuel: tender.signature }),
+      })),
     });
   };
   return <Form label={endsAt ? t.reviewBid : t.reviewPurchase} onSubmit={submit} reason={reason}
@@ -189,6 +201,7 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
         min={reserveT} fill={held + available} />
     </>}
     <Details rows={rows} />
+    <FuelTender tender={tender} />
   </Form>;
 }
 

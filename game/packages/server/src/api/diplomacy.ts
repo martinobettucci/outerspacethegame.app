@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
@@ -23,6 +24,7 @@ import {
 import {
   assembly, factionOrder, proposeFaction, reviseCharter,
 } from '../services/diplomacyFactions.js';
+import { fuel } from './exchange.js';
 import { portBrief } from '../services/diplomacyPorts.js';
 import {
   listTables, openTable, sendAtTable, tableHistory, tableOrder,
@@ -61,14 +63,14 @@ const orderSchema: z.ZodType<DiplomaticOrder> = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('charter'), id, text: z.string().max(MESSAGE_MAX_CHARS) }).strict(),
   z.object({ kind: z.literal('faction'), id, action: z.enum([
     'invite','withdraw','accept','decline','leave','promote','demote','ban','pardon','ratify','cancel',
-  ]), target: id.optional(), phase: z.enum(['draft','active']).optional() }).strict(),
+  ]), target: id.optional(), phase: z.enum(['draft','active']).optional(), fuel }).strict(),
   z.object({ kind: z.literal('share'), guestId: id, bodyId: id, source: z.enum(['planet','telescope']) }).strict(),
   z.object({ kind: z.literal('revoke'), id }).strict(),
   z.object({ kind: z.literal('report'), guestId: id, targetId: id, terms: z.object({
     resource: z.custom<ResourceId>((s) => typeof s === 'string' && ALL_RESOURCE_IDS.includes(s as ResourceId)),
     portId: id, tons: z.number().finite().positive(),
   }).strict().optional() }).strict(),
-  z.object({ kind: z.literal('settle'), id, action: z.enum(['withdraw','buy','decline']), shipId: id.optional() }).strict(),
+  z.object({ kind: z.literal('settle'), id, action: z.enum(['withdraw','buy','decline']), shipId: id.optional(), fuel }).strict(),
   z.object({ kind: z.literal('hostility'), peerId: id, action: z.enum(['war','propose','accept','refuse']) }).strict(),
   z.object({ kind: z.literal('access'), bodyId: id, order: passage }).strict(),
 ]);
@@ -85,11 +87,11 @@ async function issue(pool: pg.Pool, actor: string, order: DiplomaticOrder) {
     case 'speak': return sendAtTable(pool, actor, order.id, order.body);
     case 'found': return proposeFaction(pool, actor, order.seatId, order.charter);
     case 'charter': return reviseCharter(pool, actor, order.id, order.text);
-    case 'faction': return factionOrder(pool, actor, order.id, order.action, order.target, order.phase);
+    case 'faction': return factionOrder(pool, actor, order.id, order.action, order.target, order.phase, order.fuel);
     case 'share': return grantChart(pool, actor, order.guestId, order.bodyId, order.source);
     case 'revoke': return revokeChart(pool, actor, order.id);
     case 'report': return offerReport(pool, actor, order.guestId, order.targetId, order.terms);
-    case 'settle': return settleReport(pool, actor, order.id, order.action, order.shipId);
+    case 'settle': return settleReport(pool, actor, order.id, order.action, order.shipId, order.fuel);
     case 'hostility': return respondHostility(pool, actor, order.peerId, order.action);
     case 'access': return configureAccess(pool, actor, order.bodyId, order.order);
   }

@@ -31,7 +31,7 @@ const questions: CouncilQuestion[] = [
   askCouncil('share', 'planet', 'Kestrel', 'Ryne'),
   askCouncil('share', 'telescope', 'Kestrel', 'Ryne'),
   askCouncil('withdrawOffer', 'Kestrel'),
-  askCouncil('buyReport', price, 'Heron', 'Aube', scan),
+  askCouncil('buyReport', [price], 'Heron', 'Aube', scan),
   askCouncil('declineReport'),
   askCouncil('uninvite', 'Kestrel'),
   askCouncil('removeGuest', 'Kestrel'),
@@ -59,7 +59,7 @@ describe('diplomatic questions', () => {
   });
 
   it('formats the price and the date of a report for the reader', () => {
-    const bought = askCouncil('buyReport', price, 'Heron', 'Aube', scan);
+    const bought = askCouncil('buyReport', [price], 'Heron', 'Aube', scan);
     expect(plain(wordCouncil('en', bought).detail)).toContain('Move 1,234.5 T Heavy steel from Heron into Aube stock.');
     expect(plain(wordCouncil('fr', bought).detail)).toContain('1 234,5 T (Acier lourd) de Heron');
     expect(plain(wordCouncil('en', bought).detail)).toMatch(/taken Feb 3, 14:05 UTC\.$/);

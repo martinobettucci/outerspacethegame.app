@@ -160,7 +160,7 @@ Environment variables are documented in `game/.env.example` (copy to
 | Email | Password | Politics | Purpose |
 |---|---|---|---|
 | `demo@atg.local` | `demo-password-1` | industrialist | main demo Sovereign |
-| `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T) |
+| `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T); sets one fuel rate (1 T ore = 0.5 T hot star-fuel) and leaves the others to the proposal |
 | `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated (with the default `LUCK_PEPPER`, `N = 142`) |
 
 The seed goes through the real registration flow (`registerPlayer` →
@@ -395,6 +395,13 @@ asset leaves the development universe.
   `proof/repeatExport.play.ts` at the same rate. Two packings last
   two game days each. `ATG_OLD_PLAN=1` also reads a mine plan printed
   before migration 123, when the warehouse holds one.
+* To pay prices in star-fuel, prepare `commerce fuel` at `TIME_SCALE=1`
+  and run `proof/fuelPayment.play.ts`: the owner sets a rate, then a
+  captain pays a pair, hospitality, a sale and a gate toll with the tank.
+  Prepare `commerce fuel council` in another fresh universe for
+  `proof/fuelCouncil.play.ts`: a charter, the bond of a sale and a scan
+  report. `ATG_PROOF_LANG=fr` plays in French, `ATG_SMALL_VIEW=1` and
+  `ATG_PHONE_VIEW=1` change the view. Use a fresh copy for each pass.
 * To follow a warehoused freighter, a turret and an unposted pilot,
   prepare `gate reserves` in a fresh development universe and run
   `proof/reserves.play.ts`, both at `TIME_SCALE=3600`. Use a new

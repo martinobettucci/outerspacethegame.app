@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.104 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
@@ -12,11 +13,11 @@ import { routeValue } from '../i18n/issuedNames';
 
 export const exchangeFr = {
   title: 'Marché et retraits',
-  lead: 'Dans Marché, ouvrez Échanges et choisissez le port. Vous pouvez gérer vos mondes à distance. Pour commercer ailleurs, accostez avec de quoi payer en soute. Sélectionnez le portrait du vaisseau pour voir la cargaison et les équipements.',
+  lead: 'Dans Marché, ouvrez Échanges et choisissez le port. Vous pouvez gérer vos mondes à distance. Pour commercer ailleurs, accostez avec de quoi payer. La soute donne d’abord le bien demandé, puis le carburant peut payer le reste. Sélectionnez le portrait du vaisseau pour voir la cargaison et les équipements.',
   protection:
     'Tout échange avec un autre souverain lève votre protection initiale et la sienne. L’écran de signature contrôle le montant que vous pouvez encore recevoir aujourd’hui, en temps UTC. La fin de la protection ne lève pas ce plafond. Le solde affiché avant signature reste une estimation, car un vaisseau à l’arrêt peut consommer du carburant et des vivres. Un refus ne déplace aucun bien.',
   pairs:
-    'Sous Paires, lisez les conditions du point de vue du visiteur. La même soute sert au paiement et à la réception. Une fraction de tonne occupe un conteneur entier. Chez vous, utilisez Transférer pour charger de quoi payer ou décharger les biens du retour.',
+    'Sous Paires, lisez les conditions du point de vue du visiteur. Le vaisseau choisi paie et reçoit. Une fraction de tonne occupe un conteneur entier. Chez vous, utilisez Transférer pour charger de quoi payer ou décharger les biens du retour.',
   terms:
     'Sur votre marché, sélectionnez un emplacement libre pour publier un prix fixe ou créer un fonds. Dans Conditions, fixez les plafonds d’entrée sur le dernier jour de jeu et sur toute la durée de vie de l’emplacement. Zéro supprime un plafond. Réservez la paire aux souverains de votre choix ou ouvrez-la à tous les visiteurs autorisés à commercer.',
   pools:
@@ -25,10 +26,20 @@ export const exchangeFr = {
     'Ajouter des liquidités dépose les deux ressources dans la proportion actuelle. La commission du fournisseur alimente le fonds. Un changement de gouvernement ne vous prive pas de votre part. Dans Retraits, ouvrez Parts du fonds pour en retirer tout ou partie. Le dernier retrait libère l’emplacement.',
   hospitality:
     'Sous Accueil, un monde entièrement marchand peut vendre ses excédents de vivres et de carburant, même sans marché. L’hôte fixe sa réserve et le visiteur peut acheter depuis l’orbite.',
+  fuel:
+    'Chaque monde accepte le carburant pour ses prix. Quand le bien demandé manque en soute, le formulaire montre la part manquante et son coût en carburant froid, chaud et gazeux. Choisissez un type. Il est pris en soute, puis au réservoir si ce vaisseau brûle ce type. Lisez ce qui reste au réservoir avant de signer, car le retour en a besoin. Le port ne prend jamais plus que le montant signé. Si le taux a monté entre-temps, il refuse et ne prélève rien.',
+  fuelWhere:
+    'Les paires, les fonds, les itinéraires, l’accueil, les ventes à prix fixe, les péages des portes et les rapports de balayage suivent cette règle. Un carburant ne peut pas payer son propre achat : pour du carburant chaud, choisissez le froid, le gazeux ou le bien demandé. Une offre sous pli fermé reste dans le bien demandé.',
+  fuelStock:
+    'Le jeu demande certains prix en piles à combustible, comme le dépôt d’une vente ou les frais d’une charte. Quand les piles manquent sur votre monde, choisissez un type de carburant pour la part manquante. Il est pris dans le stock planétaire au taux que le jeu propose, quels que soient les taux fixés pour vos visiteurs.',
+  fuelRates: (min: number, max: number) =>
+    `Ouvrez Taux du carburant dans Échanges pour lire ce qu’un monde demande pour une tonne de chaque bien, depuis son quai ou son orbite. Sur votre monde, vous y fixez ces taux, de ${min} à ${max} T de carburant. Le jeu propose un taux, et un taux que vous n’avez pas fixé suit la proposition. Aucun type ne peut être refusé. Le carburant reçu rejoint le stock planétaire et occupe de la place.`,
   hover:
     'Ouvrez le commerce de votre vaisseau ou sélectionnez-le au port marchand. Dans Ordres automatiques, choisissez Ajouter un ordre. Réglez la ressource, le seuil et la quantité avec les curseurs ou saisissez les valeurs. Vérifiez et enregistrez. Revoir les conditions conserve les modifications. Fermer abandonne les changements sans signature. Pour désactiver les achats, supprimez tous les ordres et signez à nouveau. En orbite étrangère, la première offre admissible, à prix fixe ou sur un fonds, puise dans la soute de ce vaisseau. Le carburant compatible rejoint le réservoir. Les vivres, l’oxygène et l’eau rejoignent les provisions. Le reste va en soute. Un changement de propriétaire annule les ordres d’achat.',
   guard: (multiple: number) =>
     `Un ordre paie au plus ${routeValue(multiple, 'fr')} fois le cours du dernier recensement par tonne reçue. Avant le premier recensement, ce cours vaut un. Le calcul comprend l’effet sur le prix et les deux commissions du fonds. Le vaisseau ignore les offres au-dessus du plafond. Si aucune ne convient, il continue à puiser dans son réservoir.`,
+  orderFuel:
+    'Si le bien demandé manque en soute, un ordre peut payer le reste en carburant, sous le même plafond de coût. Il garde au réservoir de quoi rejoindre votre monde le plus proche, ou tenir un jour en orbite si aucun n’est à portée. Quand un ordre n’achète rien, sa ligne donne la date et la raison de la dernière tentative.',
   automatic:
     'Les livraisons et les véhicules de retour rejoignent d’abord un entrepôt privé, puis votre réserve au sol. Les salles publiques ne reçoivent aucune livraison automatique. Si une commande attend, déplacez une unité ou rendez un entrepôt privé. Une commande payée reprend sans second prélèvement. Les biens de vos invités restent cachés et leur stationnement exige une salle privée ouverte aux invités.',
   warehouse:

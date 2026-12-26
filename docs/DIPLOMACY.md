@@ -51,7 +51,8 @@ their identities. The proposer invites contacts. Each participant consents
 personally and can withdraw. The owner ratifies after **at least three**
 distinct free founders have consented, counting the minter. Recheck the
 seat, funds, consents, membership and unique name and insignia while
-locked. Charge 500 fuel cells from the HQ world exactly once and establish
+locked. Charge 500 fuel cells from the HQ world exactly once, or star-fuel for
+the missing cells (EXCHANGE §11.7), and establish
 one permanent, non-fungible database identity. No currency, external mint
 or remote debit is involved. Support for large groups must not dilute the
 minimum founding quorum.
@@ -94,7 +95,8 @@ one fungible resource at an owned world. A free copy needs no cargo.
 Offers reveal the target label, berth, time and price before payment. Only
 the recipient may buy. Lock and recheck the offer, port, seller, buyer,
 trade permission, docked buyer hull, local stock and payment before moving
-buyer cargo into seller stock. Deliveries may overfill storage, which
+buyer cargo into seller stock. Star-fuel may pay the missing part at the
+rates of that port (EXCHANGE §11.7). Deliveries may overfill storage, which
 brakes production under DG §3.3b. Record any protected-asset transfer,
 then deliver the stored report once. Cancel or decline an unaccepted offer.
 No live rights attach to a delivered copy. Reopening a report shows what

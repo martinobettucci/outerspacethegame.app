@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.100 */
@@ -45,7 +46,7 @@ import { transferStores } from '../services/lifeSupport.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 import { registerCombatRoutes } from './combat.js';
 import { registerDiplomacy } from './diplomacy.js';
-import { registerExchangeRoutes } from './exchange.js';
+import { fuelSignature, registerExchangeRoutes } from './exchange.js';
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 import { RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE } from '@atg/shared';
@@ -1674,11 +1675,12 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
     const parsed = z
-      .object({ gateId: z.string().uuid() })
+      .object({ gateId: z.string().uuid(), fuel: fuelSignature.optional() })
       .safeParse(req.body);
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, () =>
       traverseStargate(deps.pool, player.id, id, parsed.data.gateId, {
+        fuel: parsed.data.fuel,
         tickMs: deps.config.TICK_MS,
       }),
     );

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -23,6 +24,8 @@ import {
   type ResourceId,
 } from '@atg/shared';
 import { api } from '../api';
+import { FuelTender, useFuelReceipt } from '../payment/FuelTender';
+import { purseOf, useFuelTender } from '../payment/tender';
 import {
   Balance,
   Details,
@@ -109,7 +112,10 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
   const { sell, want, price, availableT } = supply;
   const multiplier = innatePriceMult(ship?.hull.accessories ?? []);
   const maxT = buyT * price * multiplier;
-  const give: ExchangeParcel = { kind: 'resource', key: want, tons: maxT };
+  const tender = useFuelTender({ bodyId: port.id, resource: want, dueT: maxT, buying: sell,
+    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
+  const fuelRows = useFuelReceipt(tender);
+  const give: ExchangeParcel = { kind: 'resource', key: want, tons: tender.goodT };
   const get: ExchangeParcel = { kind: 'resource', key: sell, tons: buyT };
   const available = ship?.cargo[want] ?? 0;
   const gauge = ship ? reserveGauge(ship.reserves, sell) : null;
@@ -117,7 +123,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
   const receipt = stores ? undefined : get;
   const maxDelivery = Math.min(
     availableT,
-    available / (price * multiplier),
+    tender.affordableT / (price * multiplier),
     stores ? gauge.room : Infinity,
   );
   const reason =
@@ -125,8 +131,8 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
       ? t.tooSmall
       : stores && buyT > gauge.room
         ? t.overfill
-        : cargoProblem(ship, give, receipt);
-  const after = ship ? packAfter(ship, give, receipt) : 0;
+        : tender.reason || cargoProblem(ship, give, receipt, tender.fromHold);
+  const after = ship ? packAfter(ship, give, receipt, tender.fromHold) : 0;
   return (
     <Form
       label={t.review}
@@ -138,7 +144,8 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
           rows: [
             [t.port, port.name],
             [t.vessel, ship?.name],
-            [t.pay, <Resource id={want} amount={maxT} />],
+            [t.pay, <Resource id={want} amount={tender.goodT} />],
+            ...fuelRows,
             [t.receive, <Resource id={sell} amount={buyT} />],
             [t.destination, stores ? t.destinationNames[reservoirOf(gauge.slot)] : t.destinationNames.cargo],
             [t.priceCeiling, number(maxT) + ' T ' + resourceName(want)],
@@ -153,14 +160,15 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
           confirm: t.purchase,
           done: 'filled',
           execute: () =>
-            post('supply', {
+            tender.sign(() => post('supply', {
               bodyId: port.id,
               shipId: ship?.id,
               offerIndex: index,
               buyT,
               stores,
               expected: { sell, want, maxT },
-            }),
+              ...(tender.signature && { fuel: tender.signature }),
+            })),
         })
       }
     >
@@ -190,6 +198,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
       />
       <Flow from={<Resource id={want} amount={maxT} />} to={<Resource id={sell} amount={buyT} />} />
       <Details rows={[[t.availableHold, <Resource id={want} amount={available} />]]} />
+      <FuelTender tender={tender} />
       {ship && <Balance label={t.capacity} used={after} max={ship.capacity} />}
     </Form>
   );

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -15,6 +16,7 @@ import {
   type ExchangeBoard,
   type ExchangeParcel,
   type ExchangeShip,
+  type ResourceBundle,
   type ResourceId,
 } from '@atg/shared';
 import { useLanguage } from '../i18n/session';
@@ -79,11 +81,13 @@ function portText(lang: Language, t: PortCopy) {
   };
   /** The server states one of these reasons in English beside the lot. */
   const lotBlock = (reason: string) => (t.lotBlocks as Record<string, string>)[reason] ?? reason;
-  function cargoProblem(ship: ExchangeShip | undefined, give?: ExchangeParcel, get?: ExchangeParcel) {
+  function cargoProblem(
+    ship: ExchangeShip | undefined, give?: ExchangeParcel, get?: ExchangeParcel, alsoGiven?: ResourceBundle,
+  ) {
     if (!ship?.capacity) return t.chooseShip;
     if (give?.kind === 'resource' && (ship.cargo[give.key as ResourceId] ?? 0) < give.tons) return t.poor;
     if (give?.kind === 'item' && !ship.items.includes(give.key)) return t.noGearHold;
-    return packAfter(ship, give, get) > ship.capacity ? t.noSpace : '';
+    return packAfter(ship, give, get, alsoGiven) > ship.capacity ? t.noSpace : '';
   }
   function exchangeError(error: unknown) {
     if (error && typeof error === 'object' && 'status' in error) return problemText(error, lang, true);

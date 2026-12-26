@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -163,7 +164,7 @@ export const exchangeText = {
   swap: 'Swap',
   quote: 'Review swap',
   trade: 'Confirm swap',
-  swapInfo: 'Paid from your hold and delivered to the same vessel.',
+  swapInfo: 'The ship that pays receives the goods.',
   route: 'Find best route',
   routeHelp: 'Compare direct pools with two trades through a shared resource. You pay fees on both legs.',
   direct: 'Direct pool',
@@ -239,6 +240,7 @@ export const exchangeText = {
   minimum: 'Minimum output',
   filled: 'Swap settled.',
   configured: 'Market terms updated.',
+  ratesSaved: 'Fuel rates saved.',
   stopped: 'Pair closed.',
   seeded: 'Pool seeded.',
   deposited: 'Your pool share has increased.',
@@ -365,7 +367,7 @@ export const exchangeText = {
   duration: 'Auction duration',
   gameHours: 'game hours',
   bond: 'Listing bond',
-  bondHelp: `The port pays ${AUCTION_BOND_RATE * 100}% of the census appraisal in fuel cells. The bond is nonrefundable. Relisting takes ${AUCTION_RELIST_HOURS} game hours.`,
+  bondHelp: `The port pays ${AUCTION_BOND_RATE * 100}% of the census appraisal in fuel cells, or in star-fuel for the missing cells. The bond is nonrefundable. Relisting takes ${AUCTION_RELIST_HOURS} game hours.`,
   sealedHelp: `Your maximum stays in escrow. A sole bidder pays the reserve. Otherwise the price is the runner-up’s bid plus ${AUCTION_SECOND_PRICE_BUMP * 100}%, up to your maximum. Collect refunds in Claims.`,
   levelHelp: `Sealed bidding requires a level ${AUCTION_MARKET_LEVEL} market.`,
   noSlot: 'No vacant slot here. Close a fixed pair or build another market first.',
@@ -376,7 +378,7 @@ export const exchangeText = {
   noReceipts: 'No sale history yet',
   noReceiptsHelp: 'Your listings, sealed bids and purchases appear here.',
   unlock: 'Relisting opens',
-  noBond: 'The port lacks fuel cells for this bond.',
+  noBond: 'The port lacks fuel cells for this bond. Star-fuel can pay the rest.',
   seller: 'Seller',
   own: 'Your listing',
   bid: 'Place sealed bid',

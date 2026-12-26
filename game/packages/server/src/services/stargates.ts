@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -35,11 +36,12 @@ import {
   STARGATE_SPLIT_COST,
   gateExitPoint,
   stargateExitOffset,
+  type FuelSignature,
+  type ResourceBundle,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
 import { config } from '../config.js';
-import { evalLazy } from '../sim/lazy.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { releaseClaim } from './junk.js';
 import { releaseHarvest } from './harvest.js';
@@ -50,6 +52,8 @@ import { isPlanetAlly, isExcluded } from './diplomacyAccess.js';
 import { privilegesAt } from './diplomacyCore.js';
 import { requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
 import { assertOffSiege, recordTradeTransfer } from './combatRules.js';
+import { moveStock } from './exchangeBase.js';
+import { settlePayment, type Payment, type Tender } from './fuelPayment.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -214,8 +218,8 @@ export async function setStargateToll(
 
 /**
  * Traverse un gate ACTIF depuis l'un de ses endpoints (à quai ou en
- * survol) : péage hard pour les non-propriétaires (soute → stock du
- * monde d'ENTRÉE), capacité 1/tick/direction, sortie dispersée à l'idle
+ * survol) : péage hard pour les non-propriétaires (soute, puis
+ * carburant signé → stock du monde d'ENTRÉE), capacité 1/tick/direction, sortie dispersée à l'idle
  * près du monde de destination. Instantané, zéro carburant (canon).
  */
 export async function traverseStargate(
@@ -223,9 +227,11 @@ export async function traverseStargate(
   playerId: string,
   shipId: string,
   gateId: string,
-  opts: { nowMs?: number; tickMs?: number } = {},
-): Promise<{ x: number; y: number; scatterPc: number }> {
-  return manualService(pool, shipId, (client) => gateOnClient(client, playerId, shipId, gateId, opts));
+  opts: { nowMs?: number; tickMs?: number; fuel?: FuelSignature } = {},
+): Promise<{ x: number; y: number; scatterPc: number; paid?: Payment }> {
+  const { fuel, ...clock } = opts;
+  return manualService(pool, shipId, (client) =>
+    gateOnClient(client, playerId, shipId, gateId, { ...clock, tender: { fuel } }));
 }
 
 export async function checkGateAccess(client:pg.PoolClient,playerId:string,gate:pg.QueryResultRow,at:string,destId:string){
@@ -244,8 +250,8 @@ export async function gateOnClient(
   playerId: string,
   shipId: string,
   gateId: string,
-  opts: { nowMs?: number; tickMs?: number } = {},
-): Promise<{ x: number; y: number; scatterPc: number }> {
+  opts: { nowMs?: number; tickMs?: number; tender?: Tender; spendable?: ResourceBundle } = {},
+): Promise<{ x: number; y: number; scatterPc: number; paid?: Payment }> {
   const nowMs = opts.nowMs ?? Date.now();
   const tickMs = Math.max(1, opts.tickMs ?? 500);
   // Lock both endpoint worlds in a stable order before the hull and
@@ -309,57 +315,25 @@ export async function gateOnClient(
   }
   // Péage « hard gate » (canon) : non-propriétaires seulement [interp],
   // payé depuis la SOUTE, encaissé au stock du monde d'ENTRÉE.
+  let paid: Payment | undefined;
   if (
     !isStakeholder &&
     gate.toll_resource &&
     Number(gate.toll_amount) > 0
   ) {
-    const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
     for(const w of endpoints)await requireWorldService(client,w.id,'crossingPaid',true)
-    const held = Number(cargo[gate.toll_resource] ?? 0);
     // W9d stargate_caller : péage étranger réduit [TUNE].
     const toll =
       Number(gate.toll_amount) *
       gateTollMult(Array.isArray(ship.accessories) ? ship.accessories : []);
-    if (held < toll - 1e-9) {
-      throw new CommandError(
-        'insufficient_resources',
-        notices.tollCargo(toll, gate.toll_resource),
-      );
-    }
-    await recordTradeTransfer(client, playerId, origin.owner_id, toll, nowMs);
+    paid = await settlePayment(client, {
+      ship, bodyId: at, resource: gate.toll_resource, dueT: toll, nowMs, channel: 'toll',
+      tender: opts.tender ?? {}, spendable: opts.spendable, lacking: notices.tollCargo(toll, gate.toll_resource),
+    });
+    await recordTradeTransfer(client, playerId, origin.owner_id, paid.receivedT, nowMs);
     await observe(client,'toll',null,nowMs,{world:at,ship:ship.id,trader:playerId,owner:origin.owner_id,gate:gate.id,resource:gate.toll_resource,amount:toll});
-    if (held - toll < 1e-9) delete cargo[gate.toll_resource];
-    else cargo[gate.toll_resource] = held - toll;
-    ship.cargo = cargo;
-    await client.query(`UPDATE ships SET cargo = $2 WHERE id = $1`, [
-      shipId,
-      JSON.stringify(cargo),
-    ]);
-    const { rows: stockRows } = await client.query(
-      `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-       WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-      [at, gate.toll_resource],
-    );
-    const current = stockRows[0]
-      ? evalLazy(
-          {
-            amount: stockRows[0].amount_t,
-            ratePerDay: stockRows[0].rate_t_per_day,
-            asOfMs: new Date(stockRows[0].as_of).getTime(),
-          },
-          nowMs,
-          config.TIME_SCALE,
-          { min: 0 },
-        )
-      : 0;
-    await client.query(
-      `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
-       VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))
-       ON CONFLICT (body_id, resource)
-         DO UPDATE SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)`,
-      [at, gate.toll_resource, current + toll, nowMs],
-    );
+    await client.query('UPDATE ships SET cargo=$2 WHERE id=$1', [shipId, JSON.stringify(ship.cargo ?? {})]);
+    await moveStock(client, at, paid.received, nowMs);
   }
   // Départ : récolte/réclamation abandonnées (on quitte la zone).
   if (ship.harvesting_star_id) await releaseHarvest(client, ship, nowMs);
@@ -400,7 +374,7 @@ export async function gateOnClient(
   await recomputePlanetRates(client, at, nowMs);
   const { contactAtRest } = await import('./combatWatch.js');
   await contactAtRest(client, shipId, nowMs);
-  return { x, y, scatterPc: Math.hypot(dx, dy) };
+  return { x, y, scatterPc: Math.hypot(dx, dy), ...(paid && { paid }) };
 }
 
 /** Gates dont l'un des endpoints est VISIBLE du joueur (scopes standard). */

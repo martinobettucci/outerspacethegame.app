@@ -1,13 +1,19 @@
+/** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { type ApprovedPoint, type Passage, gateExitPoint, stargateExitOffset } from '@atg/shared';
+import {
+  ALL_RESOURCE_IDS, type ApprovedPoint, type Passage, type ResourceId, gateExitPoint, stargateExitOffset,
+} from '@atg/shared';
 import { setMarketSlot } from '../../src/services/market.js';
 import { moveShip } from '../../src/services/ships.js';
 import { Lane, scale } from './flightLab.js';
 const lab = new Lane();
 beforeAll(() => lab.start());
-afterAll(() => lab.db.end());
+afterAll(async () => {
+  await lab.db.query('DELETE FROM census_snapshots WHERE id=ANY($1::bigint[])', [snapshots]);
+  await lab.db.end();
+});
 
 async function market(port: ApprovedPoint, buy = 0.5, sell = 2, player = lab.owner) {
   const { id } = await lab.row(
@@ -66,6 +72,23 @@ async function link(y: number, toll = 0.25) {
     via: { entry, exit },
   };
   return { signature, entry, exit, id };
+}
+const snapshots: string[] = [];
+/** A last census with a thousand tonnes of everything, except what the test says. */
+async function censusOf(rare: Partial<Record<ResourceId, number>>) {
+  const totals = Object.fromEntries(ALL_RESOURCE_IDS.map((r) => [r, { totalT: rare[r] ?? 1000 }]));
+  const { id } = await lab.row(
+    "INSERT INTO census_snapshots(taken_at,totals) VALUES(now()+interval '1 day',$1) RETURNING id", JSON.stringify(totals));
+  snapshots.push(id);
+}
+/** Rate that a host asks for one tonne, in every type of fuel. */
+async function fuelRate(port: ApprovedPoint, resource: string, rate: number) {
+  await lab.db.query(
+    `INSERT INTO world_fuel_rates(body_id,resource,fuel,rate) SELECT $1,$2,f,$3
+       FROM unnest(ARRAY['fuel_cold','fuel_hot','fuel_gas']) f
+     ON CONFLICT(body_id,resource,fuel) DO UPDATE SET rate=EXCLUDED.rate`,
+    [port.id, resource, rate],
+  );
 }
 it('never sells twice after an expensive purchase, even with enough unrelated fuel cells on board', async () => {
   const { home, away, commerce } = await lab.pair();
@@ -147,6 +170,8 @@ it('pays two third-party passages in separate ore, approaches each dispersed exi
 it('does not consume the protected sale lot to pay a gate and rechecks the cap under lock', async () => {
   const { home, commerce, y } = await lab.pair();
   const gate = await link(y);
+  // At this rate no unattended payment accepts fuel for the toll.
+  await fuelRate(gate.entry, 'ore', 1000);
   const id = await lab.vessel(home);
   await lab.order(id, { ...commerce, gate: gate.signature });
   const stopped = await lab.cycle(id);
@@ -233,5 +258,73 @@ it('honours a fractional fare decrease when the return balance differs by one bi
   expect(done.blocked).toBeNull();
   expect(done.completed).toBe(1);
   expect((await lab.hull(id)).cargo).toEqual({});
+  await lab.stop(id);
+});
+
+/** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.4, 11.6, 11.7 */
+it('pays its tolls from the tank when the ore for them is missing, and leaves the consignment alone', async () => {
+  const { home, away, commerce, y } = await lab.pair();
+  const gate = await link(y);
+  await censusOf({});
+  for (const port of [gate.entry, gate.exit]) await fuelRate(port, 'ore', 0.4);
+  await market(away);
+  const id = await lab.vessel(home, 'cargo', 60);
+  await lab.order(id, { ...commerce, gate: gate.signature });
+  const done = await lab.cycle(id);
+  expect(done.blocked).toBeNull();
+  expect(done.completed).toBe(1);
+  for (const port of [gate.entry, gate.exit]) {
+    expect(await lab.quantity(port, 'fuel_cold')).toBeCloseTo(0.1, 9);
+    expect(await lab.quantity(port, 'ore')).toBe(0);
+  }
+  expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.5);
+  const slips = done.progress.previous?.map((item) => item.action).filter((x) => x.startsWith('Crossed'));
+  expect(slips).toHaveLength(2);
+  for (const slip of slips!) expect(slip).toContain('0.1 T fuel_cold');
+  await lab.stop(id);
+});
+
+it('stops at the gate instead of burning the fuel of the way home', async () => {
+  const { home, commerce, y } = await lab.pair();
+  const gate = await link(y);
+  await censusOf({});
+  await fuelRate(gate.entry, 'ore', 0.4);
+  const id = await lab.vessel(home, 'cargo', 60);
+  await lab.order(id, { ...commerce, gate: gate.signature });
+  // Enough to approach the gate, not enough for the exits still to come.
+  await lab.row(`UPDATE ships SET fuel='{"cold":4}' WHERE id=$1`, id);
+  const stopped = await lab.cycle(id);
+  expect(stopped).toMatchObject({ phase: 'gate', completed: 0 });
+  expect(stopped.blocked).toMatch(/separate/);
+  expect(await lab.quantity(gate.entry, 'fuel_cold')).toBe(0);
+  expect((await lab.hull(id)).cargo).toEqual({ ore: 1 });
+  await lab.stop(id);
+});
+
+it('completes the proceeds of the sale with fuel, never with other cells aboard', async () => {
+  const { home, away, commerce } = await lab.pair();
+  const id = await lab.vessel(home, 'cargo', 60, { fuel_cells: 1 });
+  await market(away, 0.2);
+  await fuelRate(away, 'fuel_cells', 0.1);
+  // Carbon is common: 2 T of cells for 0.7 T is above three times the census.
+  await censusOf({ carbon: 100_000 });
+  await lab.order(id, { ...commerce, back: { ...commerce.back, tons: 0.7, maximum: 6 } });
+  const refused = await lab.cycle(id);
+  expect(refused.blocked).toMatch(/sale earned/);
+  expect((await lab.hull(id)).cargo).toEqual({ fuel_cells: 3 });
+  expect(await lab.quantity(away, 'fuel_cold')).toBe(0);
+  // The same purchase, once carbon is rare enough for the known limit.
+  await censusOf({ carbon: 1 });
+  await lab.action(refused, 'resume');
+  const done = await lab.cycle(id);
+  expect(done.blocked).toBeNull();
+  const receipts = done.progress.previous?.map((item) => item.action);
+  expect(receipts).toContain('Spent 2 T fuel_cells + 0.15 T fuel_cold · received 0.7 T carbon');
+  // The ship then idles above its own world, which feeds it from this stock.
+  expect((await lab.row(
+    "SELECT evidence FROM economic_observations WHERE stream='fuel_payment' AND evidence->>'world'=$1", away.id)).evidence)
+    .toMatchObject({ resource: 'fuel_cells', fuel: 'fuel_cold', amount: expect.closeTo(0.15, 9), tank: expect.closeTo(0.15, 9) });
+  expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.7);
+  expect((await lab.hull(id)).cargo).toEqual({ fuel_cells: 1 });
   await lab.stop(id);
 });

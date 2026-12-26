@@ -35,7 +35,7 @@ import { requireWorldService, stoppedHere } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import { holdCapacity } from './hold.js';
-import { exchangeTransaction } from './exchangeBase.js';
+import { autoTradeRefusals, exchangeTransaction } from './exchangeBase.js';
 import {assertMovable} from '../custody/mobileGuard.js';
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 import {noxWearPerDay,type NoxWork} from '@atg/shared'
@@ -490,6 +490,7 @@ export async function fleet(
         belowT: number;
         buyT: number;
       }[],
+      autoTradeRefusals: autoTradeRefusals(r),
       probeLevel: Number(r.probe_level ?? 1),
       harvestRig: !!r.harvest_rig,
       harvestingStarId: r.harvesting_star_id ?? null,

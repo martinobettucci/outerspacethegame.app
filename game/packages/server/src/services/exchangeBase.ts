@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -18,7 +19,7 @@ import { WorldBusy } from '../sim/events.js';
 import {
   containersUsedTotal, exchangeDailyMultiplier, exchangeHouseFeeBp,
   governancePrivileges, isExchangeResource,
-  type ExchangeHull, type ExchangeShip, type ResourceBundle, type ResourceId,
+  type AutoTradeRefusals, type AutoTradeRule, type ExchangeHull, type ExchangeShip, type ResourceBundle, type ResourceId,
   watchOf,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -149,6 +150,13 @@ export function hullView(ship: Row): ExchangeHull {
   };
 }
 
+/** Last reasons of the orders in force. A reason outlives neither its order nor its captain. */
+export function autoTradeRefusals(ship: Row): AutoTradeRefusals {
+  const active = new Set((ship.auto_trade ?? []).map((rule: AutoTradeRule) => rule.resource));
+  return Object.fromEntries(Object.entries((ship.auto_trade_refusal ?? {}) as AutoTradeRefusals)
+    .filter(([resource]) => active.has(resource)));
+}
+
 export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
   return {
     id: ship.id,
@@ -157,6 +165,7 @@ export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
     key: `${ship.hull_category}_${ship.hull_size}`,
     docked: ship.status === 'docked',
     autoTrade: ship.auto_trade ?? [],
+    autoTradeRefusals: autoTradeRefusals(ship),
     tankFuel: shipFuelState(ship).type,
     reserves:projectReserves(ship,watchOf(ship.crew_people??[]),nowMs),
     cargo: ship.cargo ?? {},

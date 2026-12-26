@@ -116,6 +116,7 @@ describe('windows over a station', () => {
     'bourse/OfferSlip.css',
     'diplomacy/diplomacy.css',
     'diplomacy/entries.css',
+    'payment/fuel.css',
     'diplomacy/gate.css',
     'styles/codex.css',
     'codex/reader.css',

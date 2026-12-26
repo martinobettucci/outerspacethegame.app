@@ -92,6 +92,8 @@ export * from './wear.js';
 export * from './junk.js';
 export * from './stargates.js';
 export * from './autoTrade.js';
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.7 | docs/DAT.md §14.106 */
+export * from './fuelPayment.js';
 export * from './privateStorage.js';
 export * from './reserves.js';
 export * from './popv2.js';

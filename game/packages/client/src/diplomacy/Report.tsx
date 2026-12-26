@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -17,6 +18,8 @@ import { useAppState } from '../state.tsx';
 import { surveyName } from '../i18n/surveyNames';
 import { resourceName } from '../i18n/terms';
 import { count, date, quantity, useCouncil } from './orders.js';
+import { FuelTender } from '../payment/FuelTender';
+import { paidWith, purseOf, useFuelTender } from '../payment/tender';
 
 /** @spec docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/MANUAL_PLAN.md §§5/10.32
  * A copy received from another Sovereign reads like the report on the chart. */
@@ -104,6 +107,9 @@ export function Report({ copy }: { copy: ScanCopy }) {
     ?? copy.ships.find((s) => s.held >= copy.tons) ?? copy.ships[0];
   const resource = copy.resource ? resourceName(lang, copy.resource) : '';
   const price = `${quantity(copy.tons, lang)} T ${resource}`;
+  const tender = useFuelTender({ bodyId: copy.portId ?? '', resource: copy.resource ?? 'ore', dueT: copy.tons,
+    purse: chosen && purseOf(chosen) });
+  const { signature } = tender;
   return (
     <section className="dip-sheet">
       <header className="dip-art dip-art--science">
@@ -142,9 +148,11 @@ export function Report({ copy }: { copy: ScanCopy }) {
                   ))}
                 </select>
               </label>
-              {chosen.held < copy.tons && <p className="dip-warning">
+              {chosen.held < copy.tons && !signature && <p className="dip-warning">
                 {legends.load} {quantity(copy.tons - chosen.held, lang)} {legends.tMore} {resource} {legends.orChooseAnotherShip}
               </p>}
+              <FuelTender tender={tender} />
+              {!!tender.reason && <p role="status">{tender.reason}</p>}
               <p className="dip-warning">{legends.paymentEndsStarterProtectionForBoth}</p>
             </> : <div className="dip-receipt">
               <p>{legends.dockACargoOrCivil} {copy.portName} {legends.withThePaymentOnboard}</p>
@@ -154,11 +162,11 @@ export function Report({ copy }: { copy: ScanCopy }) {
             </div>}
             <div className="dip-actions">
               <button type="button" className="dip-button" data-tone="primary"
-                disabled={!chosen || chosen.held < copy.tons || busy}
-                onClick={() => chosen && void issue({ kind: 'settle', id: copy.id, action: 'buy', shipId: chosen.id },
+                disabled={!chosen || !!tender.reason || busy}
+                onClick={() => chosen && void issue({ kind: 'settle', id: copy.id, action: 'buy', shipId: chosen.id, ...(signature && { fuel: signature }) },
                   tellCouncil('reportBought'), {
-                    ask: askCouncil('buyReport', { tons: copy.tons, resource: copy.resource! }, chosen.name, copy.portName, copy.createdAt),
-                  })}>{legends.buyReport}</button>
+                    ask: askCouncil('buyReport', paidWith({ resource: copy.resource!, tons: tender.goodT }, signature), chosen.name, copy.portName, copy.createdAt),
+                  }).then((done) => { if (!done) tender.reload(); })}>{legends.buyReport}</button>
               <button type="button" className="dip-button" disabled={busy}
                 onClick={() => void issue({ kind: 'settle', id: copy.id, action: 'decline' },
                   tellCouncil('reportDeclined'), { ask: askCouncil('declineReport') })}>

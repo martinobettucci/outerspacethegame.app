@@ -127,7 +127,7 @@ Buy-now takes an available market slot. A sealed sale requires market level 2
 or higher and closes after 24, 48 or 72 game hours. A seller chooses the
 payment resource and a positive stop price or reserve. The listing consumes
 a non-refundable bond of 1% of the asset's census value, paid in local fuel
-cells. The bond uses the latest global pod-price ratios applied to the
+cells, or in star-fuel for the missing cells (§11.7). The bond uses the latest global pod-price ratios applied to the
 replacement recipe, with unmatched inputs at cell parity. A character is
 valued at one recruitment pod multiplied by rarity tier. Planetary appraisal
 uses its tiles, buildings and local stocks. These valuation conventions are
@@ -343,7 +343,9 @@ the ordinary trade panel and the version that has changed while open.
 
 ## 11. Fuel is always accepted
 
-O3.8 and O3.9. Owner decision, 2026-12-25. Specified, not served.
+O3.8 and O3.9. Owner decision, 2026-12-25. Served surface by surface: the
+table of §11.7 gives the state of each payment. The limits set per ship
+(§11.4) are not served yet.
 
 ### 11.1. The rates of a world
 
@@ -418,6 +420,131 @@ payments, each surface of §11.2 paid in each fuel, direct requests that find
 no formula and no private stock, both clocks, both languages, played journeys.
 Balance round on fuel: share spent as payment, hulls out of fuel, price
 extortion, hoarding by worlds close to a star.
+
+### 11.7. How a payment is settled
+
+Every surface calls the same function and the same screen part. These points
+are settled on 2026-12-26.
+
+**The split.** The hold gives what it has of the asked good. Only the missing
+part is converted into fuel, at the rate of the world. One payment uses one
+type of fuel. It leaves the hold first, then the tank, whose units count as
+tonnes one for one. The tank gives its own type only. A price already asked in
+a star-fuel and paid in the same type costs one for one, so the tank can pay
+it. Rejected: the whole price in fuel as soon as one tonne is missing, which
+costs more and strands more ships.
+
+**The signature.** A captain who pays by hand names the type and the most
+that may be taken. The server computes the cost again. Above that amount it
+refuses and takes nothing, below it charges the lower cost. Without a named
+type only the good is taken, and the refusal is the one of today. Rejected: a
+silent switch to fuel, which could empty a tank nobody meant to spend.
+
+**The choice on the screen.** The part that shows a payment in fuel appears
+only when the hold is short of the asked good. It names the missing amount and
+the cost in each of the three types. No type is chosen in advance: the captain
+picks one, then reads what leaves the hold, what leaves the tank and what stays
+in it. The same part serves the market, hospitality, sales and gates. Rejected:
+a type already chosen, one click shorter, which would make fuel leave a tank by
+habit.
+
+**The rates on the screen.** A tab of the trading desk lists the three rates of
+a chosen good. The owner edits them there. A visitor in the dock or in orbit
+reads the same tab without the controls.
+
+**The reserve.** By hand the screen shows what remains in the tank and the
+captain decides. An unattended payment (automatic purchase, signed flight)
+never goes below the reserve of §11.4. For a ship at rest, the nearest world
+of its owner counts when a full tank can reach it. For a signed flight, the
+reserve is the rest of the round trip, with the longest exit of each gate
+still to cross, plus one day of hover. The reserve protects the tank. Fuel
+carried as cargo is a good like another.
+
+**The most an unattended payment accepts.** The known limit of automatic
+purchases, applied to the sum of what is paid in goods and in fuel. A toll
+paid by a signed flight follows the same limit, over the toll cap of its
+signature.
+
+**Which fuel, unattended.** A type of the hold that covers the missing part
+alone, the smallest quantity first. Otherwise the type of the tank.
+
+**Two passes.** An automatic purchase first tries the pairs that the hold can
+pay in the asked good, then the same pairs with fuel. When it buys nothing,
+its order says why and when, to the owner of the ship only.
+
+**Fuel does not buy itself.** A payment cannot use the type that it buys.
+Otherwise a pair could be turned into a pump for one type.
+
+**Pools and routes.** The world takes the fuel and puts the missing good of
+its own free stock into the pool. The pool then settles as for any trade:
+same impact, same fees, same shares of the depositors. Without enough free
+stock the order is refused. The limits of a slot count the asked good, in
+whatever way it was paid.
+
+**Initial protection.** The tonnes that really change hands count: the good
+given plus the fuel given.
+
+**Sale at a fixed price.** The rates are those of the port that sells. The
+seller finds the good and the fuel as two parcels in Claims.
+
+**Rates of the owner.** Tonnes of fuel for one tonne of the good, between
+0.001 and 1,000 [TUNE]. The asked type against itself is always one for one
+and is not edited. The owner may return a rate to the proposal. A change of
+owner erases the rates of the former one. No delay separates two changes: the
+signature already protects a captain from a rise.
+
+**The proposal.** Two significant digits [TUNE]. Its computation stays on the
+server and is written in the code only. A captain reads the rates of a world
+from its dock or its orbit, and never learns whether the owner set them.
+
+**Paid by the stock of a world.** The bond of a sale and the fee of a charter
+leave the stock of the owner's world and go to the game. The same split
+applies, without a tank: fuel cells first, then one type of star-fuel of that
+stock. No owner sets the rate of the game, so the proposal applies, and the
+owner signs the type and the most it may take. The world keeps consuming its
+stock meanwhile, so that most is 2 % above the cost shown [TUNE], within what
+the stock holds. The exact cost is charged. Rejected: the rate that the
+payer sets for visitors, which would let anyone lower their own bond.
+
+**What an unattended refusal says.** The order or the flight keeps the reason
+that its owner can act on: the good to load for a toll, the proceeds that no
+longer cover a purchase, the fuel kept for the way home. An automatic order
+keeps one reason per resource, with its date, until it buys or changes.
+
+**Fuel promised to a toll.** A signed flight that carries fuel for a coming
+toll does not spend it on a purchase before that gate.
+
+**Sealed bids.** A bid stays in the asked good. Comparing a bid in fuel at the
+rate of the opening day (§11.2) means keeping those rates with the sale.
+
+**Scan reports.** The buyer pays at the port named by the offer, so the rates
+of that port apply. The giver finds the good and the fuel in its stock.
+
+**Recruitment.** A pod is already priced in every good, the three star-fuels
+included, from the stock of a world of the player. Nothing is converted there.
+
+| # | Payment of §11.2 | State |
+|---|---|---|
+| 1 | Fixed pair, in person | served |
+| 2 | Pool, in person | served |
+| 3 | Route through two pools, in person | served |
+| 4 | Automatic purchase in hover | served |
+| 5 | Purchase of a signed trade flight | served |
+| 6 | Hospitality of a mercantile world | served |
+| 7 | Accepted manual offer | not started |
+| 8 | Sale at a fixed price | served |
+| 9 | Sealed bid | not started |
+| 10 | Scan report | served |
+| 11 | Order on the Exchange | not started |
+| 12 | Option premium | not started |
+| 13 | Exercise of an option | not started |
+| 14 | Haulage pay | not started |
+| 15 | Gate toll, by hand and in a signed flight | served |
+| 16 | Toll of FLIGHT §29 | waits for O2.47, which creates it |
+| 17 | Services of a port (§12) | wait for O3.10, which creates them |
+| 18 | Recruitment pod | served |
+| 19 | Bond of a sale | served |
+| 20 | Fee of a faction charter | served |
 
 ## 12. Services of a port
 

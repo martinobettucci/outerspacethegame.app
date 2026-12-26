@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { notices } from '../messages/catalogue.js';
@@ -7,13 +8,13 @@ import {chronicleCharter} from './chronicle.js';
 import {
   BANNER_GRACE_HOURS, CHARTER_CELLS, CHARTER_FOUNDERS, CHARTER_NAME_MAX,
   CHARTER_NAME_MIN, CHARTER_TAG_MAX, CHARTER_TAG_MIN, FACTION_CRESTS, MESSAGE_MAX_CHARS,
-  type Assembly, type FactionAction, type FactionIdentity,
+  STAR_FUELS, type Assembly, type FactionAction, type FactionIdentity, type FuelSignature,
 } from '@atg/shared';
 import type pg from 'pg';
-import { config } from '../config.js';
-import { evalLazy } from '../sim/lazy.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
-import { CommandError, payCost } from './planets.js';
+import { readStocks } from './exchangeBase.js';
+import { settleFromStock } from './fuelPayment.js';
+import { CommandError } from './planets.js';
 import {
   cleanText, currentBanner, diplomaticCommand, lockSovereigns,
   requireContact, requireWorld, type Db,
@@ -97,7 +98,7 @@ export async function reviseCharter(pool: pg.Pool, actor: string, id: string, ch
 
 /** Query while holding the faction row. Quorum, simultaneous allegiances,
  * HQ and funding are checked again at the moment of ratification. */
-async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow) {
+async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow, fuel?: FuelSignature) {
   const { rows } = await client.query(
     "SELECT player_id FROM faction_members WHERE faction_id=$1 AND role='founder' ORDER BY player_id FOR UPDATE",
     [faction.id],
@@ -111,14 +112,10 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow) {
   await lockSovereigns(client, founders);
   await ensureFree(client, founders, faction.id);
   const nowMs = Date.now();
-  try {
-    await payCost(client, world.id, world.climate, { fuel_cells: CHARTER_CELLS }, nowMs);
-  } catch (error) {
-    if (error instanceof CommandError && error.code === 'insufficient_resources') {
-      throw new CommandError('insufficient_resources', notices.charterCells(CHARTER_CELLS));
-    }
-    throw error;
-  }
+  await settleFromStock(client, {
+    bodyId: world.id, payer: faction.owner_id, resource: 'fuel_cells', dueT: CHARTER_CELLS, nowMs,
+    fuel, channel: 'charter', lacking: notices.charterCells(CHARTER_CELLS),
+  });
   await client.query('UPDATE factions SET minted_at=now() WHERE id=$1', [faction.id]);
   await chronicleCharter(client, faction.id);
   await client.query(
@@ -136,7 +133,7 @@ async function ratify(client: pg.PoolClient, faction: pg.QueryResultRow) {
 
 export function factionOrder(
   pool: pg.Pool, actor: string, factionId: string, action: FactionAction, target?: string,
-  phase?: 'draft'|'active',
+  phase?: 'draft'|'active', fuel?: FuelSignature,
 ) {
   actor = actor.toLowerCase();
   target = target?.toLowerCase();
@@ -162,7 +159,7 @@ export function factionOrder(
     const moderator = active && role === 'moderator';
     if (action === 'ratify' || action === 'cancel') {
       if (!isOwner || active) throw refused();
-      if (action === 'ratify') return ratify(client, f);
+      if (action === 'ratify') return ratify(client, f, fuel);
       await client.query('DELETE FROM factions WHERE id=$1 AND minted_at IS NULL', [factionId]);
       return;
     }
@@ -249,8 +246,7 @@ async function retire(
 
 export async function assembly(db: Db, playerId: string): Promise<Assembly> {
   const { rows: seats } = await db.query(
-    `SELECT b.id,b.name,s.amount_t,s.as_of,s.rate_t_per_day FROM bodies b
-       LEFT JOIN planet_stock s ON s.body_id=b.id AND s.resource='fuel_cells'
+    `SELECT b.id,b.name FROM bodies b
        WHERE b.owner_id=$1 AND EXISTS (SELECT 1 FROM buildings h WHERE h.body_id=b.id
          AND h.key='faction_hq' AND h.status='active') ORDER BY b.name,b.id`, [playerId],
   );
@@ -279,14 +275,13 @@ export async function assembly(db: Db, playerId: string): Promise<Assembly> {
       ORDER BY (m.player_id=f.owner_id) DESC, m.changed_at,p.id`,
     [playerId, rows.map((r) => r.id)],
   );
-  const nowMs = Date.now();
+  const stocks = await readStocks(db, seats.map((s) => String(s.id)), Date.now());
   return {
     banner: await currentBanner(db, playerId),
     seats: seats.map((s) => ({
       id: s.id, name: s.name,
-      cells: s.as_of ? Math.floor(evalLazy({
-        amount: Number(s.amount_t), ratePerDay: Number(s.rate_t_per_day), asOfMs: new Date(s.as_of).getTime(),
-      }, nowMs, config.TIME_SCALE, { min: 0 })) : 0,
+      cells: Math.floor(stocks.get(s.id)?.fuel_cells ?? 0),
+      fuel: Object.fromEntries(STAR_FUELS.map((fuel) => [fuel, stocks.get(s.id)?.[fuel] ?? 0])),
     })),
     factions: rows.map((r) => ({
       id: r.id, name: r.name, tag: r.tag, crest: r.crest, charter: r.charter,

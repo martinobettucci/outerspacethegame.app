@@ -16,8 +16,12 @@
 import { refusals, type Notice } from './refusals/index.js';
 import { censusExchangePrice, type ExchangeLeg } from './exchange.js';
 import type { ResourceId } from './resources.js';
+import type { RefusalDetail } from './refusals/index.js';
 import { FOOD_RESOURCES } from './resources.js';
 import type { Watch } from './crewSupplies.js';
+
+/** Why each order bought nothing at its last check, by resource (docs/BACKLOG.md#O3-8). */
+export type AutoTradeRefusals = Record<string, { at: string; detail: RefusalDetail }>;
 
 /** Nombre maximal de règles par coque [TUNE-v1]. */
 export const MAX_AUTO_TRADE_RULES = 3;

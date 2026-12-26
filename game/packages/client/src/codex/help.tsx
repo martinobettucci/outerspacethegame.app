@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
@@ -42,6 +43,7 @@ export const HELP_TOPICS = {
   warehouse: { section: 'exchange', en: 'Warehouse', fr: 'Entrepôt' },
   proposals: { section: 'exchange', en: 'Barter proposals', fr: 'Propositions de troc' },
   hospitality: { section: 'exchange', en: 'Hospitality', fr: 'Accueil' },
+  fuelRates: { section: 'exchange', en: 'Payment in fuel', fr: 'Paiement en carburant' },
   orders: { section: 'exchange', en: 'Automatic orders', fr: 'Ordres automatiques' },
   sales: { section: 'exchange', en: 'Listings and sealed bids', fr: 'Annonces et enchères sous pli fermé' },
   collect: { section: 'exchange', en: 'Collecting at the port', fr: 'Récupérer ses biens au port' },

@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.106 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { pair } from './facts.js';
+import { decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
   characterStillAccountBound: pair(
@@ -107,6 +108,55 @@ export const trade = {
   ),
   chooseDifferentAmount: pair('Choose a different amount.', 'Choisissez une autre quantité.'),
   invalidAmount: pair('Invalid amount.', 'Quantité invalide.'),
+  /** Payments in fuel: docs/BACKLOG.md#O3-8, docs/EXCHANGE.md §11.7. */
+  fuelRatesOnSite: pair(
+    'Dock at this world or stay in its orbit to read its fuel rates.',
+    'Mettez-vous à quai ou restez en orbite pour lire les taux de carburant de ce monde.',
+  ),
+  fuelWorthItself: pair(
+    'A type of fuel is worth itself, one tonne for one tonne.',
+    'Un type de carburant vaut lui-même, une tonne pour une tonne.',
+  ),
+  fuelRateRange: (min: Argument, max: Argument) =>
+    pair(
+      `Set a rate between ${min} and ${max} T of fuel for one tonne.`,
+      `Fixez un taux entre ${decimal(min)} et ${decimal(max)} T de carburant pour une tonne.`,
+    ),
+  fuelBuysItself: pair(
+    'Pay with another type of fuel than the one you buy.',
+    'Payez avec un autre type de carburant que celui que vous achetez.',
+  ),
+  fuelCostChanged: pair(
+    'The cost in fuel has risen. Review it before signing.',
+    'Le coût en carburant a augmenté. Relisez-le avant de signer.',
+  ),
+  fuelShort: (tons: Argument, fuel: Argument) =>
+    pair(
+      `The hold and the tank are short of ${tons} T of ${word(fuel)}.`,
+      `Il manque ${decimal(tons)} T ${ofResource(fuel)} en soute et au réservoir.`,
+    ),
+  fuelStockShort: (tons: Argument, fuel: Argument) =>
+    pair(
+      `The stock of this world is short of ${tons} T of ${word(fuel)}.`,
+      `Il manque ${decimal(tons)} T ${ofResource(fuel)} dans le stock de ce monde.`,
+    ),
+  sealedBidInGood: pair(
+    'A sealed bid is paid in the good that the seller asks for.',
+    'Une enchère scellée se paie dans la ressource demandée par le vendeur.',
+  ),
+  fuelReserveKept: pair(
+    'The hold cannot pay, and the tank keeps its reserve.',
+    'La soute ne peut pas payer et le réservoir garde sa réserve.',
+  ),
+  fuelAboveLimit: pair(
+    'The price is above the limit for payments made without you.',
+    'Le prix dépasse la limite des paiements faits sans vous.',
+  ),
+  noPairSells: (resource: Argument) =>
+    pair(
+      `No pair of this port can deliver ${word(resource)} now.`,
+      `Aucune paire de ce port ne peut livrer ${label(resource)} pour le moment.`,
+    ),
   portInsufficientStockOrder: pair(
     'The port has insufficient stock for that order.',
     'Le stock du port ne suffit pas pour cet ordre.',

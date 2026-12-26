@@ -407,6 +407,7 @@ export interface ShipView {
   /** Docked on a world without an active spaceport: storage is refused. */
   withoutPort?: boolean;
   autoTrade: import('@atg/shared').AutoTradeRule[];
+  autoTradeRefusals?: import('@atg/shared').AutoTradeRefusals;
   probeLevel: number;
   harvestRig: boolean;
   harvestingStarId: string | null;
@@ -976,12 +977,19 @@ export const api = {
       resource,
       amount,
     }),
-  traverse: (shipId: string, gateId: string) =>
+  /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 */
+  traverse: (shipId: string, gateId: string, fuel?: import('@atg/shared').FuelSignature) =>
     call<{ x: number; y: number; scatterPc: number }>(
       'POST',
       `/ships/${shipId}/traverse`,
-      { gateId },
+      { gateId, ...(fuel && { fuel }) },
     ),
+  fuelRates: (bodyId: string) =>
+    call<import('@atg/shared').FuelTerms>('GET', `/bodies/${bodyId}/fuel-rates`),
+  /** Null returns a rate to the proposal. */
+  setFuelRates: (bodyId: string, resource: import('@atg/shared').ResourceId,
+    rates: Partial<Record<import('@atg/shared').StarFuel, number | null>>) =>
+    call<unknown>('POST', `/bodies/${bodyId}/fuel-rates`, { resource, rates }),
   claim: (shipId: string, targetId: string) =>
     call<{ claimsAt: string }>('POST', `/ships/${shipId}/claim`, { targetId }),
   cancelClaim: (shipId: string, targetId: string, claimsAt: string) =>

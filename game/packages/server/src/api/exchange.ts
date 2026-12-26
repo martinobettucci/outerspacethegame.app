@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
@@ -5,7 +6,7 @@
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DAT.md §4 */
 import { invalidInput } from './problem.js';
 import { validation } from '../messages/catalogue.js';
-import { AUCTION_HOURS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, EXCHANGE_SLOT_CUSTOMERS } from '@atg/shared';
+import { AUCTION_HOURS, EXCHANGE_MAX_T, EXCHANGE_MIN_T, EXCHANGE_SLOT_CUSTOMERS, STAR_FUELS } from '@atg/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type pg from 'pg';
 import { z } from 'zod';
@@ -18,6 +19,7 @@ import { answerProposal, postProposal } from '../services/exchangeManual.js';
 import { amendMarket, changeLiquidity } from '../services/exchangePools.js';
 import { executeSwap } from '../services/exchangeSwap.js';
 import { executeInnateTrade } from '../services/market.js';
+import { fuelTerms, setFuelRates } from '../services/fuelRates.js';
 
 const id = z.string().uuid();
 const key = z.string().min(1).max(64);
@@ -40,7 +42,10 @@ const display = z.discriminatedUnion('kind', [
 ]);
 const inquiry = z.object({ bodyId: id.optional() }).strict();
 const expected = z.object({ give: key, get: key, minimumT: z.number().finite().positive() }).strict();
-const order = { expected, shipId: id, giveT: tons };
+/** A captain signs a type of fuel and the most of it that may be taken. */
+export const fuelSignature = z.object({ resource: z.enum(STAR_FUELS), maxT: z.number().finite().positive() }).strict();
+export const fuel = fuelSignature.optional();
+const order = { expected, shipId: id, giveT: tons, fuel };
 const duration = z.union([
   z.literal(AUCTION_HOURS[0]), z.literal(AUCTION_HOURS[1]), z.literal(AUCTION_HOURS[2]),
 ]);
@@ -60,6 +65,24 @@ export function registerExchangeRoutes(
     if(!z.object({}).strict().safeParse(req.query).success)return invalid(reply);
     reply.header('Cache-Control','private, no-store');
     return wrap(reply,()=>tradeAllowance(pool,player.id));
+  });
+  const rate = z.number().finite().positive().nullable().optional();
+  const port = z.object({ id }).strict();
+  app.get('/bodies/:id/fuel-rates', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const where = port.safeParse(req.params);
+    if (!where.success) return invalid(reply);
+    reply.header('Cache-Control', 'private, no-store');
+    return wrap(reply, () => fuelTerms(pool, player.id, where.data.id));
+  });
+  app.post('/bodies/:id/fuel-rates', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const where = port.safeParse(req.params);
+    const input = z.object({
+      resource: key, rates: z.object({ fuel_cold: rate, fuel_hot: rate, fuel_gas: rate }).strict(),
+    }).strict().safeParse(req.body);
+    if (!where.success || !input.success) return invalid(reply);
+    return wrap(reply, () => setFuelRates(pool, player.id, where.data.id, input.data));
   });
   app.get('/exchange', async (req, reply) => {
     const player = await requirePlayer(req);
@@ -123,17 +146,18 @@ export function registerExchangeRoutes(
   command('supply', z.object({
     bodyId: id, shipId: id, offerIndex: z.number().int().min(0), buyT: tons,stores:z.boolean().optional(),
     expected: z.object({ sell: key, want: key, maxT: z.number().finite().positive() }).strict(),
+    fuel,
   }).strict(), (player, input) => executeInnateTrade(pool, player, input.bodyId, input.offerIndex,
-    input.shipId, input.buyT, { expected: input.expected,stores:input.stores }));
+    input.shipId, input.buyT, { expected: input.expected,stores:input.stores,fuel:input.fuel }));
 
   command('list', z.object({
     ...location, assetId: id, kind: z.enum(['item', 'ship', 'unit', 'planet', 'npc']),
     resource: key, reserveT: tons, bond: z.number().finite().positive(),
-    hours: duration.optional(), confirmedName: z.string().min(1).max(256).optional(),
+    hours: duration.optional(), confirmedName: z.string().min(1).max(256).optional(), fuel,
   }).strict(), (player, input) => createSale(pool, player, input));
 
   command('purchase', z.object({
-    listingId: id, shipId: id, action: z.enum(['buy', 'bid']), amountT: tons,
+    listingId: id, shipId: id, action: z.enum(['buy', 'bid']), amountT: tons, fuel,
   }).strict(), (player, input) => buyOrBid(pool, player, input));
 
   command('withdraw', z.object({ listingId: id }).strict(),

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -221,7 +222,7 @@ export const codexFr = {
     shuttle:
       'Une navette de ravitaillement exige deux de vos mondes. Indiquez la charge et la réserve à garder chez vous. Le retour de fret utilise la même soute après la livraison. Le compteur estime le nombre de voyages possibles avec les stocks présents. La production, la consommation et le trafic peuvent changer ce nombre.',
     circuit:
-      'Pour un circuit marchand, fixez votre prix de vente minimal et votre prix d’achat maximal pour le retour en piles à combustible par tonne. Le produit de la vente finance l’achat. Un prix hors limites suspend l’ordre. Le vaisseau ramène les piles restantes avec les marchandises. Pour une porte payante, embarquez les deux péages séparément. L’écran compte les traversées restantes. Le fret, les achats et le produit de la vente sont protégés. À chaque passage, le port revérifie l’admission et le prix. Gardez du carburant pour l’approche après une sortie décalée.',
+      'Pour un circuit marchand, fixez votre prix de vente minimal et votre prix d’achat maximal pour le retour en piles à combustible par tonne. Le produit de la vente finance l’achat. Un prix hors limites suspend l’ordre. Le vaisseau ramène les piles restantes avec les marchandises. Pour une porte payante, embarquez les deux péages séparément. S’il manque en soute une partie d’un péage ou d’un paiement, le vol peut payer le reste en carburant, sous le même plafond de coût que les ordres automatiques. Il garde toujours le carburant du reste du trajet et d’un jour en orbite. L’écran compte les traversées restantes. Le fret, les achats et le produit de la vente sont protégés. À chaque passage, le port revérifie l’admission et le prix. Gardez du carburant pour l’approche après une sortie décalée.',
     patrol:
       'Faites patrouiller une coque de combat entre des étapes connues et choisissez ses conditions de tir. Une escorte indépendante paie son propre trajet jusqu’au vaisseau de tête. Pour ravitailler, choisissez un appareil compatible et préservez la réserve du donneur. Le transfert reste limité à la place disponible dans le réservoir du destinataire.',
     checks:

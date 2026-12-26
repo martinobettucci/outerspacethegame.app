@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -17,7 +18,7 @@ import {
   AUCTION_HOURS, AUCTION_MARKET_LEVEL, clearSealedSale, exchangeDeadline, isAmmSlot,
   isExchangeResource, validExchangeQuantity, type ExchangeAssetKind, type ExchangeDuration,
   type ExchangeLot, type SealedBid,
-  readRefusal,
+  readRefusal, type FuelSignature,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -28,7 +29,7 @@ import { freeGroundPosition } from './combatStorage.js';
 import { groundItemDestination, storeItem } from './itemStorage.js';
 import { assertOffSiege } from './combatRules.js';
 import {
-  assertTradeAccess, changeCargo, exchangeTransaction, forbidden, grantExchangeClaim, iso,
+  assertTradeAccess, exchangeTransaction, forbidden, grantExchangeClaim, iso,
   lockShip, lockWorlds, missing, moveStock, ms, recordExchange, tryExchange, unavailable, writeHold,
   type Row,
 } from './exchangeBase.js';
@@ -38,6 +39,8 @@ import {
 import {
   assertSlotUnlisted, lockSlot, releaseExchangePool, slotsOf, writeSlots,
 } from './exchangePools.js';
+import { settleFromStock, settlePayment, type Payment } from './fuelPayment.js';
+import { forgetFuelRates } from './fuelRates.js';
 
 // Narrow integration surface for the worker, storage, diplomacy and combat services.
 export { exchangeEscrowBundles, grantExchangeClaim } from './exchangeBase.js';
@@ -55,6 +58,8 @@ interface CreateSale {
   resource: string;
   reserveT: number;
   bond: number;
+  /** Fuel for the cells that the port lacks. */
+  fuel?: FuelSignature;
   hours?: ExchangeDuration;
   confirmedName?: string;
 }
@@ -91,7 +96,10 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
       unavailable(notices.typeExactWorldNameListing);
     }
     if (input.bond !== asset.bond) unavailable(notices.censusBondChanged);
-    await moveStock(c, port.id, { fuel_cells: -asset.bond }, nowMs);
+    await settleFromStock(c, {
+      bodyId: port.id, payer: seller, resource: 'fuel_cells', dueT: asset.bond, nowMs,
+      fuel: input.fuel, channel: 'bond', lacking: notices.portInsufficientStockOrder,
+    });
     const { bond, blocked: _blocked, blockedDetail: _detail, relistAt: _relist, issuedName: _issued, ...lot } = asset;
     if (lot.kind === 'item') {
       const { rowCount } = await c.query(
@@ -239,6 +247,7 @@ export function withdrawSale(pool: pg.Pool, seller: string, listingId: string, n
 /** A transfer must not let yesterday's owner govern the new port or cancel a provider lien. */
 async function clearPortInstructions(c: pg.PoolClient, bodyId: string, nextOwner?: string) {
   await c.query("UPDATE bodies SET config=config-'innateOffers' WHERE id=$1", [bodyId]);
+  await forgetFuelRates(c, bodyId);
   await c.query(
     `UPDATE buildings SET config=config-'visibility' WHERE body_id=$1 AND key='warehouse'`, [bodyId],
   );
@@ -337,13 +346,13 @@ async function transferWorld(c: pg.PoolClient, sale: Sale, buyer: string, nowMs:
 
 /** One winning title, one proceeds parcel, one refund per unused balance. */
 async function settle(
-  c: pg.PoolClient, sale: Sale, buyer: string, priceT: number, nowMs: number,
+  c: pg.PoolClient, sale: Sale, buyer: string, priceT: number, nowMs: number, paid?: Payment,
 ) {
   const { listing, port } = sale;
   const lot: ExchangeLot = listing.lot;
   if (buyer === listing.seller_id) forbidden(notices.cannotBuyOwnProperty);
   await liveSale(c, sale);
-  await recordExchange(c, buyer, listing.seller_id, priceT, 0, nowMs);
+  await recordExchange(c, buyer, listing.seller_id, paid?.receivedT ?? priceT, 0, nowMs);
   const { rowCount } = await c.query(
     `UPDATE exchange_listings SET status='sold',closed_at=$2,winner_id=$3,paid_t=$4
        WHERE id=$1 AND status='open'`, [listing.id, new Date(nowMs), buyer, priceT],
@@ -370,14 +379,14 @@ async function settle(
       break;
   }
   await finishSale(c,listing,nowMs,'sold',priceT)
-  await grantExchangeClaim(c, port.id, listing.seller_id, {
-    resource: listing.resource, tons: priceT,
-  }, 'proceeds', nowMs);
+  for (const [resource, tons] of Object.entries(paid?.received ?? { [listing.resource]: priceT })) {
+    await grantExchangeClaim(c, port.id, listing.seller_id, { resource, tons }, 'proceeds', nowMs);
+  }
 }
 
 export function buyOrBid(
   pool: pg.Pool, buyer: string,
-  input: { listingId: string; shipId: string; action: 'buy' | 'bid'; amountT: number },
+  input: { listingId: string; shipId: string; action: 'buy' | 'bid'; amountT: number; fuel?: FuelSignature },
   clock?: number,
 ) {
   return exchangeTransaction(pool, async (c) => {
@@ -402,7 +411,12 @@ export function buyOrBid(
     if (auction && ms(listing.ends_at) <= nowMs) unavailable(notices.biddingPeriodEnded);
     const extra = input.amountT - Number(previous?.max_t ?? 0);
     if (extra <= 0) unavailable(notices.newMaximumExceedCurrentBid);
-    changeCargo(ship, listing.resource, -extra);
+    // A sealed deposit stays in the asked good (docs/EXCHANGE.md §11.7, line 9).
+    if (auction && input.fuel) unavailable(notices.sealedBidInGood);
+    const paid = await settlePayment(c, {
+      ship, bodyId: listing.body_id, resource: listing.resource, dueT: extra, nowMs,
+      tender: { fuel: input.fuel }, channel: auction ? 'bid' : 'sale',
+    });
     await writeHold(c, ship);
     if (auction) {
       await c.query(
@@ -412,8 +426,9 @@ export function buyOrBid(
       );
       return { status: 'sealed', debitT: extra };
     }
-    await settle(c, sale, buyer, input.amountT, nowMs);
-    return { status: 'sold', debitT: extra };
+    await settle(c, sale, buyer, input.amountT, nowMs, paid);
+    return { status: 'sold', debitT: extra - paid.replacedT,
+      ...(paid.fuel && { paidFuel: { resource: paid.fuel.resource, tons: paid.fuel.tons } }) };
   });
 }
 

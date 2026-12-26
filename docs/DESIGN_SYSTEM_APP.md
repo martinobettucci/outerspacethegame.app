@@ -1732,6 +1732,7 @@ None since 2026-12-26.
 | Login and refused login | Site home | screens/LoginScreen.tsx |
 | Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx |
 | Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* |
+| Fuel rates of a port, and the plate that pays the missing part in fuel | Market > Trading > Fuel rates; a price, gate, charter or report short of the asked good | exchange/FuelRates.tsx, payment/FuelTender.tsx |
 | Recruit pod reveal (seen with sample answers only) | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 |
 | Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx |
 | Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx |
@@ -2169,3 +2170,17 @@ Reference captures: `accessoryDiscovery.play.ts`, at 1440 × 900, 1152 × 720 an
 - **Colour.** Cells, slag and nozzle show their painting: tint white, soot only darkens. The painted cells are slate blue, darker than the plain blue worn before. Steel and plating are pale and take the worn tints of §14.100.
 - **Scale.** One painted cell on each modelled cell, never a part of the sheet across two. One painted rib on each fold of a container wall, and the same rib width on loose steel. Cooling ribs run along a bell, heat bands around it.
 - **Proof.** `debrisMaps.play.ts`: the five families at 1440 × 900, 1152 × 720 and phone, in both languages, at the usual distance and from as close as the chart allows.
+
+## 14.124 — Payment in star-fuel (O3.8)
+
+One part, `FuelTender`, for the market, hospitality, sales, gates, reports and charters. A surface never draws its own.
+
+- **It appears when the good is short, and only then.** A payment that the hold covers looks exactly as it did. The plate has a legend, the missing amount, then one row per type: radio, icon, name, cost. The whole row is the target, 44 px high.
+- **Nothing is chosen in advance.** The signing control is disabled with the reason "Choose a type of fuel for the missing part." The captain picks a type, then reads the rate, what leaves the hold, what leaves the tank and what stays in it. A world that pays reads "From the stock" and "Left in the stock" in the same places.
+- **A type that is short stays in the list.** Its cost is in the danger color beside a warning mark named "Not enough", it can be chosen, and the reason then names the missing tonnes. Color never stands alone.
+- **The receipt repeats the choice.** "Most taken in fuel" gives the amount and the type, because the server may take less and never more.
+- **A gate names its price on the control.** "Load 4 T more Ore, or pay in fuel below", then "With 2 T Cold star-fuel" once a type is chosen.
+- **Rates of a world.** The Fuel rates tab of the trading desk shows one good at a time, with three rates side by side, one below another on a phone. For the owner each rate carries the proposal, whether it is followed or set, and the key that returns to it. A visitor reads the same tab without the controls or the proposal.
+- **An order that buys nothing says so.** One line under the order: last attempt, date, reason.
+
+Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.

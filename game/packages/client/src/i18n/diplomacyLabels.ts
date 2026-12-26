@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -269,6 +270,7 @@ const en = {
   noToll: 'No toll',
   farWorldLostNoGate: '· Far world lost, no gate back',
   crossing: 'Crossing…',
+  tollInFuel: (amount: string, fuel: string) => `With ${amount} T ${fuel}`,
   ownerPassageNoToll: 'Owner passage · no toll',
   farWorldLostNoGateBack: 'Far world lost · no gate back',
   payingATollEndsStarter: 'Paying a toll ends starter protection for both parties.',
@@ -725,6 +727,7 @@ const fr: typeof en = {
   noToll: 'Sans péage',
   farWorldLostNoGate: '· Monde distant perdu, aucun retour par la porte',
   crossing: 'Traversée…',
+  tollInFuel: (amount: string, fuel: string) => `Avec ${amount} T · ${fuel}`,
   ownerPassageNoToll: 'Passage du propriétaire · sans péage',
   farWorldLostNoGateBack: 'Monde distant perdu · aucun retour par la porte',
   payingATollEndsStarter: 'Payer un péage lève la protection initiale des deux parties.',

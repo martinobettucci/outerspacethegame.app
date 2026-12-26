@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -274,7 +275,7 @@ export const codexEn = {
     shuttle:
       'A supply shuttle needs two of your own worlds. Set the load and the stock to keep at home. Bring cargo back uses the same hold after delivery. The counter shows how many trips the present stores can cover. Production, consumption and traffic can change the result.',
     circuit:
-      'For a trade circuit, set the least you will accept for your goods and the most you will pay for the return cargo in fuel cells per tonne. The purchase uses the proceeds of that sale. A price outside your limits pauses the order. The remaining cells return home with the goods. For a paid gate, carry both tolls separately. The display counts crossings still ahead. Loaded goods, purchases and proceeds are protected. Each crossing checks admission and the price again. Keep fuel for the approach after a scattered exit.',
+      'For a trade circuit, set the least you will accept for your goods and the most you will pay for the return cargo in fuel cells per tonne. The purchase uses the proceeds of that sale. A price outside your limits pauses the order. The remaining cells return home with the goods. For a paid gate, carry both tolls separately. If the hold is short of a toll or of a payment, the flight may pay the rest in fuel, within the same cost limit as automatic orders. It always keeps the fuel for the rest of the trip and one day of hover. The display counts crossings still ahead. Loaded goods, purchases and proceeds are protected. Each crossing checks admission and the price again. Keep fuel for the approach after a scattered exit.',
     patrol:
       'Set a combat hull to patrol known stops in order and choose when to open fire. An independent escort pays its own way to the lead ship. In Refuel, pick a compatible ship and protect the donor’s reserve. The transfer cannot exceed the space in the receiving tank.',
     checks:

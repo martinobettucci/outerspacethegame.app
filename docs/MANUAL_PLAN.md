@@ -925,3 +925,9 @@ Both languages. Ship gear chapter: a world must unlock an accessory once before 
 ## 10.112 — Painted debris (O1.75)
 
 No new passage. The Codex names the five sources of a field and describes no colour or material, so every sentence stays true.
+
+## 10.106 — Paying in star-fuel (O3.8)
+
+- Market chapter, part Payment in fuel, both languages: when the choice appears, that the hold pays first, what the tank keeps, and that the port never takes more than was signed. Which prices accept fuel, and that a fuel cannot pay for itself. How to read the rates of a world, and how an owner sets them, with the live bounds. That an automatic order keeps fuel for the way home and gives the reason of its last attempt. That the bond of a sale and the fee of a charter take fuel from the stock of the world, at the rate the game proposes.
+- Diplomacy chapter: the fee of a charter and the price of a scan report can be completed in fuel.
+- Never say how the proposal is computed, nor which good is worth more.

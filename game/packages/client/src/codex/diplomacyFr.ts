@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
@@ -20,14 +21,14 @@ export const diplomacyFr = {
     'Les cargos et les vaisseaux civils peuvent se poser dans un port neutre sans présentation préalable. Une interdiction locale ou une guerre leur ferme néanmoins le port. La perte du gouvernement diplomatique suspend la table et la vente de la planète la ferme.',
   factionTitle: 'Fonder ou rejoindre une faction',
   found:
-    'Dans Factions, rédigez une charte depuis un quartier général actif. Invitez des contacts et attendez chaque signature. Le fondateur paie la ratification sur les réserves du siège. Vous pouvez annuler le projet. Après ratification, le nom, l’insigne et le blason sont définitifs.',
+    'Dans Factions, rédigez une charte depuis un quartier général actif. Invitez des contacts et attendez chaque signature. Le fondateur paie la ratification sur les réserves du siège. Le carburant stellaire peut remplacer les piles manquantes. Vous pouvez annuler le projet. Après ratification, le nom, l’insigne et le blason sont définitifs.',
   members:
     'Si la ratification intervient pendant votre lecture, relisez les conditions avant de décider. Signer la charte et adhérer ont des effets différents. Le fondateur modifie la charte et nomme les modérateurs. Ceux-ci peuvent inviter des contacts, exclure de simples membres ou les réintégrer. Les membres peuvent partir. Le fondateur reste. Une bannière retirée ne confère aucun droit. Seuls les membres actuels lisent le canal de la faction dans Tables rondes.',
   chartTitle: 'Partager une carte',
   charts:
     'Dans les archives, parcourez les rapports anciens et récents pour retrouver les offres en attente et les copies reçues. Revenez en tête pour voir les derniers rapports. Dans Cartes, partagez avec un contact la vue en direct d’une planète ou la portée d’un télescope actif. Chaque partage occupe une autorisation permanente. Sa révocation retire uniquement les informations empruntées. Une carte ne donne aucun contrôle sur le monde ou son stock.',
   copies:
-    'Un rapport de balayage conserve vos propres observations à longue portée. L’envoi d’une copie est définitif. Avant une vente, seuls la cible, la date, le lieu et le prix sont dévoilés. L’acheteur doit accoster au port indiqué avec un vaisseau admissible et la cargaison demandée. Le paiement libère le rapport. Chaque partie peut annuler une vente en attente.',
+    'Un rapport de balayage conserve vos propres observations à longue portée. L’envoi d’une copie est définitif. Avant une vente, seuls la cible, la date, le lieu et le prix sont dévoilés. L’acheteur doit accoster au port indiqué avec un vaisseau admissible et la cargaison demandée, ou du carburant stellaire pour la part manquante. Le paiement libère le rapport. Chaque partie peut annuler une vente en attente.',
   caveat:
     'Payer un rapport ou un passage constitue un échange. Les deux parties perdent leur protection initiale. Le plafond de réception quotidien des nouveaux comptes reste en vigueur.',
   grantsTitle: 'Gérer ses autorisations',
@@ -50,7 +51,7 @@ export const diplomacyFr = {
   guest:
     'Entreposer un vaisseau libère son équipage. Même après la perte de vos droits, vous pouvez récupérer une coque remisée ou achetée. Reconstituez d’abord son équipage dans l’entrepôt d’accueil. La remise demande un spatioport actif sur ce monde. La sortie demande un quai libre, sauf si le monde n’a plus aucun spatioport. Un siège, un séquestre ou un rééquipement peuvent retarder le départ.',
   gates:
-    'Inspectez la porte depuis le chantier ou depuis un vaisseau à l’une des extrémités. Le chantier assemble le bâti puis charge les bobines. Attendez l’ouverture du passage. Des barres ambrées signalent une autorisation manquante. Une liaison hors de votre champ de vision ne dévoile aucune carte lointaine. Le propriétaire peut délivrer un laissez-passer nominatif à ses contacts. Sans laissez-passer, une porte privée est réservée aux propriétaires des deux extrémités. Le laissez-passer ne paie pas le péage. Emportez la cargaison demandée. Si le monde distant a disparu, la porte débouche encore dans l’espace près des ruines, sans porte de retour. Vérifiez le carburant et les vivres. Les colons et vaisseaux personnels ne peuvent pas prendre cette sortie.',
+    'Inspectez la porte depuis le chantier ou depuis un vaisseau à l’une des extrémités. Le chantier assemble le bâti puis charge les bobines. Attendez l’ouverture du passage. Des barres ambrées signalent une autorisation manquante. Une liaison hors de votre champ de vision ne dévoile aucune carte lointaine. Le propriétaire peut délivrer un laissez-passer nominatif à ses contacts. Sans laissez-passer, une porte privée est réservée aux propriétaires des deux extrémités. Le laissez-passer ne paie pas le péage. Le vaisseau paie avec la cargaison demandée. S’il en manque en soute, choisissez un type de carburant sous la porte et lisez ce qui reste au réservoir. Si le monde distant a disparu, la porte débouche encore dans l’espace près des ruines, sans porte de retour. Vérifiez le carburant et les vivres. Les colons et vaisseaux personnels ne peuvent pas prendre cette sortie.',
   warTitle: 'Guerre et paix',
   war: 'Dans Accès, déclarez la guerre à un contact direct. Ouvrir le feu peut aussi déclencher les hostilités. La guerre suspend le commerce, les autorisations mutuelles et les droits des alliés entre les deux empires. Une interdiction locale se limite à la colonie choisie. Les unités terrestres alliées risquent une saisie dès la perte des droits.',
   peace:

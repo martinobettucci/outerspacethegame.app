@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -10,6 +11,8 @@ import {
   type ExchangePair, type ExchangeParcel, type ExchangePath, type ResourceId,
 } from '@atg/shared';
 import { useAppState } from '../state';
+import { FuelTender, useFuelReceipt } from '../payment/FuelTender';
+import { purseOf, useFuelTender } from '../payment/tender';
 import { Balance, Details, Empty, Flow, Form, Heading, Quantity, Resource, ResourceSelect } from './controls';
 import { usePortText } from './portText';
 import {packAfter,post,useDesk,type Market,type ReviewRow} from './desk';
@@ -48,34 +51,38 @@ function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangeP
   const giveT = Number(amount);
   const available = ship?.cargo[give] ?? 0;
   const cap = pair ? remainingInputs(pair, local.dailyMultiplier).left : Infinity;
-  const max = Math.min(available, cap, pair?.mode === 'fixed' ? (pair.stockT ?? 0) / pair.rate : Infinity);
+  const tender = useFuelTender({ bodyId: port.id, resource: give, dueT: giveT, buying: get,
+    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
+  const fuelRows = useFuelReceipt(tender);
+  const max = Math.min(tender.affordableT, cap, pair?.mode === 'fixed' ? (pair.stockT ?? 0) / pair.rate : Infinity);
   const leg = path ? quoteExchangeLeg(path, give, giveT, local.dailyMultiplier) : null;
   const legs = path ? leg ? [leg] : [] : bestExchangeRoute(pools, give, get, giveT, local.dailyMultiplier);
   const gotT = legs.at(-1)?.gotT ?? 0;
-  const payment: ExchangeParcel = { kind: 'resource', key: give, tons: giveT };
+  const payment: ExchangeParcel = { kind: 'resource', key: give, tons: tender.goodT };
   const output: ExchangeParcel = { kind: 'resource', key: get, tons: gotT };
   const reason = !ship?.docked || !ship.capacity ? t.chooseShip
     : give === get ? t.choosePair
       : !validExchangeQuantity(giveT) ? t.tooSmall
-        : available < giveT ? t.poor
-          : cap < giveT ? t.capHit
+        : cap < giveT ? t.capHit
             : pair?.mode === 'fixed' && giveT * pair.rate > (pair.stockT ?? 0) ? t.noStock
-              : gotT <= 1e-9 ? t.noRoute : cargoProblem(ship, payment, output);
-  const after = ship ? packAfter(ship, payment, output) : 0;
+              : gotT <= 1e-9 ? t.noRoute
+                : tender.reason || cargoProblem(ship, payment, output, tender.fromHold);
+  const after = ship ? packAfter(ship, payment, output, tender.fromHold) : 0;
   const charges = legCharges(messages, legs, local.markets);
   const submit = () => {
     if (!ship) return;
-    const order = { shipId: ship.id, giveT, expected: { give, get, minimumT: gotT } };
+    const order = { shipId: ship.id, giveT, expected: { give, get, minimumT: gotT },
+      ...(tender.signature && { fuel: tender.signature }) };
     const request = !path ? { action: 'route', bodyId: port.id, give, get }
       : { action: path.pair.mode, marketId: path.marketId, slotIndex: path.pair.index,
         give: path.pair.mode === 'amm' ? give : undefined };
     review({
       title: t.swap, confirm: t.trade, transfer: !port.own, done: 'filled',
       rows: [
-        [t.port, port.name], [t.vessel, ship.name], [t.pay, <Resource id={give} amount={giveT} />],
+        [t.port, port.name], [t.vessel, ship.name], [t.pay, <Resource id={give} amount={tender.goodT} />], ...fuelRows,
         [t.minimum, <Resource id={get} amount={gotT} />], ...charges, [t.capacity, `${after} / ${ship.capacity}`],
       ],
-      note: t.swapInfo, execute: () => post('swap', { ...order, ...request }),
+      note: t.swapInfo, execute: () => tender.sign(() => post('swap', { ...order, ...request })),
     });
   };
   return <Form onSubmit={submit} label={t.quote} reason={reason}
@@ -89,6 +96,7 @@ function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangeP
       <Quantity label={`${t.pay} · ${resourceName(give)} (T)`} value={amount} onChange={setAmount} fill={max}
         hint={`${t.availableHold} · ${tonnes(available)}`} />
     </div>
+    <FuelTender tender={tender} />
     <Flow from={<Resource id={give} amount={giveT} />} to={<Resource id={get} amount={gotT} />} />
     {!!legs.length && <>
       {legs.some((l) => l.pool) && <>

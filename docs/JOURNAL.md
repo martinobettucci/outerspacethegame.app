@@ -10672,3 +10672,34 @@ Points tranchés :
 5. **Mêmes triangles et mêmes appels** : quelques faces intérieures et les cadres d’aile changent de surface plutôt que d’en ajouter une.
 
 Preuves : essai unitaire rouge (9 sur 9) sur le code ancien ; parcours joué avant et après sur les mêmes bases ; banc de dessin du §14.83. Le capitaine ne voit que les champs à portée : les cinq familles viennent de trois carrières `debris`.
+
+## 2026-12-26 · O3.8, le carburant paie partout : décisions avant le code
+
+Lecture du code : cinq paiements partagent le débit de `deliverSwap`, les achats automatiques, les vols de commerce et les portes vérifient la soute chacun de leur côté. EXCHANGE §11.7 porte les règles retenues. Points tranchés :
+
+1. **Paiement mixte.** La soute donne le bien demandé, le carburant paie seulement ce qui manque. Écarté : tout le prix en carburant dès qu’il manque une tonne, plus cher et qui immobilise plus de vaisseaux.
+2. **Accord explicite à la main.** Le capitaine nomme le type et le plus qu’il accepte. Écarté : le passage automatique au carburant, qui viderait un réservoir sans prévenir.
+3. **Réserve par défaut dès O3.8** pour les paiements sans témoin. EXCHANGE §11.4 la range avec les réglages de O3.9, mais un achat automatique sans réserve laisserait des vaisseaux en panne. O3.9 remplacera les valeurs rendues par `unattendedTender` et `restingReserve`, dans un seul fichier.
+4. **Bassin payé en carburant.** « The asked good » désigne le bien demandé en paiement, comme en §11.4 : le monde le verse au bassin depuis son stock libre. Écarté : livrer le bien acheté depuis le stock du monde sans toucher au bassin, car le cours ne bougerait plus et les déposants perdraient leur part.
+5. **Un carburant ne s’achète pas avec lui-même.** Sinon une paire et un taux mal réglés deviennent une pompe.
+6. **Juste valeur calculée sur le serveur seulement.** Placée dans `@atg/shared`, sa formule partirait dans le navigateur.
+7. **Vingt lignes.** §11.2 est numéroté en §11.7, avec l’état de chaque ligne. Les péages de FLIGHT §29 et les services de port n’existent pas encore : leurs unités les créeront avec cette fonction.
+8. **Recrutement.** Une capsule a déjà un prix dans chaque carburant. Rien à convertir, une preuve suffit.
+9. **Aucun type choisi d’avance à l’écran.** Le capitaine désigne le type, puis lit ce qui part et ce qui reste. Écarté : un type présélectionné, un clic de moins, mais du carburant dépensé par habitude.
+10. **Taux du propriétaire dans un onglet des échanges**, lu par le visiteur sans les réglages. Écarté : un écran à part sur la planète, loin des prix.
+11. **Caution d’une vente et frais de charte.** Ils sortent du stock d’un monde vers le jeu. Taux : la proposition du jeu, jamais celui que le payeur fixe pour ses visiteurs, sinon chacun baisserait sa propre caution.
+12. **Dépôt scellé.** Il reste dans le bien demandé. Un dépôt en carburant se compare au taux du jour d’ouverture (§11.2) : il faut garder ces taux avec la vente, donc une autre migration et un autre règlement. Ligne 9, non commencée.
+13. **Marge d’un paiement par le stock.** Un monde consomme ses piles pendant que son propriétaire lit : une signature au gramme près serait toujours refusée dès qu’il reste quelques piles. L’écran signe 2 % de plus que le coût montré [TUNE], dans la limite du stock, et le serveur prélève le coût exact. Écarté : une tolérance côté serveur, qui prendrait plus que le montant signé.
+14. **Un type insuffisant reste visible**, avec une icône nommée en plus de la couleur. Écarté : le masquer, car le joueur ne saurait pas ce qui lui manque.
+
+### Constats
+
+- Relecture : la caution d’une vente échouait quand le stock gardait une partie des piles, ce que le parcours joué ne montrait pas, son stock étant à zéro. Essai rouge, puis point 13.
+- Un marché de niveau 1 n’a qu’un emplacement : le parcours technique ferme la paire avant de publier la vente.
+- Un propriétaire de l’une des extrémités d’une porte n’en paie pas le péage : la preuve jouée place l’autre extrémité chez un troisième souverain.
+- Limite connue : un paiement pris au réservoir en orbite remet l’heure du réservoir à cet instant. Le coût de l’attente est bien prélevé, mais les mesures de M2 ne l’attribuent plus à cet achat.
+- Une base d’essai laissée 48 minutes à l’arrêt, à l’échelle 7200, doit rattraper 240 jours de jeu : les chantiers du parcours attendaient derrière et l’essai échouait. Il se joue sur une base neuve.
+- Preuves : unitaires partagés 2 497, serveur 3 497, client 9 953 ; intégration, 21 fichiers, 221 essais à l’échelle 1 et 221 à 3600 ; deux parcours joués depuis l’accueil, en anglais et en français, à 1440, 1152 et sur téléphone.
+- Hors périmètre, non corrigé : `stargate-consent.spec.ts` attend 75 T de cellules après le paiement, mais un monde de départ en reçoit pour ses Forgés depuis O2.39 (201,4 T lues avant l’accord). Avec le stock lu juste avant, le parcours entier passe, traversée gratuite du co-payeur comprise.
+- Hors périmètre, non corrigé : l’inversion de verrous du registre (point 3) a produit un interblocage réel, une fois. Charger un objet prend la coque puis le monde, la boucle du jeu fait l’inverse.
+- Restent dans O3.8 : offres négociées, offres sous pli fermé, ordres, primes, levées et fret de la Bourse, puis le tour d’équilibrage de §11.6.

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/OVERHAUL.md §O6.1 */
@@ -138,6 +139,11 @@ try {
   } else if(career==='commerce'&&process.argv[3]==='custody'){
     const {seedCommerce}=await import('./commerceProof.js')
     await seedCommerce(pool,true)
+  } else if (career === 'commerce' && process.argv[3] === 'fuel') {
+    const { seedCommerce } = await import('./commerceProof.js');
+    const { openFuelPort, openFuelCouncil } = await import('./fuelPaymentProof.js');
+    await seedCommerce(pool);
+    await (process.argv[4] === 'council' ? openFuelCouncil : openFuelPort)(pool);
   } else if(career==='gate' && ['reserves','reserve-visit'].includes(process.argv[3]??'')){
     const {seedReserves}=await import('./reserveProof.js')
     await seedReserves(pool,process.argv[3]==='reserve-visit')

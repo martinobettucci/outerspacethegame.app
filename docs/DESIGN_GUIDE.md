@@ -1243,7 +1243,7 @@ Landing rights gate access. Fixed-rate re-pricing ≤ 1/min [TUNE].
 
 ### 11.2 AMM & liquidity (the no-currency answer)
 - **Star-fuel is accepted in payment everywhere**, at the rate of each world,
-  with a proposed fair value (EXCHANGE §11, BACKLOG O3.8, not served). It is
+  with a proposed fair value (EXCHANGE §11, state by payment in §11.7). It is
   sold only as a pair of a market.
 - **Pool = one market trade SLOT = ONE pair** (canon — slots = market
   level, L1/L2/L3 = 1/2/3; pairs are physical). Reserves x, y, constant

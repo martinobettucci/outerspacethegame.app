@@ -383,6 +383,8 @@ html[data-picture="crt"] .ex-port__vessel::before {
 }
 .ex-limits legend {padding:0 8px;color:var(--ex-cyan)}
 .ex-limits p {font-size:13px;color:var(--ex-muted)}
+/** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
+.ex-deck .ex-limits .ex-last-try {display:grid;gap:3px;margin:0;color:var(--ex-gold)}
 .ex-select,.ex-input {
   display:flex;align-items:center;gap:8px;min-width:0;
 }

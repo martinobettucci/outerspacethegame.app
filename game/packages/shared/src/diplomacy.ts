@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -6,7 +7,8 @@
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4.1/§5.1/§6/§8/§15 | docs/MANUAL_PLAN.md §5. */
 import type { Archetype, HullSize } from './types.js';
 import type { PlanetIntel } from './intel.js';
-import type { CostBundle, ResourceId } from './resources.js';
+import type { FuelSignature, StarFuel } from './fuelPayment.js';
+import type { CostBundle, ResourceBundle, ResourceId } from './resources.js';
 import { validExchangeQuantity } from './exchange.js';
 import type { IssuedName } from './ships.js';
 
@@ -181,7 +183,8 @@ export interface FactionDossier extends FactionIdentity {
 }
 export interface Assembly {
   factions: FactionDossier[];
-  seats: (NamedSovereign & { cells: number })[];
+  /** Cells and star-fuel in the stock of each possible seat. */
+  seats: (NamedSovereign & { cells: number; fuel: Partial<Record<StarFuel, number>> })[];
   banner: FactionBanner | null;
 }
 
@@ -210,6 +213,8 @@ export interface ChartGrant {
 export interface ScanCopy {
   id: string;
   targetName: string;
+  /** Only while the reader may still pay: its rates apply. */
+  portId: string | null;
   portName: string | null;
   outgoing: boolean;
   otherName: string;
@@ -218,7 +223,10 @@ export interface ScanCopy {
   tons: number;
   offered: boolean;
   report: PlanetIntel | null;
-  ships: (NamedSovereign & { held: number; issuedName?: IssuedName })[];
+  /** Own hulls docked at the port: what each one can pay with. */
+  ships: (NamedSovereign & {
+    held: number; cargo: ResourceBundle; fuel: Record<string, number>; fuelType: string; issuedName?: IssuedName;
+  })[];
 }
 export interface Charts {
   before: string | null;
@@ -289,11 +297,11 @@ export type DiplomaticOrder =
   | { kind: 'speak'; id: string; body: string }
   | { kind: 'found'; seatId: string; charter: FactionIdentity }
   | { kind: 'charter'; id: string; text: string }
-  | { kind: 'faction'; id: string; action: FactionAction; target?: string; phase?: 'draft'|'active' }
+  | { kind: 'faction'; id: string; action: FactionAction; target?: string; phase?: 'draft'|'active'; fuel?: FuelSignature }
   | { kind: 'share'; guestId: string; bodyId: string; source: ShareKind }
   | { kind: 'revoke'; id: string }
   | { kind: 'report'; guestId: string; targetId: string;
       terms?: { portId: string; resource: ResourceId; tons: number } }
-  | { kind: 'settle'; id: string; action: 'withdraw' | 'buy' | 'decline'; shipId?: string }
+  | { kind: 'settle'; id: string; action: 'withdraw' | 'buy' | 'decline'; shipId?: string; fuel?: FuelSignature }
   | { kind: 'hostility'; peerId: string; action: 'war' | 'propose' | 'accept' | 'refuse' }
   | { kind: 'access'; bodyId: string; order: AccessOrder };

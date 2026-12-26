@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM_APP.md §14.102 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
@@ -40,6 +41,7 @@ import '../components/portClearance.css';
 import '../diplomacy/entries.css';
 import './fleet-operations.css';
 import '../diplomacy/gate.css';
+import '../payment/fuel.css';
 import '../diplomacy/oneWayPass.css';
 import './scenes.css';
 import '../custody/surfaceWatch.css';

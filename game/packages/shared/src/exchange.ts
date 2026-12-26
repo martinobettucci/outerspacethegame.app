@@ -9,7 +9,7 @@
 import type {ReserveGauge} from './reserves.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/MANUAL_PLAN.md §5 */
 import { AMM_FEE_HOUSE_BP, ammQuote, type AmmQuote } from './amm.js';
-import type { AutoTradeRule } from './autoTrade.js';
+import type { AutoTradeRefusals, AutoTradeRule } from './autoTrade.js';
 import type { RefusalDetail } from './refusals/index.js';
 import { podPrices } from './pods.js';
 import type { IssuedName } from './ships.js';
@@ -242,6 +242,8 @@ export interface ExchangeShip {
   hull: ExchangeHull;
   /** This projection is restricted to the vessel owner. */
   autoTrade: AutoTradeRule[];
+  /** Why an order bought nothing at its last check (docs/BACKLOG.md#O3-8). */
+  autoTradeRefusals?: AutoTradeRefusals;
   tankFuel: string;
   reserves:ReserveGauge;
   cargo: ResourceBundle;

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -12,6 +13,7 @@ import {
   MAX_AUTO_TRADE_RULES,
   autoTradeDestination,
   validExchangeQuantity,
+  type AutoTradeRefusals,
   type AutoTradeRule,
   type ExchangeShip,
   type ResourceId,
@@ -22,11 +24,14 @@ import { ExchangeDialog } from './ExchangeDialog';
 import { api, type ShipView } from '../api';
 import { Form, Quantity, Resource, ResourceSelect } from './controls';
 import { usePortText } from './portText';
+import { fuelLabels } from '../i18n/fuelLabels';
+import { detailText } from '../i18n/problems';
+import type { Language } from '../i18n/terms';
 import { HelpMark } from '../codex/help';
 import {type Decision,type ReviewRow} from './desk';
 
 
-type OrderHull = Pick<ExchangeShip, 'id' | 'name' | 'autoTrade' | 'tankFuel'>;
+type OrderHull = Pick<ExchangeShip, 'id' | 'name' | 'autoTrade' | 'tankFuel' | 'autoTradeRefusals'>;
 type Review = (d: Decision) => void;
 
 function AmountControl({
@@ -100,7 +105,8 @@ export function ShipOrders({
         aria-label={t.orders}
         aria-haspopup="dialog"
         onClick={() =>
-          show({ id: ship.id, name: ship.name, tankFuel: ship.fuelType, autoTrade: ship.autoTrade })
+          show({ id: ship.id, name: ship.name, tankFuel: ship.fuelType, autoTrade: ship.autoTrade,
+            autoTradeRefusals: ship.autoTradeRefusals })
         }
       >
         <Lever on={!!armed} />
@@ -143,10 +149,23 @@ const edit = (rule: AutoTradeRule) => ({
   buy: String(rule.buyT),
 });
 
+/** Why the order bought nothing at its last check. Nothing is shown when no sentence is known. */
+function LastRefusal({ refusal, label, date, lang }: {
+  refusal?: AutoTradeRefusals[string]; label: string; date: (at: string) => string; lang: Language;
+}) {
+  const reason = refusal && detailText(refusal.detail, lang);
+  if (!refusal || !reason) return null;
+  return <p className="ex-last-try">
+    <small>{label} · <time dateTime={refusal.at}>{date(refusal.at)}</time></small>
+    <span>{reason}</span>
+  </p>;
+}
+
 /** These are instructions for a future hover check. Saving them never
  * requests an instant purchase, relocation or off-site inventory. */
 export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }) {
-  const messages=usePortText(); const {exchangeText: t, tonnes}=messages;
+  const messages=usePortText(); const {exchangeText: t, tonnes, date, lang}=messages;
+  const words = fuelLabels[lang];
   const [drafts, setDrafts] = useState<Draft[]>(() => ship.autoTrade.map(edit));
   const add = () => {
     const order = ['water', 'food_1', 'fuel_' + ship.tankFuel, ...ALL_RESOURCE_IDS];
@@ -219,6 +238,7 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
         </span>
       </div>
       <p>{t.autoHelp}</p>
+      <p>{words.orderFuel}</p>
       {drafts.map((d, index) => (
         <fieldset className="ex-limits" key={index}>
           <legend>
@@ -257,6 +277,7 @@ export function AutoOrders({ ship, review }: { ship: OrderHull; review: Review }
           <small>
             {t.delivery} · <strong>{target(messages, ship, d.resource)}</strong>
           </small>
+          <LastRefusal refusal={ship.autoTradeRefusals?.[d.resource]} label={words.lastTry} date={date} lang={lang} />
         </fieldset>
       ))}
       {drafts.length < MAX_AUTO_TRADE_RULES && (

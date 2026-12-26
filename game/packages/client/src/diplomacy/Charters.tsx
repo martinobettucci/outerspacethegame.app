@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -20,6 +21,8 @@ import { ResourceIcon } from '../components/InventoryVisuals.js';
 import { count, date, useCouncil, useFeed } from './orders.js';
 import { Banner, Delayed, Empty, Heading, Picker, Seal, Waiting } from './Pieces.js';
 import { Roster } from './Roster.js';
+import { FuelTender } from '../payment/FuelTender';
+import { paidWith, useFuelTender } from '../payment/tender';
 
 type Seat = Assembly['seats'][number];
 
@@ -118,9 +121,12 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
   const signed = group.roster.filter((p) => p.role === 'owner' || p.role === 'founder').length;
   const owner = group.role === 'owner';
   const need = Math.max(0, CHARTER_FOUNDERS - signed);
+  const tender = useFuelTender({ bodyId: seat?.id ?? '', resource: 'fuel_cells', dueT: owner ? CHARTER_CELLS : 0,
+    purse: seat && { cargo: { fuel_cells: seat.cells, ...seat.fuel } } });
+  const { signature } = tender;
   const reason = !seat ? legends.restoreSeat :
-    seat.cells < CHARTER_CELLS ? legends.deliverCells(count(CHARTER_CELLS - seat.cells, lang), seat.name) :
-    need > 0 ? legends.waitingSignatures(need) : null;
+    need > 0 ? legends.waitingSignatures(need) :
+    !tender.reason ? null : `${legends.deliverCells(count(CHARTER_CELLS - seat.cells, lang), seat.name)} ${tender.reason}`;
   return (
     <section className="dip-founding dip-stack">
       <div className="dip-receipt">
@@ -133,13 +139,14 @@ function Founding({ group, seat }: { group: FactionDossier; seat?: Seat }) {
           <span key={i} data-done={i < signed || undefined} />)}
       </div>
       {owner ? <>
-        <p>{reason ?? legends.readyToRatifyThePayment}</p>
+        <FuelTender tender={tender} />
+        <p role="status">{reason ?? legends.readyToRatifyThePayment}</p>
         <div className="dip-actions">
           <button type="button" className="dip-button" data-tone="gold" disabled={busy || !!reason}
-            onClick={() => void issue({ kind: 'faction', id: group.id, action: 'ratify' },
+            onClick={() => void issue({ kind: 'faction', id: group.id, action: 'ratify', ...(signature && { fuel: signature }) },
               tellCouncil('factionFounded', group.name), {
-                ask: askCouncil('ratify', group.seatName, signed), type: group.name,
-              })}>
+                ask: askCouncil('ratify', group.seatName, signed, paidWith({ resource: 'fuel_cells', tons: tender.goodT }, signature)), type: group.name,
+              }).then((done) => { if (!done) tender.reload(); })}>
             <BadgeCheck size={16} aria-hidden /> {legends.ratifyCharter}
           </button>
           <button type="button" className="dip-button" data-tone="danger" disabled={busy}

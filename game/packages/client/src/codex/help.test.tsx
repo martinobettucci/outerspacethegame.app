@@ -235,7 +235,7 @@ describe('the station names the tab in use', () => {
     await screen.press(screen.find('button', 'Recruitment'));
     await check('recruit');
     const inner = {
-      Trading: ['pairs', 'warehouse', 'proposals', 'hospitality'],
+      Trading: ['pairs', 'warehouse', 'proposals', 'hospitality', 'fuelRates'],
       Auctions: ['sales', 'sales', 'sales'],
       Claims: ['collect', 'positions'],
     } as const;

@@ -469,7 +469,8 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   the seller asked for. Fuel stays a physical good: it is only extracted or
   produced, it is carried, and it can be **bought only where a market offers
   it in a pair**. Paying a toll in fuel is therefore a real choice. Full rule:
-  EXCHANGE §11. Specified, not served (BACKLOG O3.8, O3.9).
+  EXCHANGE §11. Served on twelve payments of twenty (BACKLOG O3.8). The limits
+  set per ship are not served (O3.9).
 - **Goods are planet-local.** A building, industry or market operates only on
   resources **physically present on its planet**; a market trades that planet's
   stock. To use resources elsewhere you **haul them** with freighters (§14) —

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { BANNER_GRACE_HOURS, CHARTER_CELLS, RESOURCES, type ResourceId, type ShareKind } from '@atg/shared';
@@ -20,6 +21,9 @@ const amount = (lang: Language, tons: number) =>
   tons.toLocaleString(localeFor(lang), { maximumFractionDigits: 6 });
 const day = (lang: Language, iso: string) =>
   formatWatch(lang, Date.parse(iso), false, false);
+/** The asked good, then the most that may be taken in fuel. */
+const paidEn = (parts: readonly Payment[]) => parts.map(priceEn).join(' and up to ');
+const paidFr = (parts: readonly Payment[]) => parts.map(priceFr).join(' et au plus ');
 const priceEn = (p: Payment) => `${amount('en', p.tons)} T ${RESOURCES[p.resource].name}`;
 const priceFr = (p: Payment) => `${amount('fr', p.tons)} T (${resourceName('fr', p.resource)})`;
 
@@ -64,9 +68,9 @@ const en = {
     detail: 'Private passes will be released. Eligible travellers may cross if they can pay the toll.',
     accept: 'Save route',
   }),
-  ratify: (seat: string | null, founders: number) => ({
+  ratify: (seat: string | null, founders: number, paid: readonly Payment[] = [{ tons: CHARTER_CELLS, resource: 'fuel_cells' }]) => ({
     title: 'Ratify this charter?',
-    detail: `Spend ${CHARTER_CELLS} T of fuel cells at ${seat} and unite ${founders} founders. Your banner becomes permanent. You remain its owner and cannot resign.`,
+    detail: `Spend ${paidEn(paid)} at ${seat} and unite ${founders} founders. Your banner becomes permanent. You remain its owner and cannot resign.`,
     accept: 'Ratify charter',
   }),
   cancelDraft: () => ({
@@ -149,9 +153,9 @@ const en = {
     detail: `${contact} will lose the option to buy this copy.`,
     accept: 'Withdraw offer',
   }),
-  buyReport: (price: Payment, ship: string, port: string | null, scannedAt: string) => ({
+  buyReport: (paid: readonly Payment[], ship: string, port: string | null, scannedAt: string) => ({
     title: 'Buy this report?',
-    detail: `Move ${priceEn(price)} from ${ship} into ${port} stock. Both players lose starter protection. Your copy records the scan taken ${day('en', scannedAt)}.`,
+    detail: `Move ${paidEn(paid)} from ${ship} into ${port} stock. Both players lose starter protection. Your copy records the scan taken ${day('en', scannedAt)}.`,
     accept: 'Pay and open',
   }),
   declineReport: () => ({
@@ -222,9 +226,9 @@ const fr: typeof en = {
     detail: 'Les laissez-passer privés seront libérés. Les voyageurs admis pourront passer s’ils peuvent payer le péage.',
     accept: 'Enregistrer la route',
   }),
-  ratify: (seat, founders) => ({
+  ratify: (seat, founders, paid = [{ tons: CHARTER_CELLS, resource: 'fuel_cells' }]) => ({
     title: 'Ratifier cette charte ?',
-    detail: `Dépensez ${CHARTER_CELLS} T de piles à combustible à ${seat} et réunissez ${founders} fondateurs. Votre bannière devient définitive. Vous en restez propriétaire et ne pourrez pas démissionner.`,
+    detail: `Dépensez ${paidFr(paid)} à ${seat} et réunissez ${founders} fondateurs. Votre bannière devient définitive. Vous en restez propriétaire et ne pourrez pas démissionner.`,
     accept: 'Ratifier la charte',
   }),
   cancelDraft: () => ({
@@ -307,9 +311,9 @@ const fr: typeof en = {
     detail: `${contact} ne pourra plus acheter cette copie.`,
     accept: 'Retirer l’offre',
   }),
-  buyReport: (price, ship, port, scannedAt) => ({
+  buyReport: (paid, ship, port, scannedAt) => ({
     title: 'Acheter ce rapport ?',
-    detail: `Transférez ${priceFr(price)} de ${ship} vers les stocks de ${port}. Les deux joueurs perdent leur protection initiale. Votre copie porte la date du relevé : ${day('fr', scannedAt)}.`,
+    detail: `Transférez ${paidFr(paid)} de ${ship} vers les stocks de ${port}. Les deux joueurs perdent leur protection initiale. Votre copie porte la date du relevé : ${day('fr', scannedAt)}.`,
     accept: 'Payer et ouvrir',
   }),
   declineReport: () => ({
