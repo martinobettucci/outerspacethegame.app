@@ -1573,7 +1573,7 @@ Make expansion and collapse keyboard and mouse actions in the physical console. 
 
 ## 14.77 — Flight deck for the landing study
 
-Reuse the bronze, steel, oil-black and phosphor vocabulary of the live instruments. Give the player a tactile four-position lever, a legible range comparison and distinct controls for protection, objective and squad. Explain the current landing lock directly on the monitor. Mark the experiment clearly at all times. Automatic playback, pausing, a deliberate step, restarting, scrubbing and keyboard navigation must remain available. Expose sequence, shot effects and the result in ordinary text. No privileged production controls, clock factors or live command affordances.
+Reuse the bronze, steel, oil-black and phosphor vocabulary of the live instruments. Give the player a tactile four-position lever, a legible range comparison and distinct controls for protection, objective and squad. Explain the original landing lock directly on the exercise monitor; the live rule is §14.135. Mark the experiment clearly at all times. Automatic playback, pausing, a deliberate step, restarting, scrubbing and keyboard navigation must remain available. Expose sequence, shot effects and the result in ordinary text. No privileged production controls, clock factors or live command affordances.
 
 ## 14.78 — Read the exit before committing
 
@@ -2250,3 +2250,7 @@ The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin,
 ## 14.134 — Trades (O2.48)
 
 Planet stats → Population, after the colony orders of §14.117. One block with five rows, each with the effect of its trade. Without housing in service, one sentence says that nobody can be trained. A share is entered beside its name, 30rem at most. Working adults, retired specialists and current pupils beside a labelled integer share. Pupils still count as civilians. The total and one button follow the last field. Only whole nonnegative shares totalling 100 enable the order. Native keyboard input and wrapping captions keep the two columns together on a phone. No individual assignments.
+
+## 14.135 — Landing risk (O4.21)
+
+Defense → Surface. Keep the summary by Force landing and repeat it in the existing focused confirmation. Read remaining hull, preparation, exposure and losses in text. Make unknown fire explicit even at an empty site. Never count unseen pieces. Keep the existing scroll area and keyboard dismissal; check both languages and the scaled phone with `landing.play.ts`.

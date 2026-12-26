@@ -969,3 +969,7 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 ## 10.117 — Trades (O2.48)
 
 In the Population chapter, `peoplesCopy` explains both rolls, targets, who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` supplies the live figures. No assault or undiscovered site.
+
+## 10.118 — Under fire (O4.21)
+
+Defense and conquest, alongside Force landing. Explain the declaration of war, the difference between approach and control, the recent witnessed raid or armour, the two flight bands, optional crew, unknown fire, withdrawal and total loss. Use `DESCENT`, `COMBAT` and rarity grades for figures. Both languages distinguish the historical exercise from the live order. No prediction of an unseen garrison.

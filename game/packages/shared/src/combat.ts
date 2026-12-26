@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -232,6 +233,8 @@ export interface FireOrder {
 }
 
 export interface CombatHit {
+  /** Own raid receipt only; never identifies a battery. */
+  raidSite?: string;
   /** Signed local film positions, scoped to this report only. */
   marks?: [number,number]
   action?: {tactic:import('./fleetVolley.js').FleetTactic;cover:boolean;patch?:{source:import('./fleetVolley.js').PatchSource;hp:number}}

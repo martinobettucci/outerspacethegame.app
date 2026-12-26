@@ -2268,3 +2268,32 @@ Criteria before running: identical civilian figures, visible best gain (over 2% 
 | Old, 4000 | 10/5/30/55 | 6000 | 6152.95 (3200) | 6350.97 (4000) | 0/0/40/60 | 5.85% |
 
 All gates pass. The one-day course at 5% capacity delays full staffing for roughly twenty counts. These are synthetic production portfolios, not observed colonies or a prediction of profit. Scarcity, ageing, congestion and the relative value of batches are outside this comparison.
+
+## Round 51 · Contested descent (O4.21)
+
+Before running: at parity ≤10% unprepared, 40–60% with good preparation,
+hero delta ≤15 percentage points, no universal best, cheap screens penetrable,
+strong screens costly. Count living arrivals, not conquests. Compare armour II
+and a diversion separately, same hull condition. First guess: hover and two
+landing exposures. Test one landing exposure if too lethal.
+
+`shared/src/descent.test.ts`, SeededStream seed `51`, labels below, 10,000
+paired draws per row, uniform 50–100% of fitted HP, combat M, no governor,
+in range, upper first by ID, responders always available. Equal = two basic
+emplacements (uniform turret or cannon plus uniform tank), against a ship
+with one preparation. This measures tactical parity, not equal build prices.
+Three full intervals gave 24.53 / 36.51%, two gave 62.82 / 100% (armour /
+diversion). Masking 35% of the last hit gave 36.22 / 64.68. Keep three,
+mask 20% and give armour its 15% descent shield. Results in percent; delta
+in points adds both legendary specialists to armour, an upper bound on one.
+
+|label and screen|none|II|diversion|delta|
+|---|---:|---:|---:|---:|
+|equal|0|50.72|52.30|6.65|
+|cheap light I|0|100|100|0|
+|strong heavy II + AA II|0|0|0|0|
+|high heavy I + ground I|0|34.56|80.74|8.23|
+|low ground III|0|73.46|0|6.14|
+
+No preparation fails admission to the exchange by rule. Strong needs further
+suppression; no estimate here of raid losses or odds of holding the world.

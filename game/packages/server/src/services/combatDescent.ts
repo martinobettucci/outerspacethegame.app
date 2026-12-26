@@ -1,0 +1,106 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
+import {
+  COMBAT, DESCENT, combatDistance, descentPlan, descentShot, term,
+  type CombatHit, type DescentPlan, type Rarity,
+} from '@atg/shared';
+import type pg from 'pg';
+import { guards } from '../messages/catalogue.js';
+import { enqueue } from '../sim/events.js';
+import { forgedAsleep } from '../sim/shipDrain.js';
+import { damageHull, destroyShip } from './combatDamage.js';
+import type { Fighter } from './combatHulls.js';
+import { projectSalvo, reportCombat, type SalvoSubject } from './combatReports.js';
+import { gameHoursMs, shieldCovers, shieldsFor, worldTitle, type CombatReader } from './combatRules.js';
+import { governingRoll } from './speciality.js';
+
+export function raidCover(hit: CombatHit, body: string, ship: string) {
+  const r = hit.replay;
+  if (!r || hit.raidSite !== body) return false;
+  if (r.to.kind === 'screen' && r.targetLost) return r.from.kind === 'ship' && !!r.from.ownId;
+  return r.from.kind === 'screen' && r.to.kind === 'ship' && !!r.to.ownId && r.to.ownId !== ship;
+}
+
+const interval = () => gameHoursMs(COMBAT.roundSeconds / 3600);
+
+/** The board and order use precisely the same private receipts. */
+export async function reviewDescent(c: CombatReader, actor: Fighter, now: number) {
+  const s = actor.row;
+  const { rows } = await c.query<{hits: CombatHit[]}>(
+    `SELECT hits FROM combat_reports WHERE player_id=$1 AND event_at BETWEEN $2 AND $3
+       AND kind IN ('round','lost')`, [s.owner_id, new Date(now - DESCENT.coverRounds * interval()), new Date(now)]);
+  const cover = rows.some(row => row.hits.some(hit => raidCover(hit, s.hover_body_id, actor.id)));
+  const members: {role:string; rarity:Rarity; own:boolean; people:string}[] = s.members ?? [];
+  const asleep = forgedAsleep(s, now);
+  return descentPlan(s.upgrades?.armor ?? 1, cover,
+    members.filter(m => m.own && !(asleep && m.people === 'forged')));
+}
+
+export async function landingRights(c: CombatReader, body: string, attacker: string, started?: Date) {
+  const title = await worldTitle(c, body);
+  if (!title?.owner_id) return guards.missingRuler;
+  if (title.worlds <= 1) return guards.lastPlanet;
+  const { rows: [war] } = await c.query(
+    `SELECT begun_at,truce_by FROM hostilities WHERE player_a=least($1::uuid,$2::uuid)
+       AND player_b=greatest($1::uuid,$2::uuid)`, [attacker, title.owner_id]);
+  if (started) return !war || war.begun_at > started ? guards.interruptedLanding : null;
+  return war?.truce_by ? guards.landingTruce : null;
+}
+
+export async function scheduleDescent(c: pg.PoolClient, landing: string, now: number,
+  plan: DescentPlan, step = 0, fired: Record<string,number> = {}) {
+  await enqueue(c, 'combat_operation', new Date(now + interval()), {landing, step, plan, fired});
+}
+
+/** Only a scheduled edge, never the POST, reads the defence. The locked
+ * operation reserves one corridor. A live siege interrupts rather than
+ * lending its batteries a second activation. */
+export async function flyDescent(c: pg.PoolClient, hold: pg.QueryResultRow, actor: Fighter,
+  world: pg.QueryResultRow, now: number, step: number, plan: DescentPlan, fired: Record<string,number>) {
+  const band = DESCENT.bands[step]!;
+  const { rows } = await c.query(
+    `SELECT * FROM ground_units WHERE body_id=$1 AND powered AND status IN ('installed','returning')
+       ORDER BY id FOR UPDATE`, [world.id]);
+  if (!rows.length && !step) return;
+  if (!plan.prepared) return guards.interruptedLanding;
+  const shields = await shieldsFor(c, rows.map(u => u.owner_id));
+  const point = { x:world.x, y:world.y };
+  const bonus = await governingRoll(c, 'soldier', world.id);
+  const guns = rows.filter(u => u.status === 'installed' && u.posture !== 'hold' && u.hp > 0
+    && u.owner_id !== hold.owner_id && !shieldCovers(shields.get(u.owner_id), point, now));
+  const final = step === DESCENT.bands.length - 1;
+  const shot = descentShot(guns.map(u => ({id:u.id, key:u.unit_key, level:u.level,
+    bonus:u.owner_id === world.owner_id ? bonus : 0, fired:fired[u.id]})),
+    band, plan, combatDistance(point, actor.position), actor.mitigation, final);
+  const recipients = [hold.owner_id, hold.defender_id];
+  if (shot) {
+    const gun = guns.find(u => u.id === shot.id)!;
+    const name = `${term('en', gun.unit_key)} L${gun.level}`;
+    const subjects = new Map<string,SalvoSubject>([
+      [gun.id, {owner:gun.owner_id, name, shape:{kind:'unit', key:gun.unit_key, level:gun.level}}],
+      [actor.id, {owner:hold.owner_id, name:actor.name, shape:{kind:'ship', category:'combat', size:'m'}}],
+    ]);
+    const hp = actor.hp - shot.damage;
+    const lost = hp < 1e-8;
+    for (const player of new Set([...recipients, gun.owner_id])) {
+      const view = projectSalvo(player, world.owner_id, subjects,
+        [{source:name, target:actor.name, damage:shot.damage}], [{sourceId:gun.id, targetId:actor.id}],
+        new Set(lost ? [actor.id] : []));
+      await reportCombat(c, [player], {
+        incident:hold.id, when:now, round:step + 1, kind:lost ? 'lost' : 'round', hits:view.hits,
+        title:lost ? `Destroyed · ${actor.name}` : `Volley ${step + 1}`,
+        detail:`1 hit · ${shot.damage.toFixed(1)} HP of fire`,
+      });
+    }
+    if (lost) {
+      await destroyShip(c, actor.row, actor.position, now);
+      return;
+    }
+    await damageHull(c, actor.id, hp, now);
+  }
+  if (final) {
+    await reportCombat(c, recipients, {incident:hold.id, when:now, kind:'occupy',
+      title:'Touchdown', detail:'The occupation continues.'});
+  } else {
+    await scheduleDescent(c, hold.id, now, plan, step + 1, shot ? {...fired, [shot.id]:step + 1} : fired);
+  }
+}

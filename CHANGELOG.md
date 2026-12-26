@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Atterrir sous le feu.** Un blindage ou une diversion permet de tenter la descente. Avant de donner l’ordre, vérifiez les risques : si le vaisseau est détruit, vous perdez tout ce qu’il transporte et toutes les personnes à bord.
+
 - Dans le bilan de chaque planète, choisissez la part des habitants à former à chaque métier. Les colons gardent leur métier en voyage.
 
 - **Deux actions au même endroit ne se bloquent plus (O6.74).** Charger un accessoire, partir, se poser ou combattre pendant que la journée d’un monde se règle pouvait faire échouer l’ordre. Le serveur prend maintenant toujours les mondes, puis les vaisseaux, dans le même ordre. Aucune règle du jeu ne change. Aucune migration ; déployer l’API et la boucle du jeu ensemble.

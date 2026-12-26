@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
+import { DESCENT, COMBAT, RARITY_TIER_INDEX } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §5/§10.91 | docs/DAT.md §14.91 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -262,8 +264,8 @@ export function LandingExercise() {
     <details className="ls-codex-exact">
       <summary>{fr ? 'Exercice de débarquement' : 'Landing exercise'}</summary>
       <p>{fr
-        ? 'À Mira 07, comparez les portées sur quatre vues du même terrain. Dans votre carrière, le canon orbital attend le survol et une garnison intacte interdit le posé forcé. Le levier permet de regarder le terrain même quand votre transport ne peut pas y accéder.'
-        : 'On Mira 07, compare weapon reach in four views of one landing site. In your career, the orbital cannon waits for hover and an intact garrison prevents a forced landing. The lever lets you inspect the ground even when your shuttle cannot reach it.'}</p>
+        ? 'À Mira 07, comparez les portées sur quatre vues du même terrain. Cet exercice reprend les anciennes règles. En carrière, la descente sous le feu se prépare. Le levier permet de regarder le terrain même quand votre transport ne peut pas y accéder.'
+        : 'On Mira 07, compare weapon reach in four views of one landing site. This exercise uses the old rules. In your career, prepare for descent under fire. The lever lets you inspect the ground even when your shuttle cannot reach it.'}</p>
       <p>{fr
         ? 'Dans la variante expérimentale, le canon peut tirer en orbite et le char peut contester la descente. Visez le canon en premier ou protégez le transport. Après un posé réussi, sécurisez le périmètre, neutralisez le relais ou abritez les habitants. Une escouade ordinaire suffit. La lieutenante Mara prépare la première étape en vol et réduit l’exposition des soldats.'
         : 'In the experimental variant, the cannon can fire into orbit and the tank can contest the descent. Target the cannon first or protect the shuttle. Once safely down, secure the perimeter, disable the relay or shelter the residents. A regular squad can complete any of the three. Lieutenant Mara prepares the first step in flight to reduce exposure on the ground.'}</p>
@@ -354,6 +356,7 @@ export function CombatBody() {
     pct,
     lang,
   } = useBook();
+  const fr = lang === 'fr';
   const f = CODEX_FACTS.combat;
   const r = f.rules;
   return (
@@ -430,6 +433,13 @@ export function CombatBody() {
       <h3>{c.holds}</h3>
       <p>{c.board}</p>
       <p>{c.conquest}</p>
+      <h4>{fr ? 'Descente sous le feu' : 'Descent under fire'}</h4>
+      <p>{fr
+        ? `L’ordre déclare la guerre. Les tirs restent inconnus. Sans préparation, une défense active vous fait rebrousser chemin. Un blindage de niveau ${DESCENT.armour} ou plus protège la coque et réduit les dégâts de ${pct(DESCENT.shield)}. Autre option : dans les ${DESCENT.coverRounds} dernières manches, détruisez une défense ou faites tirer la garnison sur une autre de vos coques lors d’une attaque ici. Cette diversion remplace la réduction et évite le tir en survol.`
+        : `The order declares war. Incoming fire is unknown. An active defence turns back an unprepared ship. Level ${DESCENT.armour} armour or better shields the hull for ${pct(DESCENT.shield)} less damage. Alternatively, in the last ${DESCENT.coverRounds} rounds, destroy a defence or draw fire with another of your ships in a raid here. That diversion replaces the reduction and skips hover fire.`}</p>
+      <p>{fr
+        ? `Au plus un tir par manche de ${COMBAT.roundSeconds} secondes de jeu : survol puis ${DESCENT.bands.length - 1} manches de descente. Le dernier tir perd ${pct(DESCENT.finalProtection)} de sa puissance. Le meilleur pilote en survol et le meilleur scientifique en descente évitent chacun jusqu’à ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} des dégâts de leur phase. Aucun n’est requis. Si la coque cède, tous les occupants et tout le chargement sont perdus. Se poser ne suffit pas pour conquérir.`
+        : `At most one shot every ${COMBAT.roundSeconds} game seconds: hover, then ${DESCENT.bands.length - 1} descent rounds. The last shot loses ${pct(DESCENT.finalProtection)} of its power. The best pilot in hover and scientist on descent each save up to ${pct(DESCENT.savingPerGrade * RARITY_TIER_INDEX.legendary)} of damage in their phase. Neither is required. A wreck takes everyone and everything aboard. Landing alone does not win the world.`}</p>
       <p>{c.transfer}</p>
       <Rules
         pairs={[

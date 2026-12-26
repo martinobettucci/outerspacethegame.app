@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-21 | docs/MANUAL_PLAN.md §10.118 */
 /** @verifies docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/4/5 | docs/DIPLOMACY.md §5 | docs/MANUAL_PLAN.md §§5/6 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
@@ -30,7 +31,7 @@ it('links the development study in the current language and separates it from th
  for(const lang of ['fr','en'] as const){
   const html=render(<BookLanguage lang={lang}><CombatBody/></BookLanguage>);
   expect(html).toContain('/studies/descent/?lang='+lang);
-  expect(html).toContain(lang==='fr'?'garnison intacte interdit':'intact garrison prevents');
+  expect(html).toContain(lang==='fr'?'descente sous le feu':'descent under fire');
   expect(html).toContain(lang==='fr'?'Une escouade ordinaire suffit':'A regular squad can complete');
   expect(html).toContain(lang==='fr'?'ne modifie ni la colonie ni votre carrière':'leaves your colony and career untouched');
  }

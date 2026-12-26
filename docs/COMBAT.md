@@ -200,7 +200,7 @@ orders. The separate salvage procedure remains for derelicts.
 
 Conquest requires military authority through a governed active district,
 cleared garrison and orbital defenders, a forced landing and 24 game
-hours of control. The medium combat hull lands without a dock. The
+hours of control. The medium combat hull lands without a dock; §29.2 allows a prepared descent before clearing the screen but does not waive the clearance check for transfer. The
 Crusader can provide covering fire but cannot land. Check protection and control again at settlement. Loss of
 the occupier, defense of the site or change of title cancels the hold.
 
@@ -534,7 +534,7 @@ A weapon belongs to a field when `groundFire` gives it power there. A unit of an
 
 The field changes the view only. Only ships can engage a passing ship in space. The cannon requires hover too, within its distance band. Turrets fire on hover. Ground tanks fire on landed or force-landing targets. Anti-air and combined tanks may engage all three atmospheric states. Invasion requires clearing active defenses. Do not simulate a landing exchange or extend weapon reach in the visual layer.
 
-Contested landing is accepted, after preparation and with a boost by the class of the hero aboard (owner, 2026-12-25, §29): soldiers and heroes going ashore after surviving a descent. It is not served and changes no rule yet (BACKLOG O4.21). A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
+Contested landing is accepted, after preparation and with a boost by the class of the hero aboard (owner, 2026-12-25, §29): soldiers and heroes going ashore after surviving a descent. Only the descent is served (BACKLOG O4.21). A real long-range orbital cannon could defend the high approach. Specializing ground-only armour in holding the landing area could allow a contested descent. Survivors could secure the beachhead, suppress a battery or protect civilians as a short squad objective. Keep a viable option without a hero, simultaneous sides and automatic doctrine. Evaluate against the title transfer and occupation contract before any such change.
 
 ## 26. The colony on the battlefield
 
@@ -548,17 +548,17 @@ Give a captain enough room to inspect the inhabited battlefield or an exchange i
 
 ## 28. Descent exercise
 
-The ground operation of §25 is decided and not served (§29, BACKLOG O4.21). It can be observed in a development exercise launched from the combat manual, isolated from careers and real orders. Retain all existing deployment, occupation and transfer rules. Do not present an experimental envelope as a live capability.
+The original ground operation of §25 is preserved as a historical exercise (§29, BACKLOG O4.21). It can be observed in a development exercise launched from the combat manual, isolated from careers and real orders. Retain all existing deployment, occupation and transfer rules. Do not present an experimental envelope as a live capability.
 
 Place one fictional outpost on a real modelled coast and use it throughout. Provide four physical detents on the same instrument. High approach shows space and the inhabited globe, hover shows the port under anti-air fire with a hovering ship, descent moves the camera to the landing corridor and ground armour, the last frame shows the ramp and the ground team or a clear reason why it could not disembark. Labels on the instrument are illustrative altitudes, not legal firing distances. For live equipment use groundFire and its inclusive range contract. No terrestrial gun ever hangs in empty space. Distinguish a fighter contact from an extra terrestrial shooter.
 
-Compare the career envelope with a clearly marked exercise variant. The variant alone permits a long-range cannon in high approach, then a landing under ground armour fire after clearing the anti-air umbrella. Keep a single shooter per side per exchange, simultaneous even on destruction. A player can compare a direct approach with preparation or protection. Show the consequence of each choice in the shot ledger and give a useful way to recover after a failed approach. Crew on lost transports never disembark. No capture, ownership, revenue or attrition feeds back into the career. Under current rules, explain why a defended descent is barred. Selecting a field as a diagram confers no mission success.
+Compare the career envelope with a clearly marked exercise variant. The variant alone permits a long-range cannon in high approach, then a landing under ground armour fire after clearing the anti-air umbrella. Neither preset models the live preparation rule of §29.2. Keep a single shooter per side per exchange, simultaneous even on destruction. A player can compare a direct approach with preparation or protection. Show the consequence of each choice in the shot ledger and give a useful way to recover after a failed approach. Crew on lost transports never disembark. No capture, ownership, revenue or attrition feeds back into the career. Under the original rules, explain why a defended descent is barred. Selecting a field as a diagram confers no mission success.
 
 Make three short alternative objectives available on a viable experimental landing. Establish cover, suppress a relay or shelter residents. The group can complete each objective with or without a veteran. A soldier hero can shorten exposure. Show the trade and one bounded outcome in the exercise. Do not multiply campaign subsystems, invent a mandatory hero or introduce title changes. Programmatic checks should include a balance sweep of all proposed choices. One decision remains open: whether a distant cannon is a distinct accessory. Contested landings are specified in §29.
 
 ## 29. Taking a world by the ground
 
-O4.21, O4.23 and O4.24. Owner decisions, 2026-12-25. Specified, not served.
+O4.21, O4.23 and O4.24. Owner decisions, 2026-12-25. Only §29.2 is served.
 Everything marked [PROPOSED] comes from the agent, waits for the study and may
 change. Until it is served, §§3 and 5 hold.
 
@@ -572,11 +572,34 @@ order shows the jobs left empty.
 
 ### 29.2. The descent
 
-A landing under fire is legal after preparation: a turret silenced or cooling,
-an escort that draws fire, or a shield [PROPOSED]. The defenders fire at the
-transport by the rules of a round. A lost transport loses its party. The review
-gives the known risk and never the presence of a unit that the attacker has
-not seen.
+The ordinary Force landing order declares war as before. No last planet may
+be taken. A pending truce cannot be swept away by a landing. The server never
+checks a hidden screen for admission. Reserve the usual docked hold on every
+accepted order. At the first round, orbital defenders still turn it back. No
+powered screen: keep §5 exactly, including its original deadline. Otherwise
+turn back without fire unless prepared. A refusal or a review is never a scan.
+
+Preparation [TUNE]: armour II or better (the hull's own shield, ordinary HP
+and mitigation), or a personal raid replay here in the last 5 combat rounds
+(inclusive): destroyed screen, or screen fire drawn by another of your hulls.
+That expenditure of fire or loss buys the hover interval without a shot. No
+stacking or claim about the actual type or cooldown of a hidden gun. Sample
+at commitment, valid for that descent only. The captain sees own HP, mitigation,
+crew effect and observed cover only; unseen fire and remaining strength unknown.
+
+One hover round then two landing rounds [TUNE], each §3. The ramp masks 20% of the last hit; armour II shields 15% of each hit unless using diversion (multiplicative) [TUNE]. Transport committed
+to flight, no outbound shot. One powered installed responder at most, oldest
+activation first then ID; hold fire, protected and friendly guns stay silent.
+Use §4 at the real range, host bonus and normal mitigation. Best awake own
+pilot saves 1% per rarity step on hover; scientist does likewise on landing
+by timing the approach, never by exposing a contact (5% cap each [TUNE]).
+Zero HP invokes §3 destruction including all passengers, gear and freight.
+Survivors keep damage and the ordinary docked hold, no new ground action.
+Touchdown does not clear the garrison: the same 24-hour hold from commitment
+still fails on a defence interruption or any screen or orbital guard at transfer.
+Withdrawal, changed title, siege, peace, lost authority or protection (including
+sanctuary) abort before further fire at the next edge; return a surviving
+still-held hull to hover, no refund or reversal of damage.
 
 ### 29.3. The occupation
 
@@ -615,7 +638,7 @@ A hero aboard strengthens the party. No hero is ever required.
 | Soldier | faster occupation |
 | Engineer | stronger reduction of the defences |
 | Pilot | fewer losses during the descent |
-| Scientist | reveals the defences of the landing zone |
+| Scientist | times landing-zone fire (§29.2) |
 | Merchant | the party keeps more of the stock found, and buys supplies on the spot |
 | Diplomat | can offer a surrender (§29.5) |
 

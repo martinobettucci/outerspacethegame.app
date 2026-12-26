@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.6 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import type { FastifyInstance } from 'fastify';
@@ -388,6 +389,7 @@ describe('Physical hazards reach custody through their real transaction', () => 
     await site.npc(enemy, base);
     await site.building(base, 'military_district', 2);
     const shipId = await site.ship(enemy, 'Warden', { hover: home });
+    await site.planet(id, { dx: 25 });
     await site.order(enemy, { action: 'occupy', bodyId: home, shipId });
     const hold = await site.row('SELECT * FROM combat_operations WHERE actor_id=$1', [shipId]);
     await site.edge('combat_operation', { id: hold!.id });

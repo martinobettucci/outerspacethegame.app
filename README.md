@@ -532,7 +532,7 @@ asset leaves the development universe.
 
   | Stage | TIME_SCALE | Played proof | What it shows |
   |---|---|---|---|
-  | `occupation` | 600 | occupation.play.ts | a forced landing held for a day, the captured reserve, the founder's claims |
+  | `occupation` | 600 | occupation.play.ts, landing.play.ts | the review of an unknown approach (landing), a forced landing held for a day, the captured reserve, the founder's claims |
   | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
   | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
   | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |

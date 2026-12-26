@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -23,6 +24,7 @@ const exact = (en: string, fr: string): Reading => [
 ];
 
 const titles: readonly Reading[] = [
+  exact('Touchdown', 'Au sol'),
   named('Intercept', 'Interception'),
   named('Siege', 'Siège'),
   named('Ground fire', 'Tir au sol'),
@@ -50,6 +52,7 @@ const titles: readonly Reading[] = [
 ];
 
 const details: readonly Reading[] = [
+  exact('The occupation continues.', 'L’occupation continue.'),
   [/^(.+) opened fire at (\d+\.\d+) pc\.$/u, (team, pc) => `Tir ouvert par ${team} à ${decimal(pc)} pc.`],
   [/^(.+) committed to ground fire\.$/u, (team) => `Tir sur la surface engagé par ${team}.`],
   [/^([a-z -]+) opened fire on (.+)\.$/u, (unit, target) => `${capital(system(unit!))} · tir ouvert sur ${target}.`],

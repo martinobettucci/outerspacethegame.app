@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { flyDescent, landingRights, reviewDescent, scheduleDescent } from './combatDescent.js';
+import { lockSovereigns } from './diplomacyCore.js';
 import { guards } from '../messages/catalogue.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import { burnFreight } from '../bourse/deadlines.js';
@@ -10,7 +13,7 @@ import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1/§3/§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10.3 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, MIN_CREW, canBoardTarget, combatDistance, type CombatOrder, type HullSize,
+  COMBAT, MIN_CREW, type DescentPlan, canBoardTarget, combatDistance, type CombatOrder, type HullSize,
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, type GameEvent } from '../sim/events.js';
@@ -69,6 +72,10 @@ async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, now
          AND powered LIMIT 1`, [world.id],
   );
   if (rows.length) return guards.strongGarrison;
+  return orbitReason(c, world, ownerId, nowMs);
+}
+
+async function orbitReason(c: pg.PoolClient, world: Hold, ownerId: string, nowMs: number) {
   const orbital = await hullRows(c,
     `s.hull_category='combat' AND s.status IN ('idle','hovering') AND s.owner_id<>$1
        AND leader.status IS DISTINCT FROM 'transit'
@@ -84,7 +91,7 @@ async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, now
   return null;
 }
 
-async function occupationReason(c: pg.PoolClient, actor: Fighter, world: Hold, nowMs: number) {
+async function occupationReason(c: pg.PoolClient, actor: Fighter, world: Hold, nowMs: number, started?: Date) {
   if (actor.row.hull_size !== 'm') return guards.needsMedium;
   if (!world.owner_id || world.owner_id === actor.row.owner_id) return guards.foreignColony;
   if (actor.row.status === 'hovering' && actor.row.hover_body_id !== world.id) return guards.directlyAbove;
@@ -97,7 +104,8 @@ async function occupationReason(c: pg.PoolClient, actor: Fighter, world: Hold, n
   if (!(await hasMilitaryAuthority(c, actor.row.owner_id))) {
     return guards.occupyingAuthority;
   }
-  return defenseReason(c, world, actor.row.owner_id, nowMs);
+  await lockSovereigns(c, [actor.row.owner_id, world.owner_id]);
+  return landingRights(c, world.id, actor.row.owner_id, started);
 }
 
 /** Cancel without relocating a hull that has already left the planet.
@@ -200,6 +208,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
     defender = world.owner_id;
     destination = world.name;
   }
+  const descent = bodyId && await reviewDescent(c, actor, nowMs);
   await clearInterrupted(c, actor.id, targetId, bodyId, nowMs);
   const { rows: duplicate } = await c.query(
     'SELECT 1 FROM combat_operations WHERE actor_id=$1 OR target_id=$2 OR body_id=$3',
@@ -224,6 +233,7 @@ export async function operationOrder(c: pg.PoolClient, playerId: string, order: 
     [order.action, actor.id, targetId, bodyId, playerId, defender, new Date(nowMs), new Date(due)],
   );
   const id = rows[0].id;
+  if (descent) await scheduleDescent(c, id, nowMs, descent);
   await enqueue(c, 'combat_operation', new Date(due), { id });
   await observe(c,'piracy','start:'+id,nowMs,{kind:'order',action:order.action,ship:actor.id,owner:playerId,operation:id,world:bodyId})
   await reportCombat(c, [playerId, defender], {
@@ -260,14 +270,27 @@ async function boardShip(c: pg.PoolClient, hold: Hold, target: Fighter, nowMs: n
 }
 
 export async function onOperation(c: pg.PoolClient, event: GameEvent) {
-  const { rows } = await c.query('SELECT * FROM combat_operations WHERE id=$1 FOR UPDATE', [event.payload.id]);
-  const hold = rows[0];
+  const landing = event.payload.landing;
+  const id = landing ?? event.payload.id;
+  // Discover without locking the operation ahead of the port and fleet.
+  const { rows: [site] } = await c.query('SELECT body_id FROM combat_operations WHERE id=$1', [id]);
+  if (!site) return;
+  await lockFleets(c, async () => {
+    const ids = await holdHulls(c, 'id=$1', [id]);
+    if (!site.body_id || landing) return ids;
+    // At settlement the reserves change hands too, not just the port's live ships.
+    const { rows } = await c.query<{id:string}>(
+      'SELECT id FROM ships WHERE docked_body_id=$1', [site.body_id]);
+    return [...ids, ...rows.map(row => row.id)];
+  }, [site.body_id]);
+  const { rows: [hold] } = await c.query('SELECT * FROM combat_operations WHERE id=$1 FOR UPDATE', [id]);
   const nowMs = event.dueAt.getTime();
-  if (!hold || combatMs(hold.due_at) !== nowMs) return;
+  if (!hold) return;
+  if (landing) {
+    const receipt = await c.query('SELECT 1 FROM events WHERE id=$1 AND processed_at IS NULL', [event.id]);
+    if (!receipt.rowCount || hold.kind !== 'occupy' || nowMs >= combatMs(hold.due_at)) return;
+  } else if (combatMs(hold.due_at) !== nowMs) return;
   const ids = [hold.actor_id, hold.target_id].filter(Boolean);
-  // A captured world hands over every hull in its reserves.
-  await lockFleets(c, async () => [...ids, ...(await c.query<{ id: string }>(
-    'SELECT id FROM ships WHERE docked_body_id=$1', [hold.body_id])).rows.map((row) => row.id)], [hold.body_id]);
   if (hold.interrupted) return terminate(c, hold, nowMs, 'The hold was interrupted.');
   const fleet = await fighters(c, await hullRows(c, 's.id=ANY($1::uuid[])', [ids], true), nowMs);
   const actor = fleet.find((s) => s.id === hold.actor_id);
@@ -283,13 +306,21 @@ export async function onOperation(c: pg.PoolClient, event: GameEvent) {
   } else {
     const { rows: worlds } = await c.query(
       `SELECT b.id,b.x,b.y,b.name,b.owner_id FROM bodies b JOIN players p ON p.id=b.owner_id
-         WHERE b.id=$1 AND b.owner_id=$2 AND b.body_type='planet' FOR UPDATE OF b,p`,
+         WHERE b.id=$1 AND b.owner_id=$2 AND b.body_type='planet' FOR UPDATE OF b`,
       [hold.body_id, hold.defender_id],
     );
     const world = worlds[0];
     if (!world) return terminate(c, hold, nowMs, 'Ownership changed.');
-    const reason = await occupationReason(c, actor, world, nowMs);
+    const reason = await occupationReason(c, actor, world, nowMs, hold.started_at)
+      ?? (landing ? await orbitReason(c, world, hold.owner_id, nowMs)
+        : await defenseReason(c, world, hold.owner_id, nowMs));
     if (reason) return terminate(c, hold, nowMs, reason.en);
+    if (landing) {
+      const failed = await flyDescent(c, hold, actor, world, nowMs, Number(event.payload.step),
+        event.payload.plan as DescentPlan, event.payload.fired as Record<string,number>);
+      if (failed) await terminate(c, hold, nowMs, failed.en);
+      return;
+    }
     name = world.name;
   }
   await c.query('SAVEPOINT settle_occupation');

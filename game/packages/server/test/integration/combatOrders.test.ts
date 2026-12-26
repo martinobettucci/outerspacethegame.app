@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.6 */
 /** @verifies docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -123,6 +124,7 @@ describe('O4 · contacts and per-battery orders', () => {
     await s.building(authority, 'military_district', 2);
     const shipId = await s.ship(b, 'Talon', { size: 'm', hover: bodyId });
     const before = await portBrief(pool, a, bodyId);
+    await s.planet(a, { dx: 25 });
     await s.order(b, { action: 'occupy', bodyId, shipId });
     const hold = await s.row('SELECT id FROM combat_operations WHERE actor_id=$1', [shipId]);
     expect(hold).toBeDefined();

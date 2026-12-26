@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.6 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -317,6 +318,7 @@ describe('O4 · siege, boarding and control', () => {
   it('enforces grace and military authority, and breaks a hold on the return of a defender', async () => {
     const s = new CombatSite(pool), a = await s.player(), b = await s.player(), bodyId = await s.planet(b);
     const shipId = await s.ship(a, 'Bird', { hover: bodyId });
+    await s.planet(b, { dx: 25 });
     const order = { action: 'occupy' as const, shipId, bodyId };
     await expect(s.order(a, order)).rejects.toThrow(/militarist/);
     await military(s, a);
@@ -368,6 +370,7 @@ describe('O4 · siege, boarding and control', () => {
     );
     await pool.query('INSERT INTO exchange_bids(listing_id,bidder_id,max_t,placed_at) VALUES ($1,$2,8,$3)',
       [listing!.id, ally, new Date(s.now)]);
+    await s.planet(b, { dx: 25 });
     await s.order(a, { action: 'occupy', shipId, bodyId });
     const hold = await s.row('SELECT * FROM combat_operations WHERE actor_id=$1', [shipId]);
     expect(hold!.due_at.getTime()).toBe(s.now + gameHoursMs(24));

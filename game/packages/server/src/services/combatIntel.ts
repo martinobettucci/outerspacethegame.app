@@ -1,3 +1,5 @@
+import { reviewDescent, landingRights } from './combatDescent.js';
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
@@ -204,6 +206,9 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
       ...(s.hull_category==='combat'&&{station:stationInfo(f)}),
       freight: units.filter((u) => u.ship_id === s.id).map((u) => asGroundVehicle(u, playerId, crews.get(u.id))),
     };
+    if (s.hull_category === 'combat' && s.hull_size === 'm' && s.hover_body_id) {
+      view.descent = await reviewDescent(c, f, nowMs);
+    }
     const refit = refits.find((order) => order.ship_id === s.id);
     if (refit) view.refitReadyAt = combatMs(refit.due_at);
     if (s.engagement_id) view.engagement = {
@@ -257,7 +262,8 @@ async function raidTargets(
   for (const row of rows) {
     const accountShield = shieldCovers(shields.get(row.owner_id), row, nowMs);
     const raid = accountShield ? guards.protectedColony : await groundGuard(c, row.id, nowMs, false);
-    const occupy = raid ?? await groundGuard(c, row.id, nowMs, true);
+    const occupy = raid ?? await groundGuard(c, row.id, nowMs, true)
+      ?? await landingRights(c, row.id, playerId);
     const target: RaidWorld = {
       id: row.id, name: row.name, ownerName: row.display_name, x: row.x, y: row.y,
       raidLock: raid?.en ?? null, raidDetail: raid && refusalDetail(raid),

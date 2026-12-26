@@ -147,3 +147,7 @@
    → S 40 / M 63,5 / L 100,8 pc).
 5. Combat M atterrit ; échelle docks confirmée (L1=S, L2=+M, L3=+L) ;
    seul le Crusader ne se pose jamais.
+
+## O4.21 — Descente sous le feu
+
+- [~] COMBAT §29.2, BALANCE_LOG Round 51. Le calcul commun, les échéances et la revue sont en place. Vérifié sur base (`descent.test.ts`) et à deux comptes (`landing.play.ts`, `occupation.play.ts`). Reste la campagne complète.

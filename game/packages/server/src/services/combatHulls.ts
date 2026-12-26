@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
@@ -35,7 +36,7 @@ export async function hullRows(
   const { rows } = await c.query(
     `SELECT s.*,p.display_name,
        (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
-       ARRAY(SELECT json_build_object('people',n.people,'role',n.role,'own',n.owner_id=s.owner_id,'rolls',n.stat_rolls)
+       ARRAY(SELECT json_build_object('people',n.people,'role',n.role,'rarity',n.rarity,'own',n.owner_id=s.owner_id,'rolls',n.stat_rolls)
          FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id ORDER BY n.role) AS members,
        (s.transfer_target_id IS NOT NULL OR EXISTS (SELECT 1 FROM ships a WHERE a.transfer_target_id=s.id)) AS anchored,
        o.id AS operation_id,o.kind AS operation_kind,

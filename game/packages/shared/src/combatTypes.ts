@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -123,6 +124,7 @@ export interface CombatWatch {
 }
 
 export interface CombatShip extends HullIdentity, CombatPolicy {
+  descent?: import('./descent.js').DescentPlan;
   /** Who answers for this hull. Own ships only. */
   voice?: Voice | null;
   issuedName?: import('./ships.js').IssuedName;

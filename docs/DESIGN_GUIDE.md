@@ -1130,7 +1130,7 @@ be defined via accessories).
 
 ### 8.6 Landing
 Personal ship always; Combat-S anywhere; colony-fitted Civil-M/L on wild
-worlds; **forced combat-landing** (Combat-M, defenses destroyed — §10.3);
+worlds; **forced combat-landing** (Combat-M, prepare for fire — COMBAT §29.2);
 everyone else needs a spaceport dock ≥ hull size. Landing wear: 1% armor per
 landing [TUNE], waived where a Civic/civil-pilot governor sits, −50 % / −75 %
 with gyro stabilizers (GEAR_CATALOG §1).
@@ -1294,9 +1294,9 @@ buildings (HP §6) only (canon).
   (canon).
 - **Hijack (ship):** Combat ship within 0.5 pc of a defenseless ship for
   **2 h** claims it + cargo (canon). Crewed, fueled ships are immune.
-- **Conquest (planet):** destroy turrets/garrison + orbital defenders →
-  **forced combat-landing** (Combat-M; no dock needed once defenses are
-  dead) → hold 24 h [TUNE] → ownership transfers: buildings & population
+- **Conquest (planet):** clear orbital defenders →
+  **forced combat-landing** (Combat-M; no dock needed; a powered screen
+  requires preparation, COMBAT §29.2) → clear garrison and hold 24 h [TUNE] → ownership transfers: buildings & population
   stay, **planet-bound governors transfer with the world** (§4.1), ship/
   building-bound NPCs die with their hosts (canon), stock plunder **25%** —
   **warehoused unit/derived ITEMS count as stock** (conqueror takes

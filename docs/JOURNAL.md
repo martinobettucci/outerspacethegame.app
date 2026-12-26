@@ -11195,3 +11195,9 @@ each clock, `residentPeoples.spec.ts`, images read on a phone and at 1440 px.
 - Point tranché : la garde refuse un second groupe de coques même quand ses identifiants suivent les premiers. Sinon, le même essai passerait ou échouerait selon le tirage.
 - À l’intégration : 239 essais de base à chaque horloge avec la garde, dont la balise et les peuples arrivés depuis, 3 610 essais du serveur. La suite de base entière est rejouée ensuite.
 - Reste : voir l’unité et DAT §14.134.
+
+### 2026-12-26 · O4.21 · Une fenêtre de tir
+
+- Mira donnait 18 arrivées sur 24, sans coût réel de préparation. Ici le blindage reste utile contre les chars, une diversion peut éviter une tourelle lourde. Seule la trace d’un tir déjà vu fait foi, jamais la recherche d’une arme cachée. Un scientifique calcule un passage, il ne fait pas de reconnaissance gratuite.
+- Distinguer l’engagement de l’ordre et sa première échéance : refuser immédiatement devant une garnison invisible en révélerait la présence. Garder la même prise sur la coque et la même échéance finale évite de donner un quai libre ou une prise de possession instantanée.
+- Vérifié à l’intégration : suites unitaires, douze fichiers sur base aux deux horloges, revue et retrait à deux comptes sur trois formats, prise complète d’un monde après une journée de tenue. La phrase française du bouclier fondateur disait « lève », qui se lit aussi « active » : elle dit maintenant « met fin à ».

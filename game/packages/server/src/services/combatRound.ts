@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
@@ -382,6 +383,7 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
       return position
     }
     view.hits.forEach((shot,index)=>{
+      if (battle.mode === 'raid' && recipient === battle.initiator_id) shot.raidSite = battle.body_id;
       const pair=pairs[index]!
       shot.marks=[mark(pair.sourceId),mark(pair.targetId)]
     })

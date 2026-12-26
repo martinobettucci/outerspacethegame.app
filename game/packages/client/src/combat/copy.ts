@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
@@ -243,10 +244,10 @@ function messages(french: boolean) {
     board: french ? 'Aborder' : 'Board',
     protectedTarget: french ? 'Ce contact est protégé.' : 'This contact is protected.',
     attackCost: french
-      ? 'Ouvrir le feu déclare la guerre et lève votre bouclier fondateur. Vous risquez vos vaisseaux et leurs équipages.'
+      ? 'Ouvrir le feu déclare la guerre et met fin à votre bouclier fondateur. Vous risquez vos vaisseaux et leurs équipages.'
       : 'Opening fire declares war and ends your founder shield. Ships and crews can be lost.',
     autoCost: french
-      ? 'Ces ordres peuvent déclencher un tir sans autre confirmation, déclarer la guerre et lever votre bouclier fondateur.'
+      ? 'Ces ordres peuvent déclencher un tir sans autre confirmation, déclarer la guerre et mettre fin à votre bouclier fondateur.'
       : 'These orders can open fire without asking again, declare war and end your founder shield.',
     boardCost: french
       ? `Restez à moins de ${reading(COMBAT.boardingPc)} pc pendant ${COMBAT.boardingHours} heures de jeu. Un vaisseau avec équipage et carburant résiste à l’abordage. Cet acte déclare la guerre.`
@@ -275,8 +276,8 @@ function messages(french: boolean) {
     selectBuilding: french ? 'Bâtiment ciblé' : 'Building focus',
     clear: french ? 'Percer la défense' : 'Clear the screen',
     conquestRule: french
-      ? `Écartez les défenseurs en orbite et au sol. Avec un vaisseau de combat moyen, tenez ${COMBAT.occupationHours} heures de jeu.`
-      : `Clear orbital and ground defenders. Hold for ${COMBAT.occupationHours} game hours with a medium combat ship.`,
+      ? `Libérez l’orbite. Pour conquérir, neutralisez aussi la garnison. Avec un vaisseau de combat moyen, tenez ${COMBAT.occupationHours} heures de jeu.`
+      : `Clear orbit. To take the world, also clear its garrison. Hold for ${COMBAT.occupationHours} game hours with a medium combat ship.`,
     occupationCost: french
       ? `Tenez ${COMBAT.occupationHours} heures de jeu pour conquérir ce monde, sa population et ${reading(COMBAT.plunderFraction * 100)} % du stock de matériaux. Le retour d’un défenseur peut interrompre l’occupation.`
       : `Maintain control for ${COMBAT.occupationHours} game hours to take the world, its residents and ${reading(COMBAT.plunderFraction * 100)}% of material stock. A returning defender can interrupt the hold.`,
@@ -510,7 +511,7 @@ function messages(french: boolean) {
     defense: french ? 'Défense' : 'Defense',
     class: french ? 'Classe' : 'Class',
     startsWar: french
-      ? 'Cet ordre déclare la guerre et lève votre bouclier fondateur.'
+      ? 'Cet ordre déclare la guerre et met fin à votre bouclier fondateur.'
       : 'This order declares war and ends your founder shield.',
     autoWarning: french
       ? 'Ces ordres peuvent viser un visiteur allié.'

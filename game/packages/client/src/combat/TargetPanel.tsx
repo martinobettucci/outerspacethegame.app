@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
+import { landingRisk } from './descent';
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -167,6 +169,7 @@ function SiegeOrders({ planet, board, ship, controls }: {
   const { shipIds, names, menu, group, blocked } = useGroup(board,ship,planet,reason);
   const lock = reason ?? locks.occupy ?? (ship.size !== 'm' ? copy.mediumOnly
     : !board.militaryAuthority ? copy.authority : null);
+  const risk = landingRisk(fr, ship);
   const target = planet.name + ' · ' + planet.ownerName;
   return <div className="def-stack">
     <div className="def-subject">
@@ -200,9 +203,10 @@ function SiegeOrders({ planet, board, ship, controls }: {
     <div className="def-card">
       <h3 className="def-kicker"><Globe2 size={17} aria-hidden />{copy.occupy}</h3>
       <p className="def-hint">{copy.conquestRule}</p>
+      {risk && <p className="def-hint" aria-live="polite">{risk}</p>}
       <button type="button" className="def-btn def-danger" disabled={!!lock || controls.busy}
         onClick={() => controls.confirm({ heading: copy.occupy, target: ship.name + ' → ' + target,
-          detail: copy.occupationCost + ' ' + copy.startsWar + ' ' + format.physical(COMBAT.occupationHours,board.timeScale),
+          detail: risk + ' ' + copy.occupationCost + ' ' + copy.startsWar + ' ' + format.physical(COMBAT.occupationHours,board.timeScale),
           order: { action: 'occupy', shipId: ship.id, bodyId: planet.id } })}>
         <Swords size={17} aria-hidden />{copy.occupy}
       </button>

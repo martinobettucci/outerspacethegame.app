@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
@@ -23,6 +24,8 @@ export const guards = {
     'A crewed and fueled ship cannot be seized. Probes and personal ships are immune.',
     'Impossible de capturer un vaisseau avec équipage et carburant. Les sondes et les vaisseaux personnels sont protégés.',
   ),
+  lastPlanet: pair("The last planet cannot be conquered.", "La dernière planète ne peut pas être conquise."),
+  landingTruce: pair("Settle the truce proposal first.", "Réglez d’abord la proposition de trêve."),
   strongGarrison: pair(
     'A powered garrison still holds the ground.',
     'Une garnison alimentée tient encore le terrain.',
