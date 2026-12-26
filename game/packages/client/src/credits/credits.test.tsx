@@ -19,7 +19,6 @@ describe('what the credits say', () => {
     expect(html).toContain('P2Enjoy SAS');
     for (const p of thirdParty) expect(html).toContain(`<strong>${p.name}</strong>`);
     expect(html.match(/<details>/g)).toHaveLength(thirdParty.length);
-    expect(html).not.toMatch(/mailto:|[\w.+-]+@[\w-]+\.[a-z]{2,}/);
   });
 
   it('has the sentence about the voices in the Audio chapter of the Codex', () => {

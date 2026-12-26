@@ -9,20 +9,52 @@
   },
   "forged": {
     "chain": [
-      "acompressor=threshold=-24dB:ratio=3.5:attack=4:release=70",
-      "aecho=in_gain=0.8:out_gain=0.8:delays=6|11|17:decays=0.42|0.3|0.2",
-      "chorus=in_gain=0.7:out_gain=0.9:delays=14:decays=0.4:speeds=0.25:depths=0.6",
+      "acompressor=threshold=-24dB:ratio=4:attack=4:release=70",
+      "afftfilt=real=0.25*re+0.75*cos(PI*b)*sqrt(re*re+im*im):imag=0.25*im:win_size=1024:overlap=0.742188",
+      "flanger=delay=5.50:depth=0:regen=45:width=60:speed=0.1",
+      "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2",
       "highpass=f=135",
       "lowpass=f=6500",
-      "equalizer=f=2700:t=q:w=1.1:g=3"
+      "equalizer=f=2700:t=q:w=1.1:g=4"
     ],
+    "gender": {
+      "she": [
+        "acompressor=threshold=-24dB:ratio=4:attack=4:release=70",
+        "afftfilt=real=0.25*re+0.75*cos(PI*b)*sqrt(re*re+im*im):imag=0.25*im:win_size=1024:overlap=0.734375",
+        "flanger=delay=5.67:depth=0:regen=45:width=60:speed=0.1",
+        "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2",
+        "highpass=f=135",
+        "lowpass=f=6500",
+        "equalizer=f=2700:t=q:w=1.1:g=4"
+      ],
+      "he": [
+        "acompressor=threshold=-24dB:ratio=4:attack=4:release=70",
+        "afftfilt=real=0.25*re+0.75*cos(PI*b)*sqrt(re*re+im*im):imag=0.25*im:win_size=1024:overlap=0.570313",
+        "flanger=delay=9.17:depth=0:regen=45:width=60:speed=0.1",
+        "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2",
+        "highpass=f=135",
+        "lowpass=f=6500",
+        "equalizer=f=2700:t=q:w=1.1:g=4"
+      ],
+      "androgynous": [
+        "acompressor=threshold=-24dB:ratio=4:attack=4:release=70",
+        "afftfilt=real=0.25*re+0.75*cos(PI*b)*sqrt(re*re+im*im):imag=0.25*im:win_size=1024:overlap=0.742188",
+        "flanger=delay=5.50:depth=0:regen=45:width=60:speed=0.1",
+        "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2",
+        "highpass=f=135",
+        "lowpass=f=6500",
+        "equalizer=f=2700:t=q:w=1.1:g=4"
+      ]
+    },
     "speaker": {
       "sable": [
-        "acompressor=threshold=-24dB:ratio=3:attack=4:release=70",
-        "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2",
+        "acompressor=threshold=-24dB:ratio=3.5:attack=4:release=70",
+        "afftfilt=real=0.45*re+0.55*cos(PI*b)*sqrt(re*re+im*im):imag=0.45*im:win_size=1024:overlap=0.609375",
+        "flanger=delay=8.33:depth=0:regen=32:width=50:speed=0.1",
+        "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.3|0.18",
         "highpass=f=100",
         "lowpass=f=9000",
-        "equalizer=f=2700:t=q:w=1.1:g=2"
+        "equalizer=f=2700:t=q:w=1.1:g=3"
       ]
     }
   },

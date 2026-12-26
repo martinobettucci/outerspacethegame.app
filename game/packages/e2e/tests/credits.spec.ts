@@ -40,6 +40,8 @@ async function fits(page: Page, window: Locator) {
 async function open(page: Page, key: Locator, name: string, close: string, capture: string) {
   const window = page.getByRole('dialog', { name, exact: true });
   await key.click();
+  await expect(window).toBeVisible();
+  await shot(page, `${capture}-top`);
   await fits(page, window);
   await shot(page, capture);
   await window.getByRole('button', { name: close, exact: true }).click();
