@@ -107,6 +107,38 @@ Convenience launchers live at the repo root — no `cd game` needed:
 `./runDev` requires **pnpm ≥ 10**, **Node ≥ 22** and **Docker**. It is a thin
 wrapper: the underlying `pnpm` scripts below still work from inside `game/`.
 
+## Play on the local network
+
+```bash
+game/scripts/live.sh start    # opens the game to the local network and follows the branch
+game/scripts/live.sh status   # version played and last events
+game/scripts/live.sh stop     # stops the game, keeps the database and its copies
+```
+
+This version is the one that the owner plays. It runs in development mode from
+its own copy of the published branch, in `.tmp/live/`, with its own database.
+Open `http://<address of this machine>:5180`. The client alone answers on the
+network. The API and the database answer only on this machine.
+
+Every 20 seconds the follower looks for a new publication, as this repository
+last fetched it. It copies the database before new migrations, applies them,
+then starts the game again. A session and a career survive an update. A
+publication that does not start is refused: the previous code and database come
+back, and `status` says so. After a restart of the machine, run `start` again.
+
+The game clock runs at ×60: a game hour takes a minute, a game day 24 minutes,
+also while nobody plays. Use this version only on a trusted network, because the
+demonstration accounts have public passwords. Contract: docs/DAT.md §14.137.
+
+| Variable | Role | Default |
+|---|---|---|
+| `ATG_LIVE_SPEED` | Game seconds in a real second. | `60` |
+| `ATG_LIVE_PORT` | Port of the client on the network. | `5180` |
+| `ATG_LIVE_API_PORT`, `ATG_LIVE_DB_PORT` | Ports of the API and the database on this machine. | `8180`, `55480` |
+| `ATG_LIVE_PAUSE` | Seconds between two looks at the branch. | `20` |
+| `ATG_LIVE_DIR`, `ATG_LIVE_NAME` | Folder, and name of the service and the container. A second instance needs its own. | `.tmp/live`, `atg-live` |
+| `ATG_LIVE_SOURCE`, `ATG_LIVE_REF` | Repository and reference to follow. | this repository, the published branch |
+
 ## Install & run — game (from `game/`)
 
 Prerequisites: **Node.js ≥ 22** (verified on 22 and 24), **pnpm ≥ 10**,
