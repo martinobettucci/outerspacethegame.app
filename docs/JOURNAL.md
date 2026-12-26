@@ -10935,3 +10935,10 @@ Points tranchés :
 - **Décision.** Le modèle n'est pas retenu. Une voie qui ne répond pas ferait
   attendre des tâches prêtes, ce que la règle O6.80 interdit. À rouvrir seulement sur
   demande du responsable.
+
+### 2026-12-26 · O1.79 · Qui répond, page de crédits, voix des Forgés
+
+- Le serveur nomme la voix d’un vaisseau et d’une unité (peuple et genre de qui tient le poste), sur la flotte, le combat et la garnison.
+- La page de crédits s’ouvre depuis la connexion et les réglages. Point tranché : les licences sont montrées mot pour mot, adresses de leurs auteurs comprises, car une licence demande que son avis reste intact. Écarté : retirer les adresses.
+- Les Forgés prennent le niveau B, choisi par le responsable. Sable Nine le prend un cran plus léger.
+- Preuves : partagés 2544, serveur 3537, client vert après retrait de l’affirmation contraire ; 10 essais de base aux vitesses 1 et 3600 ; crédits joués dans quatre formats et regardés. Les voix ne sont pas encore jouées par le jeu.
