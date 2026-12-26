@@ -1,0 +1,98 @@
+# Interiors
+
+`@spec` docs/BACKLOG.md#O1-59, #O1-82, #O1-83, #O1-84. Look and rules: DESIGN_SYSTEM_APP §14.115. Facts of each building: the rule of its own chapter.
+
+Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dome, gate, garrison. Interiors are in scale, fully animated, with the people working inside. This page tracks all of them. An interior that is missing here is a defect.
+
+## What every interior must respect
+
+1. **In scale.** A person is the measure. The room fits inside the outline of its model, and a bigger hull or a higher level has more room, not bigger furniture.
+2. **People at work.** Real staff, crew or residents of this place, by people and age, each with a job that can be read. Nobody at work when nobody serves.
+3. **Fully animated.** Machines, doors, loads and people move, in step with the real recipe, stock, level and condition. Nothing goes through anything.
+4. **Heard.** Spatial sound that follows the screen.
+5. **Its own.** One composition for each row below, not a room with other furniture.
+6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
+7. **The same way in everywhere.** The key « Go inside » at the top of the panel of the thing.
+
+States: to do, next, in progress, served (in the game), finished (movement, sound, both languages, phone and full campaign proved).
+
+## Buildings (29, three levels each)
+
+| # | Key in the code | What is inside | Unit | State |
+|---|---|---|---|---|
+| 1 | `waterworks` | Water plant | O1.59 | next |
+| 2 | `spaceport` | Spaceport | O1.59 | served, finish and sound in O1.78 |
+| 3 | `warehouse` | Warehouse | O1.59 | served, finish and sound in O1.78 |
+| 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | to do |
+| 5 | `farm` | Farm | O1.59 | to do |
+| 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium | O1.59 | to do |
+| 7 | `smelter` | Smelter | O1.59 | to do |
+| 8 | `refinery` | Refinery | O1.59 | to do |
+| 9 | `crystal_extractor` | Crystal extractor | O1.59 | to do |
+| 10 | `fuelcell_plant` | Fuelcell plant | O1.59 | to do |
+| 11 | `depot` | Depot | O1.59 | to do |
+| 12 | `workshop` | Workshop | O1.59 | to do |
+| 13 | `market` | Market | O1.59 | to do |
+| 14 | `clinic` | Clinic | O1.59 | to do |
+| 15 | `lab` | Lab | O1.59 | to do |
+| 16 | `research_center` | Research center | O1.59 | to do |
+| 17 | `obs_station` | Obs station | O1.59 | to do |
+| 18 | `telescope` | Telescope | O1.59 | to do |
+| 19 | `probe_pad` | Probe pad | O1.59 | to do |
+| 20 | `shipyard` | Shipyard | O1.59 | to do |
+| 21 | `military_district` | Military district: barracks, armoury and garage: see also Garrison | O1.59 | to do |
+| 22 | `weapon_foundry` | Weapon foundry | O1.59 | to do |
+| 23 | `commerce_district` | Commerce district | O1.59 | to do |
+| 24 | `diplomatic_district` | Diplomatic district | O1.59 | to do |
+| 25 | `casino` | Casino | O1.59 | to do |
+| 26 | `faction_hq` | Faction hq | O1.59 | to do |
+| 27 | `stargate_yard` | Stargate yard | O1.59 | to do |
+| 28 | `terraformer` | Terraformer | O1.59 | to do |
+| 29 | `artificial_planet_yard` | Artificial planet yard | O1.59 | to do |
+
+## Hulls (11)
+
+With the real crew, cargo, fuel, equipment and damage. In flight, at berth, and stranded.
+
+| # | Key in the code | What is inside | Unit | State |
+|---|---|---|---|---|
+| 30 | `personal` | Personal ship: cockpit and cabin | O1.82 | to do |
+| 31 | `cargo_s` | Small cargo: cockpit, bunk, hold with the real containers | O1.82 | to do |
+| 32 | `cargo_m` | Medium cargo: bridge, mess, engine room, hold | O1.82 | to do |
+| 33 | `cargo_l` | Large cargo: bridge, crew deck, engine room, vehicle deck and holds | O1.82 | to do |
+| 34 | `civil_s` | Small civil hull: cockpit and the seats of its passengers | O1.82 | to do |
+| 35 | `civil_m` | Medium civil hull: bridge, cabins, supplies | O1.82 | to do |
+| 36 | `civil_l` | Large civil hull: bridge, decks of settlers, supplies | O1.82 | to do |
+| 37 | `combat_s` | Small combat hull: cockpit, weapon and ammunition feed | O1.82 | to do |
+| 38 | `combat_m` | Medium combat hull: bridge, gun deck, damage control, engine room | O1.82 | to do |
+| 39 | `combat_l` | Crusader: a flying colony with its dock, its city and its people | O1.82 | to do |
+| 40 | `probe` | Probe, levels 1 to 3: instruments and drive, no crew because nobody flies in it | O1.82 | to do |
+
+## Places and works (6)
+
+| # | Key in the code | What is inside | Unit | State |
+|---|---|---|---|---|
+| 41 | `settlement_dome` | Settlement dome: streets, homes, gardens and the residents by age and people | O1.83 | to do |
+| 42 | `settlement_dome_derelict` | Abandoned dome: the same place without its people | O1.83 | to do |
+| 43 | `gate` | Stargate: control room and ring chamber, in construction, charging, open, closed and one-way | O1.83 | to do |
+| 44 | `orbital_platform` | Artificial world: living deck and city | O1.83 | to do |
+| 45 | `orbital_dock` | Artificial world: docks and rail | O1.83 | to do |
+| 46 | `wreck` | Wreck of a hull, dark and open to space | O1.83 | to do |
+
+## Garrison (7)
+
+| # | Key in the code | What is inside | Unit | State |
+|---|---|---|---|---|
+| 47 | `garrison` | Garrison of a world: guard room, quarters, armoury, command post | O1.84 | to do |
+| 48 | `turret_light` | Light turret: gunner post and ammunition | O1.84 | to do |
+| 49 | `turret_heavy` | Heavy turret: gun chamber and crew | O1.84 | to do |
+| 50 | `cannon` | Orbital cannon: charging hall and fire control | O1.84 | to do |
+| 51 | `tank_ground` | Ground tank: driver, gunner, commander | O1.84 | to do |
+| 52 | `tank_antiair` | Anti-air tank: crew and radar | O1.84 | to do |
+| 53 | `tank_combined` | Combined tank: crew and both weapons | O1.84 | to do |
+
+## Count
+
+53 interiors: 2 served, 51 to do. A building at its first works has no interior before its structure stands; its stages are O1.81.
+
+A unit test compares this page with the keys of the code (`ALL_BUILDING_KEYS`, `ALL_HULL_KEYS`, `ALL_UNIT_KEYS`). A new building, hull or unit without a row here fails the test. It is delivered with the next interior.
