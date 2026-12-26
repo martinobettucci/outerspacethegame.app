@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { notices } from '../messages/catalogue.js';
@@ -6,6 +7,7 @@ import {
   CHARTER_QUOTE_MINUTES,
   CHARTER_PAGE,
   receiptAudit as audit,
+  shareOf,
   worldCharter as charter,
   type NewCharter,
   type CharterOffice,
@@ -15,6 +17,7 @@ import {
   type RegisteredWorld,
 } from '@atg/shared';
 import { exchangeTransaction, unavailable, missing } from './exchangeBase.js';
+import { readRegulator } from '../observatory/worldRegulator.js';
 import { localOffers, price, grantWorlds } from './charterGrant.js';
 
 type Conn = pg.PoolClient;
@@ -91,7 +94,7 @@ async function project(c: Conn, owner: string, rows: Filed[], now: number): Prom
     const due = r.phase === 'pending' && now >= Number(r.expires_ms);
     return {
       id: r.id,
-      quote: r.terms,
+      quote: { ...r.terms, depositPercent: shareOf(r.terms) },
       phase: due ? 'expired' : r.phase,
       createdMs: Number(r.created_ms),
       expiresMs: Number(r.expires_ms),
@@ -129,7 +132,7 @@ export async function listCharters(pool: pg.Pool, owner: string, before?: string
         viewer: owner,
         simulated: true,
         clockMs: now,
-        offers: localOffers(),
+        offers: localOffers((await readRegulator(c, now)).percent),
         pending: pending ?? null,
         history,
         more: page.rows.length > CHARTER_PAGE ? history.at(-1)!.id : null,
@@ -139,11 +142,12 @@ export async function listCharters(pool: pg.Pool, owner: string, before?: string
   );
 }
 
-export async function requestCharter(pool: pg.Pool, owner: string, input: NewCharter) {
-  const q = price({ worlds: input.worlds, minimumGrade: input.minimumGrade });
+/** The share of the deposits is read here, once. The terms keep it for the life of the docket.
+ * `at` is the instant of the request: only a prepared history gives another one. */
+export async function requestCharter(pool: pg.Pool, owner: string, input: NewCharter, at?: number) {
   return exchangeTransaction(pool, async (c) => {
     const k = await bind(c, owner, true),
-      now = Date.now();
+      now = at ?? Date.now();
     await expire(c, k, now);
     const {
       rows: [stored],
@@ -161,6 +165,8 @@ export async function requestCharter(pool: pg.Pool, owner: string, input: NewCha
         .rowCount
     )
       unavailable(notices.openSurveyAwaitsDecisionRefresh);
+    const { percent } = await readRegulator(c, now);
+    const q = price({ worlds: input.worlds, minimumGrade: input.minimumGrade }, percent);
     const {
       rows: [r],
     } = await c.query<Filed>(
@@ -191,6 +197,7 @@ export async function resolveCharter(
   owner: string,
   input: ReviewedDocket,
   action: 'confirm' | 'cancel',
+  at?: number,
 ) {
   if (action !== 'confirm' && action !== 'cancel') refused();
   return exchangeTransaction(pool, async (c) => {
@@ -203,13 +210,15 @@ export async function resolveCharter(
       input.id,
     ]);
     if (!r) missing(notices.noLocalDocket);
-    const now = Date.now(),
-      q = terms(r);
+    const now = at ?? Date.now(),
+      q = terms(r),
+      depositPercent = shareOf(r.terms);
     if (
       input.worlds !== q.worlds ||
       input.minimumGrade !== q.minimumGrade ||
       input.currency !== q.currency ||
-      input.totalCents !== q.totalCents
+      input.totalCents !== q.totalCents ||
+      input.depositPercent !== depositPercent
     )
       refused();
     if (r.phase === 'expired' || (r.phase === 'pending' && now >= q.expiresAt)) {
@@ -223,7 +232,8 @@ export async function resolveCharter(
       return docket(c, k, r, now);
     }
     const order = { worlds: q.worlds, minimumGrade: q.minimumGrade };
-    const current = price(order);
+    // Prices and odds are compared with the board. The share is not: it was promised.
+    const current = price(order, depositPercent);
     if (
       paid &&
       (current.totalCents !== q.totalCents ||
@@ -250,7 +260,7 @@ export async function resolveCharter(
     if (decision.kind !== 'settle' || decision.outcome !== (paid ? 'awarded' : 'cancelled'))
       unavailable(notices.cannotAuthoriseOrder);
     const grant = paid
-      ? await grantWorlds(c, owner, r.id, k.realm, order, now)
+      ? await grantWorlds(c, owner, r.id, k.realm, order, depositPercent, now)
       : { origin: null, worlds: [] };
     const applied = audit.commit(
       state,

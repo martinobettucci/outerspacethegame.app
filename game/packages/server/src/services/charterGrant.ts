@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { notices } from '../messages/catalogue.js';
@@ -23,14 +24,14 @@ export const naturalOdds: charter.GradeWeights = Object.freeze(
     number
   >,
 );
-export function price(order: charter.CharterOrder) {
-  const quote = charter.quoteCharter(order, naturalOdds);
+export function price(order: charter.CharterOrder, depositPercent: number) {
+  const quote = charter.quoteCharter(order, naturalOdds, depositPercent);
   if (!quote.ok) unavailable(notices.unsupportedCharterReviewPriceBoard);
   return quote.value;
 }
-export function localOffers() {
+export function localOffers(depositPercent: number) {
   return ([1, 5] as const).flatMap((worlds) =>
-    ([null, 'E', 'D', 'C'] as const).map((minimumGrade) => price({ worlds, minimumGrade })),
+    ([null, 'E', 'D', 'C'] as const).map((minimumGrade) => price({ worlds, minimumGrade }, depositPercent)),
   );
 }
 
@@ -48,11 +49,12 @@ export function planCharter(
   order: charter.CharterOrder,
   origin: charter.Point,
   occupied: readonly charter.Point[],
+  depositPercent = 100,
 ): WorldSlot[] {
   const random = new SeededStream(seed, 'grant-positions');
   const rolls = Array.from({ length: order.worlds }, (_, i) => {
     const key = seed + ':planet:' + i;
-    return { seed: key, ...rollCharterPlanet(key, order.minimumGrade) };
+    return { seed: key, ...rollCharterPlanet(key, order.minimumGrade, depositPercent) };
   });
   const clear = charter.minimumSeparation(CHARTER_MIN_PC, occupied);
   const batch = charter.settleCharter(
@@ -106,6 +108,7 @@ export async function grantWorlds(
   docket: string,
   universe: string,
   order: charter.CharterOrder,
+  depositPercent: number,
   now: number,
 ) {
   await c.query('SELECT pg_advisory_xact_lock($1)', [SPAWN_ADVISORY_LOCK_KEY.toString()]);
@@ -116,7 +119,7 @@ export async function grantWorlds(
   if (!owned.rows.length) unavailable(notices.noWorldAvailableAsCentre);
   const origin = charterLocations.compensatedCentroid(owned.rows);
   const obstacles = await c.query<charter.Point>('SELECT x,y FROM bodies');
-  const candidates = planCharter(universe + ':deed:' + docket, order, origin, obstacles.rows);
+  const candidates = planCharter(universe + ':deed:' + docket, order, origin, obstacles.rows, depositPercent);
   const worlds: DeedEntry[] = [];
   for (const { seed, entry: e, deposits } of candidates) {
     const {

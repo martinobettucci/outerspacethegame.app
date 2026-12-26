@@ -909,3 +909,7 @@ Buildings chapter, part Living in orbit, both languages. Say that distance is fr
 ## 10.109 — The peoples of a new colony on Relay (O1.69)
 
 Bridge chapter, the passage on the reports of Relay, both languages: a founding report names the peoples of the settlers who landed, the largest group first. What happens on the world later does not change that report. No figure and no people beyond those of the report is named.
+
+## 10.108 — What a purchased world holds (O5.20)
+
+- Registry chapter, after the minimum grade, both languages. Say that the quote gives the share of the normal deposits and the tonnes of one deposit for each size before payment. Say when worlds hold less, how far it can go, and that price, grade, size and tiles stay the same. Say that a reserved quote keeps its share, that a delivered world never changes, and that a buyer can cancel without charge and ask again. The threshold, the window and the floor are read live. No resource is named.

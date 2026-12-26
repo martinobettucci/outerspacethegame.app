@@ -151,6 +151,7 @@ inventaires et la file de travail lors d'un retour en arrière.
    d'événements échus non traités au-delà d'un tick.
 
 - O6.54 : aucune migration. Définir `NODE_ENV` sur l’API et le worker, retirer tout `TIME_SCALE` différent de 4, puis vérifier au démarrage qu’aucun refus n’apparaît.
+- O5.20 : aucune migration. Déployer l’API et le client ensemble : la confirmation et l’annulation d’un dossier exigent la part des gisements, une page restée ouverte doit relire le registre. Les dossiers antérieurs se lisent 100 %. Un retour arrière ignore `depositPercent` dans les conditions : un dossier réduit encore ouvert serait livré entier, les annuler d’abord.
 - O5.21 : aucune migration. Déployer l’API, le worker et le client ensemble : le worker note l’arrêt d’un trajet, l’API sert `GET /galaxy/sight` et les nouveaux refus. Un retour arrière laisse la clé `orbital_stop` dans `bodies.config`, sans effet.
 - O5.22 : aucune migration ; les mondes moyens sans gouverneur prennent le nouveau taux à leur prochain recalcul.
 

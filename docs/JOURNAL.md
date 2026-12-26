@@ -10537,3 +10537,28 @@ l’a écoutée. Une planche de référence coûte environ 0,012 $, bien moins q
 **Vérifications.** Tests rouges d’abord, puis verts. Unitaires : shared 2483, serveur 3486, client 9934. Intégration des fondations et du journal : 9 fichiers, 94 tests, aux échelles 1 et 3600, avec la lecture directe refusée à un lecteur sans droit. Navigateur : `colonization.spec.ts`, qui lit désormais le bulletin dans les deux langues, et `news-reception.spec.ts`. Parcours joué `proof/colonyNews.play.ts`, à la souris et au clavier depuis l’accueil, en 1440, 1152 et téléphone tenu à l’horizontale. Au téléphone, le bulletin complet défile de quelques lignes et le clavier en atteint la fin.
 
 **Limite.** Le parcours joué passe par le vaisseau colonial. La fondation sur un monde sous charte n’est prouvée que par l’intégration : le registre local n’ouvre qu’avec la base de développement standard, que cette mission n’utilise pas.
+
+## 2026-12-26 · O5.20 : le régulateur des mondes achetés
+
+**Constat.** M1 mesurait les gisements vendus et la dérive des piles par habitant. Rien n’en découlait : ni seuil, ni réduction, ni mot à l’acheteur.
+
+**Mesure avant de décider.** Quatre ouvertures jouées par script (index 0, 3, 6 et 9, séquence « reserve », un recensement tous les quarts de jour). Un monde natal passe de 2 à 70 piles entre les jours 16 et 24, puis paie son expédition. Sans aucune vente, la dérive sur trente jours dépasse 1 000 % vers le jour 40. Regroupées en arrivées quotidiennes, ces mêmes courbes donnent +12 % au jour 60, puis une dérive négative.
+
+Points tranchés :
+1. **Fenêtre glissante de trente jours de jeu** [TUNE]. Dix jours suivent chaque vague d’arrivées, soixante réagissent deux fois plus tard. Une origine fixe est écartée : la dérive depuis la naissance de l’univers ne reviendrait jamais à la normale.
+2. **Rien avant deux fenêtres d’histoire.** Sinon tout univers neuf vendrait des mondes à moitié vides pendant ses vingt premiers jours de mesure, sans que les ventes y soient pour rien.
+3. **Une vente au moins dans la fenêtre.** Le guide vise l’inflation que les ventes poussent. Sans vente, réduire ne corrige rien et punit le premier acheteur.
+4. **Une seule formule, 120 / (100 + dérive).** Elle vaut 100 % au seuil : ni saut, ni second seuil, ni nouveau réglage. Des paliers sont écartés : un point de dérive aurait changé le contenu d’un quart.
+5. **Plancher de 50 %** [TUNE]. Un monde vendu avec le minimum C garde alors plus qu’un monde F ordinaire (2,2 × 0,5 contre 1). Sans plancher, une forte dérive vendrait un monde presque vide.
+6. **Tous les gisements, à parts égales.** Ne réduire que les cristaux et le silicium, matières des piles, aurait mieux visé, mais l’acheteur aurait dû connaître les recettes pour comprendre son devis.
+7. **Le tirage exact reste caché avant le paiement.** Le montrer permettrait d’annuler jusqu’à obtenir un A, que le responsable ne vend pas. Le devis montre donc tout ce qui est certain : la part, sa raison, et les tonnes possibles d’un gisement selon la taille.
+8. **La part vit dans les conditions du dossier** (`terms.depositPercent`), déjà écrites une fois et jamais modifiées. Une colonne aurait doublé la donnée : pas de migration. Un dossier antérieur se lit 100 %.
+9. **La confirmation renvoie la part lue.** Une page ouverte avant ce changement ne l’a pas montrée : son achat est refusé, elle doit relire le registre.
+10. **Le devis figé l’est dans les deux sens.** Si la situation s’améliore, le dossier garde sa part ; l’acheteur l’annule sans frais et en demande un autre.
+
+**Vérifications.** Les quantités et les limites sont dans la ronde 44 de BALANCE_LOG. Trois constats comptent pour la suite :
+- un gisement réduit ne ralentit pas la mine, il l’épuise plus tôt : le régulateur limite ce qu’une ruée ajoute à long terme, pas l’inflation du mois ;
+- le retour à la normale vient trente jours de jeu après la dernière vente, ou plus tard sous des ventes continues, quand le stock a rattrapé le flux ;
+- des arrivées triplées du jour au lendemain le déclenchent à tort pendant 24 jours. La limite est acceptée : le devis dit la part avant le paiement, et une exception pour les nouveaux venus aurait créé une seconde mesure à côté de M1.
+
+Le registre local ne s’ouvre que si l’adresse de la base porte le port 55432. La preuve jouée tourne sur une base privée : son lanceur, hors du dépôt, donne au serveur une adresse qui porte ce port et garde la connexion sur la base privée.

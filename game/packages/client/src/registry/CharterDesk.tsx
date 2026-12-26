@@ -1,7 +1,15 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { ArrowRight, Check, Lock, X } from 'lucide-react';
+import {
+  DEPOSIT_COUNT_MAX,
+  DEPOSIT_COUNT_MIN,
+  DEPOSIT_WINDOW_DAYS,
+  depositRanges,
+  isDepositPercent,
+} from '@atg/shared';
 import './charterDesk.css';
 
 /* -------------------------------------------------------------------------- */
@@ -29,6 +37,8 @@ export interface Quote {
   originalWeights: Record<Grade, number>;
   offeredWeights: Record<Grade, number>;
   totalWeight: number;
+  /** Share of the ordinary deposits in every world of this quote. */
+  depositPercent: number;
 }
 
 export interface ReceiptWorld {
@@ -61,7 +71,7 @@ export interface CharterDeskProps {
   visit: (id: string) => void;
 }
 
-export type QuoteIssue = 'nature' | 'amount' | 'odds' | 'grade';
+export type QuoteIssue = 'nature' | 'amount' | 'odds' | 'grade' | 'content';
 
 /* -------------------------------------------------------------------------- */
 /* Pure rules, exported for tests                                             */
@@ -86,6 +96,11 @@ export function isGradeIncluded(grade: Grade, minimum: Order['minimumGrade']): b
 
 function isCents(value: number): boolean {
   return Number.isSafeInteger(value) && value >= 0;
+}
+
+export function formatShare(percent: number, language: Language): string {
+  if (!isDepositPercent(percent)) return MISSING;
+  return new Intl.NumberFormat(LOCALES[language], { style: 'percent' }).format(percent / 100);
 }
 
 export function formatCents(cents: number, language: Language): string {
@@ -163,7 +178,8 @@ export function quoteIssue(quote: Quote): QuoteIssue | null {
   const leaks = GRADES.some(
     (grade) => !isGradeIncluded(grade, order.minimumGrade) && quote.offeredWeights[grade] > 0,
   );
-  return leaks ? 'grade' : null;
+  if (leaks) return 'grade';
+  return isDepositPercent(quote.depositPercent) ? null : 'content';
 }
 
 /**
@@ -228,6 +244,14 @@ interface Copy {
   oddsHead: { grade: string; gauge: string; offered: string; standard: string };
   gauge: (grade: Grade) => string;
   gaugeValue: (offered: string, standard: string, included: boolean) => string;
+  contentTitle: string;
+  deposits: string;
+  ofNormal: (share: string) => string;
+  drawn: (least: number, most: number) => string;
+  reduced: (days: number) => string;
+  contentHead: { deposit: string; offered: string; normal: string };
+  sizes: Record<'s' | 'm' | 'l', string>;
+  range: (low: string, high: string) => string;
   reserve: string;
   retry: string;
   cancel: string;
@@ -276,12 +300,21 @@ const COPY: Record<Language, Copy> = {
     gauge: (grade) => `Odds of grade ${grade}`,
     gaugeValue: (offered, standard, included) =>
       `${offered}, standard ${standard}${included ? '' : ', excluded by the minimum grade'}`,
+    contentTitle: 'What each world holds',
+    deposits: 'Deposits',
+    ofNormal: (share) => `${share} of normal`,
+    drawn: (least, most) => `${least} to ${most} deposits per world, drawn at delivery.`,
+    reduced: (days) =>
+      `Every deposit is smaller, because the universe holds many more fuel cells per inhabitant than ${days} days ago. The price, the grade, the size and the tiles do not change. This quote keeps these amounts.`,
+    contentHead: { deposit: 'One deposit', offered: 'This quote', normal: 'Normal' },
+    sizes: { s: 'Small world', m: 'Medium world', l: 'Large world' },
+    range: (low, high) => `${low} to ${high}\u00a0T`,
     reserve: 'Reserve this quote',
     retry: 'Request this price again',
     cancel: 'Cancel',
     commit: 'Confirm simulated debit',
     status: {
-      draft: 'Live preview. The price is locked once you reserve the quote.',
+      draft: 'Live preview. The price and the deposits are locked once you reserve the quote.',
       confirm: 'Quote reserved. Confirm it or cancel to change the order.',
       receipt: 'Simulated debit recorded.',
       stale: 'The price shown is for the previous selection.',
@@ -296,6 +329,7 @@ const COPY: Record<Language, Copy> = {
       amount: 'The amounts in this quote do not add up. It cannot be confirmed.',
       odds: 'The odds in this quote are incomplete. It cannot be confirmed.',
       grade: 'This quote includes grades below your minimum. It cannot be confirmed.',
+      content: 'This quote does not say what the worlds hold. It cannot be confirmed.',
     },
     receiptTitle: 'Worlds received',
     receiptEmpty: 'The debit is recorded, but no world has been listed yet.',
@@ -327,12 +361,21 @@ const COPY: Record<Language, Copy> = {
     gauge: (grade) => `Probabilité de la classe ${grade}`,
     gaugeValue: (offered, standard, included) =>
       `${offered}, standard ${standard}${included ? '' : ', exclue par la classe minimale'}`,
+    contentTitle: 'Ce que contient chaque monde',
+    deposits: 'Gisements',
+    ofNormal: (share) => `${share} de la normale`,
+    drawn: (least, most) => `${least} à ${most} gisements par monde, tirés à la livraison.`,
+    reduced: (days) =>
+      `Chaque gisement est plus petit, car l’univers compte beaucoup plus de piles par habitant qu’il y a ${days} jours. Le prix, la classe, la taille et les tuiles ne changent pas. Ce devis garde ces quantités.`,
+    contentHead: { deposit: 'Un gisement', offered: 'Ce devis', normal: 'Normale' },
+    sizes: { s: 'Petit monde', m: 'Monde moyen', l: 'Grand monde' },
+    range: (low, high) => `${low} à ${high}\u00a0T`,
     reserve: 'Réserver ce devis',
     retry: 'Redemander ce prix',
     cancel: 'Annuler',
     commit: 'Confirmer le débit simulé',
     status: {
-      draft: 'Aperçu en direct. Le prix est verrouillé dès la réservation du devis.',
+      draft: 'Aperçu en direct. Le prix et les gisements sont verrouillés dès la réservation du devis.',
       confirm: 'Devis réservé. Confirmez-le, ou annulez pour modifier la commande.',
       receipt: 'Débit simulé enregistré.',
       stale: 'Le prix affiché correspond à la sélection précédente.',
@@ -347,6 +390,7 @@ const COPY: Record<Language, Copy> = {
       amount: 'Les montants de ce devis ne concordent pas. Confirmation impossible.',
       odds: 'Les probabilités de ce devis sont incomplètes. Confirmation impossible.',
       grade: 'Ce devis contient des classes sous votre minimum. Confirmation impossible.',
+      content: 'Ce devis ne dit pas ce que contiennent les mondes. Confirmation impossible.',
     },
     receiptTitle: 'Mondes reçus',
     receiptEmpty: 'Le débit est enregistré, mais aucun monde n’est encore listé.',
@@ -527,6 +571,47 @@ function OddsTable({ quote, language }: { quote: Quote; language: Language }) {
   );
 }
 
+/** The worlds are drawn after the payment, so the quote gives every figure that is certain before. */
+function ContentTable({ quote, language }: { quote: Quote; language: Language }) {
+  const copy = COPY[language];
+  const { depositPercent: share, order } = quote;
+  if (!isDepositPercent(share)) return null;
+  const reduced = share < 100;
+  const number = new Intl.NumberFormat(LOCALES[language]);
+  const offered = depositRanges(order.minimumGrade, share);
+  const normal = depositRanges(order.minimumGrade, 100);
+  const text = (range: { low: number; high: number } | undefined): string =>
+    range ? copy.range(number.format(range.low), number.format(range.high)) : MISSING;
+  return (
+    <section className="atg-charter__content" data-reduced={reduced}>
+      <h4 className="atg-charter__legend">{copy.contentTitle}</h4>
+      <p className="atg-charter__share">
+        {copy.deposits} <strong>{copy.ofNormal(formatShare(share, language))}</strong>
+      </p>
+      {reduced ? <p className="atg-charter__reason">{copy.reduced(DEPOSIT_WINDOW_DAYS)}</p> : null}
+      <p>{copy.drawn(DEPOSIT_COUNT_MIN, DEPOSIT_COUNT_MAX)}</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{copy.contentHead.deposit}</th>
+            <th scope="col">{copy.contentHead.offered}</th>
+            {reduced ? <th scope="col">{copy.contentHead.normal}</th> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {offered.map((range, index) => (
+            <tr key={range.size}>
+              <th scope="row">{copy.sizes[range.size]}</th>
+              <td>{text(range)}</td>
+              {reduced ? <td>{text(normal[index])}</td> : null}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 interface QuoteScreenProps {
   quote: Quote;
   language: Language;
@@ -571,6 +656,7 @@ function QuoteScreen({ quote, language, screen, stale, busy }: QuoteScreenProps)
           </dd>
         </div>
       </dl>
+      <ContentTable quote={quote} language={language} />
       <OddsTable quote={quote} language={language} />
     </div>
   );

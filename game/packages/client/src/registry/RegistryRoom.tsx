@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
@@ -11,7 +12,7 @@ import { api, type ShipView, type PlanetDetail, type GalaxyBody } from '../api';
 import { useAppState } from '../state';
 import { flightReading } from '../components/CourseReview';
 import { sound } from '../audio/effects';
-import { CharterDesk, formatCents, sameOrder } from './CharterDesk';
+import { CharterDesk, formatCents, formatShare, sameOrder } from './CharterDesk';
 import { SurveyArchive } from './SurveyArchive';
 import { ReceiptGuard } from './ReceiptGuard';
 import { OrbitalProbability } from './OrbitalProbability';
@@ -313,6 +314,7 @@ export default function RegistryRoom({ lang, worldId, openHelp }: Props) {
                         totalCents={quote.totalCents}
                         count={quote.order.worlds}
                         minimum={quote.order.minimumGrade}
+                        depositPercent={quote.depositPercent}
                         busy={working}
                         onCancel={() => void change('cancel')}
                         onConfirm={() => void change('confirm')}
@@ -388,6 +390,12 @@ export default function RegistryRoom({ lang, worldId, openHelp }: Props) {
                       {formatCents(current.quote.totalCents, lang)}
                     </h2>
                     <code>{current.id}</code>
+                    {!!current.worlds.length && (
+                      <small>
+                        {fr ? 'Gisements à la livraison :' : 'Deposits at delivery:'}{' '}
+                        {formatShare(current.quote.depositPercent, lang)} {fr ? 'de la normale' : 'of normal'}
+                      </small>
+                    )}
                     {!!current.worlds.length && (
                       <small>
                         {fr

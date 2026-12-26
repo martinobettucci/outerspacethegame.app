@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
@@ -19,6 +20,9 @@ import {
   GRADE_TICKETS as grades,
   CHARTER_QUOTE_MINUTES,
   POISON_CHANCE,
+  CELLS_TOLERANCE_PERCENT,
+  DEPOSIT_FLOOR_PERCENT,
+  DEPOSIT_WINDOW_DAYS,
   COLONY_MIN_SETTLERS,
 } from '@atg/shared';
 import type { CodexSection } from './sections';
@@ -28,6 +32,7 @@ function Guidelines() {
     lang === 'en'
       ? '€' + (n / 100).toFixed(2)
       : (n / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+  const percent = (n: number) => n + (lang === 'fr' ? '\u00a0%' : '%');
   return (
     <>
       <p>{extra.registry}</p>
@@ -46,6 +51,10 @@ function Guidelines() {
         {extra.chance} {grades.A}
         {extra.chanceB} {grades.B}
         {lang === 'fr' ? ' %' : '%'}.
+      </p>
+      <p>
+        {extra.holds} {percent(CELLS_TOLERANCE_PERCENT)} {extra.holdsWindow} {DEPOSIT_WINDOW_DAYS}{' '}
+        {extra.holdsShare} {percent(DEPOSIT_FLOOR_PERCENT)}. {extra.holdsKept}
       </p>
       <p className="ls-codex-warn">
         {extra.climate}

@@ -1,4 +1,7 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–3 | docs/BALANCE_LOG.md | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.12 */
+import { CELLS_TOLERANCE_PERCENT } from '@atg/shared';
+
 /**
  * Economy observatory: natural deposits added by newly registered worlds, and
  * evolution of the circulating currency per resident over [from, until).
@@ -130,7 +133,7 @@ interface RegistryFigures {
 
 type DepositEntry = readonly [resource: string, micro: bigint];
 
-export const DEFAULT_TOLERANCE_PERCENT = 20;
+export const DEFAULT_TOLERANCE_PERCENT = CELLS_TOLERANCE_PERCENT;
 
 const MICRO = 1_000_000n;
 const AMOUNT_PLACES = 6;

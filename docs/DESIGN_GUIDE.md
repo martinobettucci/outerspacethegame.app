@@ -1435,10 +1435,33 @@ Per canon §5/§23. Concrete:
   A/B odds never rise above their base rates). **A/B never purchasable** —
   top grades stay luck.
 - No other real-money surface. Ever. (Canon.)
-- **Supply monitor:** each purchased planet injects deposits; if sales volume
-  pushes the cells-inflation target (§19), the generator's regional deposit
-  budget would throttle new-planet richness. Only the monitor exists: neither the
-  trigger nor the reduction is defined, and nothing reduces a purchase (BACKLOG O5.20).
+- **Regulator of purchased worlds** (O5.20): each purchased planet injects
+  deposits. When cells inflate past the target of §19 while worlds are being
+  sold, the worlds sold next hold less. Price, grade, size, tiles, climate and
+  technologies never move.
+  - **Trigger.** Measure M1 (OBSERVATORY §2): the cells in circulation per
+    resident, read by the last census against the census **30 game days**
+    [TUNE] earlier. The regulator acts when the ratio grew by more than the
+    **20 %** of §19 and at least one world was sold in that window. The figure is
+    the one of M1, not a second one.
+  - **Unknown is normal.** No reduction without two complete censuses, with a
+    ratio that starts at zero, across a change of the clock speed, or in a
+    universe whose first census is younger than **two windows**: the opening of
+    a universe multiplies its cells by more than ten without any sale
+    (BALANCE_LOG Round 44).
+  - **Reduction.** Every deposit of the world is multiplied by
+    `(100 + 20) / (100 + growth in %)`, rounded up to a whole percent, never
+    above 100 % nor under **50 %** [TUNE]. The rule meets 100 % at the threshold,
+    so there is no jump and no second threshold for the return: the share rises
+    again with each census, and is whole again once the growth is back under
+    20 % or 30 days have passed without a sale. Deflation adds nothing.
+  - **Before payment.** The quote gives the share, why, and the tonnes that one
+    deposit of a small, a medium and a large world can hold, beside the usual
+    ones. The exact draw stays unknown until the delivery, like the grade:
+    showing it would let a buyer cancel until an A came out.
+  - **Frozen.** The share is written in the quote and applies to it whatever
+    the next census says, up or down. A world already delivered is never read
+    again by the rule.
 
 ---
 

@@ -211,6 +211,28 @@ make the ordinary hand usable immediately. The simulation owns the
 cost, warehouse, workforce and clock. Do not create a building or
 change stock to illustrate a presentation.
 
+### 5.5. What the quoted worlds hold
+
+O5.20, DESIGN_GUIDE §16. The server reads M1 when it lists the offers
+and when it opens a docket, and writes the share of the deposits,
+`depositPercent`, in the terms of that docket. Confirmation applies the
+written share. It reads no new measure, so a census between the quote
+and the payment changes nothing, up or down. The buyer sends back the
+share that was read, like the price: any other value is refused. A
+docket filed before this rule has no share and reads as 100.
+
+Show before the payment, on the quote and again beside the switch that
+arms it: the share, the reason in plain words, and the range of tonnes
+of one deposit for each size, beside the ordinary range. Never show the
+drawn world, its size or its deposits before delivery. Keep the share on
+the receipt. The journal of registrations records the tonnes delivered,
+after reduction, so M1 stays a measure of what entered the universe.
+
+TEST. The threshold, the return to normal, a census between quote and
+payment, a delivered world after a later reading, a share altered by a
+direct request, an older docket, a young universe, no sale, two clock
+speeds.
+
 ## 6. Transportable building plans
 
 O5.6a. GAME_BOOK §§9,16,18. [INTERPRETATION] A building card

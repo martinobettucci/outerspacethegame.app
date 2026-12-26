@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactElement } from 'react';
@@ -17,6 +18,7 @@ import {
   setLever,
 } from './docketClock';
 import type { DocketReading, GuardLocale, GuardPhase } from './docketClock';
+import { formatShare } from './CharterDesk';
 import './receipt-guard.css';
 
 export interface ReceiptGuardProps extends DocketReading {
@@ -35,6 +37,8 @@ interface Copy {
   minimum: string;
   minimumClass: string;
   noMinimum: string;
+  deposits: string;
+  ofNormal: string;
   total: string;
   credits: string;
   closes: string;
@@ -58,6 +62,8 @@ const COPY: Record<GuardLocale, Copy> = {
     minimum: 'Minimum',
     minimumClass: 'Classe',
     noMinimum: 'Aucun',
+    deposits: 'Gisements',
+    ofNormal: 'de la normale',
     total: 'Total',
     credits: 'EUR simulés',
     closes: 'Ferme à',
@@ -88,6 +94,8 @@ const COPY: Record<GuardLocale, Copy> = {
     minimum: 'Minimum',
     minimumClass: 'Class',
     noMinimum: 'None',
+    deposits: 'Deposits',
+    ofNormal: 'of normal',
     total: 'Total',
     credits: 'EUR simulated',
     closes: 'Closes at',
@@ -209,6 +217,12 @@ export function ReceiptGuard({
             <div className="deed-guard__line">
               <dt>{copy.minimum}</dt>
               <dd>{minimumText}</dd>
+            </div>
+            <div className="deed-guard__line">
+              <dt>{copy.deposits}</dt>
+              <dd>
+                {formatShare(reading.depositPercent, locale)} {copy.ofNormal}
+              </dd>
             </div>
             <div className="deed-guard__line deed-guard__line--total">
               <dt>{copy.total}</dt>

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { describe, expect, it } from 'vitest';
 import {
@@ -31,6 +32,7 @@ function reading(patch: Partial<DocketReading> = {}): DocketReading {
     totalCents: 1_250,
     count: 5,
     minimum: 'D',
+    depositPercent: 80,
     busy: false,
     ...patch,
   };
@@ -66,6 +68,8 @@ describe('inspectReading', () => {
     ['fractional total', { totalCents: 12.5 }, 'total'],
     ['unknown count', { count: 3 as unknown as 1 }, 'count'],
     ['unknown minimum', { minimum: 'Z' as unknown as 'E' }, 'minimum'],
+    ['missing deposits', { depositPercent: undefined as unknown as number }, 'deposits'],
+    ['deposits under the floor', { depositPercent: 10 }, 'deposits'],
   ])('rejects %s and refuses to arm', (_label, patch, defect) => {
     const bad = reading(patch);
     const state = initialGuard(bad);
@@ -147,6 +151,7 @@ describe('lever', () => {
     ['total', { totalCents: 1_251 }],
     ['count', { count: 1 }],
     ['minimum', { minimum: null }],
+    ['share of the deposits', { depositPercent: 100 }],
     ['creation time', { createdMs: CREATED + 1 }],
     ['closing time', { expiresMs: EXPIRES + MINUTE }],
   ])('must be raised again when the %s changes', (_label, patch) => {

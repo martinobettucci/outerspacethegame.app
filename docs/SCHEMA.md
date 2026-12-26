@@ -536,6 +536,9 @@ The ordinary bodies table is authoritative after delivery. A body
 can identify its paid origin and whether first occupation has yet
 to occur. No historical planet starts with either marker. Deed
 history does not cascade a second world into existence.
+The terms (jsonb) also carry depositPercent, the share of the ordinary
+deposits of these worlds (O5.20), 50 to 100. No migration: a docket
+without it reads 100.
 
 ### 082 — Physical custody receipts and paused jobs
 

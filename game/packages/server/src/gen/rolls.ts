@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import {worldCharter,GRADE_TICKETS,POISON_CHANCE} from '@atg/shared'
@@ -12,7 +13,11 @@ import {
   BUILDINGS,
   CLIMATE_CRYSTAL,
   DEPOSIT_BASE_STOCK_T,
+  DEPOSIT_COUNT_MAX,
+  DEPOSIT_COUNT_MIN,
   DEPOSIT_SIZE_MULT,
+  DEPOSIT_SPREAD_MAX,
+  DEPOSIT_SPREAD_MIN,
   POP_QUALITY_MULT,
   SeededStream,
   STAR_FLARE_MAX_FRACTION,
@@ -83,7 +88,7 @@ function rollDeposits(
 ): { resource: ResourceId; initialT: number }[] {
   // 3–7 gisements [TUNE] ; cristal climatique toujours possible ; poison
   // roule TOUJOURS un gisement Nox (canon §3.3).
-  const count = stream.int(opts.countLo ?? 3, opts.countHi ?? 7);
+  const count = stream.int(opts.countLo ?? DEPOSIT_COUNT_MIN, opts.countHi ?? DEPOSIT_COUNT_MAX);
   const pool: ResourceId[] = [...BASIC_RESOURCES];
   const chosen = new Set<ResourceId>(guaranteed);
   if (climate === 'poison') chosen.add(CLIMATE_CRYSTAL.poison);
@@ -100,7 +105,7 @@ function rollDeposits(
   return [...chosen].map((resource) => ({
     resource,
     initialT: Math.round(
-      DEPOSIT_BASE_STOCK_T * sizeMult * qMult * stream.uniform(0.6, 1.4) *
+      DEPOSIT_BASE_STOCK_T * sizeMult * qMult * stream.uniform(DEPOSIT_SPREAD_MIN, DEPOSIT_SPREAD_MAX) *
         richMult,
     ),
   }));
@@ -111,8 +116,9 @@ export function rollPlanet(seed: string): PlanetRoll {
   return rollCharterPlanet(seed,null).planet
 }
 
-/** One planet stream per location, even when the ordinary roll is clamped. */
-export function rollCharterPlanet(seed:string,minimum:worldCharter.MinimumGrade|null):{planet:PlanetRoll;drawnGrade:Quality}{
+/** One planet stream per location, even when the ordinary roll is clamped.
+ * The share of the regulator scales the tonnes and consumes no draw. */
+export function rollCharterPlanet(seed:string,minimum:worldCharter.MinimumGrade|null,depositPercent=100):{planet:PlanetRoll;drawnGrade:Quality}{
   const stream = new SeededStream(seed, 'planet-roll');
   const size = pick(stream, SIZE_WEIGHTS);
   const climate = pick(stream, CLIMATE_WEIGHTS);
@@ -125,7 +131,7 @@ export function rollCharterPlanet(seed:string,minimum:worldCharter.MinimumGrade|
     climate,
     quality,
     tiles,
-    deposits: rollDeposits(stream, size, climate, quality),
+    deposits: rollDeposits(stream, size, climate, quality, [], {richMult: depositPercent/100}),
   }};
 }
 

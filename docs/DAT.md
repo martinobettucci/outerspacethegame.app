@@ -2259,3 +2259,14 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 - **Contract.** A `settled` item of `GET /news` gains the optional `peoples: People[]`. It is absent when the row has no mix. No count, share or identifier is sent. The query filters are unchanged.
 - **Copy.** `client/src/broadcast/copy.ts` adds one sentence after the founding in both languages. Without `peoples` the text is the former one, byte for byte.
 - **Why stored.** Reading `bodies.peoples` at each reading would give today's residents, not those who landed. Storing the ordered names alone would lose the mix that was asked for.
+
+## 14.108 — The regulator of purchased worlds (O5.20)
+
+- **Rule.** `shared/src/registry/worldContent.ts` holds the threshold, the window, the floor, `depositShare` and `depositRanges`. Server, quote and Codex read it. `DEPOSIT_SPREAD_*` and `DEPOSIT_COUNT_*` moved to `formulas.ts`, so the quote and the generator share one source.
+- **Reading.** `server/src/observatory/worldRegulator.ts`. `readRegulator` takes the last census, the one a window earlier and one more window before that, all from `economic_observations`, with the registrations between the first two. `regulate` hands them to `observeSupply`: the growth is the figure of M1. It answers `unknown`, `no-sale`, `whole` or `reduced`. Every state but the last sells whole worlds. No complete censuses, no resident, a first ratio of zero, a change of clock speed or a short history give `unknown`.
+- **Moment.** Read in the transaction that lists the offers and in the one that opens a docket. A census can fall between the two: the offer is a preview, and the docket shows the share that it froze before the purchase can be armed. Confirmation reads nothing: `grantWorlds` applies `terms.depositPercent`.
+- **Contract.** `CharterQuote.depositPercent`, a whole number from 50 to 100, on each offer and each docket. `POST /registry/charters/:id/confirm` and `/cancel` require it, like the price: absent or out of range is 400, different from the docket is 409. A docket without a share reads 100.
+- **Draw.** `rollCharterPlanet(seed, minimum, share)` scales the tonnes and consumes no draw, so the same seed gives the same world with fewer tonnes. The audit of `charterAudit.ts` rolls again with the share of the terms.
+- **Existing worlds.** Nothing writes to a deposit already delivered.
+- **Demonstration.** `prepareCareer.ts regulator`: 175 game days of ordinary play, a real purchase twenty days before the end, then more cells. It stops if the history does not reach a reduction.
+- **Compromise.** The reading costs at most five queries on the journal at each opening of the registry. No cache: the figure changes at each census.

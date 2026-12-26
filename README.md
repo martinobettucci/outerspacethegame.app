@@ -247,12 +247,13 @@ preparation is separate from the input-only playthrough.
 
 To leave Draxath, look at its ruins and settle it again, use `evacuation watch` with `TIME_SCALE=1440` on a new database whose name starts with `atg_dev_proof_orbital_`. Run `proof/settlementDome.play.ts` right after the preparation, with `ATG_DESERTED=1`. The last departure waits for a census without a partial resident, which comes every few minutes at this speed. Without `ATG_DESERTED`, the same file plays the journeys on a world without buildings, on any migrated proof database.
 
-Trade and diplomacy have four journeys. Use one fresh database per career.
+Trade, diplomacy and the registry have five journeys. Use one fresh database per career.
 
 | Preparation | Speed | Journeys |
 |---|---|---|
 | `commerce` | 1440 | `proof/scanSale.play.ts` |
 | `diplomacy court` | 1440 | `proof/factionHail.play.ts` |
+| `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
 | `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
 
 Every journey changes its database. Copy the prepared one for each run, or prepare it again. The default size is 1440 × 900. Set `ATG_FLOOR_VIEW=1` to play at 1280 × 800.

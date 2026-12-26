@@ -156,8 +156,8 @@ against guide v0.1 numbers.
 
 ### Open monitors (test in round 2+)
 
-- M1: fiat planet packs inject deposits (~28 000 T/planet) — needs a
-  supply-side governor if sales spike (watch cells-inflation target).
+- M1: fiat planet packs inject deposits (~28 000 T/planet; 45 000 to 49 000 T
+  measured in Round 44). The regulator of Round 44 answers a spike of sales.
 - M2: post-patch piracy-vs-hauling ratio (target 2–3×).
 - M3: artificial-planet cost feasibility for a 3–5-planet empire (~100–200
   refinery-days — endgame-appropriate?).
@@ -2065,3 +2065,38 @@ Days are medians, refusals counted: no career ends refused. Twelve careers meet 
 **Two careers finish after day 60**, late 2 at 60.13 and priority 2 at 60.88. Their farm and waterworks are ready near day 46.5, then each of the three recruits costs about 115 T of ore, three days of mining. The cause is in the game, not in the script, and no price is changed here. 39 careers of 48 now build a farm before their hull: the pantry of a mixed world no longer holds the load and the reserve when the yard is ready. That is why the later sequences launch later than in the series above. In 21 of 48 careers the Civil M is out after day 45: the industry is no longer always ready before the crew, which §19 of the guide asks for.
 
 **What a launch leaves at home.** The departure world keeps between 46 and 104 game days of food and water, median 86. Two careers raise the warning, for cultured meals. None starts a survival clock. Contact stays on day 0.25 and the first physical trade is on time in 16 careers of 48.
+
+## Round 44. The regulator of purchased worlds
+
+O5.20, 26 December 2026. A model on the shared rules, with the code of the regulator itself: `server/test/unit/worldRegulatorRound.test.ts` holds every figure below.
+
+```sh
+# from game/packages/server
+pnpm exec vitest run test/unit/worldRegulatorRound.test.ts
+# the four measured openings, one fresh database each
+ATG_OPENING_INDEX=<0|3|6|9> TIME_SCALE=1 DATABASE_URL=postgres://…/atg_dev_proof_returning_<n> \
+  node --import tsx src/db/prepareCareer.ts opening reserve
+```
+
+**The model.** A thousand settled worlds hold 59.4 cells for 551 residents each, the mean of the four openings on day 35, and their stock stays level. From day 60, worlds are sold. Each is drawn by the generator of the game. A buyer settles it and makes the first cells after 20 game days, as in the openings, with one extractor, one mine and one refinery of level 1: 20 cells a day, 40 with Nox crystals, until a vein is dry. A world without silicon or crystal makes none. Nobody spends the added cells, which is the worst case for inflation.
+
+| Sales a day, for 1,000 worlds | Sold from day 60 to | First reduced quote | Lowest share | Highest growth | Whole again | Worlds sold reduced |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 119 | never | 100 % | 14 % | – | 0 of 60 |
+| 3 | 119 | 125 | 92 % | 31 % | 150 | 0 of 180 |
+| 5 | 119 | 116 | 83 % | 46 % | 150 | 20 of 300 |
+| 10 | 119 | 106 | 69 % | 74 % | 150 | 140 of 600 |
+| 3 | 399 | 125 | 87 % | 39 % | 350 | 675 of 1,020 |
+| 10 | 399 | 106 | 69 % | 75 % | 369 | 2,630 of 3,400 |
+
+**The return.** After a wave, the quotes are whole again on day 150, thirty game days after the end of the sales, when the last one leaves the window. Under steady sales they come back too, around days 350 and 369: the stock has grown and the same flow no longer adds a fifth to it in a month.
+
+**What it takes away.** Over the two long series, 5.4 % and 12.2 % of the tonnes sold, and 5.6 % and 12.3 % of the cells that these worlds can ever make. A mine works at the same speed on a small vein, so a smaller deposit does not slow the inflation of the month: it shortens the life of the world. The regulator limits what a rush of sales adds in the long run. It is not a brake on the present.
+
+**Two limits.**
+- It acts late. The first cells come 20 days after a sale, so a short wave is almost over before the first reduced quote.
+- It can be mistaken. Steady arrivals, arrivals that grow by 3 % a day and a launch of 100 players never start it. Arrivals that triple overnight on day 120, with one sale every ten days, reduce the quotes from day 152 to day 175, 24 days, because the newcomers all fill their stock in the same weeks. The buyer is told the share before paying.
+
+**What is retained.** A window of 30 game days [TUNE], the threshold of 20 % of §19, the share 120 / (100 + growth) and the floor of 50 % [TUNE]. The floor needs a growth of 140 % and no series reaches it.
+
+Not measured: real players, what they spend, purchased worlds worked with level 3 lines, and resold worlds.

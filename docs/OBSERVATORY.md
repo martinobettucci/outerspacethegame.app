@@ -18,7 +18,9 @@ from the observatory.
 
 * M1. Deposits from paid-world registrations by resource and change in
   the ratio of circulating cells to residents. A missing baseline or a
-  zero denominator leaves the change unknown.
+  zero denominator leaves the change unknown. The regulator of
+  purchased worlds reads this measure over its own thirty game days
+  (O5.20, DAT §14.108).
 * M2. Report the ratio of observed piracy and hauling returns per day
   for comparable exposures. Use equivalent prices and declared costs.
   Exclude unmatched episodes from the comparison, reporting their count.

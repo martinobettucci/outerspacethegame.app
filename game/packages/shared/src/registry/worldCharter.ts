@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
  * World charters: simulated paid offers for randomly graded, randomly placed worlds.
@@ -7,6 +8,8 @@
  *
  * See charter.md for the method and its limits.
  */
+
+import { DEPOSIT_FLOOR_PERCENT, isDepositPercent } from './worldContent.js';
 
 /** Best to worst. The order is load-bearing: a later grade is a worse grade. */
 export const GRADES = Object.freeze(['A', 'B', 'C', 'D', 'E', 'F'] as const);
@@ -73,6 +76,8 @@ export interface CharterQuote {
   readonly offeredWeights: GradeWeights;
   /** Denominator for both distributions: probability = weight / totalWeight. */
   readonly totalWeight: number;
+  /** Share of the ordinary deposits that each world holds, fixed for the life of the quote. */
+  readonly depositPercent: number;
 }
 
 export interface CharteredWorld {
@@ -124,8 +129,12 @@ export function parseGradeWeights(input: unknown): CharterResult<GradeWeights> {
 }
 
 /** Prices an order and previews its exact grade distribution. Consumes no randomness. */
-export function quoteCharter(order: CharterOrder, weights: GradeWeights): CharterResult<CharterQuote> {
-  return capture(() => buildQuote(readOrder(order), readWeights(weights)));
+export function quoteCharter(
+  order: CharterOrder,
+  weights: GradeWeights,
+  depositPercent = 100,
+): CharterResult<CharterQuote> {
+  return capture(() => buildQuote(readOrder(order), readWeights(weights), depositPercent));
 }
 
 /**
@@ -224,7 +233,12 @@ function capture<T>(operation: () => T): CharterResult<T> {
   }
 }
 
-function buildQuote(order: CharterOrder, weights: GradeWeights): CharterQuote {
+function buildQuote(order: CharterOrder, weights: GradeWeights, depositPercent = 100): CharterQuote {
+  if (!isDepositPercent(depositPercent))
+    throw new CharterFailure(
+      'invalid-request',
+      `The share of the deposits must be a whole percent from ${DEPOSIT_FLOOR_PERCENT} to 100.`,
+    );
   const baseCents = BASE_CENTS[order.worlds];
   const surchargeCentsPerWorld =
     order.minimumGrade === null ? 0 : MINIMUM_GRADE_CENTS_PER_WORLD[order.minimumGrade];
@@ -245,6 +259,7 @@ function buildQuote(order: CharterOrder, weights: GradeWeights): CharterQuote {
     originalWeights: weights,
     offeredWeights,
     totalWeight: sumWeights(weights),
+    depositPercent,
   };
 }
 

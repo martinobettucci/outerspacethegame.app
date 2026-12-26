@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @verifies docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -27,6 +28,7 @@ const openQuote: Quote = {
   originalWeights: STANDARD,
   offeredWeights: STANDARD,
   totalWeight: 100,
+  depositPercent: 100,
 };
 
 const filteredQuote: Quote = {
@@ -267,6 +269,44 @@ describe('preview screen', () => {
     expect(html).not.toContain('NaN');
     expect(html).not.toContain('role="meter"');
     expect(textOf(html)).toContain('The odds in this quote are incomplete.');
+  });
+});
+
+describe('what the quoted worlds hold', () => {
+  const reduced: Quote = { ...filteredQuote, depositPercent: 80 };
+
+  it.each([false, true])('says before the payment that the deposits are smaller (reserved: %s)', (approved) => {
+    const text = textOf(render({ quote: reduced, approved }));
+    expect(text).toContain('What each world holds');
+    expect(text).toContain('Deposits 80% of normal');
+    expect(text).toContain('3 to 7 deposits per world');
+    expect(text).toContain('more fuel cells per inhabitant than 30 days ago');
+    expect(text).toContain('One deposit This quote Normal Small world 2,112 to 8,960 T 2,640 to 11,200 T');
+    expect(text).toContain('Large world 21,120 to 89,600 T 26,400 to 112,000 T');
+  });
+
+  it('says it in French, with the figures of that language', () => {
+    const text = textOf(render({ quote: reduced, language: 'fr' }));
+    expect(text).toContain('Ce que contient chaque monde');
+    expect(text).toContain('Gisements 80 % de la normale');
+    expect(text).toContain('plus de piles par habitant qu’il y a 30 jours');
+    expect(text).toContain('Un gisement Ce devis Normale Petit monde 2 112 à 8 960 T 2 640 à 11 200 T');
+  });
+
+  it('shows whole deposits once, without a reason or a second column', () => {
+    const text = textOf(render());
+    expect(text).toContain('Deposits 100% of normal');
+    expect(text).toContain('One deposit This quote Small world 1,200 to 11,200 T Medium');
+    expect(text).not.toContain('per inhabitant');
+  });
+
+  it.each([undefined, 0, 49, 101, 80.5, Number.NaN])('refuses to sell with the share %s', (share) => {
+    const broken = { ...openQuote, depositPercent: share as number };
+    expect(quoteIssue(broken)).toBe('content');
+    const html = render({ approved: true, quote: broken });
+    expect(buttonTag(html, 'Confirm simulated debit')).toContain('aria-disabled="true"');
+    expect(textOf(html)).toContain('This quote does not say what the worlds hold.');
+    expect(textOf(html)).not.toContain('NaN');
   });
 });
 

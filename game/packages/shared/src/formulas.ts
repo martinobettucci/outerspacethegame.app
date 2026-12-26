@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Efficiency engine” and “Fungible storage”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.3b/§3.4. */
 /**
@@ -182,6 +183,11 @@ export const DEPOSIT_SIZE_MULT: Record<PlanetSize, number> = {
 
 /** Stock initial : S0 = 2000 × sizeMult × qMult × U(0.6, 1.4). [TUNE] DG §3.3 */
 export const DEPOSIT_BASE_STOCK_T = 2_000;
+export const DEPOSIT_SPREAD_MIN = 0.6;
+export const DEPOSIT_SPREAD_MAX = 1.4;
+/** Deposits of an ordinary world. [TUNE] DG §2.1 */
+export const DEPOSIT_COUNT_MIN = 3;
+export const DEPOSIT_COUNT_MAX = 7;
 
 /* ------------------------------------------------------------------ */
 /* §4.1 — Gouvernance                                                  */

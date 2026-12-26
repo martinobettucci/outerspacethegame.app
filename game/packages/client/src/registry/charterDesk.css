@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /* Charter desk: navy metal shell, brass caps, aquamarine CRT, amber lamp. */
 
@@ -365,6 +366,7 @@
 }
 
 .atg-charter__crt[data-stale='true'] .atg-charter__lines,
+.atg-charter__crt[data-stale='true'] .atg-charter__content,
 .atg-charter__crt[data-stale='true'] .atg-charter__odds {
   opacity: 0.72;
 }
@@ -403,6 +405,83 @@
   min-width: 8px;
   background: #121417;
   color: var(--atg-brass-high);
+}
+
+/* What each world holds ---------------------------------------------------- */
+
+.atg-charter__content {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.atg-charter .atg-charter__content .atg-charter__legend {
+  margin: 0;
+  padding: 0;
+}
+
+.atg-charter__share {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgb(134 236 216 / 16%);
+  color: var(--atg-aqua-dim);
+}
+
+.atg-charter__share strong {
+  color: var(--atg-aqua);
+}
+
+.atg-charter__content[data-reduced='true'] .atg-charter__share strong {
+  color: var(--atg-amber);
+}
+
+.atg-charter__reason {
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--atg-amber);
+  background: rgb(0 0 0 / 35%);
+}
+
+.atg-charter__content table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.atg-charter__content :is(th, td) {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: end;
+}
+
+.atg-charter__content :is(th, td) + :is(th, td) {
+  padding-inline-start: 8px;
+}
+
+.atg-charter__content tr th:first-child {
+  color: var(--atg-aqua-dim);
+  text-align: start;
+}
+
+.atg-charter__content thead th,
+.atg-charter__content td + td {
+  color: var(--atg-aqua-dim);
+}
+
+.atg-charter__content thead th {
+  font-size: 12px;
+}
+
+.atg-charter__content td {
+  font-weight: 700;
+}
+
+.atg-charter__content td + td {
+  font-weight: 400;
 }
 
 /* Grade strips ------------------------------------------------------------- */

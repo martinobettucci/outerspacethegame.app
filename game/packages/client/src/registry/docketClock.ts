@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
@@ -7,6 +8,7 @@
  * Every function is deterministic: the clock is always an argument. Anything
  * malformed fails closed, so an unreadable receipt can never be armed.
  */
+import { isDepositPercent } from '@atg/shared';
 import { formatWatch } from '../i18n/displayUnits';
 
 export type GuardLocale = 'fr' | 'en';
@@ -22,6 +24,8 @@ export interface DocketTerms {
   totalCents: number;
   count: PlanetCount;
   minimum: MinimumClass;
+  /** Share of the ordinary deposits in every world of the docket. */
+  depositPercent: number;
 }
 
 /** The terms, plus what the parent currently observes. */
@@ -31,7 +35,7 @@ export interface DocketReading extends DocketTerms {
   busy: boolean;
 }
 
-export type ReadingDefect = 'docket' | 'window' | 'clock' | 'total' | 'count' | 'minimum';
+export type ReadingDefect = 'docket' | 'window' | 'clock' | 'total' | 'count' | 'minimum' | 'deposits';
 
 export type GuardPhase =
   | 'safe'
@@ -93,6 +97,7 @@ export function inspectReading(reading: DocketReading): ReadingDefect | null {
   if (!isTotal(reading.totalCents)) return 'total';
   if (!isPlanetCount(reading.count)) return 'count';
   if (!isMinimumClass(reading.minimum)) return 'minimum';
+  if (!isDepositPercent(reading.depositPercent)) return 'deposits';
   return null;
 }
 
@@ -104,6 +109,7 @@ export function fingerprintOf(terms: DocketTerms): string {
     terms.totalCents,
     terms.count,
     terms.minimum,
+    terms.depositPercent,
   ]);
 }
 
