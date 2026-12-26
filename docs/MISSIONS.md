@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/voice-table-u/MISSION.md` | `voice-table` (O1.79 : table des voix, répliques de chaque peuple, effets ; documents et données, aucun appel payant ; Opus, car c’est de l’écriture et de la conception) | prête, part sur la première place Claude libre (charge prévue : 60 min, 7 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/voice-table-u/MISSION.md` | `voice-table` (O1.79 : table des voix, répliques de chaque peuple, effets ; documents et données, aucun appel payant ; Opus, car c’est de l’écriture et de la conception) | lancée le 26/12 (charge prévue : 60 min, 7 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
