@@ -13,6 +13,7 @@ import { Council, useOrders } from '../diplomacy/orders';
 import { DecisionDialog } from '../diplomacy/Pieces';
 import { Report } from '../diplomacy/Report';
 import { fuelLabels } from '../i18n/fuelLabels';
+import { routeValue } from '../i18n/issuedNames';
 import { hull } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen, type Request } from '../testkit/liveScreen';
 import { AutoOrders } from '../exchange/AutoOrders';
@@ -258,7 +259,7 @@ describe('the words of a payment in fuel', () => {
     const from = text.indexOf(lang === 'en' ? 'Every world accepts star-fuel' : 'Chaque monde accepte le carburant');
     const part = text.slice(from, text.indexOf(lang === 'en' ? 'Automatic orders' : 'Ordres automatiques', from));
     expect(from).toBeGreaterThan(-1);
-    expect(part).toContain(String(FUEL_RATE_MIN));
+    expect(part).toContain(routeValue(FUEL_RATE_MIN, lang));
     expect(part).toContain(String(FUEL_RATE_MAX));
     const plate = Object.values(fuelLabels[lang]).filter((v) => typeof v === 'string').join(' ');
     for (const words of [part, plate]) expect(words).not.toMatch(/census|recensement|share|parts? mondiale|rarity|rareté/i);
