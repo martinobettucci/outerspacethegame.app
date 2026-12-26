@@ -83,4 +83,4 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 ### « Port spatial » et « spatioport » désignent le même bâtiment
 - Status: open
 - Constat : les tables de noms disent « port spatial », d’autres textes du jeu disent « spatioport ».
-- Mesure : `game/packages/client/src/i18n/colonyLabels.ts`, `whereLabels.ts` et `industryLabels.ts`, relevé pendant O1.58. Issue retenue : « port spatial » partout, le nom de la table.
+- Mesure : `game/packages/client/src/i18n/colonyLabels.ts`, `whereLabels.ts` et `industryLabels.ts`, relevé pendant O1.58. Issue retenue : « spatioport » partout. Le texte français du jeu l’emploie 52 fois contre 9 ; changer la table coûte le moins et laisse une seule phrase à apprendre.
