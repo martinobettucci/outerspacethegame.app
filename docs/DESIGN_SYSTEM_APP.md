@@ -2312,3 +2312,9 @@ One source per thing, shared by every screen. A list shows the short sentence un
 As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.
 
 The forecast counts everything the server counts: level, staff, efficiency, rate, bonuses, and the deposit or the inputs that would run short, named in words. When the building does not work, the panel says why and what it would give once it works. Before a change, the same place shows the present output, so the figure is never missing. Apply gives exactly the figure that was announced.
+
+### 14.141 · Accessories in the technology constellation (O1.87)
+
+The chart shows everything a world can study, accessories included, as soon as it opens. An accessory is a smaller key attached to the building that makes it, with its icon, its name and its state. It reads as a branch of that building and never as another building. Its states are those of the other keys: studied, can be studied, not yet, absent from this world.
+
+A click, a finger or the keyboard opens its file, with its purpose (§14.139), its price and the unlock key. The counter of the header counts the same keys as the chart. The names stay readable at 1440, 1152 and on a phone, and the window only scrolls down.
