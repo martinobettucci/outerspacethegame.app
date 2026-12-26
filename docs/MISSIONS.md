@@ -20,12 +20,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/anywhere-world-u/MISSION.md` | `anywhere-world` (O5.21 : un monde artificiel placé n’importe où) | livré le 26/12, relu, accepté ; report sur les trois peuples par `anywhere-port` |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/anywhere-port-u/MISSION.md` | `anywhere-port` (O5.21 : report sur O2.39, provisions par peuple ; Sonnet, car le travail écrit du code sur plusieurs paquets et joue des essais de navigateur) | livré le 26/12, relu, accepté ; assemblé, contrôles complets en cours |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/second-planet-u/MISSION.md` | `second-planet` (O6.49 : une deuxième planète en 30 à 45 jours, mesure et équilibrage) | livré le 26/12, relu, accepté ; report sur les trois peuples par `second-planet-port` |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/second-planet-port-u/MISSION.md` | `second-planet-port` (O6.49 : report sur O2.39, mesures refaites ; Sonnet, car le travail écrit du code sur plusieurs paquets et joue des essais de navigateur) | livré le 26/12, relu, accepté ; assemblé, contrôles complets en cours |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fleet-supplies-u/MISSION.md` | `fleet-supplies` (O6.49 : la ligne des provisions d’un départ de flotte dit la vraie charge ; Sonnet, car le correctif touche serveur et écran et se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; assemblé, contrôles complets en cours |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | livré le 26/12, montré au responsable ; branchement et autres intérieurs attendent son accord |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-3-u/MISSION.md` | `register-fixes-3` (O6.72 : seconde série de corrections du registre ; Sonnet, car le travail écrit du code sur plusieurs paquets et se prouve en base et au navigateur, fermés aux modèles gratuits) | en cours, lancée 26/12 09:15 |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/mass-loss-u/MISSION.md` | `mass-loss` (O6.73 : une perte groupée règle chaque case une fois, et cinq essais du navigateur ; Sonnet, même raison) | en cours, lancée 26/12 09:15 |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-lock-order-u/MISSION.md` | `ds-lock-order` (relevé de l’ordre des verrous dans tout le serveur, entrée « deux verrous dans l’ordre inverse » du registre) | en cours, lancée 26/12 09:15 |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -102,6 +100,12 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `ds-register-causes` | DeepSeek, puis Sonnet | gratuit, puis forfait | 7 min pour Sonnet | forfait | acceptée ; trois causes prouvées sur quatre, celle de l’image reste probable ; DeepSeek n’a rien rendu, limite gratuite atteinte à chaque essai |
 | 26/12 | `fair-orders` (O6.71) | Sonnet | forfait | 1 h 25 environ | forfait | acceptée sans retouche ; cinq défauts corrigés, quatre autres relevés |
 | 26/12 | `ds-register-causes-2` | DeepSeek, puis Sonnet | gratuit, puis forfait | 7 min pour Sonnet | forfait | acceptée ; quatre causes relevées, deux entrées du registre infirmées ; DeepSeek encore bloqué par sa limite |
+| 26/12 | `second-planet` (O6.49) | Opus | forfait | non relevée | forfait | acceptée, reportée ensuite sur les trois peuples |
+| 26/12 | `second-planet-port` (O6.49) | Sonnet | forfait | 45 min environ | forfait | acceptée |
+| 26/12 | `fleet-supplies` (O6.49) | Sonnet | forfait | 20 min environ | forfait | acceptée |
+| 26/12 | `anywhere-world` (O5.21) | Opus | forfait | non relevée | forfait | acceptée, reportée ensuite sur les trois peuples |
+| 26/12 | `anywhere-port` (O5.21) | Sonnet | forfait | 1 h 20 environ | forfait | acceptée |
+
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |

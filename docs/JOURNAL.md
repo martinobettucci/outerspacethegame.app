@@ -10439,3 +10439,5 @@ essai rouge d'abord. La carrière préparée ne garde aucun humain sur le monde 
 chantier : `farHabitat.sql` y remet les trois peuples avant la partie. Le monde
 natal voit maintenant à 260 pc, donc l'endroit « non vu » de l'essai est placé
 plus loin.
+
+**Intégration d'O6.49 et d'O5.21, ensemble.** 2 479 essais partagés, 3 480 du serveur, 9 925 du client, types et build verts. Intégration complète : 1 367 sur 1 367 à l'échelle 1 ; 1 366 sur 1 367 à l'échelle 3600. L'échec est l'essai des verrous d'une nova, déjà publié avec O6.71 : cause et mesure au registre. Navigateur, fichiers touchés et voisins : 13 essais verts, cinq échecs, les mêmes cinq que sur la version publiée, inscrits au registre. Les parties jouées n'ont pas été rejouées après l'assemblage. La campagne complète du navigateur reste à faire : les deux unités restent en cours.
