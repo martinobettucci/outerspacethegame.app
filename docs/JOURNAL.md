@@ -10519,3 +10519,21 @@ portrait avec une planche de référence (0,0560 $) et une voix de 4,8 secondes
 demande, sans texte. La voix a un signal normal (crête −5,4 dB) mais personne ne
 l’a écoutée. Une planche de référence coûte environ 0,012 $, bien moins que les
 0,10 $ réservés.
+
+## 2026-12-26 · O1.69, les peuples d’une nouvelle colonie dans le journal
+
+**Problème.** Le bulletin de fondation nomme le monde et son fondateur, pas les colons : aucun peuple n’était enregistré avec l’événement.
+
+**Décisions, avant le code.**
+
+1. **L’effectif par peuple est écrit sur l’événement** (`news_events.settlers`, migration 128), dans la transaction de fondation. Écarté : lire le monde à chaque lecture, qui annoncerait les résidents du jour et redessinerait la composition. Écarté : n’écrire que l’ordre des noms, qui perd la composition demandée ; on tire l’ordre des effectifs, pas l’inverse.
+2. **Seuls les noms sortent du serveur**, du plus grand groupe au plus petit, sans effectif ni part (BROADCAST §4, la divulgation la plus faible qui suffit). À égalité : Humain, Forgé, Vess, l’ordre déjà employé pour les arrondis.
+3. **Un seul point d’écriture pour les trois fondations** (vaisseau colonial, monde sous charte, monde artificiel) : `chronicleColony` lit le monde que la fondation vient de remplir. Sur un monde artificiel, les colons sont les résidents qui s’y installent.
+4. **Aucun rattrapage.** Un ancien bulletin n’a pas de composition et garde son texte.
+5. **Les droits ne changent pas** : le filtre de lecture est inchangé.
+
+**Données de démonstration.** Le seed ne change pas : il ne fabrique aucun bulletin, ses comptes naissent mêlés et la carrière `gate founders` offre déjà un groupe fondateur à débarquer.
+
+**Vérifications.** Tests rouges d’abord, puis verts. Unitaires : shared 2483, serveur 3486, client 9934. Intégration des fondations et du journal : 9 fichiers, 94 tests, aux échelles 1 et 3600, avec la lecture directe refusée à un lecteur sans droit. Navigateur : `colonization.spec.ts`, qui lit désormais le bulletin dans les deux langues, et `news-reception.spec.ts`. Parcours joué `proof/colonyNews.play.ts`, à la souris et au clavier depuis l’accueil, en 1440, 1152 et téléphone tenu à l’horizontale. Au téléphone, le bulletin complet défile de quelques lignes et le clavier en atteint la fin.
+
+**Limite.** Le parcours joué passe par le vaisseau colonial. La fondation sur un monde sous charte n’est prouvée que par l’intégration : le registre local n’ouvre qu’avec la base de développement standard, que cette mission n’utilise pas.

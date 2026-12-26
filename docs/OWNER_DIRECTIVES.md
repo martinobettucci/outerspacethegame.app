@@ -156,7 +156,7 @@ with the owner.
 - **Sound.** Each building and unit has its own sound and replies, placed in space and following the zoom. Several variants. Music is procedural and follows building, trade and war. Specified: AUDIO_PLAN §§8–11. In the game.
 - **Colour of the bridge.** Perhaps the whole interface follows the situation. Specified: DESIGN_SYSTEM_APP §14.20. In the game as the light of the console only.
 - **Living worlds.** Waves, wind, roads, tiny traffic in proportion to activity, engines that heat, burn and cool. Specified: ANIMATION, OVERHAUL §O1.2. In the game.
-- **Damage, wildlife and news.** Ruined structures burn, then look abandoned. Small animals. A retractable news set reports real events with one presenter per people. Specified: ANIMATION, COMBAT §10, BROADCAST. In the game. The people of a new colony are not named: BACKLOG O1.69.
+- **Damage, wildlife and news.** Ruined structures burn, then look abandoned. Small animals. A retractable news set reports real events with one presenter per people. Specified: ANIMATION, COMBAT §10, BROADCAST. In the game. The people of a new colony are named since 2026-12-26: BACKLOG O1.69.
 - **Supplies by people.** The other two peoples should not live on human supplies. A proposal is asked for. Confirmed on 2026-12-25. Specified: DESIGN_GUIDE §4.2, BACKLOG O2.38. In the game aboard ships.
 - **Mixed worlds.** The population of a world is a mix of the three peoples. Each people may also have its own way of working and its own output. An opinion is asked for. Confirmed on 2026-12-25. Specified: OVERHAUL §O6.19, BACKLOG O2.39. Studied only.
 - **Balance and speed.** The game is also played for balance, faster in development. Specified: BALANCE_LOG, OBSERVATORY. In force.

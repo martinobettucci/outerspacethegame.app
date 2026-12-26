@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DESIGN_SYSTEM_APP.md §14.127 | docs/MANUAL_PLAN.md §10.109 */
 /** @verifies docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { describe, it, expect } from 'vitest';
@@ -80,6 +81,31 @@ describe('Authorized news copy', () => {
     }
     expect(eta(72000, 0, 3600, 'fr')).toBe('Est. 3j 0h · temps de jeu');
     expect(eta(1, 1, 1, 'fr')).toBe('Activation en attente');
+  });
+  it('names the peoples of the settlers, in both languages, and keeps an older report as it was', () => {
+    const older = { ...head, kind: 'settled', founder: 'Grey', world: 'West' } as const;
+    expect(bulletinCopy(older).story).toBe(
+      'Grey has established a colony on West. The new settlement is now on the chart.',
+    );
+    expect(bulletinCopy(older, 'fr').story).toBe(
+      'Grey a fondé une colonie sur West. Elle figure désormais sur la carte.',
+    );
+    const one = { ...older, peoples: ['forged'] } satisfies Bulletin;
+    expect(bulletinCopy(one).story).toBe(
+      'Grey has established a colony on West. Its settlers are Forged. The new settlement is now on the chart.',
+    );
+    expect(bulletinCopy(one, 'fr').story).toBe(
+      'Grey a fondé une colonie sur West. Ses colons appartiennent au peuple Forgé. Elle figure désormais sur la carte.',
+    );
+    const two = { ...older, peoples: ['vess', 'human'] } satisfies Bulletin;
+    expect(bulletinCopy(two).story).toContain(' Its settlers are Vess and Human. ');
+    expect(bulletinCopy(two, 'fr').story).toContain(' Ses colons appartiennent aux peuples Vess et Humain. ');
+    const three = { ...older, peoples: ['vess', 'human', 'forged'] } satisfies Bulletin;
+    expect(bulletinCopy(three).story).toContain(' Its settlers are Vess, Human and Forged. ');
+    expect(bulletinCopy(three, 'fr').story).toContain(
+      ' Ses colons appartiennent aux peuples Vess, Humain et Forgé. ',
+    );
+    expect(bulletinCopy(three).title).toBe(bulletinCopy(older).title);
   });
   it('keeps the full authorized story available at any playback speed', () => {
     const event: Bulletin = {

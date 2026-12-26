@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DAT.md §14.109 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
@@ -380,6 +381,9 @@ describe('établissement (DG §12.3, GB §19)', () => {
       code: 'not_available',
     });
 
+    // O1.69: some of the passengers are Vess. The report will name those who landed.
+    await pool.query(`UPDATE ships SET settlers_peoples='{"vess":{"actives":40}}' WHERE id=$1`, [colonyShip]);
+
     await processAll('colony_established');
 
     // Propriété, population = settlers livrés, grâce 14 j exposée.
@@ -391,7 +395,10 @@ describe('établissement (DG §12.3, GB §19)', () => {
     expect(detail.colonizedAt).toBeTruthy();
     expect(detail.graceUntil).toBeTruthy();
     const opening = await visibleNews(pool, owner, 1, Date.now()+86400000);
-    expect(opening.items).toMatchObject([{ kind:'settled', world:detail.name }]);
+    expect(opening.items).toMatchObject([{ kind:'settled', world:detail.name, peoples:['human','vess'] }]);
+    const { rows: recorded } = await pool.query("SELECT settlers FROM news_events WHERE kind='settled' AND body_id=$1", [wildId]);
+    expect(recorded).toEqual([{ settlers: { human: 251, forged: 0, vess: 40 } }]);
+    expect((await visibleNews(pool, intruder, 1, Date.now()+86400000)).items).toEqual([]);
     const keys = await pool.query("SELECT node_key FROM tech_unlocks WHERE body_id=$1", [wildId]);
     expect(keys.rows.map(n => n.node_key)).toEqual(expect.arrayContaining([...STARTER_PRE_UNLOCKED]));
     expect((await pool.query('SELECT id FROM planet_items WHERE id=$1', [giftId])).rowCount).toBe(0);

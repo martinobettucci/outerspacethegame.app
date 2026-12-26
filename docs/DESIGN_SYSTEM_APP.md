@@ -2107,3 +2107,7 @@ Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440
 - **A stopped course.** The bar of the surface says "Course stopped" beside the navigation key. The desk gives the instant in UTC and the same neutral words, in amber, until the next departure.
 
 Reference captures: `farHabitat.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.127 — The peoples of a new colony on Relay (O1.69)
+
+The founding report gains one sentence between the founding and the chart, spoken, captioned and in the full report like the rest: "Its settlers are Vess and Human." In French: "Ses colons appartiennent aux peuples Vess et Humain." One people: "Its settlers are Forged.", "Ses colons appartiennent au peuple Forgé." The order is the only measure of size shown. No figure, share, icon or new control. The headline, the receiver and the presenters do not change. A report without a recorded mix keeps its former text.

@@ -216,7 +216,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Voices | Recorded replies and station idents | 2026-12-24 | [AUDIO_PLAN §11](AUDIO_PLAN.md#11-spoken-replies-station-idents-and-exchange-sounds) | served | O1.37 |
 | Music | Follows building, trade and war | 2026-12-23 | [AUDIO_PLAN §10](AUDIO_PLAN.md#10-procedural-score-and-variation) | served | – |
 | News set | Real events, one presenter per people, three keys | 2026-12-25 | [BROADCAST §7.4](BROADCAST.md#74-the-destination-of-each-preset) | served, proof open | O1.55 |
-| People of a new colony in the news | Named with the bulletin | 2026-12-23 | [BROADCAST §7.1](BROADCAST.md#71-live-read) | specified, not started | O1.69 |
+| People of a new colony in the news | The mix of the settlers who landed, written with the event; names only, largest first; older reports unchanged | 2026-12-26 | [BROADCAST §7.1](BROADCAST.md#71-live-read) | served, proof open | O1.69 |
 | Player Codex | Explains every visible behaviour, without spoiler | 2026-07-24 | [MANUAL_PLAN §1](MANUAL_PLAN.md#1-owner-decisions-validated-2026-07-20) | partly served | O1.53 |
 | First hour | A guided first watch | 2026-12-24 | [FIRST_HOUR §1](FIRST_HOUR.md#1-a-route-through-the-first-hour) | served | O1.30 |
 

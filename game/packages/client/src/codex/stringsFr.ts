@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -410,7 +411,7 @@ export const codexFr = {
     relay:
       'Appuyez sur N ou TV pour déployer le relais. Les touches 1, 2 et 3 sélectionnent Elias Venn, Sable Nine et Iri Vaal. Les flèches gauche et droite changent aussi de chaîne. Les trois présentateurs couvrent le même secteur connu. Un trait lumineux souligne la touche active. Pause suspend le bulletin. Les flèches haut et bas parcourent les bulletins. Revenez au début pour réécouter ou utilisez Texte pour lire le récit intégral. À la sélection, chaque présentateur identifie sa chaîne. Le bouton de son du téléviseur coupe uniquement le relais. La petite flèche près du nom de la chaîne déplace le poste. Échap le replie.',
     editions:
-      'Seuls les événements confirmés dans votre champ de vision apparaissent. Pour une porte, vous devez voir les deux extrémités. Une ouverture prévue attend encore confirmation. Avant le départ, consultez la carte pour vérifier le péage et les autorisations. Seul le souverain concerné connaît la nomination d’un gouverneur. Un changement de droits peut retirer un bulletin même en pause.',
+      'Seuls les événements confirmés dans votre champ de vision apparaissent. Pour une porte, vous devez voir les deux extrémités. Une ouverture prévue attend encore confirmation. Avant le départ, consultez la carte pour vérifier le péage et les autorisations. L’annonce d’une nouvelle colonie nomme les peuples des colons débarqués, le plus grand groupe en premier. La suite de la vie de ce monde ne change pas ce bulletin. Seul le souverain concerné connaît la nomination d’un gouverneur. Un changement de droits peut retirer un bulletin même en pause.',
     field:
       'L’ambiance suit la caméra. Centrez une installation et rapprochez-vous pour mieux entendre ses machines. Déplacez ou tournez la vue pour déplacer le son entre les haut-parleurs. Les machines au repos sont plus discrètes. Équipages, tuyères, réparations et incendies ont chacun leur signature sonore. Les deux aiguilles mesurent les sorties gauche et droite.',
     score:

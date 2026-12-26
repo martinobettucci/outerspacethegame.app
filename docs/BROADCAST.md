@@ -95,6 +95,18 @@ No historical intelligence or paid reports can confer access.
   the current founder and foundation time both matching the story.
   Starting a reservation is insufficient. Neither the race of the
   Sovereign nor that of one passenger describes a population.
+  The bulletin also names the peoples of the settlers who landed. This mix
+  is written with the event, in the founding transaction, and is never read
+  again from the world: births, deaths, departures and conquest leave the
+  report unchanged. The settlers are the residents that the founding put on
+  the world: the passengers of a colony ship, those of every transport that
+  founds a chartered world, or those who move to a commissioned artificial
+  world. Crew, founder and governor do not count. One people is named.
+  Several are listed from the largest, and two equal groups follow the order
+  Human, Forged, Vess. The item carries the ordered names only, never a
+  count or a share. A report written before this mix was recorded keeps its
+  former text: nothing is guessed. The people add no right of access: who
+  receives the report does not change.
 * Permanent governors appointed from a colony ship and by a local
   order are internal to the owner. Name the recorded people and role.
   The item also carries the gender and the face number of the governor in

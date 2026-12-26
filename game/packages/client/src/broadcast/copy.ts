@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+/** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DESIGN_SYSTEM.md §11 | docs/DESIGN_SYSTEM_APP.md §14.127 | docs/MANUAL_PLAN.md §10.109 */
 import { RESOURCES, type Bulletin, type People } from '@atg/shared';
 import { governorInOffice } from '../i18n/characterWords';
 import { peopleNames, resourceName, type Language } from '../i18n/terms';
@@ -17,6 +18,16 @@ export const HOSTS: ReadonlyArray<{ name: string; people: People; channel: strin
 ];
 export const audience = peopleNames.en;
 export const station = 'Relay';
+/** The settlers who landed, as the server lists them. An older report has none
+ * and keeps its text. */
+function settlersSentence(peoples: readonly People[] | undefined, lang: Language): string {
+  if (!peoples?.length) return '';
+  const names = peoples.map((people) => peopleNames[lang][people]);
+  const last = names.pop();
+  const list = names.length ? names.join(', ') + (lang === 'fr' ? ' et ' : ' and ') + last : last;
+  if (lang === 'en') return ` Its settlers are ${list}.`;
+  return ` Ses colons appartiennent ${names.length ? 'aux peuples' : 'au peuple'} ${list}.`;
+}
 function frenchBulletin(e: Bulletin) {
   function item(title: string, story: string) {
     return { title, story };
@@ -25,7 +36,7 @@ function frenchBulletin(e: Bulletin) {
     case 'settled':
       return item(
         'Nouvelle colonie',
-        `${e.founder} a fondé une colonie sur ${e.world}. Elle figure désormais sur la carte.`,
+        `${e.founder} a fondé une colonie sur ${e.world}.${settlersSentence(e.peoples, 'fr')} Elle figure désormais sur la carte.`,
       );
     case 'governor':
       return item(
@@ -79,7 +90,9 @@ export function bulletinCopy(event: Bulletin, lang: Language = 'en') {
         event.founder +
           ' has established a colony on ' +
           event.world +
-          '. The new settlement is now on the chart.',
+          '.' +
+          settlersSentence(event.peoples, 'en') +
+          ' The new settlement is now on the chart.',
       );
     case 'governor':
       return phrase(

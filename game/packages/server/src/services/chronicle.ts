@@ -1,15 +1,26 @@
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import { observe } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
-import {ROLE_TO_ARCHETYPE,type NpcRole} from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/SCHEMA.md §128 | docs/DAT.md §14.109 */
+import {peopleCounts,residentsOf,ROLE_TO_ARCHETYPE,type NpcRole} from '@atg/shared';
 import type pg from 'pg';
 /** All writes execute in the transaction of the successful command.
  * Do not broadcast proposed, unpaid, future or historical actions. */
+/** Call once the founding has written its residents: the world was empty, so
+ * it then holds exactly the settlers who landed. Their peoples are written with
+ * the report and never read from the world again. */
 export async function chronicleColony(c: pg.PoolClient, bodyId: string, founder: string, at: number) {
+  const {rows:[world]}=await c.query(
+    'SELECT population,pop_children,pop_seniors,peoples FROM bodies WHERE id=$1',[bodyId],
+  );
+  const children=Number(world.pop_children), seniors=Number(world.pop_seniors);
+  const settlers=peopleCounts(residentsOf(
+    {children,actives:Number(world.population)-children-seniors,seniors},world.peoples,
+  ));
   await c.query(
-    `INSERT INTO news_events(kind,occurred_at,actor_id,body_id)
-   VALUES ('settled',$1,$2,$3)`,
-    [new Date(at), founder, bodyId],
+    `INSERT INTO news_events(kind,occurred_at,actor_id,body_id,settlers)
+   VALUES ('settled',$1,$2,$3,$4)`,
+    [new Date(at), founder, bodyId, settlers],
   );
 }
 export async function chronicleGovernors(

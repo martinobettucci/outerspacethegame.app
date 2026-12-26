@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -462,7 +463,7 @@ export const codexEn = {
     relay:
       'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. The left and right arrows also change the channel. The three anchors cover the same known sector. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
     editions:
-      'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
+      'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A new colony is announced with the peoples of the settlers who landed, the largest group first. Later events on that world do not change the report. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
     field:
       'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
     score:

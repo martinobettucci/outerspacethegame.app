@@ -1,7 +1,8 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import type pg from 'pg';
-import { RELAY_CAPACITY, type Bulletin, type Broadcast } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/SCHEMA.md §128 | docs/DAT.md §14.109 */
+import { peoplesByNumber, RELAY_CAPACITY, type Bulletin, type Broadcast } from '@atg/shared';
 import { visibleBodies } from './world.js';
 import { currentBanner } from './diplomacyCore.js';
 
@@ -11,8 +12,11 @@ function toBulletin(r: pg.QueryResultRow): Bulletin {
   const head = { id: String(r.id), at: r.occurred_at.getTime() };
   const route = { origin: r.world, end: r.peer, controller: r.actor };
   switch (r.kind) {
-    case 'settled':
-      return { ...head, kind: 'settled', world: r.world, founder: r.actor };
+    case 'settled': {
+      // Names only: the recorded counts stay on the server.
+      const peoples = r.settlers ? peoplesByNumber(r.settlers) : [];
+      return { ...head, kind: 'settled', world: r.world, founder: r.actor, ...(peoples.length ? { peoples } : {}) };
+    }
     case 'governor':
       return {
         ...head,
@@ -69,7 +73,7 @@ export async function visibleNews(
     // The current chart is the entire spatial authority, including share expiry.
     const { rows } = await c.query(
       `
-     SELECT n.id,n.occurred_at,n.kind,w.name AS world,peer.name AS peer,
+     SELECT n.id,n.occurred_at,n.kind,n.settlers,w.name AS world,peer.name AS peer,
        p.display_name AS actor,n.official_people,n.official_role,
        officer.gender AS official_gender,officer.face AS official_face,f.name,f.tag,
        g.completes_at AS due,n.previous_amount,n.toll_amount,n.toll_resource,

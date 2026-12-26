@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @verifies docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/DESIGN_SYSTEM_APP.md §14.127 | docs/MANUAL_PLAN.md §10.109 */
 import { confirmUnlock } from '../proof/confirmUnlock';
 import { takeColonizer,transportCrew } from './lib.js'
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -17,7 +18,7 @@ import { takeColonizer,transportCrew } from './lib.js'
  * (instrumentation §15).
  */
 import { expect, test } from '@playwright/test';
-import { settlerLosses, settlerTripRisk } from '@atg/shared';
+import { peopleCounts, peoplesByNumber, settlerLosses, settlerTripRisk, type People, type Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
@@ -358,6 +359,31 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     .filter((b) => ['depot', 'spaceport'].includes(b.key))
     .map((b) => b.id)
     .sort();
+  // The news names the people who landed, the largest group first (O1.69).
+  const named = peoplesByNumber(peopleCounts(peoplesAfter as Residents));
+  expect(named.length).toBeGreaterThan(0);
+  const listed = (names: Record<People, string>, and: string) =>
+    named
+      .map((people) => names[people])
+      .join(', ')
+      .replace(/, ([^,]+)$/, ` ${and} $1`);
+  const bulletin = {
+    English: `Its settlers are ${listed({ human: 'Human', forged: 'Forged', vess: 'Vess' }, 'and')}.`,
+    Français: `Ses colons appartiennent ${named.length > 1 ? 'aux peuples' : 'au peuple'} ${listed({ human: 'Humain', forged: 'Forgé', vess: 'Vess' }, 'et')}.`,
+  };
+  for (const lang of ['Français', 'English'] as const) {
+    if (lang === 'Français') await speak(lang);
+    await page.keyboard.press('n');
+    const receiver = page.getByRole('region', {
+      name: lang === 'English' ? 'Relay news receiver' : 'Récepteur du journal télévisé',
+    });
+    await expect(receiver.locator('.relay-lines')).toContainText(bulletin[lang], { timeout: 15_000 });
+    await expect(receiver.locator('.relay-lines')).toContainText(wild!.name);
+    await shot(page, `col-05b-news-${lang === 'English' ? 'en' : 'fr'}`);
+    await receiver.getByRole('button', { name: lang === 'English' ? 'Close TV' : 'Fermer la télévision' }).click();
+    await expect(receiver).toHaveCount(0);
+    if (lang === 'Français') await speak('English');
+  }
   // « The ship is spent » : l'Arche n'existe plus.
   const fleetAfter = (await page.request.get('/api/fleet').then((r) => r.json())) as {
     ships: { name: string }[];

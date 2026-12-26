@@ -905,3 +905,7 @@ Buildings chapter, part Living in orbit, both languages. Say that distance is fr
 ## 10.104 — The price of a pod (O6.71)
 
 - Exchange chapter, recruitment passage, both languages: the price moves with the census and with every pod paid. The key shows the price read. If it has risen when the order arrives, nothing is paid and the key shows the new price; if it has fallen, the lower price is paid. No figure and no resource is named.
+
+## 10.109 — The peoples of a new colony on Relay (O1.69)
+
+Bridge chapter, the passage on the reports of Relay, both languages: a founding report names the peoples of the settlers who landed, the largest group first. What happens on the world later does not change that report. No figure and no people beyond those of the report is named.

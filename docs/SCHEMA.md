@@ -893,3 +893,9 @@ O5.24, OPTIONAL_SERVICES §7.7, DAT §14.103.
 Rows written by the migration: the ground units proved by their delivery report to a single account, the artificial worlds proved by their founding, and `none` on the existing receipts of characters and natural worlds. Other existing receipts stay `unrecorded` with no share.
 
 Rollback: stop the server, drop the index, the three columns and the table. Receipts and articles are untouched, only the makers are lost.
+
+### 128 — The peoples of a founding report
+
+O1.69, BROADCAST §7.1, DAT §14.109. `news_events` gains `settlers jsonb`, the headcount of the settlers who landed by people, for example `{"human": 210, "forged": 30, "vess": 60}`. `chronicleColony` writes it in the founding transaction. It is never updated. The check `news_settlers_subject` keeps it on `settled` rows only, as a JSON object. The column stays NULL on rows written before it: their peoples are not known and are not guessed. The counts stay in the base. `GET /news` sends only the names of the peoples, from the largest.
+
+Rollback, with the former server stopped: `ALTER TABLE news_events DROP CONSTRAINT news_settlers_subject, DROP COLUMN settlers`. The recorded mixes are lost and the reports keep their former text.

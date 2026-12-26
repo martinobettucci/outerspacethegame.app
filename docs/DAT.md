@@ -2251,3 +2251,11 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 - **Who runs it.** Main sessions, and Claude missions that name it in their order. OpenCode missions cannot: their sandbox does not hold the key.
 - **Not offered.** Sound effects and music. The voice model used, `gpt-4o-mini-tts`, closes on 6 January 2027; after that date voices wait for the plan of Codex.
 - **Tests.** `tests/media-gen/` uses a local stand-in. `ATG_MEDIA_HOME` moves the three files, `ATG_MEDIA_BASE` accepts only an address on 127.0.0.1, so the key cannot be sent elsewhere.
+
+## 14.109 — The peoples of a new colony in the news (O1.69)
+
+- **One writer.** `chronicleColony` (`server/src/services/chronicle.ts`) reads the world that the founding has just filled, inside the same transaction, and stores the headcount of each people in `news_events.settlers` (SCHEMA §128). The world was empty before, so it holds exactly the settlers who landed. The three founding paths call it after writing the residents: the colony ship (`sim/handlers.ts`), the chartered world (`services/firstResidents.ts`) and the artificial world (`services/orbitalWorlds.ts`). A fourth path must do the same.
+- **One order.** `peoplesByNumber` (`shared/src/broadcast.ts`) lists the peoples with at least one settler, largest first, equal groups in the order of `PEOPLES`.
+- **Contract.** A `settled` item of `GET /news` gains the optional `peoples: People[]`. It is absent when the row has no mix. No count, share or identifier is sent. The query filters are unchanged.
+- **Copy.** `client/src/broadcast/copy.ts` adds one sentence after the founding in both languages. Without `peoples` the text is the former one, byte for byte.
+- **Why stored.** Reading `bodies.peoples` at each reading would give today's residents, not those who landed. Storing the ordered names alone would lose the mix that was asked for.
