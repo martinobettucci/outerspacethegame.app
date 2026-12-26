@@ -855,9 +855,9 @@ instrument gives the share or the reserve. It names no particular star, no
 figure of a star and no coming event. The star panel reads « UNSTABLE — the star
 is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacuez. ».
 
-## 10.94 — Inside the spaceport and the warehouse (O1.58)
+## 10.94 — Inside the spaceport and the warehouse (O1.58, O1.76)
 
-The buildings chapter says, in both languages, how to go inside, what the room shows, what selecting each kind of object opens, how to come back, and that nobody else can go in. The number of tiers and the size of the crew are read live. The help mark beside « Go inside » opens this paragraph. Only the two buildings that have a room are named.
+The buildings chapter says, in both languages, how to go inside, that the building is seen from the side, what each room shows, how to go along it, what selecting each kind of object opens, how to come back, and that nobody else can go in. The largest crew is read live. The help mark beside « Go inside » opens this paragraph. Only the two buildings that have a room are named.
 
 ## 10.95 — Waits and failures (O1.66)
 

@@ -1645,7 +1645,7 @@ O1.57. Client only: no route, table or field is added. `scenes/whereabouts.ts` m
 
 `scenes/berthPlan.ts` assigns hulls to berths from `spaceportDocks` in `@atg/shared`. The plan is deterministic and stable between readings. It only shows the state: the server alone accepts or refuses a landing. Visitors come from the counts in `docks`, without identity. `scenes/colonyCraft.ts` joins the planet and fleet readings. The colony reads the fleet every 5 seconds, drops late answers and keeps the last known craft when a reading fails.
 
-`three/berths.ts` holds the position of each berth. The spaceport model and the docked hulls read the same table, and so can the interior of O1.58. `three/groundCraft.ts` places craft at the edge of the parcels, away from guards and piers, and rebuilds its models only when the plan or a hull changes. Tracking reads the whole fleet, so a landed craft can still be centred. `showSite` and `leaveSite` of the surface move the view to a building and back. The WebGL chart, the backup radar and the offline colony view use the same functions.
+`three/berths.ts` holds the position of each berth. The spaceport model and the docked hulls read the same table. The interior keeps the same order of berths, from `portBerths`. `three/groundCraft.ts` places craft at the edge of the parcels, away from guards and piers, and rebuilds its models only when the plan or a hull changes. Tracking reads the whole fleet, so a landed craft can still be centred. `showSite` and `leaveSite` of the surface move the view to a building and back. The WebGL chart, the backup radar and the offline colony view use the same functions.
 
 ## 14.78 — Help topics
 
@@ -2067,27 +2067,45 @@ handler for `star_threshold` and leaves these events pending.
 
 ## 14.96 — Inside a building
 
-O1.58. Client only: no route, table or field is added.
+O1.58 and O1.76. Client only: no route, table or field is added.
 
-- `client/src/interior/roomPlan.ts` turns the readings already on screen into a list of objects: id, kind, place, and the action that selecting it runs. It draws nothing. Berths come from `berthSpots` and `colonyCraft` (§14.77), so the surface and the room cannot disagree. Bays and their capacity come from `WAREHOUSE_L1_CAPACITY` and `roomCapacity` in `@atg/shared`. Hulls and counts come from the planet and fleet readings, articles from `/planets/:id/items`, ground vehicles from `/planets/:id/vehicles`.
-- `client/src/interior/InteriorView.tsx` is the frame of every room: name plate, signs, notes, camera keys, and the list of objects when WebGL fails. `useInterior.ts` keeps which building is open, whether the panel is folded, and the last order sent to the panel. The panel answers the order: it opens the section that already holds the control, or the reserve window on the chosen object.
-- `scenes/three/interiors/runtime.ts` owns one renderer. It rebuilds the shell when the level or the service changes, the contents when `contentSignature` changes, and the crew when its number changes. A box around each object serves the pointer. `bake.ts` joins all parts that share a finish, once the boxes are known. A stored vehicle casts the shadow of a plain block.
-- One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving the room disposes geometry, materials, textures, observers and the WebGL context.
-- To add a building (O1.59): one key in `RoomKey`, one reading in `readings` of `roomPlan.ts`, one `RoomStyle` file in `scenes/three/interiors/` registered in `styles` of `runtime.ts`, and its names in `i18n/interiorLabels.ts`. The frame does not change.
+- `client/src/interior/roomPlan.ts` turns the readings already on screen into facts: the objects with their id and kind, the action that selecting one runs, the notes, the crew, the peoples of the crew by eighths and the climate. It gives no place and draws nothing. The order of the berths comes from `portBerths` and the hulls from `colonyCraft` (§14.77), so the surface and the room cannot disagree. Capacities come from `WAREHOUSE_L1_CAPACITY` and `roomCapacity` in `@atg/shared`. Hulls and counts come from the planet and fleet readings, articles from `/planets/:id/items`, ground vehicles from `/planets/:id/vehicles`. What has no place in the picture is told in a note.
+- `client/src/interior/InteriorView.tsx` is the frame of every room: name plate, signs, notes, camera keys, and the list of objects when the picture fails. `useInterior.ts` keeps which building is open, whether the panel is folded, and the last order sent to the panel. The panel answers the order: it opens the section that already holds the control, or the reserve window on the chosen object.
+- `scenes/three/sideview/` is the scene kit, loaded by a dynamic import on entry. `rooms.ts` lists the rooms.
+
+| File | Part |
+|---|---|
+| `stage.ts` | One renderer and one canvas: lights, picking, signs, quality, loop, end of life |
+| `view.ts` | Pure camera: slide, zoom, rise, first view set on the height of a person |
+| `sidePlan.ts` | Pure places in metres: bays, shelves, berths, rooms |
+| `rounds.ts`, `traffic.ts` | Pure rounds and right of way, stepped fifteen times a second |
+| `storeCrew.ts`, `portCrew.ts` | Pure work of each room: who does what, which machines, which loads |
+| `store.ts`, `port.ts` | Models of each room and the marks of its objects |
+| `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
+| `frame.ts`, `kit.ts`, `matter.ts`, `bake.ts` | Shell, bevelled parts, surfaces, joined models |
+| `lens.ts`, `quality.ts` | Contact shade, dust in the light, reflections, tone; the three grades |
+
+- The stage opens again when the level or the service changes. When `contentSignature` changes, the room is built again in the same renderer and the camera stays where it is. Fuel, damage or a changed action rebuild nothing.
+- One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving disposes geometry, materials, textures, observers and the WebGL context. A lost context or a failed load gives the list and a key to retry. The browser remembers a module that did not arrive, so `interior/scene.ts` asks for it again at a new address.
+- Pictures: 3.9 MB in `public/generated/interiors/`, of which a room asks only for its own matters, its sky and its peoples. The loader shares each picture and frees it with the room. A picture that does not arrive leaves the plain colour of the part, and never holds the room back more than eight seconds.
+- A page in the background draws nothing. Under reduced motion the loop draws only after a change.
+- To add a building (O1.59): DESIGN_SYSTEM_APP §14.115, « To add a room ».
 - Privacy: `/planets/:id`, `/items` and `/vehicles` answer their owner only. `interiorPrivacy.test.ts` asks them as a docked guest, a stranger and without a session, and searches the answers for the content. The browser spec does it again with a second account.
 
-Cost per picture, 1440×900, measured on the draw calls of the browser. « Colony » is the test colony with three buildings.
+**Measures.** The study and the wired rooms, drawn in turn on the same machine (integrated Radeon 680M, other work running), at the same places and with the same full content. Draw calls and triangles are the worst of seventeen places along the room, shadows and picture passes included. A person is measured at the front and at the back of the lane, in the first view. The free height goes from a head to the roof or to the top of the picture, in heights of a person. Times are medians of eighty pictures.
 
-| View | Draw calls | Triangles |
-|---|---|---|
-| Colony, three buildings | 172 | 527,000 |
-| Warehouse, level 1, empty | 32 | 74,000 |
-| Warehouse, level 1, 32 articles | 48 | 394,000 |
-| Spaceport, level 1, one hull | 49 | 93,000 |
-| Study page: spaceport, level 3, six berths taken | 73 | 683,000 |
-| Study page: warehouse, level 3, full | 147 | 1,395,000 |
+| Room, screen | Draw calls | Triangles | Person, px | Free height | Picture, ms |
+|---|---|---|---|---|---|
+| Warehouse 1, 1440×900 | 213 → 207 | 817,549 → 834,729 | 95–84 → 116–100 | 5.6 → 5.2 | 29.8 → 25.7 |
+| Warehouse 3, 1440×900 | 253 → 200 | 1,377,451 → 1,094,671 | 91–81 → 116–100 | 5.9 → 5.2 | 38.0 → 35.1 |
+| Spaceport 1, 1440×900 | 174 → 126 | 346,433 → 362,557 | 95–84 → 119–102 | 5.6 → 4.3 | 23.0 → 21.7 |
+| Spaceport 3, 1440×900 | 172 → 130 | 996,051 → 912,527 | 71–65 → 116–100 | 8.7 → 5.8 | 22.8 → 20.3 |
+| Spaceport 3, 1152×720 | 172 → 130 | 996,051 → 912,527 | 57–52 → 93–80 | 8.7 → 5.8 | 18.4 → 17.2 |
 
-The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.
+At 1440×900, level 3, the lighter grades take 22.4 ms (`light`) and 13.1 ms (`spare`) in the warehouse, 16.4 ms and 11.4 ms in the spaceport. No real phone and no weak card was measured.
+
+- Any change of size or grade empties the canvas, so `resize` draws the room again before the page can show it. The browser spec counts the empty pictures while the panel folds: none.
+- Under reduced motion the clock of the dust and of the film grain stands still: two pictures of the same view are identical.
 
 ## 14.98 — Mixed populations (O2.39)
 

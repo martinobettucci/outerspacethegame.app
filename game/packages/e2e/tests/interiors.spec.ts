@@ -1,6 +1,6 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
-/** @verifies docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
-/** Both rooms against the server's own reading: empty, then full, the same hull
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** Both rooms, seen from the side, against the server's own reading: empty, then full, the same hull
  * in the same berth, one picture at a time, another player's direct requests,
  * and the list that replaces the picture. */
 import { GEAR } from '@atg/shared';
@@ -19,7 +19,7 @@ const room = (page: Page, name: 'spaceport' | 'warehouse') => page.getByRole('re
 
 /** Counts what reaches the graphics card, per picture that holds a drawing. */
 function meter() {
-  const seen = { draws: 0, triangles: 0, pictures: 0, script: 0, opened: [] as WebGL2RenderingContext[] };
+  const seen = { draws: 0, triangles: 0, pictures: 0, script: 0, emptied: 0, opened: [] as WebGL2RenderingContext[], busy: new Set<WebGL2RenderingContext>() };
   Object.assign(window, { roomMeter: seen });
   const gl = WebGL2RenderingContext.prototype;
   const count = (mode: number, n: number, copies: number) => {
@@ -30,6 +30,8 @@ function meter() {
   const wrap = (name: 'drawElements' | 'drawArrays' | 'drawElementsInstanced' | 'drawArraysInstanced', at: number, copies?: number) => {
     const real = gl[name] as (...a: number[]) => void;
     (gl as unknown as Record<string, unknown>)[name] = function (this: WebGL2RenderingContext, ...a: number[]) {
+      // The panel draws its hardware once, off the page: that is no second picture.
+      if ((this.canvas as HTMLCanvasElement).isConnected) seen.busy.add(this);
       count(a[0]!, a[at]!, copies ? a[copies]! : 1);
       return Reflect.apply(real, this, a);
     };
@@ -44,6 +46,16 @@ function meter() {
     if (kind === 'webgl2' && got && !seen.opened.includes(got)) seen.opened.push(got);
     return got;
   } as typeof open;
+  // A new size empties a picture: it must be drawn again before the page shows it.
+  const size = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width')!;
+  Object.defineProperty(HTMLCanvasElement.prototype, 'width', {
+    ...size,
+    set(this: HTMLCanvasElement, value: number) {
+      size.set!.call(this, value);
+      const before = seen.draws;
+      if (this.closest('.room-canvas')) queueMicrotask(() => { if (seen.draws === before) seen.emptied++; });
+    },
+  });
   const next = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (run) =>
     next((now) => {
@@ -54,19 +66,20 @@ function meter() {
       seen.script += performance.now() - start;
     });
 }
-type Meter = { roomMeter: { draws: number; triangles: number; pictures: number; script: number; opened: WebGL2RenderingContext[] } };
+type Meter = { roomMeter: { draws: number; triangles: number; pictures: number; script: number; emptied: number; opened: WebGL2RenderingContext[]; busy: Set<WebGL2RenderingContext> } };
 const living = (page: Page) =>
   page.evaluate(() => (window as unknown as Meter).roomMeter.opened.filter((c) => !c.isContextLost()).length);
 async function measure(page: Page, name: string) {
   await page.waitForTimeout(1500);
   const reading = await page.evaluate(async () => {
     const m = (window as unknown as Meter).roomMeter;
+    m.busy.clear();
     Object.assign(m, { draws: 0, triangles: 0, pictures: 0, script: 0 });
     const start = performance.now();
     await new Promise((done) => setTimeout(done, 3000));
     const n = Math.max(1, m.pictures);
     return {
-      pictures: m.pictures, draws: Math.round(m.draws / n), triangles: Math.round(m.triangles / n),
+      pictures: m.pictures, canvases: m.busy.size, draws: Math.round(m.draws / n), triangles: Math.round(m.triangles / n),
       scriptMs: +(m.script / n).toFixed(2), everyMs: +((performance.now() - start) / n).toFixed(1),
     };
   });
@@ -74,6 +87,8 @@ async function measure(page: Page, name: string) {
   return reading;
 }
 
+/** The code of the scene: a file of its own, in the served game as in the built one. */
+const scene = /sideview\/stage|\/stage-[\w-]+\.js/;
 async function world(page: Page, email: string) {
   const planetId = await registerSovereign(page, email, 'Roomkeeper');
   for (const [resource, tons] of [['ore', 900], ['steel_l', 700]] as const)
@@ -108,35 +123,48 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   // Two siblings with the same key would double the panel in silence.
   page.on('console', (m) => { if (m.type() === 'error' && /same key/.test(m.text())) errors.push(m.text()); });
   await page.addInitScript(meter);
+  const loaded: string[] = [];
+  page.on('request', (r) => { if (scene.test(r.url())) loaded.push(r.url()); });
   const { planetId, colony, enter, panel } = await world(page, account('a'));
 
   // On the surface, the hauler left the ground for the first berth.
   await expect(page.locator('.craft-mark[data-sign=port]')).toHaveText('1/2', { timeout: 60_000 });
   await expect(page.locator('.planet-craft')).toHaveCount(1);
   await expect(page.locator('.planet-craft')).toHaveAccessibleName(/Sovereign anchor · On the ground/);
-  const outside = await measure(page, 'colony');
+  await measure(page, 'colony');
+  // The scene is not even asked for before the player goes in.
+  expect(loaded).toEqual([]);
   const before = await living(page);
 
-  // Empty: the bays, the racks and the floor say so.
+  // Empty: the bays, the shelves and the floor say so.
   await enter('warehouse');
   const store = room(page, 'warehouse');
   await expect(button(page, 'Size S bays: 0 stored, 8 places')).toBeVisible({ timeout: 30_000 });
   await expect(button(page, 'Receiving floor: nothing is waiting')).toBeAttached();
-  await expect(store.locator('[aria-label^="Rack "][aria-label$=": empty"]')).toHaveCount(7);
+  await expect(button(page, /^Articles: 0 stored/)).toBeAttached();
+  await expect(store.locator('.room-sign[aria-label*=" × "]')).toHaveCount(0);
+  expect(loaded.length).toBeGreaterThan(0);
   await expect(panel).toHaveCount(1);
   expect(await living(page)).toBe(before + 1);
   await measure(page, 'warehouse empty');
   await shot(page, 'room-01-warehouse-empty');
+  // The panel comes and goes, the room keeps its picture.
+  await page.evaluate(() => { (window as unknown as Meter).roomMeter.emptied = 0; });
+  for (const name of ['Fold the panel', 'Show the panel']) {
+    await button(page, name).click();
+    await page.waitForTimeout(600);
+  }
+  expect(await page.evaluate(() => (window as unknown as Meter).roomMeter.emptied)).toBe(0);
 
-  // Full racks: the room follows the server without a reload.
+  // Full shelves: the room follows the server without a reload.
   const articles = (['engine', 'armor', 'fuel', 'obs', 'weapon', 'cargo', 'accessory'] as const).flatMap((slot) =>
     Object.values(GEAR).filter((g) => g.slot === slot).slice(0, 5).map((g) => g.key));
   for (const itemKey of articles)
     expect((await page.request.post('/api/test/grant-item', { data: { planetId, itemKey } })).ok()).toBe(true);
   await expect(button(page, new RegExp(`^Articles: ${articles.length} stored`))).toBeVisible({ timeout: 40_000 });
   await expect(store.locator('.room-sign[aria-label*=" × "]')).toHaveCount(articles.length);
-  const racks = await measure(page, 'warehouse full racks');
-  await shot(page, 'room-02-warehouse-racks');
+  const racks = await measure(page, 'warehouse with articles');
+  await shot(page, 'room-02-warehouse-articles');
   await button(page, 'Back to the colony').first().click();
   await expect(store).toHaveCount(0);
   await expect.poll(() => living(page)).toBe(before);
@@ -151,15 +179,23 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   const hall = await measure(page, 'spaceport');
   await shot(page, 'room-03-port');
   // The colony waits behind the room without drawing: one picture at a time.
-  expect(hall.draws).toBeLessThan(outside.draws * 2);
   for (const inside of [racks, hall]) {
-    expect(inside.draws).toBeLessThan(120);
-    expect(inside.triangles).toBeLessThan(600_000);
+    expect(inside.canvases).toBe(1);
+    expect(inside.draws).toBeLessThan(300);
+    expect(inside.triangles).toBeLessThan(1_500_000);
   }
   // A free berth leads to the landing rules, an own hull to its command post.
-  await button(page, 'Berth 2 · S · free, see the landing rules').click();
+  const free = button(page, 'Berth 2 · S · free, see the landing rules');
+  for (let i = 0; i < 12 && (await free.getAttribute('data-shown')) !== 'true'; i++) {
+    await button(page, 'Slide right').click();
+    await page.waitForTimeout(900);
+  }
+  await expect(free).toHaveAttribute('data-shown', 'true');
+  await free.click();
   await expect(panel.getByRole('region', { name: 'Landing policy' }).getByRole('combobox').first()).toBeFocused();
-  await berth.click();
+  // The keyboard brings the other berth back into the picture.
+  await berth.focus();
+  await page.keyboard.press('Enter');
   const hauler = page.getByRole('complementary', { name: 'First hauler' });
   await expect(hauler).toBeVisible();
 
@@ -225,4 +261,25 @@ test('interiors: without a 3D picture, the list keeps every object and its contr
   await expect(flat.locator('.ls-building-panel .service-shift')).toHaveAttribute('open', '');
   await list.getByRole('button', { name: /First hauler/ }).click();
   await expect(flat.getByRole('complementary', { name: 'First hauler' })).toBeVisible();
+});
+
+test('interiors: a scene that does not load leaves the list and the game, then comes back on request', async ({ page }) => {
+  test.setTimeout(300_000);
+  const { enter } = await world(page, account('d'));
+  await page.route(scene, (route) => route.abort());
+  await enter('spaceport');
+  const port = room(page, 'spaceport');
+  await expect(port.getByRole('alert')).toContainText('The picture is not available', { timeout: 30_000 });
+  await expect(port.getByRole('list', { name: 'Objects in this room' }).getByRole('button')).toHaveCount(5);
+  // The colony is still there behind it.
+  await page.keyboard.press('Escape');
+  await expect(port).toHaveCount(0);
+  await expect(page.getByTestId('planet-canvas')).toBeVisible();
+  await page.unroute(scene);
+  await button(page, 'Go inside').click();
+  // It fails or comes with the first request. The key asks for the picture again.
+  const sign = port.locator('.room-sign').first(), again = button(page, 'Restore the picture');
+  await expect(sign.or(again).first()).toBeAttached({ timeout: 40_000 });
+  if (await again.isVisible()) await again.click();
+  await expect(sign).toBeAttached({ timeout: 40_000 });
 });

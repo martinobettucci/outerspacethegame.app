@@ -6,7 +6,7 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md */
-/** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
@@ -45,7 +45,7 @@ import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { durationPair, useTimeBasis } from '../hooks/durations';
-import { PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT } from '@atg/shared';
+import { PLAN_PRINT_HOURS } from '@atg/shared';
 import { MAX_CREW } from '../interior/roomPlan';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -380,7 +380,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       )}
       <p>{c.buildings.berths}</p>
       <Passage topic="interior" />
-      <p>{c.buildings.interior(WAREHOUSE_LEVEL_MULT.length, MAX_CREW)}</p>
+      <p>{c.buildings.interior(MAX_CREW)}</p>
       <p>{c.buildings.traffic}</p>
       <p>{c.buildings.lead}</p>
       <p>{c.buildings.partial}</p>

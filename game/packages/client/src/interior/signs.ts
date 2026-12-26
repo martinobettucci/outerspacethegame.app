@@ -1,7 +1,7 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import type { Language } from '../i18n/terms';
 import { combatText } from '../combat/copy';
-import { slotName, titleTerm } from '../i18n/catalogue';
+import { titleTerm } from '../i18n/catalogue';
 import { interiorLabels } from '../i18n/interiorLabels';
 import type { RoomObject, RoomPlan } from './roomPlan';
 
@@ -21,8 +21,6 @@ export function objectName(o: RoomObject, lang: Language): string {
       if (o.ship) return `${o.ship.name} · ${o.size.toUpperCase()} · ${t.stored}`;
       if (o.unit) return `${combatText(lang).format.variant(o.unit.key, o.unit.level)} · #${o.unit.id.slice(0, 6)} · ${t.stored}`;
       return t.covered(o.size.toUpperCase());
-    case 'rack':
-      return t.rack(slotName(lang, o.family), o.total, o.items.length);
     case 'item':
       return `${titleTerm(lang, o.itemKey)} × ${o.count}`;
     case 'arrivals':

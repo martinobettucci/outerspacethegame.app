@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import type { Desk, RoomKey } from '../interior/roomPlan';
 
 const en = {
@@ -13,9 +13,11 @@ const en = {
   zoom: 'Interior zoom',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
-  drag: 'Drag to pan. Right drag to rotate.',
+  move: { name: 'Place of the camera', left: 'Slide left', right: 'Slide right', up: 'Look higher', down: 'Look lower', home: 'First view' },
+  place: (share: number) => `${share}% along`,
+  drag: 'Drag to slide along the room.',
   canvas: (room: string) =>
-    `${room}. Arrows pan. Shift and arrows rotate or tilt. Plus and minus zoom. Home resets the view. Tab goes through the objects.`,
+    `${room}. Left and right arrows slide along the room. Up and down arrows raise and lower a closer view. Plus and minus zoom. Home returns to the first view. Tab goes through the objects.`,
   loading: 'Opening the room…',
   offline: 'The picture is not available. Every object of the room stays in this list.',
   retry: 'Restore the picture',
@@ -34,8 +36,6 @@ const en = {
   itemsShort: 'Items',
   stored: 'in storage',
   covered: (size: string) => `Reserved place ${size}: its vehicle is not listed`,
-  rack: (family: string, total: number, distinct: number) =>
-    total ? `Rack ${family}: ${total} in stock, ${distinct} ${distinct === 1 ? 'model' : 'models'}` : `Rack ${family}: empty`,
   arrivals: (n: number) => (n ? `Receiving floor: ${n} waiting for a place` : 'Receiving floor: nothing is waiting'),
   storeLine: (vehicles: number, items: number) =>
     `${vehicles} ${vehicles === 1 ? 'vehicle' : 'vehicles'} · ${items} ${items === 1 ? 'article' : 'articles'}`,
@@ -43,6 +43,8 @@ const en = {
   visitors: (n: number) => (n === 1 ? '1 visiting hull' : `${n} visiting hulls`),
   closed: 'This building is not in service. What is inside stays in place.',
   shared: 'The reserve belongs to the world. Every warehouse here shows the same one.',
+  beyond: (vehicles: number, articles: number) =>
+    `More is stored than this picture can hold: ${[vehicles && `${vehicles} ${vehicles === 1 ? 'vehicle' : 'vehicles'}`, articles && `${articles} ${articles === 1 ? 'article' : 'articles'}`].filter(Boolean).join(', ')}. The reserve desk lists everything.`,
   sale: (n: number) => (n === 1 ? '1 vehicle is held for a sale. The reserve desk lists it.' : `${n} vehicles are held for a sale. The reserve desk lists them.`),
   unread: 'The list of ground vehicles did not arrive. The counts are correct.',
 };
@@ -58,9 +60,11 @@ const fr: typeof en = {
   zoom: 'Zoom intérieur',
   zoomIn: 'Agrandir',
   zoomOut: 'Réduire',
-  drag: 'Glisser pour déplacer. Glisser avec le bouton droit pour tourner.',
+  move: { name: 'Place de la caméra', left: 'Aller à gauche', right: 'Aller à droite', up: 'Regarder plus haut', down: 'Regarder plus bas', home: 'Première vue' },
+  place: (share) => `à ${share} %`,
+  drag: 'Glisser pour longer la pièce.',
   canvas: (room) =>
-    `${room}. Les flèches déplacent la vue. Maj et les flèches la tournent ou l’inclinent. Plus et moins règlent le zoom. Début rétablit la vue. Tab parcourt les objets.`,
+    `${room}. Les flèches gauche et droite longent la pièce. Les flèches haut et bas montent et descendent une vue rapprochée. Plus et moins règlent le zoom. Début rétablit la première vue. Tab parcourt les objets.`,
   loading: 'Ouverture de la pièce…',
   offline: 'L’image n’est pas disponible. Tous les objets de la pièce restent dans cette liste.',
   retry: 'Rétablir l’image',
@@ -79,8 +83,6 @@ const fr: typeof en = {
   itemsShort: 'Articles',
   stored: 'en réserve',
   covered: (size) => `Place ${size} réservée : son véhicule n’est pas listé`,
-  rack: (family, total, distinct) =>
-    total ? `Rayon ${family} : ${total} en stock, ${distinct} ${distinct > 1 ? 'modèles' : 'modèle'}` : `Rayon ${family} : vide`,
   arrivals: (n) => (n ? `Aire de réception : ${n} en attente d’une place` : 'Aire de réception : rien n’attend'),
   storeLine: (vehicles, items) =>
     `${vehicles} ${vehicles > 1 ? 'véhicules' : 'véhicule'} · ${items} ${items > 1 ? 'articles' : 'article'}`,
@@ -88,6 +90,8 @@ const fr: typeof en = {
   visitors: (n) => (n === 1 ? '1 coque en visite' : `${n} coques en visite`),
   closed: 'Ce bâtiment n’est pas en service. Ce qu’il contient reste en place.',
   shared: 'La réserve appartient au monde. Chaque entrepôt d’ici montre la même.',
+  beyond: (vehicles, articles) =>
+    `La réserve dépasse ce que l’image peut montrer : ${[vehicles && `${vehicles} ${vehicles > 1 ? 'véhicules' : 'véhicule'}`, articles && `${articles} ${articles > 1 ? 'articles' : 'article'}`].filter(Boolean).join(', ')}. Le comptoir liste tout.`,
   sale: (n) => (n === 1 ? '1 véhicule est retenu pour une vente. Le comptoir le liste.' : `${n} véhicules sont retenus pour une vente. Le comptoir les liste.`),
   unread: 'La liste des véhicules au sol n’est pas arrivée. Les nombres sont justes.',
 };

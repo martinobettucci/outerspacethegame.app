@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
-/** @verifies docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
 /** Prepared `commerce` career, from the home page: a port with a visiting hull
  * and a warehouse with five articles. A wide desk with the mouse, a small desk
  * with the keyboard alone, and a phone held sideways, in both languages.
@@ -13,13 +13,13 @@ const words = {
   en: {
     port: /^Tile \d+ — spaceport/i, store: /^Tile \d+ — warehouse/i, enter: 'Go inside', leave: 'Back to the colony',
     inPort: 'Inside the spaceport', inStore: 'Inside the warehouse', berth: /^Berth \d · S · visiting hull S/, landing: 'Landing policy',
-    article: /^Rack .+: [1-9]\d* in stock/, item: /^Hull patch kit × 1$/i, reserve: 'Warehouse command deck', close: 'Close warehouse',
+    articles: /^Articles: [1-9]\d* stored/, right: 'Slide right', left: 'Slide left', closer: 'Zoom in', first: 'First view', item: /^Hull patch kit × 1$/i, reserve: 'Warehouse command deck', close: 'Close warehouse',
     fold: 'Fold the panel', unfold: 'Show the panel', desk: /^Duty board/, bays: /^Size S bays: 0 stored/,
   },
   fr: {
     port: /^Case \d+ — spatioport/i, store: /^Case \d+ — entrepôt/i, enter: 'Entrer', leave: 'Retour à la colonie',
     inPort: 'Dans le spatioport', inStore: 'Dans l’entrepôt', berth: /^Quai \d · S · coque S en visite/, landing: 'Autorisations d’atterrissage',
-    article: /^Rayon .+ : [1-9]\d* en stock/, item: /× 1$/, reserve: /entrepôt/i, close: /Fermer l’entrepôt/,
+    articles: /^Articles : [1-9]\d* en réserve/, right: 'Aller à droite', left: 'Aller à gauche', closer: 'Agrandir', first: 'Première vue', item: /× 1$/, reserve: /entrepôt/i, close: /Fermer l’entrepôt/,
     fold: 'Replier le panneau', unfold: 'Afficher le panneau', desk: /^Tableau de service/, bays: /^Baies de taille S : 0 en réserve/,
   },
 };
@@ -57,6 +57,8 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   };
   const press = async (control: Locator) => {
     if (!keyboard) {
+      // A sign out of the picture: the room slides under the camera keys, as a player does.
+      if (await control.evaluate((n) => n.matches('.room-sign[data-shown=false]'))) await slideTo(control);
       if (!(await reachable(control))) await wheelTo(control);
       return control.click();
     }
@@ -65,6 +67,14 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     for (let i = 0; i < 200 && !(await here.count()); i++) await page.keyboard.press('Tab');
     await expect(control).toBeFocused();
     await page.keyboard.press('Enter');
+  };
+  const slideTo = async (sign: Locator) => {
+    for (let i = 0; i < 12 && (await sign.getAttribute('data-shown')) !== 'true'; i++) {
+      const right = await sign.evaluate((n) => parseFloat(n.style.left) > n.parentElement!.clientWidth / 2);
+      await page.locator('.room-console').getByRole('button', { name: right ? w.right : w.left, exact: true }).click();
+      await page.waitForTimeout(900);
+    }
+    await expect(sign).toHaveAttribute('data-shown', 'true');
   };
   const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true });
   const room = (name: string) => page.getByRole('region', { name, exact: true });
@@ -106,6 +116,29 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   const panel = page.locator('.ls-building-panel');
   expect(await panel.isVisible()).toBe(!folded);
   await shot('2-port');
+  // Along the room and closer, then back to the first view.
+  const camera = page.locator('.room-console'), place = camera.locator('.surface-bearing');
+  const start = await place.textContent();
+  if (keyboard) {
+    // Reduced motion: two pictures of the same view are the same picture, under the plate and its focused key.
+    const canvas = page.getByTestId('interior-canvas').locator('canvas'), box = (await canvas.boundingBox())!;
+    const still = () => page.screenshot({ clip: { x: box.x, y: box.y + 80, width: box.width, height: box.height - 80 } });
+    const one = await still();
+    await page.waitForTimeout(1500);
+    expect(one.equals(await still())).toBe(true);
+    for (let i = 0; i < 20 && !(await canvas.and(page.locator(':focus')).count()); i++) await page.keyboard.press('Shift+Tab');
+    await expect(canvas).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('+');
+  } else {
+    for (const name of [w.right, w.right, w.closer]) await press(camera.getByRole('button', { name, exact: true }));
+  }
+  await expect(place).not.toHaveText(start!);
+  await shot('2b-port-further');
+  if (keyboard) await page.keyboard.press('Home');
+  else await press(camera.getByRole('button', { name: w.first, exact: true }));
+  await expect(place).toHaveText(start!);
   // The visiting hull leads to the landing rules, in the panel beside it.
   await press(room(w.inPort).getByRole('button', { name: w.berth }));
   const rules = panel.getByRole('region', { name: w.landing });
@@ -126,8 +159,9 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
 
   await enter(w.store, w.inStore);
   await expect(room(w.inStore).getByRole('button', { name: w.bays })).toBeVisible();
+  await expect(room(w.inStore).getByRole('button', { name: w.articles })).toBeAttached();
   await shot('6-warehouse');
-  // An article on its rack opens the reserve on itself.
+  // An article on its shelf opens the reserve on itself.
   const article = room(w.inStore).getByRole('button', { name: w.item }).first();
   const name = (await article.getAttribute('aria-label'))!;
   if (keyboard) await press(article);

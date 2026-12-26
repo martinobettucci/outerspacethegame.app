@@ -1,22 +1,22 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Anchor, ArrowLeft, Boxes, FileText, Minus, PackageOpen, PanelRightClose, PanelRightOpen, Plus, Rocket, Tractor,
+  Anchor, ArrowLeft, Boxes, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileText, Focus, Minus, PackageOpen, PanelRightClose, PanelRightOpen, Plus, Rocket, Tractor,
   UsersRound, Warehouse, type LucideIcon,
 } from 'lucide-react';
 import type { FreightDeck } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail, ShipView } from '../api';
 import { useDefenseFeed } from '../combat/useDefense';
-import { BearingControls } from '../components/BearingControls';
 import { Analog } from '../components/Hardware';
 import { levelMark } from '../i18n/catalogue';
 import { interiorLabels } from '../i18n/interiorLabels';
 import { useLanguage } from '../i18n/session';
 import type { ColonyCraft } from '../scenes/colonyCraft';
-import type { PlanView } from '../scenes/three/orbit';
-import { createInterior, roomLimits, type Pin } from '../scenes/three/interiors/runtime';
+import type { Pin, RoomStage, StagePose } from '../scenes/three/sideview/stage';
 import { roomPlan, type Desk, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
+import { loadScene } from './scene';
 import { objectName, roomLine, settleSigns, signText } from './signs';
 import type { useInterior } from './useInterior';
 import '../styles/interior.css';
@@ -30,12 +30,14 @@ function SignIcon({ o }: { o: RoomObject }) {
     : o.kind === 'bank' && o.size !== 'items' ? Tractor : Boxes;
   return <Icon size={13} aria-hidden />;
 }
+/** Camera keys of the room. The same commands as on its canvas. */
+const moves = [['left', 'ArrowLeft', ChevronLeft], ['up', 'ArrowUp', ChevronUp], ['home', 'Home', Focus], ['down', 'ArrowDown', ChevronDown], ['right', 'ArrowRight', ChevronRight]] as const;
 const SIGN = { height: 24, top: 74 };
 const signWidth = (text: string) => (text ? 32 + text.length * 7.4 : 30);
 
 export function InteriorView({ building, planet, craft, gear, room, command }: {
   building: PlanetBuilding;
-  planet: Pick<PlanetDetail, 'id' | 'name' | 'buildings' | 'vehicles'>;
+  planet: Pick<PlanetDetail, 'id' | 'name' | 'buildings' | 'vehicles' | 'climate' | 'peoples'>;
   craft: ColonyCraft | null;
   gear: RoomState['gear'];
   room: ReturnType<typeof useInterior>;
@@ -53,8 +55,8 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
     [building, planet, craft, gear, vehicles, unread],
   );
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
-  const live = useRef<ReturnType<typeof createInterior> | null>(null);
-  const [view, setView] = useState<{ pins: Pin[]; pose: PlanView } | null>(null);
+  const live = useRef<RoomStage | null>(null);
+  const [view, setView] = useState<{ pins: Pin[]; pose: StagePose } | null>(null);
   const [aimed, aim] = useState<string | null>(null);
   const [error, setError] = useState(false), [cycle, restart] = useState(0);
   const act = (id: string) => {
@@ -66,36 +68,40 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
   const latest = useRef({ plan, act, leave: room.leave, folded: room.folded });
   latest.current = { plan, act, leave: room.leave, folded: room.folded };
 
+  // The scene and its models come with the first visit only, never with the
+  // colony. If they do not come, the list of the objects takes their place.
   useEffect(() => {
     const host = mount.current;
     if (!host) return;
-    const lost = (e: Event) => {
-      e.preventDefault();
+    let left = false;
+    const fail = (e: unknown) => {
+      if (left) return;
+      console.warn('Unable to open the interior scene', e);
+      live.current?.dispose();
+      live.current = null;
+      setView(null);
       setError(true);
     };
-    host.addEventListener('webglcontextlost', lost, true);
-    // The name plate paints first, then the room is built.
-    const next = requestAnimationFrame(() => {
-      try {
-        live.current = createInterior(host, latest.current.plan, {
-          select: (id) => latest.current.act(id),
-          hover: aim,
-          view: (pins, pose) => setView({ pins, pose }),
-          corner: () => (latest.current.folded ? keys.current?.offsetWidth ?? 0 : 0),
-        });
-        setError(false);
-      } catch (e) {
-        console.warn('Unable to initialise the interior renderer', e);
-        setError(true);
-      }
-    });
+    void (async () => {
+      const { openStage } = await loadScene(() => import('../scenes/three/sideview/stage'),
+        (address) => import(/* @vite-ignore */ address) as Promise<typeof import('../scenes/three/sideview/stage')>);
+      if (left) return;
+      const stage = openStage(host, latest.current.plan, {
+        select: (id) => latest.current.act(id),
+        hover: aim,
+        view: (pins, pose) => setView({ pins, pose }),
+        corner: () => (latest.current.folded ? keys.current?.offsetWidth ?? 0 : 0),
+        lost: () => fail(new Error('Graphics context lost')),
+      });
+      live.current = stage;
+      await stage.ready;
+    })().catch(fail);
     return () => {
-      host.removeEventListener('webglcontextlost', lost, true);
-      cancelAnimationFrame(next);
+      left = true;
       live.current?.dispose();
       live.current = null;
     };
-  }, [cycle, building.id]);
+  }, [cycle, building.id, plan.level, plan.active]);
   useEffect(() => live.current?.reconcile(plan), [plan]);
   // The camera keys appear with the first picture, and the panel comes and goes.
   useEffect(() => live.current?.fit(), [!!view, room.folded]);
@@ -153,7 +159,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
               {t.overflow(note.hulls.length + note.visitors)}{' '}
               {note.hulls.map((ship) => <button type="button" key={ship.id} onClick={() => command(ship)}>{ship.name}</button>)}
               {note.visitors > 0 && t.visitors(note.visitors)}
-            </> : note.say === 'sale' ? t.sale(note.count) : t[note.say]}
+            </> : note.say === 'sale' ? t.sale(note.count) : note.say === 'beyond' ? t.beyond(note.vehicles, note.articles) : t[note.say]}
           </p>)}
         </div>}
         {error ? <div className="room-list">
@@ -181,7 +187,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
             </button>;
           })}
           {target && spot && <span className="room-tag" aria-hidden
-            style={{ left: Math.min(width - 130, Math.max(130, spot.x)), top: Math.max(SIGN.top + 30, spot.y - 18) }}>
+            style={{ left: Math.min(width - 130, Math.max(130, spot.x)), /* Under its sign when the plate leaves no room above. */ top: spot.y - 18 < SIGN.top + 30 ? spot.y + 46 : spot.y - 18 }}>
             {objectName(target, lang)}
           </span>}
         </div>}
@@ -190,14 +196,18 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
         <span className="surface-code">{t.optics}</span>
         <div className="surface-zoom" role="group" aria-label={t.zoom}>
           <button type="button" aria-label={t.zoomOut} onClick={() => zoom(view.pose.zoom / 1.25)}><Minus size={16} aria-hidden /></button>
-          <Analog name={t.zoom} kind="rotary" min={roomLimits.minZoom} max={roomLimits.maxZoom} step={0.01}
+          <Analog name={t.zoom} kind="rotary" min={view.pose.min} max={view.pose.max} step={0.01}
             value={view.pose.zoom} onValue={zoom} formatted={routeValue(view.pose.zoom, lang, 2) + '×'} />
           <button type="button" aria-label={t.zoomIn} onClick={() => zoom(view.pose.zoom * 1.25)}><Plus size={16} aria-hidden /></button>
         </div>
-        <BearingControls name="Interior" turn={(key) => live.current?.key(key)} />
+        <div className="bearing-controls" role="group" aria-label={t.move.name}>
+          {moves.map(([move, key, Icon]) => <button key={key} type="button" aria-label={t.move[move]} title={t.move[move]}
+            disabled={(move === 'up' || move === 'down') && view.pose.zoom <= view.pose.min + 0.001}
+            onClick={() => live.current?.key(key)}><Icon size={18} aria-hidden /></button>)}
+        </div>
         <div className="surface-bearing" title={t.drag}>
           <span><strong>{routeValue(view.pose.zoom, lang, 2)}×</strong></span>
-          <span>AZ <b>{Math.round(view.pose.yaw) % 360}°</b></span>
+          <span>{t.place(Math.round(view.pose.share * 100))}</span>
         </div>
       </div>}
     </>

@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /* The colony keeps its place under the room, out of sight and of the Tab order.
    The construction cards belong to its ground: the room takes their rack. */
 .planet-stage[data-inside]~.ls-card-dock{visibility:hidden}
@@ -51,6 +51,7 @@
 .room-list{position:absolute;inset:74px 10px 10px;overflow:auto;padding:4px}
 .room-list ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px}
 .room-list .room-key{width:100%;justify-content:flex-start}
+.room-console .bearing-controls button:disabled{opacity:.42;cursor:default}
 @media (forced-colors:active){
   .room-sign,.room-tag,.room-key{border:1px solid ButtonText}
 }

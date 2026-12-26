@@ -10637,3 +10637,26 @@ format téléphone, au clavier seul à 1152.
 
 **Limites.** Le coût d’une étude reste [TUNE] : aucune partie longue ne l’a mis à
 l’épreuve. La campagne complète du navigateur reste à faire.
+
+## 2026-12-26 · O1.76, les deux intérieurs vus de côté entrent dans le jeu
+
+**Demande.** L’aspect de l’étude est accepté. Restent ses points faibles, le branchement derrière « Entrer » et le retrait des pièces isométriques. Le moteur de l’étude se rend à l’identique dans l’arbre : mêmes appels de dessin et mêmes triangles aux quatre mesures de contrôle.
+
+**Points tranchés avant le code.**
+
+1. **Plafond.** Le toit descend sur ce qu’il abrite : 11,6 m à l’entrepôt, dont les baies montent à 11 m ; 10, 12,2 et 14,6 m au port selon la plus grande coque du niveau. Descendre encore couperait une baie ou une coque.
+2. **Première vue.** Elle se règle sur une personne, pas sur la pièce : au fond de l’allée, une personne mesure au moins 62 px, et un neuvième de la hauteur tant que cela ne dépasse pas un cinquième de la largeur. La pièce entière reste au bout du zoom arrière. Écarté : une taille fixe en mètres, qui donnerait 30 px sur un téléphone.
+3. **Vue.** Glisser déplace le long de la pièce et de bas en haut quand la vue est rapprochée. Aucune rotation : la demande l’interdit. Les touches Q, E, Page précédente et Page suivante n’ont donc plus d’effet ici.
+4. **Circulation.** Une règle pure et essayée sans image : chacun tient sa droite, s’écarte d’une personne arrêtée, attend qu’une machine soit passée ; une machine s’arrête pour qui est déjà devant elle. Écarté : des trajets dessinés pour ne jamais se croiser, impossibles à garder quand une pièce s’ajoute.
+5. **Tournées.** Chaque personne a des tâches et les enchaîne dans un ordre tiré de l’identité du bâtiment. Deux pièces ne vivent pas la même minute, et la même pièce revue vit la même.
+6. **Qualité.** Trois paliers choisis par le programme : plein, léger, sobre. Le départ dépend du pointeur, de la carte et de la mémoire ; la durée mesurée des images fait descendre d’un palier, jamais remonter pendant la visite, pour ne pas osciller. Aucun réglage n’est montré.
+7. **Mouvement réduit.** Les gens et les machines sont là, immobiles à leur poste ; l’image n’est dessinée que lorsqu’elle change.
+8. **Rayons par famille.** Ils disparaissent : l’entrepôt vu de côté range les articles à la suite. Chaque article garde son enseigne au survol et son ouverture de la réserve ; l’enseigne « Articles » mène à l’ensemble.
+9. **Plus d’objets que de places.** Chaque modèle d’article obtient d’abord une place, puis ses copies. Une note dit combien d’articles et de véhicules ne tiennent pas dans l’image.
+10. **Équipe.** Le nombre du plan (0 à 6 selon l’effectif) est multiplié par le niveau plus un : l’image montre jusqu’à 24 personnes. Les peuples suivent ceux du monde, par huitièmes, pour qu’une naissance ne reconstruise pas la pièce. Le ciel suit le climat.
+11. **Échec.** La scène est chargée à l’entrée seulement. Si elle n’arrive pas, la liste des objets prend sa place avec une touche pour réessayer ; la partie continue.
+12. **Page d’étude.** Elle quitte le produit : les mesures se prennent dans le jeu.
+13. **Images peintes.** Les dix-sept images de la commande O6.75 remplacent les doublures. Le béton coulé prend le sol et les murs, avec un carreau de 6 m dont le joint peint devient celui des dalles ; le flanc de caisse, la bâche et les trois tissus restent gris clair, la teinte vient du code. Les quatre visages de chaque peuple se posent sur le relief du visage déjà modelé : l’image donne la peau et les détails, la forme garde la lumière.
+14. **Ciel.** Chaque climat a son jour et son soir. L’identité du bâtiment choisit l’un des deux, une fois pour toutes : le jeu ne sert aucune heure locale, et un ciel qui change à chaque visite mentirait. L’exposition du jour est baissée pour que les lampes gardent la lumière acceptée. Écarté : le soir partout, qui laisserait quatre images sans emploi et tous les ports pareils.
+15. **Toile vidée.** Une capture prise en jeu montrait la pièce noire. Tout changement de taille ou de palier vide la toile, et l’image suivante n’arrivait qu’au tour d’après. La pièce est redessinée dans le même tour. Écarté : garder l’ancienne image à l’écran, qui coûte de la mémoire à chaque image pour un cas rare.
+16. **Grain figé.** Sous mouvement réduit, l’horloge de la poussière et du grain s’arrête aussi : deux images de la même vue sont identiques.

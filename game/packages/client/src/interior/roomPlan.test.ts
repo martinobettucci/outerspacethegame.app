@@ -1,14 +1,13 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
-/** @verifies docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { roomCapacity, type FreightVehicle } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ShipView } from '../api';
 import { colonyCraft } from '../scenes/colonyCraft';
-import { berthSpots } from '../scenes/three/berths';
-import { contentSignature } from '../scenes/three/interiors/runtime';
-import { onRound } from '../scenes/three/interiors/crew';
+import { portBerths } from '../scenes/berthPlan';
+import { contentSignature } from '../scenes/three/sideview/stage';
 import {
-  HALF, MAX_CREW, PORT_SCALE, bayPlace, crewCount, hasInterior, roomPlan, shelfLoad, type RoomObject, type RoomState,
+  crewCount, crewShown, folkOf, hasInterior, MAX_CREW, roomPlan, type RoomObject, type RoomState,
 } from './roomPlan';
 import { objectName, roomLine, settleSigns, signText } from './signs';
 
@@ -46,15 +45,10 @@ describe('the way in', () => {
 describe('the port', () => {
   it('puts each hull on the berth that the surface shows', () => {
     const { craft, plan } = port([ship('a', 's'), ship('b', 'l'), ship('c', 'm')]);
-    const berths = only(plan.objects, 'berth'), spots = berthSpots(3);
-    expect(berths).toHaveLength(spots.length);
-    for (const [i, berth] of berths.entries()) {
-      expect(berth.hull?.ship?.id).toBe(craft.plan.berths[i]!.guest?.id);
-      expect(berth.at.x).toBeCloseTo(spots[i]!.x * PORT_SCALE);
-      expect(berth.at.z).toBeCloseTo(spots[i]!.z * PORT_SCALE);
-      expect(berth.yaw).toBe(spots[i]!.yaw);
-      expect(Math.max(Math.abs(berth.at.x), Math.abs(berth.at.z)) + berth.radius).toBeLessThan(HALF);
-    }
+    const berths = only(plan.objects, 'berth');
+    expect(berths.map((b) => b.size)).toEqual(portBerths(3));
+    for (const [i, berth] of berths.entries()) expect(berth.hull?.ship?.id).toBe(craft.plan.berths[i]!.guest?.id);
+    expect(berths.flatMap((b) => b.hull?.ship?.id ?? []).sort()).toEqual(['a', 'b', 'c']);
   });
   it('commands an own hull and leads every other berth to the landing rules', () => {
     const docks = { total: { s: 2, m: 2, l: 2 }, occupied: { s: 2, m: 0, l: 0 }, visitors: 1, reservedForSelf: 0, dwellHours: 1 };
@@ -82,11 +76,12 @@ describe('the port', () => {
 });
 
 describe('the warehouse', () => {
-  it('shows an empty room with its bays, racks and desk', () => {
+  it('shows an empty room with its bays, its shelves and its desk', () => {
     const plan = store();
     expect(only(plan.objects, 'vehicle')).toHaveLength(0);
     expect(only(plan.objects, 'item')).toHaveLength(0);
-    expect(only(plan.objects, 'rack')).toHaveLength(7);
+    expect(only(plan.objects, 'bank').map((b) => b.size)).toEqual(['s', 'm', 'l', 'items']);
+    expect(signText(only(plan.objects, 'bank')[3]!, 'fr')).toBe('Articles 0/160');
     expect(roomLine(plan, 'en')).toBe('0 vehicles · 0 articles');
   });
   it('draws one model per vehicle and covers the places it cannot identify', () => {
@@ -106,18 +101,18 @@ describe('the warehouse', () => {
     const plan = store({}, { s: 20, m: 0, l: 0 }, { level: 1 });
     expect(only(plan.objects, 'vehicle')).toHaveLength(roomCapacity('s', 1));
     expect(signText(only(plan.objects, 'bank')[0]!, 'en')).toBe('S 20/20');
+    expect(plan.notes).toContainEqual({ say: 'beyond', vehicles: 20 - roomCapacity('s', 1), articles: 0 });
   });
-  it('gives every bay its own place inside the walls', () => {
-    const places = (['s', 'm', 'l'] as const).flatMap((size) =>
-      Array.from({ length: roomCapacity(size, 3) }, (_, i) => bayPlace(size, i)));
-    expect(new Set(places.map(({ x, y, z }) => [x, y, z].join())).size).toBe(places.length);
-    for (const { x, z } of places) expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThan(HALF);
+  it('says how many articles have no place in the picture', () => {
+    const many = roomCapacity('items', 1) + 7;
+    const plan = store({ gear: { capacity: 160, items: [{ itemKey: 'fuel_l2', count: many }], fabricating: [] } }, undefined, { level: 1 });
+    expect(plan.notes).toContainEqual({ say: 'beyond', vehicles: 0, articles: 7 });
+    expect(only(plan.objects, 'item')[0]!.count).toBe(many);
   });
   it('sorts the articles by family and opens the reserve on the chosen one', () => {
-    const plan = store({ gear: { capacity: 160, items: [{ itemKey: 'engine_l2', count: 3 }, { itemKey: 'fuel_l2', count: 1 }],
+    const plan = store({ gear: { capacity: 160, items: [{ itemKey: 'fuel_l2', count: 1 }, { itemKey: 'engine_l2', count: 3 }, { itemKey: 'engine_l3', count: 0 }],
       fabricating: [{ id: 't', itemKey: 'engine_l3', waitingForStorage: true }, { id: 'u', itemKey: 'engine_l3' }] as never } });
-    const engines = only(plan.objects, 'rack').find((r) => r.family === 'engine')!;
-    expect(engines.total).toBe(3);
+    expect(only(plan.objects, 'item').map((i) => [i.family, i.itemKey, i.count])).toEqual([['engine', 'engine_l2', 3], ['fuel', 'fuel_l2', 1]]);
     expect(only(plan.objects, 'item')[0]!.action).toEqual({ open: 'desk', desk: 'store', item: 'engine_l2' });
     expect(only(plan.objects, 'arrivals')[0]!.waiting).toEqual(['engine_l3']);
   });
@@ -130,24 +125,23 @@ describe('the warehouse', () => {
 describe('shared parts of a room', () => {
   it('shows people in proportion to the crew, none without service', () => {
     const at = (workforce: number, status = 'active') => crewCount(site('spaceport', { workforce, status }));
-    expect([at(0), at(1), at(50), at(100), at(400), at(100, 'constructing')]).toEqual([0, 1, 3, MAX_CREW, MAX_CREW, 0]);
+    expect([at(0), at(1), at(50), at(100), at(400), at(100, 'constructing')]).toEqual([0, 1, 3, 6, 6, 0]);
+    expect([crewShown(0, 3), crewShown(1, 1), crewShown(6, 1), crewShown(6, 3)]).toEqual([0, 2, 12, MAX_CREW]);
   });
-  it('fills a rack with every article first, then with closed cases', () => {
-    expect(shelfLoad([{ itemKey: 'a', count: 9 }, { itemKey: 'b', count: 1 }])).toEqual({ shown: ['a', 'b'], cases: 4 });
-    expect(shelfLoad([])).toEqual({ shown: [], cases: 0 });
+  it('hires the peoples of the world, to the nearest eighth', () => {
+    const adults = (n: number) => ({ children: 0, actives: n, seniors: 0 });
+    expect(folkOf(undefined)).toEqual([8, 0, 0]);
+    expect(folkOf({ human: adults(50), forged: adults(0), vess: adults(50) } as never)).toEqual([4, 0, 4]);
+    // One birth or one arrival among thousands changes no face.
+    const at = (n: number) => folkOf({ human: adults(5000 + n), forged: adults(3000), vess: adults(200) } as never);
+    expect(at(0)).toEqual(at(1));
+    expect(at(0).reduce((a, b) => a + b, 0)).toBe(8);
   });
   it('rebuilds no model for a reading that changes nothing visible', () => {
     const one = port([ship('a', 's')]).plan, same = port([{ ...ship('a', 's'), fuel: 3 } as never]).plan;
     expect(contentSignature(one)).toBe(contentSignature(same));
     expect(contentSignature(one)).not.toBe(contentSignature(port([]).plan));
-  });
-  it('keeps a person on the round, working at a stop and walking between two', () => {
-    const round = [{ x: 0, z: 0, face: 1 }, { x: 2, z: 0 }];
-    expect(onRound(round, 0)).toEqual({ x: 0, z: 0, yaw: 1, working: true });
-    const walking = onRound(round, 6);
-    expect(walking.working).toBe(false);
-    expect(walking.x).toBeGreaterThan(0);
-    expect(walking.x).toBeLessThan(2);
+    expect(contentSignature(one)).not.toBe(contentSignature(port([ship('a', 's')], { workforce: 0 }).plan));
   });
   it('separates signs that meet, and keeps them under the plate', () => {
     const at = settleSigns([{ id: 'a', x: 100, y: 200, width: 60 }, { id: 'b', x: 110, y: 195, width: 60 }, { id: 'c', x: 2, y: 10, width: 60 }], 24, 74, 800);

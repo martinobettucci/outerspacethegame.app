@@ -1978,18 +1978,41 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - On a surface with active works, the placement hint and the notice start to
   the right of the works list. Neither covers the other.
 
-## 14.115 — Inside a building (O1.58, picture refused, O1.76)
+## 14.115 — Inside a building, seen from the side (O1.58, O1.76)
 
-- **Picture to build (owner, 2026-12-26).** The inside of a building is seen from the side, as a cut section, like the ship of XCOM 2. This is the exception to the semi-isometric camera of the worlds. Contents at real size fill the back, people and machines work in front of them. BACKLOG O1.76 holds the full request. The line « Picture » below describes the refused rooms still in the code.
+The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
-- **Picture.** Cutaway of two walls and a floor, semi-isometric camera, 45° at first. The whole room fits the first view. Concrete, steel and paint with colour, normal and relief maps. White tubes on the walls, one warm lamp in the far corner. Out of service: lamps off, crew gone, contents in place.
-- **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays their count over their capacity, control desks an icon. An article has no permanent sign: aiming at it shows its name and amber corners.
-- **Colours.** Teal for a place, blue for a taken berth, amber for what is aimed at. Lamps of a pad: blue when taken, green when free. The words always say the same.
-- **Keyboard.** The focus enters on « Back to the colony ». Tab goes through the objects and brings each one into view. Enter selects. Esc leaves the room and the focus returns to « Go inside ». Arrows, Shift and arrows, plus, minus and Home move the camera from the picture.
-- **Without a picture.** The same objects are keys in a list, with a key to try again.
-- **Reduced motion.** The crew stands still and the picture is drawn only when something changes.
-- **Never.** No invented content: a place without identity is shrouded, and an empty bay is empty.
+- **Three depths.** In front, the dark cut frame: floor, roof beams, pillars, buried pipes. In the middle, the work lane, 6 m deep, where people and machines move. Behind, a deep back filled with the real contents, up to a lit end that opens on the outside.
+- **Camera.** It faces the room, 34° wide, almost level. It slides along the room and comes closer. Closer, it also rises to the roof and comes back to the floor. It never turns. The first view is set on a person: at the back of the lane somebody measures at least 62 px, and a ninth of the height of the picture when the width allows five of them. The end of the zoom shows the whole height.
+- **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays and articles their count over their capacity, control desks an icon. A place repeated along the room keeps one sign, on the copy nearest to the middle of the picture. An article and a vehicle have no permanent sign: aiming at one shows its name, and amber corners around every place that it fills.
+- **Colours.** Teal for a place, blue for a taken berth, amber for what is aimed at. The words always say the same.
+- **Keyboard.** The focus enters on « Back to the colony ». Tab goes through the objects and brings each one into view. Enter selects. Esc leaves the room and the focus returns to « Go inside ». On the picture, left and right slide, up and down raise and lower a closer view, plus and minus zoom, Home returns to the first view.
+- **Without a picture.** The scene is a file of its own, asked for when the player goes in. If it fails, the same objects are keys in a list, with a key to try again. The game goes on.
+- **Reduced motion.** People and machines stand still at their post. The picture is drawn only when something changes, and the camera jumps to its place.
+- **Quality.** Three grades, chosen by the program: full, light, spare. A touch device, a mobile card or a small memory starts light, a picture drawn by the processor starts spare. Slow pictures step down one grade, never up during a visit. Nothing is asked and nothing is shown.
+- **Never.** No invented content: a place without identity is covered, an empty bay is empty, a building without crew is still.
+
+**Rules of scale.** Metres everywhere. A person is 1.78 m. The object keeps the size it has beside a person: a small hull is 13.5 m long, a medium one 19 m, a large one 26 m, a freight container 6.1 m, a shelf 2.14 m high. The roof stands just above the tallest thing that the room holds at its level, and not higher: 11.6 m in the warehouse; 10, 12.2 and 14.6 m in the port. A level adds length to the right. Nothing that was there moves.
+
+**Rules of light.** One slanted key light with shadows, one cold light on the edges from behind, a low sky light. Warm hanging lamps over the lane, white and cool ones in the back, daylight through the far doors. Screens and small lamps say what works. Out of service, all go out except the red lamps of the doors; the contents stay in the dark.
+
+**Rules of people.** Their number follows the service crew: the figure of the plan, zero to six, times the level plus one, 24 at most. Their peoples follow the workers of the world by eighths. Each person has a list of tasks and does them in an order drawn from the identity of the building: two buildings never live the same minute, one building always lives the same. Everybody keeps to the right, walks round whoever stands, and leaves the way to a machine before it comes. Nobody goes through a machine, a load or another person.
+
+**Rules of machines.** A machine has a driver taken from the crew; at least half of the crew stays on foot. It follows a closed way with stops, turns more slowly than its way, and stops for whoever is already in front of it. A crane never sets its load down on somebody. A room with nothing to carry has no load in motion.
+
+**Limits.** 300 draw calls and 1.5 million triangles for one picture, shadows included, at the worst place of the fullest room.
+
+**To add a room.** `scenes/three/sideview/rooms.ts` is the only list to extend.
+
+1. `interior/roomPlan.ts`: the key in `RoomKey`, its desks, its reading, that is the list of real objects and what selecting each one opens. The names go in `i18n/interiorLabels.ts`, in both languages.
+2. A plan file without 3D, like `sidePlan.ts`: the length, height and depth of the room, and the place in metres of each object. Test that no two places meet and that a level moves nothing.
+3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds.
+4. A builder that returns a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign.
+5. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
+6. Measure along the whole room, empty and full, at levels 1 and 3, then look at it at 1440×900, 1152×720 and on a phone.
+
+A picture comes from `recipes` in `matter.ts`, with the size of its tile. The register of the painted pictures is ASSET_PIPELINE §10.15. A picture that a part must tint is light grey. The sky follows the climate of the world and the name of the building: half of them look out on the day, half on the evening, always the same ones. The four painted faces of each people lie on the modelled head: the picture gives the skin, the shape gives the light.
 
 ## 14.110 — The planet inspector on the bridge (O1.66)
 

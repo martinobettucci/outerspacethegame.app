@@ -427,3 +427,20 @@ O1.68, DAT §14.102, DESIGN_SYSTEM_APP §14.120. Order for the image agent. **16
 | `crew/vess-scientist-androgynous-1.webp` | vess | scientist | androgynous | 1 |
 | `crew/vess-scientist-androgynous-2.webp` | vess | scientist | androgynous | 2 |
 | `crew/vess-scientist-androgynous-3.webp` | vess | scientist | androgynous | 3 |
+
+### 10.15. Pictures of the interiors
+
+The rooms seen from the side (DESIGN_SYSTEM_APP §14.115) use seventeen painted pictures of image order O6.75, received on 2026-12-26. They are in `game/packages/client/public/generated/interiors/`, 3.9 MB in all, and load only when a player enters a room. `matter.test.ts` refuses a name without its file.
+
+| Picture | File | Size | Used by |
+|---|---|---|---|
+| Sky seen from a landing field, for each climate, by day and at dusk | `sky-{cold,temperate,hot,poison}-{day,dusk}` | 1536×1024, horizon on the lower third, sides that mirror | `skies` in `sideview/port.ts`. The name of the building chooses day or dusk. The part under the horizon is not shown |
+| Cast concrete, one joint cross in the middle | `cast-concrete` | 1024×1024 for 6 m, colour and height | Recipes `floor` and `concrete`. The joint is that of the slabs |
+| Corrugated side of a freight container, light grey, eight ribs | `container-side` | 1024×1024 for 2.19 m, colour and height | Recipe `container`. Each painted rib lies on a pressed rib |
+| Canvas cover of a visiting hull, light grey | `canvas-cover` | 1024×1024 for 3 m, colour and height | Recipe `canvas` |
+| Workwear cloth of the Humans, the Forged and the Vess, light grey | `cloth-{human,forged,vess}` | 512×512 for 0.6 m, colour | `peopleMatter` in `sideview/people.ts` |
+| Four front faces of each people, on one sheet | `face-{human,forged,vess}` | 1024×1024, eyes at 45 % from the top of each quarter | The same. A face lies on the modelled head, eyes on eyes |
+
+The height comes from the colour: `node game/scripts/tileMaps.mjs IN OUT_DIR NAME` removes uneven light, makes the edges meet and writes the colour, normal and height maps. The rooms do not use the normal map, so it is not shipped. The concrete is made with `--no-tile --relief 0.8`: its edges already meet, and a cut through the slab would show. Skies and faces are only converted to WebP.
+
+A light grey picture takes its colour from the part. A new picture enters in the same way: its file here, its name and the size of its tile in `recipes`.

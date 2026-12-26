@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import { DoorOpen, LogOut } from 'lucide-react';
 import { HelpMark } from '../codex/help';
 import { interiorLabels } from '../i18n/interiorLabels';

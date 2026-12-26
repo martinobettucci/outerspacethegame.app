@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
-/** @verifies docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
 import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildGear } from '../props';
