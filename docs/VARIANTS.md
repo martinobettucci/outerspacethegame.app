@@ -93,6 +93,8 @@ On combat and civil hulls they come from `outfitting.ts`, on cargo hulls from `f
 
 ## Accessories: 90, of which 41 enhanced
 
+In the store, the 90 accessories and the 12 upgrades each have their own model (`buildGear` in `props.ts`, 102 different geometries, measured on 2026-12-27, not yet judged on pictures). The hull does not use them: it draws a family shape. The table below is about the hull.
+
 The shape is the one drawn on the hull. The enhanced grade only adds two brass bars and another lamp, except the probe cradle and the beacon, which gain a part. Placed far away, an accessory is a plain box: its shape appears in the fine model only.
 
 | Accessory | Slot | Shape on the hull | Variants with that shape | Standard | Enhanced |
