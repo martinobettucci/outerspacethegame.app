@@ -1857,6 +1857,8 @@ The course review of an expedition ends with Founding supplies: one row for each
 
 When a launch leaves too little at home, a strip stands above Launch, in the pinned foot of the course review, so it is read before the order at every size. It names the world, then one line per good the travellers take, or fuel, with the time left in game time and in real time, or says that nothing is left. It uses the amber notice of the first mine, with its triangle, and the role of a note: it is a warning, not a refusal, and Launch stays enabled and points to it for a screen reader. The last line says so in words. When something is missing, the refusal alone is shown. A fleet departure shows the same strip in its check (O6.49).
 
+The check of a fleet departure writes one line under each expedition, Founding supplies from port, with the goods that this hull takes and their tonnes, in the order of the table above. The server gives the line and the screen sizes nothing.
+
 A colony whose own tree allows it shows Next berths with the level, the size and a button to the spaceport.
 
 A ship docked at an allied world shows Store at this ally only where the host lets allies park. The button is disabled, with its reason, when no open room has a place of that size.

@@ -95,6 +95,14 @@ describe('Release within the limits reviewed by the captain', () => {
       ),
     ).toBe(false);
   });
+  /** @verifies docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88 */
+  it('binds the presence of founding supplies, not what a drifting stock turns them into', () => {
+    const hull = (foundingSupplies: DeparturePlan['charges'][number]['foundingSupplies']) =>
+      ({ ...original, charges: [{ ...first, foundingSupplies }, last] });
+    const meals = hull([{ key: 'cultured', tons: 9.6 }]);
+    expect(withinFlightReview(hull([{ key: 'food', tons: 12 }, { key: 'silicon', tons: 1.2 }]), meals)).toBe(true);
+    expect(withinFlightReview(meals, original)).toBe(false);
+  });
   it('keeps the route, camp, hull identities, resource, cost and crew counts bound', () => {
     for (const patch of [
       { instant: true },

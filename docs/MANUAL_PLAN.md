@@ -766,7 +766,7 @@ steel of that wear. Give no figure and do not name what causes the wear.
 
 ## 10.87 — Yard exits and founding supplies
 
-Construction explains Leaving the yard once the shipyard is available. Ships and expeditions explain what the settlers take, when it is taken, where to read what is missing and how it comes back. The three amounts of a group of humans are read from `foundingSupplies` in `@atg/shared`. A paragraph of its own says that the review warns when the world left behind would soon run short, that the captain may still launch, and gives the number of days of the warning, read from `HOME_RESERVE_WARNING_DAYS`. Diplomacy explains Store at this ally and Guest parking. None of these texts names a world, a kind of world or a technology the reader has not met.
+Construction explains Leaving the yard once the shipyard is available. Ships and expeditions explain what the settlers take, when it is taken, where to read what is missing and how it comes back. The three amounts of a group of humans are read from `foundingSupplies` in `@atg/shared`. The check of a fleet departure lists under each expedition the goods that it really takes, read from the server. A paragraph of its own says that the review warns when the world left behind would soon run short, that the captain may still launch, and gives the number of days of the warning, read from `HOME_RESERVE_WARNING_DAYS`. Diplomacy explains Store at this ally and Guest parking. None of these texts names a world, a kind of world or a technology the reader has not met.
 
 ## 10.88 — Tabs of a ship
 

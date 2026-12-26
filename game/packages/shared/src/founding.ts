@@ -142,6 +142,15 @@ export function shareFoundingSupplies(draw: ResourceBundle, groups: readonly Res
   return parts;
 }
 
+/** The lines of one expedition, read from its own part of the debit. Nothing
+ * is sized again: the part is the stock, and a line is what that stock gives.
+ * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.98 */
+export function takenLines(part: ResourceBundle, group: Residents): Pick<SupplyLine, 'key' | 'tons'>[] {
+  return packProvisions(part, [group], FOUNDING).lines
+    .map(({ key, tons, missing }) => ({ key, tons: tons - missing }))
+    .filter((line) => line.tons > 1e-9);
+}
+
 /** A hull that can found a world on arrival. */
 export function isExpedition(ship: {
   category: string; size: string | null; items: readonly string[] | null | undefined; settlers: number;

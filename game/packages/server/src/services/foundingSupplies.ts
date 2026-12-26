@@ -3,7 +3,7 @@
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 import {
   foundingSupplies, homeAfterLaunch, residentsOf, shareFoundingSupplies, SURVIVAL_FOOD,
-  type HomeShortage, type LaunchDraw, type Residents, type SupplyLine,
+  type HomeShortage, type LaunchDraw, type Residents, type ResourceBundle, type SupplyLine,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -32,13 +32,16 @@ export function unsupplied(ships: readonly Row[]) {
 /** Take the supplies of every expedition of this departure from the world
  * it leaves. The caller holds the world and the hulls. A check reads the
  * same stock without taking anything. People who abandon a world never
- * stay behind for a missing ton: they board without the supplies. */
+ * stay behind for a missing ton: they board without the supplies.
+ * It returns the part of each hull, the same for a check and for a take.
+ * @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88, §14.98 */
 export async function loadFoundingSupplies(
   client: pg.PoolClient, bodyId: string, ships: readonly Row[], nowMs: number,
   mode: 'take' | 'check' | 'ifStocked' = 'take',
 ) {
   const leaving = unsupplied(ships);
-  if (!leaving.length) return;
+  const parts = new Map<string, ResourceBundle>();
+  if (!leaving.length) return parts;
   await requireWorldService(client, bodyId, 'hostSupply', true);
   const { rows } = await client.query(
     `SELECT resource,amount_t,rate_t_per_day,as_of FROM planet_stock
@@ -50,25 +53,27 @@ export async function loadFoundingSupplies(
   )]));
   const { lines, draw } = foundingSupplies(stock, leaving.map(passengersOf));
   if (!draw) {
-    if (mode === 'ifStocked') return;
+    if (mode === 'ifStocked') return parts;
     const short = (key: SupplyLine['key']) =>
       Math.ceil((lines.find((line) => line.key === key)?.missing ?? 0) * 10) / 10;
     const basics = [short('food'), short('water'), short('oxygen')] as const;
     throw new CommandError('insufficient_resources', short('silicon') > 0
       ? notices.foundingSiliconShort(...basics, short('silicon')) : notices.foundingSuppliesShort(...basics));
   }
-  if (mode === 'check') return;
+  const shares = shareFoundingSupplies(draw, leaving.map(passengersOf));
+  for (const [i, ship] of leaving.entries()) parts.set(ship.id, shares[i]!);
+  if (mode === 'check') return parts;
   for (const [resource, tons] of Object.entries(draw)) {
     await client.query(
       `UPDATE planet_stock SET amount_t=$3,as_of=to_timestamp($4/1000.0) WHERE body_id=$1 AND resource=$2`,
       [bodyId, resource, stock[resource]! - tons, nowMs],
     );
   }
-  const shares = shareFoundingSupplies(draw, leaving.map(passengersOf));
-  for (const [i, ship] of leaving.entries()) {
-    ship.founding_supplies = shares[i];
-    await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, shares[i]]);
+  for (const ship of leaving) {
+    ship.founding_supplies = parts.get(ship.id);
+    await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, ship.founding_supplies]);
   }
+  return parts;
 }
 
 /** What a departure leaves too low on the world it leaves. Same rates and same

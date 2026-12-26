@@ -162,3 +162,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : dans `packages/server`, l'adresse par défaut de la base vise le port local partagé. Lancer `vitest run` sans `DATABASE_URL` y exécute les essais d'intégration, au lieu de les refuser.
 - Mesure : `game/packages/server/src/config.ts`, valeur par défaut de `DATABASE_URL` ; une mission a ainsi atteint le port partagé le 26 décembre.
+
+### Les provisions d’une escorte de Crusader partent sans être nommées
+
+- Status: open
+- Constat : une escorte de compagnie d’un Crusader peut porter une expédition. Ses provisions sont prélevées après celles de la flotte, mais le contrôle du départ ne la compte pas parmi les coques.
+- Mesure : `server/src/services/fleetTravel.ts`, lecture du code (O6.49, 26 décembre). Aucun essai joué.
+- Issue retenue : le contrôle nomme aussi la charge de l’escorte, par le même appel que le prélèvement.
+
+### La colonne « Prélevé » d’un vaisseau seul affiche le besoin
+
+- Status: open
+- Constat : quand les repas de culture manquent, le tableau écrit « 3 T » prélevées pour 2,2 T en stock, avec « 0,8 T en moins » à côté. Le contrôle d’une flotte écrit ce qui part.
+- Mesure : `03-supplies-fr-1152`, preuve `homeReserve.play.ts`, 26 décembre.
+- Issue retenue : la colonne affiche ce qui part, comme la flotte. Le manque reste écrit à côté.

@@ -10391,3 +10391,13 @@ Les cinq entrées quittent le registre, chacune corrigée.
 - Le script de mesure gardait 25 piles juste et attendait sans fin quand les Forgés en usaient. La marge de 3 piles se met de côté une fois, à la fermeture de la mine de silicium. Toute carrière attend aussi le prix d'une recrue qu'elle ne peut pas payer, comme le ferait un joueur.
 - 48 carrières sur 48 s'installent. Deux dépassent le jour 60 de moins d'un jour, par le prix des recrues après une ferme tardive : c'est le jeu, elles sont rapportées et non corrigées.
 - Un téléphone montre le bureau de 1280 px réduit : la preuve jouée l'ouvre dans un contexte mobile, car une fenêtre de 390 px ne le reproduit pas.
+
+### 2026-12-26 · O6.49 · Le contrôle de flotte nomme les provisions réellement prélevées
+
+**Problème.** Le contrôle d'un départ de flotte affichait toujours la charge d'un groupe d'humains, 12 / 12 / 8 T, quels que soient les passagers.
+
+**Observation.** Le contrôle additionnait les besoins de la flotte contre un seul stock, mais l'ordre prélevait coque par coque, dans l'ordre des identifiants. La première coque prenait tous les repas de culture. `docs/DAT.md` §14.98 dit que le prélèvement est partagé entre les coques par `shareFoundingSupplies`.
+
+**Décision.** Le départ d'une flotte prélève les provisions de toutes ses expéditions en une seule fois, par le même appel que le contrôle. Le contrôle lit la part de chaque coque dans cet appel et l'écran l'imprime. Le total pris au monde ne change pas ; seul le partage entre les coques suit la règle écrite. La signature du contrôle compare toujours la seule présence des provisions : un stock qui dérive ne fait pas refuser un départ de plus. Écarté : calculer dans le contrôle un prélèvement coque par coque qui reproduit la boucle d'envoi, car le partage dépendrait d'identifiants tirés au hasard.
+
+**Vérifications.** Essais unitaires des trois paquets ; neuf fichiers d'intégration aux échelles 1 et 3600 (110 cas chaque fois) ; `berths-supplies.spec.ts` ; `homeReserve.play.ts` à 1440, 1152 et au téléphone dans les deux langues, où la ligne de flotte nomme les mêmes biens que le vaisseau seul, à 0,2 T près (arrondi du tableau et stock qui bouge entre les deux lectures).

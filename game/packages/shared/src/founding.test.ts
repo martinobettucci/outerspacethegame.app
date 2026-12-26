@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from './buildings.js';
 import { COLONIZER_ITEM_KEY } from './colonization.js';
 import { berthlessExit, canAcceptLanding, nextBerthUpgrade, yardExitOf } from './docks.js';
-import { HOME_RESERVE_WARNING_DAYS, foundingSupplies, homeAfterLaunch, isExpedition, stockRunway, shareFoundingSupplies } from './founding.js';
+import { HOME_RESERVE_WARNING_DAYS, foundingSupplies, homeAfterLaunch, isExpedition, stockRunway, shareFoundingSupplies, takenLines } from './founding.js';
 import { residentsOf } from './residents.js';
 import { PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
 import { COLONY_MIN_SETTLERS, COLONY_SEED_STOCK } from './recipes.js';
@@ -275,5 +275,29 @@ describe('what a launch leaves at home, people by people', () => {
   it('says nothing of a good that the residents at home do not use', () => {
     const idle = { breathes: true, stock: { fuel_cells: line(3, 0), water: line(40, -0.5) } };
     expect(homeAfterLaunch(idle, { expeditions: [party(200, 0)] })).toEqual([]);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O6-49 | docs/DAT.md §14.98 */
+describe('the lines that each expedition takes', () => {
+  const plenty = { food_1: 100, food_3: 100, silicon: 100, fuel_cells: 100, water: 100, oxygen: 100 };
+  const lines = (stock: Record<string, number>, groups: ReturnType<typeof party>[]) => {
+    const { draw } = foundingSupplies(stock, groups);
+    return shareFoundingSupplies(draw!, groups).map((part, i) =>
+      takenLines(part, groups[i]!).map(({ key, tons }) => [key, +tons.toFixed(6)]));
+  };
+
+  it('names the human load for humans', () => {
+    expect(lines(plenty, [party(0, 0)])).toEqual([[['food', 12], ['water', 12], ['oxygen', 8]]]);
+  });
+
+  it('names every good of one mixed group', () => {
+    expect(lines(plenty, [party(50, 50)]))
+      .toEqual([[['cultured', 2.4], ['food', 6], ['cells', 0.75], ['water', 9.3], ['oxygen', 5]]]);
+  });
+
+  it('halves cultured meals that suffice for one expedition only', () => {
+    const half = [['cultured', 4.8], ['food', 6], ['silicon', 0.6], ['water', 9.6], ['oxygen', 4]];
+    expect(lines({ ...plenty, food_3: 9.6 }, [party(0, 200), party(0, 200)])).toEqual([half, half]);
   });
 });

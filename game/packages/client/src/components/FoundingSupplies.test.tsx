@@ -108,6 +108,19 @@ describe('what a launch leaves at home', () => {
     expect(page({ home: { name: 'Dawn', low } })).toContain('Little stays on Dawn after this launch');
     expect(page()).not.toContain('Little stays');
   });
+
+  it('names on each hull of a fleet the goods that the server gave it, in both languages', () => {
+    const charge = (name: string, foundingSupplies?: { key: string; tons: number }[]) => ({ id: name, name, speed: 8,
+      fuelType: 'cold', consumed: 1, loaded: 0, remaining: 1, days: null, crew: 1, foundingSupplies });
+    const plan = { label: 'Dawn wing', from: { x: 0, y: 0 }, to: { x: 4, y: 0 }, distance: 4, speed: 8, delayMs: 1000, arrivals: 1000,
+      signature: 's', instant: false, expiresAt: 1e6, charges: [charge('Vess', [{ key: 'cultured', tons: 4.8 },
+        { key: 'food', tons: 6 }, { key: 'silicon', tons: 0.6 }, { key: 'water', tons: 9.6 }, { key: 'oxygen', tons: 4 }]),
+      charge('Shield')] };
+    const page = (lang: Language) => read(<CheckFlight lang={lang} now={0} pursuit={false} plan={plan as never} />, lang);
+    expect(page('en')).toContain('Founding supplies from port · Cultured meals 4.8 T · Food 6 T · Silicon 0.6 T · Water 9.6 T · Oxygen 4 T<');
+    expect(page('fr')).toContain('Provisions de fondation depuis le port · Repas de culture 4,8 T · Nourriture 6 T · Silicium 0,6 T · Eau 9,6 T · Oxygène 4 T<');
+    expect(page('en').match(/Founding supplies from port/g)).toHaveLength(1);
+  });
 });
 
 describe('founding supplies in the review of an abandonment', () => {

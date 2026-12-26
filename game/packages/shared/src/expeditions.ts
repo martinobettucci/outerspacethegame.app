@@ -10,7 +10,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type { CombatSide, CombatWatch, ShipContact } from './combat.js';
 import type { CompanyHull } from './company.js';
-import type { HomeShortage } from './founding.js';
+import type { HomeShortage, SupplyLine } from './founding.js';
 import { samePosition } from './orbitals.js';
 import { pacesAfter, planTrip, type TripPace } from './trip.js';
 import type { Vec2 } from './types.js';
@@ -82,8 +82,10 @@ export interface DepartureCheck {
   remaining: number;
   days: number | null;
   crew: number;
-  /** This expedition loads its founding supplies at departure. */
-  foundingSupplies?: true;
+  /** The founding supplies that this expedition takes at departure, line by
+   * line. A later check of the order compares only their presence.
+   * @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88, §14.98 */
+  foundingSupplies?: Pick<SupplyLine, 'key' | 'tons'>[];
 }
 export const FLEET_REVIEW_MS = 5 * 60_000;
 export interface DeparturePlan {

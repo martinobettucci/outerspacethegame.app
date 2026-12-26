@@ -11,7 +11,6 @@
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import { levelMark } from '../i18n/catalogue';
 import { formatWatch } from '../i18n/displayUnits';
-import { foundingSupplies } from '@atg/shared';
 import { berthLabels } from '../i18n/berthLabels';
 import { OrbitCompany } from '../components/OrbitCompany';
 import { HomeWarning } from '../components/FoundingSupplies';
@@ -273,7 +272,7 @@ export function CheckFlight({
           {r.foundingSupplies && (
             <small>
               {t('Founding supplies from port', 'Provisions de fondation depuis le port')} ·{' '}
-              {foundingSupplies({}).lines.map((line) => `${berthLabels[lang].goods[line.key]} ${fmt(line.tons)} T`).join(' · ')}
+              {r.foundingSupplies.map((line) => `${berthLabels[lang].goods[line.key]} ${fmt(line.tons)}\u00a0T`).join(' · ')}
             </small>
           )}
           {r.days !== null && (

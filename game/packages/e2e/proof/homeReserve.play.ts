@@ -35,6 +35,9 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
   const failures: string[] = [];
   /** The goods each strip names, without their amounts, by reading. */
   const goods: Record<string, string[]> = {};
+  /** The tonnes of each good that leave, by reading: the single ship and the fleet. */
+  const loads: Record<string, Record<string, number>> = {};
+  const tonnes = (text: string) => Number(/([\d.,]+) T/.exec(text)![1]!.replace(',', '.'));
   let planet = '';
 
   const button = (root: Page | Locator, name: string | RegExp) =>
@@ -101,6 +104,15 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
       const bill = review.getByRole('region', { name: w.supplies });
       await reveal(on, bill);
       await expect(bill).toContainText(w.goods);
+      // What leaves is the need of the table, less what it says is short.
+      loads[`course-${lang}-${size}`] = Object.fromEntries(await Promise.all(
+        (await bill.locator('tbody tr').all()).map(async (row) => {
+          const cells = row.locator('td');
+          const short = cells.nth(2).locator('strong');
+          const taken = tonnes(await cells.nth(0).innerText()) - ((await short.count()) ? tonnes(await short.innerText()) : 0);
+          return [(await row.locator('th').innerText()).trim(), taken] as const;
+        })));
+      console.log(`load course-${lang}-${size}`, JSON.stringify(loads[`course-${lang}-${size}`]));
       await shot(on, `03-supplies-${lang}-${size}`);
     }
     if (frames[0]![0] !== 'phone') await on.setViewportSize({ width: 1440, height: 900 });
@@ -139,6 +151,12 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     for (const [size, width, height] of frames) {
       if (size !== 'phone') await on.setViewportSize({ width, height });
       await named(note, `fleet-${lang}-${size}`);
+      const supply = desk.locator('.wing-check small').filter({ hasText: w.supplies });
+      loads[`fleet-${lang}-${size}`] = Object.fromEntries((await supply.innerText()).replace(/\s+/g, ' ').split(' · ').slice(1)
+        .map((part) => [part.replace(/ [\d.,]+ T$/, ''), tonnes(part)] as const));
+      console.log(`load fleet-${lang}-${size}`, JSON.stringify(loads[`fleet-${lang}-${size}`]));
+      await reveal(on, supply);
+      await shot(on, `07-fleet-load-${lang}-${size}`);
       await reveal(on, note);
       await expect(send).toBeInViewport({ ratio: 1 });
       await expect(send).toBeEnabled();
@@ -233,6 +251,16 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     expect(readings.length).toBeGreaterThanOrEqual(lang === 'en' ? 5 : 6);
     for (const [key, list] of readings) expect(list, key).toEqual(goods[`course-${lang}-1440`] ?? goods[`course-${lang}-phone`]);
   }
+
+  // The fleet check names the load of the single ship, good by good. The
+  // table rounds to a tenth and the residents keep eating between readings.
+  for (const [key, load] of Object.entries(loads).filter(([key]) => key.startsWith('fleet-'))) {
+    const alone = loads[key.replace('fleet-', 'course-')]!;
+    expect(Object.keys(load).sort(), key).toEqual(Object.keys(alone).sort());
+    for (const [good, tons] of Object.entries(load))
+      expect(Math.abs(tons - alone[good]!), `${key} ${good}: ${tons} for ${alone[good]}`).toBeLessThanOrEqual(0.2);
+  }
+  expect(Object.keys(loads).length).toBe(12);
 
   // A warning, never a refusal.
   await go.click();

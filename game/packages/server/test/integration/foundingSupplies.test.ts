@@ -223,8 +223,8 @@ describe('a fleet that carries an expedition', () => {
     const group = await organizeFleet(pool, owner, { name: 'Dawn', members: [lead, escort] });
     const draft = { wing: { group }, goal: { kind: 'orbit' as const, bodyId: wild } };
     const plan = await reviewFlight(pool, owner, draft, s.now);
-    expect(plan.charges.map((charge) => [charge.id, charge.foundingSupplies]).sort())
-      .toEqual([[lead, true], [escort, undefined]].sort());
+    expect(plan.charges.map((charge) => [charge.id, !!charge.foundingSupplies]).sort())
+      .toEqual([[lead, true], [escort, false]].sort());
     expect(await held()).toMatchObject({ food_1: 50 });
     await s.stock(home, 'oxygen', 4);
     await expect(reviewFlight(pool, owner, draft, s.now)).rejects.toThrow(/4 T of oxygen/);
@@ -273,6 +273,92 @@ describe('a fleet that carries an expedition', () => {
     expect(low?.days).toBeCloseTo(1.4 / eaten, 2);
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
     expect((await read(vess))!.founding_supplies.food_3).toBeCloseTo(9.6, 9);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.98 */
+describe('the departure review of a fleet names what each hull takes', () => {
+  const GOODS = ['food_1', 'food_2', 'food_3', 'silicon', 'fuel_cells', 'water', 'oxygen'];
+  const round = (tons: number) => +tons.toFixed(6);
+  const named = (lines: readonly { key: string; tons: number }[] | undefined) =>
+    lines?.map(({ key, tons }) => [key, round(tons)]);
+  const stored = (bundle: Record<string, number>) =>
+    Object.fromEntries(Object.entries(bundle).map(([good, tons]) => [good, round(tons)]));
+
+  async function wing(stock: Record<string, number>, peoples: readonly (object | null)[], settlers = 200) {
+    const { s, owner, home, wild, ark, read } = await expedition(stock);
+    const arks: string[] = [];
+    for (const [i, group] of peoples.entries()) {
+      const id = await ark('Ark ' + i, settlers);
+      if (group) await pool.query('UPDATE ships SET settlers_peoples=$2 WHERE id=$1', [id, group]);
+      arks.push(id);
+    }
+    const group = await organizeFleet(pool, owner, { name: 'Dawn', members: arks });
+    const draft = { wing: { group }, goal: { kind: 'orbit' as const, bodyId: wild } };
+    const left = async () => Object.fromEntries((await pool.query(
+      'SELECT resource,amount_t FROM planet_stock WHERE body_id=$1 AND resource=ANY($2)', [home, GOODS],
+    )).rows.map((row) => [row.resource as string, Number(row.amount_t)]));
+    const review = async () => {
+      const plan = await reviewFlight(pool, owner, draft, s.now);
+      return { plan, lines: arks.map((id) => named(plan.charges.find((charge) => charge.id === id)!.foundingSupplies)) };
+    };
+    /** Send, then read what left the world and what each hull carries. */
+    const send = async (signature: string) => {
+      const before = await left();
+      await sendExpedition(pool, owner, draft, signature, s.now);
+      const after = await left();
+      const debit = Object.fromEntries(Object.entries(before)
+        .map(([good, tons]) => [good, round(tons - after[good]!)]).filter(([, tons]) => tons !== 0));
+      const aboard: Record<string, number>[] = [];
+      for (const id of arks) aboard.push(stored((await read(id))!.founding_supplies));
+      return { debit, aboard };
+    };
+    return { s, home, review, send };
+  }
+
+  it('humans only', async () => {
+    const { review, send } = await wing({ food_1: 50, water: 50, oxygen: 50 }, [null]);
+    const { plan, lines } = await review();
+    expect(lines).toEqual([[['food', 12], ['water', 12], ['oxygen', 8]]]);
+    const { debit, aboard } = await send(plan.signature);
+    expect(debit).toEqual({ food_1: 12, water: 12, oxygen: 8 });
+    expect(aboard).toEqual([debit]);
+  });
+
+  it('one mixed group', async () => {
+    const { review, send } = await wing({ food_1: 50, food_3: 50, fuel_cells: 10, water: 50, oxygen: 50 },
+      [{ forged: { actives: 50 }, vess: { actives: 50 } }]);
+    const { plan, lines } = await review();
+    expect(lines).toEqual([[['cultured', 2.4], ['food', 6], ['cells', 0.75], ['water', 9.3], ['oxygen', 5]]]);
+    const { debit, aboard } = await send(plan.signature);
+    expect(debit).toEqual({ food_1: 6, food_3: 2.4, fuel_cells: 0.75, water: 9.3, oxygen: 5 });
+    expect(aboard).toEqual([debit]);
+  });
+
+  const vess = { vess: { actives: 200 } };
+
+  it('two expeditions where the cultured meals suffice for one only', async () => {
+    const { review, send } = await wing({ food_1: 50, food_3: 9.6, silicon: 9, water: 50, oxygen: 50 }, [vess, vess]);
+    const { plan, lines } = await review();
+    const half = [['cultured', 4.8], ['food', 6], ['silicon', 0.6], ['water', 9.6], ['oxygen', 4]];
+    expect(lines).toEqual([half, half]);
+    const { debit, aboard } = await send(plan.signature);
+    const part = { food_1: 6, food_3: 4.8, silicon: 0.6, water: 9.6, oxygen: 4 };
+    expect(aboard).toEqual([part, part]);
+    expect(debit).toEqual({ food_1: 12, food_3: 9.6, silicon: 1.2, water: 19.2, oxygen: 8 });
+  });
+
+  it('keeps the signature when a stock drifts between the check and the order', async () => {
+    const { s, home, review, send } = await wing({ food_1: 50, food_3: 19.2, silicon: 9, water: 50, oxygen: 50 }, [vess, vess]);
+    const { plan, lines } = await review();
+    const full = [['cultured', 9.6], ['water', 9.6], ['oxygen', 4]];
+    expect(lines).toEqual([full, full]);
+    // The residents ate half of the meals and drank some water meanwhile.
+    await s.stock(home, 'food_3', 9.6);
+    await s.stock(home, 'water', 40);
+    const { debit, aboard } = await send(plan.signature);
+    expect(debit).toEqual({ food_1: 12, food_3: 9.6, silicon: 1.2, water: 19.2, oxygen: 8 });
+    expect(aboard[0]).toEqual(aboard[1]);
   });
 });
 

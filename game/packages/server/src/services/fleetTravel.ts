@@ -8,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type pg from 'pg';
-import { loadFoundingSupplies, lowAtHome, passengersOf, unsupplied } from './foundingSupplies.js';
+import { loadFoundingSupplies, lowAtHome, passengersOf } from './foundingSupplies.js';
 import {
   combatDistance,
   samePosition,
@@ -19,6 +19,7 @@ import {
   crewOutlook,
   emptyWatch,
   totalFuelUnits,
+  takenLines,
   type Vec2,
   type DeparturePlan,
   type DepartureCheck,
@@ -80,6 +81,8 @@ export interface FlightReview {
   scale: number;
   when: number;
   armed: string[];
+  /** The world that stocks the voyage and the hulls that leave it. */
+  pantry: { world: string; ships: pg.QueryResultRow[] } | null;
 }
 
 export async function lockedWing(
@@ -240,9 +243,13 @@ export async function assessFlight(
     runs.push(check);
   }
   // The expeditions of one wing share the stock of the world they leave.
-  const pantry = instant || continuing ? null : await foundingWorld(c, player, ships, destination);
-  const stocking = new Set(pantry ? unsupplied(ships).map((h) => h.id) : []);
-  if (pantry) await loadFoundingSupplies(c, pantry, ships, when, 'check');
+  /** @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88, §14.98 */
+  const world = instant || continuing ? null : await foundingWorld(c, player, ships, destination);
+  const pantry = world
+    ? { world, ships: ships.filter((h) => (h.docked_body_id ?? h.hover_body_id) === world) } : null;
+  const parts = pantry && await loadFoundingSupplies(c, pantry.world, pantry.ships, when, 'check');
+  const taken = new Map(ships.filter((h) => parts?.has(h.id))
+    .map((h) => [h.id, takenLines(parts!.get(h.id)!, passengersOf(h))]));
   const paces = slowestPaces(runs.map((r) => r.paces));
   const speed = paces[0]!.speed;
   const arrivals = instant
@@ -293,11 +300,11 @@ export async function assessFlight(
       consumed,
       loaded,
       remaining: r.available + loaded - consumed,
-      ...(stocking.has(id) && { foundingSupplies: true as const }),
+      ...(taken.has(id) && { foundingSupplies: taken.get(id)! }),
     });
   }
-  const home = await homeReading(c, player, pantry ?? ships[0]?.docked_body_id,
-    ships.filter((h) => stocking.has(h.id)).map(passengersOf), charges, when);
+  const home = await homeReading(c, player, world ?? ships[0]?.docked_body_id,
+    ships.filter((h) => taken.has(h.id)).map(passengersOf), charges, when);
   const fight = rally.fight;
   const skip = fight ? Math.max(0, 1 + Math.floor((arrivals - fight.nextAt) / roundMs())) : 0;
   const plan: DeparturePlan = {
@@ -322,7 +329,7 @@ export async function assessFlight(
       camp: fight.side,
     }),
   };
-  return { draft, fleet, plan, rally, destination, runs, reserve, scale, when, armed };
+  return { draft, fleet, plan, rally, destination, runs, reserve, scale, when, armed, pantry };
 }
 
 /** The reserves this wing leaves too low on the captain's world, if any.
@@ -412,6 +419,10 @@ export async function commitFlights(c: pg.PoolClient, player: string, id: string
   const limit = new Map(plan.charges.map((p) => [p.id, p.loaded]));
   /** @spec docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.80 */
   const stars = await knownStars(c, player);
+  // One debit for the whole wing, shared as the check named it. Each departure
+  // below then finds the supplies already aboard.
+  /** @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.88, §14.98 */
+  if (run.pantry) await loadFoundingSupplies(c, run.pantry.world, run.pantry.ships, when, 'take');
   for (const r of run.runs) {
     const wing: WingDeparture = {
       paces: plan.paces ?? [{ speed: plan.speed, days: null }],
