@@ -42,7 +42,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 10. O5.23, service buildings that follow their staff: owner decision, not started.
 11. O2.48, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
 12. O1.74, French figures with a point: found while proving O1.52, not started.
-13. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
+13. O1.75, painted maps for the debris, through the OpenAI API credit (O6.71): found while integrating O1.67, prompts in preparation.
 14. O2.50, the probe cradle and the transponder: described, not started.
 15. Full campaign on the synchronised tree, then statuses and report.
 
