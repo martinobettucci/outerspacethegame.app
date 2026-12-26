@@ -11038,7 +11038,7 @@ Points tranchés :
 
 - Constat : « toute l’équipe est au travail » quand des Forgés en veille laissaient le bâtiment vide.
 - Point tranché : le serveur donne, par bâtiment, le nombre de Forgés en veille et ce qui leur manque (piles, eau ou les deux). Les Forgés n’ont pas de poste nommé : la part des postes laissée vide par la veille est la même dans tous les bâtiments, et elle est nulle tant que des adultes libres les remplacent. Le client ne recalcule rien.
-- Preuves : `serviceCrew.test.ts`, `production.test.ts`, `ServiceReading.test.tsx`, rouges avant la correction. `combatGround.test.ts` complété, à jouer avec la base.
+- Preuves : `serviceCrew.test.ts`, `production.test.ts`, `ServiceReading.test.tsx`, rouges avant la correction. `combatGround.test.ts` complété et joué aux deux horloges : 94 essais sur 94.
 
 ## 2026-12-26 · Registre : des alarmes vitales sans personne à perdre
 
@@ -11050,13 +11050,13 @@ Points tranchés :
 
 - Constat : la fiche couvrait le message et des touches de la caméra.
 - Point tranché : les touches et le message se rangent en colonne à gauche tant que la fiche est ouverte. Arrêter la fiche au-dessus d’eux ne tenait pas au téléphone couché, où la scène fait moins de 500 px de haut. La fiche cède 50 px de plus entre 1 280 et 1 345 px de large pour leur laisser la place.
-- Preuves : `course-sheet-keys.spec.ts`, mesure des recouvrements à 1440, 1152, téléphone debout et couché, en anglais et en français. À jouer : ni navigateur ni base dans cette mission.
+- Preuves : `course-sheet-keys.spec.ts`, mesure des recouvrements à 1440, 1152, téléphone debout et couché, en anglais et en français. Navigateur : 8 essais sur 8.
 
 ## 2026-12-26 · Registre : des essais d’intégration indépendants de la base
 
 - Constat : dans la suite entière, une tonne valait 0,9999999999999999 et un lecteur sans droit recevait l’avis d’une colonie.
 - Point tranché : la quantité est comparée à un milliardième près ; les deux lecteurs sans droit sont placés à une position fixe, loin de tout, avec leurs vaisseaux. Les attentes sur ce qu’ils reçoivent sont inchangées. La cause de l’avis reçu reste une hypothèse : le tirage des mondes de départ.
-- Preuves : aucune ici, il faut la base. À jouer : `fuelPayment.test.ts` et `newsPeoples.test.ts`, seuls puis dans la suite entière.
+- Preuves : `fuelPayment.test.ts` et `newsPeoples.test.ts`, joués à l’horloge normale et à l’horloge accélérée : 94 essais sur 94. La suite entière reste à passer.
 
 ## 2026-12-26 · Registre : l’atelier fabrique les accessoires au niveau 2
 
@@ -11064,10 +11064,10 @@ Points tranchés :
 - Décision : le guide fait foi. Chaque accessoire de l’atelier porte `fabricatorMinLevel: 2` dans `items.ts`, le champ déjà utilisé par les autres items. Le serveur refuse en dessous avec le refus existant, qui nomme le niveau en anglais et en français. L’écran affiche le niveau exigé sur la fiche d’un accessoire connu, comme le fait l’arbre technologique.
 - Écarté : un second mécanisme de niveau pour les accessoires.
 - Suite : les démonstrations, les intégrations et les parcours joués qui fabriquent un accessoire à l’atelier ont été passés au niveau 2. Le registre a perdu l’entrée.
-- Preuve : `items.test.ts` (rouge sur l’ancien catalogue, vert ensuite), `workshopLevel.test.ts`, `accessoryStudy.test.tsx`. Les tests d’intégration et de bout en bout sont écrits et restent à lancer par le coordinateur.
+- Preuve : `items.test.ts` (rouge sur l’ancien catalogue, vert ensuite), `workshopLevel.test.ts`, `accessoryStudy.test.tsx`. Les 106 essais d’intégration touchés passent aux deux horloges. Dans le navigateur, la découverte des accessoires a révélé les mondes plafonnés au niveau 1 (point tranché du même jour).
 
 ## 2026-12-26 · Registre : le détail des ressources d’un Crusader
 
 - Constat : un Crusader montrait ses quantités, sans dire qui les prend.
 - Point tranché : la colonie volante n’a pas de débit. Son registre dit ce qui quittera les stocks pendant le jour de jeu qui vient, calculé par les fonctions qui le prélèvent (DAT §14.132). Une commande à bord est une ligne de consommation. Un geste unique n’en est pas une. La vue propre du Crusader reste O1.70.
-- Preuves : `crusaderLedger.test.ts` joue le règlement du jour et les échéances sur les mêmes stocks et compare ; `CarrierOperations.test.tsx` dans les deux langues. L’essai d’intégration et l’essai navigateur sont écrits, à jouer.
+- Preuves : `crusaderLedger.test.ts` joue le règlement du jour et les échéances sur les mêmes stocks et compare ; `CarrierOperations.test.tsx` dans les deux langues. L’essai d’intégration passe aux deux horloges, l’essai navigateur aux quatre tailles, images vues.
