@@ -318,3 +318,4 @@ with the owner.
 ## 2026-12-27
 
 - **00:05 · A level up starts on the first click.** No confirmation was asked, which punishes every unwanted click, and nothing says what the new level brings. Decided: no action that spends goods leaves on the first click, and the confirmation shows what the player gains. Specified: BACKLOG O1.88, DESIGN_SYSTEM_APP §14.142. To do, first part of the mission of O1.85.
+- **00:40 · What works must move and be heard.** Buildings have no looped sound when the player comes close, and their animations are partial: fans do not turn, turbines stand still. When the production is zero, everything stops and the lights go out: this is required. When it runs, it runs, and it makes its own noise when approached. The owner judges that the fault touches almost everything, hulls and garrisons included. Specified: BACKLOG O1.90, DESIGN_SYSTEM_APP §14.143. To do.
