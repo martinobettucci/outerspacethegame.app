@@ -50,6 +50,7 @@ import {
   TECH_NODES,
   technologySubject,
   type TechNodeKey,
+  beyondWorld,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
 import { useDialogFocus } from './useDialogFocus.ts';
@@ -627,6 +628,9 @@ export function TechTree({
                     <dt>{accessoryCopy.madeAt}</dt>
                     <dd>
                       {displayName(recipe.fabricator)} {levelMark(noticeLang, recipe.fabricatorMinLevel ?? 1)}
+                      {(recipe.fabricatorMinLevel ?? 1) > (planet.tech.maxLevel[recipe.fabricator] ?? 1) && (
+                        <small> {beyondWorld[noticeLang]}</small>
+                      )}
                     </dd>
                   </div>
                 </dl>

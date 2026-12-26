@@ -59,7 +59,11 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   await shot('03-on-duty');
   await dialog.getByRole('button', { name: 'Recruitment' }).click();
   await expect(button('Return to ship')).toBeVisible();
-  await expect(page.getByTestId('recruit-age-lock')).toBeVisible();
+  // The career's account is months old: no age lock. The list of prices shows
+  // that the reading arrived. The lock itself is proved with a new account
+  // (tests/pods.spec.ts, proof/recruitmentClock.play.ts).
+  await expect(page.getByLabel(/Pay with/)).toBeVisible();
+  await expect(page.getByTestId('recruit-age-lock')).toHaveCount(0);
   await shot('04-recruitment');
   await button('Return to ship').click();
   await expect(manifest).toContainText('1/1');

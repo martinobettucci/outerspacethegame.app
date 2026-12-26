@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130
-// @verifies docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130
+// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/media-gen/test-media-gen.mjs
 // Aucun service extérieur : un serveur local de remplacement, et ATG_MEDIA_HOME dans un dossier temporaire.
 import assert from 'node:assert/strict';
@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { creditLeft, imageCost, LIMIT, readLedger, redact, run, serviceBase, voiceCost } from '../../scripts/media-gen.mjs';
+import { period } from '../../scripts/openai-purse.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const SCRIPT = join(ROOT, 'scripts/media-gen.mjs');
@@ -51,12 +52,16 @@ async function bench(answer = image()) {
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   cleanups.push(() => { server.closeAllConnections(); server.close(); });
-  const env = { PATH: process.env.PATH, ATG_MEDIA_HOME: home, ATG_MEDIA_BASE: `http://127.0.0.1:${server.address().port}` };
+  // Faux OpenCode et faux compte : aucun essai ne lit ceux de la personne.
+  const stats = join(home, 'stats.json');
+  writeFileSync(stats, '{"range":{"from":0},"models":[]}');
+  writeFileSync(join(home, 'opencode'), `#!/bin/sh\ncat '${stats}'\n`, { mode: 0o755 });
+  const env = { PATH: `${home}:${process.env.PATH}`, HOME: home, ATG_MEDIA_HOME: home, ATG_MEDIA_BASE: `http://127.0.0.1:${server.address().port}` };
   writeFileSync(join(home, 'openai.key'), `${KEY}\n`, { mode: 0o600 });
   const file = (name, content) => { writeFileSync(join(out, name), content); return join(out, name); };
   const prompt = file('prompt.txt', `${PROMPT}\n`), text = file('texte.txt', 'Bonjour capitaine.\n');
   const box = {
-    home, out, env, requests, answer, file, prompt, text, port: server.address().port,
+    stats, home, out, env, requests, answer, file, prompt, text, port: server.address().port,
     ledger: join(home, 'ledger.jsonl'),
     /** Lance la vraie ligne de commande. */
     cli: (args, more = {}) => new Promise((done) => {
@@ -481,7 +486,7 @@ test('status : totaux, reste, dix derniers appels, aucune requête', async () =>
   const { stdout } = await b.cli(['status']);
   assert.match(stdout, /Dépensé : 0\.0198 \$ · réservé : 0\.0000 \$ · reste : 19\.9802 \$ sur 20\.0000 \$ sur sept jours/);
   assert.match(stdout, /Depuis le début : 0\.0198 \$/);
-  assert.equal(stdout.trim().split('\n').length, 12);
+  assert.equal(stdout.trim().split('\n').length, 13);
   assert(!stdout.includes('mission-0 ') && stdout.includes('mission-10 '));
   assert.equal(b.requests.length, sent);
 });
@@ -542,5 +547,47 @@ test('date absente, illisible ou dans le futur : registre abîmé, aucune dépen
   b.write({ ...good, at: ago(-DAY) });
   assert.match((await b.image()).stderr, /Registre abîmé, ligne 1/);
   assert.match((await b.cli(['status'])).stderr, /Registre abîmé, ligne 1/);
+  assert.equal(b.requests.length, 0);
+});
+
+/** Dépense « openai » vue par le faux OpenCode. */
+const openai = (b, cost) => writeFileSync(b.stats, JSON.stringify({ range: { from: 0 }, models: [{ model: { id: 'gpt-6.3-astra', providerID: 'openai' }, tokens: { input: 1 }, cost }] }));
+const purseLimit = () => period(Date.now()).limit;
+
+test('bourse OpenAI : à la limite exacte passe, un centime au-dessus est refusé sans requête', async () => {
+  const b = await bench();
+  openai(b, purseLimit() - BOOKED / 1e6 + 0.01);
+  const result = {}, said = [];
+  const args = ['image', '--prompt-file', b.prompt, '--out', join(b.out, 'a.png'), '--mission', 'm'];
+  assert.equal(await run(args, { env: b.env, result, log: () => {}, warn: (t) => said.push(t) }), 1);
+  assert.match(said.join(), /Bourse OpenAI de .* Aucune requête envoyée/);
+  assert.deepEqual([result.purse, result.limit, result.id], [true, undefined, undefined]);
+  assert.equal(b.requests.length, 0);
+  assert(!existsSync(b.ledger));
+  openai(b, purseLimit() - BOOKED / 1e6);
+  const r = await b.image();
+  assert.equal(r.code, 0, r.all);
+});
+
+test('bourse OpenAI : les agents Codex de l’API comptent, un compte illisible refuse', async () => {
+  const b = await bench(), sessions = join(b.home, 'codex-home/sessions');
+  mkdirSync(sessions, { recursive: true });
+  const line = (model, output) => `${JSON.stringify({ timestamp: new Date().toISOString(), type: 'token_usage_record', payload: { model, response_id: 'r', usage: { input_tokens: 0, output_tokens: output } } })}\n`;
+  const refused = async (message) => {
+    const r = await b.image();
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.stderr, message);
+    assert.match((await b.cli(['status'])).stdout, /Dépensé/);
+  };
+  writeFileSync(join(sessions, 'a.jsonl'), line('gpt-6.3-astra', purseLimit() * 25_000));
+  await refused(/Bourse OpenAI de/);
+  writeFileSync(join(sessions, 'a.jsonl'), line('inconnu', 1));
+  await refused(/Bourse OpenAI fermée : compte Codex incomplet/);
+  writeFileSync(join(sessions, 'a.jsonl'), 'abîmé\n');
+  await refused(/Bourse OpenAI fermée : compte Codex incomplet/);
+  rmSync(join(b.home, 'codex-home'), { recursive: true });
+  writeFileSync(b.stats, 'panne');
+  await refused(/Bourse OpenAI fermée : compte OpenCode illisible/);
+  assert.match((await b.cli(['status'])).stdout, /bourse fermée/);
   assert.equal(b.requests.length, 0);
 });

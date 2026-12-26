@@ -8,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { peopleUnit } from '../people.js';
-import { pair, decimal, label, moment, equipmentLevel, ofResource, word, type Argument, type Description } from './facts.js';
+import { pair, beyond, decimal, label, moment, equipmentLevel, ofResource, word, type Argument, type Description } from './facts.js';
 
 export const details = {
   chassisCount: (max: Argument) =>
@@ -115,6 +115,11 @@ export const details = {
       `Fabrication requires an active ${word(facility)}${level}.`,
       `La fabrication exige une installation active · ${label(facility)}${equipmentLevel(level)}.`,
     ),
+  fabricationBeyondWorld: (facility: Argument, level: Argument) =>
+    beyond(pair(
+      `Fabrication requires an active ${word(facility)}${level}.`,
+      `La fabrication exige une installation active · ${label(facility)}${equipmentLevel(level)}.`,
+    )),
   carrierVehiclesFull: (size: Argument, capacity: Argument) =>
     pair(
       `All ${capacity} onboard places for size ${size} vehicles are taken or promised to an order.`,
@@ -251,6 +256,11 @@ export const details = {
       `Probe level ${level} needs a level ${minimum} pad.`,
       `Une sonde de niveau ${decimal(level)} exige une rampe de niveau ${decimal(minimum)}.`,
     ),
+  probePadBeyondWorld: (level: Argument, minimum: Argument) =>
+    beyond(pair(
+      `Probe level ${level} needs a level ${minimum} pad.`,
+      `Une sonde de niveau ${decimal(level)} exige une rampe de niveau ${decimal(minimum)}.`,
+    )),
   missingFuelResource: (resource: Argument) =>
     pair(`Not enough ${word(resource)} in stock.`, `Stock insuffisant · ${label(resource)}.`),
   scoopRange: (radius: Argument) =>
@@ -353,6 +363,11 @@ export const details = {
       `This L${level} shipyard cannot build size ${size} hulls. Use an L3 shipyard.`,
       `Ce chantier naval de niveau ${decimal(level)} ne peut pas construire de coques de taille ${size}. Utilisez un chantier de niveau 3.`,
     ),
+  yardGradeBeyondWorld: (level: Argument, size: Argument) =>
+    beyond(pair(
+      `This L${level} shipyard cannot build size ${size} hulls. They need an L3 shipyard.`,
+      `Ce chantier naval de niveau ${decimal(level)} ne peut pas construire de coques de taille ${size}. Elles exigent un chantier de niveau 3.`,
+    )),
   escortRange: (radius: Argument) =>
     pair(`Move the escort within ${radius} pc.`, `Rapprochez l’escorte à ${decimal(radius)} pc ou moins.`),
   yardSlotsUsed: (used: Argument, capacity: Argument) =>

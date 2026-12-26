@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130
-// @verifies docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130
+// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/voice-batch/test-voice-batch.mjs   (ffmpeg et ffprobe requis)
 // Aucun service extérieur : un serveur local de remplacement. Chaque essai copie les deux scripts
 // dans un faux dépôt temporaire : ni les vrais originaux ni le vrai registre ne sont touchés.
@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { chainFor, FILTERS, fingerprint } from '../../scripts/voice-batch.mjs';
 import { LIMIT, voiceCost } from '../../scripts/media-gen.mjs';
+import { period } from '../../scripts/openai-purse.mjs';
 
 const SCRIPTS = join(import.meta.dirname, '../../scripts');
 const KEY = 'sk-proj-essai_0123456789-abcdefXYZ';
@@ -59,7 +60,7 @@ async function bench(rows = [line('a'), line('b'), line('c')], answer = ok) {
   const root = mkdtempSync(join(tmpdir(), 'voice-batch-test-'));
   cleanups.push(() => rmSync(root, { recursive: true, force: true }));
   for (const name of ['scripts', '.tmp', 'home', 'out']) mkdirSync(join(root, name));
-  for (const name of ['media-gen.mjs', 'voice-batch.mjs']) copyFileSync(join(SCRIPTS, name), join(root, 'scripts', name));
+  for (const name of ['media-gen.mjs', 'voice-batch.mjs', 'openai-purse.mjs', 'codex-credit.mjs']) copyFileSync(join(SCRIPTS, name), join(root, 'scripts', name));
   const requests = [];
   const server = createServer((req, res) => {
     const chunks = [];
@@ -74,13 +75,18 @@ async function bench(rows = [line('a'), line('b'), line('c')], answer = ok) {
   cleanups.push(() => { server.closeAllConnections(); server.close(); });
   const home = join(root, 'home');
   writeFileSync(join(home, 'openai.key'), KEY, { mode: 0o600 });
+  // Faux OpenCode : aucun essai ne lit les comptes de la personne.
+  const stats = join(root, 'stats.json');
+  writeFileSync(stats, '{"range":{"from":0},"models":[]}');
+  mkdirSync(join(root, 'bin'));
+  writeFileSync(join(root, 'bin/opencode'), `#!/bin/sh\ncat '${stats}'\n`, { mode: 0o755 });
   // HOME aussi : rien ne peut atteindre la vraie clé. TMPDIR : un processus tué ne laisse rien ailleurs.
-  const env = { PATH: process.env.PATH, HOME: home, TMPDIR: root, ATG_MEDIA_HOME: home, ATG_MEDIA_BASE: `http://127.0.0.1:${server.address().port}` };
+  const env = { PATH: `${join(root, 'bin')}:${process.env.PATH}`, HOME: home, TMPDIR: root, ATG_MEDIA_HOME: home, ATG_MEDIA_BASE: `http://127.0.0.1:${server.address().port}` };
   const script = join(root, 'scripts/voice-batch.mjs');
   const masters = join(root, '.tmp/voices/masters'), ledger = join(home, 'ledger.jsonl');
   const jsonl = (file) => (existsSync(file) ? readFileSync(file, 'utf8').split('\n').slice(0, -1).map((l) => JSON.parse(l)) : []);
   const box = {
-    root, home, env, script, masters, ledger, requests, answer,
+    stats, root, home, env, script, masters, ledger, requests, answer,
     table: join(root, 'table.jsonl'), effects: join(root, 'effects.json'), out: join(root, 'out'),
     journal: join(masters, 'journal.jsonl'),
     write: (list) => writeFileSync(box.table, list.map((r) => `${typeof r === 'string' ? r : JSON.stringify(r)}\n`).join('')),
@@ -661,4 +667,23 @@ test('liste des filtres : chaque option existe, marche avec ffmpeg et ne nomme a
     const run = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=d=0.5:r=48000', '-af', filter, '-f', 'null', '-']);
     assert.equal(run.status, 0, `${filter} : ${run.stderr}`);
   }
+});
+
+test('bourse OpenAI : reste annoncé, série refusée sans requête, puis arrêtée par media-gen', async () => {
+  const rows = [line('a'), line('b')];
+  const b = await bench(rows);
+  const spend = (cost) => writeFileSync(b.stats, JSON.stringify({ range: { from: 0 }, models: [{ model: { id: 'm', providerID: 'openai' }, tokens: { input: 1 }, cost }] }));
+  const { limit } = period(Date.now());
+  spend(limit - 0.001);
+  assert.match((await b.plan()).stdout, /Crédit restant : 0\.0010 \$ dans la bourse OpenAI jusqu'au/);
+  assert.match((await b.make()).stderr, /au-dessus du crédit restant 0\.0010 \$ dans la bourse OpenAI.*Aucune requête/s);
+  writeFileSync(b.stats, 'panne');
+  assert.match((await b.make()).stderr, /bourse OpenAI fermée, compte OpenCode illisible\. Aucune requête/);
+  assert.equal(b.requests.length, 0);
+  writeFileSync(b.stats, '{"range":{"from":0},"models":[]}');
+  b.answer = (res, body) => { spend(limit); b.answer = ok; ok(res, body); };
+  const r = await b.make();
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.stderr, /Arrêt de la série\. b : Bourse OpenAI de/);
+  assert.equal(b.requests.length, 1);
 });

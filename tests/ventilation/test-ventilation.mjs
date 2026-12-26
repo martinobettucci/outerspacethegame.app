@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { agentLine, decide, parseClaude, parseFreeLimit, parseGeminiDay, parseMi
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, media: { used: 3, limit: 20 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, media: { used: 3, limit: 20 }, purse: { to: now + day, limit: 100, spent: 0, left: 100 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 const ORDER = 'À LANCER MAINTENANT par l\'API (OpenCode)';
@@ -145,7 +145,7 @@ test('Gemini : quota par minute, autre modèle, texte vide ou durée illisible i
 });
 test('état des voies', () => {
   const at = (o) => ways({ now, claude: null, codex: null, spent: null, freeLimitAt: null, ...o });
-  assert.deepEqual(at({}), { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert', gemini: 'ouvert' });
+  assert.deepEqual(at({}), { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert', gemini: 'ouvert', codexApi: 'ferme' });
   assert.deepEqual([at({ geminiDayReset: now + min }).gemini, at({ geminiDayReset: now }).gemini], ['pause', 'ouvert']);
   const c = (used5h, usedWeek) => at({ claude: { used5h, usedWeek } }).claude;
   assert.deepEqual([c(84, 85), c(85, 0), c(0, 86), c(91, 0), c(0, 93)], ['ouvert', 'serre', 'serre', 'ferme', 'ferme']);
@@ -245,16 +245,16 @@ test('places libres : une voie fermée n’y figure pas, sa raison reste dans le
     running: idle, claude: null, codex: { used: 100, reset: now + day }, media: { used: 20, limit: 20 },
     freeLimitAt: now - min, geminiDayReset: now + 60 * min,
   });
-  assert.deepEqual(ways_(r.free), ['Qwen', "Claude par l'API"]);
+  assert.deepEqual(ways_(r.free), ['Qwen', "Claude par l'API", 'Codex par OpenCode']);
   for (const reason of ['Forfait Claude : relevé impossible', 'Codex : 0 % restants', "Images et voix par l'API : 20 $ sur 20 sur sept jours", 'DeepSeek : limite gratuite', 'Gemini : quota du jour']) assert(has(r.refused, reason), reason);
   const busy = make({}, { running: { claude: 4, codex: 4, opencode: 3, deepseek: 1, qwen: 1, gemini: 1 }, codex: { used: 95, reset: now + day } });
   // Quatre places Claude prises : la dernière place d'OpenCode va à Claude par l'API.
-  assert.deepEqual(ways_(busy.free), ['Claude par l\'API', 'Images et voix par l\'API']);
+  assert.deepEqual(ways_(busy.free), ['Claude par l\'API', 'Codex par OpenCode', 'Images et voix par l\'API']);
   assert(has(busy.free, 'Claude par l\'API : 1 place libre'));
 });
 test('places libres : Codex renouvelé à relever, illisible absent', () => {
   assert(has(make({}, { codex: { used: 100, reset: now - min } }).free, 'Codex : 4 places libres sur 4, forfait renouvelé'));
-  assert(!has(make({}, { codex: null }).free, 'Codex'));
+  assert(!has(make({}, { codex: null }).free, 'Codex : '));
 });
 test('images et voix : le coût de réservation décide même sous 0,25 $', () => {
   const at = (media, rest = {}) => make({}, { media, ...rest });
@@ -423,7 +423,7 @@ test('26 décembre, 18 h 38 : trois places communes et 90 dollars libres, un seu
 
 test('deux forfaits fermés, les gratuits et le crédit restent utilisables', () => {
   const r = make({ usedWeek: 94 }, { codex: { used: 97, reset: now + day } });
-  assert.deepEqual(ways_(r.free), ['DeepSeek', 'Gemini', 'Qwen', "Claude par l'API", "Images et voix par l'API"]);
+  assert.deepEqual(ways_(r.free), ['DeepSeek', 'Gemini', 'Qwen', "Claude par l'API", 'Codex par OpenCode', "Images et voix par l'API"]);
   assert(!has(r.allowed, 'Opus'));
 });
 
@@ -441,4 +441,31 @@ test('les livraisons occupent deux places OpenCode dans le relevé et le refus',
   assert(agentLine(running).includes('opencode ' + count));
   assert(has(r.refused, `les places d’OpenCode sont prises (${count})`));
   assert.deepEqual(orders(r), []);
+});
+
+test('Codex par OpenCode : au-delà de 85 %, fermé ou illisible, avec une place et 10 $', () => {
+  const at = (rest) => make({}, rest);
+  const open = (r) => has(r.free, 'Codex par OpenCode') && has(r.allowed, 'openai/gpt-6.3-astra#medium');
+  const plan = (used, reset = now + day) => ({ codex: { used, reset } });
+  assert(!open(at(plan(85))) && has(at(plan(85)).refused, 'le forfait Codex d’abord'));
+  assert(open(at(plan(85.01))) && has(at(plan(86)).allowed, 'développement passe par OpenCode'));
+  assert(open(at(plan(100))) && open(at({ codex: null })));
+  assert(!open(at(plan(100, now - min))), 'forfait renouvelé');
+  const purse = (left) => ({ ...plan(90), purse: { to: now + day, limit: 35, spent: 35 - left, left } });
+  assert(open(at(purse(10))) && !open(at(purse(9.99))) && has(at(purse(9.99)).refused, 'moins de 10 $'));
+  for (const closed of [null, { to: now, limit: 35, closed: 'compte OpenCode illisible' }]) {
+    const r = at({ ...plan(100), purse: closed });
+    assert(!open(r) && has(r.refused, 'bourse OpenAI fermée') && has(r.refused, 'Images et voix par l\'API : bourse OpenAI fermée'));
+    assert(!has(r.free, 'Images et voix'));
+  }
+  const busy = (opencode, held = 0) => ({ ...plan(90), running: { claude: 0, codex: 4, opencode, delivered: { opencode: held }, deepseek: 0, qwen: 0, gemini: 0 } });
+  assert(open(at(busy(3))), 'une place Codex prise ne compte pas');
+  assert(!open(at(busy(4))) && !open(at(busy(2, 2))));
+});
+
+test('images et voix : le reste annoncé est le plus petit des deux plafonds', () => {
+  const at = (left) => make({}, { codex: { used: 95, reset: now + day }, media: { used: 3, limit: 20 }, purse: { to: now + day, limit: 35, spent: 35 - left, left } });
+  assert(has(at(30).free, "Images et voix par l'API : 17 $ libres sur sept jours."));
+  assert(has(at(2.5).free, "Images et voix par l'API : 2.5 $ libres dans la bourse OpenAI."));
+  assert(has(at(0).refused, 'bourse OpenAI épuisée') && !has(at(-1).free, 'Images et voix'));
 });

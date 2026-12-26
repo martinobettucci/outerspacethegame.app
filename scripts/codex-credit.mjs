@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-82 | docs/DAT.md §14.87
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-82 | docs/DAT.md §14.87
 // Coût calculé de Codex par l'API, d'après les journaux de son propre dossier. Lit seulement
 // les fichiers sessions/**/*.jsonl : jamais auth.json ni un autre fichier de ce dossier.
 // Usage : node scripts/codex-credit.mjs [dossier de Codex]
@@ -100,9 +100,11 @@ function journals(folder, failed, files = []) {
 export const defaultHome = (home = homedir()) => join(home, '.config/atg-media/codex-home');
 
 /** Sept jours glissants, mois en cours et total par dossier de travail, en dollars.
- * Un dossier absent vaut zéro. `orphan` : un manque qu'aucun dossier de travail ne porte. */
-export function codexCredit(dir = defaultHome(), { now = Date.now() } = {}) {
+ * Un dossier absent vaut zéro. `orphan` : un manque qu'aucun dossier de travail ne porte.
+ * Avec `since`, `period` donne en plus la dépense depuis cet instant. */
+export function codexCredit(dir = defaultHome(), { now = Date.now(), since } = {}) {
   const report = { week: 0, month: 0, folders: {}, unknown: [], damaged: false, orphan: false, incomplete: false };
+  if (since !== undefined) report.period = 0;
   const failed = () => { report.damaged = report.orphan = true; };
   let files = [];
   try { files = journals(join(dir, 'sessions'), failed).sort(); } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -137,6 +139,7 @@ export function codexCredit(dir = defaultHome(), { now = Date.now() } = {}) {
       if (folder) folder.usd += usd;
       if (now - one.at < WEEK) report.week += usd;
       if (one.at >= monthStart) report.month += usd;
+      if (since !== undefined && one.at >= since) report.period += usd;
     }
   }
   report.unknown = [...unknown].sort();

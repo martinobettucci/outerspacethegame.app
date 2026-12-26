@@ -6,7 +6,7 @@ import type pg from 'pg';
 import { notices } from '../messages/catalogue.js';
 import { groundBalances, groundSpace } from './combatStorage.js';
 import { dockingBay, hasSpaceport } from './diplomacyPorts.js';
-import { CommandError } from './planets.js';
+import { CommandError, worldLevelCap } from './planets.js';
 
 type Hull = { category: string; size: HullSize };
 export type YardExit =
@@ -70,7 +70,11 @@ const refusal = { s: notices.noExitForSmallHull, m: notices.noExitForMediumHull,
 export async function requireYardExit(client: pg.PoolClient, bodyId: string, ownerId: string, hull: Hull) {
   const room = await yardRoom(client, bodyId, ownerId);
   for (const other of await promised(client, bodyId)) room.occupy(other);
-  if (!room.exit(hull)) throw new CommandError('not_available', refusal[hull.size]);
+  if (room.exit(hull)) return;
+  const { size } = hull;
+  if (size !== 's' && await worldLevelCap(client, bodyId, 'spaceport') < (size === 'm' ? 2 : 3))
+    throw new CommandError('not_available', size === 'm' ? notices.mediumBerthBeyondWorld : notices.largeBerthBeyondWorld);
+  throw new CommandError('not_available', refusal[size]);
 }
 
 /** The same reading for the yard screen, one answer per size. */

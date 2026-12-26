@@ -1602,6 +1602,11 @@ real refusal and success markers keep their timestamps or remain absent.
 Gemini retries after
 a per-minute quota error only within the session already running.
 
+O6.84. OpenAI is declared there as the provider `openai`, with the key in
+`~/.config/opencode/openai.key`, readable by the user only. The launcher accepts
+only the Codex model named in CLAUDE_PROJECT.md, at medium effort. The spending
+belongs to the purse of §14.75.
+
 O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
 `~/.config/opencode/openrouter.key`, readable by the user only. The key has a
 spending limit of 0 $, so the paid models that OpenCode lists cannot be used.
@@ -1643,16 +1648,21 @@ Run only one heavy test campaign at a time.
   closes. Above 75% of the five hours, avoid long Opus jobs. Compare usage
   with elapsed time. Existing spending controls allow Sonnet below $80 spent
   and stop API launches at $95 to protect the $100 cap. They never authorize
-  Haiku on their own.
+  Haiku on their own. The $100 run from the 7th of each month to the next
+  (Paris). O6.86: $20 over any seven days in a row apply too. At either limit
+  the way closes, running missions finish, and the reading says when enough
+  credit is back.
 - Use the Codex plan first for media when open or renewed. When closed,
   reserve the cost of images and voices against the API credit. Codex agents
-  may use this credit too, for hard independent work Opus cannot take.
+  use this credit too, for hard independent work: above 85% of the Codex plan
+  used, they start through `scripts/opencode-sandbox` and take an OpenCode slot.
 - One purse holds images, voices and Codex agents (O6.84): 35 $ from
   2026-12-26 21:31 (Paris) to 6 January 2027, then 100 $ from each 6th to the
   next. Only spending after the start of the period counts. The 20 $ over
   seven days of §14.105 stay inside it. No Codex agent starts below 10 $ left,
-  the cost of one long mission: 7.76 $ measured on O6.80. An unreadable count
-  closes the purse.
+  the cost of one long mission: 7.76 $ measured on O6.80. The count adds the
+  ledger of the images and voices, the logs of Codex CLI on the API and the
+  `openai` models of `opencode stats`. An unreadable count closes the purse.
 
 Tests run with `node --test tests/ventilation/test-ventilation.mjs`.
 
@@ -1779,7 +1789,9 @@ Astra 6.3, input 8 $, cached input 0.40 $, cache writing 10 $, output 40 $; abov
 272,000 input tokens 16, 0.80, 20 and 60 $. The cached and written tokens are part of
 the input, the reasoning tokens part of the output. A model without a known price is
 named and makes the total « incomplete », never zero. It is a calculated cost, not the
-bill. This credit has no limit of its own yet. A Codex mission started with this
+bill. Its limit is the OpenAI purse (§14.75): `scripts/openai-purse.mjs` is the only
+source of its periods and limits, and adds the three counts. `scripts/rules.mjs` holds
+the text of the help; a test fails when a sentence it relies on leaves CLAUDE_PROJECT.md. A Codex mission started with this
 folder is shown under « Crédit API ».
 
 O6.61. For such a mission the tool, the way and the model come from the « Run »
@@ -1828,7 +1840,9 @@ stays in the « Bilan ».
 | `ATG_DASHBOARD` | `off` starts nothing, for the tests | `off` | unset |
 
 All are optional. By default a phone on the same network can read the page,
-without a password. `127.0.0.1` keeps it on the machine. The page has no control
+without a password. `127.0.0.1` keeps it on the machine. O6.85: a help button
+opens the rules of the missions in plain French. Their numbers come from the
+constants of the tools, and each way says if it is open now. The page has no control
 over a mission. The text given to an agent and its answer are never sent to it.
 Linux only, because of `/proc`.
 Proof: `node --test tests/dashboard/test-dashboard.mjs`.
@@ -2345,7 +2359,8 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 O6.80. Use the Codex plan first, including after renewal. When it is closed,
 only `scripts/media-gen.mjs` may spend the image and voice credit. Codex agents
 share the same purse (§14.75, O6.84): a call is refused when the purse would pass
-its limit, even under the 20 $ of the seven days.
+its limit, even under the 20 $ of the seven days. The script therefore needs `opencode`
+in the `PATH`: without it, or with an unreadable count, no call leaves.
 
 | Command | Effect |
 |---|---|
@@ -2555,3 +2570,14 @@ Every renderer of the client is made by `createRenderer` (`scenes/three/renderer
 - **Rule.** `transponderAudience` (`shared/src/transponder.ts`) is the only place that says who sees what. A friend is a captain with an open pair channel (DIPLOMACY §1, the one mutual and accepted link of the game). The enhanced grade adds the current members of the captain's minted faction. Hostilities between the two, or a ban that either of them put on the other on one of their worlds, close both views; so does the end of the membership or of the channel. Rights of one world (the `ally` permit) are not friendship. Stored, abandoned and hulls docked aboard a carrier emit nothing. The game has no cloaking device; a ship that does not emit stays as hidden to others as before.
 - **Reading.** `GET /galaxy` gains `beacons`, computed at each call. The chart served no foreign ship before; the radar of the combat screen is not touched, so a beacon gives no target, order or manifest. Each entry holds the id, name, hull category and size, captain, link, position, and under way the point of the destination. A world where the ship stands or goes is named only when it is in the reader's own chart of that same call.
 - **Client.** `TransponderSwitch` in the Systems tab, `BeaconMarks` over the chart, one group in the contact index.
+
+## 14.137 — The version played on the local network (O6.87)
+
+`game/scripts/live.sh` keeps one development stack open to the local network and up to date. It is separate from `runDev`, from the tests and from the clones of the missions.
+
+- **Copy.** A clone in `.tmp/live/repo`, checked out on the published commit without a branch. The follower reads the remote-tracking reference of the shared repository, never its working tree, so unpublished work is never played.
+- **Database.** Container `atg-live-db`, a named volume, bound to 127.0.0.1. Docker starts it again with the machine.
+- **Processes.** API, worker and Vite client, without a watcher: a file that changes during an update must not start new code on the old schema. The API starts with `ATG_PROOF=1`, which binds it to this machine only. Vite listens on the network (`ATG_LAN=1`, §14.69) and forwards `/api`. The key that signs the sessions is drawn at the first start and kept outside the repository, readable by its owner only.
+- **Update.** A publication that changes nothing under `game/` moves the copy without a stop. Otherwise the three processes stop, the database is dumped when the list of migrations changes, dependencies follow the lock file, `shared` is built, migrations run, and the game must answer through its network port before the version is said playable. The last ten dumps are kept in `.tmp/live/saves`.
+- **Failure.** The previous commit is checked out again and the dump restored. What was played after the start of the failed version is lost with it, a few seconds at most, since that version never answered. The refused commit is not tried again. If the dump itself cannot be restored, the follower stops and keeps it.
+- **Life.** A transient `systemd --user` service. A process that stops is started again. The service ends with the session of the user, and `start` opens it again.

@@ -9,6 +9,14 @@ import { formatWatch } from '../instants.js';
 export type Description = Readonly<{ en: string; fr: string }>;
 export type Argument = string | number | null | undefined;
 export const pair = (en: string, fr: string): Description => ({ en, fr });
+/** Said wherever a level is asked for that the DNA of the world never reaches. */
+export const beyondWorld: Description = pair(
+  'This world cannot raise it that far.',
+  'Ce monde ne permet pas d’atteindre ce niveau.',
+);
+/** A requirement, followed by the fact that this world cannot meet it. */
+export const beyond = (need: Description): Description =>
+  pair(`${need.en} ${beyondWorld.en}`, `${need.fr} ${beyondWorld.fr}`);
 const vocabulary = new Map([
   ['Table name', 'Le nom de la table'],
   ['Faction name', 'Le nom de la faction'],

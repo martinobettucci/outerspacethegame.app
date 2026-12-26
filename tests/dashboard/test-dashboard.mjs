@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
-// @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
+import { CONSTANTS, help, openNow, rules } from '../../scripts/rules.mjs';
 import { addresses, cached, codexByApi, ending, mergeJobs, missionCost, modelName, readProcess, readRegister, serve, stopCause, takesPlace, wayOf } from '../../scripts/dashboard.mjs';
 
 const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
@@ -292,6 +293,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   const spending = { week: 4.5, month: 12.25, unknown: [], damaged: false, incomplete: false };
   Object.assign(by(reading.jobs, 'astra-api'), { cost: { usd: 1.75, incomplete: false } });
   reading.codexApi = spending;
+  reading.help = help({ plans: null });
   const port = await free(), server = await serve({ port, host: '127.0.0.1' }, () => ({ ...reading, at: Date.now() }));
   const browser = await chromium.launch(); t.after(async () => { await browser.close(); server.close(); });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await context.newPage();
@@ -321,7 +323,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   for (const text of ['Claude par l’API', 'Images et voix par l’API', /6,4 \$ sur 20/]) await plan('OpenCode').getByText(text).waitFor();
   const byApi = page.getByRole('group', { name: 'Codex par l’API' });
   await byApi.getByText('4,5 $ sur sept jours').waitFor();
-  await byApi.getByText('Mois en cours : 12,25 $. Coût calculé, sans plafond.').waitFor();
+  await byApi.getByText('Mois en cours : 12,25 $. Coût calculé, compté dans le crédit OpenAI.').waitFor();
   assert.equal(await byApi.locator('.bar').count(), 0, 'sans plafond, pas de barre');
   await region('Codex').getByRole('row', { name: /astra-api.*Crédit API.*1,75 \$, coût calculé/ }).waitFor();
   await shot('tableau');
@@ -357,6 +359,37 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await page.getByRole('alert').getByText(/registre des missions est illisible/).waitFor({ timeout: 8000 });
   await region('Archives').getByRole('row', { name: /trois/ }).waitFor();
   assert.equal(await region('Archives').getByRole('row', { name: /gratuite/ }).count(), 0, 'rien n’est archivé à tort');
+  // Crédit OpenAI et voie Codex par OpenCode, puis l'aide à la souris et au clavier.
+  reading = { ...reading, complete: true, plans: { ...plans, purse: { to: Date.parse('2027-01-05T23:00:00Z'), limit: 35, spent: 12.5, left: 22.5 }, codexWay: { state: 'ouvert', reason: null } } };
+  const purse = plan('OpenCode').getByRole('group', { name: 'Crédit OpenAI' });
+  await purse.getByText('12,5 $ sur 35').waitFor({ timeout: 8000 });
+  await purse.getByText('Reste 22,5 $, jusqu’au 06/01/2027 00:00 (Paris)').waitFor();
+  await plan('OpenCode').getByRole('group', { name: 'Codex par OpenCode' }).getByText('Ouvert').waitFor();
+  reading = { ...reading, plans: { ...reading.plans, purse: { to: reading.plans.purse.to, limit: 35, closed: 'compte OpenCode illisible' }, codexWay: { state: 'ferme', reason: 'bourse OpenAI fermée' } } };
+  await purse.getByText(/Bourse fermée jusqu’à réparation : compte OpenCode illisible/).waitFor({ timeout: 8000 });
+  const button = page.getByRole('button', { name: 'Aide' }), dialog = page.getByRole('dialog', { name: 'Les règles des missions' });
+  const focused = () => page.evaluate(() => document.activeElement.id);
+  await button.click();
+  for (const { title } of rules()) await dialog.getByRole('heading', { name: title }).waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'aide : pas de défilement horizontal');
+  assert.ok(await page.locator('#help-body').evaluate((n) => { n.scrollTop = 1e6; return n.scrollTop > 0 && n.scrollWidth <= n.clientWidth; }), 'aide : défile dans la fenêtre');
+  await shot('aide-telephone');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await focused(), 'help-open');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.keyboard.press('Enter');
+  await dialog.waitFor();
+  await shot('aide');
+  await dialog.getByRole('button', { name: 'Fermer' }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await focused(), 'help-open');
+  await button.click();
+  await page.mouse.click(600, 450);
+  assert.ok(await dialog.isVisible(), 'un clic dedans ne ferme pas');
+  await page.mouse.click(5, 5);
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await focused(), 'help-open');
   assert.deepEqual(errors, []);
   server.closeAllConnections(); server.close();
   await page.getByRole('alert').getByText(/ne répond plus/).waitFor({ timeout: 8000 });
@@ -370,4 +403,52 @@ test('Codex sur API reste sur API en cours et livré, une série sans agent ne p
     const job = by(merge({ register, live }), 'quatre');
     assert.deepEqual([job.tool, job.way], ['codex', 'api']);
   }
+});
+
+test('OpenCode sur OpenAI : crédit API et modèle, en cours comme au registre', () => {
+  assert.equal(wayOf('opencode', 'openai/gpt-6.3-astra#medium'), 'api');
+  assert.equal(modelName('openai/gpt-6.3-astra#medium'), 'gpt-6.3-astra (medium)');
+  const register = readRegister(REGISTER.replace('OpenCode, Haiku', 'OpenCode, Astra'));
+  const job = by(merge({ register }), 'quatre');
+  assert.deepEqual([job.tool, job.way, job.model], ['opencode', 'api', 'astra']);
+});
+
+const text = (sections) => sections.flatMap((s) => [s.title, ...s.rules.map((r) => r.text)]).join('\n');
+
+test('aide : toutes les sections, chaque voie avec son état, ni chemin personnel ni secret', () => {
+  const sections = help({ plans: null });
+  assert.deepEqual(sections.map((s) => s.title), ['Qui fait quoi', 'L’ordre des modèles', 'Quand changer de voie', 'Les places', 'L’argent', 'Avant, pendant, après', 'Ce qui est interdit']);
+  assert(sections.every((s) => s.rules.length && s.rules.every((r) => r.text && r.source)));
+  assert.equal(sections[1].rules.filter((r) => r.state && !r.state.open).length, 9);
+  assert.doesNotMatch(JSON.stringify(sections), /\/home\/|~\/|\.key|sk-|quote/);
+});
+
+test('aide : un nombre changé dans une constante change la page', () => {
+  const { limits, purse, media } = CONSTANTS;
+  const changes = [
+    { limits: { ...limits, codexApi: 61 } }, { limits: { ...limits, stopWeekLeft: 61 } }, { limits: { ...limits, stop5h: 61 } },
+    { limits: { ...limits, agents: { ...limits.agents, opencode: 61 } } }, { limits: { ...limits, budgetMonth: 61 } },
+    { purse: { ...purse, limit: 61 } }, { purse: { ...purse, agentMinimum: 61 } }, { media: { ...media, usd: 61 } },
+  ];
+  assert(!text(rules()).includes('61'));
+  for (const change of changes) assert(text(rules({ ...CONSTANTS, ...change })).includes('61'), JSON.stringify(change));
+});
+
+test('aide : chaque règle tirée de CLAUDE_PROJECT.md y est encore', () => {
+  const flat = (s) => s.replace(/\s+/g, ' ');
+  const missing = (file) => rules().flatMap((s) => s.rules).filter((r) => r.source === 'CLAUDE_PROJECT.md' && !(r.quote && file.includes(flat(r.quote)))).map((r) => r.quote);
+  const contract = flat(readFileSync(join(root, 'CLAUDE_PROJECT.md'), 'utf8'));
+  assert.deepEqual(missing(contract), []);
+  assert.deepEqual(missing(contract.replace('Aucune mission ne lit une clé.', '')), ['Aucune mission ne lit une clé.']);
+});
+
+test('aide : l’état des voies suit le relevé', () => {
+  const running = { claude: 0, codex: 0, opencode: 1, deepseek: 0, qwen: 1, gemini: 0 };
+  const plans = { ways: { claude: 'ferme', codex: 'ferme', api: 'ouvert', deepseek: 'pause', gemini: 'ouvert' }, codex: { used: 99 },
+    purse: { left: 20 }, media: { used: 1, limit: 20 }, codexWay: { state: 'ouvert', reason: null } };
+  const open = (more) => openNow({ plans, running, machine: { freeGb: 4 }, complete: true, ...more });
+  const names = (states) => Object.keys(states).filter((n) => states[n].open);
+  assert.deepEqual(names(open()), ['gemini', 'sonnet', 'codexApi', 'media']);
+  assert.match(open().deepseek.text, /en pause/);
+  for (const more of [{ machine: { freeGb: 0 } }, { running: null }, { complete: false }, { plans: null }]) assert.deepEqual(names(open(more)), []);
 });

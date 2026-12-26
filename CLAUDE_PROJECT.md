@@ -107,11 +107,10 @@ règlent les conflits et publient.
    Codex sur forfait peut aussi développer. Pour les images et voix, employer
    son forfait ouvert ou renouvelé en premier. Forfait fermé, passer par
    `scripts/media-gen.mjs` (séries de voix via `scripts/voice-batch.mjs`).
-   Les bruitages et la musique exigent encore le forfait. Forfait Codex
-   fermé, ses agents partent sur le crédit OpenAI (21 h 31) : travail difficile
-   et indépendant qu'Opus ne peut pas prendre, Astra 6.3, effort moyen, par
-   `CODEX_HOME=~/.config/atg-media/codex-home scripts/mission`. Aucune mission
-   ne lit une clé.
+   Les bruitages et la musique exigent encore le forfait. Au-delà de
+   85 % du forfait Codex, ses agents partent par OpenCode sur le crédit OpenAI
+   (21 h 31 et 21 h 40) : travail difficile et indépendant, Astra 6.3, effort
+   moyen, une place OpenCode chacun. Aucune mission ne lit une clé.
 
 ### Limites et lancement
 
@@ -124,7 +123,8 @@ règlent les conflits et publient.
   aucune longue mission Opus au-delà de 75 % des cinq heures, aucun départ
   sur ce forfait au-delà de 90 %. Vérifier la réouverture. Comparer chaque
   semaine consommée au temps écoulé et accélérer si en retard.
-- Sonnet et Haiku ensemble, 100 $ par mois au plus. Conserver les protections
+- Sonnet et Haiku par l'API ensemble : 100 $ du 7 de chaque mois au suivant et
+  20 $ sur sept jours glissants. Au-delà, voie fermée, prendre la suivante. Conserver les protections
   de dépense du relevé (DAT §14.75). Vérifier aussi les engagements en cours
   et le coût prévu. Images et voix, 20 $ sur sept jours glissants, réservations
   comprises. Crédit OpenAI, images, voix et agents Codex ensemble : 35 $ du

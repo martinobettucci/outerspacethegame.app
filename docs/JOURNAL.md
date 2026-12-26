@@ -11130,3 +11130,29 @@ Points tranchés :
 - Vu sur les images : la marque sortait de l’écran quand le vaisseau est loin, la fiche écrivait « combat L » et la touche de fermeture était grise. L’essai passe par l’index des contacts, qui centre la carte ; la fiche emploie le nom de coque de la flotte ; la touche prend les couleurs du jeu.
 - Point tranché : pas d’image dans une fenêtre d’ordinateur étroite. Le jeu y garde sa largeur minimale ; un téléphone montre la même disposition, réduite (DESIGN_SYSTEM_APP §7).
 - Preuves : base aux deux horloges, 14 essais, et `transponder.spec.ts` au navigateur.
+
+## 2026-12-26 · Registre : l’enseigne d’un port au téléphone couché
+
+- Constat : un téléphone couché affiche la mise en page à 1280 px de large. L’image du sol n’y fait qu’environ 280 px de haut, et la vue remontée pour le dôme (§14.99) met le centre de la case 1 quelques pixels au-dessus du bord. La règle ne regardait que ce centre : l’enseigne quittait sa place sous la fiche du monde et partait avec le toit, hors de l’image.
+- Décision : l’enseigne est tenue dans l’image tant qu’une partie de son bâtiment s’y trouve. La caméra ne bouge pas. Une seule règle, `scenes/signPlace.ts`.
+- Écarté : remonter moins la vue, qui couperait le dôme.
+- Preuve : `signPlace.test.ts`, chaque case de 1 à 24, plusieurs tailles d’image. Joué ensuite dans le navigateur : `whereabouts`, `settlement-dome` et `accessory-discovery`, 9 sur 9, image du téléphone regardée.
+
+## 2026-12-26 · Registre : le parcours de l’équipage et son horloge
+
+- Constat : la base se préparait à ×3600 et le parcours se jouait à ×1, pour rajeunir un compte de 345 jours.
+- Décision : le verrou d’âge est déjà joué avec un compte neuf (`pods.spec.ts`, `recruitmentClock.play.ts`), vérifié à la lecture. `crew.play.ts` n’attend plus de verrou et garde une seule horloge, ×1.
+- Preuve : `campaign.json` relu par la commande de contrôle. Parcours pas encore joué : la carrière `flight`, préparée à ×1, s’arrête avec des réserves incomplètes. Sa réparation est en cours avec les autres carrières (O6.83).
+- `reserveAlarm.play.ts` reçoit sa ligne dans la campagne, qui s’arrêtait faute de l’avoir.
+
+## 2026-12-26 · Point tranché : un niveau que le monde n’atteindra pas est dit
+
+- Constat : sur un monde à l’atelier limité au niveau 1, « Exige atelier N2 » se lisait comme une montée possible. Le cas reste visible pour un accessoire débloqué avant la règle, et dans la fiche de l’arbre.
+- Décision : « Ce monde ne permet pas d’atteindre ce niveau. » suit l’exigence sur la fiche du bâtiment, dans l’arbre, sur la taille de coque verrouillée et dans les refus du serveur (atelier, chantier, quai, marché, rampe, quartier militaire). Aucun fait nouveau : le plafond est la profondeur que l’arbre montre déjà.
+- Preuve : `worldCap.test.tsx`, `worldLevelCap.test.ts`. Les refus ne sont pas joués contre une base.
+
+## 2026-12-26 · Une version à jouer sur le réseau local (O6.87)
+
+- Point tranché : horloge ×60. À ×3600, une nuit d’absence dure des années de jeu ; à ×4, le rythme de production, un essai prend des jours. `ATG_LIVE_SPEED` change ce choix.
+- Point tranché : pas de rechargement automatique des fichiers. Une mise à jour change le code, puis la base ; un service relancé entre les deux écrirait avec le mauvais schéma.
+- Observé sur une copie jetable : la première panne d’essai ne se déclenchait pas, l’erreur étant placée après l’attente de l’API. Placée en tête, la version est refusée, la table qu’elle avait créée disparaît et les comptes qu’elle avait modifiés reviennent.

@@ -7,7 +7,7 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
-export { decimal, equipmentLevel, factLabel, refusals, refusalDetail, refusalText, readRefusal, type Refusals, type Notice, type RefusalDetail, type RefusalFact } from './refusals/index.js';
+export { beyondWorld, decimal, equipmentLevel, factLabel, refusals, refusalDetail, refusalText, readRefusal, type Refusals, type Notice, type RefusalDetail, type RefusalFact } from './refusals/index.js';
 /** @spec docs/BACKLOG.md#O2-37 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 export * from './vehicleFreight.js';

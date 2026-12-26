@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -18,7 +18,7 @@ const missionName = (folder) => folder.replace(/-u$/, '');
 /** Voie de paiement d'un modèle OpenCode. */
 export function wayOf(tool, model) {
   if (tool !== 'opencode') return 'forfait';
-  return /^anthropic\//.test(model ?? '') ? 'api' : 'gratuit';
+  return /^(anthropic|openai)\//.test(model ?? '') ? 'api' : 'gratuit';
 }
 
 /** Vrai pour un Codex lancé avec le dossier de l'API. Seule CODEX_HOME est retenue. */
@@ -234,7 +234,7 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
   for (const m of register.missions.values()) {
     const delivered = /^livré/i.test(m.state);
     add({ id: m.name, name: m.name, tool: m.tool, kind: m.kind, units: m.units, note: m.state, active: activity(m.name, m.tool),
-      way: m.codexApi ? 'api' : m.tool === 'opencode' ? (/sonnet|haiku/.test(m.model ?? '') ? 'api' : 'gratuit') : 'forfait', model: m.model,
+      way: m.codexApi ? 'api' : m.tool === 'opencode' ? (/sonnet|haiku|astra/.test(m.model ?? '') ? 'api' : 'gratuit') : 'forfait', model: m.model,
       state: delivered ? 'livre' : 'arrete' });
   }
   for (const p of live) {
@@ -308,9 +308,23 @@ export function cached(read, every = 3 * 60_000) {
   };
 }
 
+/** Chargés au premier relevé, jamais attendus au chargement : ventilation.mjs importe ce fichier. */
+let tools = null;
+
 async function plans() {
-  const { LIMITS, readPlans, ways } = await import('./ventilation.mjs'), reading = await readPlans();
-  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, budget: 100 } };
+  const [ventilation, rules] = await Promise.all([import('./ventilation.mjs'), import('./rules.mjs')]);
+  tools = { ventilation, rules };
+  const { LIMITS, readPlans, ways } = ventilation, reading = await readPlans();
+  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, budget: LIMITS.budgetMonth } };
+}
+
+/** Ce qui dépend des agents en cours se juge à chaque demande, pas au rythme des forfaits. */
+function withWays(reading, latest) {
+  if (!tools) return { ...reading, plans: latest };
+  const { codexOpenCode, readMachine, readRunning } = tools.ventilation;
+  const running = attempt(() => readRunning(reading));
+  const shown = latest && { ...latest, codexWay: codexOpenCode({ ...latest, now: reading.at, running }) };
+  return { ...reading, plans: shown, help: tools.rules.help({ plans: shown, running, machine: attempt(readMachine), complete: reading.complete }) };
 }
 
 /** Relevé de Codex par l'API, chargé à la demande : lire les places ne doit pas en dépendre. */
@@ -371,6 +385,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     if (process.env.ATG_DASHBOARD === 'off') console.log('Tableau de bord désactivé (ATG_DASHBOARD=off)');
     else if (process.argv.includes('--ensure')) console.log(await ensure(settings()));
-    else { const chosen = settings(), latest = cached(plans), credit = await codexReader(); await serve(chosen, () => ({ ...snapshot({ credit }), plans: latest() })); console.log(`Tableau de bord : ${addresses(chosen)}`); }
+    else { const chosen = settings(), latest = cached(plans), credit = await codexReader(); await serve(chosen, () => { const fresh = latest(); return withWays(snapshot({ credit }), fresh); }); console.log(`Tableau de bord : ${addresses(chosen)}`); }
   } catch (error) { console.error(`[dashboard] ${error.message}`); process.exitCode = 1; }
 }

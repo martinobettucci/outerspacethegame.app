@@ -29,7 +29,7 @@ import {
 } from './exchangePools.js';
 import { executeSwap } from './exchangeSwap.js';
 import { settlePayment } from './fuelPayment.js';
-import { CommandError, governingArchetypes } from './planets.js';
+import { CommandError, governingArchetypes, worldLevelCap } from './planets.js';
 
 function validateTerms(terms: ExchangeTerms) {
   if (![terms.dailyLimitT, terms.absoluteLimitT].every((n) => Number.isFinite(n) && n >= 0)
@@ -140,7 +140,8 @@ export function seedAmmPool(
     const nowMs = opts.nowMs ?? Date.now();
     await ownWorld(c, bodyId, player);
     const { market, slot, slots } = await lockSlot(c, { bodyId, marketId, slotIndex });
-    if (market.level < 2) unavailable(notices.liquidityPoolsRequireMarketL2);
+    if (market.level < 2) unavailable(await worldLevelCap(c, bodyId, 'market') < 2
+      ? notices.liquidityPoolsBeyondWorld : notices.liquidityPoolsRequireMarketL2);
     if (isAmmSlot(slot)) unavailable(notices.ammPoolOccupiesSlotWithdraw);
     if (slot) unavailable(notices.closeFixedPairOpeningPool);
     await registerPool(c, marketId, slotIndex, player);
