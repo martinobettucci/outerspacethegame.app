@@ -48,17 +48,28 @@ export async function expeditionCrew(client:pg.PoolClient,ship:Row) {
  * the first tile for the depot and the second for the landing facility. */
 export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,crew:Crew[],nowMs:number) {
   const { rows:sites }=await client.query(
-    'SELECT key,status,tile_index,workforce FROM buildings WHERE body_id=$1 FOR UPDATE', [body.id],
+    'SELECT id,key,level,status,tile_index,workforce FROM buildings WHERE body_id=$1 ORDER BY tile_index,id FOR UPDATE',
+    [body.id],
   );
   const occupied=new Set(sites.map(s=>s.tile_index));
   const free=Array.from({length:body.tiles},(_,i)=>i).filter(i=>!occupied.has(i));
   // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. The settlers take
-  // their posts on arrival: a new colony does not start with a slow port.
-  const kit=([['spaceport',1],['depot',0]] as const)
-    .filter(([key])=>!sites.some(s=>s.key===key && s.status==='active'));
-  const crews=openingCrews(kit.map(([key])=>key), ship.settlers,
-    ship.settlers_actives-sites.reduce((sum,s)=>sum+Number(s.workforce),0));
-  for (const [i,[key,preferred]] of kit.entries()) {
+  // their posts on arrival: a new colony does not start with a slow port. The
+  // port first. One left standing, ruined or abandoned, is taken over and staffed.
+  const kit=([['spaceport',1],['depot',0]] as const).flatMap(([key,preferred])=>{
+    const standing=sites.filter(s=>s.key===key && s.status==='active');
+    return (standing.length?standing:[undefined]).map(site=>({key,preferred,site}));
+  });
+  const elsewhere=sites.filter(s=>!kit.some(k=>k.site===s));
+  const crews=openingCrews(kit.map(k=>k.key), ship.settlers,
+    ship.settlers_actives-elsewhere.reduce((sum,s)=>sum+Number(s.workforce),0),
+    kit.map(k=>k.site?.level ?? 1));
+  for (const [i,{key,preferred,site}] of kit.entries()) {
+    if (site) {
+      await client.query('UPDATE buildings SET workforce=$2,staffed_at=$3 WHERE id=$1',
+        [site.id,crews[i],new Date(nowMs)]);
+      continue;
+    }
     if (!free.length) continue;
     const [tile]=free.splice(Math.max(0,free.indexOf(preferred)),1);
     await client.query(

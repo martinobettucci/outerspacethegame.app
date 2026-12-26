@@ -12,7 +12,7 @@ import { fillReserve, requireSupplyLine } from './lifeSupport.js';
 /** Local dock and planet forms share the same locked book and settlement as Market. */
 import {
   EXCHANGE_SLOT_CUSTOMERS, INNATE_TRADABLE, REPRICE_MIN_INTERVAL_MS,
-  innatePriceMult, isAmmSlot, isExchangeResource, tradableAboveFloor, validExchangeQuantity,
+  dailyCapT, innatePriceMult, isAmmSlot, isExchangeResource, tradableAboveFloor, validExchangeQuantity,
   validateAmmSeed, validateInnateOffer, validateMarketSlot,
   type ExchangeTerms, type FuelSignature, type InnateOffer, type MarketSlot, type ResourceId, type SlotInput,
 } from '@atg/shared';
@@ -93,8 +93,10 @@ export function listMarkets(
       const slots: MarketView['slots'] = [];
       for (const pair of m.slots) {
         if (!pair || pair.mode === 'listing' || !pair.available || (pair.mode === 'fixed' && pair.stockT === null)) continue;
+        // @spec docs/BACKLOG.md#O5-23. 0 still means no limit.
+        const cap = dailyCapT(pair, dailyMultiplier);
         const terms = {
-          slotIndex: pair.index, dailyLimitT: pair.dailyLimitT * dailyMultiplier,
+          slotIndex: pair.index, dailyLimitT: Number.isFinite(cap) ? cap : 0,
           absoluteLimitT: pair.absoluteLimitT, whitelist: pair.whitelist,
         };
         if (pair.mode === 'amm') {

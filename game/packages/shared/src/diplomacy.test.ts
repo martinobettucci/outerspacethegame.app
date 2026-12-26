@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @verifies docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §3.2/§4.1/§5.1/§6/§8/§15 | docs/MANUAL_PLAN.md §5. */
 import { describe, expect, it } from 'vitest';
 import {
@@ -6,6 +7,7 @@ import {
 } from './diplomacy.js';
 import { canAcceptLanding, type DockedHull } from './docks.js';
 import { illnessDeltaV2 } from './popv2.js';
+import { SERVICE_FLOOR } from './serviceCrew.js';
 import { EXCHANGE_MAX_T, EXCHANGE_MIN_T } from './exchange.js';
 import type { Archetype } from './types.js';
 
@@ -119,6 +121,16 @@ describe('O3 · sovereign benefits', () => {
     expect(researchCostFactor(['scientific', 'scientific', 'scientific'], 3, 0.5)).toBe(0.5);
     expect(discountedUnlockCost({ ore: 7 }, 0.01)).toEqual({ ore: 3.5 });
     expect(discountedUnlockCost({ ore: 7 }, 1.25)).toEqual({ ore: 7 });
+  });
+
+  it('keeps the share of a research level that a short crew leaves', () => {
+    // Level 3 at 0.99, level 1 at 0.998: the discount follows, it does not drop a level.
+    expect(researchCostFactor([], 3 * 0.99)).toBeCloseTo(1 - 0.297, 12);
+    expect(researchCostFactor([], 0.998)).toBeCloseTo(1 - 0.0998, 12);
+    expect(researchCostFactor([], 3 * SERVICE_FLOOR)).toBeCloseTo(1 - 0.3 * SERVICE_FLOOR, 12);
+    expect(discountedUnlockCost({ ore: 1000 }, researchCostFactor([], 3 * 0.99))).toEqual({ ore: 703 });
+    expect(researchCostFactor([], 4)).toBe(researchCostFactor([], 3));
+    expect(researchCostFactor([], -1)).toBe(1);
   });
 
   it('keeps scan prices finite, positive and expressible as cargo', () => {

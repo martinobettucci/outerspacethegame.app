@@ -202,7 +202,8 @@ export function preflight(
 const available = (n: number) => Math.floor(Math.max(0, n) * 1_000_000) / 1_000_000;
 function site(p: WorldSnapshot) {
   const stocks = Object.fromEntries(supplies.map((r) => [r, available(p.stock[r]?.amount ?? 0)]));
-  return { stocks, freeT: available(p.storageCapT - p.storageUsedT), acceptsCargo: true };
+  // @spec docs/BACKLOG.md#O5-23. A delivery may overfill: the store never stops a shuttle.
+  return { stocks, freeT: shuttleForecast.MAX_READING_T, acceptsCargo: true };
 }
 export function predictSupply(p: Shuttle, free: number, home: WorldSnapshot, away?: WorldSnapshot) {
   const line = (c: Consignment) => ({ resource: c.resource, amountT: c.tons, floorT: c.floor });

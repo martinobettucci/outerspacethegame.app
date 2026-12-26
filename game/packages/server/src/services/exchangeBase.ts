@@ -33,6 +33,7 @@ import { groundItemDestination, storeItem } from './itemStorage.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import { CommandError, governingArchetypes } from './planets.js';
+import { requireOpenQuay } from './quay.js';
 import { quayOpensAt, rateSql } from './serviceRates.js';
 import { dockedRoll, governingRoll } from './speciality.js';
 
@@ -360,6 +361,8 @@ export function collectExchangeClaim(
     if (input.shipId) {
       if (target !== source.id || source.config?.annihilated) unavailable(notices.selectSurvivingHomePort);
       const vessel = await lockShip(c, source.id, playerId, input.shipId, true);
+      // @spec docs/BACKLOG.md#O5-23. A parcel loaded at a berth waits like freight.
+      await requireOpenQuay(c, vessel, nowMs);
       if (claim.item_key) {
         vessel.item_cargo_ids = [...cargoItemIds(vessel), claim.item_id ?? null];
         vessel.item_cargo = [...(vessel.item_cargo ?? []), claim.item_key];

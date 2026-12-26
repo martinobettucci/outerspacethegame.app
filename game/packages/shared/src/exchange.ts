@@ -354,8 +354,12 @@ export interface ExchangeLeg extends ExchangePath {
   pool?: AmmQuote;
 }
 
+/** The day limit that applies: the smaller of the owner's and the crew's. */
+export const dailyCapT = (pair: { dailyLimitT: number; crewLimitT?: number }, multiplier: number) =>
+  Math.min(pair.dailyLimitT ? pair.dailyLimitT * multiplier : Infinity, pair.crewLimitT ?? Infinity);
+
 export function remainingInputs(pair: ExchangePair, multiplier: number) {
-  const daily = Math.min(pair.dailyLimitT ? pair.dailyLimitT * multiplier : Infinity, pair.crewLimitT ?? Infinity) - pair.dailyT;
+  const daily = dailyCapT(pair, multiplier) - pair.dailyT;
   const lifetime = pair.absoluteLimitT ? pair.absoluteLimitT - pair.lifetimeT : Infinity;
   return { daily, lifetime, left: Math.max(0, Math.min(daily, lifetime)) };
 }

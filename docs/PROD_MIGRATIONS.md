@@ -164,6 +164,7 @@ définir les trois avant la première migration.
 - O5.21 : aucune migration. Déployer l’API, le worker et le client ensemble : le worker note l’arrêt d’un trajet, l’API sert `GET /galaxy/sight` et les nouveaux refus. Un retour arrière laisse la clé `orbital_stop` dans `bodies.config`, sans effet.
 - O1.77 : aucune migration, aucune variable. Déployer l’API et le client ensemble : l’API sert `ledger` avec le détail d’un monde. Avec une ancienne API, le nouveau client garde le stock et le solde et dit que le détail n’est pas disponible.
 - O5.22 : aucune migration ; les mondes moyens sans gouverneur prennent le nouveau taux à leur prochain recalcul.
+- Équipes de service, cinq corrections : aucune migration. Déployer l’API, le worker et le client ensemble. Un ordre automatique déjà arrêté faute de place attend que le capitaine le reprenne.
 - Quai ouvert qui le reste : aucune migration, aucune variable. Déployer l’API et le worker ensemble : l’ancien worker baisse le service d’un port sans noter les quais déjà ouverts. Un retour arrière laisse la clé `open_quays` dans `bodies.config`, sans effet.
 - Secrets d’un environnement déployé : aucune migration. Définir `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` propres à l’environnement avant de lancer la migration, l’API et le worker.
 

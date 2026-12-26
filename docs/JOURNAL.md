@@ -10902,3 +10902,12 @@ Points tranchés :
 - La lecture de l’escorte d’un Crusader reçoit la destination et les vaisseaux laissés sur place, et nomme la part de chaque escorte avec le calcul du départ. Elle ne verrouille ni n’écrit rien. Si le stock est trop court, elle ne nomme rien : le refus appartient au départ.
 - `setShipHullForTest` verrouille le monde avant le vaisseau, comme celle du carburant.
 - Preuves : unités 2532, 3537 et 10151 ; 26 essais de base aux vitesses 1 et 3600, dont l’accord entre la lecture et ce que le départ prélève ; quatorze champs regardés dans le navigateur sur trois formats.
+
+## 2026-12-26 · Registre : cinq défauts des équipes de service
+
+- La remise d’un centre de recherche garde sa fraction : 13 personnes sur 14 au niveau 3 donnent 29,7 % et non plus 20 %. Le prix affiché est le prix débité.
+- Une colonie fondée sur un port ou un dépôt déjà debout lui donne une équipe, le port d’abord. Les autres bâtiments repris attendent toujours leur équipe.
+- Un colis repris vers une coque à quai attend l’ouverture, comme le fret.
+- Point tranché : une livraison automatique peut dépasser la place du monde dans tous les cas, équipe complète ou non, puisque la main le permet. Écarté : ne lever le refus que pour un dépôt en sous-effectif, ce qui aurait donné deux règles.
+- La liste des marchés donne le plafond du jour qui s’applique.
+- Preuves : unités 2534, 3537 et 10152 ; 49 essais de base aux vitesses 1 et 3600. Non joué dans le navigateur : l’attente du quai sur l’écran des retraits.

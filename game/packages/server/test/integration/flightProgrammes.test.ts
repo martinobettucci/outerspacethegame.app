@@ -96,18 +96,11 @@ it('refuses a second signature, unknown body, another captain, sparse stock and 
   expect(await lab.quantity(away, 'ore')).toBe(0);
 });
 
-it('retains a load at a full store, then unloads once with the rest of the circuit intact', async () => {
+it('delivers past a full store, as a captain does by hand, and finishes its circuit', async () => {
   const { order, away, home } = await lab.pair();
   const id = await lab.vessel(home);
   await lab.stock(away, 'steel_h', 1000000);
   await lab.order(id, order);
-  const stopped = await lab.cycle(id);
-  expect(stopped.phase).toBe('unload');
-  expect(stopped.blocked).toMatch(/full/i);
-  expect(await lab.hull(id)).toMatchObject({ status: 'docked', cargo: { ore: 1 } });
-  expect(await lab.quantity(away, 'ore')).toBe(0);
-  await lab.stock(away, 'steel_h', 1);
-  await lab.action(stopped, 'resume');
   expect(await lab.cycle(id)).toMatchObject({ completed: 1, blocked: null });
   expect(await lab.quantity(away, 'ore')).toBeCloseTo(1);
   expect(await lab.quantity(home, 'ore')).toBeCloseTo(8);
