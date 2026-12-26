@@ -166,4 +166,5 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 
 | Preuve | Pour | État |
 |---|---|---|
+| Essai réel de la campagne du navigateur, quelques fichiers (`.tmp/browser-campaign-run.sh run --only …`, clone `.tmp/browser-campaign-clone`, base `atg-solo-main-pg`) | O6.83 | lancé le 26/12 ; suivi par la session de l’outillage ; reprend par la même commande |
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |
