@@ -25,6 +25,7 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | cryo larder<br>`cryo_larder` | room for provisions +50 % | passive | accessory | lab L1 | 15 T light steel, 10 T silicon, 5 T phosphor | 24 h | 10 T light steel, 12 h |
 | docking clamps<br>`docking_clamps` | stay at a foreign berth ×2 | passive | accessory | spaceport L1 | 25 T light steel, 10 T aluminium | 24 h | 10 T light steel, 12 h |
 | signal mirror<br>`signal_mirror` | ship scan 60 pc instead of 20 | passive | obs | telescope L1 | 25 T silicon, 5 T gold | 24 h | 10 T light steel, 12 h |
+| beacon transponder<br>`beacon_transponder` | ship and route shown to friends, at any distance, when on | passive | obs | OBS station L1 | 20 T silicon, 5 T gold | 24 h | 10 T light steel, 12 h |
 | survey suite<br>`survey_suite` | one more survey level while hovering, up to level 2 | passive | obs | research center L1 | 30 T silicon, 10 T gold | 24 h | 10 T light steel, 12 h |
 | ballast shielding<br>`ballast_shielding` | debris damage −50 % | passive | armor | military district L1 | 30 T light steel | 24 h | 10 T light steel, 12 h |
 | flare dampers<br>`flare_dampers` | star field and flare wear −50 % | passive | armor | OBS station L1 | 20 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
@@ -102,6 +103,7 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | kedge winch enhanced<br>`kedge_winch_enhanced` | 5 pc without fuel in 16 h, 10 pc on an empty tank | stopped | accessory | spaceport L3 | 60 T light steel | 48 h | 10 T light steel, 12 h |
 | deep scan pulse enhanced<br>`deep_scan_pulse_enhanced` | level 3 survey of the nearest world in sight, in 8 h | stopped | obs | research center L3 | 70 T silicon, 30 T gold | 96 h | 10 T light steel, 12 h |
 | cryo stasis pod enhanced<br>`cryo_stasis_pod_enhanced` | supplies and ageing stopped for up to 2400 h, even under way | stopped | accessory | lab L3 | 50 T light steel, 40 T silicon, 20 T phosphor | 96 h | 10 T light steel, 12 h |
+| beacon transponder enhanced<br>`beacon_transponder_enhanced` | ship and route shown to friends and faction, at any distance, when on | passive | obs | OBS station L3 | 40 T silicon, 10 T gold | 48 h | 10 T light steel, 12 h |
 
 ## Upgrades
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DESIGN_SYSTEM_APP.md §14.133 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { ALL_GEAR_KEYS, GEAR } from '@atg/shared';
@@ -156,6 +157,10 @@ export function addFittings(root: T.Group, ship: HullAppearance, fine: boolean) 
       a.hoop(p.pearl, [x, y + 0.2, z], 0.13, 0.014, [0.4, 0, 0]);
       a.drum(accent, [x, y + 0.2, z], 0.09, 0.05, 0.09, 16, [0.4, 0, 0]);
       for (const s of paired) a.beam(p.steel, [x + s * 0.12, y + 0.05, z], [x + s * 0.13, y + 0.2, z], 0.018);
+    } else if (base === 'beacon_transponder') {
+      a.beam(p.steel, [x, y, z], [x, y + 0.34, z], 0.03, 0.02);
+      for (const h of plus ? [0.3, 0.38] : [0.34]) a.hoop(p.pearl, [x, y + h, z], 0.07, 0.012, [Math.PI / 2, 0, 0]);
+      a.ball(signal, [x, y + 0.34, z], [0.045, 0.045, 0.045], true);
     } else if (gear.slot === 'obs' || base.includes('caller') || base === 'haggler_matrix') {
       a.beam(p.steel, [x, y, z], [x, y + 0.331, z], 0.043, 0.018);
       a.drum(accent, [x, y + 0.32, z], 0.041, 0.087, 0.121, 16, [0, 0, -0.661]);

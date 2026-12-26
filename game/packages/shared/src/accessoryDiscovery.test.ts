@@ -21,7 +21,7 @@ describe('an accessory is a technology of the common tree', () => {
       .filter((def) => def.kind === 'accessory' && !def.design && !def.key.endsWith('_enhanced') && !always.includes(def.key))
       .map((def) => `gear_${def.key}`);
     expect([...ACCESSORY_NODES].sort()).toEqual(expected.sort());
-    expect(ACCESSORY_NODES).toHaveLength(44);
+    expect(ACCESSORY_NODES).toHaveLength(45);
   });
 
   it('hangs each one behind its host, one tier above, without politics of its own', () => {

@@ -133,3 +133,4 @@ export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
 export * from './holdOutput.js';
 export * from './people.js';
 export * from './resourceLedger.js';
+export * from './transponder.js';

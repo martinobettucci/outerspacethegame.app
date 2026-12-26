@@ -6,6 +6,8 @@
 
 - **Un bâtiment réglé à 0 % dit qu’il est suspendu.** Panneau, bilan de la planète et registre des ressources affichent « Production suspendue », comme l’écran d’inspection. Si un gisement épuisé, un stockage plein ou un ingrédient absent devait encore l’arrêter après la reprise, c’est cette raison qui est donnée.
 
+- **Balise d’identification.** Un nouvel accessoire pour les vaisseaux de guerre moyens et lourds : allumée par son capitaine, elle montre le vaisseau, sa position et sa route à ses amis, et avec le modèle amélioré à sa faction. Elle est éteinte à la pose et un monde non découvert n’est jamais nommé. Migration 132 ; déployer l’API et le client ensemble.
+
 - **Une version à jouer sur le réseau local, tenue à jour.** `game/scripts/live.sh start` ouvre le jeu aux appareils du réseau et suit chaque publication. Les parties sont gardées. Une publication qui ne démarre pas est refusée et la version précédente revient.
 
 - **Au téléphone, l’enseigne d’un port reste à l’écran, et un niveau hors de portée est dit tel.** L’enseigne d’un bâtiment au bord de l’image n’est plus rejetée au-dehors. Là où un niveau est exigé que ce monde ne permet pas d’atteindre, l’écran et le refus du serveur le disent ; le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.

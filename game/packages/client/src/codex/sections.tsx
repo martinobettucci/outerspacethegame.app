@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
@@ -470,6 +471,9 @@ function FlightBody() {
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>
       <p>{copy.turnMinimum} · {routeValue(f.minimum, lang)} pc</p>
+      <h3>{copy.beaconTitle}</h3>
+      <p>{copy.beaconSwitch}</p>
+      <p>{copy.beaconSight}</p>
       <h3>{copy.sightTitle}</h3>
       <p>{copy.seeCourse}</p>
       <p>{copy.unseenCourse}</p>

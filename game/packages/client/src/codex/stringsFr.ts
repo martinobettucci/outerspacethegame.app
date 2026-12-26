@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
@@ -222,6 +223,9 @@ export const codexFr = {
   flight: {
     title: 'Vol et colonisation',
     hazards: 'Dangers connus',
+    beaconTitle: 'Balise d’identification',
+    beaconSwitch: 'Un vaisseau qui porte une balise d’identification a un interrupteur dans son onglet Systèmes. La balise est éteinte à la pose, et vous seul la commandez. Allumée, elle montre à vos amis le vaisseau, sa position et sa route, à toute distance. Un ami est un capitaine avec qui un canal est ouvert, en paix, sans bannissement entre vous. Le modèle amélioré le montre aussi aux membres de votre faction. Elle n’ouvre aucun droit d’atterrissage, ne donne aucun ordre et ne montre ni la soute, ni l’équipage, ni le carburant, ni l’état de combat. Un vaisseau entreposé, ou à bord d’un porteur, reste muet.',
+    beaconSight: 'Les vaisseaux que d’autres vous montrent ont leur propre repère sur la carte : rond pour un ami, carré pour la faction. Une légende les nomme et l’index des contacts les liste. Choisissez-en un pour lire son capitaine, sa position et sa route. Un monde que vous n’avez pas découvert n’est jamais nommé : vous voyez seulement le point. Une balise éteinte, retirée ou perdue quitte la carte à la lecture suivante.',
     sightTitle: 'Voir où part un vaisseau',
     seeCourse: 'Choisissez une destination dans la liste ou sur la carte. La vérification s’ouvre avec son image, son nom, son type, son propriétaire et la distance. La carte se déplace pour montrer ensemble votre vaisseau, la route et la cible. Les noms restent hors de la vérification, et la cible est nommée la première. Faites glisser la carte pour regarder autour : elle reste alors où vous la laissez. Si vous n’y touchez pas, votre vue précédente revient à la fermeture.',
     unseenCourse: 'Une simple silhouette marquée Non exploré signifie que vos instruments voient ce monde sans ses détails. Une route vers des coordonnées libres montre une carte vide et la distance. La passerelle ne dit jamais si quelque chose s’y trouve. Un champ de débris montre le genre d’épaves que votre carte dessine à cet endroit. Un équipement qui tire parti d’une étoile ne compte que les étoiles présentes sur votre carte au départ.',

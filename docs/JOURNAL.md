@@ -11125,6 +11125,12 @@ Points tranchés :
 - La règle est dans `shared` (`foundingGovernors`), appliquée par le serveur et lue par l’écran. La taille du monde et l’équipage sont déjà connus du joueur.
 - Preuves : `governance.test.ts`, `FoundingGovernors.test.tsx`. Essais de base aux deux horloges et `colonization.spec.ts` joués à l’intégration.
 
+## 2026-12-26 · La balise d’identification, à l’intégration (O2.50)
+
+- Vu sur les images : la marque sortait de l’écran quand le vaisseau est loin, la fiche écrivait « combat L » et la touche de fermeture était grise. L’essai passe par l’index des contacts, qui centre la carte ; la fiche emploie le nom de coque de la flotte ; la touche prend les couleurs du jeu.
+- Point tranché : pas d’image dans une fenêtre d’ordinateur étroite. Le jeu y garde sa largeur minimale ; un téléphone montre la même disposition, réduite (DESIGN_SYSTEM_APP §7).
+- Preuves : base aux deux horloges, 14 essais, et `transponder.spec.ts` au navigateur.
+
 ## 2026-12-26 · Registre : l’enseigne d’un port au téléphone couché
 
 - Constat : un téléphone couché affiche la mise en page à 1280 px de large. L’image du sol n’y fait qu’environ 280 px de haut, et la vue remontée pour le dôme (§14.99) met le centre de la case 1 quelques pixels au-dessus du bord. La règle ne regardait que ce centre : l’enseigne quittait sa place sous la fiche du monde et partait avec le toit, hors de l’image.

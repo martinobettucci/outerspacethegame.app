@@ -421,6 +421,8 @@ export interface ShipView {
   autoTrade: import('@atg/shared').AutoTradeRule[];
   autoTradeRefusals?: import('@atg/shared').AutoTradeRefusals;
   probeLevel: number;
+  /** The captain's switch of a beacon transponder. */
+  transponderOn: boolean;
   harvestRig: boolean;
   harvestingStarId: string | null;
   noxWork?: import('@atg/shared').NoxWork|null;
@@ -532,6 +534,8 @@ export const api = {
       junkFields: JunkFieldView[];
       derelicts: DerelictView[];
       stargates: StargateView[];
+      /** @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135 */
+      beacons?: import('@atg/shared').TransponderBeacon[];
     }>('GET', '/galaxy'),
   /** @spec docs/BACKLOG.md#O5-21 | docs/DAT.md §14.104 */
   sight: () => call<{ circles: import('@atg/shared').SightCircle[] }>('GET', '/galaxy/sight'),
@@ -584,6 +588,8 @@ export const api = {
   amendFlight: (shipId:string,change:import('@atg/shared').ProgrammeChange) =>
     call<{programme:import('@atg/shared').FlightRecord|null}>('POST','/ships/'+shipId+'/programme/control',change),
   fleet: () => call<{ ships: ShipView[] }>('GET', '/fleet'),
+  setTransponder: (shipId: string, on: boolean) =>
+    call<{ on: boolean }>('POST', '/ships/' + shipId + '/transponder', { on }),
   moveShip: (shipId: string, dest: FlightDestination, keepBehind?: string[]) =>
     call<{ arrivesAt: string; fuelBurned: number; distancePc: number; turn?: FlightTurn }>(
       'POST',

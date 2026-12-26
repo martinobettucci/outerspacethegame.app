@@ -28,6 +28,7 @@ const gearNotesFr: Record<string, string> = {
   cryo_larder: 'Réserves en grand froid. Capacité de provisions de l’équipage +50 %.',
   docking_clamps: 'Amarres renforcées. Durée de séjour dans un port étranger ×2.',
   signal_mirror: 'Optique repliée. Portée d’observation du vaisseau de 20 à 60 pc.',
+  beacon_transponder: 'Montre le vaisseau, sa position et sa route aux amis du capitaine, à toute distance. Éteinte à la pose.',
   survey_suite: 'Instruments de terrain. +1 niveau de renseignement en vol stationnaire (plafond N2).',
   ballast_shielding: 'Chicanes cinétiques. Dégâts dans les champs de débris −50 %.',
   flare_dampers:

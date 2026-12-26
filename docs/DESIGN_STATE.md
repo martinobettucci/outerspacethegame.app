@@ -141,7 +141,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Metamorphic hull | Free on every new hull, gives the climate shield | 2026-07-22 | [GEAR_CATALOG](GEAR_CATALOG.md) | served | – |
 | Deep scan | A picture that ages | 2026-07-22 | [GEAR_CATALOG §3](GEAR_CATALOG.md#3-accessoires-actifs-batch-immobiles-zéro-carburant-efficaces) | served | O2.42 |
 | Gyro stabilizers | Landing wear −50 %, enhanced −75 % | 2026-12-25 | [GEAR_CATALOG §1](GEAR_CATALOG.md#1-accessoires-passifs) | served | O2.45 |
-| Accessories set aside | Probe cradle and beacon transponder described, fermentation vats left out | 2026-12-25 | [GEAR_CATALOG §5](GEAR_CATALOG.md#5-accessoires-décrits-pas-encore-servis) | specified | O2.50 |
+| Beacon transponder | Off when fitted; shows ship and route to friends, the enhanced model also to the faction | 2026-12-26 | [DAT §14.135](DAT.md#14135--the-beacon-transponder-o250-first-delivery) | served | O2.50 |
+| Accessories set aside | Probe cradle described, fermentation vats left out | 2026-12-25 | [GEAR_CATALOG §5](GEAR_CATALOG.md#5-accessoires-décrits-pas-encore-servis) | specified | O2.50 |
 | Final gear table | Promised to the owner | 2026-07-22 | [GEAR_CATALOG](GEAR_CATALOG.md) | specified | O2.44 |
 
 ## Crusader

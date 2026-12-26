@@ -959,3 +959,9 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 
 - Audio chapter, one sentence in both languages: the voices of the game are made by artificial intelligence, and the Credits in Bridge settings say it too.
 - Audio chapter, the Order reply paragraph, in both languages: the voice is that of the people and gender of whoever holds the post; who speaks for a ship and for a ground unit, and when neither does; the automatic voice of the systems without a crew; the answer of a selected character; the others never speak; the lines follow the bridge language.
+
+## 10.116 — The beacon transponder (O2.50)
+
+- Flight chapter, both languages, a heading Beacon transponder: where the switch is, that it is off when fitted, who sees the ship (friends, then the faction with the enhanced model), what a friend is, what it never gives, when the ship stays silent.
+- The marks of the chart, the legend, the contact index, the card, and that an undiscovered world is never named.
+- No figure: the range is unlimited. No accessory, world or faction that the captain has not met is named.

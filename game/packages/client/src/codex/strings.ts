@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
@@ -276,6 +277,9 @@ export const codexEn = {
   flight: {
     title: 'Flight & settlement',
     hazards: 'Known hazards',
+    beaconTitle: 'Beacon transponder',
+    beaconSwitch: 'A ship that carries a beacon transponder has a switch in its Systems tab. It is off when the part is fitted, and only you turn it. While it is on, your friends see the ship, its position and its route at any distance. A friend is a captain with an open channel to you, at peace, with no ban between you. The enhanced model also shows it to the members of your faction. It gives no right to land, no order and no view of the hold, crew, fuel or combat state. A stored ship, or one aboard a carrier, stays silent.',
+    beaconSight: 'Ships that others show you carry their own mark on the chart: a round one for a friend, a square one for the faction. A legend names both, and the contact index lists them. Select one to read its captain, position and route. A world you have not discovered is never named: you see the point only. A ship switched off, removed or lost leaves the chart at the next reading.',
     sightTitle: 'See where a ship goes',
     seeCourse: 'Choose a destination in the list or on the chart. Review course opens with its picture, name, type, owner and distance. The chart moves to show your ship, the course and the target together. Names keep clear of the review, and the target is named first. Drag the chart to look around: it then stays where you leave it. If you do not move it, your earlier view returns when you close the review.',
     unseenCourse: 'A plain silhouette marked Not surveyed means that your instruments see the world without its details. A course to free coordinates shows an empty chart and the distance. The bridge never says whether something lies there. A debris field shows the kind of wreckage that your chart draws at that spot. Any equipment that draws on a star counts only the stars on your chart at launch.',

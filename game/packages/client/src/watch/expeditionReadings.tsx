@@ -35,7 +35,7 @@ export function trimRoster(members: ShipView[], selected?: string) {
   const index = members.findIndex((m) => m.id === selected);
   return index >= 5 ? [...members.slice(0, 4), members[index]!] : members.slice(0, 5);
 }
-export function aircraft(s: ShipView, lang: Edition) {
+export function aircraft(s: Pick<ShipView, 'hullCategory' | 'hullSize'> & Partial<Pick<ShipView, 'probeLevel'>>, lang: Edition) {
   const fr = lang === 'fr';
   const label =
     s.hullCategory === 'probe'
@@ -56,7 +56,7 @@ export function aircraft(s: ShipView, lang: Edition) {
               ? 'Combat'
               : 'Warship';
   return (
-    label + ' ' + (s.hullSize?.toUpperCase() ?? (s.hullCategory === 'probe' ? levelMark(lang, s.probeLevel) : ''))
+    label + ' ' + (s.hullSize?.toUpperCase() ?? (s.hullCategory === 'probe' && s.probeLevel !== undefined ? levelMark(lang, s.probeLevel) : ''))
   );
 }
 export function battleName(b: CombatWatch, ships: ShipView[], lang: Edition) {

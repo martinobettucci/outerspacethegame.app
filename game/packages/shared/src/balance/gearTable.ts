@@ -22,6 +22,9 @@ const PASSIVE: Record<string, (fit: Fit) => string> = {
   cryo_larder: (fit) => 'room for provisions ' + percent(passive.survivalCapacityMult(fit)),
   docking_clamps: (fit) => `stay at a foreign berth ×${figure(passive.dwellMult(fit))}`,
   signal_mirror: (fit) => `ship scan ${figure(passive.shipScanPc(fit, SHIP_SCAN_PC))} pc instead of ${SHIP_SCAN_PC}`,
+  beacon_transponder: (fit) => fit.includes('beacon_transponder_enhanced')
+    ? 'ship and route shown to friends and faction, at any distance, when on'
+    : 'ship and route shown to friends, at any distance, when on',
   survey_suite: (fit) => `one more survey level while hovering, up to level ${passive.surveyIntelCap(fit)}`,
   ballast_shielding: (fit) => 'debris damage ' + percent(passive.junkDamageMult(fit)),
   flare_dampers: (fit) => 'star field and flare wear ' + percent(passive.starFieldWearMult(fit)),
