@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -65,8 +66,10 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   const store = dialog.getByRole('figure', { name: 'Colony storage' });
   const readStorage = async () => {
     await expect(close).toBeFocused();
-    await key('Tab');
-    await expect(store).toBeFocused();
+    await expect(async () => {
+      await key('Tab');
+      await expect(store).toBeFocused({ timeout: 50 });
+    }).toPass({ intervals: [0], timeout: 20_000 });
     await expect(store).toBeInViewport();
     await expect(store).toContainText('Ready');
     await expect(store).toContainText('Market pools');
@@ -202,15 +205,15 @@ test('Read the survival ledger and turn a water deficit into a working shift', a
   await expect(dialog.getByRole('heading').first()).toHaveText(heading, { useInnerText: true });
   await expect(water).toContainText('Stable at current flow');
   await expect(food).toContainText('Projected depletion');
-  const net = dialog.locator('.ls-net-row');
-  await expect(net.filter({ hasText: /^Water/ }).locator('strong')).toHaveText(/^\+.*\/day/);
-  await expect(net.filter({ hasText: /^Hydrogen/ }).locator('strong')).toHaveText(/^-.*\/day/);
-  await expect(net.filter({ hasText: /^Oxygen/ }).locator('strong')).toHaveText(/^-.*\/day/);
+  const net = (resource: string) => dialog.locator(`li[data-resource="${resource}"] > .ledger-row .ledger-figure b`).last();
+  await expect(net('water')).toHaveText(/^\+/);
+  await expect(net('hydrogen')).toHaveText(/^-/);
+  await expect(net('oxygen')).toHaveText(/^-/);
+  await readStorage();
+  await dialog.getByRole('tab', { name: 'Work' }).click();
   const row = dialog.getByRole('row').filter({ hasText: /waterworks · water/i });
   await expect(row).toContainText('active');
-  await expect(row).toContainText(/30 \/ \d+/);
-  await readStorage();
-  await key('End');
+  await expect(row).toContainText(/30k \/ \d+k/);
   await expect(row).toBeInViewport({ timeout: 15000 });
   await shot('05-cost-of-water');
   await leaveLedger();

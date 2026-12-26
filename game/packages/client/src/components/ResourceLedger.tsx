@@ -1,0 +1,192 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
+/**
+ * What makes and what uses each resource of a world. One reading for the ledger
+ * of the planet and for the monitor of the supplies. Every figure comes from the
+ * server; this screen only rounds them together.
+ */
+import { useId, useMemo, useState } from 'react';
+import { ChevronDown, Factory, Fuel, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
+import type { DailyTake, ResourceId } from '@atg/shared';
+import type { PlanetBuilding, PlanetDetail } from '../api';
+import { levelMark, recipeName, term } from '../i18n/catalogue';
+import { textFor } from '../i18n/language';
+import { ledgerLabels } from '../i18n/ledgerLabels';
+import { peopleLabels } from '../i18n/peopleLabels';
+import { useLanguage } from '../i18n/session';
+import { resourceName } from '../i18n/terms';
+import { PEOPLE_ICONS, weight } from './ColonyPeoples';
+import { ResourceIcon } from './InventoryVisuals';
+import { orderResources, printBalance, printGrains, printLine, type LineSource, type PrintedLine, type ResourceReading } from './resourceReading';
+import './resourceLedger.css';
+
+type Lang = 'en' | 'fr';
+/** The part of a world that this reading needs. */
+export type LedgerWorld = Pick<PlanetDetail, 'stock' | 'ledger' | 'buildings'>;
+
+export function limitingText(lang: Lang, limiting: string | null): string {
+  const t = textFor(lang);
+  if (!limiting) return '—';
+  if (limiting.startsWith('input:')) return `${t.planet.inputStarved} ${resourceName(lang, limiting.slice(6))}`;
+  return t.planet.limiting[limiting] ?? limiting;
+}
+export const balanceTone = (reading: ResourceReading) =>
+  reading.balance < 0 ? 'danger' : reading.balance > 0 ? 'success' : 'idle';
+
+function describe(lang: Lang, resource: ResourceId, source: LineSource, buildings: readonly PlanetBuilding[]): { icon: LucideIcon; name: string; note?: string } {
+  const words = ledgerLabels[lang], names = peopleLabels[lang].names;
+  switch (source.kind) {
+    case 'building': {
+      const site = buildings.find((b) => b.id === source.id);
+      if (!site) return { icon: Factory, name: words.other };
+      const recipe = site.recipe ? ` · ${recipeName(lang, site.recipe)}` : '';
+      const twin = buildings.some((b) => b.id !== site.id && b.key === site.key && b.level === site.level && b.recipe === site.recipe);
+      return { icon: Factory,
+        name: `${term(lang, site.key)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
+        note: site.runPct === 0 ? words.halted : site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
+    }
+    case 'people': {
+      const use = source.people === 'forged' ? { silicon: words.parts, water: words.coolant }[resource as 'silicon']
+        : source.people === 'vess' && ['silicon', 'food_1', 'food_2'].includes(resource) ? words.emergency : undefined;
+      return { icon: PEOPLE_ICONS[source.people], name: names[source.people] + (use ? ` · ${use}` : '') };
+    }
+    case 'hoverFuel': return { icon: Fuel, name: words.hoverFuel };
+    case 'hoverCrew': return { icon: Users, name: words.hoverCrew(names[source.people]) };
+    case 'repair': return { icon: Wrench, name: words.repair };
+    case 'repairVisitor': return { icon: Wrench, name: words.repairVisitor };
+    default: return { icon: HelpCircle, name: words.other };
+  }
+}
+
+function Lines({ title, empty, lines, total, reading, resource, buildings, lang }: {
+  title: string; empty: string; lines: readonly PrintedLine[]; total: number; reading: ResourceReading;
+  resource: ResourceId; buildings: readonly PlanetBuilding[]; lang: Lang;
+}) {
+  const heading = useId();
+  return (
+    <section className="ledger-side" aria-labelledby={heading}>
+      <h5 id={heading}>{title} <strong>{printGrains(lang, total, reading.scale)}</strong></h5>
+      {lines.length === 0 ? <p>{empty}</p> : (
+        <ul>
+          {lines.map((line, i) => {
+            const { icon: Icon, name, note } = describe(lang, resource, line.source, buildings);
+            return (
+              <li key={i} data-source={line.source.kind}>
+                <Icon size={15} aria-hidden />
+                <span><span className="ledger-source">{name}</span>{note && <small>{note}</small>}</span>
+                <strong>{printLine(lang, line, reading.scale)}</strong>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+const DAILY_ICON: Record<DailyTake['by'], LucideIcon> = { workshop: Wrench, garrison: Shield };
+
+/** Sources, uses, and what is taken in one payment a day. */
+export function ResourceBreakdown({ resource, reading, buildings, lang }: {
+  resource: ResourceId; reading: ResourceReading; buildings: readonly PlanetBuilding[]; lang: Lang;
+}) {
+  const words = ledgerLabels[lang], side = { reading, resource, buildings, lang }, heading = useId();
+  return (
+    <div className="ledger-breakdown" data-testid="resource-breakdown">
+      <Lines title={words.sources} empty={words.noSource} lines={reading.made} total={reading.madeGrains} {...side} />
+      <Lines title={words.uses} empty={words.noUse} lines={reading.used} total={reading.usedGrains} {...side} />
+      {reading.daily.length > 0 && (
+        <section className="ledger-side ledger-side--daily" aria-labelledby={heading}>
+          <h5 id={heading}>{words.daily}</h5>
+          <ul>
+            {reading.daily.map((take) => {
+              const Icon = DAILY_ICON[take.by];
+              return (
+                <li key={take.by} data-source={take.by}>
+                  <Icon size={15} aria-hidden />
+                  <span className="ledger-source">{take.by === 'garrison' ? words.garrison(take.units ?? 0) : words.workshop}</span>
+                  <strong>{weight(lang, take.tonnes)}</strong>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang }) {
+  const words = ledgerLabels[lang], id = useId(), { perDay } = textFor(lang).planet;
+  const [open, setOpen] = useState<ReadonlySet<ResourceId>>(new Set());
+  const { moving, still } = useMemo(() => orderResources(world.ledger, world.stock), [world.ledger, world.stock]);
+  const toggle = (resource: ResourceId) => setOpen((now) => {
+    const next = new Set(now);
+    if (!next.delete(resource)) next.add(resource);
+    return next;
+  });
+  return (
+    <section className="hw-block" data-testid="net-production" aria-labelledby={id + 'title'}>
+      <h4 className="hw-block__title" id={id + 'title'}><Package size={14} aria-hidden /> {words.title}</h4>
+      <p className="ls-window-note">{world.ledger ? words.hint : words.missing}</p>
+      <div className="ledger-head" aria-hidden="true">
+        <span>{words.resource}</span><span>{words.stock}</span><span>{words.made} {perDay}</span>
+        <span>{words.used} {perDay}</span><span>{words.balance} {perDay}</span>
+      </div>
+      <ul className="ledger-rows">
+        {moving.map(({ resource, amount, reading }) => {
+          const shown = open.has(resource), panel = `${id}-${resource}`;
+          const once = reading.daily.reduce((sum, take) => sum + take.tonnes, 0);
+          const figure = (label: string, text: string, tone?: string) => (
+            <span className="ledger-figure" data-tone={tone}><small>{label} </small><b>{text} </b></span>
+          );
+          return (
+            <li key={resource} data-resource={resource}>
+              <button type="button" className="ledger-row" aria-expanded={shown} aria-controls={shown ? panel : undefined}
+                onClick={() => toggle(resource)}>
+                <span className="ledger-name">
+                  <ResourceIcon resource={resource} size={24} decorative />
+                  <span>{resourceName(lang, resource)}
+                    {once > 0 && <>{' '}<small>{words.once(weight(lang, once))}</small></>}</span>
+                </span>
+                {figure(words.stock, weight(lang, amount))}
+                {figure(words.made, world.ledger ? printGrains(lang, reading.madeGrains, reading.scale) : '—')}
+                {figure(words.used, world.ledger ? printGrains(lang, reading.usedGrains, reading.scale) : '—')}
+                {figure(words.balance, printBalance(lang, reading), balanceTone(reading))}
+                <ChevronDown size={18} aria-hidden />
+              </button>
+              {shown && <div id={panel}>
+                <ResourceBreakdown resource={resource} reading={reading} buildings={world.buildings} lang={lang} />
+              </div>}
+            </li>
+          );
+        })}
+      </ul>
+      {still.length > 0 && <>
+        <h4 className="hw-block__title">{words.still}</h4>
+        <p className="ls-window-note">{words.stillHint}</p>
+        <ul className="ledger-still">
+          {still.map(({ resource, amount }) => (
+            <li key={resource} data-resource={resource} data-empty={amount <= 0 || undefined}>
+              <ResourceIcon resource={resource} size={20} decorative />
+              <span>{resourceName(lang, resource)}</span> <strong>{weight(lang, amount)}</strong>
+            </li>
+          ))}
+        </ul>
+      </>}
+    </section>
+  );
+}
+
+/** The four figures of one resource, then its lines: the monitor of the supplies. */
+export function ResourceFigures({ amount, reading, known, lang }: { amount: number; reading: ResourceReading; known: boolean; lang: Lang }) {
+  const words = ledgerLabels[lang], { perDay } = textFor(lang).planet;
+  const cell = (label: string, text: string, tone?: string) => <div><dt>{label}</dt><dd data-tone={tone}>{text}</dd></div>;
+  return (
+    <dl className="sample-readings">
+      {cell(words.stock, weight(lang, amount), amount > 0 ? undefined : 'idle')}
+      {cell(`${words.balance} ${perDay}`, printBalance(lang, reading), { danger: 'minus', success: 'plus', idle: 'idle' }[balanceTone(reading)])}
+      {cell(`${words.made} ${perDay}`, known ? printGrains(lang, reading.madeGrains, reading.scale) : '—', 'idle')}
+      {cell(`${words.used} ${perDay}`, known ? printGrains(lang, reading.usedGrains, reading.scale) : '—', 'idle')}
+    </dl>
+  );
+}

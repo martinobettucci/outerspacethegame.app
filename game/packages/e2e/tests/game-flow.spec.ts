@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
@@ -227,7 +228,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
 
   // Chantier 3 s (TIME_SCALE) + tick worker 0,5 s + polling UI 4 s.
   const oreCell = page.locator('.cmd-resource-cell').filter({ has:page.getByText('Ore',{exact:true}) })
-  await expect(oreCell.locator('em')).toHaveText(/^\+(?:[89](?:\.\d+)?|10)\/d$/, {timeout:25_000})
+  await expect(oreCell.locator('em')).toHaveText(/^\+(?:[89]|10)\.\d\d\sT\s\/day$/, {timeout:25_000})
   const fullOutput = parseFloat((await oreCell.locator('em').innerText()).slice(1))
   // Date de tarissement projetée (exigence UI, DG §3.3).
   await expect(page.getByText(/dry on/).first()).toBeVisible();
@@ -314,7 +315,10 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   // Page stats : chaque unité avec u, E, facteur limitant (canon GB §10).
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
+  await expect(stats.getByTestId('net-production')).toBeVisible();
+  await stats.getByRole('tab', { name: 'Population' }).click();
   await expect(stats.getByTestId('population-pyramid')).toBeVisible();
+  await stats.getByRole('tab', { name: 'Work' }).click();
   await expect(stats.getByTestId('employment-stats')).toBeVisible();
   await expect(stats.getByText(/mine · ore/)).toBeVisible();
   await expect(stats.getByText('L2')).toBeVisible();

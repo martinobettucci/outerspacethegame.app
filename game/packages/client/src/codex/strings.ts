@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §§5/10.111 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -152,7 +153,7 @@ export const codexEn = {
       'Every inhabited world shows a glass dome beside its plots, even before the first building. Your people live there. It takes no plot, costs nothing and asks for no order. Select the dome or its marker with the mouse, a finger or the Tab key. Its card opens Population, Supplies, Government and Statistics. Escape closes it. While the picture is down, the dome stands at the head of the parcels.',
     ruins: (level: number) =>
       `A dark dome with broken panes marks a free world whose people left or died. With a Level ${level} survey of such a world, Look at the ruins appears under its report on the chart and shows the surface. The places of the buildings are estimated, and you can give no order there. When people live there again, the dome is clean and lit.`,
-    lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
+    lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible in Planet stats, under Population. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
     consumers:
       'Children and seniors produce nothing but still consume. Among humans and Vess, their ration of meals, water and hostile-climate oxygen is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',
     natality:
@@ -183,7 +184,7 @@ export const codexEn = {
   efficiency: {
     title: 'Efficiency & employment',
     controls:
-      'Open an industry to tune its shift. Workforce moves the marker on the curve. Run at changes how fast the shift consumes ingredients and delivers batches. An amber Apply key means the settings are still a preview. After you apply them, check the net flows in the stock list to see if you can keep up with demand.',
+      'Open an industry to tune its shift. Workforce moves the marker on the curve. Run at changes how fast the shift consumes ingredients and delivers batches. An amber Apply key means the settings are still a preview. After you apply them, check the balance of each resource under Supplies to see if you can keep up with demand.',
     example:
       'A fast waterworks can drain a new world’s hydrogen. Reduce its rate while you start extracting the gases. A farm can also draw down your water and minerals. Check the rates for every ingredient when changing a recipe.',
     lead: 'The first counter compares residents with population capacity. On the shift scope each marker represents a staffed installation. Equal ratios overlap. Assigned includes crews reserved for construction. The mean weights each running shift by its workforce. With nobody at work there is no mean to show. Watch traffic around settled plots. More people and work bring more traffic. Gantries move on working industrial lines and cranes on funded building sites. These vehicles illustrate your colony’s activity. Select a building for the actual rates. On a service building open Service shift or Short shift. Move the fader or enter a headcount, then Apply shift. If the order is refused, the reason and the button come into view together. Other shifts include crews reserved for construction. Deaths and settlers leaving can thin several shifts. Losses are shared across the colony in proportion to shift size. If your entry exceeds the stated limit, release workers elsewhere or enter a lower number. During a water shortage, check hydrogen and oxygen at the waterworks and restore output before the deadline. Changing only the run rate keeps the latest crew count. In factories, the curve shows how staffing affects output. Too few or too many workers can slow production.',
@@ -191,6 +192,11 @@ export const codexEn = {
       'The sweet spot is a ratio, not a headcount — and that optimum drifts upward as your total population grows. A building that was perfectly tuned can quietly slip out of tune as the colony expands, so staffing is something you revisit, not set once.',
     unemployment:
       'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
+    ledger: (upkeep: string) => [
+      'Planet stats opens on Resources, with the survival alarms above. Two more tabs show Population and Work. Each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
+      'Open a row to see where the figures come from: each building with its recipe, each people, your ships above the world and the repairs in port. The lines add up to the balance. A building that has stopped stays in the list with the reason. Select a resource under Supplies to read the same lines.',
+      `Some goods leave in one payment a day, and the balance does not include them. The row says how much. The workshop pays for the day’s work, and each ground unit on duty takes ${upkeep} of fuel cells. Keep enough in store for them.`,
+    ],
     storage:
       'Read Storage on the colony, in Planet stats or at a depot or market. The dot shows how full the whole world is and how much output the storage brake allows. Ready stock includes fuel. The striped share belongs to market pools. It already counts in the total, but workshops cannot draw on it.',
     forecast:

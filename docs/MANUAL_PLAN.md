@@ -939,3 +939,10 @@ No new passage. The Codex names the five sources of a field and describes no col
 - Say that a hull landing at a port short of crew waits before freight and people move, where the opening is shown, that an automatic order waits by itself, and that the quay always opens, so a delivery of food always gets through.
 - Exact rule: the service with nobody at work and the three waits at half service are read from `@atg/shared` (`SERVICE_FLOOR`, `quayWaitHours`). The clinic figures are those of a full crew.
 - No building that the captain has not met is described: the passage names effects, and only the open panel gives figures.
+
+## 10.111 — Reading the resources of a world (O1.77)
+
+- Population chapter, passage on Planet stats, both languages: the three tabs, alarms above them, Resources first.
+- Storage passage, both languages: how to read a row (stock, made, used, balance), how to open it, what the lines are, why a stopped building is still listed, and that lines add up to the balance.
+- Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
+- Say that Supplies opens the same reading. Name no resource or building that the captain has not met.

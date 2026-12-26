@@ -268,7 +268,8 @@ Check the output, the lesson record and the food balance separately.
   Add mines for hydrogen, oxygen, carbon and silicon as ore becomes
   available. Throttle the Farm to leave drinking water for residents.
 - **Keyboard** — Use `Esc` to leave the inspector. Activate *Planet stats*,
-  read *Net production by resource* and the per-site table, then return
+  press `Enter` on a row of *Resources each day* to read its sources and
+  uses, read the per-site table under *Work*, then return
   to the tile buttons and adjust the sliders with the arrows.
 - **Rule** — GB §§3, 8–10 and DG §§1, 3.2-v2 f, 3.3–3.4, 6.
   [`computeRates`](../game/packages/server/src/sim/production.ts) scales
@@ -298,8 +299,8 @@ Check the output, the lesson record and the food balance separately.
 
 - **Mouse** — Open *Planet stats* and read *Survival alarms*. For Water
   and Food compare tonnes, signed daily balance and any *Stock-out
-  projected* and *Total loss by* dates. Check the demographic pyramid,
-  employment, illness, housing and births. Use *Simulation clock* to
+  projected* and *Total loss by* dates. Under *Population* check the
+  demographic pyramid, illness, housing and births, then *Work* for employment. Use *Simulation clock* to
   allow a full game day between readings and compare the age groups.
 - **Keyboard** — Tab to the stats button and open it. Read the alarm
   text and the table of limiting factors. Close with `Esc`, inspect a

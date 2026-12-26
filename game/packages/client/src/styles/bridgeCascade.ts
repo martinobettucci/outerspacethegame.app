@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM_APP.md §14.102 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
@@ -96,3 +97,4 @@ import '../bourse/SeriesSwitch.css';
 import '../bourse/PledgeEditor.css';
 import '../bourse/OfferSlip.css';
 import '../bourse/AgreementReceipt.css';
+import '../components/resourceLedger.css';

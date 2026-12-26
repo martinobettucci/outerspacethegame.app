@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
  * The peoples of a world, as its owner reads them, and the two orders that
@@ -56,6 +57,19 @@ export function wholeCensus(residents: Residents): Residents {
   return { ...apportionPeoples({ ...residents, forged: emptyResidents().forged }, left), forged };
 }
 
+const workshopsOf = (snap: ProductionSnapshot) => snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active');
+
+/** The work and the bill of the next daily count, at the figures of now. */
+export function workshopToday(snap: ProductionSnapshot, popCap: number) {
+  const { rates, residents } = snap;
+  const capacity = chassisCapacity(workshopsOf(snap).map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })),
+    snap.population);
+  // The day wears the chassis before the workshop opens (the daily tick).
+  const worn = wearChassis(residents, rates.forgedAwake, rates.maintained).forged.seniors;
+  return { capacity, ...workshopDay({ worn, order: snap.chassisOrder, stock: snap.stocks, capacity,
+    room: popCap - snap.population, reserve: siliconFloor(residents) }) };
+}
+
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
   popCap: number, nowMs: number): ColonyPeoples {
   const { rates, residents, rateInput } = snap;
@@ -84,13 +98,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   shortages.sort((a, b) => a.atMs - b.atMs);
   const first = shortages[0];
 
-  const workshops = snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active');
-  const capacity = chassisCapacity(workshops.map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })),
-    snap.population);
-  // The day wears the chassis before the workshop opens (the daily tick).
-  const worn = wearChassis(residents, rates.forgedAwake, rates.maintained).forged.seniors;
-  const shop = workshopDay({ worn, order: snap.chassisOrder, stock: snap.stocks, capacity,
-    room: popCap - snap.population, reserve: floor });
+  const shop = workshopToday(snap, popCap);
 
   const standby = Math.min(counts.forged.actives, Math.round(counts.forged.actives * (1 - rates.forgedAwake)));
   const floors = (p: Pyramid): Pyramid => ({ children: Math.floor(p.children + 1e-9), actives: Math.floor(p.actives + 1e-9), seniors: Math.floor(p.seniors + 1e-9) });
@@ -101,8 +109,8 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     vessEmergency: rates.vessEmergency,
     needs,
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
-    workshop: { capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
-      crew: workshopCrew(workshops, snap.population, snap.hands) },
+    workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
+      crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands) },
     silicon: mixed ? {
       order: snap.siliconOrder, stockT: stock, floorT: floor,
       short: stock <= floor + 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon')),

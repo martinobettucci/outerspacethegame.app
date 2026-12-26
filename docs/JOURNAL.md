@@ -10733,3 +10733,36 @@ commande et attend l’ouverture du quai. Aucun prix ne change.
 11. **Un service lent dans le semis** : le monde de la troisième adresse reçoit un télescope doté de deux personnes sur sept, par les vraies commandes. Le travailleur l’achève et sa portée est réduite.
 12. **L’attente du quai est donnée partout où le fret se déplace** : console, soute, Flotte, colons et formulaire du marché. Écarté : laisser le marché ne le dire que dans le refus, car deux écrans qui font la même chose doivent prévenir de la même façon.
 13. **Les carrières de démonstration suivent la règle.** Les scripts attendent le quai et gardent un foyer pendant l’embauche de l’équipage de l’histoire « radio » : sans lui, le monde tombait de 382 à 145 habitants et ses dépôts débordaient.
+
+## 2026-12-26 · O1.77, d’où vient et où va chaque ressource
+
+**Problème.** O2.39 a placé les peuples, l’atelier et l’ordre du silicium avant le bloc « Production nette par ressource ». Le bloc est maintenant plusieurs écrans plus bas et ne donne que le solde.
+
+**Décisions, prises avant le code.**
+
+1. **Un seul calcul.** `computeRates` est le seul endroit qui forme le débit net. Chaque modification d’un débit passe par une fonction qui change le débit et écrit la ligne qui l’explique. Refaire la répartition à côté, dans `planetDetail`, est écarté : deux formules finissent par diverger.
+2. **Atelier et garnison hors du solde.** Ils prélèvent en une fois, l’atelier au passage du jour, chaque unité à son heure. Le débit servi, les prévisions et le stock ne les comptent pas. Les ajouter au solde le rendrait faux ; les taire cacherait une dépense. Ils sont donc montrés à part, avec leur montant, et rappelés sur la ligne fermée.
+3. **Prises communes.** L’eau, l’oxygène et les médicaments des humains et des Vess sont servis ensemble. La quantité servie est partagée selon leurs besoins. Servir chaque peuple séparément changerait la règle du jeu.
+4. **Visiteurs.** Le seul flux dû à des visiteurs est l’acier de leurs réparations : une coque d’autrui en survol vit sur ses propres réserves. Il a sa ligne.
+5. **Bâtiment arrêté.** Il garde une ligne à zéro avec sa raison : c’est la question que se pose le joueur devant un solde qui baisse.
+6. **Arrondis.** Les lignes d’une ressource sont arrondies ensemble, pour que leur somme écrite soit le total écrit. Arrondir chacune de son côté donnerait des additions fausses à l’écran.
+7. **Ressources sans mouvement.** Elles suivent les autres sous un titre, sans repli : une touche de plus les cacherait de nouveau.
+8. **Le Crusader reste à part.** Ses flux viennent d’un autre calcul (`shipDrain`). Constat signalé, non traité ici.
+
+**Essais voisins trop vieux.** Plusieurs essais attendaient un texte disparu avant cette unité. Ils visent maintenant le texte actuel, lu à l’écran :
+
+- la plaque de population de la colonie (`population-thousands.spec`, `population.play`) ;
+- la consigne de l’atelier (`peoples.play`) ;
+- les effectifs, écrits en milliers depuis O1.71 (`lifelines.play`, `soloWorld.play`) ;
+- la recette de la ferme, « 1 cultured meals », et les trois alarmes vitales au lieu de deux (`soloWorld.play`).
+
+`game-flow.spec` lit le débit avec son unité, comme l’écran l’écrit désormais. `mediumGovernance.play` cherchait « +10 » puis « +7,5 ». Le débit exact dépend de l’équipe, qui varie chaque jour ; l’essai compare maintenant les deux lectures et exige trois quarts, à un rythme où elles tombent le même jour. `station-windows.spec` mesurait aussi les touches des onglets fermés, qui n’ont pas de taille : il ne mesure plus que les touches affichées.
+
+**Vérifications.**
+
+- Ancien et nouveau `computeRates` comparés sur 20 000 mondes tirés au hasard : débits identiques. La somme des lignes s’écarte du débit de 7,1 × 10⁻¹⁵ T au plus, sur 382 780 lignes.
+- Un monde complet dans la vraie base (bâtiments, trois peuples, vaisseaux au-dessus, réparations du propriétaire et d’un visiteur, garnison, atelier) : la somme des lignes est le débit écrit pour chaque ressource, y compris quand chaque stock tombe à zéro, un par un puis ensemble. Les prélèvements annoncés sont ceux que la journée effectue.
+- Un visiteur au port, avec un second vaisseau au-dessus du monde, reçoit 403 par requête directe. Aucune autre réponse ne porte le détail.
+- Unitaires : `shared` 2 479, serveur 3 492, client 9 948, tous verts. Intégration touchée et voisine : 30 fichiers, 221 essais, verts à TIME_SCALE 1 et 3600. Types et build verts.
+- Partie jouée depuis l’accueil, à la souris, au clavier et au doigt, à 1440, 1152 et sur téléphone, en français et en anglais : les lignes écrites s’additionnent, à l’écran, jusqu’au total et au solde.
+- Parcours voisins rejoués sur l’état final : `game-flow.spec` 12 sur 12 ; parties `lifelines`, `soloWorld` (eau épuisée, puis monde sauvé), `mediumGovernance` (trois tailles, deux langues), `peoples`, `population`, `stock` et `stationWindows`, toutes vertes.

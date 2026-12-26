@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
@@ -81,24 +82,25 @@ test('clinique + stats : pyramide, emploi, flux nets et alarmes de survie', asyn
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
   await expect(stats).toBeVisible();
+  await expect(stats.getByTestId('net-production')).toContainText('/day');
+  await stats.getByRole('tab', { name: 'Population' }).click();
   await expect(stats.getByTestId('population-pyramid')).toContainText(
     'Children',
   );
   await expect(stats.getByTestId('population-pyramid')).toContainText(
     'Consuming but idle',
   );
-  await expect(stats.getByTestId('employment-stats')).toContainText(
-    'Unemployment',
-  );
   await expect(stats.getByTestId('clinic-effect')).toContainText(
     'Best active clinic',
   );
   await expect(stats.getByTestId('clinic-effect')).toContainText('L1');
-  await expect(stats.getByTestId('net-production')).toContainText('/day');
   await expect(stats.getByTestId('survival-alarms')).toContainText(
     'Projected depletion',
   );
-  await expect(stats.getByText('clinic', { exact: true })).toBeVisible();
-
   await shot(page, 'pop-bc-clinic-stats-alarms');
+  await stats.getByRole('tab', { name: 'Work' }).click();
+  await expect(stats.getByTestId('employment-stats')).toContainText(
+    'Unemployment',
+  );
+  await expect(stats.getByText('clinic', { exact: true })).toBeVisible();
 });

@@ -130,3 +130,4 @@ export { frenchOf, knownTerm, levelMark, localeFor, recipeName, slotName, term, 
 export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
 export * from './holdOutput.js';
 export * from './people.js';
+export * from './resourceLedger.js';

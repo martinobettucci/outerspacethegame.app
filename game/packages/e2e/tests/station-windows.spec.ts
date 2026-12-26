@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @verifies docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
@@ -49,6 +50,8 @@ const faults = (dialog: Locator) =>
       if (out) found.push('outside its key: ' + key.textContent!.slice(0, 40));
     }
     for (const key of box.querySelectorAll('.hw-key')) {
+      // The keys of a closed tab have no box. They are measured with their tab open.
+      if (!key.checkVisibility()) continue;
       const k = key.getBoundingClientRect();
       if (Math.min(k.width, k.height) < 43.9) found.push('small key');
     }
@@ -91,9 +94,15 @@ async function tour(page: Page, size: string) {
     const glass = stats.locator('.hw-window__glass');
     await stats.getByTestId('storage-curve').focus();
     await page.keyboard.press('End');
-    await expect(stats.getByTestId('net-production')).toBeInViewport();
+    await expect(stats.getByTestId('storage-curve')).toBeInViewport();
+    // The tabs stay in sight at the end of a long page.
+    await expect(stats.getByRole('tab').first()).toBeInViewport({ ratio: 0.99 });
     await expect.poll(() => glass.evaluate((n) => n.scrollHeight - n.clientHeight - n.scrollTop)).toBeLessThan(2);
     await look(stats, '2-stats-end');
+    for (const name of fr ? ['Population', 'Travail'] : ['Population', 'Work']) {
+      await stats.getByRole('tab', { name }).click();
+      await look(stats, `2-stats-${name.toLowerCase()}`);
+    }
     await page.keyboard.press('Escape');
     await expect(stats).toHaveCount(0);
 
@@ -175,11 +184,14 @@ test('the staff table of a busy world fits every size', async ({ page }) => {
     if (fr) await speak(page, true);
     await page.getByRole('button', { name: fr ? 'Bilan planétaire' : 'Planet stats' }).click();
     const stats = page.getByRole('dialog', { name: fr ? 'Bilan planétaire' : 'Planet stats' });
+    await stats.getByRole('tab', { name: fr ? 'Travail' : 'Work' }).click();
     await expect(stats.locator('.ls-data-table tbody tr')).toHaveCount(4);
     for (const [size, width, height] of [['1440', 1440, 900], ['1152', 1152, 720], ['phone', 1280, 577]] as const) {
       await page.setViewportSize({ width, height });
-      await stats.getByTestId('storage-curve').focus();
-      await page.keyboard.press('End');
+      // From its tab, Page Down reads to the end.
+      await stats.getByRole('tab', { selected: true }).focus();
+      for (let i = 0; i < 6; i++) { await page.keyboard.press('PageDown'); await page.waitForTimeout(150); }
+      await expect(stats.locator('.ls-data-table tbody tr').last()).toBeInViewport();
       await page.waitForTimeout(500);
       await shot(page, `station-windows-${size}-${fr ? 'fr' : 'en'}-6-staff`);
       expect.soft(await faults(stats), size).toEqual([]);

@@ -959,7 +959,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           <div data-desk="supplies" tabIndex={-1} role="group" aria-label={t.planet.stock} className="insp-desk">
             <StorageCurve storage={planet} lang={lang} />
             <span className="ls-panel-kicker">{t.planet.stock} {legends.completeCatalogue}</span>
-            <ResourceStockDeck stock={planet.stock} />
+            <ResourceStockDeck world={planet} />
           </div>
 
           {planet.civil?.artificial ? (

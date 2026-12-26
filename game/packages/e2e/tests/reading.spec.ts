@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
@@ -155,13 +156,15 @@ for (const size of SIZES) {
         await expect.soft(alert.locator('.lucide-triangle-alert, .lucide-alert-triangle'), at('reserve sign'))
           .toHaveCount(calm ? 0 : 1);
       }
+      await mass('ledger');
+      await ledger.getByRole('tab', { name: 'Population' }).click();
       const residents = ledger.locator('.ls-stat-tile__value').first();
       expect.soft(await residents.innerText(), at('residents')).toMatch(/^\d+k$/);
       expect.soft(Math.abs(parseInt(await residents.innerText(), 10) - world.population)).toBeLessThan(5);
       for (const row of await ledger.locator('.ls-pyramid__row strong').allInnerTexts()) {
         expect.soft(row, at('age group')).toMatch(/^(0|\d+k)$/);
       }
-      await mass('ledger');
+      await mass('ledger residents');
       for (const stamp of await ledger.locator('.ls-survival-alert__body > span').allInnerTexts()) {
         if (/\d{1,2}:\d{2}/.test(stamp)) expect.soft(stamp, at('reserve date')).toMatch(DATED);
       }
@@ -173,6 +176,7 @@ for (const size of SIZES) {
       works = true;
       await open();
       ledger = await readLedger();
+      await ledger.getByRole('tab', { name: fr ? 'Travail' : 'Work' }).click();
       const employment = ledger.getByTestId('employment-stats');
       await expect(employment).toContainText(/^.*0 \//m);
       await expect.soft(employment, at('empty shift')).not.toContainText(/70[.,]0/);

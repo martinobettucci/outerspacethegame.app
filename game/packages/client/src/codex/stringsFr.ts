@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §§5/10.111 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -98,7 +99,7 @@ export const codexFr = {
       'Chaque monde habité montre un dôme de verre à côté de ses parcelles, avant même le premier bâtiment. Vos habitants y vivent. Il ne prend aucune parcelle, ne coûte rien et ne demande aucun ordre. Sélectionnez le dôme ou son repère à la souris, au doigt ou avec la touche Tab. Sa fiche ouvre Population, Réserves, Gouvernement et Statistiques. Échap la ferme. Quand l’image est coupée, le dôme figure en tête des parcelles.',
     ruins: (level: number) =>
       `Un dôme sombre aux vitres brisées marque un monde libre dont les habitants sont partis ou morts. Avec un relevé de niveau ${level} d’un tel monde, Voir les ruines apparaît sous son rapport sur la carte et montre sa surface. La place des bâtiments est estimée et vous ne pouvez y donner aucun ordre. Quand des gens y vivent de nouveau, le dôme est propre et éclairé.`,
-    lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,
+    lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire, onglet Population. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,
     consumers:
       'Les enfants et les seniors consomment sans produire. Chez les humains et les Vess, ils ont besoin de moins d’eau, de repas et, en climat hostile, d’oxygène que les actifs. En revanche, ils utilisent davantage de médicaments. Prévoyez le ravitaillement de toute la population.',
     natality:
@@ -129,7 +130,7 @@ export const codexFr = {
   efficiency: {
     title: 'Rendement et emploi',
     controls:
-      'Ouvrez une installation industrielle pour régler son équipe. Le curseur Personnel déplace le repère sur la courbe. La cadence règle la vitesse de consommation des ingrédients et de livraison des lots. Si Appliquer reste orange, vous consultez encore un aperçu. Une fois les réglages appliqués, vérifiez dans le stock que les flux nets couvrent la demande.',
+      'Ouvrez une installation industrielle pour régler son équipe. Le curseur Personnel déplace le repère sur la courbe. La cadence règle la vitesse de consommation des ingrédients et de livraison des lots. Si Appliquer reste orange, vous consultez encore un aperçu. Une fois les réglages appliqués, vérifiez dans Réserves que le solde de chaque ressource couvre la demande.',
     example:
       'Une station de pompage trop rapide peut épuiser l’hydrogène d’un jeune monde. Ralentissez-la le temps de lancer l’extraction des gaz. Une ferme peut aussi vider vos réserves d’eau et de minéraux. À chaque changement de recette, contrôlez le débit de chaque ingrédient.',
     lead: 'Le premier compteur compare la population et la capacité d’accueil. Sur la courbe, chaque point représente une installation dotée de personnel. Les rapports identiques se superposent. Le compteur des affectations inclut les équipes de construction. La moyenne pondère les équipes en service par leur effectif. Sans personne au travail, aucune moyenne n’est affichée. Regardez la circulation entre les parcelles. Les déplacements augmentent avec la population et l’activité. Les portiques suivent les chaînes actives et les grues travaillent sur les chantiers financés. Sélectionnez le bâtiment pour connaître les valeurs exactes. Dans un bâtiment de service, ouvrez le réglage de l’équipe, déplacez le curseur ou saisissez un effectif puis appliquez le changement. En cas de refus, le motif et le bouton apparaissent ensemble à l’écran. Les autres équipes incluent le personnel des chantiers. Les décès et les départs de colons peuvent réduire plusieurs équipes. Les pertes sont réparties sur la planète selon la taille de chaque équipe. Si votre saisie dépasse la limite indiquée, libérez du personnel ailleurs ou réduisez ce nombre. En cas de pénurie d’eau, vérifiez les réserves d’hydrogène et d’oxygène de la station de pompage puis ajustez sa cadence avant l’échéance. Le réglage de la cadence conserve l’effectif actualisé tant que vous ne le modifiez pas. En usine, la courbe indique la perte de production liée au manque ou à l’excès de personnel.',
@@ -137,6 +138,11 @@ export const codexFr = {
       'Le meilleur rendement correspond à une proportion d’effectif. Cette proportion augmente avec la population totale. Une installation bien réglée aujourd’hui peut donc ralentir à mesure que la colonie grandit. Réexaminez régulièrement les affectations.',
     unemployment:
       'Un chômage supérieur au seuil de tolérance provoque des décès après un court délai de grâce. Si les habitants manquent de travail, construisez des installations, fondez de nouveaux mondes ou organisez des départs.',
+    ledger: (upkeep: string) => [
+      'Bilan planétaire s’ouvre sur Ressources, sous les alarmes vitales. Deux autres onglets montrent Population et Travail. Chaque ligne donne le stock, ce qui est produit et consommé en un jour, et le solde. Les ressources qui baissent le plus viennent en premier. Celles qui n’ont aucun mouvement suivent, avec ce qu’il en reste.',
+      'Ouvrez une ligne pour voir d’où viennent les chiffres\u00a0: chaque bâtiment et sa recette, chaque peuple, vos vaisseaux au-dessus du monde et les réparations au port. La somme des lignes donne le solde. Un bâtiment arrêté reste dans la liste avec son motif. Sélectionnez une ressource dans Réserves pour lire les mêmes lignes.',
+      `Certains biens partent en un seul paiement par jour, que le solde ne compte pas. La ligne en donne la quantité. L’atelier paie le travail du jour, et chaque unité terrestre en service prend ${upkeep} de piles à combustible. Gardez-en assez en stock.`,
+    ],
     storage:
       'Consultez Stockage depuis la colonie, le bilan planétaire, un dépôt ou un marché. Le point donne le remplissage du monde entier et la production encore possible. Le stock libre inclut le carburant. La portion rayée appartient aux fonds du marché. Elle compte dans le total, mais les ateliers ne peuvent pas y puiser.',
     forecast:

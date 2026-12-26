@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /**
@@ -25,7 +26,7 @@ test('population is written in thousands and served unchanged', async ({ page })
 
   const rail = page.getByRole('navigation', { name: 'Main' });
   await rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
-  const plaque = page.getByText(/^Population\s*:/).locator('strong');
+  const plaque = page.locator('[data-desk="population"] .insp-reading').first();
   await expect(plaque).toHaveText(/^\d[\d,]*k \/ \d[\d,]*k$/);
 
   const world = await served();
@@ -40,13 +41,15 @@ test('population is written in thousands and served unchanged', async ({ page })
 
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
+  await stats.getByRole('tab', { name: 'Population' }).click();
   await expect(stats.locator('.ls-stat-tile__value').first()).toHaveText(HEADS);
   await expect(stats.locator('.ls-stat-tile__meta').first()).toContainText(people(world.popCap, 'en'));
   for (const row of await stats.locator('.ls-pyramid__row strong').allInnerTexts()) {
     expect(row).toMatch(HEADS);
   }
-  await expect(stats.getByTestId('employment-stats')).toContainText(/(0|\d+k) \/ \d+k/);
   await shot(page, 'thousands-02-statistics');
+  await stats.getByRole('tab', { name: 'Work' }).click();
+  await expect(stats.getByTestId('employment-stats')).toContainText(/(0|\d+k) \/ \d+k/);
   await page.keyboard.press('Escape');
 
   await rail.getByRole('button', { name: 'Codex' }).click();
@@ -64,6 +67,7 @@ test('population is written in thousands and served unchanged', async ({ page })
   await expect(plaque).toContainText(`/ ${people(world.popCap, 'fr')}`);
   await page.getByRole('button', { name: 'Bilan planétaire' }).click();
   const bilan = page.getByRole('dialog', { name: 'Bilan planétaire' });
+  await bilan.getByRole('tab', { name: 'Population' }).click();
   await expect(bilan.locator('.ls-stat-tile__value').first()).toHaveText(HEADS);
   await shot(page, 'thousands-04-statistics-fr');
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 /**
@@ -44,6 +45,8 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   // Without a workshop the page says what to do, and no order can leave.
   await page.getByRole('button', { name: 'Planet stats' }).click();
   const stats = page.getByRole('dialog', { name: 'Planet stats' });
+  const residents = stats.getByRole('tab', { name: 'Population' });
+  await residents.click();
   const peoples = stats.getByTestId('colony-peoples'), desk = stats.getByTestId('forged-workshop');
   await expect(peoples.locator('[data-people]')).toHaveCount(3);
   await expect(desk).toContainText('Build a workshop.');
@@ -54,6 +57,7 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   await board.placeCard('workshop', board.tilePx(0));
   await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 60_000 }).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Planet stats' }).click();
+  await residents.click();
   // The crew placed by default is the best one: the panel has nothing to say about it.
   expect((await read()).peoples.workshop).toMatchObject({ capacity: 4, crew: { state: 'best', crew: 28, best: 28 } });
   await expect(desk).not.toContainText('works best');
@@ -77,6 +81,7 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
   await expect.poll(async () => (await read()).peoples.workshop.capacity, { timeout: 30_000 }).toBe(0.541);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Planet stats' }).click();
+  await residents.click();
   await expect(desk).toContainText('The crew of 40k is too large. The workshop works best with 28k.', { timeout: 20_000 });
   await expect(desk).toContainText('0.541k');
   await shot(page, 'peoples-03-crew-too-large');

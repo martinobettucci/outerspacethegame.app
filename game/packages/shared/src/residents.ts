@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/POP_V2_PLAN.md §BD.1 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
  * Residents of a world, of a mobile world or of a passenger list, by people and
@@ -182,6 +183,12 @@ export function rations(r: Residents): Record<People, number> {
 export function patientHeads(r: Residents): number {
   return medicineWeightedHeads(r.human) + medicineWeightedHeads(r.vess);
 }
+/** How humans and Vess share what they draw together, as weights. */
+export function sharedNeeds(r: Residents, good: 'water' | 'oxygen' | 'medicine'): { people: People; weight: number }[] {
+  const adult = rations(r);
+  return (['human', 'vess'] as const).map((people) => ({ people,
+    weight: good === 'medicine' ? medicineWeightedHeads(r[people]) : adult[people] * PEOPLE_NEEDS[people][good] }));
+}
 export function residentNeeds(r: Residents, breathes: boolean, medicinePerHead: number): ResidentNeeds {
   const { human, forged, vess } = rations(r);
   const n = PEOPLE_NEEDS;
@@ -209,9 +216,11 @@ export interface TableService {
   maintained: number;
 }
 /** The supplies a table can take from. `draw` takes at most `tonnes`, in the
- * order of the family, and returns what it took. `offer` only reads. */
+ * order of the family, and returns what it took. `eater` says for whom, `living`
+ * being humans and Vess together. `offer` only reads. */
+export type Eater = People | 'living';
 export interface Larder {
-  draw(family: readonly ResourceId[], tonnes: number): number;
+  draw(family: readonly ResourceId[], tonnes: number, eater: Eater): number;
   offer(family: readonly ResourceId[], tonnes: number): number;
   /** Takes silicon for spare parts, above what is kept for meals. */
   parts(tonnes: number): number;
@@ -221,8 +230,8 @@ export interface Larder {
  * the coolant of the Forged. */
 export function serveResidents(needs: ResidentNeeds, larder: Larder): TableService {
   const ordinary = hostMenus('vess', 1, false)[1]!.find((c) => c.kind === 'food')!.family;
-  const meals = larder.draw(['food_3'], needs.cultured);
-  const food = larder.draw(FOOD_RESOURCES, needs.food);
+  const meals = larder.draw(['food_3'], needs.cultured, 'vess');
+  const food = larder.draw(FOOD_RESOURCES, needs.food, 'human');
   let emergency = 0;
   if (needs.cultured - meals > DUST) {
     // Each missing meal asks for its weight in ordinary food, with the silicon.
@@ -231,19 +240,19 @@ export function serveResidents(needs: ResidentNeeds, larder: Larder): TableServi
     const part = Math.min(1, larder.offer(ordinary, want.food) / want.food,
       larder.offer(['silicon'], want.silicon) / want.silicon);
     if (part > 0) {
-      larder.draw(ordinary, want.food * part);
-      larder.draw(['silicon'], want.silicon * part);
+      larder.draw(ordinary, want.food * part, 'vess');
+      larder.draw(['silicon'], want.silicon * part, 'vess');
       emergency = part * missing;
     }
   }
-  const water = larder.draw(['water'], needs.water);
-  const oxygen = needs.oxygen > DUST ? larder.draw(['oxygen'], needs.oxygen) : 0;
+  const water = larder.draw(['water'], needs.water, 'living');
+  const oxygen = needs.oxygen > DUST ? larder.draw(['oxygen'], needs.oxygen, 'living') : 0;
   let awake = 1;
   if (needs.cells > 0) {
     awake = Math.max(0, Math.min(1, larder.offer(['fuel_cells'], needs.cells) / needs.cells,
       larder.offer(['water'], needs.coolant) / needs.coolant));
-    larder.draw(['fuel_cells'], needs.cells * awake);
-    larder.draw(['water'], needs.coolant * awake);
+    larder.draw(['fuel_cells'], needs.cells * awake, 'forged');
+    larder.draw(['water'], needs.coolant * awake, 'forged');
   }
   const wanted = needs.parts * awake;
   const maintained = wanted > 0 ? Math.min(1, Math.max(0, larder.parts(wanted) / wanted)) : 1;

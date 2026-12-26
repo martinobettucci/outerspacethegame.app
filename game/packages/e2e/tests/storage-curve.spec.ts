@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 import { expect, test, type Locator } from '@playwright/test';
 import { storageBrake, STORAGE_EDGE_FRACTIONS, type StorageReading } from '@atg/shared';
@@ -83,8 +84,11 @@ test('the depot, market and ledger follow the same live storage brake', async ({
   await opener.press('Enter');
   const ledger = curve(page.getByRole('dialog', { name: 'Planet stats' }));
   await expect(ledger).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect(ledger).toBeFocused();
+  // Past the tabs and the resources, the Tab key reaches the curve.
+  await expect(async () => {
+    await page.keyboard.press('Tab');
+    await expect(ledger).toBeFocused({ timeout: 50 });
+  }).toPass({ intervals: [0], timeout: 20_000 });
   await expect(ledger).toHaveAccessibleDescription(/Full output through 70%.*85%.*stops at 100%/);
   // Compare to an actual background refresh, not a second, slightly later snapshot.
   const response = await page.waitForResponse((r) => new URL(r.url()).pathname === url && r.ok());

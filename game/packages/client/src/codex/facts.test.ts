@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §§5/10.111 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
@@ -60,6 +61,7 @@ import {
   TRACE_MINING_T_PER_DAY,
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
+  UNIT_UPKEEP_CELLS_PER_DAY,
   STORAGE_BRAKE_START,
   STORAGE_EDGE_FRACTIONS,
   storageBrake,
@@ -143,6 +145,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('efficiency & employment', () => {
     expect(CODEX_FACTS.efficiencyPeakU).toBe(EFFICIENCY_MU);
     expect(CODEX_FACTS.efficiencyFloor).toBe(EFFICIENCY_FLOOR);
+    expect(CODEX_FACTS.unitUpkeep).toBe(UNIT_UPKEEP_CELLS_PER_DAY);
     expect(CODEX_FACTS.storageBrakeStart).toBe(STORAGE_BRAKE_START);
     expect(CODEX_FACTS.storageCheck).toBe(STORAGE_EDGE_FRACTIONS[1]);
     expect(CODEX_FACTS.storageCheckFactor).toBe(storageBrake(STORAGE_EDGE_FRACTIONS[1]));

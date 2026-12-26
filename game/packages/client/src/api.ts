@@ -333,6 +333,8 @@ export interface PlanetDetail extends StorageReading {
   colonizedAt: string | null;
   graceUntil: string | null;
   stock: Record<string, { amount: number; ratePerDay: number }>;
+  /** What makes and what uses each resource (DAT §14.111). */
+  ledger?: import('@atg/shared').ResourceLedger;
   deposits: {
     resource: string;
     remainingT: number;

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -199,16 +200,21 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     return { amount: num(amount!), rate: num(rate!), text };
   }
   async function stock(name: string) {
-    const row = stats.locator('.ls-net-row').filter({ has: page.getByText(name, { exact: true }) });
-    const [, amount, rate] = (await row.innerText()).match(/([\d.,]+) T\s+([+-]?[\d.,]+) \/day/)!;
-    return { amount: num(amount!), rate: num(rate!) };
+    // Stock, made, used and balance, each in its own unit: a balance under a tonne reads in kilograms.
+    const row = stats.locator('.ledger-row').filter({ has: page.getByText(name, { exact: true }) });
+    const [amount, , , rate] = (await row.locator('.ledger-figure b').allTextContents()).map((text) => {
+      const [, figure, unit] = text.match(/([+-]?[\d.,]+)\s*(kg|T)/)!;
+      return num(figure!) / (unit === 'kg' ? 1000 : 1);
+    });
+    return { amount: amount!, rate: rate! };
   }
   const people = async () => {
     const rows = await stats
       .getByTestId('population-pyramid')
       .locator('.ls-pyramid__row strong')
       .allInnerTexts();
-    return rows.map(num);
+    // A head count reads in thousands: 64k.
+    return rows.map((row) => num(row.replace(/k$/, '')));
   };
   const capacity = async () => {
     const text = await page.locator('.planet-inspector').getByTestId('storage-curve').innerText();
@@ -365,7 +371,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   // The pressed control is now disabled. Escape must still belong to this window.
   await key('Escape');
   await expect(dna).toHaveCount(0);
-  await build('farm', 5, /^1 food 3/i);
+  await build('farm', 5, /^1 cultured meals/i);
   await build('mine', 9, /Extract carbon/i);
   await build('mine', 10, /Extract silicon/i);
   await shot('food-line');
@@ -398,7 +404,8 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     expect(alarm(family)).toContainText('Stable at current flow');
   await settled('Water');
   await settled('Food');
-  await expect(stats.locator('.ls-survival-alert')).toHaveCount(2);
+  // Water, natural food and cultured meals: one alarm for each family of reserves.
+  await expect(stats.getByTestId('survival-alarms').locator('.ls-survival-alert')).toHaveCount(3);
   const evening = { water: await reserve('Water'), food: await reserve('Food'), people: await people() };
   await shot('balance');
   expect(evening.water.rate).toBeGreaterThan(0);

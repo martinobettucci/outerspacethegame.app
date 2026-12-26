@@ -1,10 +1,12 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM_APP.md §14.119 | docs/MANUAL_PLAN.md §10.100 */
 /** @verifies docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM_APP.md §14.119 | docs/MANUAL_PLAN.md §10.100 */
 /**
  * A medium world with no governor produces at three quarters. Played from the
  * home page: a new Sovereign founds a mine, reads the ledger with their ship
  * landed, lifts off, reads it again and opens the rule in the Codex.
- * Fresh development database, any TIME_SCALE that builds a mine in seconds.
+ * Fresh development database at TIME_SCALE 1200: the mine opens in seconds and
+ * both readings fall on the same game day, with the same crew.
  */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { SeededStream } from '@atg/shared';
@@ -114,21 +116,22 @@ for (const [name, lang, use] of [
         await press(opener);
         const window = page.getByRole('dialog');
         await expect(window).toBeVisible();
-        const row = window.getByText(say(/^Ore$/, /^Minerai$/)).first();
-        await expect(row).toBeVisible({ timeout: 45_000 });
+        const row = window.locator('.ledger-row').filter({ has: page.getByText(say(/^Ore$/, /^Minerai$/)) });
+        const balance = row.locator('.ledger-figure b').last();
+        await expect(balance).toHaveText(/^\+[\d.,]+\sT/, { timeout: 45_000 });
         await reveal(page, row);
         await shot(label);
-        const text = await window.innerText();
+        const made = Number((await balance.innerText()).replace(',', '.').match(/[\d.]+/)![0]);
         await page.keyboard.press('Escape');
         await expect(window).toHaveCount(0);
-        return text;
+        return made;
       };
 
       await expect(badge).toContainText('0/1', { timeout: 30_000 });
       await expect(badge).toContainText(whole);
       await reveal(page, badge);
       await shot('1-ship-governs');
-      expect(await stats('2-ledger-whole')).toContain(say('+10 /day', '+10 /j'));
+      const governed = await stats('2-ledger-whole');
 
       // Lift off: Fleet, the flagship, its berth.
       await press(button(say('Fleet', 'Flotte'), nav));
@@ -150,7 +153,7 @@ for (const [name, lang, use] of [
       await expect(warning).toBeVisible();
       await reveal(page, warning);
       await shot('3-three-quarters');
-      expect(await stats('4-ledger-short')).toContain(say('+7.5 /day', '+7,5 /j'));
+      expect(await stats('4-ledger-short') / governed).toBeCloseTo(0.75, 2);
 
       // The rule, from the mark beside the panel.
       const help = page.getByRole('button', {

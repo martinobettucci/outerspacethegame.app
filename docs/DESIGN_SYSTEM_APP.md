@@ -120,10 +120,11 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   words. Refresh in place without moving focus or animating the graph.
 - **Planet stats page** — object-first command
   ledger: loud water/food/oxygen forecast cards (stock-out + total-loss
-  dates), C/A/S pyramid and consuming-idle share, employment/unemployment,
-  raw/effective illness with clinic reduction, Ē/M_life/natality, signed net
-  resource flows per day, then every active unit with jobs/optimum, `u`, `E`,
-  output and limiting factor. Survival states are double-encoded by icon/text
+  dates), then three tabs (§14.129). Resources: stock, made, used and balance
+  per day, with every source and use, and the storage curve. Population: C/A/S
+  pyramid and consuming-idle share, peoples, raw/effective illness with clinic
+  reduction, Ē/M_life/natality. Work: employment/unemployment and every active
+  unit with jobs/optimum, `u`, `E`, output and limiting factor. Survival states are double-encoded by icon/text
   and tone; the modal scrolls at desktop/tablet widths and remains keyboard
   closable/focus-contained.
 - **Governance preview** — candidate governor set → resulting allow/deny mask
@@ -2069,7 +2070,7 @@ A picture comes from `recipes` in `matter.ts`, with the size of its tile. The re
 
 The Population panel of a colony shows one line under the total: an icon, a name and a number for each people present. A people with nobody is left out. The same line shows the settlers aboard a ship.
 
-Planet stats opens with the block Peoples of this world, right after the figures of the population. In order: one card per people, the next shortage, the workshop, the silicon order.
+The Population tab of Planet stats (§14.129) holds the block Peoples of this world, right after the figures of the population. In order: one card per people, the next shortage, the workshop, the silicon order.
 
 - **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Last, the needs of one day. A people that is absent keeps its card with one sentence, so that the player learns it exists.
 - **Icons**, Lucide: `User` for humans, `CircuitBoard` for the Forged, `Sprout` for the Vess. The name always stands beside the icon.
@@ -2196,3 +2197,14 @@ Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 
 - **Sizes.** Text at least 11 px, two columns that wrap on a phone, help mark 44 px under a finger.
 
 Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.129 — What makes and what uses each resource (O1.77)
+
+- **Three tabs in Planet stats**, with the pattern of the ship panel (§14.5): Resources, Population, Work. Resources opens first. Survival alarms stay above the tabs, whichever is open. Closed tabs stay mounted, so a typed order survives. The tab row stays in sight while the window scrolls, and a tab opened from far down the page starts at its first line. On a screen lower than 600 px, the height of the bridge on a phone (§7), the header keeps its title and the alarms keep their name and their dates; the rows give the rest. Left, Right, Home and End move and open; the row is one stop of the Tab key.
+- **Where each block went.** Resources: the ledger, then the storage curve, so that the first rows are in sight when the window opens, on a phone too. Population: census, pyramid, peoples, workshop, silicon order, illness and births. Work: hands, posts, mean efficiency and the table of buildings.
+- **One row for each resource**: specimen, name, stock, made per day, used per day, balance. Made and used never carry a sign, the balance always does. On a narrow window the three figures keep their label under the name. Color repeats the sign and never replaces it.
+- **Opening a row** lists sources, then uses, largest first: the building and its recipe, a people, crews and fuel of ships above, repairs of the captain's ships and of visitors. A stopped building stays in the list with its reason, a run setting at 0% included. Several rows can be open at once.
+- **The lines add up as they are printed.** One resource uses one unit and one number of decimals for all its figures, kilograms under one tonne a day. The printed lines are rounded together, by largest remainder, so that their sum is the printed total. A flow smaller than the last decimal reads "under" that decimal, never zero. If a remainder ever appears it is one more line, named "Not explained".
+- **Once a day.** Workshop and garrison take their goods in one payment. They stand under the lines, in their own block, "Taken once a day, outside the balance", and the closed row says so with the amount.
+- **Order.** Resources that move or pay come first, most negative balance first. The others follow as plain tiles under "No movement", those in store first. Both groups are always open: nothing is hidden behind a key.
+- **Supplies in the colony panel** opens its monitor on the same reading, with the same component and the same words. No other screen writes its own version. The Crusader keeps its own reading: its flows come from another calculation.

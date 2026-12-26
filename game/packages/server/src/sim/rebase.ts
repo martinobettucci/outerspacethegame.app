@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -349,6 +350,8 @@ export async function loadProductionSnapshot(
   const services: (ServicePost & { id: string })[] = buildingRows
     .filter((b) => b.status === 'active' && isService(b.key))
     .map((b) => ({ id: b.id, key: b.key, level: b.level, workforce: Number(b.workforce ?? 0), staffedDays: teamDays(b.staffed_at) }));
+  const steelFor = (ships: ProductionSnapshot['repairShips']) =>
+    ships.reduce((sum, s) => sum + s.repairHpPerDay * REPAIR_STEEL_T_PER_HP, 0);
   const underCrew = (hands: number, maintained: number, mix: TeamMix) => {
     const team = { hands, maintained, mix, population };
     const crews = serviceCrews(services, team);
@@ -359,7 +362,8 @@ export async function loadProductionSnapshot(
     });
     return { team, crews, rates, repairShips,
       storageCapT: BASE_STORAGE_ALLOWANCE_T[size] + depotBonus * (rates.depot ?? 1),
-      repairSteelNeeds: repairShips.reduce((sum, s) => sum + s.repairHpPerDay * REPAIR_STEEL_T_PER_HP, 0) };
+      repairSteelNeeds: steelFor(repairShips),
+      repairSteelVisitors: steelFor(repairShips.filter((s) => s.owner_id !== body.owner_id)) };
   };
 
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
@@ -417,6 +421,7 @@ export async function loadProductionSnapshot(
     hoverFuelNeeds,
     hoverCrews,
     repairSteelNeeds: crewed.repairSteelNeeds,
+    repairSteelVisitors: crewed.repairSteelVisitors,
   };
   // A Forged on standby keeps its post and works again once supplied, so the
   // shifts are not rewritten. Fewer hands can mean fewer cells: repeat until
@@ -436,12 +441,13 @@ export async function loadProductionSnapshot(
     crewed = underCrew(hands, maintained, teamMix(residents, awake));
     rateInput = { ...rateInput, maintained, team: teamMix(residents, awake),
       storageCapT: crewed.storageCapT, repairSteelNeeds: crewed.repairSteelNeeds,
+      repairSteelVisitors: crewed.repairSteelVisitors,
       industries: posts.map((b) => ({ ...b, workforce: b.workforce * hands })) };
     live = computeRates(rateInput);
   }
 
   const rates: RatesResult = !stopped ? live : {
-    storageU: live.storageU, stockRates: {}, depositRates: {}, industries: [],
+    storageU: live.storageU, stockRates: {}, flows: [], depositRates: {}, industries: [],
     popNeeds: residentNeeds(emptyResidents(), false, 0),
     popConsumption: residentNeeds(emptyResidents(), false, 0),
     forgedAwake: 1, maintained: 1, vessEmergency: 0, culturedByOthers: 0,

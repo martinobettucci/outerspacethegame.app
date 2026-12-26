@@ -1,0 +1,46 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
+/** What makes and what uses a resource, as the simulation counted it. */
+import type { ResourceId } from './resources.js';
+import type { People } from './types.js';
+
+export type FlowSource =
+  | { kind: 'building'; id: string }
+  | { kind: 'people'; people: People }
+  /** Ships of the owner above the world: their fuel, then their crews. */
+  | { kind: 'hoverFuel' }
+  | { kind: 'hoverCrew'; people: People }
+  /** Hulls in port, those of the owner and those of visitors. */
+  | { kind: 'repair' }
+  | { kind: 'repairVisitor' };
+
+/** One part of a net rate. The amount is never negative: `made` says its side,
+ * which a building that is stopped keeps while it moves nothing. */
+export interface ResourceFlow { resource: ResourceId; made: boolean; tPerDay: number; source: FlowSource }
+
+/** Goods taken in one payment each day. They are not part of the rate. */
+export interface DailyTake { by: 'workshop' | 'garrison'; tonnes: number; units?: number }
+
+export interface LedgerLine { source: FlowSource; tPerDay: number }
+export interface ResourceLedgerEntry { made: LedgerLine[]; used: LedgerLine[]; daily: DailyTake[] }
+export type ResourceLedger = Partial<Record<ResourceId, ResourceLedgerEntry>>;
+
+const keyOf = (s: FlowSource) =>
+  s.kind + ('id' in s ? `:${s.id}` : '') + ('people' in s ? `:${s.people}` : '');
+
+/** One line for each source of a resource and each side: two hulls of the same
+ * kind, or two draws of the same people, read as one. */
+export function gatherFlows(flows: readonly ResourceFlow[]): ResourceLedger {
+  const ledger: ResourceLedger = {};
+  const seen = new Map<string, LedgerLine>();
+  for (const { resource, made, tPerDay, source } of flows) {
+    const entry = (ledger[resource] ??= { made: [], used: [], daily: [] });
+    const side = made ? 'made' : 'used';
+    const key = `${resource} ${side} ${keyOf(source)}`;
+    const line = seen.get(key);
+    if (line) { line.tPerDay += tPerDay; continue; }
+    const fresh = { source, tPerDay };
+    seen.set(key, fresh);
+    entry[side].push(fresh);
+  }
+  return ledger;
+}

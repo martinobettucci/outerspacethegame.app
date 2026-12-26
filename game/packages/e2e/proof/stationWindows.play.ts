@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM_APP.md §14.95 | docs/MANUAL_PLAN.md §10.77 */
 /** @verifies docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 | docs/MANUAL_PLAN.md §§5, 10.77 */
 /**
@@ -74,7 +75,7 @@ async function visit(page: Page, info: TestInfo, hand: 'mouse' | 'keyboard' | 'p
     await expect(stats).toBeVisible();
     await whole(stats);
     await shot(tag + '-1-stats');
-    await readToTheEnd(stats.locator('.hw-window__glass'), stats.getByTestId('storage-curve'), stats.getByTestId('net-production'));
+    await readToTheEnd(stats.locator('.hw-window__glass'), stats.getByTestId('storage-curve'), stats.getByTestId('storage-curve'));
     await shot(tag + '-2-stats-end');
     await press(stats.getByRole('button', { name: /^(Close|Fermer)/ }).first());
     await expect(stats).toHaveCount(0);

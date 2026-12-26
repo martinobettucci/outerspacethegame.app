@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 /**
@@ -17,10 +18,10 @@ const views = {
 };
 const WORDS = {
   en: { nav: 'Main', population: 'Population', stats: 'Planet stats', mix: 'Residents by people', people: ['Humans', 'Forged', 'Vess'],
-    hold: 'Build a workshop and assign a crew to it.', order: 'Order', up: 'Move up · Meals for the Vess', apply: 'Apply this order',
+    hold: 'Build a workshop.', order: 'Order', up: 'Move up · Meals for the Vess', apply: 'Apply this order',
     first: 'Meals for the Vess', draft: 'New order', chapter: 'Population', heading: 'Three peoples', next: 'Next shortage' },
   fr: { nav: 'Navigation principale', population: 'Population', stats: 'Bilan planétaire', mix: 'Habitants par peuple', people: ['Humains', 'Forgés', 'Vess'],
-    hold: 'Construisez un atelier et affectez-y une équipe.', order: 'Commander', up: 'Monter · Pièces des Forgés', apply: 'Appliquer cet ordre',
+    hold: 'Construisez un atelier.', order: 'Commander', up: 'Monter · Pièces des Forgés', apply: 'Appliquer cet ordre',
     first: 'Pièces des Forgés', draft: 'Nouvel ordre', chapter: 'Anneau d’habitation', heading: 'Trois peuples', next: 'Prochaine pénurie' },
 } as const;
 
@@ -87,6 +88,8 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     // The stats page: each people, the next shortage, the workshop, the silicon.
     await press(button(words.stats));
     const page1 = page.getByRole('dialog', { name: words.stats });
+    const residents = page1.getByRole('tab', { name: 'Population' });
+    await press(residents);
     const cards = page1.locator('[data-people]');
     await expect(cards).toHaveCount(3);
     await wheelFar(cards.first());
@@ -113,6 +116,7 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     await page.keyboard.press('Escape');
     // The order is kept by the world, not by the page.
     await press(button(words.stats));
+    await press(residents);
     await expect(silicon.getByRole('listitem').first()).toContainText(words.first);
     await wheelFar(silicon.getByRole('listitem').first());
     await shot(`${lang}-5-silicon-kept`);

@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §§5/10.111 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
@@ -245,6 +246,7 @@ function EfficiencyBody() {
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
       <EfficiencyCurve u={f.efficiencyPeakU} label={extra.sweetSpot} />
       <p className="ls-codex-caption">{c.efficiency.diagramCaption}</p>
+      {c.efficiency.ledger(massOf(f.unitUpkeep, lang)).map((text) => <p key={text}>{text}</p>)}
       <p>{c.efficiency.storage}</p>
       <p>{c.efficiency.forecast}</p>
       <Passage topic="service" />

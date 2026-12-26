@@ -202,6 +202,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Management by objects | Open the object, see pictures and quantities | 2026-07-23 | [DESIGN_SYSTEM_APP §5.1](DESIGN_SYSTEM_APP.md#51-icon-first-command-deck-owner-directive-2026-07-23) | served | – |
 | Hand of cards | Useful cards only, folded | 2026-07-20 | [DESIGN_SYSTEM_APP §5](DESIGN_SYSTEM_APP.md#5-core-components) | served | – |
 | Ship panel | Real tabs | 2026-12-25 | [DESIGN_SYSTEM_APP §14.5](DESIGN_SYSTEM_APP.md#145-chart-stations) | served, campaign open | O1.63 |
+| Resources of a world | Planet stats in three tabs, Resources first. Every source and every use, from the calculation of the simulation, for the owner only | 2026-12-26 | [DESIGN_SYSTEM_APP §14.129](DESIGN_SYSTEM_APP.md#14129--what-makes-and-what-uses-each-resource-o177) | in the code, not deployed | O1.77 |
 | Radar | Drawn and moving for the selected ship | 2026-12-25 | [DESIGN_SYSTEM_APP §14.97](DESIGN_SYSTEM_APP.md#1497--radar-of-the-selected-ship) | served, proof open | O1.65 |
 | Where units are | Landed, docked and stored units leave the chart | 2026-12-25 | [GAME_BOOK §17](GAME_BOOK.md#17-rendering) | served, proof open | O1.57 |
 | Phone | The whole bridge, scaled | 2026-12-25 | [DESIGN_SYSTEM_APP §7](DESIGN_SYSTEM_APP.md#7-platforms--responsive) | served, proof open | O6.46 |

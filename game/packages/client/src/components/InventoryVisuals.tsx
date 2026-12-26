@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
@@ -30,6 +31,9 @@ import {
   type ResourceTier,
   type ResourceId,
 } from '@atg/shared';
+import { printBalance, readResource } from './resourceReading';
+import { textFor } from '../i18n/language';
+import type { LedgerWorld } from './ResourceLedger';
 import '../styles/command-deck.css';
 
 const TIER_ORDER: readonly ResourceTier[] = [
@@ -230,10 +234,10 @@ export function ItemTile({
 const StockMonitor = lazy(() => import('./StockMonitor').then(module => ({ default: module.StockMonitor })));
 
 export function ResourceStockDeck({
-  stock,
+  world,
   compact = false,
 }: {
-  stock: Record<string, { amount: number; ratePerDay: number } | undefined>;
+  world: LedgerWorld;
   compact?: boolean;
 }) {
   const [selected, inspect] = useState<ResourceId | null>(null);
@@ -246,10 +250,10 @@ export function ResourceStockDeck({
           <header>{term(lang,tier)}</header>
           <div className="cmd-resource-grid">
             {ALL_RESOURCE_IDS.filter((id) => RESOURCES[id].tier === tier).map((resource) => {
-              const value = stock[resource] ?? { amount: 0, ratePerDay: 0 };
-              const roundedRate = Math.abs(value.ratePerDay) < 0.05 ? 0 : value.ratePerDay;
+              const value = world.stock[resource] ?? { amount: 0, ratePerDay: 0 };
+              const reading = readResource(world.ledger?.[resource], value);
               return (
-                <button type="button" className="cmd-resource-cell" key={resource}
+                <button type="button" className="cmd-resource-cell" key={resource} data-resource={resource}
                   data-empty={value.amount <= 0 ? 'true' : 'false'} aria-haspopup="dialog"
                   title={(lang === 'fr' ? 'Examiner · ' : 'Inspect · ') + resourceName(lang,resource)}
                   aria-expanded={selected === resource} onClick={() => inspect(resource)}>
@@ -258,8 +262,8 @@ export function ResourceStockDeck({
                     <small>{resourceName(lang,resource)}</small>
                     <strong>{NUMBER[lang].format(value.amount)} T</strong>
                   </span>
-                  <em data-tone={roundedRate < 0 ? 'danger' : roundedRate > 0 ? 'success' : 'idle'}>
-                    {roundedRate > 0 ? '+' : ''}{NUMBER[lang].format(roundedRate)}/{lang==='fr'?'j':'d'}
+                  <em data-tone={reading.balance < 0 ? 'danger' : reading.balance > 0 ? 'success' : 'idle'}>
+                    {reading.balance === 0 ? NUMBER[lang].format(0) : printBalance(lang, reading)} {textFor(lang).planet.perDay}
                   </em>
                 </button>
               );
@@ -268,7 +272,7 @@ export function ResourceStockDeck({
         </section>
       ))}
       {selected && <Suspense fallback={<div role="status">{lang==='fr'?'Ouverture du moniteur…':'Opening monitor…'}</div>}>
-        <StockMonitor stock={stock} selected={selected} select={inspect} close={()=>inspect(null)}/>
+        <StockMonitor world={world} selected={selected} select={inspect} close={()=>inspect(null)}/>
       </Suspense>}
     </div>
   );

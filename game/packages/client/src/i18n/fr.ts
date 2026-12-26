@@ -472,7 +472,7 @@ export const fr = {
     demolishStarted: 'Démolition lancée. Remboursement de 50 % effectué.',
     statsPage: 'Bilan planétaire',
     statsLedgerKicker: 'Registre d’activité planétaire',
-    statsLedgerHint: 'Démographie, réserves vitales et flux nets actualisés par la simulation.',
+    statsLedgerHint: 'Réserves vitales, puis ressources, population et travail, actualisés par la simulation.',
     statsSurvivalAlarms: 'Alertes de survie',
     statsSurvival: {
       water: 'Eau',
@@ -504,9 +504,6 @@ export const fr = {
     statsNatality: 'Facteurs de natalité',
     statsResidential: 'Niveau résidentiel',
     statsBirths: 'Naissances prévues',
-    statsNetProduction: 'Production nette par ressource',
-    statsNetProductionHint:
-      'Solde en tonnes par jour de jeu après prise en compte des activités, des habitants, des visiteurs et des réparations.',
     statsUnits: 'Effectifs par unité',
     statsUnit: 'Unité',
     statsLevel: 'Niv.',

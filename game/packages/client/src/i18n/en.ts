@@ -476,8 +476,7 @@ export const t = {
     demolishStarted: 'Demolition started — 50% refunded.',
     statsPage: 'Planet stats',
     statsLedgerKicker: 'Planetary operations ledger',
-    statsLedgerHint:
-      'Live demographics, survival horizons and net flows from the authoritative simulation.',
+    statsLedgerHint: 'Vital reserves, then resources, population and work, updated by the simulation.',
     statsSurvivalAlarms: 'Survival alarms',
     statsSurvival: {
       water: 'Water',
@@ -509,9 +508,6 @@ export const t = {
     statsNatality: 'Natality factors',
     statsResidential: 'Residential level',
     statsBirths: 'Projected births',
-    statsNetProduction: 'Net production by resource',
-    statsNetProductionHint:
-      'Signed tonnes per game day after industries, population, visitors and repairs.',
     statsUnits: 'Employment by unit',
     statsUnit: 'Unit',
     statsLevel: 'Lvl',

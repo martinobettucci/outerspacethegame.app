@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /**
@@ -69,7 +70,7 @@ test('Population reads in thousands on the colony, its statistics and the depart
     await expect(page.getByTestId('planet-canvas').locator('canvas')).toBeVisible();
 
     // The colony panel.
-    const plaque = page.getByText(/^Population\s*:/).locator('strong');
+    const plaque = page.locator('[data-desk="population"] .insp-reading').first();
     await wheelTo(plaque);
     await expect(plaque).toHaveText(/^\d[\d,\u202f]*k \/ \d[\d,\u202f]*k$/);
     await shot(lang + '-01-colony');
@@ -77,11 +78,13 @@ test('Population reads in thousands on the colony, its statistics and the depart
     // The statistics.
     await button(words.stats).click();
     const ledger = page.getByRole('dialog', { name: words.stats });
+    await ledger.getByRole('tab', { name: 'Population' }).click();
     await expect(ledger.locator('.ls-stat-tile__value').first()).toHaveText(HEADS);
     for (const row of await ledger.locator('.ls-pyramid__row strong').allInnerTexts()) {
       expect(row).toMatch(HEADS);
     }
     await shot(lang + '-02-statistics');
+    await ledger.getByRole('tab', { name: lang === 'fr' ? 'Travail' : 'Work' }).click();
     const employment = ledger.getByTestId('employment-stats');
     await wheelTo(employment);
     await expect(employment).toContainText(/(0|\d[\d,\u202f]*k) \/ (0|\d[\d,\u202f]*k)/);

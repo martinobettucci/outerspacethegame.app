@@ -11,11 +11,13 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
+import { resourceLedger } from './resourceLedger.js';
 import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
 import { postedRoll } from './speciality.js';
-import type { YardExits } from '@atg/shared';
+import type { ResourceLedger, YardExits } from '@atg/shared';
 import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {assertUnreservedStore} from '../custody/mobileGuard.js';
@@ -215,6 +217,8 @@ export interface PlanetDetail extends StorageReading {
   workforceAssigned: number;
   workforceAssignable: number;
   stock: Record<string, { amount: number; ratePerDay: number }>;
+  /** What makes and what uses each resource: the parts of `ratePerDay`. */
+  ledger: ResourceLedger;
   deposits: {
     resource: string;
     remainingT: number;
@@ -407,7 +411,7 @@ export async function planetDetail(
     const balances = await groundBalances(client, bodyId);
     const exits = await yardExits(client, bodyId, playerId);
     const { rows: groundUnits } = await client.query(
-      `SELECT id, unit_key AS key, level, powered FROM ground_units
+      `SELECT id, unit_key AS key, level, powered, service_at IS NOT NULL AS serviced FROM ground_units
        WHERE body_id = $1 AND status IN ('installed','impounded','returning') ORDER BY id`,
       [bodyId],
     );
@@ -537,13 +541,14 @@ export async function planetDetail(
             ).toISOString()
           : null,
       stock,
+      ledger: resourceLedger(snap, cap, groundUnits.filter((u) => u.serviced).length),
       machining: await listWorkOrders(client,bodyId),
       probes: await probeQuota(client, bodyId, nowMs),
       colony: await colonyQuote(client, bodyId, snap.depositInitial),
       triadNudge,
       docks,
       yardExits: exits,
-      groundUnits,
+      groundUnits: groundUnits.map(({ id, key, level, powered }) => ({ id, key, level, powered })),
       vehicles: { capacity: balances.capacity, stored: balances.stored, privateFree: privateVehicleSpace(balances) },
       governance: await governanceOf(client, bodyId, snap.size, playerId),
       deposits: Object.entries(snap.deposits)

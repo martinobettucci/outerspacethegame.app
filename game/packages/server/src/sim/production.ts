@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -42,6 +43,9 @@ import {
   TRACE_MINING_T_PER_DAY,
   type People,
   type RecipeId,
+  type ResourceFlow,
+  type FlowSource,
+  sharedNeeds,
   shareSilicon,
   siliconFloor,
   type SiliconOrder,
@@ -124,11 +128,15 @@ export interface RatesInput {
   hoverCrews?: { watch: Watch; air: boolean }[];
   /** Acier de RÉPARATION des coques à quai (DG §8.7) — T/jour. */
   repairSteelNeeds?: number;
+  /** Part of it that repairs the hulls of visitors. */
+  repairSteelVisitors?: number;
 }
 
 export interface RatesResult {
   /** Débit net par ressource (T/jour) — peut être négatif. */
   stockRates: Partial<Record<ResourceId, number>>;
+  /** The parts of `stockRates`, written by the operations that changed them. */
+  flows: ResourceFlow[];
   /** Débit (négatif) par gisement (T/jour). */
   depositRates: Partial<Record<ResourceId, number>>;
   industries: IndustryRate[];
@@ -163,6 +171,8 @@ interface Flow {
   inputs: Partial<Record<ResourceId, number>>; // T/jour à pleine cadence eff
   outputs: Partial<Record<ResourceId, number>>;
   fromDeposit?: ResourceId;
+  /** What an exhausted deposit no longer gives. */
+  exhausted?: ResourceId;
   potential: number; // lots/jour potentiels (avant partage d'intrants)
   workforceU: number;
   limiting: LimitingFactor;
@@ -204,6 +214,7 @@ export function computeRates(input: RatesInput): RatesResult {
           buildingId: ind.buildingId,
           inputs: {},
           outputs: {},
+          exhausted: resource,
           potential: 0,
           workforceU,
           limiting: 'deposit_dry',
@@ -326,6 +337,21 @@ export function computeRates(input: RatesInput): RatesResult {
 
   // 4. Débits nets.
   const stockRates: Partial<Record<ResourceId, number>> = {};
+  const lines: ResourceFlow[] = [];
+  /** The only way to change a rate: the line that explains it is written with it.
+   * A quantity taken for several is split by weight, and the last one has the rest. */
+  const post = (resource: ResourceId, amount: number, made: boolean, whom: readonly { source: FlowSource; weight: number }[]) => {
+    stockRates[resource] = (stockRates[resource] ?? 0) + (made ? amount : -amount);
+    const sharing = whom.filter((w) => w.weight > 0);
+    const total = sharing.reduce((sum, w) => sum + w.weight, 0);
+    let left = amount;
+    sharing.forEach(({ source, weight }, i) => {
+      const part = i === sharing.length - 1 ? left : (amount * weight) / total;
+      left -= part;
+      lines.push({ resource, made, tPerDay: part, source });
+    });
+  };
+  const only = (source: FlowSource) => [{ source, weight: 1 }];
   const depositRates: Partial<Record<ResourceId, number>> = {};
   const industries: IndustryRate[] = [];
   for (const f of flows) {
@@ -338,14 +364,10 @@ export function computeRates(input: RatesInput): RatesResult {
       );
       if (starving) limiting = `input:${starving[0]}`;
     }
-    for (const [r, q] of Object.entries(f.outputs)) {
-      stockRates[r as ResourceId] =
-        (stockRates[r as ResourceId] ?? 0) + (q as number) * k;
-    }
-    for (const [r, q] of Object.entries(f.inputs)) {
-      stockRates[r as ResourceId] =
-        (stockRates[r as ResourceId] ?? 0) - (q as number) * k;
-    }
+    const site = only({ kind: 'building', id: f.buildingId });
+    for (const [r, q] of Object.entries(f.outputs)) post(r as ResourceId, (q as number) * k, true, site);
+    for (const [r, q] of Object.entries(f.inputs)) post(r as ResourceId, (q as number) * k, false, site);
+    if (f.exhausted) lines.push({ resource: f.exhausted, made: true, tPerDay: 0, source: site[0]!.source });
     if (f.fromDeposit) {
       const out = (f.outputs[f.fromDeposit] ?? 0) * k;
       depositRates[f.fromDeposit] =
@@ -363,6 +385,7 @@ export function computeRates(input: RatesInput): RatesResult {
   const consumeFamily = (
     family: readonly ResourceId[],
     needPerDay: number,
+    whom: (res: ResourceId) => { source: FlowSource; weight: number }[],
   ): number => {
     let served = 0;
     for (const res of family) {
@@ -374,7 +397,7 @@ export function computeRates(input: RatesInput): RatesResult {
           needPerDay - served,
           stockLeft > EMPTY ? needPerDay - served : inflowRate,
         );
-        stockRates[res] = (stockRates[res] ?? 0) - take;
+        post(res, take, false, whom(res));
         served += take;
       }
     }
@@ -387,13 +410,17 @@ export function computeRates(input: RatesInput): RatesResult {
       : Math.min(perDay, family.reduce((sum, res) => sum + Math.max(0, stockRates[res] ?? 0), 0));
   const grown = stockRates.silicon ?? 0;
   const cultivated = stockRates.food_3 ?? 0;
-  const table = serveResidents(popNeeds, { draw: consumeFamily, offer,
+  const eaters = (good: 'water' | 'oxygen' | 'medicine') =>
+    sharedNeeds(residents, good).map(({ people, weight }) => ({ source: { kind: 'people' as const, people }, weight }));
+  const table = serveResidents(popNeeds, { offer,
+    draw: (family, tonnes, eater) => consumeFamily(family, tonnes, (res) =>
+      (eater === 'living' ? eaters(res === 'oxygen' ? 'oxygen' : 'water') : only({ kind: 'people', people: eater }))),
     parts(perDay) {
       // Below the reserve, parts only take the arrivals that the meals leave.
       const eaten = grown - (stockRates.silicon ?? 0);
       const spare = grown - Math.max(eaten, floor / SILICON_FLOOR_DAYS);
       const taken = inStock('silicon') ? perDay : Math.min(perDay, Math.max(0, spare));
-      if (taken > 0) stockRates.silicon = (stockRates.silicon ?? 0) - taken;
+      if (taken > 0) post('silicon', taken, false, only({ kind: 'people', people: 'forged' }));
       return taken;
     } });
   const popConsumption: ResidentNeeds = {
@@ -401,7 +428,7 @@ export function computeRates(input: RatesInput): RatesResult {
     cultured: table.cultured,
     water: table.water,
     oxygen: table.oxygen,
-    medicine: consumeFamily(MEDICINE_RESOURCES, popNeeds.medicine),
+    medicine: consumeFamily(MEDICINE_RESOURCES, popNeeds.medicine, () => eaters('medicine')),
     cells: popNeeds.cells * table.awake,
     coolant: popNeeds.coolant * table.awake,
     parts: popNeeds.parts * table.awake * table.maintained,
@@ -414,9 +441,10 @@ export function computeRates(input: RatesInput): RatesResult {
     if ((need ?? 0) <= EMPTY) continue;
     const fuel=res as ResourceId;
     const before=stockRates[fuel]??0;
-    const taken=consumeFamily([fuel],need as number);
+    const written=lines.length;
+    const taken=consumeFamily([fuel],need as number,()=>only({kind:'hoverFuel'}));
     const enough=taken>=(need??0)-1e-9;
-    if(!enough)stockRates[fuel]=before;
+    if(!enough){stockRates[fuel]=before;lines.length=written;}
     hoverConsumption[fuel]=enough?taken:0;
   }
   // Survie des équipages en survol (GB §7) : APRÈS la population (priorité
@@ -430,8 +458,8 @@ export function computeRates(input: RatesInput): RatesResult {
     crews.forEach(({ watch, air }, i) => {
       if (!(watch[people] > 0)) return;
       for (const menu of hostMenus(people, watch[people], air)) {
-        const before = { ...stockRates };
-        if (menu.every((c) => consumeFamily(c.family, c.tonnes) >= c.tonnes - EMPTY)) {
+        const before = { ...stockRates }, written = lines.length;
+        if (menu.every((c) => consumeFamily(c.family, c.tonnes, () => only({ kind: 'hoverCrew', people })) >= c.tonnes - EMPTY)) {
           for (const { kind, tonnes } of menu)
             if (kind in hoverSurvivalConsumption) hoverSurvivalConsumption[kind as 'food'] += tonnes;
           hoverFed[i]!.push(people);
@@ -439,6 +467,7 @@ export function computeRates(input: RatesInput): RatesResult {
         }
         for (const key of Object.keys(stockRates) as ResourceId[]) delete stockRates[key];
         Object.assign(stockRates, before);
+        lines.length = written;
       }
     });
   }
@@ -447,13 +476,17 @@ export function computeRates(input: RatesInput): RatesResult {
   // couvre le manque au barème dense 0,05 T/HP). La consommation est
   // NORMALISÉE en équivalent steel_l pour le tout-ou-rien de rebase.
   const repairNeedL = input.repairSteelNeeds ?? 0;
-  const repairLServed = consumeFamily(['steel_l'], repairNeedL);
+  const guests = Math.min(repairNeedL, input.repairSteelVisitors ?? 0);
+  const hulls = () => [{ source: { kind: 'repair' as const }, weight: repairNeedL - guests },
+    { source: { kind: 'repairVisitor' as const }, weight: guests }];
+  const repairLServed = consumeFamily(['steel_l'], repairNeedL, hulls);
   const repairShortfallL = repairNeedL - repairLServed;
   const repairHServed =
     repairShortfallL > EMPTY
       ? consumeFamily(
           ['steel_h'],
           repairShortfallL * (REPAIR_STEEL_H_T_PER_HP / REPAIR_STEEL_T_PER_HP),
+          hulls,
         )
       : 0;
   const repairSteelConsumption =
@@ -464,6 +497,7 @@ export function computeRates(input: RatesInput): RatesResult {
 
   return {
     stockRates,
+    flows: lines,
     depositRates,
     industries,
     popConsumption,

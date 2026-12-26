@@ -186,10 +186,13 @@
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
 }
 .ls-stats-summary {
-  grid-template-columns: minmax(180px, 0.6fr) minmax(320px, 1.4fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(180px, 0.6fr) minmax(320px, 1.4fr);
 }
 .ls-demographic-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ls-demographic-grid[data-cards='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .ls-survival-alert {
   --lamp: var(--light-blue);
@@ -284,38 +287,15 @@
   color: #eef5f3;
 }
 .ls-factor-list > div[data-tone='success'] dd,
-.ls-net-row strong[data-tone='success'],
 .ls-table-status[data-tone='success'] {
   color: var(--light-blue);
 }
 .ls-factor-list > div[data-tone='danger'] dd,
-.ls-net-row strong[data-tone='danger'],
 .ls-table-status[data-tone='danger'] {
   color: #ffb29c;
 }
 .ls-table-status[data-tone='warning'] {
   color: var(--light-warm);
-}
-.ls-net-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-  gap: 0 18px;
-}
-.ls-net-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(86px, auto);
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  border-bottom: 1px solid #7fa6b526;
-  font: 500 13px/1.2 var(--font-mono);
-}
-.ls-net-row > span:first-child {
-  min-width: 0;
-  font-family: var(--font-body);
-}
-.ls-net-row strong {
-  text-align: right;
 }
 .ls-data-table {
   width: 100%;
@@ -409,6 +389,7 @@
 @media (max-width: 720px) {
   .ls-stats-summary,
   .ls-demographic-grid,
+  .ls-demographic-grid[data-cards],
   .ls-recipe-list {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -433,4 +414,85 @@ dialog.ex-dialog :is(.ex-action:not([data-tone], .ex-primary, .ex-critical, .ex-
 }
 dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
   box-shadow: var(--well);
+}
+
+/* @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 */
+/* Tabs of a window: the keys of the ship panel. They stay in sight while the glass scrolls. */
+.hw-tabs {
+  position: sticky;
+  top: -12px;
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 6px 12px;
+  background: #07161d;
+}
+.hw-tabs > button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 260px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e2eef8;
+  font: 600 14px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.hw-tabs > button svg {
+  color: #a7cddc;
+}
+.hw-tabs > button:hover {
+  color: #ffebbe;
+  filter: brightness(1.16);
+}
+.hw-tabs > button[aria-selected='true'] {
+  background: linear-gradient(#2c201950, #5a341930), var(--smoke);
+  box-shadow: var(--well), inset 0 -3px #f4bc68;
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+}
+.hw-tabs > button[aria-selected='true'] svg {
+  color: var(--light-warm);
+}
+.hw-tabpanel {
+  scroll-margin-top: 66px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+}
+.hw-tabpanel[hidden] {
+  display: none;
+}
+.hw-tabpanel:focus {
+  outline: none;
+}
+@media (forced-colors: active) {
+  .hw-tabs > button[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+/* A low screen, the bridge on a phone: the first rows must be in sight at once. */
+@media (max-height: 600px) {
+  .ls-stats-modal .hw-window__name :is(small, p),
+  .ls-survival-alert__reading {
+    display: none;
+  }
+  .ls-stats-modal .hw-window__header {
+    padding-block: 4px;
+  }
+  .ls-stats-modal .ls-survival-alert {
+    padding: 5px 10px;
+  }
+  .hw-tabs {
+    padding-block: 4px;
+  }
 }

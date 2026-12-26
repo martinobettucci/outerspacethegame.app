@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,90 +9,56 @@ import { term } from '../i18n/catalogue';
 import { resourceName } from '../i18n/terms';
 import { ObjectStage } from '../scenes/three/VesselStage';
 import { useDialogFocus } from './useDialogFocus';
+import { ResourceBreakdown, ResourceFigures, type LedgerWorld } from './ResourceLedger';
+import { readResource } from './resourceReading';
 
-type Stock = Record<string, { amount: number; ratePerDay: number } | undefined>;
-type Props = { stock: Stock; selected: ResourceId; select: (id: ResourceId) => void; close: () => void };
+type Props = { world: LedgerWorld; selected: ResourceId; select: (id: ResourceId) => void; close: () => void };
 
 export function nextResource(key: ResourceId, direction: -1 | 1) {
   const count = ALL_RESOURCE_IDS.length;
   return ALL_RESOURCE_IDS[(ALL_RESOURCE_IDS.indexOf(key) + count + direction) % count]!;
 }
 
-const amount = {
-  fr: new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }),
-  en: new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 }),
-};
 const copy = {
   fr: {
     title: 'Inspection des stocks',
     close: 'Fermer l’inspection',
-    live: 'Stock de la colonie',
-    flow: 'Solde quotidien',
     sample: 'Échantillon',
     previous: 'Échantillon précédent',
     next: 'Échantillon suivant',
     note: 'Le modèle montre le conditionnement. Seuls les relevés indiquent les quantités disponibles.',
     family: 'Famille',
-    empty: 'Stock vide',
-    day: '/j',
     help: 'Flèches pour changer de produit. Sur le modèle, elles orientent la caméra.',
     detail: 'Voir les autres produits de cette famille',
   },
   en: {
     title: 'Stock inspection',
     close: 'Close inspection',
-    live: 'Colony stock',
-    flow: 'Daily balance',
     sample: 'Specimen',
     previous: 'Previous specimen',
     next: 'Next specimen',
     note: 'The model shows the packaging. Read the instruments for the quantities available.',
     family: 'Family',
-    empty: 'Out of stock',
-    day: '/d',
     help: 'Arrow keys change product. On the model they turn the camera.',
     detail: 'Other products in this family',
   },
 } as const;
 
-export function StockReadings({
-  stock,
-  selected,
-  lang,
-}: {
-  stock: Stock;
-  selected: ResourceId;
-  lang: 'en' | 'fr';
-}) {
-  const t = copy[lang],
-    n = amount[lang];
-  const balance = stock[selected];
-  const flow = balance?.ratePerDay ?? 0;
-  const mass = balance?.amount ?? 0;
-  const show = (v: number) =>
-    v !== 0 && Math.abs(v) < 0.005 ? '<' + n.format(0.01) : n.format(Math.abs(v));
+/** The same figures and the same lines as the planet ledger. */
+export function StockReadings({ world, selected, lang }: { world: LedgerWorld; selected: ResourceId; lang: 'en' | 'fr' }) {
+  const flow = world.stock[selected];
+  const reading = readResource(world.ledger?.[selected], flow);
   return (
-    <dl className="sample-readings">
-      <div>
-        <dt>{t.live}</dt>
-        <dd data-empty={mass <= 0 || undefined} aria-label={mass <= 0 ? t.empty : undefined}>
-          {show(mass)} <small>T</small>
-        </dd>
-      </div>
-      <div>
-        <dt>{t.flow}</dt>
-        <dd data-tone={flow > 0 ? 'plus' : flow < 0 ? 'minus' : 'idle'}>
-          {flow < 0 ? '−' : flow > 0 ? '+' : ''}
-          {show(flow)} <small>T{t.day}</small>
-        </dd>
-      </div>
-    </dl>
+    <>
+      <ResourceFigures amount={flow?.amount ?? 0} reading={reading} known={!!world.ledger} lang={lang} />
+      {reading.moves && <ResourceBreakdown resource={selected} reading={reading} buildings={world.buildings} lang={lang} />}
+    </>
   );
 }
 
 /** Mounted only on request. The catalog belongs to the player already.
  * Nothing in this layer issues a transfer, purchase or build command. */
-export function StockMonitor({ stock, selected, select, close }: Props) {
+export function StockMonitor({ world, selected, select, close }: Props) {
   const lang = useLanguage(),
     t = copy[lang];
   const heading = useId();
@@ -179,7 +146,7 @@ export function StockMonitor({ stock, selected, select, close }: Props) {
                 <ChevronRight />
               </button>
             </div>
-            <StockReadings stock={stock} selected={selected} lang={lang} />
+            <StockReadings world={world} selected={selected} lang={lang} />
             <p>{t.note}</p>
             <div className="sample-family">
               <strong>{t.family}</strong> · {term(lang, tier)}

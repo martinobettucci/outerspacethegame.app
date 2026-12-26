@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §10.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -8,8 +9,8 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2.pop and §P2 “Stats planète”; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2/§3.4; docs/DESIGN_SYSTEM_APP.md §5.1. */
 /**
- * Planet operations ledger — demographic pyramid, employment, natality,
- * survival alarms, net resource flows and per-unit efficiency (GB §10).
+ * Planet operations ledger (GB §10): survival alarms, then three tabs. Resources
+ * with what makes and what uses them, population, and work by building.
  * Every value is projected by the authoritative server.
  */
 import {
@@ -17,20 +18,22 @@ import {
   BarChart3,
   Baby,
   HeartPulse,
-  TrendingDown,
+  Package,
   Users,
   X,
 } from 'lucide-react';
-import { ALL_RESOURCE_IDS, CLOCK_PEOPLES, efficiency, LIVING, people, PEOPLES } from '@atg/shared';
+import { useState } from 'react';
+import { CLOCK_PEOPLES, efficiency, LIVING, people, PEOPLES } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
-import { resourceName } from '../i18n/terms';
+import { ledgerLabels } from '../i18n/ledgerLabels';
 import { levelMark, recipeName, term } from '../i18n/catalogue';
 import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
-import { ResourceInline } from './InventoryVisuals.tsx';
+import { limitingText, ResourceLedger } from './ResourceLedger';
+import { WindowTabs } from './WindowTabs';
 import { ColonyPeoples, countsOf, weight } from './ColonyPeoples';
 import { peopleLabels } from '../i18n/peopleLabels';
 import { StorageCurve } from './StorageCurve';
@@ -77,6 +80,8 @@ export function PlanetStats({
   const activeLanguage = useLanguage();
   const lang = selectedLanguage ?? activeLanguage;
   const t = textFor(lang);
+  const words = ledgerLabels[lang];
+  const [tab, setTab] = useState<'resources' | 'population' | 'work'>('resources');
   const NUMBER = new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-US', { maximumFractionDigits: 1 });
 
   function percent(value: number, digits = 0): string {
@@ -101,13 +106,6 @@ export function PlanetStats({
     return lost.length < here.length ? ` · ${lost.map((who) => peopleLabels[lang].names[who]).join(', ')}` : '';
   }
 
-  function limitingLabel(limiting: string | null): string {
-    if (!limiting) return '—';
-    if (limiting.startsWith('input:')) {
-      return `${t.planet.inputStarved} ${resourceName(lang,limiting.slice(6))}`;
-    }
-    return t.planet.limiting[limiting] ?? limiting;
-  }
   // Growth uses a neutral factor when nobody works. It is not a measured shift.
   const working = planet.demographics.employedActives > 0;
   const dialogRef = useDialogFocus(onClose);
@@ -135,10 +133,226 @@ export function PlanetStats({
   const forecasts = Object.values(planet.survivalForecasts).filter(
     (entry): entry is Forecast => entry !== null,
   );
-  const netRows = ALL_RESOURCE_IDS.map((resource) => [
-    resource,
-    planet.stock[resource] ?? { amount: 0, ratePerDay: 0 },
-  ] as const);
+  const resources = (
+    <>
+      <ResourceLedger world={planet} lang={lang} />
+      <StorageCurve storage={planet} lang={lang} />
+    </>
+  );
+  const population = (
+    <>
+      <section className="ls-stats-summary">
+        <article className="hw-block">
+          <span className="hw-block__title">
+            <Users size={14} aria-hidden /> {t.planet.population}
+          </span>
+          <strong className="ls-stat-tile__value">
+            {formatPeople(lang, planet.population)}
+          </strong>
+          <span className="ls-stat-tile__meta">
+            {formatPeople(lang, planet.popCap)} {t.planet.statsCapacity}
+          </span>
+          <span className="hw-gauge" aria-hidden="true">
+            <span style={{ width: `${populationPct}%` }} />
+          </span>
+        </article>
+
+        <article className="hw-block" data-testid="population-pyramid">
+          <div className="hw-block__title">
+            <Baby size={14} aria-hidden /> {t.planet.statsPyramid}
+          </div>
+          <div className="ls-pyramid">
+            {pyramid.map((row) => {
+              const share =
+                planet.population > 0 ? row.value / planet.population : 0;
+              return (
+                <div className="ls-pyramid__row" key={row.key}>
+                  <span>{row.label}</span>
+                  <span className="hw-gauge" aria-hidden="true">
+                    <span style={{ width: `${share * 100}%` }} />
+                  </span>
+                  <strong>{formatPeople(lang, row.value)}</strong>
+                  <small>{percent(share)}</small>
+                </div>
+              );
+            })}
+          </div>
+          <p className="ls-window-note">
+            {t.planet.statsConsumingIdle}:{' '}
+            <strong>
+              {percent(planet.demographics.consumingIdleShare, 1)}
+            </strong>
+          </p>
+        </article>
+      </section>
+
+      <ColonyPeoples planet={planet} onOrdered={onOrdered} />
+
+      <section className="ls-demographic-grid" data-cards="2">
+        <article className="hw-block" data-testid="clinic-effect">
+          <div className="hw-block__title">
+            <HeartPulse size={14} aria-hidden /> {t.planet.statsHealth}
+          </div>
+          <dl className="ls-factor-list">
+            <div>
+              <dt>{t.planet.statsIllnessRaw}</dt>
+              <dd>{percent(planet.illness, 1)}</dd>
+            </div>
+            <div>
+              <dt>{t.planet.statsClinic}</dt>
+              <dd>
+                {levelMark(lang, planet.demographics.clinicLevel)} · −
+                {percent(planet.demographics.clinicReduction, 0)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t.planet.statsIllnessEffective}</dt>
+              <dd>{percent(planet.demographics.effectiveIllness, 1)}</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article className="hw-block">
+          <div className="hw-block__title">
+            <Baby size={14} aria-hidden /> {t.planet.statsNatality}
+          </div>
+          <dl className="ls-factor-list">
+            <div>
+              <dt>{t.planet.statsResidential}</dt>
+              <dd>{levelMark(lang, planet.demographics.residentialLevel)}</dd>
+            </div>
+            <div>
+              <dt>Ē / M_eff</dt>
+              <dd>
+                {working ? routeValue(planet.demographics.meanEfficiency, lang, 3) : '—'} /{' '}
+                {routeValue(planet.demographics.efficiencyModulator, lang, 3)}
+              </dd>
+            </div>
+            <div>
+              <dt>M_life / M_growth</dt>
+              <dd>
+                {routeValue(planet.demographics.lifeModulator, lang, 3)} /{' '}
+                {routeValue(planet.demographics.growthModulator, lang, 3)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t.planet.statsBirths}</dt>
+              <dd>
+                {people(planet.demographics.birthsPerDay, lang, 1)}{' '}
+                {t.planet.perDay}
+              </dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+    </>
+  );
+  const work = (
+    <>
+      <article className="hw-block" data-testid="employment-stats">
+        <div className="hw-block__title">
+          <Activity size={14} aria-hidden /> {t.planet.statsEmployment}
+        </div>
+        <dl className="ls-factor-list">
+          <div>
+            <dt>{t.planet.statsEmployed}</dt>
+            <dd>
+              {formatPeople(lang, planet.demographics.employedActives)} /{' '}
+              {formatPeople(lang, planet.pyramid.actives)} ·{' '}
+              {percent(planet.demographics.employmentRate, 1)}
+            </dd>
+          </div>
+          <div
+            data-tone={
+              planet.demographics.unemploymentRate > 0.07
+                ? 'danger'
+                : 'success'
+            }
+          >
+            <dt>{t.planet.statsUnemployment}</dt>
+            <dd>{percent(planet.demographics.unemploymentRate, 1)}</dd>
+          </div>
+          <div>
+            <dt>{t.planet.statsMeanEfficiency}</dt>
+            <dd>
+              {working
+                ? percent(planet.demographics.meanEfficiency, 1)
+                : colonyLabels[lang].noShifts}
+            </dd>
+          </div>
+        </dl>
+      </article>
+
+      <section className="hw-block">
+        <div className="hw-block__title">
+          <Activity size={14} aria-hidden /> {t.planet.statsUnits}
+        </div>
+        <table className="ls-data-table">
+          <thead>
+            <tr>
+              <th scope="col">{t.planet.statsUnit}</th>
+              <th scope="col">{t.planet.statsLevel}</th>
+              <th scope="col">{t.planet.statsStatus}</th>
+              <th scope="col" className="ls-data-table__number">
+                {t.planet.statsJobs}
+              </th>
+              <th scope="col" className="ls-data-table__number">
+                {t.planet.statsU}
+              </th>
+              <th scope="col" className="ls-data-table__number">
+                {t.planet.statsE}
+              </th>
+              <th scope="col" className="ls-data-table__number">
+                {t.planet.statsRate}
+              </th>
+              <th scope="col">{t.planet.statsLimiting}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {planet.buildings.map((building) => (
+              <tr key={building.id}>
+                <td className="ls-data-table__unit">
+                  {term(lang, building.key)}
+                  {building.recipe ? ` · ${recipeName(lang, building.recipe)}` : ''}
+                </td>
+                <td>{levelMark(lang, building.level)}</td>
+                <td>
+                  <span
+                    className="ls-table-status"
+                    data-tone={statusTone(building.status)}
+                  >
+                    {term(lang, building.status)}
+                  </span>
+                </td>
+                <td className="ls-data-table__number">
+                  {formatPeople(lang, building.workforce)} /{' '}
+                  {formatPeople(lang, building.workforceOptimal)}
+                </td>
+                <td className="ls-data-table__number">
+                  {building.workforceU !== null
+                    ? percent(building.workforceU)
+                    : '—'}
+                </td>
+                <td className="ls-data-table__number">
+                  {building.workforceU !== null
+                    ? percent(efficiency(building.workforceU))
+                    : '—'}
+                </td>
+                <td className="ls-data-table__number">
+                  {building.effBatchesPerDay !== null
+                    ? `${NUMBER.format(building.effBatchesPerDay)}${t.planet.perDay}`
+                    : t.planet.statsService}
+                </td>
+                <td>
+                  {building.runPct === 0 ? words.halted : limitingText(lang, building.limiting)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
+  );
 
   return createPortal(
     <div
@@ -186,7 +400,7 @@ export function PlanetStats({
                         ? t.planet.statsProjected
                         : t.planet.statsStable}
                   </strong>
-                  <span>
+                  <span className="ls-survival-alert__reading">
                     {NUMBER.format(forecast.amountT)} T ·{' '}
                     {signed(forecast.ratePerDay)} {t.planet.perDay}
                   </span>
@@ -209,236 +423,11 @@ export function PlanetStats({
             ))}
           </section>
 
-          <section className="ls-stats-summary">
-            <article className="hw-block">
-              <span className="hw-block__title">
-                <Users size={14} aria-hidden /> {t.planet.population}
-              </span>
-              <strong className="ls-stat-tile__value">
-                {formatPeople(lang, planet.population)}
-              </strong>
-              <span className="ls-stat-tile__meta">
-                {formatPeople(lang, planet.popCap)} {t.planet.statsCapacity}
-              </span>
-              <span className="hw-gauge" aria-hidden="true">
-                <span style={{ width: `${populationPct}%` }} />
-              </span>
-            </article>
-
-            <article className="hw-block" data-testid="population-pyramid">
-              <div className="hw-block__title">
-                <Baby size={14} aria-hidden /> {t.planet.statsPyramid}
-              </div>
-              <div className="ls-pyramid">
-                {pyramid.map((row) => {
-                  const share =
-                    planet.population > 0 ? row.value / planet.population : 0;
-                  return (
-                    <div className="ls-pyramid__row" key={row.key}>
-                      <span>{row.label}</span>
-                      <span className="hw-gauge" aria-hidden="true">
-                        <span style={{ width: `${share * 100}%` }} />
-                      </span>
-                      <strong>{formatPeople(lang, row.value)}</strong>
-                      <small>{percent(share)}</small>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="ls-window-note">
-                {t.planet.statsConsumingIdle}:{' '}
-                <strong>
-                  {percent(planet.demographics.consumingIdleShare, 1)}
-                </strong>
-              </p>
-            </article>
-
-            <StorageCurve storage={planet} lang={lang} />
-          </section>
-
-          <ColonyPeoples planet={planet} onOrdered={onOrdered} />
-
-          <section className="ls-demographic-grid">
-            <article className="hw-block" data-testid="employment-stats">
-              <div className="hw-block__title">
-                <Activity size={14} aria-hidden /> {t.planet.statsEmployment}
-              </div>
-              <dl className="ls-factor-list">
-                <div>
-                  <dt>{t.planet.statsEmployed}</dt>
-                  <dd>
-                    {formatPeople(lang, planet.demographics.employedActives)} /{' '}
-                    {formatPeople(lang, planet.pyramid.actives)} ·{' '}
-                    {percent(planet.demographics.employmentRate, 1)}
-                  </dd>
-                </div>
-                <div
-                  data-tone={
-                    planet.demographics.unemploymentRate > 0.07
-                      ? 'danger'
-                      : 'success'
-                  }
-                >
-                  <dt>{t.planet.statsUnemployment}</dt>
-                  <dd>{percent(planet.demographics.unemploymentRate, 1)}</dd>
-                </div>
-                <div>
-                  <dt>{t.planet.statsMeanEfficiency}</dt>
-                  <dd>
-                    {working
-                      ? percent(planet.demographics.meanEfficiency, 1)
-                      : colonyLabels[lang].noShifts}
-                  </dd>
-                </div>
-              </dl>
-            </article>
-
-            <article className="hw-block" data-testid="clinic-effect">
-              <div className="hw-block__title">
-                <HeartPulse size={14} aria-hidden /> {t.planet.statsHealth}
-              </div>
-              <dl className="ls-factor-list">
-                <div>
-                  <dt>{t.planet.statsIllnessRaw}</dt>
-                  <dd>{percent(planet.illness, 1)}</dd>
-                </div>
-                <div>
-                  <dt>{t.planet.statsClinic}</dt>
-                  <dd>
-                    {levelMark(lang, planet.demographics.clinicLevel)} · −
-                    {percent(planet.demographics.clinicReduction, 0)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.planet.statsIllnessEffective}</dt>
-                  <dd>{percent(planet.demographics.effectiveIllness, 1)}</dd>
-                </div>
-              </dl>
-            </article>
-
-            <article className="hw-block">
-              <div className="hw-block__title">
-                <Baby size={14} aria-hidden /> {t.planet.statsNatality}
-              </div>
-              <dl className="ls-factor-list">
-                <div>
-                  <dt>{t.planet.statsResidential}</dt>
-                  <dd>{levelMark(lang, planet.demographics.residentialLevel)}</dd>
-                </div>
-                <div>
-                  <dt>Ē / M_eff</dt>
-                  <dd>
-                    {working ? routeValue(planet.demographics.meanEfficiency, lang, 3) : '—'} /{' '}
-                    {routeValue(planet.demographics.efficiencyModulator, lang, 3)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>M_life / M_growth</dt>
-                  <dd>
-                    {routeValue(planet.demographics.lifeModulator, lang, 3)} /{' '}
-                    {routeValue(planet.demographics.growthModulator, lang, 3)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t.planet.statsBirths}</dt>
-                  <dd>
-                    {people(planet.demographics.birthsPerDay, lang, 1)}{' '}
-                    {t.planet.perDay}
-                  </dd>
-                </div>
-              </dl>
-            </article>
-          </section>
-
-          <section className="hw-block" data-testid="net-production">
-            <div className="hw-block__title">
-              <TrendingDown size={14} aria-hidden />{' '}
-              {t.planet.statsNetProduction}
-            </div>
-            <p className="ls-window-note">
-              {t.planet.statsNetProductionHint}
-            </p>
-            <div className="ls-net-grid">
-              {netRows.map(([resource, flow]) => (
-                <div className="ls-net-row" key={resource}>
-                  <ResourceInline resource={resource} size={15} />
-                  <span>{NUMBER.format(flow.amount)} T</span>
-                  <strong data-tone={flow.ratePerDay < 0 ? 'danger' : 'success'}>
-                    {signed(flow.ratePerDay)} {t.planet.perDay}
-                  </strong>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="hw-block">
-            <div className="hw-block__title">
-              <Activity size={14} aria-hidden /> {t.planet.statsUnits}
-            </div>
-            <table className="ls-data-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t.planet.statsUnit}</th>
-                  <th scope="col">{t.planet.statsLevel}</th>
-                  <th scope="col">{t.planet.statsStatus}</th>
-                  <th scope="col" className="ls-data-table__number">
-                    {t.planet.statsJobs}
-                  </th>
-                  <th scope="col" className="ls-data-table__number">
-                    {t.planet.statsU}
-                  </th>
-                  <th scope="col" className="ls-data-table__number">
-                    {t.planet.statsE}
-                  </th>
-                  <th scope="col" className="ls-data-table__number">
-                    {t.planet.statsRate}
-                  </th>
-                  <th scope="col">{t.planet.statsLimiting}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {planet.buildings.map((building) => (
-                  <tr key={building.id}>
-                    <td className="ls-data-table__unit">
-                      {term(lang, building.key)}
-                      {building.recipe ? ` · ${recipeName(lang, building.recipe)}` : ''}
-                    </td>
-                    <td>{levelMark(lang, building.level)}</td>
-                    <td>
-                      <span
-                        className="ls-table-status"
-                        data-tone={statusTone(building.status)}
-                      >
-                        {term(lang, building.status)}
-                      </span>
-                    </td>
-                    <td className="ls-data-table__number">
-                      {formatPeople(lang, building.workforce)} /{' '}
-                      {formatPeople(lang, building.workforceOptimal)}
-                    </td>
-                    <td className="ls-data-table__number">
-                      {building.workforceU !== null
-                        ? percent(building.workforceU)
-                        : '—'}
-                    </td>
-                    <td className="ls-data-table__number">
-                      {building.workforceU !== null
-                        ? percent(efficiency(building.workforceU))
-                        : '—'}
-                    </td>
-                    <td className="ls-data-table__number">
-                      {building.effBatchesPerDay !== null
-                        ? `${NUMBER.format(building.effBatchesPerDay)}${t.planet.perDay}`
-                        : t.planet.statsService}
-                    </td>
-                    <td>
-                      {limitingLabel(building.limiting)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+          <WindowTabs label={words.tabs} open={tab} choose={setTab} tabs={[
+            { key: 'resources', label: words.tab.resources, icon: Package, content: resources },
+            { key: 'population', label: words.tab.population, icon: Users, content: population },
+            { key: 'work', label: words.tab.work, icon: Activity, content: work },
+          ]} />
         </div>
       </div>
     </div>,
