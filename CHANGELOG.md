@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Entrer dans une pièce sans attendre (O1.76).** Les murs du port ou de l’entrepôt apparaissent en moins d’une seconde et demie à la première visite, en une demi-seconde environ aux suivantes. La colonie s’assombrit d’abord, au lieu d’un écran noir. Le contenu arrive ensuite d’un seul coup et les lampes montent. Une petite plaque dit où en est l’ouverture, et la touche de retour répond tout de suite. L’aspect des pièces ne change pas. Aucune migration.
+
 - **La revue de route ne couvre plus la carte à gauche.** Tant qu’elle est ouverte, le message et les touches de la caméra se rangent en bas à gauche.
 
 - **Les alarmes d’eau et de vivres n’annoncent plus une perte qui n’arrivera pas.** Sans humain ni Vess à abreuver, l’alarme d’eau donne la seule date de rupture. Sans humain, l’alarme des vivres aussi : la date de perte des Vess est celle de leurs repas, et elle ne recule plus chaque jour.

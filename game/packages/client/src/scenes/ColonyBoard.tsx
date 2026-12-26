@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
-/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -266,7 +266,8 @@ export function ColonyBoard(props: BoardProps) {
   const zoom = (level: number) => surface.current?.zoom(level);
   return (
     <>
-      <div ref={mount} className="planet-canvas" data-testid="planet-canvas" />
+      {/* Under an open room, the ground is out of reach of the keys. React 18 has no `inert` of its own. */}
+      <div ref={mount} className="planet-canvas" data-testid="planet-canvas" {...(props.covered ? { inert: '' } : {})} />
       {!card&&!error&&props.defend&&posts.length>0&&<div role="group" aria-label={copy.tabs.garrison} className="planet-emplacements">
         {posts.map(({id,x,y},i)=>{
           const u=guards.find(unit=>unit.id===id);

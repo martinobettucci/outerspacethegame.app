@@ -123,9 +123,10 @@ function rock(k: Kit, x0: number, x1: number, y0: number, y1: number, z: number,
 }
 
 /** The section of the building, cut in front of the viewer. */
-export function cutFrame(m: Matter, { length: L, height: H, depth: D }: Room, bays: readonly number[], lit: boolean, seed = 1) {
+export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, depth: D }: Room, bays: readonly number[], lit: boolean, seed = 1) {
   const root = new T.Group();
   root.name = 'Cut frame';
+  home.add(root);
   const dark = 0x15191e, k = new Kit(), out = 46;
   // Floor slab, then the void of the services under it.
   k.box('shade', 0x1d2228, [L / 2, -0.2, -0.24], [L + 1.6, 0.4, 0.5], { bevel: 0.035 });
@@ -183,6 +184,7 @@ export function cutFrame(m: Matter, { length: L, height: H, depth: D }: Room, ba
     k.box('shade', 0x2a3138, [x + 0.02, 1.5, -0.03], [0.4, 0.6, 0.16]);
     lamp(k, lit ? 0x6dffb0 : 0xff4a2a, 3, [x + 0.02, 1.68, 0.06], [0.07, 0.05, 0.02]);
   }
+  yield;
   rock(k, -out, L + out, -16, -2.2, -0.6, seed);
   rock(k, -out, L + out, H + 2.5, H + 18, -0.6, seed + 3);
   rock(k, -out, -0.9, -2.3, H + 2.6, -0.6, seed + 5);
@@ -197,9 +199,11 @@ export function cutFrame(m: Matter, { length: L, height: H, depth: D }: Room, ba
     k.rod('shade', 0x2a3138, [x, y - 1.7, 0.9], [x, -12, 0.9], 0.35, 0.35, 12);
     k.rod('shade', 0x2a3138, [x + 1.1, y + 1.7, 0.9], [x + 1.1, H + 12, 0.9], 0.24, 0.24, 12);
   }
+  yield;
   const section = m.mesh(k, 'Section');
   section.traverse((o) => { o.castShadow = false; });
   root.add(section);
+  yield;
   // Very near, out of the light: they slide faster than the room.
   const near = new Kit(), ink = 0x0a0c0f;
   for (let x = 5, i = 0; x < L; x += 15 + rnd(i, 4) * 6, i++) {
@@ -229,16 +233,18 @@ export function cutFrame(m: Matter, { length: L, height: H, depth: D }: Room, ba
   const front = m.mesh(near, 'Foreground'), night = new T.MeshBasicMaterial({ color: 0x040608 });
   front.traverse((o) => { o.castShadow = o.receiveShadow = false; if (o instanceof T.Mesh) o.material = night; });
   root.add(front);
-  return root;
+  yield;
 }
 
 /** Floor, walls and roof of a hall. `gaps` are the openings of the back wall. */
 export interface Gap { x: number; width: number; height: number }
-export function hall(m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnType<typeof markings>, tone = { wall: hue.wall, low: hue.wallLow }) {
-  const { length: L, height: H, depth: D } = room, root = new T.Group(), k = new Kit();
+export function* hall(home: T.Group, m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnType<typeof markings>, tone = { wall: hue.wall, low: hue.wallLow }) {
+  const { length: L, height: H, depth: D } = room, k = new Kit();
   k.box('floor', 0x5a5b58, [L / 2, -0.06, -D / 2 - 6], [L, 0.12, D + 12], { bevel: 0 });
-  root.add(m.mesh(k, 'Floor', marks));
-  root.traverse((o) => { o.castShadow = false; });
+  // Only what stands up throws a shadow. The roof does not: the key light comes through it.
+  const open = (g: T.Group) => { g.traverse((o) => { o.castShadow = false; }); home.add(g); };
+  open(m.mesh(k, 'Floor', marks));
+  yield;
   const w = new Kit(), z = -D;
   const edges = [...gaps].sort((a, b) => a.x - b.x);
   const piece = (x0: number, x1: number, y0: number, y1: number) => {
@@ -260,8 +266,9 @@ export function hall(m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnT
     if (end - a > 0.2) w.girder('paint', 0x3b454d, [a, y, z + 0.25], [end, y, z + 0.25], 0.24, 0.22);
     a = g ? g.x + g.width / 2 : L;
   }
-  root.add(m.mesh(w, 'Walls'));
-  // Roof: main beams across the depth, purlins, ducts and trays. It throws no shadow: the key light comes through it.
+  home.add(m.mesh(w, 'Walls'));
+  yield;
+  // Roof: main beams across the depth, purlins, ducts and trays.
   const up = new Kit();
   for (let p = 0; p <= L; p += 5.6) {
     up.girder('paint', 0x36424b, [p, H - 0.55, -0.6], [p, H - 0.55, z], 0.75, 0.34);
@@ -281,16 +288,12 @@ export function hall(m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnT
     for (const s of [-1, 1]) up.box('paint', c, [L / 2, H - 0.94, q + s * 0.25], [L, 0.14, 0.03], { bevel: 0 });
     for (let i = 0; i < 4; i++) up.rod('rubber', [0x1a1b1d, 0x6a2a14, 0x1a1b1d, 0x23475c][i]!, [0, H - 0.93, q - 0.17 + i * 0.11], [L, H - 0.93, q - 0.17 + i * 0.11], 0.04, 0.04, 6);
   }
-  const ceiling = m.mesh(up, 'Ceiling');
-  ceiling.traverse((o) => { o.castShadow = false; });
-  root.add(ceiling);
+  open(m.mesh(up, 'Ceiling'));
+  yield;
   // The roof sheet closes the picture but lets the key light in.
   const r = new Kit();
   r.box('panel', 0x20272d, [L / 2, H + 0.06, -D / 2], [L, 0.1, D], { bevel: 0 });
-  const roof = m.mesh(r, 'Roof');
-  roof.traverse((o) => { o.castShadow = false; });
-  root.add(roof);
-  return root;
+  open(m.mesh(r, 'Roof'));
 }
 
 /** Suspended lamp of a high hall. */
@@ -298,8 +301,5 @@ export function highBay(k: Kit, x: number, y: number, z: number, top: number, co
   k.rod('steel', 0x2b3035, [x, y + 0.4, z], [x, top, z], 0.02, 0.02, 5);
   k.rod('machine', 0x4d555b, [x, y + 0.14, z], [x, y + 0.45, z], 0.2, 0.13, 14);
   k.rod('paint', 0x39424a, [x, y - 0.12, z], [x, y + 0.16, z], 0.48, 0.2, 20, false);
-  const b = k.batches.get('lamp')?.col.length ?? 0;
-  k.rod('lamp', color, [x, y - 0.1, z], [x, y - 0.07, z], 0.42, 0.42, 20);
-  const col = k.batches.get('lamp')!.col, c = new T.Color(color).multiplyScalar(on);
-  for (let i = b; i < col.length; i += 3) c.toArray(col, i);
+  k.rod('lamp', new T.Color(color).multiplyScalar(on), [x, y - 0.1, z], [x, y - 0.07, z], 0.42, 0.42, 20);
 }

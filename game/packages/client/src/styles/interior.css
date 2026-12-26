@@ -3,6 +3,15 @@
    The construction cards belong to its ground: the room takes their rack. */
 .planet-stage[data-inside]~.ls-card-dock{visibility:hidden}
 .planet-stage[data-inside]>:not(.room-view,.room-console,.ls-building-panel,.planet-notice){visibility:hidden}
+/* Until the walls are drawn, the colony stays under the glass and its light goes down. */
+.planet-stage[data-inside]:has(>.room-view[data-wait=true])>.planet-canvas{visibility:visible}
+.room-view[data-wait=true]{background:rgb(6 11 18/.66)}
+/* The ground ends where the rack of cards and the panel stood: it fades there instead of being cut. */
+.room-view[data-wait=true]::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,#060b12 var(--rack),transparent calc(var(--rack) + 9rem))}
+.room-view[data-wait=true][data-folded=true]::before{background:linear-gradient(to top,#060b12 var(--rack),transparent calc(var(--rack) + 5rem)),linear-gradient(to left,#060b12 var(--panel),transparent calc(var(--panel) + 9rem))}
+.room-view[data-wait=true] .room-canvas{opacity:0}
+@media (prefers-reduced-motion:no-preference){.room-view[data-wait=true]{animation:room-dusk .3s ease-out}}
+@keyframes room-dusk{from{background:rgb(6 11 18/0)}}
 .planet-scene .planet-stage[data-inside]>.planet-notice{z-index:15}
 .planet-stage[data-inside=folded]>.ls-building-panel{display:none}
 /* Without a picture there are no camera keys: the panel takes their corner. */
@@ -14,7 +23,9 @@
 .room-canvas canvas{display:block;touch-action:none;cursor:grab}
 .room-canvas canvas:active{cursor:grabbing!important}
 .room-canvas canvas:focus-visible{outline:2px solid #ffc965;outline-offset:-3px}
-.room-loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--light-blue);font:13px var(--font-mono)}
+/* What the opening is doing, under the picture that it draws: it never covers the room. */
+.room-loading{position:absolute;inset:auto 10px 24px;z-index:1;display:grid;place-items:center;margin:0;pointer-events:none}
+.room-loading span{padding:8px 14px;border-radius:4px;background:var(--smoke);box-shadow:var(--well);color:var(--light-blue);font:13px/1.4 var(--font-mono);text-align:center}
 .room-plate{
   position:absolute;inset:10px 10px auto;min-height:52px;display:flex;align-items:center;gap:12px;box-sizing:border-box;
   padding:4px 6px;border-radius:6px;background:var(--bezel);box-shadow:var(--raised);

@@ -19,6 +19,7 @@ const en = {
   canvas: (room: string) =>
     `${room}. Left and right arrows slide along the room. Up and down arrows raise and lower a closer view. Plus and minus zoom. Home returns to the first view. Tab goes through the objects.`,
   loading: 'Opening the room…',
+  filling: 'The room is open. What it holds is coming in…',
   offline: 'The picture is not available. Every object of the room stays in this list.',
   retry: 'Restore the picture',
   berth: (n: number, size: string) => `Berth ${n} · ${size}`,
@@ -66,6 +67,7 @@ const fr: typeof en = {
   canvas: (room) =>
     `${room}. Les flèches gauche et droite longent la pièce. Les flèches haut et bas montent et descendent une vue rapprochée. Plus et moins règlent le zoom. Début rétablit la première vue. Tab parcourt les objets.`,
   loading: 'Ouverture de la pièce…',
+  filling: 'La pièce est ouverte. Son contenu arrive…',
   offline: 'L’image n’est pas disponible. Tous les objets de la pièce restent dans cette liste.',
   retry: 'Rétablir l’image',
   berth: (n, size) => `Quai ${n} · ${size}`,
