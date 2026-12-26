@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
@@ -383,6 +384,8 @@ export interface PlanetDetail extends StorageReading {
 }
 
 export interface ShipView {
+  /** Who answers for this hull. */
+  voice?: import('@atg/shared').Voice | null;
   issuedName?: import('@atg/shared').IssuedName;
   berthName?: string;
   visitCheckAt?: string;

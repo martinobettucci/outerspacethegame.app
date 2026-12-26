@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -11,7 +12,7 @@ import { worldMode } from '../custody/worldAccess.js';
 import {
   COMBAT, automaticStorage, containersUsedTotal, GARRISON_SLOTS_PER_TILE,
   vehicleCapacity, type FreightKind, type FreightStop, type StorageRequest,
-  type GroundVehicle, type VehicleSize,
+  type GroundVehicle, type VehicleSize, type Voice,
 } from '@atg/shared';
 import type pg from 'pg';
 import { type CombatReader, combatMs } from './combatRules.js';
@@ -122,12 +123,13 @@ export async function groundSlots(c: CombatReader, bodyId: string) {
   };
 }
 
-export function asGroundVehicle(row: pg.QueryResultRow, playerId: string): GroundVehicle {
+export function asGroundVehicle(row: pg.QueryResultRow, playerId: string, voice?: Voice | null): GroundVehicle {
   return {
     id: row.id, name: row.display_name, own: row.owner_id === playerId,
     key: row.unit_key, level: row.level, hp: row.hp, size: row.size,
     status: row.status, powered: row.powered,
     ...(row.owner_id===playerId&&row.custody?{custody:row.custody}:{}),
+    ...(row.owner_id===playerId&&{voice:voice??null}),
     transitionAt: row.transition_at ? combatMs(row.transition_at) : null,
     serviceAt: row.service_at ? combatMs(row.service_at) : null,
     warehouse: !!row.warehouse_id,

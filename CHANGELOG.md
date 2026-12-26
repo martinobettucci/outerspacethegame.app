@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **O1.79 · Le serveur dit qui répond.** Pour vos vaisseaux, la flotte et le tableau de combat donnent le peuple et le genre du pilote éveillé, sinon du premier personnage éveillé à bord. Pour vos unités au sol, ils viennent des habitants de leur monde ; une unité transportée en soute n’en a pas. Personne d’autre ne les reçoit. Le jeu ne les fait pas encore entendre. Aucune migration.
+
 - **Une équipe incomplète ne prend plus que ce qu’elle doit.** La remise d’un centre de recherche baisse avec son équipe, sans perdre un niveau entier. Une colonie fondée sur un monde où un port ou un dépôt est déjà debout leur donne une équipe, le port d’abord. Dans un port en sous-effectif, un colis repris vers un vaisseau à quai attend l’ouverture du quai, comme le fret ; vers le stock du monde ou depuis l’orbite, il part tout de suite. Une livraison automatique peut dépasser la place d’un entrepôt, comme une livraison à la main, et la prévision d’une navette en tient compte. La liste des marchés d’un port donne le plafond du jour qui s’applique vraiment. Le Codex le dit pour le colis, en français et en anglais. Aucune migration.
 
 - **La route d’essai des points de coque prend le monde avant le vaisseau.** Elle suit le même ordre de verrous que celle du carburant. Elle n’existe que pour les essais : rien ne change pour le joueur.

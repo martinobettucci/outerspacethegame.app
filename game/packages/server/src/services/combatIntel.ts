@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -45,6 +46,7 @@ import {fleetRegister} from './fleetRoster.js';
 import {localPlan} from './colonyPlan.js';
 import {activeBattles} from './activeBattles.js';
 import { stationInfo } from './fleetTactics.js';
+import { shipVoices, unitVoices } from './voices.js';
 import { recentSalvo } from './combatReports.js';
 
 import { contactTier,instruments,paintHostiles,type Scope } from './fleetRadar.js';
@@ -183,6 +185,8 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
         AND kind IN ('item_installed','item_uninstalled') AND payload->>'shipId'=ANY($1::text[])`,
     [rows.filter((s) => s.installing_item).map((s) => s.id)],
   ) : { rows: [] };
+  const voices = await shipVoices(c, rows, nowMs);
+  const crews = await unitVoices(c, playerId, units.map((u) => u.id));
   for (const f of await fighters(c, rows, nowMs)) {
     const s = f.row;
     const view: CombatShip = {
@@ -190,6 +194,7 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
       id: s.id, name: s.name, category: s.hull_category, size: s.hull_size, ...f.position,
       ...(s.hull_category === 'probe' && { probeLevel: Number(s.probe_level ?? 1) }),
       status: s.status, protected: f.protected, hp: f.hp, maxHp: f.maxHp, crew: f.fit.crew,
+      voice: voices.get(s.id) ?? null,
       fuel: f.fit.fuel, stats: f.stats, anchored: f.fit.anchored, occupied: f.occupied,
       posture: s.combat_posture, priority: s.combat_priority, retaliate: s.combat_retaliate, evade: s.combat_evade,
       bodyId: s.docked_body_id ?? s.hover_body_id ?? null,
@@ -197,7 +202,7 @@ async function ownFleet(c: CombatReader, playerId: string, nowMs: number): Promi
       accessories: s.accessories ?? [], installing: s.installing_item ?? null,
       containers: f.containers, used: f.used,
       ...(s.hull_category==='combat'&&{station:stationInfo(f)}),
-      freight: units.filter((u) => u.ship_id === s.id).map((u) => asGroundVehicle(u, playerId)),
+      freight: units.filter((u) => u.ship_id === s.id).map((u) => asGroundVehicle(u, playerId, crews.get(u.id))),
     };
     const refit = refits.find((order) => order.ship_id === s.id);
     if (refit) view.refitReadyAt = combatMs(refit.due_at);
@@ -328,6 +333,7 @@ export async function garrisonWorld(
         ORDER BY u.created_at,u.id`, [bodyId, playerId, world.own],
   );
   const balances = await groundBalances(c, bodyId);
+  const crews = await unitVoices(c, playerId, units.map((u) => u.id));
   const { delivery, pickupPaused } = await freightAccess(c, bodyId, privileges, balances);
   const supplies: Record<string, number> = {};
   const result: GroundWorld = {
@@ -337,7 +343,7 @@ export async function garrisonWorld(
     capacity: visibleStorage ? balances.capacity : { s: 0, m: 0, l: 0 },
     stored: visibleStorage ? balances.stored : { s: 0, m: 0, l: 0 },
     ...(canInstall ? await groundSlots(c, bodyId) : { slots: 0, occupied: 0, transitions: 0 }),
-    units: units.map((u) => asGroundVehicle(u, playerId)), cards: [], lines: [], structures: [], supplies,
+    units: units.map((u) => asGroundVehicle(u, playerId, crews.get(u.id))), cards: [], lines: [], structures: [], supplies,
     visitors: canInstall ? await scopedContacts(c, playerId, nowMs, await instruments(c, playerId, nowMs), bodyId) : [],
   };
   if(world.own||canInstall||units.some(u=>u.owner_id===playerId&&u.status==='installed')){

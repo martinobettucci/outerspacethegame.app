@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -21,6 +22,7 @@
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { loadFoundingSupplies } from './foundingSupplies.js';
 import { requireYardExit } from './hullExit.js';
+import { shipVoices } from './voices.js';
 import {assertIndependentFlight} from './fleetRoster.js';
 import { notices } from '../messages/catalogue.js';
 import { attachEscort, carriesCompany, lockCompany, musterCompany, type CompanyChoice } from './orbitCompany.js';
@@ -142,6 +144,8 @@ function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
 }
 
 export interface ShipView {
+  /** Who answers for this hull. Null without an awake character aboard. */
+  voice: import('@atg/shared').Voice | null;
   issuedName?: import('@atg/shared').IssuedName;
   berthName?: string;
   /** Freight and people of this hull move from this instant: the port is short of crew. */
@@ -449,6 +453,7 @@ export async function fleet(
   const carriers=rows.filter(r=>r.crusader_infra).map(r=>r.id);
   const orders=await carrierWorkOrders(pool,playerId,carriers);
   const workshops=await workshopsOf(pool,playerId,carriers,nowMs);
+  const voices=await shipVoices(pool,rows,nowMs);
   return rows.map((r) => {
     const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
     const opensAt = quayOpensAt(r, r.quay_rate ?? 1, nowMs);
@@ -537,6 +542,7 @@ export async function fleet(
       survival: survivalReading(r,nowMs),
       crewPeople,
       crewCount: crewSize(crewPeople),
+      voice: voices.get(r.id) ?? null,
       passengerRisk: settlerTripRisk(pilots.filter((p) => !(asleep && p.people === 'forged')).map((p) => p.reduction)),
       mixedOrigin: r.settlers > 0 && !!r.docked_body_id && r.settlers_origin_body_id !== r.docked_body_id,
       fleeArmed: !!r.flee_armed,

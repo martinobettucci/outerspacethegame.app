@@ -125,6 +125,8 @@ export * as makerShare from './registry/makerShare.js';
 export { type Language, isResource, resourceName, peopleNames, roleNames } from './vocabulary/terms.js';
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 */
 export * from './characters.js';
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1 */
+export * from './voices.js';
 export { characterTerm, characterTitle } from './vocabulary/characterTerms.js';
 export { frenchOf, knownTerm, levelMark, localeFor, recipeName, slotName, term, titleTerm } from './vocabulary/catalogue.js';
 export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
