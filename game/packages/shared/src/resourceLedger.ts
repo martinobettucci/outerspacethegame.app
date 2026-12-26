@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** What makes and what uses a resource, as the simulation counted it. */
 import type { ResourceId } from './resources.js';
 import type { People } from './types.js';
@@ -11,7 +12,9 @@ export type FlowSource =
   | { kind: 'hoverCrew'; people: People }
   /** Hulls in port, those of the owner and those of visitors. */
   | { kind: 'repair' }
-  | { kind: 'repairVisitor' };
+  | { kind: 'repairVisitor' }
+  /** An order aboard a Crusader, paid by instalments (DAT §14.132). */
+  | { kind: 'order'; id: string };
 
 /** One part of a net rate. The amount is never negative: `made` says its side,
  * which a building that is stopped keeps while it moves nothing. */

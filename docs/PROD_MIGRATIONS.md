@@ -176,6 +176,7 @@ valeurs, l’univers naît avec les inscriptions des joueurs. `pnpm runDev` et
 - Secrets d’un environnement déployé : aucune migration. Définir `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` propres à l’environnement avant de lancer la migration, l’API et le worker.
 - O1.79, qui répond et crédits : aucune migration, aucune variable. Déployer l’API et le client ensemble.
 - Comptes de démonstration : aucune migration, aucune variable. Ne lancer ni le seed ni `prepareCareer.ts` en préproduction ou en production ; les deux refusent quand `NODE_ENV` y est posé.
+- Registre d’un Crusader (O1.77) : aucune migration, aucune variable. Déployer l’API et le client ensemble.
 
 ## Risques connus
 

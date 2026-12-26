@@ -24,6 +24,7 @@ import { loadFoundingSupplies } from './foundingSupplies.js';
 import { requireYardExit } from './hullExit.js';
 import { shipVoices } from './voices.js';
 import {assertIndependentFlight} from './fleetRoster.js';
+import { readCrusaderLedger } from './crusaderLedger.js';
 import { notices } from '../messages/catalogue.js';
 import { attachEscort, carriesCompany, lockCompany, musterCompany, type CompanyChoice } from './orbitCompany.js';
 import { merchantDeparted } from '../bourse/places.js';
@@ -119,6 +120,7 @@ import {
   type Gender,
 } from '@atg/shared';
 import { apportionPeoples, peopleCounts, residentsOf, type OtherPeoples, type People, type Residents } from '@atg/shared';
+import type { ResourceLedger } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
 import { carrierProbeQuotas, natalEngine, probeQuota } from './flightIndustry.js';
@@ -192,6 +194,7 @@ export interface ShipView {
     docks: Record<HullSize,number>;
     stock: Record<string, number>;
     orders: MachiningOrder[];
+    ledger: ResourceLedger;
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
     /** Residents of the mobile world by people. */
@@ -453,6 +456,9 @@ export async function fleet(
   const carriers=rows.filter(r=>r.crusader_infra).map(r=>r.id);
   const orders=await carrierWorkOrders(pool,playerId,carriers);
   const workshops=await workshopsOf(pool,playerId,carriers,nowMs);
+  // `rows` are the hulls of the player: no other captain receives a ledger.
+  const ledgers=new Map<string,ResourceLedger>();
+  for (const r of rows) if (r.crusader_infra) ledgers.set(r.id, await readCrusaderLedger(pool, r, nowMs));
   const voices=await shipVoices(pool,rows,nowMs);
   return rows.map((r) => {
     const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
@@ -582,6 +588,7 @@ export async function fleet(
             docks:occupancy.get(r.id)??{s:0,m:0,l:0},
             orders:orders.get(r.id)??[],
             ...workshops.get(r.id)!,
+            ledger: ledgers.get(r.id)!,
             stock: (r.crusader_stock ?? {}) as Record<string, number>,
             items: (r.crusader_items ?? {}) as Record<string, number>,
             peoples: r.crusader_pop ? mobileCensus(r.crusader_pop) : null,

@@ -1,4 +1,4 @@
-/* @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 */
+/* @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 .ledger-head,.ledger-row{
   display:grid;grid-template-columns:minmax(190px,1.7fr) repeat(4,minmax(84px,1fr)) 18px;align-items:center;gap:12px;
 }
@@ -51,5 +51,17 @@
   .ledger-figure small{position:static;width:auto;height:auto;clip-path:none;display:block;font-size:11px;color:#b4cbd2}
   .ledger-breakdown{grid-template-columns:minmax(0,1fr)}
 }
+/* The panel of a flying colony is narrow at every width: the compact form of the rows. */
+.ledger-aboard .ledger-head{display:none}
+.ledger-aboard .ledger-row{grid-template-columns:repeat(4,minmax(0,1fr)) 18px;gap:6px 8px;padding:8px 10px}
+.ledger-aboard .ledger-row[aria-expanded=true]{box-shadow:inset 3px 0 var(--light-warm)}
+.ledger-aboard .ledger-name{grid-column:1/-2}
+.ledger-aboard .ledger-row>svg{grid-area:1/5}
+.ledger-aboard .ledger-figure{text-align:left;min-width:0}
+.ledger-aboard .ledger-figure small{position:static;width:auto;height:auto;clip-path:none;display:block;font-size:11px;color:#b4cbd2}
+.ledger-aboard .ledger-figure b{white-space:normal}
+.ledger-aboard .ledger-breakdown{grid-template-columns:minmax(0,1fr);padding:8px 10px}
+.ledger-aboard .ledger-still{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:2px 12px}
+.ledger-aboard .ledger-still li>span{min-width:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){.ledger-row>svg{transition:none}}
 :root[data-motion='reduce'] .ledger-row>svg{transition:none}

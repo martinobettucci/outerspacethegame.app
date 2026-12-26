@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
@@ -528,6 +529,8 @@ export const codexEn = {
       `It leaves with its orbit. Your ships hovering or idle within ${range} pc join the escort when the colony departs, and ships already in escort go along. The departure review names who follows and who stays, with the fuel of each. In the departure review of the colony and in a fleet check, an escort that carries an expedition also shows the founding supplies that it takes from the port. Keep behind leaves a ship there for that departure. A ship stays on its own when its crew or stores cannot take an escort order, when it is stranded or busy, when it holds its own flight programme or fleet mission, or when it carries settlers and the course does not end at a planet. Probes, personal craft and other flying colonies stay. A departure that no captain reviews takes every ship that can follow. A gate crossing or a change of course adds nobody.`,
     supply:
       'Load a cargo ship at your world. Select Undock, then Dock at Crusader in Berth. The amber bars on the three collars and the matching lamps in Systems count docked ships by size. Open that ship’s hull. Use Unload to add a delivery to the named carrier. Click a supply there to bring it back. An escort must berth before moving freight. Both ships must stop and be clear of combat. Open the carrier hold to move materials between stores and the ship’s own containers. Residents eat first each day. Shortfalls draw on the reserves of each visiting crew, and escorts burn their own fuel once the matching stock runs short. Bring spare rations and fuel. An unfed crew can die, and an empty escort will be stranded.',
+    stores:
+      'Systems shows the stores like the ledger of a world. Open a resource to see who takes it: your residents, the crews and fuel of the ships with the colony, and the orders on board. The figures are what will leave the stores over the coming day, from what they hold now. Nothing is made aboard, so cargo runs are the way in. A resource under No movement is simply held. A single act, such as building a probe, fitting a part or moving freight, is not a line.',
     fitting:
       'Read the next payment in Systems. Goods delivered to the carrier feed the waiting line. Open a docked guest’s hull to preview and install equipment from the carrier. To fit the carrier itself, hover above a world you own and use its planetary reserve.',
     fabrication:

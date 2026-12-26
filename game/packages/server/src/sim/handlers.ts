@@ -65,6 +65,7 @@ import {chronicleColony, chronicleGate} from '../services/chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { armourAt } from '@atg/shared';
 import {serveGuests,leaveWreck} from './guestLedger.js';
+import { drawBirthFuel, residentsAboard, serveAboard } from './aboard.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { beforeNova, crossersOfNova } from './legHazards.js';
 import { lockFleets } from '../services/hullLocks.js';
@@ -98,7 +99,7 @@ import {
   hasResidents,
   afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,CLOCK_PEOPLES,LIVING,
   chassisCapacity,serviceChassis,siliconFloor,wearChassis,workshopDay,
-  otherPeoples,peopleCounts,residentNeeds,residentsOf,residentTotals,serveResidents,culturedMeals,settleResidents,
+  otherPeoples,peopleCounts,residentsOf,residentTotals,culturedMeals,settleResidents,
   headcount,packProvisions,type ClockFamily,type OtherPeoples,type People,
   breathesFromStock,
   BUILD_FUEL_FRACTION,
@@ -574,11 +575,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   const ship = rows[0];
   if (!ship) return; // coque disparue : plus de bord à simuler
   const popState = ship.crusader_pop as Record<string, unknown>;
-  let residents = residentsOf({
-    children: Number(popState.children ?? 0),
-    actives: Number(popState.actives ?? 0),
-    seniors: Number(popState.seniors ?? 0),
-  }, popState.peoples as OtherPeoples);
+  let residents = residentsAboard(popState);
   const counters = normalizeDemographicCounters(popState.demo_counters);
   const clocks = { ...((popState.clock_deadlines ?? {}) as Record<string, number>) };
   const stock = { ...((ship.crusader_stock ?? {}) as Record<string, number>) };
@@ -586,28 +583,8 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   const popBefore = headcount(before);
   // Resident clocks run first. A ship with no residents may still carry
   // a staffed guest or an escort. Recheck their own stores every day.
-  // Each people is served as on a world (DG §4.2). A mobile world has no
-  // laboratory: medicine is not a ration aboard.
-  const needs = residentNeeds(residents, true, 0);
-  const held = (resource: string) => Math.max(0, Number(stock[resource] ?? 0));
-  const served = serveResidents(needs, {
-    offer: (family, want) => Math.min(want, family.reduce((sum, r) => sum + held(r), 0)),
-    draw(family, want) {
-      let left = want;
-      for (const resource of family) {
-        const take = Math.min(held(resource), left);
-        if (take > 0) stock[resource] = held(resource) - take;
-        left -= take;
-        if (left <= 1e-12) break;
-      }
-      return want - left;
-    },
-    parts(want) {
-      const take = Math.min(want, Math.max(0, held('silicon') - siliconFloor(residents)));
-      if (take > 0) stock.silicon = held('silicon') - take;
-      return take;
-    },
-  });
+  // Each people is served as on a world (DG §4.2).
+  const { needs, served } = serveAboard(residents, stock);
   const mourn = (deaths: number, among: readonly People[]) => {
     const { left, lost } = bury(residents, deaths, among);
     residents = left;
@@ -1428,16 +1405,11 @@ export const shipBuilt: EventHandler = async (client, event) => {
     const host = hostRows[0];
     if (!host?.owner_id || !host.crusader_infra || (p.playerId && p.playerId !== host.owner_id)) return;
     const fuelType = String(p.engine ?? host.engine_type ?? 'cold');
-    const hull =
-      HULLS[`${String(p.category)}_${String(p.size)}` as keyof typeof HULLS];
-    const birthTarget = (hull?.tankU ?? 0) * BUILD_FUEL_FRACTION;
     const stock = {
       ...((host.crusader_stock ?? {}) as Record<string, number>),
     };
-    const birthUnits = Math.min(birthTarget, stock[`fuel_${fuelType}`] ?? 0);
+    const birthUnits = drawBirthFuel(stock, String(p.category), String(p.size), fuelType);
     if (birthUnits > 0) {
-      stock[`fuel_${fuelType}`] = (stock[`fuel_${fuelType}`] ?? 0) - birthUnits;
-      if (stock[`fuel_${fuelType}`]! <= 1e-9) delete stock[`fuel_${fuelType}`];
       await client.query(`UPDATE ships SET crusader_stock = $2 WHERE id = $1`, [
         aboardId,
         JSON.stringify(stock),

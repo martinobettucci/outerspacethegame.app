@@ -1,8 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
+/** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 import { afterEach, describe, expect, it } from 'vitest';
 import { ALL_GEAR_KEYS, ALL_UNIT_KEYS, BUILD_FUEL_FRACTION, GEAR, PROBE, crusaderVehicleCapacity } from '@atg/shared';
 import type { ShipView } from '../api';
+import { titleTerm } from '../i18n/catalogue';
+import { ledgerLabels } from '../i18n/ledgerLabels';
+import { peopleLabels } from '../i18n/peopleLabels';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { CarrierOperations } from './CarrierOperations';
 
@@ -101,5 +106,46 @@ describe('What a Crusader can build', () => {
     screen = await open(ark({ probes: { built: 5, capacity: 5, maxLevel: 3, nextAt: '2300-01-01T00:00:00.000Z' } as Colony['probes'] }));
     expect(screen.all('.probe-rack')[0]!.textContent).toContain('0 / 5');
     expect(off('Build probe')).toBe(true);
+  });
+});
+
+describe.each(['en', 'fr'] as const)('the stores of a Crusader in %s', (lang) => {
+  const words = ledgerLabels[lang];
+  const ledger: Colony['ledger'] = {
+    water: { made: [], daily: [], used: [{ source: { kind: 'people', people: 'human' }, tPerDay: 0.5 },
+      { source: { kind: 'hoverCrew', people: 'vess' }, tPerDay: 0.25 }] },
+    fuel_cold: { made: [], daily: [], used: [{ source: { kind: 'hoverFuel' }, tPerDay: 1 }] },
+    ore: { made: [], daily: [], used: [{ source: { kind: 'order', id: 'o1' }, tPerDay: 0 }] },
+  };
+  const orders = [{ id: 'o1', kind: 'item', name: 'cargo_netting', status: 'starved', hostId: null, targetId: null,
+    factoryId: null, stepsDone: 0, stepsTotal: 20, position: 1, nextCost: { ore: 1 } }] as Colony['orders'];
+  const row = (resource: string) => screen.all(`[data-resource="${resource}"]`)[0]!;
+  const unfold = async (resource: string) => {
+    await screen.press(screen.all(`[data-resource="${resource}"]`)[0]!.querySelector('button')!);
+    return row(resource).textContent;
+  };
+
+  it('reads like a world, with the words of the ships with the colony', async () => {
+    screen = await open(ark({ ledger, orders }), lang);
+    const text = screen.all('section')[0]!.textContent;
+    expect(text).toContain(words.title);
+    expect(text).toContain(words.aboard.stillHint);
+    expect(text).not.toContain(words.stillHint);
+    expect(text).not.toContain(words.missing);
+    const water = await unfold('water');
+    expect(water).toContain(words.noSource);
+    expect(water).toContain(words.aboard.hoverCrew(peopleLabels[lang].names.vess));
+    expect(water).toContain(peopleLabels[lang].names.human);
+    expect(await unfold('fuel_cold')).toContain(words.aboard.hoverFuel);
+    const ore = await unfold('ore');
+    expect(ore).toContain(words.aboard.order(titleTerm(lang, 'cargo_netting')));
+    expect(ore).toContain(words.aboard.waiting);
+    expect(screen.all('[data-source="other"]')).toHaveLength(0);
+    expect(row('steel_l').textContent).toContain('300');
+  });
+
+  it('says that the detail is missing when the server serves none', async () => {
+    screen = await open(ark(), lang);
+    expect(screen.all('section')[0]!.textContent).toContain(words.missing);
   });
 });

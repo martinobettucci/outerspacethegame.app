@@ -949,6 +949,10 @@ No new passage. The Codex names the five sources of a field and describes no col
 - Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
 - Say that Supplies opens the same reading. Name no resource or building that the captain has not met.
 
+## 10.114 — The stores of a flying colony (O1.77)
+
+Chapter Flying colony, both languages, chapter closed to a captain without a Crusader. Say that the ledger in Systems reads like the one of a world, that figures are what the stores give over the coming day (the daily service, then the instalments of the orders), that nothing is made aboard so deliveries are the only way in, and that a resource under No movement is simply held. Say that a single act (a probe, an installation, a transfer) is not a line. Name no resource.
+
 ## 10.113 — Voices made by AI (O1.79)
 
 - Audio chapter, one sentence in both languages: the voices of the game are made by artificial intelligence, and the Credits in Bridge settings say it too.

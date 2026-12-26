@@ -2462,7 +2462,7 @@ The study price takes the level of the research centre times its rate, as a frac
 - **Refused meals and fuel.** Ships above a world are served in full or not at all. When a menu fails, the rate returns to its value and the lines written for it leave with it.
 - **Shared draws.** Water, oxygen and medicine are taken once for humans and Vess together. `serveResidents` and `computeRates` tell the function who asked, with the weight of each need, and the amount really taken is split by those weights. The last one receives the exact rest.
 - **Payments made once a day** are not part of a rate: the workshop pays its bill at the daily count, and each ground unit takes its cells at its own hour. They are served apart, as `daily`, from the functions that take them (`workshopDay`, `UNIT_UPKEEP_CELLS_PER_DAY`). Adding them to the balance would contradict the forecasts and the stock, which follow the rate. An unpaid unit takes nothing, so nothing is listed for it when the store holds less than its upkeep.
-- **What the owner receives.** `GET /planets/:id` adds `ledger`: for each resource, `made`, `used` and `daily`, unrounded, beside the `stock` that already carries the balance. Only the owner reaches that route (403 for anyone else) and no other reply carries it. A world in hibernation has an empty ledger.
+- **What the owner receives.** `GET /planets/:id` adds `ledger`: for each resource, `made`, `used` and `daily`, unrounded, beside the `stock` that already carries the balance. Only the owner reaches that route (403 for anyone else) and no other reply carries it. A world in hibernation has an empty ledger. A Crusader has its own reading (§14.132).
 - **No migration, no new write.** The ledger is computed on reading. Server and client are deployed together: an older server serves no `ledger`, and the new client then says that the detail is not available.
 
 ## 14.130 — A series of voices from a table (O6.78)
@@ -2522,3 +2522,14 @@ project. No new dependency. Local development databases only.
   goes on with the rest. Another commit starts a new campaign unless `--keep` says to continue.
 - **Honesty.** A skipped test is not a passed test. A failure is played again only on request, and both results stay.
 - **One at a time.** A lock keeps two campaigns from running together.
+
+## 14.132 — The ledger of a Crusader (O1.77)
+
+A Crusader has no rate: `crusader_daily` takes from the stores once a day and each order aboard pays one instalment at its own time. Its ledger is therefore what the stores will give during the coming game day, as they stand now.
+
+- **Lines.** Residents (`serveAboard`), crews of the ships with the colony and fuel of its escorts (`guestMeal`, `escortFuel`), then the instalments of the orders aboard (`payStepFrom`) and the fuel of a hull delivered in that day (`drawBirthFuel`). The daily event and the order events call the same functions, so nothing is computed twice.
+- **Order of payment.** `services/crusaderLedger.ts` reads the hour of the next daily service and of the next instalment of each order, then pays them in that order on a copy of the stores. A colony with no daily service scheduled has no line for it. A store that the daily service empties starves the instalment that follows. Only the oldest order pays.
+- **Balance.** Nothing produces aboard: the balance is the sum of the uses, with a negative sign, and equals what the simulation removes from the stores in that day. `crusaderLedger.test.ts` runs the two real handlers over one day and compares. Deliveries, transfers, probes, installations and returns from dismantling are single acts of the captain or of a ship, not flows, and are not listed.
+- **Types.** The shared `ResourceLedger`, with one more source, `{ kind: 'order', id }`. An order that cannot pay keeps one line at zero for each material of its bill. A people, crew or escort that takes nothing has no line, as on a world.
+- **What the owner receives.** `GET /fleet` adds `crusader.ledger` to the colonies of the player. That route returns the ships of the player only; no other reply carries the field.
+- **No migration, no new write.** Deploy the API and the client together: an older server serves no `ledger`, and the new client then says that the detail is not available.

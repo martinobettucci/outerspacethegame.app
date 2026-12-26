@@ -181,6 +181,18 @@ interface Flow {
   limiting: LimitingFactor;
 }
 
+/** A quantity taken for several is split by weight, and the last one has the rest. */
+export function splitShares(amount: number, whom: readonly { source: FlowSource; weight: number }[]) {
+  const sharing = whom.filter((w) => w.weight > 0);
+  const total = sharing.reduce((sum, w) => sum + w.weight, 0);
+  let left = amount;
+  return sharing.map(({ source, weight }, i) => {
+    const part = i === sharing.length - 1 ? left : (amount * weight) / total;
+    left -= part;
+    return { source, part };
+  });
+}
+
 /** Calcule tous les débits — fonction PURE. */
 export function computeRates(input: RatesInput): RatesResult {
   // Les réserves AMM comptent dans le cap (DG §3.3b) : elles occupent le
@@ -342,17 +354,10 @@ export function computeRates(input: RatesInput): RatesResult {
   const stockRates: Partial<Record<ResourceId, number>> = {};
   const lines: ResourceFlow[] = [];
   /** The only way to change a rate: the line that explains it is written with it.
-   * A quantity taken for several is split by weight, and the last one has the rest. */
+   * A quantity taken for several is split by `splitShares`. */
   const post = (resource: ResourceId, amount: number, made: boolean, whom: readonly { source: FlowSource; weight: number }[]) => {
     stockRates[resource] = (stockRates[resource] ?? 0) + (made ? amount : -amount);
-    const sharing = whom.filter((w) => w.weight > 0);
-    const total = sharing.reduce((sum, w) => sum + w.weight, 0);
-    let left = amount;
-    sharing.forEach(({ source, weight }, i) => {
-      const part = i === sharing.length - 1 ? left : (amount * weight) / total;
-      left -= part;
-      lines.push({ resource, made, tPerDay: part, source });
-    });
+    for (const { source, part } of splitShares(amount, whom)) lines.push({ resource, made, tPerDay: part, source });
   };
   const only = (source: FlowSource) => [{ source, weight: 1 }];
   const depositRates: Partial<Record<ResourceId, number>> = {};

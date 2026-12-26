@@ -11065,3 +11065,9 @@ Points tranchés :
 - Écarté : un second mécanisme de niveau pour les accessoires.
 - Suite : les démonstrations, les intégrations et les parcours joués qui fabriquent un accessoire à l’atelier ont été passés au niveau 2. Le registre a perdu l’entrée.
 - Preuve : `items.test.ts` (rouge sur l’ancien catalogue, vert ensuite), `workshopLevel.test.ts`, `accessoryStudy.test.tsx`. Les tests d’intégration et de bout en bout sont écrits et restent à lancer par le coordinateur.
+
+## 2026-12-26 · Registre : le détail des ressources d’un Crusader
+
+- Constat : un Crusader montrait ses quantités, sans dire qui les prend.
+- Point tranché : la colonie volante n’a pas de débit. Son registre dit ce qui quittera les stocks pendant le jour de jeu qui vient, calculé par les fonctions qui le prélèvent (DAT §14.132). Une commande à bord est une ligne de consommation. Un geste unique n’en est pas une. La vue propre du Crusader reste O1.70.
+- Preuves : `crusaderLedger.test.ts` joue le règlement du jour et les échéances sur les mêmes stocks et compare ; `CarrierOperations.test.tsx` dans les deux langues. L’essai d’intégration et l’essai navigateur sont écrits, à jouer.

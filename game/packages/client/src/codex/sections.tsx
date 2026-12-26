@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -674,6 +675,7 @@ function CrusaderBody() {
       <p>{c.crusader.docks}</p>
       <p>{c.crusader.company(count(f.crusaderEscortRange))}</p>
       <p>{c.crusader.supply}</p>
+      <p>{c.crusader.stores}</p>
       <Passage topic="workshops" />
       <p>{c.crusader.fabrication}</p>
       <p>{c.crusader.fitting}</p>

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **O1.77 · Un Crusader montre où vont ses ressources.** L’onglet Systèmes reprend le registre d’un monde : pour chaque ressource, le stock, ce qui en sortira pendant le jour qui vient et pour qui (habitants, équipages et escortes, commandes à bord). Rien n’est produit à bord. Seul son capitaine le reçoit. Le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.
+
 - **Les accessoires de l’atelier demandent un atelier de niveau 2.** Au niveau 1, la fabrication est refusée et la fiche indique le niveau exigé ; le guide de conception le demandait déjà.
 
 - **Entrer dans une pièce sans attendre (O1.76).** Les murs du port ou de l’entrepôt apparaissent en moins d’une seconde et demie à la première visite, en une demi-seconde environ aux suivantes. La colonie s’assombrit d’abord, au lieu d’un écran noir. Le contenu arrive ensuite d’un seul coup et les lampes montent. Une petite plaque dit où en est l’ouverture, et la touche de retour répond tout de suite. L’aspect des pièces ne change pas. Aucune migration.

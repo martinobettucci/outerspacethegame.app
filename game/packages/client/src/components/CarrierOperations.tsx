@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -10,8 +11,7 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { PeopleMix } from './ColonyPeoples';
-import { resourceName } from '../i18n/terms';
-import { levelMark, slotName, term, titleTerm } from '../i18n/catalogue';
+import { levelMark, slotName, term } from '../i18n/catalogue';
 import { combatText } from '../combat/copy';
 import { UnitArt } from '../combat/Instruments';
 import { ProbeBench } from './ProbeRack';
@@ -22,6 +22,7 @@ import { countResidents } from './carrierCensus';
 import { useState } from 'react';
 import { Anchor, Boxes, ChevronRight, Hammer, Orbit, Truck, Users } from 'lucide-react';
 import {
+  ALL_RESOURCE_IDS,
   ALL_UNIT_KEYS,
   BUILD_FUEL_FRACTION,
   CRUSADER_UNIT_HOURS,
@@ -49,7 +50,8 @@ import {
 import { api, type ApiError, type ShipView } from '../api';
 import { useText } from '../i18n/language';
 import { hullPortrait } from '../scenes/three/VesselStage';
-import { ItemIcon, ResourceCost, ResourceIcon } from './InventoryVisuals';
+import { ItemIcon, ResourceCost } from './InventoryVisuals';
+import { orderName, ResourceLedger } from './ResourceLedger';
 import { ProgressLine } from './Machining';
 import { HelpMark } from '../codex/help';
 import { cargoMass } from './freight';
@@ -101,8 +103,12 @@ export function CarrierOperations({
   const c = ship.crusader;
   if (!c) return null;
   const pop = c.pop && countResidents(c.pop);
-  const stock = Object.entries(c.stock).filter(([, n]) => n > 1e-9);
-  const total = stock.reduce((n, [, t]) => n + t, 0);
+  const total = Object.values(c.stock).reduce((n, t) => n + t, 0);
+  // Nothing is made aboard: what the stores lose in a day is the sum of the uses.
+  const readings = Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, {
+    amount: c.stock[k] ?? 0,
+    ratePerDay: -(c.ledger?.[k]?.used ?? []).reduce((sum, line) => sum + line.tPerDay, 0),
+  }]));
   const inventory = Object.entries(c.items).filter(([, n]) => n > 0);
   const guests = fleet.filter((s) => s.followShipId === ship.id);
   const escorts = guests.filter((s) => s.status === 'hovering');
@@ -161,18 +167,6 @@ export function CarrierOperations({
             {cargoMass(total, lang)} / {routeValue(CRUSADER.stockCapT, lang)} T
           </b>
         </div>
-        <div className="carrier-goods">
-          {stock.map(([k, n]) => (
-            <span key={k} title={resourceName(lang, k)}>
-              <ResourceIcon resource={k} size={20} />
-              <span>
-                {resourceName(lang, k)}
-                <br />
-                {cargoMass(n, lang)} T
-              </span>
-            </span>
-          ))}
-        </div>
         {!(c.stock.oxygen! > 0) && (
           <span className="carrier-danger">{legends.oxygenExhaustedDeliverOxygenFrom}</span>
         )}
@@ -190,6 +184,7 @@ export function CarrierOperations({
           </div>
         ))}
       </div>
+      <ResourceLedger world={{ stock: readings, ledger: c.ledger, buildings: [], aboard: { orders: c.orders } }} lang={lang} />
       <button type="button" className="chart-key" onClick={openHull}>
         <Boxes size={16} /> {refitWorld ? `${legends.holdRefit} ` + refitWorld : legends.openCarrierHold}
       </button>
@@ -253,8 +248,7 @@ export function CarrierOperations({
         <ProgressLine
           key={order.id}
           order={order}
-          label={order.kind === 'item' ? titleTerm(lang, order.name)
-            : order.kind === 'unit' ? vehicle.format.variant(order.name as UnitKey, order.level ?? 1) : order.name}
+          label={orderName(lang, order)}
           details
         />
       ))}

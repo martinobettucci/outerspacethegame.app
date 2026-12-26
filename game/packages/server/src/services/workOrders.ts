@@ -150,6 +150,18 @@ export async function payStep(
   return true;
 }
 
+/** One atomic instalment out of the stores of a Crusader. Debits `stock`. */
+export function payStepFrom(stock: Record<string, number>, cost: Record<string, number>): boolean {
+  for (const [resource, total] of Object.entries(cost)) {
+    if ((stock[resource] ?? 0) + 1e-9 < total / MACHINING_STEPS) return false;
+  }
+  for (const [resource, total] of Object.entries(cost)) {
+    stock[resource] = Math.max(0, (stock[resource] ?? 0) - total / MACHINING_STEPS);
+    if (stock[resource]! <= 1e-9) delete stock[resource];
+  }
+  return true;
+}
+
 /**
  * W8e — paie 5 % du coût sur le STOCK DE BORD d'un Crusader (carte
  * statique à ticks quotidiens — pas de lazy à bord, interp annoncée).
@@ -166,13 +178,7 @@ export async function payStepAboard(
   ]);
   if (!rows[0]) return false;
   const stock = { ...((rows[0].crusader_stock ?? {}) as Record<string, number>) };
-  for (const [resource, total] of Object.entries(cost)) {
-    if ((stock[resource] ?? 0) + 1e-9 < total / MACHINING_STEPS) return false;
-  }
-  for (const [resource, total] of Object.entries(cost)) {
-    stock[resource] = Math.max(0, (stock[resource] ?? 0) - total / MACHINING_STEPS);
-    if (stock[resource]! <= 1e-9) delete stock[resource];
-  }
+  if (!payStepFrom(stock, cost)) return false;
   await client.query(`UPDATE ships SET crusader_stock = $2 WHERE id = $1`, [
     shipId,
     JSON.stringify(stock),

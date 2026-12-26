@@ -1,14 +1,15 @@
-/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /**
- * What makes and what uses each resource of a world. One reading for the ledger
- * of the planet and for the monitor of the supplies. Every figure comes from the
+ * What makes and what uses each resource of a world or of a Crusader. One reading
+ * for the ledger of the planet, the monitor of the supplies and the flying colony. Every figure comes from the
  * server; this screen only rounds them together.
  */
 import { useId, useMemo, useState } from 'react';
-import { ChevronDown, Factory, Fuel, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
-import type { DailyTake, ResourceId } from '@atg/shared';
+import { ChevronDown, Factory, Fuel, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
+import type { DailyTake, MachiningOrder, ResourceId, UnitKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
-import { levelMark, recipeName, term } from '../i18n/catalogue';
+import { combatText } from '../combat/copy';
+import { levelMark, recipeName, term, titleTerm } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import { ledgerLabels } from '../i18n/ledgerLabels';
 import { peopleLabels } from '../i18n/peopleLabels';
@@ -20,8 +21,15 @@ import { orderResources, printBalance, printGrains, printLine, type LineSource, 
 import './resourceLedger.css';
 
 type Lang = 'en' | 'fr';
-/** The part of a world that this reading needs. */
-export type LedgerWorld = Pick<PlanetDetail, 'stock' | 'ledger' | 'buildings'>;
+/** The part of a world that this reading needs. A flying colony has no building
+ * and adds its orders, which also take from its stores. */
+export type LedgerWorld = Pick<PlanetDetail, 'stock' | 'ledger' | 'buildings'> & { aboard?: Aboard };
+type Aboard = { orders: readonly MachiningOrder[] };
+
+export function orderName(lang: Lang, order: MachiningOrder): string {
+  return order.kind === 'item' ? titleTerm(lang, order.name)
+    : order.kind === 'unit' ? combatText(lang).format.variant(order.name as UnitKey, order.level ?? 1) : order.name;
+}
 
 export function limitingText(lang: Lang, limiting: string | null): string {
   const t = textFor(lang);
@@ -32,9 +40,14 @@ export function limitingText(lang: Lang, limiting: string | null): string {
 export const balanceTone = (reading: ResourceReading) =>
   reading.balance < 0 ? 'danger' : reading.balance > 0 ? 'success' : 'idle';
 
-function describe(lang: Lang, resource: ResourceId, source: LineSource, buildings: readonly PlanetBuilding[]): { icon: LucideIcon; name: string; note?: string } {
-  const words = ledgerLabels[lang], names = peopleLabels[lang].names;
+function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings: readonly PlanetBuilding[], aboard?: Aboard): { icon: LucideIcon; name: string; note?: string } {
+  const words = ledgerLabels[lang], names = peopleLabels[lang].names, { source } = line;
   switch (source.kind) {
+    case 'order': {
+      const order = aboard?.orders.find((o) => o.id === source.id);
+      return { icon: Hammer, name: order ? words.aboard.order(orderName(lang, order)) : words.other,
+        note: line.tPerDay === 0 ? words.aboard.waiting : undefined };
+    }
     case 'building': {
       const site = buildings.find((b) => b.id === source.id);
       if (!site) return { icon: Factory, name: words.other };
@@ -49,17 +62,17 @@ function describe(lang: Lang, resource: ResourceId, source: LineSource, building
         : source.people === 'vess' && ['silicon', 'food_1', 'food_2'].includes(resource) ? words.emergency : undefined;
       return { icon: PEOPLE_ICONS[source.people], name: names[source.people] + (use ? ` · ${use}` : '') };
     }
-    case 'hoverFuel': return { icon: Fuel, name: words.hoverFuel };
-    case 'hoverCrew': return { icon: Users, name: words.hoverCrew(names[source.people]) };
+    case 'hoverFuel': return { icon: Fuel, name: aboard ? words.aboard.hoverFuel : words.hoverFuel };
+    case 'hoverCrew': return { icon: Users, name: (aboard ? words.aboard : words).hoverCrew(names[source.people]) };
     case 'repair': return { icon: Wrench, name: words.repair };
     case 'repairVisitor': return { icon: Wrench, name: words.repairVisitor };
     default: return { icon: HelpCircle, name: words.other };
   }
 }
 
-function Lines({ title, empty, lines, total, reading, resource, buildings, lang }: {
+function Lines({ title, empty, lines, total, reading, resource, buildings, aboard, lang }: {
   title: string; empty: string; lines: readonly PrintedLine[]; total: number; reading: ResourceReading;
-  resource: ResourceId; buildings: readonly PlanetBuilding[]; lang: Lang;
+  resource: ResourceId; buildings: readonly PlanetBuilding[]; aboard?: Aboard; lang: Lang;
 }) {
   const heading = useId();
   return (
@@ -68,7 +81,7 @@ function Lines({ title, empty, lines, total, reading, resource, buildings, lang 
       {lines.length === 0 ? <p>{empty}</p> : (
         <ul>
           {lines.map((line, i) => {
-            const { icon: Icon, name, note } = describe(lang, resource, line.source, buildings);
+            const { icon: Icon, name, note } = describe(lang, resource, line, buildings, aboard);
             return (
               <li key={i} data-source={line.source.kind}>
                 <Icon size={15} aria-hidden />
@@ -86,10 +99,10 @@ function Lines({ title, empty, lines, total, reading, resource, buildings, lang 
 const DAILY_ICON: Record<DailyTake['by'], LucideIcon> = { workshop: Wrench, garrison: Shield };
 
 /** Sources, uses, and what is taken in one payment a day. */
-export function ResourceBreakdown({ resource, reading, buildings, lang }: {
-  resource: ResourceId; reading: ResourceReading; buildings: readonly PlanetBuilding[]; lang: Lang;
+export function ResourceBreakdown({ resource, reading, buildings, aboard, lang }: {
+  resource: ResourceId; reading: ResourceReading; buildings: readonly PlanetBuilding[]; aboard?: Aboard; lang: Lang;
 }) {
-  const words = ledgerLabels[lang], side = { reading, resource, buildings, lang }, heading = useId();
+  const words = ledgerLabels[lang], side = { reading, resource, buildings, aboard, lang }, heading = useId();
   return (
     <div className="ledger-breakdown" data-testid="resource-breakdown">
       <Lines title={words.sources} empty={words.noSource} lines={reading.made} total={reading.madeGrains} {...side} />
@@ -125,7 +138,7 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
     return next;
   });
   return (
-    <section className="hw-block" data-testid="net-production" aria-labelledby={id + 'title'}>
+    <section className={`hw-block${world.aboard ? ' ledger-aboard' : ''}`} data-testid="net-production" aria-labelledby={id + 'title'}>
       <h4 className="hw-block__title" id={id + 'title'}><Package size={14} aria-hidden /> {words.title}</h4>
       <p className="ls-window-note">{world.ledger ? words.hint : words.missing}</p>
       <div className="ledger-head" aria-hidden="true">
@@ -155,7 +168,7 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
                 <ChevronDown size={18} aria-hidden />
               </button>
               {shown && <div id={panel}>
-                <ResourceBreakdown resource={resource} reading={reading} buildings={world.buildings} lang={lang} />
+                <ResourceBreakdown resource={resource} reading={reading} buildings={world.buildings} aboard={world.aboard} lang={lang} />
               </div>}
             </li>
           );
@@ -163,7 +176,7 @@ export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang
       </ul>
       {still.length > 0 && <>
         <h4 className="hw-block__title">{words.still}</h4>
-        <p className="ls-window-note">{words.stillHint}</p>
+        {(!world.aboard || world.ledger) && <p className="ls-window-note">{world.aboard ? words.aboard.stillHint : words.stillHint}</p>}
         <ul className="ledger-still">
           {still.map(({ resource, amount }) => (
             <li key={resource} data-resource={resource} data-empty={amount <= 0 || undefined}>

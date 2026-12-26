@@ -67,12 +67,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `server/src/db/civilProof.ts`, relevé par la mission O5.23, 26 décembre. Jour 1 472 : 200 T d’acier encore à livrer. Sans la règle, il en reste 100 T au jour 1 007.
 - Issue retenue : doter la fonderie avant les services pendant cette phase, ou allonger l’histoire.
 
-### Un Crusader n’a pas le détail de ses ressources
-
-- Status: open
-- Constat : le bilan d’un monde montre chaque production et chaque consommation (O1.77). Un Crusader, qui a aussi une population et un stock, ne montre que ses quantités.
-- Mesure : `game/packages/client/src/**/CarrierOperations.tsx`, 26 décembre. À traiter avec O1.70.
-
 ### La carrière « porte, ravitaillement » ne tient plus dans sa durée
 
 - Status: open

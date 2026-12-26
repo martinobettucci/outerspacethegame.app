@@ -461,6 +461,8 @@ export interface ShipView {
     docks:Record<'s'|'m'|'l',number>;
     stock: Record<string, number>;
     orders: MachiningOrder[];
+    /** What the stores give over the coming day; absent from an older server. */
+    ledger?: import('@atg/shared').ResourceLedger;
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
     peoples: Record<People, number> | null;

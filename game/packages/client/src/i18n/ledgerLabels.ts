@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 const en = {
   tabs: 'Sections of the ledger',
   tab: { resources: 'Resources', population: 'Population', work: 'Work' },
@@ -21,6 +21,13 @@ const en = {
   plot: (n: number) => `plot ${n}`,
   parts: 'spare parts', coolant: 'coolant', emergency: 'emergency diet',
   missing: 'The detail is not available. Reload the page.',
+  aboard: {
+    stillHint: 'Nothing takes these from the stores in the coming day.',
+    hoverCrew: (people: string) => `Crews of your ships with the colony · ${people}`,
+    hoverFuel: 'Fuel of your escorts',
+    order: (name: string) => `Order on board · ${name}`,
+    waiting: 'Waiting for materials',
+  },
 };
 const fr: typeof en = {
   tabs: 'Rubriques du registre',
@@ -44,5 +51,12 @@ const fr: typeof en = {
   plot: (n: number) => `parcelle ${n}`,
   parts: 'pièces de rechange', coolant: 'refroidissement', emergency: 'régime de secours',
   missing: 'Le détail n’est pas disponible. Rechargez la page.',
+  aboard: {
+    stillHint: 'Rien ne prélève ces ressources sur les stocks du bord pendant le jour qui vient.',
+    hoverCrew: (people: string) => `Équipages de vos vaisseaux auprès de la colonie · ${people}`,
+    hoverFuel: 'Carburant de vos escortes',
+    order: (name: string) => `Commande à bord · ${name}`,
+    waiting: 'En attente de matériaux',
+  },
 };
 export const ledgerLabels = { en, fr };

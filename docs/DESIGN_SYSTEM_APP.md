@@ -2105,7 +2105,7 @@ Reference captures: `peoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone
 
 ## 14.118 — The workshops of a Crusader (O2.46)
 
-The Systems tab of a Crusader keeps one order: workshops and their queue, ground vehicles, survey rack, new hull. The list of articles has two groups, Articles and Building plans, and one bill under it.
+The Systems tab of a Crusader keeps one order: people, stores and their ledger (§14.129), docks, workshops and their queue, ground vehicles, survey rack, new hull. The list of articles has two groups, Articles and Building plans, and one bill under it.
 
 Ground vehicles show one line of places, `S · 1/54`, that counts vehicles stored and on order. A full size turns to the warm color and its reason stands under the key, which is disabled. Stored vehicles are grouped by variant with their number. The type and the level are two lists on one row, the type wider.
 
@@ -2227,7 +2227,7 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 - **The lines add up as they are printed.** One resource uses one unit and one number of decimals for all its figures, kilograms under one tonne a day. The printed lines are rounded together, by largest remainder, so that their sum is the printed total. A flow smaller than the last decimal reads "under" that decimal, never zero. If a remainder ever appears it is one more line, named "Not explained".
 - **Once a day.** Workshop and garrison take their goods in one payment. They stand under the lines, in their own block, "Taken once a day, outside the balance", and the closed row says so with the amount.
 - **Order.** Resources that move or pay come first, most negative balance first. The others follow as plain tiles under "No movement", those in store first. Both groups are always open: nothing is hidden behind a key.
-- **Supplies in the colony panel** opens its monitor on the same reading, with the same component and the same words. No other screen writes its own version. The Crusader keeps its own reading: its flows come from another calculation.
+- **Supplies in the colony panel** opens its monitor on the same reading, with the same component and the same words. No other screen writes its own version. The Systems tab of a Crusader shows the same component in place of its list of goods, under the total of the stores. Its figures come from another calculation (DAT §14.132). In that narrow panel each row always takes the compact form of a narrow window, the lines of a row stand in one column, and the hint of the resources without movement says that nothing takes them in the coming day. Crews and escorts are named as ships with the colony, and an order aboard is one more line under Used by, with a note when it waits for materials.
 
 ## 14.131 — Credits
 

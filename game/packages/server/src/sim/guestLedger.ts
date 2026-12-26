@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { burnFreight } from '../bourse/deadlines.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -13,8 +14,10 @@ import {
   hostMenus,
   storesAfter,
   TABLE_ORDER,
+  type ResourceId,
   type Watch,
 } from '@atg/shared';
+import type { Taken } from './aboard.js';
 import { separateHull } from '../services/combatDamage.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { shipPosition } from '../services/ships.js';
@@ -73,7 +76,7 @@ export async function leaveWreck(
 
 /** One day of meals from a carrier's stock. A people is served whole or not at
  * all, and the peoples left out are returned: they eat from their own hull. */
-export function serveTable(stock: Record<string, number>, ration: Watch): Watch {
+export function serveTable(stock: Record<string, number>, ration: Watch, taken?: Taken): Watch {
   const own = { ...ration };
   for (const people of TABLE_ORDER) {
     if (!(own[people] > 0)) continue;
@@ -85,13 +88,43 @@ export function serveTable(stock: Record<string, number>, ration: Watch): Watch 
       let left = tonnes;
       for (const key of family) {
         const debit = Math.min(stock[key] ?? 0, left);
-        if (debit > 0) stock[key] = stock[key]! - debit;
+        if (debit > 0) {
+          stock[key] = stock[key]! - debit;
+          taken?.(key as ResourceId, debit, people);
+        }
         left -= Math.max(0, debit);
       }
     }
     own[people] = 0;
   }
   return own;
+}
+
+/** The meals of one ship for a day, then what its own reserves must still give.
+ * Null when nobody eats. `lost` says that this day is its last. */
+export function guestMeal(
+  guest: ShipRow, crew: Watch, stock: Record<string, number>, nowMs: number, taken?: Taken,
+) {
+  const ration = shipRation({ ...guest, follow_ship_id: null, status: 'idle' }, crew, nowMs);
+  const own = ration && serveTable(stock, ration, taken);
+  if (!own || crewSize(own) <= 0) return null;
+  const stores = evalShipSurvival(guest, nowMs);
+  const { lossDays } = crewOutlook(stores, own);
+  const left = storesAfter(stores, own, 1);
+  return { left: { ...left, oxygen: stores.oxygen === null ? null : left.oxygen },
+    lost: lossDays !== null && lossDays <= 1 + 1e-9 };
+}
+
+/** A day of escort fuel, taken from the carrier whole or not at all. */
+export async function escortFuel(
+  client: pg.PoolClient, guest: ShipRow, point: Point, stock: Record<string, number>,
+) {
+  const due = await hoverFuelDue(client, { ...guest, ...point });
+  const type: string = guest.engine_type ?? 'cold';
+  const resource = ('fuel_' + type) as ResourceId;
+  const paid = due > 0 && (stock[resource] ?? 0) + 1e-9 >= due;
+  if (paid) stock[resource] = Math.max(0, stock[resource]! - due);
+  return { due, type, resource, paid };
 }
 
 /** Run after resident demand. Draw a complete meal from one source only.
@@ -110,16 +143,12 @@ export async function serveGuests(
   let attached = 0;
   for (const g of guests) {
     const crew = crews.get(g.id) ?? emptyWatch();
-    const ration = shipRation({ ...g, follow_ship_id: null, status: 'idle' }, crew, nowMs);
-    const own = ration && serveTable(stock, ration);
-    if (own && crewSize(own) > 0) {
-      const stores = evalShipSurvival(g, nowMs);
-      const { lossDays } = crewOutlook(stores, own);
-      const left = storesAfter(stores, own, 1);
-      g.survival = storeSnapshot(g, { ...left, oxygen: stores.oxygen === null ? null : left.oxygen });
+    const meal = guestMeal(g, crew, stock, nowMs);
+    if (meal) {
+      g.survival = storeSnapshot(g, meal.left);
       g.survival_as_of = event.dueAt;
       g.survival_watch = null;
-      if (lossDays !== null && lossDays <= 1 + 1e-9) {
+      if (meal.lost) {
         const hp = await onStationHp(client, g, host, nowMs, point);
         if (hp > 0) await leaveWreck(client, event, g, event.dueAt, point, hp);
         continue;
@@ -130,35 +159,30 @@ export async function serveGuests(
       );
     }
     if (g.status === 'hovering') {
-      const due = await hoverFuelDue(client, { ...g, ...point });
-      const type = g.engine_type ?? 'cold';
-      const k = 'fuel_' + type;
-      if (due > 0) {
-        if ((stock[k] ?? 0) + 1e-9 >= due) stock[k] = Math.max(0, stock[k]! - due);
-        else if (crewSize(crew) > 0) {
-          // An uncrewed overflow hull still awaits its first appointment.
-          const left = Math.max(0, evalShipFuel(g, nowMs).units - due);
-          const fuel = { ...g.fuel, [type]: left };
-          if (left <= 1e-9) {
-            const hp = await onStationHp(client, g, host, nowMs, point);
-            if (hp <= 0) continue;
-            const {
-              rows: [stranded],
-            } = await client.query(
-              `UPDATE ships SET status='stranded',follow_ship_id=NULL,hover_body_id=NULL,x=$2,y=$3,
-              fuel=$4,fuel_rate_u_per_day=0,fuel_as_of=$5,hull_hp=$6,hull_as_of=$5,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0
-               WHERE id=$1 RETURNING *`,
-              [g.id, point.x, point.y, fuel, event.dueAt, hp],
-            );
-            await rebaseShipDrain(client, stranded, nowMs, 'none', { checkLowNow: true });
-            continue;
-          }
-          await client.query('UPDATE ships SET fuel=$2,fuel_as_of=$3,fuel_rate_u_per_day=0 WHERE id=$1', [
-            g.id,
-            fuel,
-            event.dueAt,
-          ]);
+      const { due, type, paid } = await escortFuel(client, g, point, stock);
+      if (due > 0 && !paid && crewSize(crew) > 0) {
+        // An uncrewed overflow hull still awaits its first appointment.
+        const left = Math.max(0, evalShipFuel(g, nowMs).units - due);
+        const fuel = { ...g.fuel, [type]: left };
+        if (left <= 1e-9) {
+          const hp = await onStationHp(client, g, host, nowMs, point);
+          if (hp <= 0) continue;
+          const {
+            rows: [stranded],
+          } = await client.query(
+            `UPDATE ships SET status='stranded',follow_ship_id=NULL,hover_body_id=NULL,x=$2,y=$3,
+            fuel=$4,fuel_rate_u_per_day=0,fuel_as_of=$5,hull_hp=$6,hull_as_of=$5,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0
+             WHERE id=$1 RETURNING *`,
+            [g.id, point.x, point.y, fuel, event.dueAt, hp],
+          );
+          await rebaseShipDrain(client, stranded, nowMs, 'none', { checkLowNow: true });
+          continue;
         }
+        await client.query('UPDATE ships SET fuel=$2,fuel_as_of=$3,fuel_rate_u_per_day=0 WHERE id=$1', [
+          g.id,
+          fuel,
+          event.dueAt,
+        ]);
       }
     }
     attached++;
