@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.130
-// @verifies docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130
+// @verifies docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/voice-batch/test-voice-batch.mjs   (ffmpeg et ffprobe requis)
 // Aucun service extérieur : un serveur local de remplacement. Chaque essai copie les deux scripts
 // dans un faux dépôt temporaire : ni les vrais originaux ni le vrai registre ne sont touchés.
@@ -579,6 +579,65 @@ test('effets : la chaîne du rôle l’emporte sur celle du genre, puis celle du
   assert.notDeepEqual(pcm(join(b.out, 'a.ogg')), pcm(join(b.out, 'b.ogg')));
 });
 
+// Les deux réglages réels de la voix des Forgés : chaîne du peuple de effects-B-flat.json et de effects-C-flat.json.
+const robot = (dry, wet, regen, ...grain) => [
+  'acompressor=threshold=-24dB:ratio=4:attack=4:release=70',
+  `afftfilt=real=${dry}*re+${wet}*cos(PI*b)*sqrt(re*re+im*im):imag=${dry}*im:win_size=1024:overlap=0.742188`,
+  `flanger=delay=5.50:depth=0:regen=${regen}:width=60:speed=0.1`,
+  ...grain,
+  'aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2',
+  'highpass=f=135', 'lowpass=f=6500', 'equalizer=f=2700:t=q:w=1.1:g=4',
+];
+const ROBOTS = {
+  B: robot('0.25', '0.75', 45),
+  C: robot('0.15', '0.85', 50, 'tremolo=f=58:d=0.5', 'acrusher=bits=7:mode=log:mix=0.35:aa=1'),
+};
+
+test('afftfilt : les deux réglages réels passent et une réplique courte sort au bon niveau', async () => {
+  const rows = [line('court', { text: 'court', people: 'forged' }), line('bref', { text: 'bref', people: 'forged' })];
+  const b = await bench(rows);
+  assert.equal((await b.make()).code, 0);
+  for (const [setting, chain] of Object.entries(ROBOTS)) {
+    b.setEffects({ forged: { chain } });
+    const checked = await b.check('--effects', b.effects);
+    assert.equal(checked.code, 0, `${setting} : ${checked.all}`);
+    const r = await b.finish();
+    assert.equal(r.code, 0, `${setting} : ${r.all}`);
+    for (const name of rows.flatMap((row) => [`${row.id}.ogg`, `${row.id}.mp3`])) {
+      const file = join(b.out, name), length = seconds(file);
+      inContract(level(file, length < 0.4 ? Math.ceil(3 / length) - 1 : 0), `${setting} ${name}`);
+    }
+  }
+});
+
+test('afftfilt : grammaire fermée pour real et imag, règle ordinaire partout ailleurs', async () => {
+  const b = await bench([line('a')]);
+  const check = (filter) => {
+    b.setEffects({ human: { chain: [filter] } });
+    return b.check('--effects', b.effects);
+  };
+  const accepted = async (filter) => {
+    const r = await check(filter);
+    assert.equal(r.code, 0, `${filter} : ${r.all}`);
+  };
+  const refused = async (filter) => {
+    const r = await check(filter);
+    assert.equal(r.code, 1, filter);
+    assert.match(r.stderr, /valeur refusée|option refusée/, filter);
+  };
+  const long = `${'1+'.repeat(99)}re`;
+  assert.equal(long.length, 200);
+  await accepted(`afftfilt=real=${long}`);
+  const bad = ['print(1)', 'st(0,1)', 'ld(0)', 'random(0)', 'random', 're,im', 're;im', '[re]', "'re'", '"re"', 're\\im', 're/2', 're + im',
+    'rebre', 'reim', 're2', '2re', '1e3', 'pi', 're|im', '-3dB', '', `1${long}`, 're+'.repeat(100_000)];
+  for (const key of ['real', 'imag']) for (const value of bad) await refused(`afftfilt=${key}=${value}`);
+  const expression = 'cos(PI*b)';
+  for (const filter of [`afftfilt=win_size=${expression}`, `afftfilt=overlap=${expression}`, `volume=volume=${expression}`,
+    `highpass=f=${expression}`, `aecho=delays=${expression}`, 'afftfilt=re', 'afftfilt=win_func=hann']) {
+    await refused(filter);
+  }
+});
+
 const SAMPLE = {
   f: '1000', t: 'q', w: '1', p: '2', g: '1.5', in_gain: '0.6', out_gain: '0.8', delays: '40', decays: '0.3', speeds: '0.5', depths: '2',
   delay: '3', depth: '2', regen: '0', width: '70', speed: '0.5', shape: 'sinusoidal', phase: '25', interp: 'linear', decay: '0.4', type: 't', d: '0.5',
@@ -586,6 +645,7 @@ const SAMPLE = {
   oversample: '2', level_out: '1', bits: '12', mode: 'log', aa: '0.5', samples: '1', dry: '1', wet: '0.5', boost: '2', feedback: '0.5', cutoff: '100',
   slope: '0.5', amount: '1', drive: '8', blend: '0', freq: '7500', ceil: '10000', i: '2', shift: '0.5', level: '1', order: '8', tempo: '1.05', pitch: '0.9',
   formant: 'preserved', pitchq: 'quality', transients: 'smooth', r: '44100',
+  real: 're', imag: 'im', win_size: '1024', overlap: '0.75',
 };
 
 test('liste des filtres : chaque option existe, marche avec ffmpeg et ne nomme aucun fichier', () => {
