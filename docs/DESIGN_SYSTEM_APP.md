@@ -2108,7 +2108,7 @@ Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440
 - A line that serves every character agrees with nobody: `lien au compte jusqu’au`, `sans affectation`, `affectation : vaisseau`. Never a participle such as `lié` or `affecté` next to a person.
 - The names of the three peoples keep one form when they name the people and not a person: filters, species line of a pass.
 - A bulletin that names a governor shows the portrait at 40 px to the left of the text. The text keeps at least two thirds of the width.
-- Until a face has its picture, the present portrait of the people and the role stands in. Nothing on the screen says so.
+- Each of the 162 faces has its picture. A character described without a gender or a face, such as an old receipt, shows the portrait of its people and role.
 
 ## 14.121 — The maker on the custody counter (O5.24)
 

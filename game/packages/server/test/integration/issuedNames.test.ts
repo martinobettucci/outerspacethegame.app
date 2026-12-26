@@ -130,8 +130,10 @@ describe('The mark of a server-issued name', () => {
       `INSERT INTO scan_reports(giver_id,guest_id,port_id,target_name,report,resource,tons,status)
        VALUES($1,$2,$3,'Quiet Quay','{"tier":4}','ore',1,'offered')`, [host.id, guest.id, port],
     );
+    // The owner also reads the tank, to pay in fuel. Its type follows the star of the first world.
+    const { rows: [tank] } = await pool.query('SELECT fuel, engine_type AS "fuelType" FROM ships WHERE id=$1', [guest.hauler]);
     expect((await chartDesk(pool, guest.id)).reports[0]!.ships)
-      .toEqual([{ id: guest.hauler, name: 'First hauler', issuedName: 'hauler', held: 3 }]);
+      .toEqual([{ id: guest.hauler, name: 'First hauler', issuedName: 'hauler', held: 3, cargo: { ore: 3 }, ...tank }]);
     expect((await chartDesk(pool, host.id)).reports[0]!.ships).toEqual([]);
   });
 
