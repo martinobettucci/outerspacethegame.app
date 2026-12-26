@@ -31,7 +31,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | en cours, lancée 26/12 10:15 |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-port-services-u/MISSION.md` | `ds-port-services` (relevé pour O3.10 : ce qu’un port donne et qui paie) | en cours, lancée 26/12 10:15 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-crusader-screen-u/MISSION.md` | `gm-crusader-screen` (relevé pour O1.70 : l’écran actuel d’un Crusader) | en cours, lancée 26/12 10:15 |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -113,6 +112,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `fleet-supplies` (O6.49) | Sonnet | forfait | 20 min environ | forfait | acceptée |
 | 26/12 | `anywhere-world` (O5.21) | Opus | forfait | non relevée | forfait | acceptée, reportée ensuite sur les trois peuples |
 | 26/12 | `anywhere-port` (O5.21) | Sonnet | forfait | 1 h 20 environ | forfait | acceptée |
+| 26/12 | relevé `gm-crusader-screen` (O1.70) | Gemini 3.5 Flash Lite | OpenCode | 3 min environ | gratuit | acceptée ; rapport écrit dans un sous-dossier imbriqué, donner le nom du fichier seul |
 
 ## Preuves du coordinateur
 
