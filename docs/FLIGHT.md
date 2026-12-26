@@ -749,7 +749,7 @@ O2.27. GAME_BOOK §§4, 22, DESIGN_GUIDE §§9.2, 10.4.
   when the hull stands outside the scope. It never states the reserve.
 - The 50 pc dumping ban protects a founding world while it is the only
   world of its Sovereign.
-- A star flares strictly below 5 % of its stock.
+- A star flares strictly below its own secret share of its stock (DAT §14.95).
 - A claim that ends for any reason, including a claimant that runs dry,
   frees the claimant and the wreck at once. Completion checks the identity,
   the rig, the owner and the status again.

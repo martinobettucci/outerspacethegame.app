@@ -1844,6 +1844,53 @@ workshop. The price is close to the lowest of the catalogue, so it stays.
 Not measured: the value of the general slot it occupies, nor the time a ship
 spends in a workshop.
 
+## Round 37. Time left and wear once the threshold is per star [TUNE]
+
+O2.49. `starFlareStudy` and `flareFloorDays` in
+`game/packages/shared/src/balance/starFlareRound.ts`, pinned by its test. Days
+are game days; at the production speed (`TIME_SCALE` 4) four of them pass in one
+real day.
+
+**Time left when the smallest star starts to flare** (class S, 2,500,000 u).
+The threshold is 1 %, 5 % or 20 %, that is 25,000, 125,000 or 500,000 u.
+
+| Distance | Yield, one hull | One harvester: 1 % / 5 % / 20 % | A hundred: 1 % / 5 % / 20 % |
+| --- | ---: | ---: | ---: |
+| 0 pc (rig takes 80 HP/d) | 120 u/d | 208 / 1,042 / 4,167 | 2.1 / 10 / 42 |
+| 4 pc (rig takes 3.2 HP/d) | 30 u/d | 833 / 4,167 / 16,667 | 8.3 / 42 / 167 |
+| 5 pc | 16.875 u/d | 1,481 / 7,407 / 29,630 | 15 / 74 / 296 |
+| 5.01 pc | 16.763 u/d | 1,491 / 7,457 / 29,828 | 15 / 75 / 298 |
+
+Shortest warning: a hundred hulls at the star, 1 % of the smallest sun, 2.1 game
+days, about 12 real hours in production. A captain who connects once a day can
+miss it. Longest: the largest sun a draw allows (class L, 120,000,000 u) at
+20 %, 200,000 game days for one hull. Such a star stays "unstable" for good.
+
+**Wear of a long flare**, whole hull without repair down to the 1 HP floor (the
+share lost is the same for every hull; a cargo S has 80 HP):
+
+| Where | Share lost per game day | Days to the floor |
+| --- | ---: | ---: |
+| Within 5 pc, climate field shielded | 5 % | 19.8 |
+| Within 5 pc, in the field, unshielded | 10 % | 9.9 |
+| Same, enhanced flare dampers | 2.5 % | 39.5 |
+| 4 pc, pumping, unshielded | 10 % + 3.2 HP | 7.1 |
+| 5.01 pc, field shielded | none | never |
+
+The floor is reached in 10 to 20 days while a flare lasts months to years. After
+it, the flare costs nothing more: the toll never destroys.
+
+**Defect of balance, named, not changed.** The flare wear stops at
+`HAZARD_RADIUS_PC` = 5 pc, where the rig's own damage also stops. A harvester at
+5.01 pc instead of 5 pc loses 0.7 % of its yield (16.763 against 16.875 u/d) and
+pays no flare wear at all, however long the flare lasts. The warning then asks
+nothing of a careful harvester until the supernova, which the radius R_nova
+(40 pc for a class S) makes unavoidable within reach of the star. Neither
+constant was touched by this unit.
+
+Not measured: how many hulls players will in fact put on one sun, the share of
+the pumping done by others, and how often a captain looks at the chart.
+
 ## Round 38. The worst and the best draw of a speciality [TUNE]
 
 O2.40. `specialitySpread`, `strongestStacks` and `drawnPairs` in `game/packages/shared/src/balance/specialityRound.ts`. The study calls the rules of the game, never a copy. The baseline is a world with nobody at work: 102 h to raise a building to level 3, 20,330 T for every unlock, a fee of 2.5 T on a trade of 1,000 T, 20 hails per 24 h, 6 salvoes for a bare medium warship against its twin, 50 settlers lost in 1,000.

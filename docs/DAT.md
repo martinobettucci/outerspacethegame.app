@@ -349,8 +349,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    host-fate crews, planets wiped to ash `config.annihilated`, L-class
    leaves a black hole, S/M vanish; residual-rounding reschedules the
    event rather than dropping it). Starters are generated AT R_nova
-   exactly and stay safe (strict bound). Flare strictly below 5% of
-   initial stock is a public boolean on visible stars. Departure auto-stops harvest.
+   exactly and stay safe (strict bound). Flare strictly below the star’s own secret share of its initial stock is a public boolean on visible stars (§14.95). Departure auto-stops harvest.
    Hull damage inside d_safe is part of the hull wear (point 18).
 
 18. **Hull wear & shields:** environmental
@@ -2018,3 +2017,29 @@ chart report.
 
 **Offer notices.** A notice that announces a pending offer is tied to that
 offer and leaves when the server no longer lists it as pending.
+
+## 14.95 — Per-star flare threshold (O2.49)
+
+**Draw.** `rollStarFlareFraction(LUCK_PEPPER, star seed)` in `gen/rolls.ts`:
+HMAC-SHA256 of `star-flare:<seed>`, then one uniform draw in [0.01, 0.20). The
+public universe seed alone gives nothing. The value is stored once; rotating
+`LUCK_PEPPER` changes only the stars born afterwards.
+
+**Readers.** One predicate, `starIsFlaring(current, initial, fraction)` in
+`@atg/shared`, and its projection `starFlareAtMs`. The server alone calls them:
+the chart (`services/world.ts`), the flare edge (`sim/stoppedHazards.ts`,
+`scheduleFlare`) and the hazards along a course (`sim/hazardGrid.ts`). The client
+receives the boolean `flaring` and nothing else.
+
+**Older stars.** Event `star_threshold`, handled by the tick worker. It locks the
+star, evaluates the stock at the later of the due time and the last checkpoint,
+keeps 0.05 for a star that already flares, draws otherwise, and re-projects the
+flare edge from that instant, never before it. A second delivery finds the column
+set and does nothing.
+
+**What stays observable.** The flare itself, the instant of a supernova, and,
+for a captain who did all the pumping, bounds on the initial reserve at the
+first flare: between H/0.99 and H/0.80 for H harvested.
+
+**Deployment.** API and worker must run the same code: the former worker has no
+handler for `star_threshold` and leaves these events pending.

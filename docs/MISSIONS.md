@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
-| `claude -p`, Sonnet | `.tmp/claude/star-thresholds-u/MISSION.md` | `star-thresholds` (O2.49 ; DAT §14.95, migration 118) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
@@ -78,6 +77,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relecture `oc-review-fixes` | DeepSeek | OpenCode | 50 min d’attente | gratuit | abandonnée sans résultat : limite gratuite à chaque reprise ; confiée à Gemini |
 | 26/12 | relecture `gm-review-fixes`, premier passage (correctifs 1, 2, 6, 10, 12) | Gemini Flash Lite | OpenCode | 2 min | gratuit | sans valeur de preuve : « rien trouvé, 100 % » pour chacun, sans aucune ligne citée |
 | 26/12 | `register-fixes` (O1.73 et onze entrées du registre) | Sonnet | forfait | 3 h environ, une coupure de cinq heures | forfait | acceptée ; à l’intégration, deux phrases du Codex placées dans les chapitres récents et deux erreurs de types corrigées ; relecture confiée à `gm-review-fixes` |
+| 26/12 | `star-thresholds` (O2.49) | Sonnet | forfait | 1 h 30 environ | forfait | acceptée |
 
 ## Preuves du coordinateur
 

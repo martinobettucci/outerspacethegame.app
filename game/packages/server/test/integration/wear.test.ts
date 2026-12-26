@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/SCHEMA.md §118 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * Intégration usure de coque & adaptations (GB §27 SETTLED, DG §8.8 ;
@@ -274,7 +275,7 @@ describe('zone de hasard ≤ 5 pc : flare et trou noir (radio)', () => {
     await setStarStockForTest(
       pool,
       starId,
-      Number(init[0].star_fuel_initial) * 0.04,
+      Number(init[0].star_fuel_initial) * 0.009, // under any drawn threshold
     );
     await pool.query(
       `UPDATE ships SET status = 'idle', x = $2, y = $3,
@@ -355,7 +356,7 @@ describe('dégâts de proximité du rig (d < d_safe) et cumul', () => {
     await setStarStockForTest(
       pool,
       starId,
-      Number(init[0].star_fuel_initial) * 0.04,
+      Number(init[0].star_fuel_initial) * 0.009, // under any drawn threshold
     );
     await pool.query(
       `UPDATE ships SET status = 'idle', x = $2, y = $3,

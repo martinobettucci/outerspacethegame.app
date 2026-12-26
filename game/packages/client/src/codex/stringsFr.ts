@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -305,8 +306,8 @@ export const codexFr = {
     noxCells: 'Production de piles',
     rigTitle: 'Exploiter une étoile',
     rig: 'Choisissez un vaisseau équipé d’un collecteur stellaire et d’un réservoir compatible avec le carburant de l’étoile. Dans Envoyer le vaisseau, sélectionnez l’étoile. Activez l’approche de collecte et ajustez la distance de travail pour estimer le débit et les dégâts thermiques. Confirmez le lancement. Une fois à l’arrêt dans l’espace, commencez la collecte. Un vol direct place le vaisseau en orbite, où le collecteur ne peut pas descendre. Sous Systèmes, la courbe donne le débit net à côté du niveau du réservoir. La collecte s’arrête quand le réservoir est plein. Vous pouvez l’interrompre plus tôt.',
-    flare: (threshold: string) =>
-      `Une étoile n’entre en éruption qu’en dessous de ${threshold} de son stock d’origine. La réserve restante demeure secrète. Une étoile en éruption peut exploser sans autre avertissement. Quittez le rayon de souffle. Ni la protection thermique ni la distance de travail habituelle ne protègent d’une explosion stellaire. La limite exacte est sûre. Dans Défense, consultez Rapports pour vérifier les pertes. La disparition d’une étoile du champ de vision ne suffit pas à confirmer son sort. Votre vaisseau personnel survit.`,
+    flare: (low: string, high: string) =>
+      `Sous une part secrète de son stock d’origine, entre ${low} et ${high}, une étoile entre en éruption et le télescope la signale instable. Chaque étoile a la sienne. Aucun instrument ne la donne, ni la réserve restante : l’éruption est un avertissement, jamais une jauge. Une étoile en éruption peut durer longtemps ou exploser sans autre avertissement. Quittez le rayon de souffle. Ni la protection thermique ni la distance de travail habituelle ne protègent d’une explosion stellaire. La limite exacte est sûre. Dans Défense, consultez Rapports pour vérifier les pertes. La disparition d’une étoile du champ de vision ne suffit pas à confirmer son sort. Votre vaisseau personnel survit.`,
     stores:
       'Évacuez les vaisseaux des entrepôts, y compris ceux des quais alliés. Retirez et transportez les stocks physiques. Une vente ouverte renvoie l’objet au dépôt avant que le souffle ne le détruise. Les créances réglées et les remboursements d’enchères sous garde neutre restent disponibles sur un autre de vos mondes.',
     safeDistance: 'Distance minimale sans échauffement de collecte, en pc',

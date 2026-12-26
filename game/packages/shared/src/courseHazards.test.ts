@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 */
@@ -210,25 +211,25 @@ describe('station keeping', () => {
 
 it('dates the first millisecond of a flare using the same threshold as the sky', async () => {
   const { starIsFlaring, starFlareAtMs } = await import('./stars.js');
-  const first = starIsFlaring(5, 100) ? 0 : 1;
+  const first = starIsFlaring(5, 100, 0.05) ? 0 : 1;
   for (const scale of [1,3600]) {
-    expect(starFlareAtMs(6,100,-2,100,scale)).toBe(100 + day/scale/2 + first);
-    expect(starFlareAtMs(6,100,0,100,scale)).toBeNull();
-    expect(starFlareAtMs(4,100,0,100,scale)).toBe(100);
-    expect(starFlareAtMs(0,0,-1,100,scale)).toBeNull();
+    expect(starFlareAtMs(6,100,0.05,-2,100,scale)).toBe(100 + day/scale/2 + first);
+    expect(starFlareAtMs(6,100,0.05,0,100,scale)).toBeNull();
+    expect(starFlareAtMs(4,100,0.05,0,100,scale)).toBe(100);
+    expect(starFlareAtMs(0,0,0.05,-1,100,scale)).toBeNull();
   }
 });
 
 it('finds the first visible flare after floating point cancellation, even at a large epoch', async () => {
-  const { starIsFlaring, starFlareAtMs, STAR_FLARE_FRACTION, harvestYieldPerDay } = await import('./stars.js');
+  const { starIsFlaring, starFlareAtMs, harvestYieldPerDay } = await import('./stars.js');
   const epoch = 1_798_000_000_000;
   for (const scale of [1,3600]) {
-    for (const initial of [1_000_000,16_000_000]) {
+    for (const initial of [1_000_000,16_000_000]) for (const share of [0.01,0.05,0.137291,0.2]) {
       for (const elapsed of [5,287,1000,2500,50001]) {
         const rate = -harvestYieldPerDay(194 / 28);
-        const stock = initial * STAR_FLARE_FRACTION - rate * (elapsed / day) * scale;
-        const at = starFlareAtMs(stock, initial, rate, epoch, scale)!;
-        const visible = (t: number) => starIsFlaring(stock + rate * ((t-epoch) / day * scale), initial);
+        const stock = initial * share - rate * (elapsed / day) * scale;
+        const at = starFlareAtMs(stock, initial, share, rate, epoch, scale)!;
+        const visible = (t: number) => starIsFlaring(stock + rate * ((t-epoch) / day * scale), initial, share);
         expect(visible(at)).toBe(true);
         expect(visible(at-1)).toBe(false);
       }

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -358,7 +359,7 @@ export const codexEn = {
     noxCells: 'Cell production',
     rigTitle: 'Working a star',
     rig: 'Choose a ship fitted with a Harvest rig and a tank that accepts the star’s fuel. In Send ship, select the star. Turn on Collector approach and slide Working distance to preview collection and heat loss. Confirm Launch. Once stopped in open space choose Harvest. Direct flight leaves you in orbit, where you cannot lower the rig. On the Systems panel, the trace follows net intake. Read the ship’s tank beside it. Collection stops at a full tank. Choose Stop harvest to stow the rig sooner.',
-    flare: (threshold: string) => `A star flares only below ${threshold} of its original stock. Its remaining reserve is hidden. A flaring star can explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.`,
+    flare: (low: string, high: string) => `Below a secret share of its original stock, between ${low} and ${high}, a star flares and a telescope reports it as unstable. Each star has its own share. No instrument gives it or the remaining reserve, so the flare is a warning, never a gauge. A flaring star may last a long while or explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.`,
     stores:
       'Evacuate ships from warehouses, including allied berths. Withdraw and carry away physical stock. An open sale returns the item to the store before the blast destroys it. Settled claims and bid refunds in neutral custody can still be collected on another world you own.',
     safeDistance: 'Minimum distance without collection heat, pc',

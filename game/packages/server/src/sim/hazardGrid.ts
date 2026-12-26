@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
 import {
@@ -21,11 +22,20 @@ function bounds(a: Vec2, b: Vec2, r: number) {
   return [Math.min(a.x,b.x)-r, Math.max(a.x,b.x)+r, Math.min(a.y,b.y)-r, Math.max(a.y,b.y)+r];
 }
 
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/SCHEMA.md §118
+ * The rule of every star before its own draw. A star without one still follows
+ * it, and a star that already flared keeps it. Secret, like every threshold. */
+export const UNDRAWN_FLARE_FRACTION = 0.05;
+
+export function flareFraction(star: pg.QueryResultRow): number {
+  return Number(star.star_flare_fraction ?? UNDRAWN_FLARE_FRACTION);
+}
+
 /** No fuel ledger or forecast leaves the server. Legacy rows may not yet
  * have a stored onset, so derive it from their last materialisation. */
 export function flareOnset(star: pg.QueryResultRow): number | null {
   if (star.star_flare_at) return new Date(star.star_flare_at).getTime();
-  return starFlareAtMs(Number(star.star_fuel_stock), Number(star.star_fuel_initial),
+  return starFlareAtMs(Number(star.star_fuel_stock), Number(star.star_fuel_initial), flareFraction(star),
     Number(star.star_fuel_rate_u_per_day), star.star_fuel_as_of ? new Date(star.star_fuel_as_of).getTime() : 0,
     config.TIME_SCALE);
 }
@@ -35,7 +45,7 @@ export async function bodiesAlong(c: pg.PoolClient, a: Vec2, b: Vec2, at: number
   const pad = Math.max(HAZARD_RADIUS_PC, starFieldRadiusPc(40 * Math.cbrt(16)));
   const { rows } = await c.query(
     `SELECT id,name,x,y,body_type,r_nova,star_fuel_type,star_fuel_stock,star_fuel_initial,
-            star_fuel_as_of,star_fuel_rate_u_per_day,star_flare_at
+            star_fuel_as_of,star_fuel_rate_u_per_day,star_flare_at,star_flare_fraction
        FROM bodies WHERE body_type IN ('star','black_hole') AND ${bodyGrid}
         AND x BETWEEN $1 AND $2 AND y BETWEEN $3 AND $4 ORDER BY id`, bounds(a,b,pad));
   return rows.map(row => {

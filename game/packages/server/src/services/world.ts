@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -33,6 +34,7 @@ import {
 } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { evalStarFuel, workingRigs } from './harvest.js';
+import { flareFraction } from '../sim/hazardGrid.js';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { readPlanetFull, readScan } from './planetReading.js';
@@ -178,7 +180,7 @@ export async function visibleBodies(
                OR (banner.retired_until IS NULL AND banner.id=mine.id)) AS ally,
            b.star_class, b.star_fuel_type, b.r_nova,
            b.star_fuel_stock, b.star_fuel_rate_u_per_day, b.star_fuel_as_of,
-           b.star_fuel_initial,
+           b.star_fuel_initial, b.star_flare_fraction,
            CASE WHEN b.body_type='star' AND ${strategicAt('b')} THEN ARRAY(
              SELECT jsonb_strip_nulls(jsonb_build_object('ownerName',r.owner_name,'shipName',r.ship_name,
                'issuedName',CASE WHEN r.owner_id=$1 THEN r.issued_name END))
@@ -229,6 +231,7 @@ export async function visibleBodies(
         ? starIsFlaring(
             evalStarFuel(r, nowMs),
             Number(r.star_fuel_initial ?? 0),
+            flareFraction(r),
           )
         : false,
     annihilated: !!r.annihilated,

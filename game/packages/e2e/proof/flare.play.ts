@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 */
+/** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 */
 /** @verifies docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @verifies docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 /** @verifies docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
@@ -45,7 +47,7 @@ test('Read the flare, set a heat-safe working distance, stow and reopen the rig,
   await expect(home).toBeVisible();
   await expect(sun).toBeVisible();
   await sun.click();
-  const flare = page.getByText(/FLARING — the star is nearly spent/);
+  const flare = page.getByText(/UNSTABLE — the star is flaring/);
   await expect(flare).toBeVisible();
   await page.waitForTimeout(980);
   await shot('01-emission');

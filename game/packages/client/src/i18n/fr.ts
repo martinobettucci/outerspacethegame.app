@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -267,7 +268,7 @@ export const fr = {
     harvestStop: 'Arrêter la récolte',
     harvestStopped: 'Module rétracté.',
     harvesting: 'récolte stellaire',
-    flaring: 'ÉRUPTION — L’étoile est presque épuisée. Évacuez.',
+    flaring: 'INSTABLE — l’étoile est en éruption. Évacuez.',
     annihilatedWorld: 'Monde anéanti par la supernova.',
     provisionRefused: 'Avitaillement refusé',
     refueled: 'Plein effectué.',

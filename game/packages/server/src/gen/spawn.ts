@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §2.2b/§8.3 | docs/SCHEMA.md §095 */
@@ -71,6 +72,7 @@ import {
   rollPocketLuck,
   rollRuins,
   rollStar,
+  rollStarFlareFraction,
   rollStarterPlanet,
 } from './rolls.js';
 import { shipPosition } from '../services/ships.js';
@@ -432,8 +434,8 @@ export async function spawnStarterSystem(
   const starY = center.y + POCKET_STAR_MAX_PC * Math.sin(starTheta);
   const { rows: starRows } = await client.query<{ id: string }>(
     `INSERT INTO bodies (body_type, name, x, y, seed, star_class,
-        star_fuel_type, star_fuel_stock, star_fuel_initial, r_nova)
-     VALUES ('star', $1, $2, $3, $4, $5, $6, $7, $7, $8) RETURNING id`,
+        star_fuel_type, star_fuel_stock, star_fuel_initial, r_nova, star_flare_fraction)
+     VALUES ('star', $1, $2, $3, $4, $5, $6, $7, $7, $8, $9) RETURNING id`,
     [
       rollName(starSeed, 'star'),
       starX,
@@ -443,6 +445,7 @@ export async function spawnStarterSystem(
       star.fuelType,
       star.fuelStock,
       star.rNova,
+      rollStarFlareFraction(opts.luckPepper, starSeed),
     ],
   );
   const starId = starRows[0]!.id;
@@ -732,8 +735,8 @@ export async function spawnStarterSystem(
     if (spot.hasStar && spot.starX !== null && spot.starY !== null) {
       await client.query(
         `INSERT INTO bodies (body_type, name, x, y, seed, star_class,
-            star_fuel_type, star_fuel_stock, star_fuel_initial, r_nova)
-         VALUES ('star', $1, $2, $3, $4, $5, $6, $7, $7, $8)`,
+            star_fuel_type, star_fuel_stock, star_fuel_initial, r_nova, star_flare_fraction)
+         VALUES ('star', $1, $2, $3, $4, $5, $6, $7, $7, $8, $9)`,
         [
           rollName(bonusStarSeed, 'star'),
           spot.starX,
@@ -743,6 +746,7 @@ export async function spawnStarterSystem(
           bonusStar.fuelType,
           bonusStar.fuelStock * (1 + BONUS_STAR_FUEL_RICH_FACTOR * rho),
           bonusStar.rNova,
+          rollStarFlareFraction(opts.luckPepper, bonusStarSeed),
         ],
       );
     }

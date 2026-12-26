@@ -288,8 +288,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   `Harvest <star> (+N u/day)` button with the live net-yield preview,
   swapped for a neutral `Stop harvest` while linked. The fuel section
   shows the positive rate in success-green mono (`+91.7 u/day ·
-  harvesting starlight`). Star panels add a danger chip `FLARING — the
-  star is nearly spent. Evacuate.` when the 5% warning burns, and
+  harvesting starlight`). Star panels add a danger chip `UNSTABLE — the star is flaring. Evacuate.` below the secret threshold of that star, with no figure and no word on the reserve, and
   annihilated worlds a muted "Annihilated — ash of a supernova." line.
 - **Provisioning** — crewed non-personal hulls
   docked/hovering/stranded on an owned world get a neutral `Provision`

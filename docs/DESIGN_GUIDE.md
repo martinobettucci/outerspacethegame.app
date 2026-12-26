@@ -101,7 +101,7 @@ threshold for each star, uniform between **1 % and 20 %** of its initial stock
 telescope reports it as unstable. It is the only sign the universe ever gives. The
 threshold comes from a secret draw, never from the public seed. No screen,
 message, notice, refusal or direct request gives it, the remaining stock or
-the initial stock. The game still uses 5 % everywhere (BACKLOG O2.49).
+the initial stock.
 
 ### 2.2 New-player spawn (the Fermi pocket)
 1. Find a region ≥ **150 pc** [TUNE] from any *active* player asset and
@@ -1459,7 +1459,7 @@ left.
   dumps 5/day/ship.
 - Toll gouging & area denial are legal politics; decay + scatter + no-dump
   zones keep them tactics, not prisons.
-- Supernova play: flares below 5% + L3 harvest attribution = restraint is
+- Supernova play: flares below a secret share of the reserve + L3 harvest attribution = restraint is
   player-enforceable.
 
 ---

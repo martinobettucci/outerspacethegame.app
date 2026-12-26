@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -56,7 +57,7 @@ import { armourAt } from '@atg/shared';
 import {serveGuests,leaveWreck} from './guestLedger.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { beforeNova } from './legHazards.js';
-import { debrisLoss, hazardRebase, starFlare } from './stoppedHazards.js';
+import { debrisLoss, hazardRebase, starFlare, starThreshold } from './stoppedHazards.js';
 import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -2250,6 +2251,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     harvest_full: harvestFull,
     nox_pull:noxPull,
     star_flare: starFlare,
+    star_threshold: starThreshold,
     debris_loss: debrisLoss,
     hazard_rebase: hazardRebase,
     star_supernova: starSupernova,

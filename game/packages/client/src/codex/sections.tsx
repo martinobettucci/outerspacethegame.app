@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -506,7 +507,7 @@ function FlightBody() {
       <p>{copy.meet}</p>
       <h4>{copy.rigTitle}</h4>
       <p>{copy.rig}</p>
-      <p className="ls-codex-warn">{copy.flare(pct(CODEX_FACTS.attribution.flare))}</p>
+      <p className="ls-codex-warn">{copy.flare(pct(CODEX_FACTS.attribution.flare[0]), pct(CODEX_FACTS.attribution.flare[1]))}</p>
       <h4>{copy.noxTitle}</h4>
       <p>{copy.nox}</p>
       <p className="ls-codex-warn">{copy.hazard}</p>

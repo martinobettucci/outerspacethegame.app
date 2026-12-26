@@ -173,7 +173,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
-| Stars | Finite fuel, hidden stock. Below a secret threshold of its own, a star flares and a telescope reports it | 2026-12-25 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | partly served, 5 % for all | O2.49 |
+| Stars | Finite fuel, hidden stock. Below a secret threshold of its own, a star flares and a telescope reports it | 2026-12-25 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served | O2.49 |
 | Supernova | No protection for owned or purchased worlds | 2026-12-24 | [FLIGHT §16](FLIGHT.md#16-the-warehouse-in-a-supernova) | served | – |
 | Black holes | A pure sink | 2026-12-24 | [GAME_BOOK §22](GAME_BOOK.md#22-stars-black-holes--space-junk) | served | – |
 | Authors of dumps and harvests | Named by a telescope of level 3 | 2026-12-24 | [FLIGHT §22](FLIGHT.md#22-who-dumped-who-harvests-who-claims) | served, proof open | O2.27 |

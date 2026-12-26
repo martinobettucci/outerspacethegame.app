@@ -839,3 +839,13 @@ In both languages, on the screens that already carry these subjects:
 - peace and listings: the notice of a waiting offer leaves once it is answered;
 - governance: the preview writes no loss when there is none;
 - radar: a ship docked aboard a carrier has no radar and reveals nothing.
+
+## 10.96 — Unstable stars (O2.49)
+
+Flight & settlement, the flare paragraph, in English and French. It says that a
+star flares below a secret share of its original stock, between the two bounds
+read from `@atg/shared` (`STAR_FLARE_MIN_FRACTION`, `STAR_FLARE_MAX_FRACTION`),
+that each star has its own, that a telescope calls it unstable and that no
+instrument gives the share or the reserve. It names no particular star, no
+figure of a star and no coming event. The star panel reads « UNSTABLE — the star
+is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacuez. ».

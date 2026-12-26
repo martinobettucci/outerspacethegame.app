@@ -5,8 +5,8 @@
  *
  * Le stock de carburant d'une étoile est ÉNORME mais fini, et totalement
  * ILLISIBLE (canon : « no way to read how much fuel remains ») — la seule
- * alerte de l'univers est le FLARE sous ~5 % du stock initial, visible de
- * quiconque a l'étoile sous scope. La récolte est un gradient de distance :
+ * alerte de l'univers est le FLARE sous un seuil secret propre à chaque
+ * étoile, visible de quiconque a l'étoile sous scope. La récolte est un gradient de distance :
  * rendement en s'approchant, dégâts de coque plus près encore (les dégâts
  * arrivent avec l'usure de coque — chunk climate shields, annoncé).
  */
@@ -22,9 +22,11 @@ export const HARVEST_D_SAFE_PC = 5;
 export const HARVEST_R_MAX_U_PER_DAY = 120;
 /** Dégâts maximaux au contact (HP/jour) [TUNE] — usure : chunk dédié. */
 export const HARVEST_D_MAX_HP_PER_DAY = 80;
-/** A flare begins below one twentieth of the original reserve. */
-const STAR_FLARE_DIVISOR = 20;
-export const STAR_FLARE_FRACTION = 1 / STAR_FLARE_DIVISOR;
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1
+ * Each star flares below its own secret share of its original reserve, drawn
+ * in this range [TUNE]. Only the server knows the share of a given star. */
+export const STAR_FLARE_MIN_FRACTION = 0.01;
+export const STAR_FLARE_MAX_FRACTION = 0.2;
 
 /** Coût du harvest rig (accessoire atelier, DG §8.8) [TUNE]. */
 export const HARVEST_RIG_COST: Partial<Record<ResourceId, number>> = {
@@ -55,23 +57,24 @@ export function harvestHullDamagePerDay(dPc: number): number {
 }
 
 /** Division avoids rounding an exact boundary (e.g. 3 × .05) upwards. */
-export function starIsFlaring(currentStockU: number, initialStockU: number): boolean {
-  return initialStockU > 0 && currentStockU < initialStockU / STAR_FLARE_DIVISOR;
+export function starIsFlaring(currentStockU: number, initialStockU: number, fraction: number): boolean {
+  return initialStockU > 0 && currentStockU < initialStockU / (1 / fraction);
 }
 
 /** Private simulation clock. Test whole milliseconds with the sky's own
  * predicate so even a strict threshold changes on the same millisecond. */
 export function starFlareAtMs(
-  stock: number, initial: number, ratePerDay: number, asOfMs: number, timeScale: number,
+  stock: number, initial: number, fraction: number,
+  ratePerDay: number, asOfMs: number, timeScale: number,
 ): number | null {
   if (!(initial > 0)) return null;
-  if (starIsFlaring(stock, initial)) return asOfMs;
+  if (starIsFlaring(stock, initial, fraction)) return asOfMs;
   if (!(ratePerDay < 0 && timeScale > 0)) return null;
   const day = GAME_DAY_SECONDS * 1000;
   // Inverting the rate loses precision when a large stock is close to
   // the threshold. Search the same monotone readings as evalStarFuel.
   const visible = (at: number) =>
-    starIsFlaring(stock + ratePerDay * ((at - asOfMs) / day * timeScale), initial);
+    starIsFlaring(stock + ratePerDay * ((at - asOfMs) / day * timeScale), initial, fraction);
   let before = Math.floor(asOfMs);
   let after = 8_640_000_000_000_000; // Last representable Date.
   if (!visible(after)) return null;

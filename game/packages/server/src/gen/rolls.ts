@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import {worldCharter,GRADE_TICKETS,POISON_CHANCE} from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Universe gen”/“Pocket luck”; docs/GAME_BOOK.md §2/§3/§22; docs/DESIGN_GUIDE.md §2.1/§2.2b. */
@@ -14,6 +15,8 @@ import {
   DEPOSIT_SIZE_MULT,
   POP_QUALITY_MULT,
   SeededStream,
+  STAR_FLARE_MAX_FRACTION,
+  STAR_FLARE_MIN_FRACTION,
   type BasicResource,
   type BuildingKey,
   type Climate,
@@ -240,6 +243,15 @@ export function pocketLuckStream(
 ): SeededStream {
   const seed = createHmac('sha256', luckPepper).update(playerKey).digest('hex');
   return new SeededStream(seed, 'pocket-luck');
+}
+
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1
+ * The secret flare threshold of one star, as a share of its original reserve.
+ * Behind the secret of the luck draw, in its own domain: the public seed alone
+ * tells nothing. Drawn once and stored, so a new pepper moves no star. */
+export function rollStarFlareFraction(luckPepper: string, starSeed: string): number {
+  const seed = createHmac('sha256', luckPepper).update('star-flare:' + starSeed).digest('hex');
+  return new SeededStream(seed, 'star-flare').uniform(STAR_FLARE_MIN_FRACTION, STAR_FLARE_MAX_FRACTION);
 }
 
 /** Contraintes des mondes bonus. [TUNE] DG §2.2b */

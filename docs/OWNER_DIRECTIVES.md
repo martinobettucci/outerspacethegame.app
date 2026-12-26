@@ -234,7 +234,7 @@ with the owner.
 - **Evening · First recruitment.** A new account waits 45 days of game time, about eleven real days, instead of 45 real days. BACKLOG O6.54. Not in the game.
 - **Evening · Medium world without a governor.** It loses 25 % of its production, not half. A large world without its governors still runs at half. BACKLOG O5.22. Not in the game.
 - **Evening · Governors after a conquest.** They serve the winner. Confirmed, in the game.
-- **Evening · The secret threshold of a star.** When a star is created, the engine draws a threshold between 20 % and 1 % of its fuel. Below it the star flares and a telescope can report it unstable. Nobody but the engine knows the threshold. Specified: GAME_BOOK §22, DESIGN_GUIDE §2.1, BACKLOG O2.49. In the game the threshold is 5 % for every star.
+- **Evening · The secret threshold of a star.** When a star is created, the engine draws a threshold between 20 % and 1 % of its fuel. Below it the star flares and a telescope can report it unstable. Nobody but the engine knows the threshold. Specified: GAME_BOOK §22, DESIGN_GUIDE §2.1, BACKLOG O2.49. In the game.
 - **Evening · Grace of a new world.** Unemployment kills nobody during 14 game days. Confirmed, in the game.
 - **Evening · Staff of the service buildings.** Port, market, warehouse, clinic and telescope work according to their staff: slower when people are missing, never stopped. BACKLOG O5.23. Not in the game.
 - **Evening · Quality of a purchased world.** A supplement buys a minimum: +2 € for E, +5 € for D, +10 € for C. A and B are never for sale. Specified: DESIGN_GUIDE §16.

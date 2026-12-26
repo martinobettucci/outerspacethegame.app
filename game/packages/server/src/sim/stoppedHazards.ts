@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
 import {
@@ -11,8 +12,11 @@ import { config } from '../config.js';
 import { destroyShip } from '../services/combatDamage.js';
 import { reportCombat } from '../services/combatReports.js';
 import { enqueue, type EventHandler } from './events.js';
-import { bodiesAlong, flareOnset, stoppedCount, stoppedNear } from './hazardGrid.js';
-import { crossingTime, gameDaysToRealMs } from './lazy.js';
+import { rollStarFlareFraction } from '../gen/rolls.js';
+import {
+  bodiesAlong, flareFraction, flareOnset, stoppedCount, stoppedNear, UNDRAWN_FLARE_FRACTION,
+} from './hazardGrid.js';
+import { crossingTime, evalLazy, gameDaysToRealMs } from './lazy.js';
 import { evalShipHull, rebaseShipHull, shipMaxHp, type ShipRow } from './shipDrain.js';
 
 // A command can acquire the ship lock before a pending worker edge. Split
@@ -144,9 +148,10 @@ export async function scheduleFlare(
 ) {
   const initial = Number(star.star_fuel_initial);
   const previous = flareOnset(star);
-  const active = starIsFlaring(stock, initial);
+  const fraction = flareFraction(star);
+  const active = starIsFlaring(stock, initial, fraction);
   const at = active && previous !== null && previous <= nowMs ? previous :
-    starFlareAtMs(stock, initial, rate, nowMs, config.TIME_SCALE);
+    starFlareAtMs(stock, initial, fraction, rate, nowMs, config.TIME_SCALE);
   if (star.star_flare_at && previous === at) return;
   await c.query(`DELETE FROM events WHERE processed_at IS NULL AND kind='star_flare'
     AND payload->>'bodyId'=$1`, [star.id]);
@@ -167,6 +172,32 @@ export const starFlare: EventHandler = async (c, event) => {
       hulls.push(await refresh(c, ship, nowMs));
   }
   await settleWorkshops(c, hulls, nowMs);
+};
+
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/SCHEMA.md §118
+ * The one draw of a star born before thresholds of its own, queued by migration
+ * 118 because SQL does not hold the secret. A star that already flares keeps
+ * flaring. A star now below its threshold ignites from this draw, never before. */
+export const starThreshold: EventHandler = async (c, event) => {
+  const { rows: [star] } = await c.query(`SELECT * FROM bodies WHERE id=$1 AND body_type='star'
+    AND star_flare_fraction IS NULL FOR UPDATE`, [event.payload.bodyId]);
+  if (!star) return;
+  // An order given since the migration may have dated the reserve later.
+  const asOfMs: number | undefined = star.star_fuel_as_of?.getTime();
+  const nowMs = Math.max(event.dueAt.getTime(), asOfMs ?? 0);
+  const rate = Number(star.star_fuel_rate_u_per_day ?? 0);
+  const stock = evalLazy({ amount: Number(star.star_fuel_stock ?? 0), ratePerDay: rate, asOfMs: asOfMs ?? nowMs },
+    nowMs, config.TIME_SCALE, { min: 0 });
+  const flared = starIsFlaring(stock, Number(star.star_fuel_initial), UNDRAWN_FLARE_FRACTION)
+    || (!!star.star_flare_at && star.star_flare_at.getTime() <= nowMs);
+  const fraction = flared ? UNDRAWN_FLARE_FRACTION : rollStarFlareFraction(config.LUCK_PEPPER, star.seed);
+  await c.query('UPDATE bodies SET star_flare_fraction=$2 WHERE id=$1', [star.id, fraction]);
+  if (flared) return;
+  // Read the onset from this instant: an older anchor would backdate the wear.
+  await scheduleFlare(c, {
+    ...star, star_flare_fraction: fraction, star_flare_at: null,
+    star_fuel_stock: stock, star_fuel_as_of: new Date(nowMs),
+  }, nowMs, stock, rate);
 };
 
 /** Finish a cell whose neighbours were busy during a deposit, or bring one

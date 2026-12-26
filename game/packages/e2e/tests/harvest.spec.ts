@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P3 “Star harvest & Starfall”; docs/GAME_BOOK.md §22; docs/DESIGN_GUIDE.md §8.8. */
@@ -6,7 +7,7 @@
  * l'atelier (vraie commande, coût payé), vol RÉEL jusqu'à ~1 pc de
  * l'étoile de la poche (transit ×7200), récolte : taux POSITIF affiché
  * (« harvesting starlight », le drain court en jours réels), arrêt ;
- * flare ≤ 5 % (chip danger sous scope — la seule jauge de l'univers,
+ * flare sous le seuil secret (chip danger sous scope — la seule jauge de l'univers,
  * §15 star-stock) ; puis l'étoile s'éteint EN RÉCOLTANT : supernova —
  * l'étoile S disparaît de la galaxie (canon : ne laisse rien), le
  * récolteur est annihilé, le starter À R_nova exactement reste SAUF.
@@ -153,7 +154,7 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
   await haulerPanel.getByRole('button', { name: 'Stop harvest' }).click();
   await expect(page.getByRole('status')).toContainText('Rig retracted.');
 
-  // 6. FLARE ≤ 5 % (instrumentation §15) : chip danger sur le panneau
+  // 6. FLARE sous le seuil secret (instrumentation §15) : chip danger sur le panneau
   //    étoile — la seule jauge que l'univers donne (canon).
   const st = await page.request.post('/api/test/star-stock', {
     data: { starId: star.id, stockU: 100 },
@@ -167,7 +168,7 @@ test('récolte : rig, gradient, flare, supernova — la tragédie des communs', 
       .getByLabel('Galaxy contact index')
       .selectOption(`body:${star.id}`);
     await expect(
-      page.getByText(/FLARING — the star is nearly spent/),
+      page.getByText(/UNSTABLE — the star is flaring/),
     ).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
   await shot(page, 'hv-02-star-flaring');

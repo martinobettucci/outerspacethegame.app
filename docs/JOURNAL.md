@@ -10068,3 +10068,22 @@ Après fusion : 2 376 essais du paquet partagé, 3 423 du serveur et 9 776 du cl
 - Point tranché (essais). La route du carburant verrouille le monde avant le vaisseau, comme les ordres des joueurs.
 - Vérifications : tests unitaires 15 263 verts, types et build verts, `test:config` 91 sur 91. Intégration : 27 fichiers liés à la vue et à la génération, puis 8 fichiers liés à la remise, verts aux vitesses 1 et 3600. 24 contrôles navigateur ciblés verts. Parcours joués des touches, de l’autorisation, des travaux et de la remise verts, en 1440 × 900, 1152 × 720 et sur téléphone, dans les deux langues. Chaque test d’une entrée échoue sans sa correction. Campagne complète non lancée.
 - Intégration. Les phrases du Codex sur le radar vont dans le chapitre Découverte, celle sur l’aperçu d’une nomination existe déjà dans Gouvernance (O1.53). L’entrée sur le commentaire de `TIME_SCALE` reste ouverte : le fichier `game/.env.example` est fermé aux agents. `pnpm typecheck` lit maintenant les parcours joués : deux erreurs de `company.play.ts`, arrivé entre-temps, sont corrigées. Après fusion des trois livraisons du jour : types, build et options verts (91 sur 91) ; 2 381 essais du paquet partagé, 3 429 du serveur, 9 808 du client ; campagne d’intégration complète, 143 fichiers, verte aux horloges 3600 et 1 ; 26 essais de navigateur sur les écrans touchés, 25 verts au premier passage. Le dernier, `berths-supplies`, rechargeait la page sans attendre la déconnexion ; il est vert au second passage et sa correction est au registre des missions. Les parcours joués n’ont pas été rejoués après fusion.
+
+### 2026-12-26 · O2.49 · Un seuil secret par étoile
+
+**Problème.** Avec 5 % pour toutes, un capitaine qui additionne ce qu’il a récolté connaît le stock d’origine à la première éruption, puis la fin exacte.
+
+**Décisions.**
+1. Le seuil est une colonne (`bodies.star_flare_fraction`), tirée une fois. Le recalculer à la lecture est écarté : changer `LUCK_PEPPER` déplacerait les seuils et pourrait éteindre une éruption.
+2. Le tirage est `HMAC(LUCK_PEPPER, 'star-flare:' + graine de l’étoile)`, uniforme entre 1 et 20 %. Même secret que le tirage de chance, domaine séparé, jamais la graine seule.
+3. Pour les étoiles existantes, SQL n’a pas le secret : la migration 118 met en file un événement `star_threshold` par étoile et le worker tire, comme la migration 101.
+4. Une étoile qui flambe déjà reçoit 5 %, la règle sous laquelle elle s’est allumée.
+5. Une étoile pas encore tirée se lit à 5 %, l’ancienne règle.
+6. Un seuil tiré au-dessus du stock allume l’étoile à l’instant du tirage, jamais avant : aucune coque ne paie une usure antérieure.
+7. La phrase « presque épuisée » disparaît du panneau : à 20 %, elle serait fausse et donnerait un ordre de grandeur.
+
+**Observations de mesure.** Voir BALANCE_LOG Round 37. Un défaut d’équilibrage antérieur à cette unité y est nommé, sans changement de constante : à 5,01 pc une coque ne paie plus l’usure d’éruption et ne perd que 0,7 % de rendement.
+
+**Limite qui reste.** La première éruption borne toujours le stock d’origine à 24 % près pour qui a pompé seul (entre H/0,99 et H/0,80, H récolté). Le reste du temps de vie, lui, n’est plus connu qu’à un facteur 25 près. C’est la conséquence directe de l’intervalle 1–20 % choisi.
+
+**Intégration.** Mêmes contrôles après fusion que l’entrée « O1.73 et registre d’incohérences » : types, build et options verts (91 sur 91) ; 2 381 essais du paquet partagé, 3 429 du serveur, 9 808 du client ; campagne d’intégration complète, 143 fichiers, verte aux horloges 3600 et 1. L’essai de navigateur `starThreshold` et celui de la récolte sont verts, captures regardées : l’étoile instable porte son étiquette, sans aucun chiffre. Le parcours joué n’a pas été rejoué après fusion.

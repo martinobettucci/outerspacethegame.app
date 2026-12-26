@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Chaque étoile a son seuil secret (O2.49).** Une étoile entre en éruption sous une part de son stock d’origine tirée à sa naissance, entre 1 % et 20 %, au lieu de 5 % pour toutes. Personne ne peut plus déduire le stock restant d’une éruption. Le panneau de l’étoile la dit désormais « instable », sans aucun chiffre. Une étoile déjà en éruption le reste. Migration 118 : le worker tire une fois le seuil des étoiles existantes ; déployer l’API et le worker ensemble.
 - **Touches des mondes (O1.73).** Après une conquête, une vente ou tout autre changement de titre, la liste de vos mondes suit en quelques secondes, quel que soit le poste ouvert.
 - **Remise d’un vaisseau.** Un monde sans spatioport actif refuse la remise et dit de construire un spatioport. Le bouton le dit avant l’ordre. Une coque déjà remisée sur un monde sans aucun spatioport en ressort, au sol.
 - **Vue d’un vaisseau à quai.** Un vaisseau à quai à bord d’un transporteur n’apporte plus aucune vue, comme il n’a déjà plus de radar.

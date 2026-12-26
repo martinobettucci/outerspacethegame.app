@@ -99,6 +99,7 @@ aucun service déployé, aucun secret provisionné.
 | 114 | `114_scan_picture.sql` | Garder l’image datée de chaque scan profond (`player_body_intel.picture`) | 037 | DROP de la colonne `picture` avant de relancer l’ancien code, qui relit alors le seul palier. Aucune ligne modifiée par la migration |
 | 115 | `115_bourse_share_free.sql` | Autoriser une part exposée de 0 à 100 % | 087 | Ramener à 50 les parts supérieures, puis rétablir la contrainte 0 à 50 ; les ordres et primes signés restent |
 | 116 | `116_crew_supplies.sql` | Provisions de chaque peuple (O2.38, SCHEMA §116) : `ships.survival_watch` remplace `survival_rate_t_per_day`, vivres et eau à bord passent à la nouvelle ration, chaque vaisseau avec équipage reçoit 200 jours de ce dont vit son peuple. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux : l’ancien code lit une colonne supprimée. Aucune variable nouvelle. Vérifier ensuite que les événements `crew_watch` sont traités et qu’aucun vaisseau avec équipage n’a de réserve vide pour son peuple | 014, 061, 112 | En tête du fichier. La dotation reste à bord. Donner des vivres aux équipages Forgés avant de relancer l’ancien code, qui les affamerait |
+| 118 | `118_star_thresholds.sql` | Seuil d’éruption secret par étoile (`bodies.star_flare_fraction`) ; un événement `star_threshold` par étoile existante, tiré par le worker avec `LUCK_PEPPER` | 101 | Voir SCHEMA §118. Arrêter l’ancienne API avant de migrer : une étoile qu’elle créerait ensuite resterait à 5 % pour toujours. Arrêter l’ancien serveur avant le retour ; une éruption vue au-dessus de 5 % s’éteint, l’usure payée reste. Déployer l’API, le worker et le client ensemble. `LUCK_PEPPER` de production doit être dédié : avec la valeur par défaut, les seuils se recalculent hors ligne |
 
 Les numéros absents entre les groupes sont réservés et ne désignent pas des
 migrations manquantes. Appliquer le lot complet sur une base de développement
@@ -136,6 +137,7 @@ inventaires et la file de travail lors d'un retour en arrière.
 
 - Remise des vaisseaux (registre, DAT §14.92) : un monde sans spatioport actif refuse la remise, avec une phrase qui nomme le spatioport. Une coque déjà remisée sur un monde sans aucun spatioport peut en ressortir. Déployer le serveur et le client ensemble.
 
+- Après la migration 118 et le premier passage du worker, `SELECT count(*) FROM bodies WHERE body_type='star' AND star_flare_fraction IS NULL` renvoie 0.
 1. `GET /health` → 200 `{status:"ok"}` ; `GET /ready` → 200 `{db:"ok"}`.
 2. `SELECT count(*) FROM schema_migrations` = nombre de fichiers de
    migrations du code déployé.

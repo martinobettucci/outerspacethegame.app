@@ -20,8 +20,7 @@
   (text) and every roll derives from it deterministically (`@atg/shared`
   `SeededStream`) — tech DNA is *recomputed*, never persisted (GB §18).
 - **Hidden information stays server-side**: `bodies.star_fuel_stock` is
-  never exposed by any API (GB §22 — no gauge; only the <5% flare event is
-  public). The contents of a private warehouse follow the same rule.
+  never exposed by any API (GB §22 — no gauge; only the flare is public, never its threshold). The contents of a private warehouse follow the same rule.
 - Quantities are `double precision` (tons/units); money does not exist.
 
 ## Tables (001_baseline)
@@ -195,7 +194,7 @@ exact command time.
   (partial index `ships_harvesting`).
 - `bodies.star_fuel_rate_u_per_day / star_fuel_as_of` — LAZY star stock
   (sum of the harvesters' yields).
-- `bodies.star_fuel_initial` — HIDDEN initial stock (flare threshold 5 %).
+- `bodies.star_fuel_initial` — HIDDEN initial stock. The flare threshold is a share of it, per star (§118).
 
 ## 016_wear.sql
 
@@ -818,3 +817,19 @@ O2.42, DAT §14.85. `114_scan_picture.sql` adds `player_body_intel.picture`, nul
 ### 119 — Not used by O2.40
 
 No migration. `npcs.stat_rolls` already holds the draw of each person, one key per role, as a share: `{"industry_bonus": 0.1187}`. Since O2.40 the server reads each of the six keys. The keys keep their names because the archives of the bourse and of the custody hold copies of them. A person without a key has no effect and no sentence. Nothing to roll back.
+
+### 118 — A secret flare threshold per star
+
+`bodies.star_flare_fraction double precision NULL`, `CHECK BETWEEN 0.01 AND 0.2`.
+Secret: no reply, notice or report carries it. A star flares when
+`current < star_fuel_initial × star_flare_fraction`. New stars get it at
+insertion. For older stars the migration queues one `star_threshold` event per
+`body_type='star'` row (payload `{bodyId}`, due at once); the worker draws it, or
+gives 0.05 to a star that already flares. `NULL` (not drawn yet, or a body that
+is not a star) reads as 0.05 for a star.
+
+Rollback, with the former server stopped: delete the pending `star_threshold`
+events, drop the column, set `star_flare_at` to NULL where it is in the future,
+delete those pending `star_flare` events, then queue one `hazard_rebase` per star
+with a pending `star_supernova`, as migration 101 does. A flare already seen
+above 5 % goes dark, and hull wear already paid stays paid.

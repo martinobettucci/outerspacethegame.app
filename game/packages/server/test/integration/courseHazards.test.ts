@@ -1,15 +1,17 @@
+/** @verifies docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/SCHEMA.md §118 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 */
 /** @verifies docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §8/9/20/21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { ENGINE_TRAVEL, HULLS, STAR_FLARE_FRACTION, starIsFlaring } from '@atg/shared';
+import { ENGINE_TRAVEL, HULLS, starIsFlaring } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { planCombatPath } from '../../src/services/combatWatch.js';
 import { settleStarHarvest, startHarvest, stopHarvest } from '../../src/services/harvest.js';
 import { collectJunk, depositJunkAt } from '../../src/services/junk.js';
+import { UNDRAWN_FLARE_FRACTION } from '../../src/sim/hazardGrid.js';
 import { fleet, moveShip } from '../../src/services/ships.js';
 import { evalShipHull, rebaseShipHull } from '../../src/sim/shipDrain.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
@@ -68,7 +70,7 @@ it('processes the real queue one event at a time through impact, ignition and ar
   const drained = await processDueEvents(pool,handlers,horizon);
   expect(drained.failed).toBe(0);
   expect(drained.processed).toBeGreaterThanOrEqual(3);
-  const first = day/2 + (starIsFlaring(5,100)?0:1);
+  const first = day/2 + (starIsFlaring(5,100,UNDRAWN_FLARE_FRACTION)?0:1);
   const expected = hp - 8 * 0.9**0.25 - 4 * (17/24 - first/day);
   expect((await hull(id)).hull_hp).toBeCloseTo(expected,7);
   expect(evalShipHull(await hull(rest),arrivesAt.getTime()).hp).toBeCloseTo(hp-4*(1-first/day),7);
@@ -218,7 +220,7 @@ it('schedules ignition, exposes ships already stopped on the rim, and clips the 
   await fly();
   const flare = await s.edge('star_flare', { bodyId: sun.id });
   // The neighbouring attribution unit owns the strict threshold comparison.
-  const boundary = s.now + day / 2 + (starIsFlaring(100 * STAR_FLARE_FRACTION, 100) ? 0 : 1);
+  const boundary = s.now + day / 2 + (starIsFlaring(100 * UNDRAWN_FLARE_FRACTION, 100, UNDRAWN_FLARE_FRACTION) ? 0 : 1);
   expect(flare.dueAt.getTime()).toBe(boundary);
   const ship = await hull(rim);
   expect(ship.hull_as_of.getTime()).toBe(boundary);
@@ -462,7 +464,7 @@ it('upgrades a populated save with an active draw and a hull holding in debris',
       await c.query('UPDATE events SET processed_at=now() WHERE id=$1',[e.id]);
     }
     const at = (await c.query('SELECT star_flare_at FROM bodies')).rows[0].star_flare_at;
-    expect(at.getTime()).toBe(s.now + day/2 + (starIsFlaring(5,100)?0:1));
+    expect(at.getTime()).toBe(s.now + day/2 + (starIsFlaring(5,100,UNDRAWN_FLARE_FRACTION)?0:1));
     expect((await c.query('SELECT hull_kinetic_hp_per_day AS rate FROM ships')).rows[0].rate).toBeGreaterThan(0);
     const pending = (await c.query('SELECT kind FROM events WHERE processed_at IS NULL ORDER BY kind')).rows;
     expect(pending.map(r=>r.kind)).toEqual(['debris_loss','star_flare','star_supernova']);
