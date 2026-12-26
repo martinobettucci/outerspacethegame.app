@@ -549,6 +549,13 @@ bid would change value; a bid typed in fuel, which puts two units in one
 auction; refunding the value in the asked good, which the port would have to
 exchange.
 
+**A sale by somebody else than the owner of the port.** Decided on 2026-12-26,
+to do (O3.12): the fair value applies, at a fixed price and in a sealed sale,
+where it is kept from the opening. The owner of the port sets the rates of his
+own goods only. Otherwise he could set 0.001 and buy the goods of another
+captain for a thousandth of their price (BALANCE_LOG Round 47). When the owner
+sells his own goods, the rate of his world stays.
+
 **The Exchange.** A deal by correspondence between two Sovereigns has no owner
 who sets its rate, so the fair value applies (§11.2, last line). It is the same
 for orders, premiums, exercises and haulage pay. Rejected: the rates of the

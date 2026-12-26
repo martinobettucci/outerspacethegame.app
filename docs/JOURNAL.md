@@ -11284,5 +11284,7 @@ note et le Codex le disent.
 
 Tour 47 : à une vente, le propriétaire du port fixe le taux et le vendeur reçoit
 le carburant. Un taux de 0,001 lui permet d’acheter presque pour rien le lot
-d’un tiers. La décision en vigueur (§11.2, taux du monde) n’est pas changée ;
-la proposition est dans BALANCE_LOG, à trancher par le responsable.
+d’un tiers. La décision en vigueur (§11.2, taux du monde) reste pour ses
+propres biens. Point tranché le 26 décembre : la juste valeur s’applique quand le
+vendeur n’est pas le propriétaire du port (O3.12), car personne ne fixe le prix des
+biens d’un autre. C’est déjà la règle de la Bourse, et elle se défait sans perte.
