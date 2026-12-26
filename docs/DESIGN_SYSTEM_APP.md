@@ -2326,3 +2326,19 @@ No action that spends goods, or that cannot be undone, leaves on the first click
 The review of a level up shows, in this order: what the building is for (§14.139), a table with the present level beside the next one for everything that changes (output, staff, places, range, bonuses, new abilities such as recipes or sizes), the price with what the store holds and what stays afterwards, the time of the works, and what the building stops doing meanwhile. What does not change is not listed. When the level needs more staff to give more, the review says so.
 
 Missing goods or a refusal are named before the payment. Cancel, the close key and Escape pay nothing. Only the key that names the price pays, once, even after a double click. The focus opens on Cancel, never on the key that pays.
+
+### 14.143 · What works moves and is heard (O1.90 to O1.93)
+
+One reading drives the machines, the lights and the sound of a thing: its real activity as served by the server. They never disagree.
+
+| Activity | Machines | Lights | Sound |
+|---|---|---|---|
+| Works | Every machine that would move in reality moves: fans, turbines, pumps, belts, cranes, dishes, turrets on watch, thrusters. The speed follows the output. | On, brighter with the output. | Its own loop, louder and more present as one comes close, placed where the thing stands. |
+| Zero production, paused, without staff, without input, sealed | Everything stops, after a short slow-down. | Out. Only the safety marks of the ground stay. | Silent, after the same slow-down. |
+| Damaged or on fire | Slower or jerky, according to the damage. | Partly out. | Its loop weakens, the emergency is heard. |
+
+Service buildings, homes, docks and stores have no output: their activity is their staff and their use. A hull at rest with its systems on hums and keeps its lights. A stored, stranded or abandoned hull is dark and silent. A unit of the garrison on watch scans slowly.
+
+Coming close means zooming on the colony or the chart, or opening the inspection. From far away, one hears the city, not each machine. Close to one building, its loop is clearly heard above the music at the default volumes. This is measured, not only judged by ear. A closed device or a muted bus stays silent, and the screen says that the sound is off.
+
+With reduced motion (§14.137) the machines hold, and the lights and the sound still tell that the place works.
