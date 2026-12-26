@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§14, 17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 import * as T from 'three';
@@ -21,7 +22,7 @@ const radii: Record<HullSize, number> = { s: 0.15, m: 0.18, l: 0.21 };
 export const apronRadius = (ship: Pick<ShipView, 'hullSize'>) =>
   radii[(ship.hullSize as HullSize | null) ?? 's'];
 /** A hull model is about four units long: this keeps it inside its pad. */
-const hullScale = (radius: number) => radius / 2.15;
+export const hullScale = (radius: number) => radius / 2.15;
 
 /** Aprons start at the corner nearest the camera and follow the edge of the
  * parcels. Guards and piers keep their places. Belts fill outwards. */
@@ -72,7 +73,7 @@ export function groundAprons(
 }
 
 /** A visiting hull under its cover: the port counts it and knows no more. */
-function shrouded(size: HullSize) {
+export function shrouded(size: HullSize) {
   const a = new Atelier(12, 3.55);
   const k = size === 'l' ? 0.72 : size === 'm' ? 0.6 : 0.5;
   a.hull(p.slate, [

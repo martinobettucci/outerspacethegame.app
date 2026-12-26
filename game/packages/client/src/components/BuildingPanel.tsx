@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -97,6 +98,8 @@ import {
 import {Installments,ProgressLine,ProductionRow,TicketFooter} from './Machining';
 import { OperationTimer } from './OperationTimer.tsx';
 import { WarehouseModal } from './WarehouseModal.tsx';
+import { RoomKey } from '../interior/RoomKey';
+import { showDesk, type PanelInterior } from '../interior/useInterior';
 import '../styles/planet-panels.css';
 
 function costText(cost: CostBundle, lang:Language): string {
@@ -154,6 +157,7 @@ export function BuildingPanel({
   onLevelUp,
   onDemolish,
   onClose,
+  interior,
 }: {
   lang?:'en'|'fr';
   site:SiteReading;
@@ -262,6 +266,8 @@ export function BuildingPanel({
   onLevelUp: () => void;
   onDemolish: () => void;
   onClose: () => void;
+  /** The inside of this building, when it has one. */
+  interior?: PanelInterior;
 }) {
   const legends = colonyLabels[usePanelLanguage()];
   const activeLanguage = useLanguage();
@@ -290,6 +296,13 @@ export function BuildingPanel({
   const [runPct, setRunPct] = useSavedDraft(building.runPct);
   const [confirmDemolish, setConfirmDemolish] = useState(false);
   const [warehouseOpen, setWarehouseOpen] = useState(false);
+  const panel=useRef<HTMLElement>(null);
+  const order=interior?.request;
+  useEffect(()=>{
+    if(!order)return;
+    if(order.desk==='store')setWarehouseOpen(true);
+    else showDesk(panel.current,order.desk);
+  },[order]);
   const slot0raw = building.marketSlots?.[0];
   const slot0 =
     slot0raw && !('mode' in slot0raw) ? slot0raw : undefined;
@@ -359,6 +372,7 @@ export function BuildingPanel({
 
   return (
     <section
+      ref={panel}
       aria-label={t.planet.buildingSettings}
       className="ls-command-panel ls-building-panel"
     >
@@ -405,6 +419,7 @@ export function BuildingPanel({
         </button>
       </header>
 
+      {interior&&<RoomKey interior={interior}/>}
       {building.condition&&<BuildingCondition key={building.condition.revision} site={building.condition}
         building={building} scale={scale} ore={ore} blocked={repairBlocked} onRepair={onRepair} onLocate={onLocate}
         notice={<FirstMineNotice world={world} oreT={building.condition.repairOre}/>}/>}
@@ -492,7 +507,7 @@ export function BuildingPanel({
       )}
 
       {building.key === 'spaceport' && building.landing && (
-        <section aria-label={t.planet.landingPolicy} className="ls-section">
+        <section aria-label={t.planet.landingPolicy} data-room-desk="landing" className="ls-section">
           <div className="ls-section-heading">
             <Anchor size={14} aria-hidden /> {t.planet.landingPolicy}
           </div>
@@ -603,7 +618,7 @@ export function BuildingPanel({
             type="button"
             className="ls-button ls-button--accent ls-button--block"
             aria-haspopup="dialog"
-            onClick={() => setWarehouseOpen(true)}
+            onClick={() => {interior?.forget();setWarehouseOpen(true)}}
           >
             <Store size={14} aria-hidden /> {legends.openWarehouse}
           </button>
@@ -637,6 +652,7 @@ export function BuildingPanel({
           vehicles={vehicles}
           docks={docks}
           onDisassemble={onDisassemble}
+          first={order?.desk==='store'?order:undefined}
           onClose={() => setWarehouseOpen(false)}
         />
       )}
@@ -965,7 +981,7 @@ export function BuildingPanel({
                 </div>
               </div>
             )}
-            {printDesk}
+            {printDesk&&<div data-room-desk="press">{printDesk}</div>}
             <div className="cmd-fabrication-catalog">
               {recipes.map((d) => {
                 const colonizer = d.key === 'colonizer';

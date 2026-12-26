@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
@@ -113,7 +114,7 @@ it('gives the same number and the power state on the live picture', async () => 
     const still = () => {};
     return {
       reconcile: () => events.view([], { x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 }, ['a', 'b', 'c'].map((id, i) => ({ id, x: 50 * i, y: 40 }))),
-      dispose: still, zoom: still, key: still, focus: still, focusGuard: still, aim: still, inspect: still,
+      dispose: still, zoom: still, key: still, focus: still, focusGuard: still, aim: still, inspect: still, rest: still,
     };
   };
   const defend = vi.fn();

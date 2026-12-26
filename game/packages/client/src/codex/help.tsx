@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
 /**
  * Help at the station. A topic names one titled part of one Codex chapter.
  * The same table gives the `?` buttons their label and the parts their
@@ -35,6 +36,7 @@ export const HELP_TOPICS = {
   recruit: { section: 'exchange', en: 'Recruitment', fr: 'Recrutement' },
   specialities: { section: 'exchange', en: 'Specialities', fr: 'Spécialités' },
   pairs: { section: 'exchange', en: 'Pairs and pools', fr: 'Paires et fonds' },
+  interior: { section: 'buildings', en: 'Go inside', fr: 'Entrer dans un bâtiment' },
   warehouse: { section: 'exchange', en: 'Warehouse', fr: 'Entrepôt' },
   proposals: { section: 'exchange', en: 'Barter proposals', fr: 'Propositions de troc' },
   hospitality: { section: 'exchange', en: 'Hospitality', fr: 'Accueil' },

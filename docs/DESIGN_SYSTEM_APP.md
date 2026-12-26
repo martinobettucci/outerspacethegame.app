@@ -1998,3 +1998,14 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - The governor preview writes no loss when nothing is lost, never "-0".
 - On a surface with active works, the placement hint and the notice start to
   the right of the works list. Neither covers the other.
+
+## 14.115 — Inside a building (O1.58)
+
+- **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
+- **Picture.** Cutaway of two walls and a floor, semi-isometric camera, 45° at first. The whole room fits the first view. Concrete, steel and paint with colour, normal and relief maps. White tubes on the walls, one warm lamp in the far corner. Out of service: lamps off, crew gone, contents in place.
+- **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays their count over their capacity, control desks an icon. An article has no permanent sign: aiming at it shows its name and amber corners.
+- **Colours.** Teal for a place, blue for a taken berth, amber for what is aimed at. Lamps of a pad: blue when taken, green when free. The words always say the same.
+- **Keyboard.** The focus enters on « Back to the colony ». Tab goes through the objects and brings each one into view. Enter selects. Esc leaves the room and the focus returns to « Go inside ». Arrows, Shift and arrows, plus, minus and Home move the camera from the picture.
+- **Without a picture.** The same objects are keys in a list, with a key to try again.
+- **Reduced motion.** The crew stands still and the picture is drawn only when something changes.
+- **Never.** No invented content: a place without identity is shrouded, and an empty bay is empty.

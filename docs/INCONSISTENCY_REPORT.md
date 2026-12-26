@@ -79,3 +79,8 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : la molette tournée sur la liste « À quai / En orbite » ne fait pas défiler la fiche du monde, même quand la liste n’a rien à défiler. La suite de la fiche (autorisation de combat) n’est lue qu’en tournant la molette plus bas. Antérieur à cette livraison.
 - Mesure : parcours `landingClearance.play.ts`, vue Pixel 7 paysage. Cause probable, lue dans le code : `.galaxy-panel .world-craft` porte `overscroll-behavior: contain` (`cartography.css`). Le geste tactile n’a pas été essayé.
+
+### « Port spatial » et « spatioport » désignent le même bâtiment
+- Status: open
+- Constat : les tables de noms disent « port spatial », d’autres textes du jeu disent « spatioport ».
+- Mesure : `game/packages/client/src/i18n/colonyLabels.ts`, `whereLabels.ts` et `industryLabels.ts`, relevé pendant O1.58. Issue retenue : « port spatial » partout, le nom de la table.

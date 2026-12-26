@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.82 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -110,6 +111,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   const movement = motionSignal();
   let changing = false;
   let stopped = false,
+    resting = false,
     dirty = true,
     last = 0,
     frame = 0;
@@ -378,6 +380,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     frame = requestAnimationFrame(render);
     if (
       document.hidden ||
+      resting ||
       (!dirty && (movement.matches ? !changing || now - last < 500 : now - last < 1000 / 35))
     )
       return;
@@ -517,6 +520,11 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     },
     focus,
     aim,
+    /** A room covers the colony: keep it, but draw nothing. */
+    rest(on: boolean) {
+      resting = on;
+      paint();
+    },
     key(command: string) {
       rig.key(command);
       layout();

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -53,6 +54,7 @@ export function WarehouseModal({
   docks,
   onDisassemble,
   onClose,
+  first,
 }: {
   lang?:'en'|'fr';
   bodyId: string;
@@ -67,11 +69,13 @@ export function WarehouseModal({
   docks?: PlanetDocks | null;
   onDisassemble?: (itemKey: string) => Promise<void> | void;
   onClose: () => void;
+  /** The object chosen in the room, shown first. */
+  first?: { item?: string; vehicle?: string };
 }) {
   const spoken = usePanelLanguage(lang), legends = colonyLabels[spoken], words = textFor(spoken).planet;
   const vf = freightLabels[spoken];
   const freight = useVehicleFreight('/planets/' + bodyId + '/vehicles', spoken, refresh);
-  const [picked, pick] = useState<string | null>(null);
+  const [picked, pick] = useState<string | null>(first?.vehicle ?? null);
   const vehicle = freight.vehicles.find(v => vehicleKey(v) === picked);
   const collection = freight.stored.filter(v => v.kind === 'unit' && v.escrow);
   const opener = useRef<HTMLElement | null>(null);
@@ -89,16 +93,19 @@ export function WarehouseModal({
     pick(key);
   }
   useLayoutEffect(() => {
-    if (picked && !vehicle) closeVehicle();
+    // Before the first reading, a vehicle chosen in the room is not missing yet.
+    if (picked && !vehicle && freight.value) closeVehicle();
     if (dossier.current) dossier.current.scrollTop = 0;
-  }, [picked, !!vehicle]);
+  }, [picked, !!vehicle, !!freight.value]);
   const dialogRef = useDialogFocus(()=>{
     if(confirmTrash)setConfirmTrash(false);
     else if(picked)closeVehicle();
     else if(selectedItem)setSelectedItem(null);
     else onClose();
   });
-  const [selectedItem, setSelectedItem] = useState<string | null>(items[0]?.itemKey ?? null);
+  const [selectedItem, setSelectedItem] = useState<string | null>(
+    first?.item ?? (first?.vehicle ? null : items[0]?.itemKey ?? null),
+  );
   const [confirmTrash, setConfirmTrash] = useState(false);
   const used = items.reduce((sum, item) => sum + item.count, 0);
   const held=items.find(item=>item.itemKey===selectedItem);

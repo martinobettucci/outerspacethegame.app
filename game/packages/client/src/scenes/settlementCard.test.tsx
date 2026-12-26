@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
@@ -37,7 +38,7 @@ function picture() {
   optics.open = (given) => {
     events = given as Events;
     const live = { reconcile: () => events!.view([], { x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 }, [], [], { x: 300, y: 260, top: 210 }) };
-    return { ...live, focus, aim: () => {}, leaveSite: () => {}, dispose: () => {} };
+    return { ...live, focus, aim: () => {}, rest: () => {}, leaveSite: () => {}, dispose: () => {} };
   };
 }
 beforeEach(() => {

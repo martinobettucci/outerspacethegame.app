@@ -2043,3 +2043,27 @@ first flare: between H/0.99 and H/0.80 for H harvested.
 
 **Deployment.** API and worker must run the same code: the former worker has no
 handler for `star_threshold` and leaves these events pending.
+
+## 14.96 — Inside a building
+
+O1.58. Client only: no route, table or field is added.
+
+- `client/src/interior/roomPlan.ts` turns the readings already on screen into a list of objects: id, kind, place, and the action that selecting it runs. It draws nothing. Berths come from `berthSpots` and `colonyCraft` (§14.77), so the surface and the room cannot disagree. Bays and their capacity come from `WAREHOUSE_L1_CAPACITY` and `roomCapacity` in `@atg/shared`. Hulls and counts come from the planet and fleet readings, articles from `/planets/:id/items`, ground vehicles from `/planets/:id/vehicles`.
+- `client/src/interior/InteriorView.tsx` is the frame of every room: name plate, signs, notes, camera keys, and the list of objects when WebGL fails. `useInterior.ts` keeps which building is open, whether the panel is folded, and the last order sent to the panel. The panel answers the order: it opens the section that already holds the control, or the reserve window on the chosen object.
+- `scenes/three/interiors/runtime.ts` owns one renderer. It rebuilds the shell when the level or the service changes, the contents when `contentSignature` changes, and the crew when its number changes. A box around each object serves the pointer. `bake.ts` joins all parts that share a finish, once the boxes are known. A stored vehicle casts the shadow of a plain block.
+- One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving the room disposes geometry, materials, textures, observers and the WebGL context.
+- To add a building (O1.59): one key in `RoomKey`, one reading in `readings` of `roomPlan.ts`, one `RoomStyle` file in `scenes/three/interiors/` registered in `styles` of `runtime.ts`, and its names in `i18n/interiorLabels.ts`. The frame does not change.
+- Privacy: `/planets/:id`, `/items` and `/vehicles` answer their owner only. `interiorPrivacy.test.ts` asks them as a docked guest, a stranger and without a session, and searches the answers for the content. The browser spec does it again with a second account.
+
+Cost per picture, 1440×900, measured on the draw calls of the browser. « Colony » is the test colony with three buildings.
+
+| View | Draw calls | Triangles |
+|---|---|---|
+| Colony, three buildings | 172 | 527,000 |
+| Warehouse, level 1, empty | 32 | 74,000 |
+| Warehouse, level 1, 32 articles | 48 | 394,000 |
+| Spaceport, level 1, one hull | 49 | 93,000 |
+| Study page: spaceport, level 3, six berths taken | 73 | 683,000 |
+| Study page: warehouse, level 3, full | 147 | 1,395,000 |
+
+The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.

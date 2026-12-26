@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM_APP.md §14.102 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/DESIGN_SYSTEM_APP.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
@@ -75,6 +76,7 @@ import './cartography.css';
 import './shipInstruments.css';
 import './vehicle-freight.css';
 import './surface.css';
+import './interior.css';
 import '../components/WorkshopMonitor.css';
 import './relay.css';
 import '../components/courseHazards.css';

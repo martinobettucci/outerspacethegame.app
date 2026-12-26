@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_SYSTEM_APP.md §14.108 */
@@ -98,6 +99,9 @@ import { StorageCurve } from '../components/StorageCurve';
 import { RecipePicker } from '../components/RecipePicker.tsx';
 import {readWorksite} from './three/worksite/site';
 import { BuildingPanel, routeResources } from '../components/BuildingPanel.tsx';
+import { useInterior } from '../interior/useInterior';
+import { hasInterior } from '../interior/roomPlan';
+import { InteriorView } from '../interior/InteriorView';
 import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
 import { WorksList } from '../components/WorksList';
 import { PlanetStats } from '../components/PlanetStats.tsx';
@@ -179,6 +183,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     key: BuildingKey;
   } | null>(null);
   const [selectedBuildingId, chooseSite] = useState<string | null>(null);
+  const room = useInterior(selectedBuildingId);
   function setSelectedBuildingId(id: string | null) {
     const site = planet?.buildings.find((b) => b.id === id);
     if (site) audio.respond(site.key, 'select', audio.listener.identify(site.id).pan);
@@ -509,10 +514,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const alerts = planet.buildings.filter((b) => !!b.condition?.repairOre);
   const activeWorkCount = activeBuildingWorks.length + production.length;
 
+  const inside = room.open ? planet.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
   return (
     <div className="planet-scene" data-climate={planet.climate}>
-      <div className="planet-stage">
+      <div className="planet-stage" data-inside={inside && (room.folded ? 'folded' : 'open')}>
         <ColonyBoard
+          covered={!!inside}
           defend={unitId=>setView({kind:"combat",tab:"garrison",bodyId:planet.id,unitId})}
           craft={craft}
           affairs={openAffairs}
@@ -795,6 +802,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 workforceAssigned={planet.buildings.reduce((n, site) => n + site.workforce, 0)}
                 maxLevelBySeed={planet.tech.maxLevel[b.key] ?? 3}
                 onClose={() => setSelectedBuildingId(null)}
+                interior={hasInterior(b) ? room.panel : undefined}
                 onApply={async (settings) => {
                   try {
                     await api.setBuildingSettings(planetId, b.id, settings);
@@ -920,6 +928,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               />
             );
           })()}
+
+        {inside && (
+          <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room}
+            command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} />
+        )}
 
         {/* Panneau stats (droite) */}
         <aside

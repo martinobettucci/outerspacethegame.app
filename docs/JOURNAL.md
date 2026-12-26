@@ -10087,3 +10087,26 @@ Après fusion : 2 376 essais du paquet partagé, 3 423 du serveur et 9 776 du cl
 **Limite qui reste.** La première éruption borne toujours le stock d’origine à 24 % près pour qui a pompé seul (entre H/0,99 et H/0,80, H récolté). Le reste du temps de vie, lui, n’est plus connu qu’à un facteur 25 près. C’est la conséquence directe de l’intervalle 1–20 % choisi.
 
 **Intégration.** Mêmes contrôles après fusion que l’entrée « O1.73 et registre d’incohérences » : types, build et options verts (91 sur 91) ; 2 381 essais du paquet partagé, 3 429 du serveur, 9 808 du client ; campagne d’intégration complète, 143 fichiers, verte aux horloges 3600 et 1. L’essai de navigateur `starThreshold` et celui de la récolte sont verts, captures regardées : l’étoile instable porte son étiquette, sans aucun chiffre. Le parcours joué n’a pas été rejoué après fusion.
+
+### 2026-12-26 · O1.58 · Entrer dans le port spatial et l’entrepôt
+
+Demande du responsable (2026-12-25), avec la base en coupe de XCOM 2 comme référence.
+
+Points tranchés :
+- **Une touche pour entrer.** L’entrée automatique à la sélection est écartée : changer une règle d’atterrissage ne doit pas charger une pièce en 3D.
+- **Le panneau reste à côté de la pièce et peut être replié.** Il est replié d’abord sur un petit écran. Une fenêtre à part aurait caché les commandes que les objets ouvrent.
+- **Les cartes de construction laissent leur place à la pièce.** Elles agissent sur le sol de la colonie, qui n’est plus à l’écran. Sur téléphone, la pièce gagne ainsi environ 75 % en largeur.
+- **Le port est le modèle de surface agrandi.** Même table de quais, même répartition, même orientation. Seule différence : la coque est centrée sur son quai, car ses deux bouts sont visibles à cette taille. Des tracés usés au sol gardent la place des quais des niveaux suivants.
+- **Aucune ressource en vrac dans l’entrepôt.** Les règles y rangent des véhicules et des articles (GAME_BOOK §9). Le vrac est au dépôt, donc en O1.59.
+- **La réserve appartient au monde.** Le serveur ne la compte pas par bâtiment. Chaque entrepôt montre la même, et une note le dit quand il y en a plusieurs.
+- **Une place sans identité est montrée bâchée.** Le serveur ne nomme ni une coque en visite, ni une place promise. La vue ne l’invente pas.
+- **La colonie n’est pas détruite.** Elle est cachée et ne se dessine plus. La reconstruire à chaque sortie coûterait plus cher que la garder.
+- **Aucun changement du serveur.** La règle de l’entrepôt privé existait. Elle est prouvée par des requêtes directes.
+
+**Mesuré, puis corrigé.** Trente-deux articles en rayon coûtaient 362 appels de dessin et 710 000 triangles par image, plus que la colonie d’essai (172 et 527 000). Les pièces de même matière sont maintenant réunies en un seul maillage, les articles ne portent plus d’ombre sous leur étagère, et un bloc simple porte celle d’un véhicule. L’entrepôt de niveau 3 plein passe de 626 à 147 appels et de 2,37 à 1,39 million de triangles.
+
+**Trouvé en jouant.** Le panneau et la pièce portaient la même clé d’affichage : le panneau se dédoublait à chaque lecture. L’essai du navigateur refuse maintenant ce cas.
+
+**Vérifications.** Essais unitaires du client : 9 695 sur 9 695. Types, options de campagne (90 sur 90) et build sans erreur. Essai direct du serveur aux échelles de temps 1 et 3 600. Essai technique du navigateur : 2 sur 2. Preuve jouée : 4 sur 4, à 1440×900 en anglais, à 1152×720 en français au clavier seul, et sur téléphone dans les deux langues. Toutes les captures ont été regardées. La campagne complète n’a pas été lancée.
+
+**Intégration.** Mêmes contrôles après fusion que l’entrée « O1.73 et registre d’incohérences » : types, build et options verts (91 sur 91) ; 2 381 essais du paquet partagé, 3 429 du serveur, 9 808 du client ; campagne d’intégration complète, 143 fichiers, verte aux horloges 3600 et 1. Essais de navigateur `interiors` (2 sur 2) et `warehouse` verts, captures regardées : pièces vides et remplies, port, liste sans image. Le parcours joué n’a pas été rejoué après fusion.

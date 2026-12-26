@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
@@ -45,6 +46,8 @@ import type { PlanView } from './three/orbit';
 
 type BoardProps = {
   closeUp: { id: string } | null;
+  /** A room is open over the colony. */
+  covered?: boolean;
   scale: number;
   planet: SurfaceWorld;
   card: BuildingKey | null;
@@ -142,6 +145,7 @@ export function ColonyBoard(props: BoardProps) {
         });
         surface.current = live;
         live.reconcile(initial, !!card, selected, latest.current.craft);
+        live.rest(!!latest.current.covered);
         nameCanvas(host, 'colony', spoken.current);
         setError(false);
       } catch (e) {
@@ -160,6 +164,7 @@ export function ColonyBoard(props: BoardProps) {
   useEffect(() => {
     surface.current?.reconcile(planet, !!card, selected, craft);
   }, [planet, card, selected, craft]);
+  useEffect(() => surface.current?.rest(!!props.covered), [props.covered]);
   useEffect(() => {
     if (!props.closeUp) return;
     if (error) {
