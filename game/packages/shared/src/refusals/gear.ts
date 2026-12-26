@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { pair } from './facts.js';
@@ -66,10 +67,6 @@ export const gear = {
   staffFoundryRaiseProductionRate: pair(
     'Staff the foundry and raise its production rate.',
     'Affectez du personnel à la fonderie et augmentez son régime de production.',
-  ),
-  planetarySpaceportCertifyDesign: pair(
-    'A planetary spaceport must certify this design.',
-    'Un spatioport planétaire doit certifier ce modèle.',
   ),
   crusaderFabricateItemsAboard: pair(
     'Only a Crusader can fabricate items aboard.',

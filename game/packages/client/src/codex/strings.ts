@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
@@ -504,6 +505,12 @@ export const codexEn = {
       'Read the next payment in Systems. Goods delivered to the carrier feed the waiting line. Open a docked guest’s hull to preview and install equipment from the carrier. To fit the carrier itself, hover above a world you own and use its planetary reserve.',
     fabrication:
       'The decks fabricate. Every workshop, yard and lab a world could host is aboard and running — so workshop gear at any grade can be laid down without a single technology unlocked, paid step by step from the hold as an automatic work order. Finished items wait in the hold balance; docked hulls fit them without ever touching a warehouse. Keels are laid the same way. A new ship wakes up berthed or in escort when all docks of its size are full. Colonizers and new flying colonies require a planet.',
+    plans:
+      'The workshops also print every building plan. Pick one under Building plans in the same list. The bill names each material, crystal included. A finished plan waits with the other items. Load it into a docked hold to take it to a planet.',
+    vehicles: (hours: string) =>
+      `Ground vehicles join the same queue and pay in the same instalments. One takes ${hours} h when no material is missing. The ship has separate places for small, medium and large vehicles. An order keeps its place from the start, so a full row stops new orders of that size. To send a vehicle out, stop the ship, open the hold of a docked ship and choose the vehicle under Onboard warehouses. It can come back the same way. Vehicles stored aboard change hands with the ship and are lost with it.`,
+    probes: (cap: string, fuel: string) =>
+      `The ship carries one probe pad of the highest level. It builds ${cap} probes per game day, of any design, paid at once from the stores. The day is a rolling one, as on a planet. Stop the ship first. Each probe leaves with up to ${fuel} T of star-fuel, the ship’s own type first. It waits beside the ship on its own tank, takes no dock and does not follow. Pick it under Ready probe to send it. Fuel cells do not fill a tank: without star-fuel in the stores the order is refused.`,
     noMarkets:
       'What the decks do not have is a marketplace. Nothing aboard is for sale and nothing can be bought; the hold fills the old way — flown in, crate by crate.',
     exactIntro: 'The fixed frame of the flying colony:',
@@ -513,6 +520,8 @@ export const codexEn = {
     exactJobs: 'Fixed jobs aboard (unemployment is measured against this)',
     exactDocks: 'Flying docks (S / M / L berths)',
     exactItems: 'Item balance aboard',
+    exactVehicles: 'Ground vehicles stored aboard (S / M / L)',
+    exactProbes: 'Probes built aboard per rolling game day',
   },
 } as const;
 

@@ -138,7 +138,9 @@ Exposure to ordinary climate wear retains the existing nonlethal floor.
 ## 4. Ground operations
 
 All six unit cards and fifteen variants come from the shared unit catalogue.
-Unlock each card once on a militarist world. Each active military district
+Unlock each card once on a militarist world. A Crusader needs neither the
+card nor the government: it builds every variant in its own queue, 12 game
+hours each (GAME_BOOK §14). Each active military district
 has a single production line. Its own level caps unit level. Apply the
 district's 48/24/12 game-hour interval divided by effective production,
 then the military interval factor ×1/0.85/0.75. Pay on order. Multiply

@@ -36,7 +36,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 4. O1.68, characters whose face is their own: found by O6.47, not started. Their statistics, O2.40, are served.
 5. O6.49, a second planet inside its window: found by O6.47, not started.
 6. O1.69, the people of a new colony in the news, after O2.39: found by O6.47, not started.
-7. O2.46, a Crusader also makes probes, printed plans and ground vehicles, and O5.21, an artificial world placed anywhere: found by O6.47, not started.
+7. O5.21, an artificial world placed anywhere: found by O6.47, not started.
 8. O2.41, accessories discovered world by world, and O1.70, a Crusader shown as a mobile planet: owner decisions of 2026-12-25, specified, not started.
 9. O5.20, the regulator of purchased worlds, before any real sale, and O5.24, repeatable export with the share of the maker, owner decision: found by O6.47, not started.
 10. O3.8, O3.9, O3.10, then O2.47, fuel accepted everywhere, its limits, the services of a port sold by its owner, and the worlds met on the way: owner decision, specified, not started.
@@ -44,7 +44,7 @@ Owner rule, 2026-12-25: new feedback goes to the bottom of this list with what w
 12. O2.48 after O2.39, then O4.21, O4.23 and O4.24: trades of the population, landing under fire, taking a world by the ground, surrender. Owner decisions, proposals to study first.
 13. O1.74, French figures with a point: found while proving O1.52, not started.
 14. O1.75, painted maps for the debris, with Codex after its renewal: found while integrating O1.67, not started.
-15. O2.50, the probe cradle and the transponder, after O2.46: described, not started.
+15. O2.50, the probe cradle and the transponder: described, not started.
 16. Full campaign on the synchronised tree, then statuses and report.
 
 ## O — Across The Galaxies overhaul (owner directive 2026-12-23)
@@ -306,7 +306,7 @@ and W/R rows remain the inventory for individual mechanics.
 - [~] O2.45 · Gyro stabilizers. GEAR_CATALOG §1, DIPLOMACY §5, DESIGN_GUIDE §8.6. A passive accessory from the shipyard, general slot. Landing wear −50 %, enhanced −75 %. The civic waiver and the personal craft are unchanged. 3D model and its image, both languages, table, Codex, balance round 36, unit and database tests.
 
 <a id="O2-46"></a>
-- [ ] O2.46 · What a Crusader can build. GAME_BOOK §14, DESIGN_GUIDE §8.1. Owner decision, 2026-07-21: a Crusader makes everything aboard. The game refuses another Crusader (`server/src/services/ships.ts:2918-2923`), a colonizer (`server/src/services/gear.ts:308`), probes (`ships.ts:993-1013`, `:2915`), printed plans (`gear.ts:289`) and ground vehicles (`services/combatIndustry.ts:200`). Decided: probes, printed plans and ground vehicles follow the decision and are to be served aboard, without waiting. Shipboard stores, berths, storage and the daily limit of probes apply as on a world. **The two other refusals are confirmed by the owner, 2026-12-25**: no other Crusader, no colonizer.
+- [~] O2.46 · What a Crusader can build. GAME_BOOK §14, DESIGN_GUIDE §8.1. Owner decision, 2026-07-21: a Crusader makes everything aboard. Probes, printed plans and ground vehicles follow the decision. Shipboard stores, berths, storage and the daily limit of probes apply as on a world. **The two other refusals are confirmed by the owner, 2026-12-25**: no other Crusader, no colonizer. Served: the workshops print every building plan, build the fifteen variants of ground vehicles and the three levels of probes, all paid from the shipboard stores. One pad gives five probes per rolling game day, the three warehouses give 54 / 36 / 18 vehicle places in S / M / L, and a docked hold carries vehicles out and back. A direct request for a colonizer or another Crusader is still refused. Migration 121, SCHEMA §121, DAT §14.100, DESIGN_SYSTEM_APP §14.118, MANUAL_PLAN §10.99, BALANCE_LOG Round 40. Proofs: `crusaderIndustry.test.ts` (TIME_SCALE 1 and 3600), `CarrierOperations.test.tsx`, `crusaderBuild.spec.ts`, `crusaderBuild.play.ts`. Not done: the full browser campaign, the played proof after merging, the rollback of the migration and a simulated balance round.
 
 <a id="O2-47"></a>
 - [ ] O2.47 · A world on the line is a stop. FLIGHT §29, GAME_BOOK §§6, 7, DESIGN_GUIDE §9.1, DIPLOMACY §4. Owner decision, 2026-12-25. A leg that passes within 1 pc of a world stops there for one day at least, even if the world was unknown. It appears when the ship sees it. Automatic trades and events apply. The world may ask a toll, paid if possible, otherwise the mission waits for the player. Decided: every hull but the personal ship, one stop per world and per leg, nothing in the review or in a direct request reveals an unknown world, the way back is always free. Rejected: an invisible delay at departure, which would betray the unknown world. After O3.8. Frequency measured, the radius stays at 1 pc (BALANCE_LOG Round 32). The geometry exists and is tested (`balance/worldsOnLine.ts`), no trip uses it yet. Measure the settlers lost before serving. Migration, unit, database and direct request tests, Codex, played proof in both languages.

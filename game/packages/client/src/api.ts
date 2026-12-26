@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101, §14.106 | docs/MANUAL_PLAN.md §10.84, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/DAT.md §14.88 */
@@ -19,6 +20,7 @@
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–6 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+import type { CrusaderWorkshops, ProbeLevel, UnitKey } from '@atg/shared';
 import type { FlightDestination, FlightPayment, FlightTurn, StorageReading, Supplies, SupplyKey, Watch } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -429,7 +431,7 @@ export interface ShipView {
     orders: MachiningOrder[];
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
-  } | null;
+  } & CrusaderWorkshops | null;
   junkCollector: boolean;
   claimRig: boolean;
   claimingTargetId: string | null;
@@ -614,6 +616,11 @@ export const api = {
     call<{ completesAt: string }>('POST', `/ships/${crusaderId}/fabricate`, {
       itemKey,
     }),
+  /** A probe built aboard waits beside the Crusader. */
+  buildProbeAboard: (crusaderId: string, level: ProbeLevel) =>
+    call<{ probeId: string; level: ProbeLevel }>('POST', `/ships/${crusaderId}/probes`, { level }),
+  buildUnitAboard: (crusaderId: string, unit: UnitKey, level: number) =>
+    call<{ completesAt: string; cost: Record<string, number> }>('POST', `/ships/${crusaderId}/units`, { unit, level }),
   /** W8e : construction d'une coque À BORD du Crusader. */
   buildShipAboard: (
     crusaderId: string,

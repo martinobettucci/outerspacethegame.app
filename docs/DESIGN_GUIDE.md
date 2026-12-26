@@ -940,7 +940,7 @@ Slots: Engine/Armor/Fuel/OBS/Weapon/Accessory/Cargo. Upgrades: 2 levels each
 (canon). **Only Combat mounts weapons; only Cargo mounts container upgrades**
 (canon).
 
-**Probes** (§8.1-v3) are the only crewless class: built at probe_pad for **15 ore +
+**Probes** (§8.1-v3) are the only crewless class: built at probe_pad, or by the fixed level 3 pad of a Crusader, for **15 ore +
 10 silicon** [TUNE], **120 pc/day** (nothing catches the scout), real fuel:
 **tank 70 u × 0.05 u/pc** (range 1 400 pc ≥ 2× the largest telescope +5 %),
 hover burn **0.06 u/day** (≥3× leaner than the leanest hull; dry tank =
@@ -957,8 +957,11 @@ the edge (cancel = pro-rata); probe→probe forbidden; 1 anchored probe per
 receiver (2 with the advanced-refueling accessory); anchored pair =
 valid target, attack 0. No cargo, no survival clock, no hijack
 value. Each active pad permits five starts per rolling game day. Orders
-issued by that world occupy the shared quota even if their probes have
-left the system or been lost. See FLIGHT §§2, 9 and 12.
+issued by that world or that ship occupy its quota even if their probes have
+left the system or been lost. A probe built by a Crusader is born idle beside
+it, on its own tank, filled to 25 % at most with the fuel type of the ship,
+then with the others aboard. Without any star-fuel the order is refused. See
+FLIGHT §§2, 9, 12 and 14.
 
 ### 8.2 Upgrade effects (level 1 / level 2) [TUNE]
 - Engine: speed ×1.15 / ×1.30. The engine type of the hull does not change (§8.3)

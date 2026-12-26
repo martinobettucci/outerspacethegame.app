@@ -147,7 +147,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Flagship | Never lands, works as a small planet with fixed infrastructure and no market | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | served | – |
-| What it makes | Everything aboard except another Crusader and a colonizer. Probes, printed plans and ground vehicles are still refused | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | partly served | O2.46 |
+| What it makes | Everything aboard except another Crusader and a colonizer: items, hulls, printed plans, ground vehicles and five probes a day | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | served | O2.46 |
 | How it is shown | As a mobile planet, in a view of its own | 2026-12-25 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | specified | O1.70 |
 | What follows it | Everything hovering with it. The captain may keep a hull behind at departure | 2026-07-21 | [GAME_BOOK §14](GAME_BOOK.md#14-ships) | implemented | O2.43 |
 

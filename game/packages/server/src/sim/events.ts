@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -98,6 +99,7 @@ export type EventKind =
   | 'fuel_transfer_complete'
   | 'shield_morph_complete'
   | 'item_fabricated'
+  | 'unit_built'
   | 'item_installed'
   | 'item_uninstalled'
   | 'conversion_edge'

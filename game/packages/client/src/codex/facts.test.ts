@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.99 */
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -85,6 +87,9 @@ import {
   UPGRADE_EFFECTS,
   ENGINE_TRAVEL,
   CRUSADER,
+  BUILD_FUEL_FRACTION,
+  CRUSADER_UNIT_HOURS,
+  crusaderVehicleCapacity,
   crusaderDocks,
   itemCapacity,
 } from '@atg/shared';
@@ -214,6 +219,10 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
     expect(CODEX_FACTS.crusaderItemCap).toBe(
       itemCapacity(CRUSADER.infra.warehouses as unknown as number[]),
     );
+    expect(CODEX_FACTS.crusaderVehicleCap).toEqual(crusaderVehicleCapacity());
+    expect(CODEX_FACTS.crusaderUnitHours).toBe(CRUSADER_UNIT_HOURS);
+    expect(CODEX_FACTS.crusaderProbesPerDay).toBe(PROBE.buildCapPerDayPerPad);
+    expect(CODEX_FACTS.crusaderProbeFuel).toBe(PROBE.tankU * BUILD_FUEL_FRACTION);
   });
 });
 

@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /**
  * Help at the station. A topic names one titled part of one Codex chapter.
  * The same table gives the `?` buttons their label and the parts their
@@ -31,6 +32,7 @@ export const HELP_TOPICS = {
   gear: { section: 'gear', en: 'Make and fit accessories', fr: 'Fabriquer et monter des accessoires' },
   conversions: { section: 'gear', en: 'Use active gear', fr: 'Utiliser l’équipement actif' },
   workshops: { section: 'crusader', en: 'Workshops on board', fr: 'Ateliers de bord' },
+  hangar: { section: 'crusader', en: 'Plans, vehicles and probes on board', fr: 'Plans, véhicules et sondes à bord' },
   units: { section: 'combat', en: 'Production and deployment', fr: 'Production et déploiement' },
   census: { section: 'exchange', en: 'Census', fr: 'Recensement' },
   recruit: { section: 'exchange', en: 'Recruitment', fr: 'Recrutement' },

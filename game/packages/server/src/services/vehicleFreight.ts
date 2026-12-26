@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import {
-  freightRefusal, isCrusader, type FreightBlock, type FreightCarrier, type FreightDeck,
-  type FreightKind, type FreightOrder, type FreightPort, type FreightVehicle,
+  crusaderVehicleCapacity, freightRefusal, isCrusader, type FreightBlock, type FreightCarrier, type FreightDeck,
+  type FreightKind, type FreightOrder, type FreightPort, type FreightStop, type FreightVehicle, type VehicleSize,
 } from '@atg/shared';
 import type pg from 'pg';
 import { activeSubjects } from '../custody/mobileGuard.js';
@@ -13,6 +14,7 @@ import { evalShipHull, type ShipRow } from '../sim/shipDrain.js';
 import { assertOffSiege, assertShipFree, isUnderSiege, type CombatReader } from './combatRules.js';
 import { freeGroundPosition, freightAccess, groundBalances, holdBalance } from './combatStorage.js';
 import type { ConversionState } from './conversions.js';
+import { atRest, lockFlyingBerth, vehiclePlaces } from './crusaderWorkshops.js';
 import { visitorRule } from './diplomacyAccess.js';
 import { assertShipUnlisted, assertUnitUnlisted } from './exchangeInventory.js';
 import { CommandError } from './planets.js';
@@ -27,6 +29,7 @@ const noCarrier = () => new CommandError('not_found', notices.dockCarrierCargoSp
 /** Sale, seal, siege and pause have their own guards, which name the exact
  * commitment. These entries stay as the last word if a reading disagrees. */
 const plain: Record<Exclude<FreightBlock, 'parking' | 'full'>, Notice> = {
+  hulls: notices.freightHullsStayDocked,
   dock: notices.dockCarrierCargoSpaceHere,
   siege: notices.freightSiege,
   paused: notices.freightPaused,
@@ -64,13 +67,14 @@ function storedHullBlock(row: Row): FreightBlock | null {
  * owner. Its only authority is the carrier in this owner's manifest. */
 async function manifest(
   c: CombatReader, player: string, carrierIds: string[], body: string | null, at: number,
-  pick?: FreightOrder,
+  pick?: FreightOrder, colony: string | null = null,
 ): Promise<FreightVehicle[]> {
   const args = [player, body, carrierIds, pick?.vehicleId ?? null];
   const units = pick?.kind === 'ship' ? [] : (await c.query(
     `SELECT * FROM ground_units WHERE owner_id=$1 AND ($4::uuid IS NULL OR id=$4)
-      AND ((body_id=$2 AND status IN ('stored','escrow')) OR (status='cargo' AND ship_id=ANY($3::uuid[])))
-      ORDER BY unit_key,level,id`, args,
+      AND ((body_id=$2 AND status IN ('stored','escrow')) OR (status='cargo' AND ship_id=ANY($3::uuid[]))
+        OR (status='stored' AND ship_id=$5))
+      ORDER BY unit_key,level,id`, [...args, colony],
   )).rows;
   const hulls = pick?.kind === 'unit' ? [] : (await c.query(
     `SELECT s.*,
@@ -92,7 +96,7 @@ async function manifest(
   return [
     ...units.map((u): FreightVehicle => ({
       kind: 'unit', id: u.id, size: u.size, hp: u.hp, level: u.level, key: u.unit_key,
-      carrierId: u.ship_id, escrow: u.status === 'escrow',
+      carrierId: u.status === 'cargo' ? u.ship_id : null, escrow: u.status === 'escrow',
       blocked: u.powered || u.transition_at || u.service_at ? 'busy' : null,
     })),
     ...hulls.filter(s => !isCrusader(s.hull_category, s.hull_size)).map((s): FreightVehicle => ({
@@ -109,7 +113,7 @@ function carrierView(s: Row): FreightCarrier {
     id: s.id, name: s.name, category: s.hull_category, size: s.hull_size, ...holdBalance(s),
     ...(s.issued_name && { issuedName: s.issued_name }),
     sealedContainers: s.sealed_containers ?? 0,
-    blocked: s.status !== 'docked' || !s.docked_body_id ? 'dock'
+    blocked: s.status !== 'docked' || !(s.docked_body_id || s.follow_ship_id) ? 'dock'
       : s.installing_item || s.morphing_shield || s.busy ? 'busy' : null,
   };
 }
@@ -122,9 +126,32 @@ async function portState(c: CombatReader, player: string, id: string) {
   const visitor = await visitorRule(c, id, player);
   const { position, pickupPaused, delivery } = await freightAccess(c, id, visitor, await groundBalances(c, id));
   const port: FreightPort = {
-    id, name: body.name, own: visitor.owner, siege: await isUnderSiege(c, id), pickupPaused, delivery,
+    id, site: 'world', name: body.name, own: visitor.owner, siege: await isUnderSiege(c, id), pickupPaused, delivery,
   };
   return { port, position };
+}
+
+/** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
+/** The own Crusader that a hull is moored to. Its warehouses take ground
+ * vehicles. Hulls keep the flying docks, so none is stored aboard. */
+async function flyingPort(c: CombatReader, player: string, id: string) {
+  const { rows: [colony] } = await c.query(
+    'SELECT * FROM ships WHERE id=$1 AND owner_id=$2 AND crusader_infra IS NOT NULL', [id, player],
+  );
+  if (!colony) return null;
+  const moving = !atRest(colony);
+  const siege = !!colony.hover_body_id && await isUnderSiege(c, colony.hover_body_id);
+  const taken = (await vehiclePlaces(c, [id])).get(id)!;
+  const capacity = crusaderVehicleCapacity();
+  const stop = (size: VehicleSize): FreightStop | null =>
+    moving ? 'paused' : taken[size] < capacity[size] ? null : 'full';
+  const port: FreightPort = {
+    id, site: 'carrier', name: colony.name, own: true, siege, pickupPaused: moving,
+    delivery: {
+      unit: { s: stop('s'), m: stop('m'), l: stop('l') }, ship: { s: 'hulls', m: 'hulls', l: 'hulls' },
+    },
+  };
+  return port;
 }
 
 /** The API supplies a repeatable, read-only snapshot. An in-flight owner
@@ -148,9 +175,11 @@ export async function vehicleDeck(
   );
   if (byShip && !rows.length) throw missing();
   const bodyId = byShip ? (rows[0].status === 'docked' ? rows[0].docked_body_id : null) : scope.bodyId;
-  const port = bodyId ? (await portState(c, player, bodyId)).port : null;
+  const moored = byShip && rows[0].status === 'docked' && !bodyId ? rows[0].follow_ship_id : null;
+  const port = bodyId ? (await portState(c, player, bodyId)).port
+    : moored ? await flyingPort(c, player, moored) : null;
   const carriers = rows.map(carrierView);
-  const vehicles = await manifest(c, player, carriers.map(s => s.id), bodyId, at);
+  const vehicles = await manifest(c, player, carriers.map(s => s.id), bodyId, at, undefined, port && moored);
   const assets = [...carriers, ...vehicles];
   const ids = assets.map(a => a.id);
   const held = await activeSubjects(c, ids);
@@ -207,12 +236,8 @@ export async function landFreightHulls(
   }
 }
 
-/** Caller owns the transaction. Serialize room claims at the body, then
- * hold claims at the carrier. Inspect commitments AFTER the last lock. */
-export async function moveVehicleFreight(
-  c: pg.PoolClient, player: string, shipId: string, order: FreightOrder, at = Date.now(),
-) {
-  const { bodyId, vehicleId, kind, direction } = order;
+/** Serialize room claims at the world, then hold claims at the hull. */
+async function lockWorldBerth(c: pg.PoolClient, player: string, shipId: string, bodyId: string) {
   const { rows: [body] } = await c.query(
     "SELECT owner_id FROM bodies WHERE id=$1 AND body_type='planet' FOR UPDATE", [bodyId],
   );
@@ -222,6 +247,21 @@ export async function moveVehicleFreight(
        AND hull_category IN ('cargo','civil','combat') FOR UPDATE`, [shipId, player, bodyId],
   );
   if (!ship) throw noCarrier();
+  return { ship, host: body.owner_id };
+}
+
+/** Caller owns the transaction. Serialize room claims at the port, then
+ * hold claims at the carrier. Inspect commitments AFTER the last lock. */
+export async function moveVehicleFreight(
+  c: pg.PoolClient, player: string, shipId: string, order: FreightOrder, at = Date.now(),
+) {
+  const { vehicleId, kind, direction } = order;
+  const bodyId = order.bodyId ?? null;
+  const berth = order.carrierId
+    ? await lockFlyingBerth(c, player, shipId, order.carrierId, at)
+    : { ...await lockWorldBerth(c, player, shipId, order.bodyId!), carrier: null };
+  const { ship, carrier: colony } = berth;
+  if (ship === colony) throw noCarrier();
   const lock = kind === 'unit'
     ? await c.query('SELECT FROM ground_units WHERE id=$1 AND owner_id=$2 FOR UPDATE', [vehicleId, player])
     : await c.query(
@@ -229,20 +269,27 @@ export async function moveVehicleFreight(
          OR freight_ship_id=$4) FOR UPDATE`, [vehicleId, player, bodyId, ship.id],
     );
   if (!lock.rowCount) throw kind === 'unit' ? new CommandError('not_found', notices.vehicleNoLongerYours) : missing();
-  await assertOffSiege(c, bodyId);
-  const pickup = direction === 'load' && body.owner_id !== player;
-  await requireWorldService(c, bodyId, pickup ? 'guestPickup' : 'garrison', true);
+  if (bodyId) {
+    await assertOffSiege(c, bodyId);
+    const pickup = direction === 'load' && 'host' in berth && berth.host !== player;
+    await requireWorldService(c, bodyId, pickup ? 'guestPickup' : 'garrison', true);
+  }
   await assertShipFree(c, ship.id);
   await assertShipUnlisted(c, ship.id);
-  const [vehicle] = await manifest(c, player, [ship.id], bodyId, at, order);
+  const [vehicle] = await manifest(c, player, [ship.id], bodyId, at, order, colony?.id);
   // Installed, withdrawing, or held elsewhere by the same captain.
   if (!vehicle) throw kind === 'unit' ? new CommandError('not_available', misplaced(direction)) : missing();
   if (kind === 'unit') await assertUnitUnlisted(c, vehicle.id);
   else await assertShipUnlisted(c, vehicle.id);
-  const { port, position } = await portState(c, player, bodyId);
+  const world = bodyId ? await portState(c, player, bodyId) : null;
+  const port = world?.port ?? await flyingPort(c, player, colony!.id);
   const reason = freightRefusal(port, carrierView(ship), vehicle, direction);
   if (reason === 'location' && kind === 'unit') throw new CommandError('not_available', misplaced(direction));
-  if (reason) throw new CommandError(reason === 'parking' ? 'forbidden' : 'not_available', refusal(reason, port.own, kind));
+  if (reason === 'full' && colony) {
+    throw new CommandError('not_available',
+      notices.carrierVehiclesFull(vehicle.size.toUpperCase(), crusaderVehicleCapacity()[vehicle.size]));
+  }
+  if (reason) throw new CommandError(reason === 'parking' ? 'forbidden' : 'not_available', refusal(reason, !!port?.own, kind));
 
   if (direction === 'load') {
     if (kind === 'unit') {
@@ -258,16 +305,18 @@ export async function moveVehicleFreight(
       );
       await transition(c, 'storage', vehicle.id, at, { active: false });
     }
+  } else if (!world) {
+    await c.query("UPDATE ground_units SET status='stored',ship_id=$2 WHERE id=$1", [vehicle.id, colony!.id]);
   } else {
-    const room = position(kind, vehicle.size);
-    if (!room) throw new CommandError('not_available', refusal('full', port.own, kind));
+    const room = world.position(kind, vehicle.size);
+    if (!room) throw new CommandError('not_available', refusal('full', world.port.own, kind));
     if (kind === 'unit') {
       await c.query(
         "UPDATE ground_units SET status='stored',ship_id=NULL,body_id=$2,warehouse_id=$3 WHERE id=$1",
         [vehicle.id, bodyId, room.id],
       );
     } else {
-      await landHull(c, vehicle.id, player, bodyId, at, { warehouse: room.id, guest: !port.own });
+      await landHull(c, vehicle.id, player, world.port.id, at, { warehouse: room.id, guest: !world.port.own });
     }
   }
 }

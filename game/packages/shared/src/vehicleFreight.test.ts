@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 */
 /** @verifies docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import { describe, expect, it } from 'vitest';
@@ -12,7 +13,7 @@ const vehicle: FreightVehicle = {
   kind: 'ship', id: 'crate', name: 'Lark', category: 'civil', size: 'l', hp: 100, carrierId: null, blocked: null,
 };
 const port: FreightPort = {
-  id: 'port', name: 'Haven', own: true, siege: false, pickupPaused: false,
+  id: 'port', site: 'world', name: 'Haven', own: true, siege: false, pickupPaused: false,
   delivery: { ship: { s: null, m: 'full', l: 'parking' }, unit: { s: null, m: 'paused', l: null } },
 };
 
@@ -50,5 +51,18 @@ describe('vehicle freight', () => {
       expect(freightRefusal(port, carrier, { ...vehicle, blocked: 'sealed' }, direction)).toBe('sealed');
     }
     expect(drawsStores('civil', 'cargo')).toBe(false);
+  });
+  it('takes a ground vehicle into a flying colony, and leaves every hull at the dock', () => {
+    const ark: FreightPort = { ...port, site: 'carrier',
+      delivery: { ship: { s: 'hulls', m: 'hulls', l: 'hulls' }, unit: { s: null, m: null, l: 'full' } } };
+    const tank: FreightVehicle = {
+      kind: 'unit', id: 'tank', key: 'tank_ground', level: 1, escrow: false, size: 'm', hp: 100,
+      carrierId: carrier.id, blocked: null,
+    };
+    expect(freightRefusal(ark, carrier, tank, 'unload')).toBeNull();
+    expect(freightRefusal(ark, carrier, { ...tank, size: 'l' }, 'unload')).toBe('full');
+    for (const size of ['s', 'm', 'l'] as const)
+      expect(freightRefusal(ark, carrier, { ...vehicle, size, carrierId: carrier.id }, 'unload')).toBe('hulls');
+    expect(freightRefusal(ark, carrier, { ...tank, carrierId: null }, 'load')).toBeNull();
   });
 });

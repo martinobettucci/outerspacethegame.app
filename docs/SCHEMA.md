@@ -833,3 +833,13 @@ events, drop the column, set `star_flare_at` to NULL where it is in the future,
 delete those pending `star_flare` events, then queue one `hazard_rebase` per star
 with a pending `star_supernova`, as migration 101 does. A flare already seen
 above 5 % goes dark, and hull wear already paid stays paid.
+
+### 121 — Industry of a Crusader
+
+O2.46, DAT §14.100. `probe_builds` names the site that built a probe: `body_id` becomes nullable, `ship_id` is added, and `probe_builds_site` requires exactly one of the two. The receipt of a ship goes with the ship. `probe_builds_carrier_window` serves the count of the rolling day.
+
+`work_orders.kind` gains `unit`. `work_orders_unit_aboard` accepts it only with a `ship_id`: on a world a vehicle keeps its line in the military district.
+
+A ground unit may now be `stored` in a ship, without world and without warehouse row. `ground_units_place` replaces the unnamed check of 060. `maintain_vehicle_containers` counts `cargo` only, so a stored vehicle takes no container, and it also runs when only the status changes.
+
+No existing row changes. Rollback is safe only while no receipt, vehicle or order belongs to a Crusader: its steps stand at the head of `121_crusader_industry.sql`. Otherwise restore the backup.

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.118 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 import { describe, expect, it } from 'vitest';
@@ -16,7 +17,8 @@ const lamps = (patch: Partial<LampReading>, programme?: { blocked?: unknown }) =
 const soon = '2300-01-01T00:00:00.000Z';
 const crusader = (patch: Partial<NonNullable<LampReading['crusader']>> = {}) => ({
   docks: { s: 0, m: 0, l: 0 }, stock: { oxygen: 1, water: 1, food_1: 1 }, orders: [], items: {},
-  pop: { children: 0, actives: 10, seniors: 0 }, ...patch,
+  pop: { children: 0, actives: 10, seniors: 0 }, vehicles: [], vehiclePlaces: { s: 0, m: 0, l: 0 },
+  probes: { built: 0, capacity: 5, maxLevel: 3 as const, nextAt: null }, ...patch,
 });
 
 describe('Lamps on the tabs of a ship', () => {

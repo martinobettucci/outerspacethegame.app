@@ -5,7 +5,9 @@ BACKLOG §P2, Fret de véhicules. GAME_BOOK §§9, 14, 16, DESIGN_GUIDE
 §7 and MANUAL_PLAN §5 apply.
 
 * A physical ground unit moves from storage (or its owner's local collection
-  escrow) to cargo and back to storage. A stored Cargo, Civil or landable
+  escrow) to cargo and back to storage. The warehouses of an own Crusader are
+  a storage too, for ground units only: a hull keeps its flying dock. A stored
+  Cargo, Civil or landable
   Combat hull can make the same trip, empty and uncrewed. Storage releases
   the crew. Keep the same serial, damage, fittings, tanks and supplies.
   A hull returned to the captain who stowed it keeps its standing orders.
@@ -17,7 +19,8 @@ BACKLOG §P2, Fret de véhicules. GAME_BOOK §§9, 14, 16, DESIGN_GUIDE
   transfer if the carrier or the chosen vehicle has a packing or sealed
   receipt. No token is minted or second lock flag introduced.
 * The commander must own the vehicle and its carrying ship, docked together
-  at the named planet. Recheck under lock. Refuse both ways during siege,
+  at the named planet, or moored to their own named Crusader while it is
+  stopped. Recheck under lock. Refuse both ways during siege,
   combat or refit. A stopped colony still allows a docked visitor to collect
   their own property. A host may refuse landing or new deposits. A guest
   hull requires allied parking on the planet and an active private warehouse

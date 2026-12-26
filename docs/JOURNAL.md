@@ -10214,3 +10214,24 @@ Décision du responsable : un jour de jeu en six heures, premier recrutement apr
 - le commentaire de `game/.env.example` n’est pas changé : ce fichier est fermé aux agents. Il reste au registre d’incohérences.
 
 **Intégration.** Mêmes contrôles après fusion que l’entrée O5.22. Essai de navigateur `pods` vert, capture regardée : l’attente est dite en jours de jeu et en temps réel. Le commentaire de `TIME_SCALE` dans la configuration du serveur, réécrit par deux livraisons, garde le texte de celle-ci et la valeur 4. Le parcours joué n’a pas été rejoué après fusion.
+
+### 2026-12-26 · O2.46 · Ce qu'un Crusader construit à bord
+
+Constat : un monde et un Crusader partagent déjà les ordres de travail par versements (`work_orders`, un ordre porte un monde ou un vaisseau). Les plans, les véhicules et les sondes en étaient exclus par trois refus, et les sondes avaient leur propre copie du paiement.
+
+Points tranchés :
+1. **Un seul chemin.** Les contrôles communs aux ateliers du bord sont réunis dans `commandWorkshops`. La construction d'une sonde tient dans une seule fonction, que le monde et le vaisseau appellent avec leurs réserves et leur limite. Une seconde voie aurait divergé.
+2. **Plans : tous.** Le canon donne au vaisseau la technologie complète. Un plan se range avec les articles, sous la même limite. Le cristal du climat local n'a pas de sens dans l'espace : l'air du bord est tempéré, la facture demande donc du cristal tempéré et le nomme.
+3. **Véhicules : douze heures, sans carte ni gouvernement militariste.** C'est la durée du meilleur district. Les armes de vaisseau se fabriquent déjà à bord sans ces deux conditions ; les véhicules suivent la même règle.
+4. **Places.** Trois entrepôts de niveau 3 : 54 S, 36 M, 18 L. Il n'y a pas de sol, donc pas de réserve au sol. Une commande garde sa place dès le départ : un véhicule terminé a toujours où aller. Attendre une place à la fin aurait bloqué toute la file.
+5. **Sortir un véhicule.** Le fret de véhicules existant accepte un Crusader comme port. Les deux vaisseaux sont amarrés et à l'arrêt. Une coque ne se remise pas à bord : elle occupe déjà un quai volant.
+6. **Sondes : cinq par jour glissant.** Une plateforme de niveau 3, soit la limite d'un monde qui en a une. Les reçus restent attachés au vaisseau : un nouveau propriétaire trouve la journée entamée.
+7. **Une sonde naît à côté du vaisseau, à l'arrêt.** Elle vit sur son réservoir, ne prend pas de quai et ne suit pas. Le vaisseau doit être arrêté. Elle reçoit au plus un quart de plein, d'abord du type du vaisseau, puis des autres. Sans aucun carburant stellaire la commande est refusée, car une sonde vide serait perdue aussitôt. Les piles à combustible ne remplissent pas un réservoir : le parcours joué a montré que « aucun carburant » trompait à côté de 18 T de piles, le texte nomme donc le carburant stellaire.
+8. **Renseignement.** Une sonde ou un véhicule stocké à bord n'apparaît pas dans le relevé d'un autre capitaine ; seul le fret en soute y reste lisible, comme avant.
+9. **Migration 121 indispensable.** Un reçu de sonde exigeait un monde, un véhicule en vaisseau était forcément du fret, et un ordre ne pouvait pas être un véhicule.
+
+**Conséquences.** Un Crusader ravitaillé produit loin de tout monde. Un plan dont la facture dépasse 800 T se paie par des livraisons successives.
+
+**Vérifications.** Essais unitaires des trois paquets, quinze fichiers d'intégration aux deux horloges, un essai technique de navigateur et un parcours joué. Résultats exacts dans le rapport de la mission. Campagne complète non jouée.
+
+**Intégration.** Mêmes contrôles après fusion que l’entrée O5.22. Essais de navigateur `crusaderBuild` et `crusader` verts, captures regardées aux trois tailles : plans, véhicules, sondes, soute, Codex. Le parcours joué n’a pas été rejoué après fusion. La relecture du serveur a trouvé deux défauts mineurs, corrigés dans le commit suivant.

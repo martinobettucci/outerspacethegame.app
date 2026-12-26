@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -160,6 +161,7 @@ export function ShipCommandDeck({
     ship.containers || ship.vehicleContainers ? '/ships/' + ship.id + '/vehicles' : null, lang, refresh,
   );
   const portId = freight.value?.port?.id ?? null;
+  const shelf = freight.value?.port?.site === 'carrier' ? vf.inColony : vf.ashore;
   const sealed = freight.value?.carriers[0]?.sealedContainers ?? 0;
   const freightKey = selection?.kind === 'vehicle' && selection.portId === portId ? selection.key : null;
   const vehicle = freight.vehicles.find(v => vehicleKey(v) === freightKey);
@@ -415,9 +417,9 @@ export function ShipCommandDeck({
             </section>
 
             {freight.stored.length > 0 && (
-              <section className="cmd-deck-bank vf-banks" aria-label={vf.ashore}>
+              <section className="cmd-deck-bank vf-banks" aria-label={shelf}>
                 <header>
-                  <span>{vf.ashore}</span>
+                  <span>{shelf}</span>
                   <strong>{freight.value?.port?.name}</strong>
                 </header>
                 <div className="vf-cells">

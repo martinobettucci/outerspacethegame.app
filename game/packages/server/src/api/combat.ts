@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -27,9 +28,11 @@ import { combatTransaction } from '../services/combatRules.js';
 import { moveVehicleFreight, vehicleDeck } from '../services/vehicleFreight.js';
 
 const id = z.string().uuid();
-const freight = z.object({
-  bodyId: id, vehicleId: id, kind: z.enum(['unit', 'ship']), direction: z.enum(['load', 'unload']),
-}).strict();
+const cargo = { vehicleId: id, kind: z.enum(['unit', 'ship']), direction: z.enum(['load', 'unload']) };
+/** The port is a world or an own Crusader, never both. */
+const freight = z.union([
+  z.object({ bodyId: id, ...cargo }).strict(), z.object({ carrierId: id, ...cargo }).strict(),
+]);
 const shipIds = z.array(id).min(1);
 const group=z.object({id,revision:z.number().int().positive().max(2147483647)}).strict()
 const wing=z.union([z.object({solo:id}).strict(),z.object({group}).strict()])

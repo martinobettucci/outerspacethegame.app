@@ -2032,6 +2032,18 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - **Settings and Codex.** Same housing as the rest. A warning is a dark strip with an amber edge. The high contrast profile keeps its own plain colours. The brass tuner of the Codex stays brass: it is one instrument, not a window.
 - **Paper stays paper.** Receipts, passes, signed offers and the printed strip of the archive are documents. Only the case around them is hardware.
 
+## 14.118 — The workshops of a Crusader (O2.46)
+
+The Systems tab of a Crusader keeps one order: workshops and their queue, ground vehicles, survey rack, new hull. The list of articles has two groups, Articles and Building plans, and one bill under it.
+
+Ground vehicles show one line of places, `S · 1/54`, that counts vehicles stored and on order. A full size turns to the warm color and its reason stands under the key, which is disabled. Stored vehicles are grouped by variant with their number. The type and the level are two lists on one row, the type wider.
+
+The survey rack is the same component as on a world (`ProbeBench`). The host gives the stores, the places of the day and one reason of its own: the ship moves, or its stores have no star-fuel. The chosen level keeps its warm frame on a ship panel too.
+
+In an open hold moored to a Crusader, the shelf of vehicles is called Onboard warehouses. A vehicle that does not fit names the missing place and the way out.
+
+Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
 ## 14.119 — Waits and rates said in numbers (O5.22, O6.54)
 
 - The under-governed warning of the governance panel states the rate of the world as a percentage in the captain's language ("75%", "75 %"), never "half".

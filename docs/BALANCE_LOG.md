@@ -1911,6 +1911,21 @@ O2.40. `specialitySpread`, `strongestStacks` and `drawnPairs` in `game/packages/
 
 Kept as they are: scale 1 for every speciality, one hail for two points. Not measured: the price that players will give to a good draw, the ground fire of a whole siege, and trade with several merchants at both ends.
 
+## Round 40. What a Crusader builds far from a world [TUNE]
+
+O2.46. No new price. Every bill, attack and hull value is the one of a world.
+
+| Value | Aboard | On a world |
+| --- | ---: | ---: |
+| Probes per game day | 5 | 5 per active pad |
+| Ground vehicle | 12 h | 48 / 24 / 12 h by district level, shortened by production and military interval |
+| Places S / M / L | 54 / 36 / 18 | the same for three private level 3 warehouses, plus the ground buffer |
+| Vehicle queue | shared with items and hulls | one line per military district |
+
+Five probes of level 3 cost 375 T of ore and 225 T of silicon, or 600 T of the 800 T of stores, and up to 87.5 T of fuel. A full set of 108 vehicles takes 54 game days of a queue that builds nothing else. The bill of a stargate yard plan is 1,700 T, twice the stores: it needs deliveries during the work.
+
+Not measured: a campaign supplied by a Crusader against one supplied from a world, and the value of plans printed without the research of a world.
+
 ## Round 41. The start of a second medium world at three quarters [TUNE]
 
 O5.22. `game/packages/server/test/unit/secondWorldGovernance.test.ts`, on the production engine: 200 settlers (`COLONY_MIN_SETTLERS`), medium temperate world, ore, hydrogen and oxygen mines, waterworks, the seed stock of a colony, no governor, no ship.

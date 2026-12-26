@@ -116,7 +116,7 @@ with the owner.
 - **Climate shield.** Every hull adapts on site, for time only. A star spreads its climate around it, over half its supernova radius, shown when it is selected. Crossing it without the right shield wears the hull. Specified: DESIGN_GUIDE §8.8, FLIGHT §21. In the game, through the metamorphic hull.
 - **Partial machining.** With any factory of level 3, a work dearer than the stock starts anyway and is paid in twenty steps, buildings included. It waits when a good runs short. Specified: DESIGN_GUIDE §6, MASTER_PLAN W7. In the game.
 - **Crusader.** The flagship never lands. It works as a small planet: population of 2,000 at most, 800 T of stock brought by cargo, fixed infrastructure, complete technology, oxygen from its stock, no market. It is born in hover with a quarter of the people of its world. Specified: GAME_BOOK §14, FLIGHT §14. In the game.
-- **What a Crusader makes.** Everything, aboard. Specified: GAME_BOOK §14. In the game it makes neither a Crusader, a colonizer, a probe, a printed plan nor a ground vehicle: BACKLOG O2.46.
+- **What a Crusader makes.** Everything, aboard. Specified: GAME_BOOK §14. It makes neither another Crusader nor a colonizer (answer of 2026-12-25). In the code, not deployed: BACKLOG O2.46.
 - **Ships around a Crusader.** They draw on its stock and burn less. When it moves, everything hovering with it moves too. Specified: GAME_BOOK §14. In the code, not deployed: BACKLOG O2.43.
 - **Size of docks.** Level 1 takes small hulls, level 2 adds medium, level 3 adds large. Specified: DESIGN_GUIDE §5.1. In the game.
 - **The whole programme is accepted.** Probes, accessories, partial machining and Crusader, listed in MASTER_PLAN.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -227,7 +228,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [openHullId, setOpenHullId] = useState<string | null>(null);
   const [targeting, setTargeting] = useState<
     | { kind: 'ship'; shipId: string; legId?: string }
-    | { kind: 'probe'; planetId: string; shipId:string }
+    | { kind: 'probe'; shipId:string }
     | null
   >(null);
   const [notice, setNotice] = useState<ChartNotice | null>(null);
@@ -2301,6 +2302,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             })}
           {selectedShip.crusader&&<CarrierOperations ship={selectedShip} fleet={ships} feedback={setNotice}
             refresh={refreshShips} openHull={()=>setOpenHullId(selectedShip.id)} refitWorld={refitWorld?.name}
+            sendProbe={shipId=>{
+              setTargeting({kind:'probe',shipId});
+              setNotice(tellChart('line','probeHint'));
+            }}
             choose={vessel=>{setSelected(null);setSelectedShip(vessel);sceneRef.current?.focus(vessel);}}/>}
           {/* W5 : coque MORPHIQUE — adaptation sur place, temps seul,
               une chimie à la fois (plus d'accessoire d'atelier). */}
@@ -2641,7 +2646,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           )}
           {selected.owned&&!selected.awaitingFounders&&<ProbeRack key={selected.id} bodyId={selected.id} ships={ships}
             refresh={refreshShips} feedback={setNotice} send={shipId=>{
-              setTargeting({kind:'probe',planetId:selected.id,shipId});
+              setTargeting({kind:'probe',shipId});
               setNotice(tellChart('line','probeHint'));
             }}/>}
           {selected.owned && selected.awaitingFounders&&me?.localRegistry&&<button type="button" className="chart-key chart-key--hot" onClick={()=>setView({kind:'registry',world:selected.id})}>

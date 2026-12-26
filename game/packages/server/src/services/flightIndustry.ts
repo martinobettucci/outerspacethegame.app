@@ -1,8 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import {
-  COLONIZER_ITEM_KEY, GAME_DAY_SECONDS, PROBE, colonizerCost, type ProbeLevel,
+  COLONIZER_ITEM_KEY, CRUSADER, GAME_DAY_SECONDS, PROBE, colonizerCost, type ProbeLevel,
   type EngineType, type ProbeQuota, type ResourceBundle,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -36,12 +37,32 @@ export async function probeQuota(
     `SELECT built_at FROM probe_builds WHERE body_id=$1 AND built_at > $2
        ORDER BY built_at`, [bodyId, new Date(nowMs - day)],
   );
-  const capacity = pads.n * PROBE.buildCapPerDayPerPad;
+  return dailyLimit(receipts.map(r => r.built_at), pads.n, pads.max_level, day);
+}
+
+function dailyLimit(receipts: Date[], pads: number, maxLevel: 0 | ProbeLevel, day: number): ProbeQuota {
+  const capacity = pads * PROBE.buildCapPerDayPerPad;
   const toExpire = receipts[receipts.length - capacity];
   return {
-    built: receipts.length, capacity, maxLevel: pads.max_level as 0 | ProbeLevel,
-    nextAt: toExpire ? new Date(toExpire.built_at.getTime() + day).toISOString() : null,
+    built: receipts.length, capacity, maxLevel,
+    nextAt: toExpire ? new Date(toExpire.getTime() + day).toISOString() : null,
   };
+}
+
+/** The same rolling day for the pads that a Crusader carries. The receipts
+ * stay with the ship, so a new captain finds the day already spent. */
+export async function carrierProbeQuotas(
+  client: pg.Pool | pg.PoolClient, carriers: string[], nowMs: number, timeScale = config.TIME_SCALE,
+): Promise<Map<string, ProbeQuota>> {
+  const day = Math.max(1, Math.round(GAME_DAY_SECONDS * 1000 / timeScale));
+  const { rows } = await client.query<{ ship_id: string; built_at: Date }>(
+    `SELECT ship_id,built_at FROM probe_builds WHERE ship_id=ANY($1::uuid[]) AND built_at > $2
+       ORDER BY built_at`, [carriers, new Date(nowMs - day)],
+  );
+  const pads = CRUSADER.infra.probePads;
+  return new Map(carriers.map(id => [id, dailyLimit(
+    rows.filter(r => r.ship_id === id).map(r => r.built_at), pads.length, Math.max(...pads) as ProbeLevel, day,
+  )]));
 }
 
 export async function colonyQuote(

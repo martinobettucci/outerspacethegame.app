@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
@@ -108,6 +109,9 @@ import {
   STARTER_ALLOWANCE_DAYS,
   MIN_FLIGHT_PC,
   CRUSADER,
+  BUILD_FUEL_FRACTION,
+  CRUSADER_UNIT_HOURS,
+  crusaderVehicleCapacity,
   crusaderDocks,
   itemCapacity,
   BUILD_HOURS_BY_LEVEL,
@@ -240,6 +244,10 @@ export const CODEX_FACTS = {
   crusaderDocksPerSize: crusaderDocks(),
   crusaderEscortRange: ESCORT_RANGE_PC,
   crusaderItemCap: itemCapacity(CRUSADER.infra.warehouses as unknown as number[]),
+  crusaderVehicleCap: crusaderVehicleCapacity(),
+  crusaderUnitHours: CRUSADER_UNIT_HOURS,
+  crusaderProbesPerDay: CRUSADER.infra.probePads.length * PROBE.buildCapPerDayPerPad,
+  crusaderProbeFuel: PROBE.tankU * BUILD_FUEL_FRACTION,
 } as const;
 
 /* ---- Formatters (pure, unit-tested) ---------------------------------- */

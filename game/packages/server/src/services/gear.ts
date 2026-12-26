@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -21,6 +22,7 @@ import { display } from '../observatory/clocks.js';
 import { addStoredItem, cargoItemIds, mountAccessory, takeStoredItem } from './exchangeManifest.js';
 import { carrierItemSpace, groundItemDestination, groundItemSpace, storeItem } from './itemStorage.js';
 import { colonyQuote } from './flightIndustry.js';
+import { commandWorkshops } from './crusaderWorkshops.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | docs/MASTER_PLAN.md §W6 | docs/BACKLOG.md §P3 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2/§8.8 */
 /**
  * W6 — pipeline accessoires & upgrades-items (MASTER_PLAN W6, JOURNAL
@@ -288,24 +290,13 @@ export async function fabricateGearAboard(
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   const def = catalogueItem(itemKey);
   if (!def) throw new CommandError('not_found', notices.unknownItem);
-    if(def.design)throw new CommandError('not_available',notices.planetarySpaceportCertifyDesign)
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [crusaderId],
-    );
-    const ship = rows[0];
-    if (!ship) throw new CommandError('not_found', notices.shipNotFound);
-    if (ship.owner_id !== playerId) {
-      throw new CommandError('forbidden', notices.doNotCommandShip);
-    }
-    if (!isCrusader(ship.hull_category, ship.hull_size) || !ship.crusader_infra) {
-      throw new CommandError('not_available', notices.crusaderFabricateItemsAboard);
-    }
-    await assertGearAccess(client, ship);
-    if (def.freightOnly) {
+    const ship = await commandWorkshops(client, playerId, crusaderId, notices.crusaderFabricateItemsAboard);
+    // Every design is known aboard, so a plan prints like any article. The
+    // colonizer alone stays with the worlds (owner decision, 2026-12-25).
+    if (def.freightOnly && !def.design) {
       throw new CommandError('not_available', notices.colonizersAreBuiltPlanetarySpaceport);
     }
     const space = await carrierItemSpace(client, ship);

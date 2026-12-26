@@ -2072,6 +2072,17 @@ Cost per picture, 1440×900, measured on the draw calls of the browser. « Colon
 
 The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.
 
+## 14.100 — Industry aboard a Crusader (O2.46)
+
+- `services/crusaderWorkshops.ts` holds what the ship adds to the common industry. `commandWorkshops` locks the ship and checks the owner, the class, that no combat holds it and that it is not on sale. The four orders of the workshops call it: item, hull, vehicle, probe.
+- `POST /ships/:id/fabricate` accepts every printed plan. The colonizer is the only refusal left there, a second Combat L the only one of `POST /ships/:id/build-ship`.
+- `POST /ships/:id/units` `{ unit, level }` creates a `work_orders` row of kind `unit`, paid like the others in twenty instalments. The event `unit_built` puts the vehicle in the warehouses and writes a combat report to its captain. An order counts in the places from its creation, and the ship row is locked, so two requests cannot take the last place.
+- `POST /ships/:id/probes` `{ level? }` pays at once. `assembleProbe` in `services/ships.ts` serves worlds and ships. `carrierProbeQuotas` applies the rolling day of `probeQuota` to one fixed pad (`CRUSADER.infra.probePads`).
+- Vehicles leave through the freight of §14.66: `POST /ships/:shipId/vehicle-freight` takes `carrierId` instead of `bodyId`. `lockFlyingBerth` is shared with the transfer of goods.
+- `GET /fleet` adds `probes`, `vehicles` and `vehiclePlaces` to `crusader`, for the owner only. The manifest of a level three telescope reads freight, never the warehouses.
+- Answers: 401 without session, 403 for the ship of another captain, 404 for an unknown ship or variant, 409 for a refusal of the game, 400 for a malformed request.
+- `CRUSADER.climate` answers for `crystal_any`, on the bill and in the instalments.
+
 ## 14.101 — The production clock and the rate of an understaffed world (O6.54, O5.22)
 
 **Clock.** `PRODUCTION_TIME_SCALE = 4` (`shared/src/constants.ts`). `loadConfig` treats `NODE_ENV=staging` and `NODE_ENV=production` as deployed: an absent `TIME_SCALE` becomes 4, any other value stops the API and the worker with a message that says what to set. Development and tests keep their own value, 1 by default. `runStaging` and `runProd` export both variables and refuse a different preset. A deployment that sets neither `NODE_ENV` nor `TIME_SCALE` still runs at 1: the deployment contract lists `NODE_ENV`.

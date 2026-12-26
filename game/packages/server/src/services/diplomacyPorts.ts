@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_GUIDE.md §6 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DAT.md §14.85 */
@@ -84,6 +85,15 @@ export async function requirePortMovement(
   await assertShipUnlisted(client, ship.id);
   if (ship.nox_work || ship.installing_item || ship.morphing_shield || batchProcessRunning(ship, nowMs)) {
     throw new CommandError('not_available', notices.finishWorkUnderWayAboard);
+  }
+}
+
+export async function requireClearLines(client: pg.PoolClient, vessels: pg.QueryResultRow[]) {
+  const { rowCount } = await client.query(
+    'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1',[vessels.map(s=>s.id)],
+  );
+  if (rowCount || vessels.some(s=>s.transfer_target_id)) {
+    throw new CommandError('not_available',notices.disconnectFuelLineFirst);
   }
 }
 

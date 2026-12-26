@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { decimal, equipmentLevel, factLabel as label, type CombatHit } from '@atg/shared';
 import { guards } from './catalogue.js';
@@ -79,6 +80,8 @@ const details: readonly Reading[] = [
     `${capital(model(unit!, n!))} · rangement dans un entrepôt privé.`],
   [/^([a-z ]+) L(\d) entered the ground buffer\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · rangement dans la réserve au sol.`],
+  [/^([a-z ]+) L(\d) entered the onboard warehouses\.$/u, (unit, n) =>
+    `${capital(model(unit!, n!))} · rangement dans les entrepôts du bord.`],
   [/^([a-z ]+) L(\d) received its daily service\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · service du jour reçu.`],
   [/^([a-z ]+) L(\d) has no power\. Supply cells before the next daily service\.$/u, (unit, n) =>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** What leaves with a Crusader: its berths, its escorts and, by default,
  * every other own hull hovering there that could be ordered into escort. */
@@ -11,10 +12,10 @@ import {
 import { checkDeparture } from '../sim/stoppedHazards.js';
 import { assertShipFree } from './combatRules.js';
 import { unsupplied } from './foundingSupplies.js';
-import { requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
+import { requireClearLines, requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
 import { refreshOrbit } from './lifeSupport.js';
 import { CommandError } from './planets.js';
-import { effectiveDrive, requireClearLines, shipPosition } from './ships.js';
+import { effectiveDrive, shipPosition } from './ships.js';
 
 type Row = ShipRow & pg.QueryResultRow;
 

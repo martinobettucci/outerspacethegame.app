@@ -561,10 +561,13 @@ Housing and factories at level three, full technology, three level-three
 spaceports and three level-three warehouses form the fixed infrastructure.
 There is no onboard market. Carry up to 800 tonnes [TUNE] in stores,
 separate from cargo, equipment, crew provisions and fuel. Use shuttles
-to trade with the surface. The onboard queue can build eligible ships
-and equipment, in instalments paid from shipboard stores. It never
-builds another Crusader nor a colonizer (owner, 2026-12-25). Probes, printed
-plans and ground vehicles are not served aboard yet (BACKLOG O2.46). A
+to trade with the surface. The onboard queue can build eligible ships,
+equipment, every printed plan and ground vehicles, in instalments paid
+from shipboard stores. Finished vehicles wait in the three warehouses,
+with separate places by size, and leave in the hold of a docked ship. One
+level-three pad builds five probes per game day [TUNE] while the ship is
+stopped. The ship never builds another Crusader nor a colonizer (owner,
+2026-12-25). A
 Crusader is a mobile planet: it is shown like a world on the ground, turrets
 included, in a view of its own (BACKLOG O1.70, not served). A docked ship can fit gear
 from the carrier.

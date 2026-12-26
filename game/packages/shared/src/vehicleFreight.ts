@@ -1,14 +1,15 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 import type { IssuedName } from './ships.js';
 import type { HullCategory, VehicleSize } from './types.js';
 import { VEHICLE_CARGO_CONTAINERS, type UnitKey } from './units.js';
 
 export type FreightBlock =
-  | 'dock' | 'siege' | 'paused' | 'parking' | 'full' | 'space'
+  | 'dock' | 'siege' | 'paused' | 'parking' | 'full' | 'space' | 'hulls'
   | 'sale' | 'sealed' | 'busy' | 'crew' | 'hold' | 'location';
 
 export type FreightKind = 'unit' | 'ship';
-export type FreightStop = 'full' | 'parking' | 'paused';
+export type FreightStop = 'full' | 'parking' | 'paused' | 'hulls';
 
 export interface FreightCarrier {
   id: string;
@@ -36,6 +37,8 @@ export type FreightVehicle = {
 
 export interface FreightPort {
   id: string;
+  /** A world, or the own flying colony the hull is moored to. */
+  site: 'world' | 'carrier';
   name: string;
   own: boolean;
   siege: boolean;
@@ -51,12 +54,14 @@ export interface FreightDeck {
   vehicles: FreightVehicle[];
 }
 
-export interface FreightOrder {
-  bodyId: string;
+/** The port the captain was reading: a world or their own Crusader. */
+export type FreightSite = { bodyId: string; carrierId?: undefined } | { carrierId: string; bodyId?: undefined };
+
+export type FreightOrder = FreightSite & {
   vehicleId: string;
   kind: FreightKind;
   direction: 'load' | 'unload';
-}
+};
 
 /** The order pins the source as well as the destination. A repeated click
  * must never turn last turn's load into an unload (or vice versa). */

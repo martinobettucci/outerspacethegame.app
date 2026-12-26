@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -13,15 +14,15 @@ import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Check, Radar, Satellite } from 'lucide-react';
-import { probeBuildCost, totalFuelUnits, type ProbeLevel } from '@atg/shared';
+import { probeBuildCost, totalFuelUnits, type ProbeLevel, type ProbeQuota } from '@atg/shared';
 import { api, type ApiError, type PlanetDetail, type ShipView } from '../api';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { OperationTimer } from './OperationTimer';
 import { FirstMineNotice } from './FirstMineNotice';
 import { useText } from '../i18n/language';
-import { HelpMark } from '../codex/help';
+import { HelpMark, type HelpTopic } from '../codex/help';
 
 type Updates = { refresh: () => Promise<unknown>; feedback: (message: ChartNotice) => void };
 export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: ShipView }) {
@@ -104,12 +105,9 @@ export function ProbeRack({
 }) {
   const lang = usePanelLanguage();
   const legends = fleetLabels[lang];
-  const t = useText();
   const [planet, setPlanet] = useState<PlanetDetail>();
   const [reload, setReload] = useState(0);
   const [error, setError] = useState(false);
-  const [level, setLevel] = useState<ProbeLevel>();
-  const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
     const read = () =>
@@ -119,7 +117,6 @@ export function ProbeRack({
           if (!live) return;
           setPlanet(d);
           setError(false);
-          setLevel((prev) => (prev && prev <= d.probes.maxLevel ? prev : d.probes.maxLevel || undefined));
         })
         .catch(() => {
           if (live) setError(true);
@@ -132,28 +129,91 @@ export function ProbeRack({
     };
   }, [bodyId, reload]);
   const quota = planet?.probes;
-  const waiting = ships.filter(
-    (s) => s.hullCategory === 'probe' && s.status === 'hovering' && s.hoverBodyId === bodyId,
+  return (
+    <ProbeBench
+      quota={quota}
+      stock={(resource) => planet?.stock[resource]?.amount ?? 0}
+      waiting={ships.filter((s) => s.hullCategory === 'probe' && s.status === 'hovering' && s.hoverBodyId === bodyId)}
+      place={legends.hovering}
+      build={async (level) => {
+        const built = await api.buildProbe(bodyId, level);
+        feedback(tellChart('line', 'probeBuilt'));
+        return built.probeId;
+      }}
+      settled={() => setReload((n) => n + 1)}
+      send={send}
+      refresh={refresh}
+      feedback={feedback}
+      unready={error ? (
+        <button type="button" className="chart-key" onClick={() => setReload((n) => n + 1)}>
+          {legends.retrySurveySignal}
+        </button>
+      ) : !quota ? (
+        <p>{legends.checkingPad}</p>
+      ) : !quota.maxLevel ? (
+        <p>{legends.activateAProbePadOn}</p>
+      ) : undefined}
+      notice={(level) => planet && (
+        <FirstMineNotice
+          id="probe-first-mine"
+          world={planet}
+          ships={ships}
+          oreT={probeBuildCost(level).ore ?? 0}
+        />
+      )}
+    />
   );
+}
+
+type BenchProps = Updates & {
+  quota: ProbeQuota | undefined;
+  stock: (resource: string) => number;
+  /** Own probes that wait here for an order. */
+  waiting: ShipView[];
+  /** Where they wait, after their number. */
+  place: string;
+  /** Sends the order and tells the captain. Returns the new probe. */
+  build: (level: ProbeLevel) => Promise<string>;
+  settled?: () => void;
+  send: (id: string) => void;
+  /** Replaces the bench while it cannot take an order. */
+  unready?: ReactNode;
+  /** Written under a payable bill. */
+  notice?: (level: ProbeLevel) => ReactNode;
+  help?: HelpTopic;
+  /** The site refuses for a reason of its own. */
+  stop?: string;
+};
+
+/** The bench of a world or of a Crusader: daily places, bill, probes at
+ * rest and the launch key. The host supplies the facts of its own stores. */
+export function ProbeBench({
+  quota, stock, waiting, place, build: order, settled, send, unready, notice, stop, help = 'probes', refresh, feedback,
+}: BenchProps) {
+  const lang = usePanelLanguage();
+  const legends = fleetLabels[lang];
+  const t = useText();
+  const [choice, setLevel] = useState<ProbeLevel>();
+  const [busy, setBusy] = useState(false);
+  const maxLevel = quota?.maxLevel ?? 0;
+  const level = choice && choice <= maxLevel ? choice : maxLevel || undefined;
   const [picked, pick] = useState<string>();
   const available = waiting.filter((s) => !s.transfer && !s.anchoredProbeId && !s.followShipId);
   const ready = available.find((s) => s.id === picked) ?? (!picked ? available[0] : undefined);
   const bill = Object.entries(probeBuildCost(level ?? 1));
-  const priceOk = bill.every(([resource, amount]) => (planet?.stock[resource]?.amount ?? 0) >= amount);
+  const priceOk = bill.every(([resource, amount]) => stock(resource) >= amount);
   const slot = !!quota && quota.built < quota.capacity;
   async function build() {
     if (!level || busy) return;
     setBusy(true);
     try {
-      const built = await api.buildProbe(bodyId, level);
-      pick(built.probeId);
-      feedback(tellChart('line', 'probeBuilt'));
+      pick(await order(level));
       await refresh();
     } catch (error) {
       feedback(tellChart('refused', 'probeBuildFailed', error));
     } finally {
       setBusy(false);
-      setReload((n) => n + 1);
+      settled?.();
     }
   }
   return (
@@ -165,17 +225,9 @@ export function ProbeRack({
             {Math.max(0, quota.capacity - quota.built)} / {quota.capacity} {legends.slots}
           </b>
         )}
-        <HelpMark topic="probes" />
+        <HelpMark topic={help} />
       </header>
-      {error ? (
-        <button type="button" className="chart-key" onClick={() => setReload((n) => n + 1)}>
-          {legends.retrySurveySignal}
-        </button>
-      ) : !quota ? (
-        <p>{legends.checkingPad}</p>
-      ) : !quota.maxLevel ? (
-        <p>{legends.activateAProbePadOn}</p>
-      ) : (
+      {unready ?? (quota && (
         <>
           <div className="probe-grade" role="group" aria-label={legends.buildLevel}>
             {([1, 2, 3] as const).map((mark) => (
@@ -202,35 +254,29 @@ export function ProbeRack({
           </small>
           <div className="probe-cost">
             {bill.map(([resource, amount]) => (
-              <span key={resource} data-low={(planet?.stock[resource]?.amount ?? 0) < amount}>
+              <span key={resource} data-low={stock(resource) < amount}>
                 {amount} T {resourceName(lang, resource)}
               </span>
             ))}
           </div>
           {!!quota.nextAt && <OperationTimer label={lang === 'fr' ? 'Prochaine place sur la plateforme' : 'Next pad slot'} completesAt={quota.nextAt} />}
-          {slot && priceOk && !!level && (
-            <FirstMineNotice
-              id="probe-first-mine"
-              world={planet}
-              ships={ships}
-              oreT={probeBuildCost(level).ore ?? 0}
-            />
-          )}
+          {slot && priceOk && !!level && notice?.(level)}
           <button
             className="chart-key"
             type="button"
-            aria-describedby="probe-first-mine"
-            disabled={busy || !slot || !priceOk || !level}
+            aria-describedby={stop ? 'probe-stop' : 'probe-first-mine'}
+            disabled={busy || !slot || !priceOk || !level || !!stop}
             onClick={build}
           >
             <Satellite size={16} /> {t.galaxy.buildProbe}
           </button>
+          {stop && <small id="probe-stop">{stop}</small>}
           {!priceOk && <small>{legends.restockTheHighlightedMaterialsFirst}</small>}
         </>
-      )}
+      ))}
       {waiting.length > 0 && (
         <p>
-          {waiting.length} {legends.hovering} {available.length ? available.length + ` ${legends.readyInline}` : legends.allLinesBusy}
+          {waiting.length} {place} · {available.length ? available.length + ` ${legends.readyInline}` : legends.allLinesBusy}
         </p>
       )}
       {available.length > 0 && (

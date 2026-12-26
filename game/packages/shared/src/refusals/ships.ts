@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -371,6 +372,14 @@ export const ships = {
   use240CharactersShip: pair(
     'Use 2–40 characters for the ship name.',
     'Utilisez de 2 à 40 caractères pour le nom du vaisseau.',
+  ),
+  crusaderBuildProbesAboard: pair(
+    'Only a Crusader can build probes aboard.',
+    'Seul un Crusader peut construire des sondes à bord.',
+  ),
+  probeNeedsFuelAboard: pair(
+    'No star-fuel in the flying colony’s stores. A probe with an empty tank is lost.',
+    'Aucun carburant stellaire dans les réserves de la colonie volante. Une sonde au réservoir vide est perdue.',
   ),
   crusaderBuildShipsAboard: pair(
     'Only a Crusader can build ships aboard.',

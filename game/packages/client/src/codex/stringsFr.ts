@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
@@ -452,6 +453,12 @@ export const codexFr = {
       'Consultez la prochaine échéance dans Systèmes. Les livraisons au transporteur approvisionnent la chaîne en attente. Ouvrez la coque d’un invité à quai pour prévisualiser et installer les équipements du transporteur. Pour équiper le transporteur lui-même, stabilisez-le au-dessus de votre monde et utilisez la réserve planétaire.',
     fabrication:
       'Les ponts accueillent des ateliers, des chantiers et des laboratoires actifs. Vous pouvez lancer la fabrication d’équipements d’atelier de tous niveaux sans débloquer de technologie. Un ordre automatique paie les étapes sur le stock de bord. Les pièces terminées attendent en soute et les vaisseaux à quai les installent sans passer par un entrepôt. La construction des coques suit le même principe. Le nouveau vaisseau apparaît à quai ou en escorte si toutes les places de sa taille sont prises. Les colonisateurs et nouvelles colonies volantes exigent une planète.',
+    plans:
+      'Les ateliers impriment aussi tous les plans de bâtiments. Choisissez-en un sous Plans de bâtiments, dans la même liste. Le devis nomme chaque matériau, cristal compris. Un plan terminé attend avec les autres objets. Chargez-le dans une soute à quai pour l’emporter sur une planète.',
+    vehicles: (hours: string) =>
+      `Les véhicules terrestres prennent la même file et se paient par les mêmes étapes. Il faut ${hours} h pour en construire un si aucun matériau ne manque. Le vaisseau a des places séparées pour les petits, moyens et grands véhicules. Une commande garde sa place dès le départ : quand une rangée est pleine, cette taille ne se commande plus. Pour sortir un véhicule, arrêtez le vaisseau, ouvrez la soute d’un vaisseau à quai et choisissez le véhicule sous Entrepôts du bord. Il peut revenir par le même chemin. Les véhicules rangés à bord changent de mains avec le vaisseau et sont perdus avec lui.`,
+    probes: (cap: string, fuel: string) =>
+      `Le vaisseau porte une rampe de sondes du plus haut niveau. Elle construit ${cap} sondes par jour de jeu, de tout modèle, payées aussitôt sur les réserves. Ce jour est glissant, comme sur une planète. Arrêtez d’abord le vaisseau. Chaque sonde part avec au plus ${fuel} T de carburant stellaire, en commençant par le type du vaisseau. Elle attend à côté de lui sur son propre réservoir, ne prend aucun quai et ne le suit pas. Choisissez-la dans Sonde prête pour l’envoyer. Les piles à combustible ne remplissent pas un réservoir : sans carburant stellaire dans les réserves, la commande est refusée.`,
     noMarkets:
       'Le Crusader ne possède aucun marché. Pour approvisionner la soute, acheminez les marchandises par vaisseau, conteneur après conteneur.',
     exactIntro: 'Capacités de la colonie volante',
@@ -461,5 +468,7 @@ export const codexFr = {
     exactJobs: 'Emplois fixes à bord servant au calcul du chômage',
     exactDocks: 'Places aux quais volants (S / M / L)',
     exactItems: 'Capacité de stockage des objets à bord',
+    exactVehicles: 'Véhicules terrestres rangés à bord (S / M / L)',
+    exactProbes: 'Sondes construites à bord par jour de jeu glissant',
   },
 } as const satisfies CodexStrings;

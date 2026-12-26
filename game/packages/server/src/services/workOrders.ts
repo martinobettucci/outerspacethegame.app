@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -21,6 +22,7 @@ import {
   MACHINING_STEPS,
   type MachiningOrder,
   BUILDINGS,
+  CRUSADER,
   type BuildingKey,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -62,7 +64,7 @@ export async function createWorkOrder(
     /** W8e : ordre exécuté À BORD de ce Crusader (paliers payés sur
      *  crusader_stock, FIFO par coque). */
     shipId?: string;
-    kind: 'ship' | 'item' | 'building';
+    kind: MachiningOrder['kind'];
     payload: Record<string, unknown>;
     cost: Record<string, number>;
     totalHours: number;
@@ -189,7 +191,7 @@ export async function closeAboard(client: pg.PoolClient, id: string) {
   await client.query(
     `DELETE FROM events WHERE processed_at IS NULL AND (
        (kind='work_step' AND payload->>'orderId'=ANY($2::text[])) OR
-       (kind='item_fabricated' AND payload->>'shipId'=$1) OR
+       (kind IN ('item_fabricated','unit_built') AND payload->>'shipId'=$1) OR
        (kind='ship_built' AND payload->>'crusaderShipId'=$1))`,
     [id,rows.map(o=>o.id)],
   );
@@ -221,14 +223,15 @@ export async function closeProductionAt(client: pg.PoolClient, buildingId: strin
   ]);
 }
 
-/** A climate key is a catalogue instruction, never a stock row. */
+/** A climate key is a catalogue instruction, never a stock row. The air of
+ * a Crusader answers for it aboard. */
 export async function orderMaterials(
   client: pg.PoolClient,
   bodyId: string | null,
   cost: Record<string, number>,
 ): Promise<Record<string, number>> {
   if (!('crystal_any' in cost)) return cost;
-  if (!bodyId) throw new Error('A climate price requires a planetary payer.');
+  if (!bodyId) return resolveCost(cost, CRUSADER.climate);
   const {
     rows: [planet],
   } = await client.query('SELECT climate FROM bodies WHERE id=$1', [bodyId]);
@@ -269,7 +272,8 @@ function orderView(r: pg.QueryResultRow): MachiningOrder {
     targetId: p.buildingId ?? null,
     factoryId: r.factory_building_id,
     ...(r.kind === 'ship' ? { category: p.category, size: p.size } : {}),
-    name: p.name ?? p.itemKey ?? r.building_key ?? r.kind,
+    ...(r.kind === 'unit' ? { level: Number(p.level) } : {}),
+    name: p.name ?? p.itemKey ?? p.unitKey ?? r.building_key ?? r.kind,
     stepsDone: Number(r.steps_done),
     stepsTotal,
     position,

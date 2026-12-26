@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84, §14.90 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -69,6 +70,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { makeGateway, type RecordService } from './gateway.js';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
+import { orderUnitAboard } from '../services/crusaderWorkshops.js';
 import type pg from 'pg';
 import { z } from 'zod';
 import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, MAX_AUTO_TRADE_RULES, SUPPLY_KEYS } from '@atg/shared';
@@ -109,6 +111,7 @@ import {
   fleet,
   landShip,
   buildProbe,
+  buildProbeAboard,
   scoopProbeFuel,
   anchorTransferFuel,
   cancelAnchorTransfer,
@@ -904,6 +907,23 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       }),
     );
   });
+  app.post('/ships/:id/probes', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const id = z.string().uuid().safeParse((req.params as { id: string }).id);
+    const probe = z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional() }).strict()
+      .safeParse(req.body ?? {});
+    if (!id.success || !probe.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => buildProbeAboard(deps.pool, player.id, id.data, probe.data));
+  });
+  app.post('/ships/:id/units', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const id = z.string().uuid().safeParse((req.params as { id: string }).id);
+    const unit = z.object({ unit: z.string().min(1).max(32), level: z.number().int().min(1).max(3) }).strict()
+      .safeParse(req.body);
+    if (!id.success || !unit.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => orderUnitAboard(deps.pool, player.id, id.data, unit.data,
+      { timeScale: deps.config.TIME_SCALE }));
+  });
   app.post('/ships/:id/build-ship', async (req, reply) => {
     const player = await requirePlayer(req);
     const { id } = req.params as { id: string };
@@ -1453,7 +1473,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
               crusader_infra, cargo, accessories)
            VALUES ($1, 'combat', 'l', $2, $3, $4, 'idle',
               '{"cold": 400}', 'cold',
-              '{"steel_l": 400, "silicon": 120, "gold": 40, "fuel_cells": 60, "fuel_cold": 120}',
+              '{"steel_l": 300, "ore": 120, "silicon": 120, "gold": 40, "fuel_cells": 60, "fuel_cold": 120}',
               '{"children": 100, "actives": 300, "seniors": 100}',
               '{"residential": 3, "factoriesL3": true}', '{}', '[]')
            RETURNING id`,

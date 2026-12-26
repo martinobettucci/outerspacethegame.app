@@ -31,7 +31,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-probe-words-u/MISSION.md` | `hk-probe-words` (O2.46 : textes et bouton de la sonde construite à bord) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | livré le 26/12, posé sur la pile d’intégration |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/chassis-work-u/MISSION.md` | `chassis-work` (O2.39 : l’atelier des Forgés travaille en continu, textes et Codex) | en cours, lancée 26/12 05:15, quatre-vingt-dix minutes au plus ; Sonnet car la correction touche trois paquets et demande un parcours joué |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -94,6 +93,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `clock-medium` (O5.22, O6.54) | Sonnet 5.6 | forfait | 1 h 20 | forfait | acceptée ; à l’intégration, un commentaire réconcilié, `game/.env.example` laissé au responsable |
 | 26/12 | `hk-orbital-survey` (O5.21) | Haiku 5.5 | OpenCode, API | 9 min environ | crédit API | acceptée : règles, contrôles, lecteurs et essais cités ligne par ligne, doutes nommés |
 | 26/12 | `oc-chassis-review` (O2.39) | Sonnet 5.6 | OpenCode, API | 5 min environ | crédit API | acceptée : trois défauts vrais, un quatrième réfuté (la migration ne lui avait pas été donnée) |
+| 26/12 | `crusader-build` (O2.46) | Opus | forfait | 1 h 20 | forfait | acceptée ; seuls des en-têtes en conflit |
 
 ## Preuves du coordinateur
 

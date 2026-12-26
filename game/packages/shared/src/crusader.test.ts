@@ -1,8 +1,14 @@
+/** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W8; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8. */
 /** W8 — Crusader : ventilation des migrants (proportions d'âges, cap). */
 import { describe, expect, it } from 'vitest';
-import { CRUSADER, crusaderMigrants, isCrusader } from './crusader.js';
+import {
+  CRUSADER, CRUSADER_UNIT_HOURS, crusaderMigrants, crusaderVehicleCapacity, isCrusader,
+} from './crusader.js';
+import { PROBE } from './ships.js';
+import { roomCapacity } from './privateStorage.js';
+import { UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL } from './units.js';
 
 describe('W8 — crusaderMigrants', () => {
   it('25 % proportionnels, somme exacte', () => {
@@ -50,4 +56,18 @@ it('leaves fractional census carry ashore and never borrows a missing adult', ()
           expect(count).toBeLessThanOrEqual(max);
         }
       }
+});
+
+describe('O2.46 — workshops aboard', () => {
+  it('stores as many vehicles as three level 3 warehouses, size by size', () => {
+    const three = (size: 's' | 'm' | 'l') => 3 * roomCapacity(size, 3);
+    expect(crusaderVehicleCapacity()).toEqual({ s: three('s'), m: three('m'), l: three('l') });
+    expect(crusaderVehicleCapacity()).toEqual({ s: 54, m: 36, l: 18 });
+  });
+
+  it('works like the best district and pad of a world', () => {
+    expect(CRUSADER_UNIT_HOURS).toBe(Math.min(...UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL));
+    expect(CRUSADER.infra.probePads).toEqual([3]);
+    expect(CRUSADER.infra.probePads.length * PROBE.buildCapPerDayPerPad).toBe(5);
+  });
 });

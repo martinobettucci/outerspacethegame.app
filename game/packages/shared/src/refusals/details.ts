@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -104,6 +105,11 @@ export const details = {
     pair(
       `Fabrication requires an active ${word(facility)}${level}.`,
       `La fabrication exige une installation active · ${label(facility)}${equipmentLevel(level)}.`,
+    ),
+  carrierVehiclesFull: (size: Argument, capacity: Argument) =>
+    pair(
+      `All ${capacity} onboard places for size ${size} vehicles are taken or promised to an order.`,
+      `Les ${decimal(capacity)} places à bord pour les véhicules de taille ${size} sont prises ou promises à une commande.`,
     ),
   mobileWarehouseFull: (used: Argument, capacity: Argument) =>
     pair(

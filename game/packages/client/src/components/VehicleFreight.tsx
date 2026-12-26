@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Box, LockKeyhole, RefreshCw } from 'lucide-react';
@@ -130,7 +131,8 @@ export function FreightDossier({ freight, vehicle: v }: { freight: Freight; vehi
   const port = value?.port ?? null, cost = VEHICLE_CARGO_CONTAINERS[v.size];
   const direction = load ? 'load' : 'unload';
   const reason = carrier ? freightRefusal(port, carrier, v, direction) : v.blocked;
-  const hint = reason === 'full' && port && !port.own ? t.guestFull : reason ? t.reasons[reason] : !carriers.length
+  const colony = port?.site === 'carrier';
+  const hint = reason === 'full' && colony ? t.colonyFull : reason === 'full' && port && !port.own ? t.guestFull : reason ? t.reasons[reason] : !carriers.length
     ? t.noCarrier
     : !carrier ? t.chooseCarrier : null;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -156,12 +158,12 @@ export function FreightDossier({ freight, vehicle: v }: { freight: Freight; vehi
       disabled={!carrier || !port || !!hint || stale || busy}
       onClick={() => {
         if (carrier && port && !hint) void freight.send(carrier.id, v, {
-          bodyId: port.id, kind: v.kind, vehicleId: v.id, direction,
+          ...(colony ? { carrierId: port.id } : { bodyId: port.id }), kind: v.kind, vehicleId: v.id, direction,
         });
       }}>
       {load ? <ArrowUpFromLine size={17} aria-hidden /> : <ArrowDownToLine size={17} aria-hidden />}
       {load ? t.load : t.unload}
     </button>
-    {hint ? <p className="vf-stop">{hint}</p> : <p>{load ? t.risk : t.arrival}</p>}
+    {hint ? <p className="vf-stop">{hint}</p> : <p>{load ? t.risk : colony ? t.arrivalAboard : t.arrival}</p>}
   </div>;
 }

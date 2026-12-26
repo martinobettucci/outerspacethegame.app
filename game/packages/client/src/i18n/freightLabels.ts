@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§5.1/14.54 | docs/MANUAL_PLAN.md §5 */
 import type { FreightBlock } from '@atg/shared';
 
@@ -15,8 +16,10 @@ const en = {
     crew: 'Leave the stored ship uncrewed. Land any settlers at the dock first.',
     hold: 'Deploy this ship, empty its hold at the dock and store it again.',
     location: 'Check the current carrier.',
+    hulls: 'Only ground vehicles are stored here. Unload this ship at a planet.',
   } satisfies Record<FreightBlock, string>,
   guestFull: 'No private room here accepts a guest vehicle of this size. Ask the host or try a different port.',
+  colonyFull: 'All places of this size aboard are taken or promised to an order.',
   aboard: 'Aboard',
   collection: 'Collection',
   stored: 'Stored',
@@ -38,7 +41,9 @@ const en = {
   unload: 'Unload vehicle',
   risk: 'The idle vehicle travels with the carrier and is lost if the carrier is destroyed.',
   arrival: 'Uses one storage slot of this size on the surface.',
+  arrivalAboard: 'Uses one place of this size in the onboard warehouses.',
   ashore: 'Vehicles ashore',
+  inColony: 'Onboard warehouses',
   sealedParcels: 'Sealed parcels',
   awaiting: 'Awaiting collection',
   selectObject: 'Select an item or vehicle to inspect it.',
@@ -58,8 +63,10 @@ const fr: typeof en = {
     crew: 'Laissez le vaisseau sans équipage en réserve. Débarquez les colons à quai au préalable.',
     hold: 'Déployez ce vaisseau, videz sa soute à quai puis remisez-le.',
     location: 'Vérifiez le transporteur actuel.',
+    hulls: 'Seuls les véhicules terrestres se rangent ici. Débarquez ce vaisseau sur une planète.',
   },
   guestFull: 'Aucune salle privée n’accueille ici un véhicule invité de cette taille. Voyez avec l’hôte ou changez d’escale.',
+  colonyFull: 'Toutes les places de cette taille à bord sont prises ou promises à une commande.',
   aboard: 'En soute',
   collection: 'À retirer',
   stored: 'En réserve',
@@ -81,7 +88,9 @@ const fr: typeof en = {
   unload: 'Décharger le véhicule',
   risk: 'Le véhicule voyage à l’arrêt. Il est perdu si le transporteur est détruit.',
   arrival: 'Une place de même taille sera occupée à terre.',
+  arrivalAboard: 'Une place de même taille sera occupée dans les entrepôts du bord.',
   ashore: 'Véhicules à terre',
+  inColony: 'Entrepôts du bord',
   sealedParcels: 'Colis scellés',
   awaiting: 'À retirer',
   selectObject: 'Sélectionnez un article ou un véhicule.',

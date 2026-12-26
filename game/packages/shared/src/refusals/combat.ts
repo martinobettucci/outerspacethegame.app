@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -63,6 +64,10 @@ export const combat = {
   noProductionAuthorityWorld: pair(
     'No production authority on this world.',
     'Vous n’avez aucun droit de production sur ce monde.',
+  ),
+  crusaderBuildVehiclesAboard: pair(
+    'Only a Crusader can build ground vehicles aboard.',
+    'Seul un Crusader peut construire des véhicules terrestres à bord.',
   ),
   variantDoesNotExist: pair('This variant does not exist.', 'Cette variante n’existe pas.'),
   militaryProductionRequiresMilitaristGovernment: pair(

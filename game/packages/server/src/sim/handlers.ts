@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/DAT.md §14.88 */
@@ -66,6 +67,7 @@ import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { canSettleStarter, deferSiegeEvent, gameHoursMs, shipBusy } from '../services/combatRules.js';
+import { unitBuilt } from '../services/crusaderWorkshops.js';
 import { convertExpedition, expeditionCrew, validExpedition } from '../services/settlement.js';
 import { destroyShip,separateHull } from '../services/combatDamage.js';
 import { abandonGround } from '../services/combatGround.js';
@@ -514,8 +516,8 @@ export const workStep: EventHandler = async (client, event) => {
         ? 'ship_built'
         : order.kind === 'building'
           ? 'construction_complete'
-          : 'item_fabricated';
-    await enqueue(client, kind as 'ship_built', event.dueAt, order.payload);
+          : order.kind === 'unit' ? 'unit_built' : 'item_fabricated';
+    await enqueue(client, kind, event.dueAt, order.payload);
     return;
   }
   await client.query(
@@ -2236,6 +2238,7 @@ export function baseHandlers(timeScale = 1): Record<string, EventHandler> {
     fuel_transfer_complete: fuelTransferComplete,
     shield_morph_complete: shieldMorphComplete,
     item_fabricated: itemFabricated,
+    unit_built: unitBuilt,
     item_installed: itemInstalled,
     item_uninstalled: itemUninstalled,
     orbital_step: advanceHabitat,

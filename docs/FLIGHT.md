@@ -40,7 +40,7 @@ gesture cannot issue a flight. Wrecks, debris and a choice of eligible
 gates remain explorable with pointer or keyboard.
 
 Keep the five builds per pad per day as a production limit, independent
-of a probe's subsequent fate. Record the producing world at construction.
+of a probe's subsequent fate. Record the producing world or Crusader at construction.
 Anchor transfers preserve the fuel contract of DESIGN_GUIDE §8.1. Rebase local workshop,
 hover and survival clocks at departure, arrival, depletion, rescue and
 changes in the host, including foreign repair customers. Combat reads

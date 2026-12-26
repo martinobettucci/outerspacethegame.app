@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/MASTER_PLAN.md §W8; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8. */
 /**
@@ -8,6 +9,11 @@
  * placer, ni upgrader), des stocks fongibles plafonnés à l'équivalent
  * d'une planète S, l'oxygène AU STOCK (cap pop 2 000 [TUNE]).
  */
+
+import type { ProbeQuota } from './ships.js';
+import { roomCapacity } from './privateStorage.js';
+import type { VehicleSize } from './types.js';
+import { UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL, type UnitKey } from './units.js';
 
 export const CRUSADER = {
   /** Capacité de stock fongible (équivalent planète S). [TUNE] */
@@ -32,9 +38,14 @@ export const CRUSADER = {
     factoriesL3: true,
     spaceports: [3, 3, 3],
     warehouses: [3, 3, 3],
+    /** One pad: the daily limit of a world with a single level 3 pad. [TUNE] */
+    probePads: [3],
     dna: 'full',
     markets: false,
   },
+  /** The air aboard is kept temperate, so a price that asks for the crystal
+   * of the local climate asks for this one. [TUNE] */
+  climate: 'temperate',
 } as const;
 
 /** Docks VOLANTS (W8c) : 3 spaceports L3 figés — comptes cumulés L3
@@ -42,6 +53,25 @@ export const CRUSADER = {
  *  Crusader et consomment « comme au sol » sur SES ressources. */
 export function crusaderDocks(): { s: number; m: number; l: number } {
   return { s: 6, m: 6, l: 6 };
+}
+
+/** One unit takes the time of a level 3 military district. */
+export const CRUSADER_UNIT_HOURS = UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL[2];
+
+/** Places for finished ground vehicles, separate for each size. The three
+ * warehouses count. A ship has no open ground to add to them. */
+export function crusaderVehicleCapacity(): Record<VehicleSize, number> {
+  const places = (size: VehicleSize) =>
+    CRUSADER.infra.warehouses.reduce((sum, level) => sum + roomCapacity(size, level), 0);
+  return { s: places('s'), m: places('m'), l: places('l') };
+}
+
+/** What the captain reads about the workshops of an own Crusader. */
+export interface CrusaderWorkshops {
+  probes: ProbeQuota;
+  vehicles: { key: UnitKey; level: number; count: number }[];
+  /** Places taken or promised to an order, against `crusaderVehicleCapacity`. */
+  vehiclePlaces: Record<VehicleSize, number>;
 }
 
 /** Le Crusader est LA coque combat L (une seule classe volante). */

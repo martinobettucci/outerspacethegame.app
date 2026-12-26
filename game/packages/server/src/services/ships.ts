@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -61,7 +62,7 @@ import { evaluatedSlots,selectFuelReserve } from '../sim/shipDrain.js';
 import { assertShipFree, assertOffSiege } from './combatRules.js';
 import { assertShipUnlisted } from './exchange.js';
 import { isPlanetAlly } from './diplomacyAccess.js';
-import { releaseDockRates } from './diplomacyPorts.js';
+import { requireClearLines, releaseDockRates } from './diplomacyPorts.js';
 import { planCombatPath, contactAtRest } from './combatWatch.js';
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”/“Free flight”/“Hovering”/“Sondes L3”/“Vehicle warehouse”/“Survival clocks”; docs/MASTER_PLAN.md §W1–§W6; docs/GAME_BOOK.md §6/§7/§14/§21; docs/DESIGN_GUIDE.md §3.5/§7–§9. */
@@ -113,7 +114,8 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
-import { natalEngine, probeQuota } from './flightIndustry.js';
+import { carrierProbeQuotas, natalEngine, probeQuota } from './flightIndustry.js';
+import { atRest, commandWorkshops, lockFlyingBerth, workshopsOf } from './crusaderWorkshops.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
@@ -121,7 +123,7 @@ import { evalShipFuel, evalShipHull, evalShipSurvival, forgedAsleep, readCrew, s
 import { releaseHarvest } from './harvest.js';
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { armAutoTradeOnHover } from './hoverTrade.js';
-import { type HullTicket } from '@atg/shared';
+import { type CrusaderWorkshops, type HullTicket, type ProbeLevel, type ProbeQuota } from '@atg/shared';
 import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { batchProcessRunning } from './conversions.js';
 import { CommandError } from './planets.js';
@@ -171,7 +173,7 @@ export interface ShipView {
     orders: MachiningOrder[];
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
-  } | null;
+  } & CrusaderWorkshops | null;
   /** Harvest rig monté (GB §22, DG §8.8). */
   probeLevel: number;
   harvestRig: boolean;
@@ -296,15 +298,6 @@ async function carrierFor(
   }
   await requireClearLines(client,[guest,host]);
   return host;
-}
-
-export async function requireClearLines(client: pg.PoolClient, vessels: pg.QueryResultRow[]) {
-  const { rowCount } = await client.query(
-    'SELECT 1 FROM ships WHERE transfer_target_id=ANY($1::uuid[]) LIMIT 1',[vessels.map(s=>s.id)],
-  );
-  if (rowCount || vessels.some(s=>s.transfer_target_id)) {
-    throw new CommandError('not_available',notices.disconnectFuelLineFirst);
-  }
 }
 
 async function dropFromCarrier(
@@ -432,7 +425,9 @@ export async function fleet(
   );
   const crewBy = new Map(crewCounts.map((c)=>[c.ship_id,c]));
   const positions = new Map(rows.map(row=>[row.id, shipPosition(row,nowMs)]));
-  const orders=await carrierWorkOrders(pool,playerId,rows.filter(r=>r.crusader_infra).map(r=>r.id));
+  const carriers=rows.filter(r=>r.crusader_infra).map(r=>r.id);
+  const orders=await carrierWorkOrders(pool,playerId,carriers);
+  const workshops=await workshopsOf(pool,playerId,carriers,nowMs);
   return rows.map((r) => {
     const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
     const tank = evalShipFuel(r, nowMs);
@@ -554,6 +549,7 @@ export async function fleet(
         ? {
             docks:occupancy.get(r.id)??{s:0,m:0,l:0},
             orders:orders.get(r.id)??[],
+            ...workshops.get(r.id)!,
             stock: (r.crusader_stock ?? {}) as Record<string, number>,
             items: (r.crusader_items ?? {}) as Record<string, number>,
             pop: r.crusader_pop
@@ -1067,104 +1063,144 @@ export async function buildProbe(
     }
     await assertOffSiege(client, planetId);
     await requireWorldService(client,planetId,'production',true);
-    const quota = await probeQuota(client, planetId, nowMs, opts.timeScale);
-    if (!quota.maxLevel) throw new CommandError('not_available', notices.buildOrActivateProbePad);
-    const level = opts.level ?? quota.maxLevel;
-    if (![1, 2, 3].includes(level) || level > quota.maxLevel) {
-      throw new CommandError('not_available', notices.probePadLevel(level, level));
-    }
-    if (quota.built >= quota.capacity) {
-      throw new CommandError('not_available', notices.dailyProbeSlotsSpent);
-    }
-    const totalCost = probeBuildCost(level);
-    for (const [resource, amount] of Object.entries(totalCost)) {
-      const { rows: stockRows } = await client.query(
-        `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-         WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-        [planetId, resource],
-      );
-      const available = stockRows[0]
-        ? evalLazy(
-            {
-              amount: stockRows[0].amount_t,
-              ratePerDay: stockRows[0].rate_t_per_day,
-              asOfMs: toMs(stockRows[0].as_of),
-            },
-            nowMs,
-            config.TIME_SCALE,
-            { min: 0 },
-          )
-        : 0;
-      if (available < (amount as number)) {
-        throw new CommandError(
-          'insufficient_resources',
-          notices.missingFuelResource(resource),
+    const fuelType = await natalEngine(client, planet[0]);
+    const { probeId, level } = await assembleProbe(client, {
+      quota: await probeQuota(client, planetId, nowMs, opts.timeScale),
+      async draw(resource, tons, whole) {
+        const { rows: [row] } = await client.query(
+          `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
+           WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
+          [planetId, resource],
         );
-      }
-      await client.query(
-        `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-         WHERE body_id = $1 AND resource = $2`,
-        [planetId, resource, available - (amount as number), nowMs],
-      );
-    }
-    // Naissance à 25 % de plein (2026-07-20), type de l'étoile natale
-    // (règle des coques), puisé au stock — PARTIEL si le stock est court.
-    const { rows: star } = await client.query(
-      `SELECT star_fuel_type FROM bodies
-       WHERE body_type = 'star' AND star_fuel_type IS NOT NULL
-       ORDER BY (x - $1)^2 + (y - $2)^2 LIMIT 1`,
-      [planet[0].x, planet[0].y],
-    );
-    const fuelType = star[0]?.star_fuel_type ?? 'cold';
-    const birthTarget = PROBE.tankU * BUILD_FUEL_FRACTION;
-    let birthUnits = 0;
-    const { rows: fuelStock } = await client.query(
-      `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-       WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-      [planetId, `fuel_${fuelType}`],
-    );
-    if (fuelStock[0]) {
-      const available = evalLazy(
-        {
-          amount: fuelStock[0].amount_t,
-          ratePerDay: fuelStock[0].rate_t_per_day,
-          asOfMs: toMs(fuelStock[0].as_of),
-        },
-        nowMs,
-        config.TIME_SCALE,
-        { min: 0 },
-      );
-      birthUnits = Math.min(birthTarget, available);
-      if (birthUnits > 0) {
-        await client.query(
-          `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-           WHERE body_id = $1 AND resource = $2`,
-          [planetId, `fuel_${fuelType}`, available - birthUnits, nowMs],
-        );
-      }
-    }
-    // La sonde née SURVOLE son monde d'origine — et CONSOMME (v3) : le
-    // rebase planétaire arme son drain (monde possédé = le stock paie).
-    const { rows: created } = await client.query<{ id: string }>(
-      `INSERT INTO ships (owner_id, hull_category, name, x, y, status,
-                          hover_body_id, probe_level, fuel, created_at)
-       VALUES ($1, 'probe', 'Probe', $2, $3, 'hovering', $4, $5, $6, $7)
-       RETURNING id`,
-      [
-        playerId,
-        planet[0].x,
-        planet[0].y,
-        planetId,
-        level,
-        JSON.stringify({ [fuelType]: birthUnits }),
-        new Date(nowMs),
-      ],
-    );
-    await client.query('INSERT INTO probe_builds(probe_id, body_id, built_at) VALUES($1,$2,$3)',
-      [created[0]!.id, planetId, new Date(nowMs)]);
+        const available = row
+          ? evalLazy(
+              { amount: row.amount_t, ratePerDay: row.rate_t_per_day, asOfMs: toMs(row.as_of) },
+              nowMs, config.TIME_SCALE, { min: 0 },
+            )
+          : 0;
+        const drawn = drawable(available, tons, whole);
+        if (drawn > 0) {
+          await client.query(
+            `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
+             WHERE body_id = $1 AND resource = $2`,
+            [planetId, resource, available - drawn, nowMs],
+          );
+        }
+        return drawn;
+      },
+      // Plein de naissance au type de l'étoile natale (règle des coques) :
+      // PARTIEL si le stock est court.
+      fuels: [fuelType],
+      // La sonde née SURVOLE son monde d'origine — et CONSOMME (v3) : le
+      // rebase planétaire arme son drain (monde possédé = le stock paie).
+      at: { x: planet[0].x, y: planet[0].y, status: 'hovering', bodyId: planetId, shipId: null },
+    }, playerId, opts.level, nowMs);
     await recomputePlanetRates(client, planetId, nowMs);
     await client.query('COMMIT');
-    return { probeId: created[0]!.id, level };
+    return { probeId, level };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/** @spec docs/BACKLOG.md#O2-46 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
+/** A world or a stopped Crusader: its daily limit, its stores and the place
+ * where the probe starts. */
+interface ProbeSite {
+  quota: ProbeQuota;
+  /** Take up to `tons`. With `whole`, all of it or nothing. */
+  draw: (resource: string, tons: number, whole: boolean) => Promise<number>;
+  /** Birth fuels in order of preference. */
+  fuels: readonly string[];
+  at: { x: number; y: number; status: 'hovering' | 'idle'; bodyId: string | null; shipId: string | null };
+}
+
+const drawable = (available: number, tons: number, whole: boolean) =>
+  available >= tons ? tons : whole ? 0 : Math.max(0, available);
+
+/** The one way a probe is built. The caller owns the lock of the site. */
+async function assembleProbe(
+  client: pg.PoolClient, site: ProbeSite, owner: string, wanted: ProbeLevel | undefined, nowMs: number,
+): Promise<{ probeId: string; level: ProbeLevel; hull: ShipRow }> {
+  const { quota, at } = site;
+  if (!quota.maxLevel) throw new CommandError('not_available', notices.buildOrActivateProbePad);
+  const level = wanted ?? quota.maxLevel;
+  if (![1, 2, 3].includes(level) || level > quota.maxLevel) {
+    throw new CommandError('not_available', notices.probePadLevel(level, level));
+  }
+  if (quota.built >= quota.capacity) {
+    throw new CommandError('not_available', notices.dailyProbeSlotsSpent);
+  }
+  for (const [resource, amount] of Object.entries(probeBuildCost(level))) {
+    if (await site.draw(resource, amount, true) < amount) {
+      throw new CommandError('insufficient_resources', notices.missingFuelResource(resource));
+    }
+  }
+  // Naissance à 25 % de plein (2026-07-20).
+  let needed = PROBE.tankU * BUILD_FUEL_FRACTION;
+  const fuel: Record<string, number> = {};
+  for (const type of site.fuels) {
+    const drawn = needed > 1e-9 ? await site.draw(`fuel_${type}`, needed, false) : 0;
+    if (drawn > 0) fuel[type] = drawn;
+    needed -= drawn;
+  }
+  if (!Object.keys(fuel).length) {
+    // Its host keeps a hovering probe alive. In open space an empty tank
+    // loses it at once, so the order is refused instead.
+    if (at.shipId) throw new CommandError('insufficient_resources', notices.probeNeedsFuelAboard);
+    fuel[site.fuels[0]!] = 0;
+  }
+  const { rows: [hull] } = await client.query(
+    `INSERT INTO ships (owner_id, hull_category, name, x, y, status,
+                        hover_body_id, probe_level, fuel, created_at)
+     VALUES ($1, 'probe', 'Probe', $2, $3, $4, $5, $6, $7, $8)
+     RETURNING *`,
+    [owner, at.x, at.y, at.status, at.bodyId, level, JSON.stringify(fuel), new Date(nowMs)],
+  );
+  await client.query('INSERT INTO probe_builds(probe_id, body_id, ship_id, built_at) VALUES($1,$2,$3,$4)',
+    [hull.id, at.bodyId, at.shipId, new Date(nowMs)]);
+  return { probeId: hull.id, level, hull };
+}
+
+/** Built aboard a stopped Crusader. The probe leaves its rack at once and
+ * waits beside the ship on its own tank, like a hull after an ordinary
+ * separation. It takes no berth and does not follow. */
+export async function buildProbeAboard(
+  pool: pg.Pool,
+  playerId: string,
+  crusaderId: string,
+  opts: { nowMs?: number; level?: ProbeLevel; timeScale?: number } = {},
+): Promise<{ probeId: string; level: ProbeLevel }> {
+  const nowMs = opts.nowMs ?? Date.now();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const carrier = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildProbesAboard);
+    if (!atRest(carrier)) throw new CommandError('not_available', notices.waitFlyingColonyStop);
+    if (carrier.hover_body_id) await assertOffSiege(client, carrier.hover_body_id);
+    const stock: Record<string, number> = { ...(carrier.crusader_stock ?? {}) };
+    const engine = String(carrier.engine_type ?? 'cold');
+    const { probeId, level, hull } = await assembleProbe(client, {
+      quota: (await carrierProbeQuotas(client, [crusaderId], nowMs, opts.timeScale)).get(crusaderId)!,
+      async draw(resource, tons, whole) {
+        const drawn = drawable(stock[resource] ?? 0, tons, whole);
+        const left = (stock[resource] ?? 0) - drawn;
+        if (left > 1e-9) stock[resource] = left;
+        else delete stock[resource];
+        return drawn;
+      },
+      // A probe burns any fuel. The ship's own comes first, as for a hull.
+      fuels: [engine, ...FUEL_ORDER_DEFAULT.filter(type => type !== engine)],
+      at: { x: carrier.x, y: carrier.y, status: 'idle', bodyId: null, shipId: crusaderId },
+    }, playerId, opts.level, nowMs);
+    await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [crusaderId, stock]);
+    await rebaseShipDrain(client, hull, nowMs, 'tank');
+    await contactAtRest(client, probeId, nowMs);
+    await client.query('COMMIT');
+    return { probeId, level };
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;
@@ -2932,29 +2968,7 @@ async function moveFlyingFreight(
   client: pg.PoolClient, owner:string, shipId:string, carrierId:string, resource:string,
   tons:number, direction:'load'|'unload', nowMs:number,
 ): Promise<{ cargo: Record<string,number> }> {
-  // Lock the pair in the same order as docking and escort commands.
-  const {rows}=await client.query(
-    'SELECT * FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
-    [[shipId,carrierId]],
-  );
-  const ship=rows.find(s=>s.id===shipId);
-  const carrier=rows.find(s=>s.id===carrierId);
-  if(!ship||!carrier)throw new CommandError('not_found',notices.berthNoLongerExists);
-  if(ship.owner_id!==owner||carrier.owner_id!==owner)throw new CommandError('forbidden',notices.bothShipsBelong);
-  if (!isCrusader(carrier.hull_category,carrier.hull_size)||!carrier.crusader_infra||carrier.follow_ship_id||
-      !['idle','hovering'].includes(carrier.status)) {
-    throw new CommandError('not_available',notices.waitFlyingColonyStop);
-  }
-  if(ship!==carrier && (ship.follow_ship_id!==carrier.id||ship.status!=='docked'||ship.docked_body_id||ship.hover_body_id)){
-    throw new CommandError('not_available',notices.moorShipSelectedFlyingDock);
-  }
-  for(const participant of rows) {
-    await requirePortMovement(client,participant,nowMs);
-    if(participant.nox_work||participant.claiming_target_id||participant.harvesting_star_id)
-      throw new CommandError('not_available',notices.stopCurrentCollectionFirst);
-  }
-  if(carrier.hover_body_id)await assertOffSiege(client,carrier.hover_body_id);
-  await requireClearLines(client,rows);
+  const {ship,carrier}=await lockFlyingBerth(client,owner,shipId,carrierId,nowMs);
   const stock:Record<string,number>={...(carrier.crusader_stock??{})};
   const cargo:Record<string,number>={...(ship.cargo??{})};
   const [source,dest]=direction==='load'?[stock,cargo]:[cargo,stock];
@@ -2982,9 +2996,8 @@ async function moveFlyingFreight(
  * de 5 % payés sur crusader_stock, FIFO de bord). La coque naît AMARRÉE
  * au Crusader si un dock de sa taille est libre, sinon en ESCORTE
  * (survol ≤ 1 pc) [interp annoncée]. Le Crusader ne fabrique PAS de
- * Crusader (la migration de population n'a pas de source à bord —
- * arbitrage responsable requis, annoncé) ; sondes : voie buildProbe
- * inchangée (hors périmètre v1, annoncé).
+ * Crusader : la migration de population n'a pas de source à bord
+ * (décision du responsable, 2026-12-25).
  */
 export async function buildShipAboard(
   pool: pg.Pool,
@@ -3020,20 +3033,7 @@ export async function buildShipAboard(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [crusaderId],
-    );
-    const host = rows[0];
-    if (!host) throw new CommandError('not_found', notices.shipNotFound);
-    if (host.owner_id !== playerId) {
-      throw new CommandError('forbidden', notices.doNotCommandShip);
-    }
-    if (!isCrusader(host.hull_category, host.hull_size) || !host.crusader_infra) {
-      throw new CommandError('not_available', notices.crusaderBuildShipsAboard);
-    }
-    await assertShipFree(client,crusaderId);
-    await assertShipUnlisted(client,crusaderId);
+    const host = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildShipsAboard);
     const engine = input.engine ?? String(host.engine_type ?? 'cold');
     const cost = shipBuildCost(hull, 3);
     const r = await createWorkOrder(client, {

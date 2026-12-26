@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
@@ -651,6 +652,10 @@ function CrusaderBody() {
       <Passage topic="workshops" />
       <p>{c.crusader.fabrication}</p>
       <p>{c.crusader.fitting}</p>
+      <Passage topic="hangar" />
+      <p>{c.crusader.plans}</p>
+      <p>{c.crusader.vehicles(count(f.crusaderUnitHours))}</p>
+      <p>{c.crusader.probes(count(f.crusaderProbesPerDay), count(f.crusaderProbeFuel))}</p>
       <OrbitalRefit />
       <p>{c.crusader.noMarkets}</p>
       <ExactRule>
@@ -665,6 +670,11 @@ function CrusaderBody() {
             value={`${f.crusaderDocksPerSize.s} / ${f.crusaderDocksPerSize.m} / ${f.crusaderDocksPerSize.l}`}
           />
           <Fact label={c.crusader.exactItems} value={count(f.crusaderItemCap)} />
+          <Fact
+            label={c.crusader.exactVehicles}
+            value={`${f.crusaderVehicleCap.s} / ${f.crusaderVehicleCap.m} / ${f.crusaderVehicleCap.l}`}
+          />
+          <Fact label={c.crusader.exactProbes} value={count(f.crusaderProbesPerDay)} />
         </ul>
       </ExactRule>
     </>

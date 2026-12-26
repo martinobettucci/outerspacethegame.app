@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { CueBag } from './cueBag';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
@@ -31,7 +32,7 @@ export function orderCue(path: string, ok: boolean): EffectKey | null {
   if (!ok) return 'reject';
   if (/\/(land|dock-crusader|warehouse)$/.test(path)) return 'dock';
   if (/\/(move|undock|undock-crusader|send-probe|probes\/send|jump)$/.test(path)) return 'thrust';
-  if (/\/(build|build-ship|repair|levelup|fabricate|install|colonize)$/.test(path)) return 'assembly';
+  if (/\/(build|build-ship|units|repair|levelup|fabricate|install|colonize)$/.test(path)) return 'assembly';
   return 'accept';
 }
 

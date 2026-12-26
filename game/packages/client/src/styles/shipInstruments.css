@@ -1,3 +1,4 @@
+/* @spec docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -269,6 +270,11 @@
 .carrier-docks i{background:#071013;border:1px solid #26555a;display:block;height:16px;box-shadow:var(--well);border-radius:2px}
 .carrier-docks i[data-used=true]{background:linear-gradient(180deg,#b9762a,#ffe1a0 60%,#e0ad5a);box-shadow:0 0 8px #fcbc6652;border-color:#efc480}
 .carrier-tools{grid-template-columns:1.25fr .8fr 1fr}
+/* O2.46 · DESIGN_SYSTEM_APP §14.118 */
+.carrier-tools--pair{grid-template-columns:1.6fr 1fr}
+.carrier-docks>span{font:12px/1.5 var(--font-mono);color:var(--light-blue)}
+.carrier-docks>[data-full]{color:#ffb36b}
+.helm-bank .probe-grade button[aria-pressed=true]{color:var(--light-warm)!important;box-shadow:var(--well),inset 0 0 0 2px var(--light-warm)}
 .carrier-danger{color:#ffb36b}
 .mobile-port .carrier-guest{display:grid;grid-template-columns:44px 1fr auto;text-align:left;overflow-wrap:anywhere}
 .carrier-bill>span:last-child{display:grid;gap:4px;min-width:0}

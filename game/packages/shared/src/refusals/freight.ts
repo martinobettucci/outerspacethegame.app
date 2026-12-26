@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/BACKLOG.md#O1-41 | docs/DAT.md §14.33 | docs/MANUAL_PLAN.md §5 */
 import { pair } from './facts.js';
@@ -21,6 +22,10 @@ export const freight = {
     'Libérez d’abord l’équipage et débarquez les colons.',
   ),
   freightLaden: pair('Empty this vehicle before loading it.', 'Videz ce véhicule avant de le charger.'),
+  freightHullsStayDocked: pair(
+    'A flying colony stores ground vehicles only. Unload this hull at a world.',
+    'Une colonie volante ne range que des véhicules terrestres. Débarquez ce vaisseau sur un monde.',
+  ),
   freightElsewhere: pair(
     'Check the vehicle and its current carrier.',
     'Vérifiez le véhicule et son transporteur actuel.',

@@ -456,6 +456,8 @@ asset leaves the development universe.
 * For conquest and salvage, prepare a stage of the `conquest` career on its own `atg_dev_proof_conquest_*` database, for example `prepareCareer.ts conquest raider`. Play one spec per copy of that database, always at the preparation scale:
   Run `proof/company.play.ts` on another fresh `carrier` career at
   `TIME_SCALE=3600` for the departure list of a Crusader.
+  Run `proof/crusaderBuild.play.ts` on another fresh `carrier` career at
+  `TIME_SCALE=3600` for what a Crusader builds. It takes about ten minutes.
 
   | Stage | TIME_SCALE | Played proof | What it shows |
   |---|---|---|---|

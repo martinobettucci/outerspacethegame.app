@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -77,7 +78,7 @@ async function scopedContacts(
   const shields = await shieldsFor(c, visible.map(({ row }) => row.owner_id));
   const manifests = visible.filter(v => v.tier === 3).map(v => v.row.id);
   const { rows: units } = await c.query(
-    'SELECT ship_id,unit_key,level FROM ground_units WHERE ship_id=ANY($1::uuid[]) ORDER BY id', [manifests],
+    "SELECT ship_id,unit_key,level FROM ground_units WHERE ship_id=ANY($1::uuid[]) AND status='cargo' ORDER BY id", [manifests],
   );
   const { rows: hulls } = await c.query(
     'SELECT freight_ship_id,hull_category,hull_size FROM ships WHERE freight_ship_id=ANY($1::uuid[]) ORDER BY id',
