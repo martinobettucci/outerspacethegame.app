@@ -14,7 +14,7 @@ reprise repart des fichiers de son dossier (`STATUS.md`, `PATCH.diff`).
 Scripts : `~/.claude/projects/<projet>/<session>/workflows/scripts/<nom>-<run>.js`,
 session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
-Sessions principales : `atg coordinateur` (session `e55f4bc6`) mène le jeu,
+Sessions principales : `outerspacethegame-app-1b` (ex `atg coordinateur`, session `e55f4bc6`) mène le jeu,
 `atg tooling` (session `d6a714f1`) l'outillage. Les missions du jeu ci-dessous sont suivies et
 intégrées par la session du jeu. Travail inachevé remis avec elles :
 `.tmp/claude/relais-jeu/RELAIS.md`.
