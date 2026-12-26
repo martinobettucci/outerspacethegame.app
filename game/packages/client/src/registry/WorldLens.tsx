@@ -9,6 +9,7 @@ import { makeFlotilla } from './flotilla';
 import { makeSurveyFrame } from './surveyFrame';
 import { ownViewport } from '../scenes/three/viewport';
 import { seedOf } from '../scenes/three/atelier';
+import { createRenderer } from '../scenes/three/renderer';
 
 type World = { id: string; climate: Climate; grade: Quality; name: string };
 interface Props {
@@ -35,7 +36,7 @@ export function WorldLens(props: Props) {
     if (!canvas || failed) return;
     let renderer: T.WebGLRenderer;
     try {
-      renderer = new T.WebGLRenderer({
+      renderer = createRenderer({
         canvas,
         alpha: true,
         antialias: true,

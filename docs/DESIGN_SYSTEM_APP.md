@@ -1869,6 +1869,8 @@ When a launch leaves too little at home, a strip stands above Launch, in the pin
 
 The check of a fleet departure writes one line under each expedition, Founding supplies from port, with the goods that this hull takes and their tonnes, in the order of the table above. The server gives the line and the screen sizes nothing. An escort that follows a Crusader of the fleet and carries an expedition writes the same line under its name in the orbit list, while it leaves.
 
+When a founding would appoint governors, the course review to an unclaimed world and the confirmation of the establishment carry Governors for good: one sentence names the ship and the world, then one line per officer as in the government of a planet (portrait, role, grade, people, political voice and the effect of the speciality), then the voices together with G and the technologies known, as in the preview of an appointment. The last line says that an officer is left out by unloading them in port before departure. Nothing is chosen and no step is added. A world without a seat, or a crew without an officer of Rare grade, shows nothing. While the crew is unread the section says so.
+
 A colony whose own tree allows it shows Next berths with the level, the size and a button to the spaceport.
 
 A ship docked at an allied world shows Store at this ally only where the host lets allies park. The button is disabled, with its reason, when no open room has a place of that size.

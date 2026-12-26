@@ -20,7 +20,8 @@
  * ET satisfaction de l'exigence) ; il ne porte AUCUN bonus de rareté et
  * ne dilue pas celui des installés.
  */
-import type { PlanetSize } from './types.js';
+import { isGovernorGrade, RARITY_TIER_INDEX } from './pods.js';
+import type { PlanetSize, Rarity } from './types.js';
 
 /** Gouverneurs REQUIS par taille (canon GB §11). */
 export const GOVERNORS_REQUIRED: Record<PlanetSize, number> = {
@@ -79,4 +80,19 @@ export function governanceMultiplier(input: GovernanceInput): GovernanceResult {
     governedCount,
     fullyGoverned,
   };
+}
+
+/** The crew of a founding ship who govern the new world for good: Rare or
+ * better, by descending grade and then ascending identity, as far as the seats
+ * go. The server appoints this list and the departure review shows it.
+ * @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 */
+export function foundingGovernors<T extends { id: string; rarity: Rarity }>(
+  crew: readonly T[],
+  size: PlanetSize,
+  seated = 0,
+): T[] {
+  return crew
+    .filter((person) => isGovernorGrade(person.rarity))
+    .sort((a, b) => RARITY_TIER_INDEX[b.rarity] - RARITY_TIER_INDEX[a.rarity] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .slice(0, Math.max(0, GOVERNORS_MAX[size] - seated));
 }

@@ -53,6 +53,7 @@ import type { ColonyCraft } from '../colonyCraft';
 import { DOME, settlementLook, type SurfaceWorld } from '../settlement';
 import { domeLift, settlementPlot } from './settlementPlot';
 import { settlementDome } from './settlementDome';
+import { createRenderer } from './renderer';
 
 export type Projected = { x: number; y: number; top: number };
 export const initialScale = 148 / Math.SQRT2;
@@ -101,7 +102,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     maxTilt: 74,
     bounds: { minX: -w, maxX: w, minZ: -d, maxZ: d },
   });
-  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance' });
+  const renderer = createRenderer({ powerPreference: 'high-performance' });
   renderer.setClearColor(sky.haze, 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;

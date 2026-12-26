@@ -10,7 +10,6 @@ import {
   OrthographicCamera,
   Scene,
   SRGBColorSpace,
-  WebGLRenderer,
 } from 'three';
 import type { FlightProgramme, FlightRecord } from '@atg/shared';
 import { watchMarker, disposeWatchMarker } from './watchMarker';
@@ -18,6 +17,7 @@ import { makePassagePort, type PassageState } from './passagePort';
 import { drawReel } from './routingReel';
 import { drawTransfer } from './transferGlass';
 import type { Language, Mode } from './logbook';
+import { createRenderer } from '../scenes/three/renderer';
 
 type SceneState = {
   lang: Language;
@@ -104,7 +104,7 @@ export function TapeSignal(state: SceneState) {
         };
       } else {
         const aperture = kind === 'aperture';
-        const renderer = new WebGLRenderer({
+        const renderer = createRenderer({
           canvas: c,
           alpha: true,
           antialias: true,

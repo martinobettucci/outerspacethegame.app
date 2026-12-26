@@ -29,6 +29,7 @@ import { WorkLens, type LensKey, type WorkAngle } from './workLens';
 
 import type { ListeningDesk } from '../../../audio/listeningDesk';
 import { sitePickup } from './microphone';
+import { createRenderer } from '../renderer';
 export type WorkFeed = {
   listener?: ListeningDesk;
   site: SiteReading;
@@ -57,7 +58,7 @@ export async function inspectWorksite(
   const seed = seedOf(b.id);
   const create = await equipment[mechanismFor(b)]();
   if (stop.aborted) return;
-  const renderer = new T.WebGLRenderer({
+  const renderer = createRenderer({
     canvas,
     powerPreference: 'high-performance',
     antialias: false,

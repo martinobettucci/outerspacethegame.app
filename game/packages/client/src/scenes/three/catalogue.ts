@@ -19,6 +19,7 @@ import { buildStructure, buildUnit } from './colonyModels';
 import { buildGear } from './props';
 import { specimen } from './stock/specimen';
 import { buildVessel } from './vessels';
+import { createRenderer } from './renderer';
 
 export function modelCatalogue() {
   const designs = new Map<string, () => T.Group>();
@@ -103,7 +104,7 @@ export async function createStudio(inspection = false) {
           }),
         );
       }
-  const renderer = new T.WebGLRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
+  const renderer = createRenderer({ alpha: true, antialias: false, preserveDrawingBuffer: true });
   renderer.setClearColor(0, 0);
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 80);

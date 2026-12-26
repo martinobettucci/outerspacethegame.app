@@ -41,6 +41,7 @@ import { Picture } from './picture';
 import { buildGear } from './props';
 import type { specimen } from './stock/specimen';
 import { GEAR, RESOURCES, type ResourceId } from '@atg/shared';
+import { createRenderer } from './renderer';
 
 type Specimen = { stockKey: string; name: string; resource: boolean; gate?: GateState; oneWay?: boolean };
 type Subject = DisplayShip | Specimen;
@@ -170,7 +171,7 @@ function Turntable({ object, compact = false }: { object: Subject; compact?: boo
     const reduced = motionSignal();
     let renderer: T.WebGLRenderer;
     try {
-      renderer = new T.WebGLRenderer({
+      renderer = createRenderer({
         canvas: el,
         alpha: true,
         antialias: false,

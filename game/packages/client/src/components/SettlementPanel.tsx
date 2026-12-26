@@ -9,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { FoundingGovernors } from './FoundingGovernors';
 import { LastSupplies, SupplyTable, pantryOf } from './FoundingSupplies';
 import { berthLabels } from '../i18n/berthLabels';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
@@ -516,6 +517,7 @@ export function SettlementPanel({
                   {legends.establishOn} {under.name} {legends.in} {COLONY_ESTABLISH_HOURS} {legends.gameHoursThisConsumesThe}
                 </p>
               )}
+              {confirm && under.size && <FoundingGovernors world={under.name} size={under.size} ships={[ship]} />}
               <button
                 type="button"
                 ref={founding}

@@ -145,6 +145,12 @@ identities. The normal room checks apply to subsequent deposits. Seat only
 eligible governors, by descending rarity and then ascending persistent
 identity, up to the world's seat limit. The remaining crew become available.
 
+The appointment is permanent, so it is previewed (GAME_BOOK §11). The course
+review to an unclaimed world and the confirmation of the establishment name
+each crew member who will be seated, with the effect of each one, by the rule
+that the founding applies. Nothing is chosen there: an officer the captain
+refuses is unloaded in port before the ship leaves.
+
 ## 8. Course review and reserve selector
 
 A body picked by clicking, its label or the contact index opens the same

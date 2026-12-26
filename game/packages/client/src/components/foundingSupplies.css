@@ -20,3 +20,7 @@
   color:#ffd9a0;font:12px/1.4 var(--font-body);text-align:left;overflow-wrap:anywhere}
 .home-warning>svg{flex:none;margin-top:1px;color:#ffbe60}
 .home-warning ul{margin:2px 0;padding:0;list-style:none}
+
+/* @spec docs/BACKLOG.md#O2-37 | docs/DESIGN_SYSTEM_APP.md §14.104. The governors of a founding. */
+.founding-governors{display:grid;gap:6px;min-width:0}
+.founding-governors>p{margin:0;font:12px/1.4 var(--font-body)}

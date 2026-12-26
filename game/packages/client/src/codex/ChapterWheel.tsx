@@ -11,6 +11,7 @@ import {
 import { createChapterPointer, MAX_SEGMENTS } from '../scenes/three/chapterPointer';
 import { ownViewport } from '../scenes/three/viewport';
 import { useReducedMotion } from '../access/useReducedMotion';
+import { createRenderer } from '../scenes/three/renderer';
 
 /** Plan view of the same zero-up clockwise dial when no context is available. */
 export function ChapterFace({ index, count }: { index: number; count: number }) {
@@ -70,7 +71,7 @@ export function ChapterWheel({ index, count }: { index: number; count: number })
     if (!canvas || backup) return;
     let engine: WebGLRenderer;
     try {
-      engine = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+      engine = createRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     } catch {
       fail(true);
       return;

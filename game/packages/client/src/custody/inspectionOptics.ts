@@ -9,6 +9,7 @@ import { SurfaceLibrary } from '../scenes/three/surfaces';
 import { createInspectionPlinth } from './inspectionPlinth';
 import { exhibit, type View } from './inspectionOrbit';
 import type { MobileCard } from './useCustody';
+import { createRenderer } from '../scenes/three/renderer';
 
 export type Optics = View & { mode: 'free' | 'packing' | 'sealed'; progress: number | null };
 export function armProjector(
@@ -19,7 +20,7 @@ export function armProjector(
 ) {
   let renderer: T.WebGLRenderer;
   try {
-    renderer = new T.WebGLRenderer({
+    renderer = createRenderer({
       canvas,
       alpha: true,
       antialias: false,

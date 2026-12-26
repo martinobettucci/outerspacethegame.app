@@ -7,7 +7,7 @@
  * personnel parqué (satisfait l'exigence, ne porte ni ne dilue le bonus).
  */
 import { describe, expect, it } from 'vitest';
-import { governanceMultiplier, GOVERNORS_MAX, GOVERNORS_REQUIRED } from './governance.js';
+import { foundingGovernors, governanceMultiplier, GOVERNORS_MAX, GOVERNORS_REQUIRED } from './governance.js';
 
 describe('exigences par taille (canon GB §11)', () => {
   it('S 0 / M 1 / L 3 — et les caps d\'installation les égalent', () => {
@@ -59,5 +59,25 @@ describe('governanceMultiplier', () => {
     expect(
       governanceMultiplier({ size: 'm', installedTiers: [], personalShipParked: true }).g,
     ).toBe(1);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 */
+describe('the governors that a founding appoints', () => {
+  const crew = [
+    { id: 'c', rarity: 'rare' as const },
+    { id: 'a', rarity: 'uncommon' as const },
+    { id: 'd', rarity: 'legendary' as const },
+    { id: 'b', rarity: 'rare' as const },
+    { id: 'e', rarity: 'common' as const },
+  ];
+  const named = (size: 's' | 'm' | 'l', seated?: number) => foundingGovernors(crew, size, seated).map((c) => c.id);
+
+  it('seats the best grades first, then the lowest identity, up to the seats of the world', () => {
+    expect(named('s')).toEqual([]);
+    expect(named('m')).toEqual(['d']);
+    expect(named('l')).toEqual(['d', 'b', 'c']);
+    expect(named('l', 2)).toEqual(['d']);
+    expect(named('m', 3)).toEqual([]);
   });
 });

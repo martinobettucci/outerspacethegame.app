@@ -11105,3 +11105,20 @@ Points tranchés :
 - Décision : le mot vient du dictionnaire des effectifs (`aînés` en français). La cassette figure en §4.2 avec les chiffres de `items.ts`. Le parcours cherche la ligne « Cultured meals » par son rôle et son nom. `checkAudio.mjs` décode huit fichiers au plus à la fois, dans l’ordre du catalogue, et accepte un dossier en argument.
 - Preuve : `CarrierOperations.test.tsx` (rouge sur « seniors » en français), `checkAudio.test.ts` (rouge sur un décodage à la fois, vert ensuite). Sur un petit dossier réel, l’ancien et le nouveau contrôle donnent la même sortie et le même code.
 - Mesure à l’intégration : catalogue entier contrôlé en 2 min 6 s, sans échec. Le parcours `carrier.play.ts` n’est pas rejoué ; il le sera avec les carrières réparées.
+
+## 2026-12-26 · Registre : l’alarme d’eau quand on boit encore
+
+- Essai d’abord, en avançant le monde pas à pas : refroidissement seul, ou industrie qui laisse la ration, aucune horloge ne part, mais l’alarme datait une perte. Le monde sans buveur était déjà juste. Une industrie qui prend tous les arrivages tue bien, la date reste.
+- Point tranché : une date de perte demande que la ration ne soit plus servie, réserve vide. Le calcul du monde le dit, avec les autres stocks du jour.
+- Preuves : `population.test.ts`, quatre mondes ; rouge avant la correction pour les deux cas sans perte.
+
+## 2026-12-26 · Registre : les comptes rendus des programmes graphiques
+
+- Toutes les scènes passent par `createRenderer`. Le compte rendu n’est lu qu’en développement et jamais sur une carte perdue, demandée à chaque lecture (DAT §14.114). Écarté : couper la lecture à l’événement de perte, qui peut arriver après.
+- Preuves : `renderer.test.ts`, une carte simulée ; l’erreur « reading 'trim' » reproduite avant la correction, et un programme qui ne compile pas reste signalé en développement. Joué dans le navigateur à l’intégration : `trip-sight.spec.ts`, une carte perdue comprise, et `interiors.spec.ts`.
+
+## 2026-12-26 · Registre : les gouverneurs d’une fondation, annoncés
+
+- Point tranché : la revue de route vers un monde sans maître et la confirmation de la fondation montrent toutes deux la liste. La première est la dernière où l’on peut encore débarquer un officier, la seconde la dernière avant la fondation. Ni étape ni choix nouveaux.
+- La règle est dans `shared` (`foundingGovernors`), appliquée par le serveur et lue par l’écran. La taille du monde et l’équipage sont déjà connus du joueur.
+- Preuves : `governance.test.ts`, `FoundingGovernors.test.tsx`. Essais de base aux deux horloges et `colonization.spec.ts` joués à l’intégration.

@@ -8,9 +8,9 @@ import {chronicleGovernors} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1 | docs/SCHEMA.md §071_exchange_manifest */
 import {
-  COLONIZER_ITEM_KEY, COLONY_MIN_SETTLERS, GOVERNORS_MAX, HULLS, MIN_CREW,
-  RARITY_TIER_INDEX, STARTER_PRE_UNLOCKED, canSettleWithHull, openingCrews, hullCarriesColonizer,
-  isGovernorGrade, paxMult, type HullSize, type PlanetSize, type Rarity,
+  COLONIZER_ITEM_KEY, COLONY_MIN_SETTLERS, HULLS, MIN_CREW,
+  STARTER_PRE_UNLOCKED, canSettleWithHull, openingCrews, hullCarriesColonizer,
+  foundingGovernors, paxMult, type HullSize, type PlanetSize, type Rarity,
 } from '@atg/shared';
 import type pg from 'pg';
 import { landFreightHulls } from './vehicleFreight.js';
@@ -113,11 +113,7 @@ export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,c
     "SELECT count(*)::int AS n FROM npcs WHERE bound_host_type='planet' AND bound_host_id=$1",
     [body.id],
   );
-  const places=Math.max(0,(GOVERNORS_MAX[body.size as PlanetSize]??0)-used.n);
-  // Stable sort preserves query order (ID) at equal grade.
-  const governors=crew.filter(n=>isGovernorGrade(n.rarity))
-    .sort((a,b)=>RARITY_TIER_INDEX[b.rarity]-RARITY_TIER_INDEX[a.rarity])
-    .slice(0,places);
+  const governors=foundingGovernors(crew,body.size as PlanetSize,used.n);
   if(governors.length) {
     await client.query(
       "UPDATE npcs SET bound_host_type='planet',bound_host_id=$1 WHERE id=ANY($2::uuid[])",

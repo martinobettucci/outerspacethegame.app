@@ -15,6 +15,7 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { FoundingGovernors } from './FoundingGovernors';
 import { HomeWarning, SupplyReview, awaitingSupplies, groupsOf, pantryOf, reservesOf, supplyHold } from './FoundingSupplies';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -50,6 +51,8 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Fuel, Lock, Users, X } from 'lucide-react';
 import {
   containersUsedTotal,
+  canColonizeBody,
+  isExpedition,
   flightDrive,
   homeAfterLaunch,
   fuelAndStores,
@@ -233,6 +236,12 @@ export function CourseReview({
   const targetDock=arrival&&arrivals?.id===arrival?dockForecast(ship,arrivals.docks,'arrival'):null
   // A leg towards one of the captain's own worlds founds nothing.
   const founders = body?.bodyType === 'planet' && !body.owned ? awaitingSupplies([ship, ...guests]) : [];
+  // Whoever can found this world names its governors, whatever the port of departure.
+  const settlers = body?.bodyType === 'planet' && !body.owned && canColonizeBody(body).ok
+    ? [ship, ...guests].filter((s) => isExpedition({
+        category: s.hullCategory, size: s.hullSize, items: s.itemCargo, settlers: s.settlers,
+      }))
+    : [];
   const homeId = legId ? undefined : ship.dockedBodyId ?? ship.hoverBodyId;
   const home = founders.length ? bodies.find((b) => b.owned && b.id === homeId) : undefined;
   // One reading of the world that pays: fuel, docks, supplies and what stays there.
@@ -532,6 +541,7 @@ export function CourseReview({
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
         {founders.length > 0 && <SupplyReview world={home?.name ?? null} stock={larder?.stock ?? null}
           unknown={!!larder && !larder.stock} expeditions={groupsOf(founders)} />}
+        {settlers.length > 0 && body?.size && <FoundingGovernors world={targetName} size={body.size} ships={settlers} />}
         {outlook && crewLines(lang, outlook, ship.survival).map(({ tone, text }) => (
           <p key={text} data-alert={tone !== 'plain' || undefined} className="course-loss">
             {text}{tone === 'plain' && outlook.next ? ' · ' + formatDays(outlook.next.days, lang) : ''}

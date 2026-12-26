@@ -11,6 +11,7 @@ import { orbitalTraffic } from './orbitalTraffic';
 import { airglow, setAirglowSun } from './airglow';
 import type { Magazine } from './useCustody';
 import type { Lang } from './CustodyCounter';
+import { createRenderer } from '../scenes/three/renderer';
 
 function serialCoordinates(x: number, y: number, lang: Lang) {
   const n = new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
@@ -46,7 +47,7 @@ export function ColdGlobe({ stock, lang }: { stock: Magazine; lang: Lang }) {
     if (!canvas) return;
     let renderer: T.WebGLRenderer;
     try {
-      renderer = new T.WebGLRenderer({
+      renderer = createRenderer({
         canvas,
         alpha: true,
         antialias: true,

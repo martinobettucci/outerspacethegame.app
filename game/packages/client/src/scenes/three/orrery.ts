@@ -54,6 +54,7 @@ import type { PlanView } from './orbit';
 import { SurfaceLibrary } from './surfaces';
 import { chartStations, type Station } from '../whereabouts';
 import { ORBIT_PERIOD, markDiscs, orbitLane, placeMarks, type Plate, type WorldMark } from './chartOrbit';
+import { createRenderer } from './renderer';
 
 export type ChartPick = {
   x: number;
@@ -75,7 +76,7 @@ export interface ChartActions {
 export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: ChartActions) {
   const scene = new T.Scene(),
     rig = prepareChart(initial, mount.clientWidth / Math.max(1, mount.clientHeight));
-  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance' });
+  const renderer = createRenderer({ powerPreference: 'high-performance' });
   renderer.setClearColor(0x040713);
   const surface = renderer.domElement;
   surface.tabIndex = 0;

@@ -6,6 +6,7 @@ import * as T from 'three';
 import { rotary } from './rotary';
 import { toggle } from './switchgear';
 import { fader } from './fader';
+import { createRenderer } from './renderer';
 
 const parts = { rotary, toggle, fader };
 export type Mechanism = keyof typeof parts;
@@ -23,7 +24,7 @@ class Panel {
   private models = new Map<Mechanism, ReturnType<typeof rotary>>();
   private cache = new Map<string, HTMLCanvasElement>();
   constructor() {
-    this.renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    this.renderer = createRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     this.renderer.setSize(resolution, resolution, false);
     this.renderer.setClearColor(0, 0);
     this.renderer.toneMapping = T.ACESFilmicToneMapping;

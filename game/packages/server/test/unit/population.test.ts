@@ -414,8 +414,9 @@ describe('the alarms against what the simulation does', () => {
 
   /** Runs a world as the server does: stocks move at the computed rates and a
    * death clock starts when `isStarving` says so. */
-  function run(peoples: Parameters<typeof world>[0], stocks: RatesInput['stocks'], until: number) {
-    const first = world(peoples, stocks);
+  function run(peoples: Parameters<typeof world>[0], stocks: RatesInput['stocks'], until: number,
+    industries: IndustryState[] = []) {
+    const first = world(peoples, stocks, industries);
     const held: RatesInput['stocks'] = { ...first.stocks };
     const clocks: Partial<Record<ClockFamily, number>> = {};
     let snap = first;
@@ -435,10 +436,10 @@ describe('the alarms against what the simulation does', () => {
   }
 
   /** Read on several days, every alarm gives the loss day of the clock, or none. */
-  function compare(peoples: Parameters<typeof world>[0], stocks: RatesInput['stocks']) {
-    const { clocks } = run(peoples, stocks, 30);
+  function compare(peoples: Parameters<typeof world>[0], stocks: RatesInput['stocks'], industries: IndustryState[] = []) {
+    const { clocks } = run(peoples, stocks, 30, industries);
     for (const read of [0, 1, 3, 6]) {
-      const forecasts = survivalForecasts(run(peoples, stocks, read).snap, now);
+      const forecasts = survivalForecasts(run(peoples, stocks, read, industries).snap, now);
       for (const family of CLOCK_FAMILIES) {
         const deathAt = forecasts[family]?.deathAt;
         // A date past the end of the run is one the run cannot judge.
@@ -469,5 +470,58 @@ describe('the alarms against what the simulation does', () => {
   it('humans keep their loss dates', () => {
     const clocks = compare(['human'], { water: 2, food_1: 4 });
     expect(Object.keys(clocks).sort()).toEqual(['food', 'water']);
+  });
+
+  /** Waterworks of so many tonnes a day, or a plant that drinks so many. */
+  const works = (recipe: 'water' | 'heavy_water', tPerDay: number): IndustryState => ({ buildingId: recipe,
+    key: 'waterworks', level: 1, recipe, baseBatchesPerDay: tPerDay, workforce: 100, runPct: 100 });
+  /** The same building, scaled so that it really gives or takes these tonnes. */
+  function sized(peoples: Parameters<typeof world>[0], recipe: 'water' | 'heavy_water', tPerDay: number): IndustryState {
+    const one = world(peoples, { deuterium: 1e3, hydrogen: 1e3, oxygen: 1e3 }, [works(recipe, 1)])
+      .rates.industries[0]!.effBatchesPerDay;
+    return works(recipe, tPerDay / one);
+  }
+
+  /** The alarm of a world whose store falls, and the clocks of 30 days. */
+  function thirst(peoples: Parameters<typeof world>[0], industries: IndustryState[]) {
+    const stocks = { water: 1, fuel_cells: 1_000, deuterium: 1_000, hydrogen: 1_000, oxygen: 1_000,
+      food_1: 1_000, food_3: 1_000 };
+    const water = survivalForecasts(run(peoples, stocks, 0, industries).snap, now).water!;
+    expect(water.ratePerDay).toBeLessThan(0);
+    expect(water.state).toBe('projected');
+    expect(water.dryAt).not.toBeNull();
+    return { water, clocks: compare(peoples, stocks, industries) };
+  }
+
+  it('cooling alone empties the store of a mixed world: a stock-out date, no loss date', () => {
+    const all = ['human', 'forged', 'vess'] as const;
+    const { popNeeds: need } = world(all, {}).rates;
+    const { water, clocks } = thirst(all, [sized(all, 'water', need.water + need.coolant / 2)]);
+    expect(clocks).toEqual({});
+    expect(water.deathAt).toBeNull();
+  });
+
+  it('an industry that takes all the arrivals of an empty store keeps the loss date', () => {
+    const two = ['human', 'forged'] as const;
+    const { popNeeds: need } = world(two, {}).rates;
+    const { water, clocks } = thirst(two,
+      [sized(two, 'water', need.water * 2), sized(two, 'heavy_water', need.water * 3)]);
+    expect(clocks.water).toBeDefined();
+    expect(water.deathAt).not.toBeNull();
+  });
+
+  it('an industry that leaves the drinking water of the residents dates no loss, the cooling apart', () => {
+    const two = ['human', 'forged'] as const;
+    const { popNeeds: need } = world(two, {}).rates;
+    const { water, clocks } = thirst(two,
+      [sized(two, 'water', need.water * 2 + need.coolant / 2), sized(two, 'heavy_water', need.water)]);
+    expect(clocks).toEqual({});
+    expect(water.deathAt).toBeNull();
+  });
+
+  it('industry and cooling with nobody who drinks: a stock-out date, no loss date', () => {
+    const { water, clocks } = thirst(['forged'], [sized(['forged'], 'heavy_water', 0.5)]);
+    expect(clocks).toEqual({});
+    expect(water.deathAt).toBeNull();
   });
 });

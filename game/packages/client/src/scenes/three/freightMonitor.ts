@@ -7,16 +7,16 @@ import {
   MeshStandardMaterial,
   OrthographicCamera,
   Scene,
-  WebGLRenderer,
 } from 'three';
 import { filmLoop } from '../../components/filmLoop';
 import { createFreightCell, type FreightPhase } from './freightCell';
 import { paintSurface, SurfaceLibrary } from './surfaces';
 import { ownViewport } from './viewport';
+import { createRenderer } from './renderer';
 
 /** One loading monitor on the bridge, irrespective of how many holds are listed. */
 export function mountCradle(canvas: HTMLCanvasElement, phase: FreightPhase, fail: () => void) {
-  const renderer = new WebGLRenderer({
+  const renderer = createRenderer({
     canvas,
     antialias: true,
     alpha: true,

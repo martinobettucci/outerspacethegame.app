@@ -20,6 +20,7 @@ import { assembleActor, starlight } from './encounterActors';
 import { cloudCover, type OrbitalWeather } from './planetSight';
 import { createBattlefield, fieldHeight, type BattleField } from './battleField';
 import { batteryPath } from './encounterFire';
+import { createRenderer } from '../scenes/three/renderer';
 
 function onGround(scene: Encounter): BattleField | undefined {
   const local = [scene.left, scene.right].some(
@@ -113,7 +114,7 @@ export function createEncounterStage(
     maxZoom: 3.7,
     bounds: { minX: -4, maxX: 4, minZ: -4, maxZ: 4 },
   });
-  const renderer = new T.WebGLRenderer({
+  const renderer = createRenderer({
     canvas,
     alpha: true,
     antialias: false,

@@ -17,6 +17,7 @@ import { SignalPlate } from './SignalPlate';
 import { useReducedMotion } from './useReducedMotion';
 import { instrument } from './instrument';
 import type { Lang } from './bridgeCopy';
+import { createRenderer } from '../scenes/three/renderer';
 
 export function OpticalBench({ lang, manual }: { lang: Lang; manual: boolean }) {
   const screen = useRef<HTMLCanvasElement>(null);
@@ -27,7 +28,7 @@ export function OpticalBench({ lang, manual }: { lang: Lang; manual: boolean }) 
     if (!canvas || failed) return;
     let engine: WebGLRenderer;
     try {
-      engine = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+      engine = createRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     } catch {
       lose(true);
       return;

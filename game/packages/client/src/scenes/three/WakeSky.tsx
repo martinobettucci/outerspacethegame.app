@@ -10,6 +10,7 @@ import * as T from 'three';
 import { buildVessel } from './vessels';
 import { disposeTree, halo, lights, randomFrom } from './atelier';
 import { Picture } from './picture';
+import { createRenderer } from './renderer';
 
 /** The valley is a stationary distant environment. Actual articulated
  * spacecraft cross it at different altitudes. No vertex deformation of art. */
@@ -21,7 +22,7 @@ export function WakeSky() {
     const reduced = motionSignal();
     let renderer: T.WebGLRenderer;
     try {
-      renderer = new T.WebGLRenderer({ canvas, alpha: true, powerPreference: 'low-power' });
+      renderer = createRenderer({ canvas, alpha: true, powerPreference: 'low-power' });
     } catch {
       return;
     }

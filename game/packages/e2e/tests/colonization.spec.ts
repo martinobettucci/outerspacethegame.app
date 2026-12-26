@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §12/§19 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -18,7 +19,7 @@ import { takeColonizer,transportCrew } from './lib.js'
  * (instrumentation §15).
  */
 import { expect, test } from '@playwright/test';
-import { peopleCounts, peoplesByNumber, settlerLosses, settlerTripRisk, type People, type Residents } from '@atg/shared';
+import { foundingGovernors, peopleCounts, peoplesByNumber, settlerLosses, settlerTripRisk, type People, type PlanetSize, type Rarity, type Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
@@ -276,7 +277,17 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await arkPanel.getByRole('button', { name: 'Send ship' }).click();
   // Sélecteur de destination (mode ciblage) : robuste au cadrage caméra.
   await page.getByLabel('Choose destination').selectOption(`body:${wild!.id}`);
-  await page.getByRole('dialog',{name:'Review course'}).getByRole('button',{name:'Launch'}).click()
+  // The last review before leaving names those who will govern the new world.
+  const { npcs: aboard } = (await (await page.request.get('/api/npcs')).json()) as {
+    npcs: { id: string; rarity: Rarity; boundHostId: string | null }[];
+  };
+  const chart = (await (await page.request.get('/api/galaxy')).json()) as { bodies: { id: string; size: PlanetSize }[] };
+  const governors = foundingGovernors(
+    aboard.filter((n) => n.boundHostId === arkId), chart.bodies.find((b) => b.id === wild!.id)!.size);
+  const review = page.getByRole('dialog', { name: 'Review course' });
+  await expect(review.getByTestId('founding-governor')).toHaveCount(governors.length);
+  await shot(page, 'col-02c-review-governors');
+  await review.getByRole('button',{name:'Launch'}).click()
   await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.', {
     timeout: 10_000,
   });
@@ -312,6 +323,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await shot(page, 'col-03-hovering-wild');
   const held = ((await (await page.request.get('/api/me')).json()) as { planets: unknown[] }).planets.length;
   await arkPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
+  await expect(arkPanel.getByTestId('founding-governor')).toHaveCount(governors.length);
   await page.getByRole('button',{name:'Confirm establishment'}).click()
   await expect(page.getByText(/Establishing colony/).first()).toBeVisible()
   await expect(arkPanel.getByText(/Establishing colony/)).toBeVisible({

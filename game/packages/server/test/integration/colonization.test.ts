@@ -427,6 +427,34 @@ describe('établissement (DG §12.3, GB §19)', () => {
     const ships = await fleet(pool, owner);
     expect(ships.some((s) => s.id === colonyShip)).toBe(false);
   });
+
+  /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 */
+  it('appoints the governors that the review names: the best grade, up to the seats', async () => {
+    const { rows: [world] } = await pool.query<{ id: string }>(
+      `INSERT INTO bodies (body_type, name, x, y, seed, size, climate, quality, tiles, population)
+       VALUES ('planet', 'Siege', 940000, 940000, 'seat-${run}', 'm', 'cold', 'F', 8, 0) RETURNING id`,
+    );
+    const { rows: [hull] } = await pool.query<{ id: string }>(
+      `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y, status, hover_body_id,
+                          item_cargo, founding_supplies, settlers, settlers_children, settlers_actives,
+                          settlers_seniors, settlers_origin_body_id)
+       SELECT $1, 'civil', 'm', 'Charte', x, y, 'hovering', id, '["colonizer"]', '{}', 250, 50, 150, 50, $2
+       FROM bodies WHERE id = $3 RETURNING id`,
+      [owner, starter, world!.id],
+    );
+    await staffTestHull(pool, hull!.id);
+    const officer = async (rarity: string) => (await pool.query<{ id: string }>(
+      `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,stat_rolls,bound_host_type,bound_host_id)
+         VALUES ('she',1,$1,'human','diplomat',$2,'{}','ship',$3) RETURNING id`,
+      [owner, rarity, hull!.id],
+    )).rows[0]!.id;
+    const rare = await officer('rare'), best = await officer('legendary');
+    await colonizeShip(pool, owner, hull!.id, FAST);
+    await processAll('colony_established');
+    const roster = await listNpcs(pool, owner);
+    expect(roster.find((n) => n.id === best)).toMatchObject({ boundHostType: 'planet', boundHostId: world!.id });
+    expect(roster.find((n) => n.id === rare)).toMatchObject({ boundHostType: null, boundHostId: null });
+  });
 });
 
 describe('réforme colonisation anti-soft-lock (GB §19.3, décision 2026-07-24)', () => {

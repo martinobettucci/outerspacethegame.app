@@ -13,6 +13,7 @@ import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
 import { FOV, SideView } from './view';
+import { createRenderer } from '../renderer';
 
 export interface Stage { matter: Matter; library: SurfaceLibrary; wardrobe: Wardrobe; climate: RoomPlan['climate']; /** Half of the buildings look out on the evening, always the same ones. */ evening: boolean }
 /** The game serves no local hour: the name of the building decides, once and for all. */
@@ -63,14 +64,12 @@ const LATE = 8000;
  * service opens the stage again. Everything else is rebuilt in place. */
 export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEvents, force?: Grade) {
   const { place, build, mood } = rooms[first.key], on = first.active, { room, start, narrow } = place(first.level);
-  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance', antialias: false });
+  const renderer = createRenderer({ powerPreference: 'high-performance', antialias: false });
   renderer.setClearColor(0x05070a, 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.info.autoReset = false;
-  // Reading the notes of the card about each drawing makes the page wait for it. They serve while the game is written.
-  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   mount.append(canvas);

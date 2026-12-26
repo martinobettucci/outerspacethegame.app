@@ -26,6 +26,7 @@ import type { HullAppearance } from '../../scenes/three/vessels';
 import { createRiftField } from './riftField';
 import { createSalvoTrace, SALVO_DURATION, SALVO_IMPACT } from './salvoTrace';
 import { createHullCinders } from './hullCinders';
+import { createRenderer } from '../../scenes/three/renderer';
 
 export type Picket = {
   parade?: boolean;
@@ -101,7 +102,7 @@ export function fleetStage(
       : { minX: -6, maxX: 6, minZ: -4, maxZ: 4 },
   });
   if (previous) rig.set(previous);
-  const renderer = new T.WebGLRenderer({
+  const renderer = createRenderer({
     canvas,
     alpha: true,
     antialias: false,

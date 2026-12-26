@@ -18,11 +18,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `shared/src/pods.ts:68,144`, `shared/src/colonization.ts` (`settlerTripRisk`), `server/src/gen/spawn.ts:617`. Tirage de 2 à 6 % pour un commun, de 4 à 12 % pour un peu commun. Manche 38 de BALANCE_LOG : dès 5 % de tirage, le risque est nul.
 - Issue retenue (26 décembre) : le tirage est divisé par six. Le meilleur pilote légendaire annule le risque à lui seul, un pilote commun en retire moins d’un point.
 
-### Une fondation nomme des gouverneurs sans aperçu
-- Status: open
-- Constat : GAME_BOOK §11 exige un aperçu avant de nommer un gouverneur, parce que le choix est définitif. À la fondation, les membres d’équipage de grade rare ou plus deviennent gouverneurs sans aperçu ni choix. FLIGHT §7 le prévoit ainsi.
-- Mesure : `server/src/services/settlement.ts:97-107`. La fiche d’équipage dit seulement que l’officier peut gouverner une colonie (`client/src/i18n/fleetLabels.ts:126`).
-
 ### La configuration annonce encore la vitesse 1 en production
 - Status: open
 - Constat : la valeur de production de `TIME_SCALE` est 4 (O6.54). Un commentaire dit encore qu’elle vaut toujours 1. Le serveur refuse maintenant une autre valeur sur un environnement déployé.
@@ -75,13 +70,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `server/src/db/gateProof.ts`, 26 décembre. À 920 jours, arrêt « preparation window » au jour 919. Allongée à 1 000 jours, un passage s’arrête sur « Reserve residents » (311 milliers d’habitants demandés), un autre dépasse encore la fenêtre avec 179 milliers. La durée consommée change d’un passage à l’autre. `storage` est verte sur cette carrière arrêtée à la main après la construction du cargo, avec 90 T de minerai ; `landfall` est verte sur `gate founders`, mais son parcours de convoi ne peut pas être préparé.
 - Issue retenue : doter les logements pendant l’histoire, puis mesurer la durée à nouveau.
 
-### La carte lève une erreur quand la carte graphique lâche pendant une compilation
-
-- Status: open
-- Constat : la carte de secours prend bien le relais, mais une erreur non retenue reste dans la page : « Cannot read properties of null (reading 'trim') ». Three.js lit le compte rendu d’un programme que le navigateur a déjà jeté.
-- Mesure : `trip-sight.spec.ts`, « a lost display », un passage sur deux, machine chargée, 26 décembre.
-- Issue retenue : ne lire ces comptes rendus qu’en développement et jamais après la perte, comme les pièces (`sideview/stage.ts`), pour toutes les scènes, en un seul endroit.
-
 ### Le parcours de l’équipage attend un verrou que sa carrière n’a plus
 
 - Status: open
@@ -89,9 +77,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `game/packages/e2e/proof/crew.play.ts:62`, 26 décembre, lu dans le code.
 - Issue retenue : jouer le verrou d’âge avec un compte neuf, à part, et rendre à ce parcours une seule horloge.
 
-### L’alarme d’eau d’un monde sans habitant qui boit date encore une perte
+### L’alarme d’air pourrait dater une perte due aux seuls équipages en orbite
 
 - Status: open
-- Constat : sur un monde mixte dont seuls l’industrie ou le refroidissement prennent l’eau, l’alarme date encore une perte de population.
-- Mesure : signalé par la mission `sn-register-5`, lu dans le code, sans essai.
-- Issue retenue : la règle du 26 décembre, une date de perte demande quelqu’un qui vit de la réserve.
+- Constat : les équipages en orbite prennent l’air après les habitants. Une réserve vidée par eux seuls daterait une perte, alors que les habitants sont encore servis.
+- Mesure : `hoverSurvivalConsumption`, lu dans le code le 26 décembre, sans essai. Même forme que l’alarme d’eau, corrigée.
+- Issue retenue : la règle de l’eau, après un essai pas à pas.

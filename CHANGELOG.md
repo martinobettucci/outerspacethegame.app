@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- **La fondation annonce ses gouverneurs avant le départ.** La revue de route vers un monde sans maître et la confirmation de la fondation nomment les membres d’équipage qui deviendront gouverneurs pour de bon, avec l’effet de chacun. Pour en écarter un, débarquez-le au port avant le départ. Le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.
+
+- **L’alarme d’eau ne date plus de perte quand les arrivages suffisent à boire.** Si seuls le refroidissement des Forgés, l’industrie ou les équipages en orbite vident la réserve, elle donne la seule date de rupture.
+
+- **La carte ne lève plus d’erreur quand la carte graphique lâche.** Aucune scène ne lit le compte rendu d’un programme après la perte, ni dans le jeu construit.
+
 - **Le Crusader dit « aînés » en français.** Le compte de ses habitants ne laisse plus le mot anglais « seniors » dans la version française. Le contrôle des voix décode plusieurs fichiers à la fois, sans changer ses vérifications.
 
 - **Un monde ne vend plus le déblocage d’un accessoire qu’il ne pourra jamais fabriquer.** Si l’atelier d’un monde est limité au niveau 1, ses accessoires sont marqués absents de l’ADN et rien n’est payé. Un déblocage déjà acquis reste inscrit. Le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.
