@@ -2444,3 +2444,29 @@ trials, must cost at most $6.74. Effects applied to originals use no credit.
 - **Table of the game.** `game/content/voices/lines.jsonl`, written by `node scripts/voiceTable.mjs` from `game/` and never by hand. `--check` writes nothing and gives the number of lines, the characters, the cost and whether the table matches its sources. The words, the voices and the effects are specified in AUDIO_PLAN §12. `voiceTable.test.ts` in the client checks the whole set against the speakers, peoples and genders of the game.
 - **Tests.** `node --test tests/voice-batch/test-voice-batch.mjs`, with a local stand-in and the real ffmpeg.
 - **After the closing.** The originals cannot be made again after 6 January 2027. They need a second copy off this machine once the series is accepted.
+
+## 14.131 — The whole browser campaign (O6.83)
+
+`game/scripts/browserCampaign.mjs`, with Node, Playwright and the tools already in the
+project. No new dependency. Local development databases only.
+
+| Command | Effect |
+|---|---|
+| `check` | Compares the table with the files. A played file without a line, or a line without a file, is an error. Starts nothing |
+| `list` | Files, preparation, clock, views, and what is already proved on this commit |
+| `run` | Plays what is left, one browser at a time |
+| `report` | Passed, failed, skipped and never played, with the reason |
+
+- **Table.** `game/packages/e2e/campaign.json`: for each file of `proof/*.play.ts`, the arguments of
+  `prepareCareer.ts` or a plain migrated database, `TIME_SCALE`, the environment variables, the
+  views to play, and whether the database can be shared. The values come from the README, from the head of the
+  file and from the script of the careers, with the source named on each line. A file whose preparation cannot be established is
+  listed as `unknown`, never guessed.
+- **Databases.** The server is given by `ATG_CAMPAIGN_PG`, a local address only. Each career is prepared once, then
+  copied for each file. The command creates and drops only the databases that carry its own
+  prefix and its own run identifier. It refuses `atg_dev` and any name it did not create.
+- **Clock.** A career ages: a copy that must be played at once is prepared for its file alone.
+- **Resumption.** One result for each file and view, written as soon as it ends, with the commit. After a cut, `run`
+  goes on with the rest. Another commit starts a new campaign unless `--keep` says to continue.
+- **Honesty.** A skipped test is not a passed test. A failure is played again only on request, and both results stay.
+- **One at a time.** A lock keeps two campaigns from running together.

@@ -24,6 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/browser-campaign-u/MISSION.md` | `browser-campaign` (O6.83 : toute la campagne du navigateur en une commande ; Sonnet, car il faut croiser 163 fichiers et DeepSeek est à sa limite) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 30 min, 4 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | lancée le 26/12 (charge prévue : 45 min, 4 $ environ) |
 | `scripts/voice-batch.mjs make`, sans agent | `.tmp/claude/voices-series-u/MISSION.md` | `voices-series` (O1.79 : 1 958 voix restantes, plafond 6,63 $, accord du responsable). Coupée : chercher un `.part` dans `.tmp/voices/`, puis relancer la même commande, qui ne paie pas deux fois | lancée le 26/12 (charge prévue : 2 à 3 h, 6,63 $ au plus) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |

@@ -358,6 +358,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-81"></a>
 - [x] O6.81 · A filter for the robotic voice of the Forged. Serves O1.79. DAT §14.130. `finish` of `scripts/voice-batch.mjs` accepts `afftfilt`, with a closed grammar for its expressions. Proof: a test that accepts the two real settings and one that refuses each expression outside the grammar.
 
+<a id="O6-83"></a>
+- [ ] O6.83 · The whole browser campaign in one command. DAT §14.131. Measured on 2026-12-26: about forty units wait only, or almost only, for the full browser campaign, and no tool plays it. 95 technical files and 163 played files; most played files do not say which career and clock they need. A table gives the preparation of each played file, a command plays everything and resumes after a cut. Proof: unit tests of the table and of the resumption, then a real start on a few files of each kind, then the campaign itself.
+
 <a id="O6-82"></a>
 - [x] O6.82 · The API credit of Codex on the dashboard. Owner request, 2026-12-26. DAT §14.87. The page shows the images and voices on their 20 $ of seven days, and what Codex CLI spends on the OpenAI API: the last seven days, the month, and the cost of each mission. Proof: tests of the count and of the page, on a computer and on a phone.
 
