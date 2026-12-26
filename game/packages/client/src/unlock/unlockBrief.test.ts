@@ -147,13 +147,15 @@ describe('unlockBrief', () => {
     const kit = (tech: object, buildings: BriefWorld['buildings'] = []) =>
       unlockBrief(world({ steel_l: 50 }, { tech, buildings }), 'gear_hull_patch_kit');
     const known = { unlocked: ['mine', 'workshop'] };
-    const ready = kit(known, [site('workshop')]);
+    const ready = kit(known, [site('workshop', 0, { level: 2 })]);
     expect(ready.kind).toBe('accessory');
     expect(ready.price).toEqual([{ key: 'steel_l', need: 40, held: 50, missing: 0 }]);
     // 10 T are left after the study, and one copy takes 20 T.
     expect(ready.build).toEqual([{ key: 'steel_l', need: 20, held: 10, missing: 10 }]);
-    expect(ready.site).toEqual({ kind: 'host', key: 'workshop', level: 1, open: true });
+    expect(ready.site).toEqual({ kind: 'host', key: 'workshop', level: 2, open: true });
     expect(ready.waits).toEqual(['copy']);
+    // A workshop of level 1 does not make an accessory: the site waits for its level.
+    expect(kit(known, [site('workshop')]).site).toEqual({ kind: 'host', key: 'workshop', level: 2, open: false });
     expect(kit(known).waits).toEqual(['copy', 'host']);
     expect(kit({ unlocked: ['mine'] }).bar).toEqual({ why: 'prerequisite', needs: ['workshop'] });
   });

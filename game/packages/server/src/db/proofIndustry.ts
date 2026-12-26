@@ -81,7 +81,7 @@ export const careers: Record<Profile, Career> = {
   flight: {
     email: 'flight-2628@atg.local', displayName: 'Wayfinder', politics: 'industrialist',
     facilities: [
-      ['telescope', 2], ['spaceport', 2], ['warehouse'], ['shipyard'], ['workshop'],
+      ['telescope', 2], ['spaceport', 2], ['warehouse'], ['shipyard'], ['workshop', 2],
       ['farm', 1, 'food_3'], ['waterworks', 1, 'water'],
     ],
     reserve: { ore: 330, carbon: 110, silicon: 115, steel_l: 235, fuel_cells: 155, crystal_temperate: 45,

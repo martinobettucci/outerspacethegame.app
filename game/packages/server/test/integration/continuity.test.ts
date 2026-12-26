@@ -90,7 +90,7 @@ describe('Portable hardware and storage custody',()=>{
   it('reserves the tenth space, then returns the same privately held part', async()=>{
     const part=randomUUID();
     await pool.query(
-      "INSERT INTO buildings(body_id,key,level,tile_index,status) VALUES ($1,'workshop',1,0,'active')",[world],
+      "INSERT INTO buildings(body_id,key,level,tile_index,status) VALUES ($1,'workshop',2,0,'active')",[world],
     );
     await studied(pool,world,'hull_patch_kit');
     await pool.query(

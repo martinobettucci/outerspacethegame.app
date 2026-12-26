@@ -11,6 +11,7 @@
  * warehouse (48 h-jeu ÷ 7200 = 24 s au total).
  */
 import { expect, test } from '@playwright/test';
+import { BUILDINGS } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, revealCard, shot } from './lib.js';
 
 const runId = Date.now().toString(36);
@@ -88,6 +89,16 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
     .poll(async () => (await buildingState('warehouse')).state, { timeout: 90_000 })
     .toBe('active:L1');
 
+  // The accessory needs a workshop of level 2 (DG §5.1): pay the real level-up, then order it.
+  for (const [resource, tons] of Object.entries(BUILDINGS.workshop!.levelUpCost[0]!)) {
+    expect((await page.request.post('/api/test/grant', { data: { planetId, resource, tons } })).ok()).toBe(true);
+  }
+  const shopUp = await page.request.post(`/api/planets/${planetId}/buildings/${(await buildingState('workshop')).id}/levelup`);
+  expect(shopUp.ok(), await shopUp.text()).toBe(true);
+  await expect
+    .poll(async () => (await buildingState('workshop')).state, { timeout: 90_000 })
+    .toBe('active:L2');
+
   // 2. Mine → L3 (vraies commandes de montée).
   for (const lvl of [2, 3] as const) {
     const { id } = await buildingState('mine');
@@ -132,7 +143,7 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
       { timeout: 30_000 },
     )
     .toBe(true);
-  await board.openPanel(board.tilePx(1), /workshop · L1/);
+  await board.openPanel(board.tilePx(1), /workshop · L2/);
   await shot(page, 'wo-01-staged-order');
 
   // 4. L'item naît (20 paliers), total débité = 30 steel_l.

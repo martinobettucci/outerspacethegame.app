@@ -3,7 +3,7 @@
 /** A world unlocks an accessory once, from its site or from Technology DNA, before it makes one. */
 import { devices, expect, test, type Page } from '@playwright/test';
 import { TECH_NODES, accessoryNode, term, titleTerm, type TechNodeKey } from '@atg/shared';
-import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { boardHelpers, pickEmailByDna, raiseWorkshop, registerSovereign, shot } from './lib.js';
 
 const run = Date.now().toString(36);
 const ITEM = 'repair_cassette';
@@ -56,6 +56,7 @@ async function colony(page: Page, tag: string) {
     .first()
     .click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 30_000 });
+  await raiseWorkshop(page, id, 0);
   const { tech } = await read(page, id);
   return { id, root, hostId: (await shop())!.id, absent: SHOP.find((key) => !tech.available.includes(key))! };
 }
@@ -73,7 +74,7 @@ test('the workshop asks for one unlock, then makes the accessory', async ({ page
   expect((await read(page, id)).stock.steel_l!.amount).toBeCloseTo(before, 0);
 
   const board = await boardHelpers(page, id);
-  await board.openPanel(board.tilePx(0), /workshop · L1/);
+  await board.openPanel(board.tilePx(0), /workshop · L2/);
   const shop = board.panel.getByRole('region', { name: 'Gear fabrication' });
   const name = term('en', ITEM);
   await expect(shop.getByRole('button', { name: 'Fabricate ' + name, exact: true })).toHaveCount(0);

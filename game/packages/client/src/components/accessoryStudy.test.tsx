@@ -104,7 +104,7 @@ describe('the site that makes it', () => {
 
   it('offers the unlock where the order will be, then the order', async () => {
     const study = vi.fn(), make = vi.fn();
-    screen = await panel(world(['mine', 'workshop', 'gear_junk_collector']), 1, study, make);
+    screen = await panel(world(['mine', 'workshop', 'gear_junk_collector']), 2, study, make);
     expect(order('hull patch kit').textContent.trim()).toBe('Unlock');
     expect(order('hull patch kit').getAttribute('aria-label')).toBe('Unlock hull patch kit');
     await screen.press(order('hull patch kit'));
@@ -113,6 +113,19 @@ describe('the site that makes it', () => {
     expect(order('junk collector').textContent).toBe('Fabricate');
     await screen.press(order('junk collector'));
     expect(make).toHaveBeenCalledWith('junk_collector');
+  });
+
+  it('shows on each known card the workshop level the accessory needs, and not on a locked one', async () => {
+    screen = await panel(world(['mine', 'workshop', 'gear_junk_collector']), 2);
+    expect(card('junk collector').querySelector('small')!.textContent).toContain('workshop L2');
+    expect(card('junk collector').querySelector('.cmd-gear-unavailable')).toBeNull();
+    expect(card('hull patch kit').querySelector('small')!.textContent).not.toContain('L2');
+  });
+
+  it('names the level at a level-1 workshop, on the card and on the order', async () => {
+    screen = await panel(world(['mine', 'workshop', 'gear_junk_collector']), 1);
+    expect(card('junk collector').querySelector('small')!.textContent).toContain('workshop L2');
+    expect(card('junk collector').querySelector('.cmd-gear-unavailable')!.textContent).toContain('L2');
   });
 
   it('says that the DNA of the world does not hold it, and puts it last', async () => {

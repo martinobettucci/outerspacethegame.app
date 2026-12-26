@@ -11057,3 +11057,11 @@ Points tranchés :
 - Constat : dans la suite entière, une tonne valait 0,9999999999999999 et un lecteur sans droit recevait l’avis d’une colonie.
 - Point tranché : la quantité est comparée à un milliardième près ; les deux lecteurs sans droit sont placés à une position fixe, loin de tout, avec leurs vaisseaux. Les attentes sur ce qu’ils reçoivent sont inchangées. La cause de l’avis reçu reste une hypothèse : le tirage des mondes de départ.
 - Preuves : aucune ici, il faut la base. À jouer : `fuelPayment.test.ts` et `newsPeoples.test.ts`, seuls puis dans la suite entière.
+
+## 2026-12-26 · Registre : l’atelier fabrique les accessoires au niveau 2
+
+- Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue ne donnait aucun niveau, l’atelier de niveau 1 fabriquait tout.
+- Décision : le guide fait foi. Chaque accessoire de l’atelier porte `fabricatorMinLevel: 2` dans `items.ts`, le champ déjà utilisé par les autres items. Le serveur refuse en dessous avec le refus existant, qui nomme le niveau en anglais et en français. L’écran affiche le niveau exigé sur la fiche d’un accessoire connu, comme le fait l’arbre technologique.
+- Écarté : un second mécanisme de niveau pour les accessoires.
+- Suite : les démonstrations, les intégrations et les parcours joués qui fabriquent un accessoire à l’atelier ont été passés au niveau 2. Le registre a perdu l’entrée.
+- Preuve : `items.test.ts` (rouge sur l’ancien catalogue, vert ensuite), `workshopLevel.test.ts`, `accessoryStudy.test.tsx`. Les tests d’intégration et de bout en bout sont écrits et restent à lancer par le coordinateur.

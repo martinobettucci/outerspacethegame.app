@@ -12,15 +12,15 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | Name | Effect | Use | Slot | Made at | Price | Time | Fitting |
 |---|---|---|---|---|---|---|---|
 | colonizer<br>`colonizer` | A terraform seed-core — carry it to a wild world to found a colony. First per world is free. | passive | freight | spaceport L1 | 200 T ore, 100 T silicon | 48 h | never fitted |
-| advanced refueling system<br>`advanced_refueling_system` | Twin anchor manifolds — two tanker probes may couple at once. | passive | accessory | workshop L1 | 30 T light steel, 15 T silicon, 5 T gold | 48 h | 10 T light steel, 12 h |
-| harvest rig<br>`harvest_rig` | Stellar collector and Nox winch. Mind the heat or fit radio protection before a toxic pull. | passive | accessory | workshop L1 | 20 T light steel, 5 T virid crystal, 5 T gold | 24 h | 10 T light steel, 12 h |
-| junk collector<br>`junk_collector` | collects 30 T of debris every 24 h | passive | accessory | workshop L1 | 15 T light steel, 5 T silicon | 24 h | 10 T light steel, 12 h |
-| claim rig<br>`claim_rig` | Claims ownerless wrecks after two hours of held proximity. | passive | accessory | workshop L1 | 25 T light steel, 5 T gold | 24 h | 10 T light steel, 12 h |
-| metamorphic hull<br>`metamorphic_hull` | Molecular-rewrite lattice — enables climate morphing. Fitted free on every new hull; strip it to free the slot. | passive | accessory | workshop L1 | 20 T light steel, 10 T silicon | 24 h | 5 T light steel, 12 h |
-| electrolyzer<br>`electrolyzer` | 20 T water → 20 T oxygen + 20 T hydrogen per hour, 1 u of fuel | under way | accessory | workshop L1 | 25 T light steel, 15 T silicon, 5 T gold | 24 h | 10 T light steel, 12 h |
-| electrolyzer L2<br>`electrolyzer_l2` | 20 T water → 20 T oxygen + 20 T hydrogen per hour, 1 u of fuel, both ways | under way | accessory | workshop L1 | 40 T light steel, 25 T silicon, 10 T gold | 48 h | 10 T light steel, 12 h |
+| advanced refueling system<br>`advanced_refueling_system` | Twin anchor manifolds — two tanker probes may couple at once. | passive | accessory | workshop L2 | 30 T light steel, 15 T silicon, 5 T gold | 48 h | 10 T light steel, 12 h |
+| harvest rig<br>`harvest_rig` | Stellar collector and Nox winch. Mind the heat or fit radio protection before a toxic pull. | passive | accessory | workshop L2 | 20 T light steel, 5 T virid crystal, 5 T gold | 24 h | 10 T light steel, 12 h |
+| junk collector<br>`junk_collector` | collects 30 T of debris every 24 h | passive | accessory | workshop L2 | 15 T light steel, 5 T silicon | 24 h | 10 T light steel, 12 h |
+| claim rig<br>`claim_rig` | Claims ownerless wrecks after two hours of held proximity. | passive | accessory | workshop L2 | 25 T light steel, 5 T gold | 24 h | 10 T light steel, 12 h |
+| metamorphic hull<br>`metamorphic_hull` | Molecular-rewrite lattice — enables climate morphing. Fitted free on every new hull; strip it to free the slot. | passive | accessory | workshop L2 | 20 T light steel, 10 T silicon | 24 h | 5 T light steel, 12 h |
+| electrolyzer<br>`electrolyzer` | 20 T water → 20 T oxygen + 20 T hydrogen per hour, 1 u of fuel | under way | accessory | workshop L2 | 25 T light steel, 15 T silicon, 5 T gold | 24 h | 10 T light steel, 12 h |
+| electrolyzer L2<br>`electrolyzer_l2` | 20 T water → 20 T oxygen + 20 T hydrogen per hour, 1 u of fuel, both ways | under way | accessory | workshop L2 | 40 T light steel, 25 T silicon, 10 T gold | 48 h | 10 T light steel, 12 h |
 | cell decompressor<br>`cell_decompressor` | 1 T fuel cells → 50 u of engine fuel in 24 h | stopped | accessory | fuel cell plant L1 | 25 T light steel, 10 T silicon, 5 T gold | 24 h | 10 T light steel, 12 h |
-| vivarium<br>`vivarium` | 2.5 T oxygen → 5 T staple rations per hour, 1 u of fuel | under way | accessory | workshop L1 | 30 T light steel, 10 T phosphor, 10 T water | 48 h | 10 T light steel, 12 h |
+| vivarium<br>`vivarium` | 2.5 T oxygen → 5 T staple rations per hour, 1 u of fuel | under way | accessory | workshop L2 | 30 T light steel, 10 T phosphor, 10 T water | 48 h | 10 T light steel, 12 h |
 | heat recycler<br>`heat_recycler` | hover fuel −15 % | passive | fuel | refinery L1 | 20 T light steel, 10 T silicon | 24 h | 10 T light steel, 12 h |
 | cryo larder<br>`cryo_larder` | room for provisions +50 % | passive | accessory | lab L1 | 15 T light steel, 10 T silicon, 5 T phosphor | 24 h | 10 T light steel, 12 h |
 | docking clamps<br>`docking_clamps` | stay at a foreign berth ×2 | passive | accessory | spaceport L1 | 25 T light steel, 10 T aluminium | 24 h | 10 T light steel, 12 h |
@@ -35,7 +35,7 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | mooring winch<br>`mooring_winch` | time to leave a warehouse −50 % | passive | accessory | warehouse L1 | 20 T light steel | 24 h | 10 T light steel, 12 h |
 | bilge purifier<br>`bilge_purifier` | supplies used by the crew −25 % | passive | accessory | waterworks L1 | 15 T light steel, 10 T silicon | 24 h | 10 T light steel, 12 h |
 | stargate caller<br>`stargate_caller` | toll of a foreign stargate −25 % | passive | accessory | stargate yard L1 | 30 T silicon, 15 T gold | 24 h | 10 T light steel, 12 h |
-| salvage grapnel<br>`salvage_grapnel` | claim of a wreck in 1 h instead of 2 | passive | accessory | workshop L1 | 25 T light steel, 5 T gold | 24 h | 10 T light steel, 12 h |
+| salvage grapnel<br>`salvage_grapnel` | claim of a wreck in 1 h instead of 2 | passive | accessory | workshop L2 | 25 T light steel, 5 T gold | 24 h | 10 T light steel, 12 h |
 | haggler matrix<br>`haggler_matrix` | price of innate trade −10 % | passive | accessory | commerce district L1 | 20 T silicon, 10 T gold | 24 h | 10 T light steel, 12 h |
 | ore hopper<br>`ore_hopper` | debris collected +50 % | passive | cargo | smelter L1 | 25 T light steel | 24 h | 10 T light steel, 12 h |
 | solar sails<br>`solar_sails` | free hovering within 8 pc of a star | passive | fuel | fuel cell plant L1 | 30 T silicon, 15 T aluminium | 24 h | 10 T light steel, 12 h |
@@ -44,14 +44,14 @@ Times are game hours. Every value is `[TUNE]`. The reasons are in GEAR_CATALOG.
 | cell cracker<br>`cell_cracker` | 0.1 T fuel cells → 4 u of engine fuel per hour, 0.5 u of fuel | under way | fuel | fuel cell plant L1 | 25 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
 | arc furnace<br>`arc_furnace` | 10 T space junk → 5 T light steel per hour, 1 u of fuel | under way | accessory | smelter L1 | 35 T light steel, 10 T silicon | 24 h | 10 T light steel, 12 h |
 | med synth<br>`med_synth` | 2 T water + 1 T phosphor → 2 T field medicine per hour, 1 u of fuel | under way | accessory | lab L1 | 20 T light steel, 15 T silicon, 10 T phosphor | 24 h | 10 T light steel, 12 h |
-| fab bay<br>`fab_bay` | 0.5 T light steel → 1 % of the hull per hour, 1 u of fuel | under way | accessory | workshop L1 | 40 T light steel, 15 T silicon, 5 T gold | 48 h | 10 T light steel, 12 h |
-| electrolysis vat<br>`electrolysis_vat` | 20 T water → 22 T oxygen + 22 T hydrogen in 12 h | stopped | accessory | workshop L1 | 25 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
+| fab bay<br>`fab_bay` | 0.5 T light steel → 1 % of the hull per hour, 1 u of fuel | under way | accessory | workshop L2 | 40 T light steel, 15 T silicon, 5 T gold | 48 h | 10 T light steel, 12 h |
+| electrolysis vat<br>`electrolysis_vat` | 20 T water → 22 T oxygen + 22 T hydrogen in 12 h | stopped | accessory | workshop L2 | 25 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
 | hydroponic run<br>`hydroponic_run` | 10 T oxygen → 22 T staple rations in 12 h | stopped | accessory | farm L1 | 20 T light steel, 10 T water, 5 T phosphor | 24 h | 10 T light steel, 12 h |
 | smelting run<br>`smelting_run` | 20 T space junk → 11 T light steel in 12 h | stopped | accessory | smelter L1 | 30 T light steel | 24 h | 10 T light steel, 12 h |
 | apothecary still<br>`apothecary_still` | 10 T water + 5 T phosphor → 11 T field medicine in 12 h | stopped | accessory | lab L1 | 20 T light steel, 10 T silicon, 10 T phosphor | 24 h | 10 T light steel, 12 h |
 | salvo router<br>`salvo_router` | Parallels the firing circuits for fan fire or armor piercing. | passive | accessory | weapon foundry L1 | 25 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
-| repair cassette<br>`repair_cassette` | Sealed field parts for one in-flight patch without hold space. | passive | accessory | workshop L1 | 10 T light steel, 2 T silicon | 12 h | 1 T light steel, 2 h |
-| hull patch kit<br>`hull_patch_kit` | 1 T light steel → 25 % of the hull in 12 h | stopped | accessory | workshop L1 | 20 T light steel | 24 h | 5 T light steel, 12 h |
+| repair cassette<br>`repair_cassette` | Sealed field parts for one in-flight patch without hold space. | passive | accessory | workshop L2 | 10 T light steel, 2 T silicon | 12 h | 1 T light steel, 2 h |
+| hull patch kit<br>`hull_patch_kit` | 1 T light steel → 25 % of the hull in 12 h | stopped | accessory | workshop L2 | 20 T light steel | 24 h | 5 T light steel, 12 h |
 | ram scoop<br>`ram_scoop` | 0.5 u of fuel per pc of matching field, for 0.2 HP per pc | under way | fuel | refinery L1 | 30 T light steel, 15 T silicon | 24 h | 10 T light steel, 12 h |
 | gravity sling<br>`gravity_sling` | speed up to +50 % when leaving within 8 pc of a star, for up to 10 HP | under way | engine | shipyard L1 | 35 T light steel, 10 T fuel cells | 24 h | 10 T light steel, 12 h |
 | jump primer<br>`jump_primer` | charge from 1 to 240 h, then speed ×1.5 for 3 times as long | stopped | engine | shipyard L1 | 30 T light steel, 20 T silicon, 5 T gold | 48 h | 10 T light steel, 12 h |

@@ -11,7 +11,7 @@
  * panneau galaxie (12 h-jeu = 6 s) — l'accessoire apparaît sur la coque.
  */
 import { expect, test } from '@playwright/test';
-import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { boardHelpers, ensurePort, pickEmailByDna, raiseWorkshop, registerSovereign, shot } from './lib.js';
 import { confirmUnlock } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs.js';
 
@@ -73,8 +73,11 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
     )
     .toBe('active,active');
 
+  // The accessory needs a workshop of level 2 (DG §5.1): raise it with its own button.
+  await raiseWorkshop(page, planetId, 0);
+
   // 2. Fabrication depuis le panneau du workshop (§16).
-  await board.openPanel(board.tilePx(0), /workshop · L1/);
+  await board.openPanel(board.tilePx(0), /workshop · L2/);
   const gearSection = board.panel.getByRole('region', {
     name: 'Gear fabrication',
   });

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_GUIDE.md §5.1 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -143,5 +144,13 @@ describe('W9c — familles de slots PARTAGÉES', () => {
     const r = canFitGear(GEAR.cell_decompressor!, ['metamorphic_hull'], {}, slots);
     expect(r.ok).toBe(false); // accessory 1/1
     expect(r.reason).toMatch(/accessory/);
+  });
+
+  it('every accessory the workshop makes needs a workshop of level 2 (DG §5.1)', () => {
+    const made = ALL_GEAR_KEYS.filter(
+      (key) => GEAR[key]!.kind === 'accessory' && GEAR[key]!.fabricator === 'workshop' && !GEAR[key]!.design,
+    );
+    expect(made.length).toBeGreaterThan(0);
+    for (const key of made) expect(GEAR[key]!.fabricatorMinLevel, key).toBeGreaterThanOrEqual(2);
   });
 });

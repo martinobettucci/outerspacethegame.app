@@ -1035,7 +1035,7 @@ export function BuildingPanel({
                     />
                     <div className="cmd-fabrication-recipe__copy">
                       <strong>{label}</strong>
-                      <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)} · {d.fabricationHours} {legends.baseHours}{d.dormant ? ` ${legends.dormant}` : ''}</small>
+                      <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)} · {d.fabricationHours} {legends.baseHours}{d.dormant ? ` ${legends.dormant}` : ''}{d.fabricatorMinLevel && !study ? ` · ${term(lang, d.fabricator)} ${levelMark(lang, d.fabricatorMinLevel)}` : ''}</small>
                       {d.slot === 'cargo' && d.kind === 'upgrade' && <span>{legends.holdExtension(UPGRADE_EFFECTS.cargo.containersMult[d.level! - 1]!)}</span>}
                       <ResourceCost cost={colonizer && colony ? colony.cost : d.fabricationCost} size={22} />
                       {study?.learnable && <span className="cmd-gear-study" id={d.key + '-study'}>{t.planet.gearStudy}</span>}

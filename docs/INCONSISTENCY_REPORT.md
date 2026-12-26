@@ -28,11 +28,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `game/.env.example`, commentaire de `TIME_SCALE`.
 - Arbitrage (cas 4) : ce fichier est fermé aux agents, le responsable le modifie.
 
-### L’atelier fabrique les accessoires dès le premier niveau
-- Status: open
-- Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue n’impose aucun niveau.
-- Mesure : `game/packages/shared/src/items.ts`, aucun niveau minimal sur les accessoires de l’atelier. Trouvé en récrivant les documents (O6.50).
-
 ### La préparation de la carrière `conquest occupation` échoue
 - Status: open
 - Constat : la préparation s’arrête sur « Ship unavailable (warehoused) » quand le militariste fait le plein de sa coque neuve. Elle échoue de même avec les sources serveur de la base d105199.

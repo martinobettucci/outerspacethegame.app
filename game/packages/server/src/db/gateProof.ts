@@ -431,7 +431,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     }
     if (lost) {
       await story.produce({ ore: 135 });
-      await story.build(['workshop'], ['stargate_yard']);
+      await story.build(['workshop', 2], ['stargate_yard']);
       await fitCollector(pool, host);
       await refuelShip(pool, playerId, host.spawn.cargoShipId, { ...story.opts, units: 25 });
       await crewService(pool, host, 'shipyard');

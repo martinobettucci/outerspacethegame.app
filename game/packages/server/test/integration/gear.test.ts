@@ -87,11 +87,11 @@ beforeAll(async () => {
   natal = h[0].engine_type;
   // Ateliers hôtes + trésorerie (on teste les COMMANDES, pas la rareté).
   // The port gives the redeployed hull a berth.
-  for (const [index, key] of (['workshop', 'shipyard', 'spaceport'] as const).entries()) {
+  for (const [index, [key, level]] of ([['workshop', 2], ['shipyard', 1], ['spaceport', 1]] as const).entries()) {
     await pool.query(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
-       VALUES ($1, $2, 1, $3, 'active', 0)`,
-      [starter, key, [0, 1, 4][index]],
+       VALUES ($1, $2, $4, $3, 'active', 0)`,
+      [starter, key, [0, 1, 4][index], level],
     );
   }
   await staffServices(pool, starter);
@@ -148,6 +148,17 @@ describe('W6 — fabrication d\'items (balance AD réveillée)', () => {
     await expect(
       fabricateGear(pool, intruder, starter, 'advanced_refueling_system', FAST),
     ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('atelier L1 : refus qui nomme le niveau 2 en anglais et en français (DG §5.1)', async () => {
+    await pool.query(`UPDATE buildings SET level = 1 WHERE body_id = $1 AND key = 'workshop'`, [starter]);
+    await expect(
+      fabricateGear(pool, owner, starter, 'advanced_refueling_system', FAST),
+    ).rejects.toMatchObject({
+      code: 'not_available',
+      refusal: { en: expect.stringContaining('workshop L2+'), fr: expect.stringContaining('N2+') },
+    });
+    await pool.query(`UPDATE buildings SET level = 2 WHERE body_id = $1 AND key = 'workshop'`, [starter]);
   });
 
   it('nominal : coût payé, bord → ligne non-fongible, inventaire honnête', async () => {

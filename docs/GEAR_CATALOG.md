@@ -20,11 +20,11 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 
 | Accessoire | Slot | Gate (fabrication) | Effet std / enhanced | Statut |
 |---|---|---|---|---|
-| metamorphic_hull | accessory | workshop | permet la morphose climatique ; d'office sur toute coque, démontable | ✔ |
-| advanced_refueling_system | accessory | workshop | 2 sondes tanker ancrées (au lieu d'1) | ✔ |
-| harvest_rig | accessory | workshop | récolte stellaire (gradient ≤ 8 pc) | ✔ |
-| junk_collector | accessory | workshop | scoop de junk 30 T/j | ✔ |
-| claim_rig | accessory | workshop | réclamation d'épaves (2 h de proximité) | ✔ |
+| metamorphic_hull | accessory | workshop L2 | permet la morphose climatique ; d'office sur toute coque, démontable | ✔ |
+| advanced_refueling_system | accessory | workshop L2 | 2 sondes tanker ancrées (au lieu d'1) | ✔ |
+| harvest_rig | accessory | workshop L2 | récolte stellaire (gradient ≤ 8 pc) | ✔ |
+| junk_collector | accessory | workshop L2 | scoop de junk 30 T/j | ✔ |
+| claim_rig | accessory | workshop L2 | réclamation d'épaves (2 h de proximité) | ✔ |
 | heat_recycler | fuel | refinery | drain de survol −15 % / −25 % | ✔ |
 | cryo_larder | accessory | lab | capacité de provisions +50 % / +100 % | ✔ |
 | docking_clamps | accessory | spaceport | séjour à quai étranger ×2 / ×3 | ✔ |
@@ -39,7 +39,7 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 | mooring_winch | accessory | warehouse | redéploiement d'entrepôt ÷2 / ÷3 | ✔ |
 | bilge_purifier | accessory | waterworks | drain de survie équipage −25 % / −50 % | ✔ |
 | stargate_caller | accessory | stargate_yard | péage de gate étranger −25 % / −50 % | ✔ |
-| salvage_grapnel | accessory | workshop | réclamation 2 h → 1 h / 0,5 h | ✔ |
+| salvage_grapnel | accessory | workshop L2 | réclamation 2 h → 1 h / 0,5 h | ✔ |
 | haggler_matrix | accessory | commerce_district | prix du négoce inné −10 % / −15 % | ✔ |
 | ore_hopper | cargo | smelter | scoop de junk +50 % / +100 % | ✔ |
 | solar_sails | fuel | fuelcell_plant | survol GRATUIT à ≤ 8 / ≤ 15 pc d'une étoile | ✔ |
@@ -50,15 +50,15 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 
 | Accessoire | Slot | Gate | Conversion (à 100 %) std / enh | Statut |
 |---|---|---|---|---|
-| electrolyzer | accessory | workshop | eau → O2+H (1:1:1), 20 / 30 T/h, 1 u fuel/h | ✔ |
+| electrolyzer | accessory | workshop L2 | eau → O2+H (1:1:1), 20 / 30 T/h, 1 u fuel/h | ✔ |
 | electrolyzer_l2 | accessory | workshop | idem + INVERSE (O2+H → eau) | ✔ |
-| vivarium | accessory | workshop | 0,5 O2 → 1 nourriture, 5 / 7,5 T/h, 1 u fuel/h | ✔ |
+| vivarium | accessory | workshop L2 | 0,5 O2 → 1 nourriture, 5 / 7,5 T/h, 1 u fuel/h | ✔ |
 | cell_cracker | fuel | fuelcell_plant | 0,1 cell/h à 100 % → 40 u moteur/cell (< 50 du batch), 0,5 u fuel/h | ✔ |
 | arc_furnace | accessory | smelter | 2 junk → 1 steel_l, 5 réf/h à 100 %, 1 u fuel/h | ✔ |
 | med_synth | accessory | lab | 1 eau + 0,5 phosphore → 1 med_1, 2 réf/h à 100 %, 1 u fuel/h | ✔ |
 | ram_scoop | fuel | refinery | STANCE — traversée d'un champ du TYPE MOTEUR : +0,5 u/pc × runPct au réservoir CONTRE usure 0,1 HP/pc ×2 / ×1,5 (réglée au départ) | ✔ |
 | gravity_sling | engine | shipyard | STANCE — départ ≤ 8 pc d'une étoile : vitesse ×(1+runPct/200 %) contre 10 HP × runPct (enhanced ÷2) | ✔ |
-| fab_bay | accessory | workshop | auto-réparation 1 %/h × runPct, 0,5 T steel_l/% de SOUTE + 1 u fuel/h (voie du Crusader) ; bord de plein → 0 % | ✔ |
+| fab_bay | accessory | workshop L2 | auto-réparation 1 %/h × runPct, 0,5 T steel_l/% de SOUTE + 1 u fuel/h (voie du Crusader) ; bord de plein → 0 % | ✔ |
 
 ## 3. Accessoires ACTIFS BATCH (immobiles, zéro carburant, efficaces)
 
@@ -68,9 +68,9 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 | cryo_stasis_pod | accessory | lab | stase 7 j — survie ET vieillissement GELÉS, coque immobile ; réveil à la demande en 10 min ; L2 (enhanced) : AUTOPILOTE — durée choisie (≤ 100 j), voyage en stase, irréveillable | ✔ |
 | jump_primer | engine | shipyard | charge LIBRE (1 h–10 j, gratuite, à l'arrêt) → boost vitesse ×1,5 pendant 3 × la charge (enhanced : ×4,5) | ✔ |
 | deep_scan_pulse | obs | research_center | 12 h → IMAGE DATÉE du corps sous scan le plus proche (cible figée à l'activation) : la lecture de palier 3 à la fin de l'impulsion, avec son instant. La vue vivante l'emporte champ par champ, l'image ne complète que les paliers qu'elle n'atteint pas, jamais le 4ᵉ. Une nouvelle impulsion remplace l'image | ✔ |
-| hull_patch_kit | accessory | workshop | 1 T steel_l → 12 h → +25 % des HP MAX (borné au plein) | ✔ |
+| hull_patch_kit | accessory | workshop L2 | 1 T steel_l → 12 h → +25 % des HP MAX (borné au plein) | ✔ |
 | kedge_winch | accessory | spaceport | 1 j → 5 pc SANS carburant vers une cible ; MODE BOOST (< 1 u restant) : tout brûlé, 10 pc | ✔ |
-| electrolysis_vat | accessory | workshop | 20 eau → 22 O2 + 22 H, 12 h (rendement +10 %) | ✔ |
+| electrolysis_vat | accessory | workshop L2 | 20 eau → 22 O2 + 22 H, 12 h (rendement +10 %) | ✔ |
 | hydroponic_run | accessory | farm | 10 O2 → 22 food_1, 12 h (+10 %) | ✔ |
 | smelting_run | accessory | smelter | 20 junk → 11 steel_l, 12 h (+10 %) | ✔ |
 | apothecary_still | accessory | lab | 10 eau + 5 phosphore → 11 med_1, 12 h (+10 %) | ✔ |

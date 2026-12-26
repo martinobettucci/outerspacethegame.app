@@ -72,15 +72,15 @@ beforeAll(async () => {
   starter = a.spawn.starterPlanetId;
   // Chantier + hôtes + warehouse (balance d'items) — l'usine L3 arrive
   // dans les tests (c'est LE déclencheur).
-  for (const [key, tile] of [
-    ['shipyard', 0],
-    ['workshop', 1],
-    ['warehouse', 2],
+  for (const [key, tile, level] of [
+    ['shipyard', 0, 1],
+    ['workshop', 1, 2],
+    ['warehouse', 2, 1],
   ] as const) {
     await pool.query(
       `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
-       VALUES ($1, $2, 1, $3, 'active', 0)`,
-      [starter, key, tile],
+       VALUES ($1, $2, $4, $3, 'active', 0)`,
+      [starter, key, tile, level],
     );
   }
   await setStock('steel_l', 500);

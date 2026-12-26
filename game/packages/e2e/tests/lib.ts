@@ -464,3 +464,22 @@ export async function takeColonizer(page:Page,shipId:string){
   expect(cargo.ok(),await cargo.text()).toBe(true)
   expect((await cargo.json()).itemCargo).toContain('colonizer')
 }
+
+/** Raises the workshop of a tile from L1 to L2 with its own button, paying its real level-up cost. */
+export async function raiseWorkshop(page: Page, planetId: string, tileIndex: number): Promise<void> {
+  const cost = BUILDINGS.workshop!.levelUpCost[0]!;
+  for (const [resource, tons] of Object.entries(cost)) {
+    const g = await page.request.post('/api/test/grant', { data: { planetId, resource, tons } });
+    expect(g.ok(), await g.text()).toBe(true);
+  }
+  const board = await boardHelpers(page, planetId);
+  await board.openPanel(board.tilePx(tileIndex), /workshop · L1/);
+  await board.panel.getByRole('button', { name: 'Level up → L2', exact: true }).click();
+  await expect.poll(async () => {
+    const d = (await page.request.get(`/api/planets/${planetId}`).then((r) => r.json())) as {
+      buildings: { key: string; level: number; status: string }[];
+    };
+    const shop = d.buildings.find((b) => b.key === 'workshop');
+    return shop?.level === 2 && shop.status === 'active';
+  }, { timeout: 120_000 }).toBe(true);
+}
