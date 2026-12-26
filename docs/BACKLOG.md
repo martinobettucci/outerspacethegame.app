@@ -624,7 +624,7 @@ and W/R rows remain the inventory for individual mechanics.
 
   Decided by the coordinator, open to revision: (1) one post for each building, any rarity, any people. The strength is the personal statistic of the character (O2.40), with no second figure. (2) The post is optional: an empty one costs nothing and removes nothing. (3) The bonus runs only while the building works and the character is supplied. (4) It never adds to the same effect given by a governor or a docked ship: the best one counts alone. Existing caps stay. (5) The server refuses a role the building does not accept. The screen names the accepted roles and shows the bonus before the confirmation. (6) The character is seen at work inside the building. (7) Every value is `[TUNE]` until a balance round.
 
-  To confirm by the owner: is the assignment permanent, as for a governor? Proposed: yes. The character is lost if the building is destroyed or demolished, with a warning before a demolition, and passes to the winner of a conquest. Nothing is built on this point before the answer.
+  Owner decision, 2026-12-26: the assignment is permanent, as for a governor. The screen says so before the confirmation. The character is lost if the building is destroyed or demolished, with a warning before a demolition, and passes to the winner of a conquest. They follow the world when it is sold, as its governors do.
 
   | Building | Roles accepted | Bonus |
   |---|---|---|

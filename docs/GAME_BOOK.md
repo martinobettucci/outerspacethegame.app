@@ -450,7 +450,9 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **A character can run a building** (owner, 2026-12-26; not built yet). One
   post for each building, which accepts only some roles: a spaceport takes an
   engineer or a pilot, never a merchant. The character gives that building a
-  bonus drawn from their own statistic. Roles and bonuses: BACKLOG O2.51.
+  bonus drawn from their own statistic. The assignment is permanent, as for a
+  governor: the character is lost with the building, demolition included, and
+  passes to the winner of a conquest. Roles and bonuses: BACKLOG O2.51.
 - This closes an economic loop: loot boxes (a resource sink) → NPCs → bound to
   assets → lost on destruction → buy more.
 
