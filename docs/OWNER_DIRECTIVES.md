@@ -278,3 +278,4 @@ with the owner.
 - **Every building has its own interior.** Confirmed by the owner. Specified: BACKLOG O1.59. To do, right after O1.76.
 - **The planet statistics lost the resources.** The resources and the detail of what is produced and consumed are no longer visible there. Specified: BACKLOG O1.77. In progress.
 - **Explain the dome of the colony.** The owner asks what its screen is for. Answered in the conversation. What the player reads is in GAME_BOOK §10 and MANUAL_PLAN §10.81.
+- **Characters assigned to buildings.** Idea of the owner: a character can be assigned to a building in exchange for a bonus. Each building accepts only some characters: a merchant cannot serve in a spaceport, an engineer or a pilot can. Specified: BACKLOG O2.51. To do.
