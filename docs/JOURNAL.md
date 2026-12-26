@@ -11124,3 +11124,23 @@ Points tranchés :
 - Point tranché : la revue de route vers un monde sans maître et la confirmation de la fondation montrent toutes deux la liste. La première est la dernière où l’on peut encore débarquer un officier, la seconde la dernière avant la fondation. Ni étape ni choix nouveaux.
 - La règle est dans `shared` (`foundingGovernors`), appliquée par le serveur et lue par l’écran. La taille du monde et l’équipage sont déjà connus du joueur.
 - Preuves : `governance.test.ts`, `FoundingGovernors.test.tsx`. Essais de base aux deux horloges et `colonization.spec.ts` joués à l’intégration.
+
+## 2026-12-26 · Registre : l’enseigne d’un port au téléphone couché
+
+- Constat : un téléphone couché affiche la mise en page à 1280 px de large. L’image du sol n’y fait qu’environ 280 px de haut, et la vue remontée pour le dôme (§14.99) met le centre de la case 1 quelques pixels au-dessus du bord. La règle ne regardait que ce centre : l’enseigne quittait sa place sous la fiche du monde et partait avec le toit, hors de l’image.
+- Décision : l’enseigne est tenue dans l’image tant qu’une partie de son bâtiment s’y trouve. La caméra ne bouge pas. Une seule règle, `scenes/signPlace.ts`.
+- Écarté : remonter moins la vue, qui couperait le dôme.
+- Preuve : `signPlace.test.ts`, chaque case de 1 à 24, plusieurs tailles d’image. Joué ensuite dans le navigateur : `whereabouts`, `settlement-dome` et `accessory-discovery`, 9 sur 9, image du téléphone regardée.
+
+## 2026-12-26 · Registre : le parcours de l’équipage et son horloge
+
+- Constat : la base se préparait à ×3600 et le parcours se jouait à ×1, pour rajeunir un compte de 345 jours.
+- Décision : le verrou d’âge est déjà joué avec un compte neuf (`pods.spec.ts`, `recruitmentClock.play.ts`), vérifié à la lecture. `crew.play.ts` n’attend plus de verrou et garde une seule horloge, ×1.
+- Preuve : `campaign.json` relu par la commande de contrôle. Parcours pas encore joué : la carrière `flight`, préparée à ×1, s’arrête avec des réserves incomplètes. Sa réparation est en cours avec les autres carrières (O6.83).
+- `reserveAlarm.play.ts` reçoit sa ligne dans la campagne, qui s’arrêtait faute de l’avoir.
+
+## 2026-12-26 · Point tranché : un niveau que le monde n’atteindra pas est dit
+
+- Constat : sur un monde à l’atelier limité au niveau 1, « Exige atelier N2 » se lisait comme une montée possible. Le cas reste visible pour un accessoire débloqué avant la règle, et dans la fiche de l’arbre.
+- Décision : « Ce monde ne permet pas d’atteindre ce niveau. » suit l’exigence sur la fiche du bâtiment, dans l’arbre, sur la taille de coque verrouillée et dans les refus du serveur (atelier, chantier, quai, marché, rampe, quartier militaire). Aucun fait nouveau : le plafond est la profondeur que l’arbre montre déjà.
+- Preuve : `worldCap.test.tsx`, `worldLevelCap.test.ts`. Les refus ne sont pas joués contre une base.

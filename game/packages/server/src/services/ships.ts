@@ -136,7 +136,7 @@ import { armAutoTradeOnHover } from './hoverTrade.js';
 import { type CrusaderWorkshops, type HullTicket, type ProbeLevel, type ProbeQuota } from '@atg/shared';
 import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { batchProcessRunning } from './conversions.js';
-import { CommandError } from './planets.js';
+import { CommandError, worldLevelCap } from './planets.js';
 
 /** Whole residents of a mobile world by people. */
 function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
@@ -1167,7 +1167,10 @@ async function assembleProbe(
   if (!quota.maxLevel) throw new CommandError('not_available', notices.buildOrActivateProbePad);
   const level = wanted ?? quota.maxLevel;
   if (![1, 2, 3].includes(level) || level > quota.maxLevel) {
-    throw new CommandError('not_available', notices.probePadLevel(level, level));
+    // The pads of a Crusader are its own: only a world has a DNA to stop them.
+    const capped = !site.at.shipId && !!site.at.bodyId && await worldLevelCap(client, site.at.bodyId, 'probe_pad') < level;
+    throw new CommandError('not_available',
+      capped ? notices.probePadBeyondWorld(level, level) : notices.probePadLevel(level, level));
   }
   if (quota.built >= quota.capacity) {
     throw new CommandError('not_available', notices.dailyProbeSlotsSpent);
@@ -3177,9 +3180,11 @@ export async function buildShip(
     const hostId=tooled[0].id;
     const level = tooled[0].level as 1 | 2 | 3;
     if (!buildableSizes(level).includes(hull.size)) {
+      const capped = !buildableSizes(await worldLevelCap(client, planetId, 'shipyard') as 1 | 2 | 3).includes(hull.size);
+      const size = hull.size.toUpperCase();
       throw new CommandError(
         'not_available',
-        notices.yardGrade(level, hull.size.toUpperCase()),
+        capped ? notices.yardGradeBeyondWorld(level, size) : notices.yardGrade(level, size),
       );
     }
     await requireYardExit(client, planetId, playerId, { category: hull.category, size: hull.size });

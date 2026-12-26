@@ -86,6 +86,7 @@ import {
   type HullSize,
   type StorageReading,
   PEOPLE_UNIT,
+  beyondWorld,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
@@ -855,7 +856,7 @@ export function BuildingPanel({
                       {!buildableSizes(
                         building.level as 1 | 2 | 3,
                       ).includes(size)
-                        ? ` — ${t.planet.yardSizeLocked}`
+                        ? ` — ${t.planet.yardSizeLocked}${maxLevelBySeed < 3 ? '. ' + beyondWorld[lang] : ''}`
                         : ''}
                     </option>
                   ))}
@@ -1020,6 +1021,7 @@ export function BuildingPanel({
                   : study ? null
                   : building.level < required
                   ? t.planet.gearRequired(term(lang, building.key), required)
+                    + (maxLevelBySeed < required ? '. ' + beyondWorld[lang] : '')
                   : colonizer && !colony?.researched ? legends.colonyProgramRequired : null;
                 const label = term(lang, d.key);
                 return (

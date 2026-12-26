@@ -783,6 +783,15 @@ export async function worldTechAvailability(
   return availability;
 }
 
+/** How far the DNA of a world lets a building go, standing ones included. Read
+ * on the way to a refusal, which then says that this world cannot go higher. */
+export async function worldLevelCap(client: pg.PoolClient, bodyId: string, key: TechNodeKey): Promise<number> {
+  const { rows: [body] } = await client.query<{ id: string; seed: string; config: unknown }>(
+    'SELECT id,seed,config FROM bodies WHERE id=$1', [bodyId],
+  );
+  return (await worldTechAvailability(client, body!)).maxLevel.get(key) ?? 0;
+}
+
 /**
  * Réforme colonisation anti-soft-lock (décision responsable 2026-07-24,
  * GB §19.3, DG §6/§12). Offre le PREMIER colonisateur d'un monde — une fois

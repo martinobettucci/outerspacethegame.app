@@ -30,12 +30,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `play.sh` avec la carrière `gate`, `TIME_SCALE=3600`. Au moment de l'échec, le focus est sur « World index » et la page compte 94 commandes actives, dont la touche cherchée.
 - Cause : non établie. Deux pistes non vérifiées : plus de 90 arrêts de tabulation sur cet écran, ou un focus qui tourne dans une partie de l'écran. Prochaine étape : relever `document.activeElement` à chaque Tab. Allonger la boucle sans ce relevé masquerait un éventuel défaut d'accès au clavier.
 
-### Au téléphone couché, l'enseigne d'un port peut reposer hors de l'image
-
-- Status: open
-- Constat : sur un écran de 1280 × 534, l'enseigne du port de la case 1 repose à 41 px au-dessus de l'image. Il faut faire glisser le sol pour la toucher. La vue remontée pour montrer tout le dôme (§14.99) y contribue, sans suffire à l'expliquer.
-- Mesure : `tests/whereabouts.spec.ts`, partie au doigt, avant le glissement.
-
 ### Trois carrières de démonstration laissent un monde sans vivres
 
 - Status: open
@@ -64,16 +58,16 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `server/src/db/gateProof.ts`, 26 décembre. À 920 jours, arrêt « preparation window » au jour 919. Allongée à 1 000 jours, un passage s’arrête sur « Reserve residents » (311 milliers d’habitants demandés), un autre dépasse encore la fenêtre avec 179 milliers. La durée consommée change d’un passage à l’autre. `storage` est verte sur cette carrière arrêtée à la main après la construction du cargo, avec 90 T de minerai ; `landfall` est verte sur `gate founders`, mais son parcours de convoi ne peut pas être préparé.
 - Issue retenue : doter les logements pendant l’histoire, puis mesurer la durée à nouveau.
 
-### Le parcours de l’équipage attend un verrou que sa carrière n’a plus
-
-- Status: open
-- Constat : `crew.play.ts` attend le verrou d’âge du recrutement, alors que le compte de la carrière `flight` a 345 jours de jeu. La campagne prépare la base à ×3600 et joue à ×1 pour que le compte paraisse jeune.
-- Mesure : `game/packages/e2e/proof/crew.play.ts:62`, 26 décembre, lu dans le code.
-- Issue retenue : jouer le verrou d’âge avec un compte neuf, à part, et rendre à ce parcours une seule horloge.
-
 ### L’alarme d’air pourrait dater une perte due aux seuls équipages en orbite
 
 - Status: open
 - Constat : les équipages en orbite prennent l’air après les habitants. Une réserve vidée par eux seuls daterait une perte, alors que les habitants sont encore servis.
 - Mesure : `hoverSurvivalConsumption`, lu dans le code le 26 décembre, sans essai. Même forme que l’alarme d’eau, corrigée.
 - Issue retenue : la règle de l’eau, après un essai pas à pas.
+
+### Un bâtiment réglé sur zéro affiche peut-être qu’il tourne bien
+
+- Status: open
+- Constat : avec une allure à 0 %, le calcul laisse le facteur limitant à `ok`, que l’écran écrit « Running clean ». Un bâtiment en pause doit dire qu’il est en pause.
+- Mesure : `server/src/sim/production.ts:212-220`, `client/src/i18n/en.ts:463`, 26 décembre, lu dans le code. L’écran n’est pas vérifié.
+- Issue retenue : un seul mot pour la pause, partout où l’état d’un bâtiment s’affiche.

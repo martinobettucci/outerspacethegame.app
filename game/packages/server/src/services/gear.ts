@@ -58,7 +58,7 @@ import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
 import { config } from '../config.js';
 import { evalLazy } from '../sim/lazy.js';
-import { CommandError, governingArchetypes, worldTechAvailability } from './planets.js';
+import { CommandError, governingArchetypes, worldLevelCap, worldTechAvailability } from './planets.js';
 import type {ItemTicket} from '@atg/shared';
 import { listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { assertOffSiege, assertShipFree } from './combatRules.js';
@@ -229,9 +229,11 @@ export async function fabricateGear(
       [planetId, def.fabricator, minLevel, opts.hostId ?? null],
     );
     if (!host[0]) {
+      const level = minLevel > 1 ? ` L${minLevel}+` : '';
+      const capped = minLevel > 1 && await worldLevelCap(client, planetId, def.fabricator) < minLevel;
       throw new CommandError(
         'not_available',
-        notices.fabricationSite(def.fabricator, minLevel > 1 ? ` L${minLevel}+` : ''),
+        capped ? notices.fabricationBeyondWorld(def.fabricator, level) : notices.fabricationSite(def.fabricator, level),
       );
     }
     const { available } = await groundItemSpace(client, planetId);

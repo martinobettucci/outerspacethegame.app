@@ -68,8 +68,7 @@ import {siteCodes,placeBeacons} from './workBeacons';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
 import {UnitArt} from '../combat/Instruments';
 import { routeValue } from '../i18n/issuedNames';
-/** Below the header plate, with half a sign to spare. */
-const signTop=84;
+import { signPlace } from './signPlace';
 /** The list of a sign and its margins, as laid out in surface.css. */
 const listWidth=310;
 export function ColonyBoard(props: BoardProps) {
@@ -237,16 +236,8 @@ export function ColonyBoard(props: BoardProps) {
     const load=craft.loads.find(l=>l.portId===b.id);
     const stored=b.id===craft.storeId?craft.stored.length:0;
     if(!load&&!stored)return [];
-    // The numbered work plate keeps the mast. The sign stands above it.
-    const busy=beacons.some(plate=>plate.index===index);
-    const mast=at.top-(busy?30:6),y=Math.max(signTop,mast);
-    // Under the header of a short screen the sign comes down beside the
-    // building, clear of the berths. A back row hidden there keeps its signs.
-    const x=at.x-Math.min(y-mast,(at.y-at.top)*.95);
-    // Outside the picture the sign goes with its building. It stays in the Tab
-    // order, and taking the focus brings the view back.
-    const out=at.y<0||x<30||x>frame.width-30;
-    return [{id:b.id,index,code:codes.get(b.id)??'',x:out?at.x:x,y:out?mast:y,load,stored}];
+    const {x,y}=signPlace(at,frame,beacons.some(plate=>plate.index===index),pose);
+    return [{id:b.id,index,code:codes.get(b.id)??'',x,y,load,stored}];
   });
   const opened=signs.find(s=>s.id===sign);
   // A list whose sign is gone is closed for good. It never comes back alone.

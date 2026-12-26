@@ -33,6 +33,7 @@ import {
   lockShip, lockWorlds, missing, moveStock, ms, recordExchange, tryExchange, unavailable, writeHold,
   type Row,
 } from './exchangeBase.js';
+import { worldLevelCap } from './planets.js';
 import {
   activeWarehouses, releaseSaleCrew, saleAssets, transferStoredVehicle, worldLot,
 } from './exchangeInventory.js';
@@ -86,7 +87,8 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
     await assertOffSiege(c, port.id);
     const { market, slot } = await lockSlot(c, input);
     if (slot) unavailable(notices.slotAlreadyHoldsTradingPair);
-    if (timed && market.level < AUCTION_MARKET_LEVEL) unavailable(notices.upgradeMarketOpenSealedBidding);
+    if (timed && market.level < AUCTION_MARKET_LEVEL) unavailable(await worldLevelCap(c, port.id, 'market') < AUCTION_MARKET_LEVEL
+      ? notices.sealedBiddingBeyondWorld : notices.upgradeMarketOpenSealedBidding);
     await assertSlotUnlisted(c, market.id, input.slotIndex);
     const [asset] = await saleAssets(c, port, seller, nowMs, input);
     if (!asset) unavailable(notices.selectedAssetNoLongerAvailable);

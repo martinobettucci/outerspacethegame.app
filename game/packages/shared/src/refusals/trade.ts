@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.106 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { decimal, label, ofResource, pair, word, type Argument } from './facts.js';
+import { beyond, decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
   characterStillAccountBound: pair(
@@ -30,6 +30,10 @@ export const trade = {
     'This slot already holds a trading pair.',
     'Cet emplacement contient déjà une paire d’échange.',
   ),
+  sealedBiddingBeyondWorld: beyond(pair(
+    'Sealed bidding needs a level 2 market.',
+    'Les enchères sous pli fermé exigent un marché de niveau 2.',
+  )),
   upgradeMarketOpenSealedBidding: pair(
     'Upgrade the market to open sealed bidding.',
     'Améliorez le marché pour ouvrir les enchères sous pli fermé.',
@@ -449,6 +453,10 @@ export const trade = {
     'Dock at this port to see the available pairs.',
     'Mettez-vous à quai dans ce port pour voir les paires disponibles.',
   ),
+  liquidityPoolsBeyondWorld: beyond(pair(
+    'Liquidity pools require a market L2+.',
+    'Les réserves de liquidité exigent un marché de niveau 2 ou plus.',
+  )),
   liquidityPoolsRequireMarketL2: pair(
     'Liquidity pools require a market L2+.',
     'Les réserves de liquidité exigent un marché de niveau 2 ou plus.',

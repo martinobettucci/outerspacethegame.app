@@ -21,7 +21,7 @@ import { enqueue, type GameEvent } from '../sim/events.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
-import { CommandError, governingArchetypes, localResearchPrice, payCost, studyCost } from './planets.js';
+import { CommandError, governingArchetypes, localResearchPrice, payCost, studyCost, worldLevelCap } from './planets.js';
 import { governanceOf } from './governance.js';
 import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
@@ -179,7 +179,8 @@ export async function orderUnit(
   );
   const district = districts[0];
   if (!district || district.level < level) {
-    throw new CommandError('not_available', notices.chooseActiveMilitaryDistrictSufficient);
+    throw new CommandError('not_available', level > 1 && await worldLevelCap(c, bodyId, 'military_district') < level
+      ? notices.districtBeyondWorld(level) : notices.chooseActiveMilitaryDistrictSufficient);
   }
   const { rows: unlocked } = await c.query(
     'SELECT 1 FROM unit_cards WHERE body_id=$1 AND unit_key=$2', [bodyId, key],
