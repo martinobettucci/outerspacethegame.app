@@ -28,7 +28,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | en cours, lancée 26/12 10:15 |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-services-u/MISSION.md` | `gm-port-services` (relevé pour O3.10 : ce qu’un port donne et qui paie ; DeepSeek a abandonné à sa limite gratuite) | en cours, lancée le 26/12 à 11:00 |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -115,6 +114,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `interiors-look` (O1.76) | Opus | forfait | non relevée | forfait | acceptée par le responsable ; suite dans `interiors-wiring` |
 | 26/12 | `mass-loss` (O6.73) | Sonnet | forfait | 45 min environ | forfait | acceptée |
 | 26/12 | `register-fixes-3` (O6.72) | Sonnet | forfait | 1 h environ | forfait | acceptée |
+| 26/12 | relevé `gm-port-services` (O3.10) | DeepSeek, puis Gemini 3.5 Flash Lite | OpenCode | non relevée | gratuit | refusée ; DeepSeek à sa limite, Gemini sans aucune ligne de code et avec des faits inexacts sur le carburant. Relevé trop large pour lui ; il revient à la mission O3.10 |
 
 ## Preuves du coordinateur
 
