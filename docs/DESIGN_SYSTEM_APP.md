@@ -2265,3 +2265,11 @@ room left, a selector for free probes and Load. A line replaces the
 missing controls at sea or under way. Single column, native keyboard
 controls and 44 px targets. One guide rail with two collars in both the
 part portrait and the fitted view, paired rails for the enhanced part.
+
+### 14.137 · Motion: the player has the last word (O1.80)
+
+Bridge settings offer three choices. **Follow the device** is the default: a device that asks for less motion gets still pictures. **Full** moves everything, whatever the device asks. **Reduce** holds everything. The choice stays on this device, like the other display settings.
+
+A picture that is held because of the device never looks broken. Beside it, the screen says « Your device asks for less motion » and an active key « Play » chooses Full, for the whole game. A dead key is refused. When the player chose Reduce, the text names that choice and the same key undoes it.
+
+Scenes and style sheets read the same result. A style sheet does not decide alone from `prefers-reduced-motion`. Reason: a player who had chosen nothing saw every building stopped, with no way to start it. The rule of the global design system is kept, because the request of the device remains the default.
