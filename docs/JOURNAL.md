@@ -10826,3 +10826,9 @@ Points tranchés :
 **Vérifications.** `server/test/integration/worldDraw.test.ts` : aucun monde ni aucun fait d’un monde avant la confirmation, prévision par le numéro impossible, un même devis rejoué donne un autre monde, un seul tirage sous trois confirmations simultanées, devis abandonné sans trace, aucune route de refus ou de nouveau tirage. `e2e/proof/worldRegulator.play.ts` joue l’offre, le reçu, le titre et le Codex, abaissés puis entiers, dans les deux langues à trois tailles d’écran.
 
 **Reste ouvert.** La vente d’un tirage contre de l’argent réel est encadrée ou interdite dans certains pays : à vérifier pays par pays avant toute vente réelle. Aucun paiement réel n’existe aujourd’hui.
+
+## 2026-12-26 · Le relevé d’un monde riche annonce toutes ses technologies
+
+- Constat : `readPlanetFull` relisait le tirage ordinaire et ignorait la richesse d’un monde bonus.
+- Correction : une seule lecture, `drawnTechDna` (`server/src/services/worldDna.ts`), pour le relevé, l’étude et les unités.
+- Preuves : `worldDna.test.ts`, et 52 essais voisins avec la base, verts à TIME_SCALE 1 et 3600. L’écran ne change pas de forme, donc aucune capture.

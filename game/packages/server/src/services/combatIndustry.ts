@@ -11,7 +11,7 @@ import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §6/§10.1 | docs/MANUAL_PLAN.md §6 */
 import {
   ALL_UNIT_KEYS, efficiency, effectiveMask, governancePrivileges, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL,
-  jobsOptimal, planetTechAvailability, TECH_NODES, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL,
+  jobsOptimal, TECH_NODES, UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL,
   UNITS, unitBuildCost, unitStats, TEAM_DAYS, teamWork,
   type GroundCard, type GroundLine, type UnitKey, type PlanetSize,
   term,
@@ -26,6 +26,7 @@ import { governanceOf } from './governance.js';
 import { combatMs, type CombatReader, gameHoursMs, isUnderSiege } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
 import { freeGroundPosition } from './combatStorage.js';
+import { drawnTechDna } from './worldDna.js';
 
 export interface MilitaryWorld {
   id: string;
@@ -106,9 +107,7 @@ export async function unitCards(
 ): Promise<GroundCard[]> {
   const { rows } = await c.query('SELECT node_key FROM tech_unlocks WHERE body_id=$1', [body.id]);
   const unlocked = new Set(rows.map((row) => row.node_key));
-  const availability = planetTechAvailability(
-    body.seed, Math.min(1, Math.max(0, body.config?.bonus?.rhoEff ?? 0)),
-  );
+  const availability = drawnTechDna(body);
   const factor = await localResearchPrice(c, body.id, await governingArchetypes(c, body.id, body.owner_id));
   return ALL_UNIT_KEYS.map((key) => {
     const card = TECH_NODES[`unit_${key}`];

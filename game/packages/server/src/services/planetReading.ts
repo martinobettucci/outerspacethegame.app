@@ -1,7 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-42 | docs/BACKLOG.md §P3 “Telescope intel” | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 */
 import {
   normalizeDemographicCounters,
-  planetTechAvailability,
   projectPlanetIntel,
   INTEL_TIER_STRATEGIC,
   type IntelTier,
@@ -11,6 +10,7 @@ import {
 import type pg from 'pg';
 import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
+import { drawnTechDna } from './worldDna.js';
 
 type Db = pg.Pool | pg.PoolClient;
 
@@ -90,7 +90,7 @@ export async function readPlanetFull(
       dryAt: dryMs ? new Date(dryMs).toISOString() : null,
     };
   });
-  const availability = planetTechAvailability(body.seed);
+  const availability = drawnTechDna({ seed: body.seed, config: body.config });
   const defenseCount = tier >= INTEL_TIER_STRATEGIC
     ? (await db.query(
         `SELECT count(*)::int AS n FROM ground_units WHERE body_id=$1 AND status='installed' AND powered`,

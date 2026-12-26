@@ -117,13 +117,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `trip-sight.spec.ts`, un échec en 1152 sur six passages, carte tirée au hasard, étiquette 13 px trop à droite, 26 décembre.
 - Issue retenue : une fiche ouverte compte comme un panneau pour le placement des étiquettes, et la destination choisie est placée la première.
 
-### Le relevé d’un monde riche annonce moins de technologies que son sol n’en porte
-
-- Status: open
-- Constat : l’ADN d’un monde bonus est tiré avec sa richesse. Le relevé d’un monde étranger l’ignore et relit le tirage ordinaire, donc il peut taire un bâtiment, une unité ou un accessoire que le colon pourra apprendre.
-- Mesure : `server/src/services/planetReading.ts:93` appelle `planetTechAvailability(body.seed)` ; `worldTechAvailability` (`server/src/services/planets.ts`) y ajoute `bonusDnaRho(body.config)`. `services/combatIndustry.ts:107` tient compte de la richesse aussi. Lecture du code, 26 décembre, avant et après O2.41.
-- Issue retenue : une seule lecture de l’ADN d’un monde, avec sa richesse.
-
 ### L’alarme des repas cultivés peut se contredire
 
 - Status: open
@@ -135,3 +128,16 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : le bilan d’un monde montre chaque production et chaque consommation (O1.77). Un Crusader, qui a aussi une population et un stock, ne montre que ses quantités.
 - Mesure : `game/packages/client/src/**/CarrierOperations.tsx`, 26 décembre. À traiter avec O1.70.
+
+### Un essai de l’image d’un scan échoue parfois à grande vitesse
+
+- Status: open
+- Constat : à TIME_SCALE 3600, deux essais de `scanPicture.test.ts` ont échoué une fois : la seconde impulsion n’a pas remplacé l’image. On ne sait pas si le défaut est dans l’essai ou dans le jeu.
+- Mesure : un échec sur neuf passages, machine chargée, 26 décembre. Le même groupe de fichiers, rejoué tel quel, est vert. À chercher dans `pulse()` de l’essai et dans `processDueEvents`.
+
+### Un environnement déployé accepte la graine de développement
+
+- Status: open
+- Constat : `UNIVERSE_SEED` a une valeur par défaut. PROD_MIGRATIONS exige une graine unique et secrète, mais le serveur déployé démarre sans elle. Les capsules sont tirées de cette graine.
+- Mesure : `game/packages/server/src/config.ts:38`. Lecture du code, 26 décembre.
+- Issue retenue : le serveur refuse de démarrer en staging et en production sans une graine donnée, comme il refuse déjà une autre vitesse.

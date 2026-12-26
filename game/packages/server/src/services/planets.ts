@@ -80,7 +80,6 @@ import {
   occupiesDock,
   type PlanetSize,
   ACCESSORY_NODES,
-  planetTechAvailability,
   withLearnableAccessories,
   type PlanetTechAvailability,
   populationLimit, boardingCapacity,
@@ -125,6 +124,7 @@ import {
   type SurvivalFamily,
   type SurvivalForecast,
 } from '../sim/population.js';
+import { drawnTechDna } from './worldDna.js';
 
 export class CommandError extends Error {
   constructor(
@@ -738,16 +738,6 @@ export async function loadOwnedPlanet(
 }
 
 /**
- * Richesse d'ADN d'un monde bonus (§2.2b) — figée au spawn dans
- * bodies.config.bonus.rhoEff ; 0 pour tout monde standard.
- */
-function bonusDnaRho(config: unknown): number {
-  const rho = (config as { bonus?: { rhoEff?: number } } | null)?.bonus
-    ?.rhoEff;
-  return typeof rho === 'number' && rho > 0 ? Math.min(1, rho) : 0;
-}
-
-/**
  * ADN tech EFFECTIF d'un monde (§2.2b) : le roll pur (seed + richesse
  * bonus) UNION les clés des bâtiments déjà debout — une ruine héritée ou
  * un bâtiment du kit de colonisation est un savoir de fait : il apparaît
@@ -761,10 +751,7 @@ export async function worldTechAvailability(
   prefetched?: { key: string; level: number }[],
   learned?: string[],
 ): Promise<PlanetTechAvailability> {
-  const availability = planetTechAvailability(
-    body.seed,
-    bonusDnaRho(body.config),
-  );
+  const availability = drawnTechDna(body);
   const standing =
     prefetched ??
     (
