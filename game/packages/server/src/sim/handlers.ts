@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -970,7 +971,7 @@ export const popDaily: EventHandler = async (client, event) => {
   );
   // Everyone takes room. Only the living fall ill and die of the crowd.
   const exposed = popNow > 0 ? living() / popNow : 0;
-  mourn((illnessDeathsPerDay(newIllness, clinicLevel, popNow) + overcapDeathsPerDay(popNow, cap)) * exposed);
+  mourn((illnessDeathsPerDay(newIllness, clinicLevel, popNow, indicators.clinicRate) + overcapDeathsPerDay(popNow, cap)) * exposed);
 
   // 4. Horloges de mort (eau/vivres) : le rebase ci-dessus pose ou lève
   //    l'échéance (survival.ts) ; ici, les morts linéaires du temps écoulé.

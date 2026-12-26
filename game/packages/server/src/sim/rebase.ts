@@ -39,6 +39,17 @@ import {
   siliconFloor,
   type SiliconLane,
   teamMix,
+  isService,
+  lineCrew,
+  SERVICE_EFFECTS,
+  serviceCrews,
+  shortRates,
+  settlingDays,
+  type ServiceKey,
+  type ServicePost,
+  type ServiceCrew,
+  type ServiceRates,
+  type TeamMix,
   isAmmSlot,
   type PlanetSize,
   type Quality,
@@ -114,6 +125,10 @@ export interface ProductionSnapshot {
   illness: number;
   popAsOfMs: number | null;
   storageCapT: number;
+  /** Services short of staff, by kind. A kind that is absent runs in full. */
+  serviceRates: ServiceRates;
+  /** The crew behind the service of each active building, by its id. */
+  serviceCrews: Record<string, ServiceCrew>;
   stocks: Partial<Record<ResourceId, number>>;
   /** Réserves AMM par ressource (stock physique, hors `stocks`). */
   pooled: Partial<Record<ResourceId, number>>;
@@ -136,6 +151,8 @@ export interface ProductionSnapshot {
     id: string;
     repairHpPerDay: number;
   })[];
+  /** Game days before a short service gains from a team that has settled. */
+  serviceSettles: number | null;
   rates: RatesResult;
 }
 
@@ -155,7 +172,7 @@ export async function loadProductionSnapshot(
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, size, quality, climate, tiles, population, awaiting_founders,
             pop_children, pop_seniors, peoples, illness, pop_as_of, clock_deadlines,
-            demo_counters, unemp_over_days, colonized_at, config, silicon_order, chassis_order
+            demo_counters, unemp_over_days, colonized_at, config, silicon_order, chassis_order, service_rates
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
   );
@@ -253,8 +270,7 @@ export async function loadProductionSnapshot(
   // @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §8.7.
   // The host pays steel for every permitted repair, at its best active
   // workshop. Revocation and shutdown stop billing and settle accrued HP.
-  const repairShips: ProductionSnapshot['repairShips'] = [];
-  let repairSteelNeeds = 0;
+  const repairs: { ship: { id: string } & Record<string, unknown>; full: boolean; wear: number; top: number }[] = [];
   if (body.owner_id) {
     const bestWorkshop = buildingRows
       .filter((b) => b.key === 'workshop' && b.status === 'active')
@@ -279,10 +295,8 @@ export async function loadProductionSnapshot(
       const full = hp >= maxHp - 1e-9;
       const wear = Math.max(0, Number(r.hull_repair_hp_per_day ?? 0) - net);
       const top = allowed && bestWorkshop > 0 ? repairHpPerDay(maxHp, bestWorkshop) : 0;
-      const rate = full ? Math.min(top, wear) : top;
-      if (rate <= 0 && Number(r.hull_wear_hp_per_day) <= 0 && !(r.hull_repair_hp_per_day > 0)) continue;
-      repairShips.push({ ...r, repairHpPerDay: rate });
-      repairSteelNeeds += rate * REPAIR_STEEL_T_PER_HP;
+      if ((full ? Math.min(top, wear) : top) <= 0 && Number(r.hull_wear_hp_per_day) <= 0 && !(r.hull_repair_hp_per_day > 0)) continue;
+      repairs.push({ ship: r, full, wear, top });
     }
   }
 
@@ -327,7 +341,26 @@ export async function loadProductionSnapshot(
   const residents = residentsOf(pyramid, body.peoples);
   const climate = body.climate as Climate;
   const artificial = body.config?.artificial===true;
-  const storageCapT = BASE_STORAGE_ALLOWANCE_T[size] + depotBonus;
+  const teamDays = (staffedAt: Date | null) =>
+    staffedAt ? ((nowMs - toMs(staffedAt)) * config.TIME_SCALE) / 86_400_000 : undefined;
+  // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. The crews of the
+  // services are the hands that the industries have: a depot short of people
+  // brakes production sooner, a workshop repairs less and takes less steel.
+  const services: (ServicePost & { id: string })[] = buildingRows
+    .filter((b) => b.status === 'active' && isService(b.key))
+    .map((b) => ({ id: b.id, key: b.key, level: b.level, workforce: Number(b.workforce ?? 0), staffedDays: teamDays(b.staffed_at) }));
+  const underCrew = (hands: number, maintained: number, mix: TeamMix) => {
+    const team = { hands, maintained, mix, population };
+    const crews = serviceCrews(services, team);
+    const rates = shortRates(crews);
+    const repairShips: ProductionSnapshot['repairShips'] = repairs.map(({ ship, full, wear, top }) => {
+      const reach = top * (rates.workshop ?? 1);
+      return { ...ship, repairHpPerDay: full ? Math.min(reach, wear) : reach };
+    });
+    return { team, crews, rates, repairShips,
+      storageCapT: BASE_STORAGE_ALLOWANCE_T[size] + depotBonus * (rates.depot ?? 1),
+      repairSteelNeeds: repairShips.reduce((sum, s) => sum + s.repairHpPerDay * REPAIR_STEEL_T_PER_HP, 0) };
+  };
 
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
   // gouverneurs, le monde perd la part fixée par sa taille ; le vaisseau
@@ -362,6 +395,7 @@ export async function loadProductionSnapshot(
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
   const siliconOrder = isSiliconOrder(body.silicon_order) ? body.silicon_order : [...SILICON_LANES];
+  let crewed = underCrew(1, 1, teamMix(residents, 1));
   let rateInput: RatesInput = {
     siliconOrder,
     team: teamMix(residents, 1),
@@ -372,7 +406,7 @@ export async function loadProductionSnapshot(
     // a hostile climate (temperate = ambient).
     residents,
     breathesOxygen: breathesFromStock(climate),
-    storageCapT,
+    storageCapT: crewed.storageCapT,
     stocks,
     pooledT,
     deposits,
@@ -382,7 +416,7 @@ export async function loadProductionSnapshot(
     industries: body.owner_id ? industries : [],
     hoverFuelNeeds,
     hoverCrews,
-    repairSteelNeeds,
+    repairSteelNeeds: crewed.repairSteelNeeds,
   };
   // A Forged on standby keeps its post and works again once supplied, so the
   // shifts are not rewritten. Fewer hands can mean fewer cells: repeat until
@@ -399,7 +433,9 @@ export async function loadProductionSnapshot(
     maintained = kept;
     workforce = Math.min(workforce, ableAt(awake));
     hands = Math.min(hands, assigned > workforce ? workforce / assigned : 1);
+    crewed = underCrew(hands, maintained, teamMix(residents, awake));
     rateInput = { ...rateInput, maintained, team: teamMix(residents, awake),
+      storageCapT: crewed.storageCapT, repairSteelNeeds: crewed.repairSteelNeeds,
       industries: posts.map((b) => ({ ...b, workforce: b.workforce * hands })) };
     live = computeRates(rateInput);
   }
@@ -436,7 +472,12 @@ export async function loadProductionSnapshot(
     colonizedAtMs: body.colonized_at ? toMs(body.colonized_at) : null,
     illness: body.illness ?? 0,
     popAsOfMs: body.pop_as_of ? toMs(body.pop_as_of) : null,
-    storageCapT,
+    storageCapT: crewed.storageCapT,
+    serviceRates: crewed.rates,
+    serviceCrews: Object.fromEntries(services.flatMap((s) => {
+      const crew = SERVICE_EFFECTS[s.key as ServiceKey] === 'clock' ? lineCrew(s, crewed.team) : crewed.crews[s.key as ServiceKey];
+      return crew ? [[s.id, crew]] : [];
+    })),
     stocks,
     pooled,
     pooledT,
@@ -453,7 +494,11 @@ export async function loadProductionSnapshot(
       recipe: b.recipe,
     })),
     hoverShips,
-    repairShips,
+    repairShips: crewed.repairShips,
+    serviceSettles: services.reduce<number | null>((first, s) => {
+      const left = crewed.rates[s.key as ServiceKey] === undefined ? null : settlingDays(s.staffedDays);
+      return left === null ? first : Math.min(first ?? Infinity, left);
+    }, null),
     rates,
   };
 }
@@ -491,6 +536,11 @@ export async function recomputePlanetRates(
       [bodyId, res, amount, rate, domesticMs],
     );
   }
+  // The row of the world is already held: nothing else is locked for this.
+  await client.query(
+    'UPDATE bodies SET service_rates = $2::jsonb WHERE id = $1 AND service_rates <> $2::jsonb',
+    [bodyId, JSON.stringify(snap.serviceRates)],
+  );
   for (const [res, remaining] of Object.entries(snap.deposits)) {
     const rate = snap.rates.depositRates[res as ResourceId] ?? 0;
     await client.query(
@@ -577,6 +627,10 @@ export async function recomputePlanetRates(
       const day = staffedDays === undefined ? null : nextTeamDay(staffedDays);
       if (day === null) continue;
       const at = nowMs + gameDaysToRealMs(day - staffedDays!, config.TIME_SCALE);
+      if (earliestStockEdge === null || at < earliestStockEdge) earliestStockEdge = at;
+    }
+    if (snap.serviceSettles !== null) {
+      const at = nowMs + gameDaysToRealMs(snap.serviceSettles, config.TIME_SCALE);
       if (earliestStockEdge === null || at < earliestStockEdge) earliestStockEdge = at;
     }
   }

@@ -1,13 +1,15 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3 | docs/OVERHAUL.md §O6.2 | docs/DESIGN_GUIDE.md §6, §11.1–§11.2 */
 import {
-  MARKET_SLOTS_BY_LEVEL, REPRICE_MIN_INTERVAL_MS, ammLpFeeBp, isAmmSlot,
-  type ExchangeBoard, type ExchangeListing, type ExchangePair, type ExchangePort, type ResourceBundle,
+  BASE_STORAGE_ALLOWANCE_T, MARKET_SLOTS_BY_LEVEL, REPRICE_MIN_INTERVAL_MS, ammLpFeeBp, crewDayLimitT, isAmmSlot,
+  type ExchangeBoard, type ExchangeListing, type ExchangePair, type ExchangePort, type PlanetSize, type ResourceBundle,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { iso, ms, type Reader } from './exchangeBase.js';
+import { rateSql } from './serviceRates.js';
 import { slotsOf } from './exchangePools.js';
 
 type Selected = NonNullable<ExchangeBoard['selected']>;
@@ -31,6 +33,9 @@ export async function exchangeMarkets(
   const { rows: policies } = await c.query(
     'SELECT * FROM exchange_slot_policy WHERE market_id=ANY($1::uuid[])', [rows.map((m) => m.id)],
   );
+  // A market short of staff limits every pair, whatever its owner chose.
+  const { rows: [crew] } = await c.query(`SELECT size,${rateSql('b','market')} AS rate FROM bodies b WHERE id=$1`, [port.id]);
+  const crewLimitT = crew ? crewDayLimitT(BASE_STORAGE_ALLOWANCE_T[crew.size as PlanetSize], crew.rate) : undefined;
   return rows.map((m) => {
     const lookup = slotsOf(m);
     const count = MARKET_SLOTS_BY_LEVEL[m.level as 1 | 2 | 3];
@@ -45,6 +50,7 @@ export async function exchangeMarkets(
         available: port.own || !slot.whitelist.length || slot.whitelist.includes(player),
         dailyLimitT: slot.dailyLimitT, absoluteLimitT: slot.absoluteLimitT,
         dailyT: Number(volume?.daily ?? 0), lifetimeT: Number(volume?.total ?? 0),
+        ...(crewLimitT !== undefined && { crewLimitT }),
         whitelist: port.own ? slot.whitelist : [],
       };
       if (isAmmSlot(slot)) {

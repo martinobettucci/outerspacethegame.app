@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
@@ -51,13 +52,15 @@ test('réparation : l\'atelier rend 5 %/h et facture l\'acier', async ({
         const d = (await page.request
           .get(`/api/planets/${planetId}`)
           .then((r) => r.json())) as {
-          buildings: { key: string; status: string }[];
+          buildings: { key: string; status: string; service?: { rate: number } | null }[];
         };
-        return d.buildings.find((b) => b.key === 'workshop')?.status ?? '?';
+        const workshop = d.buildings.find((b) => b.key === 'workshop');
+        return [workshop?.status ?? '?', workshop?.service?.rate];
       },
       { timeout: 60_000 },
     )
-    .toBe('active');
+    // Full service: a new team works a little slower on its first day (O5.23).
+    .toEqual(['active', 1]);
 
   // Coque endommagée (§15) : la réparation s'arme aussitôt à quai.
   const fleet = (await page.request.get('/api/fleet').then((r) => r.json())) as {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -86,9 +87,9 @@ export const combat = {
     'A large vehicle needs an active warehouse.',
     'Un grand véhicule nécessite un entrepôt actif.',
   ),
-  staffDistrictRaiseProductionRate: pair(
-    'Staff the district and raise its production rate.',
-    'Affectez du personnel au quartier et augmentez son régime de production.',
+  raiseDistrictProductionRate: pair(
+    'Raise the production rate of the district.',
+    'Augmentez le régime de production du quartier.',
   ),
   noActiveSovereign: pair('No active Sovereign.', 'Aucun Souverain actif.'),
   noLocalGarrisonOrDocked: pair(

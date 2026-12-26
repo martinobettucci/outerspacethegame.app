@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §§12, 19 | docs/DAT.md §14.63 | docs/BALANCE_LOG.md Round 43 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/BALANCE_LOG.md Round 33 */
@@ -67,6 +68,7 @@ import { openPod, podEligibility, podPricing } from '../services/pods.js';
 import { loadItemCargo } from '../services/gear.js';
 import {
   beginLocalCareer,
+  crewService,
   industryShifts,
   MissingLine,
   LOCAL_CAREER_PASSWORD,
@@ -601,6 +603,7 @@ class Opening {
     const supplies = farmed ? await this.provision(expansion) : {};
     await this.save(hull.buildCost, add(TECH_NODES.colony_program.unlockCost, supplies));
     const { playerId, bodyId } = this.owner;
+    await crewService(this.pool, this.owner, 'shipyard');
     const build = await buildShip(
       this.pool,
       playerId,
@@ -711,6 +714,7 @@ class Opening {
       settlementDays: COLONY_ESTABLISH_HOURS / 24,
       unmodifiedRisk: SETTLER_TRIP_RISK_BASE,
     });
+    await crewService(this.pool, this.owner, 'spaceport');
     await loadItemCargo(this.pool, playerId, ship.id, COLONIZER_ITEM_KEY);
     if (!eligible.eligible && this.stats.colonyCrewMissing > 0) {
       // Everything else is ready. The mines keep working until the account
@@ -781,6 +785,7 @@ class Opening {
       this.line('ready to launch', { ship: colonyHull });
       return;
     }
+    await crewService(this.pool, this.owner, 'spaceport');
     const { pyramid, population } = await this.owner.detail();
     const travellers = minimumEmbarkation();
     if (population < travellers + 100) {

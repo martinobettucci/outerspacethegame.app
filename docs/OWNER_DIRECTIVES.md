@@ -236,7 +236,7 @@ with the owner.
 - **Evening · Governors after a conquest.** They serve the winner. Confirmed, in the game.
 - **Evening · The secret threshold of a star.** When a star is created, the engine draws a threshold between 20 % and 1 % of its fuel. Below it the star flares and a telescope can report it unstable. Nobody but the engine knows the threshold. Specified: GAME_BOOK §22, DESIGN_GUIDE §2.1, BACKLOG O2.49. In the game.
 - **Evening · Grace of a new world.** Unemployment kills nobody during 14 game days. Confirmed, in the game.
-- **Evening · Staff of the service buildings.** Port, market, warehouse, clinic and telescope work according to their staff: slower when people are missing, never stopped. BACKLOG O5.23. Not in the game.
+- **Evening · Staff of the service buildings.** Port, market, warehouse, clinic and telescope work according to their staff: slower when people are missing, never stopped. BACKLOG O5.23. In the game, full campaigns to run.
 - **Evening · Quality of a purchased world.** A supplement buys a minimum: +2 € for E, +5 € for D, +10 € for C. A and B are never for sale. Specified: DESIGN_GUIDE §16.
 - **Evening · Probes.** Five starts per pad and per game day. Confirmed, in the game.
 - **Evening · Room without a warehouse.** Two medium, two small and ten items stand free, no large one. Confirmed, in the game.

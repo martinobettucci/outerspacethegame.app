@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
@@ -207,8 +208,9 @@ export const CLINIC_REDUCTION = [0, 0.1, 0.2, 0.35] as const;
 export function effectiveIllness(
   illness: number,
   clinicLevel: number,
+  clinicRate = 1,
 ): number {
-  return Math.max(0, illness - (CLINIC_REDUCTION[clinicLevel] ?? 0));
+  return Math.max(0, illness - (CLINIC_REDUCTION[clinicLevel] ?? 0) * clinicRate);
 }
 
 /** dI/jour v2 : parabole de sur-cap − décroissance (×2 sans couverture médicale). */
@@ -229,8 +231,9 @@ export function illnessDeathsPerDay(
   illness: number,
   clinicLevel: number,
   pop: number,
+  clinicRate = 1,
 ): number {
-  return 0.03 * effectiveIllness(illness, clinicLevel) * pop;
+  return 0.03 * effectiveIllness(illness, clinicLevel, clinicRate) * pop;
 }
 
 /** Morts paraboliques de sur-capacité par jour. */

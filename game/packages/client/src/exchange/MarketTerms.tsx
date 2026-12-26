@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -113,7 +114,8 @@ export function MarketTerms({ market, index, mode, pair }: Props) {
     if (fixed) rows.push([t.input, <Resource id={x} amount={1} />], [t.payout, <Resource id={y} amount={Number(rate)} />]);
     if (seed) rows.push([t.deposit, <Resource id={x} amount={xT} />], [t.matching, <Resource id={y} amount={yT} />]);
     if (pair?.mode === 'amm') rows.push([t.pool, <><Resource id={pair.x} /> · <Resource id={pair.y} /></>]);
-    rows.push([t.dailyRoom, terms.dailyLimitT ? tonnes(terms.dailyLimitT * local.dailyMultiplier) : t.noLimit],
+    const daily = Math.min(terms.dailyLimitT ? terms.dailyLimitT * local.dailyMultiplier : Infinity, pair?.crewLimitT ?? Infinity);
+    rows.push([t.dailyRoom, Number.isFinite(daily) ? tonnes(daily) : t.noLimit],
       [t.totalRoom, terms.absoluteLimitT ? tonnes(terms.absoluteLimitT) : t.noLimit], [t.restrictedList, customers]);
     if (pair?.mode === 'amm') rows.push([t.visitLp, acceptsVisitors ? t.public : t.private]);
     review({

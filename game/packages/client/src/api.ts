@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -191,6 +192,8 @@ export interface PlanetBuilding {
   workforceOptimal: number;
   workforceU: number | null;
   limiting: string | null;
+  /** Crew of a building without a recipe, and what it leaves of the service. */
+  service?: { rate: number; present: number; needed: number } | null;
   landing: 'self' | 'friends' | 'neighbours' | 'everyone' | null;
   dwellHours: number | null;
   reservedForSelf: number | null;
@@ -381,6 +384,8 @@ export interface ShipView {
   issuedName?: import('@atg/shared').IssuedName;
   berthName?: string;
   visitCheckAt?: string;
+  /** Freight and people of this hull move from this instant. */
+  quayOpensAt?: string;
   custody?:'packing'|'sealed';
   id: string;
   hullCategory: string;

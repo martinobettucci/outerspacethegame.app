@@ -69,6 +69,8 @@ export * from './crewSupplies.js';
 export * from './residents.js';
 export * from './chassis.js';
 export * from './mixedTeams.js';
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
+export * from './serviceCrew.js';
 export * from './siliconOrder.js';
 export * from './flight.js';
 export * from './courseLeg.js';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
@@ -45,6 +46,7 @@ import { extinguishPlanet } from '../sim/extinction.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { rebaseShipDrain } from '../sim/shipDrain.js';
 import { CommandError } from './planets.js';
+import { requireOpenQuay } from './quay.js';
 import { lockStationedShip, requirePortMovement } from './diplomacyPorts.js';
 
 /** Le monde à quai, possédé par le joueur (FOR UPDATE). */
@@ -138,6 +140,7 @@ export async function transferSettlers(
     // Matérialise la population à l'instant t (pop_daily la fait vivre).
     const snap = await recomputePlanetRates(client, world.id, nowMs);
     if (!snap) throw new CommandError('not_found', notices.planetNotFound);
+    await requireOpenQuay(client, ship, nowMs);
 
     if (input.direction === 'embark') {
       const hull =

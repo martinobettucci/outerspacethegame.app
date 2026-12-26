@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/FLIGHT.md §§1–6/12 | docs/DESIGN_GUIDE.md §§1–8/11–12/17/19 | docs/BALANCE_LOG.md Rounds 9–12 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §19 | docs/BALANCE_LOG.md Round 43 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/BALANCE_LOG.md Round 42 */
@@ -14,6 +15,7 @@ describe('Deterministic starter careers', () => {
       stock: { ore: 116, silicon: 32, water: 37, food_1: 37, fuel_hot: 150 },
       pyramid: { children: 64, actives: 191, seniors: 95 }, deposits: { ore: 7944 } });
     expect(count(w.pyramid)).toBe(350);
+    // The homes take their crew first, so the births are those of a full service (Round 46).
     const a = opening(6, { traceShifts: true });
     expect(a).toEqual(opening(6, { traceShifts: true }));
     expect(a.audit.find(r => r.event === 'probe')!.stock.fuel_hot).toBe(132.5);
@@ -21,7 +23,7 @@ describe('Deterministic starter careers', () => {
     expect(a.audit.filter(r => r.event === 'shift')).toHaveLength(a.dates.embark! * 4);
     expect(a.audit.every(r => Object.values(r.stock).every(v => v >= 0 && Number.isFinite(v)))).toBe(true);
     expect(a.dates.owned! - a.dates.landfall!).toBeCloseTo(3);
-    expect(a.snapshots[9]!.population).toBeCloseTo(328.823);
+    expect(a.snapshots[9]!.population).toBeCloseTo(328.676);
     expect(opening(6, { cargoFirst: true }).dates.firstBuild).toBeLessThan(a.dates.firstBuild!);
     expect(opening(6, { cargoFirst: true }).dates.owned).toBeUndefined();
   });
@@ -38,7 +40,7 @@ describe('Deterministic starter careers', () => {
     expect(row.milestones.firstFlight.n).toBe(157);
     expect(row.tradeBefore8).toBe(81);
     expect(row.noUnassistedReturn).toBe(157);
-    expect(row.milestones.firstBuild).toMatchObject({ byDay10: 0, n: 256, median: 38.5 });
+    expect(row.milestones.firstBuild).toMatchObject({ byDay10: 0, n: 256, median: 39.75 });
     expect(row.milestones.owned).toMatchObject({ byDay10: 0, n: 165 });
     expect(row.unpaid.map(u => u.index)).toEqual([]);
   }, 60000);
@@ -47,7 +49,7 @@ describe('Deterministic starter careers', () => {
     const fast = opening(6, { scale: 3600, history: 'fresh' });
     expect(fast.blocked).toBeNull();
     // The hull and its equipment are ready first, then wait for the first recruitment.
-    expect(fast.dates.colonyKit).toBe(43);
+    expect(fast.dates.colonyKit).toBe(44.75);
     expect(fast.dates.crew).toBe(45);
     expect(opening(6, { scale: 1, history: 'fresh' }).dates.owned).toBeDefined();
     expect(opening(6, { scale: 3600, history: 'returning' }).dates.owned).toBeDefined();

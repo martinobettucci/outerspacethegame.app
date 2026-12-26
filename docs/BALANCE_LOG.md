@@ -2168,3 +2168,42 @@ node src/balance/runRounds.mjs discovery 500
 **The tier of the host was set aside.** It would leave 95 % of the accessories of a workshop and all those of a telescope on every world that has the building: nothing to discover.
 
 **The price** follows the buildings: the unlock price over the placement price of the 29 buildings is between 1.8 and 2.0 for 28 of them, 1.0 for the depot. A study therefore costs two copies [TUNE]. Not measured: the effect of the study on the date of the first refit of a real player. The deterministic openings (Rounds 25 to 43) make no accessory before their second world, so their figures do not move.
+
+## Round 46. Services that follow their staff, on the starting world of three peoples
+
+O5.23. Head `e5aff4f`, 26 December 2026, development databases only. The question: does the rule of DESIGN_GUIDE §3.4.1 keep the second planet inside days 45 to 60, and what does a captain have to change? The twelve openings and the four sequences of Round 43, `TIME_SCALE=1`, 48 careers for each line:
+
+```sh
+# one fresh database per career, from game/packages/server
+ATG_OPENING_INDEX=<0…11> TIME_SCALE=1 DATABASE_URL=postgres://…/atg_dev_proof_returning_<n> \
+  timeout 900 node --import tsx src/db/prepareCareer.ts opening <control|reserve|priority|late>
+# the shared model, from game/packages/shared
+node src/balance/runRounds.mjs starter 256 reserve 1 returning
+```
+
+| Rule and player | Settled | Median, refusals counted | Range | First yard | Civil M | Equipment | Launch | Careers that waited for a recruit, half-day shifts |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| Before the rule (same as Round 43) | 48/48 | 52.49 | 49.03 to 60.88 | 26.0 | 42.8 | 43.3 | 47.5 | 33, 208 |
+| The rule, player unchanged: homes last | 0/48 | 100 | none | 26.5 | 46.2 | 46.6 | none | 36, 262 |
+| The rule, homes first (**retained player**) | 48/48 | 53.73 | 49.03 to 62.63 | 27.0 | 43.8 | 44.8 | 48.3 | 40, 253 |
+
+Days are medians. By sequence, before and with the rule:
+
+| Sequence | Before | With the rule | Range with the rule |
+| --- | ---: | ---: | --- |
+| Control | 49.50 | 50.44 | 49.03 to 52.62 |
+| Reserve fuel first | 50.89 | 52.50 | 49.03 to 57.63 |
+| Reserve, prioritise metal | 56.11 | 57.97 | 49.53 to 62.38 |
+| Second furnace after the refinery | 56.95 | 59.15 | 55.03 to 62.63 |
+
+**One building decides: the home.** The former scripted player gave its homes one person out of the ten that a home asks for, because nothing depended on it. With the rule its births fall to the floor. The hull is ready almost on time, then every launch is refused: "Fewer than 100 residents would remain at home." The shared model says the same: births in the first ten days fall from 10.65 to 1.44 and no seed of 256 settles. With the homes staffed first they are at 10.45 and 165 seeds settle, as before.
+
+**What the rule costs a captain who staffs the homes first.** Career by career, 1.5 day on the median, between half a day earlier and 3.5 days later. The first yard comes one day later, because the hands of the homes are missing in the mines. The yard and the port need a crew only for the time of an order, so nobody has to choose between a port and a farm for good.
+
+**The table is that of the final player**: services pass before idle lines, and a depot keeps only the hands that the goods to come ask for. All 48 careers were replayed with it. An earlier version that only put the homes first gave the same dates, except in two careers that settle half a day later. No opening builds a depot.
+
+**Read before changing a price.** Five careers finish after day 60, against two before: priority 2, late 2, 3, 6 and 9, at 62.63 at most. The cause is the one of Round 43, the ore of the three recruits, one more day away. The median stays inside the window of §19 and no value is changed. The recruit price is the first thing to look at if a real opening runs late.
+
+**What does not move.** First contact stays on day 0.25. The Civil M is out after day 45 in 21 careers, before and after. A world with its recommended crews keeps every duration, limit and range it had: `serviceCrew.test.ts` compares them.
+
+Not measured: a captain who leaves the depots empty for good, a market between two captains whose crews are both short, the wait at the quay in a real war, and the balance after the first colony.

@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @spec docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
@@ -9,7 +10,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { accessoryNode, MIN_CREW, starterStores, watchOf, type HullSize } from '@atg/shared';
+import { accessoryNode, SERVICE_EFFECTS, crewNeeded, isService, MIN_CREW, starterStores, watchOf, type HullSize } from '@atg/shared';
 /** @verifies This test file verifies: CLAUDE.md §15; docs/DAT.md §6. */
 /**
  * Base de test dédiée (atg_test) sur la MÊME instance Postgres locale que
@@ -50,6 +51,22 @@ export async function createTestPool(): Promise<pg.Pool> {
   });
   release = lease.release;
   return lease.value;
+}
+
+/** Buildings inserted without staff work slowly (DESIGN_GUIDE §3.4.1). A test
+ * about something else gives the services of its world their crew, with a small
+ * margin for the births of the run. The next computation finds the same rates. */
+export async function staffServices(pool: pg.Pool, bodyId: string) {
+  const { rows } = await pool.query(
+    `SELECT b.id,b.key,b.level,b.workforce,w.population FROM buildings b JOIN bodies w ON w.id=b.body_id
+      WHERE b.body_id=$1`, [bodyId],
+  );
+  for (const { id, key, level, workforce, population } of rows) {
+    if (!isService(key) || SERVICE_EFFECTS[key] === 'clock') continue;
+    const crew = Math.ceil(crewNeeded(key, level, Number(population)) * 1.1);
+    if (workforce < crew) await pool.query('UPDATE buildings SET workforce=$2 WHERE id=$1', [id, crew]);
+  }
+  await pool.query("UPDATE bodies SET service_rates='{}' WHERE id=$1", [bodyId]);
 }
 
 /** Synthetic hulls inserted by service tests need a real complement to

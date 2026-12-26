@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DAT.md §14.106 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -50,6 +51,7 @@ import { recomputePlanetRates } from '../sim/rebase.js';
 import { sightScopes } from './world.js';
 import { isPlanetAlly, isExcluded } from './diplomacyAccess.js';
 import { privilegesAt } from './diplomacyCore.js';
+import { serviceRateOf } from './serviceRates.js';
 import { requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
 import { assertOffSiege, recordTradeTransfer } from './combatRules.js';
 import { moveStock } from './exchangeBase.js';
@@ -145,8 +147,9 @@ export async function buildStargate(
     }
     await payCost(client, yardBodyId, origin.climate, STARGATE_COST, nowMs);
     const privilege = await privilegesAt(client, yardBodyId, playerId);
+    const pace = await serviceRateOf(client, yardBodyId, 'stargate_yard');
     const completesAt = new Date(
-      Math.ceil(nowMs + (STARGATE_BUILD_HOURS * privilege.industrialDuration * 3_600_000) / timeScale),
+      Math.ceil(nowMs + (STARGATE_BUILD_HOURS * privilege.industrialDuration * 3_600_000) / timeScale / pace),
     );
     const { rows: created } = await client.query(
       `INSERT INTO stargates (a_body_id, b_body_id, owner_id, status, completes_at, created_at)
@@ -638,8 +641,9 @@ export async function respondStargateProposal(
     await payCost(client, prop.from_body_id, origin.climate, STARGATE_SPLIT_COST, nowMs);
     await payCost(client, prop.to_body_id, dest.climate, STARGATE_SPLIT_COST, nowMs);
     const privilege = await privilegesAt(client, prop.from_body_id, prop.proposer_id);
+    const pace = await serviceRateOf(client, prop.from_body_id, 'stargate_yard');
     const completesAt = new Date(
-      Math.ceil(nowMs + (STARGATE_BUILD_HOURS * privilege.industrialDuration * 3_600_000) / timeScale),
+      Math.ceil(nowMs + (STARGATE_BUILD_HOURS * privilege.industrialDuration * 3_600_000) / timeScale / pace),
     );
     const { rows: created } = await client.query(
       `INSERT INTO stargates (a_body_id, b_body_id, owner_id, status, completes_at, created_at)

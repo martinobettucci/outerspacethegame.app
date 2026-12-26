@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -188,6 +189,11 @@ export const details = {
     pair(
       `Reserve 0–${maximum} docks for your fleet. Leave room for allied reservations.`,
       `Réservez de 0 à ${decimal(maximum)} quais pour votre flotte. Gardez de la place pour les réservations alliées.`,
+    ),
+  quayWait: (hours: Argument) =>
+    pair(
+      `The port is short of staff. The quay opens in ${hours} game hours. Assign more people to the port to open it sooner.`,
+      `Le port manque de personnel. Le quai ouvre dans ${decimal(hours)} heures de jeu. Affectez plus de monde au port pour l’ouvrir plus tôt.`,
     ),
   crewAvailable: (available: Argument) =>
     pair(

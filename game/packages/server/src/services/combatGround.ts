@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -22,6 +23,7 @@ import { mayInstallAlly } from './diplomacyAccess.js';
 import { assertOffSiege, combatMs, deferSiegeEvent, gameHoursMs, isUnderSiege } from './combatRules.js';
 import { freeGroundPosition, groundSlots } from './combatStorage.js';
 import { completeUnit } from './combatIndustry.js';
+import { serviceRateOf } from './serviceRates.js';
 import { reportCombat } from './combatReports.js';
 export { storedGroundCount } from './combatStorage.js';
 
@@ -172,7 +174,7 @@ export async function changeUnit(
     if (slots.occupied + unitStats(unit.unit_key, unit.level).slots > slots.slots) {
       throw new CommandError('not_available', notices.areTooFewGarrisonSlots);
     }
-    if (unit.warehouse_id) hours = UNIT_DEPLOY_MINUTES[unit.size as VehicleSize] / 60;
+    if (unit.warehouse_id) hours = UNIT_DEPLOY_MINUTES[unit.size as VehicleSize] / 60 / await serviceRateOf(c, bodyId, 'warehouse');
     await c.query(
       "UPDATE ground_units SET status='installing',transition_at=$2 WHERE id=$1",
       [unit.id, new Date(nowMs + gameHoursMs(hours))],

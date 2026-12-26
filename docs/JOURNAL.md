@@ -10703,3 +10703,33 @@ Lecture du code : cinq paiements partagent le débit de `deliverSwap`, les achat
 - Hors périmètre, non corrigé : `stargate-consent.spec.ts` attend 75 T de cellules après le paiement, mais un monde de départ en reçoit pour ses Forgés depuis O2.39 (201,4 T lues avant l’accord). Avec le stock lu juste avant, le parcours entier passe, traversée gratuite du co-payeur comprise.
 - Hors périmètre, non corrigé : l’inversion de verrous du registre (point 3) a produit un interblocage réel, une fois. Charger un objet prend la coque puis le monde, la boucle du jeu fait l’inverse.
 - Restent dans O3.8 : offres négociées, offres sous pli fermé, ordres, primes, levées et fret de la Bourse, puis le tour d’équilibrage de §11.6.
+
+## 2026-12-26 · O5.23, les services suivent leur personnel
+
+Demande du responsable : port, marché, entrepôt, clinique, télescope et tout
+bâtiment sans recette ralentissent quand il manque du monde, sans jamais
+s’arrêter. La liste des 21 bâtiments et leur plancher sont dans DESIGN_GUIDE
+§3.4.1. Points tranchés avant le code :
+
+1. **La même courbe que les industries, sans nombre nouveau.** Plein service dès l’équipe conseillée (70 % des postes), puis la courbe. Le plancher est celui de la courbe à zéro personne, 13,5 %. Écartés : une droite et un plancher propres aux services, qui auraient demandé deux nombres sans mesure.
+2. **Jamais au-dessus de 1.** Un service surdoté ne ralentit pas. La partie droite de la courbe punirait un port trop servi, ce que la demande ne dit pas.
+3. **Une équipe par sorte de bâtiment et par monde.** Les quais, les départs de sondes et le meilleur atelier se comptent déjà par monde.
+4. **Une lecture écrite au calcul des taux** (`bodies.service_rates`, migration 126), plutôt qu’un calcul à chaque lecture : la portée d’un télescope se lit en SQL pour tous les observateurs. La ligne du monde est déjà verrouillée par ce calcul ; écrire sur les bâtiments aurait ajouté un verrou, que O6.74 veut éviter.
+5. **Port : une attente à quai**, et non un refus d’atterrir. Un vaisseau en vol brûle son carburant ; à quai, il attend sans risque. L’attente se compte depuis l’arrivée avec l’équipe du moment : renforcer l’équipe ouvre le quai aussitôt. Un ordre automatique attend l’ouverture au lieu de s’arrêter.
+6. **Marché : la limite d’une paire sans limite** vaut la réserve de base du monde × taux/(1 − taux). Elle tend vers l’infini quand l’équipe approche du compte, donc aucun seuil n’apparaît. Sans elle, une paire sans limite ignorerait la règle.
+7. **District et fonderie** : ils suivaient déjà leur équipe, mais s’arrêtaient sans personne. Ils tournent maintenant au bas de la courbe. Un réglage à 0 % reste un arrêt voulu par le joueur : c’est le seul refus restant, et il nomme le régime au lieu de demander du personnel. L’entrée du registre sur les Forgés en veille est donc résolue.
+8. **Kits de colonie et d’habitat dotés à l’ouverture**, avec la règle de la construction ordinaire. Sans cela, chaque fondation commencerait par un port lent.
+9. **Casino et siège de faction inchangés.** Le casino n’agit que sur une taxe, réservée à la mission des paiements. Le siège n’a ni délai, ni quantité, ni portée.
+
+**Ce que la mesure a appris** (BALANCE_LOG, tour 46). Le logement décide de tout :
+le joueur scripté lui donnait une personne sur dix, les naissances tombaient au
+plancher et aucune des 48 carrières ne partait. Avec les logements dotés en
+premier, les 48 s’établissent, un jour et demi plus tard en médiane. Le script
+suit donc cet ordre : logements et dépôts utiles, lignes en marche, services,
+puis lignes à l’arrêt. Il dote le chantier, le port ou l’atelier pour chaque
+commande et attend l’ouverture du quai. Aucun prix ne change.
+
+10. **Une équipe complète n’est jamais signalée.** Le premier jour d’une nouvelle équipe, ou des Forgés en veille, donnent 99 % à un bâtiment bien doté. Le panneau l’explique en une phrase, sans couleur d’alerte : le joueur n’a rien à corriger. Écarté : arrondir à 100 %, qui cacherait un chiffre réel.
+11. **Un service lent dans le semis** : le monde de la troisième adresse reçoit un télescope doté de deux personnes sur sept, par les vraies commandes. Le travailleur l’achève et sa portée est réduite.
+12. **L’attente du quai est donnée partout où le fret se déplace** : console, soute, Flotte, colons et formulaire du marché. Écarté : laisser le marché ne le dire que dans le refus, car deux écrans qui font la même chose doivent prévenir de la même façon.
+13. **Les carrières de démonstration suivent la règle.** Les scripts attendent le quai et gardent un foyer pendant l’embauche de l’équipage de l’histoire « radio » : sans lui, le monde tombait de 382 à 145 habitants et ses dépôts débordaient.

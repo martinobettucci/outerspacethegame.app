@@ -2332,3 +2332,34 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 - **Screen.** `useFuelTender` and `FuelTender` (`client/src/payment/`) are the only preview. The hook reads the rates only when the good is short, and reads them again after a refusal.
 - **Known limit.** A payment from the tank in orbit sets the tank balance at that instant. The cost of the wait before it is charged to the tank, but not attributed to that purchase in the measures of M2.
 - **Preparation.** `prepareCareer.ts commerce fuel` opens a port with a pair, hospitality, a sale and a gate. `commerce fuel council` adds a signed charter, a free slot and an offered report (`fuelPaymentProof.ts`). The seed sets one rate on the neighbour's world and leaves the others to the proposal, so both states can be read.
+
+## 14.107 — Services that follow their staff (O5.23)
+
+**One reading, one place.** `shared/src/serviceCrew.ts` holds the rule of DESIGN_GUIDE §3.4.1: `SERVICE_EFFECTS` names the effect of each of the 21 buildings without a recipe, `serviceCrews` adds the crews and the needs of a world by kind, `shortRates` keeps the kinds under 1. The hands of the peoples, the Forged on standby and the first day of a team come from the reading that the industries and `districtTeam` already use.
+
+**Written by the computation of the rates.** `recomputePlanetRates` (`sim/rebase.ts`) computes the crews from the snapshot of the world and writes `bodies.service_rates` (SCHEMA §126) on the row that it already holds. No other code writes it and no new lock is taken. Every command that changes a crew, a building or a population already ends with this computation, and `pop_daily` repeats it each game day: a world is never late by more than one game day.
+
+**Read everywhere else.** `services/serviceRates.ts`: `serviceRateOf` for one building kind, `rateSql` inside a query, `quayOpensAt` for a hull. A missing key reads 1.
+
+| Reader | What it applies |
+| --- | --- |
+| `sim/rebase.ts`, `sim/population.ts` | births, care, storage before the brakes |
+| `quay.ts`: `transferCargo`, items, vehicles, settlers | refusal `quayWait` until the quay opens |
+| `ships.ts`, `gear.ts`, `vehicleFreight.ts`, `combatGround.ts` | retrieval of hulls, articles, deployment of ground units |
+| `flightIndustry.ts`, `civilEngineering.ts`, `stargates.ts`, `orbitalWorlds.ts`, `combatIndustry.ts` | duration of a work, fixed at the order |
+| `world.ts`, `fleetRadar.ts`, `diplomacyCharts.ts` | range of a telescope, own or shared |
+| `combatHulls.ts`, `planets.ts`, `diplomacyCore.ts`, `exchangeBase.ts`, `exchangeBook.ts` | repairs, probe starts, study price, diplomatic allowances, daily limits |
+
+**The quay.** The wait runs from `ships.docked_at` with the rate of the moment, so a stronger crew opens the quay at once and nobody has an event to cancel. The refusal is a 409 `not_available` that carries the opening; a flight programme reads it with `quayOpening` and sleeps until then instead of stopping. The rule is that of the port: it holds for every hull in it, visitors included. Landing, take-off, fuel, provisions, founding and trades at the market never ask for the quay.
+
+**A telescope that loses its crew** changes what its owner and guests see. `setBuildingSettings` refreshes their pursuits at once. A slow drift of the population refreshes them at the next checkpoint of the pursuit.
+
+**Answers.** `GET /planets/:id` gives each active service `service: { rate, present, needed }`, or null when the crew changes nothing. `GET /fleet` and the board of the market (`exchangeBoard`) give a waiting hull `quayOpensAt`.
+
+**Proof careers.** The scripted player of `proofIndustry.ts` staffs its homes first, with the few hands that keep the depots large enough for the goods to come. Then come the running lines, the services and the trace mines, and last the idle lines. `crewService` gives a yard, a port or a workshop its crew for each order, and `awaitQuay` waits until the port has prepared the hull (BALANCE_LOG Round 46). The seed places a telescope on the world of the third account with two people out of seven.
+
+**Known limits.**
+- A district or a foundry takes an order with nobody at work, at the bottom of the curve. It refuses only a production rate of 0 %, and the refusal names that setting.
+- A work keeps the duration of its order, like a district. A captain can therefore staff a yard for the order and release the crew afterwards.
+- Inherited or captured buildings without a crew run at the floor until somebody staffs them.
+- The quay counts the crew of the port at the moment of reading. An automatic order that waits reads it again at the opening it was given: a crew that leaves meanwhile makes it wait again, one that arrives does not wake it earlier.

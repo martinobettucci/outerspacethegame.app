@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1/8 | docs/DESIGN_GUIDE.md §6 | docs/MASTER_PLAN.md §W9a */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W6; docs/BACKLOG.md §P3 “Ship hulls”; docs/GAME_BOOK.md §14; docs/DESIGN_GUIDE.md §8.2/§8.8. */
@@ -28,7 +29,7 @@ import {
   warehouseShip,
   morphShield,
 } from '../../src/services/ships.js';
-import { createTestPool, studied } from './helpers.js';
+import { createTestPool, staffServices, studied } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -93,6 +94,7 @@ beforeAll(async () => {
       [starter, key, [0, 1, 4][index]],
     );
   }
+  await staffServices(pool, starter);
   for (const [res, qty] of [
     ['steel_l', 500],
     ['steel_h', 300],
@@ -287,6 +289,7 @@ describe('W6 — installation sur coque ENTREPOSÉE', () => {
        VALUES ($1, 'probe_pad', 3, NULL, 'active', 0)`,
       [starter],
     );
+    await staffServices(pool, starter);
     const { rows: pos } = await pool.query(
       `SELECT x, y FROM bodies WHERE id = $1`,
       [starter],

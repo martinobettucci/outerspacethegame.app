@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -122,7 +123,7 @@ describe('Last sailing', () => {
       } = await pool.query(
         `INSERT INTO ships
    (owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,docked_at,fuel)
-   SELECT $1,'civil','m','Sunset',x,y,'docked',id,now(),'{"cold":100}' FROM bodies WHERE id=$2 RETURNING id`,
+   SELECT $1,'civil','m','Sunset',x,y,'docked',id,now()-interval '1 day','{"cold":100}' FROM bodies WHERE id=$2 RETURNING id`,
         [w.playerId, w.body],
       );
       await readyTestHull(pool, ship.id);

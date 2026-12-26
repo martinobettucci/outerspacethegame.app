@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories that the demo worlds can learn) */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Seed contract”; docs/GAME_BOOK.md §19; docs/DESIGN_GUIDE.md §2.2; CLAUDE.md §8. */
 /**
  * Seed de développement — contrat maintenu (CLAUDE.md §8).
@@ -23,7 +24,7 @@ import { runMigrations } from './migrate.js';
 import { registerPlayer } from '../services/players.js';
 import { setInnateOffers } from '../services/market.js';
 import { setFuelRates } from '../services/fuelRates.js';
-import { planetDetail } from '../services/planets.js';
+import { placeBuilding, planetDetail, setBuildingSettings } from '../services/planets.js';
 import { pocketLuckStream, rollPocketLuck } from '../gen/rolls.js';
 
 export const DEMO_ACCOUNTS = [
@@ -146,6 +147,14 @@ export async function seed(databaseUrl?: string): Promise<void> {
         result.spawn.starterPlanetId,
         true,
       );
+      // Le monde de Lucky montre un service en sous-effectif : un télescope posé et
+      // réglé par les vraies commandes. Le worker l'achève, sa portée est réduite.
+      if (account.politics === 'civic') {
+        const { buildingId } = await placeBuilding(pool, result.playerId, result.spawn.starterPlanetId, 'telescope', 0,
+          { timeScale: config.TIME_SCALE });
+        await setBuildingSettings(pool, result.playerId, result.spawn.starterPlanetId, buildingId, { workforce: 2 });
+        console.log(`Seed : ${account.email} — télescope commandé avec 2 personnes (service réduit).`);
+      }
       // Le monde marchand de démonstration publie son hospitalité (GB §9)
       // via la VRAIE commande — le seed démontre chaque fonctionnalité (§8).
       if (account.politics === 'mercantile') {

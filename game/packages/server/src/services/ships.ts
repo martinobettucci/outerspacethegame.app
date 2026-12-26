@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -143,6 +144,8 @@ function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
 export interface ShipView {
   issuedName?: import('@atg/shared').IssuedName;
   berthName?: string;
+  /** Freight and people of this hull move from this instant: the port is short of crew. */
+  quayOpensAt?: string;
   visitCheckAt?: string;
   custody?:'packing'|'sealed';
   id: string;
@@ -357,6 +360,7 @@ export async function fleet(
                    THEN trunc((e.payload->>'landedAtMs')::numeric) = extract(epoch FROM s.docked_at)*1000
                    ELSE false END) AS visit_check_at,
       (SELECT name FROM bodies WHERE id=s.docked_body_id AND body_type='planet' AND s.status IN ('warehoused','docked')) AS berth_name,
+      (SELECT ${rateSql('q','spaceport')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_rate,
       (s.status='docked' AND s.docked_body_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM buildings
         WHERE body_id=s.docked_body_id AND key='spaceport' AND status='active')) AS berth_without_port,
       (SELECT phase FROM custody_receipts r WHERE r.kind='ship' AND r.subject_id=s.id AND r.owner_id=s.owner_id AND r.phase IN ('packing','sealed')) AS custody,
@@ -446,6 +450,7 @@ export async function fleet(
   const workshops=await workshopsOf(pool,playerId,carriers,nowMs);
   return rows.map((r) => {
     const pos = positions.get(r.follow_ship_id) ?? positions.get(r.id)!;
+    const opensAt = quayOpensAt(r, r.quay_rate ?? 1, nowMs);
     const tank = evalShipFuel(r, nowMs);
     const crewPeople = watchOf(crewBy.get(r.id)?.peoples ?? []);
     const asleep = forgedAsleep(r, nowMs);
@@ -462,6 +467,7 @@ export async function fleet(
       ...(r.berth_name?{berthName:r.berth_name}:{}),
       ...(r.berth_without_port && { withoutPort: true }),
       ...(r.visit_check_at ? { visitCheckAt: new Date(r.visit_check_at).toISOString() } : {}),
+      ...(opensAt !== null && { quayOpensAt: new Date(opensAt).toISOString() }),
       ...(r.custody?{custody:r.custody}:{}),
       dockedBodyId: r.docked_body_id,
       hoverBodyId: r.hover_body_id,
@@ -2032,6 +2038,8 @@ import {
   requirePortMovement, requireVesselAccess, selectWarehouse,
 } from './diplomacyPorts.js';
 import { privilegesAt as portPrivileges, requireWorld as requireHomePort } from './diplomacyCore.js';
+import { requireOpenQuay } from './quay.js';
+import { quayOpensAt, rateSql, serviceRateOf } from './serviceRates.js';
 
 /** Body → ship lock order serializes competing landings on the last dock.
  * Use current foreign policy, reserves, landing wear and visitor dwell. */
@@ -2705,7 +2713,8 @@ export async function retrieveShip(
     // W9d mooring_winch : redéploiement accéléré [TUNE].
     const hours =
       (SHIP_RETRIEVE_HOURS[ship.hull_size as 's' | 'm' | 'l'] ?? 1) *
-      retrieveTimeMult(Array.isArray(ship.accessories) ? ship.accessories : []);
+      retrieveTimeMult(Array.isArray(ship.accessories) ? ship.accessories : []) /
+      await serviceRateOf(client, ship.docked_body_id, 'warehouse');
     const readyAt = new Date(nowMs + (hours * 3_600_000) / timeScale);
     await enqueue(client, 'ship_retrieved', readyAt, { shipId: ship.id, bodyId: ship.docked_body_id, ownerId: playerId });
     await client.query('COMMIT');
@@ -2890,6 +2899,7 @@ export async function cargoOnClient(
       notices.foreignPortsUseTrade,
     );
   }
+  await requireOpenQuay(client, ship, nowMs);
   const cargo: Record<string, number> = { ...(ship.cargo ?? {}) };
 
   if (direction === 'load') {
@@ -3159,7 +3169,8 @@ export async function buildShip(
     await requireYardExit(client, planetId, playerId, { category: hull.category, size: hull.size });
     const cost = shipBuildCost(hull, level);
     const buildHours = SHIP_BUILD_HOURS[hull.size] *
-      (await portPrivileges(client, planetId, playerId)).industrialDuration;
+      (await portPrivileges(client, planetId, playerId)).industrialDuration /
+      await serviceRateOf(client, planetId, 'shipyard');
     // W7 : une industrie L3 active bascule la commande en USINAGE
     // PARTIEL (20 paliers de 5 %, rien d'avance) — sinon chemin
     // historique (paiement à la commande).

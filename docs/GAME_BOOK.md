@@ -330,6 +330,14 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   *through employment*, never through a global multiplier. Leave a grown
   planet un-rebalanced and every building drifts left on its bell —
   neglect **erodes**.
+- **A service slows down without its people and never stops.** A port, a
+  market, a warehouse, a clinic, a telescope and every other building without
+  a recipe keeps its full service as soon as its recommended crew is present.
+  Below that crew it follows the same bell as the industries. With nobody at
+  all it still gives the bottom of the curve, about an eighth of its service.
+  A larger crew never harms a service and never improves it. Food can always
+  be landed and bought, whatever the crews. The list of what slows down in
+  each building is in DESIGN_GUIDE §3.4.
 - **Natality needs residential districts** (L1 establishes it, higher
   levels boost it) and follows good management: average efficiency and
   local surplus of water/food/oxygen feed the cradle; deficits brake it

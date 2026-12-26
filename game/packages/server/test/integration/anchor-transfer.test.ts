@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W1/§W3/§W4; docs/BACKLOG.md §P3 “Sondes L3 & multi-carburant”; docs/GAME_BOOK.md §4/§6/§14; docs/DESIGN_GUIDE.md §8.1–§8.3. */
 /**
  * Intégration W3 : sondes L3 — ancrage & transfert (MASTER_PLAN W3,
@@ -21,7 +22,7 @@ import {
   fleet,
   moveShip,
 } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, staffServices } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -103,6 +104,7 @@ beforeAll(async () => {
      VALUES ($1, 'probe_pad', 3, NULL, 'active', 0)`,
     [starter],
   );
+  await staffServices(pool, starter);
   for (const [res, qty] of [
     ['ore', 300],
     ['silicon', 200],

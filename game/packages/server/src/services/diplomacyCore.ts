@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -10,6 +11,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError, governingArchetypes } from './planets.js';
+import { rateSql } from './serviceRates.js';
 import { postedHails } from './speciality.js';
 
 export type Db = pg.Pool | pg.PoolClient;
@@ -105,7 +107,7 @@ export async function signalBudget(db: Db, playerId: string): Promise<SignalDesk
     `WITH voices AS (
         SELECT b.id,
           COALESCE((SELECT max(d.level) FROM buildings d WHERE d.body_id=b.id
-            AND d.status='active' AND d.key='diplomatic_district'),0) AS district,
+            AND d.status='active' AND d.key='diplomatic_district'),0) * ${rateSql('b','diplomatic_district')} AS district,
           (SELECT count(*) FROM npcs n WHERE n.bound_host_type='planet'
              AND n.bound_host_id=b.id AND n.role='diplomat') +
           (EXISTS (SELECT 1 FROM ships s JOIN players p ON p.id=s.owner_id
@@ -113,7 +115,7 @@ export async function signalBudget(db: Db, playerId: string): Promise<SignalDesk
                AND s.owner_id=b.owner_id AND p.politics='diplomatic'))::int AS speakers
         FROM bodies b WHERE b.owner_id=$1
       )
-      SELECT COALESCE(sum(district),0)::int AS levels,
+      SELECT COALESCE(sum(floor(district + 1e-9)),0)::int AS levels,
         COALESCE(sum(GREATEST(0, LEAST($2::int, speakers)-1)),0)::int AS extras,
         (SELECT count(*)::int FROM pings WHERE from_player=$1
            AND created_at > now() - $3::int * interval '1 hour') AS pings,

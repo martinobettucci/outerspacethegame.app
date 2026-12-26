@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -79,6 +80,8 @@ import {
   TRACE_MINING_T_PER_DAY,
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
+  SERVICE_FLOOR,
+  quayWaitHours,
   STORAGE_BRAKE_START,
   STORAGE_EDGE_FRACTIONS,
   storageBrake,
@@ -217,6 +220,9 @@ export const CODEX_FACTS = {
   // Efficiency & employment
   efficiencyPeakU: EFFICIENCY_MU,
   efficiencyFloor: EFFICIENCY_FLOOR,
+  // Services without a recipe
+  serviceFloor: SERVICE_FLOOR,
+  quayWaitAtHalf: (['s', 'm', 'l'] as const).map((size) => quayWaitHours(size, 0.5)),
   storageBrakeStart: STORAGE_BRAKE_START,
   storageCheck: STORAGE_EDGE_FRACTIONS[1],
   storageCheckFactor: storageBrake(STORAGE_EDGE_FRACTIONS[1]),

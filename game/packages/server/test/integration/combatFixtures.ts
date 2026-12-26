@@ -1,7 +1,9 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §6–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
+import { staffServices } from './helpers.js';
 import { type CombatHull, type CombatOrder, type HullSize, type UnitKey, unitStats } from '@atg/shared';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { combatCommand } from '../../src/services/combatOrders.js';
@@ -88,6 +90,7 @@ export class CombatSite {
        VALUES ($1,$2,$3,'active',50,(SELECT coalesce(max(tile_index),-1)+1 FROM buildings WHERE body_id=$1))
        RETURNING id`, [bodyId, key, level],
     );
+    await staffServices(this.pool, bodyId);
     return row!.id;
   }
 

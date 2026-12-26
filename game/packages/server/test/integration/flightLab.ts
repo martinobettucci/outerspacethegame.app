@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { expect } from 'vitest';
 import { type ApprovedPoint, type Shuttle, type Passage, type FlightRecord } from '@atg/shared';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffServices, staffTestHull } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { config } from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -53,6 +54,7 @@ export class Lane {
       VALUES($1,'spaceport',3,0,'active',0,'{"landing":"everyone"}')`,
       id,
     );
+    await staffServices(this.db, id);
     return { id, x, y };
   }
   async stock(body: ApprovedPoint, good: string, tons: number) {

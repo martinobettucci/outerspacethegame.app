@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /** Indicateurs/projections de la page stats — purs, sans base. */
@@ -51,6 +52,8 @@ function snapshot(
         recipe: null,
       },
     ],
+    serviceRates: {},
+    serviceCrews: {},
     hoverShips: [],
     repairShips: [],
     rates: {
@@ -80,6 +83,14 @@ describe('populationIndicators', () => {
     expect(indicators.clinicLevel).toBe(1);
     expect(indicators.effectiveIllness).toBeCloseTo(0.2, 9);
     expect(indicators.localRhos).toEqual({ food: 0, cultured: null, water: 0, oxygen: 0 });
+  });
+
+  it('slows the births and the care with the crews behind them, and never the deaths', () => {
+    const full = populationIndicators(snapshot());
+    const short = populationIndicators(snapshot({ serviceRates: { residential: 0.5, clinic: 0.5 } }));
+    expect(short.birthsPerDay).toBeCloseTo(full.birthsPerDay / 2, 9);
+    expect(short.effectiveIllness).toBeCloseTo(0.25, 9);
+    expect(populationIndicators(snapshot({ serviceRates: { clinic: 0 } })).effectiveIllness).toBeCloseTo(0.3, 9);
   });
 });
 

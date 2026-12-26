@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -6,6 +7,7 @@ import { combatDistance, hullRadar, RADAR_STATUSES, telescopeRangePc, type ShipC
 import { hullPoint, hullRows, exposed, type Fighter } from './combatHulls.js';
 import type { ShipRow } from '../sim/shipDrain.js';
 import { combatMs, type CombatReader } from './combatRules.js';
+import { rateSql } from './serviceRates.js';
 
 export type Scope = Vec2 & {
   radius: number;
@@ -18,10 +20,10 @@ export type Scope = Vec2 & {
  * A local scanner never promotes a visitor to an L3 manifest. */
 export async function instruments(c: CombatReader, playerId: string, nowMs: number): Promise<Scope[]> {
   const { rows } = await c.query(
-    `SELECT b.x,b.y,coalesce(max(t.level),0)::int AS level FROM bodies b LEFT JOIN buildings t
+    `SELECT b.x,b.y,coalesce(max(t.level),0)::int AS level,${rateSql('b','telescope')} AS rate FROM bodies b LEFT JOIN buildings t
          ON b.id=t.body_id AND t.key='telescope' AND t.status='active'
        WHERE b.owner_id=$1 AND b.body_type='planet' GROUP BY b.id
-     UNION ALL SELECT b.x,b.y,t.level FROM active_planet_shares sh
+     UNION ALL SELECT b.x,b.y,t.level,${rateSql('b','telescope')} FROM active_planet_shares sh
        JOIN bodies b ON b.id=sh.body_id JOIN buildings t ON t.id=sh.telescope_id
        WHERE sh.guest_id=$1 AND sh.kind='telescope'`,
     [playerId],
@@ -29,7 +31,7 @@ export async function instruments(c: CombatReader, playerId: string, nowMs: numb
   const scopes: Scope[] = rows.map((s) => ({
     x: s.x,
     y: s.y,
-    radius: telescopeRangePc(s.level),
+    radius: telescopeRangePc(s.level, s.rate),
     level: s.level,
   }));
   const ships = await hullRows(

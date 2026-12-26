@@ -161,7 +161,7 @@ Environment variables are documented in `game/.env.example` (copy to
 |---|---|---|---|
 | `demo@atg.local` | `demo-password-1` | industrialist | main demo Sovereign |
 | `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T); sets one fuel rate (1 T ore = 0.5 T hot star-fuel) and leaves the others to the proposal |
-| `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated (with the default `LUCK_PEPPER`, `N = 142`) |
+| `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated; its first world orders a telescope with 2 people out of the 7 it needs, so the short service of O5.23 can be read on its panel (with the default `LUCK_PEPPER`, `N = 142`) |
 
 The seed goes through the real registration flow (`registerPlayer` →
 starter spawn), is idempotent, and is recreated by `pnpm resetDb`. Its

@@ -82,6 +82,27 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : relevé par la mission O6.72, 26 décembre, lecture du code.
 - Issue retenue : la même ligne dans les deux revues.
 
+### Trois carrières de démonstration laissent un monde sans vivres
+
+- Status: open
+- Constat : les états de démonstration « station orbitale » (dépôt et financement) et « conseil de conquête » s’arrêtent en route. La colonie Rysh n’a plus de vivres ni d’eau environ seize jours après sa mise en industrie.
+- Mesure : `server/src/db/`, relevé par la mission O5.23, 26 décembre. Même arrêt au même endroit sans cette règle.
+- Issue retenue : ravitailler Rysh dans le script de la carrière, comme les autres mondes.
+
+### La carrière « conquête, occupation » ravitaille une coque en entrepôt
+
+- Status: open
+- Constat : la préparation s’arrête sur « Vaisseau indisponible (en dépôt) ». Le script ravitaille la coque « Comet Watch » alors qu’elle se trouve en entrepôt.
+- Mesure : `armBattalion` dans `server/src/db/conquestProof.ts`, relevé par la mission O5.23, 26 décembre. Même arrêt, à la même commande, sans cette règle.
+- Issue retenue : ressortir la coque avant le plein.
+
+### La carrière de démonstration « civile » ne tient plus dans sa durée
+
+- Status: open
+- Constat : avec les services qui suivent leur personnel, le monde produit son acier lourd plus lentement, et l’histoire s’arrête avant la fin du chantier.
+- Mesure : `server/src/db/civilProof.ts`, relevé par la mission O5.23, 26 décembre. Jour 1 472 : 200 T d’acier encore à livrer. Sans la règle, il en reste 100 T au jour 1 007.
+- Issue retenue : doter la fonderie avant les services pendant cette phase, ou allonger l’histoire.
+
 ### Le refus d’un district dont les Forgés sont en veille ne dit pas la cause
 
 - Status: open

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Merchant-planet innate trading”; docs/GAME_BOOK.md §9/§13; docs/DESIGN_GUIDE.md §11.1–§11.2. */
 /**
@@ -16,7 +17,7 @@ import {
   listMarkets,
   setMarketSlot,
 } from '../../src/services/market.js';
-import { carriedTo, createTestPool, stockRecord } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord, staffServices } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -65,6 +66,7 @@ beforeAll(async () => {
     [ownerStarter],
   );
   marketId = m[0]!.id;
+  await staffServices(pool, ownerStarter);
   await pool.query(
     `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
      VALUES ($1, 'water', 100, now())

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories studied before the yard makes them) */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DAT.md §14 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/BALANCE_LOG.md Round 33 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -17,7 +18,8 @@
  */
 import type pg from 'pg';
 import {
-  accessoryNode, BUILDINGS, RECIPES, TECH_NODES, TRACE_MINING_T_PER_DAY,
+  accessoryNode, BASE_STORAGE_ALLOWANCE_T, BUILDINGS, RECIPES, STORAGE_EDGE_FRACTIONS, TECH_NODES, TRACE_MINING_T_PER_DAY,
+  isService, serviceRate,
   type Archetype, type BuildingKey, type CostBundle, type RecipeId, type ResourceBundle, type ResourceId, type TechNodeKey,
 } from '@atg/shared';
 import { config } from '../config.js';
@@ -28,6 +30,7 @@ import {
   demolishBuilding, levelUpBuilding, placeBuilding, planetDetail, retoolBuilding, setBuildingSettings,
   unlockNode, type PlanetDetail,
 } from '../services/planets.js';
+import { fleet } from '../services/ships.js';
 import { registerPlayer, type RegisterResult } from '../services/players.js';
 
 type Profile = 'diplomacy' | 'combat' | 'commerce' | 'flight' | 'gate' | 'science';
@@ -186,14 +189,26 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
     };
   });
 
-  // Give running lines priority, then staff the other workplaces.
+  // Homes first, because births follow their staff, with the few hands that keep
+  // the depots large enough for the goods to come. Then the running lines, then
+  // the services and the trace mines, then the idle lines.
   // Round down before distributing residual seats. No assignment can
   // exceed the real number of employed-age residents.
   // A site under construction may already hold its crew.
   const elsewhere = world.buildings.reduce((n, b) => n + (b.status === 'active' ? 0 : b.workforce), 0);
   let free = Math.max(0, world.workforceAssignable - elsewhere - 1);
-  for (const producing of [true, false]) {
-    const jobs = plan.filter((p) => p.producing === producing);
+  const depots = plan.filter((p) => p.site.key === 'depot');
+  const coming = Object.entries(needs).reduce((n, [key, t]) => n + Math.max(0, t - amount(world, key)), 0);
+  const base = BASE_STORAGE_ALLOWANCE_T[world.size];
+  const room = depots.reduce((n, p) => n + 200 * p.site.level, 0);
+  const share = ((world.storageUsedT + coming) / STORAGE_EDGE_FRACTIONS[0] - base) / Math.max(1, room);
+  let crew = 0;
+  while (crew < 1 && serviceRate(crew, 1) < share) crew += .05;
+  for (const p of depots) p.ideal = Math.ceil(p.ideal * Math.min(1, crew));
+  const rank = (p: (typeof plan)[number]) => p.site.key === 'residential' || p.site.key === 'depot' ? 0
+    : p.producing ? 1 : traces.has(p.site.id) || isService(p.site.key) ? 2 : 3;
+  for (const turn of [0, 1, 2, 3]) {
+    const jobs = plan.filter((p) => rank(p) === turn);
     const total = jobs.reduce((n, p) => n + p.ideal, 0);
     const fraction = Math.min(1, free / Math.max(1, total));
     for (const p of jobs) {
@@ -211,6 +226,32 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
   // Release workers before assigning them to a new line.
   plan.sort((a, b) => (a.workforce - a.site.workforce) - (b.workforce - b.site.workforce));
   return { days, plan };
+}
+
+/** A yard, a port or a workshop gets its crew for the order that needs it, taken
+ * from the largest lines. The next shift shares the hands again. */
+export async function crewService(pool: pg.Pool, owner: IndustryHost, key: BuildingKey) {
+  const world = await owner.detail();
+  const site = world.buildings.find((b) => b.key === key && b.status === 'active');
+  if (!site) return;
+  // A tenth more: a team of three peoples that has just changed works slower.
+  const wanted = Math.ceil((0.7 * site.workforceOptimal) / 0.9);
+  let missing = wanted - site.workforce - (world.workforceAssignable - world.workforceAssigned);
+  const set = (id: string, workforce: number) =>
+    setBuildingSettings(pool, owner.playerId, owner.bodyId, id, { workforce }, owner.nowMs);
+  for (const line of world.buildings.filter((b) => b.status === 'active' && b.recipe).sort((a, b) => b.workforce - a.workforce)) {
+    if (missing <= 0) break;
+    const taken = Math.min(missing, line.workforce);
+    await set(line.id, line.workforce - taken);
+    missing -= taken;
+  }
+  if (site.workforce < wanted) await set(site.id, wanted - Math.max(0, missing));
+}
+
+/** Wait at the quay until the port has prepared it. */
+export async function awaitQuay(pool: pg.Pool, owner: IndustryHost, shipId: string) {
+  const ship = (await fleet(pool, owner.playerId, owner.nowMs)).find((v) => v.id === shipId);
+  if (ship?.quayOpensAt) await owner.tick(Date.parse(ship.quayOpensAt));
 }
 
 const dayMs = gameDaysToRealMs(1, config.TIME_SCALE);
@@ -374,6 +415,8 @@ export class Settlement {
       for (const key of ['water', 'food_3'] as const) {
         if (goals[key]) goals[key] += 1 + Math.ceil(world.population * maxDays / 1000);
       }
+      // The Forged eat fuel cells, so a target within a day of rations would move.
+      if ((goals.fuel_cells ?? 0) > amount(world, 'fuel_cells')) goals.fuel_cells! += 1 + Math.ceil(world.population * maxDays / 1000);
       const days = await this.run(world, goals, maxDays);
       if (shift && shift % 7 === 0) await this.mark('industry in progress');
       await this.pass(gameDays(days));

@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/EXCHANGE.md §4.1/8 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -17,7 +18,7 @@ import { holdCapacity } from '../../src/services/exchangeBase.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { moveVehicleFreight, vehicleDeck } from '../../src/services/vehicleFreight.js';
 import { warehouseAssets } from '../../src/services/exchangeInventory.js';
-import { createTestPool, studied } from './helpers.js';
+import { createTestPool, staffServices, studied } from './helpers.js';
 
 let pool: pg.Pool;
 const timeScale = loadConfig(process.env).TIME_SCALE;
@@ -83,6 +84,7 @@ beforeAll(async () => {
   yard = await building('shipyard', 1, 0);
   store = await building('warehouse', 1, 1);
   highStore = await building('warehouse', 3, 2);
+  await staffServices(pool, home);
   for (const resource of ['steel_l', 'fuel_cells', 'ore']) {
     await pool.query(
       `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,500,now())

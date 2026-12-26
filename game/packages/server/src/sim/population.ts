@@ -39,6 +39,8 @@ export interface PopulationIndicators {
   meanEfficiency: number;
   residentialLevel: number;
   clinicLevel: number;
+  /** What the crew of the clinics leaves of their care. */
+  clinicRate: number;
   clinicReduction: number;
   effectiveIllness: number;
   localRhos: { food: number; cultured: number | null; water: number; oxygen: number | null };
@@ -156,7 +158,10 @@ export function populationIndicators(
   const shown = human.actives + human.children + human.seniors > 0 || culturedRho === null ? rhos : vessRhos;
   const mLife = lifeModulator(shown);
   const mGrowth = growthModulator(meanEfficiency, shown);
-  const natality = NATALITY_BY_RESIDENTIAL[residentialLevel] ?? 0;
+  // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. Births and care
+  // follow the crews of the residential districts and of the clinics.
+  const natality = (NATALITY_BY_RESIDENTIAL[residentialLevel] ?? 0) * (snap.serviceRates.residential ?? 1);
+  const clinicRate = snap.serviceRates.clinic ?? 1;
   const births = {
     human: natality * human.actives * growthModulator(meanEfficiency, rhos),
     vess: natality * vess.actives * growthModulator(meanEfficiency, vessRhos),
@@ -175,8 +180,9 @@ export function populationIndicators(
     meanEfficiency,
     residentialLevel,
     clinicLevel,
-    clinicReduction: CLINIC_REDUCTION[clinicLevel] ?? 0,
-    effectiveIllness: effectiveIllness(snap.illness, clinicLevel),
+    clinicRate,
+    clinicReduction: (CLINIC_REDUCTION[clinicLevel] ?? 0) * clinicRate,
+    effectiveIllness: effectiveIllness(snap.illness, clinicLevel, clinicRate),
     localRhos: { food: foodRho, cultured: culturedRho, water: waterRho, oxygen: oxygenRho },
     efficiencyModulator: mEfficiency,
     lifeModulator: mLife,

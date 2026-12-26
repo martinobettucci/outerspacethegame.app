@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6 | docs/CIVIL_ENGINEERING.md §3 */
 /** Local development only. This colony first builds its own spaceport.
@@ -12,7 +13,7 @@ import {
   type ResourceBundle,
 } from '@atg/shared';
 import { config } from '../config.js';
-import { beginLocalCareer, Settlement } from './proofIndustry.js';
+import { beginLocalCareer, crewService, Settlement } from './proofIndustry.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { deliverResearch, retoolBuilding, unlockNode } from '../services/planets.js';
 import { fabricateGear } from '../services/gear.js';
@@ -23,7 +24,8 @@ export async function seedCivil(pool: pg.Pool) {
     pool,
     { email: 'globe-3772@atg.local', displayName: 'Forester', politics: 'civic' },
     end,
-    1280,
+    // Steel comes later since the homes and the depots take their crew first.
+    1480,
   );
   const { bodyId, playerId } = host;
   // Reuse the industrial shifts and trace reserves of the gate career.
@@ -91,6 +93,7 @@ export async function seedCivil(pool: pg.Pool) {
     for (let i = 1; i < 5; i++) {
       await housing();
       await story.produce({ ore: 258, carbon: 148 });
+      await crewService(pool, host, 'workshop');
       const order = await fabricateGear(pool, playerId, bodyId, COLONIZER_ITEM_KEY, story.opts);
       await host.tick(+order.completesAt);
       await story.settleLine();

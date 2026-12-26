@@ -924,3 +924,13 @@ O3.8, EXCHANGE §§11.1, 11.7, DAT §14.106.
 No row is written by the migration.
 
 Rollback: stop the server, drop the table and the column. The rates chosen meanwhile are lost and every world returns to the proposal. No stock, hold or tank is touched.
+
+### 126 — Rate of the services of a world
+
+O5.23, DESIGN_GUIDE §3.4.1, DAT §14.107.
+
+`bodies.service_rates jsonb NOT NULL DEFAULT '{}'`, an object by `bodies_service_rates_object`. One key per kind of building without a recipe that is short of staff, its value from 0.135 up to 1 excluded. A missing key reads 1, so a world with enough staff, a world not computed yet and a star all hold `{}`.
+
+The value is derived. Only the computation of the rates of a world writes it, on the row it already holds. Existing worlds start with `{}` and get their first reading at their next computation, one game day later at the latest. No existing row is rewritten by the migration.
+
+Rollback, with the former server stopped: `ALTER TABLE bodies DROP COLUMN service_rates`. Nothing is lost.

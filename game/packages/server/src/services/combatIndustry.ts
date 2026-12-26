@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
@@ -85,7 +86,8 @@ export function districtClock(
     : UNIT_PRODUCTION_HOURS_BY_DISTRICT_LEVEL)[building.level - 1]!;
   const staff = building.workforce * team.hands;
   const settled = teamWork(team.mix, Infinity, team.maintained).output;
-  const rate = authority.military && staff > 0 && optimal > 0
+  // Nobody at work: the bottom of the curve, as for every service (O5.23).
+  const rate = authority.military && optimal > 0
     ? efficiency(staff / optimal) * authority.g * (building.run_pct / 100) * settled
     : 0;
   if (!(rate > 0)) return { optimal, durationMs: null };
@@ -192,7 +194,7 @@ export async function orderUnit(
   }
   const team = await districtTeam(c, bodyId, nowMs);
   const { durationMs } = districtClock(district, Number(body.population), authority, team);
-  if (!durationMs) throw new CommandError('workforce_invalid', notices.staffDistrictRaiseProductionRate);
+  if (!durationMs) throw new CommandError('workforce_invalid', notices.raiseDistrictProductionRate);
   await payCost(c, bodyId, body.climate, unitBuildCost(key, level), nowMs);
   await c.query(
     'INSERT INTO unit_queue(district_id,unit_key,level,duration_ms) VALUES ($1,$2,$3,$4)',

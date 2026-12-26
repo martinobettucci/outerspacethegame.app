@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/DESIGN_SYSTEM_APP.md §14.104 */
@@ -6,7 +7,7 @@
 /** @spec docs/BACKLOG.md#O4-19 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
-import { frenchOf } from '@atg/shared';
+import { frenchOf, type ServiceEffect } from '@atg/shared';
 import { routeValue } from './issuedNames';
 
 const en = {
@@ -158,6 +159,26 @@ const en = {
   productionRouting: 'Production routing',
   shortShift: 'Short shift',
   serviceShift: 'Service shift',
+  serviceReading: 'Service of this building',
+  servicePace: {
+    range: 'Watch range', starts: 'Probe starts', storage: 'Depot storage', retrieval: 'Hull retrieval',
+    quay: 'Quay work', repair: 'Hull repairs', limits: 'Market capacity', births: 'Births', care: 'Medical care',
+    support: 'Station reach', works: 'Yard works', studies: 'Research help', signals: 'Diplomatic reach',
+    clock: 'Production line', none: '',
+  } as Record<ServiceEffect, string>,
+  servicePaceLabel: 'Service',
+  serviceFree: 'The size of the crew changes nothing here.',
+  crewPresent: 'Crew at work / needed',
+  teamSettling: 'Everyone is at work. A team on its first day, or with Forged on standby, counts for a little less.',
+  scopeRange: 'Range',
+  probeStarts: 'Starts per game day',
+  quayWait: (size: string) => 'Wait, hull ' + size,
+  hullOut: (size: string) => 'Brought out, hull ' + size,
+  quayOpen: 'None',
+  quayPreparing: 'Quay opens',
+  pairDay: 'Daily limit per pair',
+  noCrewLimit: 'None from the crew',
+  workTime: 'Work time',
   crew: 'crew',
   adultsPlanet: 'Adults · planet',
   otherShifts: 'Other shifts',
@@ -464,6 +485,26 @@ const fr: typeof en = {
   productionRouting: 'Filière de production',
   shortShift: 'Équipe réduite',
   serviceShift: 'Équipe de service',
+  serviceReading: 'Service de ce bâtiment',
+  servicePace: {
+    range: 'Portée de veille', starts: 'Départs de sondes', storage: 'Stockage du dépôt', retrieval: 'Sortie des coques',
+    quay: 'Travail à quai', repair: 'Réparation des coques', limits: 'Capacité du marché', births: 'Naissances', care: 'Soins',
+    support: 'Portée de la station', works: 'Travaux du chantier', studies: 'Aide à la recherche', signals: 'Portée diplomatique',
+    clock: 'Ligne de production', none: '',
+  },
+  servicePaceLabel: 'Service',
+  serviceFree: 'La taille de l’équipe ne change rien ici.',
+  crewPresent: 'Équipe au travail / nécessaire',
+  teamSettling: 'L’équipe est au complet. Son premier jour, ou des Forgés en veille, la font compter un peu moins.',
+  scopeRange: 'Portée',
+  probeStarts: 'Départs par jour de jeu',
+  quayWait: (size) => 'Attente, coque ' + size,
+  hullOut: (size) => 'Sortie, coque ' + size,
+  quayOpen: 'Aucune',
+  quayPreparing: 'Ouverture du quai',
+  pairDay: 'Plafond par jour et par paire',
+  noCrewLimit: 'Aucun dû à l’équipe',
+  workTime: 'Durée des travaux',
   crew: 'membres',
   adultsPlanet: 'Adultes · planète',
   otherShifts: 'Autres équipes',

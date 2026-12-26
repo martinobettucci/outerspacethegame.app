@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §12 | docs/OVERHAUL.md §O6.1 */
@@ -16,7 +17,7 @@ import {
 } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
-import { beginLocalCareer, Settlement, gatePlayer, type IndustryHost } from './proofIndustry.js';
+import { awaitQuay, beginLocalCareer, crewService, Settlement, gatePlayer, type IndustryHost } from './proofIndustry.js';
 import { placeBuilding, unlockNode, planetDetail, deliverResearch, retoolBuilding } from '../services/planets.js';
 import {
   buildProbe,
@@ -61,6 +62,7 @@ async function buildArk(parent: Settlement) {
   await parent.produce({ ore: 338, steel_l: 260, carbon: 62, oxygen: 10 });
   await parent.close((b) => b.recipe === 'extract:carbon' || b.recipe === 'extract:uranium');
   await parent.build(['shipyard'], ['telescope']);
+  await crewService(pool, host, 'shipyard');
   const ticket = await buildShip(
     pool,
     playerId,
@@ -110,6 +112,7 @@ export async function seedEvacuation(pool: pg.Pool, watch = false) {
     await parent.settleLine();
     await buildProbe(pool, host.playerId, host.bodyId, { ...parent.opts, level: 1 });
     const ark = (await fleet(pool, host.playerId, host.nowMs)).find((v) => v.name === 'Steel Dawn')!;
+    await awaitQuay(pool, host, ark.id);
     await loadItemCargo(pool, host.playerId, ark.id, COLONIZER_ITEM_KEY);
     await crewArk(parent, ark.id);
     await provisionShip(pool, host.playerId, ark.id, parent.opts);
@@ -149,6 +152,7 @@ export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: st
   );
   await beforeLaunch?.(truck.id);
   await refuelShip(pool, playerId, ark.id, parent.opts);
+  await awaitQuay(pool, host, ark.id);
   await loadItemCargo(pool, playerId, ark.id, COLONIZER_ITEM_KEY);
   await parent.mark('ark equipped');
   await crewArk(parent, ark.id);
@@ -160,6 +164,7 @@ export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: st
   console.log(JSON.stringify({ pop, available: launch.pyramid }));
   await transferSettlers(pool, playerId, ark.id, { direction: 'embark', ...pop }, parent.opts);
   await provisionShip(pool, playerId, ark.id, parent.opts);
+  await awaitQuay(pool, host, ark.id);
   await transferCargo(
     pool,
     playerId,
@@ -190,7 +195,7 @@ export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: st
   for (let i = 0; i < 3; i++) {
     if (!beforeLaunch) await refuelShip(pool, playerId, truck.id, parent.opts);
     if (i) await trip(truck.id, bodyId);
-
+    await awaitQuay(pool, host, truck.id);
     await transferCargo(
       pool,
       playerId,
@@ -199,6 +204,7 @@ export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: st
       parent.opts,
     );
     await trip(truck.id, target.id);
+    await awaitQuay(pool, host, truck.id);
     await transferCargo(
       pool,
       playerId,
@@ -454,6 +460,7 @@ async function train(s: Settlement, standing: boolean) {
     }
     if (n + 1 < HABITAT.price.cores) {
       await campaign(s, { carbon: 230, hydrogen: 130 });
+      await crewService(s.pool, s.host, 'workshop');
       const part = await fabricateGear(s.pool, playerId, bodyId, COLONIZER_ITEM_KEY, s.opts);
       await s.host.tick(+part.completesAt);
       await s.settleLine();

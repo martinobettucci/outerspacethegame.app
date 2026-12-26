@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -239,6 +240,8 @@ export interface ExchangeShip {
   issuedName?: IssuedName;
   key: string;
   docked: boolean;
+  /** While the crew of the port still prepares the quay (O5.23). */
+  quayOpensAt?: string;
   hull: ExchangeHull;
   /** This projection is restricted to the vessel owner. */
   autoTrade: AutoTradeRule[];
@@ -292,6 +295,8 @@ export type ExchangePair = ExchangeTerms & {
   available: boolean;
   dailyT: number;
   lifetimeT: number;
+  /** Day limit set by a market short of staff, whatever the owner chose (O5.23). */
+  crewLimitT?: number;
 } & (
   | { mode: 'fixed'; give: ResourceId; get: ResourceId; rate: number; stockT: number | null; nextPriceAt: string }
   | { mode: 'amm'; x: ResourceId; y: ResourceId; rx: number; ry: number; lpBp: number; houseBp: number; acceptsVisitors: boolean }
@@ -350,7 +355,7 @@ export interface ExchangeLeg extends ExchangePath {
 }
 
 export function remainingInputs(pair: ExchangePair, multiplier: number) {
-  const daily = pair.dailyLimitT ? pair.dailyLimitT * multiplier - pair.dailyT : Infinity;
+  const daily = Math.min(pair.dailyLimitT ? pair.dailyLimitT * multiplier : Infinity, pair.crewLimitT ?? Infinity) - pair.dailyT;
   const lifetime = pair.absoluteLimitT ? pair.absoluteLimitT - pair.lifetimeT : Infinity;
   return { daily, lifetime, left: Math.max(0, Math.min(daily, lifetime)) };
 }

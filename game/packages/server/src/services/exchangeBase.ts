@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -32,6 +33,7 @@ import { groundItemDestination, storeItem } from './itemStorage.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import { CommandError, governingArchetypes } from './planets.js';
+import { quayOpensAt, rateSql } from './serviceRates.js';
 import { dockedRoll, governingRoll } from './speciality.js';
 
 export type Reader = pg.Pool | pg.PoolClient;
@@ -157,13 +159,16 @@ export function autoTradeRefusals(ship: Row): AutoTradeRefusals {
     .filter(([resource]) => active.has(resource)));
 }
 
+/** `quay_rate` comes with the board only: the other readers do not show the quay. */
 export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
+  const opensAt = quayOpensAt(ship, ship.quay_rate ?? 1, nowMs);
   return {
     id: ship.id,
     name: ship.name, hull: hullView(ship),
     ...(ship.issued_name && { issuedName: ship.issued_name }),
     key: `${ship.hull_category}_${ship.hull_size}`,
     docked: ship.status === 'docked',
+    ...(opensAt !== null && { quayOpensAt: new Date(opensAt).toISOString() }),
     autoTrade: ship.auto_trade ?? [],
     autoTradeRefusals: autoTradeRefusals(ship),
     tankFuel: shipFuelState(ship).type,
@@ -263,13 +268,16 @@ export async function putGear(
 export async function marketModifiers(c: Reader, bodyId: string, ownerId: string, trader: string) {
   const { rows: [districts] } = await c.query(
     `SELECT COALESCE(max(level) FILTER (WHERE key='casino'),0) AS casino,
-            COALESCE(max(level) FILTER (WHERE key='commerce_district'),0) AS commerce
+            COALESCE(max(level) FILTER (WHERE key='commerce_district'),0) AS commerce,
+            (SELECT ${rateSql('b','commerce_district')} FROM bodies b WHERE b.id=$1) AS commerce_rate,
+            (SELECT ${rateSql('b','market')} FROM bodies b WHERE b.id=$1) AS market_rate
      FROM buildings WHERE body_id=$1 AND status='active' AND key IN ('casino','commerce_district')`,
     [bodyId],
   );
   const powers = governancePrivileges(await governingArchetypes(c, bodyId, ownerId));
   return {
-    dailyMultiplier: exchangeDailyMultiplier(powers.mercantileLimit, Number(districts.commerce)),
+    dailyMultiplier: exchangeDailyMultiplier(powers.mercantileLimit,
+      Number(districts.commerce) * (districts.commerce_rate ?? 1)) * (districts.market_rate ?? 1),
     houseBp: exchangeHouseFeeBp(Number(districts.casino),
       await governingRoll(c, 'merchant', bodyId), await dockedRoll(c, 'merchant', bodyId, trader)),
   };

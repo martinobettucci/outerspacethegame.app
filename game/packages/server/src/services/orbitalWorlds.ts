@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §4/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.104 */
@@ -11,6 +12,7 @@ import type pg from 'pg';
 import {
   afterDeparture, apportionPeoples, otherPeoples, type Residents,
   HABITAT,
+  openingCrews,
   blankHabitat,
   fullyFunded,
   reviewedPayment,
@@ -38,6 +40,7 @@ import { consumeModules } from './civilEngineering.js';
 import { chronicleColony, chronicleGate } from './chronicle.js';
 import { recordMaker } from '../custody/makers.js';
 import { assertOffSiege } from './combatRules.js';
+import { serviceRateOf } from './serviceRates.js';
 import { sightCircles, visibleBodies } from './world.js';
 
 type Client = pg.PoolClient;
@@ -208,7 +211,7 @@ export function deliverHabitat(
     await consumeModules(c, world, cores);
     const built = fullyFunded(next);
     const ready = built
-      ? new Date(at + Math.max(1, Math.ceil(gameDaysToRealMs(HABITAT.buildingDays, config.TIME_SCALE))))
+      ? new Date(at + Math.max(1, Math.ceil(gameDaysToRealMs(HABITAT.buildingDays / await serviceRateOf(c, world, 'artificial_planet_yard'), config.TIME_SCALE))))
       : null;
     await c.query(
       `INSERT INTO orbital_projects
@@ -320,10 +323,12 @@ export function launchHabitat(
         ],
       );
       const habitatId: string = created.id;
+      // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. Staffed on arrival.
+      const [port, store] = openingCrews(['spaceport', 'warehouse'], HABITAT.population, r.actives);
       await c.query(
-        `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config,created_at)
-      VALUES ($1,'warehouse',1,0,'active',0,'{"investedPaid":{}}',$2),($1,'spaceport',1,1,'active',0,'{"investedPaid":{}}',$2)`,
-        [habitatId, date],
+        `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,staffed_at,config,created_at)
+      VALUES ($1,'warehouse',1,0,'active',$3,$2,'{"investedPaid":{}}',$2),($1,'spaceport',1,1,'active',$4,$2,'{"investedPaid":{}}',$2)`,
+        [habitatId, date, store, port],
       );
       await c.query(
         `INSERT INTO tech_unlocks(body_id,node_key,unlocked_at)

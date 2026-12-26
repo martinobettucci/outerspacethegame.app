@@ -17,6 +17,7 @@ import { config } from '../config.js';
 import { enqueue, type EventHandler } from '../sim/events.js';
 import { combatTransaction } from './combatRules.js';
 import { CommandError } from './planets.js';
+import { quayOpening } from './quay.js';
 import { flightSignature, programmeControl, stationParam } from './flightSignature.js';
 import {assertIndependentFlight} from './fleetRoster.js';
 import { denied, knownWaypoints, lockFlight, reviewSignature } from './flightSnapshot.js';
@@ -209,7 +210,9 @@ export const fleetInstruction: EventHandler = async (c, event) => {
   } catch (error) {
     if (!(error instanceof CommandError)) throw error;
     await c.query('ROLLBACK TO SAVEPOINT flight_service');
-    next = {
+    // @spec docs/BACKLOG.md#O5-23. A slow quay delays the order, it never stops it.
+    const opensAtMs = quayOpening(error);
+    next = opensAtMs !== null ? { ...r, due: opensAtMs, wake: r.wake + 1 } : {
       ...r,
       due: null,
       blocked: error.message.slice(0, 500),

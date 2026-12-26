@@ -716,3 +716,17 @@
   background:var(--smoke);box-shadow:var(--well);color:#cadce4;font-size:12px;
 }
 .ruin-key{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px}
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_SYSTEM_APP.md §14.125 */
+.service-reading{
+  display:grid;gap:6px;min-width:0;margin:0 0 4px;padding:8px 10px;border-radius:4px;
+  background:var(--smoke);box-shadow:var(--well);color:#bcdae7;font:12px/1.4 var(--font-mono)
+}
+.service-reading strong{color:var(--light-blue);font-weight:600}
+.service-reading dl{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:4px 12px;margin:0}
+.service-reading dt{min-width:0;overflow-wrap:break-word}
+.service-reading dd{margin:0;white-space:pre-line;text-align:right;color:#e5f4f7;font-variant-numeric:tabular-nums}
+.service-reading>small{font-size:11px;line-height:1.45;color:#a9c8d6}
+.service-reading[data-short=true] strong,.service-reading [data-low=true]{
+  color:var(--light-warm);text-shadow:var(--phosphor-amber)
+}
+.quay-wait{margin:4px 0}

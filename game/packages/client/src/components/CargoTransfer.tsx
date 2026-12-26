@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -17,6 +18,7 @@ import { api, type ApiError, type ShipView, type PlanetDetail } from '../api';
 import { Analog, Indicator } from './Hardware';
 import { cargoMass, freightLimits } from './freight';
 import { FirstMineNotice } from './FirstMineNotice';
+import { QuayWait } from './QuayWait';
 import { ResourceIcon } from './InventoryVisuals';
 import { routeValue } from '../i18n/issuedNames';
 
@@ -238,6 +240,7 @@ export function CargoTransfer({
         loadingShipId={ship.id}
         oreT={resource === 'ore' && canLoad ? amount : 0}
       />
+      <QuayWait at={ship.quayOpensAt} />
       <div ref={controls} className="quay-keys">
         <button className="ls-button" aria-describedby="quay-first-mine" disabled={pending || !canLoad} onClick={() => void send('load')}>
           <ArrowDownToLine size={15} aria-hidden />

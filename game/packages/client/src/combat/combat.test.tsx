@@ -255,7 +255,7 @@ describe('Defense · garrison', () => {
     expect(productionReason({ ...world, military: false },card,1,line)).toBe(copy.noPolitics);
     expect(productionReason(world,card,1)).toBe(copy.noDistrict);
     expect(productionReason(world,card,2,line)).toBe(copy.levelBlocked);
-    expect(productionReason(world,card,1,{ ...line,durationMs:null })).toBe(copy.noStaff);
+    expect(productionReason(world,card,1,{ ...line,durationMs:null })).toBe(copy.noRate);
     expect(productionReason({ ...world, supplies: {} },card,1,line)).toBe(copy.needStock);
     expect(productionReason({ ...world,capacity:{ ...world.capacity,l:0 } },
       { ...card, key:'cannon' },1,line)).toBe(copy.needSpace);

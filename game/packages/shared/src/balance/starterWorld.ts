@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/DESIGN_GUIDE.md §§1–3/5/6 | docs/FLIGHT.md §5 | docs/BALANCE_LOG.md Rounds 9–12 */
 import { SeededStream } from '../rng.js';
@@ -18,6 +19,7 @@ import { STARTER_POP, agingFlows, stableSplit, settlePyramid, weightedHeads, app
 import { wearChassis } from '../chassis.js';
 import { starterProvisions } from '../founding.js';
 import { teamMix, teamWork } from '../mixedTeams.js';
+import { serviceCrews, type ServiceKey } from '../serviceCrew.js';
 import { ageResidents, bury, headcount, LIVING, residentNeeds, residentTotals, serveResidents, settleResidents,
   starterResidents, type Residents, type TableService } from '../residents.js';
 import { siliconFloor } from '../siliconOrder.js';
@@ -107,6 +109,14 @@ export type ShiftSample = {
 };
 export type ShiftObserver = (sample: ShiftSample) => void;
 
+/** What the crews of one kind of service leave of it, by the rule of the server. */
+export function siteService(world: Starter, sites: readonly Line[], key: ServiceKey): number {
+  const mix = world.folk ? teamMix(world.folk, world.table?.awake ?? 1) : { forged: 0, vess: 0 };
+  const posts = sites.filter((b) => b.active && b.key === key)
+    .map(({ level, workforce }) => ({ key, level, workforce, staffedDays: world.newTeams ? 0 : 1 }));
+  return serviceCrews(posts, { hands: 1, maintained: world.table?.maintained ?? 1, mix, population: count(world.pyramid) })[key]?.rate ?? 1;
+}
+
 /** The same day for a world of three peoples: each one ages, is born and dies by
  * its own rule, and the Forged wear out. No workshop overhauls them here. */
 function settlePeoples(world: Starter, folk: Residents, sites: Line[], rates: ResourceBundle, day: number, scale: number,
@@ -116,12 +126,13 @@ function settlePeoples(world: Starter, folk: Residents, sites: Line[], rates: Re
   const mean = workers ? staffed.reduce((n, b) =>
     n + efficiency(b.workforce / jobsOptimal(b.key, b.level, p)) * b.workforce, 0) / workers : GROWTH_EFF_NEUTRAL;
   const home = sites.find(b => b.active && b.key === 'residential');
+  const natality = NATALITY_BY_RESIDENTIAL[home?.level ?? 0] * siteService(world, sites, 'residential');
   const table = world.table!, needs = residentNeeds(folk, false, 0);
   const aged = ageResidents(folk);
   let next = wearChassis(aged.residents, table.awake, table.maintained), births = 0;
   for (const people of LIVING) {
     const meals = people === 'human' ? needs.food : needs.cultured;
-    const born = NATALITY_BY_RESIDENTIAL[home?.level ?? 0] * next[people].actives *
+    const born = natality * next[people].actives *
       growthModulator(mean, [(rates.food_3 ?? 0) / meals, (rates.water ?? 0) / (needs.water + needs.coolant)]);
     next = { ...next, [people]: { ...next[people], children: next[people].children + born } };
     births += born;
@@ -159,7 +170,7 @@ export function settleDay(world: Starter, sites: Line[], rates: ResourceBundle, 
     (rates.water ?? 0) / (needs * POP_NEEDS_PER_1000_PER_DAY.water)];
   const flows = agingFlows(before, 1);
   const actives = before.actives + flows.toActives - flows.toSeniors;
-  const births = NATALITY_BY_RESIDENTIAL[home?.level ?? 0] * actives * growthModulator(mean, rho);
+  const births = NATALITY_BY_RESIDENTIAL[home?.level ?? 0] * siteService(world, sites, 'residential') * actives * growthModulator(mean, rho);
   let pyramid = { children: before.children - flows.toActives + births, actives,
     seniors: before.seniors + flows.toSeniors - flows.seniorDeaths };
   const now = day * DAY_MS / scale;
@@ -221,8 +232,11 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
   const kept = folk ? siliconFloor(folk) + table!.parts * days : 0;
   let labor = Math.floor(world.pyramid.actives - (folk ? folk.forged.actives * (1 - (world.table?.awake ?? 1)) : 0)) - sites.filter(b => !b.active).reduce((s, b) => s + b.workforce, 0);
   const employed = (b: Line) => running(b) && !trace(b);
-  for (const priority of [true, false]) {
-    const group = active.filter(b => employed(b) === priority);
+  // The homes first: births follow their staff. A yard or a port gets its crew
+  // for the order that needs it, so its delays do not appear here.
+  const turn = (b: Line) => (b.key === 'residential' ? 0 : employed(b) ? 1 : 2);
+  for (const rank of [0, 1, 2]) {
+    const group = active.filter(b => turn(b) === rank);
     const jobs = (b: Line) => Math.round(jobsOptimal(b.key, b.level, pop) * EFFICIENCY_MU);
     const fraction = Math.max(0, Math.min(1, labor / Math.max(1, group.reduce((s, b) => s + jobs(b), 0))));
     for (const line of group) {

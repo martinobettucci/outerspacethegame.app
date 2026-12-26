@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
@@ -22,6 +23,7 @@ import type { CodexSectionId } from './route';
 
 export const HELP_TOPICS = {
   shift: { section: 'efficiency', en: 'Staff and output', fr: 'Personnel et cadence' },
+  service: { section: 'efficiency', en: 'Services and their crew', fr: 'Les services et leur équipe' },
   retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },
   press: { section: 'buildings', en: 'Print and use building plans', fr: 'Imprimer et utiliser un plan' },
   hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },

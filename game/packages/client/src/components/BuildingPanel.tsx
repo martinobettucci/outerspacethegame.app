@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -32,6 +33,7 @@ import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 import {ServiceShift,shiftBudget} from './ServiceShift';
+import { ServiceReading } from './ServiceReading';
 import { HelpMark } from '../codex/help';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -505,10 +507,11 @@ export function BuildingPanel({
         </p>
       )}
 
+      <ServiceReading building={building} world={world} />
       {!isIndustry&&building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
          assigned={workforceAssigned} adults={workforceAssignable} value={workforce}
-         edit={setWorkforce} commit={()=>onApply({workforce})} warning={building.limiting==='understaffed'?limitingText||undefined:undefined}/>
+         edit={setWorkforce} commit={()=>onApply({workforce})} warning={(building.service?building.service.rate<1&&building.workforce<building.service.needed:building.limiting==='understaffed')?limitingText||legends.shortShift:undefined}/>
       }
       {isIndustry&&limitingText && (
         <p className="ls-limiting-line" data-tone={limitingTone}>

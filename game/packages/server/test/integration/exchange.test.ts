@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -39,7 +40,7 @@ import { executeSwap } from '../../src/services/exchangeSwap.js';
 import { setAutoTrade } from '../../src/services/hoverTrade.js';
 import { createManualOffer, respondManualOffer } from '../../src/services/manual.js';
 import { executeTrade, seedAmmPool, setInnateOffers, setMarketSlot } from '../../src/services/market.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, staffServices } from './helpers.js';
 
 type Pilot = { id: string; home: string; ship: string; cookie: string };
 let pool: pg.Pool;
@@ -143,6 +144,7 @@ beforeEach(async () => {
     `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
      VALUES($1,'warehouse',1,1,'active',0,'{"visibility":"public"}') RETURNING id`, [port],
   )).id;
+  await staffServices(pool, port);
   await pool.query(
     `INSERT INTO planet_stock(body_id,resource,amount_t,as_of)
        VALUES($1,'fuel_cells',1000,now()),($1,'carbon',200,now()),($1,'ore',200,now())`, [port],

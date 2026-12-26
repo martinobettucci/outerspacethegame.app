@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -26,7 +27,7 @@ import {
 } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool, humanPilot } from './helpers.js';
+import { createTestPool, humanPilot, staffServices } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -104,6 +105,7 @@ beforeAll(async () => {
      VALUES ($1, 'spaceport', 2, 4, 'active', 0)`,
     [ownerStarter],
   );
+  await staffServices(pool, ownerStarter);
 });
 
 afterAll(async () => {
@@ -179,6 +181,7 @@ describe('warehouse actif : base 6S/4M/2L × mult(niveau), cumul', () => {
        VALUES ($1, 'warehouse', 1, 3, 'active', 0)`,
       [ownerStarter],
     );
+    await staffServices(pool, ownerStarter);
     const v = await vehiclesOf(ownerStarter);
     expect(v.capacity).toEqual({ s: 8, m: 6, l: 2 });
     // W8 : le combat_l (Crusader) ne s'entrepose plus JAMAIS — la

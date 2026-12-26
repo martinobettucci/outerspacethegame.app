@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -49,6 +50,7 @@ import { api, type ApiError, type GalaxyBody, type PlanetDetail, type ShipView }
 import { textFor } from '../i18n/language';
 import { Analog, Indicator } from './Hardware';
 import { OperationTimer } from './OperationTimer';
+import { QuayWait } from './QuayWait';
 import { duty } from './CrewBoard';
 import { routeValue } from '../i18n/issuedNames';
 
@@ -370,6 +372,7 @@ export function SettlementPanel({
                       disabled={busy || !max || ship.mixedOrigin}
                       onValue={(n) => setDraft(suggested(n))}
                     />
+                    <QuayWait at={ship.quayOpensAt} />
                     <div className="passenger-order">
                       <button
                         type="button"

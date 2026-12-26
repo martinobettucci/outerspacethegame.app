@@ -931,3 +931,11 @@ No new passage. The Codex names the five sources of a field and describes no col
 - Market chapter, part Payment in fuel, both languages: when the choice appears, that the hold pays first, what the tank keeps, and that the port never takes more than was signed. Which prices accept fuel, and that a fuel cannot pay for itself. How to read the rates of a world, and how an owner sets them, with the live bounds. That an automatic order keeps fuel for the way home and gives the reason of its last attempt. That the bond of a sale and the fee of a charter take fuel from the stock of the world, at the rate the game proposes.
 - Diplomacy chapter: the fee of a charter and the price of a scan report can be completed in fuel.
 - Never say how the proposal is computed, nor which good is worth more.
+
+## 10.107 — Services and their crew (O5.23)
+
+- Efficiency chapter, passage "Services and their crew" / « Les services et leur équipe », opened by the `?` of the reading in a building panel, both languages. Say that a building without a recipe gives its full service with the recommended crew, that more workers add nothing, that it slows down along the curve below that, and that buildings of one kind count their crews together on a world.
+- Say what the panel shows: the service, the crew at work out of the crew needed, then the figures that change.
+- Say that a hull landing at a port short of crew waits before freight and people move, where the opening is shown, that an automatic order waits by itself, and that the quay always opens, so a delivery of food always gets through.
+- Exact rule: the service with nobody at work and the three waits at half service are read from `@atg/shared` (`SERVICE_FLOOR`, `quayWaitHours`). The clinic figures are those of a full crew.
+- No building that the captain has not met is described: the passage names effects, and only the open panel gives figures.

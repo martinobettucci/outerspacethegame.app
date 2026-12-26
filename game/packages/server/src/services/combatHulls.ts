@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -19,6 +20,7 @@ import { holdBalance } from './combatStorage.js';
 import { config } from '../config.js';
 import { shipPosition } from './ships.js';
 import { bestRoll } from './speciality.js';
+import { rateSql } from './serviceRates.js';
 
 export const READY_STATES = ['idle','hovering'];
 export const EXPOSED_HULL = `s.owner_id IS NOT NULL AND s.hull_category <> 'personal'
@@ -101,7 +103,7 @@ async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
   const points = needy.map((s) => hullPoint(s, nowMs));
   const { rows: supports } = await c.query(
     `WITH points AS (SELECT * FROM unnest($1::float8[],$2::float8[]) AS p(x,y))
-     SELECT b.id,b.x,b.y,b.owner_id,max(d.level)::int AS level FROM buildings d JOIN bodies b ON b.id=d.body_id
+     SELECT b.id,b.x,b.y,b.owner_id,max(d.level)::int AS level,${rateSql('b','obs_station')} AS rate FROM buildings d JOIN bodies b ON b.id=d.body_id
        WHERE d.key='obs_station' AND d.status='active' AND b.owner_id IS NOT NULL
          AND EXISTS (SELECT 1 FROM points v WHERE (b.x-v.x)^2+(b.y-v.y)^2 <= $3::float8^2)
        GROUP BY b.id`,
@@ -110,7 +112,7 @@ async function supportFor(c: CombatReader, rows: ShipRow[], nowMs: number) {
   supports.push(...await flagships(c, points, nowMs));
   for (const [i, hull] of needy.entries()) {
     for (const station of supports) {
-      const radius = station.level ? COMBAT.stationRadiiPc[station.level - 1]! : COMBAT.flagshipRadiusPc;
+      const radius = station.level ? COMBAT.stationRadiiPc[station.level - 1]! * station.rate : COMBAT.flagshipRadiusPc;
       if (combatDistance(points[i]!, station) > radius) continue;
       const friendly = station.owner_id === hull.owner_id || (station.level
         ? await isPlanetAlly(c, station.id, hull.owner_id)

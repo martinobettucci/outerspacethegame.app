@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -120,7 +121,7 @@ export const codexFr = {
     exactMedicineWeights: 'Pondération des besoins médicaux des enfants, des actifs et des seniors.',
     exactClocks:
       'Délais après épuisement de l’eau ou des vivres. La population diminue régulièrement jusqu’à l’échéance. L’alerte indique la date d’épuisement et celle de la perte totale. Des rations complètes et un jour de réserve arrêtent le compte à rebours.',
-    exactClinic: 'Réduction de l’indice de maladie selon le niveau de la clinique (N1 / N2 / N3).',
+    exactClinic: 'Réduction de l’indice de maladie selon le niveau de la clinique, avec une équipe complète (N1 / N2 / N3).',
     exactStarter: 'Population initiale d’un monde natal, répartie selon la pyramide stable.',
     diagramCaption: 'Pyramide des âges vers laquelle tend une population constante.',
   },
@@ -146,6 +147,14 @@ export const codexFr = {
     exactUnemp: 'Tolérance de chômage et délai de grâce avant les premiers décès.',
     exactBrake: 'Production maximale jusqu’à ce remplissage inclus.',
     exactCheck: 'Prochain seuil de stockage et coefficient de production correspondant.',
+    services:
+      'Un bâtiment sans recette dépend lui aussi de son équipe. Avec l’effectif conseillé, il rend tout son service, et davantage de personnel n’ajoute rien. En dessous, il ralentit en suivant la même courbe. Les équipes des bâtiments d’un même type comptent ensemble sur un monde. Les peuples au travail, les Forgés en veille et le premier jour d’une nouvelle équipe comptent comme dans l’industrie.',
+    servicesEffect:
+      'Service indique ce que l’équipe permet, puis les valeurs qu’elle change : la portée d’un télescope, les départs de sondes du jour, la place d’un dépôt, l’attente au port, la durée des travaux, les plafonds d’un marché, les naissances ou les soins. Les casinos et les sièges de faction n’en dépendent pas.',
+    servicesPort:
+      'Dans un port en sous-effectif, une coque qui se pose attend avant tout transfert de fret ou de personnes. Le vaisseau et sa soute indiquent l’ouverture du quai. Un ordre automatique l’attend et reprend seul. Un quai finit toujours par ouvrir, même sans personne au travail : une livraison de nourriture passe toujours.',
+    exactService: 'Service sans personne au travail.',
+    exactQuay: 'Attente dans un port à la moitié de son service (coque S / M / L).',
     exactHalt: 'Remplissage qui bloque toute production.',
     diagramCaption:
       'Le sommet de la courbe indique l’effectif le plus efficace. À sa droite, le surnombre freine la production.',

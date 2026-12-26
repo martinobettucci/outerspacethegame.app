@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
@@ -350,9 +351,9 @@ function messages(french: boolean) {
     noTech: french
       ? 'La carte de cette unité est absente de la recherche locale.'
       : 'This unit card is absent from the local research tree.',
-    noStaff: french
-      ? 'Affectez du personnel au district et augmentez sa cadence de production.'
-      : 'Staff the district and raise its production rate.',
+    noRate: french
+      ? 'Augmentez la cadence de production du district.'
+      : 'Raise the production rate of the district.',
     needSpace: french
       ? 'Construisez un entrepôt pour les grands véhicules.'
       : 'Build a warehouse for large vehicles.',

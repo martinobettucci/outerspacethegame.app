@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -63,6 +64,8 @@ import { listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './w
 import { assertOffSiege, assertShipFree } from './combatRules.js';
 import { districtAuthority, districtClock, districtTeam } from './combatIndustry.js';
 import { batchProcessRunning } from './conversions.js';
+import { requireOpenQuay } from './quay.js';
+import { serviceRateOf } from './serviceRates.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -238,13 +241,13 @@ export async function fabricateGear(
     const nowMs = opts.nowMs ?? Date.now();
     const hostId = host[0].id;
     const privileges = governancePrivileges(await governingArchetypes(client, planetId, playerId));
-    let hours = def.fabricationHours * privileges.industrialDuration;
+    let hours = def.fabricationHours * privileges.industrialDuration / await serviceRateOf(client, planetId, def.fabricator);
     if (def.fabricator === 'weapon_foundry') {
       const authority = await districtAuthority(client, planet[0]);
       if (!authority.military) throw new CommandError('mask_denied', notices.militaristGovernmentRequiredWeaponProduction);
       const team = await districtTeam(client, planetId, nowMs);
       const { durationMs } = districtClock(host[0], Number(planet[0].population), authority, team);
-      if (!durationMs) throw new CommandError('workforce_invalid', notices.staffFoundryRaiseProductionRate);
+      if (!durationMs) throw new CommandError('workforce_invalid', notices.raiseFoundryProductionRate);
       hours = durationMs * config.TIME_SCALE / 3_600_000;
     }
     // W7 : une industrie L3 active bascule la fabrication en USINAGE
@@ -584,6 +587,7 @@ export async function loadItemCargo(
         notices.dockOneWorldsOrCrusader,
       );
     }
+    await requireOpenQuay(client, ship, Date.now());
     const capacity = holdCapacity(ship);
     const itemCargo: string[] = Array.isArray(ship.item_cargo) ? [...ship.item_cargo] : [];
     const used = containersUsedTotal(
@@ -695,6 +699,7 @@ export async function unloadItemCargo(
         notices.dockOneWorldsOrCrusaderUnload,
       );
     }
+    await requireOpenQuay(client, ship, Date.now());
     const ids = cargoItemIds(ship);
     const itemId = ids.splice(at, 1)[0] ?? null;
     if (aboardCrusaderId) {

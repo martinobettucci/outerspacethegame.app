@@ -2184,3 +2184,15 @@ One part, `FuelTender`, for the market, hospitality, sales, gates, reports and c
 - **An order that buys nothing says so.** One line under the order: last attempt, date, reason.
 
 Reference captures: `fuelPayment.play.ts` and `fuelCouncil.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.125 — The service of a building (O5.23)
+
+- **One reading, the same on every panel.** `ServiceReading` stands just above the staff control of each active building without a recipe. Its title names the effect in words (Watch range, Quay work, Births…). The first line is the service in percent, rounded down so that 99.8 % never reads 100. The second is the crew at work out of the crew needed. The next lines are the figures that this service changes, in their own unit, read with the rules of `@atg/shared`.
+- **Amber only when short.** At full service the reading is quiet. Under it, the edge and the percentage take the amber of a warning, and the percentage always stands beside the crew figures: color is never the only sign. Red is not used, because a service never stops.
+- **A complete team is never flagged.** On its first day, or with Forged on standby, it can read 99 %. The reading stays quiet, gives the crew with one decimal and says why in one sentence.
+- **Buildings that do not depend on their crew say so** in one sentence, without a percentage.
+- **The wait at a quay** is one compact countdown, `QuayWait`, beside the port of the ship in the Fleet, above the freight keys, on the ship console as in the Fleet, above the freight form of the market, and above the keys of the settlers. It disappears when the quay opens. The keys stay live: the server answers with the same date.
+- **Chart.** The halo of a telescope is drawn at the range that its crew gives, and its key prints whole parsecs, rounded down.
+- **Sizes.** Text at least 11 px, two columns that wrap on a phone, help mark 44 px under a finger.
+
+Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.

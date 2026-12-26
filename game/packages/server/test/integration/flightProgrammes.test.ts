@@ -1,7 +1,9 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { SERVICE_FLOOR } from '@atg/shared';
 import { Lane, day, scale } from './flightLab.js';
 import { amendFlight, fleetProgrammes } from '../../src/services/flightProgrammes.js';
 import { moveShip, transferCargo } from '../../src/services/ships.js';
@@ -40,6 +42,21 @@ it('round trips without a browser, pays both legs exactly once and only releases
   expect(hull.status).toBe('docked');
   expect(hull.docked_body_id).toBe(home.id);
   expect(hull.fuel.cold).toBeLessThan(60);
+  await lab.stop(id);
+});
+
+it('waits for the quay of a port without staff, then carries on by itself', async () => {
+  const { home, away, order } = await lab.pair();
+  await lab.row("UPDATE bodies SET service_rates=jsonb_build_object('spaceport',$2::float8) WHERE id=$1", away.id, SERVICE_FLOOR);
+  await lab.row("UPDATE buildings SET workforce=0 WHERE body_id=$1 AND key='spaceport'", away.id);
+  const id = await lab.vessel(home, 'cargo', 60);
+  const ticket = await lab.order(id, order);
+  await lab.run(ticket.anchor + Math.round(10 * day));
+  const settled = await lab.get(id);
+  expect(settled.blocked).toBeNull();
+  expect(settled).toMatchObject({ phase: 'load', slot: 1, completed: 1 });
+  expect(await lab.quantity(away, 'ore')).toBeCloseTo(1);
+  expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.5);
   await lab.stop(id);
 });
 

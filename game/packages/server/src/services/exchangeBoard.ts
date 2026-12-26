@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -18,6 +19,7 @@ import { activeWarehouses, saleAssets, warehouseAssets } from './exchangeInvento
 import { listProposals } from './exchangeManual.js';
 import { exchangeMarkets } from './exchangeBook.js';
 import { listPositions } from './exchangePools.js';
+import { rateSql } from './serviceRates.js';
 
 type Selected = NonNullable<ExchangeBoard['selected']>;
 
@@ -37,7 +39,8 @@ async function ports(c: Reader, player: string,nowMs:number): Promise<ExchangePo
        ORDER BY own DESC NULLS LAST,b.name,b.id`, [player],
   );
   const { rows: fleet } = await c.query(
-    `SELECT s.*,ARRAY(SELECT people FROM npcs WHERE bound_host_type='ship' AND bound_host_id=s.id) AS crew_people
+    `SELECT s.*,ARRAY(SELECT people FROM npcs WHERE bound_host_type='ship' AND bound_host_id=s.id) AS crew_people,
+            (SELECT ${rateSql('q','spaceport')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_rate
        FROM ships s WHERE owner_id=$1 AND status IN ('docked','hovering')
        ORDER BY status,name,id`, [player],
   );

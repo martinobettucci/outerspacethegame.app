@@ -9,7 +9,7 @@ import {chronicleGovernors} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1 | docs/SCHEMA.md §071_exchange_manifest */
 import {
   COLONIZER_ITEM_KEY, COLONY_MIN_SETTLERS, GOVERNORS_MAX, HULLS, MIN_CREW,
-  RARITY_TIER_INDEX, STARTER_PRE_UNLOCKED, canSettleWithHull, hullCarriesColonizer,
+  RARITY_TIER_INDEX, STARTER_PRE_UNLOCKED, canSettleWithHull, openingCrews, hullCarriesColonizer,
   isGovernorGrade, paxMult, type HullSize, type PlanetSize, type Rarity,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -48,17 +48,23 @@ export async function expeditionCrew(client:pg.PoolClient,ship:Row) {
  * the first tile for the depot and the second for the landing facility. */
 export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,crew:Crew[],nowMs:number) {
   const { rows:sites }=await client.query(
-    'SELECT key,status,tile_index FROM buildings WHERE body_id=$1 FOR UPDATE', [body.id],
+    'SELECT key,status,tile_index,workforce FROM buildings WHERE body_id=$1 FOR UPDATE', [body.id],
   );
   const occupied=new Set(sites.map(s=>s.tile_index));
   const free=Array.from({length:body.tiles},(_,i)=>i).filter(i=>!occupied.has(i));
-  for (const [key,preferred] of [['spaceport',1],['depot',0]] as const) {
-    if (!free.length || sites.some(s=>s.key===key && s.status==='active')) continue;
+  // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. The settlers take
+  // their posts on arrival: a new colony does not start with a slow port.
+  const kit=([['spaceport',1],['depot',0]] as const)
+    .filter(([key])=>!sites.some(s=>s.key===key && s.status==='active'));
+  const crews=openingCrews(kit.map(([key])=>key), ship.settlers,
+    ship.settlers_actives-sites.reduce((sum,s)=>sum+Number(s.workforce),0));
+  for (const [i,[key,preferred]] of kit.entries()) {
+    if (!free.length) continue;
     const [tile]=free.splice(Math.max(0,free.indexOf(preferred)),1);
     await client.query(
-      `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
-        VALUES ($1,$2,1,$3,'active',0,'{"investedPaid":{}}')`,
-      [body.id,key,tile],
+      `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,staffed_at,config)
+        VALUES ($1,$2,1,$3,'active',$4,$5,'{"investedPaid":{}}')`,
+      [body.id,key,tile,crews[i],new Date(nowMs)],
     );
   }
   await client.query(

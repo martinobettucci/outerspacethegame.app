@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
@@ -35,7 +36,8 @@ describe('O4 · ground industry and logistics', () => {
     const humans = (await speed())!;
     // Every able resident is a Forged without cells: nobody is in service.
     await pool.query(`UPDATE bodies SET peoples='{"forged":{"actives":4530}}' WHERE id=$1`, [bodyId]);
-    expect(await speed()).toBeNull();
+    // A line with nobody at work keeps the slowest pace, it never stops.
+    expect(await speed()).toBeGreaterThan(humans * 2);
     for (const resource of ['fuel_cells', 'water', 'silicon']) await s.stock(bodyId, resource, 100);
     expect(await speed()).toBeCloseTo(humans / 1.04, -1);
     // A team changed just now works at nine tenths until its first day ends.
@@ -56,6 +58,22 @@ describe('O4 · ground industry and logistics', () => {
     await pool.query("DELETE FROM events WHERE kind='item_fabricated' AND payload->>'hostId'=$1", [foundry]);
     await pool.query(`UPDATE bodies SET peoples='{}' WHERE id=$1`, [bodyId]);
     expect((await made()) / first).toBeCloseTo(1.04, 3);
+  });
+
+  it('takes an order from Forged on standby, and refuses only a district set to zero', async () => {
+    const s = new CombatSite(pool), owner = await s.player();
+    const { bodyId, districtId } = await military(s, owner);
+    await s.stock(bodyId, 'steel_l', 100);
+    await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES ($1,'unit_turret_light')", [bodyId]);
+    await pool.query(`UPDATE bodies SET peoples='{"forged":{"actives":4530}}' WHERE id=$1`, [bodyId]);
+    const order = { action: 'unit_build' as const, bodyId, districtId, key: 'turret_light' as const, level: 1 };
+    await s.order(owner, order);
+    expect((await garrisonWorld(pool, owner, bodyId, s.now)).lines[0]!.jobs).toHaveLength(1);
+    // The refusal names the setting that causes it, never the crew.
+    await pool.query('UPDATE buildings SET run_pct=0 WHERE id=$1', [districtId]);
+    await expect(s.order(owner, order)).rejects.toMatchObject({
+      code: 'workforce_invalid', message: 'Raise the production rate of the district.',
+    });
   });
 
   it('uses the permanent card, charges once, serializes jobs and keeps a blocked output', async () => {

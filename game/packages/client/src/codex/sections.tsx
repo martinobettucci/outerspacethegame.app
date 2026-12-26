@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
@@ -44,8 +45,8 @@
 import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
-import { durationPair, useTimeBasis } from '../hooks/durations';
-import { PLAN_PRINT_HOURS } from '@atg/shared';
+import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
+import { PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT } from '@atg/shared';
 import { MAX_CREW } from '../interior/roomPlan';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -246,11 +247,17 @@ function EfficiencyBody() {
       <p className="ls-codex-caption">{c.efficiency.diagramCaption}</p>
       <p>{c.efficiency.storage}</p>
       <p>{c.efficiency.forecast}</p>
+      <Passage topic="service" />
+      <p>{c.efficiency.services}</p>
+      <p>{c.efficiency.servicesEffect}</p>
+      <p>{c.efficiency.servicesPort}</p>
       <ExactRule>
         <p>{c.efficiency.exactIntro}</p>
         <ul className="ls-codex-facts">
           <Fact label={c.efficiency.exactPeak} value={pct(f.efficiencyPeakU)} />
           <Fact label={c.efficiency.exactFloor} value={pct(f.efficiencyFloor)} />
+          <Fact label={c.efficiency.exactService} value={pct(f.serviceFloor)} />
+          <Fact label={c.efficiency.exactQuay} value={f.quayWaitAtHalf.map((h) => asGame(h * 3_600_000, lang)).join(' / ')} />
           <Fact
             label={c.efficiency.exactUnemp}
             value={`${pct(f.unempTolerance)} · ${days(f.unempGraceDays)} ${extra.grace}`}

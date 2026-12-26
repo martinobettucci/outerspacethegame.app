@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -18,6 +19,7 @@ import { atRest, lockFlyingBerth, vehiclePlaces } from './crusaderWorkshops.js';
 import { visitorRule } from './diplomacyAccess.js';
 import { assertShipUnlisted, assertUnitUnlisted } from './exchangeInventory.js';
 import { CommandError } from './planets.js';
+import { requireOpenQuay } from './quay.js';
 import { notices } from '../messages/catalogue.js';
 import type { Notice } from '../messages/catalogue.js';
 
@@ -276,6 +278,7 @@ export async function moveVehicleFreight(
   }
   await assertShipFree(c, ship.id);
   await assertShipUnlisted(c, ship.id);
+  if (bodyId) await requireOpenQuay(c, ship, at);
   const [vehicle] = await manifest(c, player, [ship.id], bodyId, at, order, colony?.id);
   // Installed, withdrawing, or held elsewhere by the same captain.
   if (!vehicle) throw kind === 'unit' ? new CommandError('not_available', misplaced(direction)) : missing();

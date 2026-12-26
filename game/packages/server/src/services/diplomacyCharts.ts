@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -17,6 +18,7 @@ import type pg from 'pg';
 import {refreshTracking} from './pursuitWatch.js'
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
+import { rateSql } from './serviceRates.js';
 import {
   BASE_SKY_PC, bodyIntel, PROBE_SCAN_PC, TELESCOPE_SCOPE_PC_PER_LEVEL,
 } from './world.js';
@@ -174,7 +176,7 @@ export function settleReport(
 async function reportSubjects(db: Db, actor: string) {
   const { rows } = await db.query(
     `WITH eyes AS (
-       SELECT w.x,w.y,$2::float + t.level*$3::float AS radius
+       SELECT w.x,w.y,$2::float + t.level*$3::float*${rateSql('w','telescope')} AS radius
        FROM bodies w JOIN buildings t ON t.body_id=w.id AND t.key='telescope'
           AND t.status='active' AND t.level=3
        WHERE w.owner_id=$1 AND (

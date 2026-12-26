@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.49/14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
@@ -34,6 +35,7 @@ import { callSigns } from '../components/callSigns';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Box, Fuel, Orbit, Users, Shield, Focus, RadioTower } from 'lucide-react';
 import { PortWatch } from '../components/PortWatch';
+import { QuayWait } from '../components/QuayWait';
 import { readyCrew } from '../watch/crewReserves';
 import { SignalState } from '../components/SignalState';
 import { CrewBoard, duty } from '../components/CrewBoard';
@@ -257,6 +259,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 {routeValue(current.x, lang, 1)} · {routeValue(current.y, lang, 1)} pc
               </small>
               {current.visitCheckAt && <PortWatch at={current.visitCheckAt} lang={lang} />}
+              <QuayWait at={current.quayOpensAt} />
             </div>
           </header>
           <div className="bridge-eyepiece">

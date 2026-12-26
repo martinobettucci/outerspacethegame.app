@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Industry”/“Population sim v2”/“Efficiency engine”; docs/GAME_BOOK.md §9/§10; docs/DESIGN_GUIDE.md §3.2-v2/§3.3/§3.4/§6. */
@@ -7,6 +8,7 @@
  * évaluation lazy dans le temps → tarissement définitif → population
  * quotidienne → cohérence du rattrapage hors-ligne (GB §15).
  */
+import { efficiency, jobsOptimal } from '@atg/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
@@ -17,7 +19,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { placeBuilding, setBuildingSettings, planetDetail } from '../../src/services/planets.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, staffServices } from './helpers.js';
 
 /** One game day in real milliseconds, whatever the clock of the run. */
 const DAY = 86_400_000 / config.TIME_SCALE;
@@ -279,6 +281,7 @@ describe('boucle colonie', () => {
            VALUES ($1, 'residential', 1, 0, 'active', 0)`,
           [b[0]!.id],
         );
+        await staffServices(pool, b[0]!.id);
       }
       for (const [res, qty] of stocks) {
         await pool.query(
@@ -308,6 +311,9 @@ describe('boucle colonie', () => {
       false,
     );
 
+    // The team of the day, before the losses of the day thin it.
+    const { rows: [crib] } = await pool.query(
+      "SELECT workforce FROM buildings WHERE body_id=$1 AND key='residential'", [cradle]);
     await processDueEvents(pool, baseHandlers(), { nowMs: t0 + DAY + 1 });
 
     const read = async (id: string) =>
@@ -321,10 +327,10 @@ describe('boucle colonie', () => {
     // Attendus v2 EXACTS (mêmes fonctions pures que le handler).
     const actives0 = 1200 - 218 - 327; // 655
     const seniorDeaths = 327 / 30;
-    // Berceau : residential L1, Ē neutre 0,7 (aucune industrie), flux de
+    // Berceau : residential L1, Ē de sa propre équipe (aucune industrie), flux de
     // vie LOCAUX nuls (ρ = 0 ⇒ déficit ×0,5 par famille — le stock plein
     // ne nourrit PAS la croissance, canon).
-    const mEff = 0.5 + 0.5 * 0.7;
+    const mEff = 0.5 + 0.5 * efficiency(crib.workforce / jobsOptimal('residential', 1, 1200));
     const mLife = 0.5 * 0.5;
     const births = 0.12 * actives0 * mEff * mLife;
     const fedRow = await read(cradle);
@@ -366,6 +372,7 @@ describe('boucle colonie', () => {
            VALUES ($1, 'clinic', $2, 0, 'active', 0)`,
           [rows[0]!.id, clinicLevel],
         );
+        await staffServices(pool, rows[0]!.id);
       }
       for (const [resource, tons] of [
         ['food_1', 200],

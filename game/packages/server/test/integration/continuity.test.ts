@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §14/19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -10,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { COLONY_SEED_STOCK, GAME_DAY_SECONDS, PROBE, probeBuildCost } from '@atg/shared';
-import { createTestPool, staffTestHull, readyTestHull, studied } from './helpers.js';
+import { createTestPool, staffTestHull, readyTestHull, staffServices, studied } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { config } from '../../src/config.js';
 import { assignCrew, buildProbe, moveShip, fleet, setProbeFuelOrder } from '../../src/services/ships.js';
@@ -269,6 +270,7 @@ describe('Relief and probe production',()=>{
       await pool.query(
         "INSERT INTO buildings(body_id,key,level,tile_index,status) VALUES($1,'probe_pad',2,NULL,'active')",[id],
       );
+      await staffServices(pool,id);
       for (const key of ['ore','silicon']) {
         await pool.query(
           `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,1000,now())

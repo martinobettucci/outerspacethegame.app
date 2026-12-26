@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W5; docs/BACKLOG.md §P3 “Hull wear & shields”; docs/GAME_BOOK.md §27; docs/DESIGN_GUIDE.md §8.7/§8.8. */
 /**
  * Intégration réparation d'atelier (DG §8.7) sur vraie base : 5 % HP/h ×
@@ -15,7 +16,7 @@ import { setShipHullForTest } from '../../src/services/ships.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, staffServices } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -88,6 +89,7 @@ beforeAll(async () => {
      VALUES ($1, 'workshop', 1, 0, 'active', 0)`,
     [ownerStarter],
   );
+  await staffServices(pool, ownerStarter);
   await setStock(ownerStarter, 'steel_l', 50);
 });
 
@@ -114,6 +116,7 @@ describe('atelier L1 puis L2 : 96 puis 192 HP/j, acier proportionnel', () => {
       `UPDATE buildings SET level = 2 WHERE body_id = $1 AND key = 'workshop'`,
       [ownerStarter],
     );
+    await staffServices(pool, ownerStarter);
     await recompute(ownerStarter);
     const s = await ship(cargo);
     expect(Number(s.hull_wear_hp_per_day)).toBeCloseTo(192, 6);
@@ -213,6 +216,7 @@ describe('monde hostile + atelier : usure et réparation se compensent', () => {
        VALUES ($1, 'workshop', 1, 0, 'active', 0)`,
       [hotId],
     );
+    await staffServices(pool, hotId);
     await setStock(hotId, 'steel_l', 50);
     const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y,

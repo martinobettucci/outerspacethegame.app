@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-36 | docs/BACKLOG.md#O2-24 | docs/DAT.md §§14.16/14.51 | docs/GAME_BOOK.md §§6/22/27 | docs/DESIGN_GUIDE.md §9.3 | docs/FLIGHT.md §16 */
@@ -26,7 +27,7 @@ import { fitCollector } from './flareProof.js';
 import { buildStargate } from '../services/stargates.js';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
-import { beginLocalCareer, Settlement, gatePlayer } from './proofIndustry.js';
+import { awaitQuay, beginLocalCareer, crewService, Settlement, gatePlayer } from './proofIndustry.js';
 import { retoolBuilding, unlockNode } from '../services/planets.js';
 import {
   buildShip,morphShield,warehouseShip,retrieveShip,
@@ -59,7 +60,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
   // eligibility period. No extra age is needed for this new account.
   if (lost && config.TIME_SCALE !== 1) throw Error('Use TIME_SCALE=1 for gate lost.');
   const host = await beginLocalCareer(
-    pool, history, end, radio ? 615 : mobile ? 590 : 920, lost ? 'fresh' : 'returning-local',
+    pool, history, end, radio ? 700 : mobile ? 660 : lost ? 960 : 920, lost ? 'fresh' : 'returning-local',
   );
   const { playerId, bodyId } = host;
   // The crews breathe part of the bottled oxygen. An expedition that founds a
@@ -114,6 +115,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     await story.build(['shipyard', 2]);
     await story.settleLine();
     if (!mobile) {
+      await crewService(pool, host, 'shipyard');
       const ticket = await buildShip(
         pool,
         playerId,
@@ -144,7 +146,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     // Build the first train of cells. Store silicon for the next growing
     // season before the glassworks and their mines yield the terrain.
     const book = BUILDINGS.stargate_yard;
-    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio?295:212, fuel_cells: 505, uranium: 150 });
+    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio?303:220, fuel_cells: 505, uranium: 150 });
     await story.mark('fuel-cell reserve');
     await story.close(
       (b) =>
@@ -212,6 +214,8 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       const transport = (await fleet(pool, playerId, host.nowMs)).find((s) => s.hullCategory === 'cargo');
       if (!transport) throw Error('Missing starting shuttle.');
       for (let i = 0; i < MIN_CREW.l; i++) {
+        // Hiring lasts long enough to empty a world without homes.
+        if ((await story.world).population < 375) await shiftHousing();
         const price = (await podPricing(pool)).prices.ore;
         if (!Number.isFinite(price)) throw Error('No price for native ore.');
         await story.produce({ ore: Math.ceil(price) + 60 });
@@ -237,6 +241,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
         await story.build(['workshop',2],['warehouse'],['telescope',2])
         const rig=await fabricateGear(pool,playerId,bodyId,'harvest_rig',story.opts)
         await host.tick(+rig.completesAt)
+        await crewService(pool, host, 'shipyard');
         const job=await buildShip(pool,playerId,bodyId,{category:'cargo',size:'l',name:'Longshore'},story.opts)
         await host.tick(+job.completesAt)
         const ship=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='Longshore')
@@ -349,6 +354,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       await story.produce({ ore: 160 });
       await story.build(['warehouse']);
       await story.settleLine();
+      await crewService(pool, host, 'shipyard');
       const spare = await buildShip(pool, playerId, bodyId, {
         category: 'civil', size: 's', name: 'Kestrel',
       }, story.opts);
@@ -368,6 +374,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       const pioneer=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='First hauler')
       if(!pioneer)throw Error('Missing first freight pilot')
       await warehouseShip(pool,playerId,pioneer.id,story.opts)
+      await crewService(pool, host, 'shipyard');
       const keel=await buildShip(pool,playerId,bodyId,{category:'cargo',size:'l',name:'Freightline'},story.opts)
       await host.tick(+keel.completesAt)
       const vessel=(await fleet(pool,playerId,host.nowMs)).find(v=>v.name==='Freightline')
@@ -392,6 +399,8 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
         relay: here.tech.unlocked.includes('stargate_yard'),
       }),
     );
+    await crewService(pool, host, 'spaceport');
+    await awaitQuay(pool, host, civil.id);
     if (!founders) await loadItemCargo(pool, playerId, civil.id, COLONIZER_ITEM_KEY);
     const recruits = MIN_CREW.m + (convoy ? MIN_CREW.l - MIN_CREW.s : lost ? MIN_CREW.s : 0);
     for (let i = 0; i < recruits; i++) {
@@ -425,6 +434,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
       await story.build(['workshop'], ['stargate_yard']);
       await fitCollector(pool, host);
       await refuelShip(pool, playerId, host.spawn.cargoShipId, { ...story.opts, units: 25 });
+      await crewService(pool, host, 'shipyard');
       const second = await buildShip(
         pool, playerId, bodyId, { category: 'cargo', size: 's', name: 'Daybreak' }, story.opts,
       );
@@ -455,6 +465,8 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     if (launch.population < passengers + 100) throw Error('Reserve residents.');
     const children = Math.floor((passengers * launch.pyramid.children) / launch.population);
     const seniors = Math.floor((passengers * launch.pyramid.seniors) / launch.population);
+    await crewService(pool, host, 'spaceport');
+    await awaitQuay(pool, host, civil.id);
     await transferSettlers(
       pool,
       playerId,
@@ -475,6 +487,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     const landing = await colonizeShip(pool, playerId, civil.id, story.opts);
     await host.tick(+landing.completesAt);
     if (lost) {
+      await crewService(pool, host, 'stargate_yard');
       const gate = await buildStargate(pool, playerId, bodyId, target.id, story.opts);
       await host.tick(+gate.completesAt);
       const sun = (await visibleBodies(pool, playerId)).find((b) => b.id === host.spawn.starId);

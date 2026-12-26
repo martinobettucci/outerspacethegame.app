@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-33 | docs/OVERHAUL.md §O6.33 | docs/DESIGN_GUIDE.md §11.5 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Markets” and “Cells-star routing”; docs/GAME_BOOK.md §13; docs/DESIGN_GUIDE.md §11.2. */
@@ -28,7 +29,7 @@ import {
 } from '../../src/services/market.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
-import { carriedTo, createTestPool, stockRecord } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord, staffServices } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -104,6 +105,7 @@ beforeAll(async () => {
     [ownerStarter],
   );
   marketId = m[0]!.id;
+  await staffServices(pool, ownerStarter);
   // Trésorerie : le stock roulé du starter (~60 T d'ore) ne couvre pas les
   // seeds du scénario — dotation directe (dev, reproductible).
   // Dotation SOUS le cap (les réserves AMM comptent au stockage — un

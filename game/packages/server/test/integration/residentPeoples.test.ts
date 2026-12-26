@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/SCHEMA.md §120 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/POP_V2_PLAN.md §BD */
 /** @spec docs/BACKLOG.md#O2-39 */
 import { randomUUID } from 'node:crypto';
@@ -56,7 +57,7 @@ const run1 = (kind: string, payload: object, at: number) => inTransaction((c) =>
 async function ark(owner: string, body: string, size = 'm') {
   const { rows: [ship] } = await pool.query(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,docked_at,fuel,engine_type,item_cargo)
-     SELECT $1,'civil',$3,'Ark',x,y,'docked',id,now(),'{"cold":100}','cold',$4 FROM bodies WHERE id=$2 RETURNING id`,
+     SELECT $1,'civil',$3,'Ark',x,y,'docked',id,now()-interval '1 day','{"cold":100}','cold',$4 FROM bodies WHERE id=$2 RETURNING id`,
     [owner, body, size, JSON.stringify([COLONIZER_ITEM_KEY])]);
   await staffTestHull(pool, ship.id);
   return ship.id as string;

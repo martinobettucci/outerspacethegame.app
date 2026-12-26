@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -109,6 +110,8 @@ import { closeProductionAt,listWorkOrders,createWorkOrder, hasL3Factory, pickL3F
 // Cycle planets↔governance assumé : governance n'emprunte que
 // CommandError (liaison vive, usage différé) — sûr en ESM.
 import { governanceOf } from './governance.js';
+import { refreshTracking } from './pursuitWatch.js';
+import { rateSql } from './serviceRates.js';
 import {
   loadProductionSnapshot,
   recomputePlanetRates,
@@ -235,6 +238,8 @@ export interface PlanetDetail extends StorageReading {
     workforceOptimal: number;
     workforceU: number | null;
     limiting: string | null;
+    /** The crew of a building without a recipe and what it leaves of its service. */
+    service: { rate: number; present: number; needed: number } | null;
     landing: LandingMode | null;
     dwellHours: number | null;
     reservedForSelf: number | null;
@@ -422,7 +427,7 @@ export async function planetDetail(
                     SELECT max($3::float * t.level) FROM buildings t
                     WHERE t.body_id = b.id AND t.key = 'telescope'
                       AND t.status = 'active'
-                  ), 0) AS radius
+                  ), 0) * ${rateSql('b','telescope')} AS radius
            FROM bodies b WHERE b.owner_id = $1
          )
          SELECT m.config FROM buildings m
@@ -598,6 +603,7 @@ export async function planetDetail(
             workforceU === null
               ? null
               : Math.round(workforceU * 1000) / 1000,
+          service: snap.serviceCrews[b.id] ?? null,
           limiting: r
             ? r.limiting
             : b.status === 'active'
@@ -839,7 +845,7 @@ import {
 export async function localResearchPrice(client: pg.PoolClient | pg.Pool, bodyId: string, archetypes: Archetype[]) {
   const { rows } = await client.query(
     `SELECT owner_id, (SELECT max(level) FROM buildings
-        WHERE body_id=$1 AND status='active' AND key='research_center') AS centre
+        WHERE body_id=$1 AND status='active' AND key='research_center') * ${rateSql('bodies','research_center')} AS centre
        FROM bodies WHERE id=$1`,
     [bodyId],
   );
@@ -1432,6 +1438,13 @@ export async function setBuildingSettings(
       [buildingId, workforce, runPct, nowMs],
     );
     await recomputePlanetRates(client, bodyId, nowMs);
+    // @spec docs/BACKLOG.md#O5-23. The range of the telescope moved: whoever
+    // follows a contact with it looks again now, as when it is destroyed.
+    if (rows[0].key === 'telescope' && workforce !== rows[0].workforce) {
+      const { rows: watchers } = await client.query(
+        'SELECT guest_id AS player FROM planet_shares WHERE telescope_id=$1 UNION SELECT $2::uuid', [buildingId, playerId]);
+      for (const { player } of watchers) await refreshTracking(client, player, nowMs);
+    }
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);

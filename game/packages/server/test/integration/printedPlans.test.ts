@@ -1,10 +1,11 @@
+/** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import { PLAN_PRINT_HOURS, BUILDINGS, planetTechAvailability } from '@atg/shared';
-import { createTestPool } from './helpers.js';
+import { createTestPool, staffServices } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import {
   disassembleGear,
@@ -54,6 +55,7 @@ async function port(body: string) {
     "INSERT INTO buildings(body_id,key,level,tile_index,status,workforce) VALUES ($1,'spaceport',1,0,'active',0)",
     [body],
   );
+  await staffServices(pool, body);
 }
 async function ore(body: string) {
   return Number(

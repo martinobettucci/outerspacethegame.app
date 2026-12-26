@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -174,7 +175,7 @@ export const codexEn = {
     exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
     exactClocks:
       'Death-clock delays once water or food runs out. People die steadily until that date. The alarm shows when the stock ran out and when nobody will be left. Full rations and a day in reserve stop the clock.',
-    exactClinic: 'Illness-index reduction by clinic level (L1 / L2 / L3).',
+    exactClinic: 'Illness-index reduction by clinic level with a full crew (L1 / L2 / L3).',
     exactStarter: 'A starter world begins at this population, on the stable pyramid.',
     diagramCaption: 'The stable age pyramid that a steady population settles into.',
   },
@@ -200,6 +201,14 @@ export const codexEn = {
     exactUnemp: 'Unemployment tolerance, and the grace period before deaths begin.',
     exactBrake: 'Storage allows full output up to and including this fill level.',
     exactCheck: 'Next storage check and the output multiplier there.',
+    services:
+      'A building without a recipe follows its crew too. With the recommended crew it gives its full service, and more workers add nothing. Below that, it slows down along the same curve. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry.',
+    servicesEffect:
+      'Service shows what the crew gives, then the figures it changes: the range of a telescope, the probe starts of a day, the room of a depot, the wait at a port, the time of the works, the limits of a market, the births or the care. Casinos and faction headquarters do not depend on it.',
+    servicesPort:
+      'At a port short of crew, a hull that lands waits before freight and people can move. The ship and the hold show when the quay opens. An automatic order waits for it and goes on by itself. A quay always opens, even with nobody at work: a delivery of food always gets through.',
+    exactService: 'Service with nobody at work.',
+    exactQuay: 'Wait at a port with half its service (hull S / M / L).',
     exactHalt: 'Fill level at which production stops.',
     diagramCaption:
       'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',

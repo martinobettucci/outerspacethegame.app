@@ -562,6 +562,66 @@ every unit's jobs/optimum, `u`, `E`, output and dominant limiting factor, plus
 the demographic pyramid, employment, illness/natality factors, signed net
 flows and projected survival-loss alarms.
 
+#### 3.4.1 Services without a recipe (O5.23)
+
+Owner decision, 2026-12-25: a service slows down when people are missing and
+never stops. 21 of the 29 buildings have no recipe. Their rate is
+
+```
+needed  = floor(0.7 × jobsOptimal)                 # the crew the panel recommends
+present = workforce × hands × teamWork.output      # the team, as the industries read it
+rate    = 1                                        if present ≥ needed
+        = E(0.7 × present / needed)                otherwise
+```
+
+- **No new number.** The curve, its sweet spot and its bottom are those of the
+  industries. The floor of every service is `E(0) = 0.135`.
+- **Peoples, standby, first day.** `hands` and `teamWork` come from the same
+  reading of the world as its industries and its military district. A crew that
+  is exactly the recommended one can therefore lose a few thousandths during
+  its first day when it holds Forged or Vess.
+- **Never above 1.** Extra hands change nothing. The staff bonus of the Forged only
+  helps to reach the full rate.
+- **One team per kind.** Active buildings of the same kind on one world add
+  their crews and their needs, because most services are counted for the world
+  (docks, daily starts, best workshop).
+- **Governors and the run setting do not count.** A service has no run setting,
+  and government already acts on its own policies. The military district and the foundry keep both.
+- **An improvement raises the crew needed**, as in the industries.
+- **A new colony or habitat opens staffed**: its first buildings receive the
+  recommended crew, as far as adults are free. Otherwise every founding would
+  start with a slow port.
+
+| Building | What slows down | With nobody |
+|---|---|---|
+| Spaceport | wait at the quay before cargo, articles, vehicles and settlers can move: retrieval time of the hull (1, 3 or 6 h) × (1/rate − 1), counted from the moment the hull took its berth. Work on articles made at the port takes 1/rate | 6.4 h, 19 h, 38 h |
+| Market | daily limits × rate. A pair without a limit receives one for as long as the crew is short: base storage of the world × rate/(1 − rate) | small world: 125 T a day for each pair |
+| Warehouse | retrieval of a hull, deployment of ground units: time × 1/rate. Never its capacity | 7.4 times longer |
+| Depot | the storage it adds before production brakes × rate. Nothing stored is lost, a delivery may still overfill | base storage + 13.5% of the depots |
+| Telescope | the range it adds to the naked eye × rate, for its owner and for those it is shared with | level 1: 87 pc instead of 260 |
+| Probe pad | probes started in a day × rate, at least one | 1 a day |
+| Workshop | hull repair a day × rate; articles 1/rate. Chassis already follow their crew | 13.5% |
+| Residential | births it brings × rate | 13.5% |
+| Clinic | illness it removes × rate | 13.5% |
+| Observation station | radius of its support × rate | 13.5% |
+| Shipyard, stargate yard, terraformer, artificial planet yard | duration of a work × 1/rate, fixed at the order | 7.4 times longer |
+| Research centre | reduction of the study price × rate | 13.5% of the reduction |
+| Commerce district | raise of the daily limits × rate | 13.5% of the raise |
+| Diplomatic district | signals and shares it adds × rate, whole numbers. What is already shared stays | none added |
+| Military district, weapon foundry | duration of a work, as before (E × government × run setting). With nobody they now run at the bottom of the curve instead of stopping | 7.4 times longer |
+| Casino | nothing: its only effect is the fee of the house, a price. Left to the payment rules of EXCHANGE §11 | unchanged |
+| Faction headquarters | nothing: it opens the right to found and to sit, which has no delay, quantity or range | unchanged |
+
+**Food always arrives.** Landing, take-off, refuelling and provisions never
+wait. The longest wait at a quay, 38 h, stays under the 72 h of the water clock,
+and a hull already at the quay when the crew leaves does not wait again. The
+smallest daily limit of a pair without a limit, 125 T, is far above what
+the largest starting population eats in a day. The innate trade of a merchant world and
+offers between captains have no crew and do not slow down.
+
+A world whose recommended crews are present reads 1 everywhere: no duration,
+limit, range or rate changes.
+
 ### 3.5 Hovering
 Ships in orbit burn upkeep: `idle fuel 0.2 u/day × sizeMult(1/2/4)`, survival per crew member per day: the needs of their people, §4.2. The atmosphere of a temperate host covers oxygen when it supplies an entire orbital ration. Each reserve holds the same number of crew-days, at its own rate.
 For existing ships, empty yards, stasis, alarms, physical resupply,

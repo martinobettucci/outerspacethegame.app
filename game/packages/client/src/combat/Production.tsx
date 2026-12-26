@@ -48,7 +48,7 @@ export function productionReason(world: GroundWorld, card: GroundCard, level: nu
   } else {
     if (!district) return copy.noDistrict;
     if (district.level < level) return copy.levelBlocked;
-    if (!district.durationMs) return copy.noStaff;
+    if (!district.durationMs) return copy.noRate;
     if (UNITS[card.key].size === 'l' && world.capacity.l === 0) return copy.needSpace;
   }
   return deficits(productionCost(card,level), world.supplies).length ? copy.needStock : null;

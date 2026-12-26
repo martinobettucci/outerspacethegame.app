@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §§9, 11, 22 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
 import type pg from 'pg';
 import { MIN_CREW, isGovernorGrade, type Rarity, type ResourceId } from '@atg/shared';
@@ -27,6 +28,7 @@ import {
 import { visibleBodies } from '../services/world.js';
 import { campaign, harvestRysh, pilot, settleRysh } from './orbitalProof.js';
 import {
+  awaitQuay,
   LOCAL_CAREER_PASSWORD,
   Settlement,
   beginLocalCareer,
@@ -137,8 +139,10 @@ async function foundRysh(pool: pg.Pool, host: IndustryHost, end: number) {
   await provisionShip(pool, host.playerId, spare, at(host));
 
   const colony = story.host;
-  const carry = (id: string, direction: 'load' | 'unload', resource: string, tons: number) =>
-    transferCargo(pool, host.playerId, id, { direction, resource, tons }, at(host));
+  const carry = async (id: string, direction: 'load' | 'unload', resource: string, tons: number) => {
+    await awaitQuay(pool, host, id);
+    await transferCargo(pool, host.playerId, id, { direction, resource, tons }, at(host));
+  };
   await carry(spare, 'load', 'ore', 3);
   const crossing = await moveShip(pool, host.playerId, spare, { bodyId: colony.bodyId }, at(host));
   await host.tick(+crossing.arrivesAt);

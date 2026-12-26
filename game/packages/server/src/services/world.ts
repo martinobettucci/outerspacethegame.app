@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
@@ -42,6 +43,7 @@ import { config } from '../config.js';
 import { readPlanetFull, readScan } from './planetReading.js';
 import { CommandError, governingArchetypes } from './planets.js';
 import { asBanner } from './diplomacyCore.js';
+import { rateSql } from './serviceRates.js';
 
 export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC };
 
@@ -51,14 +53,14 @@ export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC 
  * A ship docked aboard a carrier brings no sight, as for its radar.
  * @spec docs/BACKLOG.md#O1-65 | docs/COMBAT.md §15 | docs/DAT.md §14.92. */
 const sight = (owned: string) => `WITH scopes AS (
-      SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) AS radius,
+      SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) * ${rateSql('b','telescope')} AS radius,
              COALESCE(max(t.level),0) AS telescope_level
       FROM bodies b LEFT JOIN buildings t ON t.body_id=b.id
         AND t.key='telescope' AND t.status='active'
       WHERE b.owner_id ${owned}
       GROUP BY b.id
       UNION ALL
-      SELECT b.x,b.y,$2::float + $3::float * t.level,t.level
+      SELECT b.x,b.y,$2::float + $3::float * t.level * ${rateSql('b','telescope')},t.level
         FROM active_planet_shares sh JOIN bodies b ON b.id=sh.body_id
         JOIN buildings t ON t.id=sh.telescope_id
        WHERE NOT $6::boolean AND sh.guest_id ${owned} AND sh.kind='telescope'
@@ -314,7 +316,7 @@ export async function bodyIntel(
             $3::float + COALESCE((SELECT max($4::float * t.level)
              FROM buildings t
              WHERE t.body_id = w.id AND t.key = 'telescope'
-               AND t.status = 'active'), 0) AS radius,
+               AND t.status = 'active'), 0) * ${rateSql('w','telescope')} AS radius,
             sqrt((w.x - $5::float)^2 + (w.y - $6::float)^2) AS distance
      FROM bodies w WHERE (w.owner_id = $1 AND w.id <> $2)
        OR (NOT $7::boolean AND EXISTS (

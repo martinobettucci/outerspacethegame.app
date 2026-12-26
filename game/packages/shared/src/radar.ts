@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** The one rule for the reach of every instrument. The server grants sight
  * with it and the chart draws it, so the ring is the range that counts. */
@@ -11,8 +12,8 @@ export const SHIP_SCAN_PC = 20;
 /** Probe level that carries a telescope of the first level. */
 export const PROBE_TELESCOPE_LEVEL = 2;
 
-/** Sky of a world: its own horizon, plus its telescope. */
-export const telescopeRangePc = (level: number) => BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * level;
+/** Sky of a world: its own horizon, plus its telescope at the rate of its crew. */
+export const telescopeRangePc = (level: number, rate = 1) => BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * level * rate;
 
 /** A hull keeps watch while its crew holds it here, or under way. */
 export const RADAR_STATUSES = ['hovering', 'idle', 'docked', 'stranded', 'transit'] as const;

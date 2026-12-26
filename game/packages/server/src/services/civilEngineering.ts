@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
@@ -26,6 +27,7 @@ import { gameDaysToRealMs } from '../sim/lazy.js';
 import { enqueue, type EventHandler } from '../sim/events.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError, governingArchetypes, loadOwnedPlanet, payCost } from './planets.js';
+import { serviceRateOf } from './serviceRates.js';
 import { config } from '../config.js';
 
 export const manufactured = (config: unknown) =>
@@ -180,7 +182,7 @@ export async function commissionWorld(
       throw new CommandError('not_available', notices.activeIdleTerraformerRequired);
     const now = clock ?? Date.now();
     const dueAt = new Date(
-      now + Math.max(1, Math.ceil(gameDaysToRealMs(TERRAFORM_HOURS / 24, config.TIME_SCALE))),
+      now + Math.max(1, Math.ceil(gameDaysToRealMs(TERRAFORM_HOURS / 24 / await serviceRateOf(c, world, 'terraformer'), config.TIME_SCALE))),
     );
     const {
       rows: [order],

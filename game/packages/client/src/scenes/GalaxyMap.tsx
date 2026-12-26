@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
@@ -160,6 +161,7 @@ import type { WorldMark } from './three/chartOrbit';
 import { isLanded, whereabouts, worldRoster } from './whereabouts';
 import { standingPorts } from './berthPlan';
 import { CraftRoster } from '../components/CraftRoster';
+import { QuayWait } from '../components/QuayWait';
 import { whereLabels } from '../i18n/whereLabels';
 import { nameCanvas } from '../i18n/canvasNames';
 import type {Plot} from './three/signalBerths';
@@ -378,7 +380,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 owner:'planet:'+selected.id,
                 x: selected.x,
                 y: selected.y,
-                radiusPc: telescopeHaloRadiusPc(tele.level),
+                radiusPc: telescopeHaloRadiusPc(tele.level, tele.service?.rate),
               }
             : null,
         );
@@ -861,7 +863,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       chart.focus(chart.scene.getObjectByName('tele-scan-sweep')?.userData.scope??scanHalo);
       chart.zoom(frameScope(chart.rig,scanHalo.radiusPc));
     }}>
-      {radarHull&&!hullRadar(radarHull).telescopeLevel?<Radar size={14} aria-hidden="true"/>:<Telescope size={14} aria-hidden="true"/>}<span>{routeValue(scanHalo.radiusPc, lang)} pc</span><Scan size={14} aria-hidden="true"/>
+      {radarHull&&!hullRadar(radarHull).telescopeLevel?<Radar size={14} aria-hidden="true"/>:<Telescope size={14} aria-hidden="true"/>}<span>{routeValue(Math.floor(scanHalo.radiusPc + 1e-9), lang)} pc</span><Scan size={14} aria-hidden="true"/>
     </button>;
   useEffect(()=>{sceneRef.current?.invalidate();},[scanHalo,selected,selectedShip]);
 
@@ -1505,6 +1507,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     </small>
                   </div>
                 )}
+              <QuayWait at={selectedShip.quayOpensAt} />
               {selectedShip.status === 'docked' &&
                 selectedShip.dockedBodyId &&
                 bodies.some(
