@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_GUIDE.md §5 | docs/BALANCE_LOG.md Round 45 */
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, type BuildingKey } from './buildings.js';
@@ -21,7 +22,7 @@ describe('an accessory is a technology of the common tree', () => {
       .filter((def) => def.kind === 'accessory' && !def.design && !def.key.endsWith('_enhanced') && !always.includes(def.key))
       .map((def) => `gear_${def.key}`);
     expect([...ACCESSORY_NODES].sort()).toEqual(expected.sort());
-    expect(ACCESSORY_NODES).toHaveLength(45);
+    expect(ACCESSORY_NODES).toHaveLength(46);
   });
 
   it('hangs each one behind its host, one tier above, without politics of its own', () => {

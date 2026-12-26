@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -223,6 +224,9 @@ export const codexFr = {
   flight: {
     title: 'Vol et colonisation',
     hazards: 'Dangers connus',
+    cradleTitle: 'Berceau de sondes',
+    cradle: (standard: number, enhanced: number) => `Dans Systèmes, chargez une sonde terminée sur une de vos rampes actives. Le berceau accueille ${standard} sonde, ou ${enhanced} avec le modèle amélioré. Seule la fabrication compte dans la limite du jour.`,
+    cradleLaunch: 'À l’arrêt, sans suivre un autre vaisseau, choisissez une sonde à bord et envoyez-la sur la carte. Sa portée part d’ici, avec le carburant qui lui reste. Elle n’en brûle pas à bord. Déchargez-la sur une rampe avant de retirer le berceau ou de vendre le vaisseau. Si la coque est perdue ou change de capitaine, les sondes sont perdues.',
     beaconTitle: 'Balise d’identification',
     beaconSwitch: 'Un vaisseau qui porte une balise d’identification a un interrupteur dans son onglet Systèmes. La balise est éteinte à la pose, et vous seul la commandez. Allumée, elle montre à vos amis le vaisseau, sa position et sa route, à toute distance. Un ami est un capitaine avec qui un canal est ouvert, en paix, sans bannissement entre vous. Le modèle amélioré le montre aussi aux membres de votre faction. Elle n’ouvre aucun droit d’atterrissage, ne donne aucun ordre et ne montre ni la soute, ni l’équipage, ni le carburant, ni l’état de combat. Un vaisseau entreposé, ou à bord d’un porteur, reste muet.',
     beaconSight: 'Les vaisseaux que d’autres vous montrent ont leur propre repère sur la carte : rond pour un ami, carré pour la faction. Une légende les nomme et l’index des contacts les liste. Choisissez-en un pour lire son capitaine, sa position et sa route. Un monde que vous n’avez pas découvert n’est jamais nommé : vous voyez seulement le point. Une balise éteinte, retirée ou perdue quitte la carte à la lecture suivante.',

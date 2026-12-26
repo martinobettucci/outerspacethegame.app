@@ -973,3 +973,10 @@ In the Population chapter, `peoplesCopy` explains both rolls, targets, who can l
 ## 10.118 — Under fire (O4.21)
 
 Defense and conquest, alongside Force landing. Explain the declaration of war, the difference between approach and control, the recent witnessed raid or armour, the two flight bands, optional crew, unknown fire, withdrawal and total loss. Use `DESCENT`, `COMBAT` and rarity grades for figures. Both languages distinguish the historical exercise from the live order. No prediction of an unseen garrison.
+
+## 10.119 — Probe cradle (O2.50)
+
+Galaxy, beside the transponder: where to load and unload, how to send
+from a stop, which fuel sets the range and when the daily limit applies.
+Explain removal and loss. Both capacities read from `cradleCapacity` in
+both languages. No list of hulls, sites or destinations to discover.

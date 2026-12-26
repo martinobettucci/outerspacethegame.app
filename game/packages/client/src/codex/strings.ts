@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -277,6 +278,9 @@ export const codexEn = {
   flight: {
     title: 'Flight & settlement',
     hazards: 'Known hazards',
+    cradleTitle: 'Probe cradle',
+    cradle: (standard: number, enhanced: number) => `In Systems, load a finished probe at one of your active pads. The cradle holds ${standard} probe, or ${enhanced} with the enhanced fitting. Only assembly counts against the daily limit.`,
+    cradleLaunch: 'Stop independently, choose a probe aboard and send it on the chart. Range starts here, with the fuel still in its tanks. It burns none while carried. Unload at a pad before removing the cradle or selling the ship. Loss of the ship or a change of captain costs you the probes.',
     beaconTitle: 'Beacon transponder',
     beaconSwitch: 'A ship that carries a beacon transponder has a switch in its Systems tab. It is off when the part is fitted, and only you turn it. While it is on, your friends see the ship, its position and its route at any distance. A friend is a captain with an open channel to you, at peace, with no ban between you. The enhanced model also shows it to the members of your faction. It gives no right to land, no order and no view of the hold, crew, fuel or combat state. A stored ship, or one aboard a carrier, stays silent.',
     beaconSight: 'Ships that others show you carry their own mark on the chart: a round one for a friend, a square one for the faction. A legend names both, and the contact index lists them. Select one to read its captain, position and route. A world you have not discovered is never named: you see the point only. A ship switched off, removed or lost leaves the chart at the next reading.',

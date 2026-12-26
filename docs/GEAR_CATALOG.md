@@ -46,6 +46,20 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 | escape_thrusters | engine | military_district | alarme d'auto-fuite à 40 % / 50 % | ✔ |
 | gyro_stabilizers | accessory | shipyard | usure à l'atterrissage −50 % / −75 % (DIPLOMACY §5) | ✔ |
 | beacon_transponder | obs | obs_station | éteinte à la pose ; montre le vaisseau, sa position et sa route aux amis du capitaine (canal ouvert, en paix, sans bannissement), à toute distance / aussi à sa faction. Coques Combat M et L, seules à avoir un emplacement d'observation. N'ouvre aucun droit (DAT §14.135) | ✔ |
+| probe_cradle | cargo | probe_pad | Porte 1 / 2 sondes finies. Lancement depuis la position du vaisseau à l’arrêt, sans nouveau décompte journalier (DAT §14.139). | ✔ |
+
+**Berceau de sondes.** Cargo et Civil de toute taille, Combat L. Un seul
+berceau, tous grades confondus. Fabrication : 25 t d’acier léger, 10 t de
+silicium, 24 h ; au niveau 3, le double pour le grade supérieur. Pose :
+10 t d’acier léger, 12 h. Comme la trémie, avec en plus le guidage du tir.
+
+À l’arrêt : à quai sur un monde, en survol ou immobile dans l’espace, sans
+suivre une autre coque. Charger et décharger sur son monde doté d’une
+rampe active ou auprès de son propre Crusader à l’arrêt, au même point.
+La sonde voyage éteinte, avec son carburant et son usure. Vider avant
+démontage. Elle reste à bord au stockage et à quai dans un Crusader,
+inaccessible jusqu’à la sortie. Perdue avec la coque, à la prise, à la vente,
+au changement de capitaine ou si le berceau est arraché.
 
 ## 2. Accessoires ACTIFS CONTINUS (mobiles, brûlent du carburant)
 
@@ -212,10 +226,6 @@ under way finish.
 Measured: BALANCE_LOG Round 45.
 
 ## 5. Accessoires décrits, pas encore servis
-
-| Accessoire | Slot | Fabrication | Effet std / enhanced | Unité |
-|---|---|---|---|---|
-| probe_cradle | cargo | probe_pad | Porte 1 / 2 sondes finies, chargées sur un site de lancement. Le vaisseau à l'arrêt les lance d'où il se trouve : la portée de la sonde part de ce point. Une sonde portée ne compte pas dans la limite du jour, elle y a déjà compté à sa fabrication. | BACKLOG O2.50 |
 
 `fermentation_vats` reste hors du catalogue tant que la nourriture ne périme pas.
 

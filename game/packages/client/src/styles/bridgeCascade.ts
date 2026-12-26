@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/DESIGN_SYSTEM_APP.md §14.131 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
@@ -94,6 +95,7 @@ import '../components/courseHazards.css';
 import '../components/orbitCompany.css';
 import '../components/scanStamp.css';
 import '../components/transponder.css';
+import '../components/probeCradle.css';
 import '../components/tripSight.css';
 import '../bourse/channel.css';
 import '../bourse/SeriesSwitch.css';

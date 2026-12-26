@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
@@ -121,12 +122,12 @@ describe('complétude des catalogues (GB §24/§25, DG §5.1/§8.1/§10.1)', () 
 });
 
 describe('arbre technologique (GB §18, DG §5)', () => {
-  it('80 nœuds : 29 bâtiments + 6 cartes-unités + colony_program + 45 accessoires', () => {
+  it('82 nœuds : 29 bâtiments + 6 cartes-unités + colony_program + 46 accessoires', () => {
     const kinds = ALL_TECH_KEYS.map((key) => TECH_NODES[key].kind);
     expect(kinds.filter((kind) => kind === 'building')).toHaveLength(29);
     expect(kinds.filter((kind) => kind === 'unit_card')).toHaveLength(6);
     expect(kinds.filter((kind) => kind === 'program')).toHaveLength(1);
-    expect(kinds.filter((kind) => kind === 'accessory')).toHaveLength(45);
+    expect(kinds.filter((kind) => kind === 'accessory')).toHaveLength(46);
   });
 
   it('la clinique est T2, apolitique, unique et dépend du lab', () => {

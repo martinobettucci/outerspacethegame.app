@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DESIGN_SYSTEM_APP.md §14.133 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
@@ -157,6 +158,13 @@ export function addFittings(root: T.Group, ship: HullAppearance, fine: boolean) 
       a.hoop(p.pearl, [x, y + 0.2, z], 0.13, 0.014, [0.4, 0, 0]);
       a.drum(accent, [x, y + 0.2, z], 0.09, 0.05, 0.09, 16, [0.4, 0, 0]);
       for (const s of paired) a.beam(p.steel, [x + s * 0.12, y + 0.05, z], [x + s * 0.13, y + 0.2, z], 0.018);
+    } else if (base === 'probe_cradle') {
+      for (const offset of plus ? [-0.105, 0.105] : [0]) {
+        a.box(p.steel, [x, y + 0.04, z + offset], [0.46, 0.08, 0.17]);
+        for (const side of paired) {
+          a.hoop(accent, [x + side * 0.13, y + 0.14, z + offset], 0.078, 0.016, [0, 0, Math.PI / 2]);
+        }
+      }
     } else if (base === 'beacon_transponder') {
       a.beam(p.steel, [x, y, z], [x, y + 0.34, z], 0.03, 0.02);
       for (const h of plus ? [0.3, 0.38] : [0.34]) a.hoop(p.pearl, [x, y + h, z], 0.07, 0.012, [Math.PI / 2, 0, 0]);

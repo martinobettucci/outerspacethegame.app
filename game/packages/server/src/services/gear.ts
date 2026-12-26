@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { cradleCapacity } from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { holdCapacity } from './hold.js';
 import { requireWorldService } from '../custody/worldAccess.js'
@@ -781,6 +783,9 @@ export async function uninstallGear(
       ? ship.accessories
       : [];
     const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as keyof typeof HULLS];
+    if (cradleCapacity([itemKey]) && ship.cradled_probes?.length) {
+      throw new CommandError('not_available', notices.cradleUnload);
+    }
     const remaining = afterGearRemoval(def, hull, accessories, ship.upgrades ?? {});
     if (!remaining) throw new CommandError('not_available', notices.accessoryNotInstalled);
     if (ship.conversions?.[itemKey] || (itemKey === 'harvest_rig' && ship.harvesting_star_id)

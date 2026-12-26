@@ -237,10 +237,12 @@ describe('migration 124 · existing worlds', () => {
     }
   });
 
-  it('names every accessory of the tree', async () => {
+  it('names every accessory that the tree held on its day', async () => {
     const sql = await readFile(new URL('../../migrations/124_accessory_studies.sql', import.meta.url), 'utf8');
     const listed = [...sql.slice(sql.indexOf('ARRAY[')).matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
-    expect(listed.sort()).toEqual(ACCESSORY_NODES.map(technologySubject).sort());
+    // Added later: no world had made or stored one, each captain studies it.
+    const later = ['beacon_transponder', 'probe_cradle'];
+    expect([...listed, ...later].sort()).toEqual(ACCESSORY_NODES.map(technologySubject).sort());
   });
 });
 

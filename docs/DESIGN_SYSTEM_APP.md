@@ -2254,3 +2254,14 @@ Planet stats → Population, after the colony orders of §14.117. One block with
 ## 14.135 — Landing risk (O4.21)
 
 Defense → Surface. Keep the summary by Force landing and repeat it in the existing focused confirmation. Read remaining hull, preparation, exposure and losses in text. Make unknown fire explicit even at an empty site. Never count unseen pieces. Keep the existing scroll area and keyboard dismissal; check both languages and the scaled phone with `landing.play.ts`.
+
+## 14.136 — Probe cradle (O2.50)
+
+Systems shows the fitting only on a hull that carries it. A live count,
+then a named selector with level and fuel for probes aboard. At an
+independent stop, Send probe opens the chart with its usual contact index,
+review, confirmation and Escape. An active pad adds Unload and, with
+room left, a selector for free probes and Load. A line replaces the
+missing controls at sea or under way. Single column, native keyboard
+controls and 44 px targets. One guide rail with two collars in both the
+part portrait and the fitted view, paired rails for the enhanced part.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import type { BuildingKey } from '../buildings.js';
@@ -144,6 +145,7 @@ export const gearNames: Names<string> = {
     docking_clamps: 'docking clamps',
     signal_mirror: 'signal mirror',
     survey_suite: 'survey suite',
+    probe_cradle: 'probe cradle',
     beacon_transponder: 'beacon transponder',
     ballast_shielding: 'ballast shielding',
     flare_dampers: 'flare dampers',
@@ -206,6 +208,7 @@ export const gearNames: Names<string> = {
     docking_clamps: 'pinces d’amarrage',
     signal_mirror: 'miroir de signalisation',
     survey_suite: 'instruments de prospection',
+    probe_cradle: 'berceau de sondes',
     beacon_transponder: 'balise d’identification',
     ballast_shielding: 'bouclier de ballast',
     flare_dampers: 'amortisseurs d’éruptions',

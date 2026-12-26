@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.135 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -19,6 +20,7 @@
  * A world studies an accessory before its host of the required level makes
  * it (techtree.ts, GEAR_CATALOG §4.2). A mounted or bought part needs nothing.
  */
+import { cradleCapacity } from './probeCradle.js';
 import { refusals, type Notice } from './refusals/index.js';
 import { UPGRADE_EFFECTS } from './ships.js';
 import { FREE_GROUND_BUFFER } from './units.js';
@@ -268,6 +270,12 @@ export const GEAR: Record<string, GearDef> = {
   cryo_larder: { key: 'cryo_larder', kind: 'accessory', slot: 'accessory', fabricator: 'lab', fabricationCost: { steel_l: 15, silicon: 10, phosphor: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Deep-cold stores — crew provisions capacity +50%.' },
   docking_clamps: { key: 'docking_clamps', kind: 'accessory', slot: 'accessory', fabricator: 'spaceport', fabricationCost: { steel_l: 25, aluminium: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Heavy moorings — foreign dock dwell ×2.' },
   signal_mirror: { key: 'signal_mirror', kind: 'accessory', slot: 'obs', fabricator: 'telescope', fabricationCost: { silicon: 25, gold: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Folded optics — ship scan 20 → 60 pc.' },
+  probe_cradle: {
+    key: 'probe_cradle', kind: 'accessory', slot: 'cargo', fabricator: 'probe_pad',
+    fabricationCost: { steel_l: 25, silicon: 10 }, fabricationHours: 24,
+    installCost: { steel_l: 10 }, installHours: 12,
+    note: 'Carries finished probes for launch from a stopped ship.',
+  },
   beacon_transponder: { key: 'beacon_transponder', kind: 'accessory', slot: 'obs', fabricator: 'obs_station', fabricationCost: { silicon: 20, gold: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Shows the ship and its route to friends, at any distance. Off when fitted.' },
   survey_suite: { key: 'survey_suite', kind: 'accessory', slot: 'obs', fabricator: 'research_center', fabricationCost: { silicon: 30, gold: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Field instruments — +1 intel tier while hovering (cap L2).' },
   ballast_shielding: { key: 'ballast_shielding', kind: 'accessory', slot: 'armor', fabricator: 'military_district', fabricationCost: { steel_l: 30 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Kinetic baffles — junk-field damage −50%.' },
@@ -345,7 +353,7 @@ for (const key of [
   'electrolysis_vat', 'hydroponic_run', 'smelting_run',
   'apothecary_still', 'hull_patch_kit',
   'ram_scoop', 'gravity_sling', 'jump_primer', 'kedge_winch',
-  'deep_scan_pulse', 'cryo_stasis_pod', 'beacon_transponder',
+  'deep_scan_pulse', 'cryo_stasis_pod', 'beacon_transponder', 'probe_cradle',
 ]) {
   GEAR[`${key}_enhanced`] = enhanced(GEAR[key]!);
 }
@@ -420,7 +428,9 @@ export function fitRefusal(
   if (def.kind === 'upgrade') {
     if (family === 'cargo' && category !== 'cargo') return fittings.needsCargoHull;
     if ((upgrades?.[family] ?? 0) >= (def.level ?? 0)) return fittings.gradeInstalled;
-  } else if (accessories.includes(def.key)) return fittings.alreadyInstalled;
+  } else if (accessories.includes(def.key) || (cradleCapacity([def.key]) && cradleCapacity(accessories))) {
+    return fittings.alreadyInstalled;
+  }
   const cap = slots[family] ?? 0;
   if (cap <= 0) return fittings.noSlot(family);
   const usage = slotFamilyUsage(accessories, upgrades);

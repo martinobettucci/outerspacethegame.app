@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/DESIGN_SYSTEM_APP.md §14.104 */
@@ -18,6 +19,7 @@ import { diplomacyLabels } from './diplomacyLabels';
 import { fleetLabels } from './fleetLabels';
 import { helmLabels } from './helmLabels';
 import { industryLabels } from './industryLabels';
+import { cradleLabels } from './cradleLabels';
 import { transponderLabels } from './transponderLabels';
 
 function captions(catalogue: object, parent = ''): Caption[] {
@@ -30,6 +32,7 @@ function captions(catalogue: object, parent = ''): Caption[] {
 
 const panels = {
   bridge: bridgeLabels,
+  cradle: cradleLabels,
   transponder: transponderLabels,
   sign: signLabels,
   colony: colonyLabels,

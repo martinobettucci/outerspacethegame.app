@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
@@ -135,5 +136,6 @@ export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
 export * from './holdOutput.js';
 export * from './people.js';
 export * from './resourceLedger.js';
+export * from './probeCradle.js';
 export * from './transponder.js';
 export * from './trades.js';

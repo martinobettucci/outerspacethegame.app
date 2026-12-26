@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/GEAR_CATALOG.md §4–6 | docs/DESIGN_GUIDE.md §5.1/§8.2/§10.1 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 import { BUILDINGS, type BuildingKey } from '../buildings.js';
 import { GEAR } from '../items.js';
@@ -28,6 +29,7 @@ const gearNotesFr: Record<string, string> = {
   cryo_larder: 'Réserves en grand froid. Capacité de provisions de l’équipage +50 %.',
   docking_clamps: 'Amarres renforcées. Durée de séjour dans un port étranger ×2.',
   signal_mirror: 'Optique repliée. Portée d’observation du vaisseau de 20 à 60 pc.',
+  probe_cradle: 'Emporte des sondes prêtes à partir et les lance à l’arrêt.',
   beacon_transponder: 'Montre le vaisseau, sa position et sa route aux amis du capitaine, à toute distance. Éteinte à la pose.',
   survey_suite: 'Instruments de terrain. +1 niveau de renseignement en vol stationnaire (plafond N2).',
   ballast_shielding: 'Chicanes cinétiques. Dégâts dans les champs de débris −50 %.',

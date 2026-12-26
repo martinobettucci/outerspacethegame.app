@@ -2297,3 +2297,35 @@ in points adds both legendary specialists to armour, an upper bound on one.
 
 No preparation fails admission to the exchange by rule. Strong needs further
 suppression; no estimate here of raid losses or odds of holding the world.
+
+## Round 52. Carrying the launch point
+
+O2.50, 26 December 2026. Bills from `items.ts`, grades and effects checked
+in the generated GEAR_TABLE. One cargo slot each, 24 game hours to make,
+12 to fit. All figures below are [TUNE].
+
+| Part | Standard bill (T) | Light steel to fit (T) | Standard / enhanced |
+| --- | --- | ---: | --- |
+| Cargo netting | 15 light steel | 5 | 1 / 2 extra containers |
+| Ore hopper | 25 light steel | 10 | +50 / +100 percent intake |
+| Probe cradle | 25 light steel, 10 silicon | 10 | 1 / 2 probes |
+| Berth module | 30 light steel, 10 aluminium | 10 | +25 / +50 percent passengers |
+
+Retain the hopper frame plus guidance. Study and enhanced manufacture
+each cost 50 T light steel and 20 T silicon. The latter takes 48 h at a
+level three pad. A small freighter gives up its only cargo slot, even for
+one probe; the second grade buys a second direction, never a longer leg.
+
+Straight-line check using `PROBE`, `BUILD_FUEL_FRACTION` and `HULLS.cargo_s`:
+17.5 u at birth / 0.05 u per pc gives a 350 pc fuel ceiling. Take a fully
+fuelled empty small freighter 100 pc out at base rates: 25 of 60 u each
+way, 100/24 game days outward. Release there and the ceiling along that
+ray becomes 450 pc (full probe: 1,400 to 1,500). For a contact at 420 pc,
+the probe spends 16 u instead of the unavailable 21. For a contact at
+300 pc, a direct launch takes 2.5 days against 100/24 + 200/120 = 5.83
+days carried, before the return trip. No manoeuvres, hazards, hover or
+reserve allowance in these ceilings.
+
+The working pad can still build five per game day at full rate and launch
+them directly. The cradle makes none, restores no fuel and must return to
+a pad to reload. Not measured: actual routes and losses in hostile space.

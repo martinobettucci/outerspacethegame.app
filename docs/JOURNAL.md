@@ -11201,3 +11201,25 @@ each clock, `residentPeoples.spec.ts`, images read on a phone and at 1440 px.
 - Mira donnait 18 arrivées sur 24, sans coût réel de préparation. Ici le blindage reste utile contre les chars, une diversion peut éviter une tourelle lourde. Seule la trace d’un tir déjà vu fait foi, jamais la recherche d’une arme cachée. Un scientifique calcule un passage, il ne fait pas de reconnaissance gratuite.
 - Distinguer l’engagement de l’ordre et sa première échéance : refuser immédiatement devant une garnison invisible en révélerait la présence. Garder la même prise sur la coque et la même échéance finale évite de donner un quai libre ou une prise de possession instantanée.
 - Vérifié à l’intégration : suites unitaires, douze fichiers sur base aux deux horloges, revue et retrait à deux comptes sur trois formats, prise complète d’un monde après une journée de tenue. La phrase française du bouclier fondateur disait « lève », qui se lit aussi « active » : elle dit maintenant « met fin à ».
+
+## 2026-12-26 — O2.50, a probe in the hold
+
+We pay for moving the launch point with a cargo slot, not a second probe.
+The ore hopper's 25 T of light steel and day of work buy the frame; add
+10 T of silicon for guidance. Civil and Cargo hulls and Combat L take one
+cradle. Both grades use the same fitting bill (10 T light steel, 12 h).
+Each probe sleeps with its remaining fuel and damage, without sight or
+drain. Handle it only at an owned working pad or a stopped Crusader of
+the same captain. Fire independently at rest (idle, hovering or at a world
+berth), never while following, stored, in custody or inside a Crusader.
+Storage and docking keep the load. Empty it before removal. Forced removal,
+loss, seizure or a new captain including a sale loses it: no hidden prize
+or second owner. The original day receipt stands in every case.
+
+Checked on integration: shared 2,577, server 3,617 and client 10,278 unit
+tests, the affected database files at ×1 and ×3600, and the browser journey.
+Three faults were found there and corrected: the probe pad fixture has no
+tile, the list of accessories opened by migration 124 no longer takes later
+ones, and the two portraits were missing. The guide collars lay flat in the
+model; they now stand around the probe. French and phone views remain to be
+looked at.

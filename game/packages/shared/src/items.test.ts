@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_GUIDE.md §5.1 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -54,6 +55,7 @@ describe('W6 — catalogue ITEMS', () => {
         'haggler_matrix_enhanced', 'ore_hopper_enhanced', 'solar_sails_enhanced',
         'escape_thrusters_enhanced', 'gyro_stabilizers', 'gyro_stabilizers_enhanced',
         'beacon_transponder', 'beacon_transponder_enhanced',
+        'probe_cradle', 'probe_cradle_enhanced',
         'electrolyzer_enhanced',
         'cell_decompressor_enhanced',
         'electrolyzer_l2_enhanced',

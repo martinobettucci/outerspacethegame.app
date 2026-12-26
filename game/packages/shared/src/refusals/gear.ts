@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
@@ -15,6 +16,12 @@ export const gear = {
     'This accessory cannot run in reverse.',
     'Cet accessoire ne peut pas fonctionner en sens inverse.',
   ),
+  cradleStop: pair('Stop the ship and leave any carrier first.', 'Arrêtez le vaisseau et quittez tout porte-vaisseaux.'),
+  cradleSite: pair('Join one of your active probe pads.', 'Rejoignez une de vos rampes de sondes actives.'),
+  cradleFull: pair('The probe cradle is full.', 'Le berceau de sondes est plein.'),
+  cradleEmpty: pair('That probe is not in the cradle.', 'Cette sonde n’est pas dans le berceau.'),
+  cradleUnload: pair('Empty the cradle before removal.', 'Videz le berceau avant de le démonter.'),
+  cradleProbe: pair('Choose a free probe at this pad.', 'Choisissez une sonde libre sur cette rampe.'),
   noTransponderAboard: pair(
     'This ship carries no beacon transponder.',
     'Ce vaisseau ne porte pas de balise d’identification.',

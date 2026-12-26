@@ -2434,7 +2434,7 @@ in the `PATH`: without it, or with an unreadable count, no call leaves.
 
 ## 14.112 — Accessories on the technology tree (O2.41)
 
-- **Same objects as a building.** `TECH_NODES` (`shared/src/techtree.ts`) holds one node of kind `accessory` for each of the 45 accessories of `DRAWN_ACCESSORIES`: key `gear_<item>`, the host building as only prerequisite, tier of the host plus one, no politics, one level, and a cost of `ACCESSORY_STUDY_COPIES` times the materials of one copy. `accessoryNode(item)` gives the node of an item, the base one for an enhanced grade, and null for what needs no study. `technologySubject(node)` removes the prefix for every name shown.
+- **Same objects as a building.** `TECH_NODES` (`shared/src/techtree.ts`) holds one node of kind `accessory` for each of the 46 accessories of `DRAWN_ACCESSORIES`: key `gear_<item>`, the host building as only prerequisite, tier of the host plus one, no politics, one level, and a cost of `ACCESSORY_STUDY_COPIES` times the materials of one copy. `accessoryNode(item)` gives the node of an item, the base one for an enhanced grade, and null for what needs no study. `technologySubject(node)` removes the prefix for every name shown.
 - **The draw.** `planetTechAvailability` draws each accessory in a stream of its own, `tech-dna:gear_<item>`, after the buildings. `drawn` is the raw result; `withLearnableAccessories` keeps those whose host is in the DNA with a cap (`maxLevel`) of at least the `fabricatorMinLevel` of the item. The building part of the DNA of every world is unchanged, checked by a fingerprint of 1,000 seeds in `accessoryDiscovery.test.ts`.
 - **What a world can learn.** `worldTechAvailability` (`services/planets.ts`) adds the buildings that stand there, then the accessories that these hosts allow, then the accessories already known, whatever the cap. A host that stands outside the DNA is capped at the level it stands at (the level-up reads the same `maxLevel`), so only that level counts for its accessories. The detail of the world, the unlock and the manufacture all read this one function.
 - **The command.** `POST /planets/:id/unlock` with the key of the node: same ownership check, same price, same discounts, same refusals as a building. Nothing new is stored: `tech_unlocks` receives the line.
@@ -2646,3 +2646,34 @@ The reading is a prepared statement: to plan it costs four times its execution. 
 Keep the unique actor and planet reservation in `combat_operations`. The existing `combat_operation` event with `id` remains the title deadline. A separate chain of the same kind carries `landing` (operation UUID), zero-based `step`, the server's private `plan` at acceptance and previous firing turns by unit ID. Never send this payload to the client. Schedule only the next edge. No schema change. Missing operation, stale processed event or wrong kind does nothing. The queue locks the event and commits processing with damage, replay and successor. Roll out the handler with the order endpoint.
 
 Discover the site without locking the operation. `lockFleets` expands `lockGround` to the port and potential losses, also reserves at transfer, before locking the operation or writing. Recheck the reservation, title, authority, war generation and protection. A siege supersedes this corridor. Use `damageHull` / `destroyShip` and `projectSalvo` for each recipient. Only a raid initiator's own projected hits can carry `raidSite`, a world they explicitly attacked; the actor's own receipts and crew suffice for review. No admission query needs a battery. The surviving hold uses the ordinary settlement guard.
+
+## 14.139 — Probe cradle (O2.50)
+
+`probe_cradle` and `probe_cradle_enhanced` share one study (§14.112)
+and exclude one another. The cargo slots admit Civil, Cargo and Combat L.
+`cradleCapacity`, `cradleStopped` and `sameProbeSite` in shared govern both
+the controls and the orders. The owner's `GET /fleet` adds `atProbePad`
+at an owned active pad and `cradledProbes` for an occupied cradle (id,
+name, level, remaining units and hull points).
+
+`POST /ships/:id/cradle` takes `probeId` and one `action`:
+
+- `load` or `unload`: at a world berth or in orbit use the world's active
+  pad and a probe hovering there. With `carrierId`, use an owned Crusader
+  at rest and an idle probe at the same point. The host can use its own pad.
+- `launch`: `destination` as for a chart flight. The selected probe departs
+  at the stopped ship's position, even away from any pad. No top-up.
+
+`services/probeCradle.ts` takes the timeline, then `lockGround` (§14.134)
+with both hulls, the optional carrier, ports and any destination world.
+Check command, combat, sale, custody, siege, stop and refit under lock.
+Loading settles fuel and wear, refuses a line, formation or flight programme,
+retires pending drain, damage and contact events, removes the independent
+ship and recalculates its orbit. Unloading restores the same hull and
+restarts the orbit or tank clock. Launch restores it directly into
+`dispatchFlight` in the same transaction. A failed course restores the
+load; a second send cannot find that probe in the locked cradle. None of
+these actions writes `probe_builds` (§14.100).
+
+401 without a session, 400 for malformed orders, 403 for another captain,
+404 for a missing ship, 409 for a game refusal including a stale load.

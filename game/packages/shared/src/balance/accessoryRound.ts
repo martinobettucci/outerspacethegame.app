@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @spec docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
+import { cradleCapacity } from '../probeCradle.js';
 import { FLEET_RULES } from '../fleetVolley.js';
 import { ALL_GEAR_KEYS, GEAR, canFitGear, installedUpgradeKeys, UNINSTALL_HOURS, type InstalledUpgrades } from '../items.js';
 import { ALL_HULL_KEYS, HULLS, MAX_ANCHORED_PROBES, SURVIVAL_ALARM_FRACTION,
@@ -130,6 +132,7 @@ function effect(key: string): string {
     case 'cryo_larder': return d(h.survivalCrewDays * p.survivalCapacityMult(keys), 'rated days');
     case 'docking_clamps': return d(DOCK_DWELL_HOURS_DEFAULT * p.dwellMult(keys), 'h stay');
     case 'signal_mirror': return d(p.shipScanPc(keys, 20), 'pc scan');
+    case 'probe_cradle': return d(cradleCapacity(keys), 'probes carried');
     case 'beacon_transponder': return d(keys.includes('beacon_transponder_enhanced') ? 2 : keys.includes(key) ? 1 : 0,
       'audiences that see the ship');
     case 'survey_suite': return 'intel cap L' + p.surveyIntelCap(keys);
