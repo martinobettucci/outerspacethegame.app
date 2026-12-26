@@ -2465,7 +2465,10 @@ project. No new dependency. Local development databases only.
 - **Databases.** The server is given by `ATG_CAMPAIGN_PG`, a local address only. Each career is prepared once, then
   copied for each file. The command creates and drops only the databases that carry its own
   prefix and its own run identifier. It refuses `atg_dev` and any name it did not create.
-- **Clock.** A career ages: a copy that must be played at once is prepared for its file alone.
+- **Clock.** A career ages: it is copied only at ×1 or when its source says that the database keeps. Otherwise it is
+  prepared for each file and view.
+- **Place.** Play it from a separate clone, on a commit without changes: the working folder moves while others publish. A
+  result played on a changed tree does not prove the commit.
 - **Resumption.** One result for each file and view, written as soon as it ends, with the commit. After a cut, `run`
   goes on with the rest. Another commit starts a new campaign unless `--keep` says to continue.
 - **Honesty.** A skipped test is not a passed test. A failure is played again only on request, and both results stay.

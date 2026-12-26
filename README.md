@@ -511,6 +511,19 @@ asset leaves the development universe.
   journal. A rejected audit exits with a failure. No awards produces
   a distinct inconclusive verdict.
 
+### The whole browser campaign
+
+From a separate clone with its dependencies, on a local development server:
+
+```bash
+node game/scripts/browserCampaign.mjs check
+ATG_CAMPAIGN_PG=postgres://…@localhost:<port>/postgres node game/scripts/browserCampaign.mjs run
+node game/scripts/browserCampaign.mjs report
+```
+
+`run` resumes after a cut. `--only <pattern>` limits it, `--retry-failed` plays the failures again. The table of the
+played files is `game/packages/e2e/campaign.json`. Details: `docs/DAT.md` §14.131.
+
 ### Local campaign measurements
 
 Use a single speed for the lifetime of a named local demonstration. From
