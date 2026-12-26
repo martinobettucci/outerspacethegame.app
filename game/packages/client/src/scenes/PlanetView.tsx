@@ -1,7 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
-/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
-/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, §14.111, §14.110 | docs/MANUAL_PLAN.md §5 */
+
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_SYSTEM_APP.md §14.108 */
@@ -1096,7 +1095,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             )}
             {!planet.governance.fullyGoverned && (
               <span className="insp-note" data-tone="bad">
-                {t.planet.governanceUnderstaffed}
+                {t.planet.governanceUnderstaffed(new Intl.NumberFormat(localeFor(lang), { style: 'percent' }).format(planet.governance.g))}
               </span>
             )}
             {planet.governance.governors.map((g) => (

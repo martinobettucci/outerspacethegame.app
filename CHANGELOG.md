@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **O5.22 · Un monde moyen sans gouverneur produit aux trois quarts.** Il perdait la moitié. Un grand monde sans ses trois gouverneurs reste à la moitié. Le panneau de gouvernance affiche le rendement exact et le Codex donne les deux valeurs.
 - **O1.63 · Correction.** L’icône de la touche « Programmes de vol » est alignée dès l’ouverture du panneau d’un vaisseau. Sa mise en forme n’arrivait qu’après une première ouverture de la fenêtre.
 - **O1.52 / O1.61 · Correction.** Sur la carte des technologies, l’état d’une touche tient sur une ligne et les longs noms français gardent deux lignes. Dans les fenêtres de station, « En activité » prend sa majuscule.
 - **O1.66 · L’inspecteur de planète, les panneaux de la galaxie et les écrans d’attente passent à l’allure de la passerelle.** La colonne de droite d’un monde (population, stockage, gisements, diplomatie, infrastructures, programmes, gouvernance, propositions) est faite de plaques, de verres et de voyants. Tous les chargements, toutes les pannes et tous les écrans vides partagent un même récepteur, avec un tracé de signal et une touche « Réessayer ». Un monde qui ne répond pas propose aussi le retour à la carte. Les panneaux de bâtiment, la presse à plans et l’entrepôt ont les mêmes touches, les mêmes verres et les mêmes voyants, et leur plus petit texte passe à 11 px. Les panneaux de la carte (monde, étoile, vaisseau, râtelier de sondes) suivent la même règle. La touche des programmes de vol garde son dessin dès l’ouverture du vaisseau.

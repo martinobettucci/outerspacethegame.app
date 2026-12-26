@@ -1,9 +1,11 @@
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
+/** @verifies docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM_APP.md §14.119 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Governance v1”; docs/GAME_BOOK.md §11/§21; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * E2E — gouvernance v1 (GB §11/§21, DG §4.1) : sur un monde MOYEN, le
  * vaisseau personnel parqué gouverne (G ×1) ; le décoller fait tomber le
- * monde à G ×0.5 (avertissement visible) ; la préview canon-obligatoire
+ * monde à G ×0.75 (avertissement visible) ; la préview canon-obligatoire
  * montre masque résultant, nœuds perdus et G ; l'installation exige la
  * confirmation TYPÉE (nom de la planète) et est permanente — le G tient
  * ensuite sans le vaisseau. Le starter est s|m (roll) : son seed pur permet
@@ -15,7 +17,7 @@ import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
 
-test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installation typée', async ({
+test('gouvernance : vaisseau-gouverneur, perte d’un quart, préview et installation typée', async ({
   page,
 }) => {
   test.setTimeout(420_000);
@@ -42,7 +44,7 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
   await gov.scrollIntoViewIfNeeded();
   await shot(page, 'gov-01-ship-governing');
 
-  // 3. Décoller le vaisseau : G ×0.5 + avertissement demi-efficacité.
+  // 3. Décoller le vaisseau : G ×0.75 + avertissement chiffré.
   await rail.getByRole('button', { name: 'Galaxy' }).click();
   await expect(page.getByTestId('galaxy-canvas')).toBeVisible();
   await page.waitForTimeout(1000);
@@ -63,16 +65,16 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
     .getByRole('button')
     .first()
     .click();
-  await expect(badge).toContainText('0/1 seats · G ×0.5');
+  await expect(badge).toContainText('0/1 seats · G ×0.75');
   await expect(
-    gov.getByText('Under-governed — world runs at half efficiency'),
+    gov.getByText('Under-governed — world produces at 75%'),
   ).toBeVisible();
   await gov.scrollIntoViewIfNeeded();
   await shot(page, 'gov-02-understaffed');
-  const halved = (await page.request
+  const short = (await page.request
     .get(`/api/planets/${planetId}`)
     .then((r) => r.json())) as { governance: { g: number } };
-  expect(halved.governance.g).toBe(0.5);
+  expect(short.governance.g).toBe(0.75);
 
   // 4. Un gouverneur-grade au roster (instrumentation §15 — les rolls de
   // pods sont seedés par playerId, non précomputables ici).

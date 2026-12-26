@@ -1,7 +1,10 @@
+/** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
+/** @verifies docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2 “Governance v1”; docs/GAME_BOOK.md §11/§21; docs/DESIGN_GUIDE.md §4.1. */
 /**
  * Intégration gouvernance v1 (GB §11/§21, DG §4.1) sur vraie base :
- * exigences par taille (S 0 / M 1 / L 3), G ×0.5 appliqué aux DÉBITS,
+ * exigences par taille (S 0 / M 1 / L 3), G ×0.75 (moyen) ou ×0.5 (grand)
+ * appliqué aux DÉBITS,
  * vaisseau personnel parqué = gouverneur temporaire, installation
  * PERMANENTE (grade requis, caps, §10 par requêtes directes), préview
  * canon-obligatoire (masque résultant, nœuds perdus, sans mutation).
@@ -94,14 +97,24 @@ describe('vaisseau personnel parqué = gouverneur temporaire (GB §21)', () => {
     expect(d.governance.fullyGoverned).toBe(true);
   });
 
-  it('décollé : G tombe à 0.5 et les DÉBITS sont exactement halvés', async () => {
+  it('décollé : un monde moyen tombe à 0.75 et ses DÉBITS perdent exactement un quart', async () => {
     const before = await mineRate();
     expect(before).toBeGreaterThan(0);
     await undockShip(pool, owner, personalShip);
     const d = await planetDetail(pool, owner, starter);
-    expect(d.governance.g).toBe(0.5);
+    expect(d.governance.g).toBe(0.75);
     expect(d.governance.fullyGoverned).toBe(false);
-    expect(await mineRate()).toBeCloseTo(before / 2, 6);
+    const short = await mineRate();
+    expect(short).toBeCloseTo(before * 0.75, 1);
+    expect(short).toBeGreaterThan(before * 0.6);
+    // The stock the ledger serves moves at the same reduced pace.
+    const ore = d.stock.ore!.ratePerDay;
+    await landShip(pool, owner, personalShip);
+    const full = (await planetDetail(pool, owner, starter)).stock.ore!.ratePerDay;
+    expect(full).toBeGreaterThan(0);
+    // The panel rounds a stock rate to the hundredth.
+    expect(ore).toBeCloseTo(full * 0.75, 1);
+    await undockShip(pool, owner, personalShip);
     // Re-posé : tout revient (exception bootstrap — pas de spaceport).
     await landShip(pool, owner, personalShip);
     expect((await planetDetail(pool, owner, starter)).governance.g).toBe(1);

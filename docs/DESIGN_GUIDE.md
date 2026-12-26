@@ -585,8 +585,7 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
 - Small planet: no governor → mask = common set, *unless* the personal ship is
   parked there (then = your archetype's mask).
 - Medium: 1 governor or ×0.75 efficiency (owner, 2026-12-25). Large: 3
-  governors or ×0.5 efficiency (canon). The game still applies ×0.5 to a
-  medium world (BACKLOG O5.22).
+  governors or ×0.5 efficiency (canon).
 - **Effective mask = intersection of all governors present** (canon).
 - **G multiplier:** fully governed = 1.0; below the requirement = 0.75
   on a medium world, 0.5 on a large one; +2% per rarity tier of the lowest-tier governor [TUNE].

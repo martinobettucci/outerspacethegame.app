@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @verifies docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -75,18 +76,19 @@ describe('governance reads its figures from the shared rules', () => {
     const html = read('governance', lang);
     const table = rows(html);
     const percent = bookFor(lang).pct;
-    const half = percent(shared.GOVERNANCE_UNDERSTAFFED_G);
+    const medium = percent(shared.GOVERNANCE_UNDERSTAFFED_G.m);
+    const large = percent(shared.GOVERNANCE_UNDERSTAFFED_G.l);
     expect(table.get(copy.exact.seats)).toBe(
       [shared.GOVERNORS_REQUIRED.s, shared.GOVERNORS_REQUIRED.m, shared.GOVERNORS_REQUIRED.l].join(' / '),
     );
-    expect(table.get(copy.exact.short)).toBe(half);
+    expect(table.get(copy.exact.short)).toBe(`${medium} / ${large}`);
     for (const text of [
       copy.seats(shared.GOVERNORS_REQUIRED.m, shared.GOVERNORS_REQUIRED.l),
-      copy.short(half),
+      copy.short(medium, large),
       copy.grade(percent(shared.GOVERNANCE_RARITY_BONUS_PER_TIER)),
       copy.ship(1),
       copy.brings,
-      copy.absence(half),
+      copy.absence(medium, large),
       copy.forever,
     ])
       expect(html).toContain(text);

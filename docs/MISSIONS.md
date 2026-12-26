@@ -29,7 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | en cours, lancée 26/12, une heure au plus ; Sonnet par l’API car le forfait est à 99 % et DeepSeek occupé |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-orbital-survey-u/MISSION.md` | `hk-orbital-survey` (relevé pour O5.21 : ce qui limite la position d’un monde artificiel) | en cours, lancée 26/12, trente minutes au plus ; Haiku par l’API car Gemini est occupé, DeepSeek à sa limite et le forfait à 99 % |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | livré le 26/12, intégration en cours |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -88,6 +87,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `oc-crusader-review` (O2.46) | Sonnet 5.6 | OpenCode, API | 4 min environ | crédit API | acceptée : deux défauts mineurs, chacun avec sa suite de requêtes et ses lignes |
 | 26/12 | `oc-peoples-review` (O2.39) | Sonnet 5.6 | OpenCode, API | 12 min environ | crédit API | acceptée : six défauts, chacun avec sa suite et ses lignes ; `shared/src/chassis.ts` oublié dans le dossier par le coordinateur, donc non relu |
 | 26/12 | `hk-faces-survey` (O1.68) | Haiku 5.5 | OpenCode, API | 8 min environ | crédit API | acceptée ; textes français non épuisés, dit par la mission. Le même relevé par Gemini s’était arrêté à son quota du jour, sans résultat |
+| 26/12 | `clock-medium` (O5.22, O6.54) | Sonnet 5.6 | forfait | 1 h 20 | forfait | acceptée ; à l’intégration, un commentaire réconcilié, `game/.env.example` laissé au responsable |
 
 ## Preuves du coordinateur
 

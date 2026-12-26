@@ -59,7 +59,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Medicine and clinic | Optional, weighted by age. They lower illness | 2026-07-20 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Extinction | The owner loses the world, buildings and knowledge stay, governors die | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | O6.14 |
 | Governors | None on a small world, one on a medium, three on a large. Permanent, with a preview | 2026-07-11 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served, except crew promoted at a founding | – |
-| World without its governors | A large world runs at half, a medium one at three quarters. The game still halves both | 2026-12-25 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | partly served | O5.22 |
+| World without its governors | A large world runs at half, a medium one at three quarters | 2026-12-25 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | served | O5.22 |
 | Privileges | Six, one per type of government, which add up | 2026-07-12 | [DESIGN_GUIDE §4.1](DESIGN_GUIDE.md#41-archetypes--masks) | served | – |
 | Sanctuary | Earned with Diplomat governors only and a district of level 3 | 2026-07-12 | [GAME_BOOK §11](GAME_BOOK.md#11-governance) | served | O3.6 |
 | Governors after a conquest | They pass to the winner with the world | 2026-12-25 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served | – |

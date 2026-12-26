@@ -1,6 +1,8 @@
-/** @verifies This test file verifies: docs/BACKLOG.md §P2 “Governance v1”; docs/GAME_BOOK.md §11/§21; docs/DESIGN_GUIDE.md §4.1. */
+/** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
+/** @verifies docs/BACKLOG.md#O5-22 | docs/BACKLOG.md §P2 “Governance v1” | docs/GAME_BOOK.md §11/§21 | docs/DESIGN_GUIDE.md §4.1 | docs/BALANCE_LOG.md Round 41 */
 /**
- * Gouvernance v1 (GB §11, DG §4.1) : exigences par taille, G 1.0/0.5,
+ * Gouvernance v1 (GB §11, DG §4.1) : exigences par taille, G 1.0, 0.75 (moyen)
+ * ou 0.5 (grand),
  * bonus +2 %/tier du gouverneur installé le plus faible, rôle du vaisseau
  * personnel parqué (satisfait l'exigence, ne porte ni ne dilue le bonus).
  */
@@ -21,10 +23,10 @@ describe('governanceMultiplier', () => {
     ).toEqual({ g: 1, required: 0, governedCount: 0, fullyGoverned: true });
   });
 
-  it('moyen sans gouverneur : 0.5 ; le vaisseau personnel parqué rétablit 1.0', () => {
+  it('moyen sans gouverneur : 0.75 ; le vaisseau personnel parqué rétablit 1.0', () => {
     expect(
-      governanceMultiplier({ size: 'm', installedTiers: [], personalShipParked: false }).g,
-    ).toBe(0.5);
+      governanceMultiplier({ size: 'm', installedTiers: [], personalShipParked: false }),
+    ).toEqual({ g: 0.75, required: 1, governedCount: 0, fullyGoverned: false });
     const parked = governanceMultiplier({
       size: 'm',
       installedTiers: [],
@@ -35,9 +37,8 @@ describe('governanceMultiplier', () => {
   });
 
   it('grand : 0.5 à 1–2 gouverneurs (canon), 1.0 + bonus à 3', () => {
-    expect(
-      governanceMultiplier({ size: 'l', installedTiers: [2, 3], personalShipParked: false }).g,
-    ).toBe(0.5);
+    for (const [installedTiers, personalShipParked] of [[[], false], [[2], false], [[2, 3], false], [[], true], [[4], true]] as const)
+      expect(governanceMultiplier({ size: 'l', installedTiers, personalShipParked }).g).toBe(0.5);
     // 3 installés rare/epic/legendary : min = rare (tier 2) → +4 %.
     expect(
       governanceMultiplier({ size: 'l', installedTiers: [2, 3, 4], personalShipParked: false }).g,

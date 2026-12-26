@@ -2031,3 +2031,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - **Exchange.** The place strip and the titles of the order book are painted plates. A dialog is a bezel around a glass body.
 - **Settings and Codex.** Same housing as the rest. A warning is a dark strip with an amber edge. The high contrast profile keeps its own plain colours. The brass tuner of the Codex stays brass: it is one instrument, not a window.
 - **Paper stays paper.** Receipts, passes, signed offers and the printed strip of the archive are documents. Only the case around them is hardware.
+
+## 14.119 — Waits and rates said in numbers (O5.22, O6.54)
+
+- The under-governed warning of the governance panel states the rate of the world as a percentage in the captain's language ("75%", "75 %"), never "half".

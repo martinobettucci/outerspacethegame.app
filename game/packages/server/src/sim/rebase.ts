@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -304,8 +305,8 @@ export async function loadProductionSnapshot(
   const storageCapT = BASE_STORAGE_ALLOWANCE_T[size] + depotBonus;
 
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
-  // gouverneurs par taille, le monde tourne à 0.5 ; le vaisseau personnel
-  // du propriétaire À QUAI compte comme un gouverneur temporaire.
+  // gouverneurs, le monde perd la part fixée par sa taille ; le vaisseau
+  // personnel du propriétaire À QUAI compte comme un gouverneur temporaire.
   let governance = { g: 1 };
   if (body.owner_id) {
     const { rows: govRows } = await client.query(

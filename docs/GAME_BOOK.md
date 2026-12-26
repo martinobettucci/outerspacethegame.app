@@ -370,8 +370,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Small planets** run with **no governor**.
 - **Medium planets** require **1 governor**.
 - **Large planets** require **3 governors**, else they run at **half efficiency**.
-  The game applies the same half to a medium planet without its governor [TUNE],
-  an extension that awaits the owner's confirmation. A parked personal ship
+  A **medium planet** without its governor runs at **three quarters** of its production. A parked personal ship
   fills one post (§21).
 - A **governor is an NPC** acting as a governing agent.
 - **Governors are permanent — once installed, never changeable.**

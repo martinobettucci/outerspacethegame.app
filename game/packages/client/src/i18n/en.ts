@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM_APP.md §14.119 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -571,7 +572,7 @@ export const t = {
     governanceSeats: 'seats',
     governanceShipParked: 'Personal ship docked · all required posts covered without it',
     governanceShipActing: 'Personal ship parked — acting governor',
-    governanceUnderstaffed: 'Under-governed — world runs at half efficiency',
+    governanceUnderstaffed: (rate: string) => `Under-governed — world produces at ${rate}`,
     governanceInstallLabel: 'Install governor (PERMANENT)',
     governancePreview: 'Preview mask',
     governanceInstall: 'Install forever',

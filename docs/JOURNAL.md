@@ -3050,7 +3050,6 @@ refus not_unlocked ; already_unlocked prouvé sur depot pré-acquis.
   (flake révélé par la base fraîche), « population » → « colonists »
   dans le bandeau (collision de localisateur getByText).
 
-
 ## 2026-07-19 — Décision responsable : pop de départ u₀ = 0,35 (chunk AP à venir)
 
 **Constat (responsable, en jeu).** 0,6 × cap = 720+ assignables sur un
@@ -10111,7 +10110,6 @@ Points tranchés :
 
 **Intégration.** Mêmes contrôles après fusion que l’entrée « O1.73 et registre d’incohérences » : types, build et options verts (91 sur 91) ; 2 381 essais du paquet partagé, 3 429 du serveur, 9 808 du client ; campagne d’intégration complète, 143 fichiers, verte aux horloges 3600 et 1. Essais de navigateur `interiors` (2 sur 2) et `warehouse` verts, captures regardées : pièces vides et remplies, port, liste sans image. Le parcours joué n’a pas été rejoué après fusion.
 
-
 ## 2026-12-26 — O1.66, lots 1 à 4 : inspecteur de planète, attentes et pannes, bâtiments, galaxie
 
 **Problème.** L’inventaire du 25 décembre comptait 82 surfaces, dont dix lots encore à l’ancienne allure. Les trois premiers lots étaient codés sans avoir été regardés, le quatrième commencé.
@@ -10194,3 +10192,12 @@ Points tranchés :
 
 - Le 3.8 réfléchit trop longtemps. Sur une petite demande directe, la réflexion
   réduite répond en 17 s. À rejouer ainsi avant de conclure ; d'ici là, 3.6 reste.
+
+## 2026-12-26 · O5.22 : le rendement d’un monde moyen sans gouverneur
+
+Décision du responsable du 25 décembre : un monde moyen sans gouverneur perd un quart, un grand la moitié. Points tranchés :
+- le taux par taille est une seule table partagée, lue par le serveur et le Codex, de préférence à une condition dans le calcul ;
+- aucune migration : le taux s’applique au prochain recalcul d’un monde, au plus tard à son relevé quotidien. Aucun stock passé n’est recalculé ;
+- le message du panneau dit le rendement (« 75 % ») au lieu de « moitié ».
+
+**Intégration.** Après fusion avec O6.54, O2.46 et les corrections du registre : types, build et options verts (91 sur 91) ; essais unitaires verts (2 387 du paquet partagé, 3 450 du serveur, 9 855 du client) ; campagne d’intégration complète, 144 fichiers et 1 282 essais, verte aux horloges 3600 et 1. Essai de navigateur `governance` vert, capture regardée : « produces at 75% ». Le parcours joué n’a pas été rejoué après fusion.

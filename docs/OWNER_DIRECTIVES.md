@@ -232,7 +232,7 @@ with the owner.
 - **Evening · Clock of production.** One game day lasts six real hours, four times real time. Specified: DESIGN_GUIDE §1, BACKLOG O6.54. Never shown to the player as a factor.
 - **Evening · Absent defender.** Two protections during a ground assault: the population defends by standing instructions chosen in advance, and a world cannot fall in less than 36 game hours, nine real hours. Specified: COMBAT §29.3. Not in the game.
 - **Evening · First recruitment.** A new account waits 45 days of game time, about eleven real days, instead of 45 real days. BACKLOG O6.54. Not in the game.
-- **Evening · Medium world without a governor.** It loses 25 % of its production, not half. A large world without its governors still runs at half. BACKLOG O5.22. Not in the game.
+- **Evening · Medium world without a governor.** It loses 25 % of its production, not half. A large world without its governors still runs at half. BACKLOG O5.22. In the game in development.
 - **Evening · Governors after a conquest.** They serve the winner. Confirmed, in the game.
 - **Evening · The secret threshold of a star.** When a star is created, the engine draws a threshold between 20 % and 1 % of its fuel. Below it the star flares and a telescope can report it unstable. Nobody but the engine knows the threshold. Specified: GAME_BOOK §22, DESIGN_GUIDE §2.1, BACKLOG O2.49. In the game.
 - **Evening · Grace of a new world.** Unemployment kills nobody during 14 game days. Confirmed, in the game.

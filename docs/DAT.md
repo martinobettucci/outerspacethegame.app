@@ -2072,3 +2072,7 @@ Cost per picture, 1440×900, measured on the draw calls of the browser. « Colon
 | Study page: warehouse, level 3, full | 147 | 1,395,000 |
 
 The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.
+
+## 14.101 — The production clock and the rate of an understaffed world (O6.54, O5.22)
+
+**Governance.** `GOVERNANCE_UNDERSTAFFED_G = { s: 1, m: 0.75, l: 0.5 }` (`shared/src/governance.ts`) is the only source of the rate of a world whose required seats are not filled. `rebaseProduction` stores the multiplied rates; the preview, the statistics, the forecast, the sale card and the Codex read the same function. No migration: an existing medium world takes the new rate at its next rebase, at the latest at its daily reading.

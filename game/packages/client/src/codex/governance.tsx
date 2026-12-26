@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 import { Landmark } from 'lucide-react';
 import type { CodexSection } from './sections.tsx';
 import { useBook } from './language';
@@ -16,10 +17,11 @@ export function GovernanceBody() {
   const d = CODEX_FACTS.diplomacy;
   const tiers = (get: (branch: (typeof d.branches)[number]) => string | number) =>
     d.branches.map(get).join(' / ');
-  const half = pct(f.understaffed);
+  const medium = pct(f.understaffed.m);
+  const large = pct(f.understaffed.l);
   const rows: Row[] = [
     [labels.seats, [f.seats.s, f.seats.m, f.seats.l].join(' / ')],
-    [labels.short, half],
+    [labels.short, `${medium} / ${large}`],
     [labels.grades, f.grades.map((bonus) => '+' + pct(bonus)).join(' / ')],
     [labels.centre, pct(d.scienceCentreRate)],
     [labels.scientist, pct(d.scientistLimit)],
@@ -50,7 +52,7 @@ export function GovernanceBody() {
     <>
       <p>{text.lead}</p>
       <p>{text.seats(f.seats.m, f.seats.l)}</p>
-      <p>{text.short(half)}</p>
+      <p>{text.short(medium, large)}</p>
       <p>{text.grade(pct(f.gradeStep))}</p>
       <Passage topic="governors" />
       <p>{text.appoint}</p>
@@ -60,7 +62,7 @@ export function GovernanceBody() {
       <p>{text.ship(f.shipSeats)}</p>
       <p>{text.brings}</p>
       <p>{text.travel}</p>
-      <p>{text.absence(half)}</p>
+      <p>{text.absence(medium, large)}</p>
       <p>{text.absenceHint}</p>
       <h4>{text.voicesTitle}</h4>
       <p>{text.mask}</p>

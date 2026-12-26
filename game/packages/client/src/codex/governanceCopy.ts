@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 /** Words of the governance chapter. Every number arrives from the shared rules. */
 export const governanceCopy = {
   en: {
@@ -6,7 +7,8 @@ export const governanceCopy = {
     lead: 'Open one of your planets and find Governance. It shows the governors appointed against the seats required, and G, the factor on what the world produces.',
     seats: (medium: number, large: number) =>
       `Small worlds have no seat and need no governor. A medium world needs ${medium}, a large one ${large}.`,
-    short: (half: string) => `With a required seat empty, the world runs at ${half}.`,
+    short: (medium: string, large: string) =>
+      `With a required seat empty, a medium world runs at ${medium} and a large one at ${large}.`,
     grade: (step: string) =>
       `With every seat covered, the lowest grade among the appointed governors adds ${step} per grade, common counting as the first. Your ship gives no grade.`,
     appoint:
@@ -27,15 +29,15 @@ export const governanceCopy = {
       'Your voice counts like a governor’s for every benefit and every service that asks for it. It can also close technologies when it differs from the governors in place. It never stands in for the appointed governor that sanctuary requires, explained under Defense & conquest.',
     travel:
       'It goes only to your worlds and those of your allies, so Send ship stays locked until there is another one. It needs no crew and no fuel and takes no berth. At an ally’s world it adds nothing.',
-    absence: (half: string) =>
-      `When it leaves, your voice and its seat leave with it. A world then short of governors runs at ${half}. New unlocks and construction follow the voices that remain, and services that needed yours stop. Buildings already standing stay.`,
+    absence: (medium: string, large: string) =>
+      `When it leaves, your voice and its seat leave with it. A world then short of governors runs at ${medium} if medium and ${large} if large. New unlocks and construction follow the voices that remain, and services that needed yours stop. Buildings already standing stay.`,
     absenceHint: 'To see what a voice like yours would open, land there before you appoint anyone for good.',
     elsewhere:
       'For recipe changes under Industrialist rule, see the Buildings chapter. For a Merchant and the trading place, see Galactic Exchange.',
     byVoices: 'Read each row in order of increasing voices',
     exact: {
       seats: 'Required seats on S / M / L',
-      short: 'Output with a seat empty',
+      short: 'Output with a seat empty on M / L',
       grades: 'Bonus by lowest appointed grade: Rare / Epic / Legendary',
       industrial: 'Construction time',
       civicRisk: 'Settler risk per endpoint',
@@ -57,7 +59,8 @@ export const governanceCopy = {
     lead: 'Ouvrez une de vos planètes et repérez Gouvernance. Le panneau montre les gouverneurs nommés face aux sièges requis, et G, le facteur appliqué à ce que produit le monde.',
     seats: (medium: number, large: number) =>
       `Les petits mondes n’ont aucun siège et se passent de gouverneur. Un monde moyen en exige ${medium}, un grand ${large}.`,
-    short: (half: string) => `Tant qu’un siège requis reste vide, le monde tourne à ${half}.`,
+    short: (medium: string, large: string) =>
+      `Tant qu’un siège requis reste vide, un monde moyen tourne à ${medium} et un grand à ${large}.`,
     grade: (step: string) =>
       `Quand tous les sièges sont couverts, le moins gradé des gouverneurs nommés ajoute ${step} par rang de rareté, commun comptant pour le premier. Votre vaisseau n’apporte aucun rang.`,
     appoint:
@@ -78,15 +81,15 @@ export const governanceCopy = {
       'Votre voix compte comme celle d’un gouverneur pour chaque avantage et chaque service qui la demande. Elle peut aussi fermer des technologies quand elle diffère des gouverneurs en place. Elle ne remplace jamais le gouverneur nommé qu’exige le sanctuaire, expliqué au chapitre Poste de défense.',
     travel:
       'Il ne visite que vos mondes et ceux de vos alliés. Envoyer le vaisseau reste donc verrouillé tant qu’il n’y en a pas d’autre. Il se passe d’équipage et de carburant et n’occupe aucun quai. Chez un allié, il n’ajoute rien.',
-    absence: (half: string) =>
-      `Quand il part, votre voix et son siège partent avec lui. Un monde qui manque alors de gouverneurs tourne à ${half}. Les nouveaux déblocages et chantiers suivent les voix restantes, et les services qui demandaient la vôtre s’arrêtent. Les bâtiments en place restent.`,
+    absence: (medium: string, large: string) =>
+      `Quand il part, votre voix et son siège partent avec lui. Un monde qui manque alors de gouverneurs tourne à ${medium} s’il est moyen, à ${large} s’il est grand. Les nouveaux déblocages et chantiers suivent les voix restantes, et les services qui demandaient la vôtre s’arrêtent. Les bâtiments en place restent.`,
     absenceHint: 'Pour voir ce qu’ouvrirait une voix comme la vôtre, posez-vous avant de nommer quiconque à vie.',
     elsewhere:
       'Pour la reconversion sous gouvernement industrialiste, voyez le chapitre Chantier de construction. Pour le Marchand et la place d’échange, voyez Bourse galactique.',
     byVoices: 'Chaque ligne se lit par nombre croissant de voix',
     exact: {
       seats: 'Sièges requis sur S / M / L',
-      short: 'Production avec un siège vide',
+      short: 'Production avec un siège vide sur M / L',
       grades: 'Bonus selon le moins gradé : Rare / Épique / Légendaire',
       industrial: 'Durée de construction',
       civicRisk: 'Risque des colons à chaque extrémité',

@@ -1910,3 +1910,15 @@ O2.40. `specialitySpread`, `strongestStacks` and `drawnPairs` in `game/packages/
 - **Pilot.** From a draw of 5 % the risk is already nil: every rare pilot, and the best commons. The rule is older than this unit and stays in the register of inconsistencies.
 
 Kept as they are: scale 1 for every speciality, one hail for two points. Not measured: the price that players will give to a good draw, the ground fire of a whole siege, and trade with several merchants at both ends.
+
+## Round 41. The start of a second medium world at three quarters [TUNE]
+
+O5.22. `game/packages/server/test/unit/secondWorldGovernance.test.ts`, on the production engine: 200 settlers (`COLONY_MIN_SETTLERS`), medium temperate world, ore, hydrogen and oxygen mines, waterworks, the seed stock of a colony, no governor, no ship.
+
+| State | G | Ore per day | Days to pay a mine to L2 (24 T), then L3 (48 T), from mining alone |
+| --- | ---: | ---: | --- |
+| Governed | 1 | 10 | 2.4, then 4.8 |
+| No governor (new rule) | 0.75 | 7.5 | 3.2, then 6.4 |
+| No governor (former rule) | 0.5 | 5 | 4.8, then 9.6 |
+
+Water never runs short at any of the three rates (the chain makes more than ten times the need): the rate sets the pace of a second world, not its survival. The missing governor still costs a quarter of every output. Not measured: research, the freight from the first world, and a full opening of the second world.

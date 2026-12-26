@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM_APP.md §14.119 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -564,7 +565,7 @@ export const fr = {
     governanceSeats: 'sièges',
     governanceShipParked: 'Vaisseau personnel à quai · tous les postes requis sont couverts sans lui',
     governanceShipActing: 'Vaisseau personnel à quai. Gouvernance par intérim.',
-    governanceUnderstaffed: 'Gouvernance insuffisante. Rendement du monde réduit de moitié.',
+    governanceUnderstaffed: (rate: string) => `Gouvernance insuffisante. Le monde produit à ${rate}.`,
     governanceInstallLabel: 'Nommer un gouverneur à vie',
     governancePreview: 'Aperçu des autorisations',
     governanceInstall: 'Nommer à vie',

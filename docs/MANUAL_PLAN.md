@@ -865,3 +865,7 @@ yet. The text names no screen that the reader has not opened.
 A second paragraph gives the meaning of the keys: amber carries out what the
 captain has prepared, a lit bar marks what is chosen, a red edge destroys or
 gives up.
+
+## 10.100 — A missing governor and the first recruitment (O5.22, O6.54)
+
+- Governance chapter: with a required seat empty, a medium world runs at 75 % and a large one at 50 %. Both numbers are read from `@atg/shared`.
