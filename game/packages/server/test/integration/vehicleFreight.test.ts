@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   COLONIZER_ITEM_KEY, COMBAT, flightDrive, HULLS, JUNK_CARCASS_T, unitBuildCost, WAREHOUSE_L1_CAPACITY, type FreightOrder, type HullSize,
 } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { config } from '../../src/config.js';
 import { buildServer } from '../../src/api/server.js';
 import { createSale } from '../../src/services/exchange.js';
@@ -145,6 +146,7 @@ describe('vehicle freight · one physical manifest', () => {
     const planet = await s.row('SELECT * FROM bodies WHERE id=$1', [home]);
     const expedition = await read(ship);
     await combatTransaction(pool, async c => {
+      await lockFleets(c, [ship], [home]);
       await convertExpedition(c, planet!, expedition!, [], s.now);
       await c.query('DELETE FROM ships WHERE id=$1', [ship]);
     });
@@ -171,6 +173,7 @@ describe('vehicle freight · one physical manifest', () => {
     for (const hull of hulls) await transfer(hull, 'load', 'ship', world, ship);
     const planet = await s.row('SELECT * FROM bodies WHERE id=$1', [home]);
     await combatTransaction(pool, async c => {
+      await lockFleets(c, [ship], [home]);
       await convertExpedition(c, planet!, (await read(ship))!, [], s.now);
       await c.query('DELETE FROM ships WHERE id=$1', [ship]);
     });

@@ -10,6 +10,7 @@ import {
   CLIMATE_CRYSTAL,
   type Climate,
 } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { buildShip, pendingShipBuilds } from '../../src/services/ships.js';
 import { placeBuilding, demolishBuilding } from '../../src/services/planets.js';
@@ -63,6 +64,7 @@ async function colony(withLine = true) {
     const c = await pool.connect();
     try {
       await c.query('BEGIN');
+      await lockFleets(c, [], [home]);
       await destroyBuilding(c, id, { x, y: 5464 }, at);
       await c.query('COMMIT');
     } catch (e) {

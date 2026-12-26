@@ -5,6 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { COMBAT } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { destroyShip } from '../../src/services/combatDamage.js';
 import { conquer } from '../../src/services/combatPlunder.js';
 import { tradeAllowance } from '../../src/services/combatRules.js';
@@ -31,6 +32,7 @@ async function openRoute() {
 
 async function sink(ship: string) {
   await exchangeTransaction(lab.pool, async (c) => {
+    await lockFleets(c, [ship]);
     const { rows: [hull] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [ship]);
     const point = { x: Number(hull.x), y: Number(hull.y) };
     const now = Date.now();

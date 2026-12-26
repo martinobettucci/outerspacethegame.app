@@ -11169,3 +11169,13 @@ Points tranchés :
 - Essai d’abord, en avançant le monde pas à pas : des arrivages qui couvrent les habitants, des équipages en orbite qui vident la réserve. Personne ne meurt en trente jours, mais l’alarme datait une perte au sixième.
 - Point tranché : la règle de l’eau vaut pour l’air. Une date de perte demande que la ration des habitants ne soit plus servie, réserve vide. Sans elle, l’écran colore l’alarme en avertissement et non plus en danger.
 - Preuves : `population.test.ts` et `PlanetStats.test.ts`, rouges avant la correction. Des arrivages sous la ration gardent la date.
+
+## 2026-12-26 · O6.74 : un seul ordre de verrous sur tout le serveur
+
+- Constat : le relevé lu dans le code a été vérifié par un enregistreur posé sur le client de la base, pendant toute la suite d’intégration. Il trouve plus de chemins que le relevé. Huit paires de chemins réels, jouées l’une contre l’autre, finissaient toutes par un arrêt de la base (`40P01`).
+- Décision : les mondes et les étoiles d’abord, puis les coques, par identifiant et en une seule fois. `lockGround` lit sans verrou, prend, relit, et recommence cinq fois au plus. Le refus est une phrase qui existait déjà.
+- Point tranché : un événement attend un verrou 100 ms au plus. Un lot de la boucle tient jusqu’à cent événements : même corrects un par un, deux d’entre eux peuvent croiser un ordre. Le lot rend tout, valide ce qui précède, puis reprend à l’événement bloqué. Écarté : réduire le lot, qui ralentit la boucle et laisse le défaut.
+- Point tranché : les escortes qui répondent à un tir sont choisies avant les verrous. Une escorte arrivée pendant l’attente ne rejoint pas ce tir.
+- Point tranché : la garde refuse un second groupe de coques même quand ses identifiants suivent les premiers. Sinon, le même essai passerait ou échouerait selon le tirage.
+- À l’intégration : 239 essais de base à chaque horloge avec la garde, dont la balise et les peuples arrivés depuis, 3 610 essais du serveur. La suite de base entière est rejouée ensuite.
+- Reste : voir l’unité et DAT §14.134.

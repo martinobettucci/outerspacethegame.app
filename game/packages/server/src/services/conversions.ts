@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -50,6 +51,7 @@ import {
   rebaseShipSurvival,
   type ShipRow,
 } from '../sim/shipDrain.js';
+import { lockGround } from './hullLocks.js';
 import { CommandError } from './planets.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -360,6 +362,7 @@ export async function setConversion(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
       [shipId],

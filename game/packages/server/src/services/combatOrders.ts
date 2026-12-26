@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-10 | docs/COMBAT.md §21 | docs/DAT.md §14.48 | docs/DESIGN_SYSTEM_APP.md §14.69 | docs/MANUAL_PLAN.md §10.48 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -29,6 +30,8 @@ import {
   shieldsFor, voidShield,
 } from './combatRules.js';
 import { reportCombat } from './combatReports.js';
+import { lockGround } from './hullLocks.js';
+import { lockStrike, screenOf } from './strikeGround.js';
 import { changeUnit, groundPolicy } from './combatGround.js';
 import { moveUnitFreight } from './combatStorage.js';
 import { witness } from './fleetRadar.js';
@@ -95,7 +98,7 @@ async function attackGroup(
 ) {
   const ids = [...new Set(shipIds)];
   const rows = group ? await lockedStrike(c,playerId,group,shipIds,targetId)
-    : await hullRows(c, 's.id=ANY($1::uuid[])', [targetId ? [...ids, targetId] : ids], true);
+    : await hullRows(c, '(s.id=ANY($1::uuid[]) AND s.owner_id=$2) OR s.id=$3', [ids, playerId, targetId ?? null], true);
   const ships = await fighters(c, rows, nowMs);
   const team = ships.filter((s) => ids.includes(s.id) && s.row.owner_id === playerId);
   if (!ids.length || team.length !== ids.length) {
@@ -110,23 +113,13 @@ async function attackGroup(
 }
 
 async function observers(
-  c: pg.PoolClient, engagement: pg.QueryResultRow, team: Fighter[], nowMs: number, target?: Fighter,
+  c: pg.PoolClient, engagement: pg.QueryResultRow, team: Fighter[], nowMs: number, screen: string[], target?: Fighter,
 ) {
-  const focus = team[0]!;
-  const bound = Math.max(...team.map((s) => combatDistance(s.position, focus.position))) + 6;
-  const rows = await hullRows(c,
-    `s.hull_category='combat' AND s.status IN ('idle','hovering') AND s.owner_id IS NOT NULL
-       AND s.combat_retaliate AND s.combat_posture <> 'hold' AND part.ship_id IS NULL
-       AND (s.follow_ship_id IS NOT NULL OR (s.x-$1)^2+(s.y-$2)^2 <= $3::float8^2)
-       AND (s.combat_posture='escort' OR (s.owner_id=$4 AND s.hover_body_id=$5) OR (s.owner_id=$7 AND EXISTS (
-         SELECT 1 FROM fleet_members self JOIN fleet_members victim USING(formation_id)
-         WHERE self.ship_id=s.id AND victim.ship_id=$6::uuid)))`,
-    [focus.position.x, focus.position.y, bound, engagement.defender_id, engagement.body_id, target?.id ?? null, target?.row.owner_id ?? null], true,
-  );
   const owners = new Set<string>();
-  for (const escort of await fighters(c, rows, nowMs)) {
-    if (target && escort.row.combat_posture!=='escort' && combatDistance(escort.position,target.position)>1e-8) continue;
-    const threat = team.find((s) => inReach(escort, s.position));
+  // Only the hulls taken with the strike: they are held since the first lock.
+  for (const { escort, threat } of await screenOf(c, team, {
+    defender: engagement.defender_id, body: engagement.body_id, target,
+  }, nowMs, screen)) {
     const inFormation=escort.row.status==='hovering' && escort.row.leader?.status==='transit'
       && escort.row.combat_posture==='escort' && escort.stats.canFire && escort.hp>0;
     if (!threat || !(readyForOrder(escort)||inFormation) || escort.row.owner_id === engagement.initiator_id) continue;
@@ -151,7 +144,7 @@ export async function identifies(
  * command. Repeating the order can retarget but cannot reset a clock. */
 export async function engageShip(
   c: pg.PoolClient, playerId: string, shipIds: string[], targetId: string, nowMs: number,
-  automatic = false, group?:FleetRevision,
+  automatic = false, group?:FleetRevision, held?: string[],
 ) {
   const ownerId = await visibleShipOwner(c, playerId, targetId, nowMs);
   if (!ownerId) throw new CommandError('not_found', notices.noVisibleHostileContact);
@@ -160,6 +153,7 @@ export async function engageShip(
   // a hull. Reject that changed picture without inverting the lock order.
   const prior = await c.query(`SELECT e.* FROM combat_engagements e JOIN combat_participants p ON p.engagement_id=e.id
     WHERE p.ship_id=$1 FOR UPDATE OF e`,[targetId]);
+  const screen = held ?? await lockStrike(c, playerId, shipIds, { targetId, group }, nowMs);
   const { team, target } = await attackGroup(c, playerId, shipIds, nowMs, targetId, group);
   const latest = await c.query('SELECT engagement_id FROM combat_participants WHERE ship_id=$1',[targetId]);
   const observed=prior.rows[0]?.id??null;
@@ -202,7 +196,7 @@ export async function engageShip(
   await voidShield(c, playerId, nowMs);
   await declareHostility(c, playerId, ownerId, nowMs);
   await witness(c,ownerId,engagement.id,team,target.name,nowMs);
-  const defenders = await observers(c, engagement, team, nowMs, target);
+  const defenders = await observers(c, engagement, team, nowMs, screen, target);
   await reportCombat(c, [playerId, ownerId, ...defenders], {
     incident: engagement.id, when: nowMs, kind: 'contact',
     title: `Intercept · ${target.name}`,
@@ -232,6 +226,7 @@ async function groundCombat(
 export async function raidWorld(
   c: pg.PoolClient, playerId: string, shipIds: string[], bodyId: string, nowMs: number, buildingId?: string, group?:FleetRevision,
 ) {
+  const screen = await lockStrike(c, playerId, shipIds, { bodyId, group }, nowMs);
   const { rows } = await c.query(
     `SELECT b.id,b.x,b.y,b.owner_id,b.name FROM bodies b
        WHERE b.id=$1 AND b.body_type='planet' AND b.owner_id<>$2
@@ -268,7 +263,7 @@ export async function raidWorld(
   await voidShield(c, playerId, nowMs);
   await declareHostility(c, playerId, world.owner_id, nowMs);
   await witness(c,world.owner_id,engagement.id,team,world.name,nowMs);
-  const defenders = await observers(c, engagement, team, nowMs);
+  const defenders = await observers(c, engagement, team, nowMs, screen);
   await reportCombat(c, [playerId, world.owner_id, ...defenders], {
     incident: engagement.id, when: nowMs, kind: 'contact', title: `Siege · ${world.name}`,
     detail: `${team.map((s) => s.name).join(', ')} committed to ground fire.`,
@@ -322,6 +317,7 @@ export async function fireFromGround(
 export async function changePolicy(
   c: pg.PoolClient, playerId: string, order: Extract<CombatOrder, { action: 'policy' }>, nowMs: number,
 ) {
+  await lockGround(c, { hulls: [order.shipId], owner: playerId, port: true });
   const [ship] = await hullRows(c, 's.id=$1 AND s.owner_id=$2', [order.shipId, playerId], true);
   if (!ship || ship.hull_category === 'personal' || ship.status === 'warehoused') {
     throw new CommandError('not_found', notices.activeHullRequired);

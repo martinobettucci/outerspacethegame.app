@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -375,7 +376,7 @@ export async function installGear(
   try {
     await client.query('BEGIN');
     const ship: Row | undefined = await lockWithCarrier(
-      client, shipId, notices.storeHullOrDockCrusader,
+      client, shipId, notices.storeHullOrDockCrusader, { owner: playerId, port: true },
     );
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
@@ -568,7 +569,7 @@ export async function loadItemCargo(
   try {
     await client.query('BEGIN');
     const ship: Row | undefined = await lockWithCarrier(
-      client, shipId, notices.dockOneWorldsOrCrusader,
+      client, shipId, notices.dockOneWorldsOrCrusader, { owner: playerId },
     );
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
@@ -678,7 +679,7 @@ export async function unloadItemCargo(
   try {
     await client.query('BEGIN');
     const ship: Row | undefined = await lockWithCarrier(
-      client, shipId, notices.dockOneWorldsOrCrusaderUnload,
+      client, shipId, notices.dockOneWorldsOrCrusaderUnload, { owner: playerId },
     );
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
@@ -768,7 +769,7 @@ export async function uninstallGear(
   try {
     await client.query('BEGIN');
     const ship: Row | undefined = await lockWithCarrier(
-      client, shipId, notices.storeHullOrDockCrusader,
+      client, shipId, notices.storeHullOrDockCrusader, { owner: playerId, port: true },
     );
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {

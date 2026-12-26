@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { HullSize } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { destroyBuilding } from '../../src/services/combatDamage.js';
@@ -138,7 +139,7 @@ describe('a finished hull whose exit closed during the work', () => {
     const waiting = (await pendingShipBuilds(pool, owner, world))[0]!;
     expect(waiting).toMatchObject({ name: 'Late', waitingForExit: true });
     expect(+new Date(waiting.completesAt) - +first.dueAt).toBeCloseTo(hour, 0);
-    await combatTransaction(pool, (c) => destroyBuilding(c, site, s, s.now));
+    await combatTransaction(pool, async (c) => { await lockFleets(c, [], [world]); await destroyBuilding(c, site, s, s.now); });
     await finish('Late');
     expect(await hull('Late')).toBeUndefined();
     await pool.query('DELETE FROM ships WHERE id=$1', [taken[0]]);

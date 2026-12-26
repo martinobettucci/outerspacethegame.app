@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { CREW_OXYGEN_PER_DAY, HULLS, harvestYieldPerDay, hoverIdleFuelUPerDay } from '@atg/shared';
+import { CRUSADER, CREW_OXYGEN_PER_DAY, HULLS, harvestYieldPerDay, hoverIdleFuelUPerDay } from '@atg/shared';
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { startHarvest, stopHarvest } from '../../src/services/harvest.js';
@@ -125,6 +125,8 @@ it('catches a crossing with both endpoints outside, attached craft included, and
     [[exposed, spared], new Date(now - 5000), new Date(now + 5000)],
   );
   await pool.query('UPDATE ships SET y=5090,origin_y=5090,dest_y=5090 WHERE id=$1', [spared]);
+  // Only a Crusader carries another hull.
+  await pool.query("UPDATE ships SET crusader_infra=$2,crusader_items='{}',crusader_stock='{}' WHERE id=$1", [exposed, CRUSADER.infra]);
   await pool.query("UPDATE ships SET status='docked',follow_ship_id=$2 WHERE id=$1", [guest, exposed]);
   await tx((c) => enqueue(c, 'star_supernova', new Date(now), { bodyId: id }));
   await processAt(now + 1);

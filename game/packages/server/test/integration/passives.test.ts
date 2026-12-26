@@ -20,6 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { engineTravel, HULLS, starFieldRadiusPc } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js';
 import { completeLanding } from '../../src/services/diplomacyPorts.js';
@@ -141,6 +142,7 @@ describe('O2.45 — landing wear', () => {
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
+        await lockFleets(client, [id], [starter]);
         const { rows: [before] } = await client.query(
           "UPDATE ships SET status='hovering', hover_body_id=$2 WHERE id=$1 RETURNING *", [id, starter]);
         await completeLanding(client, before, starter, Date.now(), 1);

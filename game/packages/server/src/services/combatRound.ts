@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -276,7 +277,7 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     'SELECT ship_id FROM combat_participants WHERE engagement_id=$1 ORDER BY ship_id FOR UPDATE', [battle.id],
   );
   // A volley may break a carrier: the hulls moored to it are taken with the fighters.
-  await lockFleets(c, () => participants.map((p) => String(p.ship_id)));
+  await lockFleets(c, () => participants.map((p) => String(p.ship_id)), [battle.body_id]);
   const hulls = await hullRows(c, 's.id=ANY($1::uuid[])', [participants.map((p) => p.ship_id)], true);
   const ships = await fighters(c, hulls.filter(exposed), when);
   const ground = battle.body_id ? await defendingSite(c, battle, when) : null;

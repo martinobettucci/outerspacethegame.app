@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -30,6 +31,7 @@ import { enqueue } from '../sim/events.js';
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 import { config } from '../config.js';
 import { crossingTime, evalLazy, whenReaches } from '../sim/lazy.js';
+import { lockGround } from './hullLocks.js';
 import { CommandError } from './planets.js';
 import { shipFuelState, hoverFuelDue, evalShipFuel, rebaseShipDrain, rebaseShipHull, type ShipRow } from '../sim/shipDrain.js';
 
@@ -138,6 +140,7 @@ export async function startHarvest(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId], worlds: [starId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvest_rig) {
       throw new CommandError('not_available', notices.fitHarvestRigShipFirst);
@@ -242,6 +245,7 @@ export async function stopHarvest(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.harvesting_star_id) {
       throw new CommandError('not_available', notices.shipNotHarvestingStarlight);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_GUIDE.md §6 | docs/DAT.md §14.88 */
@@ -44,16 +45,14 @@ export async function lockStationedShip(
   unmoored: Notice = notices.berthChangedCheckFleetRetrying,
 ) {
   const { rows: snapshot } = await client.query(
-    'SELECT owner_id,docked_body_id,hover_body_id FROM ships WHERE id=$1', [shipId],
+    'SELECT owner_id FROM ships WHERE id=$1', [shipId],
   );
   if (!snapshot[0]) throw new CommandError('not_found', notices.shipNotFound);
   if (snapshot[0].owner_id !== actor) {
     throw new CommandError('forbidden', notices.doNotCommandShip);
   }
-  const bodyId = snapshot[0].docked_body_id ?? snapshot[0].hover_body_id;
-  if (bodyId) await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
-  const ship = await lockWithCarrier(client, shipId, unmoored);
-  if (!ship || ship.owner_id !== actor || (ship.docked_body_id ?? ship.hover_body_id) !== bodyId) {
+  const ship = await lockWithCarrier(client, shipId, unmoored, { owner: actor, port: true });
+  if (!ship || ship.owner_id !== actor) {
     throw new CommandError('not_available', notices.berthChangedCheckFleetRetrying);
   }
   return ship;

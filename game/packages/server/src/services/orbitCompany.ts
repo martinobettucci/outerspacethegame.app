@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
@@ -26,17 +27,18 @@ export function carriesCompany(host: pg.QueryResultRow): boolean {
   return isCrusader(host.hull_category, host.hull_size) && !!host.crusader_infra && !host.follow_ship_id;
 }
 
-/** Take every hull of the company before the carrier, in the order of the
- * other escort commands, so that two orders cannot wait for each other. */
-export async function lockCompany(c: pg.PoolClient, playerId: string, shipId: string) {
-  await c.query(
-    `SELECT s.id FROM ships h JOIN ships s ON s.owner_id=h.owner_id AND (s.id=h.id OR s.follow_ship_id=h.id
+/** The hulls named by an order, with everything that may leave beside a carrier: its
+ * escorts, its guests and the hulls of the captain within escort range. */
+export async function companyHulls(c: pg.PoolClient, playerId: string, shipIds: string[]): Promise<string[]> {
+  const { rows } = await c.query<{ id: string }>(
+    `SELECT id FROM ships WHERE id=ANY($1::uuid[]) AND owner_id=$2
+     UNION SELECT s.id FROM ships h JOIN ships s ON s.owner_id=h.owner_id AND (s.follow_ship_id=h.id
        OR (s.follow_ship_id IS NULL AND s.status IN ('idle','hovering')
            AND (s.x-h.x)*(s.x-h.x)+(s.y-h.y)*(s.y-h.y) <= $3))
-     WHERE h.id=$1 AND h.owner_id=$2 AND h.crusader_infra IS NOT NULL
-     ORDER BY s.id FOR UPDATE OF s`,
-    [shipId, playerId, ESCORT_RANGE_PC ** 2 + 1e-9],
+     WHERE h.id=ANY($1::uuid[]) AND h.owner_id=$2 AND h.crusader_infra IS NOT NULL`,
+    [shipIds, playerId, ESCORT_RANGE_PC ** 2 + 1e-9],
   );
+  return rows.map((row) => row.id);
 }
 
 async function companyRows(c: pg.PoolClient, host: Row, nowMs: number) {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
@@ -24,6 +25,8 @@ import { CommandError } from './planets.js';
 import { combatMs } from './combatRules.js';
 import { EXPOSED_HULL, exposed, hullPoint, hullRows, READY_STATES } from './combatHulls.js';
 import { engageShip, fireFromGround } from './combatOrders.js';
+import { lockFleets } from './hullLocks.js';
+import { lockStrike } from './strikeGround.js';
 
 const MAX_RADIUS = engagementRadius({ obs: 3 });
 
@@ -191,17 +194,27 @@ export async function onContact(c: pg.PoolClient, event: GameEvent) {
     return;
   }
   if (!payload.watcher) return;
-  const rows = await hullRows(c, 's.id=ANY($1::uuid[])', [[payload.watcher, targetId]], true);
-  const watcher = rows.find((s) => s.id === payload.watcher);
-  const target = rows.find((s) => s.id === targetId);
-  if (!watcher || !target || !watches(watcher) || !exposed(target)) return;
-  if (payload.start !== undefined ? !routeMatches(target, event) : target.status === 'transit') return;
+  const watch = async (lock: boolean) => {
+    const rows = await hullRows(c, 's.id=ANY($1::uuid[])', [[payload.watcher, targetId]], lock);
+    const watcher = rows.find((s) => s.id === payload.watcher);
+    const target = rows.find((s) => s.id === targetId);
+    if (!watcher || !target || !watches(watcher) || !exposed(target)) return null;
+    if (payload.start !== undefined ? !routeMatches(target, event) : target.status === 'transit') return null;
+    return watcher;
+  };
+  // A stale contact is told without any lock. A true one is read again under them.
+  const seen = await watch(false);
+  if (!seen) return;
   const crossing = Number(payload.crossing ?? nowMs);
-  await engageShip(c, watcher.owner_id, [watcher.id], target.id, crossing, true);
+  const screen = await lockStrike(c, seen.owner_id, [seen.id], { targetId }, crossing);
+  const watcher = await watch(true);
+  if (watcher) await engageShip(c, watcher.owner_id, [watcher.id], targetId, crossing, true, undefined, screen);
 }
 
 export async function onCrossing(c: pg.PoolClient, event: GameEvent) {
   const nowMs = event.dueAt.getTime();
+  // The debris may break the hull, and a carrier takes its escorts with it.
+  await lockFleets(c, [String(event.payload.ship)]);
   const { rows } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [event.payload.ship]);
   const ship = rows[0];
   if (!ship || !routeMatches(ship, event) || !exposed(ship)) return;

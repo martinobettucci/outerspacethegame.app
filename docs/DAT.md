@@ -661,14 +661,8 @@ Game (from `game/`):
   is 30 real days after issue, independent of the simulation clock.
 - Artificial-planet NFT deed semantics under war need v2 UX review
   (BALANCE_LOG round-2 patch 47).
-- Row-lock ordering: most commands take BODY
-  before SHIP (refuel, land, freight at a dock — for dock
-  capacity serialization), while moveShip and undock
-  lock the ship first and may rebase a body afterwards. A rare deadlock window
-  exists between a command and a worker rebase touching the same
-  (body, hovering ship) pair: PostgreSQL aborts one side, the
-  at-least-once event queue replays, the API surfaces a retryable
-  error. Accepted; revisit if observed in telemetry.
+- Row-lock ordering: worlds and stars by identifier, then hulls by
+  identifier, on every path except the sales of the Exchange (§14.134).
 
 ## 12. 3D client (O1)
 
@@ -2266,7 +2260,33 @@ Known limits: a mobile world has no workshop, so its worn Forged wait until they
 - Answers: 401 without session, 403 for the ship of another captain, 404 for an unknown ship or variant, 409 for a refusal of the game, 400 for a malformed request.
 - `CRUSADER.climate` answers for `crystal_any`, on the bill and in the instalments.
 
-**Hull locks (O2.46, O6.71).** `services/hullLocks.ts` holds the one order: hulls are locked by identifier. A command takes a hull and its carrier (`lockWithCarrier`, `lockWithCarriers`) and is refused when the link moved. A finished removal, `destroyShip`, a hull broken by debris, a volley and a supernova call `lockFleets` before their first hull lock: it takes at once the named hulls, their carriers, the hulls moored to them, the vehicles in their holds and the far ends of their fuel links, then reads the list again under the locks and starts over if it grew. A supernova names every hull in flight across the field, near the star, at or over a world of the blast, or collecting there. A hull lost during a flight leg is still destroyed by a caller that already holds it (`sim/legHazards.ts`). `test/integration/hullLockOrder.test.ts` proves the order.
+**Hull locks (O2.46, O6.71, O6.74).** One order for the whole server: worlds and stars by identifier, then hulls by identifier. `services/hullLocks.ts` holds it. §14.134 describes the helper, its limits and the guard.
+
+Survey checked against the code on 2026-12-26 by a recorder on the client of PostgreSQL, during the whole integration suite. Every path below took a hull before a world, or two groups of hulls in the order of chance. No test makes `item_installed`, `conversion_edge`, `dock_eviction`, `survival_out`, `survival_low`, `crew_watch` or `crusader_daily` leave the order: these were read in the code. Wanted, and now true, for each: worlds and stars, then hulls, once, before the first write.
+
+| Path | Order before | Order now |
+|---|---|---|
+| Install, uninstall, load and unload an accessory (`gear.ts`) | hull, carrier, then the world of the accounts | world, then the hull, its carrier and the hulls of the port |
+| Depart, land, refuel, cargo, store, provision, fuel order, scoop (`ships.ts`, `lifeSupport.ts`) | hull, then world or hulls of the port | world, then hulls |
+| Join, leave and dock at a Crusader; anchor transfer and its cancel (`ships.ts`) | hull or carrier, then world | the worlds of both, then both hulls |
+| Transfer of fuel, `fuel_transfer_complete` | the two hulls, then worlds | worlds, then the two hulls with their carriers |
+| Probe built, launched or anchored | world, then probe, then hulls of the port | world, then all of them |
+| Harvest, its end and `harvest_full` | hull, then star | star, then hull |
+| Conversion and `conversion_edge` | hull, then world | world, then hull |
+| Junk: collect, dump, claim, `salvage_claimed` | hull, then the other hull | both hulls at once |
+| Vehicles aboard (`vehicleFreight.ts`) | carrier, then packed hulls | world, then carrier and packed hulls |
+| Departure, review and pursuit of a wing (`fleetTravel.ts`, `expeditions.ts`) | target, then wing, then its battle | worlds, then wing, company, target and battle |
+| First attack, relief, escorts (`combatOrders.ts`) | attackers, target, escorts, one group after the other | all of them, listed before the first lock |
+| Occupation, boarding, their cancel, `combat_operation` | hull, then world | world, then hulls |
+| `combat_round` | hulls of the battle, then each world below a loss | worlds, then hulls of the battle and what falls with them |
+| `combat_contact`, `combat_crossing` | watcher, then target | both at once |
+| `ship_arrival` | hull, then the world reached and the one its passengers left | worlds, then the hull, its escorts and the hulls of the port |
+| `ship_fuel_out`, `hull_repaired`, `item_installed`, `item_uninstalled`, `auto_trade_check`, `survival_out`, `survival_low`, `crew_watch`, `dock_eviction`, `crusader_daily`, `ship_retrieved`, `debris_loss` | hull, then its world | world, then hulls |
+| `orbital_step` | hulls without order | world, then hulls by identifier |
+| First residents and the accounts of a world (`rebase.ts`) | hulls above, then hulls at the quay | one group |
+| `star_supernova` | hulls, then the burnt worlds | star and worlds, then hulls |
+
+What the first survey, read in the code, had wrong. It missed the departure, the review and the pursuit of a wing, the landing, the storage and the supplies of a hull, the probes, the first residents, the passengers of an escort, and the accounts of a world, which took hulls twice. It did not see that an event also holds its own row of `events`, which an order deletes when it writes a new date. `demolition_complete` was out of order only by the accounts of its world.
 
 **Grouped losses (O6.73).** A deposit of debris settles every stopped hull of its cell, and a lost hull recalculates the world below it. A group of losses, a supernova or a volley, owes each cell and each world once: `groupedLosses` in `sim/lossSettlement.ts` notes them and settles them after the last loss, cells first, then worlds. Outside a group both are settled at once, as before. Two cases settle earlier, so that wear and accounts stay exact to the instant: a deposit dated at another instant (a hull in flight broken before the blast) first settles what is owed at the previous one, while the field still stands as it was, and a world which the nova burns is recalculated after the evacuation of its port, while it still exists. The supernova closes its group before the star changes. The survivors of a cell are locked at that settlement, by identifier and without waiting, as before. Each event of the worker stays its own group: several hulls broken by debris at the same instant are several events. `test/integration/groupedLosses.test.ts` counts the statements for 10 and 40 hulls, and compares debris, wear and dates of loss with the losses settled one by one.
 
@@ -2561,6 +2581,34 @@ A Crusader has no rate: `crusader_daily` takes from the stores once a day and ea
 ## 14.114 — Shader reports
 
 Every renderer of the client is made by `createRenderer` (`scenes/three/renderer.ts`); a test refuses any other `new WebGLRenderer`. It gives `renderer.debug.checkShaderErrors` as a reading, not a stored value: true in development while the context is alive. A built game never reads a compile report, since each read makes the page wait for the card; a shader that does not compile is reported in development. A lost context answers `null` to every read, and three.js throws on it (`trim` of `null`); the context is asked at each read, because the loss can reach a program before the `webglcontextlost` event does. Each scene keeps its own fallback on that event.
+
+## 14.134 — One order of locks (O6.74)
+
+**Rule.** A transaction takes worlds and stars, one class, by identifier, then hulls by identifier, then any other row. It takes each class once. Two paths that follow the rule never wait for each other in a circle.
+
+**Helper.** `lockGround(c, ground)` in `services/hullLocks.ts` is called before the first write. `ground` names what the path knows: hulls, worlds, `port` when the accounts of the world are redone (every hull at the quay or above is written), `fleet` for a loss or a dismantling (hulls moored, packed, linked by fuel, or claimed), `owner` for an order of a captain, `near` for the point where a hull will stop.
+
+1. It reads the list without a lock: carriers, worlds and stars where the hulls are, hulls of the ports, occupied worlds within the battle band when a stop may break their hold.
+2. It takes the worlds, then the hulls, each in one ordered statement.
+3. It reads the list again under the locks. If something is missing, a savepoint gives everything back and it starts again, five times at most.
+4. After the fifth, the order is refused with `berthChangedCheckFleetRetrying`, a sentence that already existed, or with the one named by the path.
+
+`lockFleets`, `lockWithCarrier(s)`, `lockStrike` (`services/strikeGround.ts`) and `lockWing` are short names for it. The escorts that may answer an attack are listed before the locks; one that comes into reach during the wait does not join that shot.
+
+The reading is a prepared statement: to plan it costs four times its execution. It looks for escorts only behind a Crusader and for claimants only around a wreck, because `ships` has no index on these two links. Measured on 2026-12-26: 10 ms instead of 39 for a loss among 20 000 hulls. A pass of 120 events makes 9 % more statements (8 949 instead of 8 187) and lasts the same time: median 5.5 s against 5.9, best 4.3 s for both, seven runs of each version in turn on a loaded computer. An order makes five to seven statements more: loading an accessory takes about 12 ms instead of 8, a landing or a departure about 60 instead of 50, in the same conditions.
+
+**Worker.** One transaction holds up to 100 events, so two correct events can still take two worlds in the wrong order, and an order may wait for the row of the event itself. An event therefore waits 100 ms at most (`EVENT_WAIT_MS`, `lock_timeout` of the transaction, before the search for a deadlock, which starts after one second). Past this time the batch gives everything back, commits the events before the blocked one apart, and starts again from it. Nothing is skipped: the order of the dates stays. The size of the batch does not change, and a stop still waits for the end of the batch in progress.
+
+**Guard.** `test/setup/lockOrder.ts` runs with every integration test. It wraps the client of PostgreSQL, notes the worlds, stars and hulls that each transaction takes, by `FOR UPDATE`, `UPDATE` or `DELETE`, and fails the test that leaves the order. A second group of hulls fails even when its identifiers happen to come later: the next draw would not be so kind. `LOCK_ORDER_LOG=<file>` writes the faults instead of failing. A new path needs no registration.
+
+**Left as it is.**
+
+- The sales, bids and manual offers of the Exchange (`fuelPayment.ts`, `exchange.ts`, `exchangeManual.ts`) take the hull of the buyer, then the hull sold or those above the world sold. They hold the world first. The guard names them in `TOLERATED`.
+- A foreign key takes a shared lock on the world named by a hull that is written. The recorder shows them (`implicit-world`). No path of the game takes one out of order any more. The guard does not judge them.
+- The row of a battle is taken before the hulls by an attack and by a round (COMBAT §21), after them by a raid and by a shot from the ground. Two orders on one battle can still meet. An event cannot: it yields after 100 ms.
+- An order stopped by the database (`40P01`) still answers 500. Only the Exchange tries again.
+
+**Tests.** `lockOrder.test.ts` plays eight pairs of real paths, all stopped by the database before the change. `lockGround.test.ts` covers the hull that moves, the bounded tries and the batch that is cut. `lockBook.test.ts` covers the guard. No migration, no new index.
 
 ## 14.135 — The beacon transponder (O2.50, first delivery)
 

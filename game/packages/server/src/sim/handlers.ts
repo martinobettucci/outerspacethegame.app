@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
@@ -68,7 +69,8 @@ import {serveGuests,leaveWreck} from './guestLedger.js';
 import { drawBirthFuel, residentsAboard, serveAboard } from './aboard.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import { beforeNova, crossersOfNova } from './legHazards.js';
-import { lockFleets } from '../services/hullLocks.js';
+import { lockFleets, lockGround } from '../services/hullLocks.js';
+import { companyHulls } from '../services/orbitCompany.js';
 import { debrisLoss, hazardRebase, starFlare, starThreshold } from './stoppedHazards.js';
 import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -231,6 +233,7 @@ export const fuelTransferComplete: EventHandler = async (client, event) => {
   const probeId = String(event.payload.probeId ?? '');
   const startedAtMs = Number(event.payload.startedAtMs ?? 0);
   if (!probeId || !startedAtMs) return;
+  await lockFleets(client, [probeId]);
   const { rows } = await client.query(
     `SELECT * FROM ships
      WHERE id = $1 AND transfer_started_at = to_timestamp($2 / 1000.0)
@@ -360,6 +363,7 @@ export const itemInstalled: EventHandler = async (client, event) => {
   if (!shipId || !itemKey || !startedAtMs) return;
   const def = GEAR[itemKey];
   if (!def) return;
+  await lockFleets(client, [shipId]);
   const { rows } = await client.query(
     `SELECT * FROM ships
      WHERE id = $1 AND installing_item = $2
@@ -566,6 +570,7 @@ export const workStep: EventHandler = async (client, event) => {
 export const crusaderDaily: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  await lockFleets(client, [shipId]);
   const nowMs = event.dueAt.getTime();
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND crusader_pop IS NOT NULL
@@ -683,8 +688,7 @@ export const itemUninstalled: EventHandler = async (client, event) => {
   if (!shipId || !itemKey || !startedAtMs) return;
   const def = GEAR[itemKey];
   if (!def) return;
-  // The hull and its carrier, in identifier order like the orders of a captain.
-  await lockFleets(client, () => [shipId]);
+  await lockFleets(client, [shipId]);
   const { rows } = await client.query(
     `SELECT * FROM ships
      WHERE id = $1 AND installing_item = $2
@@ -796,6 +800,7 @@ export const conversionEdge =
     const shipId = String(event.payload.shipId ?? '');
     const itemKey = String(event.payload.itemKey ?? '');
     if (!shipId || !itemKey) return;
+    await lockGround(client, { hulls: [shipId], port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
       [shipId],
@@ -1136,6 +1141,11 @@ async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:
 export const shipArrival: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  // The hull with its escorts, the world it reaches and those their passengers left.
+  await lockFleets(client, [shipId],
+    async () => (await client.query('SELECT dest_body_id AS id FROM ships WHERE id=$1', [shipId])).rows.map((row) => row.id),
+    async () => (await client.query('SELECT settlers_origin_body_id AS id FROM ships WHERE id=$1 OR follow_ship_id=$1', [shipId]))
+      .rows.map((row) => row.id));
   // Verrou d'abord : le péage settlers et l'atterrissage de mission doivent
   // se décider sur l'état réel (idempotent : le WHERE status='transit'
   // vaut garde de rejeu).
@@ -1249,8 +1259,7 @@ export const shipArrival: EventHandler = async (client, event) => {
 export const shipFuelOut: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
-  await client.query(`SELECT b.id FROM bodies b JOIN ships s ON b.id=s.hover_body_id
-    WHERE s.id=$1 AND s.nox_work IS NOT NULL FOR UPDATE OF b`,[shipId]);
+  await lockFleets(client, [shipId]);
   const nowMs = event.dueAt.getTime();
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND status IN ('hovering', 'idle') FOR UPDATE`,
@@ -1298,6 +1307,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   const bodyId = String(event.payload.bodyId ?? '');
   if (!shipId || !bodyId) return;
+  await lockFleets(client, [shipId], [bodyId]);
   const nowMs = event.dueAt.getTime();
 
   const { rows: bodies } = await client.query(
@@ -1668,6 +1678,7 @@ export const dockEviction: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
   const landedAtMs = Number(event.payload.landedAtMs ?? 0);
   if (!shipId || !bodyId || !landedAtMs) return;
+  await lockGround(client, { hulls: [shipId], ports: [bodyId], port: true });
   const { rows: bodies } = await client.query(
     `SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE`, [bodyId],
   );
@@ -1738,6 +1749,7 @@ export function censusRun(
 export const survivalOut: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  await lockFleets(client, [shipId]);
   const { rows: ships } = await client.query(
     `SELECT * FROM ships WHERE id = $1
        AND status NOT IN ('derelict', 'docked', 'warehoused', 'cargo', 'colonizing')
@@ -1764,10 +1776,10 @@ export const survivalOut: EventHandler = async (client, event) => {
 export const crewWatch: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
-  // Same order as every departure: the world first, then the hull.
+  await lockGround(client, { hulls: [shipId], port: true });
   const { rows: worlds } = await client.query(
     `SELECT b.id, b.owner_id FROM ships s JOIN bodies b ON b.id = s.hover_body_id
-      WHERE s.id = $1 FOR UPDATE OF b`, [shipId]);
+      WHERE s.id = $1`, [shipId]);
   const { rows: ships } = await client.query('SELECT * FROM ships WHERE id = $1 FOR UPDATE', [shipId]);
   const ship = ships[0];
   if (!ship?.owner_id) return;
@@ -1789,12 +1801,14 @@ export function survivalLow(timeScale: number): EventHandler {
   return async (client, event) => {
     const shipId = String(event.payload.shipId ?? '');
     if (!shipId) return;
-    // A competing Nox pay-out may stop every ship at this seam.
-    // Order world locks just like dispatchFlight, then recheck the ship.
-    await client.query(`SELECT b.id FROM ships s JOIN bodies b ON b.id=s.hover_body_id OR b.id=(
-      SELECT h.id FROM bodies h WHERE h.owner_id=s.owner_id AND h.body_type='planet' AND NOT h.awaiting_founders AND h.climate IS DISTINCT FROM 'poison'
-      ORDER BY (h.x-s.x)^2+(h.y-s.y)^2,h.id LIMIT 1)
-      WHERE s.id=$1 AND s.flee_armed AND s.nox_work IS NOT NULL ORDER BY b.id FOR UPDATE OF b`,[shipId])
+    // What the departure below will take: the hull with its company, and its refuge.
+    const { rows: [alarm] } = await client.query(
+      `SELECT owner_id,(SELECT h.id FROM bodies h WHERE h.owner_id=s.owner_id AND h.body_type='planet'
+          AND NOT h.awaiting_founders AND h.climate IS DISTINCT FROM 'poison'
+        ORDER BY (h.x-s.x)^2+(h.y-s.y)^2,h.id LIMIT 1) AS refuge FROM ships s
+        WHERE id=$1 AND flee_armed AND owner_id IS NOT NULL`, [shipId]);
+    if (!alarm) return;
+    await lockGround(client, { hulls: () => companyHulls(client, alarm.owner_id, [shipId]), worlds: [alarm.refuge], port: true });
     const { rows: ships } = await client.query(
       `SELECT * FROM ships WHERE id = $1 AND flee_armed
          AND status IN ('hovering', 'idle') FOR UPDATE`,
@@ -1835,6 +1849,7 @@ async function finishRetrieval(client: pg.PoolClient, event: GameEvent, timeScal
     "SELECT docked_body_id FROM ships WHERE id=$1 AND status='warehoused'", [shipId],
   )).rows[0]?.docked_body_id;
   if (!bodyId) return;
+  await lockGround(client, { hulls: [shipId], ports: [String(bodyId)], port: true });
   const { rows: bodies } = await client.query(
     'SELECT owner_id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId],
   );
@@ -1878,6 +1893,7 @@ async function finishRetrieval(client: pg.PoolClient, event: GameEvent, timeScal
 export const harvestFull: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  await lockGround(client, { hulls: [shipId] });
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND harvesting_star_id IS NOT NULL
      FOR UPDATE`,
@@ -1920,11 +1936,17 @@ export const starSupernova: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
   if (!bodyId) return;
   const nowMs = event.dueAt.getTime();
-  const { rows: stars } = await client.query(
-    `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star' FOR UPDATE`,
-    [bodyId],
-  );
-  const star = stars[0];
+  // The star, every world of the blast and every hull it will write are taken at once.
+  // A star that still burns takes itself alone.
+  const read = async (lock = '') => (await client.query(
+    `SELECT * FROM bodies WHERE id = $1 AND body_type = 'star'${lock}`, [bodyId])).rows[0];
+  const seen = await read();
+  if (seen && evalStarFuel(seen, nowMs) <= 0) await lockFleets(client,
+    async () => novaHulls(client, await read() ?? seen, nowMs),
+    async () => [bodyId, ...(await client.query<{ id: string }>(
+      "SELECT id FROM bodies WHERE body_type='planet' AND sqrt(power(x-$1,2)+power(y-$2,2)) < $3",
+      [seen.x, seen.y, Number(seen.r_nova ?? 0)])).rows.map((world) => world.id)]);
+  const star = await read(' FOR UPDATE');
   if (!star) return;
   const remaining = evalStarFuel(star, nowMs);
   if (remaining > 0) {
@@ -1947,8 +1969,6 @@ export const starSupernova: EventHandler = async (client, event) => {
     }
     return;
   }
-  // Every hull the blast will write is taken at once, in identifier order.
-  await lockFleets(client, () => novaHulls(client, star, nowMs));
   const rNova = Number(star.r_nova ?? 0);
   const losses=new DamageList(bodyId)
   const rim=await foundingBoundary(client,star)
@@ -2091,6 +2111,7 @@ export const starSupernova: EventHandler = async (client, event) => {
 export const hullRepaired: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  await lockFleets(client, [shipId]);
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND status = 'docked' FOR UPDATE`,
     [shipId],
@@ -2113,6 +2134,7 @@ export const salvageClaimed: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   const targetId = String(event.payload.targetId ?? '');
   if (!shipId || !targetId) return;
+  await lockFleets(client, [shipId, targetId]);
   const nowMs = event.dueAt.getTime();
   // A replay of a withdrawn order must not touch a later attempt, even
   // if the same two hulls meet again. Lock before testing eligibility.
@@ -2179,6 +2201,7 @@ export const stargateBuilt: EventHandler = async (client, event) => {
 export const autoTradeCheck: EventHandler = async (client, event) => {
   const shipId = String(event.payload.shipId ?? '');
   if (!shipId) return;
+  await lockFleets(client, [shipId]);
   const { rows } = await client.query(
     `SELECT * FROM ships WHERE id = $1 AND status = 'hovering' FOR UPDATE`,
     [shipId],

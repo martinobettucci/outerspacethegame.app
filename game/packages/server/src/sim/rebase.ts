@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -253,6 +254,19 @@ export async function loadProductionSnapshot(
   const hoverShips: HoverShip[] = [];
   const hoverFuelNeeds: Partial<Record<ResourceId, number>> = {};
   const hoverCrews: { watch: Watch; air: boolean }[] = [];
+  const bestWorkshop = buildingRows
+    .filter((b) => b.key === 'workshop' && b.status === 'active')
+    .reduce((best, b) => Math.max(best, Number(b.level)), 0);
+  // @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134. The hulls above and at the
+  // quay are read apart, so they are first taken together, by identifier.
+  if (body.owner_id && opts.forUpdate) {
+    await client.query(
+      `SELECT id FROM ships
+       WHERE (hover_body_id=$1 AND owner_id=$2 AND status='hovering')
+          OR (docked_body_id=$1 AND status='docked'
+              AND ($3::int > 0 OR hull_wear_hp_per_day > 0 OR hull_repair_hp_per_day > 0))
+       ORDER BY id FOR UPDATE`, [bodyId, body.owner_id, bestWorkshop]);
+  }
   if (body.owner_id) {
     const { rows: shipRows } = await client.query(
       `SELECT * FROM ships
@@ -280,9 +294,6 @@ export async function loadProductionSnapshot(
   // workshop. Revocation and shutdown stop billing and settle accrued HP.
   const repairs: { ship: { id: string } & Record<string, unknown>; full: boolean; wear: number; top: number }[] = [];
   if (body.owner_id) {
-    const bestWorkshop = buildingRows
-      .filter((b) => b.key === 'workshop' && b.status === 'active')
-      .reduce((best, b) => Math.max(best, Number(b.level)), 0);
     const { rows: dockedRows } = await client.query(
       `SELECT * FROM ships
        WHERE docked_body_id=$1 AND status='docked'

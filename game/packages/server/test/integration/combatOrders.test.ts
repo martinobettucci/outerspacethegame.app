@@ -3,6 +3,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { GAME_DAY_SECONDS, unitStats } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { config } from '../../src/config.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { hullRows, fighters } from '../../src/services/combatHulls.js';
@@ -104,6 +105,7 @@ describe('O4 · contacts and per-battery orders', () => {
     const port = await s.building(bodyId, 'spaceport', 3);
     await pool.query(`UPDATE buildings SET config='{"landing":"everyone"}' WHERE id=$1`, [port]);
     await combatTransaction(pool, async (c) => {
+      await lockFleets(c, [ship], [bodyId]);
       const {
         rows: [before],
       } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [ship]);
@@ -126,10 +128,10 @@ describe('O4 · contacts and per-battery orders', () => {
     expect(hold).toBeDefined();
     expect((await portBrief(pool, a, bodyId)).free).toEqual(before.free);
     const guard = await s.ship(a, 'Sentry', { dx: 1.04 });
-    await combatTransaction(pool, (c) => contactAtRest(c, guard, s.now + 1));
+    await combatTransaction(pool, async (c) => { await lockFleets(c, [guard]); await contactAtRest(c, guard, s.now + 1); });
     expect(await s.count('SELECT id FROM combat_operations WHERE actor_id=$1', [shipId])).toBe(1);
     await pool.query('UPDATE ships SET x=x-0.09 WHERE id=$1', [guard]);
-    await combatTransaction(pool, (c) => contactAtRest(c, guard, s.now + 2));
+    await combatTransaction(pool, async (c) => { await lockFleets(c, [guard]); await contactAtRest(c, guard, s.now + 2); });
     await pool.query('UPDATE ships SET x=x+6 WHERE id=$1', [guard]);
     expect(await s.count('SELECT id FROM combat_operations WHERE actor_id=$1', [shipId])).toBe(0);
     await s.edge('combat_operation', { id: hold!.id });
