@@ -602,7 +602,7 @@ Use the selected installation's existing spatial voices and its real operational
 
 ## 12. Every voice, for every people
 
-O1.79. This chapter decides who speaks, when, with which words and which voice. The recordings are not made yet. Until they are, the game plays the 111 English lines of §11.
+O1.79. This chapter decides who speaks, when, with which words and which voice. The owner accepted the trial on 26 December 2026 and the full series is being recorded. Until the game plays it, the game plays the 111 English lines of §11.
 
 The series lives in `game/content/voices/`:
 
@@ -668,7 +668,7 @@ One voice of the service for each people and gender, the same in both languages,
 One treatment for each people, applied after the recording:
 
 - **Human**: the radio band only.
-- **Forged**: an even level, three very short reflections of a metal body and a slight doubling.
+- **Forged**: an even level, three very short reflections of a metal body and a slight doubling. The owner heard the trial and asked for a clearly more robotic voice (26 December 2026): a stronger treatment is being made, on the same recordings.
 - **Vess**: the voice and its resonance are lowered by 8 %, with a light doubling and a distant reflection.
 - **Probe**: a narrow band, a coarse digital grain and a rapid flutter.
 - **Sovereign's helm**: a wide band and a slow phase movement.
