@@ -20,6 +20,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | en cours, lancée 26/12 05:06, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-word-u/MISSION.md` | `gm-port-word` (registre : « port spatial » et « spatioport », `comingP3`, molette sur la liste des vaisseaux, repère de `groundOpener`) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-held-word-u/MISSION.md` | `gm-held-word` (carte des technologies : « Plan en stock » déborde sur un écran portable, nom français dans `unlock-review`) | livré le 26/12, dans la campagne d’intégration |
