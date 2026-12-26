@@ -1602,6 +1602,11 @@ real refusal and success markers keep their timestamps or remain absent.
 Gemini retries after
 a per-minute quota error only within the session already running.
 
+O6.84. OpenAI is declared there as the provider `openai`, with the key in
+`~/.config/opencode/openai.key`, readable by the user only. The launcher accepts
+only the Codex model named in CLAUDE_PROJECT.md, at medium effort. The spending
+belongs to the purse of §14.75.
+
 O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
 `~/.config/opencode/openrouter.key`, readable by the user only. The key has a
 spending limit of 0 $, so the paid models that OpenCode lists cannot be used.
@@ -1645,8 +1650,16 @@ Run only one heavy test campaign at a time.
   and stop API launches at $95 to protect the $100 cap. They never authorize
   Haiku on their own.
 - Use the Codex plan first for media when open or renewed. When closed,
-  reserve the cost of images and voices against the API credit. The O6.80
-  exception gives no general permission to pay for code through this API.
+  reserve the cost of images and voices against the API credit. Codex agents
+  use this credit too, for hard independent work: above 85% of the Codex plan
+  used, they start through `scripts/opencode-sandbox` and take an OpenCode slot.
+- One purse holds images, voices and Codex agents (O6.84): 35 $ from
+  2026-12-26 21:31 (Paris) to 6 January 2027, then 100 $ from each 6th to the
+  next. Only spending after the start of the period counts. The 20 $ over
+  seven days of §14.105 stay inside it. No Codex agent starts below 10 $ left,
+  the cost of one long mission: 7.76 $ measured on O6.80. The count adds the
+  ledger of the images and voices, the logs of Codex CLI on the API and the
+  `openai` models of `opencode stats`. An unreadable count closes the purse.
 
 Tests run with `node --test tests/ventilation/test-ventilation.mjs`.
 
@@ -1822,7 +1835,9 @@ stays in the « Bilan ».
 | `ATG_DASHBOARD` | `off` starts nothing, for the tests | `off` | unset |
 
 All are optional. By default a phone on the same network can read the page,
-without a password. `127.0.0.1` keeps it on the machine. The page has no control
+without a password. `127.0.0.1` keeps it on the machine. O6.85: a help button
+opens the rules of the missions in plain French. Their numbers come from the
+constants of the tools, and each way says if it is open now. The page has no control
 over a mission. The text given to an agent and its answer are never sent to it.
 Linux only, because of `/proc`.
 Proof: `node --test tests/dashboard/test-dashboard.mjs`.
@@ -2337,8 +2352,9 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 ## 14.105 — Images and voices on the OpenAI API credit (O6.75)
 
 O6.80. Use the Codex plan first, including after renewal. When it is closed,
-only `scripts/media-gen.mjs` may spend the image and voice credit. The 18:46
-approval for code via the API applies only to O6.80, outside this tool.
+only `scripts/media-gen.mjs` may spend the image and voice credit. Codex agents
+share the same purse (§14.75, O6.84): a call is refused when the purse would pass
+its limit, even under the 20 $ of the seven days.
 
 | Command | Effect |
 |---|---|
