@@ -24,11 +24,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-staff-fixes-u/MISSION.md` | `sn-staff-fixes` (cinq défauts de O5.23 au registre ; Sonnet par l’API, car les places du forfait sont prises ; le coordinateur joue les essais de base) | lancée le 26/12 (charge prévue : 25 min, 1,50 $ environ) |
 | `scripts/voice-batch.mjs make`, sans agent | `.tmp/claude/voices-series-u/MISSION.md` | `voices-series` (O1.79 : 1 958 voix restantes, plafond 6,63 $, accord du responsable). Coupée : chercher un `.part` dans `.tmp/voices/`, puis relancer la même commande, qui ne paie pas deux fois | lancée le 26/12 (charge prévue : 2 à 3 h, 6,63 $ au plus) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/forged-robot-u/MISSION.md` | `forged-robot` (O1.79 : trois effets plus robotiques pour les Forgés ; Sonnet, car les places du forfait sont prises) | lancée le 26/12 (charge prévue : 20 min, 1 $ environ) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-register-small-u/MISSION.md` | `sn-register-small` (registre : image d’un champ de débris, provisions de l’escorte d’un Crusader, ordre des verrous d’une route d’essai ; Sonnet, car DeepSeek est à sa limite et que chaque défaut touche plusieurs fichiers) | lancée le 26/12 (charge prévue : 25 min, 1,50 $ environ) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/ds-staff-review-u/MISSION.md` | `ds-staff-review` (seconde lecture de O5.23, code du serveur ; Sonnet, car DeepSeek est à sa limite et les places du forfait sont prises) | livré le 26/12 ; cinq constats à porter au registre |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
@@ -153,6 +153,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `four-each` (O6.77, O6.78) | DeepSeek, puis Sonnet | OpenCode, puis forfait | 33 min perdues à la limite, puis 4 min | gratuit, puis forfait | acceptée : un défaut mineur, plafond confirmé |
 | 26/12 | `gm-media-codex` (O6.79) | Gemini 3.5 Flash Lite | OpenCode | 2 essais, 15 min | gratuit | code juste au second essai, compte rendu faux au premier ; essai à récrire, passé à DeepSeek |
 | 26/12 | `register-fixes`, seconde série (quatre défauts du registre) | Sonnet | forfait | 56 min, pour 75 prévues | forfait | acceptée ; cinq défauts vus en passant ajoutés au registre |
+| 26/12 | `ds-staff-review` (O5.23, seconde lecture) | Sonnet | API, après l’abandon de DeepSeek | 10 min environ | moins de 1,50 $ | acceptée ; cinq défauts vrais, vérifiés dans le code |
 
 ## Preuves du coordinateur
 

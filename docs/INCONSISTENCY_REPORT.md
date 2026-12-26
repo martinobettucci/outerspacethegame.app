@@ -157,3 +157,38 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la contradiction corrigée sur les repas cultivés, « stable » avec une date de rupture, n’a pas été cherchée dans les trois autres alarmes.
 - Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`, 26 décembre.
 - Issue retenue : relire les trois autres, avec un essai par cas limite.
+
+### Une équipe à peine incomplète fait perdre un niveau entier de remise de recherche
+
+- Status: open
+- Constat : DESIGN_GUIDE §3.4.1 multiplie la remise du centre de recherche par son service. Le code arrondit ce produit au niveau inférieur. Un centre de niveau 3 avec 13 personnes sur 14 donne 20 % de remise au lieu de 29,7 %, et un centre de niveau 1 n’en donne plus.
+- Mesure : `researchCostFactor`, `shared/src/diplomacy.ts`, `Math.trunc` ; `localResearchPrice`, `server/src/services/planets.ts`. Relecture de O5.23, vérifié dans le code, 26 décembre.
+- Issue retenue : garder la fraction, bornée entre 0 et 3.
+
+### Une colonie fondée sur un port en ruine s’ouvre sans équipe
+
+- Status: open
+- Constat : une nouvelle colonie s’ouvre avec le personnel conseillé. Un spatioport ou un dépôt déjà debout sort de cette liste et garde zéro personne, même avec des adultes libres.
+- Mesure : `convertExpedition`, `server/src/services/settlement.ts`. Relecture de O5.23, vérifié dans le code, 26 décembre.
+- Issue retenue : les bâtiments repris reçoivent leur équipe comme les neufs, le port d’abord.
+
+### Un colis se charge à bord avant l’ouverture du quai
+
+- Status: open
+- Constat : reprendre un colis en attente vers une coque à quai ne compte pas l’attente, alors que tout autre chargement la compte.
+- Mesure : `collectExchangeClaim`, `server/src/services/exchangeBase.ts`. Relecture de O5.23, vérifié dans le code, 26 décembre.
+- Issue retenue : la même attente que pour le fret. Le colis repris vers le stock du monde n’attend pas.
+
+### Une livraison automatique refuse de dépasser la place d’un dépôt sans équipe
+
+- Status: open
+- Constat : la règle dit qu’une livraison peut toujours dépasser la place. Le déchargement à la main le permet, le programme de vol se bloque.
+- Mesure : `release`, `server/src/services/flightCargo.ts`. Relecture de O5.23, vérifié dans le code, 26 décembre.
+- Issue retenue : le programme livre comme la main.
+
+### La liste des marchés d’un port omet le plafond de l’équipe
+
+- Status: open
+- Constat : `GET /bodies/:id/markets` donne le plafond du jour réglé par le propriétaire, sans celui que l’équipe du marché impose. Aucun écran relevé ne l’affiche.
+- Mesure : `listMarkets`, `server/src/services/market.ts`. Relecture de O5.23, vérifié dans le code, 26 décembre.
+- Issue retenue : servir le plafond qui s’applique vraiment, celui de `remainingInputs`.
