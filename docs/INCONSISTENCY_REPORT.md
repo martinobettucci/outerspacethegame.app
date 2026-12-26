@@ -49,11 +49,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `setShipHullForTest` garde l’ordre que `setShipFuelForTest` avait. Le recalcul d’un monde verrouille dans l’ordre inverse.
 - Mesure : `game/packages/server/src/services/ships.ts`, `lockOwnedShip` sans `lockStationedShip`. Aucun interblocage relevé. La route n’existe pas hors des essais.
 
-### La garnison alliée et les places d’invité restent invisibles au premier niveau d’observation
-- Status: open
-- Constat : le serveur envoie `mayInstall` et `guestPlaces` quel que soit le niveau, la fiche du monde ne les montre qu’avec le détail des ports.
-- Mesure : `game/packages/client/src/diplomacy/EntryPoints.tsx`, deux lignes sous la condition `free`. Lecture du code, sans essai joué.
-
 ### La preuve jouée `gate` n'atteint plus le chantier naval au clavier
 
 - Status: open

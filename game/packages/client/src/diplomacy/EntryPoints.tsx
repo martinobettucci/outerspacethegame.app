@@ -107,7 +107,7 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
       {data.excluded && <p className="dip-barred">{legends.visitorAccessSuspended}</p>}
       {data.sanctuary && <p>{legends.sanctuaryCombatLandingsRequireExplicit}</p>}
       {data.neutralGround && !data.excluded && <p>{legends.neutralGroundCargoAndCivil}</p>}
-      {(free || data.combatGrant) && (
+      {(free || data.combatGrant || data.guestPlaces || data.mayInstall) && (
         <dl>
           {free && <>
           <div>
@@ -118,11 +118,11 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
             <dt>{legends.freeBerthSizes}</dt>
             <dd>{sizes?.length ? sizes.join(' · ').toUpperCase() : legends.none}</dd>
           </div>
+          </>}
+          {/* The visitor's own rights: shown at every level of observation. */}
           {data.guestPlaces && <div><dt>{legends.guestParking}</dt><dd>{places
             ? words.alliedSizes(places) : words.noPlace}</dd></div>}
           {data.mayInstall && <div><dt>{legends.alliedGarrison}</dt><dd>{legends.permitted}</dd></div>}
-          </>}
-          {/* The visitor's own right: shown at every level of observation. */}
           {data.combatGrant && <div><dt>{legends.combatClearance}</dt><dd>{legends.granted}</dd></div>}
         </dl>
       )}

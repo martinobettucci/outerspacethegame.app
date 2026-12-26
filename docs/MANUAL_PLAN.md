@@ -840,7 +840,7 @@ In both languages, on the screens that already carry these subjects:
   from every desk;
 - warehouse and crew: storing needs an active spaceport on that world; a stored
   hull needs a free berth, except where the world has no spaceport left;
-- visit of a world: the combat clearance shows on the card;
+- visit of a world: the combat clearance, the guest parking and the allied garrison show on the card;
 - peace and listings: the notice of a waiting offer leaves once it is answered;
 - governance: the preview writes no loss when there is none;
 - radar: a ship docked aboard a carrier has no radar and reveals nothing.

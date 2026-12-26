@@ -1971,7 +1971,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 
 - The world keys of the main rail follow a change of title from every station.
 - A notice that announces an offer leaves when the offer is over.
-- The visitor card shows the combat clearance at every level of observation.
+- The visitor card shows the combat clearance, the guest parking and the allied garrison at every level of observation: they are the rights of the visitor.
 - Without an active spaceport the Warehouse button is disabled, and a sentence
   under it says to build one. The sentence is linked with `aria-describedby`.
 - The governor preview writes no loss when nothing is lost, never "-0".
