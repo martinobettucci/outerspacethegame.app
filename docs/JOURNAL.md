@@ -10497,3 +10497,14 @@ Treize entrées du registre sont corrigées et en sortent. Points tranchés :
 9. **Sans `DATABASE_URL`**, chaque fichier d’intégration refuse de partir. La CI la nomme désormais dans son travail de base de données. L’adresse par défaut reste celle de la pile de développement.
 
 Preuves : essai rouge puis vert pour chaque entrée qui change le jeu ; l’image n’a qu’une attente d’essai. Le détail des campagnes est dans le rapport de livraison.
+
+### 2026-12-26 · Intégration d’O6.72 et O6.73
+
+Contrôles du coordinateur sur les deux livraisons assemblées : types et build
+verts ; tests unitaires shared 2 479, client 9 933, serveur 3 486 ; intégration
+1 375 sur 1 375 aux vitesses 1 et 3600. La nova, qui dépassait son délai avant
+O6.73, passe. Navigateur, neuf fichiers : 28 sur 29. L’échec est
+`trip-sight` à 1152 : le nom de la destination passe sous la revue de route
+quand trois mondes se serrent. Rejoué cinq fois, il passe cinq fois, car la
+carte est tirée au hasard. Le défaut est réel, il est au registre. La campagne
+complète du navigateur reste à passer.

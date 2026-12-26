@@ -22,15 +22,13 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | en cours, lancée le 26/12 à 10:45 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours, lancée le 26/12 à 10:45 |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-3-u/MISSION.md` | `register-fixes-3` (O6.72 : seconde série de corrections du registre ; Sonnet, car le travail écrit du code sur plusieurs paquets et se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; assemblé, contrôles complets en cours |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/mass-loss-u/MISSION.md` | `mass-loss` (O6.73 : une perte groupée règle chaque case une fois, et cinq essais du navigateur ; Sonnet, même raison) | livré le 26/12, relu, accepté ; assemblé, contrôles complets avec `register-fixes-3` |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | en cours, lancée 26/12 10:15 |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-port-services-u/MISSION.md` | `ds-port-services` (relevé pour O3.10 : ce qu’un port donne et qui paie) | en cours, lancée 26/12 10:15 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-services-u/MISSION.md` | `gm-port-services` (relevé pour O3.10 : ce qu’un port donne et qui paie ; DeepSeek a abandonné à sa limite gratuite) | en cours, lancée le 26/12 à 11:00 |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -114,6 +112,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `anywhere-port` (O5.21) | Sonnet | forfait | 1 h 20 environ | forfait | acceptée |
 | 26/12 | relevé `gm-crusader-screen` (O1.70) | Gemini 3.5 Flash Lite | OpenCode | 3 min environ | gratuit | acceptée ; rapport écrit dans un sous-dossier imbriqué, donner le nom du fichier seul |
 | 26/12 | relevé `ds-lock-order` (O6.74) | DeepSeek, puis Sonnet | gratuit, puis forfait | 5 min environ pour Sonnet | forfait | acceptée ; DeepSeek n’a rien rendu, limite gratuite atteinte à chaque essai |
+| 26/12 | `interiors-look` (O1.76) | Opus | forfait | non relevée | forfait | acceptée par le responsable ; suite dans `interiors-wiring` |
+| 26/12 | `mass-loss` (O6.73) | Sonnet | forfait | 45 min environ | forfait | acceptée |
+| 26/12 | `register-fixes-3` (O6.72) | Sonnet | forfait | 1 h environ | forfait | acceptée |
 
 ## Preuves du coordinateur
 
