@@ -1,0 +1,156 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+import { winchProgress } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { conditionAt, isActorSound, type ActorSound } from '@atg/shared';
+import type { PlanetDetail } from '../api';
+import type { SurfaceWorld } from '../scenes/settlement';
+import { siteActivity } from '../scenes/three/siteActivity';
+import type { Projected } from '../scenes/three/surfaceRuntime';
+import type { Burn } from '../scenes/three/burn';
+import type { Emission } from './listeningDesk';
+
+export function project(p: { x: number; y: number }, w: number, h: number) {
+  return { x: (p.x * 2) / Math.max(1, w) - 1, y: (p.y * 2) / Math.max(1, h) - 1 };
+}
+type SiteKey = PlanetDetail['buildings'][number];
+type Direction = { x: number; y: number; selected: boolean };
+/** One voice per part, even with a foreground monitor covering the map.
+ * An emergency has its own location and its own time base. */
+export function siteVoices(
+  b: SiteKey,
+  staffed: boolean,
+  duty: number,
+  building: boolean,
+  at: Direction,
+  service: Direction,
+  ms: number,
+  scale: number,
+) {
+  const sources: Emission[] = [];
+  const health = b.condition ? conditionAt(b.condition, ms, scale) : null;
+  const open =
+    staffed &&
+    b.status === 'active' &&
+    !b.condition?.abandoned &&
+    b.condition?.hp !== 0 &&
+    b.condition?.repairDueAt == null;
+  sources.push({
+    ...at,
+    id: b.id,
+    clip: b.key,
+    power: open ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0,
+    rate: 0.86 + 0.16 * duty,
+  });
+  if (health?.hot)
+    sources.push({ ...service, id: b.id + '.fire', clip: 'fire', power: Math.sqrt(health.hot) * 0.86 });
+  const maintenance = staffed && (health?.remainingMs ?? 0) > 0;
+  if (maintenance) sources.push({ ...service, id: b.id + '.crew', clip: 'repair', power: 0.84 });
+  else if (staffed && building && duty)
+    sources.push({ ...service, id: b.id + '.build', clip: 'building', power: 0.64 * duty });
+  return { sources, working: maintenance || !!(staffed && building && duty) };
+}
+export function localIndustry(
+  world: SurfaceWorld,
+  pins: readonly Projected[],
+  width: number,
+  height: number,
+  selectedId: string | null,
+  ms: number,
+  scale: number,
+) {
+  const sources: Emission[] = [];
+  let working = world.machining?.some((o) => o.status === 'running') ?? false;
+  let pier = world.tiles;
+  for (const b of world.buildings) {
+    const pin = pins[b.tileIndex ?? pier++];
+    if (!pin) continue;
+    const location = project(pin, width, height);
+    const common = { ...location, selected: selectedId === b.id };
+    const activity = siteActivity(b, world);
+    const view = siteVoices(
+      b,
+      world.population > 0 && world.hibernation?.mode !== 'sealed',
+      activity.load,
+      activity.use === 'works',
+      common,
+      common,
+      ms,
+      scale,
+    );
+    sources.push(...view.sources);
+    working ||= view.working;
+  }
+  return { sources, working };
+}
+
+type Machine = {
+  noxWork?: import('@atg/shared').NoxWork | null;
+  id?: string;
+  hullCategory: string;
+  hullSize?: string | null;
+  status?: string;
+  followShipId?: string | null;
+};
+export function hullSound(ship: Machine): ActorSound | undefined {
+  const clip =
+    ship.hullSize && ship.hullCategory !== 'probe' && ship.hullCategory !== 'personal'
+      ? ship.hullCategory + '_' + ship.hullSize
+      : ship.hullCategory;
+  return isActorSound(clip) ? clip : undefined;
+}
+export function engineNoise(
+  ship: Machine,
+  burn: Burn,
+  pos: { x: number; y: number },
+  selected: boolean,
+  monitor = false,
+  at = Date.now(),
+) {
+  const clip = hullSound(ship);
+  if (
+    !clip ||
+    !ship.id ||
+    (!monitor &&
+      ((ship.status === 'docked' && ship.followShipId) ||
+        ship.status === 'warehoused' ||
+        ship.status === 'stranded'))
+  )
+    return [];
+  const level = monitor ? 0.49 : ship.status === 'docked' ? 0.16 : 0.29;
+  const origin = { ...pos, selected };
+  const sources: Emission[] = [
+    { ...origin, id: ship.id, clip, power: level + 0.4 * burn.heat, rate: 0.9 + burn.heat * 0.2 },
+  ];
+  if (ship.noxWork && ship.status === 'hovering') {
+    const progress = winchProgress(ship.noxWork, at);
+    // The operator hears the cable spool up, the slower cutting head
+    // and finally the drum under load. This is one spatial emitter.
+    const cable = Math.max(0, 1 - Math.min(progress, 1 - progress) * 5);
+    sources.push({
+      ...origin,
+      id: ship.id + '.nox',
+      clip: 'crystal_extractor',
+      power: (monitor ? 0.44 : 0.29) + 0.12 * cable,
+      rate: 0.76 + 0.25 * cable,
+    });
+  }
+  if (burn.thrust > 0.01)
+    sources.push({
+      ...origin,
+      id: ship.id + '.thrust',
+      clip: 'hot',
+      power: burn.thrust * 0.54,
+      rate: 0.91 + 0.14 * burn.heat,
+    });
+  if (burn.brake > 0.01 || burn.phase === 'settle')
+    sources.push({
+      ...origin,
+      id: ship.id + '.brake',
+      clip: 'coast',
+      power: 0.57 * Math.max(burn.brake, burn.heat * 0.74),
+      rate: 0.76 + 0.28 * burn.heat,
+    });
+  return sources;
+}

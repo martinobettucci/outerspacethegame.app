@@ -1,0 +1,228 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** Both rooms against the server's own reading: empty, then full, the same hull
+ * in the same berth, one picture at a time, another player's direct requests,
+ * and the list that replaces the picture. */
+import { GEAR } from '@atg/shared';
+import { expect, test, type Page } from '@playwright/test';
+import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { openTab } from '../proof/shipTabs.js';
+
+const runId = Date.now().toString(36);
+type Detail = {
+  buildings: { key: string; status: string }[];
+  vehicles: { capacity: Record<'s' | 'm' | 'l', number>; stored: Record<'s' | 'm' | 'l', number> };
+};
+const detail = async (page: Page, id: string) => (await (await page.request.get('/api/planets/' + id)).json()) as Detail;
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true });
+const room = (page: Page, name: 'spaceport' | 'warehouse') => page.getByRole('region', { name: 'Inside the ' + name, exact: true });
+
+/** Counts what reaches the graphics card, per picture that holds a drawing. */
+function meter() {
+  const seen = { draws: 0, triangles: 0, pictures: 0, script: 0, opened: [] as WebGL2RenderingContext[] };
+  Object.assign(window, { roomMeter: seen });
+  const gl = WebGL2RenderingContext.prototype;
+  const count = (mode: number, n: number, copies: number) => {
+    seen.draws++;
+    if (mode === 4) seen.triangles += (n / 3) * copies;
+    else if (mode === 5 || mode === 6) seen.triangles += (n - 2) * copies;
+  };
+  const wrap = (name: 'drawElements' | 'drawArrays' | 'drawElementsInstanced' | 'drawArraysInstanced', at: number, copies?: number) => {
+    const real = gl[name] as (...a: number[]) => void;
+    (gl as unknown as Record<string, unknown>)[name] = function (this: WebGL2RenderingContext, ...a: number[]) {
+      count(a[0]!, a[at]!, copies ? a[copies]! : 1);
+      return Reflect.apply(real, this, a);
+    };
+  };
+  wrap('drawElements', 1);
+  wrap('drawArrays', 2);
+  wrap('drawElementsInstanced', 1, 4);
+  wrap('drawArraysInstanced', 2, 3);
+  const open = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+    const got = Reflect.apply(open, this, [kind, ...rest]);
+    if (kind === 'webgl2' && got && !seen.opened.includes(got)) seen.opened.push(got);
+    return got;
+  } as typeof open;
+  const next = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (run) =>
+    next((now) => {
+      const before = seen.draws, start = performance.now();
+      run(now);
+      if (seen.draws === before) return;
+      seen.pictures++;
+      seen.script += performance.now() - start;
+    });
+}
+type Meter = { roomMeter: { draws: number; triangles: number; pictures: number; script: number; opened: WebGL2RenderingContext[] } };
+const living = (page: Page) =>
+  page.evaluate(() => (window as unknown as Meter).roomMeter.opened.filter((c) => !c.isContextLost()).length);
+async function measure(page: Page, name: string) {
+  await page.waitForTimeout(1500);
+  const reading = await page.evaluate(async () => {
+    const m = (window as unknown as Meter).roomMeter;
+    Object.assign(m, { draws: 0, triangles: 0, pictures: 0, script: 0 });
+    const start = performance.now();
+    await new Promise((done) => setTimeout(done, 3000));
+    const n = Math.max(1, m.pictures);
+    return {
+      pictures: m.pictures, draws: Math.round(m.draws / n), triangles: Math.round(m.triangles / n),
+      scriptMs: +(m.script / n).toFixed(2), everyMs: +((performance.now() - start) / n).toFixed(1),
+    };
+  });
+  console.log('interior measure', name, JSON.stringify(reading));
+  return reading;
+}
+
+async function world(page: Page, email: string) {
+  const planetId = await registerSovereign(page, email, 'Roomkeeper');
+  for (const [resource, tons] of [['ore', 900], ['steel_l', 700]] as const)
+    expect((await page.request.post('/api/test/grant', { data: { planetId, resource, tons } })).ok()).toBe(true);
+  const rail = page.getByRole('navigation', { name: 'Main' });
+  const colony = () => rail.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
+  await colony();
+  const board = await boardHelpers(page, planetId);
+  for (const key of ['depot', 'warehouse', 'spaceport']) await board.unlockCard(key);
+  await board.placeCard('warehouse', board.tilePx(0));
+  await board.placeCard('spaceport', board.tilePx(1));
+  for (const key of ['warehouse', 'spaceport'])
+    await expect.poll(async () => (await detail(page, planetId)).buildings.find((b) => b.key === key)?.status, { timeout: 60_000 }).toBe('active');
+  await page.keyboard.press('Escape');
+  const enter = async (key: 'warehouse' | 'spaceport') => {
+    await expect(async () => {
+      await board.activateTile(board.tilePx(key === 'warehouse' ? 0 : 1));
+      await expect(button(page, 'Go inside')).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 40_000 });
+    await button(page, 'Go inside').click();
+    await expect(room(page, key)).toBeVisible();
+  };
+  return { planetId, colony, enter, panel: board.panel };
+}
+const account = (tag: string) =>
+  pickEmailByDna(`e2e-room-${tag}-${runId}`, (av) => av.available.has('spaceport') && av.available.has('warehouse'), 0);
+
+test('interiors: empty and full rooms, the same hull, one picture, and a closed door', async ({ page, browser }) => {
+  test.setTimeout(420_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Two siblings with the same key would double the panel in silence.
+  page.on('console', (m) => { if (m.type() === 'error' && /same key/.test(m.text())) errors.push(m.text()); });
+  await page.addInitScript(meter);
+  const { planetId, colony, enter, panel } = await world(page, account('a'));
+
+  // On the surface, the hauler left the ground for the first berth.
+  await expect(page.locator('.craft-mark[data-sign=port]')).toHaveText('1/2', { timeout: 60_000 });
+  await expect(page.locator('.planet-craft')).toHaveCount(1);
+  await expect(page.locator('.planet-craft')).toHaveAccessibleName(/Sovereign anchor · On the ground/);
+  const outside = await measure(page, 'colony');
+  const before = await living(page);
+
+  // Empty: the bays, the racks and the floor say so.
+  await enter('warehouse');
+  const store = room(page, 'warehouse');
+  await expect(button(page, 'Size S bays: 0 stored, 8 places')).toBeVisible({ timeout: 30_000 });
+  await expect(button(page, 'Receiving floor: nothing is waiting')).toBeAttached();
+  await expect(store.locator('[aria-label^="Rack "][aria-label$=": empty"]')).toHaveCount(7);
+  await expect(panel).toHaveCount(1);
+  expect(await living(page)).toBe(before + 1);
+  await measure(page, 'warehouse empty');
+  await shot(page, 'room-01-warehouse-empty');
+
+  // Full racks: the room follows the server without a reload.
+  const articles = (['engine', 'armor', 'fuel', 'obs', 'weapon', 'cargo', 'accessory'] as const).flatMap((slot) =>
+    Object.values(GEAR).filter((g) => g.slot === slot).slice(0, 5).map((g) => g.key));
+  for (const itemKey of articles)
+    expect((await page.request.post('/api/test/grant-item', { data: { planetId, itemKey } })).ok()).toBe(true);
+  await expect(button(page, new RegExp(`^Articles: ${articles.length} stored`))).toBeVisible({ timeout: 40_000 });
+  await expect(store.locator('.room-sign[aria-label*=" × "]')).toHaveCount(articles.length);
+  const racks = await measure(page, 'warehouse full racks');
+  await shot(page, 'room-02-warehouse-racks');
+  await button(page, 'Back to the colony').first().click();
+  await expect(store).toHaveCount(0);
+  await expect.poll(() => living(page)).toBe(before);
+  await page.keyboard.press('Escape');
+
+  // The port shows the same hull in the same berth, and the other one free.
+  await enter('spaceport');
+  const port = room(page, 'spaceport');
+  const berth = button(page, 'Berth 1 · S · First hauler');
+  await expect(berth).toBeVisible({ timeout: 30_000 });
+  await expect(button(page, 'Berth 2 · S · free, see the landing rules')).toBeVisible();
+  const hall = await measure(page, 'spaceport');
+  await shot(page, 'room-03-port');
+  // The colony waits behind the room without drawing: one picture at a time.
+  expect(hall.draws).toBeLessThan(outside.draws * 2);
+  for (const inside of [racks, hall]) {
+    expect(inside.draws).toBeLessThan(120);
+    expect(inside.triangles).toBeLessThan(600_000);
+  }
+  // A free berth leads to the landing rules, an own hull to its command post.
+  await button(page, 'Berth 2 · S · free, see the landing rules').click();
+  await expect(panel.getByRole('region', { name: 'Landing policy' }).getByRole('combobox').first()).toBeFocused();
+  await berth.click();
+  const hauler = page.getByRole('complementary', { name: 'First hauler' });
+  await expect(hauler).toBeVisible();
+
+  // Put away, the hull leaves its berth and stands in a bay.
+  await openTab(hauler, 'Berth');
+  await hauler.getByRole('button', { name: 'Warehouse', exact: true }).click();
+  await expect.poll(async () => (await detail(page, planetId)).vehicles.stored.s).toBe(1);
+  await colony();
+  await enter('spaceport');
+  await expect(button(page, 'Berth 1 · S · free, see the landing rules')).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press('Escape');
+  await expect(port).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await enter('warehouse');
+  const stored = button(page, 'First hauler · S · in storage');
+  await expect(button(page, 'Size S bays: 1 stored, 8 places')).toBeVisible({ timeout: 30_000 });
+  await expect(stored).toBeAttached();
+  await stored.focus();
+  await shot(page, 'room-04-warehouse-hull');
+
+  // Another player asks the server directly: no answer holds a word of it.
+  const other = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  const stranger = await other.newPage();
+  await registerSovereign(stranger, `room-b-${runId}@test.local`, 'Curious');
+  for (const path of ['', '/items', '/vehicles']) {
+    expect((await page.request.get('/api/planets/' + planetId + path)).ok(), 'owner ' + path).toBe(true);
+    const answer = await stranger.request.get('/api/planets/' + planetId + path);
+    expect(answer.ok(), 'stranger ' + path).toBe(false);
+    const text = await answer.text();
+    for (const word of ['First hauler', ...articles]) expect(text).not.toContain(word);
+  }
+  await other.close();
+
+  // The stored hull leads to its command post as well.
+  await page.keyboard.press('Enter');
+  await expect(hauler).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('interiors: without a 3D picture, the list keeps every object and its controls', async ({ page, context }) => {
+  test.setTimeout(300_000);
+  await world(page, account('c'));
+  // The same player comes back on a screen that cannot draw.
+  const flat = await context.newPage();
+  await page.close();
+  await flat.addInitScript(() => {
+    const open = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) ? null : Reflect.apply(open, this, [kind, ...rest]);
+    } as typeof open;
+  });
+  await flat.goto('/');
+  await flat.getByRole('navigation', { name: 'Main' }).getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
+  await flat.locator('.surface-fallback').getByRole('button', { name: /^Tile 2 · spaceport/i }).click();
+  await button(flat, 'Go inside').click();
+  const port = room(flat, 'spaceport');
+  await expect(port.getByRole('alert')).toContainText('The picture is not available', { timeout: 30_000 });
+  const list = port.getByRole('list', { name: 'Objects in this room' });
+  // Two berths, landing control, plan press and duty board.
+  await expect(list.getByRole('button')).toHaveCount(5);
+  await shot(flat, 'room-05-list');
+  await list.getByRole('button', { name: /^Duty board/ }).click();
+  await expect(flat.locator('.ls-building-panel .service-shift')).toHaveAttribute('open', '');
+  await list.getByRole('button', { name: /First hauler/ }).click();
+  await expect(flat.getByRole('complementary', { name: 'First hauler' })).toBeVisible();
+});

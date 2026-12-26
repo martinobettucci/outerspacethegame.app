@@ -1,0 +1,164 @@
+# PROD_MIGRATIONS — contrat de déploiement (ATG)
+
+> Document requis par CLAUDE.md §12. Décrit ce qu'un humain doit appliquer
+> pour amener la production au niveau du code. Mis à jour dans le même
+> chunk que toute modification de schéma, service ou variable.
+
+## Baseline de production
+
+**Le jeu n'a JAMAIS été déployé.** Il n'existe aucune base de production,
+aucun service déployé, aucun secret provisionné.
+
+## Migrations en attente (ordre d'application)
+
+| # | Fichier | Objectif | Dépendances | Retour arrière |
+|---|---|---|---|---|
+| 1 | `game/packages/server/migrations/001_baseline.sql` | Schéma fondateur : joueurs/sessions, corps célestes, gisements, stock, bâtiments, unlocks, NPC, vaisseaux, file d'événements | PostgreSQL ≥ 16, extension `pgcrypto` | DROP des tables (aucune donnée réelle n'existe) |
+| 2 | `game/packages/server/migrations/002_ship_missions.sql` | Missions de vol (segments, statut `idle`, colonnes mission, index transit) | 001 | DROP des colonnes/index ajoutés |
+| 3 | `game/packages/server/migrations/003_pings_channels.sql` | Protocole de contact (GB §5) : `pings`, `channels` (paire canonique unique), `messages` | 001 | DROP des trois tables |
+| 4 | `game/packages/server/migrations/004_landing_cargo.sql` | Atterrissage & fret (GB §9, DG §7) : `ships.hover_body_id`, `buildings.config` (politique d'atterrissage) | 001, 002 | DROP des deux colonnes |
+| 5 | `game/packages/server/migrations/005_market_trades.sql` | Marché L1 taux fixe (GB §9/§13) : journal `trades` (limites quotidienne/absolue des slots) | 001, 004 | DROP de la table |
+| 6 | `game/packages/server/migrations/006_innate_trading.sql` | Hospitalité du monde marchand (GB §9) : `bodies.config` (offres innées), `trades.market_building_id` nullable | 001, 005 | DROP colonne + restauration NOT NULL |
+| 7 | `game/packages/server/migrations/007_colonization.sql` | Colonisation (GB §19/§12) : `ships.settlers`/`settlers_origin_body_id`/`colony_kit`, statut `colonizing`, table `settler_routes` (péage déterministe par route) | 001, 002 | DROP colonnes/table + restauration de la contrainte de statut |
+| 8 | `game/packages/server/migrations/008_hover_drain.sql` | Drains de loitering (GB §7/§13) : réservoir paresseux (`ships.fuel_rate_u_per_day`, `ships.fuel_as_of`), index `ships_hover` | 001, 004 | DROP des 2 colonnes + DROP INDEX |
+| 9 | `game/packages/server/migrations/009_census.sql` | Census global (GB §13, DG §11.5) : table `census_snapshots` + amorçage du premier `census_run` | 001 | DROP TABLE + DELETE FROM events WHERE kind='census_run' |
+| 10 | `game/packages/server/migrations/010_pods.sql` | Pods de recrutement (GB §12/§13, DG §11.4) : journal `pod_openings` (cap quotidien + impact de prix) | 001, 009 | DROP TABLE |
+| 11 | `game/packages/server/migrations/011_docks.sql` | Docks de spaceport (GB §9/§14, DG §5.1/§8.6) : `ships.docked_at` (garde d'éviction de séjour + affichage), backfill `now()` pour les coques déjà à quai | 001 | ALTER TABLE ships DROP COLUMN docked_at |
+| 12 | `game/packages/server/migrations/012_manual_offers.sql` | Canal manuel (GB §9, DG §6) : table `manual_offers` (offres épinglées au vaisseau à quai, TTL 48 h) | 001 | DROP TABLE manual_offers |
+| 13 | `game/packages/server/migrations/013_retool.sql` | Retool des industries (DG §5.1) : statut de bâtiment `retooling` (contrainte CHECK élargie) | 001 | Recréer la contrainte sans `retooling` (aucun bâtiment dans cet état) |
+| 14 | `game/packages/server/migrations/014_survival.sql` | Horloges de survie (GB §6, DG §3.5) : owner_id nullable (derelict), réservoir de survie paresseux, politique flee_armed | 001, 008 | Re-NOT NULL owner_id (après réattribution des épaves), DROP des 3 colonnes |
+| 15 | `game/packages/server/migrations/015_harvest.sql` | Récolte stellaire (GB §22, DG §8.8) : rig + lien harvesting_star_id sur ships, ledger paresseux du stock d'étoile + stock initial caché sur bodies | 001 | DROP des 2 colonnes ships et 3 colonnes bodies + index ships_harvesting |
+| 16 | `game/packages/server/migrations/016_wear.sql` | Usure de coque (GB §27) : HP paresseux + 3 boucliers sur ships | 001 | DROP des 6 colonnes |
+| 17 | `game/packages/server/migrations/017_junk.sql` | Champs de junk (GB §22, DG §10.4) : table junk_fields + collecteur/quota/scoop sur ships | 001 | DROP TABLE junk_fields + DROP des 4 colonnes ships |
+| 18 | `game/packages/server/migrations/018_claim.sql` | Claim rig (GB §6, DG §8.8) : rig + lien de réclamation sur ships | 001 | DROP des 2 colonnes |
+| 19 | `game/packages/server/migrations/019_stargates.sql` | Stargates v1 (GB §6, DG §9.3) : table stargates | 001 | DROP TABLE stargates |
+| 20 | `game/packages/server/migrations/020_stargate_proposals.sql` | Consentement 50/50 des stargates (GB §6) : table stargate_proposals | 019 | DROP TABLE stargate_proposals |
+| 21 | `game/packages/server/migrations/021_auto_trade.sql` | Auto-trade du survol (GB §7) : règles jsonb sur ships | 001 | DROP de la colonne |
+| 22 | `game/packages/server/migrations/022_pop_v2.sql` | Population v2 (DG §3.2-v2) : pyramide (`pop_children`/`pop_seniors`, backfill 18,2/27,3 %), `clock_deadlines`, `demo_counters` | 001 | DROP des colonnes |
+| 23 | `game/packages/server/migrations/023_pop_v2_unemployment.sql` | Population v2 : `unemp_over_days` (grâce de chômage §3.2-v2 g) | 022 | DROP de la colonne |
+| 24 | `game/packages/server/migrations/024_pop_v2_settler_categories.sql` | Population v2 : manifeste C/A/S sur les coques, backfill fidèle des settlers historiques en actifs, contrainte total = somme des cohortes | 007, 022 | DROP contrainte puis DROP des trois colonnes |
+| 25 | `game/packages/server/migrations/025_telescope_tile.sql` | Télescope unique SUR TUILE (décision 2026-07-20) : placement des legacy sur tuile libre (préflight bloquant sinon), contrat de tuile (probe_pad seul hors tuile), index unique 1 télescope/monde | 001 | DROP contrainte `buildings_tile_contract` + DROP INDEX `buildings_one_telescope_per_body` (les tile_index posés restent) |
+| 26 | `game/packages/server/migrations/026_probe_levels.sql` | Sondes v3 (GB §4/§14) : `ships.probe_level` (1\|2, défaut 1) | 001 | DROP de la colonne |
+| 27 | `game/packages/server/migrations/027_probe_fuel_order.sql` | W1 multi-fuel : `ships.fuel_order` (ordre de consommation par sonde) | 001 | DROP de la colonne |
+| 28 | `game/packages/server/migrations/028_engine_types.sql` | W2 moteurs typés : `ships.engine_type` ('cold'\|'hot'\|'gas', NULL sondes/personnelles) + backfill du type courant | 001 | DROP de la colonne |
+| 29 | `game/packages/server/migrations/029_probe_l3_transfer.sql` | W3 sondes L3 : `probe_level` étendu à 3, colonnes de transfert ancré (`transfer_target_id`/`_fuel_type`/`_units`/`_started_at`) + index partiel | 026 | Recréer la contrainte (1,2) après rétrogradage des L3, DROP des 4 colonnes + index |
+| 30 | `game/packages/server/migrations/030_star_fields_morph.sql` | W5 coque morphique : `ships.morphing_shield` + `morph_started_at` (adaptation = temps seul, une chimie active) | 001 | DROP des 2 colonnes |
+| 31 | `game/packages/server/migrations/031_gear_items.sql` | W6 items non-fongibles : table `planet_items` + `ships.accessories`/`upgrades`/`installing_item`/`install_started_at` | 001 | DROP TABLE + DROP des 4 colonnes |
+| 32 | `game/packages/server/migrations/032_work_orders.sql` | W7 usinage partiel : table `work_orders` (paliers 5 % × 20, FIFO par usine L3) | 001 | DROP TABLE |
+| 33 | `game/packages/server/migrations/033_crusader.sql` | W8a Crusader : `crusader_stock`/`_pop`/`_infra` + `follow_ship_id` sur ships ; combat_l posés/entreposés FORCÉS en survol | 001 | DROP des 4 colonnes (le forçage hovering n'est pas réversible — assumé) |
+| 34 | `game/packages/server/migrations/034_rigs_as_accessories.sql` | W6 : rigs posés backfillés dans `accessories[]` (slots honnêtes) | 031 | Retirer les clés rig de accessories[] (les booléens font foi) |
+| 35 | `game/packages/server/migrations/035_metamorphic_hull.sql` | W9a : coque métamorphose d'office — backfill `accessories[]` de toute coque à slots | 031 | Retirer la clé metamorphic_hull de accessories[] |
+| 36 | `game/packages/server/migrations/036_conversions.sql` | W9b : `ships.conversions` (actifs de conversion) | 031 | DROP de la colonne |
+| 37 | `game/packages/server/migrations/037_deep_scan_intel.sql` | W9e : table `player_body_intel` (instantanés d'intel du deep_scan_pulse — plancher de palier persisté) | 001 | DROP TABLE player_body_intel |
+| 38 | `game/packages/server/migrations/038_crusader_fabrication.sql` | W8e : work_orders de BORD (body_id nullable + ship_id) ; `ships.crusader_items` (balance d'items du Crusader) | 032, 033 | DROP COLUMN ship_id + SET NOT NULL body_id ; DROP COLUMN crusader_items |
+| 39 | `game/packages/server/migrations/039_item_cargo.sql` | W6c-b1 : `ships.item_cargo` (fret d'items — 1 conteneur chacun, DG §7) | 031 | DROP COLUMN item_cargo |
+| 40 | `game/packages/server/migrations/040_building_work_orders.sql` | W7-bâtiments : CHECK de work_orders étendu à kind 'building' (usinage partiel du placement/levelup) | 032 | Recréer le CHECK sans 'building' |
+| 41 | `game/packages/server/migrations/041_colony_reform.sql` | Réforme colonisation anti-soft-lock (GB §19.3, décision responsable 2026-07-24) : `bodies.free_colonizer_granted boolean NOT NULL DEFAULT false` (don unique du colonisateur gratuit, suit la propriété). Le reste de la réforme est code (spaceport jamais-masqué, recette colonisateur au spaceport, retrait terraform core) — pas de schéma. | 001 | `ALTER TABLE bodies DROP COLUMN free_colonizer_granted` |
+| 42 | `042_starter_origin.sql` | Provenance pérenne, bouclier, cumul des réceptions, historique des capsules | 041 | Restaurer la sauvegarde avec les exécutables correspondants |
+| 43 | 043_diplomacy.sql | Factions, canaux, tables de médiation, partages et rapports | 042 | Conserver les accords et consentements |
+| 44 | 044_diplomacy_access.sql | Accès, restrictions, routes, réservations et origine des vols | 043 | Réconcilier les véhicules hébergés |
+| 50 | 050_exchange.sql | Exposition, offres, enchères, dépôts, créances et participations | 044 | Réconcilier les obligations selon EXCHANGE §6 |
+| 60 | `060_ground_units.sql` | Files militaires, véhicules terrestres, occupation du fret | 050 | Restaurer l'état cohérent des inventaires |
+| 61 | `061_engagements.sql` | Affrontements, rapports, occupation et dégâts | 060 | Restaurer les titres et l'état des événements ensemble |
+| 62 | `062_unit_card_view.sql` | Projection des cartes militaires depuis tech_unlocks | 060 | Refuser si des cartes distinctes seraient perdues |
+| 70 | `070_flight.sql` | Matériel de colonie embarqué et historique de fabrication des sondes | 062 | Revenir à la sauvegarde, ne jamais repayer les kits |
+| 71 | `071_exchange_manifest.sql` | Identité des articles en soute ou montés, y compris à bord du Crusader | 070 | Sauvegarde avant bascule coordonnée, préserver les délais de revente |
+| 72 | `072_combat_orders.sql` | Ordre de tir explicite par unité et origine automatique des attaques | 061 | Préserver les salves et échéances avec la sauvegarde |
+| 73 | `073_structure_state.sql` | Incidents, abandon, révision et échéance de réparation | 072 | Restaurer simultanément réserves, sites et événements |
+| 74 | `074_news_events.sql` | Journal transactionnel de la télévision de bord | 073 | Restaurer la sauvegarde coordonnée sans publier le journal interne |
+| 75 | `075_news_official.sql` | Lier les nominations à leur titulaire sans publier son identité interne | 074 | Restaurer le journal et les titulaires de la même sauvegarde |
+| 76 | `076_civil_engineering.sql` | Financement des protocoles et cycle de terraformation | 075 | Restaurer ensemble les mondes, stocks, fonds, connaissances, équipements et événements |
+| 77 | `077_orbital_worlds.sql` | Financer et déplacer les habitats orbitaux | 076 | Restaurer ensemble les mondes, chantiers, stocks, portes, flottes et événements |
+| 78 | `078_flight_programmes.sql` | Programmer les manœuvres, les escales et les transferts autorisés | 077 | Restaurer ensemble les coques, mondes, stocks, marchés, programmes et événements |
+| 79 | `079_economic_observations.sql` | Journaliser les observations économiques à leur instant effectif | 078 | Restaurer ensemble les observations, les mesures en cours et leurs opérations sources |
+| 80 | `080_nox_work.sql` | Suivre la récolte de Nox en orbite sur une coque existante | 079 | Restaurer ensemble les coques, les dépôts et les événements |
+| 81 | `081_world_charters.sql` | Lier les dossiers locaux à leur délivrance et à la première installation | 080 | Restaurer titres, mondes, gisements, occupants et observations ensemble |
+| 82 | `082_local_custody.sql` | Lier les reçus de garde locaux à leur historique et aux travaux suspendus | 081 | Restaurer ensemble les biens, les reçus, les journaux, les travaux et la file de simulation |
+| 83 | `083_available_magazine.sql` | Filtrer les articles sous scellés dans les actions ordinaires | 082 | Rétablir la vue et les lectures du magasin ensemble |
+| 84 | `084_planetary_pause.sql` | Autoriser un délai restant nul pour un successeur simultané et exposer les mondes gelés à la simulation | 083 | Restaurer la sauvegarde commune des planètes, des reçus et des événements avant de rétablir les lectures précédentes |
+| 85 | `085_bourse.sql` | Places de Bourse, visites, ordres, titres, coffres, colis scellés et leurs déclencheurs de coque et de propriété | 084 | Restaurer ensemble stocks, coques, ordres, titres, coffres, colis, créances et file d’événements |
+| 86 | `086_bourse_restitution.sql` | Droits des titulaires lésés sur un colis en retard encore à bord | 085 | Livrer ou solder les colis en mer avant de retirer la table |
+| 87 | `087_bourse_shares.sql` | Ramener à la moitié le plafond des stocks engagés à distance, préserver les contrats en cours | 086 | Rétablir les plafonds de la sauvegarde et la contrainte précédente ensemble |
+| 88 | `088_bourse_terms.sql` | Séries à terme, couverture des options, primes et recensement des engagements physiques | 087 | Restaurer ensemble les stocks, les engagements, les droits et la file de la sauvegarde avant migration |
+| 89 | `089_fleet_turns.sql` | Manœuvres de flotte (`fleet_maneuver`), tactique des coques, ordres et avaries par tour, remise à zéro au changement de propriétaire | 088 | Solder les combats en cours. DROP du déclencheur, de sa fonction, des colonnes, puis du type |
+| 90 | `090_fleet_commands.sql` | Formations, membres, expéditions, passages payés, tours au sol et libération d’une coque perdue ou cédée | 089 | Terminer les expéditions en vol. DROP des déclencheurs, de la fonction, puis des cinq tables |
+| 91 | `091_hostile_sightings.sql` | Signalements d’agresseurs, poursuites et leurs limites de distance et de carburant | 090 | Terminer les poursuites et retirer les expéditions `vengeance` avant de rétablir les contraintes de 090 |
+| 92 | `092_fleet_review.sql` | Revue approuvée d’un ordre de flotte et fin de poursuite quand la cible est perdue | 091 | DROP du déclencheur, de sa fonction et de la table. Les revues expirent seules |
+| 93 | `093_relief_queue.sql` | Rang d’entrée des renforts dans un combat | 092 | Solder les combats en cours, puis DROP de la colonne |
+| 94 | `094_hunt_receipt.sql` | Lien entre une poursuite et le combat rejoint | 093 | Solder les poursuites engagées, puis DROP de l’index, de la contrainte et de la colonne |
+| 95 | `095_flight_leg.sql` | Reçu de l’étape payée (`ships.flight_leg`) et index des événements en attente par étape, pour le changement de cap en vol. Un vol déjà parti sans reçu se termine sous ses anciens plans | 094 | Restaurer une sauvegarde cohérente si des vaisseaux sont en vol. Sinon DROP de l’index et de la colonne. Redéployer l’API et le worker ensemble |
+| 96 | `096_staff_remainder.sql` | Fraction de personnel perdu reportée par monde (`bodies.workforce_remainder`, entier borné, 0 par défaut) | 001 | DROP de la colonne. La fraction en cours est perdue. Redéployer l’API et le worker ensemble |
+| 97 | `097_issued_names.sql` | Marque des deux coques de départ encore sous leur nom d’origine (`ships.issued_name`), reprise des seules paires sans ambiguïté | 001 | DROP de la colonne. Les noms enregistrés ne changent pas |
+| 101 | `101_flight_hazards.sql` | Date du dernier intervalle de dangers payé, parts débris et réparation du taux de coque, échéance privée d’éruption, index des routes. Reprend la réparation en cours des coques à quai. Met en file un recalcul unique (`hazard_rebase`) des étoiles exploitées et des cellules de débris occupées | 097. S’applique aussi après 103 | Restaurer ensemble coques, étoiles, champs, rapports et événements depuis une sauvegarde antérieure. Redéployer l’API, le worker et le client ensemble |
+| 102 | `102_junk_contributors.sql` | Auteurs des largages par champ de débris (`junk_contributors`), reprise du seul auteur déjà connu | 017 | DROP de la table. Les auteurs fusionnés après la migration sont perdus. Redéployer l’API et le worker ensemble |
+| 103 | `103_vehicle_freight.sql` | Ranger une coque inerte en soute et partager le compteur de conteneurs des unités au sol | 060, 084, 085 | Restaurer ensemble les coques, unités et événements de la sauvegarde avant migration si un transfert a eu lieu |
+| 104 | `104_claim_owners.sql` | Inscrire le propriétaire sur les récupérations d’épave en cours | 018 | Aucun : la clé ajoutée est ignorée par l’ancien code. Une récupération signée par l’ancienne API après la migration se libère à l’échéance sans transfert |
+| 112 | `112_boarding_resistance.sql` | Interrompre un abordage seulement quand la cible a de nouveau du carburant utilisable et quelqu’un à bord | 061 | Rétablir `combat_break_hold` de 061, puis DROP du déclencheur `combat_crew_hold` et des deux fonctions. Aucune ligne modifiée |
+| 113 | `113_refusal_details.sql` | Garder la clé et les arguments du refus qui suspend un ordre de vol | 078 | DROP de la colonne `blocked_detail` avant de relancer l’ancien code : il remet `blocked` à null sans vider le détail, ce que la contrainte refuse |
+| 108 | `108_founding_supplies.sql` | Provisions de fondation à bord (`ships.founding_supplies`) et leur déclencheur. Dote une fois les expéditions déjà en route sous l’ancienne règle | 103. Le migrateur l’applique aussi sur une base où 112 est déjà passée | DROP du déclencheur, de sa fonction, puis de la colonne. Les provisions à bord sont perdues. Déployer l’API et le worker ensemble |
+| 114 | `114_scan_picture.sql` | Garder l’image datée de chaque scan profond (`player_body_intel.picture`) | 037 | DROP de la colonne `picture` avant de relancer l’ancien code, qui relit alors le seul palier. Aucune ligne modifiée par la migration |
+| 115 | `115_bourse_share_free.sql` | Autoriser une part exposée de 0 à 100 % | 087 | Ramener à 50 les parts supérieures, puis rétablir la contrainte 0 à 50 ; les ordres et primes signés restent |
+| 116 | `116_crew_supplies.sql` | Provisions de chaque peuple (O2.38, SCHEMA §116) : `ships.survival_watch` remplace `survival_rate_t_per_day`, vivres et eau à bord passent à la nouvelle ration, chaque vaisseau avec équipage reçoit 200 jours de ce dont vit son peuple. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux : l’ancien code lit une colonne supprimée. Aucune variable nouvelle. Vérifier ensuite que les événements `crew_watch` sont traités et qu’aucun vaisseau avec équipage n’a de réserve vide pour son peuple | 014, 061, 112 | En tête du fichier. La dotation reste à bord. Donner des vivres aux équipages Forgés avant de relancer l’ancien code, qui les affamerait |
+| 118 | `118_star_thresholds.sql` | Seuil d’éruption secret par étoile (`bodies.star_flare_fraction`) ; un événement `star_threshold` par étoile existante, tiré par le worker avec `LUCK_PEPPER` | 101 | Voir SCHEMA §118. Arrêter l’ancienne API avant de migrer : une étoile qu’elle créerait ensuite resterait à 5 % pour toujours. Arrêter l’ancien serveur avant le retour ; une éruption vue au-dessus de 5 % s’éteint, l’usure payée reste. Déployer l’API, le worker et le client ensemble. `LUCK_PEPPER` de production doit être dédié : avec la valeur par défaut, les seuils se recalculent hors ligne |
+| 120 | `120_resident_peoples.sql` | Peuples des habitants (O2.39, SCHEMA §120) : composition des mondes, des colons à bord et des Crusaders, ordre du silicium, commande de l’atelier tenue à l’habitant près, date de la dernière équipe. Aucune ligne n’est réécrite : tout ce qui existe se lit humain. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux : l’ancien code baisse une population sans baisser ses peuples et serait refusé par la base. Aucune variable nouvelle. Vérifier ensuite qu’un monde existant affiche seulement des humains et que `pop_daily` avance. | 116 | En tête du fichier. Les Forgés et les Vess y redeviennent humains : donner des vivres aux mondes avant de relancer l’ancien code |
+| 121 | `121_crusader_industry.sql` | Industrie d'un Crusader (O2.46, SCHEMA §121) : reçu de sonde rattaché à un monde ou à un vaisseau, ordre de travail `unit`, véhicule terrestre stocké à bord. Arrêter l'API et le worker, appliquer, puis démarrer le nouveau code des deux et du client. Aucune variable nouvelle, aucune ligne modifiée | 040, 060, 070 | Possible seulement tant qu'aucun reçu, véhicule ou ordre n'appartient à un Crusader : étapes en tête du fichier. Sinon, restaurer la sauvegarde commune |
+| 122 | `122_character_faces.sql` | Genre et visage de chaque personnage (O1.68, SCHEMA §122), tirés de l’identifiant pour ceux qui existent ; fiches des annonces et libellés des reçus complétés. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client : l’ancien serveur ne sait pas créer un personnage sur ce schéma. Aucune variable nouvelle | 001, 050, 082 | Étapes en SCHEMA §122. Aucune donnée antérieure n’est perdue, seuls les genres et visages le sont |
+| 123 | `123_asset_makers.sql` | Fabricants et export répétable (O5.24, SCHEMA §123) : table `asset_makers`, et trois colonnes du reçu pour le fabricant et sa part. Écrit seulement les fabricants que la base prouve : véhicules terrestres annoncés par un rapport à un seul compte, mondes artificiels à leur fondation. Arrêter l'API et le worker, appliquer, puis démarrer le nouveau code des deux et du client : un article livré par l'ancien worker après la migration resterait « non consigné ». Aucune variable nouvelle | 061, 074, 077, 082 | Possible : étapes en tête du fichier. Seuls les fabricants et les parts sont perdus, les reçus et les articles restent |
+
+Les numéros absents entre les groupes sont réservés et ne désignent pas des
+migrations manquantes. Appliquer le lot complet sur une base de développement
+isolée, relancer le migrateur pour contrôler l'idempotence, puis démarrer
+l'API et le worker avec le même code. Préserver la sauvegarde, les
+inventaires et la file de travail lors d'un retour en arrière.
+
+- O2.29 et O2.30. Aucune migration, aucune variable. Déployer l'API, le worker
+  et le client ensemble. En cas de retour à la version précédente, une étape à
+  deux vitesses garde ses dates de départ et d'arrivée, mais l'ancien code
+  place le vaisseau en ligne droite entre les deux : positions, interceptions
+  et carburant rendu à un virage sont alors approchés jusqu'à l'arrivée.
+
+## Services à déployer (au premier déploiement)
+
+- API (`@atg/server`, entrée `dist/api/index.js`).
+- Tick worker (`@atg/server`, entrée `dist/worker/index.js`) — au moins un
+  processus ; plusieurs instances sont sûres (SKIP LOCKED).
+- Client statique (`@atg/client`, `dist/`).
+
+## Variables/secrets à provisionner (jamais dans le dépôt)
+
+| Variable | Rôle | Obligatoire |
+|---|---|---|
+| `DATABASE_URL` | connexion PostgreSQL production | oui |
+| `SESSION_SECRET` | signature des cookies de session (≥ 32 car., dédié) | oui |
+| `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
+| `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
+| `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. En préproduction et en production : 4, soit un jour de jeu en six heures réelles. Absente, elle vaut 4 ; toute autre valeur refuse le démarrage (O6.54) | non |
+| `NODE_ENV` | `staging` ou `production` sur les environnements déployés : impose l’horloge ci-dessus. Sans elle, la vitesse retombe à 1 | oui |
+| `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |
+| `ATG_TEST_ENDPOINTS` | **NE JAMAIS provisionner en production** — instrumentation E2E (§15) | interdit en prod |
+| `CENSUS_PER_DAY` | cadence du census global (entier > 0, défaut 4 [TUNE]) | non (défaut) |
+
+## Tâches de vérification post-déploiement
+
+- Remise des vaisseaux (registre, DAT §14.92) : un monde sans spatioport actif refuse la remise, avec une phrase qui nomme le spatioport. Une coque déjà remisée sur un monde sans aucun spatioport peut en ressortir. Déployer le serveur et le client ensemble.
+
+- Après la migration 118 et le premier passage du worker, `SELECT count(*) FROM bodies WHERE body_type='star' AND star_flare_fraction IS NULL` renvoie 0.
+1. `GET /health` → 200 `{status:"ok"}` ; `GET /ready` → 200 `{db:"ok"}`.
+2. `SELECT count(*) FROM schema_migrations` = nombre de fichiers de
+   migrations du code déployé.
+3. Le worker journalise ses ticks et la table `events` ne laisse pas
+   d'événements échus non traités au-delà d'un tick.
+
+- O6.54 : aucune migration. Définir `NODE_ENV` sur l’API et le worker, retirer tout `TIME_SCALE` différent de 4, puis vérifier au démarrage qu’aucun refus n’apparaît.
+- O5.21 : aucune migration. Déployer l’API, le worker et le client ensemble : le worker note l’arrêt d’un trajet, l’API sert `GET /galaxy/sight` et les nouveaux refus. Un retour arrière laisse la clé `orbital_stop` dans `bodies.config`, sans effet.
+- O5.22 : aucune migration ; les mondes moyens sans gouverneur prennent le nouveau taux à leur prochain recalcul.
+
+## Risques connus
+
+- `UNIVERSE_SEED` de production doit être unique et secret avant le premier
+  lancement : il détermine tous les rolls de génération.
+- `LUCK_PEPPER` de production doit être dédié et secret : s'il fuite, le
+  farming des rolls multi-starter redevient possible hors-ligne. Contrairement
+  à `UNIVERSE_SEED`, il PEUT être tourné à tout moment (les poches déjà nées
+  ne bougent pas — seule la géométrie dépend d'`UNIVERSE_SEED`) : une rotation
+  ne fait que re-tirer la luck des FUTURES inscriptions.

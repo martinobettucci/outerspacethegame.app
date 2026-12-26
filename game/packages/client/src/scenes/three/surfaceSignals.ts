@@ -1,0 +1,131 @@
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import * as T from 'three';
+import { halo, randomFrom, seedOf, TAU } from './atelier';
+
+/** Instrument marks sit on the terrain, so perspective changes cannot
+ * detach them. Field corners stay visible around occupied foundations. */
+export function surveySite(x: number, z: number) {
+  const anchors: number[] = [];
+  for (const a of [-1, 1])
+    for (const b of [-1, 1]) {
+      const s = 0.466,
+        t = 0.292;
+      anchors.push(s * a, 0.015, t * b, s * a, 0.015, s * b, s * a, 0.015, s * b, t * a, 0.015, s * b);
+    }
+  const lines = new T.BufferGeometry();
+  lines.setAttribute('position', new T.Float32BufferAttribute(anchors, 3));
+  const white = new T.LineBasicMaterial({
+    color: 0xb5ffee,
+    transparent: true,
+    opacity: 0.57,
+    depthWrite: false,
+  });
+  const outline = new T.LineSegments(lines, white);
+  const plate = new T.Mesh(
+    new T.PlaneGeometry(0.946, 0.946),
+    new T.MeshBasicMaterial({ color: 0x061924, transparent: true, opacity: 0.13, depthWrite: false }),
+  );
+  plate.rotation.x = -Math.PI / 2;
+  plate.position.y = 0.007;
+  const frame = new T.Group();
+  frame.add(plate, outline);
+  frame.position.set(x, 0, z);
+  const path = new T.BufferGeometry();
+  const p = 0.47;
+  path.setAttribute(
+    'position',
+    new T.Float32BufferAttribute([-p, 0.01, -p, p, 0.01, -p, p, 0.01, p, -p, 0.01, p], 3),
+  );
+  const rail = new T.LineLoop(
+    path,
+    new T.LineBasicMaterial({ color: 0xe9ffff, transparent: true, opacity: 0.2, depthWrite: false }),
+  );
+  frame.add(rail);
+  function paint(free: boolean, focus: boolean, selecting: boolean, clock: number) {
+    const ready = selecting && free;
+    plate.material.color.setHex(focus ? (ready ? 0xf9ac23 : 0x42c7e9) : ready ? 0x00b8a7 : 0x00151a);
+    plate.material.opacity = focus
+      ? 0.47
+      : ready
+        ? 0.16 + 0.044 * Math.cos(3.47 * clock)
+        : free
+          ? 0.16
+          : 0.37;
+    white.color
+      .setHex(focus ? 0xffbe5b : ready ? 0x50ffe0 : 0xc2ecf6)
+      .multiplyScalar(focus ? 2.45 : ready ? 1.56 : 1);
+    white.opacity = focus || ready ? 1 : free ? 0.62 : 0.25;
+    rail.material.opacity = focus ? 0.96 : ready ? 0.72 : free ? 0.22 : 0.1;
+  }
+  return { frame, paint };
+}
+
+export function utilitySignals(model: T.Group, b: {id:string;status:string}, working: boolean) {
+  const pulse = halo(
+    b.status === 'demolishing' ? 0xfe4a28 : b.status === 'active' ? 0x83deff : 0xff9f24,
+    0.46,
+    0.5,
+  );
+  pulse.position.set(0.366, 0.112, 0.36);
+  model.add(pulse);
+  const active = working && b.status === 'active';
+  const base = (seedOf(b.id) % 1388) * 0.005;
+  const motor = model.getObjectByName('pivot');
+  const hub =
+    working && b.status !== 'active' && b.status !== 'demolishing'
+      ? halo(0xff9e32, 0.36, 0.91)
+      : undefined;
+  if (hub) model.add(hub);
+  const atlas = halo(0xffdea6, 0.68, 0.44);
+  atlas.position.set(0, 0.092, 0.402);
+  model.add(atlas);
+  return (time: number) => {
+    const t = time + base;
+    if (motor)
+      motor.rotation[motor.userData.axis as 'z' | 'y'] = active ? motor.userData.angularSpeed * t : 0;
+    pulse.material.opacity = working ? 0.075 + 0.45 * Math.max(0, Math.sin(t * 2.7)) ** 7 : 0.025;
+    if (hub)
+      hub.position.set(0.401, 0.235 + 0.45 * (0.5 + 0.5 * Math.sin(5.1 * t)), 0.401 * Math.sin(t * 3));
+    atlas.material.opacity = active ? 0.28 + 0.13 * Math.cos(t * 2.2) : 0.035;
+  };
+}
+
+export function pollen(seed: number) {
+  const rng = randomFrom(seed);
+  const n = 190,
+    position = new T.BufferAttribute(new Float32Array(3 * n), 3);
+  const initial = Array.from({ length: n }, () => [rng() * 14, rng() * 5, rng() * 14, rng()] as const);
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', position);
+  const points = new T.Points(
+    geo,
+    new T.PointsMaterial({
+      color: 0xffedb5,
+      size: 1.55,
+      transparent: true,
+      opacity: 0.39,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      sizeAttenuation: false,
+    }),
+  );
+  points.frustumCulled = false;
+  function tick(time: number) {
+    for (let i = 0; i < n; i++) {
+      const [x, y, z, t] = initial[i]!;
+      const ax = x + (t + 0.33) * time * 0.18,
+        az = z + 0.19 * Math.sin(t * TAU + time);
+      position.setXYZ(
+        i,
+        (ax % 14) - 7,
+        ((((y + time * (t + 0.3) * 0.091) % 5) + 5) % 5) - 0.23,
+        (az % 14) - 7,
+      );
+    }
+    position.needsUpdate = true;
+  }
+  return { root: points, tick };
+}

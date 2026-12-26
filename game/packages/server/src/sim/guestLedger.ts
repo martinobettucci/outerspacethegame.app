@@ -1,0 +1,167 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { burnFreight } from '../bourse/deadlines.js';
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { loseOfficers } from '../observatory/business.js';
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+import type pg from 'pg';
+import {
+  crewOutlook,
+  crewSize,
+  emptyWatch,
+  hostMenus,
+  storesAfter,
+  TABLE_ORDER,
+  type Watch,
+} from '@atg/shared';
+import { separateHull } from '../services/combatDamage.js';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
+import { shipPosition } from '../services/ships.js';
+import { formation, onStationHp } from './convoy.js';
+import { type GameEvent } from './events.js';
+import {
+  cryoStasisActive,
+  evalShipFuel,
+  evalShipSurvival,
+  hoverFuelDue,
+  rebaseShipDrain,
+  readCrews,
+  shipRation,
+  storeSnapshot,
+  type ShipRow,
+} from './shipDrain.js';
+
+type Point = { x: number; y: number };
+
+/** All crew loss at sea creates the same recoverable physical wreck. */
+export async function leaveWreck(
+  client: pg.PoolClient,
+  event: GameEvent,
+  ship: ShipRow,
+  dead: Date,
+  point: Point,
+  hp: number,
+) {
+  const shipId = ship.id;
+  const nowMs = dead.getTime();
+  const fuel = evalShipFuel(ship, nowMs);
+  const survival = storeSnapshot(ship, evalShipSurvival(ship, nowMs));
+  // Subsequent recovery must not resurrect the leg or the resources
+  // already spent. Other typed tanks and any spare oxygen stay aboard.
+  await burnFreight(client, shipId, nowMs);
+  await separateHull(client, ship, point, nowMs);
+  await loseOfficers(client,nowMs,'ship',shipId,'life_support');
+  await client.query(
+    `UPDATE ships SET status='derelict',owner_id=NULL,auto_trade='[]',
+        x=$3,y=$4,origin_x=NULL,origin_y=NULL,dest_x=NULL,dest_y=NULL,
+        departed_at=NULL,arrives_at=NULL,dest_body_id=NULL,flight_leg=NULL,docked_body_id=NULL,docked_at=NULL,
+        fuel=$5,fuel_as_of=$2,fuel_rate_u_per_day=0,
+        survival=$6,survival_as_of=$2,survival_watch=NULL,
+        hull_hp=$7,hull_as_of=$2,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0,
+        installing_item=NULL,install_started_at=NULL
+       WHERE id=$1`,
+    [shipId, dead, point.x, point.y, { ...ship.fuel, [fuel.type]: fuel.units }, survival, hp],
+  );
+  await client.query(
+    `DELETE FROM events WHERE processed_at IS NULL AND id<>$2
+       AND kind IN ('survival_low','survival_out','crew_watch','ship_fuel_out','ship_arrival','auto_trade_check','hull_repaired','debris_loss','item_installed','item_uninstalled')
+       AND payload->>'shipId'=$1`,
+    [shipId, event.id],
+  );
+}
+
+/** One day of meals from a carrier's stock. A people is served whole or not at
+ * all, and the peoples left out are returned: they eat from their own hull. */
+export function serveTable(stock: Record<string, number>, ration: Watch): Watch {
+  const own = { ...ration };
+  for (const people of TABLE_ORDER) {
+    if (!(own[people] > 0)) continue;
+    const held = (family: readonly string[]) => family.reduce((sum, key) => sum + (stock[key] ?? 0), 0);
+    const menu = hostMenus(people, own[people], true)
+      .find((courses) => courses.every((c) => held(c.family) + 1e-9 >= c.tonnes));
+    if (!menu) continue;
+    for (const { family, tonnes } of menu) {
+      let left = tonnes;
+      for (const key of family) {
+        const debit = Math.min(stock[key] ?? 0, left);
+        if (debit > 0) stock[key] = stock[key]! - debit;
+        left -= Math.max(0, debit);
+      }
+    }
+    own[people] = 0;
+  }
+  return own;
+}
+
+/** Run after resident demand. Draw a complete meal from one source only.
+ * A short carrier ration leaves the entire partial quantity in the hold. */
+export async function serveGuests(
+  client: pg.PoolClient,
+  event: GameEvent,
+  host: ShipRow,
+  stock: Record<string, number>,
+) {
+  const nowMs = event.dueAt.getTime();
+  const guests = await formation(client, host);
+  if (!guests.length) return false;
+  const crews = await readCrews(client, guests.map((g) => g.id));
+  const point = shipPosition(host as Parameters<typeof shipPosition>[0], nowMs);
+  let attached = 0;
+  for (const g of guests) {
+    const crew = crews.get(g.id) ?? emptyWatch();
+    const ration = shipRation({ ...g, follow_ship_id: null, status: 'idle' }, crew, nowMs);
+    const own = ration && serveTable(stock, ration);
+    if (own && crewSize(own) > 0) {
+      const stores = evalShipSurvival(g, nowMs);
+      const { lossDays } = crewOutlook(stores, own);
+      const left = storesAfter(stores, own, 1);
+      g.survival = storeSnapshot(g, { ...left, oxygen: stores.oxygen === null ? null : left.oxygen });
+      g.survival_as_of = event.dueAt;
+      g.survival_watch = null;
+      if (lossDays !== null && lossDays <= 1 + 1e-9) {
+        const hp = await onStationHp(client, g, host, nowMs, point);
+        if (hp > 0) await leaveWreck(client, event, g, event.dueAt, point, hp);
+        continue;
+      }
+      await client.query(
+        'UPDATE ships SET survival=$2,survival_as_of=$3,survival_watch=NULL WHERE id=$1',
+        [g.id, g.survival, event.dueAt],
+      );
+    }
+    if (g.status === 'hovering') {
+      const due = await hoverFuelDue(client, { ...g, ...point });
+      const type = g.engine_type ?? 'cold';
+      const k = 'fuel_' + type;
+      if (due > 0) {
+        if ((stock[k] ?? 0) + 1e-9 >= due) stock[k] = Math.max(0, stock[k]! - due);
+        else if (crewSize(crew) > 0) {
+          // An uncrewed overflow hull still awaits its first appointment.
+          const left = Math.max(0, evalShipFuel(g, nowMs).units - due);
+          const fuel = { ...g.fuel, [type]: left };
+          if (left <= 1e-9) {
+            const hp = await onStationHp(client, g, host, nowMs, point);
+            if (hp <= 0) continue;
+            const {
+              rows: [stranded],
+            } = await client.query(
+              `UPDATE ships SET status='stranded',follow_ship_id=NULL,hover_body_id=NULL,x=$2,y=$3,
+              fuel=$4,fuel_rate_u_per_day=0,fuel_as_of=$5,hull_hp=$6,hull_as_of=$5,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0
+               WHERE id=$1 RETURNING *`,
+              [g.id, point.x, point.y, fuel, event.dueAt, hp],
+            );
+            await rebaseShipDrain(client, stranded, nowMs, 'none', { checkLowNow: true });
+            continue;
+          }
+          await client.query('UPDATE ships SET fuel=$2,fuel_as_of=$3,fuel_rate_u_per_day=0 WHERE id=$1', [
+            g.id,
+            fuel,
+            event.dueAt,
+          ]);
+        }
+      }
+    }
+    attached++;
+  }
+  return attached > 0;
+}

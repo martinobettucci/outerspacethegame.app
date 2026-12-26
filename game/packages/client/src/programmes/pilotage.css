@@ -1,0 +1,219 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+.pilotage-panel {
+  --pilotage-ink: #a8f5bf;
+  --pilotage-dim: #86bd98;
+  --pilotage-line: #2c5a3e;
+  --pilotage-back: #7fd6e8;
+  --pilotage-warn: #ffc56e;
+  --pilotage-ground: #07130d;
+  container: pilotage / inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 670px;
+  padding: 10px;
+  border: 1px solid var(--pilotage-line);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgb(168 245 191 / 3%) 0 1px, transparent 1px 3px),
+    var(--pilotage-ground);
+  color: var(--pilotage-ink);
+  font:
+    0.8125rem/1.4 ui-monospace,
+    'Cascadia Mono',
+    Menlo,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+
+/* :where keeps the reset weaker than the single-class rules below. */
+.pilotage-panel :where(p, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+}
+.pilotage-panel h3 {
+  margin: 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.pilotage-panel h4 {
+  margin: 0 0 4px;
+  font: inherit;
+  font-weight: 700;
+}
+.pilotage-panel svg {
+  flex: none;
+}
+.pilotage-header {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--pilotage-line);
+}
+.pilotage-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.pilotage-names > span {
+  min-width: 0;
+}
+
+.pilotage-figure {
+  padding-block: 6px 10px;
+}
+.pilotage-chart {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.pilotage-chart text {
+  fill: var(--pilotage-ink);
+  stroke: var(--pilotage-ground);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.pilotage-frame {
+  stroke: var(--pilotage-line);
+}
+.pilotage-node {
+  fill: var(--pilotage-ground);
+  stroke: var(--pilotage-ink);
+  stroke-width: 1.5;
+}
+.pilotage-scatter {
+  fill: none;
+  stroke: var(--pilotage-warn);
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+.pilotage-ring {
+  fill: none;
+  stroke: var(--pilotage-ink);
+}
+.pilotage-jump {
+  stroke: var(--pilotage-warn);
+  stroke-dasharray: 2 4;
+}
+.pilotage-lane.pilotage-back {
+  color: var(--pilotage-back);
+}
+.pilotage-lane line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.pilotage-lane path {
+  fill: currentColor;
+}
+.pilotage-trace {
+  opacity: 0.35;
+}
+.pilotage-flow {
+  stroke-dasharray: 5 7;
+}
+
+.pilotage-figure figcaption,
+.pilotage-reading,
+.pilotage-caveat {
+  color: var(--pilotage-dim);
+  font-size: 0.75rem;
+}
+
+.pilotage-journeys {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.pilotage-journey {
+  min-width: 0;
+}
+.pilotage-journey.pilotage-back h4 {
+  color: var(--pilotage-back);
+}
+.pilotage-journey ol {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+.pilotage-step {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 6px;
+}
+.pilotage-mark {
+  color: var(--pilotage-dim);
+  white-space: nowrap;
+}
+
+.pilotage-ledger {
+  border-top: 1px solid var(--pilotage-line);
+}
+.pilotage-ledger > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-block: 3px;
+  border-bottom: 1px solid var(--pilotage-line);
+}
+.pilotage-ledger dt {
+  color: var(--pilotage-dim);
+}
+.pilotage-ledger dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pilotage-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block: 10px 6px;
+  font-weight: 700;
+}
+.pilotage-status > span {
+  min-width: 0;
+}
+.pilotage-alert {
+  color: var(--pilotage-warn);
+}
+.pilotage-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container pilotage (min-width: 500px) {
+  .pilotage-journeys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Motion is opt-in: the arrowheads already carry the direction. */
+@media (prefers-reduced-motion: no-preference) {
+  .pilotage-flow {
+    animation: pilotage-flow 2.4s linear infinite;
+  }
+}
+@keyframes pilotage-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@media (forced-colors: active) {
+  .pilotage-panel {
+    --pilotage-ink: CanvasText;
+    --pilotage-dim: CanvasText;
+    --pilotage-line: CanvasText;
+    --pilotage-back: CanvasText;
+    --pilotage-warn: CanvasText;
+    --pilotage-ground: Canvas;
+  }
+}

@@ -1,0 +1,341 @@
+/* @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
+/*
+ * Inspection reticle: decorative overlay, positioned over a viewer.
+ *
+ * SVG user units equal CSS pixels. Each instrument has a fixed scale and its
+ * box crops it ("slice"), so text never shrinks with the viewport.
+ * Checked on paper from 320x240 to 1440x1100; the middle half of the viewer
+ * in each direction stays clear.
+ */
+
+.inspection-reticle {
+  --reticle-amber: #ffd18b;
+  --reticle-mint: #95efe2;
+  --reticle-graphite: rgb(16 20 23 / 0.72);
+  --reticle-hairline: rgb(149 239 226 / 0.34);
+  --reticle-glow: drop-shadow(0 0 3px rgb(149 239 226 / 0.45));
+  --reticle-glow-amber: drop-shadow(0 0 3px rgb(255 209 139 / 0.5));
+  --reticle-ornament: 0.85;
+
+  position: absolute;
+  inset: 0;
+  z-index: var(--inspection-reticle-layer, 1);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  direction: ltr;
+  container: inspection-reticle / size;
+  color: var(--reticle-mint);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+/* At rest the phosphor settles. Text keeps its full contrast. */
+.inspection-reticle[data-rest='true'] {
+  --reticle-glow: none;
+  --reticle-glow-amber: none;
+  --reticle-ornament: 0.5;
+}
+
+.inspection-reticle *,
+.inspection-reticle *::before,
+.inspection-reticle *::after {
+  box-sizing: border-box;
+}
+
+.inspection-reticle svg {
+  display: block;
+  max-width: none;
+  overflow: hidden;
+}
+
+.inspection-reticle__ornament {
+  opacity: var(--reticle-ornament);
+  transition: opacity 240ms ease-out;
+}
+
+/* Drawing sheet: hairline border, graduated along the right and bottom. */
+
+.inspection-reticle__sheet {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--reticle-hairline);
+  background:
+    repeating-linear-gradient(to bottom, var(--reticle-hairline) 0 1px, transparent 1px 24px) right /
+      4px 100% no-repeat,
+    repeating-linear-gradient(to right, var(--reticle-hairline) 0 1px, transparent 1px 24px) bottom /
+      100% 4px no-repeat;
+}
+
+/* Corner markers: one drawing, turned clockwise. */
+
+.inspection-reticle__corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  filter: var(--reticle-glow);
+}
+
+.inspection-reticle__corner[data-corner='top-left'] {
+  top: 8px;
+  left: 8px;
+}
+
+.inspection-reticle__corner[data-corner='top-right'] {
+  top: 8px;
+  right: 8px;
+  transform: rotate(90deg);
+}
+
+.inspection-reticle__corner[data-corner='bottom-right'] {
+  right: 8px;
+  bottom: 8px;
+  transform: rotate(180deg);
+}
+
+.inspection-reticle__corner[data-corner='bottom-left'] {
+  bottom: 8px;
+  left: 8px;
+  transform: rotate(270deg);
+}
+
+.inspection-reticle__bracket,
+.inspection-reticle__bracket-fill {
+  fill: none;
+  stroke: var(--reticle-mint);
+  stroke-width: 1;
+}
+
+.inspection-reticle__bracket-fill {
+  stroke: var(--reticle-amber);
+  stroke-width: 2;
+}
+
+.inspection-reticle__stud {
+  fill: var(--reticle-amber);
+}
+
+/* Shared instrument drawing */
+
+.inspection-reticle__instrument {
+  background-color: var(--reticle-graphite);
+}
+
+.inspection-reticle__instrument > svg {
+  width: 100%;
+  height: 100%;
+  filter: var(--reticle-glow);
+}
+
+.inspection-reticle__line {
+  fill: none;
+  stroke: var(--reticle-mint);
+  stroke-width: 1;
+}
+
+.inspection-reticle__index {
+  fill: var(--reticle-amber);
+  stroke: var(--reticle-amber);
+  stroke-width: 1;
+}
+
+.inspection-reticle__graduation,
+.inspection-reticle__caption {
+  fill: var(--reticle-mint);
+  font-size: 10px;
+}
+
+.inspection-reticle__caption {
+  fill: var(--reticle-amber);
+}
+
+.inspection-reticle__readout {
+  fill: var(--reticle-amber);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Compass tape */
+
+.inspection-reticle__tape {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: min(480px, calc(100% - 64px));
+  height: 38px;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Pitch scale */
+
+.inspection-reticle__pitch {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  width: 66px;
+  height: min(240px, calc(100% - 124px));
+  transform: translateY(-50%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+
+.inspection-reticle__pitch .inspection-reticle__readout {
+  font-size: 11px;
+}
+
+/* Foot: identity, magnification, seal */
+
+.inspection-reticle__foot {
+  position: absolute;
+  right: 30px;
+  bottom: 12px;
+  left: 30px;
+  display: grid;
+  grid-template-areas: 'identity zoom seal';
+  grid-template-columns: minmax(0, 1fr) 132px minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: end;
+}
+
+.inspection-reticle__plate {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 3px;
+  background-color: var(--reticle-graphite);
+}
+
+.inspection-reticle__identity {
+  grid-area: identity;
+  justify-self: start;
+}
+
+.inspection-reticle__name,
+.inspection-reticle__serial,
+.inspection-reticle__status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+.inspection-reticle__name,
+.inspection-reticle__status {
+  color: var(--reticle-amber);
+  font-weight: 600;
+}
+
+.inspection-reticle[data-mode='free'] .inspection-reticle__status {
+  color: var(--reticle-mint);
+}
+
+.inspection-reticle__zoom {
+  grid-area: zoom;
+  justify-self: center;
+  width: 132px;
+  height: 32px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+
+.inspection-reticle__seal {
+  grid-area: seal;
+  row-gap: 2px;
+  justify-items: end;
+  justify-self: end;
+}
+
+.inspection-reticle__gauge {
+  width: 96px;
+  height: 8px;
+  filter: var(--reticle-glow-amber);
+}
+
+.inspection-reticle__hatch {
+  fill: none;
+  stroke: var(--reticle-mint);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+}
+
+.inspection-reticle__charge-start {
+  stop-color: var(--reticle-amber);
+  stop-opacity: 0.7;
+}
+
+.inspection-reticle__charge-end {
+  stop-color: var(--reticle-amber);
+}
+
+/* Portrait and narrow panels: magnification moves above the two plates. */
+
+@container inspection-reticle (max-width: 479px) {
+  .inspection-reticle__foot {
+    grid-template-areas:
+      'zoom zoom'
+      'identity seal';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 8px;
+  }
+}
+
+/* Narrow and short: crop the magnification rule, keep its value. */
+
+@container inspection-reticle (max-width: 479px) and (max-height: 299px) {
+  .inspection-reticle__zoom {
+    height: 14px;
+  }
+}
+
+/* Below the supported range, give the space back to the model. */
+
+@container inspection-reticle (max-width: 279px) or (max-height: 199px) {
+  .inspection-reticle__pitch {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inspection-reticle__ornament {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .inspection-reticle {
+    --reticle-graphite: #101417;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .inspection-reticle,
+  .inspection-reticle[data-rest='true'] {
+    --reticle-graphite: #101417;
+    --reticle-hairline: #95efe2;
+    --reticle-glow: none;
+    --reticle-glow-amber: none;
+    --reticle-ornament: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .inspection-reticle,
+  .inspection-reticle[data-rest='true'] {
+    --reticle-amber: CanvasText;
+    --reticle-mint: CanvasText;
+    --reticle-graphite: Canvas;
+    --reticle-hairline: CanvasText;
+    --reticle-glow: none;
+    --reticle-glow-amber: none;
+    --reticle-ornament: 1;
+  }
+}

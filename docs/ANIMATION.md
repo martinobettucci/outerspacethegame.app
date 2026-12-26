@@ -1,0 +1,201 @@
+# Animation direction · O1 / O4 / O6
+
+This register records the owner's requested direction and the gestures of
+each scene. It describes desired behaviour. What has been observed is in the
+backlog. See [OVERHAUL §§O1.1–O1.2 and O6.9](OVERHAUL.md) and
+[ASSET_PIPELINE §10.6](ASSET_PIPELINE.md).
+
+## 1. Surface
+
+| Subject | Condition | Motion to show |
+| --- | --- | --- |
+| Ocean, bays, ice | Water present | Intersecting long swell and ripples, moving specular glints, translucent shallows and foam that follows the shore |
+| Forest | Rooted growth | Wind travels through trees by location. Trunk bends before branch tips, shadows follow foliage |
+| Wildlife | Suitable free terrain | A few tiny indigenous animals graze, look up, amble, gather and change direction. Occasional groups of flying animals glide and flap, with shadows near land. Preserve relative scale and avoid roads, structures and open water for land animals |
+| Hot or toxic ground | Climate | Dust, rising convection, floating spores or glowing mineral motes. No displaced snow or terrestrial animals on a hostile site |
+| Roads | Developed sites | Paved connectors, approaching lights, small local vehicles with braking and turn radii. Respond to employment, production and activity |
+| Mine and refinery | Actual output | Transfer carriage, changing hopper load, working indicators and exhaust at a producing smelter. Machinery rests when a line is starved |
+| Works and demolition | Paid or scheduled job | Crane boom, winch, moving hook, inspection lights and timed lift. Reverse or take equipment away on removal |
+| Civil life | Residents present | Warm occupied windows, service buses, elevators, illuminated platforms and passenger drops |
+| Science and logistics | Running facilities | Pivoting dishes, antenna sweeps, pad deployment, launch gantries, warehouse pickers, traffic at the port |
+| Surface links | New berth or gate | Power relays before ignition, then a short optical shock at crossing. Distinguish assembly, charge and online state |
+
+## 2. Flight
+
+* Cold engines at a berth, small inertial motions at a hover, a white-hot
+  nozzle before the visible jet, acceleration, course corrections, braking,
+  glowing shutdown, settling and gradual cooling. Stowed ships stay passive.
+* Heat is distinct from thrust. Vary timing slightly between engines and hulls.
+  A moving escort keeps the correct offset and heading. A ship awaiting a
+  decision never appears to have committed to a course.
+* Signal lights and rotating mechanisms continue on a close inspection.
+  Show probe deployment, solar panels, moving dish, link alignment, transfer
+  light on a fuel line, then a physical disconnect. Carrier collars follow
+  occupancy. Salvage reports follow real wrecks, beacons and salvage equipment.
+* Slow planetary rotation, haze, high cloud, orbital weather, moving star
+  surface and corona, lensing, telescope sweep, approach cues and real
+  deployment stages. Show a flare or field hazard only when authorized.
+
+## 3. Combat, damage and recovery
+
+Separate anticipation, fire, travel, impact and aftermath. Turrets aim
+before discharge, recoil and settle. A hit shows shield stress or metal
+spall appropriate to the target, exhaust failure, a short glow and a
+readable integrity change. Show hazards and losses in the replay at the
+correct time. Reuse true bearings and visibility. At low scale prioritize
+shape, direction and colour over individual particles.
+
+Damage to a building must be visible after combat. Start a localized fire
+and hot smoke when damage is fresh. Let the glow cool into an abandoned
+or damaged shell if the owner leaves the site unrepaired. Use durable
+damage and incident times to recover the right phase on reconnect or
+resettlement of a deserted planet. Keep abandonment by depopulation
+distinct from combat. A surviving installation retains only the condition
+actually recorded. A demolished structure never reappears as an operating
+building. Match repair, replacement, workforce, production and occupation
+to the gameplay rules before drawing their effects. A smoke sprite is
+never evidence that a combatant or job exists.
+
+## 4. Bridge and broadcasts
+
+Animate the actual moving instruments, including the hi-fi fader,
+rotating dial, aircraft lever and guard, status lamps, keyed interlocks
+and pressure gauges. Confirmations should settle under the mouse, restore
+focus and synchronize their sound. Include changing radar returns,
+scrollable history, thermal noise, brief channel acquisition and an
+in-universe newsreader. See [BROADCAST](BROADCAST.md).
+
+With reduced motion, keep status, subtitles, headings and physical slider
+positions. Freeze ambient wind, wildlife, oscillation, flames, bloom
+pulses, camera rotation, scanning and interference. Continue conveying
+a ship’s present location, pending actions, phase and alarms. Verify
+stability across polls and after leaving and re-entering each screen.
+
+## 5. Stellar loss
+
+After a confirmed loss of a visible star, show its initial collapse
+and expansion into a textured transparent shell with hot knots of
+ejecta cooling into a thin residual cloud. Keep it anchored in world
+space through rotation and zoom. This brief response to an observed
+event cannot inflict gameplay damage or disclose the blast radius
+of an unseen star. No rapid pulses, full-screen flashes, repeated
+sound or replay when reopening the map. In reduced motion or fallback
+mode keep the readable report without the animated burst.
+An active collection rig has a small spectral trace and an explicit
+intake reading driven by the actual ship.
+
+### 5.1. Nox condenser
+
+O2.21, FLIGHT §19. Render the chemistry of the poison atmosphere
+with a thin solar rim, high clouds and muted sheet light. Use a
+real suspended sampler beneath the fitted hull, with a telescoping
+or jointed guide, cable, returning grains and a readable collection
+gauge. Synchronize its phase with the current six-hour pull.
+Respect motion reduction, keep the hull readable, suppress the
+effects in the absence of an active pull and free all GPU assets on
+exit. No unrequested synthetic voice.
+
+### 5.2. Canopy over the seam
+O2.22. Place the visible limb beyond the actual cargo vessel in the
+inspection view. Use a spherical cloud surface. Preserve the stars
+above it, cargo silhouette and actual sampler. Freeze cloud movement
+and remove peripheral motion for reduced motion. Release the model
+and materials on panel changes.
+
+### 5.3. Harbour shifts
+
+O1.34. Connect the visible local workforce to short coastal routes,
+ground service lamps and pad departures. Use physical boats with a
+wake that starts at the stern and decays outward. Sample the relief
+that the water renderer uses, reject shallow segments and leave a
+coast empty if the route cannot be certified. Show local shipping only
+on suitable temperate water. Do not scatter land vehicles on the sea.
+Reserve a clear ascent above the pad for small cargo tenders. Their
+preheat, vertical lift, turn and exit belong to the port. They convey
+local activity and are never reported as navigable fleet contacts.
+
+Activate small local lights at staffed sites. Vary their intensity
+with the visible light on the ground, without adding one costly light
+per street corner. Keeping a site powered down or a colony sealed
+must not show busy workers. A damaged building may still burn under
+its external incident clock. Mark disused corners and send emergency
+crews to work using the actual incident and funded repair state.
+The crew cannot imply a repair that was never paid for. Leave a
+damaged site visibly different after extinguishing. Keep the existing
+inspection and recovery controls clear.
+
+Respect the display's motion setting for every lane and workshop.
+A new reading can change service status while the eye is still.
+Dispose all actors when the target or its model changes. Check
+repeated visits and high magnification, including work in progress.
+
+### 5.4. Ship maintenance
+
+O1.35. Place small moving maintenance drones above the hull only during
+an active fitting or shield operation. Respect the hull's local frame.
+Keep tools above the work surface. A cold ship with no pending work must
+not imply service or passive healing. Make the process legible without
+motion. Return the scene's geometry, lights and materials on selection,
+unmount or completion.
+
+## 6. Cooling line under attack
+
+O4.1. Show a short local discharge from a damaged installation when
+there is an active fire. Anchor the outlet to the structure, respect
+the tile boundary and camera rotation, and scale pressure to the
+remaining fire and structural loss. No extra damage. Stop when cold,
+abandoned without fire or restored. During a paid repair reduce the
+discharge. In reduced motion preserve a representative pose without
+spark travel. Keep it independent of the existing crew, emergency
+vehicle and the incident lamp. The effect cannot acquire input focus.
+
+## 7. Freight handling
+
+In the manifest or its confirmation show a small three-dimensional
+handling crane and a sealed container. The loader, clamp and trolley
+follow the real booking and loading states. A moving machine cannot
+indicate an unconfirmed delivery. Keep just one working display. Stop
+it when out of view, retain a still pose with reduced motion, and leave
+the controls and all information intact without a graphics context.
+
+## 8. Close inspection of a facility
+
+Build visible mechanical cycles by function. Conveyors, toothed rollers, handling trolleys, gas collection, assembly heads, tracking instruments, lifts, medical transport, food cultivation, pressure and thermal circuits must not all rotate like turntables. Use the actual working state of the selected building. Idle or broken sites show their condition and stop production motion. Keep the moving parts local to the equipment. Exterior motion and emergency signals may remain where appropriate. Preserve reduced motion and a manual still view. A camera move must work while movement is stopped.
+
+An outbuilding on the strategic map must stay within its plot, clear its neighbours and keep the original picking behavior. Avoid repeating a whole close-detail render for every distant or occluded site. Use the selected plot or a separate local inspection with the same model family and a strict geometry and draw budget.
+
+## 9. Living shores
+
+Toxic vegetation has rooted stalks, low crowns, protected fruiting structures and a limited wind response. Do not bend the volcanic rock with the wind. Preserve shelter, altitude and shoreline exclusion. Neither terrain nor native organisms on a hot or toxic site imply an extra mine, an animal population or a resource bonus. The cinematography is secondary to reading the building's actual operational state.
+
+## 10. Orbital fire control
+
+Draw the selected world's actual three-dimensional sphere, atmospheric limb, rotating public terrain and cloud field using the same materials, spin and geographic identity as the galaxy chart. Honor the climate on a known natural world. If a floating habitat is already visibly identified, use its moving artificial model. A range marker must read as an instrument, separate from the planet. Do not recoil, turn or explode the globe like a ship. Preserve the plan camera's tilt, rotation and zoom, image hold, reduced motion and keyboard operation. On loading failure preserve the names and orders.
+
+## 11. Salvo over a planet
+
+Keep the planet in the engagement during a replay of a witnessed salvo. Strike its limb along the direction of fire. A projectile from the ground emerges on the facing arc. Keep the two simultaneous trajectories separately legible. Never depict a ship firing from inside a planet or a planet moving from recoil. A local loss must not produce a planetary explosion. Keep the reduced-motion and still states stable. Use only public geometry.
+
+## 12. Air-ground staging
+
+A planar, tilted 3D camera looks across the local battle. Use material matching between the game board and the surface. Ground pieces have a supporting pad or foundation with contact shadows, track or base planted under recoil, controlled traverse and fire from the gun. Airborne ships have meaningful separation from the surface, slight engine motion and landing shadows. Terrain and plausible peripheral activity establish scale without providing accidental intelligence. The low approach and landed views stay distinct from space. Use reduced motion, stable frozen frames and deterministic positions for the same site. The display is representative and confers no hit bonus.
+
+## 13. Shared colony geography
+
+Use the builder's layout, terrain basis, structure geometry and material dress in both views. Keep established service berths and ground placements. Industry can remain active as appropriate when the owner observes it. Never encode hidden production in an attacker's image. Ships must clear the roofs, ground fire should begin at the muzzle, and shadows, downwash and impacts should reinforce distance without obscuring combatants. Minimize draw cost and release local resources, including work returned late. Still mode keeps placement and information.
+
+## 14. Coast and descent study
+
+Keep the same recognizable landing field, military architecture and geography throughout the approach. A pitched planar camera can turn, pan, tilt, zoom and reset. Show distinct natural descent, thrust response, contact, opening ramp, deployment, task and recovery. Ground forces stand on the terrain. Use posed, moving three-dimensional figures and equipment at appropriate zoom. The hero is an original crew member. Avoid unsupported stock hero images or other game props. Show motion of machinery, people, lighting and water with stable paused and reduced poses. Keep the four views accessible when three-dimensional graphics are unavailable.
+
+## 15. One surviving gate
+
+The surviving ring has a three-dimensional directional indicator, legible at rest or at reduced motion. Show its direction on the galaxy map and the larger model. Keep the receiver of an ordinary link intact. Release ring effects with the model and update them on a change of destination state.
+
+## 16. Craft around a world
+
+O1.57. An orbit takes 90 seconds around the disc, outside it, and widens smoothly past the name plate. Several craft share evenly spaced places, then a second ring. The nose follows the path. A winch at work and reduced motion hold a fixed angle. A hull at anchor does not drift. The wake appears only during a flight. Docked and landed hulls are still. Only the freight tenders above the roof of the port move, and no decorative hull uses a berth.
+
+## 17. Debris fields
+
+Each fragment tumbles on its own axis at its own slow rate. The centrepiece turns much more slowly, so that it reads as a heavy hull part. In deep space the whole cloud drifts around its centre. On an orbit each fragment sways by a few pixels around its own place, so the arc never enters the ring of the ships. With reduced motion everything stands still in the same place. The seed is the field id, so the pose survives a reload.

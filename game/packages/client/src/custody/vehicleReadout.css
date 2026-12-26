@@ -1,0 +1,483 @@
+/* @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
+/*
+ * Vehicle service plate. Every selector starts with .vr-vehicle.
+ * Text pairs are chosen for at least 4.5:1; keep that when changing a colour.
+ */
+
+.vr-vehicle {
+  --vr-amber: #e2a336;
+  --vr-amber-lit: #efb850;
+  --vr-ink: #1d1508;
+  --vr-steel: #8d989a;
+  --vr-steel-lit: #c3cccc;
+  --vr-steel-dark: #20282a;
+  --vr-steel-text: #e6ecea;
+  --vr-glass: #123a35;
+  --vr-glass-deep: #071917;
+  --vr-glass-text: #e2f4ec;
+  --vr-glass-label: #a9cfc4;
+  --vr-cyan: #7fe3ea;
+  --vr-fault: #ffb59e;
+  --vr-excess: #ff8a6b;
+  --vr-refusal: #5a1512;
+  --vr-refusal-text: #ffe3d6;
+
+  /* The plate adapts to its column, not to the window. */
+  container: vr-vehicle / inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: min(100%, 232px);
+  color: var(--vr-steel-text);
+  font-family: Bahnschrift, 'DIN Alternate', 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums slashed-zero;
+  line-height: 1.35;
+  text-align: start;
+}
+
+.vr-vehicle *,
+.vr-vehicle *::before,
+.vr-vehicle *::after {
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------- plate */
+
+.vr-vehicle__plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 10px;
+  border: 1px solid var(--vr-steel);
+  border-radius: 5px;
+  /* Four rivets set in the corners of a steel sheet. */
+  background:
+    radial-gradient(circle at 6px 6px, var(--vr-steel-lit) 0 1.5px, var(--vr-glass-deep) 2px 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 6px) 6px, var(--vr-steel-lit) 0 1.5px, var(--vr-glass-deep) 2px 2.5px, transparent 3px),
+    radial-gradient(circle at 6px calc(100% - 6px), var(--vr-steel-lit) 0 1.5px, var(--vr-glass-deep) 2px 2.5px, transparent 3px),
+    radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), var(--vr-steel-lit) 0 1.5px, var(--vr-glass-deep) 2px 2.5px, transparent 3px),
+    var(--vr-steel-dark);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
+  overflow-wrap: anywhere;
+}
+
+.vr-vehicle__plate[data-compact] {
+  gap: 5px;
+  padding: 11px 8px;
+}
+
+.vr-vehicle__heading {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------- amber enamel */
+
+.vr-vehicle__header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 2px;
+  background: linear-gradient(var(--vr-amber-lit), var(--vr-amber) 45%);
+  box-shadow:
+    inset 0 0 0 1px var(--vr-ink),
+    inset 0 0 0 2px var(--vr-amber-lit);
+  color: var(--vr-ink);
+}
+
+.vr-vehicle__name {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  /* Stamped edge: light catches the lower lip of each letter. */
+  text-shadow: 0 1px 0 rgb(255 240 205 / 55%);
+}
+
+.vr-vehicle__identity {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 2px 16px;
+  margin: 0;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--vr-ink);
+}
+
+.vr-vehicle__identity dt {
+  margin: 0;
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.vr-vehicle__identity dd {
+  margin: 0;
+  color: inherit;
+  font-weight: 700;
+}
+
+.vr-vehicle__airlock {
+  display: block;
+  inline-size: 44px;
+  block-size: 44px;
+  fill: none;
+  stroke: var(--vr-ink);
+}
+
+.vr-vehicle__airlock-shell {
+  fill: var(--vr-ink);
+  stroke: none;
+}
+
+.vr-vehicle__airlock-clamps {
+  stroke-width: 4;
+}
+
+.vr-vehicle__airlock-door {
+  fill: var(--vr-ink);
+  stroke: none;
+}
+
+.vr-vehicle__airlock-seam {
+  stroke: var(--vr-amber-lit);
+  stroke-width: 2;
+}
+
+.vr-vehicle__plate[data-compact] .vr-vehicle__header {
+  grid-template-columns: 32px minmax(0, 1fr);
+  padding: 6px;
+}
+
+.vr-vehicle__plate[data-compact] .vr-vehicle__airlock {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+.vr-vehicle__plate[data-compact] .vr-vehicle__name {
+  font-size: 1rem;
+}
+
+/* --------------------------------------------------------------- review */
+
+.vr-vehicle__review {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--vr-steel);
+  border-radius: 2px;
+  color: var(--vr-steel-text);
+}
+
+.vr-vehicle__review[data-review='refused'] {
+  border-color: var(--vr-excess);
+  background: var(--vr-refusal);
+  color: var(--vr-refusal-text);
+}
+
+.vr-vehicle__causes {
+  margin: 4px 0 0;
+  padding-inline-start: 1.75em;
+  list-style: decimal;
+}
+
+.vr-vehicle__causes li + li {
+  margin-block-start: 3px;
+}
+
+.vr-vehicle__check {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--vr-fault);
+  border-radius: 2px;
+  color: var(--vr-fault);
+}
+
+/* ------------------------------------------------------ verdigris glass */
+
+.vr-vehicle__glass {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--vr-steel);
+  border-radius: 3px;
+  background: linear-gradient(168deg, #17463f 0 34%, var(--vr-glass) 34.5%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 45%);
+  color: var(--vr-glass-text);
+}
+
+.vr-vehicle__glass dt {
+  margin: 0;
+  color: var(--vr-glass-label);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.vr-vehicle__glass dd {
+  margin: 0;
+}
+
+.vr-vehicle__instruments {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.vr-vehicle__berth-name,
+.vr-vehicle__figures {
+  margin: 0;
+  color: inherit;
+}
+
+.vr-vehicle__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  justify-content: space-between;
+}
+
+.vr-vehicle__value {
+  color: var(--vr-glass-text);
+  font-weight: 700;
+}
+
+.vr-vehicle__flag {
+  color: var(--vr-fault);
+  font-weight: 700;
+}
+
+.vr-vehicle__glass .vr-vehicle__note {
+  color: var(--vr-glass-label);
+}
+
+/* --------------------------------------------------------------- gauges */
+
+.vr-vehicle__gauge {
+  display: block;
+  inline-size: 100%;
+  block-size: 14px;
+  margin-block: 3px;
+  border-radius: 1px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 22%);
+}
+
+.vr-vehicle__plate[data-compact] .vr-vehicle__gauge {
+  block-size: 11px;
+}
+
+.vr-vehicle__track {
+  fill: var(--vr-glass-deep);
+}
+
+.vr-vehicle__fill,
+.vr-vehicle__mark[data-mark='taken'] {
+  fill: var(--vr-amber-lit);
+}
+
+.vr-vehicle__mark[data-mark='free'] {
+  fill: var(--vr-cyan);
+}
+
+.vr-vehicle__excess,
+.vr-vehicle__mark[data-mark='over'] {
+  fill: var(--vr-excess);
+}
+
+.vr-vehicle__tick,
+.vr-vehicle__hatch,
+.vr-vehicle__limit,
+.vr-vehicle__void {
+  fill: none;
+  stroke-width: 1px;
+  /* The gauge stretches with the column; its engraving must not. */
+  vector-effect: non-scaling-stroke;
+}
+
+.vr-vehicle__tick {
+  stroke: var(--vr-glass-label);
+}
+
+.vr-vehicle__hatch {
+  stroke: var(--vr-glass-deep);
+}
+
+.vr-vehicle__limit {
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.vr-vehicle__void {
+  stroke: var(--vr-fault);
+  stroke-dasharray: 3 5;
+}
+
+/* ---------------------------------------------------------------- loads */
+
+.vr-vehicle__loads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.vr-vehicle__load dt {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.vr-vehicle__load .vr-vehicle__value {
+  font-size: 1rem;
+}
+
+.vr-vehicle__pictograph {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: var(--vr-cyan);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------ equipment */
+
+.vr-vehicle__equipment {
+  padding-inline: 2px;
+}
+
+.vr-vehicle__empty {
+  margin: 2px 0 0;
+  color: inherit;
+}
+
+.vr-vehicle__parts {
+  margin: 2px 0 0;
+  padding-inline-start: 1.25em;
+  list-style: square;
+}
+
+.vr-vehicle__parts li::marker {
+  color: var(--vr-amber);
+}
+
+.vr-vehicle__more {
+  margin-block-start: 4px;
+}
+
+.vr-vehicle__more summary {
+  padding-block: 5px;
+  border-radius: 2px;
+  color: var(--vr-cyan);
+  cursor: pointer;
+}
+
+.vr-vehicle__more summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vr-vehicle__more summary:focus-visible {
+  outline: 2px solid var(--vr-cyan);
+  outline-offset: 1px;
+}
+
+/* --------------------------------------------------------- larger panel */
+
+@container vr-vehicle (min-width: 480px) {
+  .vr-vehicle__plate:not([data-compact]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .vr-vehicle__plate:not([data-compact]) > .vr-vehicle__header,
+  .vr-vehicle__plate:not([data-compact]) > .vr-vehicle__review,
+  .vr-vehicle__plate:not([data-compact]) > .vr-vehicle__check,
+  .vr-vehicle__plate:not([data-compact]) > .vr-vehicle__equipment {
+    grid-column: 1 / -1;
+  }
+
+  .vr-vehicle__plate:not([data-compact]) .vr-vehicle__header {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    padding: 10px 12px;
+  }
+
+  .vr-vehicle__plate:not([data-compact]) .vr-vehicle__airlock {
+    inline-size: 56px;
+    block-size: 56px;
+  }
+
+  .vr-vehicle__plate:not([data-compact]) .vr-vehicle__name {
+    font-size: 1.375rem;
+  }
+
+  .vr-vehicle__plate:not([data-compact]) .vr-vehicle__identity {
+    grid-column: auto;
+    max-inline-size: 220px;
+    padding: 0 0 0 12px;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--vr-ink);
+  }
+
+  .vr-vehicle__plate:not([data-compact]) .vr-vehicle__gauge {
+    block-size: 18px;
+  }
+
+  .vr-vehicle__plate:not([data-compact]) .vr-vehicle__parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px 24px;
+  }
+}
+
+/* ---------------------------------------------------------- preferences */
+
+@media (prefers-reduced-motion: no-preference) {
+  .vr-vehicle__fill {
+    transition: width 240ms ease-out;
+  }
+}
+
+/* Backgrounds are replaced here but SVG paint is not, so repaint it. */
+@media (forced-colors: active) {
+  .vr-vehicle__airlock-shell,
+  .vr-vehicle__airlock-door,
+  .vr-vehicle__fill,
+  .vr-vehicle__mark[data-mark] {
+    fill: CanvasText;
+  }
+
+  .vr-vehicle__track,
+  .vr-vehicle__excess {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .vr-vehicle__mark[data-mark='over'] {
+    fill: Canvas;
+    stroke: CanvasText;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .vr-vehicle__airlock-clamps,
+  .vr-vehicle__pictograph,
+  .vr-vehicle__tick,
+  .vr-vehicle__hatch,
+  .vr-vehicle__void {
+    stroke: CanvasText;
+  }
+
+  .vr-vehicle__airlock-seam {
+    stroke: Canvas;
+  }
+
+  .vr-vehicle__limit {
+    stroke: Highlight;
+  }
+}

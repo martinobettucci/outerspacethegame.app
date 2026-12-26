@@ -1,0 +1,260 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+/** @verifies docs/BACKLOG.md#O5-24 | docs/DESIGN_SYSTEM_APP.md §14.121 */
+/** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
+/** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import type { PlanetBuilding, PlanetDetail } from '../api';
+import { airTime } from '../broadcast/copy';
+import { CustodyArchive } from '../custody/CustodyArchive';
+import { Observation } from '../diplomacy/Report';
+import { Atmosphere } from '../engineering/Atmosphere';
+import { LanguageScope } from '../i18n/session';
+import { OperationTimer } from './OperationTimer';
+import { PlanetStats } from './PlanetStats';
+import { followEntry } from './refusal';
+import { leftBehind } from './residents';
+import { GracePlaque, PlacementHint, ToneIcon } from './SurfaceNotes';
+import { unseenRows, WorksCue } from './WorksList';
+
+// Static markup has no document to receive a portal.
+vi.mock('react-dom', async (original) => ({
+  ...(await original<typeof import('react-dom')>()),
+  createPortal: (node: ReactNode) => node,
+}));
+vi.stubGlobal('document', { body: {} });
+
+type Lang = 'en' | 'fr';
+const plain = (html: string) => html.replace(/[\s\u00a0\u202f]+/g, ' ');
+const show = (node: ReactNode, lang: Lang = 'en') =>
+  plain(renderToStaticMarkup(<LanguageScope lang={lang}>{node}</LanguageScope>));
+
+const DRY = '2026-12-25T21:07:00.000Z';
+
+/** The peoples block of a world where nobody but humans lives. */
+function humansOnly(human: { children: number; actives: number; seniors: number }) {
+  const nobody = { children: 0, actives: 0, seniors: 0 };
+  return {
+    counts: { human, forged: nobody, vess: nobody }, forged: { awake: 0, standby: 0, maintained: 1 }, vessEmergency: 0,
+    needs: { food: 0.3, cultured: 0, water: 0.3, oxygen: 0, cells: 0, coolant: 0, parts: 0 },
+    next: null, workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 } }, silicon: null,
+  };
+}
+
+function world(change: Record<string, unknown> = {}): PlanetDetail {
+  const forecast = { amountT: 40, ratePerDay: 1, dryAt: null, deathAt: null, instantDeath: false };
+  return {
+    id: 'home', name: 'Kepler', climate: 'temperate', population: 343.7, popCap: 1200, illness: 0.02,
+    pyramid: { children: 90, actives: 190, seniors: 64 },
+    survivalForecasts: {
+      water: { ...forecast, family: 'water', state: 'stable' },
+      food: { ...forecast, family: 'food', state: 'projected', ratePerDay: -2, dryAt: DRY },
+      oxygen: null,
+    },
+    demographics: {
+      consumingIdleShare: 0.5, employedActives: 0, employmentRate: 0, unemploymentRate: 1, meanEfficiency: 0.7,
+      clinicLevel: 0, clinicReduction: 0, effectiveIllness: 0.02, residentialLevel: 0, efficiencyModulator: 1,
+      lifeModulator: 1, growthModulator: 1, birthsPerDay: 1.26,
+    },
+    peoples: humansOnly({ children: 90, actives: 190, seniors: 64 }), clockDeadlines: {},
+    stock: {}, buildings: [],
+    storageU: 0.5, storageCapT: 1000, storageUsedT: 500, storagePooledT: 0, storageNext: null,
+    ...change,
+  } as unknown as PlanetDetail;
+}
+const ledger = (lang: Lang, change?: Record<string, unknown>) =>
+  show(<PlanetStats planet={world(change)} lang={lang} onClose={() => undefined} />, lang);
+const alert = (html: string, tone: string) =>
+  html.split('<article').find((part) => part.includes(`ls-survival-alert" data-tone="${tone}"`)) ?? '';
+const TRIANGLE = /lucide-(?:triangle-alert|alert-triangle)/;
+
+describe('planet ledger', () => {
+  it('keeps the warning triangle for a reserve that runs out', () => {
+    const html = ledger('en');
+    expect(alert(html, 'success')).toContain('Stable');
+    expect(alert(html, 'success')).not.toMatch(TRIANGLE);
+    expect(alert(html, 'success')).toContain('lucide-circle-check');
+    expect(alert(html, 'warning')).toMatch(TRIANGLE);
+  });
+
+  it('counts whole residents, as the rest of the bridge does', () => {
+    expect(ledger('en')).toContain('>344k</strong>');
+    expect(ledger('en')).not.toContain('343.7');
+    expect(ledger('fr')).toContain('>344k</strong>');
+    expect(ledger('fr', { popCap: 1200.4 })).toContain('1 200k ');
+  });
+
+  it('keeps the decimals of a rate', () => {
+    expect(ledger('en')).toContain('1.3k /day');
+  });
+
+  it('reads kilograms where a tonne would round to nothing', () => {
+    const { food } = world().survivalForecasts;
+    expect(ledger('en', { survivalForecasts: { food: { ...food, ratePerDay: -0.033 } } })).toContain('-33 kg /day');
+  });
+
+  it('names who is lost when a reserve does not feed everyone', () => {
+    const { food } = world().survivalForecasts;
+    const deadly = { survivalForecasts: { food: { ...food, deathAt: DRY } } };
+    expect(ledger('en', deadly)).not.toMatch(/UTC · Humans/);
+    const some = { children: 0, actives: 5, seniors: 0 };
+    const base = humansOnly({ children: 90, actives: 190, seniors: 64 });
+    const peoples = { ...base, counts: { ...base.counts, forged: some, vess: some } };
+    expect(ledger('en', { ...deadly, peoples })).toContain('Dec 25, 2026, 21:07 UTC · Humans<');
+    expect(ledger('fr', { ...deadly, peoples })).toContain('21:07 UTC · Humains<');
+  });
+
+  it('dates a reserve in UTC and says so', () => {
+    expect(ledger('en')).toContain('Dec 25, 2026, 21:07 UTC');
+    expect(ledger('fr')).toContain('25 déc. 2026, 21:07 UTC');
+  });
+
+  it('gives no mean efficiency to an empty shift', () => {
+    const html = ledger('en');
+    expect(html).toContain('<dd>No active shifts</dd>');
+    expect(html).not.toContain('70.0%');
+    expect(html).not.toContain('0.700');
+    expect(ledger('fr')).toContain('<dd>Aucune équipe en activité</dd>');
+  });
+
+  it('still reads the mean of a working shift', () => {
+    const demographics = { ...world().demographics, employedActives: 15, meanEfficiency: 0.883 };
+    const html = ledger('en', { demographics });
+    expect(html).toContain('<dd>88.3%</dd>');
+    expect(html).toContain('0.883');
+    expect(html).not.toContain('No active shifts');
+  });
+});
+
+describe('work timer', () => {
+  const timer = <OperationTimer label="Depot" completesAt={DRY} />;
+
+  it('ends at a named UTC hour, whatever the zone of the device', () => {
+    expect(show(timer)).toContain('Dec 25, 21:07 UTC</time>');
+    expect(show(timer)).toContain('title="Dec 25, 2026, 21:07:00 UTC"');
+    expect(show(timer, 'fr')).toContain('25 déc., 21:07 UTC</time>');
+  });
+});
+
+describe('active works', () => {
+  const rows = [0, 1, 2, 3].map((n) => ({ top: 4 + n * 57, bottom: 4 + n * 57 + 53 }));
+
+  it('counts the works outside the window on each side', () => {
+    expect(unseenRows(rows, { top: 0, bottom: 119 })).toEqual({ above: 0, below: 2 });
+    expect(unseenRows(rows, { top: 114, bottom: 233 })).toEqual({ above: 2, below: 0 });
+    expect(unseenRows(rows, { top: 57, bottom: 176 })).toEqual({ above: 1, below: 1 });
+  });
+
+  it('counts a cut row and forgives a fraction of a pixel', () => {
+    expect(unseenRows(rows, { top: 0, bottom: 140 })).toEqual({ above: 0, below: 2 });
+    expect(unseenRows(rows, { top: 0, bottom: 227.5 })).toEqual({ above: 0, below: 0 });
+  });
+
+  it('says how many wait and in which direction', () => {
+    const cue = (above: number, below: number, lang: Lang = 'en') =>
+      show(<WorksCue unseen={{ above, below }} onPress={() => undefined} />, lang);
+    expect(cue(0, 2)).toMatch(/<button type="button".*2 more below<\/button>/);
+    expect(cue(2, 0)).toContain('2 more above');
+    expect(cue(1, 1)).toContain('1 more below');
+    expect(cue(0, 2, 'fr')).toContain('2 de plus en bas');
+    expect(cue(2, 0, 'fr')).toContain('2 de plus en haut');
+    expect(cue(0, 0)).toBe('');
+  });
+});
+
+describe('colony notes', () => {
+  it('ends the protection at an hour', () => {
+    expect(show(<GracePlaque until={DRY} />)).toContain('Dec 25, 21:07 UTC</time>');
+    expect(show(<GracePlaque until={DRY} />, 'fr')).toContain('25 déc., 21:07 UTC</time>');
+  });
+
+  it('names the card in hand instead of asking for one', () => {
+    const hint = (lang: Lang) => show(<PlacementHint building="depot" onCancel={() => undefined} />, lang);
+    expect(hint('en')).toContain('Placing depot. Click a free tile to build.');
+    expect(hint('en')).not.toContain('Select a card');
+    expect(hint('fr')).toContain('Carte « dépôt » choisie. Cliquez sur une case libre pour construire.');
+  });
+
+  it('checks a sound line and warns about the others', () => {
+    expect(show(<ToneIcon tone="success" size={13} />)).toContain('lucide-circle-check');
+    expect(show(<ToneIcon tone="warning" size={13} />)).toMatch(TRIANGLE);
+    expect(show(<ToneIcon tone="danger" size={13} />)).toMatch(TRIANGLE);
+  });
+});
+
+describe('refused shift', () => {
+  it('brings the locked key into view for a refused entry only', () => {
+    const scrollIntoView = vi.fn();
+    const entered = followEntry();
+    entered(false, 15, { scrollIntoView });
+    entered(false, 9, { scrollIntoView });
+    entered(true, 99, null);
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    entered(true, 999, { scrollIntoView });
+    expect(scrollIntoView.mock.calls).toEqual([[{ block: 'nearest' }]]);
+  });
+
+  it('leaves the panel where it is when the limit falls under an untouched entry', () => {
+    const scrollIntoView = vi.fn();
+    const entered = followEntry();
+    entered(false, 80, { scrollIntoView });
+    entered(true, 80, { scrollIntoView });
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    entered(true, 81, { scrollIntoView });
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+  });
+});
+
+describe('residents left on the ground', () => {
+  it('leaves nobody behind when the last whole resident boards', () => {
+    // The world is released: a rounded crumb must not read as one resident.
+    expect(leftBehind(120.7, 120)).toBe(0);
+    expect(leftBehind(121, 120)).toBe(1);
+    expect(leftBehind(343.7, 120)).toBe(224);
+  });
+
+  it('writes both capacities of a terraformer alike', () => {
+    const planet = world({
+      size: 'l', quality: 'D', popCap: 3400,
+      civil: { completedAt: null, artificial: false, cycle: null },
+      tech: { unlocked: ['terraformer'], maskAllowed: ['terraformer'] },
+    });
+    const site = { id: 't', status: 'active' } as unknown as PlanetBuilding;
+    const text = (lang: Lang) =>
+      show(<Atmosphere world={planet} site={site} scale={1} refresh={async () => undefined} locate={() => undefined} />, lang);
+    expect(text('en')).toMatch(/>3,400k → \d+,\d{3}k</);
+    expect(text('fr')).toMatch(/>3 400k → \d+ \d{3}k</);
+  });
+
+  it('counts the losses of an observed world in whole people', () => {
+    const report = {
+      tiles: 9, tilesUsed: 1, populationEstimate: 343.7,
+      demographicHistory: {
+        deaths: { children: 1.42, actives: 1203.6, seniors: 0.2 },
+        exodus: { children: 2, actives: 3, seniors: 4 },
+      },
+    };
+    const text = (lang: Lang) => show(<Observation report={report as never} />, lang).replace(/<[^>]+>/g, '');
+    expect(text('en')).toMatch(/ · 1k children · 1,204k active · 0 seniors/);
+    expect(text('fr')).toMatch(/ · 1k \S+ · 1 204k /);
+  });
+});
+
+describe('dates away from the colony', () => {
+  it('stamps a bulletin from the epoch the server sends', () => {
+    expect(airTime('en', Date.parse(DRY)).map(plain)).toEqual(['Dec 25, 21:07 UTC', 'Dec 25, 2026, 21:07:00 UTC']);
+    expect(plain(airTime('fr', Date.parse(DRY))[0])).toBe('25 déc., 21:07 UTC');
+  });
+
+  it('announces the clock the custody receipts are written in', () => {
+    const archive = (language: Lang) =>
+      plain(renderToStaticMarkup(
+        <CustodyArchive history={{ page: 0, total: 0, entries: [], namedIn: [] }} limit={12} busy={false}
+          language={language} nowMs={0} onPage={() => undefined} onRelease={() => undefined} />,
+      ));
+    expect(archive('en')).toContain('All dates are real dates, in UTC.');
+    expect(archive('fr')).toContain('Toutes les dates sont réelles, en UTC.');
+  });
+});

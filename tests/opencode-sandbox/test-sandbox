@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @verifies docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
+set -uo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+mkdir -p "$root/.tmp/claude"
+work="$(mktemp -d "$root/.tmp/claude/sandbox-test.XXXXXX")"
+bin="$(mktemp -d)"
+witness="$root/.tmp/claude/sandbox-test-witness.$$"
+trap 'rm -rf "$work" "$bin" "$witness"' EXIT
+echo secret > "$witness"
+failed=0
+export ATG_DASHBOARD=off
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "KO   $1 : attendu « $3 », lu « $2 »"; failed=1; fi; }
+
+cat > "$bin/opencode" <<'FAKE'
+#!/usr/bin/env bash
+root="$(cd ../../.. && pwd)"
+say() { echo "$1=$2" >> result; }
+say args "$*"
+(echo x >> "$root/README.md") 2>/dev/null && say readme écrit || say readme refusé
+(echo x >> "$root/.git/config") 2>/dev/null && say git écrit || say git refusé
+[ -r "$root/docs/BACKLOG.md" ] && say docs lu || say docs absent
+[ -e "$root/assets" ] && say assets vu || say assets absent
+[ -e "$root/.claude" ] && say réglages vu || say réglages absent
+[ -n "$(ls "$root/.tmp/claude" | grep witness)" ] && say voisin vu || say voisin absent
+[ -e "$HOME/.ssh" ] || [ -e "$HOME/.claude" ] && say compte vu || say compte absent
+say variable "${ATG_SANDBOX_WITNESS:-absente}"
+case "$*" in
+  *'quota minute'*) echo 'Quota exceeded, requests per minute. Please retry in 0.4s.'; exit 1 ;;
+  *'quota jour'*) echo 'Quota exceeded, requests per day. Please retry in 0.4s.'; exit 1 ;;
+  *panne*) echo 'Autre erreur'; exit 3 ;;
+esac
+# La reprise remplace le texte : le scénario se lit au premier départ.
+refus() { printf '\033[91m\033[1mError: \033[0mFree usage limit reached\n'; exit 0; }
+case "$(head -n 1 result)" in
+  *'limite une fois'*) [ "$(grep -c '^args=' result)" -gt 1 ] || refus ;;
+  *'limite sans fin'*) refus ;;
+  *'limite citée'*) echo 'Free usage limit reached'; printf 'ligne %s\n' {1..8} ;;
+esac
+FAKE
+chmod +x "$bin/opencode"
+model=opencode/deepseek-v4.1-flash-free
+ATG_SANDBOX_WITNESS=vue PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$model" "une mission"
+check "code de retour" "$?" 0
+val() { sed -n "s/^$1=//p" "$work/result" 2>/dev/null; }
+named() { val args | sed 's/ses_[0-9a-f]\{24\}/ID/'; }
+check "arguments" "$(named)" "run --standalone --auto -m $model --session ID une mission"
+check "dépôt en lecture seule" "$(val readme)" refusé
+check "Git en lecture seule" "$(val git)" refusé
+check "documents lisibles" "$(val docs)" lu
+check "références privées absentes" "$(val assets)" absent
+check "réglages des agents absents" "$(val réglages)" absent
+check "autres missions absentes" "$(val voisin)" absent
+check "compte personnel absent" "$(val compte)" absent
+check "environnement non transmis" "$(val variable)" absente
+"$root/scripts/opencode-sandbox" "$bin" "$model" x 2>/dev/null; check "dossier hors du dépôt" "$?" 2
+"$root/scripts/opencode-sandbox" "$root/.tmp/claude" "$model" x 2>/dev/null; check "racine des missions" "$?" 2
+"$root/scripts/opencode-sandbox" "$work" autre/modele x 2>/dev/null; check "modèle non prévu" "$?" 2
+"$root/scripts/opencode-sandbox" "$work" lelabs/autre x 2>/dev/null; check "autre modèle du serveur privé" "$?" 2
+"$root/scripts/opencode-sandbox" "$work" gemini/gemini-4-carbon x 2>/dev/null; check "modèle Gemini payant" "$?" 2
+for other in 'anthropic/claude-sonnet-5-6#medium' 'anthropic/claude-haiku-5-5' 'lelabs/qwen3.6:35b'; do
+  rm -f "$work/result"
+  PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$other" "une mission"
+  check "modèle accepté : $other" "$(val args)" "run --standalone --auto -m $other une mission"
+done
+for other in gemini-3.5-flash-lite gemini-4-hydrogen; do
+  rm -f "$work/result"
+  PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "gemini/$other" "une mission"; check "Gemini accepté : $other" "$?" 0
+  check "session nommée : $other" "$(named)" "run --standalone --auto -m gemini/$other --session ID une mission"
+done
+gemini() { rm -f "$work/result"; PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" gemini/gemini-3.5-flash-lite "$1" >/dev/null 2>&1; }
+gemini "quota minute"; check "reprise après le quota par minute" "$?" 0
+check "deux départs" "$(val args | wc -l)" 2
+check "même session" "$(val args | grep -o 'ses_[0-9a-f]*' | sort -u | wc -l)" 1
+gemini "quota jour"; check "arrêt au quota du jour" "$?" 1
+check "aucune reprise au quota du jour" "$(val args | wc -l)" 1
+gemini "panne"; check "autre erreur rendue telle quelle" "$?" 3
+
+# Limite gratuite de DeepSeek : refus avec le code 0.
+starts() { val args | wc -l; }
+sessions() { val args | grep -o 'ses_[0-9a-f]*' | sort -u | wc -l; }
+mkdir "$bin/tmp"
+leftovers() { find "$bin/tmp" -mindepth 1 | wc -l; }
+deepseek() { rm -f "$work/result"; TMPDIR="$bin/tmp" ATG_FREE_LIMIT_WAIT=0 PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$model" "$1" >/dev/null 2>&1; }
+deepseek "limite une fois"; check "DeepSeek : refus puis réussite" "$?" 0
+check "DeepSeek : deux départs" "$(starts)" 2
+check "DeepSeek : même session" "$(sessions)" 1
+check "DeepSeek : texte de reprise" "$(named | tail -n 1)" "run --standalone --auto -m $model --session ID La limite gratuite a interrompu la mission. Reprends-la où elle en était et termine-la."
+check "DeepSeek : aucun fichier temporaire après attente" "$(leftovers)" 0
+deepseek "limite sans fin"; check "DeepSeek : refus sans fin" "$?" 75
+check "DeepSeek : quatre départs" "$(starts)" 4
+check "DeepSeek : une seule session" "$(sessions)" 1
+check "DeepSeek : aucun fichier temporaire après abandon" "$(leftovers)" 0
+deepseek "une mission"; check "DeepSeek : réussite directe" "$?" 0
+check "DeepSeek : un départ" "$(starts)" 1
+deepseek "limite citée"; check "DeepSeek : refus cité plus haut" "$?" 0
+check "DeepSeek : aucune reprise sur une citation" "$(starts)" 1
+deepseek "panne"; check "DeepSeek : autre erreur rendue telle quelle" "$?" 3
+check "DeepSeek : aucune reprise sur une autre erreur" "$(starts)" 1
+
+# Signal pendant l'attente réelle : le groupe entier est arrêté, comme par Ctrl-C.
+rm -f "$work/result"
+env -u ATG_FREE_LIMIT_WAIT TMPDIR="$bin/tmp" PATH="$bin:$PATH" setsid "$root/scripts/opencode-sandbox" "$work" "$model" "limite sans fin" >"$bin/out" 2>&1 &
+pid=$!
+for _ in {1..100}; do
+  grep -q 'reprise dans' "$bin/out" && break
+  kill -0 "$pid" 2>/dev/null || break
+  sleep 0.1
+done
+check "DeepSeek : onze minutes d'attente" "$(grep -o 'reprise dans [0-9]* s' "$bin/out")" "reprise dans 660 s"
+kill -TERM -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+check "DeepSeek : aucun fichier temporaire après un signal" "$(leftovers)" 0
+
+# bwrap absent ou en échec : erreur, et aucun départ d'OpenCode. Le PATH et le
+# compte sont factices : un repli ne pourrait atteindre que le témoin.
+spy="$bin/spy"
+mkdir -p "$spy/.opencode/bin" "$bin/tools" "$bin/broken"
+printf '#!/bin/bash\necho "$*" >> %q\n' "$spy/launched" > "$spy/.opencode/bin/opencode"
+printf '#!/bin/bash\necho x >> %q\nexit 1\n' "$spy/bwrap-calls" > "$bin/broken/bwrap"
+chmod +x "$spy/.opencode/bin/opencode" "$bin/broken/bwrap"
+for tool in bash env dirname readlink node git awk sort mkdir mktemp od tr tail tee sed rm sleep cat; do
+  ln -s "$(command -v "$tool")" "$bin/tools/$tool"
+done
+for other in "$model" gemini/gemini-3.5-flash-lite anthropic/claude-haiku-5-5; do
+  rm -f "$spy/launched" "$spy/bwrap-calls"
+  HOME="$spy" PATH="$spy/.opencode/bin:$bin/tools" "$root/scripts/opencode-sandbox" "$work" "$other" x >"$bin/out" 2>&1
+  check "bwrap absent : $other" "$?" 2
+  check "bwrap absent, motif dit : $other" "$(cat "$bin/out")" "[opencode-sandbox] bwrap est nécessaire"
+  check "bwrap absent, aucun départ : $other" "$([ -e "$spy/launched" ] && echo lancé || echo aucun)" aucun
+  HOME="$spy" PATH="$bin/broken:$spy/.opencode/bin:$bin/tools" "$root/scripts/opencode-sandbox" "$work" "$other" x >/dev/null 2>&1
+  check "bwrap en échec : $other" "$?" 1
+  check "bwrap en échec, un seul essai : $other" "$(wc -l < "$spy/bwrap-calls")" 1
+  check "bwrap en échec, aucun départ : $other" "$([ -e "$spy/launched" ] && echo lancé || echo aucun)" aucun
+done
+exit "$failed"

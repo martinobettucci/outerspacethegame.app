@@ -1,9 +1,9 @@
 # DAT — Dossier d'Architecture Technique / Technical Architecture Dossier
 
-> Target architecture for ATG (Across The Galaxies). **Preproduction:** this
-> dossier describes the *designed* system; no application code exists yet.
-> Mechanics and numbers live in `DESIGN_GUIDE.md`; rules canon in
-> `GAMEBOOK.md`. This document covers the technical shape.
+> Architecture dossier of ATG (Across The Galaxies). The application lives in
+> `game/`. This document says what is built and names what is specified but
+> not served. Mechanics and numbers live in `docs/DESIGN_GUIDE.md`; rules
+> canon in `docs/GAME_BOOK.md`.
 
 ## 1. System overview
 
@@ -27,50 +27,95 @@
 
 ## 2. Components
 
-- **Web client** — browser game, **desktop/tablet only (no mobile)**. Two
-  scenes: galaxy map (three.js star field, 2D navigation / 3D styling) and
-  planet interior (isometric 2D tile renderer + card hand). **Renderer
-  requirement:** a WebGL 2D lighting pass — every sprite ships with a bump
-  map and an emissive light map; sprite lights spread to the environment and
-  to nearby sprites (see `docs/ASSET_PIPELINE.md` §3; acceptance reference:
-  `docs/design/prototypes/06-layered-lighting-scene.png`). Sprites are
-  `base + transparent overlay` composites (upgrades, levels, climate, weather).
-  Design system: `docs/DESIGN_SYSTEM.md`; DOM contract:
+- **Web client** — browser game, for desktop and tablets, shown whole and
+  scaled on a phone (§14.69). React +
+  Vite. The map and colony use one orthographic three.js camera with
+  planar navigation, orbit and tilt. Inspect hulls in perspective. A
+  common material library carries the albedo, registered normals, relief
+  and emissive channels of each model. Scene geometry remains independent
+  of the DOM menus, projected hit targets and timer labels. See §12 and
+  ASSET_PIPELINE §10 for lighting.
+  Design system: `docs/DESIGN_SYSTEM_APP.md`; DOM contract:
   `docs/design/props/index.html`. Client is **never authoritative**; it
   renders lazily-evaluated server state and interpolates.
+- **Audio subsystem (client-only)** — Web Audio graph
+  `source → voiceGain → busGain → masterGain → destination` with four buses
+  (`master`/`music`/`ambience`/`sfx`). Music, places, machines and replies
+  follow AUDIO_PLAN §§8–11. `AudioContext` starts suspended (autoplay
+  policy); the first user gesture resumes it. Assets are generated offline via
+  `game/scripts/genAudio.mjs` (`FAL_KEY` in root
+  `.env`, never committed) and shipped as `.ogg`+`.mp3` under
+  `client/public/audio/`. The id↔building/unit/context mapping and default bus
+  levels live in `@atg/shared/audio.ts` (anti-drift, also rendered by the
+  Codex). User volume/mute persist in `localStorage` (`atg.audio`) only after an
+  explicit action (CLAUDE.md §11). Spec: `docs/AUDIO_PLAN.md`; pipeline:
+  `docs/ASSET_PIPELINE.md` §9. Client is never authoritative for audio state.
+- **Player Codex (in-app manual, P2.codex)** — client-only,
+  player-facing help reachable from every screen (left-rail entry →
+  `useDialogFocus` dialog overlay, contextual deep-link by `view.kind`). Spec:
+  `docs/MANUAL_PLAN.md`. **Architecturally the key rule is anti-drift:** the
+  Codex owns *no* numbers of its own — every value renders live from the same
+  `@atg/shared` constants the simulation runs on (`TRACE_MINING_T_PER_DAY`,
+  `EFFICIENCY_*`/`efficiency()`, `UNEMP_*`, `popv2` epochs…), text lives in the
+  typed `src/codex/strings.ts` namespace (English, with the French
+  articles in `stringsFr.ts`), and curves are plotted from the
+  real shared functions. A unit test
+  asserts each documented value equals its live constant, so a balance change
+  can never leave the manual stale. Distinct from the developer canon
+  (`docs/GAME_BOOK.md`/`docs/DESIGN_GUIDE.md`): zero internal references, spoiler-free
+  (systems only, never enumerating discoverable content).
 - **Game API** — stateless service; auth, commands (place card, set policy,
   launch mission, trade, ping), reads. Every authorization rule is enforced
   here or in the database (CLAUDE.md §10) — UI gating is never sufficient.
 - **Tick worker** — advances the simulation (tick = 60 s): event queue
   (arrivals, interceptions, auction closes, deposit-dry, supernova, packing),
   lazy `(value, rate, t0)` evaluation, deterministic combat resolution.
-  Language decision pending (GAMEBOOK §27); candidates: TypeScript (shared
-  types with client) or Python (owner preference §3) — to be decided with a
-  documented trade-off before implementation.
-- **Census jobs** — periodic (4×/day) global resource-supply aggregation;
-  drives recruitment-pod pricing; published in-game.
-- **NFT relayer** — the only blockchain surface: watches Mint/Burn events,
+  **Language: TypeScript (Node 22).**
+  Lazy evaluation runs in BOTH the API (reads) and the
+  worker (event materialization) and must be bit-identical (DG §1); a single
+  language/runtime removes the dual-implementation divergence class, and
+  types are shared across client/API/worker via `@atg/shared`. Trade-off:
+  departs from the Python backend preference (CLAUDE.md §3, "when suited");
+  Python remains the choice for offline AI/ML tooling (e.g. balance
+  campaigns).
+- **Census jobs** — recurring `census_run` event in the events queue (no
+  cron; CENSUS_PER_DAY=4 [TUNE], worker re-seeds the chain at boot).
+  Aggregates planet stocks (lazy-evaluated), ship cargos (all statuses),
+  AMM pools and exchange escrow; deposits are excluded (unextracted ≠
+  supply). `meta.sources` names what was counted. Publishes GLOBAL
+  per-resource totals only (`GET /census/latest`, session required) —
+  breakdowns never leave the server (DG §11.5). Prices recruitment pods.
+- **NFT relayer** (specified, not served) — the only blockchain surface: watches Mint/Burn events,
   reconciles DB lock state (packing → frozen → burn-return). Chain: Polygon
   PoS; contracts reused from `outerspacethegame.app.blockchain` (minus
   `GameEngine.sol`).
-- **Stripe integration** — fiat planet purchases (the game's only real-money
+- **Stripe integration** (specified, not served) — fiat planet purchases (the game's only real-money
   entry). Webhook → planet generator.
 
 ## 3. Data model (principal aggregates)
 
-Authoritative tables (details in `DESIGN_GUIDE.md`):
+Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
 
 - `players` (account, politics archetype, personal ship), `factions`,
   `npcs` (people, role, rarity, binding host + account-bind timers).
 - `bodies` (planets/stars/black holes: type, position, seed, climate, quality,
-  tiles, owner), `deposits` (finite stock), `buildings` (type, level, recipe,
-  policy), `tech_unlocks` (per planet).
+  tiles, owner; population total + C/S materialized, actives derived,
+  demographic counters, death-clock deadlines), `deposits` (finite stock),
+  `buildings` (type, level, recipe, policy), `tech_unlocks` (per planet).
 - `ships` (hull category×size, slots/modules, tanks, crew, cargo, position or
-  mission), `missions`/`policies` (the instruction engine: declarative rulesets
-  evaluated by the tick worker).
+  mission; settlers aggregate + C/A/S manifest constrained by migration 024),
+  `missions`/`policies` (the instruction engine: declarative rulesets evaluated
+  by the tick worker).
 - `markets`, `amm_pools` (per market per pair, LP liens), `auctions` +
   system-held `escrow`, `trades`.
 - `pings`, `channels`, `shares`, `routes`/`stargates` (tolls).
+- `settler_routes` (007): deterministic settler-toll
+  accumulator per (origin, destination) pair — fractional expectation
+  carried between trips so small cohorts still pay (DG §3.2).
+- Lazy ship tank (008): `ships.fuel` (amount, jsonb) +
+  `fuel_rate_u_per_day`/`fuel_as_of`. Loitering (hovering/idle) drains
+  continuously; `ship_fuel_out` edge events follow the stock_edge
+  purge-and-reschedule pattern; empty tank ⇒ status `stranded`.
 - `events` queue; `census` snapshots; `nft_locks` (packing/frozen state).
 - Spatial index (grid hash 64 pc) for interception queries.
 
@@ -82,14 +127,384 @@ Authoritative tables (details in `DESIGN_GUIDE.md`):
    arrival state → junk creation → salvage claims.
 3. **Economy:** physical co-location enforced at API level; AMM swaps mutate
    pool reserves on the planet; census job aggregates supply → pod pricing.
-4. **NFT extract/burn:** packing (48 h, cancellable by damage) → relayer mints
+4. **NFT extract/burn (specified, not served; local registry in §§14.19–14.25):** packing (48 h, cancellable by damage) → relayer mints
    → DB lock; burn observed → asset rematerializes (minter-only 60 d).
-5. **Purchase:** Stripe webhook → spawn generator (§2.2 DESIGN_GUIDE) →
+5. **Purchase (specified, not served; local grants in §14.19):** Stripe webhook → spawn generator (§2.2 DESIGN_GUIDE) →
    planet minted near buyer.
+5b. **Registration spawn (§2.2 + §2.2b DESIGN_GUIDE, owner decision
+   2026-07-20):** one transaction — pocket-luck draws first on the pocket
+   stream (starters 1/2/3 at 98.9%/1%/0.1%, wilds 2/3/4 likewise; every
+   extra starter is born colonized + fully granted, ships/pilot unique on
+   the primary), then the pocket (star, starter(s), wilds), then the
+   **latent frontier**: 1–3 far bonus worlds at U(800–4000) pc, each
+   accepted only if **outside the CURRENT visibility of every player**
+   (same scope rule as `visibleBodies`; K = 8 attempts then silent skip —
+   crowding self-throttles the flow). A bonus world stores its frozen
+   richness in `bodies.config.bonus.rhoEff` (spatial gradient from the
+   universe center, floor 0.25) which drives: rich rolls (quality/size
+   blend, upper-half tiles, 4–8 deposits ×(1+2ρ)), **abandoned buildings**
+   (catalogue-predicate pool, tiles ≥ 2, `active`/workforce 0 — inert while
+   unowned, inherited on colonization), leftover `planet_stock`, a 25%
+   chance of an own star (fuel ×(1+2ρ)), and the **enriched tech DNA**
+   served by `worldTechAvailability` (pure roll with `richness` +
+   force-union of standing building keys, cap ≥ inherited level). No new
+   tables: bodies/deposits/buildings/planet_stock/config only.
+6. **Colonization (GB §19.3, DG §12, migration 041):** the base spaceport
+   is never seed-masked; a world's **first colonizer accessory is free** on
+   active spaceport L1 + `colony_program` (persisted
+   `bodies.free_colonizer_granted`, once ever, survives ownership transfer);
+   further colonizers are crafted at the spaceport for a basics-only,
+   deposit-biased cost. Neither workshop L2 nor the terraform core is
+   required.
+   Embark an explicit C/A/S manifest (active
+   spaceport, pax caps, available cohorts, no moral guard; assigned staff is
+   reduced pro rata when actives leave) → fly to a hovered wild non-poison planet →
+   `colonize` (≥ 200 settlers, anti-race lock) → 72 h
+   `colony_established` event: ownership, population/pyramid = exact delivered
+   C/A/S manifest, hull converted to depot L1 + spaceport L1 (tiles 0/1),
+   provisions + fuel unloaded, governor-grade crew (rarity ≥ rare) bound
+   to the planet — commons return to the roster unhosted
+   — ship deleted.
+   Arrival toll is deterministic (base 5 % − bound-pilot reductions,
+   `settler_routes` accumulator quantized 1e-9); integer route deaths are split
+   by category via largest remainder. Fresh colonies carry a
+   14-day grace (`colonized_at`). At population zero, the centralized extinction transition
+   strips ownership and kills hosted governors while preserving buildings,
+   unlocks, stocks and deposits; a later landing receives those assets and a
+   fresh grace period.
+7. **Loitering drains:** hovering/idle hulls burn
+   fuel continuously (0.2/0.4/0.8 u/day S/M/L [TUNE]; personal & probe
+   exempt). Over your OWN world the planet's `fuel_<type>` stock pays
+   (need injected into the rate rebase, served after population
+   survival, all-or-nothing per resource [TUNE-v1]); over a foreign/wild
+   world, a dry own world, or in the void, the tank pays and a
+   `ship_fuel_out` edge is scheduled — firing empty flips the hull to
+   `stranded` (frozen tank, no departures). Recovery: `refuel` from an
+   owned world below (docked/hovering/stranded) or ship-to-ship
+   `transfer-fuel` (own hulls, ≤ 1 pc [TUNE-GAP], same fuel type,
+   instantaneous [TUNE-v1]). Departure auto-load fills the FULL tank
+   from an owned world's stock and rebases the departed world.
+   Time model: TIME_SCALE accelerates the WHOLE simulation. Lazy drift
+   (stocks, tanks, star fuel, population) scales — `evalLazy`/`whenReaches`/
+   `rebase` take a `timeScale` (elapsed real time × scale = game time;
+   deadlines returned in real ms = game duration ÷ scale), and the
+   daily-cadence sim (`pop_daily`, `crusader_daily`, `pop_clock` death
+   clocks, colony grace) reschedules via `gameDaysToRealMs(days, scale)`.
+   Timestamps stay stored in REAL ms. Only SOCIAL/real-world timers stay
+   real: the shield and the bonds of a new account, manual-offer TTL/quota, sessions. Dev runs
+   `TIME_SCALE=3600` + `TICK_MS=1000` via `runDev.sh`; the value is one
+   deployment constant shared by API and worker, preserving the
+   reader-independent determinism of DG §1. Staging and production run at 4 (§14.101).
+8. **Recruitment pods:** priced against the
+   latest census (S_r minus pod tons paid since the snapshot — immediate
+   impact), paid PHYSICALLY from an owned world's stock (co-location;
+   the sink removes real tons and rebases rates). Account age ≥ 45 game days
+   and 10/day cap enforced server-side; the NPC is rolled by seeded
+   generation-moment RNG (universe:pod:player:purchase-index, serialized
+   by the player row lock) and lands account-bound for 60 days.
+   The authenticated pricing read projects only the current player's
+   age-gate state (eligible/minimum/unlock timestamp), allowing the client to
+   explain and disable the action before a refused click. `POST /pods/open`
+   still locks and rechecks the player row; the projection grants no authority.
+   Its body is `{ planetId, resource, expected?: { maxT } }`, the price read as
+   a limit: a price of the moment above `maxT` answers `not_available` with that
+   price and nothing is paid; at or below it, the price of the moment is paid.
+   The client always sends it (O6.71).
+   When a bound host changes hands, it inherits the strictest account bind of
+   its people (DG §11.4).
+8a. **Unique surface telescope (owner decision 2026-07-20):** the
+   telescope uses the ordinary tile-placement command and standard building
+   panel, with one instance per body enforced both by the shared catalog/server
+   and by a partial database unique index. Migration 025 deterministically assigns
+   a free tile to a compatible legacy telescope and aborts rather than deleting
+   assets or expanding a full world. `probe_pad` remains the sole tile-free
+   building and keeps the Infrastructure sidebar path. Scope queries read the
+   level of that unique active instrument; +200 pc/level is unchanged.
+9. **Spaceport docks:** landing throughput is
+   bounded by CUMULATIVE dock counts of active spaceports (L1 = 2 S,
+   L2 = +2 M, L3 = +2 L [TUNE]); a hull fits any dock ≥ its size and
+   feasibility is checked greedily (S spills to M then L). Capacity
+   applies to EVERYONE (owner included) as soon as an active port
+   exists; the bootstrap exception [TUNE-v1] keeps "your own world
+   without an active spaceport always welcomes you" (starters are born
+   without buildings). Exemptions: personal, probe, Combat-S. A Combat-S
+   also lands on a wild world without a port. On an owned world it obeys
+   the landing policy, sanctuary and siege rules (DIPLOMACY). Per-port
+   `reservedForSelf` (0–2 [TUNE], default 0) is subtracted from the
+   VISITOR pool smallest-docks-first; owners ignore reservations. Every
+   visitor landing on an OWNED world schedules a `dock_eviction` event
+   at +dwell/timeScale (per-port `dwellHours` 1–720, default 24 [TUNE],
+   most generous active port wins) — the handler is guarded by
+   `ships.docked_at` (migration 011): it only evicts the exact landing
+   it was scheduled for, so undock+re-land expires stale evictions;
+   eviction returns the hull to hovering with the tank drain armed.
+   Yard-built hulls are born docked even over capacity (docks bound
+   LANDINGS, not production). `landShip` locks BODY before
+   ship (refuel idiom): concurrent landings on one world serialize;
+   ship ownership is checked before any state (no state oracle on
+   foreign hulls, §10). `planetDetail.docks` aggregates
+   total/occupied-by-size/visitors/reserved/dwell for the owner's UI.
+
+10. **Manual trade channel:** each warehouse
+   carries a public/private visibility (config, default PRIVATE
+   [TUNE-v1]); a world with ≥ 1 ACTIVE public warehouse exposes its
+   fungible stock (amounts only — never rates) to buyers DOCKED there
+   (canon "commerce dock": hovering is NOT enough, unlike innate
+   hospitality). Buyers send explicit-bundle offers ("I take X of A, I
+   pay Y of B", give > 0) under round-7 limits: 1 OPEN offer per
+   (buyer, world, resource), 20 creations/24 h/account, 48 REAL hours
+   TTL [TUNE] with lazy sweep. The offer pins the docked ship; the
+   OWNER accepts (physical settlement: stock ↔ pinned ship's cargo,
+   container accounting, net-delta storage check per §3.3b, trades
+   journal slot −2, rate rebase) or declines; the buyer may withdraw.
+   Lock order: offer → body → ship. Item sales and the other channels are
+   in EXCHANGE §§2–4. Test instrumentation (§15): POST /test/relocate-ship
+   (own ship, gated) — spawn pockets are disjoint, so a cross-pocket flight
+   is not deterministic; landing still goes through the real dock path.
+
+11. **AMM pools, market L2+:** a pool is ONE
+   market trade slot holding a constant-product pair (`buildings.config`
+   variant — no schema change; a withdrawn slot leaves a reusable null
+   hole). The owner's initial deposit ratio IS the initial price; both
+   legs are deducted physically from planet stock. Fees on the INPUT
+   leg: 25 bp LP accrued INTO the input reserve (k grows — liquidity's
+   pay) + 25 bp house cut to planet stock [TUNE]; market L3 lowers the
+   LP leg to 20 bp. Trades are dockside, bidirectional, whitelist
+   (owner-exempt) and daily/absolute limits against the `trades`
+   journal, container accounting, net-delta storage check. Reserves are
+   PHYSICAL planet stock: counted against the storage cap (pooledT in
+   computeRates/storageUsedT/cap checks) and in the census (`ammPoolT`
+   bucket, sources +'amm_pools'). Spot is NEVER an oracle (pods stay on
+   the census). Visitor liquidity, guaranteed withdrawal and conquest liens
+   are in EXCHANGE §3.
+
+12. **Cells-star routing & triad nudge:**
+   POST /planets/:id/amm-route performs BEST EXECUTION give→get across
+   the planet's AMM pools: direct pools (single fee) compete with
+   two-leg routes through a shared intermediate (each leg pays ITS
+   pool's fees — canon double fee); only EXECUTABLE routes compete
+   (per-leg whitelist, owner exempt; per-slot daily/absolute limits);
+   deterministic tie-break; atomic settlement (the intermediate never
+   enters the hold, one `trades` row per leg, per-leg house fees to
+   planet stock, net-delta storage). A route may span two market
+   buildings on the same world [interp: the marketplace is
+   planetary]; locks: markets (ascending id) → body → ship. Triad
+   nudge (DG §11.2): `planetDetail.triadNudge` is true when the world
+   runs an ACTIVE market but NO food pair (fixed or AMM) exists within
+   the owner's TELESCOPE scope (ship vision excluded — canon wording;
+   innate hospitality is not a pair [interp]); null without an active
+   market.
+13. **Governance v1:** per-size governor
+   requirements S 0 / M 1 / L 3 (= install caps, canon); the effective
+   G multiplier (1.0 fully governed, 0.5 under-requirement — canon for
+   large, generalized to medium [TUNE-v1]; +2% × 1-based rarity tier of
+   the weakest INSTALLED governor [TUNE]) multiplies the production
+   snapshot's planetMultiplier (E × G) so every industry rate follows.
+   The owner's parked personal ship counts as ONE temp governor
+   (requirement + mask; no rarity bonus). Installation is PERMANENT
+   (governor-grade = rarity ≥ rare; owned, unhosted NPC; no removal
+   path exists by design — conquest transfers governors with the
+   world). The canon-required PREVIEW is computed server-side
+   (candidates re-validated; returns archetypes, resulting mask, LOST
+   nodes vs current, G) and the UI gates install behind a TYPED planet
+   name confirmation. Only governor-grade
+   founding crew takes a colony seat. Test instrumentation (§15):
+   POST /test/grant-npc (pod rolls are seeded by playerId — not
+   precomputable in E2E specs).
+
+14. **Industry retooling & delivery overfill:**
+   re-targeting an ACTIVE industry writes the new recipe immediately and
+   pauses production (status `retooling`, migration 013) until
+   `retool_complete` at +24 game h [TUNE]; all-Industrialist governance
+   retools INSTANTLY, at most one free switch per 24 h window
+   (`config.lastInstantRetoolMs`) — beyond it the standard retool
+   applies [TUNE-v1 interp]; recipe validation is shared with placement
+   (max-1-extractor-per-deposit, self-excluded). Storage (DG §3.3b):
+   deliveries and swaps ALWAYS land (cargo unload, fixed trade, innate
+   trade, AMM swap/route, manual accept) — only production halts at cap
+   via the storage brake.
+
+15. **Survival clocks & derelicts:** crewed hulls draw what the people aboard need (§14.90) wherever the crew lives aboard: foreign or wild hover, idle, transit, stranded. Exempt: docked, warehoused, served by its own world or by a carrier, colonizing, derelict. `POST /ships/:id/provision` (owned world; docked, hovering or stranded) refills each reserve of the crew to the capacity of the hull. At 25% of that capacity the default-armed auto-flee policy (disarmable) routes the ship to the nearest OWNED world within tank range. survival_out kills the crew (host-fate), strips ownership (owner NULL) and leaves a DERELICT wreck, open to a salvage claim (point 20).
+16. **Vehicle warehouse:** per-size SEPARATE
+   balances on each owned world — ground buffer 2 M + 2 S (never L)
+   plus, per ACTIVE warehouse, 6 S / 4 M / 2 L × level multiplier
+   (L1 ×1, L2 ×2, L3 ×3). `POST /ships/:id/warehouse` (docked on an
+   OWNED world, personal/probe excluded [interp]) stores the hull with
+   zero upkeep and RELEASES the bound crew — the only exit of the
+   permanent NPC bind (GB §12); re-crewing is allowed at the warehouse
+   (`assignCrew` accepts status `warehoused`). `POST
+   /ships/:id/retrieve` redeploys in 1/3/6 h by size [TUNE, canon
+   "1–6 h"] ÷ TIME_SCALE via the `ship_retrieved` event, requires a
+   free dock at launch (landing capacity rules; bootstrap exception
+   without an active spaceport) and refuses double redeployment.
+   Fleet view exposes `retrievesAt`; planet detail exposes
+   `vehicles {capacity, stored}`. A warehouse also holds 50 items per
+   level. Allied parking follows DIPLOMACY (`guestParking`).
+
+17. **Star harvest & Starfall:** stars carry a
+   HIDDEN lazy fuel ledger (amount/rate/as_of + initial, never exposed —
+   canon: no gauge). A workshop-fitted harvest rig (20 steelL +
+   5 crystal + 5 gold [TUNE]) lets an IDLE hull within 8 pc of a
+   same-fuel-type star harvest at R_max × (1 − d/d_max)² net of idle
+   upkeep — ship tank rate goes POSITIVE, star rate −Σ yields.
+   Edges: `harvest_full` (tank cap → rig retracts), `star_supernova`
+   (stock 0 → STRICT annihilation < R_nova: ships deleted with
+   host-fate crews, planets wiped to ash `config.annihilated`, L-class
+   leaves a black hole, S/M vanish; residual-rounding reschedules the
+   event rather than dropping it). Starters are generated AT R_nova
+   exactly and stay safe (strict bound). Flare strictly below the star’s own secret share of its initial stock is a public boolean on visible stars (§14.95). Departure auto-stops harvest.
+   Hull damage inside d_safe is part of the hull wear (point 18).
+
+18. **Hull wear & shields:** environmental
+   toll (GB §27) — 5% max-HP/day per UNSHIELDED hostile source,
+   additive [TUNE-v1]: hot/cold world under the hull (docked or
+   hovering), ≤ 5 pc of a black hole or FLARING star (radio shield),
+   plus harvest-rig proximity damage below d_safe (no shield mitigates
+   [TUNE-v1]). Lazy hull ledger (migration 016; NULL = pristine),
+   rebased piggyback on every ship-state seam; floor 1 HP — a toll, never a kill. Debris alone can destroy a hull (§14.67). An installed metamorphic hull
+   supports one heat, cold or radio chemistry at a time. Removing
+   the accessory removes the adaptation. Temperate worlds and buildings
+   never require shields. Warehoused, colonizing and derelict hulls are exempt from the local climate [TUNE-v1]. A hull in transit pays for each field along its course (§14.67).
+   The Nox winch exposes an unadapted hull during active pulls (§14.18). **Workshop repair (DG §8.7):** docked
+   on an OWNED world with an active workshop, damaged hulls regain
+   5% max-HP/hour × level mult (1/2/4, best workshop [TUNE-v1]);
+   light steel is billed first at 0.1 T/HP and heavy steel covers the rest at 0.05 T/HP [TUNE]
+   (all-or-nothing family, recompute flip — dry steel stops repair);
+   the `hull_repaired` edge stops billing at full; wear and repair NET
+   on hostile worlds. The owner chooses which visitors a workshop repairs (DIPLOMACY).
+
+19. **Junk fields:** dumping cargo in the void
+   (hover/idle/stranded, 5/real-day/ship [TUNE], forbidden strictly
+   within 50 pc of a founding world while it is its Sovereign's only planet) deposits junk into a 0.5 pc CELL — one field per
+   cell, contributions merge, exponential 10%/day decay evaluated at
+   read (no linear rate, no edge event). Within 5 pc of a black hole
+   the cargo vanishes (clean sink, canon). Loitering in a junk cell
+   wears the hull (15 HP/day per 30 T left in the cell; no shield mitigates, kinetic plating does). Crossing the cell in flight costs 15 HP per 30 T once (§14.67). Supernova
+   wrecks drop carcass junk (10/20/40 T by size [TUNE-v1]) plus spilled
+   cargo. Collection: workshop-L2 junk collector, ONE 30 T scoop per
+   24 game-hours [TUNE-v1 discretization], bounded by free containers;
+   junk is a RESOURCE (new `salvage` tier, 31st catalog entry) bound
+   for the recycler economy. Fields are visible under the same vision
+   scopes as bodies. Migration 017 (dump_day stored as TEXT — a date
+   column re-read through local TZ drifts a day).
+   Attribution (O2.27, FLIGHT §22): `junk_contributors` stores one row per
+   field and deliberate dumper. `GET /galaxy` returns `dumpers` on a field and
+   `harvesters` on a star only where one level-3 telescope covers that point.
+   `GET /combat` returns the same facts as `dumping` and `harvesting`. An
+   unauthorized reading omits the property, an authorized empty one is `[]`.
+   Harvest rows carry the hull and owner names at the star's position, never
+   the hull's coordinates or the reserve.
+
+20. **Salvage claims:** ownerless derelicts
+   (survival-out, GB §6 "no honor") are claimable. Claim rig
+   (workshop L2, 25 steelL + 5 gold [TUNE]); claiming requires being
+   STATIONARY within 1 pc [TUNE-v1] and holds for 2 game-hours [TUNE] —
+   the `salvage_claimed` event re-verifies everything at expiry
+   (leaving or drifting aborts; an already-claimed wreck refuses) then
+   transfers ownership: the wreck becomes an owned IDLE hull, crewless
+   (re-crewing still needs a dock). Wrecks are visible under the standard
+   vision scopes
+   (`derelicts` in /galaxy). moveShip cancels an in-flight claim.
+   O2.27: the event binds claimant, wreck and owner. Expiry rechecks the
+   pending event, owner, fitted rig, status, fuel, life support and distance.
+   Running dry, leaving, being winched away, docking, removing the rig,
+   losing the hull or withdrawing releases the
+   claimant in the same transaction (`sim/claimLinks.ts`). The first success or
+   the loss of the wreck releases every competitor.
+   `POST /ships/:id/claim/cancel` takes `targetId` and `claimsAt` and answers
+   409 when that exact order is no longer pending.
+
+21. **Stargates:** the SAFE network path (GB §6). Built at an ACTIVE
+   stargate_yard (250 cells + 400 steelH + 100 climate crystal [TUNE];
+   48 game-hours [TUNE-v1]; 1 concurrent build per yard level; unique
+   pair). Traversal is INSTANT and fuel-free: hard-gate toll from the
+   ship's HOLD for non-owners (credited to the ENTRY world's stock
+   [interp]), capacity 1 ship/tick/direction [TUNE], exit SCATTERED
+   U(0–15) pc via seeded hash(shipId, tick) — deterministic, camper-proof.
+   When one end is annihilated, a finished gate stays on the other world as
+   a one-way exit to the ashes; a gate under construction, or without any
+   world left, is removed (DG §9.3, O2.24). Personal ships only traverse
+   toward their owner's worlds (GB §21). **50/50 consent:** a proposal pins
+   from an active-yard world to ANOTHER player's world (nothing debited;
+   48 real-hours TTL [TUNE-v1], lazy sweep); only the TARGET owner
+   responds; accepting re-verifies everything, pays BOTH halves (each on
+   their own world, climate-resolved crystal) and starts the build. Both
+   endpoint owners are toll-EXEMPT (co-payers [interp]).
+
+22. **Hover auto-trade:** the canonical "if food < 20, buy 200 best
+   effort". Up to 3 per-ship rules ({resource, belowT, buyT} [TUNE-v1]);
+   hovering a FOREIGN world, when the destination reserve (tank for the
+   embarked fuel type, survival stores for food/water families, hold
+   otherwise) drops below the threshold, the ship buys at the first
+   eligible path in tile and slot order, fixed pair or pool — counterpart
+   paid from the HOLD into the world's stock, gross price at most 3 × the
+   latest census conversion [TUNE] (EXCHANGE §3), physical caps respected,
+   trade journaled. LAZY triggering: auto_trade_check scheduled at
+   whenReaches of the nearest threshold (immediate when already below),
+   armed on real hover entries (arrival, undock, §15 relocate).
+
+### Population v2 — demographics, jobs and observability
+
+Rules: DG §3.2.
+
+Population is three ages (`bodies.population` = TOTAL; `pop_children` /
+`pop_seniors` columns; actives derived), materialized daily by the v2
+`pop_daily` handler: aging flows (20/60/30 game days) → natality
+(residential-gated, × M_growth = eff × LOCAL life-flux — imports never
+feed growth) → over-capacity parabola (illness + deaths, clinic hook) →
+death clocks. Death clocks are FIXED deadlines stored in
+`bodies.clock_deadlines` with a `pop_clock` event at the deadline
+(re-checks the famine; stale = silent): water 3 d, food 10 d, with
+linear daily deaths in between; oxygen (breathed from stock on hostile
+climates only, temperate = ambient) is an INSTANT total death, checked
+at the exact `stock_edge` zero-crossing AND daily. Per-category
+death/exodus counters persist in `bodies.demo_counters` and are read through
+the strict tier-3 intel whitelist. Colony kits carry 20 T oxygen.
+
+`BASE_JOBS` covers every building of the catalogue and scales each optimum by
+population and level. A 7 % unemployment clock applies. Owner observability is
+centralized in
+`populationIndicators` / `survivalForecasts`: the same server values feed
+the daily simulation and the planet ledger (C/A/S pyramid, consuming-idle
+share, employment, illness after clinic reduction, natality factors, signed
+net flows and per-building jobs). Water/food forecast their fixed-deadline
+loss; hostile-climate oxygen forecasts an instant loss at its projected
+stock edge. The clinic is catalog/tech building 29 (T2, politics-free
+`[TUNE-v1]`, −0.10/−0.20/−0.35 illness). Ships carry a constrained C/A/S
+manifest and a category-aware route history. Extinction is centralized,
+recolonization uses the exact manifest and tier 3 reads the demographic
+history. Ownerless
+worlds always rebase with a zero production multiplier.
+
+Medicine uses a second demographic burden, distinct
+from survival rations: C/A/S weights 1.25/1/1.5 feed the 0.1 T/1 000/day burn.
+`computeRates` drains `med_1→med_3` while a reserve is positive, switches at
+the exact lazy `stock_edge`, accepts full live production at zero and may burn
+a partial live flow without granting mitigation. Only full coverage reaches
+`pop_daily` as medicated; medicine never enters `clock_deadlines` or
+`pop_clock`. Output above burn remains a positive ordinary `planet_stock`
+rate. The compatibility `habitability()` helper excludes medicine, keeping it
+out of natality.
+
+### Intel tiers
+
+Planetary intel is computed SERVER-SIDE per request (no persistence —
+live truth): tier = best active telescope level among owned worlds whose
+combined scope covers the target (+1 once if a source world is
+scientifically governed, DG §4.1 hard-cap), probe within scan range ⇒
+deep sight, mere visibility ⇒ tier 1, otherwise 404 (same answer as a
+nonexistent id — no existence oracle). Projection is a strict shared
+WHITELIST per tier. Tier 3 includes normalized C/A/S `demographicHistory`
+(deaths and departures); the field is absent below that tier, not merely
+redacted. `/galaxy` never carries the quality of foreign
+bodies; `/planets/:id` stays owner-only even at tier 4.
 
 ## 5. Authentication & authorization
 
-- Account auth: email/OAuth (decision pending; documented before impl).
+- Account auth: e-mail + password — scrypt (Node
+  crypto, self-describing hash format), server-side sessions (opaque token
+  in an httpOnly cookie; only the SHA-256 of the token is stored; 30 d).
+  OAuth may be added later as a second method.
 - All game permissions server-side (landing rights, market whitelists, faction
   moderation, share grants, governance masks). Every access rule must have a
   direct-request test that bypasses the UI (CLAUDE.md §10).
@@ -99,9 +514,72 @@ Authoritative tables (details in `DESIGN_GUIDE.md`):
 Per CLAUDE.md §3: dev / staging / prod, containerized (Compose), documented
 `runDev`/`runStaging`/`runProd` equivalents. Dev must be fully local:
 Postgres in a container, recreatable database, reproducible seed
-(`DESIGN_GUIDE.md` §2.2 starter generator doubles as the seed source), local
+(`docs/DESIGN_GUIDE.md` §2.2 starter generator doubles as the seed source), local
 Stripe/webhook and chain-relayer mocks with documented contracts. E2E:
-Playwright. **None of this exists yet — implementation phase P1.**
+Playwright.
+
+**Development state.** The pnpm workspace in
+`game/` contains shared rules, a Fastify API and simulation worker,
+the React and Three.js client, and a separate browser package. The
+root README defines the launch procedure, including the PostgreSQL 16
+container. `scripts/startDb.sh` reuses the image that created the existing
+container and refuses a different `ATG_DB_IMAGE`, which only applies to a
+new volume. `stopDev` keeps the container. The transactional
+migration runner uses an advisory lock. `schema_migrations` lists every
+SQL file supplied in `game/packages/server/migrations/`. See SCHEMA for the sequence.
+The numbers deliberately have gaps.
+
+- Registration opens the starter sector. Population, staffing, health,
+  deposits, construction, inventory and recurrent queues evolve on the
+  simulation clock. A personal ship, typed engines, several probe levels,
+  ordered fuel tanks, anchoring, hull adaptation, cargo, fabrication,
+  installations and the mobile colony share the same flight rules.
+  The server keeps multi-leg programmes across disconnects (§14.14).
+- The contact and trade services check discovery, permissions, quotas,
+  stock, fees and physical locations. Factions, joint gates, exchanges,
+  auctions and battles are durable. The command routes validate the
+  actor again at settlement where a later change could matter (§13).
+- The 3D client, sound, news, engineering, orbital movement and stellar
+  events are described in §§12 and 14.1–14.18. The local development
+  registry covers world grants, single-use designs, custody, receipts
+  and paused worlds (§§14.19–14.25). This registry makes no external
+  payment or blockchain transfer.
+- `/health` checks the HTTP process. `/ready` also probes PostgreSQL.
+  `TIME_SCALE` accelerates game time. Technical browser tests use the
+  isolated development fixture routes (`ATG_TEST_ENDPOINTS=1`).
+  Recorded keyboard and mouse runs keep those routes off and start
+  at the home page. See §§14.7 and 14.26 for their separate processes
+  and port settings. The backlog and journal distinguish implemented
+  services from player journeys still awaiting a successful run.
+
+Staging/prod Compose files: not yet written (planned with first deploy).
+
+<a id="run-claude"></a>
+
+### 6.1 Remote Control launcher (`runClaude`)
+
+`./runClaude [options]` runs `claude remote-control [options]` in the caller's
+current directory and restarts it after an out-of-memory kill.
+
+- **Isolation.** Claude runs in its own systemd scope with `OOMPolicy=continue`,
+  so the kernel kills only the offending process. With the default policy,
+  systemd stops the whole terminal scope, launcher included. Without a systemd
+  user manager, the launcher warns and runs unisolated.
+- **Restart.** Only after SIGKILL (the OOM killer's signal) or a crash signal
+  (ILL, TRAP, ABRT, BUS, SEGV), the form a refused allocation takes inside the
+  process. A normal exit, an ordinary error, Ctrl+C or SIGTERM ends the launcher
+  with the same code.
+- **Cleanup.** Before restarting, it kills what is left in the scope to give the
+  memory back. Servers started by the session therefore stop.
+- **Resume.** The restart adds `--continue`. If Claude refuses it (code 1), it
+  starts again with the original options. `--continue` is not added alongside
+  `--spawn`, `--capacity`, `--session-id`, `--continue` or
+  `--[no-]create-session-in-dir`, which Claude declares incompatible.
+- **Guard.** Five consecutive crashes, each within 60 seconds, stop the launcher.
+  `RUN_CLAUDE_DELAY` sets the wait before a restart (default 5 seconds).
+
+Known limit: if the kernel kills a child session but not the Remote Control
+server, the launcher does nothing. Proof: `tests/run-claude/test-run-claude`.
 
 ## 7. Recovery strategies
 
@@ -117,23 +595,1686 @@ Playwright. **None of this exists yet — implementation phase P1.**
 | Postgres authoritative, chain opt-in | The on-chain engine is why dev stalled; a tick sim can't run on-chain | NFT holders trust the server's deed registry (token = deed, not bunker) |
 | Lazy `(value, rate, t0)` evaluation | No per-entity per-tick writes; offline catch-up for free | Requires strict determinism discipline (no live RNG; seeded hashes only) |
 | Deterministic combat at arrival | No RNG = no save-scumming; risk is temporal | Stale intel must be a real UX (telescope levels) |
-| 2D iso renderer separate from three.js map | Right tool per scene; simpler sprites pipeline | Two rendering stacks to maintain |
+| Shared three.js renderer and materials | One camera model keeps the colony and chart accessible while rotating | Batch geometry and release GPU resources when switching screens |
 | System-held escrow (sole physicality exception) | Neutral escrow can't be griefed | One documented exception to the co-location rule |
 
 ## 9. Development data
 
-The starter-planet generator + guaranteed deposits (DESIGN_GUIDE §2.2) is the
-seed contract: dev/staging seeds must produce a playable starter system
-demonstrating every shipped feature (CLAUDE.md §8). To be built in P1.
+The development seed calls `registerPlayer` with the starter generator
+and guaranteed deposits (DESIGN_GUIDE §2.2). For a fixed universe seed
+it produces a primary account, a neighbouring merchant and the first
+lucky candidate selected by the starter rule. The neighbour publishes a
+water offer through the same command a player uses. Repeating the seed
+retains these accounts, their existing worlds and their progression.
+The script checks population cohorts even on subsequent runs. See the
+root README for local sign-in and §14.12 for more advanced playable
+situations, prepared separately from the opening sector.
 
 ## 10. Launch commands
 
-Site (current): `bundle exec jekyll serve`. Game: to be defined in P1
-(containerized; documented here when they exist).
+Game (from `game/`):
+
+| Command | Effect |
+|---|---|
+| `pnpm install` | install workspace dependencies |
+| `pnpm runDev` | start DB container + migrations + seed + API + tick worker + client (Vite, http://localhost:5173) |
+| `pnpm runDev:db` | start only the dev database container |
+| `pnpm migrate` / `pnpm seed` | apply SQL migrations / reseed dev data |
+| `pnpm resetDb` | destroy + recreate + migrate + seed the dev database |
+| `pnpm build` / `pnpm typecheck` | build / typecheck all packages |
+| `pnpm test` | shared, server unit and client tests, with no running services |
+| `pnpm test:config` | suite configuration checks without browser or database |
+| `pnpm test:integration` | server integration tests (real local DB) |
+| `pnpm test:e2e` | Playwright E2E (starts API + client itself; DB must be up) |
+| `pnpm stopDev` | stop the dev database container |
 
 ## 11. Known compromises
 
-- Tick worker language undecided (TS vs Python) — blocking P1 kickoff, not P0.
-- Isometric renderer library undecided (Pixi vs custom canvas) — prototype in P0/P1.
+- Runtime scenes use 3D meshes, a directional light and local emitters.
+  Printed inventory views are separate static renders of the models. The
+  client needs WebGL 2 for live views.
+- Game quantities use SQL NUMERIC parsed to JS doubles; determinism relies on
+  identical float operations in the single V8 runtime shared by API/worker
+  (documented in `game/packages/server/src/db/pool.ts`).
+- Email and password authentication (§5) uses salted scrypt. The server
+  issues an opaque 32-byte random token in an HttpOnly, SameSite=Lax
+  cookie and keeps its SHA-256 digest in the session table. The expiry
+  is 30 real days after issue, independent of the simulation clock.
 - Artificial-planet NFT deed semantics under war need v2 UX review
   (BALANCE_LOG round-2 patch 47).
+- Row-lock ordering: most commands take BODY
+  before SHIP (refuel, land, freight at a dock — for dock
+  capacity serialization), while moveShip and undock
+  lock the ship first and may rebase a body afterwards. A rare deadlock window
+  exists between a command and a worker rebase touching the same
+  (body, hovering ship) pair: PostgreSQL aborts one side, the
+  at-least-once event queue replays, the API surfaces a retryable
+  error. Accepted; revisit if observed in telemetry.
+
+## 12. 3D client (O1)
+
+Use the three.js dependency already present in the chart for both scenes.
+Rendering owns cameras, meshes, visual time and their cleanup. Server views
+own game facts. A projection shared with focus controls keeps tile centres,
+labels and timers aligned at every camera setting. Reconcile visual changes
+by identity so routine polling does not reset the view. Meshes, materials,
+generated textures, event listeners, render loops and observers have a scene
+lifetime. No new service, storage or permission is needed for rendering.
+
+## 13. Diplomacy, exchange and encounters (O3–O4)
+
+The API mounts the three feature routers on its existing authenticated
+pool. They call the same transactional rule services as the worker.
+Wire grants, protections, exact item identity and booking of receipts into
+the earlier flight, dock, crew, market and settlement paths too. The web
+client uses its existing authenticated call helper. Keep models, portraits
+and projected game information separate. Cross-feature operations lock and
+settle together. The authoritative design and validation boundaries are
+[DIPLOMACY](DIPLOMACY.md), [EXCHANGE](EXCHANGE.md), [COMBAT](COMBAT.md),
+[SCHEMA](SCHEMA.md) and [PROD_MIGRATIONS](PROD_MIGRATIONS.md).
+
+## 14. Clock precision and service ordering (O6.2)
+
+The JavaScript Date and pg date decoder used for game commands carry
+integer milliseconds. Keep lazy threshold calculations continuous. When
+queuing a future threshold, round upward to the first represented instant
+at or after crossing. Never requeue the same threshold at or before the
+time just processed. A depleting family already at zero has no future
+zero crossing. Normalize an elapsed interval, event deadline and any
+matching guard in the same units. Keep the existing DG §1 scale.
+
+The owner's planet detail exposes unrounded `storageU` and includes
+`storagePooledT` once in `storageUsedT`. The simulation and the readout
+use the same rising storage thresholds (O6.27). `storageNext` is null at
+or above capacity. Otherwise it carries the next fraction `u` and the
+projected real epoch millisecond `atMs` at the current, unrounded net
+rate. A null date indicates no representable crossing at that rate.
+The client uses the shared brake for the plot and never rescales the date.
+
+A completion can create events earlier than another already-due event.
+During catch-up, resolve the earliest due row, then consult the live
+queue again, including newly scheduled events and dropping cancelled
+ones. Preserve deterministic (due_at, id) order even across workers.
+Use an advisory transaction lock for the shared timeline. Batch size
+limits work per transaction. An unhandled event must be diagnosed
+without starving unrelated due events. Error rollback leaves retryable
+state. Run the same mechanism for historical career preparation and
+live processing.
+
+### 14.1 Local observation time
+
+In live play a delayed census takes one current sample and schedules
+the next sample from the observation time. Do not invent past worldwide
+stock levels after an outage. A historical development career starts
+with an empty universe. Seed the first census event when that history
+starts. Evaluate the census at each due instant while advancing the
+ordinary queue in order, just as a continuously present worker would.
+The two modes share the same census handler, pricing and transaction.
+Use the normal deduplication to retire the initial migration event.
+Only the local O6.1 runner selects historical evaluation. A career may
+only advance through elapsed instants. There is no API or client switch.
+Use the same clock for internal assignment of operators and all other
+benchmark actions. Preserve the 45 game days required for a pod purchase.
+
+### 14.2. Sound at the presentation boundary
+
+AUDIO_PLAN §8 extends the Web Audio graph in §1. Short bridge samples
+are decoded into memory once per audio engine. Route every transient
+through the effects bus and apply a final dynamics safety stage. Visual
+state and server orders are independent of playback and decode success.
+High simulation speed changes neither audio pitch nor UI response time.
+
+### 14.3. Acoustic coordinates
+
+Each active rendering surface submits its authorized sources with stable
+identifiers, projected location, work state and listener magnification.
+Resolve a bounded group of looping Web Audio voices locally. Use filtered
+gain and stereo panning before the ambience bus, interruption and mute
+before audible radio playback and one master dynamics stage. Do not add a
+simulation event or a network write for listener movement. Inaudible
+objects may be virtualized without losing phase. See AUDIO_PLAN §9.
+
+### 14.4. Local musical state
+
+A per-session director observes visible current activity and confirmed
+actions. Feed one local situation to both the instrument lights and
+the real-time arrangement. Use a separate variation generator, bounded
+history, overlap, voice priorities and a bypass. No dependency of the
+world, replays or game clock on an audio context. See AUDIO_PLAN §10.
+
+### 14.5 Relay snapshot
+
+BROADCAST §7 governs the read model for 074. A single read-only
+repeatable transaction resolves current scopes, owners, memberships,
+gate validity and visible editions for the authenticated viewer.
+The news feed contains no cursor over undisclosed events. Exclude
+other viewers' results from caches. Re-read only while the receiver is
+open. Use real timestamps for events and scaled intervals for ETAs.
+A write uses the transaction of the successful command or event.
+
+### 14.6 Appointment visibility
+
+Keep the private NPC reference on the write side following SCHEMA §075.
+The read snapshot requires that very NPC on the same planet, still
+belonging to this player. An unbound or untraceable appointment cannot
+reach the feed. Date the live read after connection acquisition, and
+stamp the clock sent to the bridge after the read completes. The
+optional reference reading for tests never crosses the public endpoint.
+
+### 14.7 Local browser test processes
+
+Both runners must own the servers they start and refuse occupied ports.
+The technical runner starts the API and worker without file watching.
+Set a 500 ms tick for its worker and keep the documented ×7200 scale.
+Use separate subdirectories of test-results so a run cannot erase proof
+from another database. OVERHAUL §O6.13 records the development ports.
+No change to the interactive development launcher or network defaults.
+
+### 14.8 Civil engineering
+
+CIVIL_ENGINEERING §§1–3. Return per-world outstanding balances, a
+specific delivery suggestion, commissioning state, old and new capacity,
+blockers and deadline only in the authenticated owner detail. No
+client-supplied player, cost, environment, new grade or duration. POST
+/planets/:id/research-delivery accepts an advanced node, revision,
+expected first totals and a bounded explicit material vector. Preserve
+ordinary full /unlock including the outstanding balance and physical
+items for these nodes. POST /planets/:id/terraform identifies the
+actual building and the expected current grade. Serialize on the body.
+An outstanding cycle owns a unique id. Dispatch terraform_complete on
+the global event clock. Recheck under lock and recalculate at due time.
+An old receipt or event can never refer to a replacement order.
+
+### 14.9 Environmental settlement
+
+A world-changing transaction that holds the world lock checks for a
+mature environmental order before mutating the site or the owner.
+Compare the stored receipt against the effective command or event time.
+Consume the receipt and recompute once using the same operation as
+the scheduled worker. Leave the now harmless scheduled event to follow
+normal queue processing. The interruption trigger remains a backstop
+for a future order. Preserve the first-payment valuation when checks
+involve multiple connections.
+
+### 14.10. Orbital construction and movement
+
+ARTIFICIAL_WORLDS §§1–4 and SCHEMA §077. Separate authenticated owner
+commands for funding, deployment and departure. Derive cost and ownership
+server side. Reuse shared funding checks. Issue an opaque receipt and
+monotonic revision per hull. Consume it once after the deadline.
+Owner-only detailed projections. Derive the new world seed on the server.
+Apply the common location and course checks inside a transaction, use one
+transaction-scoped advisory lock for competing spatial reservations, lock
+the parent before dependent assets and read effective time after waits.
+The chronological worker owns movement, with a matching course and step
+at the original deadline. Retry the same transition without double billing,
+stale world rights or duplicate events. Preserve the authoritative stored
+position for the rest of the simulation. No world-bearing links at an
+abandoned coordinate. No special test APIs on the play server.
+
+Check receipts before position-dependent errors, serialize departures
+with world movement, and retain an increasing starting revision across
+completed hulls. See ARTIFICIAL_WORLDS §5. A ship recovered in space
+loses its obsolete hover link on seizure.
+
+### 14.11. Launch and gate endpoint positions
+
+O2 / O5. The public move endpoint accepts a reviewed departure point
+(`from`) and for an identified destination its corresponding chart point
+(`to`). Refuse an absent point on its mobile side. Resolve named worlds
+in stable id order before hulls. Recheck the berth, authority, sight,
+boundaries and distance before committing to a departure. Retain the
+special live release calculation for a guest aboard a flying ship. Gate
+dispersion stays within the valid half-open square even at an edge.
+
+### 14.12. Instructions, guided opening and observations
+
+The fleet scheduler translates a signed strategy into the next permitted
+action against its current phase. Execute a single service effect on
+the existing transaction, with event time, row locking and a revision
+guard. No evaluation of user code. The policy clock, checks, forecasts
+and event summaries are pure TypeScript with no database or rendering
+dependency. The database and simulation retain authority. Any new
+persistence requires a separate data contract before implementation.
+
+First-watch progress combines visible facts with a versioned per-account
+browser record. It confers no authority. The economic observation layer
+operates on the server. Keep acquisition of facts separate from pure
+reduction, explicitly mark missing or censored series and prevent
+double-counting by event identity. SQL storage changes require a
+migration contract. See FLEET_INSTRUCTIONS, FIRST_HOUR and OBSERVATORY.
+
+### 14.13. Local service boundaries
+
+Keep generators, price and receipt decisions, claim state and clocks
+testable independently of the transport. Restrict fictional payment and
+certificate inputs at the server boundary to a development profile,
+an explicitly local connection and an authenticated owner. No service
+key, live Stripe call, on-chain transaction or deployment in this work.
+Apply authorization, receipt deduplication and all inventory effects
+together. Specify any new persistence before migration. See
+OPTIONAL_SERVICES §§1–4.
+
+### 14.14. Server-owned programmes
+
+The bridge reads its own programme roster and sends an explicitly
+reviewed signature for one hull. Use authenticated ship routes under
+/ships, with strict request types and the current issuance and step for
+continuations. Never expose a competitor's schedule through the hull,
+trade, intelligence or broadcast APIs. Keep unsubmitted edits local.
+
+Validate ownership and visibility before disclosing route data. Lock
+affected bodies in identity order, then participating hulls in identity
+order before changing the programme. Re-read all preconditions. Execute
+each ordinary service on the worker's existing client and clock. No
+nested transactions. Use a savepoint around the effect. Successful
+effects and the new state or next queue entry commit together. Only
+expected service errors become blocked orders. A database or programming
+failure must propagate and roll the worker back. A refused console action
+does not clear the programme. Arrival events precede observations at the
+same instant. The worker must handle a long offline interval with no
+browser open. See SCHEMA §078 and FLEET_INSTRUCTIONS §§4–6.
+
+#### 14.14.1. Intermediate passage
+
+An optional pair of reviewed points can specify gate entry and exit.
+Both must be present together. Treat them as part of the signed
+route for visibility, position checks and ordered locking. The
+server verifies the current active pair and admission, accounts for
+stakeholder exemptions and settles both directions with the regular
+gate service. The ordinary and programmed course share the short
+endpoint approach rule in FLEET_INSTRUCTIONS §7.
+
+#### 14.14.2. Service receipts
+
+The accepted service and its receipt share a transaction and a wake
+number. Store the bounded log from SCHEMA §078.1 on the server. Usage
+is strictly read-only in a flight book response. Receipt text carries
+no spending authority. No public archive or simulated settlement.
+
+A confirmed stop identifies the exact wake. A desk can retain that
+read-only copy in memory until close or replacement. Never replay a
+deleted order. Use the shared manifest rule in the readout and at the gate.
+
+### 14.15. Development observations
+
+O6.17. OBSERVATORY §§1–4 and SCHEMA §079. Observe within accepted
+domain transactions using the effective action time. Keep closed and
+open histories in the local database. Use the same game-time conversion
+as the simulation. A server-side local reporting command emits aggregate
+measures only, with no route exposed to a player. Run only against an
+explicit local development or isolated test database. Record exclusions
+and duplicate conflicts. Repeatable-read reports may not mutate the
+simulation, move a clock, wake a service or infer unobserved values.
+
+O6.45. `observatory/business.ts` records the house fees of the Exchange in the stream `house_fee`, inside the transaction that posts the titles. Fees of an order are written in one statement. Identities are the two orders and the leg for a trade, the exercise, option and leg for an exercise, the option and its revision for a premium. An exercise finished late keeps its signed time. M8 reads the stream as commissions. M11 and the reference prices read bargains only. The report first looks for a reign observed on the place at the date of the fee. Without one, on a world already observed at some time, the fee is counted in `feesOutsideHubs`, so the income of a hub always falls inside its observed exposure. A world never observed keeps its fees, with an unknown daily rate.
+
+### 14.16. A late-life sun in the local development campaign
+
+O2.19. In a separate fresh local proof universe the preparer may
+instantiate an old star at the start of the scenario with historical
+withdrawals already reflected in its remaining fuel. Keep the original
+capacity. Use a normal earned career for the rig, workforce, stocks
+and hull. The scenario cannot edit a running world, accept a database
+other than its named local development proof database, change regular
+generation, expose the reserve, create a test endpoint or alter a
+player command. Run the existing scheduler. Show its use separately
+from any ordinary fresh-universe proof or economic comparison.
+
+The `primer` career continues the `flight` world for twenty days. It closes
+the refinery, mines gold traces, fabricates a jump primer in its yard, fits
+it to the first hauler and brings the pilot back. Every step is an ordinary
+order. Its database is named atg_dev_proof_primer_N.
+
+### 14.17. Personal Starfall reports
+
+Use the existing private hazard ledger. Keep the star identifier
+as incident reference, with a stable title and personalized counts.
+Return recent authorized event identifiers with the viewer’s chart,
+never a global incident list or stellar stock. The first chart read
+is a baseline. A subsequent loss of a star contact with the same
+identifier and a new report triggers the local effect once. Cope with
+a stale read on either side of the change and skip replay on re-entry.
+The durable Defense receipt remains available.
+
+### 14.18. Nox extraction in orbit
+
+O2.21, FLIGHT §19, SCHEMA §080. Use a single private work order on
+the actual hull and one due event for each pull. Its run identity and
+due instant distinguish the first scheduled attempt from a stale one.
+Lock the hull and recheck position, command, live resources, time and
+physical stock inside the payment transaction. Competing crews share
+the same locked deposit. Decrement and hold credit agree exactly.
+Debit no ship twice on retries. Leave no ongoing rate or spendable
+order on a detached hull. Active exposure joins the ordinary hull
+clock and settles at withdrawal. A shortfall is never banked.
+
+The authenticated fleet projection exposes only that player's order,
+the named public contact and the review quantities. A new command
+chooses an amount. The explicit cancellation includes the current
+order identity. Return ordinary not-found or not-available responses
+for unrelated or changed contacts, without revealing deposit amounts.
+The worker uses the same global rate as the residence, flight and
+repair clocks. Include the existing Nox recipe and its real costs in
+the manual. See also §12, item 18.
+
+### 14.19. Local world grants and first settlement
+
+O5.5, OPTIONAL_SERVICES §§1–2,4–5, SCHEMA §081. An opt-in,
+local-development-only service. Authenticate and pin every query
+to the current universe and player, never take the beneficiary from
+the client. Keep all endpoints off any nonlocal server. No secret,
+billing identity, balance of actual currency or external transaction
+is involved. Reject unknown inputs and cache nothing at the client
+boundary. Complete the physical world and all M1 economic effects
+under the same simulation lock and transaction used for other empire
+commands.
+
+Read the offer, current terms and the owner's active and latest dockets
+from the issuing service. Create an immutable quote from a typed request
+with an account-scoped request id. Only one open quote per owner in that
+universe. A repeated request can only retrieve its own existing result.
+The acknowledgement carries the docket id and reviewed terms including
+the currency and total for comparison. The simulated payment identity
+is bound to the reviewed docket. Expiry is strict at the real deadline.
+Return earlier outcomes even to a late valid replay. An economic or
+placement failure must leave no orphan worlds, survey, observations or
+receipt. Measure retries and effective vs ordinary grades without
+publishing hidden economic or positional information.
+
+Use normal generator streams and the server's canonical grade
+distribution. A successful confirmation is the atomic trigger for
+the pack. Log the ordinary grade and the grade purchased, rejecting
+manipulated orders independent of any client display. Fresh worlds
+do not inherit a starter clock or a second starter allowance. The physical
+uninhabited marker is cleared at the first qualifying disembarkation.
+Route the opening through the normal delivery and colonist-transfer
+locks and reuse ordinary population replanning. Preserve current
+server time through accelerated clocks and browser reconnects.
+
+### 14.20. Single-use copies of planetary designs
+
+O5.6a. Represent the design as a freight-only catalogue item whose
+key maps one-to-one to an ordinary building definition. The source
+planet pays the normal resource bundle resolved in its climate.
+Keep the existing fabrication queue, manufacturing work orders,
+planet_items, item_cargo_ids and exchange claims as authorities.
+Do not duplicate a card as a separate balance in the API. A sealed
+item, an item under a sale order, a ticket still on the production
+line and an item in a hold cannot be used for research.
+
+The player may request one local blueprint instead of spending
+research stock. Require an authenticated explicit command with a
+known building node. Check eligibility exactly as for unlocking
+that node, reject special projects and consume one eligible local
+item under the same world lock and transaction as insertion of the
+unique knowledge row. Deduct no fungibles on redemption. Receipt
+replay cannot consume another item. Availability in a view is an
+estimate until the command. No new SQL representation is required.
+
+### 14.21. Local receipt persistence
+
+O5.6b. SCHEMA §082, OPTIONAL_SERVICES §§3–4 and 7. Keep custody
+commands in a caller-owned PostgreSQL transaction under the ordinary
+simulation, account, body and subject locks as appropriate. Scope
+idempotency by issuer and intent and compare the universe, kind,
+host and subject. A retry of an identical intent retrieves the
+existing record, including its terminal state. An incompatible
+intent cannot reopen a record. Transition the current row by revision
+and phase, append the outcome in the same transaction, and recheck
+physical entitlement at each admission and settlement. A failed
+command must roll back both projections. Do not trust a receipt
+supplied by the client.
+
+Use synchronized integer milliseconds. Carry the server-projected
+due instant through the simulation queue. Use integer arithmetic
+on real deadlines and add the real-time restriction to the exact
+seal instant. Present a pending countdown as pending until server
+settlement arrives. History is private, paged and read consistently
+with the timeline. Protect it against stale pages and repeated
+writes. Resolve hazards only against matching subjects and hosts,
+lock in stable order and return no private incident information
+outside the simulation. The outer caller owns all state changes and
+must apply the corresponding physical outcome atomically.
+
+Move only explicitly selected future local jobs between live and
+paused storage. Lock the owner and its receipt first. Use SQL time
+arithmetic to preserve the original due instants, ordered event
+ids, arguments and creation times. Exclude every event at or before
+the stopping point. Settle due work before freezing a world. No new
+id may be issued on reactivation. World-bound payload timestamps
+must be restored by their owning domain at the same time. Abandon
+the paused set on terminal destruction. Verify ordered recovery,
+rollback, concurrent intent admission, stale revisions, identity
+across phases, scope checks, zero damage and the two time domains
+against the actual development database.
+
+### 14.22. The private physical inventory
+
+O5.6c, OPTIONAL_SERVICES §7.3, SCHEMA §§082–083. Extend the
+development-only registry to read a private owner inventory by
+physical host and a paged receipt journal, and to submit a pack
+intent or a release revision. Bind the session, explicit viewer,
+origin, local address and environment exactly as for world
+charters. Use strict bodies and query strings and no shared cache.
+Refresh the visible record after a failure or a conflicting change.
+No general-purpose administrative mode. The event handler receives
+a receipt id. The authoritative row defines its subject, phase and
+deadline. Serialize with the universe, planet and physical item.
+When an overdue or duplicate event arrives, reconcile the original
+intent and deadline without ever charging, minting or returning twice.
+
+Ordinary inventory selectors must hide reserved copies while
+capacity and hazard paths count every physical object. Use one
+defined eligible projection for FIFO selection, consumption,
+installation, exchange and listing. Keep other examples of the same
+design accessible. Reject display and take operations if the exact
+physical copy is missing. On transfer to another account, the claim
+and removal of the held item are one transaction. On release to self
+only the receipt changes. Apply combat, population and title outcomes
+inside their existing transactions. Include terminal lock revocation
+and keep the same record if a deleted or captured subject cannot
+return. Keep display histories private and chronological.
+
+### 14.23. Stored vehicles and personnel
+
+O5.6d, OPTIONAL_SERVICES §7.4, SCHEMA §082. Continue to use the
+same typed commands and local owner-only archive. Keep the physical
+world as host for goods and stored units or ships. Use the issuing
+player id as host of an independent personal reserve. Authorize
+the viewing port separately. A registered subject key includes
+its kind. Validate both intent and issuer on idempotent retry.
+Keep holds separate from assignments and open listings. Lock
+subjects before checking for competing commitments, including
+an updated receipt after waiting for a row lock. Use the same
+availability rules for reading the counter and for acceptance.
+Check inventory again at the actual due time. Serialize the
+issuer, held record, live subject and recipient's presence
+against simultaneous departure or changed posting. Do not lose
+or create a person, health, slots, upgrades or cargo on any path.
+No new physical store or duplicating table. A completed transfer
+on the same vehicle, recipient and port can authorize its physical
+collection. Prior ownership of one vehicle never authorizes
+collection of a second. Enforce all unrelated travel rules.
+
+### 14.24. Dormant world time
+
+O5.6e, OPTIONAL_SERVICES §7.5. Use the existing planetary
+receipt, schedule and impact journal. One partial unique index
+on active subject and kind already enforces a single active
+world record. Derive the sealed state and stop instant from that
+receipt. Do not copy inventory or reset historical snapshots.
+Store the original queue identifiers, creation, checked work
+fields and deadlines. Shift active civilian anchors in the same
+transaction as the transition and rebase. Keep combat and
+universe time out of the translation.
+
+The simulation orders by due time then event id. A later id at
+exactly the same time as a seal has no remaining delay. It may
+be paused with that zero remainder only when the ordered seal
+precedes it. Preserve creation time and id. Guard ordinary calls
+against collecting an overdue event. An earlier id must already
+have run. Never move a held event by name alone. Check the
+world directly or resolve it through the active job, district,
+building or unit. Preserve timers of external ships and enemies.
+Drop stale derived stock and exhaustion predictions before
+recomputing on wake. Avoid inventing deadlines for an already
+interrupted job.
+
+Resume at the recorded release or effective conquest. Resolve
+only the receipt that owns the hold. A repeated restore has no
+rows to move. A disappearing world drops any held appointments.
+Guard commands, rates and derivatives even across a separate
+connection that waited for a world lock. A frozen status is
+private to the holding's owner except for a denial of service.
+
+### 14.25. Authority at a dormant world
+
+O5.6f. Use the existing receipt and authenticated inventory.
+Serialize the order with the clock worker. Lock the body before
+the corresponding receipt and perform the same obstacle check
+at the deadline, excluding the current order. At most one
+active planetary receipt is possible. Only the original controller
+can collect it while still in possession. Never offer another
+player a transfer. Treat anonymous access to the private ledger
+as unavailable.
+
+Check economic authority on the server after waiting for any
+body lock. Apply these restrictions to ordinary actions, automatic
+ship programmes, both sides of a transfer, toll collection,
+market settlement, pledges, personnel and garrison actions.
+Do not prevent a visitor leaving under their own power or an
+attack on a retired port. Denial to a visitor contains no title
+history. Keep pending orders and the stopped state distinct.
+
+For combat, compare effective damage with the named site. Handle
+interruption before a later preparation event and capture before
+the change of title. On surrender of the colony resume domestic
+work before applying the ordinary redistribution. The new owner
+inherits the result after that redistribution. Destruction and
+extinction close any order and remove held work in the same
+transaction. The normal public view does not gain access to
+another governor's private clock.
+
+### 14.26 Local ports and browser of the test suites
+
+O6.23. Both Playwright configurations share `packages/e2e/localRun.ts`.
+
+| Variable | Technical default | Played default | Role |
+|---|---|---|---|
+| `ATG_E2E_API_PORT` | 8081 | 8082 | Loopback port of the API started by the suite |
+| `ATG_E2E_CLIENT_PORT` | 5173 | 5183 | Loopback port of the Vite client started by the suite |
+| `ATG_CHROMIUM` | detected | detected | Chromium binary, when it is not in a known location |
+
+The suites start their own servers and never reuse one that is already
+running, so a busy port is an error and not a target.
+
+### 14.27. Development integration fixtures
+
+IR-009, O6.24. The integration files refuse to run without `DATABASE_URL`
+(`test/setup/databaseAddress.ts`, O6.72): the default address of the
+development stack serves the API, the worker and the scripts, never a
+test. The local registry only opens for port 55432 (`api/registry.ts`), so
+the suites that open it set `LOCAL_STACK_MARK` in the settings of their
+server: a mark that nothing connects to, their server using the test pool.
+
+Test files run serially against a local PostgreSQL test
+database. The test helper must resolve an unambiguous loopback address,
+select the literal database `atg_test` and verify the actual database
+name before running migrations or removing any previous fixture.
+Keep one PostgreSQL session-level advisory lock for the life of the
+test file. Obtain it before creating or replacing test content. A
+second runner targeting a reserved fixture fails explicitly before any
+destructive step. The first runner retains its original rows. A failed
+setup, normal teardown or disconnected owner releases the reservation.
+Separate ordinary pool queries, application pools in that suite and
+the single-client queue tests continue to work. Use no borrowed player
+world for this check.
+
+Test with independent real connections. Prove an attempted conflicting
+reservation leaves the owner's rows readable and unchanged. Prove
+release and reacquisition, including an exception during setup.
+Verify URL handling without initiating connections. Run the entire
+integration command with no competing fixture writer. Keep technical
+browser campaigns and the ordinary control runs on separate databases
+and ports per §§14.7 and 14.26.
+
+### 14.28. Simulation lifetime and service records
+
+P1, O6.25, CLAUDE.md §20. Install stop handlers before the first database
+operation in the simulation. Serialize census repair under the event
+timeline lock and publish readiness only after its transaction commits.
+Two simultaneous starts cannot each insert a missing recurrence. Keep a
+single horizon per pass. Check for shutdown at transaction boundaries
+during catch-up, without aborting an active transaction. Commit the batch
+in progress, start no new batch, interrupt idle or retry waits, and
+close the pool once. A signal received during startup or repeated during
+teardown must follow the same path. Report bounded counts, a stop
+reason and failures. Repeated transient faults use a capped backoff.
+Never drop a failed job or manufacture a successful result.
+
+Use server-issued opaque request identifiers. Return one on HTTP
+responses. Link a queue insertion to the current request or its parent
+event using only the generated identifier and decimal event keys.
+A queued identifier indicates that the insert returned, not that its
+surrounding transaction committed. Report the identifier on consumer
+failure and report aggregate processing only after commit. Never emit
+a raw error, stack, path, query value, header, address, payload or
+connection string. Use static route names, result classes and elapsed
+times. Preserve public command refusal codes and their actionable
+messages. An unexpected server fault gets a generic response and
+correlation identifier. Protect malformed input and unmatched routes
+in the same way. Keep health and readiness probes independent.
+
+Patrol and contact queries must use the shared grid width and match
+the expressions in migration 061. Verify boundaries, including negative
+coordinates, index definitions and exact intersection after preselection.
+Changing that width later also requires updating the indexes.
+
+### 14.29. Remote verification
+
+O6.28. `.github/workflows/verify.yml` repeats the documented development
+commands on throwaway runners. It starts by hand or on a pull request, never
+on an ordinary push, so routine commits spend no runner time. It holds no
+secret and a read-only token, and deploys nothing. Third-party actions are
+pinned to full commit identifiers. Database suites run at ×1 and ×3600. The
+browser job keeps captures and videos for seven days. A person still has to
+look at them, and played journeys stay on a workstation.
+
+### 14.30. Stations on demand
+
+O6.31. `client/src/stations/` declares every station of the bridge as a
+separate file loaded when it is opened, then warmed in the background. The
+login page loads its own form and nothing of three.js. `loadGraph.test.ts`
+fails when a static import brings a station or the renderer back into the
+first download. Style order is fixed in `styles/bridgeCascade.ts`, so the
+order of arrival cannot change the look. A browser does not ask again for a
+file that failed, so the recovery is a reload, offered by the
+failure message. The login page weighs 280 kB (95 kB compressed).
+
+### 14.31. Galactic Exchange
+
+O3.2b and O3.2c. BOURSE is the contract. `shared/src/bourse.ts` holds every
+rule in integers (thousandths of a tonne, millionths of a price) and
+`shared/src/bourseWire.ts` the fifteen routes. `server/src/bourse/` adapts
+them to the database: `orders.ts` signs and matches, `ledger.ts` posts both
+resources of a whole match at once, `freight.ts` seals, loads and delivers,
+`deadlines.ts` runs the three worker events, `places.ts` opens, suspends and
+unwinds, `readings.ts` projects what a Sovereign may see. Worlds are locked by
+identifier before the place, with the usual stock lock, so fabrication,
+barter and an order cannot spend the same tonne. The book shows totals per
+price, never an author. Sale, conquest, extinction, nova, plunder, sleep,
+capture and loss of a hull go through the existing boundaries.
+
+At a delivery date, a parcel still at sea no longer counts for the place. The
+debtor's depot replaces it from its free stock, the buyer also receives the
+bond, and the late parcel comes back to its sender on arrival. When the depot
+cannot replace it all, the bond pays first and the newest titles lose the
+rest. `bourse_restitution` then records who lost what against that parcel. On
+arrival it pays them first and the sender keeps the remainder. The record
+burns with the hull. It is a right on one sealed parcel, never counted as
+stock.
+
+A signature reads hostility again once both players are locked. A crew
+without rations can neither accept nor deliver. When a nova takes several
+worlds, every exposed hull burns its parcels before any title moves. Readings
+and postings are grouped, so a desk of 200 places takes a handful of queries.
+
+The manifest adds a single `atDestination` flag. Project it in the same
+query as the authorized trips. Check the ship against the holder of the
+mandate and its present status and berth or orbit. An unladen assignment
+or a public offer never sets this flag. The pilot alone gets the ship id.
+Recheck at delivery under the existing locks. A true reading grants no
+right to settle a later state.
+
+### 14.32. Forward and option settlement
+
+O3.2e. A book and comparison accept a term in game days. A dated signature
+binds the exact maturity (or an explicit null). Separate that instant from
+order expiry and delivery deadlines. Use the same key for comparison,
+depth, last fill, inventory, resale and netting. Serialize the first order
+and the maturity event per place and date. Preserve title age and release
+only matched physical cover when merging with spot.
+
+A covered right has an id and listing revision. Check the same request at
+preview and under the existing transaction locks. Bind both payments,
+owner, signed time and protection at exercise. If the holder uses stock,
+post immediately or queue an immediately due, fully funded exercise.
+A payment by title settles within the same transaction. Keep signed
+exercise distinct from completion. All due operations catch up under the
+place lock. Replaying a retired id must leave inventory, title, fee and
+allowance unchanged. Confirmations recheck ownership, hostility and
+service availability without suppressing existing claims. Keep the
+census, loss allocation, hibernation and succession rules intact.
+
+### 14.33. Localized command replies
+
+O1.41. The bridge can opt into a French command reply with the explicit
+request header `X-ATG-Language: fr`. Missing or unsupported values keep
+English. A browser's own language preference must not override this
+choice. Select per request, independently of other viewers. Mark
+localized replies with Content-Language. Keep the existing HTTP status,
+public code, validation and English behaviour. Preserve names, amounts
+and public units. Use named, paired phrases with checked parameters,
+shared for repeated causes. Do not recover state or meaning by parsing
+an English sentence. Never forward a stack, a database message, a
+cache entry, or new facts about another captain to explain an error.
+
+Keep the treatment of unconfirmed writes separate from a known
+rejection. On an unexpected response use safe local wording, preserving
+any specific public code. The receiver already uses its own reason
+catalogue and delivery checks. Test competing languages, unknown input,
+unchanged English clients, amount parity, access failures and safe
+fallbacks. No request should automatically repeat a signature.
+
+A port can send its existing market and warehouse site numbers as
+zero-based tile indices, with the warehouse level already printed in
+the site name. Return them only for the same visible sites. The English
+name stays on the wire for older clients. The bridge localizes a site
+from the structured fields and keeps personal names literal.
+
+### 14.34. One firing vessel per camp
+
+Use COMBAT §12 and SCHEMA §089. The shared fleet resolver is pure. Its inputs are pre-authorized shot candidates, read-only status, bounded capabilities and a turn. Server code locks participants, hulls, equipment and supplies, verifies fresh orders, applies exactly one debit per activation, records the rotation and expires every temporary order at resolution. Treat duplicated events, invalid joins and simultaneous destruction transactionally. No client time, procedural animation, playback or submitted stats decide an outcome. Ground combat remains independent. Project only owner-authorized detail and known targets, without leaking opposing IDs through reports, timings, private costs or instrumentation. Isolate the developer's illustrative encounter from live command and keep it outside the deployed application entry.
+
+### 14.35. Engagement watch
+
+Derive membership from the authenticated captain, participating ships, host and actual eligible ground participants before projecting the board. A single record per engagement. Avoid global history scans and raw enemy or buried order fields. A ship detail must not be required for a world under attack. Derive a visible opponent only from authorized contact or screen evidence. Refresh on accepted commands and after the authoritative deadline. Test simultaneous theaters, a guest, an unrelated account and loss of membership.
+
+### 14.36. Flight review and arrival
+
+Use the authoritative movement service and worker. Lock members in stable order. Verify owner and group revision on signed commands. Apply all independent departure costs in the same transaction. Use the actual common speed for arrival, contact, provisions and progress. Never simulate a group by calling independent client endpoints in sequence. Make arrival and a coincident volley commute by a deterministic admission boundary. Preserve ordinary contact checks and chart secrecy. Test rollback after the first plausible departure, unauthorized destinations, stale identities, destroyed leaders, late arrivals, repeated worker events, exact boundaries and multiple simultaneous fronts.
+
+### 14.37. Sight and authorization over time
+
+Use one authoritative visibility calculation for the contact list, hostile marks, reports, targeting and pursuit. A projected history describes what was known at a past date. Validate scope again under lock against interpolated motion whenever a chase is dispatched, renewed or reaches range. Avoid reading a later event as an observation at an earlier time. A stale, guessed or disappeared target yields no new position or inventory data. Use scoped and revision-checked tracking. Test sale, capture, rename, fleet split, loss of a watch, telescope revocation, re-entry and no observation by a third account.
+
+### 14.38. Release a reviewed flight once
+
+The client cannot set a speed, estimated time or stock charge. Recompute the review from locked state at the actual release boundary. Use the same physical dispatcher as an independent ship, never manufacture a second movement. Guard replay with command identity, member arrival event, leg and owner. Compute loss of pursuit from the union of real sensor paths. Only ever return the current authorized echo. A future break between moving coverage areas is private simulation state. A stopped chase requires a new command.
+
+## 14.39 — Same-turn arrivals
+
+Check that reversing the order of the input rows cannot let a lower-identifier reinforcement take the announced turn. Lock the test to a real existing maneuver and verify its eventual resolution. Include both roles and a screen, tie and non-tie boundaries in the review forecast, old participants retained on upgrade and a keyboard-and-mouse check after independent reinforcement and vengeance admissions.
+
+## 14.40 — Visible pursuit after a loss
+
+Keep the existing local career safeguards and genuine elapsed history. Use development-only isolated proof databases, no public shortcuts or privileged test endpoints. Before the keyboard-and-mouse run, both captains may perform historical work through ordinary services. During play start at the login screen, with a real fleet, no pending revenge order and no forced inputs. Record the observed ranges, fuel, stop and re-entry as far as the scenario actually runs. Use the existing accelerated clock in development to shorten travel. Never change its rate in the middle of a historical flight.
+
+## 14.41 — Live scope and stop receipt
+
+Derive the observer, coverage and distance from the same authorized snapshot used for the contact. No extra spatial rights. Use stable selection on an exact tie. Never project the hostile route, fuel, scan deadline or destination. Check mobile-only coverage, multiple sensors, shared-planet handoff and disappearance, completed and interrupted missions, active and ended battle links, locale changes and keyboard control.
+
+## 14.42 — Review races and precise admission
+
+Test stock growth between a shared review and release, the full and partial sufficiency edges, concurrent replacement and release, same-time direct joining on a closed turn, different possible targets on one side and destruction of the marked one. Inspect the fleet contact response fields under strategic and mobile coverage, preserving lawful intelligence outside that screen.
+
+## 14.43 — Facility inspection checks
+
+Map every supported building and recipe to an appropriate existing structure and mechanism. Check axes, finite transforms, bounded geometry, budget, state-dependent activity, load failure and resource disposal. Use development-only playthroughs from visible facilities, including open, camera, keyboard focus, motion controls, alternate language and return. Recheck the underlying inspector for clipping and selection. Check the different mechanisms independently at close scale, including the reduced-motion and fallback paths. Do not imply that a studio catalogue is a played colony.
+
+## 14.44. Independent finishes
+
+Inspect the machinery with material palettes on real geometry, including the freight handler. Check the original palette coordinates, normal and colour coordinates, finite positions, triangle and draw bounds and disposal. Inspect different activity levels on hostile and habitable terrain. Verify cold and temperate trees, toxic wind response, stationary volcanic material and a separately lit orbital site. Inspect controls in English and French and stop motion to compare two images before and after a camera command.
+
+## 14.45. Monitor lifetime
+
+Close and reopen the same instrument. Test a retry without WebGL, tabbing backwards after clicking the heading, pausing immediately upon acquisition, changing the sample from working to stopped to working, and disposing while its materials are still pending. Test one failed shared colour plate with a concurrent owner and a successful retry without disposing that owner. Check the bridge stylesheet graph.
+
+## 14.46. Inspect the live mix
+
+Test a working annex, building works, a sealed site, a rupture and repair on the main deck. Verify screen projection, source lifetime, saturation, camera centering, side change on a turn, the dedicated machine shot and restoring the previous layer. Record the actual development browser through the keyboard and mouse harness in stereo with other buses down. Compare both channels and the peak. Treat the isolated development model room separately from a colony recording.
+
+## 14.47 — Formation combat commands
+
+Check formation and manual selection on the ledger and the combat screen, the automatic inclusion of a local defender, a noncombat leader, single hull, ineligible fighter, partial or duplicate list, split or stale revision, wrong commander, disappearing member, nonretaliating member and second formation. Repeat for a raid. For withdrawal cover two attached groups, static or disabled propulsion, stale battle identity, surface engagements and independent lock ages. Confirm the already tested simultaneous fire rotation and the exact authorized hostile witnesses. Play the offered orders using keyboard and mouse.
+
+## 14.48 — Command continuity
+
+Exercise the French bridge settings over an open expedition using Escape, then use both languages to commit a named attack and a withdrawal. The lower layer must remain on the same roster. Cover a disappearing precise objective, a private noncombat member, a defender who joined as an ally and converging local and named orders against a newly or already engaged vessel.
+
+## 14.49 — Formation and independent movement
+
+Exercise private chart membership, using the map launch control to reach a multi-hull formation by name, splitting and direct flight for a single-member fleet. Verify that a direct command cannot bypass the current roster on the server. Check formation changes during review and signing, stopping and resuming a programme, including a previously scheduled conflicting step. Verify the effect on fuel and passengers. Re-run ordinary survival and non-formation navigation.
+
+## 14.50 — Orbital view
+
+Verify the world and visual identity follow the authorized target and match between preview and battle. Cover hidden reports, non-orbit, a crowded formation, still and animated states, camera input, proper cleanup, no stale ship hit, no hidden station or building IDs. Inspect the views before and after the surface order via keyboard and mouse.
+
+## 14.51 — Local proof of an orphaned gate
+
+O2.24 and O6.36. Ordinary wild worlds are born outside the blast radius of their local sun. Prepare a separate late-life-star variant of §14.16 in a new loopback development database named atg_dev_proof_gatelost_N. Only before the first order, in the designated newborn pocket, allow the selected class S sun an initial bearing that puts a virgin temperate neighbour inside its nova radius and outside its climate field while preserving the original distance to the founding world. Keep the original fuel capacity and the stellar rules. All earned stocks, construction, settlement, flight and installation must follow the ordinary paid career. Do not edit an existing player universe, expose hidden data or grant test access. Use the actual worker. Observe the nova, compare the ordinary passage before and the warning after, and cross using keyboard and mouse. Check the visible landing distance and the absence of a reverse passage. Report this special starting sky separately.
+
+Keep a distinct instrumented browser regression on a newly registered disposable account in an isolated local development test database, with test services only for the technical runner. This one can fund supplies through the normal development fixture and use the fresh star bearing before any construction or flight. It cannot count as a played run. Verify that every other database or account fails the preparer guard.
+
+## 14.52 — First ground salvo
+
+Prove both openers, authorization to retaliate, protected ground, a mixed defense, a named objective surviving the last intercepting salvo, the next legal shot, and no collateral targeting. Check the command briefing, cancellation and acceptance from keyboard and mouse. For a separate local played career, a militarist may pay for, produce, install and power a light turret during ordinary history. Leave hostile orders and battle to the captains. Use the existing paid two-player combat history in a fresh development database without test endpoints and the normal worker. Show a garrison firing and taking damage in a real round. Distinguish this preparation from commands actually played.
+
+## 14.53 — Screen and globe
+
+Compare the situation monitor before the first shot, during the ground response and after the instant replay. Test same-incident and unrelated reports, known and private ground figures, separate anonymized sources, damage, death and hidden knowledge. Assert the visible designator remains consistent for the same site, a disabled graphics path does not block commands, and both languages keep the same record. Check no duplicate shots, additional contacts, orders, clocks or audio triggers.
+
+## 14.54 — No floating ground units
+
+Verify with both keyboard and mouse on a paid site. Observe an installed unit and a hovering attacker on the defender's side, the masked ground target and airborne interceptors on the visitor's side, both openings, replay, view reset, explicit return to live coverage and still mode. Compare a duel. Include automatic tests for grounded transforms, matching geography and site identity, atmospheric states including docked, artificial or natural site without intel, historical reports, denied or stale site, disposal and no new authority. Check the narrowest desktop and hidden WebGL fallback.
+
+## 14.55 — Settlement continuity
+
+Compare a paid, inhabited and defended development planet in the live builder, its own garrison and battle with the keyboard and mouse alone. Independently check the names, levels, indices and number of actual structures in the fixture. Verify both the foreign high-survey and withheld views, replay, no WebGL fallback, localized copy and loss of visibility. Test piers, a full plot lattice, an empty authorized plan, privacy of owner-only properties and non-surface engagements. No fixture identities or fixed populations in production code.
+
+`scenes/garrisonPosts.ts` gives the number of each deployed unit from the ordinary planet reading, which includes a unit on its way out and an impounded one. The live markers and the surface radar both use it. The number follows the sorted identifiers, like `perimeterPosts`. In each belt, `perimeterPosts` fills the +x and +z sides before the other two. The colony and the battlefield share this order. `coastline().clear(posts)` fells the plants on a gun pad and those that hide it from the camera at rest, and grows them back when the unit leaves. On the battlefield it uses only the local plan of the owner, so an attacker learns nothing from the trees. The power state is the one the server sends, also on a sealed world, where a powered unit still returns fire. `groundPositions.test.ts` proves by direct request that the owner receives the deployed units without the reserves, that another captain gets 403 and that a request without a session gets 401.
+
+## 14.56 — Camera continuity
+
+From the active viewer open, operate and leave enlarged optics with keyboard and mouse at compact and normal sizes. Confirm the same canvas and 3D context survive, keyboard focus stays in the raised view, Escape restores the opener, still and replay controls work, deadlines are live, and resuming a battle order remains possible. Exercise a duel and a colony. Include geometry checks for label and button collisions, and the fallback if WebGL is unavailable.
+
+## 14.57 — A new course in flight
+
+`dispatchFlight` accepts a ship already under way. `sim/courseLeg.ts` reads the paid receipt in `ships.flight_leg`, places the hull at the server instant, settles the part already flown and returns the unspent burn by grade before it pays the new leg, all in one transaction. `settleFlownLeg` is the only place where the flown part is charged. Each leg has its own identifier. Pending events carry it, so an arrival or a contact of a replaced leg does nothing. Orders take the shared timeline lock, which keeps them apart from due events. `leaveSortie` ends the expedition or pursuit of a lone hull, expedition row before passages. A formation of several hulls stays refused through `assertIndependentFlight`. The API accepts `legId` as the leg the player reviewed, exclusive with `from`, and refuses the order if that leg has changed.
+
+## 14.58 — Landing study acceptance
+
+Compare all four current equipment envelopes to the simulator's shared weapons at the actual boundary. In the alternate exercise check simultaneous destruction, loss, lock, a viable descent, alternate objectives and hero effects. Exercise all exposure and protection choices, both languages, narrow and wide input, keyboard, mouse, reduced movement, no WebGL fallback and disposal. Record images at the four stations, failure and at least one successful evacuation. Confirm no live order, authentication, payment or storage dependency.
+
+## 14.59 — Reading a surviving gate
+
+Run the development pilot in §14.51. Observe the visual difference before and after the star dies. Exercise direction, eligibility, the one-way warning, inspection and actual arrival by keyboard and mouse. Check a normal route beside a missing endpoint, reduced motion, labels in both languages, card lengths, missing map data and lifecycle disposal. Keep the instrumented regression separate.
+
+## 14.60 — Physical inventory and selected optics
+
+Check the whole resource catalogue on an owned world with empty and non-empty stocks. Verify names in both languages, the two actual icon sizes, access at the physical keyboard and with pointer controls, non-destructive selection, still fallback, reset, closing and focus. Review all specimens at thumbnail and inspection scale, material use, bounded geometry, determinism, disposal, listener lifetime and the absence of a stale model. Check the same observer on ship cargo. Read a selected local telescope on the map in motion and in a still pose, including at the narrow bridge size. Keep shape, click target, visible scope and quantitative range consistent. No changes to discovery, balances or orders.
+
+## 14.61 — Projection of work in progress
+
+The surface reuses the service pier order and land indices from the board. Resolve plate collisions in projected screen coordinates on camera and world changes. No change to operation deadlines, scene picking, delivery or production. Keep one readable listing per real job independent of projected space or rendering capability. Success and local action messages are identified by their meaning and arguments until rendered. Keep the published time conversion internal. Test deterministic grouping, no misplaced tag and no occlusion of a pin by another.
+
+## 14.62 — The number of shifts after a loss
+
+Use one settlement under the existing world lock for the daily count of a settled world and for an embarkation. Compare adults before and after at the same precision as the saved census (thousandths). No loss on equality, no hiring on growth. A reduction acts on the total employed population in proportion to the surviving adults. Whole seats cannot exceed either occupied seats or whole remaining adults. Round down once for the world. Carry its unused fractional entitlement at billionth precision to the next loss, so a sequence of small drops cannot take a full seat on every count. This carry is neither a person nor production. Discard excess at the adult ceiling, and discard the fraction when no shift remains. Preserve it in an ordinary save. Empty worlds and newly founded colonies start clean.
+
+Apportion retained whole seats by old shift size, distributing residual seats by largest remainder with a stable building id tie break. Each shift stays between zero and its old value. Sum exactly to the new budget, independent of SQL row order. Use integer arithmetic, and avoid updates to unchanged buildings. Do not change the separate Crusader capacity cap, death rates, depletion dates, costs or recruitment. Recompute the rates once with the final allocation. Test a loss smaller than one seat, repeated losses, a nearly full workforce, exact boundaries, ties, multiple climates, departure, complete loss and the grace opening by both development clocks.
+
+For recovery, retain edited values during a live refresh until saved, corrected or cancelled. Unedited fields follow the world, and commands send only the edited settings. Keep the focus in an active dialog after its focused command becomes disabled or leaves the DOM.
+
+## 14.63 — Where the first colony ship waits
+
+Use the existing development-only opening career on separate, unoccupied local databases. Compare the same starting indices and the same recruitment histories. Keep both uneventful and unsuccessful runs in the denominator. Preserve the controls from round 30. Test an order that defers the second furnace until the ore mine has reached its top level, housing is active and the first refinery is supplied. Include the option of keeping one furnace, prioritising the inputs and postponing other shifts. Use only commands available to a player on that world. An unaffordable order, shortage, late registration, missing destination or insufficient survival supply is a result. Never issue free goods or speed account eligibility.
+
+Record the first shipyard, order and completion of the civilian hull, issue of the colonizer, launch, arrival and established ownership. Break the elapsed time into disjoint intervals so a wait for materials cannot be counted again as a flight. A trip which cannot start has no transit time. Compare both game dates and the real eligibility constraint. Retain the observed times and blockers, including the fraction meeting the 30 to 45 day window, in BALANCE_LOG. Do not adjust a price, recipe, entitlement, population rule, protective delay or production clock in this experiment.
+
+## 14.64 — Issued names follow the bridge language
+
+At initial registration mark the two default vessel names as system-issued. Keep their stored names stable for cargo receipts, reports, contact history, old signatures and development careers. Return this distinction with the owner's ship views and own defense roster. Do not mark user names by looking them up in a dictionary. Someone can legitimately christen a second cargo ship First hauler. Never use a translated label as an identifier or write it back. A changed name wins over the marker.
+
+Project the private roster into the current language when rendering the fleet, its formation desk, the chart with its selected vessel, the course review and the owner's defense controls. Preserve selection by id and commands in progress, including when a refresh arrives in the other language. Public radar, trading partners and historical reports must not receive new data about the origin of a hull.
+
+## 14.65 — Notices kept by meaning
+
+A screen stores the key of a notice and its raw arguments, never the finished sentence. The sentence is built when it is rendered, from the session dictionary. A refusal keeps the received error and goes through `i18n/problems`. A new notice therefore needs a key in both dictionaries. `i18n/notices.ts` joins the two dictionaries and rejects a missing key at compile time. `scenes/chartNotice.ts` is the reference for a screen with several components. A refusal of the server follows §14.76.
+
+## 14.66 — Vehicle freight
+
+`services/vehicleFreight.ts` owns every transfer between a ground balance and a hold, for ground units and stored hulls. The Garrison `unit_transfer` order delegates to it. `POST /ships/:shipId/vehicle-freight` takes `bodyId`, `vehicleId`, `kind` and `direction`. `GET /ships/:shipId/vehicles` and `GET /planets/:bodyId/vehicles` return the owner's private manifest and are never cached. Lock the planet, the carrier, then the vehicle, and read commitments after the last lock. The pure rule `freightRefusal` in `@atg/shared` serves both the API and the controls. A packed hull has `status='cargo'`, no owner and no berth. Its carrier is the only source of title and position. See VEHICLE_FREIGHT.md and SCHEMA §103.
+
+## 14.67 — Hazards on a course
+
+`courseHazards.ts` in `@atg/shared` holds the pure rules, used by the server charge and by the course review. `sim/legHazards.ts` charges a leg between two instants with climate, radio zones, debris crossings, scoop and hover wear in time order. `settleFlownLeg`, arrival, interception and nova settlement all call it, and `ships.hazard_as_of` prevents a second charge. `sim/stoppedHazards.ts` refreshes the net rate of a stopped hull when a star starts or stops flaring, when a debris cell changes, or when a fitting or a repair changes. Between two refreshes the debris part thins out with its field (`stoppedHull`, `debrisLossDays`, `repairedDays`). A dump and a scoop take the shared timeline lock, then their own hull, then the field. They skip a neighbour that is busy and queue `hazard_rebase` for the cell. `sim/hazardGrid.ts` queries the body grid, the ship grid, the debris cell key and the partial route index. No path scans every ship or body.
+
+The onset of a flare is a private due event. The public chart carries only the present warning. The review counts present contacts only. API and worker must be deployed together because both write the new rate columns.
+
+## 14.68 — Answers of a repeated reading
+
+A screen that reads the server on a timer shows every answer newer than the one on screen. A later read that is still under way does not cancel an earlier one, otherwise answers slower than the timer would never appear.
+
+An order, a change of subject or a closed screen does cancel the reads that left before it: their answers describe the state before the order. An error follows the same order as an answer.
+
+One class holds this rule, `client/src/hooks/readingOrder.ts`. It is used by the colony (4 seconds), the ore notice (5 seconds) and the exchange deck (15 seconds). The other timers either wait for their read to end or accept every answer.
+
+## 14.69 — Development on the local network
+
+`ATG_LAN=1` makes Vite listen on every interface. The phone opens the page by the machine's address and Vite forwards `/api` to the local API, so the session cookie stays on one origin. Without the variable nothing changes. The option exists only in the development server.
+
+A page served over HTTP from a network address is not a secure context. The browser then hides `crypto.randomUUID`. `client/src/hooks/requestId.ts` builds the same kind of identifier from `getRandomValues`. The simulated charter register still accepts only an origin on this machine and refuses orders from a phone.
+
+## 14.70 — Fitted hold and announced output
+
+`services/hold.ts` is the only server reader of a hull's capacity. It
+passes hull class, accessories and upgrades to `fittedContainers` in
+`shared/passives.ts`, which multiplies the base hold by the best cargo
+grade before adding netting. Transfers, vehicle freight, Exchange
+manifests, flight mass, junk and conversions use it. Do not read
+`HULLS[...].containers` for a fitted ship.
+
+A fabrication order carries `hostId`. The server checks, under the body
+lock, that the building belongs to that body, is active, hosts the item
+and has its level. An unknown host and a foreign one give the same
+`not_available`. Without `hostId` the server takes the highest-level
+valid host. Removal is checked when ordered and again when it completes,
+counting goods, loose items and vehicles.
+
+`shared/holdOutput.ts` settles junk, batch and continuous output and
+forecasts it from the same code. The client passes the time elapsed since
+`startedAtMs` for a running system. The forecast is advice. Settlement
+under the ship lock remains authoritative.
+
+## 14.71 — Finding a founding place
+
+O6.44, DESIGN_GUIDE §2.2. `choosePocketCenter` first makes 512 draws around random owned worlds. If none fits, it computes the corners of the shape that encloses all owned worlds, then tries 512 directions from a random start. In each one it goes 150 to 240 pc beyond the farthest corner, so no other world can be closer than 150 pc. Stars and hulls are checked as for a draw. A place that only hulls crowd is kept for the end. The search is bounded and runs under the registration lock.
+
+## 14.72 — One model for the time of a trip
+
+O2.29 and O2.30. `flightDrive` in `@atg/shared` applies the engine table and
+returns the successive paces of a departure. `trip.ts` turns paces into a
+duration and bends, and converts between instant, share of the way and speed
+on a recorded leg. The server writes the bends in `ships.flight_leg` in the
+transaction of the departure. Position, new course, refund, interception
+plans, debris crossings, stellar toll, escorts, combat speed and the client
+chart call the same functions. SQL that interpolates a position by itself
+remains only for probes, which cannot carry a primer. The scaled clock enters
+once, when a departure turns the remaining boost into game days.
+
+## 14.73 — One price for a unit card
+
+`studyCost(node, factor)` in `services/planets.ts` returns the bundle a world pays for a study. `localResearchPrice` supplies the factor. `settleResearch` debits this bundle. `unitCards` sends it to Defense as `GroundCard.unlockCost`. The client compares it with the stock and never applies a discount itself. The research tree uses the same shared function `discountedUnlockCost` with the factor sent by the server. The price to build a unit is separate and has no research discount.
+
+`supportFor` in `services/combatHulls.ts` reads the position of each friendly Crusader at the instant of the reading or of the round, with the helper that places all fighting hulls. No event is added when a carrier leaves: the next reading or round takes the new position.
+
+## 14.74 — Confinement of OpenCode
+
+O6.51. `scripts/opencode-sandbox <mission folder> <model> <mission>` runs OpenCode
+in a bubblewrap sandbox. The mission folder must be under `.tmp/claude/` and is the
+only writable part of the repository. Documents, scripts, tests, tools and the
+game are mounted read-only from the list of files that Git tracks, with `.git`.
+Untracked files, `assets`, the settings of the agents, the other missions and the rest of the
+user's account are not mounted. The environment is not passed on. Only the
+models named in CLAUDE_PROJECT.md are accepted.
+
+Limits: OpenCode's own state and credentials are mounted, because it needs them to
+reach a model. The network stays open for the same reason, local ports included.
+Inside the sandbox OpenCode acts without asking. Requires `bwrap` and Node.
+
+O6.52. `lelabs/qwen3.6:35b` runs on a private Ollama server of the owner. It is
+declared as an OpenAI-compatible provider named `lelabs` in
+`~/.config/opencode/opencode.json`, with a context of 114688 tokens. The key is in
+`~/.config/opencode/lelabs.key`, readable by the user only. Neither the address nor
+the key is in the repository. On a new machine, both are set again by hand.
+
+O6.58. Gemini is declared there as the provider `gemini`, with the package
+`@ai-sdk/google` and the key in `~/.config/opencode/gemini.key`. The key is on the
+free tier of Google. OpenCode stops at the quota per minute, so for Gemini the
+script names the session, waits for the time that Google gives, then resumes the
+same session, ten times at most. The quota of the day ends the mission. Read by
+the owner on 2026-12-25: 15 requests a minute and 500 a day for 3.5 Flash Lite,
+5 and 20 for 4 Hydrogen, 250,000 tokens a minute for each.
+Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
+call to a model.
+
+O6.64. DeepSeek ends with code 0 when its free limit is reached. The launcher reads
+that message in the last lines and treats it as a cut: it waits eleven minutes,
+then resumes the same session, three times at most. After the last refusal it ends
+with code 75, never 0. The time limit given by the caller counts these waits, so a
+mission of twenty minutes needs an hour. `ATG_FREE_LIMIT_WAIT`, in seconds, optional,
+default 660, is for the tests only. Without `bwrap`, or when it fails, nothing starts.
+
+O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
+`~/.config/opencode/openrouter.key`, readable by the user only. The key has a
+spending limit of 0 $, so the paid models that OpenCode lists cannot be used.
+Free models: 20 requests a minute and 50 a day. The launcher does not accept
+`nvidia/nemotron-3.5-super-vl:free`: its terms forbid production use and confidential content, and its provider may train on the contents.
+
+## 14.75 — What to launch and where
+
+O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launches
+nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex logs,
+`opencode stats` for the Anthropic spending of the month, the load and the free
+memory of the machine, the agents that run now as the dashboard counts them
+(§14.87), and the first table of `docs/MISSIONS.md`. At most four Claude agents,
+four Codex and four OpenCode run at once. Among the four of OpenCode, at most one
+is DeepSeek, one is Qwen and one is Gemini. DeepSeek comes first for every bounded task, in
+addition to the plan, and the script says when it is idle. It prints the
+readings, the ways that are open, what is forbidden now and the pace of the week.
+The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning. Free memory
+is the only limit of the machine. The load is printed and forbids nothing.
+
+The images and voices on the API credit (§14.105) are one more way: the script gives
+what is left of the seven days. Each free place must be filled, or the coordinator
+writes why it stays empty: the script lists them way by way, for the plan written
+at each launch and at each integration (O6.77).
+
+The free limit of DeepSeek is read from the end of the OpenCode log. After the
+last refusal the way stays closed for ten minutes. Measured on 2026-12-25: four
+starts together were refused twice, one mission passed again about four minutes
+after a refusal, and two started one minute later were refused.
+
+O6.69. When the plan is tight or closed, the first line is an order to launch by
+the API credit now, with the number of free OpenCode places. It is left out thirty
+minutes or less before the five-hour renewal, at 95 $ spent, or without a free place.
+Four deliveries waiting hold back only the missions that write new code.
+
+O6.70. The quota of the day of Gemini (500 requests) is read in the same log. Spent,
+its way closes until the time that Google gives and Haiku may replace it. Open but
+busy, simple tasks wait for it and Haiku is not proposed.
+
+A reading that fails closes its way and is never estimated. The Codex reading is
+as old as the last Codex session. The API spending covers what OpenCode ran on
+this machine, for every project, and nothing spent elsewhere with the same key.
+Linux only, because of `/proc/meminfo`.
+Proof: `node --test tests/ventilation/test-ventilation.mjs`.
+
+## 14.76 — A refusal travels by name
+
+O1.51. `@atg/shared/src/refusals` holds every refusal sentence, in both languages, under a stable key `group.name`. The groups are `notices`, `guards`, `manifest`, `validation`, `checks`, `fittings`, `flights`, `registration`, `services` and `worlds`. `server/src/messages/catalogue.ts` only passes them on.
+
+A decision throws a `Notice`: the sentence with its key and raw arguments. `CommandError` and `RegistrationError` accept nothing else. The reply is
+
+```json
+{ "error": "insufficient_resources",
+  "message": "Not enough stock to open a pod (0/5 T of steel_h).",
+  "detail": { "key": "notices.podStock", "args": [0, 5, "steel_h"], "en": "Not enough stock to open a pod (0/5 T of steel_h)." } }
+```
+
+`message` follows `X-ATG-Language` as in §14.33. `detail.en` is always English, for logs and for a page older than the key. A reason inside a reason is a nested detail, three levels at most. The same detail sits beside the English string in four readings: `raidDetail` and `occupyDetail` of a target world, `blockedDetail` of an exchange asset and of a flight programme, `cabins.detail` of a habitat.
+
+The client keeps the received detail and calls `refusalText` when it renders. A plain argument is a string or a finite number. The five entries with another shape (a side, a nested reason, a signed check, a reading) declare it in `index.ts`. An unknown key, a wrong number of arguments or an argument of the wrong shape gives no sentence: the screen shows the received sentence if its language matches, else the general reason of the code. An uncertain outcome (no reply, 408, 5xx) stays uncertain even with a detail.
+
+An argument must appear in the sentence. Anything else would leak through the network. `refusals.test.ts` checks it for the whole catalogue.
+
+Replies without a sentence keep only their code: malformed input on the older routes, `forbidden`, `not_found`, `session_changed`, `bad_credentials`, `internal_error` and the codes of the Bourse. The client words them in both languages. They name no quantity.
+
+Stop the API and the worker, apply migration 113, then start them together and ship the client.
+
+## 14.77 — Where a craft is
+
+O1.57. Client only: no route, table or field is added. `scenes/whereabouts.ts` maps the status sent by the server to one place: flight, anchor, orbit, ground, dock, warehouse or aboard. `chartStations` returns what the chart draws and what each visible world holds. `worldRoster` returns the groups of one world. An unknown status, or a world missing from the chart, keeps the craft on the chart.
+
+`scenes/berthPlan.ts` assigns hulls to berths from `spaceportDocks` in `@atg/shared`. The plan is deterministic and stable between readings. It only shows the state: the server alone accepts or refuses a landing. Visitors come from the counts in `docks`, without identity. `scenes/colonyCraft.ts` joins the planet and fleet readings. The colony reads the fleet every 5 seconds, drops late answers and keeps the last known craft when a reading fails.
+
+`three/berths.ts` holds the position of each berth. The spaceport model and the docked hulls read the same table, and so can the interior of O1.58. `three/groundCraft.ts` places craft at the edge of the parcels, away from guards and piers, and rebuilds its models only when the plan or a hull changes. Tracking reads the whole fleet, so a landed craft can still be centred. `showSite` and `leaveSite` of the surface move the view to a building and back. The WebGL chart, the backup radar and the offline colony view use the same functions.
+
+## 14.78 — Help topics
+
+`codex/help.tsx` holds `HELP_TOPICS`: each topic names its chapter and its title in both languages. `HelpMark` draws the button and `Passage` the matching heading, so the label and the heading cannot differ. `GameShell` provides the opener. `useStationTopic` lets a station report the tab in use through a reference, so a tab change does not draw the shell again. The rail button and the `?` key read that reference. The articles stay in their deferred file; `help.tsx` imports none of them. A mark outside the provider renders nothing. No route, table or server rule changes.
+
+## 14.79 — One reading behind every unlock
+
+O1.60. `unlockBrief` in the client turns a reading of a world into the price,
+the grant, the construction bill, the place and the reasons to wait. It uses
+`discountedUnlockCost`, `resolveCost` and the tables of `@atg/shared`, so the
+review and the server apply the same discount. `UnlockReview` computes it again
+from each reading of the world while it is open. `termsOf` compares prices
+only: a changed price shows a notice, a changed stock does not. The server
+charges the price in force when the order arrives. For a programme,
+`unlockBrief` also takes the current delivery out of the stock. The
+review sends the existing unlock and plan orders. The server still decides
+alone, and its refusal is shown in the open review. No route, table or
+migration is added.
+
+## 14.80 — Course sight and secrecy
+
+`components/TripSight.tsx` renders the target from the map data already in the client. `scenes/courseSight.ts` turns the chosen destination into the picture and facts to show. `scenes/three/courseLine.ts` draws the course, and `frameCourse` in the same file computes a view that holds ship and target beside the sheet. `shipReach` and `destinationReach` give it the size drawn at each end. No request is added.
+
+`knownStars()` in `services/ships.ts` is the only source of stars for the gravity sling and the ram scoop. It filters `visibleBodies` for the player. A launch or a turn therefore gives the same reply, the same statements and the same fleet readout beside an undiscovered body as in empty space. A fleet reads this list once in `commitFlights`, before its first hull leaves, because a hull under way no longer sees stars. Do not add a query on `bodies` to the launch path without this filter. `courseSecrecy.test.ts` compares the two cases through the API.
+
+## 14.81 — One rule for radar ranges
+
+`shared/src/radar.ts` holds every range of an instrument. `hullRadar(hull)` returns its radius and telescope level, and `telescopeRangePc(level)` the range of a world. `RADAR_STATUSES` and `radarRunning` say when a hull keeps watch. `services/world.ts` and `services/fleetRadar.ts` grant sight with these values, and `GalaxyMap.tsx` draws them. Do not write a range in SQL or in the client. `radarRange.test.ts` checks through the API, for each kind of hull, that a contact just inside the drawn circle is seen and one just outside is not.
+
+The chart keeps one instrument per selected hull or world. `carryScope` in `scenes/three/telescope.ts` moves its mesh at each frame, from the same interpolated position as the hull. A new reading of the fleet does not rebuild it. The backup chart uses the same object.
+
+When the graphics context is lost, the dead canvas is hidden with priority over the inline style of the 3D library. Its place goes to the backup chart.
+## 14.86 — Ports that wear hulls, and the order of locks
+
+O4.20, DESIGN_GUIDE §8.7. When a port is rebased, a damaged docked hull gets
+the full rate of the workshop. A full hull gets the smaller of that rate and
+its wear, so its net rate is zero and no `hull_repaired` event is written. The
+steel bill follows the rate served. A workshop too weak for the wear repairs
+at its own rate and the hull still loses the difference.
+
+When a debris field in the cell changes, or a star flares, each port with an
+active workshop and a full docked hull there gets one `hull_repaired` event at
+that instant. The worker settles the bill. The order itself never locks a port.
+Between two settlements the debris thins by itself, so the bill can exceed the
+wear a little, for one game day at most on an inhabited world. The fleet view
+never shows a gain for a full hull.
+
+Freight at a dock takes the locks in the common order: the world, then the
+ship. `cargoOnClient` reads the berth, locks the world, locks the ship and
+reads the berth again. It locks the world only for a ship of the caller. If the
+ship moved in between, the order is refused with an ordinary notice.
+
+A combat report keeps its stored English text. `messages/combatMail.ts` reads
+it in French when it is sent, in the optional `french` field. A sentence it
+does not know stays in English. Its unit test collects every sentence the
+server can write and fails when one has no French reading. No migration.
+
+The `conquest` career has three stages. `occupation` builds a founder with a
+colony and an invader in orbit above it. `raider` builds a fighter, a hull with
+a junk collector and one with an arc furnace, beside a stranded freighter.
+`council` recruits three engineers of governor grade from paid pods. All orders
+go through the services of the game at past instants.
+
+## 14.87 — Dashboard of the delegated agents
+
+O6.56. `node scripts/dashboard.mjs` serves one page and `GET /api/jobs`, without
+any dependency. `scripts/mission <folder> <command…>` starts the dashboard if it
+does not answer, then runs the agent in its mission folder. `node
+scripts/dashboard.mjs --ensure` does only the first part, for the agents that are
+not a command: sub-agents and workflows of the main session.
+
+| Agent | Where it is read | Way |
+|---|---|---|
+| Claude, by command | processes `claude -p` or `--bg` under `.tmp/claude/` | plan |
+| Claude, sub-agent or workflow | transcripts of the sessions of this project, written in the last thirty minutes | plan |
+| Codex | processes `codex exec` under `.tmp/claude/` | plan |
+| OpenCode | processes of `scripts/opencode-sandbox` | API credit for Sonnet and Haiku, free for DeepSeek, Gemini and Qwen |
+
+The first table of `docs/MISSIONS.md` gives the units and the state, and its
+« Bilan » the outcome. A mission present in the register without a process is
+shown as delivered, or as stopped when the register still says it is running.
+
+O6.61. For such a mission the tool, the way and the model come from the « Run »
+column, never from the mission name or its folder. When the end of `run.log`
+in the mission folder shows that a plan or free limit was reached, the page says
+so under « Arrêté ». No other line of this file is sent to the page.
+
+O6.60. The end of a transcript gives the state of a sub-agent. It has delivered
+after a closed answer, or after an accepted `SubagentHandback` or
+`StructuredOutput`, the two tools that return a report. It is stopped when the
+plan limit answered in its place, or when Claude Code closed during its command.
+Any other ending means that it is working. Only a working agent takes a place.
+
+O6.65. A row of the register names one mission: the one whose folder is in the
+« Script » column. Without such a folder, the names between backticks that are not
+in parentheses and hold only letters, digits and dashes are kept. A row whose
+« Run » says « à lancer » is not shown. A mission without a process whose
+`mission.json` says that it succeeded reads « Livré, à intégrer », even when the
+register still says « en cours ». Another end reads « Arrêté » with its outcome.
+
+O6.62. A mission that waits for its plan reads « En attente du forfait », with the
+time of the resumption or of the next check and what holds it. Every resumed
+mission shows its number of resumptions. It takes no place. These come from
+`mission.json` in the mission folder. A live `scripts/opencode-sandbox` without
+its `bwrap` process reads « En attente du quota » and keeps its place, in the page
+and in the count of `scripts/ventilation.mjs`.
+
+O6.57. « Places et forfaits » gives for each tool the places left, the state of
+its plan, what is consumed and the time of renewal. Under OpenCode it also gives
+DeepSeek, Qwen, Gemini and the API credit of the month. The readings and the states come
+from `scripts/ventilation.mjs` (§14.75), kept three minutes in memory. The places
+follow the agents that run at each refresh. A closed plan shows no free place. A
+reading that failed is written as such.
+
+The server writes nothing to disk. The page copies each job it sees into the IndexedDB of
+the browser. A job the server no longer gives is shown under « Archives », from
+that copy only. Another browser does not have it, and clearing the site data
+erases it.
+
+A job that comes and goes while no page is open is never copied. Its outcome
+stays in the « Bilan ».
+
+| Variable | Role | Format | Default |
+|---|---|---|---|
+| `ATG_DASHBOARD_PORT` | port of the page | 1 to 65535 | 4180 |
+| `ATG_DASHBOARD_HOST` | address it listens on | IPv4 address | `0.0.0.0`, the whole local network |
+| `ATG_DASHBOARD` | `off` starts nothing, for the tests | `off` | unset |
+
+All are optional. By default a phone on the same network can read the page,
+without a password. `127.0.0.1` keeps it on the machine. The page has no control
+over a mission. The text given to an agent and its answer are never sent to it.
+Linux only, because of `/proc`.
+Proof: `node --test tests/dashboard/test-dashboard.mjs`.
+
+## 14.88 — Berths and founding supplies
+
+`services/hullExit.ts` answers where a finished hull goes. The caller holds the world lock. `berthlessExit` in `@atg/shared` names the hulls that need no berth: a carrier (orbit), a small combat hull (field) and a civil M (deployment berth until its first departure). Every other hull takes a free berth, then a free private place. `requireYardExit` counts the hulls already ordered from this world and refuses with `not_available` before any payment. `ship_built` asks again at delivery. Without an exit the event is queued again every game hour with `finishedAtMs`, and the earliest finished hull goes first. Losing or demolishing the yard does not lose a finished hull that waits. `PlanetDetail.yardExits` gives the same reading per size to the yard screen. It is one answer for the next hull, not a reservation: another ship can still land on the berth, and the finished hull then waits.
+
+A stored hull is retrieved into a real berth. `ship_retrieved` waits in the same way when the port closed during the preparation, and the fleet view returns `waitingForBerth`. The owner’s medium hulls beyond the medium and large berths of a port stand on deployment berths and take no place from a smaller hull. `mediumBerths` in `@atg/shared` gives this limit to `canAcceptLanding` and to the course forecast.
+
+`services/foundingSupplies.ts` loads and returns the supplies. A departure is a founding expedition when the hull is a civil M or L with a colonizer and at least `COLONY_MIN_SETTLERS` settlers, leaves a world of its owner and goes to a world that its owner does not hold. `dispatchFlight` debits, in the transaction of the order, what `foundingSupplies` draws for the peoples of each expedition; `COLONY_SEED_STOCK` sizes the load of a group of humans (§14.98). Meals of any grade count, the simplest first. A missing ton refuses the whole order. A fleet order adds the needs of all its expeditions against one stock and debits it once, before the hulls leave (`commitFlights`). The escorts that follow a Crusader of the fleet count among these hulls (`formation`, the call of the departure itself), except those kept behind: the check names their load on their company entry and the same debit pays it. Its review carries, for each hull, the lines of its own part (`takenLines`) as `foundingSupplies`. The signature binds only their presence, so a drifting stock refuses nothing more. A course change in flight loads nothing. `ships.founding_supplies` holds the exact draw. The last settler ashore on an owned world puts it back in stock. Any other loss of the settlers clears it. `colonizeShip` and the end of the settlement refuse a hull without supplies, and `settlement.ts` turns them into the first stock.
+
+The same review warns when a launch leaves too little at home (O6.49). `homeAfterLaunch` in `founding.ts` takes the passenger groups of the departure, as `foundingSupplies` does, subtracts their load and the fuel of the course from the stock, then divides by the measured rates, which hold what those who stay consume. It reads each line the travellers take: food of any grade, cultured meals, silicon, fuel cells, water and oxygen. `stockRunway` holds that division and `survivalForecasts` uses it too, so the review and the world screen cannot disagree. Under `HOME_RESERVE_WARNING_DAYS` a good is named with its days. `lowAtHome` in `foundingSupplies.ts` feeds the fleet review (`DeparturePlan.home`), and the course review of one ship reads the open world detail. Nothing is refused: the dispatch does not know this reading.
+
+When the last residents leave a world, their ship takes the supplies if the stock is sufficient. Boarding is never refused for a missing ton. The review of the abandonment therefore says first what the settlers take, what is missing, or that a colonizer or settlers are missing (`LastSupplies`).
+
+Settlers never cross a gate (FLIGHT), so a gate crossing loads nothing.
+
+The guest side of a vault reads `PortBrief.guestPlaces`: null without the parking permission, otherwise one boolean per size over the active warehouses open to guests. It does not reveal rooms, counts or closed warehouses. `POST /ships/:id/warehouse` applies the same rule under lock.
+
+## 14.89 — Tabs of the ship panel
+
+`GalaxyMap` holds the chosen family, so the choice outlives the ship. `ShipInstrument` receives it and shows the first listed family when the ship does not have the chosen one. `ShipBank` marks closed families `hidden` and never unmounts them.
+
+The list of tabs has one source: the mounted families. A `MutationObserver` reads them again on each change, and `holdsSomething` in `components/bankContents.ts` decides whether a family has something to use or to read. A new order placed in a `ShipBank` needs no entry elsewhere.
+
+`shipLamps` in `components/shipLamps.ts` is a pure function of the ship view and its signed programme. `lowGauge` is shared with the gauges, so a gauge and its lamp turn amber together. The lamp repeats what the server already sent and authorizes nothing.
+
+`View` of kind `galaxy` accepts an optional `bank`. A screen that sends the player to an order sets it, and the chart opens the tab with the ship.
+
+## 14.93 — Item names in both languages
+
+- `shared/src/vocabulary/names.ts` holds one table per kind: resources come from `resourceName`; buildings, units, fittings, hulls and recipes each have an English and a French table. `vocabulary/notes.ts` holds their short descriptions. `names.test.ts` fails when a catalogue key has no name in a language.
+- `term(lang, key)` gives the name inside a sentence, `titleTerm` at its start, `recipeName`, `slotName` and `levelMark` the others. `frenchOf(name)` writes « de » or « d’ ». `knownTerm` returns undefined for a key nobody named. No code builds a name from a key; `client/src/i18n/frenchNames.test.ts` reads the sources of client, server and shared and refuses the pattern.
+- Refusals (`shared/src/refusals/`) and server sentences (`server/src/messages/`) carry both languages and take their nouns from the same tables. Stored records keep keys, never names; combat reports get their French reading from the server when they are read (`server/src/messages/combatMail.ts`).
+- `ships.name` keeps the issued English name. The readings of the owner carry `issuedName: 'hauler' | 'anchor'` in the fleet, trade port, Exchange and custody. No other captain receives it (§14.64). `issuedNames.test.ts` (integration) checks both.
+- No migration, no new variable.
+
+## 14.82 — Settlement dome and ruins
+
+The dome adds no field, table or request. `scenes/settlement.ts` derives the look from the `PlanetDetail` of the owner, or from the `PlanetIntel` of `GET /bodies/:id/intel` for a free world. `hasRuins` needs `buildings` or `demographicHistory`, which `bodyIntel` sends from tier 3 only. Passengers of a last departure count as exodus, so a world left in peace also shows ruins. `GET /planets/:id` still answers 403 to anyone but the owner. `settlementRuins.test.ts` checks both by direct request.
+
+`settlementPlot` gives the place from the shape of the board alone. `reliefField` and `coastline` raise the ground there, and `perimeterWatch`, `groundCraft` and `portResponse` keep away from it. Pass the plot to any new object placed beside the parcels. The runtime reports the dome under the index `DOME` (-2), which is neither a plot nor a pier.
+
+`settlementDome` builds two levels of detail and switches when the dome is about 104 px wide. Materials are shared between both levels, and `dispose` releases geometry, materials and derived textures with the scene.
+
+## 14.83 — Debris fields on the chart (O1.67)
+
+- `scenes/debrisField.ts` holds the pure rules: family from the id, host planet within 1 pc, arc placement, beads that reserve the room and take the pointer.
+- `scenes/three/wreckForge.ts` is the geometry kit. It merges the parts of a piece into one geometry per surface, with normals and texture coordinates. `debrisFamilies.ts` describes the five families with it. `driftWreckage.ts` places the centrepiece and the instanced fragments, spreads them along an arc or in a cloud, and turns them slowly.
+- `recoveryPlots` lays out wrecks, then arcs, then clouds, each clear of what came before. The 3D chart and the backup chart share it. The arc never moves for a live update alone. The search stops on an angle as soon as it can no longer win: five fields take about 4 ms on a busy machine.
+- `hitSignal` takes the share of a disc that counts, so that a field in front of a world and that world share the pointer.
+- **Authority.** No new rule and no migration. `visibleJunkFields` filters by radar range on the server. `debrisSight.test.ts` proves it by direct requests at ×1 and ×3600: a field out of range is absent, another captain does not receive it, and a request without a session is refused.
+- **Demo data.** `prepareCareer.ts debris` lays three fields for each of two captains through `depositJunkAt`, the service that lost cargo uses. One captain has a collector, the other does not.
+- **Cost.** Old and new models were drawn in turn in one page (Radeon 680M, 1440×900, 60 pieces per field), on a machine busy with other work, so the best of eight rounds is kept. One field holds 13,572 to 17,026 triangles in 5 or 6 draw calls, against 23,520 in 4. Three fields take 1.8 ms per frame against 1.0. Twenty fields hold 305,320 triangles in 112 calls against 470,400 in 80, and take 8.1 to 10.8 ms against 4.0 to 5.0. The geometry is a third lighter and the drawing about twice as long, because every surface now reads colour, normal, bump and roughness maps. Script time per frame is unchanged, about 0.5 ms for twenty fields. The geometry of a family is built once: 8 to 10 ms for twenty fields when warm.
+
+## 14.84 — The company of a Crusader (O2.43)
+
+- `services/orbitCompany.ts` holds the rule. `lockCompany` takes every
+  candidate `FOR UPDATE`, ordered by id, before the carrier row, the order of
+  the other escort commands. `musterCompany` runs inside the departure
+  transaction; `attachEscort` is shared with the escort order.
+- `GET /ships/:id/company?planet=0|1` → `{ hulls: CompanyHull[] }`
+  (`@atg/shared/company.ts`), read in a `REPEATABLE READ READ ONLY`
+  transaction that is rolled back. 401 without session, 403 for another
+  commander's ship, 400 for a malformed query.
+- `POST /ships/:id/move` and the fleet departure draft accept
+  `keepBehind: uuid[]` (at most 500). No table and no migration: the choice
+  lives in the order.
+- Fleet departures carry `DeparturePlan.company`; the ids of the followers
+  are part of `withinFlightReview`, so a changed company needs a new review.
+  Automatic departures pass no choice and take every eligible hull.
+- The client polls the list every five seconds while the course review is
+  open; the launch waits for the first answer, and a failed read says that
+  every eligible hull will leave.
+
+## 14.94 — A cut mission resumes by itself
+
+O6.62. `scripts/mission` keeps the mission until its real end, limits included.
+It starts a runner detached from the session, so that a wait may last longer than
+a background command of the coordinator, then follows it.
+
+| Step | What the runner does |
+|---|---|
+| Cut | The agent failed and the last lines it wrote show the plan limit (`stopCause`, §14.87), or it ended with code 0 on that message as its very last line. Any other end is final: success, another failure, a signal, `timeout`, stop on purpose |
+| Wait | Until the renewal time read by `scripts/ventilation.mjs`. Without a reading it tries again later and never guesses |
+| Check | Plan open, places left, memory and weekly reserve, by the rules of §14.75 |
+| Resume | Same folder, same command and model. The order to read `STATUS.md` and the state of the clone first goes to the standard input, which `claude -p` adds to the mission. Two resumptions wait for each other: one lock, held for a minute |
+
+Only a command that runs `claude -p` or `--print` is resumed, directly or behind
+`timeout`, `env`, `nice` or `node`. Codex, OpenCode, `claude --bg` and every other
+command run as before. CLAUDE_PROJECT.md forbids any time
+limit on a mission. The runner still reads a `timeout` written inside the command: `scripts/mission <folder> timeout 2h claude -p …`. Each
+resumption gets what is left of it, so waits are not counted. A `timeout` placed
+around `scripts/mission` would only end the follow-up. A `--session-id` is dropped
+from a resumption. Three resumptions at most, then the mission stays stopped and
+says so.
+
+After a cut, a closed plan is awaited until its renewal plus one minute. An open
+or unreadable plan is read again ten minutes later (`ATG_MISSION_CHECK_S`, in
+seconds, optional, default 600).
+
+The runner is not a child of its caller. Killing the background command no longer
+stops the mission: only `scripts/mission --stop <folder>` does. The caller still
+redirects the output to `run.log` as before. When its output is not a file, the
+runner writes to `run.log` in the folder and the follow-up relays it. The command
+returns the exit code of the last run, 143 after `--stop`.
+
+The folder holds `mission.json` (state, processes, resumptions, renewal time,
+never the text of the mission), `EVENTS.log`, `EVENTS.seen` (what `--follow` has
+already given) and `mission.lock`. `--follow` returns the oldest event not yet
+given, so none is lost between two follow-ups. After the end it repeats the last
+event. A runner that died with the machine is not restarted: once its agent has
+ended, the follow-up says the launch is gone and the dashboard reads « Arrêté ».
+
+Proof: `node --test tests/mission/test-mission.mjs`, with a false `claude` that
+also answers `/usage`. No call reaches the plan. Linux only, because of `/proc`.
+
+**How the coordinator knows.** It holds the follow-up command in the background.
+`scripts/mission --follow <folder>` ends at the next event, `coupée`, `reprise` or
+`terminée`, and prints it. The end of a background command wakes the session that
+started it. The coordinator then follows again until `terminée`. If its own plan
+was closed at that moment, the next event wakes it once the plan is open. Every
+event is also a dated line of `EVENTS.log` in the mission folder, so nothing
+depends on a session that has stopped. The dashboard shows « En attente du
+forfait » with the time of the resumption, and the number of resumptions.
+
+An OpenCode mission waits in its own launcher (§14.74). As long as that launcher
+lives, the mission reads « En attente du quota » and keeps its place, because it
+restarts without asking. A Claude mission that waits for its plan frees its place:
+the runner checks the places again before it resumes.
+
+The register needs no second entry: a mission is written there before its launch
+as « en cours » and stays so until `terminée`, its resumptions included. The
+runner never touches Git nor a tracked file. `scripts/mission --stop <folder>`
+stops a mission on purpose, and it is never resumed.
+
+## 14.91 — Three battlefields (O4.22)
+
+Client only. No route, table, migration or variable changes.
+
+`combat/battleRange.ts` holds the rules of the view, all pure. `battleRange` reads the mode and the altitude of `CombatWatch`. `weaponRanges` asks `groundFire` of `@atg/shared`, so the picture and the rule have one source. `unitRanges`, `inRange` and `rangeOf` place a unit, `reportRange` places a recorded exchange, `orbitGround` finds the world under a duel.
+
+`combat/rangeView.ts` holds the camera, the light, the stations of hovering ships, the landing places and the world under a duel. `landingSpots` walks the two shores that face the camera and takes the flattest ground that clears the plots, the weapons, the piers and the other hulls. `openingView` frames both fields of the ground from their units and from the labels and keys on screen, once for each size of the monitor. A camera that the captain moved stays where it is. `FIELD_REACH` bounds the camera of these two fields.
+
+`EngagementWatch` chooses the field from the chosen unit, filters the units, then hands `localField` the range. `FleetScope` keeps one camera position per site and range. `fleetStage` mounts one field at a time, so a change of field frees the former scene.
+
+The star chart (`GET /galaxy`) is read once, only for a duel with a hovering hull. While it gives no world it is read again at each turn. If the reading fails the duel keeps its starfield.
+
+Rendering cost, canvas of 780 × 470, same units before and after:
+
+| Battle | Draw calls before | After | Triangles before | After |
+|---|--:|--:|--:|--:|
+| Duel away from any world | 61 | 61 | 189,968 | 189,968 |
+| Duel over a natural world | 61 | 54 | 189,968 | 184,796 |
+| Duel over an artificial world | 61 | 132 | 189,968 | 506,358 |
+| Hover, defender | 425 | 429 | 840,344 | 843,508 |
+| Hover, visitor | 191 | 191 | 703,316 | 703,316 |
+| Hover, visitor without a survey | 46 | 46 | 478,426 | 478,426 |
+| Hover, hot world | 393 | 368 | 805,166 | 786,922 |
+| Hover, platform | 428 | 427 | 987,170 | 987,074 |
+| Landing, defender | 335 | 335 | 732,890 | 732,890 |
+| Landing, visitor | 165 | 158 | 620,658 | 605,374 |
+| Landing, visitor without a survey | 39 | 39 | 609,498 | 609,498 |
+| Landing, hot world | 332 | 332 | 775,698 | 775,698 |
+| Landing, cold world | 353 | 353 | 864,892 | 864,892 |
+| Landing, platform | 433 | 423 | 1,013,166 | 1,005,594 |
+
+A duel over a world showed only stars before, so its two rows compare the new view with that starfield. An artificial world is the only case that costs clearly more: its structure is real geometry.
+
+The two theatres of O4.14 were one scene. The landing and hover rows compare the same battle at the same altitude.
+
+Played proof of the landing. No career owns a ground tank yet. On a copy of the `damage battery` database, before the servers start:
+
+```sql
+UPDATE ships s SET status='docked', docked_body_id=b.id, hover_body_id=NULL, docked_at=now(), x=b.x, y=b.y
+  FROM bodies b WHERE b.name='Velix' AND s.name='Comet Watch';
+INSERT INTO ground_units(body_id,owner_id,unit_key,level,hp,status,powered)
+  SELECT id,owner_id,'tank_ground',1,250,'installed',true FROM bodies WHERE name='Velix';
+```
+
+The order, the volleys and both screens are then played. The technical suite runs at a speed where a fight ends before it can be watched. `tests/battlefields.spec.ts` therefore adds battles to the real reply of `/api/combat`, in the `CombatBoard` contract, and keeps the real account, colony and star chart.
+
+## 14.90 — Supplies of each people
+
+`packages/shared/src/crewSupplies.ts` holds the table `PEOPLE_NEEDS`, the emergency diet `VESS_EMERGENCY` and pure functions without a clock. The server and the screens call the same ones.
+
+| Function | Answer |
+|---|---|
+| `crewNeeds(watch, days)` | tonnes of each reserve for these people |
+| `supplyRoom(watch, days)` | capacity, with room for the emergency diet of the Vess |
+| `crewOutlook(stores, watch)` | standby, emergency, present draw, first loss and its cause |
+| `storesAfter(stores, watch, days)` | the reserves later, whatever ran out in between |
+| `activeCrew(stores, watch)` | members able to work a departure |
+| `hostMenus`, `TABLE_ORDER` | what a host lays out, the Vess first |
+
+A reserve empties in phases. Within a phase the draw is constant, and each phase empties at least one reserve, so the calculation ends after seven steps at most. A late worker finds the same result as a punctual one.
+
+The world recompute and the ledger of a carrier serve one people of one ship entirely or not at all. The people who are not served go into `survival_watch` and draw on the reserves aboard. Boarding, leaving, docking and refilling first write the reserves of that moment, then the new watch.
+
+Events: `survival_low` is the alarm, `survival_out` the death of a living crew, `crew_watch` reads a ship again when the Forged stop or after migration 116. The alarm bears on the first loss, whether of the crew or of the Forged.
+
+`requireCrewForFlight` refuses a departure when a living member lacks a ration or when the active crew is below the minimum of the hull. A Forged on standby gives no bonus to combat, repair or a trip. A flight under way goes on.
+
+The first pilot is drawn before the reserves of the hauler are written, from the same random stream as before: no existing seed changes its pilot. `starterStores` packs 200 days.
+
+Cargo carried in the hold is separate. Cells bought in orbit stay there. They reach the reserve by the Provision order, by a transfer from hold to reserve, or by a paid delivery.
+
+Known limit: a Forged carried by a carrier without cells counts as awake in combat while it stays attached.
+
+## 14.85 — The deep scan picture (O2.42)
+
+A deep scan is stored, not recomputed. When the pulse ends, `keepScan` (`server/src/services/planetReading.ts`) reads the body with the same reader as live sight (`readPlanetFull`), passes it through the shared whitelist at step 3 and writes the result and its instant in `player_body_intel`. Nothing later changes it.
+
+`bodyIntel` computes live sight from instruments, presence, ownership and planet shares. The stored row no longer raises that step. When live sight stops below the scanned step, the shared `withScanPicture` overlays the live projection on the picture: live fields win, the picture supplies the fields of the higher steps, and the reading carries `scan: { takenAt, from }`, `from` being the lowest step read from the picture (1 when the world is out of every sight, null for a row without a picture). Without live sight and without a picture the answer stays 404.
+
+Two callers never read the picture: the port notice (`portBrief`, option `liveOnly`), so that an old scan discloses nothing about a dock today, and a report offered for sale (`ownSourcesOnly`), which already needs step 4. The chart still lists only what is seen now; the direct request answers for a scanned world out of sight.
+
+Limit: the picture is taken when the server processes the end of the pulse. After a worker outage its date is that later instant, which matches the data it holds.
+
+## 14.97 — One table for the specialities (O2.40)
+
+`shared/src/speciality.ts` says what each statistic does, at which post and with which figure. The server applies the figure, the card prints it. No other file repeats the rule.
+
+- **Reading a draw.** `specialityRoll(role, statRolls)` reads the only key of the role, refuses what is not a number and stays between 0 and the best draw of the pods (30 %).
+- **Who is at work.** `server/src/services/speciality.ts`. `governingRoll` reads the governors of a world. `dockedRoll` reads the crews of the ships of one player docked there. `postedRoll` keeps the best of both. `postedHails` does it over every world of the player. The best holder counts alone. A Forged on standby (§14.90) holds no post and gives no figure, at the docks or at the guns. Every read happens while the order is handled, never from a stored copy.
+
+| Effect | Applied in | When |
+| --- | --- | --- |
+| Building time | `services/planets.ts`, place and upgrade | set when the order is accepted |
+| Study cost | `services/planets.ts`, one bundle for display, affordability and payment | at the unlock |
+| Hails per 24 h | `services/diplomacyCore.ts` | at each hail |
+| House fee in pools | `services/exchangeBase.ts`, quote and swap, `services/market.ts` | quote and trade use the same fee |
+| Battery fire, ground fire | `services/combatHulls.ts`, `services/combatRound.ts` | at each salvo |
+| Settler risk | `sim/handlers.ts` | at arrival, unchanged |
+
+**Never from the client.** No request carries a figure. A figure is read from `npcs.stat_rolls`, written once at the opening. The governor view of a world now carries `statRolls` for its owner's screen.
+
+**Test endpoint.** `/api/test/grant-npc` accepts an optional `luck` from 0.5 to 1.5. Without it the person has no statistic, as before, so older specs keep their figures. The endpoint exists only when `ATG_TEST_ENDPOINTS=1`.
+
+## 14.92 — Title watch, stored hulls and docked sight
+
+**Account watch.** The client reads the account again every five seconds while
+a captain is signed in (`client/src/state.tsx`). The world keys are drawn from
+that answer, so a conquest, a sale or any other change of title reaches them
+from every station. No station keeps a watch of its own. A refused session
+signs the bridge out at the next reading.
+
+**Stored hulls.** `selectWarehouse` refuses a warehouse on a world without an
+active spaceport (`storageNeedsSpaceport`). A stored hull takes a berth to leave
+while its world has a spaceport in any state. On a world with no spaceport row
+it launches onto the bare ground (`checkBerth`, `vaultBerthFree`). The fleet
+view marks a stored hull of such an active-port-less world with `withoutPort`,
+which only drives the warning; the server decides.
+
+**Docked sight.** A ship docked aboard a carrier (`follow_ship_id` set and
+status `docked`) is excluded from the three readings that give sight: the ship
+circles of `sight`, the presence rows of `bodyIntel` and the probe subjects of a
+chart report.
+
+**Offer notices.** A notice that announces a pending offer is tied to that
+offer and leaves when the server no longer lists it as pending.
+
+## 14.95 — Per-star flare threshold (O2.49)
+
+**Draw.** `rollStarFlareFraction(LUCK_PEPPER, star seed)` in `gen/rolls.ts`:
+HMAC-SHA256 of `star-flare:<seed>`, then one uniform draw in [0.01, 0.20). The
+public universe seed alone gives nothing. The value is stored once; rotating
+`LUCK_PEPPER` changes only the stars born afterwards.
+
+**Readers.** One predicate, `starIsFlaring(current, initial, fraction)` in
+`@atg/shared`, and its projection `starFlareAtMs`. The server alone calls them:
+the chart (`services/world.ts`), the flare edge (`sim/stoppedHazards.ts`,
+`scheduleFlare`) and the hazards along a course (`sim/hazardGrid.ts`). The client
+receives the boolean `flaring` and nothing else.
+
+**Older stars.** Event `star_threshold`, handled by the tick worker. It locks the
+star, evaluates the stock at the later of the due time and the last checkpoint,
+keeps 0.05 for a star that already flares, draws otherwise, and re-projects the
+flare edge from that instant, never before it. A second delivery finds the column
+set and does nothing.
+
+**What stays observable.** The flare itself, the instant of a supernova, and,
+for a captain who did all the pumping, bounds on the initial reserve at the
+first flare: between H/0.99 and H/0.80 for H harvested.
+
+**Deployment.** API and worker must run the same code: the former worker has no
+handler for `star_threshold` and leaves these events pending.
+
+## 14.96 — Inside a building
+
+O1.58. Client only: no route, table or field is added.
+
+- `client/src/interior/roomPlan.ts` turns the readings already on screen into a list of objects: id, kind, place, and the action that selecting it runs. It draws nothing. Berths come from `berthSpots` and `colonyCraft` (§14.77), so the surface and the room cannot disagree. Bays and their capacity come from `WAREHOUSE_L1_CAPACITY` and `roomCapacity` in `@atg/shared`. Hulls and counts come from the planet and fleet readings, articles from `/planets/:id/items`, ground vehicles from `/planets/:id/vehicles`.
+- `client/src/interior/InteriorView.tsx` is the frame of every room: name plate, signs, notes, camera keys, and the list of objects when WebGL fails. `useInterior.ts` keeps which building is open, whether the panel is folded, and the last order sent to the panel. The panel answers the order: it opens the section that already holds the control, or the reserve window on the chosen object.
+- `scenes/three/interiors/runtime.ts` owns one renderer. It rebuilds the shell when the level or the service changes, the contents when `contentSignature` changes, and the crew when its number changes. A box around each object serves the pointer. `bake.ts` joins all parts that share a finish, once the boxes are known. A stored vehicle casts the shadow of a plain block.
+- One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving the room disposes geometry, materials, textures, observers and the WebGL context.
+- To add a building (O1.59): one key in `RoomKey`, one reading in `readings` of `roomPlan.ts`, one `RoomStyle` file in `scenes/three/interiors/` registered in `styles` of `runtime.ts`, and its names in `i18n/interiorLabels.ts`. The frame does not change.
+- Privacy: `/planets/:id`, `/items` and `/vehicles` answer their owner only. `interiorPrivacy.test.ts` asks them as a docked guest, a stranger and without a session, and searches the answers for the content. The browser spec does it again with a second account.
+
+Cost per picture, 1440×900, measured on the draw calls of the browser. « Colony » is the test colony with three buildings.
+
+| View | Draw calls | Triangles |
+|---|---|---|
+| Colony, three buildings | 172 | 527,000 |
+| Warehouse, level 1, empty | 32 | 74,000 |
+| Warehouse, level 1, 32 articles | 48 | 394,000 |
+| Spaceport, level 1, one hull | 49 | 93,000 |
+| Study page: spaceport, level 3, six berths taken | 73 | 683,000 |
+| Study page: warehouse, level 3, full | 147 | 1,395,000 |
+
+The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.
+
+## 14.98 — Mixed populations (O2.39)
+
+| Shared module | Holds |
+|---|---|
+| `residents.ts` | census by people and age class, whole-person sharing, ageing, needs, service at the table, death clocks, starting mix |
+| `chassis.ts` | wear of the Forged, day of a workshop, costs |
+| `mixedTeams.ts` | output and inputs of a team by its mix and by its days of service |
+| `siliconOrder.ts` | the three uses, the protected floor and the sharing |
+| `founding.ts` | supplies of a founding group and of a starting world, by people, and their sharing between expeditions |
+
+The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by age for humans and Vess and adds the silicon parts of the Forged. `serveResidents` is the only place that serves a world, in daily flow for `computeRates` and for a mobile world in `crusader_daily`.
+
+**One census.** `residentsOf(totals, peoples)` reads the stored part and gives the rest to the humans. Every write goes through `settleResidents`, which rounds the nine cells once to the thousandth of a person and returns totals equal to their sum. `apportionPeoples` shares whole people by largest remainder. `afterDeparture` removes exactly those who left. The numbers shown come from `wholeCensus`, which rounds to whole people and settles the total of the Forged first: a day of wear moves one from service to worn and never hides one.
+
+**Flows.** Boarding, landing, founding, conquest, sale and evacuation move the census with the totals in the same transaction. No code draws it again. `spawn.ts` draws the mix of a starting world on the stream `starter-peoples:<player>:<n>`, separate from every other draw.
+
+**Day of a world (`pop_daily`).** Ageing and wear, births of humans and Vess, unemployment, illness, then the workshop: overhauls, then the standing order, each unit paid when it is finished. A Forged built today looks for work tomorrow.
+
+**Food balance.** The cultured harvest serves the Vess first, up to their need. Every other food harvest counts for the humans, and a ration taken from a reserve counts against nobody. `culturedMeals` gives the cultured meals really eaten, `served − emergency share × need`, never below zero; births aboard a mobile world use it too. `computeRates` reports `culturedByOthers`, the cultured meals that humans or hover crews took.
+
+**Dates of the table.** The cultured meals, the food alarm and the spare parts of the Forged take their dates from one walk, `reserveDates` (O6.72). It advances the three foods and silicon phase by phase: a phase ends when one of them empties, silicon first stopping at its floor, and `computeRates` gives the rates of the next one, so the humans who turn to the cultured meals and the Vess who turn to silicon are counted. Every other stock keeps today's figures, as for the other dates. A sealed world is not walked.
+
+**Reserve of the Vess.** Its forecast reads both diets. The death date follows the end of the last one, also when the cultured meals are already gone; the reserve is then dated empty now.
+
+**Expeditions.** What a departure takes from the world is shared between its hulls by `shareFoundingSupplies`: cultured meals to the Vess first, then each resource in proportion to the need of each hull. The parts add up to what was taken.
+
+**Workshop.** `workshopDay` counts its work to the inhabitant (0.001 of a unit of population). Each job of a day is the smallest of what waits, the work of the day, the free places and what each material covers, after the previous job is paid; silicon kept for Vess meals is set aside first. The bill is that exact quantity and never takes more than the stock. What is under one inhabitant is not a job: the rounding of the census settles it, so nothing waits for ever and no material is named for it. `chassisCapacity` is the work of the active workshops at their real crew, floored to the inhabitant. A crew does its best at 70 % of the posts and does less, never nothing, on either side. `workshopCrew` says whether there is no workshop, no crew, or a crew under or over the best one, and gives the best crew in whole units (`GET /planets/:id`, `peoples.workshop.crew`). Either whole neighbour of 70 % counts as best. The standing order is stored to the inhabitant (`numeric(9,3)`); the player still types whole units. The daily tick wears the chassis before the workshop opens, so the view applies one day of wear (`wearChassis`) before it asks `workshopDay`, and sends the work of the overhauls (`peoples.workshop.overhauls`); the panel gives it as a share of `capacity`.
+
+**Edges.** A world is recomputed when a reserve ends, and also when a changed team reaches its first and its fourth day. Both use `stock_edge`, so a late worker finds the same result as a punctual one.
+
+**Silicon.** While silicon is above the floor everyone is served. At the floor, the arrivals of the day are shared in the order of the owner, after one day of emergency meals. A world without Forged or Vess keeps the former proportional sharing.
+
+| Request | Body | Refusals |
+|---|---|---|
+| `POST /planets/:id/chassis-order` | `{count}` | another owner, not a whole number from 0 to 10,000, no workshop |
+| `POST /planets/:id/silicon-order` | `{order}` | another owner, a use missing or repeated |
+| `POST /ships/:id/settlers` | adds optional `peoples` | more of a people than there are |
+
+`GET /planets/:id` adds `peoples`, for the owner only: counts, service of the Forged, needs, next shortage, workshop, and the estimate of the six possible silicon orders. The estimate supposes that only the arrivals are left, so a world where no silicon arrives promises 0 % to every order. The reading of another world shows none of it.
+
+**District and foundry.** `districtTeam` reads the team of the world as the industries do: hands in service, mix of the peoples, spare parts of the Forged. `districtClock` applies them when an order is given, and slows the part of the work that falls within the settling days of a team just changed. An order in the queue keeps the duration it was given.
+
+Known limits: a mobile world has no workshop, so its worn Forged wait until they land.
+
+## 14.100 — Industry aboard a Crusader (O2.46)
+
+- `services/crusaderWorkshops.ts` holds what the ship adds to the common industry. `commandWorkshops` locks the ship and checks the owner, the class, that no combat holds it and that it is not on sale. The four orders of the workshops call it: item, hull, vehicle, probe.
+- `POST /ships/:id/fabricate` accepts every printed plan. The colonizer is the only refusal left there, a second Combat L the only one of `POST /ships/:id/build-ship`.
+- `POST /ships/:id/units` `{ unit, level }` creates a `work_orders` row of kind `unit`, paid like the others in twenty instalments. The event `unit_built` puts the vehicle in the warehouses and writes a combat report to its captain. An order counts in the places from its creation, and the ship row is locked, so two requests cannot take the last place.
+- `POST /ships/:id/probes` `{ level? }` pays at once. `assembleProbe` in `services/ships.ts` serves worlds and ships. `carrierProbeQuotas` applies the rolling day of `probeQuota` to one fixed pad (`CRUSADER.infra.probePads`).
+- Vehicles leave through the freight of §14.66: `POST /ships/:shipId/vehicle-freight` takes `carrierId` instead of `bodyId`. `lockFlyingBerth` is shared with the transfer of goods.
+- `GET /fleet` adds `probes`, `vehicles` and `vehiclePlaces` to `crusader`, for the owner only. The manifest of a level three telescope reads freight, never the warehouses.
+- Answers: 401 without session, 403 for the ship of another captain, 404 for an unknown ship or variant, 409 for a refusal of the game, 400 for a malformed request.
+- `CRUSADER.climate` answers for `crystal_any`, on the bill and in the instalments.
+
+**Hull locks (O2.46, O6.71).** `services/hullLocks.ts` holds the one order: hulls are locked by identifier. A command takes a hull and its carrier (`lockWithCarrier`, `lockWithCarriers`) and is refused when the link moved. A finished removal, `destroyShip`, a hull broken by debris, a volley and a supernova call `lockFleets` before their first hull lock: it takes at once the named hulls, their carriers, the hulls moored to them, the vehicles in their holds and the far ends of their fuel links, then reads the list again under the locks and starts over if it grew. A supernova names every hull in flight across the field, near the star, at or over a world of the blast, or collecting there. A hull lost during a flight leg is still destroyed by a caller that already holds it (`sim/legHazards.ts`). `test/integration/hullLockOrder.test.ts` proves the order.
+
+**Grouped losses (O6.73).** A deposit of debris settles every stopped hull of its cell, and a lost hull recalculates the world below it. A group of losses, a supernova or a volley, owes each cell and each world once: `groupedLosses` in `sim/lossSettlement.ts` notes them and settles them after the last loss, cells first, then worlds. Outside a group both are settled at once, as before. Two cases settle earlier, so that wear and accounts stay exact to the instant: a deposit dated at another instant (a hull in flight broken before the blast) first settles what is owed at the previous one, while the field still stands as it was, and a world which the nova burns is recalculated after the evacuation of its port, while it still exists. The supernova closes its group before the star changes. The survivors of a cell are locked at that settlement, by identifier and without waiting, as before. Each event of the worker stays its own group: several hulls broken by debris at the same instant are several events. `test/integration/groupedLosses.test.ts` counts the statements for 10 and 40 hulls, and compares debris, wear and dates of loss with the losses settled one by one.
+
+**Dates in refusals.** `formatWatch` lives in `shared/src/instants.ts`; the client and the sentence of a refusal call the same function.
+
+## 14.101 — The production clock and the rate of an understaffed world (O6.54, O5.22)
+
+**Clock.** `PRODUCTION_TIME_SCALE = 4` (`shared/src/constants.ts`). `loadConfig` treats `NODE_ENV=staging` and `NODE_ENV=production` as deployed: an absent `TIME_SCALE` becomes 4, any other value stops the API and the worker with a message that says what to set. Development and tests keep their own value, 1 by default. `runStaging` and `runProd` export both variables and refuse a different preset. A deployment that sets neither `NODE_ENV` nor `TIME_SCALE` still runs at 1: the deployment contract lists `NODE_ENV`.
+
+**First recruitment.** `POD_MIN_ACCOUNT_AGE_DAYS = 45` counts game days. `podEligibleAtMs(createdAt, scale)` gives the instant; `podEligibility` and `openPod` read it with the configured speed, so the rule is the server's and nothing is stored. The custody deposit keeps `custodyClock.MIN_ACCOUNT_AGE_DAYS = 45` real days.
+
+**Delays that protect a player.** Counted in real time, value unchanged, and therefore covering four times more game time than at speed 1:
+
+| Delay | Real value, unchanged |
+| --- | --- |
+| Combat shield of a new account, and its limit of goods received | 14 days (56 game days); 100 T per UTC day |
+| Resale bond of the founding world | 45 days |
+| Bond of a recruit | 60 days |
+| First holder of a sealed receipt, transfer lock of a receipt | 60 days |
+| Account age before a custody deposit | 45 days |
+| Recruitment quota | 10 per rolling 24 h |
+| Manual offers: life, daily quota | 48 h; 20 per 24 h |
+| Hails and pings | 20 per 24 h |
+| Banner grace | 24 h |
+| Life of a gate proposal | 48 h |
+| Junk dumps per hull | 5 per UTC day |
+| Repricing interval, charter quote, fleet review, session | 60 s; 15 min; 5 min; 30 days |
+
+Counted in game time, and therefore four times shorter in real time than at speed 1:
+
+| Delay | At speed 1 | At speed 4 |
+| --- | --- | --- |
+| First recruitment (was 45 real days) | 45 days | 11 days 6 h (changed by the owner) |
+| Grace of a new colony | 14 days | 3 days 12 h |
+| Death by thirst, by hunger, once a stock is empty | 3 days, 10 days | 18 h, 2 days 12 h |
+| Grace before unemployment kills | 3 days | 18 h |
+| Impoundment of a seized ship | 72 h | 18 h |
+| Occupation of a world | 24 h | 6 h |
+| Boarding | 2 h | 30 min |
+| Fire of a structure, emergency | 6 h, 2 h | 1 h 30, 30 min |
+| Claim of a wreck | 2 h | 30 min |
+| Auctions and orders counted in game hours | — | a quarter of their former real time |
+| Sealing of a holding (48 h) | 48 h | 12 h |
+
+**Governance.** `GOVERNANCE_UNDERSTAFFED_G = { s: 1, m: 0.75, l: 0.5 }` (`shared/src/governance.ts`) is the only source of the rate of a world whose required seats are not filled. `rebaseProduction` stores the multiplied rates; the preview, the statistics, the forecast, the sale card and the Codex read the same function. No migration: an existing medium world takes the new rate at its next rebase, at the latest at its daily reading.
+
+## 14.102 — The look of a character (O1.68)
+
+`shared/src/characters.ts` holds the whole rule: the three genders, `FACES_PER_LOOK` (3) and `drawLook(seed, key)`. The four insertions call it and nothing else draws a look: the first pilot (`gen/spawn.ts`), a recruitment (`services/pods.ts`), the test grant (`api/server.ts`) and the sounding demonstration (`db/soundingProof.ts`). It opens its own stream, `look:` followed by the key of the character, so the people, role, rarity and figures drawn before O1.68 keep their values for one seed.
+
+| Reply | Fields |
+| --- | --- |
+| `GET /npcs`, `POST /pods/open` | `gender`, `face` on each character |
+| Governors of a world, owner's view | the same |
+| Lots of the exchange and their stored card | `lot.npc.gender`, `lot.npc.face` |
+| Personal reserve | `person.gender`, `person.face`; the receipt keeps the gender as the fourth part of its label |
+| `GET /news`, governor bulletin | `gender`, `face`, read from the governor in service |
+
+A sale, a capture, a storage or a return changes the owner or the post of the row, never its look, and a trigger of the base refuses it (SCHEMA §122).
+
+**Words.** `characterTerm(lang, gender, key)` in `shared/src/vocabulary/characterTerms.ts` is the only place that agrees a role, a people or a rarity with a person. English has one form. French has a feminine form and a form without agreement; the masculine is the ordinary table. Without a known gender the form without agreement is used.
+
+**Pictures.** `client/src/components/crewPicture.ts` is the only place that chooses a picture. It is asked for people, role, gender and face, looks for the file in `DRAWN_FACES`, and otherwise returns the present cell of the people and the role. A test compares that list with the directory both ways, so no request goes to a file that does not exist.
+
+**Test endpoint.** `/api/test/grant-npc` accepts an optional `gender` and an optional `face`. Without them the look is drawn like any other.
+
+## 14.103 — Repeated export and the maker's share (O5.24)
+
+- **Constant.** `MAKER_SHARE_BP = 500` in `shared/src/registry/makerShare.ts`, exported as `makerShare`. Server, counter and Codex read it.
+- **Recording.** `custody/makers.ts` holds the only writes: `recordMaker`, `recordGift`, and `recordHull` for a hull and the fittings it is born with. They run in the transaction of the delivery: `itemFabricated`, `shipBuilt`, `unitBuilt`, `completeUnit`, the launch of an artificial world, the starter ships and the free colonization module. An article made aboard a Crusader now receives an identity at its birth, kept in `crusader_item_ids`, and a fitting born with a hull receives one in `accessory_ids`: without it, the maker would be lost at the first unloading or removal.
+- **Reading.** `originOf` answers for one subject and gives what `packSubject` writes on the receipt. `originsOf` serves the counter in one query. `termsFor` turns an origin into what one captain may read. A holding under seal reads the maker and the share of its receipt. A character is always `none`, a world is `none` unless it is artificial.
+- **Void claim.** `releaseSubject` looks for a later receipt of the same owner and subject before anything else, and refuses with `claimVoidExportedAgain`. The search uses `custody_archive`. The timeline lock and the partial unique indexes of 082 already allow one current receipt: a second simultaneous order is refused and leaves no row.
+- **Answers.** `GET /registry/custody` adds `maker` to each article, vehicle, character and to the planet: `{ state, name, own, shareBp }`. `GET /registry/custody/history` adds `maker` and `superseded` to each entry, and `namedIn`, the sealed claims that name the caller, as one `{ shareBp, claims }` per share on file. No player identifier leaves the server, and the count carries no article, holder or place.
+- **Refusals.** 401 without session, 403 without the viewer header, 404 for the receipt of another account, 409 for a void claim.
+
+## 14.104 — An artificial world placed anywhere (O5.21)
+
+- **Same sight as the chart.** `sightCircles(db, player)` (`services/world.ts`) reads the common `sightScopes` footprint, borrowed telescopes included, and returns only `{ x, y, radius }`. `discSeen(centre, radius, circles)` (`shared/src/sightCover.ts`) decides whether the circles hold the whole disc, together if needed. It is exact geometry: an open area always leaves an uncovered crossing of two edges, or an uncovered free rim. A contact without overlap counts as not seen.
+- **One place in the order of the checks.** `launchHabitat` checks the yard, the name, the geometry (`validDeployment`: in the galaxy, 1 pc or more from the yard world) and the receipt of the hull, then `assertPlaceKnown`, then the manifest and the bill. `moveHabitat` calls `assertCourseClear` before the bill.
+- **What the refusal may say.** Every body and course within the corridor is read under the spatial lock. An obstacle is known when it belongs to the captain, or when its present position is in the way and `visibleBodies` returns it. A known one answers `insufficientOrbitalClearanceSelectAnother`. Any other, and an unseen disc, answer `surveyPlaceFirst`: 409, `not_available`, the same body.
+- **Courses.** The longest course and its margin (11 pc) fit in the 60 pc that a habitat always sees, so a course needs no second sight check. `sightCover.test.ts` holds that inequality.
+- **The review reads the real manifest.** `orbitalDesk` returns, for each yard cabin, `residents`, `peoples` (residents by people) and `supplies`, all from `habitatManifest`, the function that the commissioning runs. `cabinEndurance(peoples, supplies)` (`shared/src/orbitals.ts`) replays the serving rule of the world (`serveResidents`, DAT §14.98) on those supplies and returns, for each people aboard, its daily take at departure, its days of food or cells and its days of water. Water is one stock, shared by need, so it runs out on the same day for everyone who drinks it. The screen holds no ration of its own.
+- **Drive cells apart.** The new world has one stock of fuel cells. The review counts for the Forged only the cells above the drive reserve (`HABITAT.cells`), then the drive's own. A habitat that is not under way therefore keeps its Forged longer at the expense of its drive: the durations shown are minimums, and the screen says so.
+- **Stop in flight.** `advanceHabitat` keeps its rule and its refund. When an obstacle stops the course it writes `bodies.config.orbital_stop` (SCHEMA §077). `orbitalDesk` returns `stoppedAt` to the owner of that course only.
+- **`GET /galaxy/sight`** returns `{ circles }` to the signed-in captain, uncached. Only the navigator of a yard reads it, every eight seconds. It draws the lit areas and warns before the order; the command decides.
+- **Known limit.** A captain who sees the whole disc and still reads the neutral refusal can infer the course of another habitat. A body cannot be found this way: a seen body is on the chart.
+
+## 14.105 — Images and voices on the OpenAI API credit (O6.75)
+
+`scripts/media-gen.mjs` is the only way to spend this credit. It uses Node and nothing else.
+
+| Command | Effect |
+|---|---|
+| `node scripts/media-gen.mjs status` | Spent, reserved and left, then the last ten calls. No request. |
+| `… image --prompt-file F --out O --mission M` | One image. Options: `--size` 1024x1024 (default), 1536x1024 or 1024x1536; `--quality` low, medium (default), high, xhigh or max; `--transparent`; `--ref image`, up to four times, which sends the request to the edit service. |
+| `… voice --text-file F --out O --mission M` | One voice. Options: `--voice` (default cedar), `--instructions-file F`. |
+
+- **Files outside the repository.** `~/.config/atg-media/openai.key` and `ledger.jsonl`, both readable by the user alone, and `lock.db`, an empty SQLite file used as the lock: the system frees it when its holder dies. Node 22.13 or later is needed for it. Never delete the ledger: the total would start again from zero. The script refuses a key file that others can read. It never prints the key and erases anything that looks like one from an error.
+- **Limit.** 20 $ over any seven days in a row, written as a constant in the script. A call counts from the date of its reservation. A cost leaves the total seven days later, so the limit has no day on which it doubles. `status` gives the spending of the seven days and of all time. The ledger is never cut. Before a call, under a lock, the script adds the highest possible cost to the ledger. It refuses, without any request, when spent plus reserved plus this cost passes the limit. After the answer, the real cost replaces the reservation.
+- **Cost of an image.** Prices per million tokens: text in 5 $, image in 8 $, image out 30 $. The reservation takes the published output tokens of the size and quality, one token per byte of prompt, and 0.10 $ per reference. The real cost comes from `usage` in the answer. Without `usage`, the reservation stays. A bill higher than the reservation is written as it is, so the total can pass the limit by the excess of the last calls. Measured on 2026-12-26 at medium quality: 0.034 $ for 1536x1024, 0.056 $ for 1024x1024 with one reference of 1536x1024, which costs about 0.012 $.
+- **Cost of a voice.** The service returns no consumption. The reservation is the cost: 0.0001 $ per character, about twice the real price of slow speech, and 4,096 characters at most.
+- **Failures.** A refusal (4xx) frees the reservation. A server error, a cut or a delay of five minutes keeps it, because the call may have been billed. The script never tries again by itself.
+- **Output.** PNG for an image, MP3 for a voice. It refuses to replace a file, and to write outside `.tmp/`. Every output is looked at or listened to before it enters the game.
+- **Who runs it.** Main sessions, and Claude missions that name it in their order. OpenCode missions cannot: their sandbox does not hold the key.
+- **Not offered.** Sound effects and music. The voice model used, `gpt-4o-mini-tts`, closes on 6 January 2027; after that date voices wait for the plan of Codex.
+- **Tests.** `tests/media-gen/` uses a local stand-in. `ATG_MEDIA_HOME` moves the three files, `ATG_MEDIA_BASE` accepts only an address on 127.0.0.1, so the key cannot be sent elsewhere.
+
+## 14.130 — A series of voices from a table (O6.78)
+
+`scripts/voice-batch.mjs` makes the voices of O1.79. Node and ffmpeg, no new dependency. Specified, not written yet.
+
+| Command | Effect |
+|---|---|
+| `check --table T [--effects E]` | Checks both files. No request, no writing. |
+| `plan --table T [selection]` | Lines to make, already made, changed, uncertain; characters and highest cost; credit left. No request. |
+| `make --table T --max-usd N --mission M [selection]` | Makes the missing or changed originals. Paid. |
+| `finish --table T --effects E --out D [selection]` | Applies effects, level and formats from the originals. Free, never touches the network. |
+
+- **Table.** JSON Lines, one line for each recording: `id`, `speaker`, `people`, `gender`, `language`, `occasion`, `take`, `text`, `voice`, `instructions`. `id` is unique, in lower case letters, digits and hyphens, and names the files. An unknown or missing field is an error that gives the line number.
+- **Selection.** `--id`, `--speaker`, `--people`, `--gender`, `--language`, `--occasion`, `--take`, each repeatable. Two values of one option add up, two options restrict each other. A selection that matches nothing is an error.
+- **Originals.** `.tmp/voices/masters/`, outside Git, never changed nor deleted by the tool. The name holds the `id` and a fingerprint of the text, the voice, the instructions and the service model. So a line whose text, voice or instructions change is made again, any other change costs nothing, and the previous original stays. Returning to a former text uses its former original again.
+- **Payment.** Each call goes through `scripts/media-gen.mjs`, its ledger and its limit, which this tool cannot change. `--max-usd` is required and limits one run, so that a series leaves credit for the images. The run refuses to start when the highest cost of the selection passes `--max-usd` or the credit left. It checks again before each call and stops at the first refusal of the limit. One call at a time.
+- **Cut.** A small journal beside the originals is written before and after each call. A line sent without an answer is **uncertain**: it may have been billed. It is shown and left aside. `--retry-uncertain` makes it again. A line refused by the service is free and is named at the end. A refusal for too many requests waits and tries again, five times at most.
+- **Two runs.** A lock released by the system on the death of its holder forbids a second `make`.
+- **Effects.** JSON, one chain for each people, with an optional replacement by gender or speaker. Each chain is a list of ffmpeg audio filters. Only filters in a fixed list are accepted, none able to read or write a file or to reach the network. A people without a chain is an error: silence would hide it.
+- **Finish.** Mono at 48 kHz, silence cut at both ends, chain of the people, level brought between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP, then Ogg Vorbis quality 6 and MP3 quality 2 without metadata. The level is measured on both encoded files, not only before them. A recording outside the contract fails and is not put in the output folder. The output changes only when both formats are ready. The same originals and the same settings give the same decoded sound.
+- **Not covered.** The ear. The tool cannot tell if a line is well said or still understood under its effect: the trial is heard by the owner (O1.79). The number of recordings expected by `game/scripts/checkAudio.mjs` changes with the table, in O1.79.
+- **After the closing.** The originals cannot be made again after 6 January 2027. They need a second copy off this machine once the series is accepted.

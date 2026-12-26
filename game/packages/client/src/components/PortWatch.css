@@ -1,0 +1,44 @@
+/** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
+.port-watch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  box-shadow: var(--well);
+  border-radius: 4px;
+  background: var(--smoke, #02131b);
+  border: 1px solid #47707f;
+  color: #b8ede8;
+  font:
+    600 12px/1.26 'JetBrains Mono',
+    monospace;
+}
+.port-watch > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.port-watch time {
+  color: #c1d6e0;
+  font-size: 11px;
+}
+.port-watch b {
+  color: #ffdc94;
+  font-variant-numeric: tabular-nums;
+}
+.port-watch[data-expired='true'] {
+  border-color: #e7ad66;
+}
+@media (max-width: 780px) {
+  .port-watch {
+    padding: 3px;
+    font-size: 11px;
+  }
+  .port-watch time {
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,240 @@
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import * as T from 'three';
+import { geology, type Climate } from './planetRelief';
+
+// Each band covers four deep-water gravity waves. Screen derivatives
+// transfer unresolved slope energy to specular variance at distant zooms.
+const waves = `varying vec3 vWorld;
+uniform vec3 toEye, sunDir;
+uniform vec3 deep, sunColor, horizon;
+uniform float clock;
+uniform sampler2D shoals;
+uniform float coastalWidth;
+
+const float METRES = 80.0;
+const float LOOP   = 200.0;
+const float BASE   = 0.031415927;
+
+const vec4 AX = vec4(0.06264, 0.07078, 0.10105, 0.17387);
+const vec4 AZ = vec4(0.02531, 0.06153, -0.07895, 0.01521);
+const vec4 AW = vec4(26.0, 31.0, 36.0, 42.0);
+const vec4 AS = vec4(0.045, 0.050, 0.048, 0.055);
+
+const vec4 BX = vec4(0.13688, 0.33907, 0.44282, 0.46606);
+const vec4 BZ = vec4(0.21078, -0.13016, 0.28757, -0.59653);
+const vec4 BW = vec4(50.0, 60.0, 72.0, 87.0);
+const vec4 BS = vec4(0.058, 0.060, 0.062, 0.060);
+
+const vec4 CX = vec4(1.06957, 0.49893, 1.81708, 2.07842);
+const vec4 CZ = vec4(0.26667, 1.44899, -1.18003, 2.15226);
+const vec4 CW = vec4(105.0, 123.0, 147.0, 172.0);
+const vec4 CS = vec4(0.060, 0.056, 0.056, 0.052);
+
+const vec4 DX = vec4(4.18088, 0.72239, 7.56536, 5.74746);
+const vec4 DZ = vec4(-0.88867, 5.88337, 3.85474, -10.36868);
+const vec4 DW = vec4(206.0, 243.0, 291.0, 343.0);
+const vec4 DS = vec4(0.050, 0.045, 0.044, 0.040);
+
+const vec4 EX = vec4(13.38166, 21.53224, 14.19791, 50.14283);
+const vec4 EZ = vec4(10.45488, -10.97117, 31.88892, -3.50652);
+const vec4 EW = vec4(411.0, 491.0, 592.0, 714.0);
+const vec4 ES = vec4(0.038, 0.034, 0.030, 0.026);
+
+const vec4 GX = vec4(0.00985, 0.00959, 0.00597, 0.03275);
+const vec4 GZ = vec4(0.00301, -0.01103, 0.02083, -0.00460);
+const vec4 GW = vec4(2.0, 3.0, 4.0, 6.0);
+
+vec4 phase(vec2 p, vec4 kx, vec4 kz, vec4 w, float t) {
+    return kx * p.x + kz * p.y - w * t;
+}
+
+vec4 resolved(vec4 kx, vec4 kz, vec2 px, vec2 py) {
+    vec4 a = kx * px.x + kz * px.y;
+    vec4 b = kx * py.x + kz * py.y;
+    return clamp(1.0 - 0.1 * (a * a + b * b), 0.0, 1.0);
+}
+
+float lost(vec4 s, vec4 f) {
+    return 0.5 * dot(s * s, 1.0 - f * f);
+}
+
+float smoothPositive(float x, float e) {
+    return 0.5 * (x + sqrt(x * x + e));
+}
+
+void main() {
+    vec2 p = vWorld.xz * METRES;
+    float t = mod(clock, LOOP) * BASE;
+
+    vec2 px=dFdx(p), py=dFdy(p);
+
+    vec4 fA = resolved(AX, AZ, px, py);
+    vec4 fB = resolved(BX, BZ, px, py);
+    vec4 fC = resolved(CX, CZ, px, py);
+    vec4 fD = resolved(DX, DZ, px, py);
+    vec4 fE = resolved(EX, EZ, px, py);
+
+    vec4 g = sin(phase(p, GX, GZ, GW, t));
+    float gust = 1.0 + 0.25 * (g.x * g.y + g.z * g.w);
+
+    vec4 a = phase(p, AX, AZ, AW, t);
+    vec4 sa = sin(a), ca = cos(a);
+    vec4 m = AS * fA * ca * (1.0 + 0.55 * sa);
+    vec2 slope = vec2(dot(AX, m * vec4(14.802, 10.663, 7.799, 5.730)),
+                      dot(AZ, m * vec4(14.802, 10.663, 7.799, 5.730)));
+    vec2 q = p - vec2(dot(ca, vec4(0.618, 0.402, 0.295, 0.314)),
+                      dot(ca, vec4(0.250, 0.350, -0.230, 0.027)));
+
+    vec4 b = phase(q, BX, BZ, BW, t);
+    vec4 sb = sin(b), cb = cos(b);
+    m = BS * fB * cb * (1.0 + 0.55 * sb) * vec4(3.9789, 2.7534, 1.8939, 1.3210);
+    slope += vec2(dot(BX, m), dot(BZ, m));
+    q -= vec2(dot(cb, vec4(0.1257, 0.1542, 0.0985, 0.0488)),
+              dot(cb, vec4(0.1935, -0.0592, 0.0640, -0.0625)));
+
+    float height = dot(sa * fA, vec4(0.666, 0.533, 0.374, 0.315))
+                 + dot(sb * fB, vec4(0.231, 0.165, 0.117, 0.079));
+    float chop = gust * (1.0 + 0.12 * height);
+
+    vec4 cc = cos(phase(q, CX, CZ, CW, t));
+    m = chop * CS * fC * cc * vec4(0.90719, 0.65254, 0.46155, 0.33423);
+    slope += vec2(dot(CX, m), dot(CZ, m));
+    q -= vec2(dot(cc, vec4(0.0528, 0.0119, 0.0216, 0.0121)),
+              dot(cc, vec4(0.0132, 0.0345, -0.0141, 0.0125)));
+
+    m = chop * DS * fD * cos(phase(q, DX, DZ, DW, t))
+      * vec4(0.23396, 0.16870, 0.11777, 0.08435);
+    slope += vec2(dot(DX, m), dot(DZ, m));
+
+    m = chop * ES * fE * cos(phase(q, EX, EZ, EW, t))
+      * vec4(0.05889, 0.04138, 0.02865, 0.01989);
+    slope += vec2(dot(EX, m), dot(EZ, m));
+
+    float variance = 0.0035
+        + 0.5 * (lost(AS, fA) + lost(BS, fB)
+        + chop * chop * (lost(CS, fC) + lost(DS, fD) + lost(ES, fE)));
+    float sigma = sqrt(variance);
+
+    vec3 V = toEye, L = sunDir;
+    vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
+    float nv = min(smoothPositive(dot(N, V), 0.004), 1.0);
+
+    float fresnel = 0.02 + 0.98 * pow(1.0 - nv, 5.0 * exp(-2.69 * sigma))
+                  / (1.0 + 22.7 * sigma * sqrt(sigma));
+
+    float day = smoothstep(-0.02, 0.10, L.y);
+    float sunHeight = max(L.y, 0.0);
+
+    float viewFlat = max(length(V.xz), 0.001);
+    vec2 away = -V.xz / viewFlat;
+    float toward = max(dot(away, L.xz), 0.0);
+    float crest = clamp(0.5 + 0.28 * height, 0.0, 1.0);
+    vec3 body = deep * (0.62 + 0.38 * sunHeight);
+    body += deep * sunColor * vec3(0.55, 1.20, 1.05)
+          * (day * crest * crest * (0.06 + 0.26 * toward));
+
+    vec3 R = reflect(-V, N);
+    float up = min(smoothPositive(R.y, 0.002 + 4.0 * variance), 1.0);
+    float low = 1.0 - up;
+    low *= low;
+    low *= low;
+    vec3 sky = horizon * mix(vec3(0.34, 0.50, 0.74), vec3(1.0), low);
+    float glow = max(dot(R, L), 0.0);
+    glow *= glow;
+    glow *= glow;
+    glow *= glow;
+    sky += sunColor * (0.05 * day * glow);
+    sky = mix(body, sky, smoothstep(-0.20, 0.10, R.y));
+
+    vec3 color = mix(body, sky, fresnel);
+    #ifdef BASALT
+      float crack = smoothstep(.59,.89,crest+.09*gust);
+      color*=vec3(1.,.51,.44);
+      color+=vec3(1.63,.24,.012)*crack*crack;
+    #endif
+
+    vec3 H = L + V;
+    H *= inversesqrt(max(dot(H, H), 0.0001));
+    float hy = max(H.y, 0.2);
+    vec2 miss = -H.xz / hy - slope;
+    float density = exp(-0.5 * dot(miss, miss) / variance)
+                  / (6.2831853 * variance);
+    float s = 1.0 - clamp(dot(V, H), 0.0, 1.0);
+    float s2 = s * s;
+    float sunFresnel = 0.02 + 0.98 * s2 * s2 * s;
+    float hy2 = hy * hy;
+    color += sunColor * (day * sunFresnel * density
+           / (4.0 * max(nv, 0.2) * hy2 * hy2));
+
+    float along = dot(p, away);
+    float path = smoothPositive(along, 160000.0);
+    float haze = 1.0 - exp(-path * 0.00007);
+    color = mix(color, horizon, haze);
+
+    // The foaming waterline follows the same relief as the coast.
+    // Chop moves its edges without raising the level of the water plane.
+    vec2 puv=vWorld.xz/coastalWidth+0.5;
+    float edge=max(abs(puv.x-.5),abs(puv.y-.5));
+    float bed=texture2D(shoals,puv+.115/coastalWidth*slope).r*(1.-smoothstep(.41,.5,edge));
+    float shallows=smoothstep(.03,.61,bed), rim=smoothstep(.36,.79,bed+.085*height);
+    float grains=smoothstep(.26,.65,abs(dot(g,vec4(.374,.531,-.14,.239)))+.22*gust);
+    #ifdef BASALT
+      color+=rim*vec3(.93,.083,.012)*grains;
+    #else
+      color=mix(color,deep*vec3(1.,1.91,1.66)+sky*.12,shallows*.74);
+      color+=vec3(.46,.61,.62)*(.08+.48*grains)*rim;
+    #endif
+    gl_FragColor = vec4(max(color, vec3(0.0)), 1.0);
+}`;
+
+export function ocean(climate: Climate) {
+  const sky = geology[climate];
+  const n = 320;
+  const shoals = new T.DataTexture(new Uint8Array(n * n), n, n, T.RedFormat);
+  shoals.minFilter = shoals.magFilter = T.LinearFilter;
+  shoals.needsUpdate = true;
+  const uniforms = {
+    shoals: { value: shoals },
+    coastalWidth: { value: 1 },
+    toEye: { value: new T.Vector3() },
+    sunDir: { value: new T.Vector3() },
+    deep: { value: new T.Color(sky.sea) },
+    sunColor: { value: new T.Color(sky.sun).multiplyScalar(3.2) },
+    horizon: { value: new T.Color(sky.ambient).multiplyScalar(1.32) },
+    clock: { value: 0 },
+  };
+  const shader = new T.ShaderMaterial({
+    defines: climate === 'hot' ? { BASALT: 1 } : {},
+    uniforms,
+    vertexShader: `
+      varying vec3 vWorld;
+      void main(){
+        vWorld=(modelMatrix*vec4(position,1.)).xyz;
+        gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);
+      }`,
+    fragmentShader: waves,
+  });
+  const sea = new T.Mesh(new T.PlaneGeometry(90, 90), shader);
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.y = -0.51;
+  sea.renderOrder = -1;
+  function chart(width: number, height: (x: number, z: number) => number) {
+    uniforms.coastalWidth.value = width;
+    const values = shoals.image.data;
+    for (let i = 0; i < n * n; i++) {
+      const x = (((i % n) + 0.5) / n - 0.5) * width,
+        z = ((Math.floor(i / n) + 0.5) / n - 0.5) * width;
+      values[i] = Math.round(255 * T.MathUtils.smoothstep(height(x, z), -0.99, -0.37));
+    }
+    shoals.needsUpdate = true;
+  }
+  return {
+    sea,
+    chart,
+    update: (s: number, camera: T.Camera, sun: T.DirectionalLight) => {
+      uniforms.clock.value = s * (climate === 'hot' ? 0.13 : 1);
+      camera.getWorldDirection(uniforms.toEye.value).negate();
+      uniforms.sunDir.value.copy(sun.position).normalize();
+    },
+  };
+}

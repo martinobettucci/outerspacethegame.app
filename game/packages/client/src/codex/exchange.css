@@ -1,0 +1,39 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
+.ls-book-exchange h4 {
+  margin:20px 0 10px;
+  color:var(--signal-ivory,var(--text-primary));font:530 15px/1.35 var(--font-display);
+}
+.ls-book-exchange .ls-codex-exact summary {min-height:44px;font-size:12px}
+.ls-book-exchange .ls-codex-fact strong {
+  max-width:52%;white-space:normal;text-align:right;color:var(--signal-cyan,var(--text-primary));
+}
+.ls-book-sale {
+  display:grid;gap:12px;min-width:0;margin:15px 0 20px;
+  padding:13px;border-radius:4px;
+  background:var(--smoke);border:0;box-shadow:var(--well);
+}
+.ls-book-sale legend {padding:0 6px;font-size:14px;color:var(--signal-gold,var(--light-warm))}
+.ls-book-sale p {margin:0}
+.ls-book-sale>div {
+  display:grid;gap:9px;min-width:0;
+  grid-template-columns:repeat(auto-fit,minmax(min(103px,100%),1fr));
+}
+.ls-book-sale label {display:grid;min-width:0;gap:6px;align-content:end;font-size:12px;color:var(--text-secondary)}
+.ls-book-sale input {
+  width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;
+  background:#05161a;color:var(--text-primary);
+  border:0;box-shadow:var(--well);border-radius:4px;
+  padding:8px 10px;font:500 14px/1.3 var(--font-mono);
+}
+.ls-book-sale input:focus-visible {outline:2px solid var(--signal-gold,var(--light-warm));outline-offset:2px}
+.ls-book-sale output {display:grid;gap:5px;font:460 13px/1.4 var(--font-body);color:var(--text-secondary)}
+.ls-book-sale output strong {color:var(--signal-cyan,var(--text-primary))}
+
+/* The six specialities. */
+.ls-book-roles {display:grid;gap:10px;margin:12px 0 16px}
+.ls-book-roles > div {display:grid;grid-template-columns:minmax(104px,.24fr) 1fr;gap:4px 14px}
+.ls-book-roles dt {color:var(--signal-ivory,var(--text-primary));font-weight:600}
+.ls-book-roles dd {margin:0}
+@media (max-width:560px) {.ls-book-roles > div {grid-template-columns:1fr}}

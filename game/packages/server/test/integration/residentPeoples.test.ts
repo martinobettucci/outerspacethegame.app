@@ -1,0 +1,365 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/SCHEMA.md §120 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/POP_V2_PLAN.md §BD */
+/** @spec docs/BACKLOG.md#O2-39 */
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type pg from 'pg';
+import {
+  AGE_KEYS, COLONIZER_ITEM_KEY, headcount, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
+  type OtherPeoples, type Pyramid, type Residents,
+} from '@atg/shared';
+import { config } from '../../src/config.js';
+import { registerPlayer } from '../../src/services/players.js';
+import { transferSettlers } from '../../src/services/colonization.js';
+import { orderChassis, orderSilicon } from '../../src/services/mixedColony.js';
+import { planetDetail, setBuildingSettings } from '../../src/services/planets.js';
+import { baseHandlers } from '../../src/sim/handlers.js';
+import { recomputePlanetRates } from '../../src/sim/rebase.js';
+import { createTestPool, staffTestHull } from './helpers.js';
+
+const DAY = 86_400_000 / config.TIME_SCALE;
+const run = randomUUID().slice(0, 8);
+let pool: pg.Pool;
+let n = 0;
+beforeAll(async () => { pool = await createTestPool(); });
+afterAll(async () => { await pool.end(); });
+
+async function player(mixed = false) {
+  const name = `peoples-${run}-${n++}`;
+  (globalThis as { mixedStarters?: boolean }).mixedStarters = mixed;
+  const { playerId, spawn } = await registerPlayer(pool, { email: `${name}@test.local`, password: 'motdepasse-solide-1',
+    displayName: 'Mixed ' + n, politics: 'industrialist', universeSeed: name }).finally(() => {
+    (globalThis as { mixedStarters?: boolean }).mixedStarters = false;
+  });
+  return { playerId, home: spawn.starterPlanetId, pilotShip: spawn, name };
+}
+async function census(bodyId: string): Promise<Residents> {
+  const { rows: [b] } = await pool.query('SELECT population,pop_children,pop_seniors,peoples FROM bodies WHERE id=$1', [bodyId]);
+  return residentsOf({ children: b.pop_children, seniors: b.pop_seniors, actives: b.population - b.pop_children - b.pop_seniors }, b.peoples);
+}
+async function settle(bodyId: string, totals: Pyramid, peoples: OtherPeoples, stock: Record<string, number>, climate = 'temperate') {
+  await pool.query(`UPDATE bodies SET population=$2,pop_children=$3,pop_seniors=$4,peoples=$5,climate=$6,illness=0,
+    clock_deadlines='{}',demo_counters='{}' WHERE id=$1`,
+  [bodyId, headcount(totals), totals.children, totals.seniors, peoples, climate]);
+  await pool.query('DELETE FROM planet_stock WHERE body_id=$1', [bodyId]);
+  for (const [resource, tons] of Object.entries(stock))
+    await pool.query('INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,$2,$3,now())', [bodyId, resource, tons]);
+}
+async function inTransaction<T>(work: (c: pg.PoolClient) => Promise<T>) {
+  const c = await pool.connect();
+  try { await c.query('BEGIN'); const value = await work(c); await c.query('COMMIT'); return value; }
+  catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+}
+const rebase = (id: string, at: number) => inTransaction((c) => recomputePlanetRates(c, id, at));
+/** One event at its own game time, without the rest of the queue. */
+const run1 = (kind: string, payload: object, at: number) => inTransaction((c) =>
+  baseHandlers()[kind]!(c, { id: '0', kind, payload, dueAt: new Date(at) } as never));
+async function ark(owner: string, body: string, size = 'm') {
+  const { rows: [ship] } = await pool.query(
+    `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,docked_at,fuel,engine_type,item_cargo)
+     SELECT $1,'civil',$3,'Ark',x,y,'docked',id,now(),'{"cold":100}','cold',$4 FROM bodies WHERE id=$2 RETURNING id`,
+    [owner, body, size, JSON.stringify([COLONIZER_ITEM_KEY])]);
+  await staffTestHull(pool, ship.id);
+  return ship.id as string;
+}
+const port = (body: string) => pool.query(
+  `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config) VALUES($1,'spaceport',2,0,'active',0,'{}')`, [body]);
+
+const ages = { children: 120, actives: 400, seniors: 80 };
+const mix = { forged: { actives: 100 }, vess: { children: 40, actives: 100, seniors: 20 } };
+const plenty = { food_1: 500, food_3: 500, water: 500, oxygen: 500, fuel_cells: 500, silicon: 500 };
+
+describe('starting mix', () => {
+  it('is drawn once from the seed, with supplies that fit it', async () => {
+    const { home } = await player(true);
+    const residents = await census(home), counts = peopleCounts(residents);
+    expect(residentTotals(residents)).toEqual({ children: 64, actives: 191, seniors: 95 });
+    for (const people of PEOPLES) expect(counts[people]).toBeGreaterThan(20);
+    expect(residents.forged).toMatchObject({ children: 0, seniors: 0 });
+    const snap = (await rebase(home, Date.now()))!;
+    expect(snap.rates).toMatchObject({ forgedAwake: 1, vessEmergency: 0 });
+    expect(snap.stocks.food_3! / snap.rates.popNeeds.cultured).toBeGreaterThan(90);
+    expect(snap.stocks.fuel_cells! / snap.rates.popNeeds.cells).toBeGreaterThan(90);
+    expect(await census(home)).toEqual(residents);
+  });
+});
+
+describe('storage', () => {
+  it('refuses to lose the people of a resident, and counts older worlds as human', async () => {
+    const { home } = await player();
+    expect(peopleCounts(await census(home))).toEqual({ human: 350, forged: 0, vess: 0 });
+    await settle(home, ages, mix, plenty);
+    for (const [column, value] of [['population', 0], ['pop_children', 0], ['pop_seniors', 600]] as const)
+      await expect(pool.query(`UPDATE bodies SET ${column}=$2 WHERE id=$1`, [home, value])).rejects.toThrow(/bodies_peoples_check/);
+    await expect(pool.query('UPDATE bodies SET peoples=$2 WHERE id=$1', [home, { forged: { children: 1 } }])).rejects.toThrow(/peoples_check/);
+    await expect(pool.query('UPDATE bodies SET peoples=$2 WHERE id=$1', [home, { vess: { actives: -1 } }])).rejects.toThrow(/peoples_check/);
+  });
+});
+
+describe('needs, clocks and days', () => {
+  it('keeps the census through a reload and moves each people at its own pace', async () => {
+    const { home } = await player();
+    await settle(home, ages, mix, plenty);
+    const at = Date.now();
+    await rebase(home, at);
+    expect(otherPeoples(await census(home))).toMatchObject({ forged: { actives: 100 }, vess: { children: 40 } });
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    const after = await census(home);
+    expect(after.forged).toEqual({ children: 0, actives: 99, seniors: 1 });
+    expect(after.vess.children).toBeCloseTo(39, 3);
+    expect(after.vess.actives).toBeCloseTo(100, 3);
+    expect(after.human.children).toBeCloseTo(76, 3);
+  });
+
+  it('kills only the Vess when their meals and their silicon are out', async () => {
+    const { home } = await player();
+    await settle(home, ages, mix, { ...plenty, food_3: 0, silicon: 0 });
+    const at = Date.now();
+    const snap = (await rebase(home, at))!;
+    expect(Object.keys(snap.clockDeadlines)).toEqual(['cultured']);
+    const deadline = new Date(snap.clockDeadlines.cultured!).getTime();
+    expect(deadline).toBeCloseTo(at + 10 * DAY, -1);
+    // A crumb of silicon feeds them for a moment and does not lift the clock.
+    await pool.query("UPDATE planet_stock SET amount_t=0.001,as_of=to_timestamp($2/1000.0) WHERE body_id=$1 AND resource='silicon'", [home, at + 1]);
+    expect((await rebase(home, at + 1))!.clockDeadlines.cultured).toBeTruthy();
+    await run1('pop_clock', { bodyId: home, family: 'cultured' }, deadline);
+    expect(peopleCounts(await census(home))).toMatchObject({ forged: 100, vess: 0 });
+    const { rows: [body] } = await pool.query('SELECT owner_id,demo_counters,clock_deadlines FROM bodies WHERE id=$1', [home]);
+    expect(body.owner_id).toBeTruthy();
+    expect(body.demo_counters.deaths).toMatchObject({ children: 40, actives: 100, seniors: 20 });
+    expect(body.clock_deadlines).toEqual({});
+  });
+
+  it('leaves the Forged alone on a world without air', async () => {
+    const { home, playerId } = await player();
+    await settle(home, ages, mix, { ...plenty, oxygen: 0 }, 'cold');
+    await run1('stock_edge', { bodyId: home }, Date.now());
+    expect(peopleCounts(await census(home))).toEqual({ human: 0, forged: 100, vess: 0 });
+    const { rows: [body] } = await pool.query('SELECT owner_id,population FROM bodies WHERE id=$1', [home]);
+    expect(body).toMatchObject({ owner_id: playerId, population: 100 });
+  });
+
+  it('puts the Forged on standby without cells: they keep their posts, work nothing and wake when supplied', async () => {
+    const { home } = await player();
+    await settle(home, { children: 0, actives: 100, seniors: 0 }, { forged: { actives: 80 } }, { ...plenty, fuel_cells: 0 });
+    await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,recipe,config)
+      VALUES($1,'mine',1,0,'active',35,'extract:ore','{}'),($1,'depot',1,1,'active',45,NULL,'{}')`, [home]);
+    const idle = (await rebase(home, Date.now()))!;
+    expect(idle).toMatchObject({ workforce: 20, hands: 0.25 });
+    expect(idle.rates.forgedAwake).toBe(0);
+    await pool.query("UPDATE planet_stock SET amount_t=50 WHERE body_id=$1 AND resource='fuel_cells'", [home]);
+    const awake = (await rebase(home, Date.now()))!;
+    expect(awake).toMatchObject({ workforce: 100, hands: 1 });
+    const { rows } = await pool.query('SELECT sum(workforce)::int AS staff FROM buildings WHERE body_id=$1', [home]);
+    expect(rows[0].staff).toBe(80);
+  });
+});
+
+describe('settlers', () => {
+  it('keep their people from boarding to landing, by share or by choice', async () => {
+    const { home, playerId } = await player();
+    await settle(home, ages, mix, plenty);
+    await port(home);
+    const ship = await ark(playerId, home);
+    await transferSettlers(pool, playerId, ship, { direction: 'embark', children: 30, actives: 100, seniors: 20 });
+    const read = async () => (await pool.query(
+      'SELECT settlers_children,settlers_actives,settlers_seniors,settlers_peoples FROM ships WHERE id=$1', [ship])).rows[0];
+    const row = await read();
+    expect(row.settlers_peoples).toMatchObject({ forged: { children: 0, actives: 25, seniors: 0 }, vess: { children: 10, actives: 25, seniors: 5 } });
+    await transferSettlers(pool, playerId, ship, { direction: 'embark', children: 0, actives: 50, seniors: 0, peoples: { forged: { actives: 50 } } });
+    expect((await read()).settlers_peoples.forged.actives).toBe(75);
+    expect((await census(home)).forged.actives).toBeCloseTo(25, 6);
+    await expect(transferSettlers(pool, playerId, ship, { direction: 'embark', children: 0, actives: 30, seniors: 0,
+      peoples: { forged: { actives: 30 } } })).rejects.toMatchObject({ code: 'not_available' });
+    await transferSettlers(pool, playerId, ship, { direction: 'disembark', children: 30, actives: 150, seniors: 20 });
+    expect(peopleCounts(await census(home))).toEqual({ human: 340, forged: 100, vess: 160 });
+    expect((await read()).settlers_peoples).toMatchObject({ forged: { actives: 0 }, vess: { actives: 0 } });
+  });
+
+  it('found a world of the same peoples, with the losses of the passage taken from each', async () => {
+    const { home, playerId } = await player();
+    await settle(home, ages, mix, plenty);
+    await port(home);
+    const ship = await ark(playerId, home);
+    await transferSettlers(pool, playerId, ship, { direction: 'embark', children: 60, actives: 200, seniors: 40 });
+    const { rows: [wild] } = await pool.query(
+      `INSERT INTO bodies(body_type,name,x,y,seed,size,climate,quality,tiles)
+       SELECT 'planet','Landfall',x+3,y,$2,'m','temperate','D',10 FROM bodies WHERE id=$1 RETURNING id,x,y`, [home, 'wild-' + run]);
+    const at = Date.now();
+    await pool.query(`UPDATE ships SET status='transit',docked_body_id=NULL,docked_at=NULL,origin_x=x,origin_y=y,dest_x=$2,dest_y=$3,
+      dest_body_id=$4,departed_at=to_timestamp($5/1000.0),arrives_at=to_timestamp($6/1000.0),founding_supplies='{"food_1":30,"water":30,"oxygen":20}'
+      WHERE id=$1`, [ship, wild.x, wild.y, wild.id, at - 1000, at]);
+    await run1('ship_arrival', { shipId: ship }, at);
+    const { rows: [landed] } = await pool.query('SELECT * FROM ships WHERE id=$1', [ship]);
+    const aboard = residentsOf({ children: landed.settlers_children, actives: landed.settlers_actives, seniors: landed.settlers_seniors }, landed.settlers_peoples);
+    expect(landed.settlers).toBeLessThan(300);
+    expect(headcount(residentTotals(aboard))).toBe(landed.settlers);
+    expect(peopleCounts(aboard).forged).toBeGreaterThan(44);
+    await pool.query("UPDATE ships SET status='colonizing',docked_body_id=$2,hover_body_id=NULL,docked_at=to_timestamp($3/1000.0) WHERE id=$1", [ship, wild.id, at]);
+    await run1('colony_established', { shipId: ship, bodyId: wild.id, playerId, startedAt: at }, at + 3 * DAY);
+    const colony = await census(wild.id);
+    expect(colony).toEqual(aboard);
+    // The peoples of a world do not change with its owner.
+    const other = await player();
+    await pool.query('UPDATE bodies SET owner_id=$2 WHERE id=$1', [wild.id, other.playerId]);
+    await rebase(wild.id, at + 3 * DAY);
+    expect(await census(wild.id)).toEqual(aboard);
+  });
+});
+
+describe('mobile world', () => {
+  it('feeds each people from its own stores and keeps the Forged when the air is out', async () => {
+    const { playerId, home } = await player();
+    const totals = residentTotals(residentsOf(ages, mix));
+    const { rows: [ship] } = await pool.query(
+      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,engine_type,crusader_stock,crusader_pop,crusader_infra)
+       SELECT $1,'combat','l','Bastion',x,y,'idle','{"cold":100}','cold',$3,$4,'{"residential":3}' FROM bodies WHERE id=$2 RETURNING id`,
+      [playerId, home, plenty, { ...totals, peoples: mix }]);
+    const at = Date.now();
+    await run1('crusader_daily', { shipId: ship.id }, at);
+    const read = async () => (await pool.query('SELECT crusader_pop AS p,crusader_stock AS s FROM ships WHERE id=$1', [ship.id])).rows[0];
+    const one = await read();
+    expect(one.s.food_3).toBeCloseTo(500 - 0.0008 * (100 + 0.6 * 60), 9);
+    expect(one.s.fuel_cells).toBeCloseTo(500 - 0.025, 9);
+    expect(one.s.food_1).toBeCloseTo(500 - 0.001 * (200 + 0.6 * 140), 9);
+    expect(one.p.peoples.forged).toEqual({ children: 0, actives: 99, seniors: 1 });
+    expect(one.s.silicon).toBeCloseTo(500 - 0.04, 9);
+    for (const age of AGE_KEYS) expect(one.p[age]).toBeGreaterThanOrEqual(one.p.peoples.vess[age]);
+    await pool.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [ship.id, { ...plenty, oxygen: 0 }]);
+    await run1('crusader_daily', { shipId: ship.id }, at + DAY);
+    expect((await read()).p).toMatchObject({ children: 0, actives: 99, seniors: 1, peoples: { forged: { actives: 99, seniors: 1 } } });
+  });
+});
+
+describe('workshop, teams and silicon', () => {
+  const building = async (body: string, key: string, tile: number, workforce: number, recipe: string | null = null) => (await pool.query(
+    `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,recipe,config)
+     VALUES($1,$2,1,$3,'active',$4,$5,'{}') RETURNING id`, [body, key, tile, workforce, recipe])).rows[0].id as string;
+  const orders = async (body: string) =>
+    (await pool.query('SELECT chassis_order,silicon_order FROM bodies WHERE id=$1', [body])).rows[0];
+  const tons = async (body: string, resource: string) => Number((await pool.query(
+    'SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource=$2', [body, resource])).rows[0]?.amount_t ?? 0);
+
+  it('builds and overhauls Forged from the stock, a day at a time', async () => {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, { ...mix, forged: { actives: 100, seniors: 2 } }, { ...plenty, steel_l: 0.32 });
+    await expect(orderChassis(pool, playerId, home, 5)).rejects.toThrow(/workshop/);
+    await building(home, 'workshop', 0, 28);
+    await orderChassis(pool, playerId, home, 5);
+    const at = Date.now();
+    await rebase(home, at);
+    const cells = await tons(home, 'fuel_cells');
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    // Three were worn after a day of service: 120 kg of steel for them. The rest builds one.
+    const day = await census(home);
+    expect(day.forged.actives).toBeCloseTo(100 - 1 + 3 + 1, 3);
+    expect(day.forged.seniors).toBeCloseTo(0, 3);
+    expect((await orders(home)).chassis_order).toBe(4);
+    expect(await tons(home, 'steel_l')).toBeCloseTo(0.08, 6);
+    expect(cells - await tons(home, 'fuel_cells')).toBeCloseTo(100 * 0.00025 + 0.05, 6);
+    const { rows: [body] } = await pool.query('SELECT demo_counters FROM bodies WHERE id=$1', [home]);
+    expect(body.demo_counters.deaths.seniors).toBeLessThan(6);
+    const view = await planetDetail(pool, playerId, home, at + DAY);
+    expect(view.peoples.workshop).toMatchObject({ order: 4, hold: 'steel_l' });
+    const sum = (key: 'children' | 'actives' | 'seniors') => PEOPLES.reduce((n, p) => n + view.peoples.counts[p][key], 0);
+    expect({ children: sum('children'), actives: sum('actives'), seniors: sum('seniors') }).toEqual(view.pyramid);
+    await orderChassis(pool, playerId, home, 0);
+    expect((await orders(home)).chassis_order).toBe(0);
+  });
+
+  it('builds by parts at all its posts, keeps the fraction of the order and pays exactly each part', async () => {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, { ...mix, forged: { actives: 100 } }, { ...plenty, steel_l: 1 });
+    await building(home, 'workshop', 0, 40);
+    await orderChassis(pool, playerId, home, 2);
+    const at = Date.now();
+    await rebase(home, at);
+    expect((await planetDetail(pool, playerId, home, at)).peoples.workshop)
+      .toMatchObject({ capacity: 0.541, order: 2, overhauls: 0.541, crew: { state: 'large', crew: 40, best: 28 } });
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    // One wears out in the day. At all its posts the workshop overhauls 0.541 of it.
+    const day = await census(home);
+    expect(day.forged.seniors).toBeCloseTo(0.459, 3);
+    expect(await tons(home, 'steel_l')).toBeCloseTo(1 - 0.541 * 0.04, 6);
+    expect((await orders(home)).chassis_order).toBe(2);
+    // With two chassis worth of steel for one and a half, the order ends on a fraction.
+    await pool.query(`UPDATE bodies SET peoples=jsonb_set(peoples,'{forged}','{"actives":99}') WHERE id=$1`, [home]);
+    await pool.query('UPDATE buildings SET workforce=28 WHERE body_id=$1', [home]);
+    await pool.query(`UPDATE planet_stock SET amount_t=0.99*0.04+0.5405*0.12 WHERE body_id=$1 AND resource='steel_l'`, [home]);
+    await rebase(home, at + DAY);
+    await run1('pop_daily', { bodyId: home }, at + 2 * DAY);
+    expect((await orders(home)).chassis_order).toBe(1.46);
+    expect(await tons(home, 'steel_l')).toBeGreaterThanOrEqual(0);
+    expect((await planetDetail(pool, playerId, home, at + 2 * DAY)).peoples.workshop)
+      .toMatchObject({ order: 1.46, hold: 'steel_l', crew: { state: 'best' } });
+  });
+
+  it('slows a team that has just changed and lets it settle by itself', async () => {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, mix, plenty);
+    await pool.query("INSERT INTO deposits(body_id,resource,initial_t,amount_t,as_of) VALUES($1,'ore',1e6,1e6,now()) ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=1e6", [home]);
+    const mine = await building(home, 'mine', 1, 20, 'extract:ore');
+    const rate = async (at: number) => (await rebase(home, at))!.rates.industries.find((i) => i.buildingId === mine)!.effBatchesPerDay;
+    const settled = await rate(Date.now());
+    await setBuildingSettings(pool, playerId, home, mine, { runPct: 100 });
+    expect(await rate(Date.now())).toBeCloseTo(settled, 6);
+    await setBuildingSettings(pool, playerId, home, mine, { workforce: 21 });
+    await setBuildingSettings(pool, playerId, home, mine, { workforce: 20 });
+    const { rows: [{ staffed_at }] } = await pool.query('SELECT staffed_at FROM buildings WHERE id=$1', [mine]);
+    const since = new Date(staffed_at).getTime();
+    // A quarter of the hands are Forged and a quarter are Vess.
+    expect(await rate(since + 1)).toBeCloseTo((settled / 1.01) * 0.95, 6);
+    const { rows: edges } = await pool.query(
+      "SELECT due_at FROM events WHERE kind='stock_edge' AND processed_at IS NULL AND payload->>'bodyId'=$1", [home]);
+    expect(Math.min(...edges.map((e) => new Date(e.due_at).getTime()))).toBeLessThanOrEqual(since + DAY + 2);
+    expect(await rate(since + DAY + 2)).toBeCloseTo(settled, 6);
+  });
+
+  it('keeps silicon in the order of the owner, for the owner only, and forgets it with the world', async () => {
+    const { home, playerId } = await player();
+    const other = await player();
+    await settle(home, ages, mix, { ...plenty, silicon: 0 });
+    expect((await orders(home)).silicon_order).toEqual(['parts', 'meals', 'fleet']);
+    await expect(orderSilicon(pool, other.playerId, home, ['fleet', 'meals', 'parts'])).rejects.toThrow(/own this planet/);
+    await expect(orderChassis(pool, other.playerId, home, 3)).rejects.toThrow(/own this planet/);
+    await expect(orderSilicon(pool, playerId, home, ['fleet', 'fleet', 'parts'])).rejects.toThrow(/once/);
+    await expect(pool.query("UPDATE bodies SET silicon_order='{fleet,fleet,parts}' WHERE id=$1", [home])).rejects.toThrow(/silicon_order_check/);
+    await orderSilicon(pool, playerId, home, ['fleet', 'meals', 'parts']);
+    const view = await planetDetail(pool, playerId, home);
+    expect(view.peoples.silicon).toMatchObject({ order: ['fleet', 'meals', 'parts'], short: true });
+    expect(view.peoples.silicon!.estimates).toHaveLength(6);
+    // Nothing arrives here: no order can promise parts or meals.
+    for (const e of view.peoples.silicon!.estimates) expect(e).toMatchObject({ parts: 0, meals: 0 });
+    expect(view.peoples.next).toMatchObject({ supply: 'parts', now: true });
+    await pool.query('UPDATE bodies SET chassis_order=7, owner_id=$2, is_starter=false WHERE id=$1', [home, other.playerId]);
+    expect(await orders(home)).toEqual({ chassis_order: 0, silicon_order: ['parts', 'meals', 'fleet'] });
+  });
+
+  it('dates the meals and the food with the diet that each people turns to', async () => {
+    const { home, playerId } = await player();
+    await settle(home, ages, mix, { ...plenty });
+    const at = Date.now();
+    const { needs } = (await planetDetail(pool, playerId, home, at)).peoples;
+    // Ordinary food in tonnes that the Vess eat a day without their meals.
+    const emergency = needs.cultured / 0.8;
+    const dates = async (stock: Record<string, number>) => {
+      await settle(home, ages, mix, { water: 500, oxygen: 500, fuel_cells: 500, silicon: 500, ...stock });
+      return (await planetDetail(pool, playerId, home, at)).survivalForecasts;
+    };
+    // Two days of ordinary food, then the humans eat the meals with the Vess.
+    const meals = await dates({ food_1: needs.food * 2, food_3: needs.cultured * 2 + (needs.food + needs.cultured) * 2 });
+    expect((Date.parse(meals.cultured!.dryAt!) - at) / DAY).toBeCloseTo(4, 3);
+    // Two days of meals, then the Vess share the ordinary food.
+    const food = await dates({ food_1: needs.food * 4 + emergency * 2, food_3: needs.cultured * 2 });
+    expect((Date.parse(food.food!.dryAt!) - at) / DAY).toBeCloseTo(4, 3);
+  });
+
+  it('shows a world of humans without orders that would change nothing', async () => {
+    const { home, playerId } = await player();
+    const { peoples } = await planetDetail(pool, playerId, home);
+    expect(peoples).toMatchObject({ silicon: null, vessEmergency: 0, forged: { awake: 0, standby: 0 } });
+    expect(peoples.counts.human).toEqual({ children: 64, actives: 191, seniors: 95 });
+  });
+});

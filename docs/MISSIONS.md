@@ -1,0 +1,148 @@
+# MISSIONS — registre des travaux en arrière-plan
+
+> @spec docs/BACKLOG.md#O6-48 | CLAUDE_PROJECT.md « Deux agents, deux forfaits »
+
+Ce registre permet de reprendre après un plantage. Il est écrit, committé et
+poussé **avant** chaque lancement ou reprise. Une mission terminée et intégrée
+est retirée du fichier ; son résultat vit dans le backlog et le journal.
+
+Après un plantage ou un arrêt de la machine : relire d'abord toute la
+conversation du coordinateur (`CLAUDE_PROJECT.md`). Ensuite lire ce fichier, comparer avec les processus vivants,
+puis reprendre chaque ligne par son script et son identifiant. Une mission
+reprise repart des fichiers de son dossier (`STATUS.md`, `PATCH.diff`).
+
+Scripts : `~/.claude/projects/<projet>/<session>/workflows/scripts/<nom>-<run>.js`,
+session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
+
+Sessions principales : `outerspacethegame-app-1b` (ex `atg coordinateur`, session `e55f4bc6`) mène le jeu,
+`atg tooling` (session `d6a714f1`) l'outillage. Les missions du jeu ci-dessous sont suivies et
+intégrées par la session du jeu. Travail inachevé remis avec elles :
+`.tmp/claude/relais-jeu/RELAIS.md`.
+
+| Run | Script | Missions et unités | État |
+|---|---|---|---|
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/voice-batch-u/MISSION.md` | `voice-batch` (O6.78 : outil qui génère les voix en série et applique les effets ; Sonnet, car un script de dépense est fermé à Gemini et DeepSeek est à sa limite) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 40 min, 4 % de la fenêtre) |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-voice-survey-u/MISSION.md` | `gm-voice-survey` (O1.79 : relevé de tout ce qui parle dans le jeu, lecture seule, avant la table des voix) | lancée le 26/12 (charge prévue : 10 min, gratuit) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-staff-review-u/MISSION.md` | `ds-staff-review` (seconde lecture de O5.23, code du serveur) | prête, part dès que la limite gratuite est levée (charge prévue : 20 min, gratuit) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | livré le 26/12, relu, assemblé ; essais communs en cours |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | livré le 26/12 15:56, relu, assemblé ; essais communs en cours |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/debris-maps-u/MISSION.md` | `debris-maps` (O1.75 : les cinq matières peintes des débris, DAT §14.113 ; Sonnet, car les modèles gratuits n’ont pas la 3D) | livré le 26/12, relu, assemblé ; essais communs en cours |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/four-each-u/MISSION.md` | `four-each` (O6.77 : relecture de la livraison intégrée ; Sonnet, car DeepSeek a abandonné à sa limite et Gemini n’a pas droit au script de dépense) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 10 min, 1 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | livré le 26/12 12:27, relu, assemblé ; essais communs en attente |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | livré le 26/12, relu, assemblé ; essais communs en cours |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | livré le 26/12, relu, assemblé ; essais communs en cours |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | livré le 26/12, relu, assemblé ; essais communs en attente |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, assemblé ; essais communs en attente |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | livré le 26/12, relu, assemblé ; essais communs en attente |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-ally-rights-u/MISSION.md` | `gm-ally-rights` (registre : garnison alliée et places d’invité visibles à tout niveau d’observation) | livré le 26/12, relu, assemblé ; essais communs en attente |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-stale-proofs-u/MISSION.md` | `gm-stale-proofs` (essais de O2.41 : trois preuves de navigateur attendent un ancien écran) | livré le 26/12, relu, assemblé ; essais communs en cours |
+
+Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
+
+## Bilan
+
+Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouchée ou refaite.
+
+| Date | Mission | Modèle | Voie | Durée | Coût | Issue |
+|---|---|---|---|---|---|---|
+| 25/12 | `docs-rules`, `docs-tech` (O6.50) | Opus | forfait | 11 et 18 min | forfait | acceptées, quelques pertes restaurées |
+| 25/12 | seconde lecture `oc-docs` | Sonnet | OpenCode | 3 min | non relevé | acceptée |
+| 25/12 | seconde lecture `oc-docs2` | DeepSeek | OpenCode | 19 min | gratuit | acceptée |
+| 25/12 | étude `oc-stops` (O2.47) | DeepSeek | OpenCode | 7 min | gratuit | acceptée après contrôle géométrique séparé |
+| 25/12 | `trade-proofs` (O3.6) | Opus | forfait | non relevée | forfait | acceptée |
+| 25/12 | `refusals` (O1.51) | Opus | forfait | non relevée | forfait | acceptée |
+| 25/12 | `where-units` (O1.57) | Opus | forfait | non relevée | forfait | acceptée, conflits résolus à l’intégration |
+| 25/12 | `codex-backfill` (O1.53) | Opus | forfait | non relevée | forfait | acceptée |
+| 25/12 | `unlock-look` (O1.60, O1.61) | Opus | forfait | non relevée | forfait | retouchée, un prix calculé deux fois |
+| 25/12 | `trip-sight` (O1.64, O1.65) | Opus | forfait | non relevée | forfait | retouchée, cadrage adapté à l’orbite |
+| 25/12 | `kilo-population` (O1.71) | Sonnet | forfait | 28 min | forfait | acceptée, textes attendus d’un essai complétés |
+| 25/12 | `conquest-proofs` (O4.20) | Opus | forfait | non relevée | forfait | retouchée, une fonction en double retirée |
+| 25/12 | `vaults-founding` (O2.37, O3.5) et sa relecture | Opus | forfait | non relevée | forfait | acceptée, nombres de colons repris en milliers |
+| 25/12 | `ship-tabs` (O1.63) | Opus | forfait | non relevée | forfait | acceptée, essais ajoutés depuis sa base adaptés |
+| 25/12 | `french-names` (O1.52, O1.62) | Opus | forfait | non relevée | forfait | retouchée, une lecture des rapports en double retirée, textes de la Constellation gardés |
+| 25/12 | `settlement-dome` (O1.72) | Opus | forfait | 58 min | forfait | acceptée |
+| 25/12 | `gear-table` (O2.44) | DeepSeek | OpenCode | 2 min, deux départs | gratuit | refaite par le coordinateur, limite gratuite atteinte |
+| 25/12 | `space-debris` (O1.67) | Opus | forfait | 80 min | forfait | acceptée, une bulle traduite à l’intégration |
+| 25/12 | relevé `oc-french-figures` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée comme point de départ, à compléter par une recherche |
+| 26/12 | `ds-star-digits` puis `star-digits` (registre) | DeepSeek, puis Sonnet 5.6 | OpenCode, puis forfait | 36 min perdues à la limite, puis 5 min | gratuit, puis forfait | acceptée telle quelle |
+| 26/12 | `oc-red-refusal` (essai rouge) | Gemini Flash Lite | OpenCode | 4 min, pauses de quota comprises | gratuit | acceptée, cause vérifiée dans la source |
+| 26/12 | `oc-memory-only` (O6.63) | Gemini 3.5 Flash Lite, après un refus de DeepSeek | OpenCode | 7 min, attentes de quota comprises | gratuit | acceptée |
+| 26/12 | `auto-resume` (O6.62) | Sonnet | forfait | 15 min | forfait | retouchée, une coupure à code 0 passait pour une réussite |
+| 26/12 | `auto-resume-exit` (O6.62) | Haiku | forfait | 3 min | forfait | acceptée |
+| 26/12 | `oc-free-limit` (O6.64) | Gemini 3.5 Flash Lite | OpenCode | 10 min | gratuit | refaite : un repli lançait l’agent sans confinement, essais rouges dans le bac à sable |
+| 26/12 | `free-limit` (O6.64) | Sonnet | forfait | 3 min | forfait | acceptée |
+| 26/12 | `register-reading` (O6.65) | Haiku | forfait | 4 min | forfait | acceptée |
+| 26/12 | `battlefields` (O4.22) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, fusionnée avec le dôme à l’intégration |
+| 26/12 | `codex-chapters` (O1.53) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, une phrase d’O2.45 reportée à l’intégration |
+| 26/12 | `crew-peoples` (O2.38) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, un appel d’O2.43 corrigé à l’intégration |
+| 26/12 | `owner-rules` (O3.7, O2.43, O2.42) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, la règle du scan placée dans le chapitre Découverte à l’intégration |
+| 26/12 | `oc-crew-words` (textes rendus faux par O2.38) | Gemini 3.5 Flash Lite | OpenCode | quelques minutes, attentes de quota comprises | gratuit | retouchée : aucun des quatre textes signalés ne porte sur un équipage, les trois phrases réellement fausses (et leur version française) manquaient et ont été trouvées par recherche |
+| 26/12 | `oc-gemini-first` (O6.67) | Gemini Flash Lite | OpenCode | 2 passages | gratuit | retouchée : essai modifié hors consigne, renvoyé une fois, puis chemin d’import rétabli |
+| 26/12 | relevé `oc-peoples-map` (O2.39) | Sonnet | forfait | non relevé | forfait | remis à `mixed-peoples` comme index ; elle vérifie chaque ligne dans la source |
+| 26/12 | contrôle `oc-peoples-check` (O2.39) | DeepSeek | OpenCode | 55 min d’attente | gratuit | abandonnée sans résultat : limite gratuite à chaque reprise ; non relancée, `mixed-peoples` contrôle le relevé |
+| 26/12 | `oc-supply-words` (six phrases du Codex, O2.38) | Qwen 3.6 | OpenCode | 2 min environ | gratuit | retouchée : les six phrases ont été reprises (vol stationnaire oublié, sens affaibli, apostrophes) ; a tenté d’écrire dans le projet, refusé par le bac à sable |
+| 26/12 | `specialities` (O2.40) | Opus | forfait | 1 h 06 | forfait | acceptée ; à l’intégration, la veille des Forgés exclut leur bonus et le tarif scientifique passe dans le chapitre Gouvernance |
+| 26/12 | relecture `oc-review-fixes` | DeepSeek | OpenCode | 50 min d’attente | gratuit | abandonnée sans résultat : limite gratuite à chaque reprise ; confiée à Gemini |
+| 26/12 | relecture `gm-review-fixes`, premier passage (correctifs 1, 2, 6, 10, 12) | Gemini Flash Lite | OpenCode | 2 min | gratuit | sans valeur de preuve : « rien trouvé, 100 % » pour chacun, sans aucune ligne citée |
+| 26/12 | `register-fixes` (O1.73 et onze entrées du registre) | Sonnet | forfait | 3 h environ, une coupure de cinq heures | forfait | acceptée ; à l’intégration, deux phrases du Codex placées dans les chapitres récents et deux erreurs de types corrigées ; relecture confiée à `gm-review-fixes` |
+| 26/12 | `star-thresholds` (O2.49) | Sonnet | forfait | 1 h 30 environ | forfait | acceptée |
+| 26/12 | `interiors` (O1.58) | Opus | forfait | 1 h 30 environ | forfait | acceptée à tort par le coordinateur ; aspect refusé par le responsable, à refaire (O1.76) |
+| 26/12 | relecture `gm-review-fixes`, second passage (correctifs 3, 4, 5, 7, 8, 9, 11) | Gemini Flash Lite | OpenCode | 5 min | gratuit | acceptée : aucun défaut, cause et essai cités pour chacun, six titres d’essai contrôlés dans la source |
+| 26/12 | `bridge-windows` (O1.66) | Opus | forfait | 1 h 50 environ, plus une première partie coupée à la fenêtre de cinq heures | forfait | acceptée ; à l’intégration, un bouton masqué par l’effet de survol corrigé par `gm-spec-fixes` |
+| 26/12 | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | Sonnet | forfait | 1 h 55 | forfait | retouchée : quatre essais encore fragiles, corrigés par trois missions Gemini |
+| 26/12 | `oc-api-now` (O6.69) | Sonnet | API, OpenCode | moins de 10 min | environ 0,5 $ | acceptée |
+| 26/12 | `gm-clock-review` (O5.22, O6.54) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ | gratuit | acceptée, mais superficielle : aucun défaut trouvé, quelques fichiers seulement au lieu de chacun |
+| 26/12 | `oc-crusader-review` (O2.46) | Sonnet 5.6 | OpenCode, API | 4 min environ | crédit API | acceptée : deux défauts mineurs, chacun avec sa suite de requêtes et ses lignes |
+| 26/12 | `oc-peoples-review` (O2.39) | Sonnet 5.6 | OpenCode, API | 12 min environ | crédit API | acceptée : six défauts, chacun avec sa suite et ses lignes ; `shared/src/chassis.ts` oublié dans le dossier par le coordinateur, donc non relu |
+| 26/12 | `hk-faces-survey` (O1.68) | Haiku 5.5 | OpenCode, API | 8 min environ | crédit API | acceptée ; textes français non épuisés, dit par la mission. Le même relevé par Gemini s’était arrêté à son quota du jour, sans résultat |
+| 26/12 | `clock-medium` (O5.22, O6.54) | Sonnet 5.6 | forfait | 1 h 20 | forfait | acceptée ; à l’intégration, un commentaire réconcilié, `game/.env.example` laissé au responsable |
+| 26/12 | `hk-orbital-survey` (O5.21) | Haiku 5.5 | OpenCode, API | 9 min environ | crédit API | acceptée : règles, contrôles, lecteurs et essais cités ligne par ligne, doutes nommés |
+| 26/12 | `oc-chassis-review` (O2.39) | Sonnet 5.6 | OpenCode, API | 5 min environ | crédit API | acceptée : trois défauts vrais, un quatrième réfuté (la migration ne lui avait pas été donnée) |
+| 26/12 | `crusader-build` (O2.46) | Opus | forfait | 1 h 20 | forfait | acceptée ; seuls des en-têtes en conflit |
+| 26/12 | `oc-crusader-fixes` (O2.46) | Sonnet 5.6 | OpenCode, API | 5 min environ | crédit API | acceptée : verrous corrigés aussi au départ, au ravitaillement et au saut par porte |
+| 26/12 | `hk-probe-words` (O2.46) | Haiku 5.5 | OpenCode, API | 3 min environ | crédit API | acceptée telle quelle, avec ses deux essais |
+| 26/12 | `gm-port-word`, `gm-held-word`, `gm-moving-price` (registre) | Gemini 3.5 Flash Lite | OpenCode | quelques minutes chacune | gratuit | retouchées : trois points déclarés faits ne l’étaient pas ; relire tout le diff |
+| 26/12 | `ds-double-order` puis `double-order` (registre) | DeepSeek, puis Sonnet 5.6 | OpenCode, puis forfait | une heure perdue à la limite gratuite, puis 7 min | gratuit, puis forfait | acceptée : aucun défaut du jeu, l’essai avait été remplacé pendant son exécution |
+| 26/12 | `mixed-peoples` (O2.39) | Opus | forfait | 1 h 40 | forfait | retouchée : six défauts trouvés à la relecture |
+| 26/12 | `oc-peoples-fixes` (O2.39) | Sonnet | OpenCode | non relevé | crédit API | acceptée |
+| 26/12 | `chassis-work` (O2.39) | Sonnet | forfait | 35 min | forfait | acceptée |
+| 26/12 | `own-faces` (O1.68) | Opus | forfait | non relevé | forfait | acceptée |
+| 26/12 | `repeat-export` (O5.24) | Opus | forfait | non relevé | forfait | acceptée ; deux personnages d’essai complétés à la fusion avec O1.68 |
+| 26/12 | `ds-register-causes` | DeepSeek, puis Sonnet | gratuit, puis forfait | 7 min pour Sonnet | forfait | acceptée ; trois causes prouvées sur quatre, celle de l’image reste probable ; DeepSeek n’a rien rendu, limite gratuite atteinte à chaque essai |
+| 26/12 | `fair-orders` (O6.71) | Sonnet | forfait | 1 h 25 environ | forfait | acceptée sans retouche ; cinq défauts corrigés, quatre autres relevés |
+| 26/12 | `ds-register-causes-2` | DeepSeek, puis Sonnet | gratuit, puis forfait | 7 min pour Sonnet | forfait | acceptée ; quatre causes relevées, deux entrées du registre infirmées ; DeepSeek encore bloqué par sa limite |
+| 26/12 | `second-planet` (O6.49) | Opus | forfait | non relevée | forfait | acceptée, reportée ensuite sur les trois peuples |
+| 26/12 | `second-planet-port` (O6.49) | Sonnet | forfait | 45 min environ | forfait | acceptée |
+| 26/12 | `fleet-supplies` (O6.49) | Sonnet | forfait | 20 min environ | forfait | acceptée |
+| 26/12 | `anywhere-world` (O5.21) | Opus | forfait | non relevée | forfait | acceptée, reportée ensuite sur les trois peuples |
+| 26/12 | `anywhere-port` (O5.21) | Sonnet | forfait | 1 h 20 environ | forfait | acceptée |
+| 26/12 | relevé `gm-crusader-screen` (O1.70) | Gemini 3.5 Flash Lite | OpenCode | 3 min environ | gratuit | acceptée ; rapport écrit dans un sous-dossier imbriqué, donner le nom du fichier seul |
+| 26/12 | relevé `ds-lock-order` (O6.74) | DeepSeek, puis Sonnet | gratuit, puis forfait | 5 min environ pour Sonnet | forfait | acceptée ; DeepSeek n’a rien rendu, limite gratuite atteinte à chaque essai |
+| 26/12 | `interiors-look` (O1.76) | Opus | forfait | non relevée | forfait | acceptée par le responsable ; suite dans `interiors-wiring` |
+| 26/12 | `mass-loss` (O6.73) | Sonnet | forfait | 45 min environ | forfait | acceptée |
+| 26/12 | `register-fixes-3` (O6.72) | Sonnet | forfait | 1 h environ | forfait | acceptée |
+| 26/12 | relevé `gm-port-services` (O3.10) | DeepSeek, puis Gemini 3.5 Flash Lite | OpenCode | non relevée | gratuit | refusée ; DeepSeek à sa limite, Gemini sans aucune ligne de code et avec des faits inexacts sur le carburant. Relevé trop large pour lui ; il revient à la mission O3.10 |
+| 26/12 | `hk-gemini-day` (O6.70) | Haiku 5.5 | OpenCode, API | moins de 10 min | crédit API | acceptée |
+| 26/12 | `media-gen` (O6.75) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
+| 26/12 | `gm-six` (O6.76) | Gemini 3.5 Flash Lite | OpenCode | 10 min, deux départs | gratuit | acceptée ; premier départ perdu, fichiers écrits hors de son dossier faute d’un chemin complet dans l’ordre |
+| 26/12 | `four-each-2` (O6.77) | Sonnet | forfait | 6 min | forfait | acceptée telle quelle |
+| 26/12 | `bench-q38low` (O6.68) | Qwen 3.8 | OpenCode | 1 h, arrêtée après six épreuves sur huit | gratuit | essai conclu : 3.6 reste |
+| 26/12 | `image-prompts` (O1.76, O1.75, O1.68) | Sonnet | forfait | 40 min environ | forfait | acceptée ; 184 textes, dont six éprouvés |
+| 26/12 | `image-trials` (O1.68) | outil d’images | crédit API | moins de 5 min | 0,38 $ | acceptée ; les textes suffisent, une image modèle fait copier des détails ; avis du responsable attendu avant la série |
+| 26/12 | `interior-images` (O1.76, O1.75) | outil d’images | crédit API | 5 min | 1,09 $ | acceptées, les 22 regardées ; branchées par `interiors-wiring` et `debris-maps` |
+| 26/12 | relevé `gm-post-effects` (O2.51) | Gemini 3.5 Flash Lite | OpenCode | 20 min | gratuit | refusée : ni ligne, ni formule. Les 29 bâtiments faisaient trop de fichiers pour lui. La table des effets de O5.23 (DESIGN_GUIDE §3.4.1) en tient lieu |
+| 26/12 | relecture `gm-french-new` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | refusée : « rien trouvé », alors qu’un test signalait un chiffre à point dans ses fichiers |
+| 26/12 | `portrait-series` (O1.68) | outil d’images | crédit API | 10 min | 7,1 $ | acceptées, les 162 regardées, aucune refaite |
+| 26/12 | `gm-faces` (O1.68) | Gemini 3.5 Flash Lite | OpenCode | 6 min | gratuit | en partie : images réduites acceptées ; liste des métiers échangée et textes inventés, refaits |
+| 26/12 | `gm-two-edits` (O1.68, O3.8) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | retouchée : ordre des déclarations oublié ; la consigne donnait aussi un carburant fixe, à tort |
+| 26/12 | `portrait-andro` (O1.68) | outil d’images | crédit API | 3 min | 1,15 $ | acceptées, les 25 regardées ; trois essais d’abord |
+
+## Preuves du coordinateur
+
+| Preuve | Pour | État |
+|---|---|---|
+| Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |

@@ -4,98 +4,619 @@ A space exploration, colony-management and inter-player commerce game by
 **P2Enjoy Studio**. Single persistent universe, no in-game currency, real game
 first (#P2Enjoy — not a "gamified Ponzi").
 
-> **Project status: PREPRODUCTION.** This repository currently holds the
-> historical Jekyll marketing site and the complete game-design corpus. There
-> is **no game application code yet** — the current deliverable is the design
-> foundation.
+> **Active development.** The repository holds the design corpus and the game
+> application under `game/` (pnpm workspace with shared, server, client and
+> e2e packages). `docs/BACKLOG.md` gives the status of each system.
+
+## Licence
+
+Proprietary, all rights reserved: see [LICENSE](LICENSE). It covers the code,
+the rules, the texts, the images, the models, the sounds and the music.
 
 ## Purpose
 
 - Preserve and evolve the **design canon** of the game.
-- Host the public marketing/whitepaper site (legacy Jekyll).
-- Serve as the working repository for preproduction (design system, backlog,
-  architecture dossier) until implementation begins.
+- Serve as the working repository for design, architecture, implementation,
+  verification and release history.
 
 ## Design corpus (read in this order)
 
 | Document | Role |
 |---|---|
-| `GAMEBOOK.md` | **Rule canon** — every settled design decision; wins on conflict |
-| `GAME_BIBLE.md` | Lore & world (the Silence, the three peoples, places, tone) |
-| `DESIGN_GUIDE.md` | Complete mechanical spec with formulae — all invented values tagged `[TUNE]` |
-| `BALANCE_LOG.md` | Simulated-campaign balancing loop: findings & applied patches |
-| `JOURNAL.md` | Chronological decision log (equivalent of `docs/JOURNAL.md`) |
+| `docs/GAME_BOOK.md` | **Rule canon** — every settled design decision; wins on conflict |
+| `docs/GAME_BIBLE.md` | Lore & world (the Silence, the three peoples, places, tone) |
+| `docs/DESIGN_GUIDE.md` | Complete mechanical spec with formulae — all invented values tagged `[TUNE]` |
+| `docs/BALANCE_LOG.md` | Simulated-campaign balancing loop: findings & applied patches |
+| `docs/JOURNAL.md` | Chronological decision log |
 | `docs/BACKLOG.md` | Full project backlog with verification statuses |
 | `docs/DAT.md` | Technical architecture dossier (target architecture) |
-| `docs/DESIGN_SYSTEM.md` | UI design system (dark "groovy" direction, P2Enjoy palette) |
-| `CLAUDE.md` | Working conventions (in French) + project specifics |
+| `docs/DESIGN_SYSTEM_APP.md` | UI design system (retro ship bridge and tube picture, dark P2Enjoy palette) |
+| `docs/DESIGN_SYSTEM.md` | Global P2Enjoy UI reference (imported, never edited for the game) |
+| `docs/DESIGN_STATE.md` | **State of the design** — the decision in force on each subject, its chapter and what the game serves |
+| `docs/OWNER_DIRECTIVES.md` | Owner requests, rules and accepted proposals, by date |
+| `docs/MASTER_PLAN.md`, `docs/OVERHAUL.md` | Execution index of the programmes, execution and acceptance of the overhaul |
+| `docs/FLIGHT.md`, `docs/FLEET_INSTRUCTIONS.md`, `docs/VEHICLE_FREIGHT.md`, `docs/GEAR_CATALOG.md`, `docs/COMBAT.md` | Contracts of flight, fleets, freight, gear and combat |
+| `docs/EXCHANGE.md`, `docs/BOURSE.md`, `docs/DIPLOMACY.md`, `docs/OPTIONAL_SERVICES.md` | Contracts of trade, the Galactic Exchange, diplomacy, charters and deeds |
+| `docs/CIVIL_ENGINEERING.md`, `docs/ARTIFICIAL_WORLDS.md`, `docs/POP_V2_PLAN.md` | Contracts of civil works, artificial worlds and population |
+| `docs/ART_DIRECTION.md`, `docs/ASSET_PIPELINE.md`, `docs/ANIMATION.md`, `docs/BROADCAST.md`, `docs/AUDIO_PLAN.md`, `docs/MANUAL_PLAN.md`, `docs/FIRST_HOUR.md` | Picture, motion, news, sound, Player Codex and first watch |
+| `docs/OBSERVATORY.md`, `docs/PROD_MIGRATIONS.md`, `docs/SCHEMA.md` | Measures, deployment contract, database |
+| `CLAUDE.md` | Global engineering method (in French, imported as is) |
+| `CLAUDE_PROJECT.md` | Rules specific to this repository |
+| `AGENTS.md` | Entry point for Codex, same method |
+| `docs/AUTOMATION.md` | Git guards and bounded subagents |
 
 ## Stack
 
-- **Current (site):** Jekyll (Ruby), deployed historically on `gh-pages`.
-- **Target (game — designed, not yet built):** PostgreSQL-authoritative server
-  + tick worker; web client with three.js star field (2D navigation, 3D style)
-  and an isometric 2D planet renderer; opt-in NFT bridge (Polygon PoS, existing
-  Foundry contracts in the sibling `.blockchain` repo); Stripe for fiat planet
-  purchases. See `docs/DAT.md`.
+- **Game (in construction, `game/`):** PostgreSQL 16 (authoritative, in
+  Docker) · TypeScript/Node 22 — Fastify API + tick worker · React + Vite
+  client (three.js chart, colony, encounter and vessel scenes) ·
+  Playwright E2E. Opt-in NFT bridge (Polygon PoS, contracts in the sibling
+  `.blockchain` repo) and Stripe fiat purchases come in later phases. See
+  `docs/DAT.md`.
 
-## Prerequisites (site only)
+## Prerequisites
 
-- Ruby ≥ 3.0, Bundler.
+- Game: Node ≥ 22, pnpm ≥ 10, Docker + Compose.
 
-## Install & run (site)
+## Development method (Claude Code and Codex)
+
+The repository follows the P2Enjoy
+[software factory](https://github.com/P2Enjoy/software-factory-base) method,
+adapted in `CLAUDE_PROJECT.md`: specify, persist, implement, prove, resolve the
+inconsistency register, run the full campaign. It applies to every agent. Claude
+Code starts from `CLAUDE.md`, Codex from `AGENTS.md`.
+
+Enable the Git guards once per clone, after setting your identity locally:
 
 ```bash
-bundle install
-bundle exec jekyll serve      # http://127.0.0.1:4000
+git config --local user.name "<name>"
+git config --local user.email "<email>"
+scripts/git-hooks/install     # traceability, identity, secrets, messages
+tests/git-hooks/test-hooks    # self-test of the guards (a few seconds)
 ```
 
-## Build (site)
+`node scripts/dashboard.mjs --ensure` opens the page of the delegated agents, on
+port 4180 and on the local network without a password. `scripts/mission` opens it
+with each agent.
+A `claude -p` mission cut by the plan limit resumes by itself; `--follow` and
+`--stop` follow or end it (DAT §14.94). Settings: `docs/DAT.md` §14.87.
+
+`docs/CloudWorker.md` and `docs/.routine` describe an optional scheduled worker.
+No scheduled task is active.
+
+## Run the game from the repository root
+
+Convenience launchers live at the repo root — no `cd game` needed:
 
 ```bash
-bundle exec jekyll build      # outputs to _site/
+./runDev        # boots the FULL local dev stack (installs deps on first run,
+                # then delegates to `pnpm runDev` in game/): Postgres container +
+                # migrations + seed + API + tick worker + Vite client.
+                # client: http://localhost:5173 — API: http://localhost:8080
+./runStaging    # honest stub — staging env is not built yet; prints what is
+                # missing (see docs/DAT.md §6) and exits non-zero.
+./runProd       # honest stub — production is not built yet; production is a
+                # source of truth (CLAUDE.md §9), so nothing is automated here.
+                # Real deploys follow docs/PROD_MIGRATIONS.md by explicit human action.
+./runClaude     # starts `claude remote-control` in the current directory and
+                # restarts it after an out-of-memory kill. Options are passed on.
+                # Optional RUN_CLAUDE_DELAY: seconds before a restart (default 5).
+                # Contract: docs/DAT.md §6.1. Test: tests/run-claude/test-run-claude
 ```
 
-## Tests
+`./runDev` requires **pnpm ≥ 10**, **Node ≥ 22** and **Docker**. It is a thin
+wrapper: the underlying `pnpm` scripts below still work from inside `game/`.
 
-No automated tests exist yet (preproduction; no application code). The test
-strategy for the game is defined in `CLAUDE.md` §15 and per-task in
-`docs/BACKLOG.md`.
+## Install & run — game (from `game/`)
+
+Prerequisites: **Node.js ≥ 22** (verified on 22 and 24), **pnpm ≥ 10**,
+**Docker** (dev database container). Everything runs locally.
+
+```bash
+pnpm install
+pnpm runDev        # builds @atg/shared, then DB container + migrations +
+                   # seed + API + worker + client
+                   # client: http://localhost:5173 — API: http://localhost:8080
+                   # runs an ACCELERATED game clock (TIME_SCALE=3600: 1 real
+                   # second = 1 game-hour) so actions settle in seconds; the
+                   # whole simulation is scaled, not just build timers.
+                   # Override with e.g. TIME_SCALE=1 pnpm runDev.
+pnpm resetDb       # DESTRUCTIVE. Removes the entire local PostgreSQL volume and all careers.
+pnpm stopDev       # stop the dev database container
+```
+
+`ATG_LAN=1 ./runDev` also opens the game to devices on the same network and
+prints the address to type on a phone. Use it only on a trusted network: the
+demonstration accounts have public passwords.
+
+The launcher uses a separate database for each clock speed. For example,
+`TIME_SCALE=1 ./runDev` and `TIME_SCALE=3600 ./runDev` from the repository
+root resume `atg_dev_clock_1` and `atg_dev_clock_3600` respectively.
+The ribbon shows game time. Click it for real-time equivalents. The factor is
+printed only in the development terminal.
+At ×3600 an hour takes a second and a day takes 24 seconds. Supplies,
+industry, journeys and the daily population simulation continue between
+logins. Session expiry, account age and limits on messages use wall time.
+`TICK_MS` controls how often the worker checks the queue.
+
+Stop the launcher with Ctrl-C before changing speeds. To resume an older
+development save, export its local `DATABASE_URL` in the shell before
+launch (database `atg` or `atg_dev_…` on loopback) and use the speed it
+was created with. The launcher leaves the PostgreSQL volume in place.
+`pnpm resetDb` **deletes every database in that local Docker volume**,
+including careers at other speeds, and reseeds the configured database.
+Keep backups you need. Changing speed never requires a reset.
+
+Running individual services by hand (`pnpm --filter @atg/server dev:api`,
+`seed`, …) requires `pnpm --filter @atg/shared build` once after cloning:
+the workspace package exports its compiled `dist/` — `runDev`/`resetDb`
+do it for you.
+
+Environment variables are documented in `game/.env.example` (copy to
+`game/.env` to customize; no real secret ever enters the repository).
+
+### Demo accounts (dev seed — never valid outside local dev)
+
+| Email | Password | Politics | Purpose |
+|---|---|---|---|
+| `demo@atg.local` | `demo-password-1` | industrialist | main demo Sovereign |
+| `neighbor@atg.local` | `demo-password-2` | mercantile | guaranteed 150–240 pc neighbor; publishes an innate hospitality offer (water @ 2 ore/T, floor 10 T) |
+| `lucky-N@atg.local` | `demo-password-3` | civic | §2.2b pocket-luck demo: `N` is scanned deterministically (same secret luck stream `HMAC(LUCK_PEPPER, email)` as production) until the first e-mail rolling **≥ 2 starter planets** — the multi-starter spawn is demonstrated through the real flow, never fabricated (with the default `LUCK_PEPPER`, `N = 142`) |
+
+The seed goes through the real registration flow (`registerPlayer` →
+starter spawn), is idempotent, and is recreated by `pnpm resetDb`. Its
+deterministic tech DNA includes the waterworks → lab → clinic chain, so the
+demo account can exercise the Population v2 clinic, ledger, optional medicine
+chain and projected survival alarms through the real UI. The seed also
+validates and logs the starter pyramid produced by that real path
+(`C/A/S 64/191/95`, total 350);
+colonies likewise receive the exact manifest carried by their ship, without
+injecting fictitious demographic history.
+
+## Tests (game, from `game/`)
+
+```bash
+pnpm test               # shared, server unit and client tests, no running services
+pnpm test:config        # local port and browser configuration, no browser launch
+pnpm test:integration   # server integration tests (real local DB required)
+pnpm test:e2e           # Playwright E2E (starts API + client; DB must be up)
+pnpm build              # build all packages
+```
+
+The integration suite uses a dedicated local `atg_test` database. It needs
+`DATABASE_URL` and refuses to run without it, so that it never reaches a
+database that you did not name: after `pnpm runDev:db`, run
+`export DATABASE_URL=postgres://atg:atg@localhost:55432/atg`. The development
+stack keeps that address as its default.
+Run one integration command at a time. Each test file reserves it
+through the local PostgreSQL maintenance database before replacing its
+fixtures. A second integration writer receives a conflict instead of
+clearing the running file's worlds. Name the development database
+or a loopback `atg_dev_…` database without connection parameters.
+The helper never resets the database named by a development URL.
+
+The technical suite uses one browser worker, ports 5173/8081 and
+`packages/e2e/test-results/technical`. It owns its servers and uses development
+instrumentation. Stop the interactive server first. The separate keyboard
+and mouse project in `packages/e2e/playwright.proof.ts` uses ports 5183/8082
+and its own named local proof database with instrumentation disabled.
+Both projects start the simulation worker before opening a page. See
+docs/OVERHAUL.md §§O6.1, O6.13 and O6.23.
+
+On a shared workstation, keep other services running. Give each suite
+a pair of free loopback ports. From `game/`, for example, on a machine
+where the technical database has already been migrated and seeded, use
+
+```bash
+ATG_E2E_API_PORT=8287 ATG_E2E_CLIENT_PORT=5217 pnpm test:e2e
+```
+
+The same two variables apply to `playwright.proof.ts` with that
+career's isolated database and clock. The API and client ports must
+differ and fall in the range 1024 through 65535. Both suites start
+their own servers and refuse reuse. Set `ATG_CHROMIUM` to an absolute
+executable file path when the default Chromium detection does not suit
+this workstation. Invalid values stop configuration. To check the
+parser without starting any server, use
+`pnpm test:config`.
+
+Two late-career visits can be reproduced locally. Create a different empty
+development database for each visit and point DATABASE_URL at it on
+localhost. Its name must start with `atg_dev_proof_`. The preparation
+applies migrations and builds real service history. Never use a shared
+game or the demo database here. Keep the same URL and speed for both
+consecutive commands.
+
+```bash
+export ATG_TEST_ENDPOINTS=0 TIME_SCALE=3600
+pnpm --filter @atg/server exec tsx src/db/prepareCareer.ts orbital
+pnpm --filter @atg/e2e exec playwright test --config playwright.proof.ts proof/orbital.play.ts --output=test-results/orbital
+```
+
+This starts with the purchase of the last materials. Sixty game days of
+assembly take 24 minutes at this speed. To inspect deployment and travel
+from an already funded hull, use `orbital standing` in the preparation
+command on a new database. The test discovers the assembly state on
+arrival. Leave the client on the same display while waiting for completion.
+
+For the last census on a different fresh database, use `TIME_SCALE=1`,
+the preparation argument `evacuation`, `proof/evacuation.play.ts` and a
+separate output directory. Both visits begin at the login screen and
+operate the rendered game using the keyboard and mouse. The historical
+preparation is separate from the input-only playthrough.
+
+To leave Draxath, look at its ruins and settle it again, use `evacuation watch` with `TIME_SCALE=1440` on a new database whose name starts with `atg_dev_proof_orbital_`. Run `proof/settlementDome.play.ts` right after the preparation, with `ATG_DESERTED=1`. The last departure waits for a census without a partial resident, which comes every few minutes at this speed. Without `ATG_DESERTED`, the same file plays the journeys on a world without buildings, on any migrated proof database.
+
+Trade and diplomacy have four journeys. Use one fresh database per career.
+
+| Preparation | Speed | Journeys |
+|---|---|---|
+| `commerce` | 1440 | `proof/scanSale.play.ts` |
+| `diplomacy court` | 1440 | `proof/factionHail.play.ts` |
+| `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |
+
+Every journey changes its database. Copy the prepared one for each run, or prepare it again. The default size is 1440 × 900. Set `ATG_FLOOR_VIEW=1` to play at 1280 × 800.
+
+To exercise flight programmes, keep the same development database and
+TIME_SCALE=3600 for each sequence. Start a fresh database for the next
+row. Launch each file in the order shown, in a separate process, using
+the same proof configuration as above and a different output directory
+each time. Use ATG_SMALL_VIEW=1 on the final circuit and long watch to
+exercise 1152 × 720 with reduced motion.
+
+| Preparation stage | Files under packages/e2e/proof, in play order |
+|---|---|
+| orbital standing | orbital.play.ts, programme.play.ts, marketplace.play.ts, circuit.play.ts |
+| orbital standing, separate new career | farHabitat.play.ts, in three runs |
+| carrier | wing.play.ts, patrol.play.ts |
+| carrier, separate new career | longwatch.play.ts |
+| sounding | scan.play.ts |
+
+`farHabitat.play.ts` runs three times on the same database, because the yard world loses residents with each game day: `-g near` at TIME_SCALE=60, `-g light` at 3600, then `-g "far (phone|small|wide)"` at 60. Start right after the preparation. The career leaves no human on the yard world, so first give it its three peoples: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f game/packages/e2e/proof/farHabitat.sql`.
+
+`prepareCareer.ts sounding` prints two world names. Pass them as `ATG_PROOF_SOUNDED` and `ATG_PROOF_OLDER`, on a fresh database at TIME_SCALE=3600.
+
+The first route signs a two-way shuttle, establishes two markets in Rysh
+and settles a circuit through a gate. The wing shares fuel and escorts
+a cargo ship. The small patrol exercises a failed condition, a restart
+and Stop while underway. The medium patrol uses three people and should
+come home with all three. Let the server clock advance through the real
+waits. Existing careers continue to age when the server restarts.
+
+For a solar approach and evacuation, use a fresh local database named
+`atg_dev_proof_flare_1`, preparation argument `flare`, TIME_SCALE=2400
+and `proof/flare.play.ts`. Preparation represents an old commercial
+settlement beside an already depleted star. It changes that one opening
+stock before the first visit, with no change to the collector rules.
+To observe a full tank instead, use a second fresh numbered flare database,
+`flare full` for preparation and ATG_SOLAR_END=full during play.
+ATG_SMALL_VIEW=1 exercises the small console. An active clock at ×2600
+lets the player watch the automatic stop, sign out, then inspect the same
+ship. Use `voyage` on an independent numbered voyage database at ×2400
+and `proof/mandate.play.ts` to recruit and appoint a governor through the
+visible controls. The latter requires a returning account and can end
+without a qualified candidate. A skip for an unlucky draw provides no
+evidence of an appointment.
+
+To read what a founding launch leaves at home, use a fresh database such as
+`atg_dev_proof_returning_1`, preparation arguments `opening reserve launch`,
+ATG_OPENING_INDEX=0, TIME_SCALE=300 and `proof/homeReserve.play.ts` with the
+same variables. The crewed expedition has waited in port until day 70 and the
+pantry holds little more than the load. Play it within ten minutes: the
+residents go on eating.
+
+For orbital extraction, use a fresh database such as
+`atg_dev_proof_nox_1`, preparation argument `nox`, TIME_SCALE=3100
+and `proof/nox.play.ts`. Preparation uses ordinary industry on Zemi,
+including the fitting of a small cargo ship. For the protected trip,
+use a separate fresh numbered Nox database, `nox radio` during
+preparation, TIME_SCALE=3600 and ATG_RADIO_HOLD=1 during play.
+This longer history uses an experienced account, an L3 yard and port,
+eight paid pods, one Cargo L, its fitted rig and an actual radio morph.
+Both use the stars and deposits supplied by the normal generator.
+The test logs in at the home page and flies out and back, including
+an interruption, a reconnection in orbit, manual landing and unloading.
+Add `ATG_LOAD_LIMIT=1` during play to take the loaded-return
+preset, check the later flight budget and deliver 8 T instead of
+manually stopping at 2 T on the large hauler. Use `ATG_SMALL_VIEW=1`
+to exercise the compact bridge with reduced motion.
+
+For the engines, prepare `flight` in a fresh numbered database such as
+`atg_dev_proof_engine_1`, then play `proof/engine.play.ts`. For the jump
+primer, prepare `primer` in `atg_dev_proof_primer_1`, then play
+`proof/primer.play.ts`. Both use TIME_SCALE=3600. The database name of the
+`primer` career is checked.
+
+For the planetary registry use the local development profile with
+`ATG_LOCAL_REGISTRY=1`. The development script and the controls-only
+Playwright configuration already set it on the local server. It is
+off by default outside those launchers. The client must use the
+configured loopback origin. The quotes are fictional. No money or
+asset leaves the development universe.
+
+* Start with an empty migrated `atg_dev_proof_registry_1`, no career
+  preparation, `TIME_SCALE=3600` and `proof/registry.play.ts`. Repeat
+  on a fresh numbered database with `TIME_SCALE=1 ATG_SMALL_VIEW=1`.
+  Use another empty database with `proof/registerHistory.play.ts`
+  to follow a second window and exercise more than one archive page.
+* For an actual voyage, prepare a fresh `atg_dev_proof_gate_1` with
+  `gate founders`, then play `proof/landfall.play.ts`. Both use
+  `TIME_SCALE=3600`. Use `ATG_HOSTILE=1` for the two-ship oxygen
+  delivery, or `ATG_WATCH_SURVEY=1` for a second window on the
+  survey. Use a fresh career for each. To observe an intentional dock
+  refusal, use `gate short-pier` for preparation and
+  `ATG_SMALL_PORT=1 ATG_SMALL_VIEW=1` during play. The preparation
+  buys a port of insufficient size after the ship was built.
+  A journey requires a suitable climate and distance, so inspect
+  the receipts if there is no candidate in the first four batches.
+* To play the first freight voyage, use `gate supply` for preparation,
+  then `ATG_CONVOY=1 ATG_WATCH_SURVEY=1` for `proof/landfall.play.ts`.
+  Use `TIME_SCALE=3600` for both. The developed planet pays for a
+  warehouse, a large port, a large cargo ship and its complement.
+  The two vessels split one starter fuel allowance. Look for an
+  unoccupied temperate target less than 30 pc from the ship, up to
+  twelve draws. To resume on a particular issued title before
+  departure also set `ATG_CONVOY_TARGET` to its printed name.
+  The pilot carries ore ahead of the passengers, switches between
+  the two workshop estimates, docks and unloads through Fleet,
+  pays for research and construction, signs in again and checks
+  the working mine.
+* For a first settlement using a printed design, prepare another
+ fresh `gate supply` proof. Keep the convoy settings above and add
+ `ATG_PRINT_PLAN=1` to the `landfall.play.ts` run. The player
+ prints one mine design at the port, loads it with 8 T of ore,
+ confirms the study in Technology DNA after delivery and pays for
+ placement. For the sale and return, use a fresh `commerce` opening
+ at ×1440 with `ATG_PLAN_TRADE=1` on `commerce.play.ts`. This replaces
+ the first buy-now repair kit with a freshly printed plan. The
+ ordinary two-player settlement, pickup, resale lock and relog
+ checks remain. No proof flag changes prices, authorizes a surface
+ or creates a finished item.
+* To follow two identical physical copies, prepare `gate supply` at
+  `TIME_SCALE=3600` and run `proof/storage.play.ts` at the same rate.
+  It prints two mine plans, keeps one under seal through a sign-in
+  and takes the other aboard a freighter. Let two game days pass.
+  A second run on a fresh setup with `ATG_SMALL_VIEW=1` checks the
+  compact layout. For an older receipt, prepare `commerce custody`
+  and run `proof/pickup.play.ts`, both at `TIME_SCALE=1`. Its private
+  development history puts a visitor with two tons of ore alongside
+  a plan sealed more than sixty real days ago. Both players sign in.
+  The original account selects the recipient and the visitor picks
+  the plan up at the same port. Use `proof/custodyAge.play.ts` on
+  a fresh universe at normal speed to see the date restriction.
+  These trips use the local development registry and require no
+  wallet, external transfer, public payment or test endpoint.
+* To export the same plan twice and read its maker, prepare
+  `gate supply` at `TIME_SCALE=3600` and run
+  `proof/repeatExport.play.ts` at the same rate. Two packings last
+  two game days each. `ATG_OLD_PLAN=1` also reads a mine plan printed
+  before migration 123, when the warehouse holds one.
+* To follow a warehoused freighter, a turret and an unposted pilot,
+  prepare `gate reserves` in a fresh development universe and run
+  `proof/reserves.play.ts`, both at `TIME_SCALE=3600`. Use a new
+  universe for each pass. The compact run adds `ATG_SMALL_VIEW=1`
+  to the browser. Review each record and the links from Fleet and
+  Garrison. Sign back in after the 48 game hours and release all three.
+  For a handover to a visitor, prepare `gate reserve-visit` and run
+  `proof/reserveVisit.play.ts` at `TIME_SCALE=1`. Its separate local
+  history already spans the sixty real days. Use both players to
+  collect the turret, assign the transferred pilot to the right one
+  of two identically named ships, order retrieval and sign back in
+  while retrieval is pending. No wallet or special endpoint is used.
+* On the prepared `gate reserves` sector use `proof/table.play.ts`
+  with `TIME_SCALE=3600` to take the cargo ship and turret to the
+  full inspection table. It also works after the release journey.
+  Repeat with `ATG_SMALL_VIEW=1` and add `ATG_VIEW_OFF=1` for the
+  graphics fallback pass. Browser inputs leave the register unchanged.
+* To check the visitor's port clock, keep the same development
+  database after `gate reserve-visit` and `proof/reserveVisit.play.ts`.
+  Stay at `TIME_SCALE=1`. Run `proof/redock.play.ts` with
+  `ATG_AWAITING_DOCK=1` during retrieval, then with
+  `ATG_AWAITING_DOCK=0` after the one-hour interval. Use
+  `ATG_RECEIVED_SHIP` with the six visible characters of the
+  transferred hull's serial to follow that specific ship. The
+  guest checks berth clocks and the assigned pilot after sign-in.
+* Run `proof/handbook.play.ts` at `TIME_SCALE=1` on a fresh migrated
+  development database. The test creates a sovereign, checks disclosure,
+  saves a reading position during a session and searches in both languages.
+  Repeat with `ATG_SMALL_VIEW=1` or `ATG_VIEW_OFF=1` on separate databases.
+  For the private chapter, run `proof/carrier.play.ts` on a fresh
+  `carrier` career at `TIME_SCALE=3600` first. Reuse that database and
+  speed immediately for `ATG_PRIVATE_PAGE=1` with `proof/handbook.play.ts`.
+  The player must still own the carrier. Its supplies run down in orbit.
+* Once the visitor's hour-long recovery above is complete, keep
+  `TIME_SCALE=1` and run `proof/fleetWatch.play.ts`. Set
+  `ATG_WATCH_REFIT=1` to order an actual heat shield conversion
+  and inspect the ship under service. Repeat while work is still in
+  progress with `ATG_SMALL_VIEW=1 ATG_WATCH_REFIT=1` to check the
+  compact, reduced-motion view. For the departure, active onboard
+  consumption, UTC arrival and game-time readout, run
+  `proof/burn.play.ts` at `TIME_SCALE=3600` on a separate fresh
+  development database after migration, with no prepared players.
+* On a developed `gate reserve-visit` development database at
+  `TIME_SCALE=1`, run `proof/harbour.play.ts`. The specific Velix
+  login, current workforce, magnification and port light all come
+  from normal player controls. `ATG_FULL_SHIFT=1` extends the
+  terminal recording through an entire local sortie cycle.
+  Use `ATG_SMALL_VIEW=1` to compare reduced-motion surface frames.
+  Run `proof/damage.play.ts` separately in a fresh `damage` universe
+  at `TIME_SCALE=400` for attack, fire, cordon, payment and recovery.
+  Run `proof/refusalLanguage.play.ts` in the same kind of universe at the
+  same scale. It reads a held landing and a refused recruitment in both
+  languages. `ATG_SMALL_VIEW=1` and `ATG_PHONE_VIEW=1` select the other
+  two views.
+* For a planetary shutdown use a fresh development database and
+  prepare `gate link` at `TIME_SCALE=3600`. Run
+  `proof/hibernate.play.ts` at the same scale. The home interlock,
+  globe rotation, change of selection, second confirmation, two
+  logins, stopped colony and restart use the ordinary bridge.
+  At `TIME_SCALE=2400` the preparation takes 72 seconds instead of
+  48. Repeat on a separate sector with `ATG_SMALL_VIEW=1` for the
+  reduced-motion pass. The globe's stills are compared in both
+  modes. Use `ATG_VIEW_OFF=1` for the graphics fallback. For the
+  home check alone after `gate reserve-visit` set `ATG_WINTER_HOME=1`
+  at normal speed. If a browser run stopped after the seal, the
+  same governor can inspect and restart with `ATG_WINTER_RESUME=1`.
+  Preserve the original sector speed through every reconnection.
+* For one planet alone, run `proof/soloWorld.play.ts` at `TIME_SCALE=2400`
+  on a fresh migrated development database with no prepared players. One
+  career goes from registration to the day after a famine deadline, first
+  with the mouse, then with the keyboard. Use another database to repeat
+  it with `ATG_SMALL_VIEW=1`. For a newcomer who registers while five
+  scouts crowd the only inhabited world, prepare `saturated` on a separate
+  database and run `proof/fullSky.play.ts` at the same scale. Use another
+  database to repeat it.
+* For the price of a unit card, prepare `science` at `TIME_SCALE=3600` on a
+  fresh numbered `atg_dev_proof_science_` database, then run
+  `proof/unitPrice.play.ts` at `TIME_SCALE=1`. The run spends steel, so use
+  a new database each time. `ATG_SMALL_VIEW=1` uses 1280 × 800.
+* For ground units on the colony, prepare `damage battery` on a new `atg_dev_proof_damage_*` database and run `proof/groundView.play.ts`, both at `TIME_SCALE=3600`, within a few minutes. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720. `ATG_VIEW_OFF=1` plays without 3D. Use one database for each run. `tests/ground-view.spec.ts` needs its own `atg_dev_e2e_*` database, otherwise it is skipped.
+* For the three battlefields, prepare `damage battery` at `TIME_SCALE=3` on a new `atg_dev_proof_damage_*` database. Give each test of `proof/battlefields.play.ts` its own copy of that database and choose it with `-g "orbit: "`, `-g "hover: "` or `-g "landing: "`. The landing also needs the fixture of DAT §14.91. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720, `ATG_PHONE=1` on a phone.
+* For conquest and salvage, prepare a stage of the `conquest` career on its own `atg_dev_proof_conquest_*` database, for example `prepareCareer.ts conquest raider`. Play one spec per copy of that database, always at the preparation scale:
+  Run `proof/company.play.ts` on another fresh `carrier` career at
+  `TIME_SCALE=3600` for the departure list of a Crusader.
+  Run `proof/crusaderBuild.play.ts` on another fresh `carrier` career at
+  `TIME_SCALE=3600` for what a Crusader builds. It takes about ten minutes.
+
+  | Stage | TIME_SCALE | Played proof | What it shows |
+  |---|---|---|---|
+  | `occupation` | 600 | occupation.play.ts | a forced landing held for a day, the captured reserve, the founder's claims |
+  | `raider` | 120 | boarding.play.ts | a defenceless hull that changes fleet after two hours |
+  | `raider` | 120 | wreck.play.ts | a destroyed hull, its debris and the steel made from them |
+  | `council` | 1 | voices.play.ts, specialities.play.ts, characterFaces.play.ts | the same building order with no voice, then one to four; the cards of the recruits and the time of a building before and after one appointment; the gender of a character in the words and the picture of each screen, one copy of the base per view |
+
+  Play `occupation` as soon as its preparation ends: the invader carries rations for about four more days of the game. The two other stages keep. `ATG_SMALL_VIEW=1` plays in French at 1152 × 720 and `ATG_PHONE=1` on a phone held sideways. `tests/governor-voices.spec.ts` checks the first voices and the refusal of a stranger on a new account.
+* Use `proof/access.play.ts` on a new local development universe
+  at `TIME_SCALE=1` or `TIME_SCALE=3600`. Use `ATG_SMALL_VIEW=1`
+  to follow the device's reduced motion setting. Use
+  `ATG_VIEW_OFF=1` for the static optical test. This trip registers
+  two players and compares their language and display preferences.
+  It visits the fleet from the keyboard filter and the station pad.
+* For a private, read-only reconciliation of simulated charter grants
+  on the same local demonstration database, use
+  `pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts grants`.
+  It compares complete orders with initial deposits and the economic
+  journal. A rejected audit exits with a failure. No awards produces
+  a distinct inconclusive verdict.
+
+### Local campaign measurements
+
+Use a single speed for the lifetime of a named local demonstration. From
+`game` with that database still selected, test endpoints disabled and
+PostgreSQL on loopback port 55432, choose a reporting window.
+
+```sh
+pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts all
+pnpm --filter @atg/server exec tsx src/db/measureCampaign.ts census
+```
+
+The first query covers the history through the current instant. The second
+requires two actual stock counts, and uses the earliest and latest. For a
+specific interval pass two UTC Unix timestamps in integer milliseconds
+instead of the keyword. All three read the same private journal without
+applying migrations, advancing the universe, paying a bill or changing a
+save. Output is JSON. Exact large integer counts use decimal strings.
+The installation time may fall after historical preparation. A partial
+window does not establish that all older events were recorded. Consult
+[the observatory](docs/OBSERVATORY.md) for exclusions and missing rates.
+
+The comms E2E ("the Silence breaks") drives the seeded demo pair; the ping
+quota is 20/day per player. Use a fresh local test database for repeat runs.
+
+## Asset generation (climate soils)
+
+`node game/scripts/genSoil.mjs` (from the repo root) regenerates the
+per-climate soil textures through OpenAI Images. Requires `OPENAI_KEY` in the
+root `.env` (never committed) and `ffmpeg` (webp 768² conversion). Outputs:
+`game/packages/client/public/generated/soil-<climate>.webp` (archive, the 3D
+ground uses `ground-<climate>.webp`) and
+`docs/design/prototypes/soil-<climate>.png` (full-size archive).
+
+`node game/scripts/genUiTextures.mjs` regenerates the four UI chrome
+backgrounds (`ui-panel`, `ui-card`, `ui-shell`, `ui-veil`) with the same
+pipeline and requirements.
 
 ## Environment variables
 
+The authoritative, fully-commented list lives in `game/.env.example` (copy to
+`game/.env`; no real secret ever enters the repository). Defaults below are the
+dev placeholders — staging/production get their own dedicated values.
+
+### Game runtime (`game/.env`)
+
+| Variable | Role | Required | Dev default / notes |
+|---|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection (game source of truth) | Yes | `postgres://atg:atg@localhost:55432/atg` (docker-compose.dev.yml) |
+| `API_PORT` | Fastify HTTP listen port | No | `8080` |
+| `CLIENT_ORIGIN` | Allowed client origin (CORS) | No | `http://localhost:5173` |
+| `SESSION_SECRET` | Session-cookie signing secret (≥ 32 chars) | Yes outside dev | Dev placeholder shipped; replace in staging/prod |
+| `UNIVERSE_SEED` | Deterministic universe generation (hex) | Yes | One value per environment; prod never reuses dev's |
+| `LUCK_PEPPER` | Secret pepper for pocket-luck `HMAC(LUCK_PEPPER, email)` (≥ 16 chars, §2.2b) | Yes outside dev | Anti-abuse; rotatable without regenerating pockets |
+| `TICK_MS` | Tick-worker cadence in ms (how often due events settle; canon DG §0) | No | `60000`; **`pnpm runDev` lowers to `1000`**; E2E may lower it |
+| `CENSUS_PER_DAY` | Supply-census snapshots per game-day (GB §13) | No | `4` `[TUNE]` |
+| `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1` in development and tests; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); `staging` and `production` run at `4` and refuse another value (O6.54) |
+| `NODE_ENV` | `staging` or `production` marks a deployed environment and fixes the game clock at 4 | Yes on a deployed environment | unset |
+| `ATG_TEST_ENDPOINTS` | Enables E2E-only test instrumentation (`/test/grant`) | Never in production | Set to `1` by the Playwright config only |
+
+### Tooling / asset generation (root `.env`, preproduction only)
+
 | Variable | Role | Required | Notes |
 |---|---|---|---|
-| `OPEN_AI_KEY` | OpenAI Images key for UI prototypes (preproduction only) | Optional | Never committed; provided by the cloud-worker environment |
+| `OPENAI_KEY` | OpenAI Images key read by the local asset scripts (`genSoil.mjs`, `genUiTextures.mjs`) | Optional | Root `.env`, never committed; only needed to regenerate textures |
+| `OPEN_AI_KEY` | OpenAI Images key for the cloud-worker UI-prototype pipeline | Optional | Never committed; provided by the cloud-worker environment |
 
-Game-runtime variables (database, Stripe, chain relayer) will be documented in
-`docs/DAT.md` when implementation starts.
+Fiat (Stripe) and the opt-in NFT-bridge relayer variables are not present yet;
+they will be added to `game/.env.example` and `docs/DAT.md` when those later
+phases are implemented.
 
 ## Repository structure
 
 ```
-├── CLAUDE.md            # working conventions + project specifics
-├── README.md / CHANGELOG.md
-├── GAMEBOOK.md          # rule canon
-├── GAME_BIBLE.md        # lore
-├── DESIGN_GUIDE.md      # mechanics & formulae
-├── BALANCE_LOG.md       # balancing loop record
-├── JOURNAL.md           # decision journal (docs/JOURNAL.md equivalent)
+├── CLAUDE.md / CLAUDE_PROJECT.md  # global method / rules of this repository
+├── AGENTS.md            # Codex entry point
+├── .claude/ .codex/     # the four bounded subagent roles, for each tool
+├── .githooks/ scripts/git-hooks/ tests/git-hooks/  # Git guards and their tests
+├── README.md / CHANGELOG.md   # stay at root by convention
+├── runDev / runStaging / runProd  # root launch scripts (dev boots the game;
+│                                  # staging/prod are honest stubs until built)
+├── runClaude / tests/run-claude/  # Remote Control launcher and its test
+├── scripts/opencode-sandbox / tests/opencode-sandbox/  # OpenCode confined to the repository (DAT §14.74)
+├── scripts/ventilation.mjs / tests/ventilation/  # which model to use now: plans, budget, load (DAT §14.75)
+├── scripts/media-gen.mjs / tests/media-gen/  # images and voices on the API credit, 20 $ over seven days (DAT §14.105)
+├── scripts/dashboard.mjs, dashboard.html / tests/dashboard/  # web page of the delegated agents (DAT §14.87)
+├── scripts/mission, mission.mjs / tests/mission/  # runs a mission, resumes it after a plan limit (DAT §14.94)
 ├── docs/
+│   ├── GAME_BOOK.md     # rule canon
+│   ├── GAME_BIBLE.md    # lore
+│   ├── DESIGN_GUIDE.md  # mechanics & formulae
+│   ├── BALANCE_LOG.md   # balancing loop record
+│   ├── JOURNAL.md       # decision journal
+│   ├── PROD_MIGRATIONS.md      # deployment contract
+│   ├── INCONSISTENCY_REPORT.md # tracked spec/code contradictions
 │   ├── DAT.md           # architecture dossier
 │   ├── BACKLOG.md       # full backlog
-│   ├── DESIGN_SYSTEM.md # UI design system
+│   ├── DESIGN_STATE.md      # decision in force on each subject
+│   ├── OWNER_DIRECTIVES.md  # owner requests and rules, by date
+│   ├── DESIGN_SYSTEM.md     # global P2Enjoy UI reference
+│   ├── DESIGN_SYSTEM_APP.md # game UI design system
+│   ├── AUTOMATION.md, CloudWorker.md  # guards, scheduled worker cycle
 │   └── design/prototypes/  # generated UI prototypes (art direction)
-├── _config.yml, _layouts, _includes, _posts, _economics, _mechanics
-├── assets/              # legacy art: icons (ships, planets, factions), palette
-└── engine/              # legacy jekyll-hyperstack plugin (not a game engine)
+├── game/                # game workspace
+│   ├── packages/shared/     # shared types, constants, design data
+│   ├── packages/server/     # Fastify API + tick worker + SQL migrations
+│   ├── packages/client/     # React + Vite (three.js, shared planar camera)
+│   ├── packages/e2e/        # Playwright E2E + visual captures
+│   └── docker-compose.dev.yml, scripts/, .env.example
+├── assets/              # game and brand sources
+├── scripts/             # repository guards
+└── tools/               # balance and other development utilities
 ```
 
 ## Known limitations
 
-- No game code, no schema, no tests yet — by design (preproduction).
-- The Jekyll site content (whitepaper, economics pages) predates the 2026
-  redesign and partially contradicts the current canon; it will be reconciled
-  when the site is refreshed (see backlog P0).
-- UI prototypes are static concept images (art direction), not running
-  screens; running-app captures replace them from P2 onward.
+- The game is under active construction; `docs/BACKLOG.md` is the source of
+  truth for what is done (`[x]`), in progress (`[~]`) and not started (`[ ]`).
+- The historical Jekyll site is absent from the repository. The game's rules
+  are in the design corpus above and in the in-game Player Codex.
+- Staging/production Compose files and deployment do not exist yet; they
+  arrive with the first deployment (DAT §6, PROD contract per CLAUDE.md §12).

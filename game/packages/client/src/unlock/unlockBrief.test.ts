@@ -1,0 +1,150 @@
+/** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
+import { describe, expect, it } from 'vitest';
+import { ALL_TECH_KEYS, BUILDINGS, CLIMATE_CRYSTAL, TECH_NODES, type BuildingKey, type TechNodeKey } from '@atg/shared';
+import type { PlanetDetail } from '../api';
+import { termsOf, unlockBrief, type BriefWorld } from './unlockBrief';
+import { bill, refusalReason, unlockCopy } from './unlockCopy';
+
+const site = (key: BuildingKey, tileIndex: number | null = 0, over = {}) =>
+  ({ id: key + tileIndex, key, tileIndex, level: 1, status: 'active', recipe: null, ...over }) as never;
+
+function world(stock: Record<string, number>, over: Omit<Partial<BriefWorld>, 'tech'> & { tech?: object } = {}): BriefWorld {
+  const { tech, ...rest } = over;
+  return {
+    climate: 'temperate',
+    stock: Object.fromEntries(Object.entries(stock).map(([k, amount]) => [k, { amount, ratePerDay: 0 }])),
+    tiles: 3,
+    buildings: [],
+    deposits: [],
+    colony: { issued: false, stored: 0, port: false, researched: false, cost: { ore: 5 } },
+    tech: {
+      available: ALL_TECH_KEYS,
+      maskAllowed: ALL_TECH_KEYS,
+      unlocked: ['mine', 'depot'],
+      maxLevel: {},
+      ...tech,
+    },
+    ...rest,
+  } as unknown as BriefWorld;
+}
+const unlock = TECH_NODES.workshop.unlockCost;
+const place = BUILDINGS.workshop.placementCost;
+const both = { ore: unlock.ore! + place.ore!, silicon: unlock.silicon! + place.silicon! };
+
+describe('unlockBrief', () => {
+  it('separates the payment from the construction that follows', () => {
+    const brief = unlockBrief(world(both), 'workshop');
+    expect(brief.price.map((l) => [l.key, l.need, l.held])).toEqual([
+      ['ore', unlock.ore, both.ore],
+      ['silicon', unlock.silicon, both.silicon],
+    ]);
+    expect(brief.build.map((l) => [l.key, l.need, l.held, l.missing])).toEqual([
+      ['ore', place.ore, place.ore, 0],
+      ['silicon', place.silicon, place.silicon, 0],
+    ]);
+    expect(brief).toMatchObject({ payable: true, waits: [], site: { kind: 'plot', free: 3, total: 3 } });
+  });
+
+  it('warns when the payment itself takes what the construction needs, without blocking it', () => {
+    const brief = unlockBrief(world({ ...both, ore: both.ore - 1 }), 'workshop');
+    expect(brief.payable).toBe(true);
+    expect(brief.waits).toEqual(['materials']);
+    expect(brief.build[0]!.missing).toBeCloseTo(1);
+    expect(refusalReason(brief, 'en')).toBeNull();
+  });
+
+  it('follows the research discount that the server charges', () => {
+    const brief = unlockBrief(world({ ore: 15, silicon: 5 }, { tech: { researchCostFactor: 0.5 } }), 'workshop');
+    expect(brief.price.map((l) => l.need)).toEqual([unlock.ore! / 2, unlock.silicon! / 2]);
+    expect(brief.payable).toBe(true);
+  });
+
+  it('counts free plots, and only warns when none is left', () => {
+    const full = world(both, { buildings: [site('mine', 0), site('depot', 1), site('farm', 2)] });
+    const brief = unlockBrief(full, 'workshop');
+    expect(brief.site).toEqual({ kind: 'plot', free: 0, total: 3 });
+    expect(brief.waits).toEqual(['plot']);
+    expect(brief.payable).toBe(true);
+  });
+
+  it('asks for no plot when the building stands outside the surface', () => {
+    const brief = unlockBrief(world({ ore: 99, carbon: 99 }), 'probe_pad');
+    expect(brief.site).toEqual({ kind: 'none' });
+    expect(brief.waits).toEqual([]);
+  });
+
+  it('spends one plan instead of materials', () => {
+    const brief = unlockBrief(world(place as never, { tech: { plans: { workshop: 2 } } }), 'workshop', 'plan');
+    expect(brief).toMatchObject({ plans: 2, price: [], payable: true, waits: [] });
+    expect(unlockBrief(world(place as never), 'workshop', 'plan')).toMatchObject({ plans: 0, payable: false });
+  });
+
+  it('needs a military district for a unit and a spaceport for colonizers', () => {
+    const rich = { ore: 999, steel_l: 999, fuel_cells: 999 };
+    const open = { tech: { unlocked: ['mine', 'workshop'] } };
+    expect(unlockBrief(world(rich, open), 'unit_turret_light').waits).toEqual(['district']);
+    expect(
+      unlockBrief(world(rich, { ...open, buildings: [site('military_district')] }), 'unit_turret_light').waits,
+    ).toEqual([]);
+    expect(unlockBrief(world(rich), 'colony_program').waits).toEqual(['port']);
+    expect(unlockBrief(world({ ...rich, ore: 100 }, { buildings: [site('spaceport')] }), 'colony_program').waits).toEqual([]);
+  });
+
+  it('names a missing or tapped crystal deposit', () => {
+    const rich = { ore: 999, lithium: 999 };
+    const crystal = CLIMATE_CRYSTAL.temperate;
+    const deposits = [{ resource: crystal }] as never;
+    expect(unlockBrief(world(rich), 'crystal_extractor').waits).toEqual(['deposit']);
+    expect(unlockBrief(world(rich, { deposits }), 'crystal_extractor').waits).toEqual([]);
+    const tapped = [site('crystal_extractor', 0, { recipe: 'extract:' + crystal })];
+    expect(unlockBrief(world(rich, { deposits, buildings: tapped }), 'crystal_extractor').waits).toEqual(['deposit']);
+  });
+
+  it('refuses the surface of an artificial world to a mine', () => {
+    const made = world({ ore: 99 }, { civil: { artificial: true } as PlanetDetail['civil'], tech: { unlocked: [] } });
+    expect(unlockBrief(made, 'mine').waits).toEqual(['surface']);
+  });
+
+  it('says that a machining line pays by instalments', () => {
+    const line = site('smelter', 0, { level: 3 });
+    const brief = unlockBrief(world({ ...unlock } as never, { buildings: [line] }), 'workshop');
+    expect(brief).toMatchObject({ instalments: true, waits: [] });
+  });
+
+  it('takes a programme delivery out of the stock left for the construction', () => {
+    const [steel] = [BUILDINGS.terraformer.placementCost.steel_h!];
+    const held = world({ steel_h: steel + 100, fuel_cells: 9999, [CLIMATE_CRYSTAL.temperate]: 9999 });
+    expect(unlockBrief(held, 'terraformer', 'instalments').waits).toEqual([]);
+    const brief = unlockBrief(held, 'terraformer', 'instalments', { steel_h: 101 });
+    expect(brief.build.find((l) => l.key === 'steel_h')).toMatchObject({ need: steel, held: steel - 1, missing: 1 });
+    expect(brief.waits).toEqual(['materials']);
+  });
+
+  it.each([
+    [{ available: [] }, { why: 'dna' }, 'This world cannot learn this technology.'],
+    [{ maskAllowed: [] }, { why: 'governance' }, 'The government of this world does not allow it.'],
+    [{ unlocked: [] }, { why: 'prerequisite', needs: ['mine'] }, 'First unlock: Mine.'],
+  ])('explains what forbids the unlock %#', (tech, bar, words) => {
+    const brief = unlockBrief(world(both, { tech }), 'workshop');
+    expect(brief.bar).toEqual(bar);
+    expect(refusalReason(brief, 'en')).toBe(words);
+  });
+
+  it('has a price, a grant and a place for every technology in both languages', () => {
+    for (const node of ALL_TECH_KEYS as TechNodeKey[]) {
+      const brief = unlockBrief(world({}), node);
+      expect(brief.price.length, node).toBeGreaterThan(0);
+      expect(brief.build.length, node).toBeGreaterThan(0);
+      for (const lang of ['en', 'fr'] as const) {
+        expect(bill(brief.price, lang)).not.toMatch(/crystal_any|undefined|NaN|_/);
+        expect(unlockCopy[lang].grant[brief.kind]('X', 'Aube')).toContain('Aube');
+      }
+    }
+  });
+
+  it('sees a new price, and ignores a new stock', () => {
+    const terms = termsOf(unlockBrief(world(both), 'workshop'));
+    expect(termsOf(unlockBrief(world({ ore: 1 }), 'workshop'))).toBe(terms);
+    expect(termsOf(unlockBrief(world(both, { tech: { researchCostFactor: 0.9 } }), 'workshop'))).not.toBe(terms);
+  });
+});

@@ -1,0 +1,363 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
+/*
+ * Every selector starts at .squad-directive, and custom properties live there too.
+ *
+ * Height at a 300px rail with a 16px root font (budget 226px):
+ *   frame 18 + caption 21 + keys 3 x 40 + gaps 2 x 4 + divider 15 + switch 40 = 222px
+ * Heights are minimums, so enlarged text grows the panel instead of clipping.
+ */
+
+.squad-directive {
+  --sd-ink: #e3eaec;
+  --sd-ink-quiet: #a9b6ba;
+  --sd-stencil: #93a3a8;
+  --sd-indicator: #829197;
+  --sd-well: #050708;
+  --sd-glass: #081013;
+  --sd-cyan: #86dfe9;
+  --sd-cyan-ink: #dcf9fc;
+  --sd-amber: #f5b75a;
+  --sd-focus: #ffffff;
+
+  container-type: inline-size;
+  /* Keeps the inputs' z-index from competing with overlays of the host page. */
+  isolation: isolate;
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--sd-ink);
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: start;
+}
+
+.squad-directive *,
+.squad-directive *::before,
+.squad-directive *::after {
+  box-sizing: border-box;
+}
+
+/* Blackened brushed metal: fine horizontal grain over a soft top light. */
+.squad-directive .sd-panel {
+  padding: 8px;
+  border: 1px solid #3b454a;
+  border-block-start-color: #59656b;
+  border-radius: 4px;
+  background-color: #14181a;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 2.5%) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #22282b, #101315 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+
+.squad-directive .sd-caption {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--sd-ink-quiet);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-shadow: 0 -1px 0 #000;
+}
+
+/* Radio bank */
+
+.squad-directive .sd-bank {
+  display: grid;
+  gap: 4px;
+  border-radius: 2px;
+  background: var(--sd-well);
+  box-shadow:
+    0 0 0 3px var(--sd-well),
+    0 0 0 4px #30393e;
+}
+
+.squad-directive .sd-key,
+.squad-directive .sd-toggle {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The native input stays in place over its whole control, only transparent. */
+.squad-directive .sd-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.squad-directive .sd-face {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  block-size: 100%;
+  min-block-size: 40px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid #3f4a50;
+  border-block-start-color: #66747b;
+  border-radius: 2px;
+  background-color: #1d2326;
+  background-image: linear-gradient(180deg, #2b3337, #191e21 60%);
+  box-shadow: inset 0 -2px 0 #0c0f10;
+}
+
+.squad-directive .sd-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Etched glass window */
+
+.squad-directive .sd-glass {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 30px;
+  border: 1px solid #2c363b;
+  border-radius: 2px;
+  background-color: var(--sd-glass);
+  background-image: linear-gradient(125deg, rgb(255 255 255 / 7%) 0 32%, transparent 33%);
+  color: var(--sd-stencil);
+}
+
+.squad-directive .sd-insignia {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  fill: currentcolor;
+}
+
+.squad-directive .sd-stroke {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+}
+
+.squad-directive .sd-cut {
+  fill: none;
+  stroke: var(--sd-glass);
+  stroke-width: 6;
+}
+
+/* Lamp: a hollow slot when released, a filled bar when latched. */
+.squad-directive .sd-lamp {
+  flex: none;
+  inline-size: 8px;
+  block-size: 20px;
+  border: 1px solid var(--sd-indicator);
+  border-radius: 1px;
+  background-color: var(--sd-well);
+}
+
+/* Latched key: sits lower, loses its raised lip, lights its glass. */
+.squad-directive .sd-input:checked + .sd-face {
+  border-color: #3d666d;
+  border-block-start-color: #0a0d0e;
+  background-color: #10181a;
+  background-image: linear-gradient(180deg, #0b1012, #152024);
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 70%);
+  color: var(--sd-cyan-ink);
+}
+
+.squad-directive .sd-input:checked + .sd-face > * {
+  transform: translateY(1px);
+}
+
+.squad-directive .sd-input:checked + .sd-face .sd-glass {
+  border-color: #3d666d;
+  color: var(--sd-cyan);
+  box-shadow: inset 0 0 8px rgb(134 223 233 / 18%);
+}
+
+.squad-directive .sd-input:checked + .sd-face .sd-lamp {
+  border-color: var(--sd-cyan);
+  background-color: var(--sd-cyan);
+  box-shadow: 0 0 5px rgb(134 223 233 / 40%);
+}
+
+.squad-directive .sd-input:active + .sd-face {
+  box-shadow: inset 0 3px 5px rgb(0 0 0 / 70%);
+}
+
+/* Veteran switch */
+
+.squad-directive .sd-toggle {
+  margin-block-start: 8px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid #3b454a;
+}
+
+.squad-directive .sd-escort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 4px 2px;
+  border-radius: 2px;
+}
+
+.squad-directive .sd-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.squad-directive .sd-note {
+  color: var(--sd-ink-quiet);
+  font-size: 0.75rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* The lever covers one engraved mark and exposes the other: ring off, bar on. */
+.squad-directive .sd-slot {
+  position: relative;
+  flex: none;
+  inline-size: 46px;
+  block-size: 24px;
+  border: 1px solid var(--sd-indicator);
+  border-radius: 3px;
+  background-color: var(--sd-well);
+}
+
+.squad-directive .sd-slot::before,
+.squad-directive .sd-slot::after {
+  position: absolute;
+  inset-block-start: 50%;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.squad-directive .sd-slot::before {
+  left: 12px;
+  inline-size: 3px;
+  block-size: 11px;
+  background-color: var(--sd-amber);
+  box-shadow: 0 0 5px rgb(245 183 90 / 45%);
+}
+
+.squad-directive .sd-slot::after {
+  left: 32px;
+  inline-size: 9px;
+  block-size: 9px;
+  border: 2px solid var(--sd-indicator);
+  border-radius: 50%;
+}
+
+.squad-directive .sd-lever {
+  position: absolute;
+  z-index: 1;
+  inset-block: 2px;
+  left: 2px;
+  inline-size: 20px;
+  border: 1px solid #dbe3e5;
+  border-radius: 2px;
+  background-color: #9ba8ad;
+  background-image: linear-gradient(90deg, #7c898e, #c6d0d3 45%, #77848a);
+}
+
+.squad-directive .sd-input:checked + .sd-escort .sd-lever {
+  transform: translateX(20px);
+}
+
+.squad-directive .sd-input:checked + .sd-escort .sd-slot {
+  border-color: var(--sd-amber);
+}
+
+.squad-directive .sd-input:checked + .sd-escort .sd-glass {
+  border-color: #755a31;
+  color: var(--sd-amber);
+  box-shadow: inset 0 0 8px rgb(245 183 90 / 16%);
+}
+
+/* Interaction */
+
+@media (hover: hover) {
+  .squad-directive .sd-input:not(:checked):hover + .sd-face,
+  .squad-directive .sd-input:hover + .sd-escort .sd-glass {
+    border-color: var(--sd-indicator);
+  }
+}
+
+.squad-directive .sd-input:focus-visible + .sd-face,
+.squad-directive .sd-input:focus-visible + .sd-escort {
+  outline: 2px solid var(--sd-focus);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .squad-directive .sd-face > * {
+    transition: transform 70ms ease-out;
+  }
+
+  /* Slight overshoot, like a sprung lever finding its stop. */
+  .squad-directive .sd-lever {
+    transition: transform 150ms cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+}
+
+/* Wide rail: three keys side by side. In rem, so enlarged text keeps the rows. */
+@container (min-width: 28rem) {
+  .squad-directive .sd-bank {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .squad-directive .sd-face {
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .squad-directive .sd-face .sd-label {
+    inline-size: 100%;
+  }
+
+  .squad-directive .sd-lamp {
+    inline-size: 28px;
+    block-size: 7px;
+  }
+}
+
+/* System palettes: drop the painted metal and state everything with borders and fills. */
+@media (forced-colors: active) {
+  .squad-directive .sd-panel,
+  .squad-directive .sd-face,
+  .squad-directive .sd-input:checked + .sd-face,
+  .squad-directive .sd-glass,
+  .squad-directive .sd-lever {
+    background-image: none;
+  }
+
+  .squad-directive .sd-cut {
+    stroke: Canvas;
+  }
+
+  .squad-directive .sd-input:checked + .sd-face .sd-lamp,
+  .squad-directive .sd-slot::before,
+  .squad-directive .sd-lever {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background-color: Highlight;
+  }
+
+  .squad-directive .sd-input:focus-visible + .sd-face,
+  .squad-directive .sd-input:focus-visible + .sd-escort {
+    outline-color: Highlight;
+  }
+}

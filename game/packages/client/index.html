@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DAT.md §2/§6. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- @spec docs/BACKLOG.md#O6-46 | docs/DESIGN_SYSTEM_APP.md §7
+         The bridge has one layout, for desktops and tablets. A phone shows that
+         whole layout scaled to its screen, and a pinch enlarges it. -->
+    <script>
+      if (Math.min(screen.width, screen.height) < 768)
+        document.querySelector('meta[name=viewport]').content = 'width=1280';
+    </script>
+    <meta name="theme-color" content="#030711" />
+    <!-- @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14 -->
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/atg.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/generated/awakening.webp" />
+    <title>ATG — Across The Galaxies</title>
+    <meta
+      name="description"
+      content="Across the Galaxies. Guide a colony, command a fleet and find life beyond the Silence."
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,590 @@
+/* @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/*
+ * accessMask.css: high-contrast, strong-focus and reduced-motion retrofit.
+ *
+ * Three independent switches on <html>, all limited to .ls-shell:
+ *   data-contrast='high'   sections 1 to 5
+ *   data-focus='strong'    section 6
+ *   data-motion='reduce'   section 7 (also follows prefers-reduced-motion)
+ * Section 8 restates the essentials for forced-colors and must stay last.
+ *
+ * Rules of the house (guarded by accessMask.test.ts, explained in Mask.md):
+ *   - Paint only. No box model, positioning, stacking, pointer or generated
+ *     content, so switching a mode never moves or covers anything.
+ *   - Without a hook, cues are added around a component (outline, underline).
+ *     Only text fields are repainted. Buttons stay see-through because many
+ *     of them are hotspots over a photograph or the 3-D canvas.
+ *   - With a data-ls-* hook, the element is repainted. Ink and ground are
+ *     always set together, so neither can end up on an unknown partner.
+ *   - Component parts live in :where(). Contrast rules weigh (0,2,1) and focus
+ *     rules (0,3,1); source order settles the rest.
+ */
+
+/*
+ * Shadow slots. One element can be a bevelled plate, selected, dangerous and
+ * focused at once; each concern fills its own slot and the lists are composed
+ * in one place. They must not inherit, or a button would wear its panel's bevel.
+ * --ls-mask-own is for components: put a status glow there to keep it.
+ */
+@property --ls-mask-bevel { syntax: '*'; inherits: false; }
+@property --ls-mask-state { syntax: '*'; inherits: false; }
+@property --ls-mask-mark { syntax: '*'; inherits: false; }
+@property --ls-mask-own { syntax: '*'; inherits: false; }
+@property --ls-mask-line { syntax: '*'; inherits: false; }
+
+/* ---------------------------------------------------------------- 1. Tokens */
+
+html[data-contrast='high'] .ls-shell {
+  /* Grounds: night glass and blued steel. */
+  --ls-mask-ground: #07111f;
+  --ls-mask-raised: #122338;
+  --ls-mask-hover: #1a3350;
+  --ls-mask-well: #030913;
+
+  /* Inks: at least 7:1 on every ground above. */
+  --ls-mask-ink: #eefaff;
+  --ls-mask-soft: #b9d3df;
+  --ls-mask-cyan: #a5eef7;
+  --ls-mask-brass: #e6bd72;
+
+  /* Lines: at least 3:1 on every ground above. */
+  --ls-mask-edge: #7fa9bd;
+
+  /* Status inks, each paired with its own ground. */
+  --ls-mask-danger: #ffa08c;
+  --ls-mask-danger-ground: #35121a;
+  --ls-mask-caution: #ffd45e;
+  --ls-mask-caution-ground: #2b210b;
+  --ls-mask-nominal: #a9e6b8;
+  --ls-mask-nominal-ground: #0c2a1e;
+
+  /* Milled edges, lit from above. */
+  --ls-mask-bevel-up: inset 0 1px 0 rgb(238 250 255 / 0.3), inset 0 -1px 0 rgb(0 0 0 / 0.75);
+  --ls-mask-bevel-down: inset 0 1px 0 rgb(0 0 0 / 0.85), inset 0 -1px 0 rgb(238 250 255 / 0.22);
+
+  /* Inherited: native checkboxes, radios, sliders and progress bars follow. */
+  color-scheme: dark;
+  accent-color: var(--ls-mask-cyan);
+}
+
+/* data-ls-surface='clear' on the shell itself keeps a canvas placed behind it
+   (negative z-index) visible. */
+html[data-contrast='high'] .ls-shell:where(:not([data-ls-surface='clear'])) {
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-ground);
+}
+
+/* ------------------------------------------- 2. Automatic, additive baseline */
+
+/* Every control gets a visible boundary. An outline takes no space and leaves
+   the component's border and shadow, which may carry status, untouched. */
+html[data-contrast='high'] .ls-shell :where(
+  button,
+  summary,
+  select,
+  textarea,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='image']),
+  [role='button'],
+  [role='tab'],
+  [role='switch'],
+  [role='checkbox'],
+  [role='radio'],
+  [role='combobox']
+):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  outline: 1px solid var(--ls-mask-line, var(--ls-mask-edge));
+  outline-offset: 0;
+}
+
+/* Text fields hold their own text, so ink and ground can be replaced safely.
+   background-image stays: it is often the select arrow or a search glyph. */
+html[data-contrast='high'] .ls-shell :where(
+  select,
+  textarea,
+  input:not(
+    [type='checkbox'], [type='radio'], [type='range'], [type='hidden'], [type='image'],
+    [type='color'], [type='file'], [type='button'], [type='submit'], [type='reset']
+  )
+):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-well);
+  caret-color: var(--ls-mask-brass);
+}
+
+html[data-contrast='high'] .ls-shell :where(input, textarea):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *))::placeholder {
+  color: var(--ls-mask-soft);
+  opacity: 1;
+}
+
+/* Links are recognisable without colour; their hue remains the component's. */
+html[data-contrast='high'] .ls-shell :where(a[href]:not([data-ls-control], [role='button'], [role='tab'])):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+html[data-contrast='high'] .ls-shell :where(dialog, [role='dialog'], [role='alertdialog']):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  outline: 1px solid var(--ls-mask-brass);
+  outline-offset: 0;
+}
+
+/* Literal colour: older engines do not pass custom properties to ::backdrop. */
+html[data-contrast='high'] .ls-shell :where(dialog)::backdrop {
+  background-color: rgb(2 6 13 / 0.72);
+}
+
+/* ARIA state is the source of truth for selection. */
+html[data-contrast='high'] .ls-shell :where(
+  [aria-selected='true'],
+  [aria-pressed='true'],
+  [aria-checked='true'],
+  [aria-current]:not([aria-current='false'])
+):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  --ls-mask-line: var(--ls-mask-brass);
+  --ls-mask-state: inset 0 -3px 0 var(--ls-mask-brass);
+}
+
+html[data-contrast='high'] .ls-shell :where([aria-pressed='mixed'], [aria-checked='mixed']):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  --ls-mask-line: var(--ls-mask-brass);
+  --ls-mask-state: inset 0 -1px 0 var(--ls-mask-brass);
+}
+
+html[data-contrast='high'] .ls-shell :where([aria-invalid]:not([aria-invalid='false'], [aria-invalid=''])):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  --ls-mask-line: var(--ls-mask-danger);
+  --ls-mask-mark: -4px 0 0 var(--ls-mask-danger), 4px 0 0 var(--ls-mask-danger);
+}
+
+/* ------------------------------------------------- 3. Opt-in material hooks */
+
+/*
+ * background-blend-mode: multiply keeps the grain of a texture while making it
+ * no lighter than the opaque ground beneath. Pale ink therefore keeps its
+ * measured contrast whatever photograph the component uses.
+ */
+html[data-contrast='high'] .ls-shell :where([data-ls-surface='panel']) {
+  --ls-mask-bevel: var(--ls-mask-bevel-up);
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-ground);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-edge);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-surface='raised']) {
+  --ls-mask-bevel: var(--ls-mask-bevel-up);
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-raised);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-edge);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-surface='well']) {
+  --ls-mask-bevel: var(--ls-mask-bevel-down);
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-well);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-edge);
+}
+
+/* The ground is known here, so links can take the cyan accent. */
+html[data-contrast='high'] .ls-shell :where(:is([data-ls-surface='panel'], [data-ls-surface='raised'], [data-ls-surface='well']) a[href]:not([data-ls-control], [data-ls-tone])) {
+  color: var(--ls-mask-cyan);
+}
+
+/* Readout placed directly over a picture or the canvas. */
+html[data-contrast='high'] .ls-shell :where([data-ls-caption]) {
+  --ls-mask-bevel: 0 0 0 2px var(--ls-mask-ground);
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-ground);
+  background-blend-mode: multiply;
+}
+
+/* Plate: a machined button. Set it per control, or once on a container. */
+html[data-contrast='high'] .ls-shell :where(
+  [data-ls-control='plate'],
+  [data-ls-controls='plate'] :is(button, summary, [role='button'], [role='tab']):not([data-ls-control])
+) {
+  --ls-mask-bevel: var(--ls-mask-bevel-up);
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-raised);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-edge);
+  text-shadow: 0 0 2px var(--ls-mask-ground), 0 1px 1px var(--ls-mask-ground);
+}
+
+/* Icon: as plate, but a pictogram drawn as background-image is not blended. */
+html[data-contrast='high'] .ls-shell :where([data-ls-control='icon']) {
+  --ls-mask-bevel: var(--ls-mask-bevel-up);
+  color: var(--ls-mask-ink);
+  background-color: var(--ls-mask-raised);
+  border-color: var(--ls-mask-edge);
+}
+
+html[data-contrast='high'] .ls-shell :where(
+  [data-ls-control='plate'],
+  [data-ls-control='icon'],
+  [data-ls-controls='plate'] :is(button, summary, [role='button'], [role='tab']):not([data-ls-control])
+):where(:hover) {
+  background-color: var(--ls-mask-hover);
+}
+
+html[data-contrast='high'] .ls-shell :where(
+  [data-ls-control='plate'],
+  [data-ls-control='icon'],
+  [data-ls-controls='plate'] :is(button, summary, [role='button'], [role='tab']):not([data-ls-control])
+):where(:active) {
+  --ls-mask-bevel: var(--ls-mask-bevel-down);
+}
+
+/* Hotspot: only a frame, the picture underneath stays fully visible. */
+html[data-contrast='high'] .ls-shell :where([data-ls-control='hotspot']) {
+  outline: 2px solid var(--ls-mask-line, var(--ls-mask-brass));
+  outline-offset: 0;
+}
+
+/* Groups are framed on request: framing all of them would add noise to a dense
+   console. A nested group is dotted, so depth does not rely on hue. */
+html[data-contrast='high'] .ls-shell :where([data-ls-group='framed']) {
+  outline: 1px solid var(--ls-mask-edge);
+  outline-offset: 0;
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-group='framed'] [data-ls-group='framed']) {
+  outline-style: dotted;
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-picture~='framed']) {
+  outline: 2px solid var(--ls-mask-brass);
+  outline-offset: 0;
+}
+
+/* Opt-in because scrollbar-color disables ::-webkit-scrollbar sizing in
+   Chromium, which could change a gutter. Inherited by nested scrollports. */
+html[data-contrast='high'] .ls-shell :where([data-ls-scroll]) {
+  scrollbar-color: var(--ls-mask-edge) var(--ls-mask-well);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-scroll='native']) {
+  scrollbar-color: auto;
+}
+
+/* Custom sliders only; native ones follow accent-color. Each vendor selector
+   stands alone because an unknown one would void a shared list. */
+html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-webkit-slider-runnable-track {
+  background-color: var(--ls-mask-well);
+  box-shadow: inset 0 0 0 1px var(--ls-mask-edge);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-moz-range-track {
+  background-color: var(--ls-mask-well);
+  box-shadow: inset 0 0 0 1px var(--ls-mask-edge);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-webkit-slider-thumb {
+  background-color: var(--ls-mask-brass);
+  border-color: var(--ls-mask-ink);
+  box-shadow: 0 0 0 2px var(--ls-mask-well);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-moz-range-thumb {
+  background-color: var(--ls-mask-brass);
+  border-color: var(--ls-mask-ink);
+  box-shadow: 0 0 0 2px var(--ls-mask-well);
+}
+
+/* ------------------------------------------------ 4. Opt-in status signals */
+
+/* Side marks sit outside the box, never under the text, and vary by number and
+   width as well as hue. The wording remains the primary signal. */
+html[data-contrast='high'] .ls-shell :where([data-ls-tone='danger']) {
+  --ls-mask-line: var(--ls-mask-danger);
+  --ls-mask-mark: -4px 0 0 var(--ls-mask-danger), 4px 0 0 var(--ls-mask-danger);
+  color: var(--ls-mask-danger);
+  background-color: var(--ls-mask-danger-ground);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-danger);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-tone='caution']) {
+  --ls-mask-line: var(--ls-mask-caution);
+  --ls-mask-mark: -4px 0 0 var(--ls-mask-caution);
+  color: var(--ls-mask-caution);
+  background-color: var(--ls-mask-caution-ground);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-caution);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-tone='nominal']) {
+  --ls-mask-line: var(--ls-mask-nominal);
+  --ls-mask-mark: -2px 0 0 var(--ls-mask-nominal);
+  color: var(--ls-mask-nominal);
+  background-color: var(--ls-mask-nominal-ground);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-nominal);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-tone='info']) {
+  --ls-mask-line: var(--ls-mask-cyan);
+  color: var(--ls-mask-cyan);
+  background-color: var(--ls-mask-raised);
+  background-blend-mode: multiply;
+  border-color: var(--ls-mask-cyan);
+}
+
+/* Lanterns: a small existing element beside a text label. The ring changes
+   shape with severity: thin, none, dashed, thick. */
+html[data-contrast='high'] .ls-shell :where([data-ls-lantern='off']) {
+  --ls-mask-bevel: var(--ls-mask-bevel-down);
+  background-color: var(--ls-mask-well);
+  outline: 1px solid var(--ls-mask-edge);
+  outline-offset: 0;
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-lantern='on']) {
+  --ls-mask-bevel: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 0 5px 1px rgb(165 238 247 / 0.45);
+  background-color: var(--ls-mask-cyan);
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-lantern='caution']) {
+  --ls-mask-bevel: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 0 5px 1px rgb(255 212 94 / 0.45);
+  background-color: var(--ls-mask-caution);
+  outline: 1px dashed var(--ls-mask-caution);
+  outline-offset: 2px;
+}
+
+html[data-contrast='high'] .ls-shell :where([data-ls-lantern='danger']) {
+  --ls-mask-bevel: inset 0 1px 1px rgb(255 255 255 / 0.6), 0 0 5px 1px rgb(255 160 140 / 0.45);
+  background-color: var(--ls-mask-danger);
+  outline: 2px solid var(--ls-mask-danger);
+  outline-offset: 2px;
+}
+
+/* Unavailable controls: dashed, so the state does not depend on dimming. */
+html[data-contrast='high'] .ls-shell :where(button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled='true']):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  outline: 1px dashed var(--ls-mask-line, var(--ls-mask-edge));
+  outline-offset: 0;
+}
+
+html[data-contrast='high'] .ls-shell :where(
+  [data-ls-control='plate'],
+  [data-ls-control='icon'],
+  [data-ls-controls='plate'] :is(button, summary, [role='button'], [role='tab']):not([data-ls-control])
+):where(:disabled, [aria-disabled='true']) {
+  --ls-mask-bevel: var(--ls-mask-bevel-down);
+  color: var(--ls-mask-soft);
+  background-color: var(--ls-mask-ground);
+}
+
+/* --------------------------------- 5. Shadow composition and default focus */
+
+/* The only place where contrast hooks and states write an element's shadow. */
+html[data-contrast='high'] .ls-shell :where(
+  [data-ls-surface='panel'],
+  [data-ls-surface='raised'],
+  [data-ls-surface='well'],
+  [data-ls-caption],
+  [data-ls-control='plate'],
+  [data-ls-control='icon'],
+  [data-ls-controls='plate'] :is(button, summary, [role='button'], [role='tab']):not([data-ls-control]),
+  [data-ls-tone],
+  [data-ls-lantern]
+),
+html[data-contrast='high'] .ls-shell :where(
+  [aria-selected='true'],
+  [aria-pressed]:not([aria-pressed='false']),
+  [aria-checked]:not([aria-checked='false']),
+  [aria-current]:not([aria-current='false']),
+  [aria-invalid]:not([aria-invalid='false'], [aria-invalid=''])
+):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+  box-shadow:
+    var(--ls-mask-state, 0 0 #0000),
+    var(--ls-mask-mark, 0 0 #0000),
+    var(--ls-mask-own, 0 0 #0000),
+    var(--ls-mask-bevel, 0 0 #0000);
+}
+
+/* High contrast always has a focus ring, since the outlines above would beat a
+   component's own. data-ls-mask='off' deliberately does not remove it. */
+html[data-contrast='high'] .ls-shell :focus-visible,
+html[data-contrast='high'] .ls-shell [data-ls-focus~='virtual'] {
+  outline: 3px solid var(--ls-mask-cyan);
+  outline-offset: 2px;
+}
+
+/* Large or clipping boxes: draw the ring inside, where it cannot be cut off. */
+html[data-contrast='high'] .ls-shell:focus-visible,
+html[data-contrast='high'] .ls-shell :where(dialog, [role='dialog'], [role='alertdialog'], [role='tabpanel'], [data-ls-scroll], [data-ls-focus~='inset']):focus-visible {
+  outline: 3px solid var(--ls-mask-cyan);
+  outline-offset: -4px;
+}
+
+/* A replaced element paints over inset shadows, so it gets two lines instead. */
+html[data-contrast='high'] .ls-shell :where(canvas, img, video, iframe):focus-visible {
+  outline: 6px double var(--ls-mask-cyan);
+  outline-offset: -8px;
+}
+
+/* ---------------------------------------------- 6. Strong focus, independent */
+
+html[data-focus='strong'] .ls-shell {
+  --ls-focus-light: #f2fdff;
+  --ls-focus-dark: #03080f;
+  --ls-focus-brass: #e6bd72;
+}
+
+/*
+ * From the control outwards: 2px dark, 3px light, 2px dark, 2px brass.
+ * Light and dark together stay visible on any picture. The slots keep hooked
+ * signals; an unhooked component shadow is replaced only while focused.
+ */
+html[data-focus='strong'] .ls-shell :focus-visible,
+html[data-focus='strong'] .ls-shell [data-ls-focus~='virtual'] {
+  outline: 3px solid var(--ls-focus-light);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 7px var(--ls-focus-dark),
+    0 0 0 9px var(--ls-focus-brass),
+    var(--ls-mask-state, 0 0 #0000),
+    var(--ls-mask-mark, 0 0 #0000),
+    var(--ls-mask-own, 0 0 #0000),
+    var(--ls-mask-bevel, 0 0 #0000);
+}
+
+html[data-focus='strong'] .ls-shell:focus-visible,
+html[data-focus='strong'] .ls-shell :where(dialog, [role='dialog'], [role='alertdialog'], [role='tabpanel'], [data-ls-scroll], [data-ls-focus~='inset']):focus-visible {
+  outline: 3px solid var(--ls-focus-light);
+  outline-offset: -5px;
+  box-shadow:
+    inset 0 0 0 7px var(--ls-focus-dark),
+    inset 0 0 0 9px var(--ls-focus-brass),
+    var(--ls-mask-state, 0 0 #0000),
+    var(--ls-mask-mark, 0 0 #0000),
+    var(--ls-mask-own, 0 0 #0000),
+    var(--ls-mask-bevel, 0 0 #0000);
+}
+
+html[data-focus='strong'] .ls-shell :where(canvas, img, video, iframe):focus-visible {
+  outline: 6px double var(--ls-focus-light);
+  outline-offset: -8px;
+}
+
+/* -------------------------------------------------------- 7. Reduced motion */
+
+/*
+ * Animations finish almost at once instead of being removed, so animationend
+ * and transitionend still fire and lamps settle in their resting state.
+ * Delays are left alone: a notice that fades out "after 5s" must still wait.
+ * An animation that IS the information (a countdown bar) needs
+ * data-ls-motion='essential', otherwise it would jump to its end.
+ * !important is needed against component shorthands and inline styles.
+ */
+html[data-motion='reduce'] .ls-shell,
+html[data-motion='reduce'] .ls-shell::before,
+html[data-motion='reduce'] .ls-shell::after,
+html[data-motion='reduce'] .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *)),
+html[data-motion='reduce'] .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::before,
+html[data-motion='reduce'] .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::after,
+html[data-motion='reduce'] .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::backdrop {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Same declarations for the system preference; a test keeps the two in step. */
+@media (prefers-reduced-motion: reduce) {
+  html .ls-shell,
+  html .ls-shell::before,
+  html .ls-shell::after,
+  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *)),
+  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::before,
+  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::after,
+  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------- 8. Forced colors */
+
+/*
+ * The user's palette wins. Shadows and custom backgrounds disappear there, so
+ * every signal they carried is restated with outlines and system colours.
+ */
+@media (forced-colors: active) {
+  html[data-contrast='high'] .ls-shell :where(
+    [aria-selected='true'],
+    [aria-pressed]:not([aria-pressed='false']),
+    [aria-checked]:not([aria-checked='false']),
+    [aria-current]:not([aria-current='false'])
+  ):where(:not([data-ls-mask='off'], [data-ls-mask='off'] *)) {
+    outline: 2px solid Highlight;
+    outline-offset: 0;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-tone='caution']) {
+    outline: 1px dashed CanvasText;
+    outline-offset: 0;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-tone='danger'], [aria-invalid]:not([aria-invalid='false'], [aria-invalid=''])) {
+    outline: 3px double CanvasText;
+    outline-offset: 0;
+  }
+
+  html[data-contrast='high'] .ls-shell :where(button:disabled, input:disabled, select:disabled, textarea:disabled, [aria-disabled='true']) {
+    outline-color: GrayText;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-lantern]) {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    outline-color: CanvasText;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-lantern='off']) {
+    background-color: Canvas;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-lantern='on']) {
+    background-color: Highlight;
+  }
+
+  /* For CSS-drawn pictures whose colours are the content. Opt-in, because text
+     inside also keeps its colours and must bring its own ground. */
+  html[data-contrast='high'] .ls-shell :where([data-ls-picture~='keep']) {
+    forced-color-adjust: none;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-webkit-slider-runnable-track {
+    background-color: GrayText;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-moz-range-track {
+    background-color: GrayText;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-webkit-slider-thumb {
+    background-color: ButtonText;
+    border-color: ButtonText;
+  }
+
+  html[data-contrast='high'] .ls-shell :where([data-ls-range='custom'])::-moz-range-thumb {
+    background-color: ButtonText;
+    border-color: ButtonText;
+  }
+
+  html:is([data-contrast='high'], [data-focus='strong']) .ls-shell:focus-visible,
+  html:is([data-contrast='high'], [data-focus='strong']) .ls-shell :focus-visible,
+  html:is([data-contrast='high'], [data-focus='strong']) .ls-shell [data-ls-focus~='virtual'] {
+    outline-color: Highlight;
+  }
+
+  /* The dark and brass shadows are gone: a double line keeps the ring strong. */
+  html[data-focus='strong'] .ls-shell:focus-visible,
+  html[data-focus='strong'] .ls-shell :focus-visible,
+  html[data-focus='strong'] .ls-shell [data-ls-focus~='virtual'] {
+    outline-width: 6px;
+    outline-style: double;
+  }
+}

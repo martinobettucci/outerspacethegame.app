@@ -1,0 +1,258 @@
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
+/**
+ * @spec Implements docs/BACKLOG.md §P0.3-audio “A — Audio layer”; docs/AUDIO_PLAN.md
+ * §0–§5; docs/DESIGN_SYSTEM_APP.md §13 Audio; docs/ASSET_PIPELINE.md §9; docs/DAT.md §2
+ * “Audio subsystem”. Single source of truth (anti-drift): the mapping of every
+ * building/unit/hull/screen to its audio clip id, the default mix-bus levels,
+ * and the ambience summing law all live here — never hardcoded in the client,
+ * and rendered live by the Codex (docs/MANUAL_PLAN.md §6.11).
+ */
+import { ALL_BUILDING_KEYS, type BuildingKey } from './buildings.js';
+import { ALL_UNIT_KEYS, type UnitKey } from './units.js';
+import { ALL_HULL_KEYS, HULLS } from './ships.js';
+
+/** A ship hull identity, e.g. `combat_m`. */
+export type HullKey = keyof typeof HULLS;
+
+/** Anything that can be “selected” and fire a StarCraft-style stinger. */
+export type SelectableKey = UnitKey | HullKey;
+
+/** The three distinct background-music beds (AUDIO_PLAN §0). */
+export type BgmContext = 'menu' | 'galaxy' | 'planet';
+
+export const ALL_BGM_CONTEXTS: readonly BgmContext[] = ['menu', 'galaxy', 'planet'];
+
+/**
+ * Active screen (`state.tsx` View.kind, plus `menu` for the logged-out shell)
+ * → BGM bed. `comms` and `market` deliberately reuse the `galaxy` bed
+ * (documented reuse, AUDIO_PLAN §0 — not a silent gap).
+ */
+export type ViewKind = 'menu' | 'galaxy' | 'planet' | 'comms' | 'market';
+export const VIEW_BGM: Record<ViewKind, BgmContext> = {
+  menu: 'menu',
+  galaxy: 'galaxy',
+  planet: 'planet',
+  comms: 'galaxy',
+  market: 'galaxy',
+};
+
+/**
+ * Mix buses and their default gains (0..1). `music` sits low on purpose — the
+ * “background volume” the owner asked for; BGM never competes with SFX
+ * (AUDIO_PLAN §4, DESIGN_SYSTEM_APP §13).
+ */
+export const AUDIO_BUS_DEFAULTS = {
+  master: 1,
+  music: 0.35,
+  ambience: 0.5,
+  sfx: 0.7,
+} as const;
+export type AudioBus = keyof typeof AUDIO_BUS_DEFAULTS;
+export const ALL_AUDIO_BUSES = Object.keys(AUDIO_BUS_DEFAULTS) as AudioBus[];
+
+/** Persisted user preferences (localStorage `atg.audio`, only after an explicit action, §11). */
+export interface AudioPrefs {
+  master: number;
+  music: number;
+  ambience: number;
+  sfx: number;
+  muted: boolean;
+  responses: boolean;
+  lighting: boolean;
+}
+export const AUDIO_PREFS_KEY = 'atg.audio';
+export function defaultAudioPrefs(): AudioPrefs {
+  return {
+    master: AUDIO_BUS_DEFAULTS.master,
+    music: AUDIO_BUS_DEFAULTS.music,
+    ambience: AUDIO_BUS_DEFAULTS.ambience,
+    sfx: AUDIO_BUS_DEFAULTS.sfx,
+    muted: false,
+    responses: true,
+    lighting: true,
+  };
+}
+
+/** Cross-fade time between BGM beds on screen change (ms). */
+export const AUDIO_CROSSFADE_MS = 300;
+
+/** Target clip lengths (seconds) for generation + acceptance (AUDIO_PLAN §2/§3). */
+export const AUDIO_DURATIONS = { bgm: 40, ambience: 10, selection: 1.2 } as const;
+
+/** Clip-id manifests. The id doubles as the file basename under /audio/<family>/. */
+export const AUDIO_BGM: Record<BgmContext, string> = {
+  menu: 'menu',
+  galaxy: 'galaxy',
+  planet: 'planet',
+};
+
+export const AUDIO_AMBIENCE = Object.fromEntries(ALL_BUILDING_KEYS.map((k) => [k, k])) as Record<
+  BuildingKey,
+  string
+>;
+
+export const ALL_SELECTABLE_KEYS: readonly SelectableKey[] = [
+  ...ALL_UNIT_KEYS,
+  ...(ALL_HULL_KEYS as HullKey[]),
+];
+
+export const AUDIO_SELECTION = Object.fromEntries(ALL_SELECTABLE_KEYS.map((k) => [k, k])) as Record<
+  SelectableKey,
+  string
+>;
+
+/** Shipped codecs, in preference order (AUDIO_PLAN §3). */
+export const AUDIO_EXTENSIONS = ['ogg', 'mp3'] as const;
+export type AudioExt = (typeof AUDIO_EXTENSIONS)[number];
+export const AUDIO_BASE_PATH = '/audio';
+
+function sources(
+  family: 'bgm' | 'ambience' | 'select' | 'effects' | 'environment' | 'machine' | 'program' | RecordedCue['family'],
+  id: string,
+): string[] {
+  return AUDIO_EXTENSIONS.map((ext) => `${AUDIO_BASE_PATH}/${family}/${id}.${ext}`);
+}
+/** Per-recording trim and minimum retrigger interval. Values are applied
+ * before the SFX fader. The clock used here is always real time. */
+export const AUDIO_EFFECTS = {
+  key: { gain: 0.32, gapMs: 65 },
+  latch: { gain: 0.39, gapMs: 85 },
+  on: { gain: 0.45, gapMs: 85 },
+  off: { gain: 0.45, gapMs: 85 },
+  detent: { gain: 0.31, gapMs: 66 },
+  fader: { gain: 0.19, gapMs: 100 },
+  accept: { gain: 0.27, gapMs: 280 },
+  reject: { gain: 0.23, gapMs: 460 },
+  hail: { gain: 0.26, gapMs: 1400 },
+  power: { gain: 0.46, gapMs: 300 },
+  survey: { gain: 0.42, gapMs: 260 },
+  sovereign: { gain: 0.38, gapMs: 570 },
+  dock: { gain: 0.46, gapMs: 420 },
+  thrust: { gain: 0.4, gapMs: 1080 },
+  assembly: { gain: 0.33, gapMs: 550 },
+  salvo: { gain: 0.58, gapMs: 190 },
+  strike: { gain: 0.54, gapMs: 315 },
+  rupture: { gain: 0.51, gapMs: 790 },
+} as const;
+export type EffectKey = keyof typeof AUDIO_EFFECTS;
+export const ALL_EFFECT_KEYS = Object.keys(AUDIO_EFFECTS) as EffectKey[];
+export const effectSources = (key: EffectKey) => sources('effects', key);
+
+export type ListeningSpace = import('./types.js').Climate | 'bridge' | 'hangar';
+export const ENVIRONMENT_TRIM: Record<ListeningSpace, number> = {
+  temperate: 0.58,
+  cold: 0.56,
+  hot: 0.56,
+  poison: 0.54,
+  bridge: 0.32,
+  hangar: 0.42,
+};
+export const environmentSources = (space: ListeningSpace) => sources('environment', space);
+export const bgmSources = (ctx: BgmContext): string[] => sources('bgm', AUDIO_BGM[ctx]);
+export const ambienceSources = (key: BuildingKey): string[] => sources('ambience', AUDIO_AMBIENCE[key]);
+export const selectionSources = (key: SelectableKey): string[] => sources('select', AUDIO_SELECTION[key]);
+
+/**
+ * Per-voice gain when several distinct building ambiences are summed on a
+ * planet — equal-power normalization so N loops never clip the ambience bus
+ * (AUDIO_PLAN §4). All distinct present types are mixed (no silent drop); the
+ * cap is a documented performance safety only.
+ */
+export const AMBIENCE_MAX_VOICES = 8;
+export function ambienceVoiceGain(distinctCount: number): number {
+  return 1 / Math.sqrt(Math.max(1, distinctCount));
+}
+
+/** A recorded point source belongs to one installation or actor. */
+export type ActorSound = BuildingKey | SelectableKey | 'personal' | 'probe';
+export type DriveSound = 'fire' | 'repair' | 'building' | 'coast' | 'hot';
+export type MachineSound = ActorSound | DriveSound;
+export const MACHINE_LOOPS: readonly (SelectableKey | 'personal' | 'probe' | DriveSound)[] = [
+  ...ALL_SELECTABLE_KEYS,
+  'personal',
+  'probe',
+  'building',
+  'repair',
+  'fire',
+  'coast',
+  'hot',
+];
+export const ALL_ACTOR_SOUNDS: ReadonlySet<string> = new Set([
+  ...ALL_BUILDING_KEYS,
+  ...ALL_SELECTABLE_KEYS,
+  'personal',
+  'probe',
+]);
+export const isActorSound = (s: unknown): s is ActorSound =>
+  typeof s === 'string' && ALL_ACTOR_SOUNDS.has(s);
+export const isSiteSound = (s: MachineSound): s is BuildingKey => Object.hasOwn(AUDIO_AMBIENCE, s);
+export const machineSources = (id: MachineSound) =>
+  isSiteSound(id) ? ambienceSources(id) : sources('machine', id);
+export const PROGRAM_REELS = {
+  work: 'foundry',
+  trade: 'exchange',
+  battle: 'siege',
+  release: 'release',
+} as const;
+export type ProgramContext = keyof typeof PROGRAM_REELS;
+export const PROGRAM_COUNT = 3;
+export const programSources = (mode: ProgramContext, index: number) => {
+  if (!Number.isInteger(index) || index < 0 || index >= PROGRAM_COUNT) throw Error('Unknown passage');
+  return sources('program', PROGRAM_REELS[mode] + '-' + (index + 1));
+};
+
+/** One numbered bank per function. Programme passages have an independent count. */
+export const AUDIO_TAKE_COUNT = 3;
+export const RADIO_ACTORS = [...ALL_SELECTABLE_KEYS, 'probe', 'personal'] as const;
+export type RadioActor = (typeof RADIO_ACTORS)[number];
+export const RADIO_KINDS = ['select', 'accept'] as const;
+export type RadioKind = (typeof RADIO_KINDS)[number];
+export const isRadioActor = (s: unknown): s is RadioActor => isActorSound(s) && !isSiteSound(s);
+export const RELAY_IDENTS = { 1: 'elias', 2: 'sable', 3: 'iri' } as const;
+export type NewsChannel = keyof typeof RELAY_IDENTS;
+export const isNewsChannel = (channel: number): channel is NewsChannel =>
+  Number.isInteger(channel) && Object.hasOwn(RELAY_IDENTS, channel);
+
+/** Linear trim before the Effects fader. Gaps follow the audio clock. */
+export const EXCHANGE_CUES = {
+  ticker: { gain: 0.39, gapMs: 650 },
+  bell: { gain: 0.26, gapMs: 1400 },
+  teletype: { gain: 0.36, gapMs: 950 },
+  load: { gain: 0.42, gapMs: 620 },
+  delivery: { gain: 0.42, gapMs: 720 },
+} as const;
+export type ExchangeCue = keyof typeof EXCHANGE_CUES;
+export type RecordedCue =
+  | { family: 'radio'; actor: RadioActor; kind: RadioKind }
+  | { family: 'relay'; channel: NewsChannel }
+  | { family: 'exchange'; effect: ExchangeCue };
+
+/** No names, stories, order payloads or arbitrary path fragments in a URL. */
+export function recordingBank(cue: RecordedCue) {
+  switch (cue.family) {
+    case 'radio':
+      if (isRadioActor(cue.actor) && RADIO_KINDS.includes(cue.kind)) {
+        return { id: cue.actor + '-' + cue.kind, gain: 0.72, gapMs: 120 };
+      }
+      break;
+    case 'relay':
+      if (isNewsChannel(cue.channel)) {
+        return { id: RELAY_IDENTS[cue.channel], gain: 0.63, gapMs: 120 };
+      }
+      break;
+    case 'exchange':
+      if (typeof cue.effect === 'string' && Object.hasOwn(EXCHANGE_CUES, cue.effect)) {
+        return { id: cue.effect, ...EXCHANGE_CUES[cue.effect] };
+      }
+  }
+  throw new RangeError('Unknown recording bank');
+}
+
+export function recordingSources(cue: RecordedCue, index: number) {
+  if (!Number.isInteger(index) || index < 0 || index >= AUDIO_TAKE_COUNT) {
+    throw new RangeError('Unknown recording take');
+  }
+  return sources(cue.family, recordingBank(cue).id + '-' + (index + 1));
+}

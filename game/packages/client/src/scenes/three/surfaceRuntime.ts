@@ -1,0 +1,559 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.82 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
+import { harbour } from './harbour';
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { motionSignal } from '../../access/motionSignal';
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import {moorings,placeParcel} from './parcelLayout';
+import { orbitalPlatform, deckScale } from './orbitalPlatform';
+import { lattice } from './lattice';
+import { reactorHoist } from './reactorHoist';
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
+import { climateProgress } from '@atg/shared';
+import { weatherTower } from './weatherTower';
+import { scrubCloud } from './scrubCloud';
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { dressCondition, responseHeading } from './dressCondition';
+import * as T from 'three';
+import type { PlanetBuilding } from '../../api';
+import { disposeTree, lights, seedOf } from './atelier';
+import { buildStructure } from './colonyModels';
+import {portResponse} from './portResponse';
+import {perimeterWatch} from './perimeterWatch';
+import { streetLife } from './streetLife';
+import { siteActivity } from './siteActivity';
+import { coastline } from './landscape';
+import { ocean } from './ocean';
+import { PlanCamera, type PlanView } from './orbit';
+import { Picture } from './picture';
+import {
+  colonyGrid,
+  geology,
+  scanClimate,
+  disposeClimate,
+  reliefField,
+} from './planetRelief';
+import { surveySite, utilitySignals, pollen } from './surfaceSignals';
+import { weather } from './weather';
+import { SurfaceLibrary } from './surfaces';
+import { groundCraft, type PortPlot } from './groundCraft';
+import type { ColonyCraft } from '../colonyCraft';
+import { DOME, settlementLook, type SurfaceWorld } from '../settlement';
+import { domeLift, settlementPlot } from './settlementPlot';
+import { settlementDome } from './settlementDome';
+
+export type Projected = { x: number; y: number; top: number };
+export const initialScale = 148 / Math.SQRT2;
+/** Pixels from the top of the picture that the planet header may cover. */
+const headerFloor = 100;
+export const surfaceLimits = { minZoom: 0.5, maxZoom: 4.5 };
+export type ProjectedPost = { id:string; x:number; y:number };
+type Events = {
+  speed: () => number;
+  aim: (index: number) => void;
+  pick: (index: number) => void;
+  view: (
+    pins: Projected[],
+    pose: PlanView,
+    posts: ProjectedPost[],
+    craft: ProjectedPost[],
+    dome: Projected | null,
+  ) => void;
+};
+type Placed = {
+  mesh: T.Group;
+  signature: string;
+  accessFace: number;
+  step: (time: number, utc: number) => void;
+  building: PlanetBuilding;
+};
+/** Nobody is left in a ruin to light a window or a pier. */
+function darken(site: T.Object3D) {
+  site.traverse((o) => {
+    if (o instanceof T.Mesh && o.userData.skin === 'lamp') o.material.color.setScalar(0.06);
+  });
+}
+export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: Events) {
+  const { climate, tiles } = planet,
+    seed = seedOf(planet.id);
+  const scene = new T.Scene(),
+    sky = geology[climate];
+  const grid = colonyGrid(tiles);
+  const w = grid.cols / 2,
+    d = grid.rows / 2;
+  const uniform = planet.civil?.artificial ? deckScale(grid.cols, grid.rows) : 1;
+  const rig = new PlanCamera({
+    ...surfaceLimits,
+    zoom: planet.civil?.artificial ? 0.77 / uniform : 1,
+    minTilt: 22,
+    maxTilt: 74,
+    bounds: { minX: -w, maxX: w, minZ: -d, maxZ: d },
+  });
+  const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance' });
+  renderer.setClearColor(sky.haze, 1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  const surface = renderer.domElement;
+  surface.tabIndex = 0;
+  mount.append(surface);
+  const movement = motionSignal();
+  let changing = false;
+  let stopped = false,
+    resting = false,
+    dirty = true,
+    last = 0,
+    frame = 0;
+  function paint() {
+    dirty = true;
+  }
+  const picture = new Picture(renderer, { bloom: 0.35, exposure: 0.96, contact: 1.55, samples: 2 }, paint);
+  const library = new SurfaceLibrary(scene, paint);
+  const { sun, rim, fill } = lights(scene, true);
+  sun.color.setHex(sky.sun);
+  sun.intensity = 2.83;
+  sun.shadow.mapSize.set(1536, 1536);
+  sun.shadow.bias = -0.00015;
+  sun.shadow.normalBias = 0.006;
+  const spread = Math.max(w, d) * 1.45 + 1.15;
+  Object.assign(sun.shadow.camera, {
+    left: -spread,
+    right: spread,
+    top: spread,
+    bottom: -spread,
+    far: 34,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+  rim.color.setHex(sky.ambient);
+  rim.intensity = 1.84;
+  fill.intensity = 0.93;
+  const platform = planet.civil?.artificial ? orbitalPlatform(seed, true) : null;
+  let demand = 0,
+    engines = 0,
+    heading = 0;
+  if (platform) {
+    platform.root.scale.setScalar(uniform);
+    scene.add(platform.root);
+    library.finish(platform.root);
+    sun.color.setHex(0xffefd7);
+    sun.intensity = 2.1;
+    rim.color.setHex(0x6889cd);
+    rim.intensity = 1.61;
+    fill.intensity = 0.76;
+    mount.dataset.surface = 'orbital';
+  }
+  const water = platform ? null : ocean(climate);
+  if (water) scene.add(water.sea);
+  const skyfall = platform
+    ? null
+    : climate === 'temperate'
+      ? pollen(seed)
+      : weather(grid.cols, grid.rows, seed, climate);
+  if (skyfall) scene.add(skyfall.root);
+  const traffic = streetLife(scene, grid.sites, seed, (road) => library.finish(road));
+  const response=portResponse(scene,grid,seed);
+  let alarm=false;
+  const plot = settlementPlot(grid, !!platform);
+  const garrison=perimeterWatch(scene,grid,g=>library.finish(g),plot);
+  const parked = groundCraft(scene, grid, (g) => library.finish(g), plot);
+  const dome = settlementDome(scene, plot, climate, seed, (g) => library.finish(g));
+  /** Nothing may grow on the dome, a gun pad or an apron, or hide them at rest. */
+  const cleared = () => [...garrison.posts(), ...parked.aprons(), plot];
+  const docks = water ? harbour(scene, grid, seed, climate, water.sea.position.y, deck=>library.finish(deck)) : null;
+  const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
+  for (const s of sites) scene.add(s.frame);
+  const structures = new Map<number, Placed>();
+  let hover = -1,
+    placing = false,
+    selected = -1;
+  let terrain: ReturnType<typeof coastline> | undefined, standby: ReturnType<typeof coastline> | undefined;
+  const onLoaded = (scans?: Awaited<ReturnType<typeof scanClimate>>) => {
+    if (stopped) {
+      disposeClimate(scans);
+      return;
+    }
+    if (standby) {
+      standby.sway?.dispose();
+      disposeTree(standby.scenery);
+      standby = undefined;
+    }
+    terrain = coastline(grid, climate, seed, scans, plot);
+    terrain.clear(cleared());
+    scene.add(terrain.scenery);
+    const depth = reliefField(grid, seed, scans?.ground.sample, plot).height;
+    water?.chart(Math.max(grid.cols, grid.rows) + 6.65, depth);
+    docks?.coast(depth);
+    mount.dataset.surface = scans ? 'geology' : 'fallback';
+    paint();
+  };
+  if (!platform)
+    void scanClimate(climate).then(onLoaded, (error) => {
+      if (!stopped) console.warn('Climate relief unavailable', error);
+      onLoaded();
+    });
+  const slow = setTimeout(() => {
+    if (stopped || terrain || platform) return;
+    standby = coastline(grid, climate, seed, undefined, plot);
+    standby.clear(cleared());
+    scene.add(standby.scenery);
+    paint();
+  }, 1200);
+  let piers: { x: number; z: number }[] = [];
+  function layout() {
+    const pins = grid.sites.map(({ x, z }) => ({ ...rig.project(x, z), top: rig.project(x, z, 0.76).y }));
+    for (const { x, z } of piers) pins.push({ ...rig.project(x, z, 0.22), top: rig.project(x, z, 0.9).y });
+    events.view(pins, { ...rig.view },garrison.posts().map(p=>{const {x,y}=rig.project(p.x,p.z,p.y+.13);return {id:p.id,x,y}}),
+      parked.aprons().map((a) => {
+        const { x, y } = rig.project(a.x, a.z, 0.2);
+        // A craft hidden behind the planet header keeps its marker just below it.
+        return { id: a.id, x, y: y > 0 ? Math.max(headerFloor, y) : y };
+      }),
+      dome.root ? { ...rig.project(plot.x, plot.z, 0.1), top: rig.project(plot.x, plot.z, plot.radius * 1.2).y } : null);
+    dome.detail(rig.scale);
+    scene.fog = new T.Fog(sky.haze, Number(rig.camera.far) * 0.5 + 2.6, Number(rig.camera.far) * 0.5 + 13);
+    paint();
+  }
+  function resize() {
+    const width = mount.clientWidth,
+      height = mount.clientHeight;
+    if (!width || !height) return;
+    renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio, Math.sqrt(4_000_000 / width / height)));
+    renderer.setSize(width, height);
+    rig.resize(width, height, initialScale, 0, -20 - domeLift(plot, height / 2 + 20, initialScale * rig.home.zoom));
+    layout();
+  }
+  function reconcile(
+    reading: SurfaceWorld,
+    card: boolean,
+    chosen: string | null,
+    craft: ColonyCraft | null = null,
+  ) {
+    const held=reading.hibernation?.mode==='sealed'
+    traffic.reconcile(reading);
+    docks?.reconcile(reading);
+    const pausedAt = held ? reading.hibernation!.sealedMs ?? reading.hibernation!.dueMs : null;
+    const emergencyStaff = !held && reading.population > 0;
+    demand =
+      !held && reading.population > 0
+        ? Math.min(1, 0.18 + (reading.workforceAssigned / Math.max(1, reading.workforceAssignable)) * 0.76)
+        : 0;
+    const leg = reading.orbital?.course;
+    engines = !held && leg && !leg.interrupted ? 1 : 0;
+    if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
+    const buildings = reading.buildings;
+    placing = card;
+    const plan = new Map<number, PlanetBuilding>();
+    for (const b of buildings) if (b.tileIndex !== null) plan.set(b.tileIndex, b);
+    // A probe installation does not consume any tile. A service pier on
+    // the sheltered bank shows the pad separately from the buildable grid.
+    const extra = buildings.filter((b) => b.tileIndex === null);
+    extra.forEach((b, i) => plan.set(tiles + i, b));
+    if (piers.length !== extra.length) {
+      piers = moorings(grid,!!platform,extra.length);
+      const bounds = { minX: -w, maxX: w, minZ: -d, maxZ: d };
+      for (const p of piers) {
+        bounds.minX = Math.min(bounds.minX, p.x);
+        bounds.maxX = Math.max(bounds.maxX, p.x);
+        bounds.minZ = Math.min(bounds.minZ, p.z);
+        bounds.maxZ = Math.max(bounds.maxZ, p.z);
+      }
+      rig.bounds = bounds;
+      layout();
+    }
+    const watched = garrison.reconcile(reading.groundUnits??[],piers,held);
+    const ports: PortPlot[] = buildings.flatMap((b) => {
+      const site = b.key === 'spaceport' && b.tileIndex !== null ? grid.sites[b.tileIndex] : undefined;
+      return site ? [{ id: b.id, level: b.level, x: site.x, z: site.z }] : [];
+    });
+    const moved = parked.reconcile(craft, ports, garrison.posts(), piers);
+    const settled = dome.reconcile(settlementLook(reading));
+    if (watched || moved || settled) {
+      (terrain ?? standby)?.clear(cleared());
+      layout();
+    }
+    response.reconcile(emergencyStaff&&buildings.some(b=>b.key==='military_district'&&b.status==='active'),[...garrison.posts(),...(platform?[plot]:[])],piers);
+    alarm=!!reading.repairBlocked||buildings.some(b=>b.condition?.incidentAt!=null&&!b.condition.abandoned&&!!b.condition.repairOre);
+    changing = false;
+    selected = -1;
+    for (const [index, s] of structures)
+      if (!plan.has(index)) {
+        disposeTree(s.mesh);
+        structures.delete(index);
+      }
+    for (const [i, b] of plan) {
+      if (b.id === chosen) selected = i;
+      const { load } = siteActivity(b, reading);
+      const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
+      const hull =
+        !held && b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
+      changing ||= !!cycle || !!hull?.startedAt;
+      const active = b.status === 'active' && !cycle && load === 0 ? 'idle' : b.status;
+      changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
+      const plot = grid.sites[i] ?? piers[i - tiles]!;
+      const accessFace = responseHeading(plot.x, plot.z);
+      const signature = [
+        plot.x, plot.z,
+        b.id,
+        b.key,
+        b.level,
+        active,
+        b.recipe,
+        load > 0,
+        b.condition?.revision,
+        b.condition?.repairDueAt,
+        pausedAt,
+        emergencyStaff,
+        cycle?.dueAt,
+        hull?.id,
+        hull?.readyAt,
+      ].join('/');
+      const current = structures.get(i);
+      if (current?.signature === signature) {
+        current.building = b;
+        continue;
+      }
+      if (current) disposeTree(current.mesh);
+      const mesh = buildStructure(b.key, b.level, climate, active, b.recipe);
+      const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
+      placeParcel(mesh,grid,piers,i,!!platform);
+      if (reading.ruins) darken(mesh);
+      const utility = utilitySignals(mesh, b, load > 0);
+      const reactor = cycle ? weatherTower(seed + i) : null;
+      const front = cycle ? scrubCloud(seed + i) : null;
+      if (reactor && front) {
+        front.root.position.set(-mesh.position.x, 0, -mesh.position.z);
+        front.root.traverse((o) => {
+          o.raycast = () => {};
+        });
+        reactor.root.traverse((o) => {
+          o.raycast = () => {};
+        });
+        mesh.add(reactor.root, front.root);
+      }
+      const jig = hull?.startedAt ? lattice(seed + i) : null;
+      const lift = hull?.startedAt ? reactorHoist(seed + i) : null;
+      if (jig && lift) {
+        const cradle = new T.Group();
+        cradle.add(jig.root, lift.root);
+        cradle.position.y = 0.95;
+        cradle.scale.setScalar(0.52);
+        mesh.add(cradle);
+      }
+      const step = (t: number, utc: number) => {
+        if (jig && lift && hull?.readyAt && hull.startedAt) {
+          const start = Date.parse(hull.startedAt),
+            duration = Math.max(1, Date.parse(hull.readyAt) - start);
+          const progress = Math.min(1, Math.max(0, (utc - start) / duration));
+          jig.tick(t, progress, movement.matches);
+          lift.tick(t, progress, movement.matches);
+        }
+        utility(t);
+        condition?.(t, utc, events.speed(), movement.matches);
+        if (cycle && reactor && front) {
+          const p = climateProgress(cycle, utc);
+          reactor.tick(t, p, movement.matches);
+          front.tick(t, p, movement.matches);
+        }
+      };
+      mesh.traverse((obj) => {
+        obj.userData.parcel = i;
+      });
+      scene.add(mesh);
+      library.finish(mesh);
+      structures.set(i, { signature, mesh, step, building: b, accessFace });
+    }
+    paint();
+  }
+  function render(now: number) {
+    if (stopped) return;
+    frame = requestAnimationFrame(render);
+    if (
+      document.hidden ||
+      resting ||
+      (!dirty && (movement.matches ? !changing || now - last < 500 : now - last < 1000 / 35))
+    )
+      return;
+    dirty = false;
+    last = now;
+    const t = movement.matches ? 0 : now * 0.001;
+    const phase = Math.sin(t * 0.089) * 0.38;
+    sun.position.set(2.4 + 5.7 * Math.sin(phase), 4.6 + 0.34 * Math.sin(phase), -8.42 * Math.cos(phase));
+    water?.update(t, rig.camera, sun);
+    skyfall?.tick(t, movement.matches);
+    platform?.tick(t, demand, engines, movement.matches, heading);
+    traffic.tick(t, movement.matches);
+    garrison.tick(t,movement.matches);
+    response.tick(t,demand,alarm,movement.matches);
+    docks?.tick(t, sun.position, movement.matches);
+    dome.tick(t, movement.matches);
+    (terrain ?? standby)?.sway?.tick(t, movement.matches);
+    (terrain ?? standby)?.herd?.tick(t, movement.matches);
+    const utc = Date.now();
+    for (const s of structures.values()) s.step(t, utc);
+    sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t));
+    picture.draw(scene, rig.camera, now);
+  }
+  type Spot = { x: number; z: number };
+  let detour: { from: Spot; to: Spot } | null = null;
+  const ray = new T.Raycaster();
+  function atDome(x: number, y: number) {
+    if (placing || !dome.root) return false;
+    const q = rig.project(plot.x, plot.z, plot.radius * 0.5);
+    if (Math.hypot(q.x - x, q.y - y) > rig.scale * plot.reach * 1.3) return false;
+    ray.setFromCamera(new T.Vector2((x / rig.width) * 2 - 1, 1 - (y / rig.height) * 2), rig.camera);
+    return ray.intersectObject(dome.root, true).length > 0;
+  }
+  function find(x: number, y: number) {
+    const p = rig.ground(x, y),
+      tile = grid.site(p.x, p.z);
+    if (atDome(x, y)) return DOME;
+    if (tile >= 0 && (placing || structures.has(tile))) return tile;
+    // A roof may stand taller than the projected plot. If the ground at
+    // that point is unused, allow the actual visible roof to be selected.
+    const candidates: T.Group[] = [];
+    for (const s of structures.values()) {
+      const q = rig.project(s.mesh.position.x, s.mesh.position.z, 0.44);
+      if (Math.abs(q.x - x) < rig.scale * 0.79 && Math.abs(q.y - y) < rig.scale * 0.96)
+        candidates.push(s.mesh);
+    }
+    if (!candidates.length) return tile;
+    ray.setFromCamera(new T.Vector2((x / rig.width) * 2 - 1, 1 - (y / rig.height) * 2), rig.camera);
+    const found = ray.intersectObjects(candidates, true).find((hit) => hit.object instanceof T.Mesh);
+    return found?.object.userData.parcel ?? tile;
+  }
+  function aim(index: number) {
+    if (hover === index) return;
+    hover = index;
+    surface.style.cursor =
+      index === DOME ? 'pointer' : index < 0 ? 'grab' : structures.has(index) ? 'pointer' : placing ? 'crosshair' : 'grab';
+    events.aim(index);
+    paint();
+  }
+  function focus(index: number) {
+    const site = index === DOME ? plot : (grid.sites[index] ?? piers[index - tiles]);
+    if (!site) return;
+    const p = rig.project(site.x, site.z);
+    if (p.x < 40 || p.x > rig.width - 40 || p.y < 130 || p.y > rig.height - 112) {
+      rig.focus(site.x, site.z);
+      layout();
+    }
+    aim(index);
+  }
+  const detach = rig.attach(
+    surface,
+    () => {
+      aim(-1);
+      layout();
+    },
+    {
+      wheel: true,
+      hover: (x, y) => aim(find(x, y)),
+      leave: () => aim(-1),
+      select: (x, y) => {
+        const target = find(x, y);
+        if (target >= 0 || target === DOME) events.pick(target);
+      },
+    },
+  );
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(mount);
+  movement.addEventListener('change', paint);
+  resize();
+  frame = requestAnimationFrame(render);
+  return {
+    reconcile,
+    inspect(id: string) {
+      for (const { mesh, building, accessFace } of structures.values()) {
+        if (building.id !== id) continue;
+        const { x, z } = mesh.position;
+        // Approach from the bank. Stand higher over the centre lots to
+        // clear the nearest roof, but keep both sides of the truck visible.
+        const edge = Math.abs(x) >= w - .5 || Math.abs(z) >= d - .5;
+        rig.set({ x, z, zoom: 2.85, tilt: edge ? 43 : 59, yaw: accessFace+33 });
+        rig.pan(0, rig.height * 0.095);
+        layout();
+        break;
+      }
+    },
+    focusGuard(id:string) {
+      const apron=parked.aprons().find(p=>p.id===id);
+      const post=garrison.posts().find(p=>p.id===id)??(apron&&{...apron,y:.07});
+      if(!post)return;
+      const p=rig.project(post.x,post.z,post.y+.13);
+      if(p.x<40||p.x>rig.width-40||p.y<130||p.y>rig.height-112){
+        rig.focus(post.x,post.z);
+        layout();
+      }
+    },
+    /** Brings a building and its berths into the free part of the picture:
+     * below the header, and beside a list when one is open. */
+    showSite(index: number, reserved = 0) {
+      const site = grid.sites[index];
+      if (!site) return;
+      const p = rig.project(site.x, site.z);
+      if (p.x < 60 || p.x > rig.width - reserved - 60 || p.y < 100 || p.y > rig.height - 60) {
+        const from = detour?.from ?? { x: rig.view.x, z: rig.view.z };
+        rig.focus(site.x, site.z);
+        if (reserved) detour = { from, to: { x: rig.view.x, z: rig.view.z } };
+        layout();
+      }
+    },
+    /** The list is closed: back to the earlier view, unless the player has
+     * moved the picture since. */
+    leaveSite() {
+      const { from, to } = detour ?? {};
+      detour = null;
+      if (!from || rig.view.x !== to?.x || rig.view.z !== to.z) return;
+      rig.focus(from.x, from.z);
+      layout();
+    },
+    focus,
+    aim,
+    /** A room covers the colony: keep it, but draw nothing. */
+    rest(on: boolean) {
+      resting = on;
+      paint();
+    },
+    key(command: string) {
+      rig.key(command);
+      layout();
+    },
+    zoom(zoom: number) {
+      rig.set({ zoom });
+      layout();
+    },
+    dispose() {
+      stopped = true;
+      clearTimeout(slow);
+      cancelAnimationFrame(frame);
+      movement.removeEventListener('change', paint);
+      resizeObserver.disconnect();
+      detach();
+      terrain?.sway?.dispose();
+      standby?.sway?.dispose();
+      response.dispose();
+      garrison.dispose();
+      parked.dispose();
+      dome.dispose();
+      docks?.dispose();
+      picture.dispose();
+      library.dispose();
+      disposeTree(scene);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      surface.remove();
+      delete mount.dataset.surface;
+    },
+  };
+}

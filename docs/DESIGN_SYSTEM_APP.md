@@ -1,0 +1,2109 @@
+# DESIGN SYSTEM EXTENSION — ATG
+
+> **Local twin of [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md)**, the global P2Enjoy
+> reference. Read both in full before any UI/UX change. This file governs the
+> game's screens and wins wherever it states a value or a rule; the global file
+> covers everything it leaves open (focus, forms, confirmations, states,
+> evidence). Named deviations are listed in §12.
+
+> It covers the icon-first command deck (§5.1), the surfaces of §5 and the 3D
+> client (§14). A change follows the same loop: specify, build, observe, amend.
+
+## 1. Art direction
+
+**A live-action space opera seen on a 1990s tube set (§14.1).** Its dark base is
+the *Out There* mood crossed with the game's 2021 visual identity (deep blacks, dark purples, vivid yellows — see
+`docs/GAME_BIBLE.md` §9 and `assets/palette.jpeg`), on the P2Enjoy chart,
+shaded darker (documented exception to the light-theme default, CLAUDE.md §4
+— owner decision).
+
+- **Dark but colourful**: space is near-black with violet depth; life
+  (planets, ships, UI accents) is saturated and warm. Darkness is the canvas,
+  never the mood.
+- **3D environments and objects**: ships, buildings and planets carry physical
+  detail and light. The galaxy chart keeps its navigable plane. The colony
+  opens at an isometric angle. See §14 for the current rendering contract.
+- **Old-school soul**: readable silhouettes, limited palettes per asset,
+  visible equipment mounted on hulls as geometry (GAMEBOOK §26). Realistic
+  materials, no generic AI-theme gloss — intentional composition only.
+- **Open the object**: inventory and equipment are spatial game objects, not
+  rows in an administration form. When a player manages a warehouse, hull,
+  cargo hold or fabrication balance, the surface opens and exposes framed,
+  selectable icons in a physical grid. Menus remain appropriate for numeric
+  policy/configuration, never as the primary way to pick a visible object.
+
+## 2. Color tokens
+
+### 2.1 P2Enjoy base chart (canonical references)
+
+| Token | Hex | Role |
+|---|---|---|
+| `brand.blue` | `#23468C` | primary |
+| `brand.green` | `#238C33` | success |
+| `brand.yellow` | `#D9CF4A` | accent |
+| `brand.red` | `#F24141` | danger |
+| `brand.black` | `#0D0D0D` | principal black |
+
+### 2.2 Dark-theme ramps (derived — darkened per owner's allowance)
+
+| Token | Hex | Usage |
+|---|---|---|
+| `bg.space` | `#060810` | deepest background (galaxy void) |
+| `bg.base` | `#0D0D0D` | app background (brand black) |
+| `bg.raised` | `#111A30` | panels, cards (blue-shifted dark) |
+| `bg.overlay` | `#16223F` | modals, popovers |
+| `stroke.subtle` | `#24314F` | hairlines, card borders |
+| `primary.600` | `#23468C` | primary surfaces, active nav |
+| `primary.400` | `#3E6BC7` | interactive (buttons, links) |
+| `primary.300` | `#6E96E8` | hover, focus tint |
+| `violet.700` | `#2A1B52` | nebula depth, secondary surfaces |
+| `violet.500` | `#4A2D8C` | secondary accents, lore/mystery semantics |
+| `accent.400` | `#D9CF4A` | THE signature accent: highlights, selection, cells/"spice", CTA glow |
+| `accent.200` | `#F2EC9B` | accent text on dark, sparklines |
+| `success.500` | `#2FB544` | success, growth, efficiency-in-sweet-spot |
+| `success.700` | `#238C33` | success surfaces |
+| `danger.500` | `#F24141` | danger, combat, deficits |
+| `danger.700` | `#B32626` | destructive surfaces |
+| `warning.500` | `#E8A33D` | warnings (derived; distinct from accent) |
+| `text.primary` | `#F2F4FA` | main text |
+| `text.secondary` | `#A9B4CE` | secondary text |
+| `text.disabled` | `#5D6883` | disabled |
+
+**Semantic constants** (colors always mean the same thing): yellow =
+value/attention/cells · green = growth/success/optimal · red =
+danger/combat/deficit · blue = self/ownership/interactive · violet =
+unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
+`#6EC6E8`, temperate `#57C785`, poison `#9BE84A` (never reused for UI states).
+
+## 3. Typography
+
+- **Display / titles:** `Orbitron` (from the project's reserved sci-fi font
+  shortlist, credits.md) — headings, HUD numerals, section titles. Weights
+  500/700. Never for body.
+- **Body / UI:** `Inter` (fallback `system-ui`) — 14 px base, 16 px reading,
+  12 px dense tables. Line-height 1.5.
+- **Mono (data):** `JetBrains Mono` — coordinates, seeds, quantities in logs.
+- Scale: 12 · 14 · 16 · 20 · 24 · 32 · 40 (px, 1.25 ratio above 16).
+
+## 4. Spacing, radius, elevation
+
+- Spacing scale: 4 · 8 · 12 · 16 · 24 · 32 · 48 (px). Density: compact by
+  default (management game), comfortable on touch.
+- Radius: cards 12 px, buttons 8 px, chips 999 px, game-cards (hand) 16 px.
+- Elevation on dark = **glow + hairline**, not gray shadows:
+  `0 0 0 1px stroke.subtle, 0 8px 24px rgba(6,8,16,.6)`; selected/active
+  items add an `accent.400` outer glow at 20–30 % opacity.
+
+## 5. Core components
+
+- **HUD frame** — persistent top bar (player, cells balance, alerts) + left
+  rail nav (galaxy · planets · fleet · market · comms · factions). Compact,
+  keyboard-navigable, collapsible.
+- **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it, in a refusal of the server as on a panel. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. The number carries the thousands unit of §14.98. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
+- **Game card (hand)** — bottom-docked fan of construction/NPC cards: object
+  art, cost chips (resource icons + qty), politics-lock badge, disabled state
+  with reason ("no free tile", "mask denies"). The resting deck exposes a
+  **64 px pointer-safe spine** per non-last card (name readable, target ≥44 px);
+  hover, keyboard focus or selection raises the complete card, straightens it
+  and exposes the unchanged action. Reduced-motion removes the transition,
+  not the state change. Click-to-place + keyboard flow.
+- **Efficiency curve widget** — the signature component (GAMEBOOK §10): the
+  tilted bell rendered with the live position dot; green zone at sweet spot,
+  red past it; used per-unit and on the planet stats page.
+- **Colony storage** (DESIGN_GUIDE §3.3b/§3.4) — use the same compact
+  instrument in the colony overview, Planet stats, depot and market. Plot
+  the one-sided storage brake with the current fill and output multiplier.
+  Keep the live dot on the stopped branch during overflow. Split the total
+  into ready tonnes and hatched market reserves. Name the next rising
+  threshold and its estimated UTC crossing at current rates, or say why
+  there is no date. Keyboard focus exposes the figures and the rule in
+  words. Refresh in place without moving focus or animating the graph.
+- **Planet stats page** — object-first command
+  ledger: loud water/food/oxygen forecast cards (stock-out + total-loss
+  dates), C/A/S pyramid and consuming-idle share, employment/unemployment,
+  raw/effective illness with clinic reduction, Ē/M_life/natality, signed net
+  resource flows per day, then every active unit with jobs/optimum, `u`, `E`,
+  output and limiting factor. Survival states are double-encoded by icon/text
+  and tone; the modal scrolls at desktop/tablet widths and remains keyboard
+  closable/focus-contained.
+- **Governance preview** — candidate governor set → resulting allow/deny mask
+  matrix, diff-styled, with the permanence warning pattern (irreversible
+  action = typed confirmation, never a simple OK).
+- **Politics selector + detail panel (Awaken screen)** — the register flow's
+  permanent-choice radio grid (`.ls-archetype`, 3-col → 2-col ≤620 px), each
+  card icon-first and themed by a per-archetype accent (`data-archetype`).
+  Below it, a **detail panel** (`.ls-archetype-detail`, colored left border +
+  faint accent wash, `aria-live="polite"`) explains the **selected** politics;
+  hovering or keyboard-focusing another card previews that politics and reverts
+  to the selection on leave/blur. Copy (motto + body) is rendered live from
+  `i18n` `archetypeDescriptions` — never hard-coded — and stays spoiler-free
+  (playstyle + innate trait, no undiscovered content).
+- **Market/trade tables** — dense rows, pair badges, AMM depth bar,
+  double-fee disclosure, mask disclosure on planet listings.
+- **Mission/policy editor** — the instruction-block builder (predefined
+  strategy library in MVP): stacked condition chips, readable as a sentence.
+- **Comms screen** — two panes: left = incoming hails
+  (accent-bordered cards, `Ping back` accent button — the historic gesture),
+  open channels, sent hails (muted); right = chat (mine = primary bubble
+  right-aligned, theirs = raised bubble left with author name in accent-200),
+  input + Send. Empty state is lore-flavored ("The Silence is total…").
+  Ping entry point: accent button on a foreign-owned planet panel (galaxy).
+- **Infrastructure panel** — planet sidebar section listing the no-tile
+  building (`probe_pad`) as `key Ln — status` (status colored
+  success/warning); its card builds directly from the hand and the row is its
+  only on-screen proof. The row carries a violet chip-button
+  "Level up → L{n+1}" (visible when active and below max). The telescope uses
+  the board tile flow and its standard building panel for level-up, workforce
+  and demolition.
+- **Ship panel: cargo hold & landing** — hold section
+  (mono manifest `res · X.X T`, `used/total containers` count), success-green
+  `Land` when hovering over a world, neutral `Undock` when docked; the
+  load/unload mini-form (resource select + tons + Load primary / Unload
+  neutral) appears only when docked at an owned world. Spaceport building
+  panel gains the landing-policy select (Self only / Everyone).
+- **Spaceport docks** — the spaceport panel's
+  Landing policy section opens with a mono usage line
+  (`data-testid="docks-usage"`): `Docks S x/2 · M y/2 · L z/2 ·
+  N visitors aground · R reserved for own fleet · max stay H game h`
+  (sizes with zero docks are omitted; occupied counts are HULLS of that
+  size, so a shipyard overfill honestly reads `S 3/2`). Below it, an
+  inline field pair — numeric `Visitor ground stay (game hours, 1–720)`
+  and a 0/1/2 select `Docks reserved for own fleet` — applied by the
+  standard block `Apply` button. A landing refusal is shown in the bridge
+  language (§14.55) and tells a missing dock size from docks that are full.
+- **AMM pools** — market panel L2+: "AMM pool
+  (L2+)" section with the canon hint; live pools as mono lines
+  (`#i · x ⇄ y · rx/ry T · spot s · lp+house bp`,
+  `data-testid="amm-pool-line"`) each with an Add-liquidity field pair
+  and a danger `Withdraw` (%) control; the seed form (Leg X/Y selects,
+  deposit inputs) shows the IMPLIED initial price
+  (`data-testid="amm-implied-price"`) before commitment — seeding is a
+  pricing decision made visible. Docked ship panel: AMM cards in
+  "Market offers" (`AMM x ⇄ y · rx/ry T · spot · fees`), give-leg
+  select + tons + accent `Swap`; the settlement notice carries the
+  post-trade spot (price drift is felt, never hidden).
+- **Route swap & triad nudge** — docked ship
+  panel: a "Route swap (best execution)" block closes the Market offers
+  section (give/get selects + tons + accent `Route`); the settlement
+  notice names the intermediate and the fee count (`via fuel cells,
+  2× frais`) — double fees are felt, never hidden. Market panel: the
+  AMM section opens with a warning-tone triad line
+  (`data-testid="triad-nudge"`) whenever no food pair exists within
+  telescope range — it disappears the moment one is seeded.
+- **Planet board terrain** — 3D ground, §14. Tile slots stay discreet: hover
+  reveals a slot, arming a card makes free tiles PULSE (static under
+  prefers-reduced-motion) and an occupied tile leaves the scene to its
+  building.
+- **Governance** — planet sidebar section
+  (Landmark icon): right-aligned mono badge `n/required seats · G ×x`
+  (success when fully governed, danger otherwise), accent note
+  "Personal ship parked — acting governor", danger warning
+  "Under-governed — world runs at half efficiency", mono governor rows
+  `role · rarity · people → archetype`. Install flow enforces the
+  permanence pattern: candidate select (unbound rare+ NPCs, empty state
+  text otherwise) → neutral `Preview mask` → mono preview card
+  (resulting archetypes, G, allowed count, danger `−N lost` node list)
+  → warning-colored typed-confirmation input (placeholder = planet
+  name) → destructive-styled `Install forever` enabled ONLY on exact
+  match. This is the reference implementation of "irreversible action =
+  typed confirmation, never a simple OK".
+- **UI texturing** — four generated tileable
+  backgrounds (`/generated/ui-{panel,card,shell,veil}.webp`, 512²,
+  near-black indigo, extremely low contrast) sit as the MIDDLE layer of
+  existing multi-layer backgrounds (tint gradients above at ~0.9 alpha,
+  base color below): command panels & deck cards, galaxy panel, planet
+  inspector & plaque, command rail, modal veil. Chrome texturing only —
+  never game art; text contrast is the hard constraint (§8).
+  Regenerate with `node game/scripts/genUiTextures.mjs`.
+- **Grounds** — 3D terrain, §14 and ASSET_PIPELINE §10.3.
+- **Crew survival** — crewed ship panels gain a
+  "Crew survival" section: the crew by people, one row for each reserve that this crew uses (§14.106), a drain line (`−2.6 kg/d · draining while the crew lives aboard` vs `host feeds the crew`), the flee policy state in
+  success-green (armed) or danger-red (DISARMED) and its toggle button;
+  civil, cargo and combat hulls expose `Assign pilot`.
+  Derelicts simply vanish from the fleet and contact index — absence is
+  the statement.
+- **Hover auto-trade** — ship panels (non
+  personal/probe) carry a collapsible "Auto-trade (foreign hover)"
+  details card: three rule rows (resource select + `below T` + `buy T`
+  number inputs, `step=any`) and an `Apply rules` button; the hint
+  shows the shared multiplier of the latest census conversion, parity
+  before the first census, both pool fees and continued tank use on a
+  miss. Confirm with "Auto-trade rules applied."
+- **Stargate consent** — the yard's Stargates
+  section gains a second form, `Propose to a foreign world (50/50
+  split)` (select of visible foreign-owned worlds, `owner — name`
+  labels); the TARGET world's view shows a "Gate proposals" inbox card
+  (`<proposer> proposes a 50/50 gate from <world>`) with `Accept & pay
+  half` / `Decline` buttons. Notices spell out the money: "both halves
+  are paid on acceptance."
+- **Stargates** — the stargate_yard panel opens
+  a "Stargates" section (Orbit icon): per-gate mono lines
+  (`→ <far world> · active · toll N res`) with an inline toll form
+  (resource + amount + Apply), and a build form (destination select
+  scoped to the owner's OTHER worlds + `Build gate`). Ship panels at an
+  active endpoint show a primary-blue `Traverse gate → <dest>` button
+  (toll suffix for foreign gates); success notice "Gate crossed —
+  scattered off the fixed point." When the far world is lost (O2.24) the
+  target reads `Open space near <world>` with the accent line `Far world
+  lost · no gate back`, also spoken in the button's name. The yard and the
+  gate view say `one-way exit · far world lost`.
+- **Salvage claims** — the contact index gains
+  a "Wrecks" optgroup (radar of ownerless derelicts, `† category size`
+  suffix); a stationary rigged ship within 1 pc shows a success-green
+  `Claim <name>` button (Anchor icon), swapped, while the hold
+  runs, for a group naming the claimed beacon, its deadline as
+  `HH:MM:SS UTC` and a `Cancel claim` button. The notice reports a claim
+  that ended without recovery. `Fit claim
+  rig` joins the dockside fitting buttons. Notice: "the graveyard is a
+  market."
+- **Junk fields** — ships in space with cargo
+  get a Jettison row in the hold section (resource select scoped to the
+  hold + tons + neutral `Dump` button); standing in a junk cell shows an
+  amber field card `Junk field here — X T · hazard −Y HP/day` with a
+  success-green `Collect junk` button when the collector is fitted.
+  `Fit junk collector` (Package icon) joins the fitting buttons at dock.
+  Notices distinguish the black-hole sink ("fed to the black hole") from
+  a spreading field. A permanent line under the Jettison row states the
+  founding-world distance. With level-3 coverage the field card and the
+  recovery watch list `Dumped by` with one name per line, or `No recorded
+  dumps`. Without that coverage nothing is shown.
+- **Harvest attribution (O2.27)** — a star's card lists `Harvesters` as
+  `hull · owner` under level-3 coverage, or `No active harvesters`. Defense
+  repeats them in a `Harvest attribution` fold beside `Debris attribution`.
+  Neither list is a target control. Neither shows a reserve or a hull
+  position. Text wraps anywhere. Labels follow the bridge language.
+- **Workshop repair** — while a docked hull is
+  regaining HP the hull card swaps the amber wear line for a
+  success-green mono `+96.0 HP/day · under repair — the workshop bills
+  steel per HP`; the bar stays green.
+- **Hull & shields** — every ship panel shows a
+  "Hull — X/Y HP" card (Shield icon) with a 6 px bar (success-green;
+  danger-red while wearing) and, when a toll runs, an amber mono line
+  `−4.0 HP/day · wearing — hostile environment, no matching shield`.
+  The shield of a climate comes from the metamorphic hull, fitted by
+  default, one adaptation active at a time (GEAR_CATALOG). No direct fitting.
+- **Star harvest** — the rig is an
+  accessory made, stored and installed like the others;
+  idle rigged hulls within 8 pc of a star show a success-green
+  `Harvest <star> (+N u/day)` button with the live net-yield preview,
+  swapped for a neutral `Stop harvest` while linked. The fuel section
+  shows the positive rate in success-green mono (`+91.7 u/day ·
+  harvesting starlight`). Star panels add a danger chip `UNSTABLE — the star is flaring. Evacuate.` below the secret threshold of that star, with no figure and no word on the reserve, and
+  annihilated worlds a muted "Annihilated — ash of a supernova." line.
+- **Provisioning** — crewed non-personal hulls
+  docked/hovering/stranded on an owned world get a neutral `Provision`
+  button (Soup icon) beside `Refuel`; success notice "Provisions loaded
+  — crew stores topped up.", refusals surface the server reason. While
+  the planet below feeds the crew (own-world hover, served), the
+  survival section keeps the calm "host feeds the crew" line — the
+  danger drain line only appears when the ship itself pays.
+- **Vehicle warehouse** — docked ships on an
+  owned world (personal/probe excluded) get a neutral `Warehouse`
+  button (Warehouse icon) after Undock; a warehoused hull swaps it for
+  a muted hint line ("Zero upkeep… crew was released on entry;
+  redeploying takes 1/3/6 h by size and needs a free dock") above a
+  success-green `Retrieve` button, replaced by an amber mono
+  `Redeploying — HH:MM:SS` line once the redeploy event is pending.
+  The warehouse building panel opens with a mono balance line
+  (`data-testid="vehicles-usage"`): `Vehicles S 1/8 · M 0/6 · L 0/2`
+  plus the separate-balances hint, above the visibility select.
+- **Retool** — the industry tuning section ends
+  with a violet `Retool` button (active buildings only) that reopens the
+  same RecipePicker used at placement; during the swap the panel shows a
+  warning `Retooling · <recipe>` OperationTimer and the status pill
+  reads `retooling`; notices distinguish the Industrialist instant path
+  ("Forge world: instant retool") from the pause ("production paused
+  until the timer ends"). Shipyard engine tooling uses the same instant
+  notice and its own notice for the pause.
+- **Manual channel** — three surfaces. Warehouse
+  building panel: "Warehouse visibility" select (Private — hidden
+  reserve / Public — browsable dockside) with an explanatory subtitle
+  (public = advertisement AND leak). Docked ship panel on a foreign
+  world with a public warehouse: "Public warehouse" section — scrollable
+  mono stock list (`res · X T`, max-height 120), offer form (Ask
+  for/Pay with selects + tons inputs, accent `Send manual offer`
+  enabled once a resource is picked), the buyer's own open offers as
+  rows `X T res ← Y T res` with a danger-outline `Withdraw`. Owner
+  planet sidebar: "Manual offers" inbox (hidden when empty) — rows
+  `buyer · X T res ← Y T res` with success `Accept` / danger-outline
+  `Decline`; refusals and results surface via the status notice.
+- **Hospitality** — merchant worlds only (governance
+  gate): planet-sidebar section (accent Store icon, published offers in
+  mono `sell @ price want/T · floor N T · X T on offer`, sells/for selects +
+  price + floor + accent `Publish offer`); visitor side: "Hospitality"
+  cards in the ship panel, served while docked OR hovering.
+- **Market slot & offers** — owner side: "Trade slot"
+  form in the market building panel (buys/pays selects, rate, daily limit,
+  accent `Post offer` button — accent = the merchant gesture); visitor side:
+  "Market offers" cards in the docked ship panel (`give → get @ rate ·
+  "Market offers" cards in the docked ship panel (`give → get @ rate ·
+  stock T` in mono, tons input + accent `Trade`), refusals surface the
+  server's reason in the notice bar, in the bridge language (§14.55).
+- **Shipyard panel** — "lay a keel" section in the
+  shipyard building panel: category/size selects (locked sizes disabled
+  WITH the reason — L hulls need a level 3 yard), live cost line in mono,
+  name input, primary `Lay the keel`; the under-construction queue lists
+  `name (category SIZE) — ETA` in warning color.
+- **Ship panel: settlers & colonization** —
+  "Settlers — n/pax" section; the colonizer travels in
+  the hold; docked-owned controls: spinbutton + `Embark`/`Disembark`,
+  `Assign pilot` (shows the NPC's rarity and risk
+  reduction %); hovering an eligible wild world surfaces the accent
+  `Colonize` button (accent = the historic gesture); while `colonizing`,
+  the panel shows the warning-colored "Establishing colony — ETA"
+  countdown and no movement controls.
+- **Programs section** — planet sidebar region
+  (FlaskConical icon) for tile-less tech programs (today:
+  `colony program`): unlock button with cost, or the success-green
+  "Unlocked — colony fittings enabled here." line. Programs are never
+  hidden by the mask — locked states carry the reason.
+- **Colony grace badge** — violet chip in the
+  planet header ("Colony grace until <date>", title = the protection
+  hint). Starters wear it too: a starter IS a fresh colony.
+- **Ship panel: fuel gauge & stranding** — "Fuel —
+  x/tank u <type>" in mono with a 6 px progress bar (success-green fill;
+  danger-red when stranded); beneath it either the amber mono drain rate
+  ("−0.2 u/day") or the explanatory "loitering paid by the planet below"
+  when hovering an owned world. `stranded` replaces the status line with
+  a danger chip ("Stranded — out of fuel", title = recovery hint) and
+  hides every movement button (server refuses regardless — §10). Neutral
+  `Refuel` button (Fuel icon) when docked/hovering/stranded on an owned
+  world; "Transfer fuel" mini-form (target select limited to own hulls
+  within 1 pc + units + accent Transfer) on tank-bearing hulls.
+- **Market screen: Census tab** — Market rail
+  entry opens a tabbed screen: Census, Recruitment, Trading,
+  Auctions and Claims. Census = meta line (snapshot timestamp + "4× per game day"),
+  the canon-rule chip ("Global totals only — per-planet breakdowns are
+  never published", violet chip), and a semantic <table> (th scope,
+  row headers) of the FULL resource catalog grouped by tier — zeros
+  displayed, mono right-aligned totals. Explicit loading/error(+retry)/
+  empty states.
+- **Foreign-body intel panel** — the galaxy body
+  panel for non-owned planets composes by tier: primary chip badge
+  ("Intel L1..L3", "Deep sight" at 4, Telescope icon), then Development /
+  Strategic / Deep sight blocks as they unlock; locked tiers show a
+  Lucide Lock row naming WHAT is missing ("Level 2 telescope required",
+  "Deep sight needs a scientific eye — or a probe on site") — UI shows
+  the path, the rule lives server-side. Deposit presence chips carry no
+  tonnage before deep sight; quality never appears below tier 4.
+- **Market screen: Recruitment tab** — the pod
+  flow: pay-with select shows the LIVE per-resource price in each option
+  (mono), from-world select, accent "Open pod — N T" button (accent =
+  the gamble gesture). Reveal card: role + RARITY in its color ramp
+  (common gray / uncommon success / rare primary / epic violet /
+  legendary accent) + people + rolled stat in mono + paid line with the
+  60-day account-bind date. Roster below lists every owned character
+  (role, rarity color, stats, host binding or "unassigned", bind date).
+  Refusals surface the server reason in the status line. For accounts
+  younger than 45 game days, the console additionally presents a persistent lock
+  explanation **before interaction**, including the server-derived unlock
+  date; the Open action is disabled with the same reason. The POST refusal
+  remains authoritative and is still tested directly. The order carries the
+  price on the button. A higher price refuses it, names the new price in the
+  notice and the button takes that price; a lower one is paid. The button
+  stays held until the next price is read (O6.71).
+- **Toasts & event feed** — combat, arrivals, flares, dry deposits; grouped,
+  timestamped, deep-linked.
+- **Empty/loading/error states** — explicitly designed for every screen
+  (CLAUDE.md §4); loading = starfield shimmer, empty = lore-flavored line +
+  primary action, error = diagnostic without infrastructure detail.
+- **Codex (player manual)** — a dialog overlay reachable
+  from the left rail on every screen (`useDialogFocus`: focus trap, Escape,
+  focus return). Two-pane: section nav + scrolling content; opens deep-linked
+  to the section matching the current screen. Layered depth: plain-language
+  lead + an expandable "Exact rule & formula" disclosure (numbers/curves).
+  Tokens & Lucide icons per this system; **no emoji-as-icon** (§9). Concept
+  diagrams are inline SVG plotted from the real `@atg/shared` functions (never
+  drift). The population chapter includes the optional medical burn
+  and its C/A/S weights from live constants. Spec: `docs/MANUAL_PLAN.md`.
+
+### 5.1 Icon-first command deck (owner directive 2026-07-23)
+
+This is the default interaction language for **management actions only**
+(choose, install, remove, trash/disassemble, activate, deactivate, use,
+load/unload, retrieve). It does not restyle navigation, lore, maps, markets or
+unrelated configuration panels.
+
+**Reference and intent.** The desired feel is the management room in
+*UFO: Enemy Unknown*: a dense, tactile equipment surface where possessions
+occupy obvious cells, selection is amber and the chosen object's actions sit
+beside it. This is an interaction and atmosphere reference, not a pixel copy:
+ATG keeps its dark palette, type and semantic colors.
+
+**Resource visibility.**
+
+- Every owned-planet stock surface starts with the full fungible-resource
+  catalogue grouped in this fixed order: basic, crystal, refined, propulsion,
+  salvage. Zero-stock entries remain visible: absence is information.
+- Each stock cell is `icon + canonical name + amount T`; signed flow is a
+  secondary line. The normal command-deck icon is 32–40 px. The planet stats
+  ledger uses the same component at **14–16 px** to preserve density.
+- Any resource named in a building's production route, retool state, limiting
+  input, fabrication/build cost or work order is paired with its icon. Never
+  make the player translate a snake-case identifier before acting.
+
+**Fabricated items.**
+
+- A fabricated item is represented by its own item icon from recipe choice,
+  through the timed fabrication queue, warehouse balance, cargo container and
+  installed slot. The image/key is stable across all five contexts.
+- An item shows its rendered specimen (§9). Without an image, the fallback is a
+  slot-family silhouette with a two-letter key mark, a category-colored edge
+  and the accessible full name. A text-only item row is not a valid fallback.
+- Enhanced grade is a visible corner pip and label; state is separate:
+  fabricating = amber scan line, installed = blue corner bolts,
+  active = green lamp, disabled/starved = warning mark, destructive target =
+  danger frame.
+
+**Warehouse modal: separate physical balances.**
+
+- Activating a warehouse's `Open warehouse` control opens a modal command
+  deck. It contains multiple grids because the canon contains separate
+  balances: items grouped by real slot family (`engine`, `armor`, `fuel`,
+  `obs`, `weapon`, `cargo`, `accessory`) and vehicles grouped by S/M/L.
+- Capacity is spatial. Occupied cells show the corresponding icon and count;
+  empty cells remain framed and visibly empty. Large capacities may virtualize
+  or summarize repeated empty cells after at least one representative row;
+  the exact numeric `used/capacity` always stays visible.
+- Selecting a cell opens its action dossier within the same modal. Visibility
+  policy remains a conventional select because it is configuration, not an
+  object choice.
+
+**Ship quick selection versus opened hull.**
+
+- Simple ship selection is the convenience/telemetry view. It always keeps
+  **fuel amount, tank capacity, current fuel drain/gain, hull HP, maximum HP
+  and current hull drain/repair rate visible**, without opening another layer.
+- `Open hull` opens the ship command deck. The hull silhouette is flanked by
+  real slot-family grids sized from the hull catalogue. Installed upgrades and
+  accessories occupy those cells; empty slots are explicit.
+- The hull-bay artwork is an **environment-only plate**: an empty physical
+  hangar with a deliberately lit docking cradle. It must contain no
+  pre-rendered ship, fake inventory grid, menu, label or decorative UI. The
+  live hull is a separate 3D layer positioned
+  over that cradle, so the object on screen is always the ship the player
+  selected. Replacing a hull model therefore changes the opened hull without
+  regenerating the hangar.
+- Docking rails, clamps, work lights and floor seams may live in the
+  environmental plate. Slot banks, cargo cells, selection frames, counts and
+  instruments are real DOM controls and must never be baked into the image.
+- Cargo is a container grid. Each fungible tonne/container shows its resource
+  icon; a non-fungible item occupies one box with its item icon. Used/total is
+  repeated in text. Ship statistics live in a compact instrument column.
+- The player selects the accessory/item/container they want to interact with;
+  only then does the adjacent dossier reveal legal options (activate,
+  deactivate, use/start/abort, install, remove, unload or dump as applicable).
+  Destructive actions retain danger color and confirmation.
+- Installing onto a warehoused hull is icon-to-slot selection: choose an item
+  in the available-items grid, see compatible family cells illuminate, then
+  confirm. Select-first `<select>` controls are not the primary flow.
+
+**Interaction and layout.**
+
+- Default grid cell: 76–92 px square at desktop; 64–76 px on tablet. Minimum
+  interactive target remains 44×44 px. Use `grid-auto-flow: row` so keyboard
+  order and visual order agree.
+- One selected cell at a time per deck. `Enter`/`Space` selects, arrow keys may
+  move within a grid, `Escape` closes the dossier then modal. Focus returns to
+  the opener. Text labels, counts, grade and state are never encoded by icon or
+  color alone.
+- The visual grammar is: near-black recessed well, thin blue steel frame,
+  corner brackets/rivets, amber selection and scan line, green active lamp,
+  red destructive outline. Avoid ornamental chrome that costs legibility.
+- Empty/loading/error states preserve the grid geometry to avoid layout jumps.
+
+## 6. Interactive states
+
+Default · hover (`primary.300` tint / accent glow) · active/pressed (darken
+6 %) · focus (**2 px `accent.400` outline, always visible, never removed**) ·
+selected (accent glow + hairline) · disabled (`text.disabled`, keep label
+readable, tooltip explains *why*) · destructive (danger ramp + confirmation).
+
+## 7. Platforms & responsive
+
+**Designed for desktop and tablets** (owner decision).
+Minimum viewport 1280×800; tablets get touch pan/zoom on the canvas scenes;
+no mobile breakpoints exist anywhere. A phone shows the whole
+desktop layout, 1280 px wide, scaled to its screen (O6.46). Landscape is the
+comfortable way to hold it and a pinch enlarges a detail. No horizontal body scroll ever; tables
+scroll within their own container.
+
+## 8. Accessibility
+
+- All text tokens ≥ 4.5:1 on their backgrounds (`text.primary` on `bg.raised`
+  ≈ 13:1; `accent.400` reserved for large text/icons on `bg.space` ≈ 9:1).
+- Full keyboard play for management surfaces (canvas scenes get focusable
+  overlay equivalents for critical actions).
+- Roles/labels on all controls; curve widgets expose numeric equivalents;
+  color-blind safety: states always double-encoded (icon or text + color).
+- Motion-reduced mode: disable starfield parallax/nebula drift.
+
+## 9. Icons & imagery
+
+- **Lucide** for all UI icons; single stroke width; no emojis in the
+  applicative UI (CLAUDE.md §4).
+- **Resource icons** use the rendered specimens
+  `/generated/models/resource-{key}.webp`. Their DOM wrapper, label and fallback are shared; do not hand-roll
+  per-screen image styles.
+- **Item icons** use the rendered specimens `/generated/models/gear-{key}.webp`.
+  The same fabricated object remains recognizable in recipe, queue, warehouse,
+  cargo and hull contexts. Replacing an image must preserve the accessible
+  name and component dimensions.
+- Live geometry follows **`docs/ASSET_PIPELINE.md`** §10.
+
+## 10. Prototype kit
+
+The static references `01` to `06` live in `docs/design/prototypes/`. Screens follow §5
+and §14. The method to draw a new reference is in ASSET_PIPELINE §7.
+
+## 11. Reference renders and canon limits
+
+- The **efficiency bell-curve widget** of `02` (curve, live dot, green sweet
+  spot, red overload) is the reference render of §5.
+- The **governance matrix** of `04` is the reference render of §5 and §6:
+  per-governor columns, ✓/✗ cells, yellow intersection column, "PERMANENT
+  APPOINTMENT" modal with typed confirmation and visible focus ring.
+- The **market scene strip** of `03` (poor human, robot, rich alien, scattered
+  ship parts, GAME_BIBLE §7) is a flavor band for market screens.
+
+**Never on a screen:**
+1. **No "CREDITS".** There is no currency (GAMEBOOK §13): trading pairs are
+   always resource↔resource; HUD balances show per-resource stocks, with
+   **fuel cells** as the featured figure — never a money counter.
+2. **No "END TURN".** The game is a real-time tick simulation; the slot
+   belongs to mission/alert controls, not turn controls.
+3. **No generic blue.** Anchor panels on `bg.raised #111A30` and keep the
+   violet nebula depth present.
+
+## 12. Écarts / documented deviations
+
+Each entry names the global rule it departs from (`DESIGN_SYSTEM.md` §16).
+Entries 002–006 record choices already in force in this file when the global
+reference was adopted; none changes the interface.
+
+| Id | Date | Global rule | Retained behaviour | Reason |
+|---|---|---|---|---|
+| APP-DS-001 | 2026-07-12 | §2.4, §2.5 light theme and neutrals | Dark theme, tokens of §2 | Owner decision for the game product; prototypes reviewed in §11 |
+| APP-DS-002 | 2026-07-12 | §2.1, §2.2 token names and shades | `warning.500`, violet ramp and climate hues extend the five chart colours, which stay the anchors | Semantic needs of the game |
+| APP-DS-003 | 2026-07-12 | §3 system fonts, 15 px body | Orbitron, Inter and JetBrains Mono, 14 px base (§3) | Sci-fi identity and dense management screens |
+| APP-DS-004 | 2026-07-12 | §4.2, §4.3 radii and card shadow | Cards 12 px, hand cards 16 px, glow and hairline (§4) | Grey shadows are invisible on a near-black canvas |
+| APP-DS-005 | 2026-07-12 | §5 sidebar, tabs and page layout | HUD frame, canvas scenes and command deck (§5, §5.1) | The galaxy and the planet are the main surface, not a page |
+| APP-DS-006 | 2026-07-12 | §8 tiers below 768 px | Desktop and tablets, 1280×800 minimum. A phone shows the whole layout scaled (§7) | Owner decisions of 2026-07-12 and 2026-12-25 |
+| APP-DS-007 | 2026-12-23 | §3, §4 plain surfaces | Realistic picture with a tube treatment and a retro bridge (§§14.1–14.4). A direct picture is available | Owner decision |
+
+## 13. Audio
+
+Full spec: [`docs/AUDIO_PLAN.md`](AUDIO_PLAN.md). Audio is part of the product
+UX and follows the same intentionality rule as the visuals — diegetic,
+industrial, space-station texture, never generic stock loops.
+
+- **Mix buses & default levels (the "background volume"):** `master` 1.0 ·
+  `music` **0.35** (BGM sits low, under gameplay) · `ambience` 0.50 · `sfx`
+  0.70. Rendered live from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never hardcode.
+- **Music** follows the local situation, from the score of AUDIO_PLAN §10.
+- **Building ambience** follows individual sources on the surface. See §14.19.
+- **Selection stinger** is a one-shot on `sfx`; a new selection interrupts the
+  previous (StarCraft feel).
+- **Controls:** compact `AudioControls` in the `GameShell` ribbon — Lucide
+  `Volume2` / `VolumeX` mute toggle + per-bus sliders. Keyboard-accessible,
+  focus-visible, labelled (§6, §8). No emoji (§9).
+- **Autoplay:** `AudioContext` starts suspended; the first user gesture resumes
+  it and starts the current BGM — no forced sound before interaction.
+- **Persistence (CLAUDE.md §11):** volumes + mute persist in `localStorage`
+  under `atg.audio` **only after** an explicit slider/mute action; defaults
+  apply otherwise; audio never blocks a feature.
+
+## 14. The living chart (O1)
+
+The game is full 3D. Preserve the silhouettes, dark indigo, vibrant climate
+colours, warm signal yellow, three type families and physical equipment
+cells. Light the world behind the instruments. Use a distinct cold rim for
+orientation, point lights at work sites and warm cabin windows for scale.
+Keep text sharp on stable backgrounds. No bright fog behind captions or false
+controls in art.
+
+Keep the HUD quiet until there is something to inspect. Preserve the
+accessible contact list, readable body labels, focus equivalents for the
+surface, telemetry on selection and labelled reset controls. Camera gestures
+never issue orders. Reduced motion stops ambient rotations, drift and
+decorative pulses without changing data, flight times or placement feedback.
+Use a playable control list if graphics initialization fails.
+
+### 14.1. Broadcast picture
+
+Render a live-action space opera as seen
+on a well-kept 1990s CRT. Use restrained realistic hues, warm rays,
+near-black ink shadows, amber navigation lights, colored reflections,
+motion and falloff. The scene itself supplies scale and spectacle. The
+display adds very fine scan lines and phosphor grain, subtle fringe at
+bright edges, curved corners, glow, an occasional locking signal or
+interference at a real transition. No sustained flashes. Preserve the
+central composition. Cursor, text, controls, focus rings, critical
+intel and resource figures remain outside the optical treatment.
+
+Expose a persistent picture control for direct and CRT signal, with
+reduced motion taking precedence over animated interference. Keep the
+reference look coherent from the home screen and map to colony and
+hangar. A captured play session should be readable while the camera
+moves, at 1280 × 800 and at normal desktop resolution.
+
+### 14.2. Strategic camera
+
+Keep the pseudo-isometric 2.75D playfield.
+The models, relief, light and atmosphere are three-dimensional. Navigation,
+destination choice, distances, tiles and orders stay on the original plane.
+Use an orthographic tactical camera that starts obliquely above the board.
+Pan along the plane, turn around the target, tilt within readable limits
+and zoom without flying beneath the terrain or into deep space. Support both
+dragging and explicit buttons, keyboard equivalents and a single reset.
+Keep aids, labels and hit areas aligned throughout rotation and zoom. Treat
+any drag as navigation only. Pause decorative movement in reduced motion,
+including inertial camera movement. Only the ship inspection stand can
+freely present a hull from underneath.
+
+### 14.3. Compact bridge instruments
+
+Treat the UI as the practical set of a
+retro space opera. Use the existing navy, indigo, amber, yellow and cyan.
+Give controls depth with softly worn enamel, seams, grooves, small luminous
+status lights, tinted phosphor glass and tactile keys. Use an original
+asymmetric shape language for station tabs and equipment strips. Leave
+negative space around the active view. Reserve the bright yellow key for
+the primary action. Group smaller controls by function with legible labels
+and keyboard equivalents. Show actual values on instruments. No decorative
+telemetry or ambiguous disabled hardware.
+
+Use compact spacing at the 1280 × 800 floor without shrinking text or
+targets below §6 and §8. Reduce redundant headings and preserve space
+for rotating a model or reading the chart. Indicate the selected control
+by silhouette and contrast in addition to colour. Keep focus rings and
+interactive states on top of the surface texture. Give illuminated glass
+a fine, stationary phosphor grain. Direct picture mode removes scanlines
+and optical glow. The underlying physical materials remain visible.
+Reduced motion still overrides all ambient motion. Check the console on
+both the desktop and tablet layouts and with a long pilot and ship name.
+
+### 14.4. Physical controls
+
+The owner requests animation, indicator lamps and tangible analog controls.
+Use rotary encoders for magnification and output where a compact dial fits,
+a bank of vertical faders for the mixer and guarded aircraft toggles for
+on/off functions. Let the moving parts use real 3D geometry where useful.
+Keep these instruments consistent across play, the ship command deck and
+settings. Do not spend one graphics context or an animation loop per control.
+
+A lamp signals a real state. A toggle changes angle and lights the active
+end. A fader slides along its calibrated slot. A dial follows an angular
+drag without jumping through a stop. Its pointer and tick marks agree
+with the visible numeric value. Preserve precise keyboard selection with
+arrows and endpoint keys, accessible names, disabled state, touch and
+pointer capture, accuracy on release and visible focus. No accidental
+action or camera motion behind the control. Use short eased travel and
+steady illuminated surfaces, no strobing. Reduced motion snaps controls
+to their new position. If the graphics context fails, every setting must
+remain readable and operable with native input semantics.
+
+### 14.5. Chart stations
+
+The chart is the working surface for flight. Dock the selected craft's
+identity, current state, nearest port or carrier, and the course key on
+a compact, fixed instrument. A long name can wrap without moving the
+close key outside the viewport. Keep the ship, destination or reticle
+in the visible part of the chart. The commander can start a course from
+anywhere on the instrument.
+
+The orders of a ship are sorted into families: Flight, Berth, Hold, Cabin, Trade and Systems. They are real tabs, and one family is visible at a time. The ship's name, its state, its timer and the launch key stay outside the tabs, always in view. List a tab only when its family has something to use or to read for this ship. A title, an empty group or locked controls without a reason do not count. A ship with a single family shows no tab row. Keep each action in a single place and separate dangerous work from routine service.
+
+Closed families stay mounted and carry `hidden`. Typed quantities, timers and the scroll position of each family survive a change of tab. The chosen tab belongs to the commander. It moves to the next ship that has it, and waits when a ship does not.
+
+A tab can carry one lamp. An amber diamond asks for a decision, such as a low gauge or a paused programme. A round lamp marks work that continues on its own. The shape changes with the colour, and the tooltip and the accessible description say which it is. The amber diamond wins when both apply.
+
+Left, Right, Home and End move between tabs and open them at once. The row is a single Tab stop, and the next stop is inside the open family. Enter, Escape and normal scrolling also work. A control that points to an order opens its tab first. When an order removes the control that was pressed, focus goes to the open family. A background
+survey preserves the command, typed quantities, scroll and selection.
+Switching ships clears proposals for the previous ship. Keyboard focus
+must return to the initiating control after cancelling a review.
+
+Replace the repeated default blue buttons with the same engraved caps,
+pilot lamps, analog instruments and inset glass as on the bridge.
+Communicate permission, charge, cargo occupancy and likely outcomes from
+real information. Warn when the selected world cannot receive settlers.
+A proposed route should show the fuel and survival margins for the return
+at the same load, without assuming free service. Show a shortfall before
+launch. A one-way mission remains possible. Use the same response for
+pointing, the contact index and the keyboard. Check at 1280 × 800 and at
+desktop width using a civilian ship, freighter, probe, carrier and the
+Sovereign.
+
+A gate is visibly assembled from an incomplete bridge through the
+unpowered ring to an active aperture. Match disabled or restricted
+passage to the actual permissions. Model the ring in 3D and give its
+interior an emissive, translucent effect when powered. Reduced motion
+freezes its wave fronts. Keep passage clickable with models or motion
+disabled.
+
+Keep the actions of the course review and the reason of a refusal pinned
+to the bottom of the sheet while its figures scroll. Never let a locked
+command be the only visible answer. The chart's cancel key sits at the
+bottom left, away from the television, and moves right when the receiver
+is on the left edge.
+On a low screen the chart's message stops before the television and never
+touches the cancel key.
+
+### 14.6. Works and material controls
+
+On planets with L3 machining, distinguish immediate research and placement
+or upgrades in instalments. A funded unlock stays usable when a placement
+would require more than the stock on hand. Show the real local crystal.
+Name the next payment, paid steps, total steps, waiting reason and place
+in line. Use the actual target and host in the active works list, shipyard
+and equipment views. Keep names and part IDs intact. Suppress stale
+countdowns while material is missing. Give access to the affected
+building from the list with a single ordinary control. Selecting a
+particular shipyard commits to that yard, the selected engine and the
+price for its level. Do not silently substitute a different yard.
+
+A gate under construction may be viewed. Only the completed installation
+offers orders. Keep the selected endpoint visible with clear guidance
+when no eligible destination exists. Refresh the instrument after a gate
+command. Allow scroll and focus in the compact viewport.
+
+### 14.7. Repeated use of 3D instruments
+
+Keep data visible and the chart, contact list and colony operable when
+graphics are lost. Preserve the player's account, selection and ordinary
+commands on a rendering failure. A restored display should rebuild fresh
+graphics without a reload. Share source images and CPU conversions.
+Release each view's GPU resources, render loops and listeners on closing.
+Check repeated transitions, including rapid equipment changes and motion
+reduction. Test the technical failure separately from the playthrough.
+Differentiate the survey probe, telescope grade and tanker by the actual
+optics, articulated panels, tanks and transfer lines. A selected probe's
+observation equipment must be legible in the hangar and in its portrait.
+
+### 14.8. Shifts and gate passage
+
+O1, O2, O6. All active sites employ residents (DESIGN_GUIDE §3.2-v2 e).
+Let the player act on a staffing warning at that same site. Show space
+for new workers, a local optimal point and the effect on employment.
+Keep service staffing compact. Only factories have recipe and throttle
+controls. Limit staffing to available adults, with a way to reduce an
+overcommitted shift when a cohort leaves the planet. An unchanged
+setting must not block an unrelated port or market policy. Service
+staffing counts for employment without a new production bonus.
+
+Use the names and units of the material catalogue even on narrow price
+cards. Fit gate controls into the same instrument panel as the ship and
+yard. On a confirmed traversal, light the source and the visible exit
+briefly on the chart. Never reveal a hidden gate, a permit list or an
+unseen world. Preserve the course and notice with motion reduced, and
+allow passage while video is unavailable.
+
+### 14.9 · Survey instruments on the star chart
+
+O1/O2. Every selected instrument, ship radar included, has a halo and a
+rotating sweep (GAME_BOOK §4, §14.97). Give the beam a fine head with
+a short phosphor decay and graduated range marks against the unlit sky.
+An abrupt upper edge across half the image can be mistaken for a light
+shaft. Taper the return over distance, keep the full boundary legible
+at overview scale, and keep the star hazard disc visually distinct from
+an instrument. A small instrument label reports the source and local
+radius, never an estimate of contacts or the combined view. The stopped
+beam in reduced motion still shows the radius. Keep all overlay effects
+independent from server discovery, selection and the flight plane.
+
+### 14.10 · Flying port
+
+O1/O2. Open the carrier's service panel from the ship in orbit. Reuse
+the cargo cutaway and fader for bonded freight, naming the carrier.
+Give the dock a compact berth board for each hull size, with occupied
+and free positions, escorts, stores and people. Relate each queued
+product to its actual input bill and status. Reuse the fitting catalogue
+and existing tactile controls, avoid nested scrolling where practical.
+The local and mobile services must be distinguishable when docked above
+the very planet supplying the carrier.
+
+### 14.11 · Approaches to the flying dock
+
+At inspection distance show the three sets of flying berths on the
+Crusader using pressure doors, illuminated clamps and approach markings.
+Reflect actual occupied berths per hull size with amber lamps and mark
+free connectors in ice blue. The Helm also gives textual counts, the
+ship names and attached escorts independent of three-dimensional
+rendering. An escort consumes no docking slot. At a local owned orbit,
+distinguish the shuttle release to that world from separation into
+open space.
+
+### 14.12 · Hull selection
+
+Use the ship from the actual catalogue in the yard. Keep the class and
+work, pilot and hold requirements beside the image in a compact phosphor
+readout. Attach the colony transfer forecast of FLIGHT §14.2 to the
+Crusader only. On short screens keep all parts reachable through the
+normal panel scroll. Show the mobile dock call sign and grade names,
+and identify the docked guest, escort and carrier supply sources in
+text even when rendering is unavailable.
+
+### 14.13 · Decisions at the bridge
+
+Keep one set of controls for automatic orders. At a ship, present the
+armed count and an indicator with the order switch. A click opens the
+same focus-contained order sheet as the port. Show signed rules,
+review, edit, return and disarm without losing the previous list when
+a dialog closes. Use the same physical keys, phosphor headings and
+quantities as the other buying operations. Denied stock never reads
+as an empty tank. Keep older intelligence and report pages keyboard
+reachable. Display the phase of a charter on the confirmation itself.
+
+On a dark, tumbling derelict, keep a localized amber rescue beacon with
+a narrow anamorphic streak. Give the observer enough time to read its
+two soft sweeps. Motion reduction gives a steady marker. Use the last
+authorized position, never disclose an undiscovered contact, and avoid
+drawing the effect through a foreground planet. Indicate the position
+and the recovery action in text. The beacon neither extends salvage
+time nor grants a lock.
+
+### 14.14 · Living controls and worlds
+
+A road, civilian or works vehicle never consumes a click, occupies a parcel,
+creates a selectable unit or supplies an extra piece of intelligence. Keep
+the chosen parcel, cards, stocking points, route, alarms, target and hit
+zones legible as traffic passes. Ground activity is advisory. Explain
+its relation to actual production in the Codex. The briefing remains
+authoritative for times and fuel. Reduced motion freezes decorative
+traffic, wind, ambient drift and oscillation. Active flight still updates
+its location and visible status. In a lost graphics context, text and
+keyboard actions continue to convey the state of ships and works.
+
+### 14.15 · Retractable news receiver
+
+Reserve a recognizable TV key alongside the bridge utilities. Use
+a small inset glass display, a deep frame, illuminated station ID,
+physical tuning controls and a human-readable news strip. Opening
+or folding the receiver preserves the current station. It must not
+occlude its own controls or trap a hidden keyboard focus. No native
+video controls or out-of-world browser chrome. Interrupt channel
+effects during reduced motion. Follow BROADCAST §§1–6.
+
+### 14.16 · Visible activity and drive readings
+
+On the planet separate occupancy (residents and capacity) from employment
+(workers assigned, including reservations, and assignable adults). The
+tilted bell of DESIGN_GUIDE §3.4 applies to individual establishments. The
+overview plots the operating shifts with a marker per staffed site and
+reports the server's workforce-weighted mean efficiency. Mark the absence
+of working shifts explicitly. Preview individual changes with a single
+marker when inspecting a building. Do not substitute population density
+for staffing. Use readable equivalents for a non-visual reader.
+
+In flight inspection, use the known mission times to show the drive
+phase. An indication of heat or thrust describes the visual effect.
+It neither grants fuel nor forecasts new damage. Docked cargo stays
+unpowered. Keep escorts in phase with their moving carrier. The
+reported location, remaining travel time and simulation remain authoritative.
+Keep the settings and the drive readable with reduced motion.
+
+### 14.17 · Damaged installation
+
+Expose actual remaining integrity and current state at the head of the
+building inspection, including a derelict, damaged, burning or repairing
+state as applicable. Show the quote, affordability, confirmation, and
+completion timer or reason for a refusal. Retain the normal controls
+of a surviving site according to COMBAT §10. In the 3D view anchor flame
+and smoke to the damaged structure and leave visible damage when cold.
+Respect reduced motion and preserve legibility when magnified.
+
+Show the standing grade beside the target on a promotion in progress.
+Use an illuminated segmented meter for the surviving armour. Make the
+material debit and loss on interruption explicit before dispatching a
+repair crew. Keep the existing grade and current HP legible when work
+stalls.
+
+### 14.18 · Surface watch
+
+A wounded building should be easy to find even when another roof obscures
+the impact. Add an accessible, short watch list for damaged and abandoned
+installations to the works rack. Show the name, tile, HP and a visual state.
+Keep actual paid work and a call for attention distinct. Selecting a
+warning opens the inspector. Offer a deliberate close-up of this site
+without stealing the camera on a poll or on a new attack. Keep the
+existing way back to the full view. Use a short electronic warning for a
+fresh hit observed while on the surface, and acknowledge recovery without
+repeating historical hits, rapid salvos or poll updates.
+
+At normal scale separate raised smoke and hot edges from ordinary lights.
+At close range show the damage on the building, the weld flashes and the
+sites returning to service. Keep the meter, quoted cost, focus return,
+appointment and work timer available without animation.
+
+### 14.19 · Spatial listening
+
+Use camera movement itself to listen to a site. Screen left and right
+should match the two channels at any bearing. Leave the score and key
+clicks stable as the scene turns. Selection, operation and the command
+reply have distinct sounds. Use the familiar physical mixer for the
+new material and add an accessible radio speech switch. Keep all vital
+feedback readable on glass. See AUDIO_PLAN §9.
+
+### 14.20 · Action lighting and music
+
+Tint instrument lighting across the bridge, never critical indicators,
+scene content or text contrast. Give the mixer a physical lighting
+override, alongside speech and the current musical situation. Use a
+restrained transition without flashing, instant under reduced motion.
+Keep illumination useful with silent audio. See AUDIO_PLAN §10.
+
+### 14.21 · Relay tuning
+
+Follow §14.15 and BROADCAST §7. Use the N key from the main stations,
+three news presets as the single channel selector. Never put a second
+control for the same choice beside them. Separate the studio glass, the
+lower third, the complete transcript and the tuning indicators. The
+drawer lives below dialogs and leaves the main navigation accessible.
+Use the unsmoothed original presenter frames. Reduce movement, glass
+and audio independently. Never tint or occlude the actual report text.
+Below 640 px of height the picture shrinks as a whole and the tape and
+meter strip is hidden, so that the three presets, the sound key and the
+report controls are all visible without scrolling.
+
+### 14.22 Manual tuning
+
+Relay's position and previous/next buttons refer to the same full, live
+edition. Include newly arrived titles immediately even when paused. Move
+one index, wrap at either end and retain pause. The automatic programme
+can still alternate arrivals and unseen reports. Full copy keeps its
+own vertical scroll keys when focused.
+
+### 14.23 Civil engineering
+
+Both the technology panel and the construction hand must account for
+stored colony modules and partial research, with a clear way to inspect
+the bill. On the two advanced nodes open a proposal before any debit.
+Expose original cost, paid, local stock, applied discount, delivery,
+remaining balance, destination and final effect in plain text. Separate
+cancel and confirm. Return focus to the originating control. Explain
+when a prerequisite or a council blocks further funding.
+
+At the terraformer, render an engraved climate gauge with current and
+future grade and the two population ceilings. Never encode the state
+only by color or motion. Confirm the permanent one-grade step. Show
+elapsed progress in accelerated game time and time to completion. While
+the actual order is active, animate atmospheric processing at the
+corresponding 3D installation. Stop on cancellation and completion.
+Reduced motion retains a still instrument, progress, labels and action.
+Check overflow at 1280 × 800 and direct picture mode.
+
+### 14.24 Pointer and keyboard handoff
+
+The 64 px card spine is a target on return from keyboard navigation.
+Keep the expanded card and its operation legible while allowing another
+spine to be reached without a stray click. Expose one remaining bill
+per advanced card, omitting no required colonizers and naming a fully
+paid line. Its approval surface shows the undiscounted values alongside
+any negotiated figures. On cancellation return to the same control and
+on final payment retain keyboard access to the resulting command or
+the selected technology. Show one accurate end reading at the active
+terraformer and after reconnection.
+
+### 14.25. Orbital construction desk and artificial skies
+
+ARTIFICIAL_WORLDS §§1–4. Reuse the civil ledger for staged funding. Keep the
+T5 protocol, local building and orbital hull visibly distinct. A lit assembly
+clock follows invested work and time. A deliberate review gives name, exact
+position, movement of residents and supplies, speed, fuel, duration or
+the specific missing condition. No automatic purchase or departure.
+Keep Escape, focus recovery, keyboard numeric entry and reduced motion.
+Expose the course from the owner's planet view with the exact current
+position and a fuel reading. Revisit after a change of focus or connection.
+The receiver uses the bridge's glass, engraved keys and amber lamps.
+Render the habitat in actual 3D. A circular deck, three arms, industrial
+substructure, transit, lighting and radiators evoke the modular orbital
+drawings. Preserve the common plan camera, tile selection and building
+inspector. Leave out terrain, waves, herds and natural deposit choices.
+Use the same silhouette on the star chart. Retain the controls, status
+and selection paths when WebGL is unavailable.
+
+ARTIFICIAL_WORLDS §5. Brief pilots on the fixed course of a rendezvous
+with a mobile habitat, including a short closing leg from free space.
+Retain the normal flight review. Explain loss of contact after a missed
+approach. A recovered ship in free space can be selected as a rendezvous.
+
+### 14.26. Last departure
+
+Next to the current embark order, flag an imminent abandonment from
+the total, with an explicit confirmation covering loss of ownership
+and governors. Keep focus and Escape in the existing ship console.
+Show the same condition on reloading or changing the manifest.
+
+### 14.27. A contact moved while reviewing
+
+O2 / O5. The cost and plotted endpoint on the course dialog refer to
+the same position. If the chart updates either end for a mobile world,
+withdraw Launch and ask for another selection, including the keyboard
+route. Server refusal at the instant of departure keeps resources
+untouched, reports the reason, and refreshes the available positions.
+Never show incoming coordinates of a contact that has left sight.
+
+### 14.28. Close neighbours on the chart
+
+A mobile habitat can lie just one parsec from another contact. Keep
+each known centre at its true projected position as the commander
+pans, tilts, rotates, follows and zooms. Reserve a narrow visual gap
+between projected discs by reducing their local symbolic radii together.
+Preserve isolated contacts. Avoid making a world vanish at a very
+low scale. At indistinguishable separations permit overlap of the
+minimum marks and pick the nearer centre. The contact index always
+exposes the full known set. Do not shift coordinates, flight orders,
+telescope circles or prices. Take no geometric input from hidden bodies.
+
+Use the same sizes for rendering, pointer hits, reticles, hazard lights,
+gate placement and orbiting miniatures. Keep a minimum pointer radius.
+Reserve unobscured label space in the current viewport, including the
+selected craft or contact panel and flight instruments. Short leader
+lines can connect projected centres to offset badges. Prioritize a
+selected object, then owned worlds. Keep keyboard focus stable and
+preserve the order of the accessible index. Long captions must fit
+while keeping the full accessible name.
+
+Draw a salvaged field from its surviving mass, a tumbling, beaconed
+hull for a known wreck and an energized link only at a known working
+gate. In reduced motion freeze the scenery without losing live changes
+in positions, availability, debris or ship losses. All aids must
+disappear with the corresponding contact.
+
+### 14.29. The recovery watch
+
+On choosing an authorized wreck or debris field in the index or on
+the chart, show its last observed coordinates, the identity and kind of
+signal, the local recovery condition and the nearest compatible ship in
+the player's fleet. Indicate the required hardware, distance, charges
+or remaining wait as applicable. A commander may open the ship controls
+and review the travel estimate through the ordinary course review. Never
+begin a flight or a claim by selecting a beacon. Do not retain the card
+after the signal leaves the survey. Keep different hulls with the same
+name distinguishable. Offer a way back with Escape.
+
+Give the derelict's amber lamp a restrained horizontal streak and a
+readable steady form in reduced motion. Show a recovery cable only for an
+active claim under observation. Align the cable ends to the miniatures,
+including in a tight berth. Preserve the same labels, silhouettes,
+selection and coordinates on the backup scope. Keep a plain text account
+of survival stocks, normal replenishment level and the low alarm,
+including the excess reserves issued to the first freighter.
+
+### 14.30. The flight programme and the first watch
+
+Use a distinct physical reader for the active flight programme. The
+current step, its guard, the last accepted action and any blocked step
+must be readable without decoding an animation. Preserve a clear
+distinction between an edited draft, a signed order and an order that
+is actually running. Show quantities, destinations and costs before
+signing. Stopping a programme must remain accessible while blocked.
+
+The first watch appears on demand as a small training receiver.
+Protect the map, keep the keys reachable when space is scarce and do
+not steal focus from an active gesture or an order. Include a progress
+indicator, one useful next action, the current observation, an optical
+illustration where appropriate and a way to recall previous lessons.
+Respect reduced motion and keyboard use. See FIRST_HOUR §§1–2.
+
+### 14.31. Unambiguous salvage
+
+In a group of distressed contacts, list the observed call signs at
+the point of decision. Carry the reviewed signal through the flight.
+Use a visible mark to distinguish it and let the player choose an
+alternative explicitly. A vanished target must not move a pending
+activation to a different hull. Preserve keyboard access at compact
+width and provide a textual result with reduced motion.
+
+### 14.32. Registry and charter
+
+An optional side desk in the same dark enamel and phosphor vocabulary.
+Show a clear simulation indicator throughout local checkout, statement
+and claim management. Include status, quantities, original prices and
+final terms as selectable text. Keep a safe way back at each step. No
+hidden automatic confirmation or surprise purchase from a shortcut.
+Use existing rank colours and retain the actual grade letters.
+
+### 14.33. Flight desk
+
+A physical tape reader for the current hull shows the destination,
+authorised quantities and floor, cadence, current step and last successful
+operation. A steady textual reason accompanies a blocked indicator.
+Distinguish a draft, a review without payment, a signed programme, a paid
+flight in progress and a suspended programme. Clearly label local
+projections and show missing inputs. Put a named stop command within
+reach in every phase. Keep manual flight accessible. Never reserve a
+slot when browsing. Support Tab, arrows, Enter, Escape, reduced motion
+and a pointer. On a narrow desk, keep the current ship visible and
+the controls reachable by scrolling. See §14.30.
+
+#### 14.33.1. Via a gate
+
+Show direct power and named gates separately. An intermediate gate
+shows its two charted endpoints in the selected order. Allow reversing
+it before signing. Show the effective toll, who is exempt and the
+quantity to carry separately for two passages, then the post-exit
+approach. A stop on the far side must leave the paid crossing visible.
+See FLEET_INSTRUCTIONS §7.
+
+#### 14.33.2. Endurance and receipts
+
+Show a compact fuel and crew strip with a folding itinerary before
+signature. Separate drive units and parsecs. Highlight crew exhaustion
+before arrival independently of available fuel. A signed tape uses the
+actual service interval and offers a keyboard accessible record of this
+and the preceding loop under FLEET_INSTRUCTIONS §8.
+
+Keep the closed tape's last receipts accessible for the lifetime of the
+desk or until a new signature. Present spare tonnes, unpaid crossings
+and protected goods separately. Include summary toggles in keyboard
+navigation and restore focus on return to the editor. See §8.1.
+
+### 14.34. Star approach
+
+O2.19. Use the existing course overlay and a graduated analogue
+slider. Make deep-space coordinates and subsequent Harvest explicit.
+Retain direct flight. Place the actual flare warning beside a selected
+sun and in the working-position preview. Avoid flashing. A reduced
+motion view keeps a stable pose. TAB, arrow keys and pointer cover the
+entire review without changing the course on focus.
+
+### 14.35. Collector head and loss notice
+
+O2.20. In the Systems bank group the collector with its current
+sun, stop command and compact CRT. Use numeric text beside the
+non-interactive trace. The departure control stays accessible. Give a
+confirmed loss priority over an obsolete intake notice. Keep the
+log accessible in Defense with no light-show requirement.
+
+### 14.36. Nox at the winch
+
+O2.21. Reuse the compact flight instrument for an extraction over a
+poison world. Keep the actual operation independent of 3D rendering.
+Use a legible material, tuning and exposure readout. A tactile slider
+sets the mass. Show progress with text and a mechanical instrument,
+announce a refusal and keep the stop control available by keyboard.
+Do not obscure the navigation and cargo tabs or require colour alone.
+
+### 14.37. Hauling reserve
+O2.22. The Nox controls accept the suggested mass as an explicit
+command on the slider. Name the nearest shelter and show remaining
+fuel and life support in text including a clear shortfall. Provide
+a conservative load preset. The existing controls and all choices
+stay available with motion reduced, at narrow widths and without
+WebGL. Use the inspection view to show the condenser against the
+rotating edge of the actual planetary atmosphere.
+
+### 14.38. The survey office
+
+Put the local, simulated status in the masthead and in the final
+review. Prices carry a currency and an explicit pack count.
+Show all six grade probabilities as numbers and preserve their
+order on a small display. A separate deliberate arm and confirm
+sequence uses keyboard-accessible controls without any time-limited
+gesture. Screen readers can read the amount, remaining time and
+receipt. A cancelled review remains closed. A suspended session
+can retrieve the latest live docket after login.
+
+Let the surveyor inspect the actual worlds on a filed receipt.
+Show which titles still need residents and how to send a founding
+party. Show the participating vessels, their exact survivor counts
+and a combined manifest before moving any residents. A toxic holding offers orbital work and no landing action.
+Reach a result from the physical chart using keyboard or mouse.
+Use a dark console, enameled switches, lit print and the generated
+registry-office interior. Keep the written result usable when a
+3D context or a texture is unavailable. No motion is required to
+read a single value.
+
+### 14.39. Empty construction rack
+
+O5.5b. Use the same dimensions, illumination and material as the
+existing construction tray. Give the player an explanation of the
+empty hand and a forecast for the first local construction job.
+Use a concise instrument with legible units, a selected objective,
+separate research and placement estimates, a total still to bring
+and direct buttons for Technology DNA and Fleet. Keep one selected
+order readable at 1152 × 720, with focus navigation, no automatic
+dispatch, no concealed use of unavailable building cards, no crawling
+text. Render actual miniatures and keep the surface available.
+
+### 14.40. Identifying a world in the command rail
+
+O1.31. On a compact display the Main rail currently reduces every
+owned, inhabited planet to the same globe and every unoccupied
+planet to the same pin. Keep the target wide enough to press,
+keep the planet name legible when it fits, supply a short unique
+caption otherwise, and expose the full name in both the native
+button and accessible name. The complete designation, orbital or
+surface status and primary world must be readable before leaving
+the current view. An icon alone cannot carry that distinction.
+
+A Worlds key opens an instrument listing the current player's
+holdings only. Use W from the bridge and an ordinary visible
+control, a real search field, a scrollable list with one target
+per world and a Close control. Typing in the field never navigates
+the bridge. Filter by name and state. Arrow keys, Enter, Escape,
+Tab and mouse must suffice. Return focus to the initiating
+control on cancellation, leave the chart in place. The selected
+item remains visible while moving. Keep the same first-planet
+shortcut, selection logic, camera and destinations as the rail.
+Use current holdings as a source of truth when an account, sale
+or settlement changes. No world name, history or preference may
+cross a sign-out. Localize the instrument in EN/FR.
+
+TEST. Zero, one and several dozen worlds, identical prefixes,
+different alphabet lengths, stale selection, motion reduction,
+modal conflicts, name beginning with a bridge hotkey, cancelled
+search, owned world, unoccupied world and orbital site. Verify
+the drawer and rail at normal and compact width. The rail must
+retain reachable non-world actions with a long list.
+
+### 14.41. Printing and reading construction cards
+
+O5.6a. A compact, separate printing control at the active spaceport
+offers designs learned here. Select a building, inspect its live
+print bill and time and send one copy to production. Avoid inflating
+the regular fittings catalogue with a long row of identical controls.
+Show an actual 3D plan sleeve, an optical reader and a recognizable
+building miniature. Use a distinct matching miniature for each
+physical card in freight and commerce. The card has no fitting slot.
+
+In Technology DNA, show a separate explicit use control with the
+number in ground storage. Explain the destination, whether it can
+be studied now and what still remains to pay for placement. Preserve
+ordinary research access. Make the physical copy discoverable when
+the standard hand is empty. Refresh the card count after use. Support
+keyboard, mouse, compact layout and the motion preference. The visual
+instrument is optional when no 3D context can be opened.
+
+### 14.42. Local custody of a physical article
+
+O5.6c. Use a labeled local custody control on the Registry. Let the
+owner choose a planet by name, see eligible articles, separate
+identical copies by a visible serial and understand the pending work.
+Show the actual object in its storage lane, with a working clamp or
+seal and a stable reduced-motion pose. Show time remaining until
+the server checks the seal and distinguish the real recipient
+restriction. Never suggest the transaction sends a payment or
+protects a physical location. Use explicit review then confirmation
+on both actions. A sealed item remains inspectable. Link held stock
+from the actual warehouse and show the private timeline even after
+the object has disappeared. No unimplemented control. Keep the last
+active field and the user's selection across background refreshes.
+Support a small desktop, keyboard operation and the selected local
+console language. The first active stage only covers available assets.
+
+### 14.43. Custody of mobile reserves
+
+O5.6d. Keep loose items, vehicles and people distinct on the
+physical counter. Retain the stamped serial, actual status,
+owner, place, two time scales and separate confirmation. The
+portrait is a personnel pass. Never imply that a person is
+located in a warehouse. Show the actual role and account binding.
+Display the relevant three-dimensional hull or unit on a
+mechanical mount for a vehicle, with static reduced motion and
+non-WebGL fallback. Make refusals legible, with an instruction
+to clear the real obstruction. Returning an asset must have its
+place in the same journal. Use the keyboard and mouse for the
+same choice. Prevent an older page from approving a new subject.
+
+### 14.44. The inspection turntable
+
+O1.32. A stored freighter behind its rack is hard to distinguish
+at its ledger scale. Keep that live context in miniature, but
+make the hull clearly visible. Give the preview a named,
+keyboard-operable control. In a larger, closeable instrument the
+same fitted model stands clear of the surroundings. Use a dark
+enamel housing, an illuminated inspection plate, a physical rim,
+a warm key, a cool separation light and an unobtrusive readout of
+bearing, pitch, scale and identity. The actual work order can
+advance under inspection. Keep this instrument view-only.
+
+Frame a stationary camera above the plane at rest. Its horizontal
+orbit, upward or downward tilt and zoom can be varied using mouse
+or keys. Give a clear way to recover orientation, a visible close
+control, Escape and focus return. No accidental ledger command
+while manipulating the camera. Include a still fallback, a named
+target for assistive technology and reduced motion. Show the unit
+and ship from different angles in real play, with a disabled
+WebGL check and a compact layout. Keep the receipt and exact
+record on return. Do not retain an extra renderer when closed.
+
+### 14.45. Port stay warning
+
+Put a small stay indicator next to the guest vessel's location.
+Display the countdown to the port's next eviction check and a
+readable date in UTC. Expiry is pending until the
+ship's status actually changes. Retain the port and serial for
+two vessels of the same name. The timer belongs entirely to
+the current visit.
+
+### 14.46. Planetary hibernation
+
+O5.6f. Give the planet its own slot in the custody desk. Use the
+existing hardware, a local inspection view and an amber caution
+lamp for active preparation. Use a cool, stationary readout for
+a sealed planet. Separate preparation remaining from the duration
+of suspended operations. Turn the cover and commit explicitly.
+On another visit give the same owner a direct way to restart.
+Hide the beneficiary selector and any suggestion of a future
+transfer for a world. Explain the first ineligible condition in
+English and French. Keep the living count, resting activities,
+danger and current ownership readable with reduced animation
+or without a 3D context. Avoid animating production or displaying
+a past due completion as active labor. A visit to the surface
+must still give access to the fleet, defence and the way back.
+
+### 14.47. Bridge accessibility controls
+
+O1.33. Put an accessible optical control on the bridge rather than
+hiding it inside a tutorial. Keep its label short in the ribbon.
+Give it a keyboard equivalent, Escape and focus return. Provide a
+high contrast instrument face, a wider focus mark, user scaling
+of text, a local reduced motion override and a way to suspend
+letter shortcuts. Keep visible equivalents for every bridge
+destination when these shortcuts are off. Keep the dialog controls
+available through ordinary tab navigation and arrow keys. Escape,
+Tab and ordinary form input are independent of shortcut settings.
+Do not start a command when composition is in progress.
+
+Use the actual controls and an optical test image to inspect the
+effect. Keep the physical switch positions and the indication of
+their purpose legible with color removed and in forced colors.
+Leave the current game view intact under the controls. Stop
+decorative motion on the effective reduced setting, including 3D
+inspection and the news screen. Maintain updated state, e.g.
+deadlines, stocks and crew. Selecting system motion never cancels
+a reduced setting required by the device.
+
+Use the same language preference for the bridge and First watch.
+English is the default. Keep the names of worlds and people
+unchanged. Provide English and French names and hints for the
+bridge, controls and route choices. Use stable keys with checked
+arguments and locale-aware number and time presentation. Allow
+longer labels and check the compact layout. A translation of a
+particular panel makes no claim about other panels.
+
+### 14.48. Orbital and coastal activity
+
+O1.34. At the colony scale, distinguish a freight lane by altitude,
+motion and wake. Keep the focus on the governed tile. Keep all small
+actors out of ray selection and local orders. On damaged lots retain
+a readable distinction between hazard, cold and under repair. Preserve
+the same visible controls and keyboard access with animation reduced.
+Use the normal relief and fallback image paths without another render
+surface.
+
+### 14.49. Fleet watch
+
+O1.35. Keep portraits in the scrollable fleet list. Callsign, berth, status
+and names are visible without hovering, including a way to distinguish
+homonyms. Label the search field. Preserve normal Tab navigation, offer
+arrow movement, Enter to view, Escape to clear and a visible control to
+reset. A blank filtered list must leave no active command behind. Avoid
+announcing the live countdown every second. Maintain a legible time and
+reserve readout on the smallest supported window while leaving room for
+the hull. Use the shared panel materials, phosphor, motion and focus
+preferences. Verify keyboard selection, clearing, clocks, two ships with
+the same name, a ship underway, dockside supplies and the view of a live
+work order. Avoid rebuilding the viewer for each update.
+
+### 14.50. Handbook finder and mechanical index
+
+O1.36. Keep the chapter, contextual opening and first watch on a single
+compact instrument. Add a tactile search control and a lit count, English
+and French summaries, highlighted matches, a mechanical indicator for the
+current chapter, previous and next reading controls, and a narrow view.
+The control must remain useful without WebGL. A motion preference change
+must settle the dial. Keep keyboard focus inside the manual and restore
+it on exit. Escape clears a search before leaving the manual. Arrow down
+from a query enters the result list. Enter opens a result. Tab can leave
+the list. Restore scroll on reading history, including after a long article.
+
+### 14.51. Surface incident plate
+
+The live surface sight shows a narrow damage plate for an affected
+site. Keep operation, physical condition, site, level and remaining
+armour together. Keep the status in text as well as a lit tag.
+One segmented rail shows the proportion still intact. No click target,
+no hover trap, no extra tab stop. A keyboard target gets the same
+state information as a hovered site. In the static map retain the
+incident and armour as readable text. Give work notices their own
+space. Keep the quiet sight for healthy sites. The short beacon sweep
+ceases in reduced motion. Provide explicit outlines in forced colours.
+
+### 14.52. Consignment and arrival
+
+Give the shipper and pilot the same unambiguous change from waiting to
+delivery. Use the existing manifest and its refresh. Keep the route,
+quantity, time, fee and reward legible. Never suggest the other player's
+ship can be commanded. Show the freight mechanism on the focused trip
+or its review without multiplying WebGL contexts, moving the controls
+under the pointer or hiding focus. The text stands on its own.
+
+On the depot control use a fine horizontal fader with percentage,
+bounds, step and keyboard adjustment. Give the effective local or remote
+rule before signing. Keep the net amount and the cost of each trade
+together in the receipt.
+
+### 14.53. Series and options on the Exchange
+
+Keep the same book for spot and dated trading. Select the series with
+a bank of marked keys. Make the order expiry, series maturity, option
+expiry and resulting delivery date distinguishable. Show each market's
+current series date in comparison. A title in a different series cannot
+be selected as payment. Show only spot collection and sealing.
+
+The option listing, writing form and two-step receipt show which resource
+each side delivers, who has the right, the entire premium, fees and
+cover. Offer exercise and resale from personal positions. Keep the
+existing anonymous public book, disabled reasons, keyboard order,
+refresh and dismissal. Never substitute a later quote silently or replay
+a signature after reconnecting. Use the bridge language and motion setting.
+
+### 14.54. Language through a change of station
+
+Follow §14.47 and CLAUDE.md §23. Use the same language for navigation,
+inner panels, tooltips, names exposed to assistive technology, notices
+and confirmations. Recheck after switching stations and reconnecting.
+Keep design labels and canonical terms in the same catalogue as the
+actions they describe. A language control has to describe what it
+actually changes. Test the narrow bridge and the normal size. Expose the
+destination of the three TV keys without first operating them. Announce
+the selected station independently of colour.
+
+### 14.55. A message on the instrument that sent the order
+
+O1.41. Read a rejected order at its source, including the corrective
+action or constraint that was public already. Use the same language as
+the controls. Allow the message to wrap. A failed connection can leave
+an order unconfirmed. Tell the captain to check the outcome before
+trying again. Keep typed confirmations, read-only states and dismissal
+available to both keyboard and mouse.
+
+O1.50. When an entry is refused, bring the locked button back into the panel after each digit, only as far as needed, so that field, reason and button read together. Move nothing for an accepted entry, nor when the limit changes under an untouched one.
+
+### 14.56. Durations on board
+
+Pair simulated waiting time and the real wait directly on the instrument. A compact pair of labelled columns or a single line works. Keep unit labels legible, with a nonzero reading for a pending fraction of a second. A bridge duration reference may use paired game and real columns. Exclude the operator setting from every player surface, including hover, accessible names, help, subtitles and empty states. Use a single real label for human deadlines. Apply to both languages at every conversion, including parity.
+
+### 14.57. Fleet action layout study
+
+Use one compact instrument with two formation displays around a semi-isometric tactical scene, mirrored positions at comparable size, a focused order strip and a short, skippable account of damage. Preserve blue and amber, phosphor, physical controls and unobtrusive sound semantics. Distinguish sides by names and shapes. Label absent vessels and unknown information truthfully. Provide focus cues, emulated switches with keyboard access, motion reduction, a static alternative, and game and real durations together. Use original models and materials. Label the study so that it cannot be confused with a live battle.
+
+### 14.58. Fleet command instruments
+
+Use a pair of opposed formation panels beside a live semi-isometric diorama. Lead with the next friendly firing vessel, who can still escape, the intended action and its cost. Select by pointer on the map or by keyboard on the equivalent list. Keep the two sides readable at the game's minimum viewport. Show a distinct silhouette, unknown hull integrity or a last known hit where warranted. Never fill gaps with invented telemetry. Show the role, fitting or shortage behind a disabled maneuver. Carry both game time and real wait. Separate the standing plan, the one-round override and historical playback. Redirection, split trajectories, heat, impacts and wreckage should correspond to recorded action. Provide a motion-reduced reading and a visible control to return to the current turn. Keep the live universe accessible. Label illustrative practice clearly in each language.
+
+### 14.59. Engagement watch
+
+Provide a visible count and compact selector in Defense even when an account already has an active operation. Distinguish an operation such as boarding from an ongoing battle. Each option gives a friendly reference, theater, round, next game and real wait. Keep a single active field and no hidden collection of rendering contexts. Label the opposing land or space panel explicitly. Preserve keyboard focus through refreshes and select a remaining engagement predictably after a closure. Keep lost contact, no current battles and stale telemetry distinguishable.
+
+### 14.60. Commanding a formation
+
+List named formations and solo vessels in Fleet. Make flagship, eligible members, destination, estimated slowest pace and shortages legible before confirmation. Offer explicit separation, succession and an action to reinforce a visible engagement. Link back from the engagement to a formation selector. Show fuel, time and the first possible intervention with a conditional label. In battle, distinguish arriving, admitted, in rotation and withdrawn forces. Keep the two sides visually distinct and a single tactical field on screen. Show the difference between flight to orbit and landing.
+
+### 14.61. Vengeance and the last sighting
+
+Use a distinct text and shape as well as color for an observed hostile. Clearly date the record and separate it from a live contact. When the enemy disappears leave no moving marker, distance or actionable button tied to its unseen vessel. Restore the mark on re-entry. From a contact, an eligible fleet or a late arrival, explain the incident and offer an explicit vengeance review when in scope. Show planned cost, intercept uncertainty, last contact and pursuit interruption in both languages.
+
+### 14.62. Last approved flight
+
+On a single confirmation plate, identify any slow member and display the captain's planned point, fuel by hull and minimum supplies, both times, launch and back actions, expiry or stale review, and conditional firing opportunity. Show an explicit reserve control on a pursuit. Make clear when cancel only ends the chase after the current paid leg. Allow normal keyboard traversal and focused cancellation. Show an actionable reason for a failed member.
+
+## 14.63 — Relief timetable
+
+Show entry to the rotation separately from a promised shot. Advance a stale possible volley on the confirmation screen as the clock runs. Retain the announced firing hull and order after eligible reinforcements arrive. For craft with no destructible hull, omit the hull fraction. Expiry of a signature is a real-world duration.
+
+## 14.64 — Hunter's instruments
+
+Use a compact phosphor scope with a real bearing relative to the observing mobile radar. Label the parent sensor, edge margin in parsecs, and whether a planetary scanner can also see. An edge warning needs readable text and a stable symbol as well as color. No pursuit illustration over a lost or stale target. Use the existing analog step controls for the additional distance and minimum fuel, including range keys and meaningful value text. Respect still view and reduced motion. Update the post-command confirmation when the server reports a different outcome. After a stop explain any remaining paid approach separately. Never let displayed signature time exceed its actual original lifetime.
+
+## 14.65 — Facility inspection
+
+Give the building portrait a clear localized inspection action. Keep the existing work and production controls immediately reachable. The monitor opens and closes using keyboard or mouse, restores focus, and indicates the observed site, current work or stop reason, grade, and selected camera. Allow an overall view and a closer look at the machinery. Orbit and tilt within a readable semi-isometric range. Provide a reset and still view. Use framed indicators and compact physical controls. Do not rely on hover for meaning. Prevent the full-screen instrument from leaking gestures to the map and avoid extra menu layers. Retain legibility with or without CRT or accelerated graphics.
+
+## 14.66 — Monitor focus
+
+A heading click followed by reverse tab must stay in the instrument, including on an unavailable feed. Keep the dismissal control reachable during retries. Restore focus to the portrait after closing from the keyboard. In the development exercise isolate sample shift controls visually from the ordinary site camera. Do not hide the inspection controls behind an unbounded load.
+
+## 14.67 — Local listening
+
+Use the existing optical controls to move the listening position. Keep full picture controls without sound. Changing the camera never sets a player preference or changes a mixer fader. Motion preferences and still frames affect the picture. The ambience fader controls the machinery.
+
+## 14.68 — Command scope in combat
+
+Near the selected attacker, show an explicit switch between the current local selection and its named formation. Show the intended shooters, any blockage and the logistics that stay out of an attack. Preserve the target's name and the chosen formation through confirmation. A missing formation must not turn a pending named strike into an individual shot. In the ongoing battle, offer withdrawal of that formation in the same context as the individual control, with affected names, any ships held back and the escape limitation. Localize every visible message and accessible name.
+
+## 14.69 — Preserve the active instrument
+
+An open bridge dialog owns Escape. An expedition underneath cannot consume it or lose its selected roster, pending review or editor. Show a disappearing precision target on the selector until the captain reselects. Keep the blocked order distinct from the deliberate decision to order a raid without a precise target.
+
+## 14.70 — From a ship to its formation
+
+Name the formation on the private chart instrument and show the number of ships in the command. The primary launch action for a member of a multi-ship formation opens that formation's desk. Indicate where the captain can release a vessel before plotting an independent route. Preserve the command to stop an existing individual programme and keep direct dispatch for one ship. No public sensor reading exposes private membership.
+
+## 14.71 — Orbital view
+
+Selecting Surface changes the encounter monitor to that world's name and visibly puts the correct planet in view. Leave a ship's ordinary scope, equipment and controls available. On return restore its ship target. In a live fight reserve an actor position for a known site. A degraded view still names the target and allows all legal orders.
+
+## 14.72 — Approach briefing
+
+Answer the three questions about a raid from the contact and order console. Explain when the ship can come under ground fire, what the current strike will shoot first and what ends it. Distinguish an optional duel from enemy air support, and occupying from bombarding. Show the risk of taking fire without the ability to withdraw from a surface action before commitment. Keep preparatory help compact and expandable with keyboard or mouse. Do not infer the existence or number of hidden guns from the presentation. Keep both supported languages consistent.
+
+## 14.73 — Instant replay of surface fire
+
+Keep the known planet on screen for a live replay of a shot to or from the surface. Keep a single G designator for the site, without a fictitious enemy ship number. Do not link a report-local call sign to an arbitrary live hull with the same name. Distinguish the re-enactment from live targeting. Keep the turn, recorded damage and return to live coverage accessible.
+
+## 14.74 — Surface engagement
+
+Keep the site visible beneath the action in both the raid and defensive fire views. Indicate the actual theater and keep G as the existing site designator. Show real owned units only when they are already known. Avoid implying a valid target from decorative geography. In reduced graphics keep explicit localized phase, site, damage and all applicable controls. Keep the aim preview distinct from the fighting scene. Do not give a new battlefield an additional command turn.
+
+## 14.75 — Know which colony you see
+
+The terrain readout must tell a captain whether the buildings are shown on their actual plots, reconstructed from permitted survey data, or masked. Indicate the authorized building count where known. Preserve selection, replay, camera navigation and the small desktop. On the builder surface, make the garrison reachable with the mouse and keyboard at its perimeter positions. Use the same localized terminology in the manual, garrison, monitor and text fallback.
+
+At the resting camera angle, each belt of posts fills the two sides facing the camera before the other two. Plants leave the pad and the view of the gun clear. A marker never relies on its colour alone: its name and tooltip give the unit, its level and Powered or Offline. Without surface video, the surface radar lists the units first, with the model, number and written power state, then the piers and plots. On a sealed world the guns stop moving, but markers and pad lamps keep the real power state. While a building waits for a place, both views leave only the plots.
+
+## 14.76 — Battle optics
+
+Make expansion and collapse keyboard and mouse actions in the physical console. Retain the same canvas. Display the site's name and the next shot in the enlarged view. Prevent focus leaking to hidden controls and restore it on exit. Escape returns to the command panel. Separate live or replay transport, observation quality, contact designators and camera keys. In a masked scene show low interference over the site. Keep the fallback useful without a 3D context. Prefer the existing battle and inspector conventions.
+
+## 14.77 — Flight deck for the landing study
+
+Reuse the bronze, steel, oil-black and phosphor vocabulary of the live instruments. Give the player a tactile four-position lever, a legible range comparison and distinct controls for protection, objective and squad. Explain the current landing lock directly on the monitor. Mark the experiment clearly at all times. Automatic playback, pausing, a deliberate step, restarting, scrubbing and keyboard navigation must remain available. Expose sequence, shot effects and the result in ordinary text. No privileged production controls, clock factors or live command affordances.
+
+## 14.78 — Read the exit before committing
+
+Keep the native traverse control with the full destination, toll, reason for a refusal and visible one-way warning. A separate inspection can show the scattering envelope around the former world. Inspection needs no commitment and execution needs no extra dialog. Show no invented coordinates or point of arrival. Make the instrument, name, amounts, resources and permissions available in both languages and in the text fallback.
+
+## 14.79 — First mine notice
+
+O1.39. `FirstMineNotice` is the only warning for an order that leaves less
+ore than the first ore mine costs. It sits next to the order button, in the
+same panel. It names the remaining ore, the cost of the mine and what has
+to wait. Away from the surface it also names the world. Amber plate, 12 px
+text, Lucide pickaxe, `role="note"`, tied to the button with
+`aria-describedby`. The button keeps its label, its colour and its single
+click. No dialog, no confirmation, no sound, no motion.
+
+Show nothing when the order is refused anyway, when the world has an ore
+mine built or under way, when one of the player's ships carries ore to it,
+or when the world cannot take an ore mine. A mine card waits for its
+recipe, because an ore mine is not a warning. A new panel that takes ore
+from a world adds the notice and joins the list in
+`FirstMineNotice.test.tsx`.
+
+## 14.80 — Manifest and local optics
+
+Apply §5.1 to normal and condensed planetary stock. Preserve the small ledger. Keep zero counts, the signed flow, the full name and each action legible at the compact bridge width. Allow the player to inspect a specimen from an owned store even where the cargo bay is empty. Inspection must never mean loading or consuming. Show the selected resource in the current bridge language, preserve the camera across selections and provide an explicit, focus-safe return path. Use the same still, the same control surface and the same lighting as cargo already aboard. A reduced or lost display keeps quantities, selection and actions usable.
+
+Verify §14.9 on a selected planet with a working telescope. Preserve the distinction between the local instrument and all known contacts. Do not add a second radius, hazard contour or halo when the scene already has one.
+
+## 14.81 — Site beacons and work list
+
+Retain the actual projected footprint of every building and pier. At normal zoom multiple adjacent sites must leave the roofs and drive lanes visible. A compact, illuminated number over a roof corresponds to the same site in the works list. A pier uses P and its actual ordinal. Repair, demolition and construction have a shape or text cue even in forced colours. Prevent intersecting plates at tight angles or wide zoom. Prefer the selected or pointed site when space runs out. The complete work list remains available even for a site off camera. Preserve the existing incident alert and armour, garrison buttons, construction click and keyboard access. Stop animated indicators under reduced motion. Show remaining game and real times together in the list and for the inspected work. A player must be able to locate the actual plot from the list.
+
+The notice, all construction labels, the protection date, the stock control's accessible name and the location of a job use the selected language. Avoid reading the same resource name twice. Switching language during a construction confirmation updates the text in place without repeating the command. Test contiguous sites, rotation, zoom, keyboard and pointer on compact and normal screens.
+
+O1.50. When jobs are outside the works list, one button under it gives their number and its direction, and brings them into view. While a card is selected, the hint names it and says to click a free tile. A sound reading carries a check mark, a warning or an alarm a triangle. With nobody at work the mean efficiency is a dash, and Planet stats says "No active shifts". Names in the Technology Constellation wrap on two lines and are never cut.
+
+## 14.82 — A shift during an emergency
+
+When the census changes while a player adjusts production, retain the edited setting and refresh each untouched one. If the typed headcount no longer fits, attach the actual shortfall or maximum to the numeric field, make the invalid state visible without relying on colour, and clearly disable the command. Do not rewrite an untouched shift when the player only changes output. Preserve Tab, Shift+Tab and Escape in a dialog when an action disables or replaces its focused button. Confirm these transitions using the keyboard in a live career, during a water shortage and after an actual rescue.
+
+## 14.83 — The captain’s own ships on the chart
+
+With a French bridge use « Premier cargo » and « Ancre souveraine » for the automatic starting names in the private roster. Restore the original English forms on a language change. Never translate another captain's choice of name or a shipyard order, even a literal match. Show both legs of a round trip on the fuel ruler with short native labels and a native limit mark. Keep the two scales aligned, with room for French letters at the narrowest width. Use the same decimal conventions and units as the rest of the route panel. Retain the numeric readout outside the drawing. Verify the change-of-course review and the registry of active hulls on both language settings.
+
+## 14.84 — Governing a busy planet
+
+The compact treaty buttons must keep words intact and wrap a whole button as necessary. Show the difference between the parked personal craft and an installed governor using the existing governance calculation. Render each governor and candidate with translated role, people, rarity and political orientation. Confirm the permanent choice in the correct language. Check the inspector and government with the keyboard and pointer in both languages.
+
+## 14.85 — A notice changes language with the bridge
+
+§14.81 states this rule for the colony. It holds on every screen. A confirmation, refusal or progress line that is visible when the captain switches language is shown again in the new language at the same place, with the same names, quantities and dates. The command is not sent again, the notice timer does not restart and focus does not move. Numbers and dates use the format of the active language. Names given by a player stay as written. A server refusal follows the same rule: it is written from its key and arguments, never kept as a finished sentence. The reason under a disabled control, such as a raid, a forced landing, a listing or a held flight order, does too. A refusal that this page does not know yet falls back to the general reason of its code. A reason under a control has no code: until the page is reloaded it keeps the English sentence of the server.
+
+## 14.86 — Vehicles in the vault and the hold
+
+One cell per physical vehicle: portrait, name, size, container cost and serial. The dossier shows the port, the carrier, the hold before and after, then one action. A disabled action is followed by its remedy in the warm color. Never preselect among several carriers or substitute one that left. Escape closes the dossier and returns focus to the cell. Keep the serial in lower case everywhere in these panels.
+
+## 14.87 — Known hazards in a course review
+
+One panel under the flight figures, native disclosure, open by default. The summary gives the total expected loss, each row names one source and its own loss. A turn adds a separate row for the course already flown. Warm border and explicit words when debris could destroy the hull, never color alone. The actions stay visible at the bottom when the sheet scrolls. An empty reading says that nothing is in sight, and a failed debris survey says so instead of showing zero.
+
+## 14.88 — Hold extensions and announced output
+
+Preview an extension on the hull before fitting it. Show the container
+count before and after, and say when a lower grade will be consumed. Keep
+the fit key and the hull integrity in view at 1152 × 720. State why a
+removal is refused, with the containers used and the containers left.
+
+Place the output forecast between the throttle and the activation key.
+Give one row per output with the quantity loaded. Print the lost quantity
+under it in amber, with the remedy in words, so colour is never the only
+sign. If an input is missing, name it instead of showing zero output.
+Announce a changed setting politely. Do not announce the drift of a system
+already running. Use the bridge language for resources, units and labels.
+
+## 14.89 — Compare engines and read two speeds
+
+O2.29. The yard shows a table of the three engines for the chosen hull with
+speed, burn and star wear in flight. The row of the engine the yard fits
+carries words, not only a colour, and `aria-current`. The review and the
+Codex use the same short sentence for an engine.
+
+O2.30. The review adds a "Primer boost" row only while a boost runs. It says
+that the boost covers the trip, or when and where it stops and the speed that
+follows. The ship's controls count the time left in game and real time. The
+row disappears by itself at the end of the boost. French labels stay whole at
+1152 × 720, where the review may scroll.
+
+## 14.90 — Price of a unit card
+
+Garrison, Production. The unlock price is the one the world pays, with its research savings included, and equals the figure in the research tree. Shortfall lists only what this price lacks, rounded up to a tenth of a ton, so that delivering the amount shown is enough. Do not show the catalogue price next to it. Checked at 1440 × 900 and 1280 × 800, in both languages.
+
+## 14.91 — Where the former interface remains
+
+BACKLOG O1.66. Inventory of 2026-12-25, made on the client of that morning by
+reading the styles and by opening the screens, 1440×900. Paths are relative to
+`game/packages/client/src`. **Bridge**: metal, wells, phosphor text and gauges
+throughout. **Mixed**: a bridge frame with former parts, or the reverse.
+**Former**: flat navy sheets, thin blue lines or violet. A converted surface
+moves to the bridge list in the same commit. A new window is added here with
+its verdict, so that none escapes the inventory.
+
+### Former and mixed
+
+None since 2026-12-26.
+
+### Bridge
+
+| Surface | Opened by | Component |
+|---|---|---|
+| Ribbon, rail, audio mixer | Every screen | screens/GameShell.tsx |
+| News receiver | Ribbon > TV | broadcast/Relay.tsx |
+| Galaxy chart, labels, notices, contact index, probe launch | Rail > Galaxy | scenes/GalaxyMap.tsx |
+| Galaxy without WebGL | Galaxy, no 3D | scenes/GalaxyMap.tsx |
+| Ship panel, every tab, at home, in orbit and at a foreign port | Galaxy > own ship | components/ShipInstrument.tsx |
+| Open hull and its key; vehicle freight with a vehicle | Ship > Open hull or Vehicle freight | components/ShipCommandDeck.tsx, VehicleFreight.tsx |
+| Gate passage and gate view | Ship > Berth, next to a gate | diplomacy/GatePassage.tsx |
+| Course review | Ship > Send ship > target | components/CourseReview.tsx |
+| Crew manifest | Ship or Fleet > crew | components/CrewBoard.tsx |
+| Construction hand and raised cards | Planet, bottom | components/CardHand.tsx |
+| Placement hint, notices, Active Works, camera console | Planet | scenes/PlanetView.tsx |
+| Planet without WebGL | Planet, no 3D | scenes/ColonyBoard.tsx |
+| App start, screen loading, screen that did not load (page and overlay) | Opening the site or a screen | App.tsx, stations/StationGate.tsx, components/SignalState.tsx |
+| Galaxy, planet, ruins, market, comms and fleet: wait, failure, refusal, nothing to show | The screen before data or after a failed call | components/SignalState.tsx |
+| Planet plaque | Planet, top | scenes/PlanetView.tsx |
+| Planet inspector, whole column: people, storage, stock, deposits, colony diplomacy, infrastructure, programmes, governance, gate proposals, manual offers, hospitality | Planet, right column | scenes/PlanetView.tsx, components/StorageCurve.tsx, components/EfficiencyCurve.tsx, diplomacy/EntryPoints.tsx |
+| Galaxy body panel: own, foreign, wild, star, with intel, traffic, survey rack, ping and garrison | Galaxy > click a body | scenes/GalaxyMap.tsx, components/ProbeRack.tsx |
+| Ship panel: filled market offers, pool swap, route swap, fuel transfer, claims | Galaxy > own ship, in the matching situation | scenes/GalaxyMap.tsx |
+| Galaxy chart without any contact | Galaxy, nothing charted | scenes/GalaxyMap.tsx |
+| First-mine notice | Any order that takes the ore kept for the first mine | components/FirstMineNotice.tsx |
+| Local diplomacy card, Hail ship key | Galaxy > another player's world; Defense > contact | diplomacy/EntryPoints.tsx |
+| Building panels: shell, route, status, queue, costs, fabrication, stores, 26 building types | Planet > click a building | components/BuildingPanel.tsx |
+| Plan press and its review | Spaceport or workshop > plan press | plans/DesignPress.tsx |
+| Warehouse Command Deck | Warehouse > open | components/WarehouseModal.tsx |
+| Inside the spaceport and the warehouse, and the list shown without a picture (§14.115) | Building panel > Enter | styles/interior.css |
+| Service shift, site inspection, stock monitor | Building panel; stock cell | components/BuildingPanel.tsx, StockMonitor.tsx |
+| Research delivery and its review | Programme card > Review funding | engineering/ResearchDelivery.tsx |
+| Atmospheric cycle review | Terraformer > Review cycle | engineering/Atmosphere.tsx |
+| Unlock review | Any unlock key | unlock/UnlockReview.tsx |
+| Production window at placement and at Retool | Planet > construction card > Place; building > Retool | components/RecipePicker.tsx |
+| Planet Stats | Planet > Planet stats | components/PlanetStats.tsx |
+| Technology chart and dossiers | Planet > Technology DNA | components/TechTree.tsx |
+| Durations | Ribbon > Time | components/SimulationClock.tsx |
+| Automatic orders | Ship > Trade > Automatic orders | exchange/AutoOrders.tsx |
+| Diplomacy decision dialog | Comms > the action | diplomacy/Pieces.tsx |
+| Defense confirmations | Defense > Board, Engage | combat/Instruments.tsx |
+| Hull assembly and habitat navigator | Artificial planet yard > Prepare deployment | engineering/OrbitalInstruments.tsx, OrbitalNavigator.tsx |
+| Fleet, fleet command, expeditions | Rail > Fleet | screens/FleetScreen.tsx, watch/* |
+| Defense: contacts, scope, orders, fit, surface, battles, garrison, reserves, carriers, reports, encounter, loading, failure | Rail > Defense | combat/* |
+| Exchange: Compare, Orders, Positions, Options, Manifest, Haulage, loading, failure | Exchange tabs | exchange/*, bourse/* |
+| World index | Rail > World index | directory/WorldIndex.tsx |
+| First watch | Rail > First watch | school/TrainingReceiver.tsx |
+| Registry: charter, purchase, grant, survey, loading, failure | Rail > Registry | registry/RegistryRoom.tsx and siblings |
+| Custody inspection table | Custody > Inspect | custody/InspectionTable.tsx |
+| Workshop monitor (read in the code only) | Workshop | components/WorkshopMonitor.tsx |
+| Recovery watch, Nox station, solar approach, collector, supply line, settlement, carrier operations, one-way pass, port clearance, probe service, last departure (read in the code only) | Galaxy > ship, in the matching situation | components/*, diplomacy/OneWayPass.tsx |
+| Option review, signature and receipt (read in the code only) | Exchange > Options | bourse/OptionReview.tsx, Approval.tsx, AgreementReceipt.tsx |
+| First freight manifest (read in the code only) | Planet with an empty hand | components/FirstManifest.tsx |
+| Login and refused login | Site home | screens/LoginScreen.tsx |
+| Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx |
+| Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* |
+| Recruit pod reveal (seen with sample answers only) | Market > Recruitment > Open pod | screens/MarketScreen.tsx:316 |
+| Comms: Signals and conversation | Comms > Signals | diplomacy/Signals.tsx, Conversation.tsx |
+| Port-service dialogs: move cargo, post price, seed pool, inspect, move object, visitors, supplies | Market and Exchange actions | exchange/ExchangeDialog.tsx |
+| Exchange: Book and Depots | Exchange | bourse/Book.tsx, exchange/* |
+| Comms: Tables | Comms > Tables | diplomacy/Tables.tsx |
+| Comms: Factions, with owner view, charter editor, invitation | Rail > Factions | diplomacy/Charters.tsx, Roster.tsx |
+| Comms: Charts | Comms > Charts | diplomacy/Charts.tsx, Report.tsx |
+| Comms: Access, with visitors, ports, gates, war and peace | Comms > Access | diplomacy/Access.tsx, Facilities.tsx |
+| Comms notices and delay banner | Comms after an action | diplomacy/Pieces.tsx |
+| Codex | Codex or ? | codex/Codex.tsx, HandbookMatches.tsx |
+| Bridge settings: Display and Commands | Ribbon > settings | access/BridgeAccess.tsx, BridgeCommands.tsx |
+| Flight range ("Charter location odds") (seen with sample answers only) | Registry > Flight range | registry/OrbitalProbability.tsx |
+| Flight programmes, "cannot run" card (seen with sample answers only) | Ship panel > Flight programmes | programmes/FlightDesk.tsx:725 |
+| Survey archive (seen with sample answers only) | Registry > Archive | registry/SurveyArchive.tsx |
+| Custody counter, packing terms, receipts (seen with sample answers only) | Registry > Custody | custody/CustodyCounter.tsx, CustodyArchive.tsx, PersonnelPass.tsx |
+| Planet hibernation (seen with sample answers only) | Registry > Custody > Planet | custody/CustodyRoom.tsx |
+| Sleeping world (seen with sample answers only) | Planet, once sealed | custody/WinterSurface.tsx, SleepWork.tsx, SurfaceWatch.tsx |
+| Locked goods of a warehouse (seen with sample answers only) | Warehouse, once something is sealed | custody/WarehouseLane.tsx, LockedInventory.tsx |
+
+### Shared sheets
+
+`styles/station-windows.css` holds the common frame (§14.95). The building panels
+remove the old rules of `styles/planet-panels.css`. A new shared sheet is declared
+in `styles/bridgeCascade.ts`.
+
+Converted, never opened on screen: the ship panel blocks for a filled market, a
+pool swap, a route swap, a fuel transfer and a claim; option signature and
+receipt; the delay banner of Comms; the first freight manifest; the panels of the
+fuel-cell plant, the weapon foundry and the commerce district; the Exchange
+dialogs other than Move cargo, and an order book with offers. High contrast and
+text at 120% were looked at on a wide desk in English only: settings, colony,
+building, Market, Exchange, Comms, ship panel, Codex.
+
+## 14.92 — Where every craft is
+
+O1.57. On the chart, the look of a hull states what it does: wake and heading in flight, white light at anchor, slow ring in orbit. The selected craft keeps its reticle. When it is on a world, the reticle rests on that world.
+
+The mark is a raised key with a rocket and a count, in amber on the shared bezel. It sits on the shoulder of the world and moves to another shoulder when a name, a panel or another mark is there. It is never dropped. In the colony the same key stands above a port, with berths taken over berths built and an amber tab "+n" for hulls without a berth, and above the warehouse. The numbered work plate keeps the mast and the sign stands above it.
+
+Lists use one full-width key per craft, at least 44 px high, with portrait, name and type. Two craft with the same name show their code on the chart. A list opened from a sign takes the focus. Escape closes it, from the list or from the sign, and returns the focus to the sign. Opening a list brings its building into the free part of the picture. Closing it restores the earlier view unless the player moved it. A sign outside the picture stays in the Tab order and brings the view back when focused. Picking a craft from the list of a world moves the focus to the contact index. A craft on the ground behind the planet header keeps its marker just below that header. Targets are at least 40 px. The place of a craft is always written, never given by colour or motion alone. Berth pads and aprons use the existing coats and lamps, without a new image.
+
+## 14.93 — The `?` beside a control
+
+`HelpMark` is a round 28 px button with the Lucide question mark, 44 px on a coarse pointer and everywhere in the Market. It stays round in every panel: the planet and galaxy panels exclude it from their button rules. Its accessible name is "Codex: " and the title of the part. It stands at the end of the heading or right after the control, never on a row of its own. It never replaces a refusal or its remedy. Hover and focus use the warm accent. The Codex opens above the station with the part at the top and the focus on its heading. Escape returns the focus to the mark. A building being retooled says under its timer that production is stopped, with the same mark. Rows of the building panel keep the height of their content and the panel scrolls, so a long line never squeezes the timer.
+
+## 14.94 — Unlock review
+
+O1.60. One dialog for every unlock. Its order never changes: what is paid now,
+what it grants, what remains to pay for one building, where it goes. Each
+material shows the amount asked and the amount held. The construction lines
+use the store as it will be after the unlock. A shortage is written in words
+beside its lamp. A warning strip says that the unlock is possible but the
+construction must wait. The paying key names the action and the price and is
+the only amber key. Cancel, close and Escape leave without paying. The keys
+stay in view while the text scrolls, at 1152 × 720 and on a phone too.
+The funding window of a programme shows the same three outcome blocks when a
+delivery is reviewed, with the store as the delivery will leave it. They scroll
+with that window and never on their own.
+
+## 14.95 — Frame of the windows over a station
+
+O1.61. `station-windows.css` holds the one frame: `.hw-window-layer`,
+`.hw-window`, `__header`, `__name`, `__glass`, `__footer`, `.hw-key`,
+`.hw-block` and `.hw-gauge`. A window has a painted bezel with its fasteners,
+a header plate with its close key, one glass well and, when it has an order,
+a fixed footer plate. Only the glass scrolls, downwards. A window never shows
+two scrollbars for the same reading. Text is at least 11 px and a key at least
+44 px. Short confirmations (`.def-confirm`, `.dip-dialog`) keep their layout
+inside the same bezel. Do not add a window with its own frame.
+
+Technology chart. Six columns share the width of the glass. A key is 108 to
+170 px wide and keeps its whole name, on two lines if needed. Its state is a
+glyph and a word, so colour is never the only sign. The column gives the tier.
+The dossier scrolls beside the chart and keeps its unlock key below. A chart
+and its dossier are two readings side by side, each with its own scroll.
+
+A state on the technology chart holds on one line: the letters draw closer by 0.03 em and the key padding narrows. The line is never forced (`nowrap` stays refused). In the compact chart the name is set at 12 px, so that the longest French name keeps two lines inside a 108 px key.
+
+## 14.96 — The target on the course review
+
+Galaxy, course review. The sheet opens with the picture of the target in an instrument well, then its name, type, owner and distance. Reuse the portrait of the chart. A contact without a survey is a plain silhouette marked Not surveyed. A free point shows an empty chart, its coordinates and the note that no contact is known there. Use that same note for every free point.
+
+While the captain chooses a destination and reviews the course, the ship console leaves the chart; cancelling the choice brings it back. A chart panel that carries `hidden` is never shown, whatever layout its own sheet gives it (`galaxy-panel.css`).
+
+The chart moves so that ship, course and target stay whole in the part of the glass that the sheet leaves free. The size of a sun and the place of a berthed ship beside its world count. A drag beside the sheet looks around and keeps the sheet open. Adjust course gives back the earlier framing unless the player moved the chart. With reduced motion the view changes at once. The sheet is 795 px wide at most and gives up width on a small desktop. Coordinates and their unit stay on one line. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages, and in English at 1920 × 1080, 1280 × 600, 1024 × 768 and 820 × 1000.
+
+## 14.97 — Radar of the selected ship
+
+Galaxy. A selected ship shows one solid blue circle at its real range, with a turning beam and a fading wake behind it. The boundary lights up where the beam passes. Range marks stand every 5 pc up to 100 pc and every 25 pc beyond. Line widths are in screen pixels, so 20 pc on a phone reads like 460 pc on a desktop. Dashed circles stay reserved for fuel and supplies.
+
+Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.
+
+## 14.98 — Population reads in thousands (O1.71)
+
+One person of the simulation reads as one thousand inhabitants (GAME_BOOK §10).
+The unit is display only: stored values, rules, costs, rates and request bodies
+keep the plain number.
+
+- `packages/shared/src/people.ts` is the only writer of the unit:
+  `people(count, lang, digits)` for a count, `peopleUnit(figure)` for figures
+  already formatted (canvas instruments, refusal sentences). No screen types it.
+- The unit follows the number as that screen writes it: `12,300k`,
+  `12 300k` in French. Never `12.3M`. Zero is `0`, an unreadable count a dash.
+- A field keeps the plain number and shows the unit beside it
+  (`.people-field`, `.people-unit`, hidden from assistive technology). Its
+  accessible name ends with "(thousands)" / "(milliers)" (`peopleFieldName`).
+- A count in thousands is plural; only zero is singular in French
+  (`peoplePlural`).
+- A rate per counted unit reads "per 1k inhabitants"; a rate per thousand
+  counted units reads "per 1,000k inhabitants".
+- Named characters, crew seats, governors, players, goods, money and energy
+  carry no population unit.
+## 14.103 — A conquest read from both sides
+
+O4.20. Reports, the alarm banner and the reasons that end an operation follow
+the language of the bridge. A hull keeps in a report the name it had that day.
+The world keys follow §14.108. In a narrow Operations card, the label and the deadline of
+the clock wrap. They are never cut. Counts agree in number.
+
+## 14.104 — Yard exits and founding supplies
+
+The yard shows Leaving the yard under the selected hull, before its cost. One sentence says where the hull goes: a berth, a private place, or nowhere. When it says nowhere, the order button is disabled and the server refuses too. A finished hull that waits keeps its line in the work list, with its name and its reason.
+
+The course review of an expedition ends with Founding supplies: one row for each good the peoples aboard take, among food, cultured meals, silicon, fuel cells, water and oxygen, with Taken, In stock and Left. Taken is what leaves, never more than the stock. A missing amount replaces Left, in the warning colour and in words. Launch stays disabled while the stock is being read or something is missing. A failed reading is said and leaves the decision to the server. The same table stands in the passenger panel as soon as the colonizer and enough settlers are aboard. In flight, one line says that the supplies are aboard, or that this expedition cannot found a colony. The review of an abandonment carries the same table, because that order is final. A shortage does not close it. A sentence in the warning colour says that the settlers will board without supplies and cannot found a colony, or that a colonizer or settlers are missing.
+
+When a launch leaves too little at home, a strip stands above Launch, in the pinned foot of the course review, so it is read before the order at every size. It names the world, then one line per good the travellers take, or fuel, with the time left in game time and in real time, or says that nothing is left. It uses the amber notice of the first mine, with its triangle, and the role of a note: it is a warning, not a refusal, and Launch stays enabled and points to it for a screen reader. The last line says so in words. When something is missing, the refusal alone is shown. A fleet departure shows the same strip in its check (O6.49).
+
+The check of a fleet departure writes one line under each expedition, Founding supplies from port, with the goods that this hull takes and their tonnes, in the order of the table above. The server gives the line and the screen sizes nothing. An escort that follows a Crusader of the fleet and carries an expedition writes the same line under its name in the orbit list, while it leaves.
+
+A colony whose own tree allows it shows Next berths with the level, the size and a button to the spaceport.
+
+A ship docked at an allied world shows Store at this ally only where the host lets allies park. The button is disabled, with its reason, when no open room has a place of that size.
+
+Reference captures: `berths-supplies.spec.ts`, `voyage.play.ts` and `alliedVault.play.ts`, at 1440 × 900 and 1152 × 720; `homeReserve.play.ts` for the warning, alone and with a fleet, at those sizes and on a phone.
+
+## 14.109 — French names on every instrument
+
+- A French name has one capital, at its start. A rule that sets `text-transform: capitalize` needs its two lines in `styles/french-case.css`. `::first-letter` only paints a block: put it on the text itself, not on a flex row.
+- A name of an item wraps, it never ends in dots. This holds for warehouse tiles, hull cells, the hold and the stores ashore. A closed list shows its chosen option whole: two lists of materials take one line each in a building panel, and a list on the helm takes its own line or three quarters of the freight line. The Exchange hides the icon and uses the small size when the chosen name exceeds 15 letters.
+- Words engraved on a canvas come from `i18n/engravings.ts`, the accessible name of a canvas from `i18n/canvasNames.ts`. Both follow a change of language at once.
+- A level reads L1 in English and N1 in French. A tier of the technology chart reads T1 in English and N1 in French. The enhanced version of a fitting reads "enhanced" in English and "+" in French, bound to the last word.
+- A sentence that names a control uses the words written on that control in the same language.
+- Checked at 1440 × 900, 1152 × 720 and Pixel 7 landscape.
+
+## 14.99 — The settlement dome (O1.72)
+
+Every inhabited world shows a small dome where its people live (GAME_BOOK §10). It is scenery with a door: no plot, cost, level, job or damage, and it appears in no list, count or rule.
+
+- **Look.** `settlementLook` decides it. Living: clear panes, lit windows, a turning radar, a lift and a beacon. Derelict: no light, broken panes, a sagging frame, stains and dust. A world nobody ever settled shows none.
+- **Place.** The foreground corner of the board, on its own headland, outside every plot, gun pad, apron and pier. On an artificial world, the middle of its widest free bank.
+- **Framing.** The resting view shows the whole dome. A shallow window raises it by up to 48 px (`domeLift`). The first-steps note is at most 330 px wide and stays beside it.
+- **Marker.** `.settlement-mark` is a 28 × 20 px plate with the Lucide `Home` icon, in the colours of the garrison plates and sand on a ruin. Its touch area adds 9 px above and below. The dome itself also takes the pointer. Keyboard focus aims the camera at it, like the other markers.
+- **Card.** `SettlementCard` uses the station card. It shows the residents and four keys, Population, Supplies, Government and Statistics, which open the existing windows. Escape closes it and returns the focus to the marker. A derelict dome shows one sentence and no order.
+- **Ruins.** `RuinSurface` is read only. It opens from `.ruin-key` on the chart panel and says that the layout is estimated.
+- **Without the picture.** `.surface-settlement` heads the parcels and opens the same card.
+
+## 14.100 — Debris fields (O1.67)
+
+- **Five families.** Broken hull frames, burst cargo containers, torn engine block, solar and antenna wreckage, crushed plating and slag. Each has one large centrepiece and three small pieces of its own. The field id picks the family, so every captain sees the same one. Colours are worn: ochre, oxide, blue-grey and bare metal, never a pure hue.
+- **On an orbit.** A field within 1 pc of a planet is an arc outside the ring of the ships. One place is always kept free on that ring. The arc avoids name plates, other bodies, the count of landed craft, the panels and the radar circle of the selected ship. It moves outward when there is no room and keeps its angle until something is in its way.
+- **In deep space.** The field is a drifting cloud. When it must step aside, a dotted leader ends on the exact recovery point. An arc has no leader: its world says where it is.
+- **Selection.** At rest an arc has two faint dashed edges. Selected, the edges are solid amber. A cloud uses the four amber brackets of the other contacts. Any part of an arc answers the pointer. The target radius is never under 22 px.
+- **Crowded view.** At the largest zoom a cloud can stand in front of a world. The pointer then takes whichever centre is nearer, in proportion to its size.
+- **The frame never scrolls.** `.galaxy-scene` uses `overflow: clip`. A mark beyond the edge cannot slide the bridge.
+- **Card.** Family and code, position, fragments, danger, equipment, then one amber key, Send a ship (44 px). It opens a list in the same card, hulls with a collector first, each with its distance. A hull that cannot leave keeps its row and says why. When no hull carries a collector, a warning says so before the key and names the workshop level.
+- **Out of range.** No field, no mark, no line in the index.
+
+## 14.101 — Who follows and who stays (O2.43)
+
+Both departure reviews use one component, `OrbitCompany`. Title « Leaving
+with {carrier} », a count of followers and stayers, then one row per hull in
+a stable order: a row never moves when its state changes. State is written in
+words with a Lucide icon (ArrowUpRight follows, Anchor stays), never by
+colour alone, followed by where the hull is, its fuel (« No fuel tank » when
+it has none), settlers in `people()` units and the server's reason. « Keep
+behind » is a pressed key of 44 px at least, offered only for a hull that can
+follow and is not berthed; while a fleet review is re-read it stays focusable
+(`aria-disabled`) and keeps the focus. Issued hull names follow the reading
+language; homonyms carry their call sign.
+
+## 14.107 — One battlefield per range
+
+Same camera family as the rest of the game: orthographic, semi-isometric, real geometry with colour, normal and relief maps. Each field has its own setting.
+
+| Field | Camera | Light | Ground |
+|---|---|---|---|
+| Orbit | Yaw 7°, tilt 40°. The limb crosses the upper half, stars above | Hard sun from the back left, planet light under the hulls | The world of the star chart, at 34 % of its brightness there. Its curve follows its size |
+| Hover | Yaw 31°, tilt 41°. The whole colony | High sun, plain day | The terrain of the builder. Ships keep the sky beside the roofs |
+| Landing zone | Yaw 31°, tilt 27°. Closes in on the units of the field | Low warm sun, long shadows | The same terrain. A hull that is down has the scale of the buildings |
+
+Our side is on the left and the other on the right, for both captains, in orbit and in hover. On the ground, weapons keep their builder seat and landed hulls take the nearest shore of their side.
+
+The name of the field and of the world stands at the bottom left of the picture, with a Lucide icon: `Orbit`, `Cloud`, `PlaneLanding`. It is a live status, so a change of field is announced. The survey keeps the top right, the recording keys the top left, the camera keys the bottom right. No label or key covers another one or the tag of a unit in the opening view. Units stand elsewhere on every world, so both fields of the ground compute their framing from the labels and keys really on screen: the largest scale that leaves every unit and tag clear, then the shortest move from the centre. Hover starts from the whole colony, the landing zone from its units. A view that is already clear does not move. `tests/monitorLayout.ts` checks it. Turning or zooming can still bring a unit under a key, and 0 restores the view.
+
+A unit of another field carries the icon and the name of that field in the list, in both columns. The row keeps its usual behaviour: choosing one of ours changes the field.
+
+On a phone held sideways, two weapons on neighbouring emplacements can have tags that touch in hover. The enlarged monitor separates them.
+
+Reference captures: `battlefields.play.ts` and `battlefields.spec.ts`, at 1440 × 900 in English, 1152 × 720 in French and on a phone.
+
+## 14.105 — Help marks of discovery and governance
+
+O1.53. The round `?` of §14.93 also stands beside the local telescope reading on the chart, beside the orbital chart key of a telescope panel, beside the knowledge badge of another world, in the title row of the governance panel, and beside the class of the personal ship in its helm plate. The helm plate keeps its follow and close keys on one row. The governance reading (seats and G) never breaks: on a narrow panel it takes its own line, whole.
+
+Reference captures: `codexChapters.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.106 — Reserves of the actual crew
+
+A screen shows the reserves that the people aboard live on, and no other. A Forged pilot has two rows, a Vess three, a mixed crew up to six. The emergency diet of the Vess appears once some of it is aboard. The order is fixed: food, cultured meals, water, oxygen, fuel cells, silicon.
+
+`watch/crewReserves.ts` is the only place that chooses the rows, names them and writes the loss. The ship panel, the fleet, the course review, the recovery board and the alarms read it, so they cannot disagree. Masses use grams and kilograms (`formatMass`).
+
+Under the rows, one line per fact. Red, with the words Crew in danger: a living member has no ration. Amber: the Forged are on standby, or the Vess are on emergency rations. Plain: the first loss to come, its cause and its date. Colour never carries the fact alone.
+
+The course review marks a reserve that ends before arrival. It blocks Launch with the sentence of the server when a member has no ration or too few hands are awake. Forged who stop during the trip give a warning and leave the order open. The crew manifest writes On standby after the name of each sleeping Forged.
+
+The instrument above the rows shows three tubes. A larger crew shows the three lowest, and the list keeps them all.
+
+The figure of days on the instrument follows the language of the panel, as the names of the tubes do. In flight on a phone, the panel keeps two rows of the list in view and scrolls to the others.
+
+Reference captures: `crewPeoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. States of standby and emergency: `crew-peoples.spec.ts`.
+
+## 14.102 — The date of a deep scan (O2.42)
+
+On the chart's survey sheet, a note with the `Clock` icon and an accent left rule sits immediately above the first part that comes from a deep scan picture, after the step badge. It gives, in this order: the date and time in UTC, the age in game time and real time, and one sentence saying what the date covers: from here on, the whole reading, or an older scan that kept no picture and what to do about it. It is `role="note"`, never a toast or a tooltip, and its meaning does not rest on colour. The parts above the note are live.
+
+## 14.116 — The sentence of a speciality (O2.40)
+
+- **One component.** `SpecialityLines` prints the same words on the reveal of a pod, on the roster, in the crew manifest and in the government. A raw statistic name never reaches the screen.
+- **Effect, then place.** First line, 13 px, light blue, tabular figures: the effect with its sign and its figure. Second line, 12 px, secondary text: where it applies. The figure is the applied one, at most two decimals. Settler losses read in points, because they are taken off another percentage. Hails read as whole numbers.
+- **According to the post.** A free person shows every post they can still take, a member of a crew only what a ship allows, a governor only what the office gives. An office without effect reads « No effect in office ».
+- **The best one counts.** The roster says it once, above the cards, as soon as there are two people. The `?` beside its title opens « Specialities » in the Codex.
+- **Choosing a governor.** Two candidates of one type and rarity differ in the list by the effect written after the people. The chosen one shows the full sentence before the preview, because the office is for ever.
+- **Languages.** Sentences live in `i18n/specialityLabels.ts`, never joined from fragments. Numbers and percent signs follow the language.
+
+## 14.108 — Truthful notices and states
+
+- The world keys of the main rail follow a change of title from every station.
+- A notice that announces an offer leaves when the offer is over.
+- The visitor card shows the combat clearance at every level of observation.
+- Without an active spaceport the Warehouse button is disabled, and a sentence
+  under it says to build one. The sentence is linked with `aria-describedby`.
+- The governor preview writes no loss when nothing is lost, never "-0".
+- On a surface with active works, the placement hint and the notice start to
+  the right of the works list. Neither covers the other.
+
+## 14.115 — Inside a building (O1.58, picture refused, O1.76)
+
+- **Picture to build (owner, 2026-12-26).** The inside of a building is seen from the side, as a cut section, like the ship of XCOM 2. This is the exception to the semi-isometric camera of the worlds. Contents at real size fill the back, people and machines work in front of them. BACKLOG O1.76 holds the full request. The line « Picture » below describes the refused rooms still in the code.
+
+- **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
+- **Picture.** Cutaway of two walls and a floor, semi-isometric camera, 45° at first. The whole room fits the first view. Concrete, steel and paint with colour, normal and relief maps. White tubes on the walls, one warm lamp in the far corner. Out of service: lamps off, crew gone, contents in place.
+- **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays their count over their capacity, control desks an icon. An article has no permanent sign: aiming at it shows its name and amber corners.
+- **Colours.** Teal for a place, blue for a taken berth, amber for what is aimed at. Lamps of a pad: blue when taken, green when free. The words always say the same.
+- **Keyboard.** The focus enters on « Back to the colony ». Tab goes through the objects and brings each one into view. Enter selects. Esc leaves the room and the focus returns to « Go inside ». Arrows, Shift and arrows, plus, minus and Home move the camera from the picture.
+- **Without a picture.** The same objects are keys in a list, with a key to try again.
+- **Reduced motion.** The crew stands still and the picture is drawn only when something changes.
+- **Never.** No invented content: a place without identity is shrouded, and an empty bay is empty.
+
+## 14.110 — The planet inspector on the bridge (O1.66)
+
+- **One sheet.** `styles/planet-inspector.css` alone dresses the right column of a world. The view carries no inline style there. Shared parts stay shared: `hw-block` plates, keys and wells.
+- **One subject, one plate.** Title in phosphor capitals with an amber Lucide icon, its reading at the right end: blue when good, amber when neutral, salmon when bad. The reading always has its words or figures; colour never stands alone.
+- **Installations.** The name is a key and opens the panel. A lamp and a word give the state. The upgrade key follows.
+- **Slips.** A proposal from another captain, an offer, a permanent choice: a dark glass with its figures, then its keys. Amber text marks the key that commits; the red key is kept for what cannot be undone.
+- **Storage curve.** Dark glass, 5 px radius, amber point, segmented gauge. Blue, amber then salmon follow the three states, already named in words.
+- **First-mine warning.** One strip: dark glass, amber left edge, warning icon. Compact inside a cost line.
+- **Diplomacy cards.** A plate of the bridge in every host, keys of 44 px.
+
+## 14.111 — Waits and failures (O1.66)
+
+- **One receiver.** `components/SignalState.tsx` shows every wait, failure and empty state of a station: painted bezel, dark glass, a signal trace, the message, then the keys. `area` fills the screen; without it the receiver sits in the waiting panel.
+- **Three traces.** A blue carrier sweeps while the answer is on its way. An amber noise line means no answer. A dim flat line means there is nothing to show. The words always say the same thing.
+- **Always a way out.** A failure has Retry. A world that did not answer, or that answers to another captain, also has the key back to the galaxy chart. A filter without result has the key that removes it.
+- **Said once.** A failure is an alert, a wait and an empty state are polite. A list already on screen stays there when a reading fails; an amber strip says so with its Retry key.
+- **Less motion.** The trace stands still.
+
+## 14.112 — Building panels, plan press and warehouse (O1.66)
+
+- **The shared classes are the bridge.** `styles/planet-panels.css` and `styles/command-deck.css` draw keys, wells, fields, status lamps, timers, queues, cost chips, stock and gear cells with the hardware tokens (`--cap`, `--smoke`, `--bezel`, `--well`, `--raised`). A station changes size or place, never the material.
+- **Status.** A lamp and a word: blue when it works, amber when it waits, salmon when it is broken.
+- **What limits the output.** One dark strip with a lit left edge: blue at full rate, amber when an input or the crew is short, salmon when stopped.
+- **Keys.** Metal cap, 40 px at least, 44 px in the panels. The amber key commits. Salmon text marks what destroys; its confirmation is a red key.
+- **Selected cell.** An amber bar under the cell and a warmer glass, never a colour alone.
+- **Text.** 11 px is the smallest size of these panels.
+- **Plan press.** Same plates and wells as the building around it; it has no palette of its own.
+
+## 14.113 — Galaxy panels (O1.66)
+
+- **One sheet.** `styles/galaxy-panel.css` dresses every panel of the chart: a world, a star, a ship. `styles/cartography.css` only places them. The panel carries no inline style except a value that the game computes, such as the width of a gauge.
+- **Same parts as a world.** Painted bezel, glass header with an amber icon, readings in a dark well, `gx-*` blocks for a list, an order or a note.
+- **Intel.** Each reading that the instruments cannot reach yet has a padlock and names the instrument that opens it. Words, never a pill of colour alone.
+- **Orders.** One amber key opens or sends. Manage garrison, Ping, build and send a probe are metal keys of 44 px. Removing something keeps its salmon text.
+- **Survey rack.** Probe levels are keys with an amber bar under the chosen one.
+- **Nothing charted.** The chart stays visible behind a small plate of dark glass. It is a polite status and not the full receiver, because the chart itself did answer.
+- **No reserved gutter.** The scrollbar is thin and appears only when the panel is taller than the screen.
+- **Ship orders are dressed at once.** The key of the flight programmes is styled in `styles/shipInstruments.css`, loaded with the bridge, and not in the sheet of the desk that it opens.
+- **Guard.** `components/stationWindows.test.ts` reads the sheets, and `packages/e2e/tests/bridgeLook.ts` reads the painted panel: no cobalt or violet, no border of the browser, no text under 11 px, no key under 40 px, no cut word, no sideways scroll.
+
+## 14.114 — Entrance, stations, settings, Codex and archives (O1.66)
+
+- **The scope is remapped, not each rule.** A station that has its own words for its colours (`--ex-*`, `--dip-*`, `--ccx-*`, `--op-*`, `--iris-*`) gives them the hardware values once, at its root. Its panels, wells and keys take `--bezel`, `--smoke`, `--well`, `--cap` and `--raised`.
+- **Two keys, one meaning.** The amber key commits: sign, buy, send, enter. Every other key is a metal cap. A chosen tab, filter or row is a latched key with an amber bar along one edge. Red stays for what destroys.
+- **Entrance.** The view of the ship and the sky stays. Only the console changes: painted housing, dark glass, inputs in wells, politics as latched keys. A refusal is a dark strip with a salmon edge above the key.
+- **Market, signals and diplomacy.** Rows sit in dark glass. The picture of a header stays. No orbit drawn in violet, no halo behind a message: a conversation is a list of slips on glass.
+- **Exchange.** The place strip and the titles of the order book are painted plates. A dialog is a bezel around a glass body.
+- **Settings and Codex.** Same housing as the rest. A warning is a dark strip with an amber edge. The high contrast profile keeps its own plain colours. The brass tuner of the Codex stays brass: it is one instrument, not a window.
+- **Paper stays paper.** Receipts, passes, signed offers and the printed strip of the archive are documents. Only the case around them is hardware.
+
+## 14.117 — Peoples of a world
+
+The Population panel of a colony shows one line under the total: an icon, a name and a number for each people present. A people with nobody is left out. The same line shows the settlers aboard a ship.
+
+Planet stats opens with the block Peoples of this world, right after the figures of the population. In order: one card per people, the next shortage, the workshop, the silicon order.
+
+- **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Last, the needs of one day. A people that is absent keeps its card with one sentence, so that the player learns it exists.
+- **Icons**, Lucide: `User` for humans, `CircuitBoard` for the Forged, `Sprout` for the Vess. The name always stands beside the icon.
+- **Next shortage.** One shortage, its date and what it will stop. The Codex explains the rest. The tone follows DESIGN_SYSTEM §6 and the words carry the fact alone.
+- **Workshop.** Work each day, Forged still to build, price of one, price of one overhaul. A price breaks between two goods, never inside one. The two quantities keep up to three decimals (one inhabitant), so that they are the figures the server served. One sentence says what holds the order: a full world or the missing material. A second one names the crew when it is not the best: no workshop, no crew, a crew too small or too large, with the crew that works best. A third one, with the wrench of the block, gives the share of the day’s work that the overhauls take, the wear of the day included; it is absent under half a percent. Without a workshop or without a crew, the crew sentence stands alone and Order is disabled.
+- **Silicon.** A numbered list of three uses with Move up and Move down. The table compares the current order and the draft. A changed figure takes the warm light. Nothing is sent before Apply this order. The desk is absent on a world of humans.
+
+In the cabin, Who travels is a group of radio buttons: every people in proportion, or a single one. It appears only when the world holds more than one people. The supplies of a founding follow the choice at once.
+
+In this block, masses under one tonne read in kilograms. In the ledger of reserves, a daily flow that would round to 0.0 t reads in kilograms. When a reserve will not kill everyone, the ledger names who dies beside the date. People read in thousands (§14.98).
+
+Reference captures: `peoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. Workshop and cabin: `residentPeoples.spec.ts` and `colonization.spec.ts`.
+
+## 14.118 — The workshops of a Crusader (O2.46)
+
+The Systems tab of a Crusader keeps one order: workshops and their queue, ground vehicles, survey rack, new hull. The list of articles has two groups, Articles and Building plans, and one bill under it.
+
+Ground vehicles show one line of places, `S · 1/54`, that counts vehicles stored and on order. A full size turns to the warm color and its reason stands under the key, which is disabled. Stored vehicles are grouped by variant with their number. The type and the level are two lists on one row, the type wider.
+
+The survey rack is the same component as on a world (`ProbeBench`). The host gives the stores, the places of the day and one reason of its own: the ship moves, or its stores have no star-fuel. The chosen level keeps its warm frame on a ship panel too.
+
+In an open hold moored to a Crusader, the shelf of vehicles is called Onboard warehouses. A vehicle that does not fit names the missing place and the way out.
+
+Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.119 — Waits and rates said in numbers (O5.22, O6.54)
+
+- The under-governed warning of the governance panel states the rate of the world as a percentage in the captain's language ("75%", "75 %"), never "half".
+- The lock of the recruitment window states the wait as a game duration and its real equivalent (`durationPair`, §14.56), then the date on which the window opens. No factor is shown.
+
+## 14.120 — The look of a character (O1.68)
+
+- One component draws a character everywhere, `CrewPortrait`: recruitment, roster, crew manifest, exchange, personal reserve, governor row, bulletin of the Relay. It receives the gender and the face with the people and the role. No screen picks a picture itself.
+- The gender is never printed as a label. It shows in the picture and in the agreement of the French words.
+- French: `ingénieure · peu commune · Humaine`, `ingénieur · peu commun · Humain`. For an androgynous character: `spécialiste technique · peu ordinaire · Peuple humain`. No point médian, no doubled form, no parenthesis.
+- A line that serves every character agrees with nobody: `lien au compte jusqu’au`, `sans affectation`, `affectation : vaisseau`. Never a participle such as `lié` or `affecté` next to a person.
+- The names of the three peoples keep one form when they name the people and not a person: filters, species line of a pass.
+- A bulletin that names a governor shows the portrait at 40 px to the left of the text. The text keeps at least two thirds of the width.
+- Until a face has its picture, the present portrait of the people and the role stands in. Nothing on the screen says so.
+
+## 14.121 — The maker on the custody counter (O5.24)
+
+- **One field, four sentences.** The record sheet has a Maker field, as wide as the sheet: « You · 5% of each resale », the name of the account with the same figure, « Nobody made it · no share », or « Not recorded: made before the register kept makers · no share ». Never an empty cell, never a dash.
+- **Before the order.** The review of a packing opens its terms with the share, in the place where the captain confirms: who receives it or why nobody does and, when there is a share, that an outside marketplace may ignore it and that this local register pays nothing. The term about the former receipt comes last. The hibernation desk of a world says the same under its rules, before the cover. The bar that holds the order stays at the foot of the panel, except on a screen lower than 800 px, where it follows the terms: it would cover what it asks to accept.
+- **Receipts.** Each receipt repeats the maker and the share. A receipt followed by another export of the same subject is marked « Void: exported again since ».
+- **For a maker who sold.** One line above the receipts, with an amber edge, gives the number of receipts under seal that name the captain. It is absent at zero. The screen says receipt, never claim: Claims is the counter where parcels are collected.
+- **Figures.** The share comes from the shared constant and follows the language: « 5% », « 5 % ».
+
+## 14.122 — Choosing a place for a habitat (O5.21)
+
+- **The chart replaces the radar in a deployment.** It is flat, north up, and fills the left column of the desk (252 to 290 px high, so that a phone shows it whole). The radar of §14.25 stays for a course, which is short.
+- **Lit is seen, hatched is not.** The areas that the captain sees now form one lit surface with a single edge. Known bodies keep their name when there is room. A red ring shows the closest distance allowed, once it is wide enough to read.
+- **The place has a shape, not only a color.** A ring with a straight cross when it is allowed, a tilted cross and the red of a refusal when it is not. A dashed line joins the yard world. Out of the picture, an arrow on the frame points to it.
+- **Three hands.** A click or a tap chooses. A drag moves. The four keys, 44 px, zoom, return to the yard world and frame everything seen. On the keyboard, the arrows move the chart, plus and minus zoom, Home returns, and Enter takes the center, marked by the crosshair of the galaxy chart while the chart has the focus. The wheel scrolls the desk. The chart never turns: the bearing dial reads the same picture.
+- **Precision follows the zoom.** The place is rounded to what the picture can show, two decimals at most. Bearing, Distance and the coordinates stay for the finer setting. The Distance fader ends at the last place that the captain sees.
+- **Review.** First the settlers by age, the fuel cells of the drive and how long they last under way. Then one plate for each people aboard: its icon, name and count (§14.117, §14.98), what it takes from the supplies with their mass, and on a full line how long they last, in game and real time (§14.56). One "Lasts" line when food and water of that people run out together, otherwise one line for the fuel cells or food and one for the water. When Forged are aboard, a sentence says that they use the drive's cells once their own are gone. Then the distance from the yard world, and for a ship stationed there, chosen in a list, the flight time and the fuel needed out of the fuel available. A shortage is written, in amber. A ship that burns nothing reads "None".
+- **Coordinates.** Position and Target of the header show two decimals, like the galaxy panels, for every world that uses this window. The X and Y inputs keep the full value.
+- **Neutral refusal.** "Survey this place first." is the text of the control, word for word, before and after the order. The desk adds nothing to it. The reason of a refused place also stands on the chart, at the bottom right, clear of the keys and of the scale, because the end of the desk is out of view on a small screen; the desk alone announces it.
+- **A stopped course.** The bar of the surface says "Course stopped" beside the navigation key. The desk gives the instant in UTC and the same neutral words, in amber, until the next departure.
+
+Reference captures: `farHabitat.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.

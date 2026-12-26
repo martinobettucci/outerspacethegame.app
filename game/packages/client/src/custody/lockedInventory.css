@@ -1,0 +1,653 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/* @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+.locked-inventory {
+  --li-ink: #e6edf7;
+  --li-ink-soft: #a9b8cc;
+  --li-coat: #22343a;
+  --li-coat-lit: #2f454d;
+  --li-well: #121e22;
+  --li-edge-lit: #516b75;
+  --li-edge-dark: #0b1215;
+  --li-amber: #f2a62b;
+  --li-amber-dark: #a5630c;
+  --li-cyan: #5fe6f5;
+
+  /* Clamp travel along the rails, measured from the top of the stage. */
+  --li-clamp-open: 6px;
+  --li-clamp-closed: 45px;
+
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: min(290px, 100%);
+  max-inline-size: 560px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--li-ink);
+  font-size: 13px;
+  line-height: 1.35;
+  background: var(--bezel);
+  box-shadow: var(--raised);
+}
+
+.locked-inventory *,
+.locked-inventory *::before,
+.locked-inventory *::after {
+  box-sizing: border-box;
+}
+
+/* Slotted screws holding the faceplate. */
+.locked-inventory::before,
+.locked-inventory::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 4px;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: linear-gradient(35deg, #99aab0 42%, #253136 43% 57%, #74868c 58%);
+}
+
+.locked-inventory::before {
+  inset-inline-start: 4px;
+}
+
+.locked-inventory::after {
+  inset-inline-end: 4px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Header and filter                                                 */
+/* ---------------------------------------------------------------- */
+
+.locked-inventory__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+}
+
+.locked-inventory__title {
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.locked-inventory__filter {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--li-well);
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 1px 0 rgb(81 107 117 / 60%);
+}
+
+.locked-inventory__filter-button {
+  min-block-size: 40px;
+  margin: 0;
+  padding: 2px 9px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--li-ink-soft);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.locked-inventory__filter-button[aria-pressed='true'] {
+  background: var(--latched);
+  color: #ffe4b2;
+  box-shadow: var(--lit-switch), var(--well);
+}
+
+.locked-inventory__filter-button:hover:not([aria-disabled='true']) {
+  color: #fff;
+}
+
+.locked-inventory__filter-button[aria-disabled='true'] {
+  color: #8b9da3;
+  cursor: default;
+}
+
+.locked-inventory__count {
+  margin-inline-start: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- */
+/* Belt                                                              */
+/* ---------------------------------------------------------------- */
+
+.locked-inventory__lane {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  margin-block: 8px;
+  border: 1px solid var(--li-edge-dark);
+  border-radius: 5px;
+  background: var(--li-well);
+  box-shadow:
+    inset 0 2px 5px #000,
+    0 1px 0 rgb(81 107 117 / 70%);
+}
+
+.locked-inventory__step {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(180deg, #3b525b, #283c43);
+  box-shadow:
+    inset 0 1px 0 var(--li-edge-lit),
+    inset 0 -2px 0 rgb(0 0 0 / 40%);
+  color: var(--li-ink);
+  cursor: pointer;
+}
+
+.locked-inventory__step:first-child {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+
+.locked-inventory__step:last-child {
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.locked-inventory__step:hover:not([aria-disabled='true']) {
+  background: linear-gradient(180deg, #4d6a75, #36505a);
+}
+
+.locked-inventory__step[aria-disabled='true'] {
+  color: #66787f;
+  cursor: default;
+}
+
+.locked-inventory__step svg {
+  inline-size: 10px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.locked-inventory__belt {
+  position: relative; /* offsetParent of the bays, used to centre the selection. */
+  display: flex;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px 0 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  list-style: none;
+  scrollbar-width: none; /* The step buttons and arrow keys already do this job. */
+  /* Rollers under a rubber tread; "local" makes them travel with the objects. */
+  background-image:
+    linear-gradient(180deg, #64747a, #263135 3px, transparent 3px),
+    radial-gradient(circle at 8px 8px, #909fa5 0 1px, #46555a 1.5px 3.5px, #1a2529 4px);
+  background-repeat: repeat-x;
+  background-position: 0 76px;
+  background-size: 16px 13px;
+  background-attachment: local;
+}
+
+.locked-inventory__belt::-webkit-scrollbar {
+  display: none;
+}
+
+.locked-inventory__bay {
+  position: relative;
+  flex: 0 0 88px;
+  margin: 0;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+/* Centres a short lane without clipping the start of a long one. */
+.locked-inventory__bay:first-child {
+  margin-inline-start: auto;
+}
+
+.locked-inventory__bay:last-child {
+  margin-inline-end: auto;
+}
+
+.locked-inventory__stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  block-size: 72px;
+  margin-block-end: 15px;
+  border-radius: 4px 4px 0 0;
+}
+
+.locked-inventory__bay:hover .locked-inventory__stage {
+  background: linear-gradient(180deg, transparent, rgb(148 186 200 / 14%));
+}
+
+.locked-inventory__bay[aria-selected='true'] .locked-inventory__stage {
+  background: linear-gradient(180deg, rgb(148 186 200 / 8%), rgb(148 186 200 / 32%));
+  box-shadow: inset 0 0 0 1px #8db1be;
+}
+
+.locked-inventory__caption {
+  display: block;
+  overflow: hidden;
+  color: var(--li-ink-soft);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locked-inventory__bay[aria-selected='true'] .locked-inventory__caption {
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- */
+/* Rails, clamps and seal light                                      */
+/* ---------------------------------------------------------------- */
+
+.locked-inventory__rail {
+  position: absolute;
+  inset-block-start: 3px;
+  inline-size: 5px;
+  /* Explicit: the stage aligns its content to the end, which defeats stretching. */
+  block-size: 69px;
+  border-radius: 1px;
+  /* Index notches over brushed steel. */
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 6px, rgb(11 18 21 / 55%) 6px 7px),
+    linear-gradient(90deg, #54646a, #c3cedb 45%, #63747a);
+}
+
+.locked-inventory__rail--left {
+  inset-inline-start: 4px;
+}
+
+.locked-inventory__rail--right {
+  inset-inline-end: 4px;
+}
+
+.locked-inventory__clamp {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 19px;
+  block-size: 15px;
+  /* A carriage gripping the rail, with a lower jaw reaching over the object. */
+  clip-path: polygon(0 0, 58% 0, 58% 48%, 100% 48%, 100% 82%, 88% 100%, 0 100%);
+  background-image:
+    radial-gradient(circle at 5px 5px, #5b3503 0 1.3px, transparent 1.8px),
+    linear-gradient(180deg, #ffd27a, var(--li-amber) 22%, var(--li-amber-dark));
+  translate: 0 var(--li-clamp-open);
+}
+
+.locked-inventory__clamp--left {
+  inset-inline-start: 1px;
+}
+
+.locked-inventory__clamp--right {
+  inset-inline-end: 1px;
+  transform: scaleX(-1);
+}
+
+.locked-inventory__bay[data-phase='sealed'] .locked-inventory__clamp {
+  translate: 0 var(--li-clamp-closed);
+}
+
+.locked-inventory__light {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: calc(50% - 3px);
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: #22384a;
+  box-shadow:
+    0 0 0 1px #0b1215,
+    0 1px 0 1px #516b75;
+}
+
+.locked-inventory__bay[data-phase='sealed'] .locked-inventory__light {
+  background: var(--li-cyan);
+  box-shadow:
+    0 0 0 1px #0b2a38,
+    0 0 6px 1px rgb(95 230 245 / 65%);
+}
+
+/* ---------------------------------------------------------------- */
+/* Objects                                                           */
+/* ---------------------------------------------------------------- */
+
+.locked-inventory__model,
+.locked-inventory__image {
+  display: block;
+  inline-size: 48px;
+  block-size: 56px;
+}
+
+.locked-inventory__image {
+  object-fit: contain;
+  object-position: center bottom;
+  border-radius: 3px;
+}
+
+.locked-inventory__bay[data-kind='card'] .locked-inventory__image {
+  inline-size: 40px;
+  object-fit: cover;
+  border: 2px solid #c9c2e4;
+}
+
+.locked-inventory__bay[data-kind='world'] .locked-inventory__image {
+  block-size: 48px;
+  margin-block-end: 4px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.locked-inventory__hull {
+  fill: #b9c6d6;
+}
+
+.locked-inventory__shade {
+  fill: #63757b;
+}
+
+.locked-inventory__trim {
+  fill: #e4ebf3;
+}
+
+.locked-inventory__bay[data-kind='ship'] .locked-inventory__trim {
+  fill: #5c8b9c;
+}
+
+.locked-inventory__bay[data-kind='unit'] .locked-inventory__hull {
+  fill: #93a37c;
+}
+
+.locked-inventory__bay[data-kind='unit'] .locked-inventory__shade {
+  fill: #4c5a45;
+}
+
+.locked-inventory__bay[data-kind='npc'] .locked-inventory__shade {
+  fill: #39515a;
+}
+
+.locked-inventory__bay[data-kind='npc'] .locked-inventory__trim {
+  fill: #d9b79c;
+}
+
+.locked-inventory__bay[data-kind='article'] .locked-inventory__hull {
+  fill: #b08d68;
+}
+
+.locked-inventory__bay[data-kind='article'] .locked-inventory__shade {
+  fill: #75583d;
+}
+
+.locked-inventory__bay[data-kind='card'] .locked-inventory__hull {
+  fill: #cfd6d8;
+}
+
+.locked-inventory__bay[data-kind='card'] .locked-inventory__shade {
+  fill: #5b686c;
+}
+
+.locked-inventory__bay[data-kind='world'] .locked-inventory__hull {
+  fill: #4f8fb0;
+}
+
+.locked-inventory__bay[data-kind='world'] .locked-inventory__shade {
+  fill: #2b4f6b;
+}
+
+.locked-inventory__bay[data-kind='world'] .locked-inventory__trim {
+  fill: #9cb988;
+}
+
+/* ---------------------------------------------------------------- */
+/* Readout                                                           */
+/* ---------------------------------------------------------------- */
+
+.locked-inventory__readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.locked-inventory__name,
+.locked-inventory__state,
+.locked-inventory__deadline {
+  margin: 0;
+}
+
+.locked-inventory__name {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.locked-inventory__state {
+  color: var(--li-ink-soft);
+}
+
+.locked-inventory__deadline {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.locked-inventory__deadline time {
+  color: var(--li-ink-soft);
+}
+
+.locked-inventory__open {
+  min-block-size: 40px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e3edf3;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.locked-inventory__open:hover {
+  filter: brightness(1.12);
+}
+
+.locked-inventory__open:active {
+  box-shadow: var(--well);
+}
+
+.locked-inventory__status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- */
+/* Focus                                                             */
+/* ---------------------------------------------------------------- */
+
+.locked-inventory__filter-button:focus-visible,
+.locked-inventory__step:focus-visible,
+.locked-inventory__belt:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.locked-inventory__open:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Motion: only when the visitor has not asked for less of it        */
+/* ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .locked-inventory__belt {
+    scroll-behavior: smooth;
+  }
+
+  /* Three passes, under five seconds in all, then the clamps come to rest. */
+  .locked-inventory__bay[data-phase='packing'][aria-selected='true'] .locked-inventory__clamp {
+    animation: locked-inventory-travel 1.6s ease-in-out 3;
+  }
+
+  /* Plays once, when an object becomes sealed or its lane is brought into view. */
+  .locked-inventory__bay[data-phase='sealed'] .locked-inventory__clamp {
+    animation: locked-inventory-close 480ms cubic-bezier(0.5, 0, 0.3, 1);
+  }
+
+  .locked-inventory__bay[data-phase='sealed'] .locked-inventory__light {
+    animation: locked-inventory-seal 640ms linear;
+  }
+}
+
+@keyframes locked-inventory-travel {
+  0%,
+  100% {
+    translate: 0 var(--li-clamp-open);
+  }
+
+  50%,
+  70% {
+    translate: 0 26px;
+  }
+}
+
+@keyframes locked-inventory-close {
+  from {
+    translate: 0 var(--li-clamp-open);
+  }
+
+  78% {
+    translate: 0 calc(var(--li-clamp-closed) + 2px);
+  }
+
+  to {
+    translate: 0 var(--li-clamp-closed);
+  }
+}
+
+@keyframes locked-inventory-seal {
+  0%,
+  72% {
+    opacity: 0.2;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Forced colors                                                     */
+/* ---------------------------------------------------------------- */
+
+@media (forced-colors: active) {
+  .locked-inventory,
+  .locked-inventory__lane,
+  .locked-inventory__filter {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .locked-inventory::before,
+  .locked-inventory::after {
+    display: none;
+  }
+
+  .locked-inventory__filter-button,
+  .locked-inventory__step,
+  .locked-inventory__step:hover:not([aria-disabled='true']),
+  .locked-inventory__open,
+  .locked-inventory__open:hover {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .locked-inventory__filter-button[aria-pressed='true'],
+  .locked-inventory__filter-button[aria-pressed='true']:hover:not([aria-disabled='true']) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .locked-inventory__filter-button[aria-disabled='true'],
+  .locked-inventory__step[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .locked-inventory__belt {
+    background: linear-gradient(CanvasText, CanvasText) 0 76px / 100% 2px no-repeat;
+  }
+
+  .locked-inventory__bay:hover .locked-inventory__stage,
+  .locked-inventory__bay[aria-selected='true'] .locked-inventory__stage {
+    background: none;
+  }
+
+  .locked-inventory__bay[aria-selected='true'] .locked-inventory__stage {
+    outline: 2px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .locked-inventory__rail {
+    background: GrayText;
+  }
+
+  .locked-inventory__clamp {
+    background: CanvasText;
+  }
+
+  .locked-inventory__light {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .locked-inventory__bay[data-phase='sealed'] .locked-inventory__light {
+    background: Highlight;
+  }
+
+  .locked-inventory__model {
+    stroke: CanvasText;
+    stroke-width: 1;
+  }
+
+  .locked-inventory__filter-button:focus-visible,
+  .locked-inventory__step:focus-visible,
+  .locked-inventory__belt:focus-visible,
+  .locked-inventory__open:focus-visible {
+    outline-color: CanvasText;
+  }
+}

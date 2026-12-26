@@ -1,0 +1,762 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/* @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
+/* @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+/* The bezel and phosphor mask come from the bridge. Only the glass below the
+   text and the depth trace receive an optical treatment. */
+.b4 {
+  --b4-ink: var(--ls-mask-ink, var(--text-primary));
+  --b4-dim: var(--ls-mask-soft, var(--text-secondary));
+  --b4-aqua: var(--ls-mask-cyan, var(--light-blue));
+  --b4-gold: var(--ls-mask-brass, var(--light-warm));
+  --b4-alert: var(--ls-mask-danger, var(--ls-danger));
+  --b4-rim: var(--ls-mask-edge, var(--ls-line-bright));
+  --b4-surface: var(--ls-mask-ground, var(--ls-night));
+  --b4-scale: .75rem;
+  --b4-type: .875rem;
+  box-sizing: border-box;
+  width: calc(100% - 24px);
+  max-width: 1480px;
+  height: calc(100% - 20px);
+  margin: 8px auto 12px;
+  border: 2px solid var(--b4-surface);
+  border-radius: 12px;
+  background: var(--fastener) left 4px top 5px/10px 10px no-repeat, var(--fastener) right 4px top 5px/10px 10px no-repeat,
+    var(--fastener) left 4px bottom 5px/10px 10px no-repeat, var(--fastener) right 4px bottom 5px/10px 10px no-repeat,
+    var(--bezel);
+  box-shadow: var(--raised);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  overflow: hidden;
+  padding: 8px 16px 16px;
+  color: var(--b4-ink);
+  font: 480 var(--b4-type)/1.42 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  text-shadow: none;
+  isolation: isolate;
+}
+.b4 :where(h2,h3,h4,p,ol,dl,dd) {margin: 0}
+.b4 :where(div,section,article,form,header,dl,dd,label) {min-width: 0}
+.b4 :where(p,dd,bdi,strong,small,h3,h4,label) {overflow-wrap: anywhere}
+.b4 small, .b4 .b4-field > span:first-child, .b4 .b4-field > label {
+  color: var(--b4-dim);
+  font: 540 var(--b4-scale)/1.4 var(--font-body);
+}
+.b4 .b4-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.b4 .b4-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--b4-rim) var(--b4-surface);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scroll-padding: 8px;
+}
+.b4 .b4-scroll:has(table) {
+  scroll-padding-top: 60px;
+  background:
+    linear-gradient(to right, var(--b4-surface) 40%, transparent) left / 28px 100% local,
+    linear-gradient(to left, var(--b4-surface) 40%, transparent) right / 28px 100% local,
+    linear-gradient(to right, var(--b4-rim), transparent) left / 12px 100% scroll,
+    linear-gradient(to left, var(--b4-rim), transparent) right / 12px 100% scroll;
+  background-repeat: no-repeat;
+}
+.b4 :where(button,select,input) {scroll-margin: 8px}
+.b4 button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  cursor: pointer;
+}
+.b4 button svg {width: 18px; height: 18px; flex-shrink: 0}
+.b4 button:enabled:active {box-shadow: var(--well); transform: translateY(1px)}
+.b4 button:is([aria-pressed=true],[aria-expanded=true]) {color: var(--b4-gold)}
+.b4 :where(select,input), .b4 button {
+  border-radius: 4px;
+  border: 1px solid var(--b4-rim);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font: 580 var(--b4-type)/1.32 var(--font-body);
+  color: var(--b4-ink);
+  text-transform: none;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+.b4 :where(input,select) {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  background: var(--b4-surface);
+  box-shadow: var(--well);
+  accent-color: var(--b4-gold);
+}
+.b4 select {padding-inline: 8px; cursor: pointer}
+.b4 select option {color: var(--b4-ink); background: var(--b4-surface)}
+.b4 input[type="text"] {font: 500 1rem/1.3 var(--font-mono)}
+.b4 input::placeholder {color: var(--b4-dim);opacity: 1}
+.b4 button:enabled:hover {
+  border-color: var(--b4-gold);
+  color: var(--b4-gold);
+  filter: none;
+}
+.b4 button[disabled] {
+  opacity: 1;
+  background: var(--b4-surface);
+  border-style: dashed;
+  color: var(--b4-dim);
+  filter: none;
+  box-shadow: var(--well);
+}
+.b4 button.b4-primary:enabled, .b4 button.b4-primary:enabled:hover,
+.b4 .b4-dialog button.b4-primary:enabled, .b4 .b4-dialog button.b4-primary:enabled:hover {
+  text-shadow: none;
+  -webkit-text-fill-color: currentColor;
+  transition: box-shadow .12s, transform .12s;
+  background: linear-gradient(#ffdc9c, #f3b45a 84%, #d99738);
+  color: #1c1204;
+  border: 0;
+  box-shadow: var(--raised);
+  font-weight: 700;
+}
+.b4 button.b4-primary:enabled:hover {background: linear-gradient(#ffe6b4, #f8c070 84%, #e0a147)}
+.b4 button.b4-danger:enabled {
+  background: var(--danger-700);
+  color: var(--text-primary);
+  border-color: var(--b4-alert);
+}
+.b4 button.b4-danger:enabled:hover {color: var(--text-primary); border-color: var(--text-primary)}
+.b4 :is(input,select,button,summary,[tabindex]):focus-visible {
+  outline: 2px solid var(--light-warm);
+  outline-offset: 2px;
+  z-index: 4;
+}
+.b4 :is(.b4-scroll,.ex-stack):focus-visible {outline-offset: -2px}
+.b4 button.b4-icon {width: 44px; padding: 4px; flex: none}
+.b4 .b4-case, .b4-ident, .b4-service, .b4-sync strong, .b4-actions, .b4-material {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.b4 .b4-case {gap: 16px; min-height: 56px}
+.b4-ident {flex: none; line-height: 1}
+.b4-ident > b {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 4px 16px 4px 12px;
+  background: linear-gradient(115deg, #ffe6b4, var(--b4-gold));
+  color: #1c1204;
+  font: 750 1.65rem/1 var(--font-display);
+  clip-path: polygon(0 0,100% 0,85% 100%,0 100%);
+}
+.b4-ident h1 {
+  margin: 0;
+  color: var(--b4-ink);
+  font: 700 clamp(1rem, 1.46vw, 1.25rem)/1.2 var(--font-display);
+  letter-spacing: .025em;
+}
+.b4 .b4-sync {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  box-shadow: var(--well);
+  background: var(--night-display);
+  color: var(--b4-dim);
+  font: 500 var(--b4-scale)/1.25 var(--font-mono);
+}
+.b4-sync strong {color: var(--b4-aqua); text-transform: uppercase; letter-spacing: .1em}
+.b4-sync i, .b4-stations small::before {
+  width: 8px;
+  height: 8px;
+  content: "";
+  background: currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+.b4-vents {
+  flex: 1;
+  height: 32px;
+  background: repeating-linear-gradient(180deg,#04090c 0 3px,var(--ls-line-bright) 3px 4px,transparent 4px 8px);
+}
+.b4-service {flex: none}
+.b4 .b4-desk, .b4 .ex-sections, .b4 .ex-stack {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  gap: 8px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.b4 .ex-sections, .b4-desk:is([data-page="book"],[data-page="compare"]) .ex-stack {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.b4 .ex-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  align-items: stretch;
+  flex-wrap: wrap;
+  background: var(--b4-surface);
+  box-shadow: var(--well);
+  border: 0;
+  border-radius: 8px;
+}
+.b4 .ex-switch > button {
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding: 8px;
+  border-color: transparent;
+  white-space: nowrap;
+  color: var(--b4-ink);
+  background: var(--cap);
+  box-shadow: var(--raised);
+}
+.b4 .ex-switch > button[aria-selected="true"] {
+  background: var(--latched);
+  color: var(--b4-gold);
+  border-color: var(--b4-rim);
+  box-shadow: var(--well), inset 0 -3px var(--b4-gold);
+  font-weight: 750;
+}
+.b4 .ex-count {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 2px 4px;
+  display: grid;
+  place-items: center;
+  color: var(--b4-aqua);
+  font: 500 var(--b4-scale)/1 var(--font-mono);
+  border-radius: 4px;
+  border: 0;
+  background: var(--b4-surface);
+  box-shadow: var(--well);
+}
+.b4 .ex-stack {
+  padding: 12px;
+  background: var(--night-display);
+  border: 0;
+  box-shadow: var(--well);
+  border-radius: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.b4 .b4-well {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--b4-surface);
+  border: 1px solid var(--b4-rim);
+  border-radius: 8px;
+  box-shadow: var(--well);
+}
+.b4 h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  color: var(--b4-gold);
+  font: 680 1rem/1.35 var(--font-display);
+}
+.b4 h3 small, .b4 h3 > span:last-child:not(:only-child) {font: 500 var(--b4-scale)/1.3 var(--font-mono); color: var(--b4-aqua)}
+.b4 .b4-blank, .b4 .b4-signal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  margin: auto;
+  text-align: center;
+  color: var(--b4-dim);
+}
+.b4 .b4-signal {background: var(--b4-surface); border: 1px solid var(--b4-rim); border-radius: 8px}
+.b4 .b4-signal strong {display: block; font-family: var(--font-mono)}
+.b4 [role=alert], .b4 .b4-field small[role=alert] {color: var(--b4-alert)}
+.b4 input[aria-invalid=true] {border-color: var(--b4-alert)}
+.b4 .b4-risk {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px;
+  font-size: var(--b4-scale);
+  border-left: 3px solid var(--warning-400);
+  color: var(--b4-gold);
+  background: color-mix(in srgb, var(--warning-500) 9%, var(--b4-surface));
+}
+.b4 .b4-risk svg {flex: none}
+.b4 .b4-pair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0,1.05fr) auto minmax(0,1.05fr) minmax(0,.94fr) minmax(0,1fr) auto;
+  align-items: start;
+  padding: 0 4px 4px;
+}
+.b4 [data-page="compare"] .b4-pair {grid-template-columns: 1fr auto 1fr .95fr 1.5fr}
+.b4 .b4-pair {row-gap: 4px}
+.b4 .b4-field, .b4-ratio {display: grid; align-content: start; gap: 4px}
+.b4 .b4-pair > :is(.b4-field,.b4-ratio) {grid-row: 1 / span 2; grid-template-rows: subgrid}
+.b4 .b4-pair > button {grid-row: 2; margin-top: 0}
+.b4 .b4-pair > button:nth-child(2) {grid-column: 2}
+.b4 .b4-pair > button:nth-child(6) {grid-column: 6}
+.b4 .b4-pair > small {grid-column: 1 / -1; grid-row: 3}
+.b4 .b4-pair > .b4-ratio {align-items: start}
+.b4 .b4-pair :is(.b4-input,.b4-choice) {align-items: flex-start}
+.b4 .b4-pair .b4-choice > span {margin-top: 6px}
+.b4 .b4-pair:has([data-wide=true]) {
+  grid-template-columns: minmax(0,1.3fr) auto minmax(0,1.3fr) minmax(0,.92fr) minmax(0,1fr) auto;
+}
+.b4 [data-page="compare"] .b4-pair:has([data-wide=true]) {
+  grid-template-columns: minmax(0,1.3fr) auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);
+}
+.b4 .b4-pair .b4-choice[data-wide=true] > span {display: none}
+.b4 .b4-pair .b4-choice[data-wide=true] select {font-size: var(--b4-scale)}
+.b4-ratio > strong {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 var(--b4-type)/1.3 var(--font-mono);
+  color: var(--b4-aqua);
+}
+.b4 .b4-choice, .b4 .b4-input, .b4 .b4-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.b4 .b4-choice > span {display: flex}
+.b4 .b4-material {flex-wrap: wrap; gap: 4px}
+.b4-material > span {display: flex}
+.b4-material b {font-weight: 500; font-family: var(--font-mono); color: var(--b4-aqua)}
+.b4 .b4-book {min-height: 0; display: grid; grid-template-columns: 20% minmax(0,1fr) 28%; gap: 12px}
+.b4 .b4-blank.b4-well {margin: 0}
+.b4 .b4-book:not(:has(.b4-pad)) {grid-template-columns: 25% minmax(0,1fr)}
+.b4 .b4-places {overflow: auto; position: relative}
+.b4 .b4-places .b4-jump {flex: none; width: 100%}
+.b4 .b4-places .b4-jump:not(:focus) {
+  position: absolute;
+  inset: 0 8px auto;
+  width: auto;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.b4 .b4-search {position: relative}
+.b4 .b4-search > svg {position: absolute; left: 8px; color: var(--b4-dim); pointer-events: none}
+.b4 .b4-search > input {padding: 8px 4px 8px 32px; font-size: var(--b4-scale)}
+.b4 .b4-search:has(button) > input {padding-right: 44px}
+.b4 .b4-search input::-webkit-search-cancel-button {display: none}
+.b4 .b4-search > button {position: absolute; right: 0; background: none; border-color: transparent; box-shadow: none}
+.b4 .b4-stations {padding: 4px; display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-height: 80px}
+.b4 .b4-stations > button {
+  display: grid;
+  justify-content: stretch;
+  text-align: left;
+  padding: 8px;
+  gap: 4px;
+  border: 1px solid transparent;
+  background: var(--cap);
+  flex: none;
+  box-shadow: var(--raised);
+}
+.b4 .b4-stations > button[aria-pressed=true] {
+  background: var(--latched);
+  border-color: var(--b4-rim);
+  box-shadow: var(--lit-switch);
+  color: var(--b4-gold);
+}
+.b4-stations small {display: flex; align-items: center; gap: 4px; flex-wrap: wrap}
+.b4-stations small[data-open=true] {color: var(--b4-aqua)}
+.b4-stations small b {margin-left: auto; color: var(--b4-aqua)}
+.b4-control {display: grid; gap: 4px; font-size: var(--b4-scale); color: var(--b4-dim)}
+.b4 .b4-pad {background: var(--housing); gap: 12px}
+.b4 .b4-pad > * {flex: none}
+.b4 .b4-pad .b4-risk {line-height: 1.35}
+.b4 .b4-pad > small {line-height: 1.25}
+.b4 .b4-pad > button {margin-top: auto}
+.b4 .b4-pad h3 {color: var(--b4-ink)}
+
+/* Station glass and depth ladder. */
+.b4 .b4-glass {
+  background: linear-gradient(165deg, transparent, var(--b4-surface) 86%), var(--night-display);
+  overflow: auto;
+  border-radius: 12px;
+}
+.b4 .b4-glass > h3 {
+  flex: none;
+  padding: 8px 12px;
+  min-height: 40px;
+  border-left: 4px solid var(--b4-gold);
+  color: var(--b4-ink);
+  background: var(--bezel);
+  box-shadow: var(--raised);
+}
+.b4 .b4-ticker {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 4px 0;
+  text-align: center;
+}
+.b4-ticker > div + div {border-left: 1px solid var(--b4-rim)}
+.b4-ticker dt {font-size: var(--b4-scale); color: var(--b4-dim); text-transform: uppercase; letter-spacing: .07em}
+.b4-ticker dd {
+  font: 500 1.25rem/1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.b4-ticker dd + dd {line-height: 1; font-size: var(--b4-scale)}
+.b4 [data-side="bid"], .b4 button[data-side="bid"] {color: var(--b4-aqua)}
+.b4 [data-side="ask"], .b4 button[data-side="ask"] {color: var(--b4-gold)}
+.b4 .b4-scope {
+  width: 100%;
+  position: relative;
+  min-height: 84px;
+  height: clamp(88px, 13vh, 136px);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--ls-line) 1px, transparent 1px) left top / 100% 25%,
+    linear-gradient(90deg, var(--ls-line) 1px, transparent 1px) left top / 10% 100%,
+    var(--night-display);
+  box-shadow: var(--well);
+}
+.b4-scope svg {display: block; width: 100%; height: 100%}
+:root:not([data-picture=direct]) .b4-scope svg {filter: drop-shadow(0 0 4px var(--ls-line-bright))}
+.b4-scope small {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  color: var(--b4-ink);
+  background: var(--b4-surface);
+  border-radius: 4px;
+  font: 500 var(--b4-scale)/1.2 var(--font-mono);
+  white-space: nowrap;
+}
+.b4 .b4-ladder {flex: 1 1 auto; min-height: 124px}
+.b4 .b4-ladder table {table-layout: auto}
+.b4 .b4-ladder th {width: 25%}
+.b4 .b4-ladder td {white-space: nowrap}
+.b4 .b4-ladder button:focus-visible {outline-offset: -2px}
+html[data-focus=strong] .b4 .b4-ladder button {padding-inline: 12px}
+.b4 .b4-ladder :is(th,td) {text-align: right; padding: 0 8px}
+.b4 .b4-ladder :is(th,td):nth-child(3) {border-left: 1px solid var(--b4-rim)}
+.b4 .b4-ladder button {
+  padding: 4px;
+  min-height: 40px;
+  width: 100%;
+  justify-content: flex-end;
+  background: var(--cap);
+  border-color: transparent;
+  box-shadow: none;
+  font: 500 var(--b4-type)/1.2 var(--font-mono);
+}
+.b4 .b4-vault {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--b4-rim);
+  font-size: var(--b4-scale);
+}
+
+/* Readings and travelling freight. */
+.b4 table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: right;
+  font-size: var(--b4-scale);
+  overflow-wrap: normal;
+}
+.b4 :is(th,td) {
+  padding: 8px;
+  height: 44px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--ls-line);
+}
+.b4 td {font-family: var(--font-mono)}
+.b4 thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  color: var(--b4-dim);
+  background: var(--ls-mask-raised, #16252b);
+  border-bottom: 1px solid var(--b4-rim);
+}
+.b4 th:first-child {text-align: left}
+.b4 tbody th {font-size: var(--b4-type);font-weight: 700}
+.b4 td strong {color: var(--b4-aqua); font-size: var(--b4-type)}
+.b4 :is(th,td) small, .b4 td > span, .b4-time, .b4-time > span, .b4-time > small {display: block}
+.b4-time {font: 500 var(--b4-scale)/1.45 var(--font-mono)}
+.b4 td meter {max-width: 46%; min-width: 60px; margin-right: 8px; accent-color: var(--b4-aqua)}
+.b4 table button {margin-left: auto; font-size: var(--b4-scale); padding: 8px; min-height: 40px}
+.b4 table th:first-child > button {margin: 0; justify-content: flex-start; text-align: left}
+.b4 table thead :has(> button) {padding: 4px}
+.b4 table thead button {gap: 4px}
+.b4 table tbody tr:hover {background: var(--ls-line)}
+.b4 .b4-ledger, .b4 .b4-comparison {
+  background: linear-gradient(180deg, transparent, var(--b4-surface) 32%), var(--night-display);
+  overflow: auto;
+}
+.b4 :is(.b4-ledger,.b4-comparison) > p:not(.b4-risk) {color: var(--b4-dim); font-size: var(--b4-type)}
+.b4 :is(.b4-ledger,.b4-comparison) > .b4-scroll {min-height: 156px; padding: 4px}
+.b4 .b4-ledger h3 select {width: min(45%, 28rem); font-family: var(--font-body)}
+.b4 .b4-comparison tbody th {width: 14%}
+.b4 table thead :is(th,button) {overflow-wrap: normal; word-break: normal}
+.b4 .b4-ledger td:has(.b4-time) {max-width: 17em}
+.b4 .b4-ledger td:not(:has(.b4-actions)) {overflow-wrap: normal}
+.b4 .b4-comparison th > button {width: 100%}
+.b4 .b4-comparison td {overflow-wrap: normal}
+.b4 .b4-comparison td:nth-child(7) small {max-width: 13ch; margin-left: auto}
+.b4 .b4-comparison :is(th,td) + :is(th,td) {border-left: 1px solid var(--ls-line)}
+.b4 .b4-comparison :is(th,td):nth-child(8) {padding-inline: 8px}
+.b4 .b4-comparison td:nth-child(4) small {white-space: nowrap}
+.b4 .b4-comparison td:last-child {overflow-wrap: normal}
+.b4 [data-page="positions"] td:nth-child(5) {min-width: 8ch; max-width: 13ch; overflow-wrap: break-word}
+.b4 .b4-ledger .b4-actions {flex-wrap: wrap; justify-content: flex-end}
+.b4 .b4-ledger .b4-actions button {margin: 0}
+.b4 [data-page="positions"] td:last-child {width: 20%}
+.b4 .b4-manifest {
+  list-style: none;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 26rem),1fr));
+}
+.b4-manifest li {display: flex; min-width: 0}
+.b4-manifest article {
+  width: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--housing);
+  border: 1px solid var(--b4-rim);
+  border-radius: 8px;
+  box-shadow: var(--plate-edge);
+}
+.b4-manifest header {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 var(--b4-scale)/1.4 var(--font-mono);
+  color: var(--b4-dim);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.b4-manifest header strong {color: var(--b4-gold)}
+.b4-manifest h4 {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  font: 640 1rem/1.3 var(--font-display);
+  color: var(--b4-ink);
+}
+.b4-manifest h4 > bdi:last-child {text-align: right}
+.b4-manifest .b4-actions {margin-top: auto}
+.b4 .b4-facts {
+  display: grid;
+  align-content: start;
+  background: var(--b4-surface);
+  box-shadow: var(--well);
+  padding: 4px 12px;
+  border-radius: 4px;
+}
+.b4-facts > div {
+  padding: 8px 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--ls-line);
+}
+.b4-facts > div:last-child {border-bottom: 0}
+.b4-facts dt {color: var(--b4-dim);font-size: var(--b4-scale)}
+.b4-facts dd {font: 500 var(--b4-type)/1.35 var(--font-mono); text-align: right}
+.b4-facts .b4-material {justify-content: flex-end}
+
+/* One sheet, including the review. Native top layer makes the bridge inert. */
+.b4 .b4-dialog {
+  width: min(776px, 90vw);
+  max-height: calc(100dvh - 64px);
+  border: 2px solid var(--b4-rim);
+  border-radius: 12px;
+  box-shadow: var(--elevation-floating);
+  background: var(--housing);
+  color: var(--b4-ink);
+  padding: 0;
+  scroll-padding: 72px;
+}
+.b4-dialog::backdrop {background: rgb(2 6 9 / 76%)}
+.b4-dialog > :is(header,footer) {
+  position: sticky;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--bezel);
+  box-shadow: var(--plate-edge);
+  padding: 12px 16px;
+}
+.b4-dialog > header {top: 0}
+.b4-dialog > footer {bottom: 0}
+.b4-dialog > header h3 {flex: 1;justify-content: flex-start}
+.b4 .b4-sheet {display: grid; padding: 16px; gap: 12px}
+.b4 .b4-receipt {display: grid; gap: 8px; grid-template-columns: 1fr 1.1fr}
+.b4 .b4-totals, .b4 .b4-bounds {display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px}
+.b4-totals b {font-family: var(--font-mono);color: var(--b4-aqua)}
+.b4 .b4-fills {display: grid; gap: 4px; padding-left: 24px; font-family: var(--font-mono)}
+.b4 .b4-sheet input[type=range] {padding-inline: 0; box-shadow: none; cursor: pointer}
+.b4 .b4-sheet p[role=status] {color: var(--b4-aqua)}
+@media (max-height: 820px) {
+  .b4 .b4-well {padding: 8px}
+  .b4 .b4-pad {gap: 8px}
+  .b4 .b4-case {min-height: 48px}
+  .b4 .ex-stack {padding: 8px}
+}
+@media (max-width: 1280px) {
+  .b4 .b4-pair, .b4 .b4-book, .b4 .b4-case {column-gap: 8px}
+  .b4 .b4-ladder :is(th,td) {padding-inline: 4px}
+  .b4 :is(td,th) {padding: 4px}
+}
+@media (forced-colors: active) {
+  .b4 .ex-switch [aria-selected=true], .b4 .b4-stations [aria-pressed=true] {outline: 2px solid Highlight; outline-offset: -3px}
+  .b4 .b4-scope {display: none}
+  .b4 .b4-ticker > div {border-color: CanvasText}
+  .b4 .b4-dialog, .b4 .b4-well {border-color: CanvasText}
+}
+
+/* The mechanics are a live illustration. Never put a focus stop on the glass. */
+.b4 .b4-gantry {
+  margin: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid var(--b4-rim);
+  border-radius: 6px;
+  box-shadow: inset 0 3px 14px #000b, 0 1px 0 #e9faff26;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 21px, #75c4d30a 21px 22px),
+    repeating-linear-gradient(0deg, transparent 0 21px, #75c4d30a 21px 22px),
+    radial-gradient(ellipse at 38% 60%,#234252,#081827 53%,#06111a);
+}
+.b4-gantry canvas {
+  width: min(58%, 290px, 30vh);
+  height: auto;
+  background: transparent;
+  pointer-events: none;
+}
+.b4-gantry figcaption {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--b4-dim);
+}
+.b4-gantry bdi { color:var(--b4-ink) }
+.b4-gantry strong {
+  font: 600 .85rem/1.3 var(--font-mono);
+  color: var(--b4-gold);
+}
+.b4-gantry:is([data-phase=loaded],[data-phase=delivered]) strong {color: var(--b4-aqua)}
+.b4-gantry strong::before {
+  content: "";
+  display:inline-block;
+  inline-size: .5em;
+  block-size: .5em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 .45em currentColor;
+  margin-inline-end:.65em;
+}
+.b4 .b4-sheet .hw-horizontal {width: 100%}
+@media (forced-colors: active) {
+  .b4 .b4-gantry {border-color: CanvasText; background: Canvas}
+}
+
+/* The date keys stay in view when the order pad scrolls. */
+.b4 .series-switch {
+  --ss-panel:var(--bezel);--ss-well: var(--night-display);
+  --ss-text:var(--b4-ink);--ss-text-down:var(--b4-gold);--ss-screen-text:var(--b4-aqua);
+  --ss-panel-edge:var(--b4-rim);--ss-key-top:#284054;--ss-key-bottom:#111e29;
+  --ss-key-down:#0d212b;--ss-screen:#061519;--ss-lamp:var(--b4-aqua);
+  flex:none;max-inline-size:none;min-inline-size:0;padding:4px;
+  font:500 var(--b4-scale)/1.35 var(--font-body);
+}
+.b4 .series-switch :is(.series-switch__header,.series-switch__bank) {margin:0}
+.b4 .series-switch .series-switch__header {padding-inline:6px;color:var(--b4-dim)}
+.b4 .series-switch .series-switch__face {flex-direction:row;gap:6px;min-block-size:38px;padding:3px}
+.b4 .series-switch .series-switch__bank {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.b4 .series-switch .series-switch__code {font:700 var(--b4-type)/1.3 var(--font-body);letter-spacing:.03em}
+.b4 .series-switch .series-switch__readout {margin-top:3px;padding:4px 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px}
+.b4 .series-switch .series-switch__line {margin:0;padding:0}
+.b4 .series-switch:has(.series-switch__key:first-child input:checked) .series-switch__readout,
+.b4 .series-switch .series-switch__readout:has(time) .series-switch__detail {
+  position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;
+}
+.b4 .b4-compare-term, .b4 .b4-shelves {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b4 .b4-compare-term select {min-height:36px;width:auto;padding-block:4px}
+.b4 .b4-options {min-width:0;gap:10px;overflow:auto;overscroll-behavior:contain}
+.b4 .b4-shelves {padding:4px;background:var(--bezel);border-radius:8px;box-shadow:var(--plate-edge)}
+.b4 .b4-shelves button {flex:1;min-height:40px}
+.b4 .b4-shelves button[aria-pressed=true] {color:var(--b4-gold);background:var(--latched);box-shadow:var(--well),inset 4px 0 var(--b4-gold)}
+.b4 .b4-option-pair {display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;align-items:end;gap:12px}
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+.b4 .b4-option-pair .b4-choice[data-wide=true] > span {display:none}
+.b4 .b4-option-pair .b4-choice[data-wide=true] select {font-size:var(--b4-scale)}
+.b4 .b4-option-pair>div {padding:5px 10px;background:var(--night-display);border-radius:6px;box-shadow:var(--well)}
+.b4 .b4-option-pair>div small {display:block;color:var(--b4-aqua);line-height:1.55}
+.b4 .b4-option-list {flex:1;min-height:205px;scroll-padding:12px;padding:12px}
+.b4 .b4-option-wall {display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px}
+.b4 .b4-option-cell {max-width:560px;inline-size:100%;margin-inline:auto}
+.b4 .b4-option-cell>header, .b4 .b4-collateral {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.b4 .b4-option-cell>header {color:var(--b4-gold);padding:10px 6px}
+.b4 .b4-option-cell .b4-collateral {font:500 var(--b4-scale)/1.5 var(--font-body);color:var(--b4-aqua);padding:6px}
+.b4 .b4-option-list>p,.b4 .b4-option-writing>p {margin:0 0 8px;color:var(--b4-dim)}
+.b4 .b4-option-writing {margin:auto;max-width:850px}
+.b4 .pledge {font:500 var(--b4-type)/1.35 var(--font-body);max-width:100%;margin-inline:auto;gap:10px;
+ --pledge-hull:var(--bezel);--pledge-plate:var(--ls-night);--pledge-edge:var(--b4-rim);--pledge-data:var(--b4-aqua);
+ --pledge-lit:var(--b4-gold);--pledge-ink:var(--b4-ink);--pledge-dim:var(--b4-dim)}
+.b4 .offer-slip {font-family:var(--font-body);--slip-ink:var(--b4-ink);--slip-ink-soft:var(--b4-dim);margin:auto}
+.b4 .b4-review-body {max-width:590px;margin:auto;padding:16px;display:grid;gap:10px}
+.b4 .b4-review-body>.agreement-receipt {margin-inline:auto}
+.b4 .b4-review-body>small {display:block;color:var(--b4-aqua)}
+@media(max-width:1300px) {
+ .b4 .ex-switch > button {padding:6px 5px;flex:1 1 0;gap:4px;font-size:var(--b4-scale)}
+ .b4 .series-switch .series-switch__face {gap:3px}
+ .b4 .series-switch .series-switch__code {font-size:var(--b4-scale)}
+}
+@media(max-width:1050px) {
+ .b4 .ex-switch > button svg {display:none}
+ .b4 .b4-option-pair {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}

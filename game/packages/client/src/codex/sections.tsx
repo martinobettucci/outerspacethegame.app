@@ -1,0 +1,782 @@
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+/** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md */
+/** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
+/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §§5, 10.82 */
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
+/** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
+/** @spec docs/BACKLOG.md#O1-60 | docs/MANUAL_PLAN.md §§5, 10.76 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/MANUAL_PLAN.md §10.74 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
+/** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/DESIGN_SYSTEM_APP.md §14.3/14.4/14.5 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
+/** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
+import { supplyName } from '../watch/crewReserves';
+import { massOf } from '../watch/supplyScale';
+import { durationPair, useTimeBasis } from '../hooks/durations';
+import { PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT } from '@atg/shared';
+import { MAX_CREW } from '../interior/roomPlan';
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+/** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+/** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+
+import { RegisteredPlanets } from './registeredPlanets';
+import { ExchangeCodexSection } from './exchange';
+import { bourseChapter } from './bourse';
+import { diplomacySection } from './diplomacy';
+import { combatChapter, OrbitalRefit, VehicleFreight } from './combat';
+import { discoveryChapter } from './discovery';
+import { governanceChapter } from './governance';
+/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
+/**
+ * Codex chapter registry — spoiler-free "systems only" content
+ * (docs/MANUAL_PLAN.md §1, §6). Each body composes prose from `codexEn` with
+ * live numbers from `CODEX_FACTS`; an "Exact rule" disclosure reveals the
+ * formulae for optimisers. First slice: three chapters.
+ */
+import { useEffect, useState, type ReactNode } from 'react';
+import { Orbit, Boxes, Building2, Gauge, Pickaxe, Rocket, Users, Volume2, Wrench } from 'lucide-react';
+import { AUDIO_BUS_DEFAULTS } from '@atg/shared';
+import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
+import type { CodexSectionId } from './route';
+export type { CodexSectionId } from './route';
+export { defaultSectionFor } from './route';
+import { formatPeople } from '../i18n/displayUnits';
+import { useBook } from './language';
+import { Passage } from './help';
+import { CODEX_FACTS } from './facts.ts';
+import { peoplesCopy } from './peoplesCopy';
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
+import { codexEn as c } from './strings.ts';
+import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
+import { api, type PlanetDetail } from '../api.js';
+import { ColonyGrant } from '../components/ColonyGrant';
+import { ENGINE_TYPES, HABITAT, INTEL_TIER_STRATEGIC, populationLimit } from '@atg/shared';
+import { engineShift } from '../components/EngineComparison';
+import { tankLabel } from '../i18n/displayUnits';
+import { buildingGuideFr } from './buildingGuideFr';
+import { levelMark, term, titleTerm } from '../i18n/catalogue';
+import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
+
+/** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
+export interface CodexBodyContext {
+  lang?: 'en' | 'fr';
+  planetId: string | null;
+}
+
+export interface CodexSection {
+  id: CodexSectionId;
+  title: string;
+  icon: ReactNode;
+  Body: (ctx: CodexBodyContext) => ReactNode;
+  translated: true;
+  /** Spoiler-free (MANUAL_PLAN §1/§6) : chapitre GATÉ sur une capacité
+   *  déjà découverte par CE joueur (l'écran existe pour lui). */
+  requires?: 'crusader';
+}
+
+/** Reusable "Exact rule & formula" disclosure (native <details>, keyboard-safe). */
+function ExactRule({ children }: { children: ReactNode }) {
+  const { c } = useBook();
+  return (
+    <details
+      className="ls-codex-exact"
+      onToggle={(event) => {
+        const section = event.currentTarget;
+        if (section.open) section.scrollIntoView({ block: 'nearest' });
+      }}
+    >
+      <summary>{c.exactRuleToggle}</summary>
+      <div className="ls-codex-exact__body">{children}</div>
+    </details>
+  );
+}
+
+const ration = (lang: 'en' | 'fr', needs: Readonly<Supplies>) => SUPPLY_KEYS.filter((key) => needs[key] > 0)
+  .map((key) => `${supplyName(lang, key)} ${massOf(needs[key], lang)}`).join(' · ');
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <li className="ls-codex-fact">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </li>
+  );
+}
+
+function DepositsBody() {
+  const { c, lang, perDay, pct, extra } = useBook();
+  const f = CODEX_FACTS;
+  return (
+    <>
+      <p>{c.deposits.lead}</p>
+      <p>{lang === 'fr'
+        ? 'Sur la carte, sélectionnez un de vos mondes équipé d’un télescope actif. Appuyez sur la portée en parsecs pour cadrer le cercle bleu de l’instrument. Vos autres capteurs peuvent signaler des contacts au-delà du cercle. Le tracé de danger autour d’une étoile est indépendant de cette portée.'
+        : 'On the chart, select one of your worlds with an active telescope. Press the range in parsecs to frame that instrument’s blue circle. Other sensors can report contacts beyond its circle. The hazard outline around a star is separate from sensor range.'}</p>
+      <p>{c.deposits.finite}</p>
+      <p>{c.deposits.storage(pct(f.storageBrakeStart))}</p>
+      <p>{c.deposits.firstMine(`${f.firstMineOreT} T`)}</p>
+      <p>{c.deposits.trace}</p>
+      <p className="ls-codex-warn">{c.deposits.trap}</p>
+      <p>{c.deposits.crystals}</p>
+      <DepositDepletionDiagram />
+      <p className="ls-codex-caption">{c.deposits.diagramCaption}</p>
+      <ExactRule>
+        <p>{c.deposits.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          <Fact label={c.deposits.exactTrace} value={perDay(f.traceRatePerDay)} />
+          <Fact label={c.deposits.exactDeposit} value={extra.effRate} />
+          <Fact label={c.deposits.exactDry} value={extra.exhausted} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function PopulationBody() {
+  const { c, lang, count, days, perDay, pct } = useBook();
+  const f = CODEX_FACTS;
+  const folk = peoplesCopy(lang);
+  return (
+    <>
+      <p>{c.population.lead}</p>
+      <p>{c.population.consumers}</p>
+      <p>{c.population.natality}</p>
+      <h4>{folk.title}</h4>
+      {folk.paragraphs.map((text) => <p key={text}>{text}</p>)}
+      <p className="ls-codex-warn">{c.population.lifesupport}</p>
+      <p>{c.population.overcap}</p>
+      <p>{c.population.health}</p>
+      <p>{c.population.clinic}</p>
+      <p>{c.population.extinction}</p>
+      <p>{c.population.dome}</p>
+      <p>{c.population.ruins(INTEL_TIER_STRATEGIC)}</p>
+      <AgePyramidDiagram />
+      <p className="ls-codex-caption">{c.population.diagramCaption}</p>
+      <ExactRule>
+        <p>{c.population.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          <Fact
+            label={c.population.exactAges}
+            value={`${days(f.childDays)} / ${days(f.activeDays)} / ${days(f.seniorDays)}`}
+          />
+          <Fact label={c.population.exactRation} value={pct(f.inactiveRation)} />
+          <Fact label={c.population.exactOxygen} value={perDay(f.oxygenPer1000PerDay)} />
+          <Fact label={c.population.exactMedicine} value={perDay(f.medicineNeedPer1000PerDay)} />
+          <Fact
+            label={c.population.exactMedicineWeights}
+            value={`${f.medicineAgeWeights.children}× / ${f.medicineAgeWeights.actives}× / ${f.medicineAgeWeights.seniors}×`}
+          />
+          <Fact
+            label={c.population.exactClocks}
+            value={`${days(f.waterClockDays)} / ${days(f.foodClockDays)}`}
+          />
+          <Fact
+            label={c.population.exactClinic}
+            value={f.clinicReductionByLevel.slice(1).map(pct).join(' / ')}
+          />
+          <Fact label={c.population.exactStarter} value={formatPeople(lang, f.starterPop)} />
+          {folk.facts.map(([label, value]) => <Fact key={label} label={label!} value={value!} />)}
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function EfficiencyBody() {
+  const { c, days, pct, extra } = useBook();
+  const f = CODEX_FACTS;
+  return (
+    <>
+      <p>{c.efficiency.lead}</p>
+      <Passage topic="shift" />
+      <p>{c.efficiency.controls}</p>
+      <p>{c.efficiency.example}</p>
+      <p>{c.efficiency.drift}</p>
+      <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
+      <EfficiencyCurve u={f.efficiencyPeakU} label={extra.sweetSpot} />
+      <p className="ls-codex-caption">{c.efficiency.diagramCaption}</p>
+      <p>{c.efficiency.storage}</p>
+      <p>{c.efficiency.forecast}</p>
+      <ExactRule>
+        <p>{c.efficiency.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          <Fact label={c.efficiency.exactPeak} value={pct(f.efficiencyPeakU)} />
+          <Fact label={c.efficiency.exactFloor} value={pct(f.efficiencyFloor)} />
+          <Fact
+            label={c.efficiency.exactUnemp}
+            value={`${pct(f.unempTolerance)} · ${days(f.unempGraceDays)} ${extra.grace}`}
+          />
+          <Fact label={c.efficiency.exactBrake} value={pct(f.storageBrakeStart)} />
+          <Fact
+            label={c.efficiency.exactCheck}
+            value={`${pct(f.storageCheck)} · ×${f.storageCheckFactor.toFixed(3)}`}
+          />
+          <Fact label={c.efficiency.exactHalt} value={pct(f.storageHalt)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function OrbitalManual({ yard }: { yard: boolean }) {
+  const { count, extra, lang } = useBook();
+  const h = HABITAT;
+  const limit = populationLimit(h.size, h.grade, true);
+  return (
+    <>
+      <h3>{extra.orbit}</h3>
+      {yard && (
+        <>
+          <p>{extra.yard}</p>
+          <p>{extra.deploy}</p>
+          <p>{extra.lit}</p>
+          <p>{extra.review}</p>
+        </>
+      )}
+      <p>{extra.start}</p>
+      <p>{extra.route}</p>
+      <ExactRule>
+        <ul className="ls-codex-facts">
+          {yard && (
+            <>
+              <Fact
+                label={extra.hull}
+                value={[h.price.steel, h.price.cells, h.price.crystal].map(count).join(' / ')}
+              />
+              <Fact label={extra.cores} value={count(h.price.cores)} />
+              <Fact label={extra.time} value={count(h.buildingDays)} />
+              <Fact label={extra.travelers} value={formatPeople(lang, h.population) + ' / ' + formatPeople(lang, h.leaveAtHome)} />
+              <Fact label={extra.supplies} value={[h.food, h.water, h.cells].map(count).join(' / ')} />
+              <Fact label={extra.placement} value={count(h.clearancePc)} />
+            </>
+          )}
+          <Fact label={extra.capacity} value={formatPeople(lang, limit)} />
+          <Fact label={extra.drive} value={h.minTripPc + '–' + h.maxTripPc} />
+          <Fact label={extra.clearance} value={count(h.clearancePc)} />
+          <Fact label={extra.speed} value={String(h.pcPerDay)} />
+          <Fact label={extra.fuel} value={count(h.cellsPerDay)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function BuildingsBody({ planetId }: CodexBodyContext) {
+  const { c, lang, extra } = useBook();
+  const [available, setAvailable] = useState<
+    | { kind: 'none' }
+    | { kind: 'loading' }
+    | { kind: 'error' }
+    | { kind: 'ready'; keys: string[]; quote: PlanetDetail['colony']; habitat: boolean; yard: boolean }
+  >(planetId ? { kind: 'loading' } : { kind: 'none' });
+  useEffect(() => {
+    if (!planetId) {
+      setAvailable({ kind: 'none' });
+      return;
+    }
+    let cancelled = false;
+    setAvailable({ kind: 'loading' });
+    api
+      .planet(planetId)
+      .then(
+        (d) =>
+          !cancelled &&
+          setAvailable({
+            kind: 'ready',
+            keys: d.tech.available,
+            quote: d.colony,
+            habitat: !!d.civil?.artificial,
+            yard:
+              d.tech.available.includes('artificial_planet_yard') ||
+              d.buildings.some((b) => b.key === 'artificial_planet_yard'),
+          }),
+      )
+      .catch(() => !cancelled && setAvailable({ kind: 'error' }));
+    return () => {
+      cancelled = true;
+    };
+  }, [planetId]);
+
+  const entries =
+    available.kind === 'ready'
+      ? CODEX_BUILDING_KEYS.filter(
+          (k) =>
+            available.keys.includes(k) &&
+            (!available.habitat || !['mine', 'crystal_extractor', 'terraformer'].includes(k)),
+        )
+      : [];
+  return (
+    <>
+      <p>{c.buildings.placement}</p>
+      <p>{c.buildings.tree}</p>
+      <p>{c.buildings.unlock}</p>
+      <p>{c.buildings.localOrders}</p>
+      <Passage topic="retool" />
+      <p>{c.buildings.retool}</p>
+      <p>{c.buildings.retoolPause(CODEX_FACTS.retoolHours)}</p>
+      <p className="ls-codex-warn">{c.buildings.retoolBefore}</p>
+      <p>{c.buildings.retoolYard}</p>
+      <p>{c.buildings.retoolGovernment(CODEX_FACTS.instantRetoolHours)}</p>
+      <Passage topic="press" />
+      <p>{c.buildings.press(PLAN_PRINT_HOURS)}</p>
+      <p>{c.buildings.reader}</p>
+      <h4>{extra.onSite}</h4>
+      <p>{c.buildings.optics}</p>
+      <p>{c.buildings.gas}</p>
+      <p>{c.buildings.inspection}</p>
+      {import.meta.env.DEV && (
+        <p><a href={'/studies/yard/?lang='+lang} target="_blank" rel="noopener noreferrer">
+          {lang==='fr'?'Développement · École de prise de vue (nouvel onglet)':'Development · Site camera training (new tab)'}
+        </a></p>
+      )}
+      <p>{c.buildings.berths}</p>
+      <Passage topic="interior" />
+      <p>{c.buildings.interior(WAREHOUSE_LEVEL_MULT.length, MAX_CREW)}</p>
+      <p>{c.buildings.traffic}</p>
+      <p>{c.buildings.lead}</p>
+      <p>{c.buildings.partial}</p>
+      <p>{c.buildings.warehouse}</p>
+      {available.kind === 'ready' && available.keys.includes('shipyard') && <p>{c.buildings.yardExit}</p>}
+      {available.kind === 'ready' && available.keys.includes('spaceport') && available.quote && (
+        <>
+          <p>{c.buildings.grant}</p>
+          <ColonyGrant quote={available.quote} />
+        </>
+      )}
+      {available.kind === 'ready' && (available.habitat || available.yard) && (
+        <OrbitalManual yard={available.yard} />
+      )}
+      <p>{c.buildings.context}</p>
+      {available.kind === 'none' && <p className="ls-codex-warn">{c.buildings.noPlanet}</p>}
+      {available.kind === 'error' && <p className="ls-codex-warn">{c.buildings.loadError}</p>}
+      {available.kind === 'ready' && (
+        <>
+          <p className="ls-codex-caption">
+            {entries.length} {c.buildings.availableHere}
+          </p>
+          <ul className="ls-codex-facts">
+            {entries.map((key) => {
+              const e = (lang === 'fr' ? buildingGuideFr : BUILDING_CODEX)[key]!;
+              return (
+                <li className="ls-codex-fact" key={key}>
+                  <span>
+                    <strong style={{ textTransform: lang === 'fr' ? undefined : 'capitalize' }}>{titleTerm(lang, key)}</strong> ·{' '}
+                    {e.instances === 'single' ? c.buildings.single : c.buildings.multiple}
+                    <br />
+                    {e.role} {e.note}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
+function FlightBody() {
+  const { c, lang, count, days, pct, extra } = useBook();
+  const f = CODEX_FACTS.flight;
+  const copy = c.flight;
+  return (
+    <>
+      <Passage topic="hull" />
+      <p>{copy.first}</p>
+      <p>{copy.crew}</p>
+      <p>{copy.bearings}</p>
+      <p>{copy.whereabouts}</p>
+      <p>{copy.order}</p>
+      <h3>{copy.tabsTitle}</h3>
+      <p>{copy.tabs}</p>
+      <h3>{copy.engineTitle}</h3>
+      <p>{copy.engine}</p>
+      <ul>
+        {ENGINE_TYPES.map((type) => (
+          <li key={type}>
+            {tankLabel(lang, type)} · {copy.engineSpeed} {engineShift(f.engines[type].speed, lang)} · {copy.engineBurn}{' '}
+            {engineShift(f.engines[type].burn, lang)} · {copy.engineWear} {engineShift(f.engines[type].wear, lang)}
+          </li>
+        ))}
+      </ul>
+      <h3>{copy.primerTitle}</h3>
+      <p>{copy.primer}</p>
+      <ul className="ls-codex-facts">
+        <Fact label={copy.primerCharge} value={`${f.primer.minHours}–${f.primer.maxHours} h`} />
+        <Fact label={copy.primerSpeed} value={`×${count(f.primer.boostSpeedMult)}`} />
+        <Fact label={copy.primerLast} value={`×${count(f.primer.boostDurationMult)}`} />
+        <Fact label={copy.primerLastEnhanced} value={`×${count(f.primer.enhancedDurationMult)}`} />
+      </ul>
+      <h3>{copy.turnTitle}</h3>
+      <p>{copy.turn}</p>
+      <p>{copy.turnCost}</p>
+      <p>{copy.turnMinimum} · {f.minimum} pc</p>
+      <h3>{copy.sightTitle}</h3>
+      <p>{copy.seeCourse}</p>
+      <p>{copy.unseenCourse}</p>
+      <h3>{copy.hazards}</h3>
+      <p>{copy.readCourse}</p>
+      <p>{copy.fields(f.hazards.radius, f.hazards.percent, f.hazards.floor)}</p>
+      <p>{copy.impacts(f.hazards.cell, f.hazards.impact, f.hazards.stopped)}</p>
+      <p>{copy.escorts}</p>
+      <h3>{copy.programmes}</h3>
+      <p>{copy.programmeIntro}</p>
+      <p>{copy.shuttle}</p>
+      <p>{copy.circuit}</p>
+      <p>{copy.patrol}</p>
+      <p>{copy.checks}</p>
+      <p>{copy.stopped}</p>
+      <ul>
+        <li>
+          {copy.programmeLimits} · {f.programmes.min}–{f.programmes.max}
+        </li>
+        <li>
+          {copy.programmeInterval} · {f.programmes.days}
+        </li>
+        <li>
+          {copy.programmeChecks} · {f.programmes.checks}
+        </li>
+      </ul>
+      <p>{copy.debris}</p>
+      <p>{copy.recover}</p>
+      <p>{copy.callsign}</p>
+      <p>{copy.fleetWatch}</p>
+      <p>{copy.salvage(f.rescue.collectorLevel)}</p>
+      <ul>
+        <li>
+          {copy.near} · {f.rescue.radius} pc
+        </li>
+        <li>
+          {copy.claimDuration} · {f.rescue.hours} h
+        </li>
+        <li>
+          {copy.cell} · {f.rescue.cell} pc
+        </li>
+        <li>
+          {copy.limit} · {f.rescue.tonnes} T
+        </li>
+        <li>
+          {copy.wait} · {f.rescue.cooldown} h
+        </li>
+      </ul>
+      <p>{copy.endurance}</p>
+      <p>{copy.mobile}</p>
+      <p className="ls-codex-warn">{copy.supplies}</p>
+      <h4>{copy.needsTitle}</h4>
+      <p>{copy.needs}</p>
+      <p>{copy.needsList}</p>
+      <ul className="ls-codex-facts">
+        {PEOPLES.map((people) => <Fact key={people} label={peopleNames[lang][people]} value={ration(lang, f.needs[people])} />)}
+        <Fact label={copy.needsRelief} value={ration(lang, f.reliefDiet)} />
+      </ul>
+      <p className="ls-codex-warn">{copy.standby}</p>
+      <p>{copy.provision(f.firstPilotDays)}</p>
+      <p>{copy.pump}</p>
+      <p>{copy.purchase}</p>
+      <p>{copy.scouting}</p>
+      <p>{copy.meet}</p>
+      <h4>{copy.rigTitle}</h4>
+      <p>{copy.rig}</p>
+      <p className="ls-codex-warn">{copy.flare(pct(CODEX_FACTS.attribution.flare[0]), pct(CODEX_FACTS.attribution.flare[1]))}</p>
+      <h4>{copy.noxTitle}</h4>
+      <p>{copy.nox}</p>
+      <p className="ls-codex-warn">{copy.hazard}</p>
+      <ul className="ls-codex-facts">
+        <li>
+          {copy.noxLimit} · {f.nox.tonnes} T / {f.nox.hours} h
+        </li>
+        <li>
+          {copy.noxWear} · {f.nox.wear * 100}%
+        </li>
+        <li>
+          {copy.noxCells} · {f.nox.recipe.inputs.crystal_nox} T Nox + {f.nox.recipe.inputs.silicon}{' '}
+          {extra.silicon} {f.nox.recipe.outputs.fuel_cells} {extra.cells}
+        </li>
+      </ul>
+      <p>{copy.noxRange}</p>
+      <p>{copy.noxQuay}</p>
+      <p>{copy.stores}</p>
+      <p>{copy.relays}</p>
+      <p>{copy.plan}</p>
+      <p>{copy.departure}</p>
+      <p>{copy.founding}</p>
+      <p>{copy.homeLeft}</p>
+      <p>{copy.establish}</p>
+      <ExactRule>
+        <ul className="ls-codex-facts">
+          <Fact label={copy.crewRequirement} value={[f.crew.s, f.crew.m, f.crew.l].join(' / ')} />
+          <Fact label={copy.lineDistance} value={String(f.lineDistance)} />
+          <Fact label={copy.safeDistance} value={count(f.heat)} />
+          <Fact label={copy.workRange} value={count(f.workRange)} />
+          <Fact label={copy.scoopDistance} value={count(f.scoopDistance)} />
+          <Fact label={copy.scoopCost} value={count(f.scoopCost)} />
+          <Fact label={copy.tankerDistance} value={count(f.tankerDistance)} />
+          <Fact label={copy.flow} value={count(f.flow)} />
+          <Fact label={copy.settlers} value={formatPeople(lang, f.minSettlers)} />
+          <Fact label={copy.foundingFood} value={count(f.founding.food)} />
+          <Fact label={copy.foundingWater} value={count(f.founding.water)} />
+          <Fact label={copy.foundingAir} value={count(f.founding.oxygen)} />
+          <Fact label={copy.homeReserve} value={count(f.homeReserveDays)} />
+          <Fact label={copy.risk} value={pct(f.crossingRisk)} />
+          <Fact label={copy.cautious} value={formatPeople(lang, f.prudentParty)} />
+          <Fact label={copy.duration} value={count(f.settleHours)} />
+          <Fact label={copy.protection} value={days(f.grace)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function CargoBody({lang='en'}: CodexBodyContext) {
+  const basis = useTimeBasis();
+  const { c, pct, extra } = useBook();
+  const f = CODEX_FACTS;
+  return (
+    <>
+      <p>{c.cargo.lead}</p>
+      <p>{c.cargo.clock}</p>
+      <p>{c.cargo.quay}</p>
+      <p>{c.cargo.fungible}</p>
+      <p>{lang === 'fr'
+        ? 'Sur la planète, ouvrez une case des stocks, même vide. Les flèches changent d’échantillon. Placez le focus sur le modèle pour le faire pivoter avec les flèches, puis appuyez sur 0 pour rétablir la vue. Échap ferme le moniteur. Sans 3D, une illustration prend le relais.'
+        : 'On the planet, open a stock cell, even an empty one. Arrows change specimens. Focus the model to rotate it with the arrow keys and press 0 to reset the view. Escape closes the monitor. A still illustration takes over if 3D is unavailable.'}</p>
+      <p>{lang === 'fr'
+        ? 'Le conditionnement animé est un exemple. Consultez le stock et le solde quotidien sur le moniteur, et le tonnage du manifeste pour les marchandises à bord. L’inspection ne déplace aucune cargaison.'
+        : 'The animated packaging is an example. Check the monitor for colony stock and daily balance, and the manifest for actual mass aboard. Inspection never moves cargo.'}</p>
+      <p>{c.cargo.items}</p>
+      <p>{c.cargo.dump(f.attribution.radius, f.attribution.dumps, f.attribution.level)}</p>
+      <VehicleFreight />
+      <p>{c.cargo.capacity}</p>
+      <p>{c.cargo.netting}</p>
+      <p className="ls-codex-warn">{c.cargo.weight}</p>
+      <ExactRule>
+        <p>{c.cargo.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          <Fact label={c.cargo.clockFact} value={durationPair(f.daySeconds * 1000, basis, lang)} />
+          <Fact label={c.cargo.exactContainer} value={extra.oneContainer} />
+          <Fact label={c.cargo.exactCeil} value={extra.upContainer} />
+          <Fact label={c.cargo.exactUpgrade} value={f.cargoUpgradeMult.map((m) => `×${m}`).join(' / ')} />
+          {f.cargoHolds.map(({ size, counts }) => (
+            <Fact key={size} label={c.cargo.holdCounts(size.toUpperCase())} value={counts.join(' → ')} />
+          ))}
+          <Fact label={c.cargo.netBonus} value={f.cargoNets.map((n) => `+${n}`).join(' / ')} />
+          <Fact label={c.cargo.exactSpeed} value={`−${pct(f.cargoLoadSpeedPenalty)}`} />
+          <Fact label={c.cargo.exactBurn} value={`+${pct(f.cargoLoadBurnPenalty)}`} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function GearBody() {
+  const { c, lang, pct } = useBook();
+  const f = CODEX_FACTS;
+  return (
+    <>
+      <p>{c.gear.lead}</p>
+      <p>{c.gear.preview}</p>
+      <Passage topic="gear" />
+      <p>{c.gear.fabrication}</p>
+      <p>{c.gear.extensions}</p>
+      <p>{c.gear.management}</p>
+      <p>{c.gear.classes}</p>
+      <p className="ls-codex-warn">{c.gear.warnBatch}</p>
+      <p>{c.gear.freight}</p>
+      <p>{c.gear.removal}</p>
+      <Passage topic="conversions" />
+      <p>{c.gear.output}</p>
+      <ExactRule>
+        <p>{c.gear.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          {f.cargoGrades.flatMap((part) => [
+            <Fact key={part.key} label={c.gear.extensionBill(part.level!)}
+              value={c.gear.extensionCost(part.fabricationCost.steel_l!, part.fabricationCost.fuel_cells!, part.fabricationHours)} />,
+            <Fact key={part.key + '-fitting'} label={c.gear.extensionFitting(part.level!)}
+              value={c.gear.extensionFittingCost(part.installCost.steel_l!, part.installHours)} />,
+          ])}
+          <Fact label={c.gear.exactUninstall} value={`${f.gearUninstallHours} h`} />
+          <Fact label={c.gear.exactRefund} value={pct(f.gearRefundFraction)} />
+          <Fact label={c.gear.exactEnhanced} value={levelMark(lang, f.gearEnhancedFabricatorLevel)} />
+          <Fact label={c.gear.exactEnhancedRate} value={`×${f.gearEnhancedRateMult}`} />
+          <Fact label={c.gear.exactStep} value={pct(f.gearRunPctStep / 100)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function CrusaderBody() {
+  const { c, lang, count, pct } = useBook();
+  const f = CODEX_FACTS;
+  return (
+    <>
+      <p>{c.crusader.lead}</p>
+      <p className="ls-codex-warn">{c.crusader.breath}</p>
+      <p>{c.crusader.docks}</p>
+      <p>{c.crusader.company(count(f.crusaderEscortRange))}</p>
+      <p>{c.crusader.supply}</p>
+      <Passage topic="workshops" />
+      <p>{c.crusader.fabrication}</p>
+      <p>{c.crusader.fitting}</p>
+      <Passage topic="hangar" />
+      <p>{c.crusader.plans}</p>
+      <p>{c.crusader.vehicles(count(f.crusaderUnitHours))}</p>
+      <p>{c.crusader.probes(count(f.crusaderProbesPerDay), count(f.crusaderProbeFuel))}</p>
+      <OrbitalRefit />
+      <p>{c.crusader.noMarkets}</p>
+      <ExactRule>
+        <p>{c.crusader.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          <Fact label={c.crusader.exactPop} value={formatPeople(lang, f.crusaderPopCap)} />
+          <Fact label={c.crusader.exactStock} value={`${count(f.crusaderStockCapT)} T`} />
+          <Fact label={c.crusader.exactMigration} value={pct(f.crusaderMigrationFraction)} />
+          <Fact label={c.crusader.exactJobs} value={formatPeople(lang, f.crusaderFixedJobs)} />
+          <Fact
+            label={c.crusader.exactDocks}
+            value={`${f.crusaderDocksPerSize.s} / ${f.crusaderDocksPerSize.m} / ${f.crusaderDocksPerSize.l}`}
+          />
+          <Fact label={c.crusader.exactItems} value={count(f.crusaderItemCap)} />
+          <Fact
+            label={c.crusader.exactVehicles}
+            value={`${f.crusaderVehicleCap.s} / ${f.crusaderVehicleCap.m} / ${f.crusaderVehicleCap.l}`}
+          />
+          <Fact label={c.crusader.exactProbes} value={count(f.crusaderProbesPerDay)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+function AudioBody() {
+  const { c } = useBook();
+  // Live from @atg/shared (anti-drift, MANUAL_PLAN §2/§6.11) — never hardcoded.
+  const lvl = (v: number) => String(Math.round(v * 100));
+  return (
+    <>
+      <p>{c.audio.bridge}</p>
+      <p>{c.audio.receiver}</p>
+      <p>{c.audio.keys}</p>
+      <p>{c.audio.access}</p>
+      <p>{c.audio.orders}</p>
+      <p>{c.audio.visibility}</p>
+      <p>{c.audio.escape}</p>
+      <p>{c.audio.signal}</p>
+      <p>{c.audio.relay}</p>
+      <p>{c.audio.editions}</p>
+      <p>{c.audio.analog}</p>
+      <p>{c.audio.lead}</p>
+      <p>{c.audio.buses}</p>
+      <p>{c.audio.field}</p>
+      <p>{c.audio.score}</p>
+      <p>{c.audio.sounds}</p>
+      <p>{c.audio.reply}</p>
+      <p>{c.audio.autoplay}</p>
+      <p>{c.audio.persistence}</p>
+      <ExactRule>
+        <p>{c.audio.exactIntro}</p>
+        <ul className="ls-codex-facts">
+          <Fact label={c.audio.exactMaster} value={lvl(AUDIO_BUS_DEFAULTS.master)} />
+          <Fact label={c.audio.exactMusic} value={lvl(AUDIO_BUS_DEFAULTS.music)} />
+          <Fact label={c.audio.exactAmbience} value={lvl(AUDIO_BUS_DEFAULTS.ambience)} />
+          <Fact label={c.audio.exactSfx} value={lvl(AUDIO_BUS_DEFAULTS.sfx)} />
+        </ul>
+      </ExactRule>
+    </>
+  );
+}
+
+export const CODEX_SECTIONS: CodexSection[] = [
+  {
+    id: 'deposits',
+    translated: true,
+    title: c.deposits.title,
+    icon: <Pickaxe size={16} />,
+    Body: DepositsBody,
+  },
+  {
+    id: 'population',
+    translated: true,
+    title: c.population.title,
+    icon: <Users size={16} />,
+    Body: PopulationBody,
+  },
+  {
+    id: 'efficiency',
+    translated: true,
+    title: c.efficiency.title,
+    icon: <Gauge size={16} />,
+    Body: EfficiencyBody,
+  },
+  {
+    id: 'buildings',
+    translated: true,
+    title: c.buildings.title,
+    icon: <Building2 size={16} />,
+    Body: BuildingsBody,
+  },
+  { id: 'flight', translated: true, title: c.flight.title, icon: <Orbit size={16} />, Body: FlightBody },
+  discoveryChapter,
+  governanceChapter,
+  { id: 'cargo', translated: true, title: c.cargo.title, icon: <Boxes size={16} />, Body: CargoBody },
+  { id: 'gear', translated: true, title: c.gear.title, icon: <Wrench size={16} />, Body: GearBody },
+  ExchangeCodexSection,
+  bourseChapter,
+  RegisteredPlanets,
+  diplomacySection,
+  combatChapter,
+  { id: 'audio', translated: true, title: c.audio.title, icon: <Volume2 size={16} />, Body: AudioBody },
+  {
+    id: 'crusader',
+    translated: true,
+    title: c.crusader.title,
+    icon: <Rocket size={16} />,
+    Body: CrusaderBody,
+    requires: 'crusader',
+  },
+];

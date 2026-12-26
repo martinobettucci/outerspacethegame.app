@@ -1,0 +1,338 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/* @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/*
+ * Optical settings cabinet: an enamel console docked to the bottom edge of the bridge.
+ * Host colours: --bezel (steel edge), --smoke (enamel), --well (recess), --raised (keys).
+ * Text size: --cab-opt-text, a multiplier of the user's root font size.
+ */
+
+.cab-opt {
+  --cab-opt-bezel: #87949b;
+  --cab-opt-smoke: #17232a;
+  --cab-opt-well: #0a1216;
+  --cab-opt-raised: #26363f;
+  --cab-opt-ink: #e8f0f2;
+  --cab-opt-teal: #45d6c8;
+  --cab-opt-teal-ink: #03211e;
+  --cab-opt-amber: #ffb938;
+
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  width: min(100%, 850px);
+  min-width: 320px;
+  max-width: 850px;
+  /* A steady height keeps the tabs in place when panels differ in length. */
+  height: min(40em, 90vh);
+  height: min(40em, 90dvh);
+  max-height: 90vh;
+  margin: 0 auto;
+  padding: 0.5em 0.5em max(1.75em, env(safe-area-inset-bottom));
+  overflow: hidden;
+  overscroll-behavior: contain;
+
+  color: var(--cab-opt-ink);
+  color-scheme: dark;
+  font-family: inherit;
+  font-size: calc(1rem * var(--cab-opt-text, 1));
+  line-height: 1.5;
+  text-align: start;
+
+  /* Gloss, enamel, opaque base (the host enamel may be translucent), brushed steel edge. */
+  background:
+    linear-gradient(170deg, rgb(32 57 71 / 72%), #081421e9 74%) padding-box,
+    url('/generated/bridge-enamel.webp') center / 640px padding-box,
+    linear-gradient(#111a1f, #111a1f) padding-box,
+    linear-gradient(
+        135deg,
+        #e3eaed,
+        var(--cab-opt-bezel) 22%,
+        #48545a 50%,
+        var(--cab-opt-bezel) 78%,
+        #cbd5d9
+      )
+      border-box;
+  border: 8px solid transparent;
+  border-block-end-width: 4px;
+  border-radius: 18px 18px 0 0;
+  box-shadow:
+    0 0 0 1px #05090b,
+    0 -1.5rem 4rem rgb(4 18 30 / 75%),
+    0 0 6rem rgb(70 140 175 / 22%);
+}
+
+.cab-opt:not([open]) {
+  display: none;
+}
+
+.cab-opt[open] {
+  display: flex;
+}
+
+/* Literal colours: older engines do not pass custom properties to ::backdrop. */
+.cab-opt::backdrop,
+.cab-opt-scrim {
+  background: radial-gradient(ellipse at 50% 100%, rgb(10 34 46 / 72%), rgb(2 7 11 / 88%));
+}
+
+.cab-opt-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+}
+
+.cab-opt--fenced {
+  z-index: 2147483001;
+}
+
+.cab-opt *,
+.cab-opt *::before,
+.cab-opt *::after {
+  box-sizing: border-box;
+}
+
+/* Amber focus, over the whole cabinet including panel content. */
+.cab-opt :focus-visible {
+  outline: 3px solid var(--cab-opt-amber);
+  outline-offset: 2px;
+}
+
+/* Stainless screws */
+
+.cab-opt-screw {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    linear-gradient(transparent 43%, #1c2529 43% 57%, transparent 57%),
+    radial-gradient(circle at 35% 30%, #f4f8f9, #a4b0b5 45%, #56636a);
+  box-shadow:
+    0 0 0 1px #0a1114,
+    0 1px 2px 1px rgb(0 0 0 / 55%);
+  pointer-events: none;
+}
+
+.cab-opt-screw--top-start {
+  inset-block-start: 7px;
+  inset-inline-start: 7px;
+  transform: rotate(24deg);
+}
+
+.cab-opt-screw--top-end {
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  transform: rotate(-38deg);
+}
+
+.cab-opt-screw--bottom-start {
+  inset-block-end: 7px;
+  inset-inline-start: 7px;
+  transform: rotate(71deg);
+}
+
+.cab-opt-screw--bottom-end {
+  inset-block-end: 7px;
+  inset-inline-end: 7px;
+  transform: rotate(8deg);
+}
+
+/* Header */
+
+.cab-opt-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.5em 1em;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4em 24px 0.75em;
+}
+
+.cab-opt-title {
+  flex: 1 1 8em;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.25em;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 0 #000;
+}
+
+.cab-opt-close,
+.cab-opt-tab {
+  display: inline-flex;
+  gap: 0.6em;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.4em 0.95em;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--cab-opt-raised);
+  border: 1px solid #7a8a92;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%),
+    0 2px 3px rgb(0 0 0 / 50%);
+  cursor: pointer;
+}
+
+.cab-opt-close:hover,
+.cab-opt-tab:hover {
+  border-color: var(--cab-opt-ink);
+}
+
+.cab-opt-close:active,
+.cab-opt-tab:active {
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 60%);
+}
+
+/* Tabs wrap instead of scrolling, so none is hidden at 320px or with large text. */
+
+.cab-opt-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0 0.25em 0.6em;
+  padding: 0.5em;
+  background: var(--cab-opt-well);
+  border-radius: 10px;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 70%);
+}
+
+.cab-opt-tab {
+  flex: 1 1 auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cab-opt-tab > span:last-child {
+  min-width: 0;
+}
+
+.cab-opt-lamp {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  background: #0c1518;
+  border: 1px solid #7a8a92;
+  border-radius: 50%;
+}
+
+.cab-opt-tab[aria-selected='true'] {
+  color: var(--light-warm);
+  background: var(--latched);
+  border-color: transparent;
+  box-shadow: var(--lit-switch), var(--well);
+}
+
+.cab-opt-tab[aria-selected='true'] .cab-opt-lamp {
+  background: var(--light-warm);
+  border-color: transparent;
+  box-shadow: 0 0 6px 1px rgb(255 190 100 / 70%);
+}
+
+/* Panel well */
+
+.cab-opt-panel,
+.cab-opt-empty {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 0.25em;
+  padding: 1em;
+  overflow: auto;
+  overflow-wrap: break-word;
+  overscroll-behavior: contain;
+  background: var(--cab-opt-well);
+  border: 1px solid rgb(135 148 155 / 40%);
+  border-radius: 10px;
+  box-shadow: inset 0 3px 10px rgb(0 0 0 / 70%);
+}
+
+.cab-opt-panel[hidden] {
+  display: none;
+}
+
+.cab-opt-panel:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Short viewports and high zoom: scroll the whole cabinet, not a sliver of it. */
+@media (max-height: 28rem) {
+  .cab-opt {
+    overflow: auto;
+  }
+
+  .cab-opt-panel,
+  .cab-opt-empty {
+    flex: none;
+    overflow: visible;
+  }
+
+  .cab-opt-screw {
+    display: none;
+  }
+}
+
+@media (max-width: 30rem) {
+  .cab-opt {
+    border-width: 5px 3px 3px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .cab-opt-panel,
+  .cab-opt-empty {
+    padding: 0.75em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cab-opt[open] {
+    animation: cab-opt-rise 180ms ease-out;
+  }
+
+  .cab-opt-tab,
+  .cab-opt-close {
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
+  }
+}
+
+@keyframes cab-opt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .cab-opt {
+    border-color: CanvasText;
+  }
+
+  .cab-opt-screw,
+  .cab-opt-lamp {
+    display: none;
+  }
+
+  .cab-opt-tab[aria-selected='true'] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .cab-opt :focus-visible {
+    outline-color: CanvasText;
+  }
+}

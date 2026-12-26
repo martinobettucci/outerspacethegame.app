@@ -1,0 +1,110 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
+/* @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5. */
+.gate-passage {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+.gate-passage__header,
+.gate-passage button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.gate-passage__header {
+  flex-wrap: wrap;
+  color: var(--light-blue);
+  font-weight: 650;
+}
+.gate-passage__header span {
+  margin-left: auto;
+  font: 12px var(--font-mono);
+  color: var(--text-secondary);
+}
+.gate-passage button {
+  background: var(--cap);
+  border: 0;
+  border-radius: 5px;
+  box-shadow: var(--raised);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  color: var(--text-primary);
+}
+.gate-passage button span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gate-passage button :is(strong, small) {
+  display: block;
+}
+.gate-passage button small {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.gate-passage button:enabled:hover {
+  cursor: pointer;
+  filter: brightness(1.2);
+}
+.gate-passage button:enabled:active { box-shadow: var(--well); }
+.gate-passage button:disabled {
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+.gate-passage button:focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+.gate-passage p {
+  margin: 0;
+  color: #ffbe60;
+  font-size: 12px;
+}
+
+/* A one-way exit, O2.24. */
+.gate-passage__lost {
+  color: var(--light-warm);
+}
+
+.gate-scatter {
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.gate-scatter summary {
+  cursor: pointer;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 10px 8px;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #fed08a;
+  overflow-wrap: anywhere;
+}
+.gate-scatter summary:focus-visible {
+  outline: 2px solid #8cecdf;
+  outline-offset: -2px;
+}
+.gate-scatter[open] summary {
+  margin-bottom: 6px;
+}
+
+.gate-inspection[data-one-way="true"] > div:first-of-type {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 3px;
+  color: #ffce89;
+}
+.gate-inspection[data-one-way="true"] > div:first-of-type > span:last-child {
+  grid-column: 2;
+  margin-left: 0;
+  line-height: 1.25;
+  white-space: normal;
+}

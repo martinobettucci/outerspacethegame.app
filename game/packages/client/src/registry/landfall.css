@@ -1,0 +1,428 @@
+/* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/* First-landing checklist: smoky glass in a brass frame, for 265 to 410 px columns. */
+
+.landfall-panel {
+  --landfall-navy: #06111d;
+  --landfall-glass: rgb(9 25 40 / 0.86);
+  --landfall-ink: #e6f1ee;
+  --landfall-muted: #adc0cb;
+  --landfall-mint: #8ff7cf;
+  --landfall-amber: #ffc570;
+  --landfall-brass: #a88a4e;
+  --landfall-brass-soft: rgb(214 178 98 / 0.3);
+  --landfall-accent: var(--landfall-amber);
+
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 410px;
+  overflow: hidden;
+  border: 1px solid var(--landfall-brass);
+  border-radius: 6px;
+  color: var(--landfall-ink);
+  background:
+    repeating-linear-gradient(0deg, rgb(143 247 207 / 0.022) 0 1px, transparent 1px 3px),
+    linear-gradient(168deg, rgb(173 192 203 / 0.13), transparent 34%),
+    radial-gradient(120% 70% at 50% 100%, rgb(143 247 207 / 0.07), transparent 70%), var(--landfall-glass);
+  box-shadow:
+    inset 0 0 0 1px var(--landfall-navy),
+    inset 0 0 0 2px var(--landfall-brass-soft),
+    inset 0 14px 28px rgb(0 0 0 / 0.28),
+    0 10px 26px rgb(0 0 0 / 0.42);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  backdrop-filter: blur(9px) saturate(1.15);
+  font-size: 0.8125rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.landfall-panel[data-phase='ready'],
+.landfall-panel[data-phase='settled'] {
+  --landfall-accent: var(--landfall-mint);
+}
+
+.landfall-panel *,
+.landfall-panel *::before {
+  box-sizing: border-box;
+}
+
+.landfall-panel :is(h3, h4, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+.landfall-panel ul {
+  list-style: none;
+}
+
+/* ---------- Header ---------- */
+
+.landfall-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 11px 13px 9px;
+  border-block-end: 1px solid var(--landfall-brass-soft);
+  background: linear-gradient(180deg, rgb(214 178 98 / 0.15), rgb(214 178 98 / 0.03));
+}
+
+.landfall-title {
+  min-inline-size: 0;
+  font: inherit;
+}
+
+.landfall-kicker,
+.landfall-subtitle {
+  color: var(--landfall-amber);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.landfall-kicker,
+.landfall-world {
+  display: block;
+}
+
+.landfall-world {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.landfall-climate {
+  color: var(--landfall-muted);
+  font-size: 0.75rem;
+}
+
+/* ---------- Next step and notices ---------- */
+
+.landfall-next,
+.landfall-notice {
+  display: grid;
+  gap: 7px;
+  padding: 11px 13px 13px;
+  border-inline-start: 3px solid var(--landfall-accent);
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.26), transparent);
+}
+
+.landfall-next-text {
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+/* ---------- Controls ---------- */
+
+.landfall-button,
+.landfall-toggle {
+  min-block-size: 40px;
+  margin: 0;
+  color: var(--landfall-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.landfall-button {
+  padding: 8px 12px;
+  border: 1px solid var(--landfall-brass);
+  border-radius: 4px;
+  background-color: rgb(6 17 29 / 0.72);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09);
+  font-weight: 600;
+}
+
+.landfall-button:hover {
+  border-color: var(--landfall-mint);
+  background-color: rgb(143 247 207 / 0.13);
+}
+
+.landfall-button-primary {
+  min-block-size: 44px;
+  border-color: var(--landfall-mint);
+  color: var(--landfall-navy);
+  background-color: var(--landfall-mint);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 0 14px rgb(143 247 207 / 0.2);
+}
+
+.landfall-button-primary:hover {
+  border-color: #c4ffe8;
+  background-color: #c4ffe8;
+}
+
+.landfall-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 13px;
+  border: 0;
+  border-block-start: 1px solid var(--landfall-brass-soft);
+  background-color: rgb(6 17 29 / 0.5);
+  font-weight: 600;
+  text-align: start;
+}
+
+.landfall-toggle:hover {
+  background-color: rgb(143 247 207 / 0.1);
+}
+
+.landfall-button:focus-visible,
+.landfall-toggle:focus-visible {
+  outline: 2px solid var(--landfall-amber);
+  outline-offset: 2px;
+}
+
+/* The panel clips overflow, so the full-width toggle keeps its ring inside. */
+.landfall-toggle:focus-visible {
+  outline-offset: -4px;
+}
+
+.landfall-chevron,
+.landfall-mark {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.landfall-chevron {
+  color: var(--landfall-amber);
+  transition: transform 160ms ease;
+}
+
+.landfall-toggle[aria-expanded='true'] .landfall-chevron {
+  transform: rotate(180deg);
+}
+
+/* ---------- Conditions ---------- */
+
+.landfall-body {
+  display: grid;
+  gap: 12px;
+  padding: 11px 13px 13px;
+  border-block-start: 1px solid var(--landfall-brass-soft);
+}
+
+.landfall-body[hidden] {
+  display: none;
+}
+
+.landfall-conditions {
+  display: grid;
+  gap: 10px;
+}
+
+.landfall-condition {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 9px;
+}
+
+.landfall-condition,
+.landfall-reserve {
+  --landfall-tone: var(--landfall-amber);
+}
+
+.landfall-condition[data-state='met'],
+.landfall-reserve[data-state='met'] {
+  --landfall-tone: var(--landfall-mint);
+}
+
+.landfall-condition[data-state='unknown'],
+.landfall-reserve[data-state='unknown'] {
+  --landfall-tone: var(--landfall-muted);
+}
+
+.landfall-mark,
+.landfall-state,
+.landfall-days {
+  color: var(--landfall-tone);
+}
+
+.landfall-mark circle {
+  stroke-width: 1;
+}
+
+.landfall-condition[data-state='unknown'] .landfall-mark circle {
+  stroke-dasharray: 2.4 2;
+}
+
+.landfall-label {
+  font-weight: 600;
+}
+
+.landfall-detail {
+  color: var(--landfall-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.landfall-panel .landfall-advice {
+  color: var(--landfall-ink);
+}
+
+/* ---------- Reserves ---------- */
+
+.landfall-advised {
+  display: grid;
+  gap: 5px;
+  padding-block-start: 11px;
+  border-block-start: 1px solid var(--landfall-brass-soft);
+}
+
+/* Two columns near 410 px, one near 265 px. */
+.landfall-reserves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px;
+}
+
+.landfall-panel .landfall-reserves {
+  margin-block-start: 3px;
+}
+
+.landfall-reserve {
+  padding: 8px 9px;
+  border: 1px solid rgb(173 192 203 / 0.22);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.2);
+}
+
+.landfall-reserve-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.landfall-days {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.landfall-gauge {
+  display: block;
+  block-size: 5px;
+  margin-block: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(173 192 203 / 0.2);
+}
+
+.landfall-gauge-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--landfall-tone);
+  transition: inline-size 240ms ease;
+}
+
+.landfall-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.landfall-footer .landfall-button {
+  flex: 1 1 110px;
+}
+
+/* ---------- User preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .landfall-button,
+  .landfall-toggle,
+  .landfall-chevron,
+  .landfall-gauge-fill {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .landfall-panel {
+    background: var(--landfall-navy);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .landfall-panel {
+    --landfall-ink: #fff;
+    --landfall-muted: #e2ebf0;
+    --landfall-brass: #f0d595;
+    --landfall-brass-soft: #f0d595;
+
+    background: #020910;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .landfall-reserve {
+    border-color: var(--landfall-muted);
+  }
+}
+
+@media (forced-colors: active) {
+  .landfall-panel,
+  .landfall-reserve {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .landfall-button,
+  .landfall-toggle {
+    border-color: ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+    box-shadow: none;
+  }
+
+  .landfall-button-primary {
+    border-width: 2px;
+  }
+
+  .landfall-button:hover,
+  .landfall-toggle:hover {
+    border-color: Highlight;
+  }
+
+  .landfall-button:focus-visible,
+  .landfall-toggle:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .landfall-mark,
+  .landfall-chevron {
+    color: CanvasText;
+  }
+
+  .landfall-toggle .landfall-chevron {
+    color: ButtonText;
+  }
+
+  /* Forced colours would erase both layers of the gauge. */
+  .landfall-gauge {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+
+  .landfall-gauge-fill {
+    background: CanvasText;
+  }
+}

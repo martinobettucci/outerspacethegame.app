@@ -1,0 +1,20 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+import { DoorOpen, LogOut } from 'lucide-react';
+import { HelpMark } from '../codex/help';
+import { interiorLabels } from '../i18n/interiorLabels';
+import { useLanguage } from '../i18n/session';
+import type { PanelInterior } from './useInterior';
+
+/** The way in and out, at the top of the building panel. */
+export function RoomKey({ interior: { inside, enter, leave } }: { interior: PanelInterior }) {
+  const t = interiorLabels[useLanguage()];
+  const Icon = inside ? LogOut : DoorOpen;
+  return (
+    <div className="ls-help-row">
+      <button type="button" data-room-key className="ls-button ls-button--accent ls-button--block" onClick={inside ? leave : enter}>
+        <Icon size={16} aria-hidden /> {inside ? t.leave : t.enter}
+      </button>
+      <HelpMark topic="interior" />
+    </div>
+  );
+}

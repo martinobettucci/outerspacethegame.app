@@ -1,0 +1,907 @@
+# MANUAL / CODEX — plan & architecture (player-facing help)
+
+> **Status:** living plan (CLAUDE.md §5). This document is the *spec* for the
+> in-game player manual ("the Codex"). It is **not** a copy of the manual
+> content: the authoritative player content lives in the client (see
+> §2).
+
+---
+
+## 0. Why
+
+ATG is a deep systems game (finite deposits, three-age demographics with
+death clocks, efficiency curves, employment mortality, storage brakes, an AMM
+market). New players face a dense HUD and **emergent caveats that live only in
+code** — e.g. a depleted deposit yields **0 forever** and does *not* fall back
+to trace mining, while a never-seeded basic mines a flat trace rate forever.
+The Codex explains them.
+
+The internal canon (`docs/GAME_BOOK.md`, `docs/DESIGN_GUIDE.md`) is developer-facing and
+references implementation (Postgres, ticks, handlers). The Codex is a distinct
+deliverable: **player language, zero internal references, always reachable.**
+
+This satisfies CLAUDE.md §5 ("`docs/manual.md` ou un dossier `manuals/`
+lorsque le projet nécessite une documentation utilisateur"): the **in-app
+Codex is that user documentation**; this file documents the system.
+
+## 1. Owner decisions (validated 2026-07-20)
+
+- **Spoiler policy — systems only, spoiler-free.** The Codex teaches
+  *mechanics and formulae* (how deposits deplete, how efficiency works, how
+  employment kills) but does **not** enumerate discoverable content (planet
+  types, specific crystals, factions, the full tech tree). Discovery via
+  fog-of-war / telescopes stays a core loop (GB §0, §4). Rule of thumb: explain
+  the *system*, never the *map*.
+- **Reference before strategy.** While balance is still moving (BALANCE_LOG
+  active), the Codex is exact *reference*. Strategy guides wait. A lighter,
+  explicitly advisory "tips" layer comes later.
+
+## 2. Single source of truth (anti-drift — the core constraint)
+
+A hand-written manual would be another copy of the canon and would drift.
+Therefore:
+
+- **Every number is imported live from `@atg/shared`**, never typed into prose.
+  The trace rate renders from `TRACE_MINING_T_PER_DAY`; the unemployment
+  tolerance from `UNEMP_TOLERANCE`; efficiency shape from `EFFICIENCY_*` +
+  `efficiency()`. When balance changes a constant, the Codex updates itself.
+- **Text is centralised and typed** in the dedicated `src/codex/strings.ts`
+  namespace in English and in `stringsFr.ts` in French, chosen by the
+  language of the bridge (§10.32). Prose never embeds a balance value; it interpolates
+  imported constants at render time.
+- **Formulae are rendered, not transcribed.** Where a curve matters (efficiency,
+  over-cap parabola), reuse/extend the existing `EfficiencyCurve` component or
+  plot from the shared function directly, so the drawing is the real function.
+- **A unit test asserts the binding**: for each documented constant, the Codex
+  renders the *current* value from `@atg/shared` (guards against a future
+  hardcode regression).
+
+Content authoring surface (client): `src/codex/` — a typed section registry
+(id, title key, screen affinity, body renderer). No content lives in `docs/`.
+
+## 3. Delivery (in-app)
+
+- **Entry points:** a "Codex" button on the left rail of `GameShell`, reachable from **every** screen, the `?` key, and a `?` beside production and trade controls (§10.75). The button and the key open the chapter of the current station. A `?` opens the exact part of a chapter and gives the focus back to the control when the Codex closes.
+- **Presentation:** a dialog overlay using the existing `useDialogFocus`
+  (focus trap + Escape + focus return, §22 a11y). Two-pane: section nav +
+  content; scrolls internally; responsive (desktop/tablet, §7 of DESIGN_SYSTEM_APP).
+- **Contextual deep-link:** `defaultSectionFor` opens the chapter of the
+  current screen: the planet opens deposits, the galaxy map opens "Cargo &
+  the hold" (the map is where holds are loaded and unloaded and where the load
+  penalty is felt on every course), the market opens the exchange at the part of
+  the tab in use (§10.75), and the Bourse, combat, registry and comms screens open their own chapters.
+- **Cargo & the hold chapter:** the freighter fundamentals — the hold measured
+  in containers (1 T of a single fungible *or* 1 discrete item per box, part-tonnes
+  rounded up to a full box), capacity as a hull property (only cargo hulls widen
+  it via the capacity upgrade), and the weight penalty (a fuller hold flies slower
+  and burns more fuel). All figures LIVE from `@atg/shared` (`LOAD_SPEED_PENALTY`,
+  `LOAD_BURN_PENALTY`, `UPGRADE_EFFECTS.cargo`).
+- **Gated chapters:** a chapter may declare `requires` (e.g. the
+  "Flying colony" chapter requires owning a Crusader) — it only appears in
+  the nav once the player's own screens have revealed the capability
+  (spoiler-free rule §1/§6 applied to chapter LISTING, not just content).
+- **Layered depth:** each section leads with plain language; an expandable
+  "Exact rule & formula" block reveals the numbers/curve for min-maxers. Newcomer
+  and optimizer served by the same entry.
+- **Design system:** DESIGN_SYSTEM_APP.md tokens, Lucide icons, the ship-bridge look (§14),
+  **no emoji-as-icon** (§4). New component documented in DESIGN_SYSTEM_APP §5 and DAT.
+
+## 4. Illustrations (maintained, not rotting)
+
+- **Concept diagrams:** inline SVG plotted from the real shared functions
+  (efficiency curve, deposit depletion vs trace floor, age pyramid). These never
+  drift — they *are* the function.
+- **UI captures:** generated from the real client via the existing Playwright
+  pipeline (`packages/e2e`), not hand screenshots. Renewed when UI changes
+  (§7, §16).
+
+## 5. Definition of Done gate (forward contract)
+
+Like the seed contract (§8), **manual coverage is part of DoD**: any
+gameplay chunk that adds/changes a player-visible mechanic adds or
+updates its Codex section in the same commit.
+
+**The gate, in one rule:** *if the change alters what the player sees or does
+on a screen, the Codex section for that screen is updated in the same commit —
+and the update stays spoiler-free, explaining only what the player can already
+see and act on there.*
+
+What "player-visible" covers (non-exhaustive): a new/changed field, panel,
+button, badge, status, resource, cost, timer, forecast, chart, alert, or any
+rule the player can feel through those. Pure backend/refactor with no on-screen
+or behavioural difference does not trigger the gate.
+
+**Preserve the lore and the discovery — do not spoil (binds §1).** The Codex
+explains *the system behind what is already on the player's screen*, never the
+map ahead of them. Concretely, when you write or update a section:
+
+- **Scope it to the current screen.** A section deep-linked from a screen (§3)
+  explains the mechanics of things visible or reachable *on that screen now* —
+  not content the player has yet to discover.
+- **Explain systems, not the map.** Say *how* a mechanic works (deposits
+  deplete, illness kills, medicine is optional); never enumerate undiscovered
+  content — planet types, specific crystals, factions, unreached tech, hidden
+  worlds, story/lore reveals. Those are for the player to find (GB §0, §4).
+- **No forward references.** If a mechanic only becomes visible after an action,
+  a place, or an unlock the player hasn't reached, it does not belong in a
+  Codex section they can open before then. Its explanation ships with the
+  screen that first surfaces it.
+- **Reference before strategy.** State the rule; do not prescribe the optimal
+  play (§1) while balance is still moving.
+
+When in doubt: describe what is on the screen, in the player's language, with
+numbers rendered live from `@atg/shared` (§2) — and stop at the edge of what
+they have discovered.
+
+## 6. Section outline (spoiler-free)
+
+1. **Deposits & mining** — natural deposits (the 3–7 on a planet), finite &
+   deplete, **dry = 0 forever**; the 12 basics are always mineable at the flat
+   trace rate; the asymmetry (dry deposit ≠ trace fallback); crystals need a
+   matching deposit. Sources: `TRACE_MINING_T_PER_DAY`, deposit model.
+2. **Population** — three ages (children/actives/seniors), aging on fixed
+   epochs, only actives work; natality needs residential + good management;
+   survival rations, oxygen on hostile climates; medicine optional and outside
+   death clocks/natality, with its higher C/S age burden and sellable surplus;
+   death clocks; over-capacity risk.
+   Sources: `popv2.ts` (`*_DAYS`, `NATALITY_BY_RESIDENTIAL`, `RATION_CS`,
+   `OXYGEN_PER_1000_PER_DAY`, `MEDICINE_AGE_WEIGHTS`, `CLOCK_DAYS`, over-cap
+   coefs), `POP_NEEDS_PER_1000_PER_DAY`, `popCap`.
+3. **Efficiency & employment** — the efficiency curve vs staffing; every
+   building employs; the optimum drifts with total population; **unemployment
+   kills** past tolerance/grace; the storage brake. Sources: `efficiency()`,
+   `EFFICIENCY_*`, `jobsOptimal`/`BASE_JOBS`/`JOBS_LEVEL_MULT`/`popScale`,
+   `UNEMP_*`, `storageBrake`.
+4. Buildings & recipes (policy agents, retooling) — chapter `buildings`:
+   placing, upgrading, demolishing, changing the recipe of a running building
+   and the production pause (§10.75).
+   **Spaceport + colonization (owner reform 2026-07-24):** the
+   Spaceport section explains — spoiler-free, only what the screen shows — that
+   the spaceport mints a **colonizer**, that the **first per world is free**
+   (once `colony_program` is unlocked and the spaceport is active), and that
+   more are crafted for a basics cost; the colonization flow (GalaxyMap) covers
+   loading the colonizer + settlers and establishing. Free-grant state and costs
+   render **live** from `@atg/shared` (`free_colonizer_granted`, the colonizer
+   recipe) — never hardcoded. Backlog: *Réforme colonisation anti-soft-lock*.
+5. Movement, travel & fuel — chapter `flight`.
+6. Discovery & telescopes (systems only) — chapter `discovery` (§10.89).
+7. Governance & the personal ship — chapter `governance` (§10.89).
+8. Economy — chapters `exchange` and `bourse`. `exchange` covers census, recruitment, pairs, warehouse, proposals, hospitality, automatic orders, auctions, claims and pool shares, with one headed part per tab in tab order (§10.75).
+9. Combat resolution — chapter `combat`.
+10. Getting started (first session flow) — the first watch, FIRST_HOUR.
+11. **Audio** (owner request 2026-07-24) — explains only what the player sees
+    and does on the audio control: the mute toggle and the master/music/
+    ambience/sfx sliders, that music plays low under gameplay, that ambience
+    reflects the buildings on the planet, and that a selection sound plays when
+    a unit is picked. Spoiler-free: no unrevealed content. Numbers (default bus
+    levels) render **live** from `@atg/shared` `AUDIO_BUS_DEFAULTS` — never
+    hardcoded. Spec: `docs/AUDIO_PLAN.md`. Backlog §P0.3-audio.
+
+## 7. Testing (§15) & verification (§16)
+
+- **Unit:** the number-binding and formatter suite checks every documented
+  constant against its live `@atg/shared` value.
+- **E2E (Playwright):** the Codex opens from GalaxyMap, PlanetView and Market. The default chapter matches the station and, at the Market, the part matches the tab in use. Every `?` of a production panel opens its part, takes the focus there and gives it back on Escape. The three first chapters render their headings, the medicine values are live, the "Exact rule" block toggles, and the shell stays inside the 1280×800 viewport.
+- **Visual:** generated JPEG captures cover the screens, the sections, the
+  medicine disclosure and the minimum supported viewport; all are observed (§16).
+
+## 8. Canon file name
+
+The rule canon is `docs/GAME_BOOK.md`. Every document cites that path.
+
+## 9. Non-goals
+
+- No chapter locked behind progress, except those that declare `requires` (§3).
+- No strategy guide (deferred until balance settles).
+- No enumeration of discoverable content.
+- No hand-authored screenshots: diagrams stay live SVG and UI proofs are
+  generated by Playwright.
+
+## 10. O1 field controls
+
+Explain chart selection, fleet access, zoom, colony controls and navigation
+from the actual interface. Keep flight orders distinct from camera gestures
+and surface placement. Cover keyboard equivalents, status cues and the meaning
+of an empty or filtered list without revealing undiscovered content.
+
+Explain the moving sound field, an installation's activity and the
+meaning of the radio's acceptance signal. Cover the speech switch,
+effects, ambience and mute using the real sound controls. See AUDIO_PLAN §9.
+
+Explain the music director, radio priority and optional action lighting,
+including how to retain normal phosphor colours. See AUDIO_PLAN §10.
+
+### 10.1 Relay
+
+In the bridge section explain N and the receiver key, channel selection,
+complete captions, pause, replay, closing and quiet tuning. Explain
+coverage, recency and the difference between a scheduled opening and a
+confirmed gate. Keep unrevealed locations and internal roles private.
+
+### 10.2 Advanced research and environment
+
+Include the ownership of nonrefundable contributions, the three types
+of material, stored colonizers, the distinction between an unlock and a
+build, and how to see what remains. Explain the Civic commissioning
+cycle, interruption, permanent one-grade change and population capacity
+without promising instant population or new deposits. Use the common
+constants and the player's current context.
+
+### 10.3. The artificial planet
+
+Teach the protocol, yard, four costs, instalments, delay, final crew
+and provisions, placement, opening of the parent gate and dependence
+on imports. Explain the reduced ceiling, exposure to capture and
+what happens to docked, hovering and inbound craft on departure.
+Read prices, travel rates and thresholds from shared rules.
+
+Cover the short paid approach after missing an orbital target and the
+absence of remote gate rights for a displaced ship or a recovered wreck.
+
+### 10.4. The last resident
+
+Show how the three age classes combine for the last resident.
+Warn before the final departure. Explain that the empty world can be
+settled again, including surviving buildings and learned technology.
+Preserve separate death and exodus histories.
+
+### 10.5. Mobile contacts
+
+Name the two moments at which a changing position matters, while reviewing
+a course and after departure. Explain that new orders require current sight
+of a mobile world. A gate can deliver the fleet near the updated position.
+Record this in the flight section as well as on the orbital page.
+
+### 10.6. Chart separation
+
+Explain the compressed silhouettes of neighbouring bodies on the chart,
+the purpose of the labelled leaders, how zoom and the contact index
+separate nearby destinations, and how to identify drifting debris and
+derelicts. Keep the distinction between the remaining cargo of a wreck
+and the collective junk field clear.
+
+### 10.7. On the recovery watch
+
+Identify the fittings for collecting fragments and taking custody of
+a derelict. State where they can be installed and what to do with an
+occupied accessory slot. Describe positioning, delays and flight after
+recovery. Explain the difference between the normal resupply target,
+the actual stores on board, and the threshold used by emergency return.
+
+State the founding-world distance and the daily dump limit from shared
+values. Explain that a level-3 telescope names everyone who dumped into a
+field, and that the record goes with the field.
+
+### 10.8. Flight programmes and first watch
+
+Provide access to the first watch from the manual and describe the
+use of the on-board observations. For automated circuits, explain the
+exact operations on board, which cargo can be spent, when a service can
+refuse, conditions for a missed stop and what happens to a paid leg if
+the programme stops. Keep manual controls discoverable.
+
+### 10.9. Confirmation on station
+
+Explain how to match the ship's short code to the distress receiver,
+find the recovered hull in Fleet, identify nearby alternatives and
+read the outcome of an interrupted claim.
+
+Explain Cancel claim and every way an attempt ends early. Say that a rival
+can recover the wreck first.
+
+### 10.10. Optional services
+
+Explain placement risk, price floors and top-grade odds with live values.
+Cover the genuine exposures of a sealed asset, account age, packaging,
+custody and release. Spell out development simulation boundaries.
+
+### 10.11. Orders in progress
+
+Complete §10.8 with the supply loop, patrol, trade settlement and
+escorts. Indicate the authorisation, optional minimum to keep, period in
+game days, landing, approach after a gate, handling of sale proceeds,
+physical fuel limits, failure, manual takeover and stopping in transit.
+Distinguish standing market offers and the automatic ship programme.
+Bind limits and default amounts to shared game data.
+
+#### 10.11.1. Intermediate passage
+
+Show the route order, the current toll per direction, the exemption
+for a host and how to carry extra cargo for both passages. Explain
+dispersion and the subsequent paid approach. See FLEET_INSTRUCTIONS §7.
+
+#### 10.11.2. Slips and forecasts
+
+Teach the distinction between endurance before departure and the service
+log after payment, its retention and the authority of each actual
+receipt. Mention the maximum approach on the signed route.
+
+Mention the last visible receipts after Stop, the closing of the desk,
+the remaining passages and the distinction between goods and toll funds.
+
+### 10.12. Flare warning
+
+Explain the evacuation of parked ships and physical stock in Starfall.
+Distinguish a withdrawn item and a settled neutral claim. Keep the
+personal ship and the exact boundary rule explicit. Never display
+private fuel reserves, undocumented time remaining or a guaranteed
+evacuation window.
+
+### 10.13. Collector approach
+
+Document the course choice, the difference between hovering and a
+free-space harvesting station, the effect of working distance on heat,
+the matching tank and the separate stop order. Use the live distances.
+
+### 10.14. A missing sun
+
+Explain the live collection trace, tank headroom, interruption and
+where to read the confirmed loss. Scope loss alone proves nothing.
+
+### 10.15. Nox
+
+O2.21. Describe where to bring the collector, which hold it uses,
+the separate radio protection, the duration per pull, manual stop
+and how to unload or use the resulting stock. Demonstrate the
+actual refinery input and output quantities using shared data.
+Do not reveal rolls, hidden deposits or other players' orders.
+
+### 10.16. Range of a Nox return
+O2.22. Show how to use the load limit, the extra reserve time, its
+assumptions and the way to confirm the final route with real cargo.
+Distinguish a homeward flight from the additional out-and-back test.
+
+### 10.17. First settlement from a charter
+
+Cover the optional development registry, the simulation mark and
+arming of a quoted order. Prices, grade probabilities and real
+expiry use the same rules as the service. State that the location
+and climate are uncertain even with a minimum quality. A purchased
+holding requires physical supplies and enough people from a Civil
+transport. Explain how to combine the survivors aboard several docked Civil
+transports and first landing without a built port, support for
+hostile climates, no terrestrial use on poison worlds, ordinary
+losses after settlement and where to find a prior receipt.
+
+### 10.18. Empty rack and supply voyage
+
+O5.5b. In the live planetary and registry chapters explain the first
+delivery after a bare settlement. Need for knowledge differs from
+the one-time construction bill. Unlocking a node uses up material
+before the first placement. Ship stock counts only after unloading
+at the right berth. The forecast does not reserve anything. Avoid
+revealing other worlds, private inventories or undiscovered rolls.
+
+### 10.19. World index
+
+O1.31. Teach where to find all holdings including empty surfaces
+and orbital assets. Mention the primary world shortcut, the World
+index key, typing, filtering by the state of a planet, selecting
+and cancelling without changing the present view.
+
+### 10.20. Building plans in freight
+
+O5.6a. Explain how to print a copy of a known local design at the
+spaceport, pay the source price, load the physical article, trade it,
+unload it at another planet and spend it in Technology DNA. Explain
+the restrictions for funded programmes and planetary eligibility,
+that one copy teaches once, and that placement remains payable.
+Distinguish a copy from construction cards in the regular hand.
+
+### 10.21. Storage and custody
+
+O5.6c. Explain the local simulation in the Player Codex, age gate,
+what can be packed, the exact simulated packing interval, damage,
+loss and the separate real-time rule for a second recipient. Show
+how to find a second identical copy and how to get a held article
+back from the same world. Link the recipient to Claims at that port.
+Never call a sealed subject immune to war or stellar disasters.
+
+### 10.22. Personnel and vehicles under seal
+
+O5.6d. Teach the difference between a surface reserve, a private
+warehouse and an unposted person. Explain the current obstacles
+to packing, the ship's contents, the recipient's presence and
+the routes for recovery. Explain why sealing a vehicle does not
+grant military rights to a visitor. Point back to the real crew,
+warehouse and register commands.
+
+### 10.23. Inspecting stores
+
+In the mobile reserve section of the Codex, explain opening
+the full turntable, turning the view, resetting it and closing
+it without changing the order. The model uses the recorded
+level and fittings. An illustration is a fallback. For visitor
+collection explain the difference between requesting retrieval
+and the physical ship reaching the dock, including the port's
+remaining stay. Check the berth after elapsed real time on the
+existing development history.
+
+### 10.24. Stopping a colony
+
+O5.6f. In the Register and the planet chapter explain which
+world can close, how to resolve a refusal and which commitments
+block it. Describe the packing warning, what stops on the seal,
+and what continues in orbit. Explain why the home world is
+unavailable, why a colony never appears in the gift list and
+what happens after a takeover or a stellar loss. Link the
+calendar to the actual rules. Make the first journey select
+a world by name, inspect, cancel, confirm, leave, reconnect,
+check the surface and restore production. Cover ordinary and
+compact input, keyboard, mouse and reduced motion.
+
+### 10.25. Adjusting the bridge
+
+O1.33. Include how to reach and close the settings by keyboard
+and pointer, change language, test legibility, stop decorative
+motion, change text size and return to defaults. Document what
+persists locally to the screen and what follows the commander.
+List bridge routes with the same labels and effective shortcuts as
+the bridge. Explain how to keep playing with letter keys disabled.
+Do not treat adjustments as orders or changes to the game clock.
+
+### 10.26. Reading harbour activity
+
+O1.34. Explain that small shuttles, launches, crew rigs and work
+lights indicate the state of local services. They cannot be selected,
+ordered or traded as ships. A quiet shore may just have no safe route.
+The site's actual work, staffing and damage readouts take precedence
+over these illustrations. Describe a stopped shift and repair check.
+
+### 10.27. Fleet watch
+
+O1.35. Demonstrate two ways to locate a ship by serial or location.
+Cover keyboard selection, a clear filter and the difference between
+seeing a control and issuing an order. Explain the three onboard
+reserves, external support, the difference between an equivalent
+ration duration and a survival guarantee, old oxygen readings, in-flight
+time and how to confirm that work finished.
+
+### 10.28. Find a topic aboard
+
+O1.36. Offer title, topic and synonym lookup for each currently available
+chapter. Match accents, punctuation and compounds, prefer exact subjects,
+require all words, and never render query text as markup. The article follows
+the language of the bridge (§10.32).
+Filter capabilities before indexing. A locked entry must not produce a
+result, a hint, a count, a dial slot or a visit restored by history.
+Reconcile when the allowed chapter set changes. Hold page positions only
+while the manual stays open. Do not fetch chapters or materialize live
+body panels for the index. Include in-panel operating instructions.
+
+### 10.29. Active and damaged at the same time
+
+In the surface repair instructions explain that Active describes
+service and Fire or Scorched reports condition. Point to the surface
+readout, remaining armour, interrupted work and the confirmed end of
+repair. A cold site has not recovered lost armour. Keep the repair
+price, deadlines and production separate from animation.
+
+### 10.30. What the depot can promise
+
+The Exchange article explains the maximum and adjustable share of remote stocks,
+the local exception, the independent protection of vital stores, payment
+of a fee per receipt rounded up to a milli-tonne, the current deadline
+for a newly signed shipment, and first recourse on late cargo. Quote
+durations, percentages and unit precision from the running game. The
+manifest date on an earlier contract remains authoritative.
+
+Both parties can acknowledge a sealed delivery when the assigned ship
+is berthed or in orbit at the receiving world. Describe refresh, reward
+collection and the privacy of another pilot's ship.
+
+### 10.31. Dated trade and covered rights
+
+Explain series opening, the order deadline, matching by date, promotion
+to spot, delivery and the difference between a forward and an option.
+Describe a call and a put from both seats. Show the premium paid once,
+covered writing, exercise payment, whole resale, withdrawal, closure
+and expiry. Use the durations from the live rules in both languages.
+
+### 10.32. Reading the television keys
+
+The television article explains the three keys that carry news. The Exchange
+article explains its rail button and its key X. Match the names on screen.
+Document the language available for the player, with a specific scope
+for any incomplete work.
+
+### 10.33. Confirming an order
+
+O1.41. Distinguish an explicit refusal from a lost reply. Direct the
+reader to check live stock, positions or receipts before resubmitting
+an uncertain order. Show the difference in both languages and keep the
+text near actual controls. An explanation grants no access.
+
+### 10.34. Reading a wait
+
+Explain game durations and their real equivalents with a worked example derived from the current career. Distinguish account age and other human deadlines expressed only in real time. Omit every reference to an accelerator, a multiplier or its configuration. The player can read the lengths of an hour, a day and a week in the bridge duration table. See OVERHAUL §O6.34 and DESIGN_SYSTEM_APP §14.56.
+
+### 10.35. Fleet tactics
+
+Revise both manuals with every live change. Explain that a camp fires through one eligible vessel each round, how turns rotate, why simultaneous kills remain possible, how to check the next actor and why a missed command does not move to a later turn. Tie each action to the named post, fitting and paid input. Distinguish targeting a cargo hull from risking a breach of its hold. Describe cooldown, the limits of protection, the handling of spare split fire and why an instrument cannot reveal more than current detection. Keep numbers in the shared rules. Include a short convoy example and recovery after losing the connection.
+
+### 10.36. Following the battle
+
+Show where to find all ongoing engagements and how to switch among them, keep an eye on an unattended flight, distinguish a live defense from an after-action report and resume ordinary fleet controls. Explain the scope of ground and orbital weapons, which objectives the current screen protects, and the independence of installed guest commands.
+
+### 10.37. Group departures and aid
+
+Teach a single-probe departure, formation, leader loss, review, speed and individual reserve limits. Include a relief flight to an engagement and what happens if the shooting ends before it arrives. Explain the firing budget shared across formations, simultaneous air-ground defense, withdrawal and the difference between flying over a planet and deploying vehicles.
+
+### 10.38. Contact memory
+
+Explain how an attack witnessed under radar creates a private mark, how formation radar can relay a chase, what is lost at the edge, what remains in the historical record and how to launch a new pursuit after seeing the enemy again. Explain why a reinforcement command alone never triggers an unapproved revenge attack.
+
+### 10.39. Comparing a departure
+
+Explain that a quote reserves no supplies and a new one replaces it. Explain withdrawal of pursuit authority, the paid leg, explicit extra distance and fuel reserve. A late arrival never starts a fresh war by itself. Use both language editions.
+
+## 10.40 — Entry priority
+
+Teach the difference between joining a battle and receiving a firing slot. Among otherwise equally eligible ships waiting since the same turn, the existing participants precede later arrivals. Explain what happens when the initial shooter becomes ineligible.
+
+## 10.41 — Reading a pursuit
+
+Explain the onboard range margin, overlapping planetary coverage and how to set distance and fuel using the controls. State why movement can outlive a hunt and where to follow a battle joined through Vengeance.
+
+## 10.42 — Limits of a signed order
+
+Indicate that additional local production remains at the port beyond the amount reviewed per ship. Vengeance names an observed attacker. If it no longer qualifies the order cannot automatically change its target at admission. Explain an attack refused at a closing volley and how to review the next one.
+
+## 10.43 — Read a working site
+
+Explain how to inspect a selected building, move the camera, read the current work status, inspect its machinery and resume work on the same planet. Separate observation from production controls.
+
+## 10.44. Reading the image
+
+Tell the reader that the motion of the landscape and the work of the machinery have different causes. The status panel and production settings are authoritative. A sample in the development catalogue is independent of every live planet.
+
+## 10.45. Camera recovery
+
+Mention the retained photograph when a camera is unavailable, the retry action and the distinction between changing a sample and ordering production.
+
+## 10.46. Listen to a shift
+
+Tell the reader how the site and machinery shots move the sound and which audio control adjusts it.
+
+## 10.47. Fighting as a formation
+
+Explain how to commit the named fighting members together, why one blocked ship can hold the attack, when nearby formation members defend a friendly vessel, and how to ask the mobile ships to break away while their individual timers run.
+
+## 10.48. Command changes
+
+Explain that a lost building selection needs a new choice and that a vessel held in support does not fire. Keep dismissal of settings independent from changing the tactical order.
+
+## 10.49. Piloting one ship or a formation
+
+Explain the map shortcut, explicitly releasing one ship for a separate flight and the relation between formations and standing individual programmes. Stopping a programme or releasing a ship preserves an already paid leg. State where the personal craft may go, why its command can be locked, and how to cancel a course before launch.
+
+## 10.50. Reading the orbital view
+
+Clarify which planet is selected, how to return to the ship contact, what the model conveys and why the player cannot infer known or hidden batteries or building positions from it.
+
+## 10.51. Orbit, barrage and landing
+
+Show the sequence from flight to hover to a defensive opener or a deliberate raid, and the difference between clearing a screen, striking a specific building and occupying the site. Include a short worked example with one defending ship and a battery, legal target states and a last simultaneous shot. Link the explanation to actual controls in each language.
+
+## 10.52. Replaying a raid
+
+The G marker in a live raid locates the known world. Fire drawn on its rim represents an observed impact or response. It gives no bearing to a concealed gun. A lost screen marker does not mean destruction of the planet.
+
+## 10.53. Where I am fighting
+
+Explain the change from an orbital target sight to a view of the local theater. Distinguish orbit, hover, landed and force-landing states, with actual weapon restrictions. Clarify the meaning of the ground marker in combat and the limits of reconnaissance. Do not advertise a new ability, landing action or range.
+
+## 10.54 — Reading the surface
+
+Explain the exact colony, the telescope reconstruction and the obscured site in both languages, including the distinction between defensive emplacements and ordinary buildings. Explain the shortcut from a perimeter marker to its garrison station.
+
+Say that a marker names the unit, its level and its power, that amber means offline, that a defense uses no plot, that turning the view shows a unit behind a roof, and that the surface radar lists the same markers when surface video is offline.
+
+## 10.55 — Optical controls
+
+Show how to enlarge an active watch, rotate and return. Explain still mode and that server deadlines keep running. Preserve bilingual terms and the distinction between an instant replay and a full historical report.
+
+## 10.56 — A new course in flight
+
+On the helm page, explain that a ship under way can take a new course, that unspent fuel returns to its tank, that the new leg starts where the ship is, and that a running programme pauses. Say that a lone ship leaves its expedition or pursuit. Name no destination the player has not found. Values stay live from the shared rules.
+
+## 10.57 — Landing study
+
+Provide an entry under the fleet exercise in development only. Explain both the present protection of a garrison and the contested experimental descent, the three ground objectives, optional soldier and absence of effects on a career. Make the distinction equally clear in English and French.
+
+## 10.58 — Surviving gate
+
+Explain how to read the one-way marker, inspect scatter, prepare for the lack of a return route and distinguish loss of the structure from a gate whose host is temporarily uninhabited. Keep the bound tied to the game.
+
+## 10.59 — Keeping ore for the first mine
+
+In Deposits & mining explain the amber note beside an order: when it
+appears, the ore worth keeping and the two ways it leaves, a placed mine or
+a cargo on its way. State that the order still goes through. Read the cost
+from the shared catalogue. Do not list the orders or the technologies that
+can cause it.
+
+## 10.60 — Inspect a resource or a telescope
+
+Teach how to examine a stock specimen and what its movement represents, where to find the authoritative tonnage and what to do if the monitor cannot use 3D. Describe the selected instrument's range, how to read its sweep and the distinction from another sensor or a hazard. Keep instructions in both languages and do not infer private contacts.
+
+## 10.61 — Private arrivals
+
+Where the screen shows a warehouse, explain that arriving goods go to a private room, then to the ground buffer, and never to a public display. Say that a paid order waits for a free place without a second payment. For a ship in hover, explain that automatic purchases stop above the price limit and that the ship then draws on its own tank. Read the limit and the capacities from the shared rules. Name no room, world or trading partner the player has not found.
+
+## 10.62 — Compare construction sites
+
+Tell both language audiences how to identify a live building number or a P-number on the surface, follow a row to the selected site and read its game and real durations. Keep the incident instructions. Cover the full list if neighbouring sites are too close to label separately.
+
+## 10.63 — A shrinking workforce
+
+Explain in both languages how losing adults or embarking settlers can reduce the staff on several sites. Show the difference between a shift and an output setting. Point to the maximum beside the field and the action needed to restore water before the alarm deadline. Carry no development acceleration value into the manual.
+
+## 10.64 — Naming the starting pair
+
+In the fleet chapter give the default names of the free cargo vessel and the personal anchor in the language being read. Explain the distinction between those labels and a name chosen in the yard. Keep the ordinary flight and fuel explanations in both languages. Check a language change on an already selected vessel.
+
+## 10.65 — Who holds the post
+
+In both languages explain how to recognise an appointed governor and the role of the personal craft at the dock. A parked craft does not remove a governor. Confirm that the last transport requires checking whole travellers in each age class before abandoning the planet.
+
+## 10.66 — Vehicles as freight
+
+In both languages, "Cargo & the hold" explains container costs from the shared table, loading from the warehouse or the hull, unloading into a private slot of the same size, what an allied host must allow, and what happens in a siege, a stranding, a capture or a loss.
+
+## 10.67 — Known hazards
+
+Flight & settlement explains the hazards panel of Review course in English and French. Match a debris code to the chart, compare the expected loss with the hull, adjust the course at no cost. Rates and distances come from `@atg/shared`. Ship gear keeps the rule that each shield answers one source. No undiscovered place or coming flare is named.
+
+## 10.68 — Larger holds and output aboard
+
+In the freight chapter give the live container counts of the three Cargo
+sizes for each extension. In the gear chapter explain that each building
+makes its own fittings, that an improved fitting needs a higher level of
+that building, and give live prices and times. Say that a higher extension
+consumes the lower one and that removal needs room for the whole manifest.
+
+Explain the forecast shown before a conversion: a batch announces its end,
+a continuous system the next 24 game hours. State that a full hold does not
+stop a continuous system, which still uses inputs and fuel. Tell the
+captain to unload or enlarge the hold first. Both languages, live numbers,
+only what the current screens show.
+
+## 10.69 — Reading units and dates
+
+In both languages explain that every date on board is in UTC, how to reach
+the jobs outside the works list, why no mean efficiency is shown while
+nobody works, and where the reason for a refused shift appears.
+
+## 10.70 — Engine and fuel
+
+In Flight & settlement explain that a hull keeps the engine of its yard, where
+to compare the three before the keel is laid and where the review recalls the
+effect. Read the three effects from the shared table. Recommend no engine.
+
+## 10.71 — Jump primer
+
+In the same chapter explain a charge at rest, a boost that runs out on the
+clock even at a dock or in flight, the row of the review that says where it
+stops and the pace of a fleet. Read the charge limits, the speed and the
+duration from the shared rules. Do not say where a primer comes from.
+
+## 10.72 — Combat rules felt in Defense
+
+Defense chapter. Three short additions in both languages. The price of a unit card already includes the savings of the world and matches the research tree. Friendly OBS coverage follows the ship that provides it, even in flight. A boarding ends when the target moves, or has both fuel and crew aboard again. The text gives no figure and names no hull that the screen does not show.
+
+## 10.73 — Refusals and the bridge language
+
+O1.51. In the bridge settings chapter say that a refusal on screen is written again when the language changes, with the same names and quantities, and so is the reason that holds an order or a ship. Keep the sentence about older logs, whose wording does not change.
+
+## 10.74 — Where your craft are
+
+In Flight & settlement explain the three looks on the chart, the mark on a world, its list, and why the reticle can rest on a world. In Buildings explain that each pad is a real berth, how to read the sign and its plus, the view that moves to the building and returns, the shrouded visitor, the warehouse sign and the craft on the ground. Give the keyboard path and the list shown while the picture is down. Say that the tenders above the roof are scenery. Do not give a berth count by level here: the port panel reads it live.
+
+## 10.75 — Help at the station
+
+In both languages the Buildings chapter explains how to change what a running building makes: the conditions, the length of the stop read from `RETOOL_HOURS`, what stops during it, that it cannot be cancelled, that returning costs a second stop, that the crew counts as out of work, that a shipyard changes its engine tooling the same way, and what Industrialist governors change. The Market chapter has one headed part per tab, in tab order. The three Auctions tabs share one part. A part describes only the control beside its `?`. Do not name what the player has not reached. The Crusader part stays hidden until the player owns one.
+
+| `?` beside | Part |
+|---|---|
+| Production tuning, service shift | Efficiency and employment: crew and output |
+| Retool, recipe list for a change, the stop line, yard engine tooling | Buildings: change what a building makes |
+| Plan press | Buildings: building plans |
+| Keel form | Flight: new hull |
+| Gear fabrication | Ship gear |
+| Active gear of a ship | Ship gear: use active gear |
+| Probe orders | Discovery: order a probe |
+| Local telescope on the chart, panel of a telescope | Discovery: what a telescope sees |
+| Knowledge badge of another world | Discovery: levels of knowledge |
+| Governance panel | Governance: appoint a governor |
+| Helm of the personal ship | Governance: your personal ship |
+| Crusader workshops | Flying colony: workshops |
+| Ground vehicles and survey rack of a Crusader | Flying colony: plans, vehicles and probes on board |
+| Garrison production queue | Defense: production and deployment |
+| Market slots, automated pool, Pairs, market offers of a ship | Market: pairs |
+| Warehouse visibility | Market: warehouse |
+| Public warehouse offers of a ship, direct offers of a world | Market: proposals |
+| Census, Recruitment, Warehouse, Proposals, Auctions, Claims, Pool shares | Market: part of the same name |
+| Hospitality tab, hospitality form of a world, hospitality offers of a ship | Market: hospitality |
+| Automatic orders of a ship, at the port or at the helm | Market: automatic orders |
+
+No `?` stands inside a native dialog, beside a pure reading such as the storage curve, or beside the first recipe choice of a new building. The rail button stays the way in there.
+
+## 10.76 — Unlock review
+
+In the construction chapter explain that unlocking is a payment of its own,
+what the review lists, that a warning does not forbid an early unlock, and
+which keys pay nothing. The plan paragraph says that the plan is used up. The
+defense chapter says that the review gives the price first, then the cost of
+one unit. Name no design the reader has not met.
+
+## 10.77 — Reading the technology chart
+
+In the construction chapter, before the unlock paragraph, explain the columns,
+the lines, the word on each key and the file beside the chart. Name no design,
+no number of designs and no later column. The words for the states match the
+screen in both languages.
+
+## 10.78 — The picture of a destination
+
+Flight & settlement chapter, under its own heading before Known hazards. Say that the review opens with the picture of the target, that the chart shows ship and target together, and that a drag looks around. Explain the silhouette marked Not surveyed, and the free point with no known contact. Do not suggest that something may be hidden there.
+
+## 10.79 — Ship radar
+
+Flight & settlement chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Say that the circle travels with the ship, that a ship in flight charts no new world until it stops, and that only a probe with a telescope charts on the way. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.
+
+## 10.80 — Population counted in thousands (O1.71)
+
+The population chapter says, in both languages, that population is counted in
+thousands: 1k stands for one thousand inhabitants. Every head count rendered by
+the Codex, live figures included, goes through the shared formatter. The oxygen
+and medicine rates read "per 1,000k inhabitants"; their values are unchanged.
+Nothing else is revealed.
+## 10.86 — Workshop in an exposed port
+
+Buildings chapter, note of the workshop, in both languages. Where the port
+itself wears hulls, the workshop holds a full hull at full and bills only the
+steel of that wear. Give no figure and do not name what causes the wear.
+
+## 10.87 — Yard exits and founding supplies
+
+Construction explains Leaving the yard once the shipyard is available. Ships and expeditions explain what the settlers take, when it is taken, where to read what is missing and how it comes back. The three amounts of a group of humans are read from `foundingSupplies` in `@atg/shared`. The check of a fleet departure lists under each expedition the goods that it really takes, read from the server. A paragraph of its own says that the review warns when the world left behind would soon run short, that the captain may still launch, and gives the number of days of the warning, read from `HOME_RESERVE_WARNING_DAYS`. Diplomacy explains Store at this ally and Guest parking. None of these texts names a world, a kind of world or a technology the reader has not met.
+
+## 10.88 — Tabs of a ship
+
+In the flight chapter, after the reading of the helm, explain in both languages that orders are sorted under tabs, that only useful tabs are listed, what stays in view, what the two lamps mean, that a typed quantity is kept, that the open tab follows to the next ship, and the keys. Name no order that the screen of the reader does not show yet. No figure.
+
+## 10.93 — Language of the bridge
+
+"Bridge settings" (EN and FR) says what follows the chosen language: goods, equipment, buildings, hulls, technologies, engraved words, combat reports and the two ships of the start. It says what keeps its name: captains, worlds and ships named by their captain. It explains the level mark, L in English and N in French. No item is listed, so nothing undiscovered is revealed.
+
+## 10.81 — The settlement dome (O1.72)
+
+The population chapter says, in both languages, that the people of an inhabited world live under a glass dome, that it costs nothing and asks for no order, how to select it and what its card opens. A second paragraph explains the dark dome of a free world and the survey level that opens Look at the ruins. The level is read from the shared rules. No world, resource or faction is named.
+
+## 10.82 — Debris fields (O1.67)
+
+The flight chapter says, in both languages, what marks a debris field, the five kinds of wreckage, the arc near a world, the cloud in deep space, and that only the fields within sensor range appear. It then explains the card, the Send a ship list, what a hull that cannot leave shows, and where the collector is made. The workshop level is read live from `ITEMS.junk_collector`. No kind of wreckage is tied to a reward, because none exists.
+
+## 10.83 — The share opened to the Exchange
+
+O3.7. In Depots, the share fader runs from nothing to the whole stock. Under it,
+and again on the review before signature, the screen gives the quantity that can
+at most be put out of a conqueror's reach, then what a conquest takes and what it
+cannot take. A resource that keeps the residents' vital reserve adds one
+sentence naming the reserves of that world: water and food, oxygen where the
+residents breathe it from stock, silicon where Vess live. Oxygen and silicon
+carry it only where they are kept. The Codex
+Exchange chapter says the same in English and French, and its exact limits give
+the default share, the highest share and the conqueror's part, read from
+`@atg/shared`.
+
+## 10.84 — A Crusader leaves with its orbit
+
+O2.43. The departure review of a Crusader lists the hulls around it, those
+that follow and those that stay, with fuel and reason, and Keep behind holds
+one for that departure. The fleet desk review shows the same list, and under an
+escort that carries an expedition, what it takes from the port. The Codex
+Flying colony chapter says both rules in English and French, with the range
+read from `@atg/shared`.
+
+## 10.91 — One battlefield per range
+
+In "From hover to occupation", under "Read the battlefield", in both languages: each range has its own battlefield, what each one shows, where to read its name, that a field shows only the units that fight at that range, that a weapon that cannot fire there leaves an empty emplacement, that a unit of another field stays in the list with the name of that field, and how to see it. End on what does not change: rules, targets and the time of the next shot. Name no weapon, world or place that the reader has not met. No figure.
+
+## 10.89 — Discovery and Governance
+
+Both chapters sit after Flight, in English and French, and every figure is read from `@atg/shared` through `facts.ts`.
+
+`discovery` explains the sight of a colony, of each telescope level, of a probe and of a ship radar; the four levels of knowledge and what each one shows; that the best single instrument counts and that a scientific voice adds one level once; that the card shows the world as it is now; and that a dated scan report differs from a lent view. Its parts are What a telescope sees, Levels of knowledge and Order a probe.
+
+`governance` explains the required seats, the factor G with a seat empty and with a full council, the appointment and its permanence, the crew who take seats at a founding, the personal ship (what it brings where it lands and what leaves with it) and what each political voice changes. Its parts are Appoint a governor and Your personal ship.
+
+Neither chapter names a planet type, a crystal, a faction or a place. A rule written here is not repeated in Flight, Population or Comms: those chapters point here. The index names them Observatory and Council Room.
+
+## 10.90 — What each people needs
+
+In the flight chapter, after the watch of the fleet, both languages. Say that each people lives on its own reserves, and list them for one person and one day, read from `PEOPLE_NEEDS`. Give the emergency diet of the Vess. Explain standby: what stops, what goes on, how to wake a Forged. Say that the cells of the crew are apart from the tank and the hold. Give the allowance of the first pilot from `STARTER_ALLOWANCE_DAYS`. Do not say where cultured meals, cells or silicon come from: the reader learns it from the screens that show them.
+
+## 10.85 — Dated scans (O2.42)
+
+Codex, chapter Discovery & telescopes, under How knowledge ages: what a dated note on a survey sheet means, that live sight comes first, how long a pulse runs and the highest step it reaches (both read from `CONVERSIONS.deep_scan_pulse`), that a new pulse replaces the picture and that an older scan says it kept none. It names no accessory, no slot and no way to obtain one.
+
+## 10.97 — Specialities (O2.40)
+
+The Exchange chapter, where recruitment is explained, gains a titled part, « Specialities », opened by the `?` beside the roster. It says in both languages that two people of one type and rarity do not have the same figure, that the card shows the figure applied, what each of the six types does and at which post, that the best one counts alone and that pilots add up. The spread of the draws, the size of one hail and the base risk of a crossing are read from `@atg/shared`. The Diplomacy chapter says that a diplomat at work adds hails. The Governance chapter gives the best a scientist at work can take off. No world, faction or building not yet met is named.
+
+## 10.92 — Codex: titles, storage, offers and sight
+
+In both languages, on the screens that already carry these subjects:
+
+- conquest and sale of a world: the world keys follow within a few seconds,
+  from every desk;
+- warehouse and crew: storing needs an active spaceport on that world; a stored
+  hull needs a free berth, except where the world has no spaceport left;
+- visit of a world: the combat clearance shows on the card;
+- peace and listings: the notice of a waiting offer leaves once it is answered;
+- governance: the preview writes no loss when there is none;
+- radar: a ship docked aboard a carrier has no radar and reveals nothing.
+
+## 10.96 — Unstable stars (O2.49)
+
+Flight & settlement, the flare paragraph, in English and French. It says that a
+star flares below a secret share of its original stock, between the two bounds
+read from `@atg/shared` (`STAR_FLARE_MIN_FRACTION`, `STAR_FLARE_MAX_FRACTION`),
+that each star has its own, that a telescope calls it unstable and that no
+instrument gives the share or the reserve. It names no particular star, no
+figure of a star and no coming event. The star panel reads « UNSTABLE — the star
+is flaring. Evacuate. » / « INSTABLE — l’étoile est en éruption. Évacuez. ».
+
+## 10.94 — Inside the spaceport and the warehouse (O1.58)
+
+The buildings chapter says, in both languages, how to go inside, what the room shows, what selecting each kind of object opens, how to come back, and that nobody else can go in. The number of tiers and the size of the crew are read live. The help mark beside « Go inside » opens this paragraph. Only the two buildings that have a room are named.
+
+## 10.95 — Waits and failures (O1.66)
+
+"Bridge settings", in both languages, explains the receiver of a screen that has
+no reading yet. A moving blue wave means that it waits. A broken amber line means
+that no answer came, and the key under it calls again. A world that stays silent
+also has a key back to the chart. A flat line means that there is nothing to show
+yet. The text names no screen that the reader has not opened.
+
+A second paragraph gives the meaning of the keys: amber carries out what the
+captain has prepared, a lit bar marks what is chosen, a red edge destroys or
+gives up.
+
+## 10.98 — Three peoples
+
+In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged, that it does its best at 70 % of its posts (read from `EFFICIENCY_MU`), that a day can finish a part of a thousand and pays that part, with the daily figures given for that best crew; that overhauls come before the order and that the panel gives their share of the day; what a mixed team changes; how to rank the uses of silicon. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
+
+In the chapters on founding, the supplies are those of the people who travel, and the listed figures are for a group of humans.
+
+## 10.99 — What a Crusader builds
+
+Chapter Flying colony, part Plans, vehicles and probes on board, both languages. The chapter stays closed to a captain without a Crusader. Say where the plans are in the list and how a finished one leaves. Say that vehicles share the queue and the instalments, how long one takes, that places are separate by size and held from the order on, how a docked hold takes a vehicle out and back, and that stored vehicles follow the fate of the ship. Give the daily probes, the fuel they take, where they wait and why an order without star-fuel is refused, and that fuel cells do not count. Numbers come from `crusaderVehicleCapacity`, `CRUSADER_UNIT_HOURS`, `CRUSADER.infra.probePads` and `PROBE`. Name no plan and no crystal.
+
+## 10.100 — A missing governor and the first recruitment (O5.22, O6.54)
+
+- Governance chapter: with a required seat empty, a medium world runs at 75 % and a large one at 50 %. Both numbers are read from `@atg/shared`.
+
+- Exchange chapter, recruitment facts: the account age is given in game days.
+- Durations passage (cargo chapter): the age asked before the first recruitment is counted in game days; messaging limits and session expiry use real time.
+- Registry chapter: the custody deposit keeps its wait in real days.
+
+## 10.101 — The look of a character (O1.68)
+
+- Exchange chapter, "Specialities", next to the pods: a character is she, he or androgynous and has a face; both are drawn at recruitment, stay for life, also after a sale, and change nothing in what the character can do.
+- Governance chapter, French: the sentence on a lifelong appointment no longer agrees in the masculine.
+
+## 10.102 — Exporting again and the maker's share (O5.24)
+
+Registry chapter, under Custody at the port, both languages. Say that an article that came back can be put under seal again, that each time starts a new packing and a new receipt, and that the former receipt is void. Say who the maker is: the captain who held the workshop at the delivery. Give the share from `makerShare.MAKER_SHARE_BP`, say that an outside marketplace may ignore it and that this local register pays nothing. Name what has no maker without listing anything the captain has not met: discovered worlds, recruited personnel, what the game gave. Say what « Not recorded » means and where a maker reads how many claims name them.
+
+## 10.103 — A habitat placed anywhere (O5.21)
+
+Buildings chapter, part Living in orbit, both languages. Say that distance is free of charge, how to choose a place with the mouse, the finger and the keyboard, what a lit area is, and that all the surroundings of the place must be lit. Give the words of the refusal and what to do about them. Say what the review shows: for each people aboard, what it takes and how long that lasts, the cells kept for the drive, and that the Forged draw on them once their own are gone. Say how a course stopped by an obstacle is reported. The shortest distance is read from `HABITAT.clearancePc`. Never say what may stand in a place that is not seen.
+
+## 10.104 — The price of a pod (O6.71)
+
+- Exchange chapter, recruitment passage, both languages: the price moves with the census and with every pod paid. The key shows the price read. If it has risen when the order arrives, nothing is paid and the key shows the new price; if it has fallen, the lower price is paid. No figure and no resource is named.

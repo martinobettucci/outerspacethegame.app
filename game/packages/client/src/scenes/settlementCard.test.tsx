@@ -1,0 +1,112 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
+/** @verifies docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
+import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
+import type { Desk } from '../components/SettlementCard';
+import { ColonyBoard } from './ColonyBoard';
+import { DOME, type SurfaceWorld } from './settlement';
+
+const quiet = vi.hoisted(() => ({
+  manager: { listener: { field: () => {}, clear: () => {} }, action: { visible: () => {} } },
+}));
+vi.mock('../audio/useAudio', () => ({ useAudio: () => quiet }));
+type Events = { view: (...args: unknown[]) => void; pick: (index: number) => void };
+const optics = vi.hoisted(() => ({ open: (_events: unknown): unknown => ({}) }));
+vi.mock('./three/surfaceRuntime', () => ({
+  surfaceLimits: { minZoom: 0.5, maxZoom: 4.5 },
+  createSurface: (_host: unknown, _planet: unknown, events: never) => optics.open(events),
+}));
+
+const world = (changes: Partial<SurfaceWorld> = {}) =>
+  ({
+    id: 'velix', name: 'Velix', climate: 'temperate', tiles: 3, buildings: [], population: 243, popCap: 400,
+    colonizedAt: '2026-12-01', ...changes,
+  }) as SurfaceWorld;
+function PictureClock({ children }: { children: ReactNode }) {
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 0));
+  return children;
+}
+const board = (planet: SurfaceWorld, affairs?: (desk: Desk) => void, card: 'mine' | null = null) => (
+  <PictureClock><ColonyBoard planet={planet} card={card} selected={null} closeUp={null} scale={1} affairs={affairs}
+    craft={null} command={() => {}} inspect={() => {}} place={() => {}} cancel={() => {}} /></PictureClock>
+);
+let screen: LiveScreen;
+let events: Events | undefined;
+const focus = vi.fn();
+function picture() {
+  optics.open = (given) => {
+    events = given as Events;
+    const live = { reconcile: () => events!.view([], { x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 }, [], [], { x: 300, y: 260, top: 210 }) };
+    return { ...live, focus, aim: () => {}, rest: () => {}, leaveSite: () => {}, dispose: () => {} };
+  };
+}
+beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+  optics.open = () => {
+    throw Error('No picture');
+  };
+});
+afterEach(async () => {
+  await screen?.close();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+const names = (selector: string) => screen.all(selector).map((e) => e.getAttribute('aria-label'));
+
+describe('settlement dome on the surface', () => {
+  it('carries one marker named in both languages and opens the four desks', async () => {
+    picture();
+    const affairs = vi.fn();
+    screen = await mountScreen(board(world(), affairs));
+    await screen.wait(20);
+    expect(names('.settlement-mark')).toEqual(['Settlement of Velix: 243k residents']);
+    await screen.press(screen.all('.settlement-mark')[0]!);
+    expect(names('.settlement-card')).toEqual(['Settlement dome · Velix']);
+    expect(screen.all('.settlement-desks button').map((b) => b.textContent!.trim())).toEqual(['Population', 'Supplies', 'Government', 'Statistics']);
+    expect(screen.all('.settlement-card .station-card__gauge')[0]!.textContent).toContain('243k / 400k');
+    await screen.press(screen.all('.settlement-desks button')[3]!);
+    expect(affairs).toHaveBeenLastCalledWith('statistics');
+    expect(screen.all('.settlement-card')).toHaveLength(1);
+    await screen.press(screen.all('.settlement-desks button')[1]!);
+    expect(affairs).toHaveBeenLastCalledWith('supplies');
+    expect(screen.all('.settlement-card')).toHaveLength(0);
+  });
+  it('opens from the picture itself', async () => {
+    picture();
+    screen = await mountScreen(board(world()));
+    await screen.wait(20);
+    events!.pick(DOME);
+    await screen.wait(5);
+    expect(screen.all('.settlement-card')).toHaveLength(1);
+    // Without a way to the desks there is nothing to press but Close.
+    expect(screen.all('.settlement-card button')).toHaveLength(1);
+  });
+  it('explains a derelict dome in one sentence and offers no order', async () => {
+    picture();
+    screen = await mountScreen(board(world({ population: 0, colonizedAt: null, ruins: true })));
+    await screen.wait(20);
+    expect(names('.settlement-mark')).toEqual(['Derelict dome on Velix']);
+    await screen.press(screen.all('.settlement-mark')[0]!);
+    const card = screen.all('.settlement-card')[0]!;
+    expect([...card.querySelectorAll('p')].map((p) => p.textContent)).toEqual(['People lived under this dome. They are gone, and nobody runs this world.']);
+    expect(card.querySelectorAll('button')).toHaveLength(1);
+  });
+  it('shows nothing on a wild world, nor while a building waits for a place', async () => {
+    picture();
+    screen = await mountScreen(board(world({ population: 0, colonizedAt: null })));
+    await screen.wait(20);
+    expect(screen.all('.settlement-mark')).toHaveLength(0);
+    await screen.close();
+    screen = await mountScreen(board(world(), undefined, 'mine'));
+    await screen.wait(20);
+    expect(screen.all('.settlement-mark')).toHaveLength(0);
+  });
+  it('heads the parcels when the picture is down', async () => {
+    screen = await mountScreen(board(world()));
+    await screen.wait(20);
+    expect(screen.all('.surface-fallback button')[0]!.getAttribute('aria-label')).toBe('Settlement of Velix: 243k residents');
+    await screen.press(screen.all('.surface-settlement')[0]!);
+    expect(screen.all('.settlement-card')).toHaveLength(1);
+  });
+});

@@ -1,0 +1,81 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+import { useEffect, useMemo, useState } from 'react';
+import type { Desk } from './roomPlan';
+
+/** An order to the building panel, sent by an object of the room. The number
+ * tells two equal orders apart. */
+export interface DeskRequest {
+  n: number;
+  desk: Desk;
+  item?: string;
+  vehicle?: string;
+}
+/** What the building panel receives. */
+export interface PanelInterior {
+  inside: boolean;
+  request: DeskRequest | null;
+  enter: () => void;
+  leave: () => void;
+  /** The player opens the reserve from the panel: no object comes first. */
+  forget: () => void;
+}
+/** Below this width the room and the panel do not fit side by side. */
+const narrow = '(max-width: 980px), (max-height: 560px)';
+
+/** One room at a time: the building selected on the colony, once entered.
+ * Another selection, or none, leaves the room. */
+export function useInterior(selected: string | null) {
+  const [entered, setEntered] = useState<string | null>(null);
+  const [folded, fold] = useState(false);
+  const [request, ask] = useState<DeskRequest | null>(null);
+  const open = !!entered && entered === selected;
+  useEffect(() => {
+    if (entered && entered !== selected) setEntered(null);
+    ask(null);
+  }, [entered, selected]);
+  return useMemo(() => {
+    const enter = () => {
+      fold(window.matchMedia?.(narrow).matches ?? false);
+      setEntered(selected);
+    };
+    const leave = () => {
+      setEntered(null);
+      // The panel may have been read down to its end: the key comes back in view.
+      requestAnimationFrame(() => {
+        const key = document.querySelector<HTMLElement>('.ls-building-panel [data-room-key]');
+        key?.focus({ preventScroll: true });
+        key?.scrollIntoView({ block: 'center', behavior: 'instant' });
+      });
+    };
+    const panel: PanelInterior = { inside: open, request, enter, leave, forget: () => ask(null) };
+    return {
+      open,
+      folded: open && folded,
+      fold,
+      leave,
+      panel,
+      order(desk: Desk, item?: string, vehicle?: string) {
+        // The reserve opens in its own window. The other desks are in the panel.
+        if (desk !== 'store') fold(false);
+        ask((last) => ({ n: (last?.n ?? 0) + 1, desk, item, vehicle }));
+      },
+    };
+  }, [open, folded, request, selected]);
+}
+
+const places: Record<Exclude<Desk, 'store'>, string> = {
+  landing: '[data-room-desk=landing]',
+  press: '[data-room-desk=press]',
+  shift: '.service-shift',
+};
+/** Brings the section that already holds these controls under the eyes. */
+export function showDesk(panel: HTMLElement | null, desk: Exclude<Desk, 'store'>) {
+  const section = panel?.querySelector<HTMLElement>(places[desk]);
+  if (!section) return false;
+  if (section instanceof HTMLDetailsElement) section.open = true;
+  section.scrollIntoView({ block: 'start', behavior: 'instant' });
+  section
+    .querySelector<HTMLElement>('summary, select, input:not(:disabled), button:not(:disabled)')
+    ?.focus({ preventScroll: true });
+  return true;
+}

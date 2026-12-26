@@ -1,0 +1,70 @@
+/** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+.winter-preparation {
+  position: absolute;
+  z-index: 11;
+  left: 8px;
+  top: 64px;
+  width: min(410px, calc(100% - var(--panel) - 30px));
+  border-radius: 5px;
+  box-shadow: 0 6px 12px #02090ea8;
+}
+.winter-clock,
+.winter-preparation {
+  background: var(--smoke);
+}
+.winter-lab {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 8;
+  width: var(--panel);
+  overflow: auto;
+  background: var(--bezel);
+  border-left: 1px solid #536775;
+  box-shadow: -4px 0 14px #020914a8;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.winter-lab section {
+  background: var(--smoke);
+  padding: 10px 12px;
+  box-shadow: var(--well);
+  color: #bae7ef;
+  font:
+    500 13px/1.6 'JetBrains Mono',
+    monospace;
+}
+.winter-lab section > b,
+.winter-lab h3 {
+  display: block;
+  color: #ffda8b;
+  font-size: 13px;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.winter-lab section > div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #28465a;
+  gap: 8px;
+  padding: 3px 0;
+  text-transform: capitalize;
+}
+.winter-surface.planet-scene {
+  --rack: 0px;
+  --panel: clamp(335px, 29vw, 425px);
+}
+.winter-surface .planet-stage {
+  height: 100%;
+}
+.winter-lab > * {
+  flex-shrink: 0;
+}
+.winter-surface .planet-plaque h2 {
+  max-width: 28%;
+}
+.winter-surface .planet-world-operation {
+  display: none;
+}

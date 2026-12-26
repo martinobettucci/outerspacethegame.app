@@ -1,0 +1,578 @@
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§5–8 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.112 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/DIPLOMACY.md §1–7 | docs/EXCHANGE.md §1–8 | docs/COMBAT.md §1–8 */
+
+/* Navigation and interchangeable station modules share a mounting rail.
+   Keep the alarm, destructive and irreversible actions distinct. */
+:root {
+  --rail-brace: var(--fastener) left 3px top 3px/11px 11px no-repeat,
+    var(--fastener) right 3px bottom 3px/11px 11px no-repeat;
+  --plate-edge: inset 0 1px #b9d1db42, inset 0 -2px 1px #030607db,
+    inset 1px 0 #b9d1db23, inset -1px 0 #0009, 0 2px 4px #0006;
+  --housing: linear-gradient(162deg,#0e202e89,#050d18d4),var(--bezel);
+  --latched: linear-gradient(100deg,#a363211e,#642c0f1f),var(--smoke);
+  --lit-switch: inset 3px 0 #ffc77d, inset 10px 0 10px -8px #f7a963d1;
+  --night-display: linear-gradient(110deg,#021620b3,#061424d9),
+    var(--smoke);
+}
+.ls-shell :is(.def-header, .dip-top, .market-tabs), .ls-codex-shell .ls-codex-header {
+  background:var(--rail-brace),var(--bezel);
+  box-shadow:var(--plate-edge);
+  border:0;
+}
+.ls-shell :is(.def,.dip-screen,.market-screen),.ls-codex-shell {
+  --text-secondary:#c7d7e3;
+  --primary-300:#a0e9e4;
+  --primary-400:#6dcfc3;
+  --radius-button:4px;
+  --radius-card:6px;
+}
+.ls-shell :is(.dip-tab,.dip-button:not([data-tone]),.dip-icon,
+  .def-btn:not(.def-gold,.def-danger),.ops-tab,.ex-action:not([data-tone]),
+  .ops-button:not(.ops-button--historic)):enabled,
+.ls-codex-shell :is(.ls-codex-nav__item,.ls-codex-close) {
+  color:#e4edf2;
+  background:var(--cap);border-color:#060b1100;border-radius:4px;
+  box-shadow:var(--raised);
+  text-shadow:0 1px #000a;
+  transition:filter .12s, transform .08s;
+}
+.ls-shell :is(.def-btn,.dip-button,.dip-icon,.dip-tab,.ops-tab,.ex-action,.ex-switch,
+  .ops-button,.dip-row):enabled:hover, .ls-codex-shell button:hover {
+  filter:brightness(1.23);
+}
+.ls-shell :is(.def-btn,.dip-button,.dip-icon,.dip-tab,.ops-tab,.ex-action,.ops-button):enabled:active,
+.ls-codex-shell button:active {transform:translateY(1px);box-shadow:var(--well)}
+.ls-shell .def .def-btn[aria-pressed=true]:enabled,
+.ls-shell .def .def-choice[aria-pressed=true] {
+  background:var(--smoke);
+  color:var(--light-blue);
+  text-shadow:var(--phosphor);
+  border-color:#010a0b;
+  box-shadow:var(--well),inset 0 -2px #65cdc1;
+}
+.ls-shell .market-screen .market-tabs .ops-tab[data-active]:enabled,
+.ls-shell .def-header nav .def-btn[aria-pressed=true]:enabled,
+.ls-shell .dip-top .dip-tab[aria-selected=true]:enabled,
+.ls-shell .dip-screen :is(.dip-button,.dip-row)[aria-pressed=true]:enabled,
+.ls-codex-shell .ls-codex-nav__item.is-active {
+  background:var(--latched);
+  color:var(--light-warm);
+  box-shadow:var(--lit-switch),var(--well);
+  border-color:#080d0e;
+  text-shadow:var(--phosphor-amber);
+}
+.ls-shell .dip-tabs .dip-tab[aria-selected=true] svg,
+.ls-shell .market-tabs .ops-tab[data-active] svg {color:inherit}
+.ls-shell .market-screen .market-tabs .ops-tab::after {display:none}
+
+/* Defense. A shaded lens sits below the engraved compass. Only its
+   beam rotates. Hit areas and bearings use a stationary coordinate frame. */
+.ls-shell .def {--d-gap:clamp(9px,.8vw,15px);--d-center:clamp(12px,1vw,21px)}
+.def .def-header {padding-block:7px;min-height:60px}
+.def .def-title h1 {font-size:clamp(17px,1.35vw,22px)}
+.def .def-title>svg,.def .def-shield {filter:drop-shadow(0 1px 1px #000)}
+.def .def-grid {gap:4px;background:#02060a;padding:4px}
+.def .def-lane {background:var(--housing);box-shadow:var(--plate-edge);border:0;border-radius:5px}
+.def .def-cockpit {background:linear-gradient(180deg,#07111966,#0b142177),var(--bezel)}
+.def .def-scope {
+  border-radius:24px;
+  border:4px solid #060d12;
+  background:
+    linear-gradient(#85e6dc11 1px, transparent 1px) center / 28px 28px,
+    linear-gradient(90deg,#85e6dc11 1px, transparent 1px) center / 28px 28px,
+    radial-gradient(circle,#1e716a78,#102c3b4d 50%,#08142292 88%),var(--smoke);
+  box-shadow:0 1px #91b4ca77,0 -1px #000c,inset 0 0 16px 3px #010811ab;
+}
+.def .def-scope::before {
+  background:radial-gradient(ellipse 60% 19% at 45% 3%,#cbffe818,transparent),
+    linear-gradient(144deg,#d9ffff0b,transparent 42%);
+}
+.def .def-dial {
+  color:#88eddec9;
+  box-shadow:inset 0 0 4px 1px #55e8d436;
+  background:radial-gradient(circle,#255d641d,#2cfbde09 55%,#010e1382 66%,#1d677117);
+}
+.def-dial::before {
+  content:"";
+  pointer-events:none;position:absolute;inset:4.5%;border-radius:50%;
+  background:conic-gradient(transparent 280deg,#35daa819 324deg,#63f8d942 358deg,#8ff7cebf 359deg,transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .def-dial::before {animation:atg-scanner-turn 4.8s linear infinite}
+}
+@keyframes atg-scanner-turn {to{transform:rotate(360deg)}}
+.def .def-scope-meta {color:var(--light-blue);text-shadow:var(--phosphor)}
+.def .def-scope-meta strong {color:#dcfff8}
+.def .def-scope-meta:not(.def-scope-meta--right) {left:15px}
+.def .def-scope-meta--right {right:15px}
+.def .def-stats .def-readout, .def .def-fold, .def .def-empty, .def .def-card:not([data-engaged]),
+.def .def-hold:not([data-hostile]), .def .def-choice:not([aria-pressed=true]) {
+  border:0;
+  background:var(--night-display);
+  box-shadow:var(--well);
+  border-radius:5px;
+}
+.def .def-empty {padding:22px 14px}
+.def .def-meter {
+  background:#060b10;
+  box-shadow:var(--well);
+  height:7px;
+  border-radius:1px;
+}
+.def .def-meter i {
+  mask-image:repeating-linear-gradient(90deg,transparent 0 1px,#000 1px 6px);
+}
+.def .def-roster>h2.def-kicker {
+  color:var(--light-blue);text-shadow:var(--phosphor);
+  padding:10px;
+  display:flex;
+  border-radius:4px;box-shadow:var(--well);background:var(--smoke)
+}
+.def h2.def-kicker b {margin-left:auto;color:var(--light-warm)}
+.def .def-stats strong {text-shadow:0 0 6px #9af4ff33;font-size:14px}
+
+/* Communications and command archives. Keep the text layer still and
+   the small aircraft levers aligned to the physical control column. */
+.ls-shell .operations-page.dip-screen {
+  --dip-gutter:clamp(12px,1.1vw,21px);
+  --dip-plate:var(--cap);
+  background:#03070c;
+  gap:5px;
+  padding:5px;
+}
+.ls-shell .dip-screen .dip-top {border-radius:4px;padding:7px 12px}
+.ls-shell .dip-tabs {gap:6px}
+.ls-shell .dip-usage {
+  border-radius:4px;
+  padding:3px 14px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  color:#c0d5d9;
+}
+.dip-screen .dip-usage dd {color:var(--light-blue);text-shadow:var(--phosphor)}
+.ls-shell .dip-body {gap:5px}
+.ls-shell .dip-screen :is(.comms-rail,.dip-sheet,.dip-conversation) {
+  border:0;
+  border-radius:5px;
+  box-shadow:var(--plate-edge);
+  background:var(--housing);
+}
+.ls-shell .dip-screen .dip-sheet {background:var(--rail-brace),var(--night-display)}
+.ls-shell .dip-screen :is(.dip-details,.dip-facts,.dip-progress,.message-list) {
+  border-radius:5px;
+  border-color:#182930;
+  background:var(--smoke);
+  box-shadow:var(--well);
+}
+.ls-shell .dip-screen .dip-row:not([aria-pressed=true]) {
+  background:var(--cap);box-shadow:var(--raised);border:0;
+}
+.ls-shell .dip-screen .dip-heading {align-items:center}
+.ls-shell .dip-screen .dip-heading>span,.ls-shell .dip-screen .dip-heading>svg {
+  border-radius:5px;
+  background:var(--smoke);
+  color:var(--light-blue);
+  box-shadow:var(--well);
+}
+.ls-shell .dip-screen .dip-art {box-shadow:0 3px 5px #01081188}
+.ls-shell .dip-screen .dip-switch {
+  grid-template-columns:52px minmax(0,1fr);
+  gap:8px;
+  align-items:center;
+  padding:5px 9px;
+  background:var(--housing);
+  border-color:#5165757d
+}
+.ls-shell .dip-screen .dip-switch:has(input:checked) {
+  background:var(--smoke);border-color:#65c0ab82;
+}
+.ls-shell .dip-switch .hw-switch {display:inline-flex}
+.ls-shell :is(.dip-screen,.def,.market-screen)
+  :is(select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color])) {
+  border-radius:4px;
+  background:var(--smoke);
+  color:#e7fff5;
+  border-color:#041018;
+  box-shadow:var(--well);
+  caret-color:var(--light-warm)
+}
+.ls-shell :is(.dip-screen,.def,.market-screen) select option {
+  color:#e4fffa;background:#122134;
+}
+.ls-shell :is(.dip-screen,.def,.market-screen) input::placeholder {color:#b4c6cf}
+.ls-codex-layer .ls-codex-shell {
+  background:var(--housing);border:5px solid #060e15;border-radius:12px;
+  box-shadow:0 18px 80px #000b,var(--plate-edge);
+}
+.ls-codex-shell .ls-codex-header {padding:10px 15px}
+.ls-codex-shell .ls-codex-nav {background:var(--bezel);padding:10px}
+.ls-codex-shell .ls-codex-nav__item {min-height:40px;margin:2px 0}
+.ls-codex-shell .ls-codex-close {width:44px;height:44px}
+.ls-codex-shell .ls-codex-content {background:var(--night-display);box-shadow:var(--well)}
+.ls-codex-shell .ls-codex-content__title {color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.ls-codex-shell .ls-codex-exact {background:var(--smoke);box-shadow:var(--well);border-radius:5px}
+
+/* Port authority. Reclaim vertical room for the market itself while
+   preserving the photograph and the sticky tab group on scroll. */
+.ls-shell .operations-page.market-screen {
+  --ex-padding:clamp(7px,.69vw,14px);
+  --ex-gap:clamp(9px,.74vw,14px);
+  --ex-tabs:60px;
+  background:var(--housing)
+}
+.ls-shell .market-screen .market-hero {
+  min-height:100px;
+  height:clamp(100px,12vh,154px);
+  aspect-ratio:auto;
+  padding:12px clamp(18px,2.1vw,38px);
+  box-shadow:inset 0 2px 6px #000b;
+}
+.ls-shell .market-hero .market-hero__title h1 {font-size:clamp(24px,2.2vw,40px)}
+.ls-shell .market-screen .market-tabs {padding:7px 15px;gap:6px}
+.ls-shell .market-screen .census-header {padding:10px 16px;background:var(--bezel)}
+.ls-shell .market-screen .census-rule {
+  background:var(--smoke);
+  color:#b3ece5;
+  border-radius:4px;
+  box-shadow:var(--well);
+  border:0;
+}
+.ls-shell .market-screen .census-table-wrap {
+  max-height:calc(100dvh - clamp(100px,12vh,154px) - 232px - var(--ex-padding) * 2);
+  background:var(--night-display);
+  box-shadow:var(--well);
+}
+.ls-shell .market-screen .census-table :is(td,th) {padding:5px 16px}
+.ls-shell .market-screen .census-table thead th {background:#0b1c28;font-size:12px}
+.ls-shell .market-screen .census-table tbody td:last-child {
+  color:var(--light-blue);text-shadow:var(--phosphor);
+  font-size:14px;
+}
+.ls-shell .market-screen .census-table tbody tr:nth-child(even) {background:#80bfc510}
+.ls-shell .market-screen :is(.recruit-intro,.roster-panel,.ex-port,.ex-info,.ex-card) {
+  background:var(--housing);
+  border-radius:6px;
+  box-shadow:var(--plate-edge);
+}
+.ls-shell .market-screen :is(.roster-card,.ex-balance,.ex-depth,.ex-limits) {
+  background:var(--smoke);
+  box-shadow:var(--well);
+  border-radius:4px;
+}
+
+/* Personnel drawer. Use a portal so a ship dossier with its own narrow
+   scroll area never restricts the available crew space. */
+.crew-overlay {
+  position:fixed;inset:0;z-index:140;
+  display:grid;place-items:center;
+  background:#030916ae;
+  backdrop-filter:blur(4px);
+}
+.crew-board {
+  width:min(820px,94vw);
+  max-height:calc(100dvh - 60px);
+  display:flex;
+  flex-direction:column;
+  background:var(--bezel);border:4px solid #020a10;
+  box-shadow:0 12px 58px #000b,var(--plate-edge);
+  border-radius:8px 18px 8px 8px;
+  color:#e4edf0;
+  font:450 14px/1.48 var(--font-body);
+}
+.ls-shell .crew-trigger,.crew-board button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;min-width:44px;
+  padding:6px 12px;
+  border:0;
+  border-radius:4px;
+  box-shadow:var(--raised);
+  background:var(--cap);
+  color:#ededed;
+  cursor:pointer;
+  font:600 13px/1.4 var(--font-body);
+}
+.crew-board button:enabled:hover,.ls-shell .crew-trigger:hover {filter:brightness(1.23)}
+.crew-board button:disabled {opacity:.67;cursor:not-allowed}
+.crew-board :is(button,select):focus-visible {
+  outline:2px solid #ffd08c;
+  outline-offset:2px;
+}
+.crew-board h2,.crew-board h3,.crew-board p {margin:0}
+.crew-trigger span,.crew-signal {
+  display:flex;align-items:center;gap:8px;
+  padding:4px 8px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  border-radius:4px;
+  color:var(--light-blue);
+  text-shadow:var(--phosphor);
+  font:600 13px/1.35 var(--font-mono)
+}
+.crew-trigger[data-short=true] span,.crew-signal[data-ok=false] {
+  color:var(--light-warm);text-shadow:var(--phosphor-amber)
+}
+.crew-board>header,.crew-board>footer,.crew-board>header>div:first-child,.crew-board .crew-response {
+  display:flex;align-items:center;gap:13px;
+}
+.crew-board>header,.crew-board>footer {
+  padding:14px 18px;
+  background:var(--rail-brace);
+  flex-shrink:0;
+}
+.crew-board>header>div:first-child {margin-right:auto;min-width:0}
+.crew-board>header>div>div {min-width:0}
+.crew-board>header>div>svg {color:var(--light-warm)}
+.crew-board h2 {
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:650 20px/1.4 var(--font-display);
+}
+.crew-board header small,.crew-board h3 {font:500 12px var(--font-mono);text-transform:uppercase;letter-spacing:.09em;color:var(--light-blue)}
+.crew-board .crew-signal {min-height:40px;padding-inline:16px;flex-shrink:0}
+.crew-columns {
+  display:grid;min-height:0;
+  grid-template-columns:1fr 1fr;
+  gap:6px;padding:0 9px;
+}
+.crew-columns section {
+  padding:15px 16px;
+  background:var(--night-display);
+  box-shadow:var(--well);border-radius:7px;
+  min-width:0;
+  min-height:0;
+  overflow:auto;
+  display:flex;flex-direction:column;gap:12px;
+  scrollbar-color:#597578 #101820;
+}
+.crew-columns h3 {display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #63797a66}
+.crew-columns h3 span {color:var(--light-warm)}
+.crew-columns p {max-width:43ch;color:#c0d0dc}
+.crew-list {display:grid;gap:6px;padding:4px}
+.crew-board .crew-ticket,.crew-vacancy {
+  padding:8px;
+  display:flex;align-items:center;justify-content:flex-start;gap:12px;
+  background:var(--cap);border-radius:4px;text-align:left;
+}
+.crew-board .crew-ticket[aria-pressed=true] {
+  background:var(--latched);box-shadow:var(--lit-switch),var(--well);
+}
+.crew-board .crew-ticket svg {margin-left:auto}
+.crew-profile {display:grid;gap:4px;line-height:1.35;min-width:0;color:#ccdae4;
+  font-size:13px;text-transform:capitalize}
+.crew-profile strong {font-size:15px;color:#f6faf8}
+.crew-profile strong small {margin-left:4px;font:500 12px var(--font-mono);color:var(--light-warm)}
+.crew-profile .crew-asleep {color:var(--brand-yellow);font-weight:600}
+.crew-board .crew-vacancy {min-height:57px;border:1px dashed #7eb4ab55;background:#0a1a1f;color:#9eb3bd}
+.crew-board :is(.crew-issue,.crew-confirm,.crew-estimate) {
+  padding:12px;background:var(--smoke);border-radius:4px;box-shadow:var(--well);
+  color:var(--light-blue);text-shadow:var(--phosphor)
+}
+.crew-board .crew-issue {display:flex;align-items:center;gap:10px}
+.crew-board :is(.crew-confirm,[data-alert]) {color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.crew-board .crew-estimate b {display:block;margin:4px 0;font:500 18px var(--font-mono)}
+.crew-board .crew-estimate small {color:#b4cfdf;text-shadow:none}
+.crew-columns label {display:grid;gap:5px;font-weight:600}
+.crew-columns select {width:100%;min-height:44px;border-radius:4px;background:#0a2128;color:#e3ede8;padding-inline:8px}
+.crew-board .crew-response {justify-content:space-between;padding:10px 18px 0;color:var(--light-blue)}
+.crew-response[role=alert] {color:#ffb4a0}
+.crew-board>footer {justify-content:space-between}
+.crew-board .crew-send:enabled {color:#1e1a13;background:linear-gradient(150deg,#ffe4a3,#f1b34d);box-shadow:var(--raised)}
+.crew-board .crew-send:disabled {background:#1b2832;color:#b1c6cd;box-shadow:var(--well)}
+
+/* Linked cargo and planetary stock use the same inspection turntable. */
+.cmd-modal :is(.cmd-ship-layout,.cmd-warehouse-layout) {
+  grid-template-columns:minmax(0,1fr) clamp(340px,24vw,420px);
+}
+.cmd-modal .cmd-dossier {
+  padding:12px;gap:8px;
+  background:var(--bezel);border-left:3px solid #020a10;box-shadow:inset 1px 0 #7097ac61;
+  scrollbar-color:#446473 #051120;
+}
+.cmd-modal .cmd-dossier>.ls-panel-kicker{color:#c6dbe8;letter-spacing:.14em}
+.cmd-dossier .stock-turntable{
+  position:relative;height:clamp(197px,27vh,360px);min-height:197px;
+  border:3px solid #0a161c;border-radius:6px;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 77%,#57929e32,transparent 58%),var(--smoke);
+  box-shadow:inset 0 0 18px #020815,0 1px #effaff31,0 -1px #000;
+}
+.stock-turntable canvas,.stock-turntable img{height:calc(100% - 51px)}
+.stock-turntable .atg-turn{bottom:2px;box-shadow:none;padding:4px 5px}
+.cmd-dossier :is(.stock-turntable,.cmd-object-controls) + h3{
+  color:var(--light-warm);text-shadow:var(--phosphor-amber);font-size:15px;
+}
+.cmd-modal .cmd-dossier dl{padding:9px 10px;background:var(--smoke);border-radius:4px;box-shadow:var(--well)}
+.cmd-modal .cmd-dossier dl>div{padding:2px 0;font:11px/1.35 var(--font-mono)}
+.cmd-modal .cmd-dossier dt{color:#b0c5d6}
+.cmd-modal .cmd-dossier dd{color:var(--light-blue)}
+.cmd-modal .cmd-dossier p{font-size:12px;color:#c7ddea}
+.cmd-modal .cmd-dossier .ls-button{min-height:44px;background:var(--cap);color:var(--light-blue);box-shadow:var(--raised);border:0;border-radius:4px}
+.cmd-modal .cmd-dossier .ls-button:hover{filter:brightness(1.17);color:var(--light-warm)}
+.cmd-modal .cmd-dossier .ls-button--danger{color:#ffac8c}
+.cmd-modal .cmd-dossier .ls-button--danger[data-confirm=true]{color:white;background:#982b12}
+.cmd-modal .cmd-dossier .ls-button[aria-pressed=true]{box-shadow:var(--well);background:var(--smoke);color:var(--light-warm)}
+.cmd-modal .cmd-dossier .cmd-object-controls{min-width:0;background:var(--smoke);box-shadow:var(--well);border-radius:4px}
+.cmd-modal .cmd-dossier .cmd-object-controls label:not(.cmd-check){display:grid;gap:4px}
+
+/* Hangar housing. Fuel, plate health and the rotation keys each keep
+   a separate visible locus even on the smallest supported monitor. */
+.ls-modal-layer .cmd-modal{
+  display:grid;grid-template-rows:auto minmax(0,1fr);
+  width:min(1470px,calc(100vw - 72px));height:min(930px,calc(100vh - 60px));
+  border:5px solid #182735;border-radius:11px;
+  background:var(--bezel);box-shadow:0 14px 72px #000d,inset 0 0 0 1px #e6f4ff4a,0 -1px 1px #dceeff5f;
+}
+.ls-modal-layer .cmd-modal__header{
+  align-items:center;background:var(--bezel);padding:10px 15px;gap:14px;
+  border-bottom:3px solid #09151f;box-shadow:0 2px 6px #030911ae;z-index:2;
+}
+.cmd-modal__header .cmd-modal__mark,.cmd-modal .cmd-deck-bank>header{
+  background:var(--smoke);box-shadow:var(--well);color:var(--light-warm);
+  border:0;border-radius:4px;
+}
+.cmd-modal__header .cmd-modal__mark{width:53px;height:53px}
+.cmd-modal__header .ls-icon-button{
+  width:44px;height:44px;color:#d2ebff;background:var(--cap);box-shadow:var(--raised);border-radius:4px;
+}
+.cmd-modal .cmd-modal__header h2{color:var(--light-blue);text-shadow:var(--phosphor);font-size:16px}
+.cmd-modal .cmd-modal__header :is(p,.ls-panel-kicker){color:#c1d5e5;margin:0;font-size:11px}
+.ls-modal-layer .cmd-modal :is(.cmd-ship-layout,.cmd-warehouse-layout){height:auto;max-height:none;min-height:0}
+.cmd-modal :is(.cmd-ship-workbench,.cmd-warehouse-banks){
+  background:linear-gradient(#0002,#01080f61),var(--bezel);scrollbar-color:#466671 #0c202a;
+  box-shadow:inset 0 4px 11px #0007;padding:12px;
+}
+.cmd-modal .cmd-hull-bay{
+  grid-template-columns:minmax(342px,1.52fr) minmax(268px,1fr);
+  padding:7px;gap:9px;min-height:0;box-shadow:var(--well);
+  background:var(--smoke);border:0;border-radius:6px;
+}
+.cmd-modal .cmd-hull-bay__visual{border-radius:5px;min-height:330px;
+  background:linear-gradient(#0003,#03081996),url('/generated/drydock.webp') center/cover}
+.cmd-modal .cmd-hull-bay__visual::after,.cmd-modal .cmd-hull-bay__visual::before{display:none}
+.cmd-modal .cmd-hull-bay__visual .cmd-hull-callout{padding:7px 10px;background:var(--smoke);box-shadow:var(--well);
+  color:var(--light-warm);border-radius:4px;line-height:1.28;text-shadow:var(--phosphor-amber)}
+.cmd-modal .cmd-hull-bay__visual .cmd-hull-callout--hp{left:10px;right:auto;top:10px;color:var(--light-blue)}
+.cmd-modal .cmd-hull-bay__visual .cmd-hull-callout--fuel{right:10px;left:auto;top:10px}
+.cmd-modal .cmd-hull-bay__visual .cmd-hull-trial{
+  position:absolute;pointer-events:auto;background:var(--cap);top:47px;bottom:auto;
+  left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;box-shadow:var(--raised);min-height:44px;
+}
+.cmd-modal .cmd-hull-bay__visual .compact canvas{height:calc(100% - 88px);top:35px}
+.cmd-modal .cmd-slot-banks{align-content:stretch;min-width:0}
+.cmd-modal .cmd-slot-bank>header{
+  background:var(--bezel);border-radius:3px;color:var(--light-blue);
+  font-size:11px;letter-spacing:0;border-left:3px solid #307f83;
+}
+.cmd-modal .cmd-slot-bank>header strong{font-size:12px;color:#d8e6f5}
+.cmd-modal .cmd-slot-bank:has(.cmd-slot-cell)>header{color:var(--light-warm);border-color:#ffc563}
+.cmd-modal .cmd-slot-grid{grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:5px}
+.cmd-modal .cmd-slot-bank :is(.cmd-empty-cell,.cmd-slot-cell){min-height:58px}
+.cmd-modal .cmd-slot-cell,.cmd-modal .cmd-cargo-cell{
+  color:#e7f2ff;box-shadow:var(--raised);background:var(--cap);border-radius:4px;
+}
+.cmd-modal :is(.cmd-slot-cell,.cmd-cargo-cell):is([data-selected=true],:hover,:focus-visible){
+  color:var(--light-warm);box-shadow:var(--well),inset 0 0 0 2px #f4bc6b;background:var(--smoke);
+}
+.cmd-modal .cmd-deck-bank,.cmd-modal .cmd-instruments{
+  box-shadow:var(--well);background:var(--smoke);border:0;border-radius:5px;padding:10px;
+}
+.cmd-modal .cmd-deck-bank>header{font-size:11px;letter-spacing:.08em;padding:8px 11px;margin-bottom:4px}
+.cmd-modal .cmd-deck-bank>header strong{font-size:12px;color:var(--light-blue)}
+.cmd-modal :is(.cmd-slot-cell span,.cmd-cargo-cell small,.cmd-slot-grid small,.cmd-cargo-grid small){font-size:11px}
+.cmd-modal .cmd-slot-cell span {max-width:100%;white-space:normal;line-height:1.15}
+.cmd-modal .cmd-cargo-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:7px}
+.cmd-modal .cmd-instruments{font:11px var(--font-mono)}
+.vehicle-reservation{display:grid;place-content:center;color:#ffc669;font:11px var(--font-mono)}
+
+.cmd-modal .cmd-empty-cell{color:#8aa4b6;border:1px dashed #769cb44b;place-items:center;place-content:center;justify-items:center;text-align:center;padding:5px}
+.cmd-modal .cmd-empty-cell small{letter-spacing:0;text-align:center;text-transform:none;font:500 11px/1.28 var(--font-body);overflow-wrap:anywhere}
+.cmd-modal .cmd-slot-cell span{color:#c9e6f4}
+.cmd-modal .cmd-slot-cell[aria-pressed=true] span{color:#ffd697}
+.cmd-modal .cmd-deck-bank .cmd-cargo-cell small{font-weight:500;line-height:1.26}
+.cmd-modal .cmd-hull-bay__visual .compact canvas{height:calc(100% - 105px)}
+
+/* Dock scale, bay reader and the mechanical throw of the transfer fader. */
+.cmd-quay,.quay-aboard,.quay-source,.quay-amount,.quay-amount label {
+  display:flex;align-items:center;gap:8px;min-width:0;font:12px/1.3 var(--font-mono);color:var(--light-blue);
+}
+.cmd-quay {justify-content:space-between;color:#c3d6e0}
+.cmd-quay select,.quay-amount input{
+  height:44px;background:var(--smoke);background-color:#06131d;color:var(--light-warm);box-shadow:var(--well);
+  border:1px solid #142531;border-radius:4px;padding:4px 10px;font:13px var(--font-mono);
+}
+.cmd-quay select{text-transform:capitalize;width:min(64%,280px);cursor:pointer}
+.quay-amount label{color:var(--light-warm);gap:4px}
+.quay-amount input{width:93px;text-align:right;font-size:15px}
+.quay-amount>div{flex:1;min-width:0}
+.quay-source{padding:7px 10px;background:var(--smoke);border-radius:3px;box-shadow:var(--well);color:#ccdae0}
+.quay-source span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.quay-aboard span,.quay-source b {margin-left:auto;color:var(--light-warm);white-space:nowrap;font-weight:600}
+.quay-meter {display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+.quay-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.quay-keys .ls-button,.quay-keys .quay-limit,.quay-keys>span{
+  display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;
+  min-width:0;text-align:center;padding:2px 3px;font:12px var(--font-mono);text-transform:none;
+}
+.quay-keys>span {color:#b4c8d8}
+.quay-keys .quay-limit{
+  color:#efd3a7;border:solid 1px #365164;background:linear-gradient(#1b2b35,#101b23);
+  border-radius:4px;box-shadow:0 2px 2px #020508;cursor:pointer;
+}
+.quay-keys .quay-limit:enabled:hover{border-color:var(--light-warm)}
+.quay-keys button:disabled{opacity:.55;cursor:not-allowed}
+.quay-meter span[role=status]{min-height:17px;font:12px/1.35 var(--font-mono);color:var(--light-blue)}
+.quay-meter span[data-alert=true]{color:#ffad89}
+
+.cmd-ship-workbench .cmd-deck-bank>header:has(.cmd-quay) {padding:2px 6px}
+.cmd-quay {text-transform:none;letter-spacing:0;font-size:12px}
+.cmd-quay select {width:clamp(154px,15vw,260px);text-transform:none}
+.quay-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(131px,1fr));gap:5px}
+.cmd-modal .quay-shelf button.cmd-cargo-cell{
+  display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;
+  text-align:left;justify-items:start;gap:2px 7px;min-height:53px;padding:2px 6px;font-size:11px;
+}
+.cmd-modal .quay-shelf button.cmd-cargo-cell>:first-child{grid-row:span 2}
+.cmd-modal .quay-shelf button.cmd-cargo-cell span{min-width:0;font:11px/1.1 var(--font-mono);white-space:normal;overflow-wrap:anywhere}
+.cmd-modal .quay-shelf strong{font:12px var(--font-mono);color:var(--light-warm)}
+
+/* Prevent the grid algorithm from squeezing the top bay underneath a
+ * later cargo row when there is enough stock to make the bank scroll. */
+.cmd-modal :is(.cmd-ship-workbench,.cmd-warehouse-banks) {
+  grid-auto-rows:max-content;grid-template-columns:minmax(0,1fr);align-content:start;
+}
+.cmd-modal .cmd-ship-workbench {gap:8px}
+.cmd-modal .cmd-ship-workbench>.cmd-deck-bank{padding:7px;gap:4px}
+.cmd-modal .cmd-ship-workbench>.cmd-deck-bank>header{margin:0}
+@media (max-height:840px) {
+  .cmd-modal .cmd-hull-bay__visual {min-height:278px}
+  .cmd-modal .cmd-slot-bank :is(.cmd-empty-cell,.cmd-slot-cell){min-height:46px}
+  .cmd-modal .cmd-slot-banks {gap:5px}
+  .cmd-modal .cmd-slot-cell {display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 6px}
+  .cmd-modal .cmd-slot-cell span {min-width:0}
+  .cmd-modal .cmd-slot-bank>header {padding:3px 6px}
+}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+.cmd-modal .cmd-crew-line{font-size:11px;line-height:1.55;flex-wrap:wrap;letter-spacing:-.02em;color:var(--light-blue);text-shadow:var(--phosphor)}
+.cmd-modal .cmd-instruments header{letter-spacing:.085em;font:11px/1.5 var(--font-mono)}
+
+dialog.ex-dialog{
+  background:var(--bezel);
+  box-shadow:var(--raised),0 26px 96px #000b;
+  border-radius:7px;
+}
+dialog.ex-dialog>header{background:var(--housing);box-shadow:var(--raised)}
+dialog.ex-dialog .ex-details,dialog.ex-dialog .ex-flow,dialog.ex-dialog .ex-balance{
+  background:var(--smoke);
+  box-shadow:var(--well);
+  border-radius:4px;
+}
+dialog.ex-dialog .ex-details dd{color:var(--light-blue);text-shadow:var(--phosphor)}
+dialog.ex-dialog .ex-primary{
+  color:#181106;
+  background:linear-gradient(180deg,#ffe4a3,#efac53);
+  box-shadow:var(--raised);
+  text-shadow:0 1px 1px #ffecad99;
+}

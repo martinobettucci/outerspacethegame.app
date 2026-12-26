@@ -1,0 +1,580 @@
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
+/** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §5 | docs/DESIGN_GUIDE.md §12 | docs/OVERHAUL.md §O6.1 */
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+import type pg from 'pg';
+import {
+  BUILDINGS,
+  resolveCost,
+  HABITAT,
+  MIN_CREW,
+  COLONIZER_ITEM_KEY,
+  apportionResidents,
+  type ResourceBundle,
+} from '@atg/shared';
+import { config } from '../config.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
+import { beginLocalCareer, Settlement, gatePlayer, type IndustryHost } from './proofIndustry.js';
+import { placeBuilding, unlockNode, planetDetail, deliverResearch, retoolBuilding } from '../services/planets.js';
+import {
+  buildProbe,
+  buildShip,
+  fleet,
+  refuelShip,
+  provisionShip,
+  assignCrew,
+  listNpcs,
+  moveShip,
+  transferCargo,
+  landShip,
+} from '../services/ships.js';
+import { openPod, podPricing } from '../services/pods.js';
+import { loadItemCargo, fabricateGear } from '../services/gear.js';
+import { transferSettlers, colonizeShip } from '../services/colonization.js';
+import { deliverHabitat } from '../services/orbitalWorlds.js';
+import { visibleBodies } from '../services/world.js';
+const day = gameDaysToRealMs(1, config.TIME_SCALE);
+const days = (d: number) => Math.round(day * d);
+const finalDelivery = { steel: 25, cells: 15, crystal: 8, cores: 0 } as const;
+export const pilot = { ...gatePlayer, email: 'atlas-30476766@atg.local', displayName: 'Ringwright' };
+async function buildArk(parent: Settlement) {
+  const { pool, host } = parent;
+  const { playerId, bodyId } = host;
+  await parent.mark('fresh starter');
+  await parent.start();
+  await parent.mark('crystal line');
+  await parent.produce({ ore: 120, steel_l: 55, carbon: 40 });
+  await parent.build(['depot', 3], ['mine', 1, 'extract:uranium']);
+  await parent.produce({ ore: 170, steel_l: 90, fuel_cells: 45, uranium: 50 }, [
+    'telescope',
+    'spaceport',
+    'shipyard',
+  ]);
+  await parent.upgrade((b) => b.recipe === 'extract:ore');
+  await parent.produce({ ore: 485, carbon: 140, steel_l: 342, uranium: 150, fuel_cells: 180 });
+  await parent.mark('voyage budget');
+  await unlockNode(pool, playerId, bodyId, 'colony_program', host.nowMs);
+  await parent.close((b) => b.key === 'residential');
+  await parent.build(['spaceport']);
+  await parent.produce({ ore: 338, steel_l: 260, carbon: 62, oxygen: 10 });
+  await parent.close((b) => b.recipe === 'extract:carbon' || b.recipe === 'extract:uranium');
+  await parent.build(['shipyard'], ['telescope']);
+  const ticket = await buildShip(
+    pool,
+    playerId,
+    bodyId,
+    { category: 'civil', size: 'm', name: 'Steel Dawn' },
+    parent.opts,
+  );
+  await host.tick(+ticket.completesAt);
+  await parent.settleLine();
+}
+
+/** Hire at the pods until the ark has its complement, then sign it on. */
+async function crewArk(parent: Settlement, arkId: string) {
+  const { pool, host } = parent;
+  const { playerId, bodyId } = host;
+  for (let i = 0; i < 8; i++) {
+    const fee = (await podPricing(pool)).prices.ore;
+    if (!Number.isFinite(fee)) throw Error('No price');
+    await parent.produce({ ore: Math.ceil(fee) + 55 });
+    const hired = await openPod(
+      pool,
+      playerId,
+      { planetId: bodyId, resource: 'ore' },
+      { universeSeed: config.UNIVERSE_SEED, nowMs: host.nowMs },
+    );
+    console.log(JSON.stringify({ role: hired.npc.role, rarity: hired.npc.rarity, expense: hired.paid }));
+    const roster = (await listNpcs(pool, playerId)).filter(
+      (n) => !n.boundHostId && (['common', 'uncommon'].includes(n.rarity) || n.role === 'engineer'),
+    );
+    if (roster.length >= MIN_CREW.m) {
+      for (const n of roster.slice(0, MIN_CREW.m))
+        await assignCrew(pool, playerId, arkId, n.id, parent.opts);
+      break;
+    }
+  }
+}
+
+/** `watch` leaves a probe on station and a colonizer aboard: the captain can
+ * still read Draxath after the last departure, then settle it again. */
+export async function seedEvacuation(pool: pg.Pool, watch = false) {
+  const end = Date.now();
+  const host = await beginLocalCareer(pool, pilot, end, watch ? 256 : 243, watch ? 'returning-local' : 'fresh');
+  const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
+  await buildArk(parent);
+  if (watch) {
+    await placeBuilding(pool, host.playerId, host.bodyId, 'probe_pad', null, parent.opts);
+    await parent.settleLine();
+    await buildProbe(pool, host.playerId, host.bodyId, { ...parent.opts, level: 1 });
+    const ark = (await fleet(pool, host.playerId, host.nowMs)).find((v) => v.name === 'Steel Dawn')!;
+    await loadItemCargo(pool, host.playerId, ark.id, COLONIZER_ITEM_KEY);
+    await crewArk(parent, ark.id);
+    await provisionShip(pool, host.playerId, ark.id, parent.opts);
+    await parent.mark('probe on station');
+  }
+  // This late census may allow the last sailing or protect a residual resident.
+  // Never change a cohort to force one outcome.
+  await host.tick(end);
+  await parent.mark('departure review');
+  const world = await parent.world;
+  if (!world.embarkable || world.population > 800)
+    throw Error('A single ark must have space for all whole travellers.');
+  const available = Object.values(world.embarkable).reduce((a,b) => a+b, 0);
+  if (!available) throw Error('No travellers are available.');
+  console.info('Draxath seats', available, 'remaining', Math.floor(world.population - available));
+}
+
+/** The ark, its crew and the first mine of Rysh, by ordinary flights. The
+ * caller owns the clock, so another captain can live through the same days. */
+export async function settleRysh(parent: Settlement, beforeLaunch?: (truckId: string) => Promise<void>) {
+  const { pool, host } = parent;
+  const { playerId, bodyId } = host;
+  await buildArk(parent);
+  const ships = await fleet(pool, playerId, host.nowMs);
+  const ark = ships.find((v) => v.name === 'Steel Dawn')!;
+  const truck = ships.find((v) => v.hullCategory === 'cargo')!;
+  const flagship = ships.find((v) => v.hullCategory === 'personal')!;
+  const here = await parent.world;
+  const target = (await visibleBodies(pool, playerId)).find((b) => b.name === 'Rysh' && !b.ownerId)!;
+  if (!target) throw Error('Missing temperate settlement.');
+  console.log(
+    JSON.stringify({
+      ships: ships.map((s) => [s.hullCategory, s.status, s.engineType]),
+      destination: target.name,
+      distance: Math.hypot(target.x - here.x, target.y - here.y),
+    }),
+  );
+  await beforeLaunch?.(truck.id);
+  await refuelShip(pool, playerId, ark.id, parent.opts);
+  await loadItemCargo(pool, playerId, ark.id, COLONIZER_ITEM_KEY);
+  await parent.mark('ark equipped');
+  await crewArk(parent, ark.id);
+  const launch = await parent.world;
+  const pop = apportionResidents(
+    launch.pyramid,
+    Math.max(211, Math.min(490, Math.floor(launch.population) - 105)),
+  );
+  console.log(JSON.stringify({ pop, available: launch.pyramid }));
+  await transferSettlers(pool, playerId, ark.id, { direction: 'embark', ...pop }, parent.opts);
+  await provisionShip(pool, playerId, ark.id, parent.opts);
+  await transferCargo(
+    pool,
+    playerId,
+    ark.id,
+    { direction: 'load', resource: 'ore', tons: 1 },
+    parent.opts,
+  );
+  const raw = await moveShip(pool, playerId, ark.id, { bodyId: target.id }, parent.opts);
+  await host.tick(+raw.arrivesAt);
+  const landing = await colonizeShip(pool, playerId, ark.id, parent.opts);
+  await host.tick(+landing.completesAt);
+  const colony: IndustryHost = {
+    ...host,
+    bodyId: target.id,
+    get nowMs() {
+      return host.nowMs;
+    },
+    detail: () => planetDetail(pool, playerId, target.id, host.nowMs),
+  };
+  const story = new Settlement(pool, colony, 'gate', parent.end, 'Rysh');
+  await story.mark('new colony');
+  const trip = async (shipId: string, dest: string) => {
+    const flight = await moveShip(pool, playerId, shipId, { bodyId: dest }, parent.opts);
+    await host.tick(+flight.arrivesAt);
+    await landShip(pool, playerId, shipId, parent.opts);
+  };
+  await trip(flagship.id, target.id);
+  for (let i = 0; i < 3; i++) {
+    if (!beforeLaunch) await refuelShip(pool, playerId, truck.id, parent.opts);
+    if (i) await trip(truck.id, bodyId);
+
+    await transferCargo(
+      pool,
+      playerId,
+      truck.id,
+      { direction: 'load', resource: 'ore', tons: 3 },
+      parent.opts,
+    );
+    await trip(truck.id, target.id);
+    await transferCargo(
+      pool,
+      playerId,
+      truck.id,
+      { direction: 'unload', resource: 'ore', tons: 3 },
+      parent.opts,
+    );
+  }
+  await story.mark('mine landed');
+  await story.build(['mine', 1, 'extract:ore']);
+  await story.mark('mine established');
+  return { story, truck: truck.id, flagship: flagship.id };
+}
+
+export async function seedOrbital(pool: pg.Pool, standing = false) {
+  const end = Date.now();
+  const host = await beginLocalCareer(pool, pilot, end, 8000, 'returning-local');
+  const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
+  let story = parent;
+  try {
+    ({ story } = await settleRysh(parent));
+    await develop(story, standing);
+  } catch (reason) {
+    await story.mark('failed');
+    throw reason;
+  }
+}
+
+async function develop(s: Settlement, standing: boolean) {
+  await harvestRysh(s);
+  await expansion(s, standing);
+}
+
+/** From a single mine to a colony that feeds itself. */
+export async function harvestRysh(s: Settlement) {
+  await s.produce({ ore: 64 });
+  await s.build(
+    ['mine', 1, 'extract:carbon'],
+    ['mine', 1, 'extract:hydrogen'],
+    ['mine', 1, 'extract:oxygen'],
+    ['mine', 1, 'extract:uranium'],
+    ['mine', 1, 'extract:lithium'],
+    ['mine', 1, 'extract:silicon'],
+  );
+  await s.produce({
+    ore: 135,
+    carbon: 92,
+    hydrogen: 82,
+    oxygen: 82,
+    uranium: 11,
+    lithium: 18,
+    silicon: 50,
+  });
+  await s.mark('mine industry');
+  await s.build(['waterworks', 1, 'water'], ['farm', 1, 'food_3'], ['smelter', 1, 'steel_l']);
+  await s.build(['residential']);
+  await s.upgrade((b) => b.recipe === 'extract:ore');
+  await s.produce({ ore: 20, water: 53 });
+  await s.produce({ water: 35, food_3: 31 });
+  await s.produce({ ore: 90, water: 85, steel_l: 35, carbon: 95 });
+  await s.close((b) => b.key === 'residential');
+  await s.produce({ ore: 160, hydrogen: 110, oxygen: 60, steel_l: 64, carbon: 90, silicon: 63 });
+  await s.produce({ water: 118 });
+  await s.produce({ food_3: 80, water: 35 });
+  await s.mark('food security');
+  // The next two upgrades and the housing are paid in carbon as well.
+  await s.produce({ carbon: 20 });
+  await s.upgrade((b) => b.recipe === 'extract:hydrogen' || b.recipe === 'extract:ore');
+  await s.build(['residential'], ['mine', 1, 'extract:silicon']);
+  await s.produce({ ore: 115, water: 70, steel_l: 60 });
+  await s.build(['depot'], ['depot']);
+  await s.close((b) => b.key === 'residential');
+  await s.upgrade((b) => b.key === 'depot');
+  await s.produce({ ore: 212, steel_l: 108 });
+  await s.upgrade((b) => b.key === 'depot');
+  await s.mark('capacity expanded');
+  await s.mark('first self sustained harvest');
+}
+
+// Adjust the schedule at each shift. Farming, glass and cells all use
+// silicon. Keep an actual water and silicon buffer between runs.
+export async function campaign(s: Settlement, goals: ResourceBundle, maxTurns = 160, stopAt?: ResourceBundle) {
+  const enough = (line: string, quantity: number) =>
+    quantity - (line === 'food_3' || line === 'water' ? 6 : 0);
+  for (let i = 0; i < maxTurns; i++) {
+    const w = await s.world;
+    if (w.storageU >= 1 || Object.keys(w.clockDeadlines).length)
+      throw Error('Storage / survival ' + w.storageUsedT + ' ' + JSON.stringify(w.clockDeadlines));
+    const housed = w.buildings.some((b) => b.key === 'residential');
+    if (w.population < 80) throw Error('No demographic recovery');
+    if (housed && w.population > 760) {
+      await s.close((b) => b.key === 'residential');
+      continue;
+    }
+    if (!housed && w.population < 485) {
+      if ((w.stock.ore?.amount ?? 0) >= 12 && (w.stock.carbon?.amount ?? 0) >= 12) {
+        await s.build(['residential']);
+        continue;
+      }
+      const wait = await s.run(w, { ore: 80, carbon: 55 }, 3);
+      await s.pass(days(wait));
+      continue;
+    }
+    if (stopAt && Object.entries(stopAt).every(([key, amount]) => (w.stock[key]?.amount ?? 0) >= amount)) {
+      await s.run(w, {}, 1);
+      return;
+    }
+    const book = {
+      ore: 60,
+      carbon: 55,
+      hydrogen: 48,
+      oxygen: 30,
+      silicon: 36,
+      water: 82,
+      food_3: 73,
+      ...goals,
+    };
+    if (Object.entries(book).every(([k, n]) => (w.stock[k]?.amount ?? 0) >= enough(k, n))) {
+      await s.run(w, {}, 1);
+      return;
+    }
+    const order: ResourceBundle = {};
+    for (const [k, n] of Object.entries(book)) {
+      if ((w.stock[k]?.amount ?? 0) >= enough(k, n)) continue;
+      order[k as keyof ResourceBundle] = n + (k === 'steel_h' ? 2 : 3);
+    }
+    // Split the harvest to avoid tying up the last drinking water.
+    if ((w.stock.water?.amount ?? 0) < 40 && (w.stock.food_3?.amount ?? 0) > 27) delete order.food_3;
+    const span = await s.run(w, order, 6);
+    if (i % 20 === 19) await s.mark('factory');
+    await s.pass(days(span));
+  }
+  throw Error('Unmet ' + JSON.stringify(goals));
+}
+async function expansion(s: Settlement, standing: boolean) {
+  const { playerId, bodyId } = s.host;
+  await campaign(s, { ore: 240, steel_l: 105 });
+  await s.mark('hub');
+  await s.build(
+    ['crystal_extractor', 1, 'extract:crystal_temperate'],
+    ['refinery', 1, 'cells_from_temperate'],
+  );
+  await s.close((b) => b.recipe === 'extract:lithium');
+  await campaign(s, { ore: 420, steel_l: 249, fuel_cells: 90 });
+  await s.mark('agencies');
+  for (const node of ['spaceport', 'shipyard', 'colony_program'] as const) {
+    if (!(await s.world).tech.unlocked.includes(node))
+      await unlockNode(s.pool, playerId, bodyId, node, s.host.nowMs);
+  }
+  await campaign(s, { ore: 425, steel_l: 198, carbon: 155 });
+  await s.build(['depot', 3], ['depot', 3]);
+  const foundry = (await s.world).buildings.find((b) => b.key === 'smelter')!;
+  const changed = await retoolBuilding(s.pool, playerId, bodyId, foundry.id, 'steel_h', s.opts);
+  if (changed.completesAt) await s.host.tick(+changed.completesAt);
+  await s.mark('heavy');
+  await campaign(s, { steel_h: 1000, crystal_temperate: 200, fuel_cells: 500 }, 350);
+  await s.mark('gate research');
+  await unlockNode(s.pool, playerId, bodyId, 'stargate_yard', s.host.nowMs);
+  await s.mark('T4 paid');
+  await research(s, standing);
+}
+async function research(s: Settlement, standing: boolean) {
+  const { playerId, bodyId } = s.host;
+  await campaign(s, { ore: 216, uranium: 56, steel_h: 35 });
+  await s.upgrade((b) => b.recipe === 'extract:uranium' || b.key === 'smelter');
+  await s.mark('L2 flux and smelter');
+  const node = 'artificial_planet_yard' as const;
+  for (let n = 0; n < 10; n++) {
+    const w = await s.world;
+    if (w.tech.unlocked.includes(node)) break;
+    const p = w.civil.projects[node];
+    const delivery = {
+      steel: Math.min(800, p.total.steel - p.paid.steel),
+      cells: Math.min(480, p.total.cells - p.paid.cells),
+      crystal: Math.min(160, p.total.crystal - p.paid.crystal),
+      cores: 0,
+    };
+    await campaign(
+      s,
+      { steel_h: delivery.steel, fuel_cells: delivery.cells, crystal_temperate: delivery.crystal },
+      300,
+    );
+    await deliverResearch(
+      s.pool,
+      playerId,
+      bodyId,
+      { node, total: p.total, revision: p.revision, delivery },
+      s.host.nowMs,
+    );
+    await s.mark('industrial licence ' + (n + 1));
+  }
+  await s.mark('T5 paid');
+  await assemble(s, standing);
+}
+async function assemble(s: Settlement, standing: boolean) {
+  // Build storage before accumulating the full charge for the building.
+  await campaign(s, { ore: 245, steel_h: 89, fuel_cells: 140 });
+  await s.build(['depot', 3]);
+  await campaign(s, { ore: 180, steel_h: 540, crystal_temperate: 210, fuel_cells: 1504 }, 420);
+  await s.mark('launch infrastructure reserve');
+  const spare = (await s.world).buildings.find((b) => b.recipe === 'extract:silicon')!;
+  await s.close((b) => b.id === spare.id);
+  await s.build(['depot', 3]);
+  // The real installation bill takes precedence over intermediate targets
+  // when the warehouse can barely accommodate both.
+  const installation = resolveCost(
+    BUILDINGS.artificial_planet_yard.placementCost,
+    (await s.world).climate,
+  );
+  const reserves: ResourceBundle = {
+    ore: 23,
+    carbon: 23,
+    hydrogen: 14,
+    oxygen: 10,
+    silicon: 18,
+    water: 66,
+    food_3: 48,
+  };
+  for (const [key, n] of Object.entries(installation)) reserves[key as keyof ResourceBundle] = n + 1;
+  await campaign(s, reserves, 480, installation);
+  await s.mark('installation bill');
+  // Retire one depot and free up the area only once the order is ready.
+  await s.close((b) => b.key === 'residential');
+  await s.build(['artificial_planet_yard']);
+  const spareDepot = (await s.world).buildings.find((b) => b.key === 'depot')!;
+  await s.close((b) => b.id === spareDepot.id);
+  await s.mark('yard available');
+  await train(s, standing);
+}
+async function train(s: Settlement, standing: boolean) {
+  const { playerId, bodyId } = s.host;
+  const yard = (await s.world).buildings.find((b) => b.key === 'artificial_planet_yard')!;
+  const depot = (await s.world).buildings.find((b) => b.key === 'depot')!;
+  await s.close((b) => b.id === depot.id);
+  await s.build(['mine', 1, 'extract:silicon']);
+  for (let n = 0; n < HABITAT.price.cores; n++) {
+    const w = await s.world;
+    if (w.colony.stored) {
+      const p = w.orbital!.hull;
+      await deliverHabitat(
+        s.pool,
+        playerId,
+        bodyId,
+        {
+          id: p.id,
+          buildingId: yard.id,
+          revision: p.revision,
+          total: p.total,
+          delivery: { cores: 1, steel: 0, cells: 0, crystal: 0 },
+        },
+        s.host.nowMs,
+      );
+    }
+    if (n + 1 < HABITAT.price.cores) {
+      await campaign(s, { carbon: 230, hydrogen: 130 });
+      const part = await fabricateGear(s.pool, playerId, bodyId, COLONIZER_ITEM_KEY, s.opts);
+      await s.host.tick(+part.completesAt);
+      await s.settleLine();
+    }
+  }
+  await s.mark('crew modules delivered');
+  await hull(s, standing);
+}
+async function hull(s: Settlement, standing: boolean) {
+  const { playerId, bodyId } = s.host;
+  const yard = (await s.world).buildings.find((b) => b.key === 'artificial_planet_yard')!;
+  for (let n = 1; n <= 20; n++) {
+    const p = (await s.world).orbital!.hull;
+    const delivery = {
+      steel: Math.max(0, Math.min(1230, p.total.steel - p.paid.steel - finalDelivery.steel)),
+      cells: Math.max(0, Math.min(655, p.total.cells - p.paid.cells - finalDelivery.cells)),
+      crystal: Math.max(0, Math.min(164, p.total.crystal - p.paid.crystal - finalDelivery.crystal)),
+      cores: 0,
+    };
+    if (!delivery.steel && !delivery.cells && !delivery.crystal) break;
+    await campaign(
+      s,
+      { steel_h: delivery.steel, fuel_cells: delivery.cells, crystal_temperate: delivery.crystal },
+      220,
+    );
+    const result = await deliverHabitat(
+      s.pool,
+      playerId,
+      bodyId,
+      { id: p.id, buildingId: yard.id, revision: p.revision, total: p.total, delivery },
+      s.host.nowMs,
+    );
+    await s.mark('hull ' + result.paid.steel + '/' + result.total.steel);
+  }
+  await s.mark('partial receipt');
+  await provision(s, standing);
+}
+
+async function provision(s: Settlement, standing: boolean) {
+  const { playerId, bodyId } = s.host;
+  const objective = {
+    ore: 125,
+    carbon: 95,
+    hydrogen: 130,
+    oxygen: 60,
+    silicon: 72,
+    water: 295,
+    food_3: 304,
+    steel_h: 46,
+    crystal_temperate: 26,
+    fuel_cells: 330,
+  };
+  await campaign(s, objective, 400);
+  await s.mark('departure reserves');
+  const finalAssemblyDay = HABITAT.buildingDays - 2;
+  let paid = false;
+  if (s.end - s.host.nowMs < days(HABITAT.buildingDays + 6))
+    throw Error('Not enough time to prepare test residents');
+  // Maintain a working world until the date of the opening. The age rule
+  // remains independent of the sector clock. All orders use normal services.
+  while (true) {
+    const w = await s.world;
+    const rem = (s.end - s.host.nowMs) / day;
+    if (rem < 0.002) break;
+    if (w.population < 100 || w.storageU >= 1 || Object.keys(w.clockDeadlines).length)
+      throw Error('Unstable living reserves');
+    if (!paid && standing && rem <= finalAssemblyDay) {
+      const p = w.orbital!.hull,
+        buildingId = w.buildings.find((b) => b.key === 'artificial_planet_yard')!.id;
+      const order = await deliverHabitat(
+        s.pool,
+        playerId,
+        bodyId,
+        { id: p.id, buildingId, revision: p.revision, total: p.total, delivery: finalDelivery },
+        s.host.nowMs,
+      );
+      if (!order.readyAt) throw Error('Assembly unavailable');
+      paid = true;
+      continue;
+    }
+    const housed = w.buildings.some((b) => b.key === 'residential');
+    if (rem > 1) {
+      if (housed && w.population > 640 && rem > 44) {
+        await s.close((b) => b.key === 'residential');
+        continue;
+      }
+      if (!housed && (w.population < 415 || rem <= 44)) {
+        await s.build(['residential']);
+        continue;
+      }
+    }
+    // Alternate food and water only when the reserve has fallen. Keep
+    // a quiet yard on opening and retain the final uncommitted batch.
+    const goal: ResourceBundle = {};
+    for (const [key, n] of Object.entries(objective)) {
+      if (
+        n - (w.stock[key]?.amount ?? 0) > 35 &&
+        !(paid && ['fuel_cells', 'steel_h', 'crystal_temperate'].includes(key))
+      )
+        goal[key as keyof ResourceBundle] = n;
+    }
+    const dt = Math.min(6, rem, standing && !paid && rem > finalAssemblyDay ? rem - finalAssemblyDay : 6);
+    await s.run(w, goal, dt);
+    await s.pass(Math.min(days(dt), s.end - s.host.nowMs));
+  }
+  const ready = await s.world;
+  await s.mark('orbital opening');
+  if (
+    ready.orbital?.cabins.issue ||
+    !ready.orbital?.hull.id ||
+    ready.machining.length ||
+    !!ready.orbital?.hull.readyAt !== standing ||
+    ready.population < 445
+  )
+    throw Error('Missing opening reserve ' + JSON.stringify(ready.orbital?.cabins));
+  console.log(
+    JSON.stringify({
+      profile: standing ? 'standing' : 'funding',
+      project: ready.orbital.hull,
+      crew: ready.orbital.cabins,
+      berths: (await fleet(s.pool, playerId, s.host.nowMs)).map((v) => [v.name, v.status]),
+    }),
+  );
+}

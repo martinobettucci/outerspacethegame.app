@@ -1,0 +1,255 @@
+/** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, Hammer, KeyRound, LockOpen, MapPin, TriangleAlert, Wallet, X } from 'lucide-react';
+import type { TechNodeKey } from '@atg/shared';
+import type { PlanetDetail } from '../api';
+import { FirstMineNotice } from '../components/FirstMineNotice';
+import { ResourceIcon } from '../components/InventoryVisuals';
+import { useDialogFocus } from '../components/useDialogFocus';
+import { useOwnerFocus } from '../components/useOwnerFocus';
+import { problemText } from '../i18n/problems';
+import { useLanguage } from '../i18n/session';
+import { type Language, resourceName } from '../i18n/terms';
+import { bill, nodeName, refusalReason, tonnes, unlockCopy } from './unlockCopy';
+import { termsOf, unlockBrief, type MaterialLine, type UnlockBrief } from './unlockBrief';
+import './unlock.css';
+
+type Held = 'inStore' | 'afterwards' | 'delivered';
+
+function Materials({ lines, lang, held }: { lines: readonly MaterialLine[]; lang: Language; held: Held }) {
+  const copy = unlockCopy[lang];
+  return (
+    <ul className="unlock-bill">
+      {lines.map((line) => (
+        <li key={line.key} data-short={line.missing > 0 || undefined}>
+          <ResourceIcon resource={line.key} size={26} decorative />
+          <span>{resourceName(lang, line.key)}</span>
+          <strong>{tonnes(line.need, lang)}</strong>
+          <small>
+            {tonnes(line.held, lang, 'stock')} {copy[held]}
+            {line.missing > 0 && <b> · {copy.short(tonnes(line.missing, lang))}</b>}
+          </small>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What an unlock gives, what one construction still costs, and where it goes. */
+export function UnlockOutcome({
+  brief,
+  name,
+  world,
+  lang,
+  delivery,
+}: {
+  brief: UnlockBrief;
+  name: string;
+  world: string;
+  lang: Language;
+  /** A programme is paid in deliveries. Only the last one unlocks it. */
+  delivery?: { final: boolean };
+}) {
+  const copy = unlockCopy[lang];
+  const { site } = brief;
+  return (
+    <>
+      <section className="unlock-block" data-part="grant">
+        <h3>
+          <KeyRound size={15} aria-hidden /> {delivery && !delivery.final ? copy.grantsLater : copy.grants}
+        </h3>
+        <p>{copy.grant[brief.kind](name, world)}</p>
+      </section>
+      <section className="unlock-block" data-part="build">
+        <h3>
+          <Hammer size={15} aria-hidden /> {copy.build[brief.kind]}
+        </h3>
+        <Materials lines={brief.build} lang={lang} held={delivery ? 'delivered' : brief.price.length ? 'afterwards' : 'inStore'} />
+        {brief.instalments && <p>{copy.instalments}</p>}
+      </section>
+      <section className="unlock-block" data-part="site">
+        <h3>
+          <MapPin size={15} aria-hidden /> {copy.site[brief.kind]}
+        </h3>
+        <p>
+          {site.kind === 'plot'
+            ? copy.plots(site.free, site.total)
+            : site.kind === 'none'
+              ? copy.noPlot
+              : copy[site.kind](site.open)}
+        </p>
+      </section>
+      {brief.waits.length > 0 && (
+        <div className="unlock-warning" role="note">
+          <TriangleAlert size={17} aria-hidden />
+          <div>
+            <strong>
+              {brief.payable && !brief.bar && !brief.known && (delivery?.final ?? true)
+                ? copy.waitTitle
+                : copy.waitLater}
+            </strong>
+            <ul>
+              {brief.waits.map((wait) => (
+                <li key={wait}>{copy.waits[wait]}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export interface UnlockReviewProps {
+  /** Live reading of the world. The review follows each new one. */
+  world: PlanetDetail | undefined;
+  node: TechNodeKey;
+  /** Name used by the screen that opened the review. */
+  title?: string;
+  /** A printed plan pays instead of materials. */
+  withPlan?: boolean;
+  /** Sends the order. Resolves once it is accepted and throws when refused. */
+  pay: () => Promise<void>;
+  close: () => void;
+}
+
+/**
+ * The one confirmation before an unlock is paid, whatever screen asks for it.
+ * Only the confirm button sends the order.
+ */
+export function UnlockReview({ world, node, title, withPlan = false, pay, close }: UnlockReviewProps) {
+  const lang = useLanguage();
+  const copy = unlockCopy[lang];
+  const id = useId();
+  const sent = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [refusal, setRefusal] = useState<{ error: unknown } | null>(null);
+
+  const brief = world && unlockBrief(world, node, withPlan ? 'plan' : 'materials');
+  const terms = brief && termsOf(brief);
+  const agreed = useRef(terms);
+  const [moved, setMoved] = useState(false);
+  useEffect(() => {
+    // The accepted order also changes the world. Only a price that moves
+    // before the payment needs a second look.
+    if (sent.current || !terms) return;
+    if (agreed.current && agreed.current !== terms) setMoved(true);
+    agreed.current = terms;
+  }, [terms]);
+
+  const dismiss = () => {
+    if (!sent.current) close();
+  };
+  useOwnerFocus();
+  const dialog = useDialogFocus(dismiss);
+  // Rest on the window, not on a key: a held Enter must neither pay nor close.
+  useEffect(() => dialog.current?.focus(), [dialog]);
+
+  const name = title ?? nodeName(lang, node);
+  const reason = brief && !busy ? refusalReason(brief, lang) : null;
+  const ready = !!brief && !busy && !reason;
+  const price = brief && (brief.plans === null ? bill(brief.price, lang) : copy.onePlan);
+
+  const confirm = async (event: MouseEvent<HTMLButtonElement>) => {
+    // The second half of the click that opened this window is not consent.
+    if (!ready || sent.current || event.detail > 1) return;
+    sent.current = true;
+    setBusy(true);
+    setRefusal(null);
+    try {
+      await pay();
+    } catch (error) {
+      sent.current = false;
+      setBusy(false);
+      setRefusal({ error });
+      return;
+    }
+    close();
+  };
+
+  return createPortal(
+    <div className="unlock-layer" data-testid="unlock-review">
+      <div
+        ref={dialog}
+        className="unlock-review"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={id + '-title'}
+        aria-describedby={id + '-paid'}
+        aria-busy={busy}
+        tabIndex={-1}
+      >
+        <header>
+          <LockOpen size={22} aria-hidden />
+          <div>
+            <small>
+              {copy.eyebrow}
+              {world && ' · ' + world.name}
+            </small>
+            <h2 id={id + '-title'}>{copy.dialog(name)}</h2>
+          </div>
+          <button type="button" className="unlock-close" aria-label={copy.close} disabled={busy} onClick={dismiss}>
+            <X size={18} aria-hidden />
+          </button>
+        </header>
+
+        <div className="unlock-body" tabIndex={0} role="group" aria-labelledby={id + '-title'}>
+          {brief ? (
+            <>
+              <section className="unlock-block" data-part="price" id={id + '-paid'}>
+                <h3>
+                  <Wallet size={15} aria-hidden /> {copy.paid}
+                </h3>
+                {brief.plans === null ? (
+                  <Materials lines={brief.price} lang={lang} held="inStore" />
+                ) : (
+                  <p className="unlock-plan">
+                    <strong>{copy.plan}</strong> <small>{copy.planLeft(Math.max(0, brief.plans - 1))}</small>
+                  </p>
+                )}
+                <p className="unlock-final">{brief.plans === null ? copy.paidNote : copy.planNote}</p>
+              </section>
+              <UnlockOutcome brief={brief} name={name} world={world.name} lang={lang} />
+              {!reason && brief.plans === null && (
+                <FirstMineNotice
+                  world={world}
+                  node={node}
+                  oreT={brief.price.find((line) => line.key === 'ore')?.need ?? 0}
+                />
+              )}
+            </>
+          ) : (
+            <p role="status">{copy.reading}</p>
+          )}
+        </div>
+
+        <footer>
+          <div className="unlock-answer" aria-live="polite">
+            {refusal && !brief?.known ? (
+              <p role="alert">{problemText(refusal.error, lang, true)}</p>
+            ) : reason ? (
+              <p>{reason}</p>
+            ) : moved && !busy ? (
+              <p>{copy.moved}</p>
+            ) : null}
+          </div>
+          <button type="button" className="unlock-cancel" disabled={busy} onClick={dismiss}>
+            {copy.cancel}
+          </button>
+          <button
+            type="button"
+            className="unlock-confirm"
+            aria-disabled={!ready}
+            data-ready={ready || undefined}
+            onClick={(event) => void confirm(event)}
+          >
+            {brief?.known && !busy ? <Check size={16} aria-hidden /> : <LockOpen size={16} aria-hidden />}
+            <span>{busy ? copy.busy : price ? copy.action(name, price) : copy.dialog(name)}</span>
+          </button>
+        </footer>
+      </div>
+    </div>,
+    document.body,
+  );
+}

@@ -1,0 +1,440 @@
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+import { notices } from '../messages/catalogue.js';
+import { retireBourseWorld } from '../bourse/places.js';
+/** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+/** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { display,stored } from '../observatory/clocks.js';
+import { transition,observe } from '../observatory/journal.js';
+/** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §4 | docs/DAT.md §14.9 | docs/DESIGN_SYSTEM_APP.md §14.24 | docs/MANUAL_PLAN.md §10.2 */
+import { settleClimate } from '../services/civilEngineering.js';
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
+/** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1, §4–§6 | docs/DESIGN_GUIDE.md §6, §11.3, §11.4, §12, §18 */
+import {
+  AUCTION_HOURS, AUCTION_MARKET_LEVEL, clearSealedSale, exchangeDeadline, isAmmSlot,
+  isExchangeResource, validExchangeQuantity, type ExchangeAssetKind, type ExchangeDuration,
+  type ExchangeLot, type SealedBid,
+  readRefusal,
+} from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { enqueue, type EventHandler } from '../sim/events.js';
+import { rebaseShipDrain } from '../sim/shipDrain.js';
+import { recomputePlanetRates } from '../sim/rebase.js';
+import { freeGroundPosition } from './combatStorage.js';
+import { groundItemDestination, storeItem } from './itemStorage.js';
+import { assertOffSiege } from './combatRules.js';
+import {
+  assertTradeAccess, changeCargo, exchangeTransaction, forbidden, grantExchangeClaim, iso,
+  lockShip, lockWorlds, missing, moveStock, ms, recordExchange, tryExchange, unavailable, writeHold,
+  type Row,
+} from './exchangeBase.js';
+import {
+  activeWarehouses, releaseSaleCrew, saleAssets, transferStoredVehicle, worldLot,
+} from './exchangeInventory.js';
+import {
+  assertSlotUnlisted, lockSlot, releaseExchangePool, slotsOf, writeSlots,
+} from './exchangePools.js';
+
+// Narrow integration surface for the worker, storage, diplomacy and combat services.
+export { exchangeEscrowBundles, grantExchangeClaim } from './exchangeBase.js';
+export {
+  assertShipUnlisted, assertUnitUnlisted, assertWarehouseClosable, canLaunchPurchase,
+} from './exchangeInventory.js';
+export { releaseExchangePool } from './exchangePools.js';
+
+interface CreateSale {
+  bodyId: string;
+  marketId: string;
+  slotIndex: number;
+  kind: ExchangeAssetKind;
+  assetId: string;
+  resource: string;
+  reserveT: number;
+  bond: number;
+  hours?: ExchangeDuration;
+  confirmedName?: string;
+}
+
+interface Sale {
+  listing: Row;
+  port: Row;
+  world?: Row;
+  market?: Row;
+}
+
+/** The seller pays a nonrefundable, census-priced bond. Movables enter custody immediately. */
+export function createSale(pool: pg.Pool, seller: string, input: CreateSale, nowMs = Date.now()) {
+  return exchangeTransaction(pool, async (c) => {
+    if (!isExchangeResource(input.resource) || !validExchangeQuantity(input.reserveT)) {
+      unavailable(notices.choosePaymentResourcePositivePrice);
+    }
+    const timed = input.hours !== undefined;
+    if (timed && !AUCTION_HOURS.includes(input.hours!)) unavailable(notices.chooseAuctionDuration);
+    const worlds = await lockWorlds(c, input.kind === 'planet'
+      ? [input.bodyId, input.assetId] : [input.bodyId]);
+    const port = worlds.get(input.bodyId)!;
+    if (port.owner_id !== seller) forbidden(notices.listThroughMarketOwn);
+    await assertOffSiege(c, port.id);
+    const { market, slot } = await lockSlot(c, input);
+    if (slot) unavailable(notices.slotAlreadyHoldsTradingPair);
+    if (timed && market.level < AUCTION_MARKET_LEVEL) unavailable(notices.upgradeMarketOpenSealedBidding);
+    await assertSlotUnlisted(c, market.id, input.slotIndex);
+    const [asset] = await saleAssets(c, port, seller, nowMs, input);
+    if (!asset) unavailable(notices.selectedAssetNoLongerAvailable);
+    if (asset.blocked) forbidden(readRefusal(asset.blockedDetail) ?? notices.selectedAssetNoLongerAvailable);
+    if (asset.relistAt) unavailable(notices.reopensAt(asset.relistAt));
+    if (input.kind === 'planet' && input.confirmedName !== asset.name) {
+      unavailable(notices.typeExactWorldNameListing);
+    }
+    if (input.bond !== asset.bond) unavailable(notices.censusBondChanged);
+    await moveStock(c, port.id, { fuel_cells: -asset.bond }, nowMs);
+    const { bond, blocked: _blocked, blockedDetail: _detail, relistAt: _relist, issuedName: _issued, ...lot } = asset;
+    if (lot.kind === 'item') {
+      const { rowCount } = await c.query(
+        'DELETE FROM available_planet_items WHERE id=$1 AND body_id=$2 AND warehouse_id=$3',
+        [lot.id, port.id, lot.warehouseId],
+      );
+      if (!rowCount) unavailable(notices.objectLeftDisplay);
+    } else if (lot.kind === 'ship') {
+      await releaseSaleCrew(c, lot.id, seller, nowMs);
+      lot.crew = 0;
+    } else if (lot.kind === 'npc') {
+      const { rowCount } = await c.query(
+        'UPDATE npcs SET owner_id=NULL WHERE id=$1 AND owner_id=$2 AND bound_host_type IS NULL',
+        [lot.id, seller],
+      );
+      if (!rowCount) unavailable(notices.characterAlreadyTakenPost);
+    }
+    const ends = timed ? new Date(exchangeDeadline(nowMs, input.hours!, config.TIME_SCALE)) : null;
+    const { rows: [listing] } = await c.query(
+      `INSERT INTO exchange_listings(body_id,market_id,slot_index,seller_id,warehouse_id,asset_kind,
+        asset_id,lot,resource,reserve_t,bond_cells,created_at,ends_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+      [port.id, market.id, input.slotIndex, seller, lot.warehouseId ?? null, lot.kind, lot.id,
+        JSON.stringify(lot), input.resource, input.reserveT, bond, new Date(nowMs), ends],
+    );
+    await transition(c,'escrow',listing.id,nowMs,{active:true,kind:lot.kind,asset:lot.id})
+    if(lot.kind==='item')await display(c,port.id,nowMs)
+    if (ends) await enqueue(c, 'exchange_close', ends, { listingId: listing.id });
+    return { id: String(listing.id), bond, endsAt: ends ? iso(ends) : null };
+  });
+}
+
+/** Read the immutable location first, then acquire locks in world, market, listing order. */
+async function lockSale(c: pg.PoolClient, id: string): Promise<Sale | undefined> {
+  const { rows: [where] } = await c.query(
+    "SELECT * FROM exchange_listings WHERE id=$1 AND status='open'", [id],
+  );
+  if (!where) return;
+  const planet = where.asset_kind === 'planet';
+  const worlds = await lockWorlds(c, planet ? [where.body_id, where.asset_id] : [where.body_id]);
+  const { rows: [market] } = await c.query(
+    "SELECT * FROM buildings WHERE body_id=$1 AND id=$2 AND key='market' FOR UPDATE",
+    [where.body_id, where.market_id],
+  );
+  const { rows: [listing] } = await c.query(
+    "SELECT * FROM exchange_listings WHERE id=$1 AND status='open' FOR UPDATE", [id],
+  );
+  if (!listing) return;
+  return { listing, market, port: worlds.get(where.body_id)!, world: planet ? worlds.get(where.asset_id) : undefined };
+}
+
+async function liveSale(c: pg.PoolClient, sale: Sale) {
+  const { listing, port, market } = sale;
+  if (port.owner_id !== listing.seller_id || !market || market.status !== 'active' ||
+      market.level <= listing.slot_index || slotsOf(market)[listing.slot_index]) {
+    unavailable(notices.marketNoLongerSettleListing);
+  }
+  if (['item','ship','unit'].includes(listing.asset_kind)) {
+    const rooms = await activeWarehouses(c, port.id);
+    if (!rooms.some((room) => room.id === listing.warehouse_id && room.public)) {
+      unavailable(notices.displayedLotNoLongerAvailable);
+    }
+  }
+  await assertOffSiege(c, port.id);
+}
+
+async function readBids(c: pg.PoolClient, id: string): Promise<SealedBid[]> {
+  const { rows } = await c.query(
+    'SELECT * FROM exchange_bids WHERE listing_id=$1 ORDER BY bidder_id FOR UPDATE', [id],
+  );
+  return rows.map((r) => ({ playerId: r.bidder_id, maxT: Number(r.max_t), placedAtMs: ms(r.placed_at) }));
+}
+
+async function refund(
+  c: pg.PoolClient, listing: Row, playerId: string, tons: number, nowMs: number,
+) {
+  await grantExchangeClaim(c, listing.body_id, playerId, {
+    resource: listing.resource, tons,
+  }, 'refund', nowMs);
+}
+
+async function finishSale(c:pg.PoolClient,listing:Row,at:number,
+    outcome:'sold'|'withdrawn'|'unsold'|'void', paid:number|null,beforePlunder=false) {
+   await transition(c,'escrow',listing.id,at,{active:false,kind:listing.asset_kind,asset:listing.asset_id,outcome,beforePlunder})
+   if(listing.asset_kind==='item')await display(c,listing.body_id,at)
+   if(outcome==='sold'){
+      await observe(c,'settlement',listing.id,at,{kind:listing.asset_kind,method:listing.ends_at?'auction':'fixed',paid,resource:listing.resource})
+   }
+   if(listing.ends_at){
+     const bids=await readBids(c,listing.id)
+     await observe(c,'auction',listing.id,at,{outcome,reserve:Number(listing.reserve_t),paid,resource:listing.resource,bidders:bids.length})
+   }
+}
+
+async function returnListing(
+  c: pg.PoolClient, listing: Row, status: 'void' | 'withdrawn' | 'unsold', reason: string, nowMs: number,
+  worldChange?: { plunder?: boolean },
+) {
+  const { rowCount } = await c.query(
+    `UPDATE exchange_listings SET status=$2,closed_at=$3,reason=$4
+       WHERE id=$1 AND status='open'`, [listing.id, status, new Date(nowMs), reason],
+  );
+  if (!rowCount) return;
+  const lot: ExchangeLot = listing.lot;
+  if (lot.kind === 'item') {
+    // Withdrawing a listing by hand restores the seller's chosen display.
+    // Local physical property must stay on site for plunder, transfer
+    // or destruction even if the private reserve has since filled up.
+    const place = status === 'withdrawn' ? { id: listing.warehouse_id }
+      : (await groundItemDestination(c, listing.body_id)).place;
+    if (place || worldChange) {
+      await storeItem(c, listing.body_id, lot.key, place?.id ?? null, lot.id);
+    } else {
+      await grantExchangeClaim(c, listing.body_id, listing.seller_id,
+        { itemKey: lot.key, itemId: lot.id }, status, nowMs);
+    }
+  } else if ((lot.kind === 'ship' || lot.kind === 'unit') && status !== 'withdrawn') {
+    // These vehicles already occupy a place. Keep displaced property in
+    // the private reserve on overflow. It counts against future arrivals.
+    const place = lot.size && await freeGroundPosition(c, listing.body_id, lot.size);
+    await c.query(lot.kind === 'ship'
+      ? "UPDATE ships SET warehouse_id=$2 WHERE id=$1 AND owner_id=$3 AND docked_body_id=$4 AND status='warehoused'"
+      : "UPDATE ground_units SET warehouse_id=$2 WHERE id=$1 AND owner_id=$3 AND body_id=$4 AND status='stored'",
+      [lot.id, place?.id ?? null, listing.seller_id, listing.body_id]);
+    if (lot.kind === 'ship') await stored(c, nowMs, { vessel: lot.id });
+  } else if (lot.kind === 'npc') {
+    await c.query('UPDATE npcs SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL', [lot.id, listing.seller_id]);
+  }
+  await finishSale(c, listing, nowMs, status, null, worldChange?.plunder);
+  for (const bid of await readBids(c, listing.id)) await refund(c, listing, bid.playerId, bid.maxT, nowMs);
+}
+
+export function withdrawSale(pool: pg.Pool, seller: string, listingId: string, nowMs = Date.now()) {
+  return exchangeTransaction(pool, async (c) => {
+    const sale = await lockSale(c, listingId);
+    if (!sale || sale.listing.seller_id !== seller) missing(notices.noActiveListingName);
+    const { listing } = sale;
+    if (listing.ends_at && ms(listing.ends_at) <= nowMs) unavailable(notices.saleClosing);
+    if ((await readBids(c, listingId)).length) unavailable(notices.sealedBidCommittedSale);
+    await returnListing(c, listing, 'withdrawn', 'Withdrawn by the seller.', nowMs);
+    return { ok: true };
+  });
+}
+
+/** A transfer must not let yesterday's owner govern the new port or cancel a provider lien. */
+async function clearPortInstructions(c: pg.PoolClient, bodyId: string, nextOwner?: string) {
+  await c.query("UPDATE bodies SET config=config-'innateOffers' WHERE id=$1", [bodyId]);
+  await c.query(
+    `UPDATE buildings SET config=config-'visibility' WHERE body_id=$1 AND key='warehouse'`, [bodyId],
+  );
+  const { rows } = await c.query(
+    "SELECT * FROM buildings WHERE body_id=$1 AND key='market' ORDER BY id FOR UPDATE", [bodyId],
+  );
+  for (const market of rows) {
+    const slots = slotsOf(market).map((slot) => {
+      if (!isAmmSlot(slot)) return null;
+      // Preserve pool balances, withdraw old access grants. Only a new owner may reopen them.
+      return { ...slot, whitelist: nextOwner ? [nextOwner] : [] };
+    });
+    await writeSlots(c, market.id, slots);
+    await c.query('UPDATE exchange_slot_policy SET visitor_lp=false WHERE market_id=$1', [market.id]);
+  }
+}
+
+/** Called inside the combat, extinction or supernova transaction, before changing ownership. */
+export async function voidExchangeAtPlanet(
+  c: pg.PoolClient, bodyId: string, nowMs: number,
+  options: { annihilated?: boolean; nextOwner?: string; plunder?:boolean; blast?: ReadonlySet<string> } = {},
+) {
+  await retireBourseWorld(c, bodyId, nowMs, options.annihilated, options.blast);
+  const { rows } = await c.query(
+    `SELECT * FROM exchange_listings WHERE status='open' AND
+       (body_id=$1 OR (asset_kind='planet' AND asset_id=$1)) ORDER BY id FOR UPDATE`, [bodyId],
+  );
+  for (const row of rows) {
+    await returnListing(c, row, 'void', 'The world changed hands or was lost.', nowMs,
+      row.body_id === bodyId ? options : undefined);
+  }
+  await c.query(
+    `UPDATE manual_offers SET status='cancelled',resolved_at=$2
+     WHERE body_id=$1 AND status='open'`, [bodyId, new Date(nowMs)],
+  );
+  if (options.annihilated) {
+    const { rows: markets } = await c.query(
+      "SELECT id FROM buildings WHERE body_id=$1 AND key='market' ORDER BY id FOR UPDATE", [bodyId],
+    );
+    for (const market of markets) await releaseExchangePool(c, market.id, nowMs);
+  }
+  await clearPortInstructions(c, bodyId, options.nextOwner);
+}
+
+export async function voidExchangeBuilding(c: pg.PoolClient, buildingId: string, nowMs: number) {
+  const { rows } = await c.query(
+    `SELECT * FROM exchange_listings WHERE status='open' AND (warehouse_id=$1 OR market_id=$1)
+     ORDER BY id FOR UPDATE`, [buildingId],
+  );
+  for (const row of rows) await returnListing(c, row, 'void', 'The market or warehouse closed.', nowMs);
+  await releaseExchangePool(c, buildingId, nowMs);
+}
+
+/** Compare named fields, since JSONB can reorder object keys between listing and settlement. */
+async function transferWorld(c: pg.PoolClient, sale: Sale, buyer: string, nowMs: number) {
+  const { listing, world } = sale;
+  if (!world || world.owner_id !== listing.seller_id) unavailable(notices.worldChangedHands);
+  await settleClimate(c, world.id, nowMs);
+  const actual = await worldLot(c, world, listing.seller_id, nowMs, true);
+  const expected: ExchangeLot = listing.lot;
+  const fields = ['tiles', 'deposits', 'governors', 'temporary', 'allowed', 'denied', 'permanentAllowed'] as const;
+  if (world.name !== expected.name || fields.some((key) =>
+    JSON.stringify(actual.planet?.[key]) !== JSON.stringify(expected.planet?.[key]))) {
+    unavailable(notices.disclosedGovernanceOrSurveyChanged);
+  }
+  // The purchased listing has already closed, so it cannot be refunded by this pass.
+  await voidExchangeAtPlanet(c, world.id, nowMs, { nextOwner: buyer });
+  await c.query(
+    `UPDATE npcs SET owner_id=$2 WHERE owner_id=$3 AND (
+       (bound_host_type='planet' AND bound_host_id=$1) OR
+       (bound_host_type='building' AND bound_host_id IN (SELECT id FROM buildings WHERE body_id=$1)))`,
+    [world.id, buyer, listing.seller_id],
+  );
+  await c.query(
+    `UPDATE ground_units SET owner_id=$2,posture='respond',priority='focus'
+     WHERE body_id=$1 AND owner_id=$3 AND status IN ('stored','installed','installing','returning')`,
+    [world.id, buyer, listing.seller_id],
+  );
+  // A ship remains personal property. The former owner must be able to retrieve it.
+  await c.query(
+    `UPDATE ships SET guest_parked=true
+       WHERE docked_body_id=$1 AND status='warehoused' AND owner_id=$2`,
+    [world.id, listing.seller_id],
+  );
+  await c.query('UPDATE bodies SET owner_id=$2 WHERE id=$1', [world.id, buyer]);
+  // Recomputing a world only visits the new owner's ships. Settle the
+  // departing account's supplied loiter before starting its private burn.
+  const { rows: displaced } = await c.query(
+    `SELECT * FROM ships WHERE hover_body_id=$1 AND owner_id=$2 AND status='hovering'
+       ORDER BY id FOR UPDATE`, [world.id, listing.seller_id],
+  );
+  for (const ship of displaced) await rebaseShipDrain(c, ship, nowMs, 'tank');
+  await stored(c,nowMs,{world:world.id})
+  await recomputePlanetRates(c, world.id, nowMs);
+}
+
+/** One winning title, one proceeds parcel, one refund per unused balance. */
+async function settle(
+  c: pg.PoolClient, sale: Sale, buyer: string, priceT: number, nowMs: number,
+) {
+  const { listing, port } = sale;
+  const lot: ExchangeLot = listing.lot;
+  if (buyer === listing.seller_id) forbidden(notices.cannotBuyOwnProperty);
+  await liveSale(c, sale);
+  await recordExchange(c, buyer, listing.seller_id, priceT, 0, nowMs);
+  const { rowCount } = await c.query(
+    `UPDATE exchange_listings SET status='sold',closed_at=$2,winner_id=$3,paid_t=$4
+       WHERE id=$1 AND status='open'`, [listing.id, new Date(nowMs), buyer, priceT],
+  );
+  if (!rowCount) unavailable(notices.saleAlreadyClosed);
+  switch (lot.kind) {
+    case 'item':
+      await grantExchangeClaim(c, port.id, buyer, { itemKey: lot.key, itemId: lot.id }, 'purchase', nowMs);
+      break;
+    case 'npc': {
+      const { rowCount: assigned } = await c.query(
+        `UPDATE npcs SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL AND bound_host_type IS NULL
+           AND (account_bound_until IS NULL OR account_bound_until <= $3)`, [lot.id, buyer, new Date(nowMs)],
+      );
+      if (!assigned) unavailable(notices.characterCustodyChanged);
+      break;
+    }
+    case 'ship':
+    case 'unit':
+      await transferStoredVehicle(c, port.id, lot.kind, lot.id, listing.seller_id, buyer, nowMs);
+      break;
+    case 'planet':
+      await transferWorld(c, sale, buyer, nowMs);
+      break;
+  }
+  await finishSale(c,listing,nowMs,'sold',priceT)
+  await grantExchangeClaim(c, port.id, listing.seller_id, {
+    resource: listing.resource, tons: priceT,
+  }, 'proceeds', nowMs);
+}
+
+export function buyOrBid(
+  pool: pg.Pool, buyer: string,
+  input: { listingId: string; shipId: string; action: 'buy' | 'bid'; amountT: number },
+  clock?: number,
+) {
+  return exchangeTransaction(pool, async (c) => {
+    if (!validExchangeQuantity(input.amountT)) unavailable(notices.chooseValidPrice);
+    const sale = await lockSale(c, input.listingId);
+    if (!sale) missing(notices.saleAlreadyClosedHere);
+    const { listing } = sale;
+    if (listing.seller_id === buyer) forbidden(notices.cannotBuyOwnProperty);
+    const auction = !!listing.ends_at;
+    if (auction !== (input.action === 'bid')) unavailable(notices.checkTypeSale);
+    if (auction ? input.amountT < Number(listing.reserve_t) : input.amountT !== Number(listing.reserve_t)) {
+      unavailable(notices.checkCurrentAskingPrice);
+    }
+    await liveSale(c, sale);
+    const ship = await lockShip(c, listing.body_id, buyer, input.shipId);
+    await assertTradeAccess(c, listing.body_id, buyer);
+    const { rows: [previous] } = await c.query(
+      'SELECT max_t FROM exchange_bids WHERE listing_id=$1 AND bidder_id=$2 FOR UPDATE',
+      [listing.id, buyer],
+    );
+    const nowMs=clock??Date.now();
+    if (auction && ms(listing.ends_at) <= nowMs) unavailable(notices.biddingPeriodEnded);
+    const extra = input.amountT - Number(previous?.max_t ?? 0);
+    if (extra <= 0) unavailable(notices.newMaximumExceedCurrentBid);
+    changeCargo(ship, listing.resource, -extra);
+    await writeHold(c, ship);
+    if (auction) {
+      await c.query(
+        `INSERT INTO exchange_bids(listing_id,bidder_id,max_t,placed_at) VALUES($1,$2,$3,$4)
+         ON CONFLICT(listing_id,bidder_id) DO UPDATE SET max_t=EXCLUDED.max_t,placed_at=EXCLUDED.placed_at`,
+        [listing.id, buyer, input.amountT, new Date(nowMs)],
+      );
+      return { status: 'sealed', debitT: extra };
+    }
+    await settle(c, sale, buyer, input.amountT, nowMs);
+    return { status: 'sold', debitT: extra };
+  });
+}
+
+export const onExchangeClose: EventHandler = async (c, event) => {
+  const id = String(event.payload.listingId ?? '');
+  if (!id) return;
+  const sale = await lockSale(c, id);
+  const nowMs = event.dueAt.getTime();
+  if (!sale || !sale.listing.ends_at || ms(sale.listing.ends_at) > nowMs) return;
+  const { listing } = sale;
+  const bids = await readBids(c, listing.id);
+  const { winnerId, priceT, refunds } = clearSealedSale(Number(listing.reserve_t), bids);
+  if (!winnerId) {
+    await returnListing(c, listing, 'unsold', 'No qualifying bid.', nowMs);
+    return;
+  }
+  // Stale title, siege and a new-account cap can all invalidate a delayed delivery.
+  const result = await tryExchange(c, () => settle(c, sale, winnerId, priceT, nowMs));
+  if (!result.ok) {
+    await returnListing(c, listing, 'void', 'The settlement conditions no longer hold.', nowMs);
+    return;
+  }
+  for (const r of refunds) await refund(c, listing, r.playerId, r.tons, nowMs);
+};

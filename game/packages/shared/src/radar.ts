@@ -1,0 +1,37 @@
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/COMBAT.md §15 | docs/DAT.md §14.81 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** The one rule for the reach of every instrument. The server grants sight
+ * with it and the chart draws it, so the ring is the range that counts. */
+import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from './constants.js';
+import { shipScanPc } from './passives.js';
+
+/** Radius around a stopped probe without a telescope. [TUNE-GAP] */
+export const PROBE_SCAN_PC = 60;
+/** Radius around any other ship without a signal mirror. [TUNE-GAP] */
+export const SHIP_SCAN_PC = 20;
+/** Probe level that carries a telescope of the first level. */
+export const PROBE_TELESCOPE_LEVEL = 2;
+
+/** Sky of a world: its own horizon, plus its telescope. */
+export const telescopeRangePc = (level: number) => BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL * level;
+
+/** A hull keeps watch while its crew holds it here, or under way. */
+export const RADAR_STATUSES = ['hovering', 'idle', 'docked', 'stranded', 'transit'] as const;
+
+export interface RadarHull {
+  hullCategory: string;
+  probeLevel?: number | null;
+  accessories?: readonly string[] | null;
+}
+
+/** Reach and grade of the instrument that a hull carries. */
+export function hullRadar(hull: RadarHull): { radiusPc: number; telescopeLevel: 0 | 1 } {
+  if (hull.hullCategory !== 'probe')
+    return { radiusPc: shipScanPc(hull.accessories ?? [], SHIP_SCAN_PC), telescopeLevel: 0 };
+  return (hull.probeLevel ?? 1) >= PROBE_TELESCOPE_LEVEL
+    ? { radiusPc: telescopeRangePc(1), telescopeLevel: 1 }
+    : { radiusPc: PROBE_SCAN_PC, telescopeLevel: 0 };
+}
+
+/** A hull stowed aboard its carrier leaves the watch to the carrier. */
+export const radarRunning = (status: string, carrierId?: string | null) =>
+  (RADAR_STATUSES as readonly string[]).includes(status) && !(carrierId && status === 'docked');

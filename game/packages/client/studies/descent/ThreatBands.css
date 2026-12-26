@@ -1,0 +1,305 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
+/* Every selector and custom property is scoped to .threat-bands. */
+
+.threat-bands {
+  --tb-ink: #dce8ea;
+  --tb-ink-dim: #9fb1b7;
+  --tb-idle: #74878e;
+  --tb-cyan: #74e2e6;
+  --tb-amber: #ffc661;
+  --tb-etch: rgb(140 190 200 / 0.2);
+  --tb-tint: rgb(255 190 80 / 0.1);
+  --tb-edge: rgb(255 198 97 / 0.6);
+
+  container: threat-bands / inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 42.5rem;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #3a444a;
+  border-block-start-color: #59656b;
+  border-radius: 3px;
+  /* Blackened metal: a fine vertical brush over a soft top light. */
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #23292d 0%, #101417 40%, #181d20 100%);
+  color: var(--tb-ink);
+  font-family: 'Arial Narrow', 'Liberation Sans Narrow', 'Roboto Condensed', Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+}
+
+.threat-bands *,
+.threat-bands *::before,
+.threat-bands *::after {
+  box-sizing: border-box;
+}
+
+/* Etched glass. The edge is an inset shadow so it costs the columns no width. */
+.threat-bands__glass {
+  position: relative;
+  overflow-x: auto;
+  border-radius: 2px;
+  background: linear-gradient(168deg, #101c21 0%, #080e11 38%, #060a0c 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(120 180 190 / 0.28),
+    inset 0 6px 12px rgb(0 0 0 / 0.55);
+}
+
+.threat-bands__glass:focus-visible {
+  outline: 2px solid #fff0cc;
+  outline-offset: 1px;
+}
+
+/* The minimum is in em: enlarged text scrolls instead of colliding. */
+.threat-bands__chart {
+  inline-size: 100%;
+  min-inline-size: 24em;
+  margin: 0;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.threat-bands__caption {
+  caption-side: top;
+  margin: 0;
+  padding: 3px 4px 2px;
+  color: var(--tb-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.threat-bands__corner,
+.threat-bands__phase,
+.threat-bands__weapon,
+.threat-bands__cell {
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--tb-etch);
+  background-color: transparent;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: inherit;
+  text-transform: none;
+  vertical-align: middle;
+}
+
+/* The first row sets the fixed column widths. */
+.threat-bands__corner {
+  inline-size: 33%;
+  padding: 2px 1px 2px 4px;
+  color: var(--tb-ink-dim);
+  text-align: start;
+}
+
+.threat-bands__phase {
+  block-size: 1.25rem;
+  padding: 2px 0;
+  color: var(--tb-ink-dim);
+  font-size: 0.65625rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The current phase is an inverted plate: it stands out by lightness, not hue. */
+.threat-bands__phase[aria-current='step'] {
+  background-color: var(--tb-amber);
+  color: #14100a;
+}
+
+.threat-bands__weapon {
+  padding: 1px 1px 1px 4px;
+  color: var(--tb-ink);
+  overflow-wrap: break-word;
+  text-align: start;
+}
+
+.threat-bands__tag {
+  display: inline-block;
+  padding-inline: 2px;
+  border: 1px dashed currentcolor;
+  color: var(--tb-amber);
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
+.threat-bands__cell {
+  position: relative;
+  block-size: 1.25rem;
+  padding: 1px 0;
+  color: var(--tb-idle);
+  text-align: center;
+}
+
+/* A hairline joins neighbouring ticks into one band. */
+.threat-bands__cell[data-reach='engages'] {
+  background-image: linear-gradient(currentcolor, currentcolor);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  color: var(--tb-cyan);
+}
+
+.threat-bands__cell[data-reach='trial'] {
+  color: var(--tb-cyan);
+}
+
+.threat-bands__cell[data-current='true'] {
+  background-color: var(--tb-tint);
+  box-shadow:
+    inset 1px 0 var(--tb-edge),
+    inset -1px 0 var(--tb-edge);
+}
+
+.threat-bands__cell[data-current='true'][data-reach='engages'],
+.threat-bands__cell[data-current='true'][data-reach='trial'] {
+  color: var(--tb-amber);
+}
+
+.threat-bands__glyph {
+  display: inline-block;
+  inline-size: 30px;
+  block-size: 12px;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+.threat-bands__cell .threat-bands__glyph--engages,
+.threat-bands__cell .threat-bands__glyph--trial {
+  filter: drop-shadow(0 0 1.5px currentcolor);
+}
+
+.threat-bands__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Three lines are reserved so that changing phase does not move the panel. */
+.threat-bands__summary {
+  min-block-size: 3.6em;
+  margin: 4px 0 0;
+  padding: 0 3px;
+  color: var(--tb-ink);
+  font-size: inherit;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.threat-bands__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 3px 0 0;
+  padding: 0 3px;
+  color: var(--tb-ink-dim);
+  font-size: 0.65625rem;
+  line-height: 1.15;
+}
+
+.threat-bands__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.threat-bands__key .threat-bands__glyph {
+  inline-size: 20px;
+  block-size: 8px;
+}
+
+@container threat-bands (min-width: 28rem) {
+  .threat-bands__chart,
+  .threat-bands__summary {
+    font-size: 0.8125rem;
+  }
+
+  .threat-bands__caption {
+    padding-inline: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .threat-bands__corner,
+  .threat-bands__weapon {
+    padding-inline-start: 8px;
+  }
+
+  .threat-bands__phase,
+  .threat-bands__legend {
+    font-size: 0.75rem;
+  }
+
+  .threat-bands__tag {
+    margin-inline-start: 4px;
+    font-size: 0.6875rem;
+  }
+
+  .threat-bands__summary {
+    min-block-size: 2.4em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .threat-bands__phase,
+  .threat-bands__cell {
+    transition:
+      background-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .threat-bands {
+    --tb-ink: #fff;
+    --tb-ink-dim: #dbe6e9;
+    --tb-idle: #b4c4c9;
+    --tb-etch: rgb(190 225 232 / 0.5);
+    --tb-edge: #ffc661;
+  }
+
+  .threat-bands__cell .threat-bands__glyph {
+    filter: none;
+  }
+}
+
+/* Shadows and tints are dropped here, so the current column gets real borders. */
+@media (forced-colors: active) {
+  .threat-bands__glass {
+    border: 1px solid CanvasText;
+  }
+
+  .threat-bands__phase[aria-current='step'],
+  .threat-bands__cell[data-current='true'] {
+    border-inline: 2px solid Highlight;
+  }
+
+  .threat-bands__phase[aria-current='step'] {
+    border-block-start: 2px solid Highlight;
+    font-weight: 700;
+  }
+
+  .threat-bands__cell .threat-bands__glyph {
+    filter: none;
+  }
+}

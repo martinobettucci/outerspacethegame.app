@@ -1,0 +1,522 @@
+/* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/*
+ * Vital reserves panel: late 1990s naval instrument.
+ * Brass = the first day of reserve, cyan = everything beyond it,
+ * amber hatching = the part still to unload to reach one day.
+ *
+ * No fixed panel or row height: enlarged text and long strings grow the panel.
+ */
+
+.sust-panel {
+  --sust-ink: #d9f6f4;
+  --sust-ink-dim: #9cc3c4;
+  --sust-cyan: #62e0e4;
+  --sust-brass: #d9ad5b;
+  --sust-amber: #ffc04a;
+  --sust-well: #071014;
+  --sust-line: #35525a;
+  --sust-glow: 0 0 6px rgb(98 224 228 / 45%);
+  --sust-ribs: repeating-linear-gradient(
+    90deg,
+    rgb(0 0 0 / 38%) 0 1px,
+    rgb(255 255 255 / 16%) 1px 2px,
+    transparent 2px 4px
+  );
+
+  container-type: inline-size;
+  position: relative; /* anchors the visually hidden text */
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #6f5a30;
+  border-radius: 4px;
+  background-color: #14242a;
+  background-image: linear-gradient(180deg, #1c3138 0%, #14242a 45%, #0e1b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 -1px 0 rgb(0 0 0 / 60%);
+  color: var(--sust-ink);
+  font-family: Eurostile, 'Bank Gothic', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.sust-panel *,
+.sust-panel *::before,
+.sust-panel *::after {
+  box-sizing: border-box;
+}
+
+/* Text kept for assistive technology only. */
+.sust-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.sust-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-bottom: 5px;
+}
+
+.sust-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--sust-brass);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.sust-crew {
+  min-width: 0;
+  color: var(--sust-ink-dim);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.sust-env {
+  padding: 1px 5px;
+  border: 1px solid currentcolor;
+  border-radius: 2px;
+  background-color: var(--sust-well);
+  color: var(--sust-cyan);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.sust-env--hostile {
+  color: var(--sust-amber);
+}
+
+/* Rows -------------------------------------------------------------------- */
+
+.sust-rows {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sust-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 0 7px;
+  margin: 0;
+  padding: 3px 3px 3px 6px;
+  border: 1px solid var(--sust-line);
+  border-radius: 2px;
+  background-color: rgb(7 16 20 / 55%);
+}
+
+.sust-row--short {
+  border-color: var(--sust-amber);
+}
+
+.sust-row--idle,
+.sust-row--breathable {
+  border-style: dashed;
+}
+
+.sust-name {
+  min-width: 0;
+  color: var(--sust-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+  text-shadow: var(--sust-glow);
+  text-transform: uppercase;
+}
+
+.sust-row--idle .sust-name,
+.sust-row--breathable .sust-name {
+  color: var(--sust-ink-dim);
+  text-shadow: none;
+}
+
+.sust-main {
+  min-width: 0;
+}
+
+.sust-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-bottom: 2px;
+}
+
+.sust-figure {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sust-figure--need {
+  color: var(--sust-ink-dim);
+}
+
+.sust-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.sust-tag,
+.sust-caption {
+  color: var(--sust-ink-dim);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Too narrow for the figure labels: hide them visually, keep them readable. */
+@container (max-width: 459px) {
+  .sust-tag {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Mechanical tape --------------------------------------------------------- */
+
+.sust-tape {
+  position: relative;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid #000;
+  border-radius: 1px;
+  outline: 1px solid var(--sust-line);
+  background-color: var(--sust-well);
+  direction: ltr;
+}
+
+.sust-tape--off {
+  background-image: repeating-linear-gradient(90deg, transparent 0 6px, rgb(156 195 196 / 28%) 6px 7px);
+}
+
+.sust-band,
+.sust-gap {
+  position: absolute;
+  inset-block: 0;
+}
+
+.sust-band {
+  left: 0;
+  background-image: var(--sust-ribs), linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 40%));
+}
+
+.sust-band--day {
+  background-color: #a3772a;
+}
+
+.sust-band--beyond {
+  background-color: #1b7f8b;
+}
+
+.sust-gap {
+  min-width: 3px;
+  background-image: repeating-linear-gradient(135deg, var(--sust-amber) 0 3px, #3a2706 3px 7px);
+}
+
+.sust-tick {
+  position: absolute;
+  inset-block: 0;
+  padding-left: 2px;
+  border-left: 1px solid rgb(217 246 244 / 60%);
+  color: #fff;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  line-height: 12px;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000;
+}
+
+/* One-day index: a full-height needle with a pointer on top. */
+.sust-daymark {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  background-color: #fff3d2;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.sust-daymark::before {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 8px;
+  height: 5px;
+  background-color: #fff3d2;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  content: '';
+}
+
+.sust-more {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  padding-inline: 3px;
+  background-color: var(--sust-well);
+  color: var(--sust-cyan);
+  font-size: 12px;
+  line-height: 11px;
+}
+
+/* Unloading order --------------------------------------------------------- */
+
+.sust-order {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid var(--sust-line);
+  border-radius: 2px;
+  background-color: var(--sust-well);
+  text-align: center;
+}
+
+.sust-order > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.sust-order-value {
+  color: var(--sust-ink-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.sust-order--covered .sust-order-value {
+  color: var(--sust-cyan);
+  text-shadow: var(--sust-glow);
+}
+
+.sust-order--short {
+  border-color: #fff0c4;
+  background-color: var(--sust-amber);
+}
+
+.sust-order--short .sust-caption,
+.sust-order--short .sust-order-value {
+  color: #1c1200;
+}
+
+.sust-order--short .sust-caption {
+  font-weight: 700;
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+.sust-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 2px 6px;
+  border: 1px solid var(--sust-line);
+  border-radius: 2px;
+  background-color: var(--sust-well);
+}
+
+.sust-lamp {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid #000;
+  border-radius: 50%;
+  outline: 1px solid var(--sust-brass);
+  background-color: #4c5f62;
+}
+
+.sust-panel--covered .sust-lamp {
+  background-color: var(--sust-cyan);
+  box-shadow: var(--sust-glow);
+}
+
+.sust-panel--short .sust-lamp,
+.sust-panel--unknown .sust-lamp {
+  background-color: var(--sust-amber);
+  box-shadow: 0 0 7px rgb(255 192 74 / 70%);
+}
+
+.sust-limit,
+.sust-days {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sust-limit {
+  flex: 1 1 0;
+}
+
+.sust-days {
+  flex: 0 1 auto;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.sust-limit-value,
+.sust-days-value {
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sust-days-value {
+  color: var(--sust-cyan);
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--sust-glow);
+}
+
+.sust-panel--short .sust-days-value,
+.sust-panel--unknown .sust-days-value {
+  color: var(--sust-amber);
+  text-shadow: none;
+}
+
+/* Motion: opt-in only, and the lamp stops after three blinks. -------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .sust-band,
+  .sust-gap {
+    transition:
+      left 360ms steps(12, end),
+      width 360ms steps(12, end);
+  }
+
+  .sust-panel--short .sust-lamp {
+    animation: sust-lamp-blink 1.4s steps(2, jump-none) 3;
+  }
+}
+
+@keyframes sust-lamp-blink {
+  from {
+    opacity: 0.3;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Contrast ---------------------------------------------------------------- */
+
+@media (prefers-contrast: more) {
+  .sust-panel {
+    --sust-ink: #fff;
+    --sust-ink-dim: #e6f4f4;
+    --sust-line: #b9d3d5;
+    --sust-glow: none;
+    --sust-ribs: linear-gradient(transparent, transparent);
+
+    border-color: #fff;
+    background-color: #000;
+    background-image: none;
+  }
+}
+
+/* System palettes drop author backgrounds, so the tape is redrawn explicitly. */
+@media (forced-colors: active) {
+  .sust-panel,
+  .sust-tape--off {
+    background-image: none;
+  }
+
+  .sust-band,
+  .sust-gap,
+  .sust-tick,
+  .sust-daymark,
+  .sust-daymark::before,
+  .sust-lamp,
+  .sust-order--short,
+  .sust-order--short .sust-caption,
+  .sust-order--short .sust-order-value {
+    forced-color-adjust: none;
+  }
+
+  .sust-tape {
+    border-color: CanvasText;
+    outline: none;
+  }
+
+  .sust-band {
+    background-image: none;
+  }
+
+  .sust-band--day {
+    background-color: Highlight;
+  }
+
+  .sust-band--beyond {
+    background-color: GrayText;
+  }
+
+  .sust-gap {
+    border: 2px dashed CanvasText;
+    background-color: Canvas;
+    background-image: none;
+  }
+
+  .sust-tick {
+    padding-right: 2px;
+    border-color: CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+    text-shadow: none;
+  }
+
+  .sust-daymark,
+  .sust-daymark::before {
+    background-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .sust-lamp {
+    border-color: CanvasText;
+    outline: none;
+    background-color: Canvas;
+  }
+
+  .sust-panel--short .sust-lamp,
+  .sust-panel--unknown .sust-lamp {
+    background-color: Highlight;
+  }
+
+  .sust-order--short {
+    border-color: CanvasText;
+    background-color: Highlight;
+  }
+
+  .sust-order--short .sust-caption,
+  .sust-order--short .sust-order-value {
+    color: HighlightText;
+  }
+}

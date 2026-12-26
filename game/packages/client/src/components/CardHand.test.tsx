@@ -1,0 +1,260 @@
+/** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+/** @verifies docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
+/** @verifies docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @verifies This test file verifies: docs/BACKLOG.md §P2 “Card hand UI”/“Card hand v2”; docs/GAME_BOOK.md §17/§18; docs/DESIGN_SYSTEM_APP.md §5. */
+/**
+ * Régression « probe invisible » (2026-07-20) : une carte DÉVERROUILLÉE mais
+ * momentanément impossible à poser (placement trop cher, pas de tuile, max
+ * atteint) doit rester dans la main, désactivée — jamais filtrée. Avant le
+ * correctif, tout blocage collapsait en `status: 'blocked'` et le filtre de la
+ * main jetait ces cartes, rendant `probe_pad` introuvable après unlock.
+ *
+ * Test de module pur (pas de DOM) : le client n'a que vitest.
+ */
+import { describe, expect, it } from 'vitest';
+import { BUILDINGS, type BuildingKey } from '@atg/shared';
+import type { PlanetDetail } from '../api.js';
+import { computeCardStates, firstFreight } from './CardHand.tsx';
+
+/** Planète minimale : on ne renseigne que ce que lit computeCardStates. */
+function planet(over: {
+  available: BuildingKey[];
+  unlocked: BuildingKey[];
+  maskAllowed: BuildingKey[];
+  stock?: Record<string, number>;
+  tiles?: number;
+  buildings?: { key: BuildingKey; tileIndex: number | null }[];
+}): PlanetDetail {
+  const stock: PlanetDetail['stock'] = {};
+  for (const [k, amount] of Object.entries(over.stock ?? {})) {
+    stock[k] = { amount, ratePerDay: 0 };
+  }
+  return {
+    climate: 'temperate',
+    tiles: over.tiles ?? 12,
+    stock,
+    buildings: (over.buildings ?? []).map((b) => ({
+      key: b.key,
+      tileIndex: b.tileIndex,
+    })),
+    tech: {
+      available: over.available,
+      unlocked: over.unlocked,
+      maskAllowed: over.maskAllowed,
+      maxLevel: {},
+      governingArchetypes: [],
+    },
+  } as unknown as PlanetDetail;
+}
+
+/** Le filtre de la main, tel qu'appliqué par le composant CardHand. */
+const inHand = (c: { status: string; unlocked: boolean }) =>
+  c.status === 'placeable' || c.status === 'unlockable' || (c.status === 'blocked' && c.unlocked);
+
+describe('computeCardStates — probe déverrouillée mais bloquée', () => {
+  const KEY: BuildingKey = 'probe_pad';
+  const meta = { available: [KEY], unlocked: [KEY], maskAllowed: [KEY] };
+
+  it('placement finançable → placeable et dans la main', () => {
+    const p = planet({ ...meta, stock: { ore: 999, carbon: 999 } });
+    const card = computeCardStates(p).find((c) => c.key === KEY)!;
+    expect(card.status).toBe('placeable');
+    expect(card.unlocked).toBe(true);
+    expect(inHand(card)).toBe(true);
+  });
+
+  it('déverrouillée mais trop chère → blocked+unlocked, RESTE dans la main', () => {
+    const p = planet({ ...meta, stock: { ore: 0, carbon: 0 } });
+    const card = computeCardStates(p).find((c) => c.key === KEY)!;
+    expect(card.status).toBe('blocked');
+    expect(card.unlocked).toBe(true);
+    // Le cœur de la régression : la carte n'est PAS jetée par la main.
+    expect(inHand(card)).toBe(true);
+    expect(card.reason).toBeDefined();
+  });
+
+  it('non déverrouillée → blocked+unlocked=false, filtrée hors de la main', () => {
+    const p = planet({
+      available: [KEY],
+      unlocked: [],
+      maskAllowed: [KEY],
+      stock: { ore: 0, carbon: 0 },
+    });
+    const card = computeCardStates(p).find((c) => c.key === KEY)!;
+    expect(card.status).toBe('blocked');
+    expect(card.unlocked).toBe(false);
+    // Pré-unlock trop cher : appartient à l'arbre tech, pas à la main.
+    expect(inHand(card)).toBe(false);
+  });
+});
+
+describe('computeCardStates — blocages POST-unlock à tuile', () => {
+  it('bâtiment à tuile déverrouillé sans tuile libre → reste dans la main', () => {
+    const KEY: BuildingKey = 'mine';
+    expect(BUILDINGS[KEY].usesTile).toBe(true);
+    const p = planet({
+      available: [KEY],
+      unlocked: [KEY],
+      maskAllowed: [KEY],
+      stock: { ore: 999, silicon: 999, carbon: 999 },
+      tiles: 1,
+      buildings: [{ key: KEY, tileIndex: 0 }], // seule tuile occupée
+    });
+    const card = computeCardStates(p).find((c) => c.key === KEY)!;
+    expect(card.status).toBe('blocked');
+    expect(card.unlocked).toBe(true);
+    expect(inHand(card)).toBe(true);
+  });
+
+  it('télescope unique sur tuile : sans tuile libre puis au plafond, il reste visible', () => {
+    const KEY: BuildingKey = 'telescope';
+    expect(BUILDINGS[KEY].usesTile).toBe(true);
+    expect(BUILDINGS[KEY].maxInstances).toBe(1);
+    const common = {
+      available: [KEY],
+      unlocked: [KEY],
+      maskAllowed: [KEY],
+      stock: { ore: 999, silicon: 999 },
+      tiles: 1,
+    };
+
+    const noTile = computeCardStates(
+      planet({
+        ...common,
+        buildings: [{ key: 'mine', tileIndex: 0 }],
+      }),
+    ).find((card) => card.key === KEY)!;
+    expect(noTile).toMatchObject({
+      status: 'blocked',
+      unlocked: true,
+    });
+    expect(noTile.reason).toMatch(/tile/i);
+    expect(inHand(noTile)).toBe(true);
+
+    const maxed = computeCardStates(
+      planet({
+        ...common,
+        buildings: [{ key: KEY, tileIndex: 0 }],
+      }),
+    ).find((card) => card.key === KEY)!;
+    expect(maxed).toMatchObject({
+      status: 'blocked',
+      unlocked: true,
+      reason: 'max 1',
+    });
+    expect(inHand(maxed)).toBe(true);
+  });
+});
+
+it('lets the operator start a paid unlock on credit only with an active L3 line and an open tile', () => {
+  const key = 'stargate_yard';
+  const world = planet({
+    available: [key],
+    unlocked: [key],
+    maskAllowed: [key],
+    tiles: 2,
+    buildings: [{ key: 'smelter', tileIndex: 0 }],
+  });
+  const ticket = () => computeCardStates(world).find((c) => c.key === key)!;
+  const line = world.buildings[0]!;
+  line.level = 3;
+  line.status = 'active';
+  expect(ticket().status).toBe('placeable');
+  world.tiles = 1;
+  expect(ticket().status).toBe('blocked');
+  world.tiles = 2;
+  line.status = 'retooling';
+  expect(ticket().status).toBe('blocked');
+  line.status = 'active';
+  line.level = 2;
+  expect(ticket().status).toBe('blocked');
+  world.tech.unlocked = [];
+  line.level = 3;
+  expect(ticket().status).toBe('blocked');
+});
+
+describe('First freight on a bare settlement', () => {
+  const common: BuildingKey[] = ['depot', 'mine', 'market'];
+  const bare = () => planet({ available: common, maskAllowed: common, unlocked: [] });
+  it('keeps technology checks separate from the freight advisory', () => {
+    const p = bare();
+    expect(computeCardStates(p).filter(inHand)).toHaveLength(0);
+    expect(firstFreight(p).map((v) => v.id)).toEqual(['mine', 'depot']);
+    expect(firstFreight(p)[0]?.entries).toEqual([
+      { key: 'ore', label: 'Ore', research: 15, placement: 8, available: 0 },
+    ]);
+    expect(firstFreight(p)[1]?.entries).toEqual([
+      { key: 'ore', label: 'Ore', research: 10, placement: 10, available: 0 },
+    ]);
+  });
+  it('reserves one ground plan for learning without hiding the placement bill or changing stock', () => {
+    const p = bare();
+    p.stock.ore = { amount: 8, ratePerDay: 0 };
+    p.tech.plans = { mine: 1, market: 1 };
+    const before = JSON.stringify(p);
+    expect(firstFreight(p)[0]).toMatchObject({
+      id: 'mine',
+      printed: true,
+      entries: [{ key: 'ore', label: 'Ore', research: 0, placement: 8, available: 8 }],
+    });
+    expect(firstFreight(p).find((x) => x.id === 'market')).toBeUndefined();
+    expect(firstFreight(p)[1]?.entries[0]?.research).toBe(10);
+    expect(computeCardStates(p).find((c) => c.key === 'mine')?.status).toBe('blocked');
+    expect(JSON.stringify(p)).toBe(before);
+    p.tech.plans = { mine: 0 };
+    expect(firstFreight(p)[0]?.entries[0]?.research).toBe(15);
+    p.tech.plans = { mine: 1 };
+    p.tech.maskAllowed = ['depot'];
+    expect(firstFreight(p).map((x) => x.id)).toEqual(['depot']);
+  });
+  it('counts an unloaded parcel once and leaves ordinary purchase and placement up to the hand', () => {
+    const p = bare();
+    p.stock.ore = { amount: 4.7, ratePerDay: 0 };
+    p.tech.researchCostFactor = 0.9;
+    expect(firstFreight(p)[0]?.entries).toEqual([
+      { key: 'ore', label: 'Ore', research: 13.5, placement: 8, available: 4.7 },
+    ]);
+    p.stock.ore.amount = 21.5;
+    expect(firstFreight(p)).toEqual([]);
+    expect(computeCardStates(p).find((c) => c.key === 'mine')?.status).toBe('unlockable');
+    p.stock.ore.amount -= 13.5;
+    p.tech.unlocked = ['mine'];
+    expect(computeCardStates(p).find((c) => c.key === 'mine')?.status).toBe('placeable');
+  });
+  it('does not expose missing, masked, learned or prerequisite-blocked research or offer impossible construction', () => {
+    const p = bare();
+    p.tech.maskAllowed = ['mine', 'market'];
+    expect(firstFreight(p).map((x) => x.id)).toEqual(['mine']);
+    p.tech.available = ['market', 'depot'];
+    expect(firstFreight(p)).toEqual([]);
+    p.tech.available = ['mine'];
+    p.tech.unlocked = ['mine'];
+    expect(firstFreight(p)).toEqual([]);
+    p.tech.unlocked = [];
+    p.civil = { artificial: true } as NonNullable<PlanetDetail['civil']>;
+    expect(firstFreight(p)).toEqual([]);
+    const full = planet({
+      tiles: 1,
+      buildings: [{ key: 'depot', tileIndex: 0 }],
+      available: common,
+      maskAllowed: common,
+      unlocked: [],
+    });
+    expect(firstFreight(full)).toEqual([]);
+    expect(firstFreight({ ...bare(), tiles: 0 })).toEqual([]);
+  });
+  it('quotes the crystal that grows on this world', () => {
+    const p = planet({
+      available: ['fuelcell_plant'],
+      maskAllowed: ['fuelcell_plant'],
+      unlocked: ['refinery'],
+    });
+    p.climate = 'cold';
+    const [offer] = firstFreight(p);
+    expect(offer?.entries).toContainEqual(
+      expect.objectContaining({ key: 'crystal_cold', research: 20, placement: 10 }),
+    );
+    expect(offer?.entries.map((e) => e.key)).toEqual(['ore', 'steel_l', 'crystal_cold']);
+  });
+});

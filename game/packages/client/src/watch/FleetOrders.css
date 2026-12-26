@@ -1,0 +1,389 @@
+/* @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/* FleetOrders: every selector is prefixed with .fleet-orders.
+   Panel height: 2 border + 10 padding + 15 + 16 + 15 rows + 6 gaps = 64px. */
+
+.fleet-orders {
+  --fo-ink: #ece5d3;
+  --fo-muted: #a9b7b3;
+  --fo-brass: #d8b061;
+  --fo-brass-light: #f7e2a8;
+  --fo-brass-dark: #8d6a2c;
+  --fo-sky: #74d2ff;
+  --fo-cathode: #83ffb4;
+  --fo-amber: #ffc56b;
+  --fo-stop: #ff7d6b;
+  --fo-well: #060b0d;
+  /* The host may set --fleet-orders-transition: 0ms for an in-game motion setting. */
+  --fo-transition: var(--fleet-orders-transition, 240ms);
+
+  container-type: inline-size;
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 250px;
+  max-inline-size: 480px;
+  color: var(--fo-ink);
+  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-size: 12px;
+  line-height: 15px;
+  letter-spacing: normal;
+  text-align: start;
+}
+
+.fleet-orders,
+.fleet-orders * {
+  box-sizing: border-box;
+}
+
+.fleet-orders__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 15px 16px 15px;
+  row-gap: 3px;
+  block-size: 64px;
+  padding: 5px 8px;
+  overflow: hidden;
+  border: 1px solid #6f5729;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #1a2528 0%, #10191c 45%, #0b1215 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(247 226 168 / 22%),
+    inset 0 -1px 0 rgb(0 0 0 / 55%),
+    0 2px 6px rgb(0 0 0 / 35%);
+}
+
+.fleet-orders__panel[data-phase="idle"] {
+  grid-template-rows: 15px 16px;
+  align-content: center;
+}
+
+.fleet-orders__idle {
+  margin: 0;
+  overflow: hidden;
+  color: var(--fo-muted);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Row 1: order identity and gauges */
+
+.fleet-orders__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.fleet-orders__leg {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  color: var(--fo-sky);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fleet-orders__panel[data-leg="evacuation"] .fleet-orders__leg {
+  color: var(--fo-amber);
+}
+
+.fleet-orders__title,
+.fleet-orders__destination {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fleet-orders__title {
+  font-weight: 650;
+}
+
+.fleet-orders__destination {
+  color: var(--fo-brass-light);
+}
+
+.fleet-orders__gauges {
+  display: inline-flex;
+  flex: none;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.fleet-orders__range {
+  color: var(--fo-muted);
+}
+
+.fleet-orders__range,
+.fleet-orders__percent,
+.fleet-orders__clock,
+.fleet-orders__value {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fleet-orders__percent,
+.fleet-orders__clock,
+.fleet-orders__value {
+  color: var(--fo-cathode);
+  text-shadow: 0 0 5px rgb(131 255 180 / 35%);
+}
+
+/* Row 2: analog track. The insets keep the ship's nose just short of the marker. */
+
+.fleet-orders__track {
+  position: relative;
+  block-size: 16px;
+  border-radius: 4px;
+  background: var(--fo-well);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 80%),
+    0 1px 0 rgb(247 226 168 / 12%);
+}
+
+.fleet-orders__run {
+  position: absolute;
+  inset-block: 0;
+  left: 13px;
+  right: 28px;
+}
+
+.fleet-orders__rail,
+.fleet-orders__wake {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  inline-size: 100%;
+  block-size: 2px;
+  border-radius: 1px;
+}
+
+.fleet-orders__rail {
+  background: #4a4330;
+}
+
+.fleet-orders__wake {
+  background: linear-gradient(90deg, rgb(116 210 255 / 25%), var(--fo-sky));
+  transform: scaleX(var(--fo-progress));
+  transform-origin: left center;
+  transition: transform var(--fo-transition) linear;
+}
+
+.fleet-orders__lamp {
+  position: absolute;
+  top: 6px;
+  inline-size: 4px;
+  block-size: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #33474f;
+  transition:
+    background-color var(--fo-transition) linear,
+    box-shadow var(--fo-transition) linear;
+}
+
+.fleet-orders__lamp[data-lit="true"] {
+  background: var(--fo-sky);
+  box-shadow: 0 0 5px 1px rgb(116 210 255 / 65%);
+}
+
+.fleet-orders__ship {
+  position: absolute;
+  top: 2px;
+  left: calc(var(--fo-progress) * 100%);
+  inline-size: 22px;
+  block-size: 12px;
+  margin-left: -11px;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 80%));
+  transition: left var(--fo-transition) linear;
+}
+
+.fleet-orders__ship-hull {
+  fill: var(--fo-brass);
+}
+
+.fleet-orders__ship-fin {
+  fill: var(--fo-brass-dark);
+}
+
+.fleet-orders__ship-shine {
+  fill: none;
+  stroke: var(--fo-brass-light);
+  stroke-linecap: round;
+  stroke-width: 0.9;
+}
+
+.fleet-orders__ship-port {
+  fill: #17303b;
+}
+
+.fleet-orders__stop {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 12px);
+  inline-size: 14px;
+  block-size: 16px;
+}
+
+.fleet-orders__stop-post {
+  fill: none;
+  stroke: var(--fo-brass);
+  stroke-width: 1.2;
+}
+
+.fleet-orders__stop-plate {
+  fill: #1b1210;
+  stroke: var(--fo-brass);
+  stroke-width: 1.2;
+}
+
+.fleet-orders__stop-sign {
+  fill: var(--fo-stop);
+}
+
+.fleet-orders__panel[data-phase="awaiting-report"] .fleet-orders__stop-sign {
+  fill: var(--fo-amber);
+}
+
+/* Row 3: readouts */
+
+.fleet-orders__footer,
+.fleet-orders__readouts {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.fleet-orders__readouts {
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.fleet-orders__readout {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin: 0;
+}
+
+.fleet-orders__label {
+  margin: 0;
+  color: var(--fo-muted);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.fleet-orders__value {
+  margin: 0;
+}
+
+.fleet-orders__zone {
+  color: var(--fo-muted);
+  text-shadow: none;
+}
+
+.fleet-orders__awaiting {
+  flex: none;
+  color: var(--fo-amber);
+  font-weight: 650;
+}
+
+/* Visually hidden, still exposed to assistive technology */
+
+.fleet-orders__sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Narrow widths drop secondary text visually, using the same technique. */
+
+@container (max-width: 419.98px) {
+  .fleet-orders__range {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fleet-orders__percent {
+    display: none;
+  }
+}
+
+@container (max-width: 359.98px) {
+  .fleet-orders__leg-name,
+  .fleet-orders__label--arrival,
+  .fleet-orders__zone,
+  .fleet-orders__hour--far {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleet-orders {
+    --fo-transition: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .fleet-orders__track {
+    border: 1px solid CanvasText;
+  }
+
+  .fleet-orders__run {
+    top: -1px;
+  }
+
+  .fleet-orders__rail,
+  .fleet-orders__wake,
+  .fleet-orders__lamp {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  .fleet-orders__wake,
+  .fleet-orders__lamp[data-lit="true"] {
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .fleet-orders__ship-hull,
+  .fleet-orders__ship-fin,
+  .fleet-orders__stop-sign,
+  .fleet-orders__panel[data-phase="awaiting-report"] .fleet-orders__stop-sign {
+    fill: CanvasText;
+  }
+
+  .fleet-orders__ship-shine,
+  .fleet-orders__ship-port,
+  .fleet-orders__stop-plate {
+    fill: Canvas;
+  }
+
+  .fleet-orders__stop-post,
+  .fleet-orders__stop-plate {
+    stroke: CanvasText;
+  }
+}

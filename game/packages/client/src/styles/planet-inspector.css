@@ -1,0 +1,232 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.120 */
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.3, 14.91, 14.110 */
+/* The right column of a world: one phosphor strip, each subject on its own plate. */
+.planet-inspector {
+  position: absolute;
+  z-index: 10;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: var(--panel);
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 13px;
+  border: 4px solid #132331;
+  background: var(--smoke);
+  box-shadow: var(--well), inset 2px 0 #7097b076;
+  scrollbar-color: #446473 #051120;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  animation: inspector-enter 260ms var(--ease-command) both;
+}
+.planet-inspector[hidden] {
+  display: none;
+}
+.planet-inspector [data-desk]:focus {
+  outline: none;
+}
+.planet-inspector [data-desk]:focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+.planet-inspector .dip-treaties .dip-card__tools {
+  gap: 4px;
+}
+.planet-inspector .dip-treaties .dip-card__tools button {
+  flex: 1 0 max-content;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+.planet-inspector > :is(.hw-block, .next-berths) {
+  padding: 10px;
+  background: #0b1b2473;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #7fa6b52e;
+}
+.insp-desk {
+  display: grid;
+  gap: 8px;
+}
+.planet-inspector .hw-block__title {
+  flex-wrap: wrap;
+}
+.planet-inspector .hw-block__title > svg {
+  flex-shrink: 0;
+  color: var(--light-warm);
+}
+.insp-reading {
+  margin-left: auto;
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+  font: 600 13px/1.3 var(--font-mono);
+}
+.insp-reading[data-tone='good'] {
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+}
+.insp-reading[data-tone='bad'] {
+  color: #ffb29c;
+  text-shadow: none;
+}
+.insp-line,
+.insp-note {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 500 12px/1.45 var(--font-mono);
+  color: #dbe8ea;
+}
+.insp-note {
+  font-family: var(--font-body);
+  color: #b9cfd4;
+}
+.insp-note[data-tone='good'] {
+  color: var(--light-blue);
+}
+.insp-note[data-tone='warm'] {
+  color: var(--light-warm);
+}
+.insp-note[data-tone='bad'] {
+  color: #ffb29c;
+}
+/* A governor and the effects of their speciality, read together (O2.40),
+ * beside the portrait (O1.68). */
+.insp-governor {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-content: start;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.insp-governor > [aria-hidden] {
+  grid-row: 1 / span 2;
+}
+.insp-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font: 500 12px/1.4 var(--font-body);
+  color: #c0d2d8;
+}
+.insp-field :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 0;
+}
+.insp-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+/* What the ground still holds, one lode per line of the reader. */
+.insp-lodes {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  font: 500 12px/1.35 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #dbe8ea;
+}
+.insp-lodes tr + tr {
+  border-top: 1px solid #7fa6b526;
+}
+.insp-lodes td {
+  padding: 5px 9px;
+}
+.insp-lodes td:last-child {
+  text-align: right;
+}
+.insp-lodes b {
+  display: block;
+  color: var(--light-blue);
+  font-weight: 600;
+}
+.insp-lodes small {
+  display: block;
+  font-size: 11px;
+  color: #b9cfd4;
+}
+/* An installation: its name opens it, its lamp says how it is, its key raises it. */
+.insp-plant {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+}
+.insp-plant > :is(.insp-plant__name, .first-mine-notice) {
+  grid-column: 1 / -1;
+}
+.planet-inspector button:where(:not(.ls-help-mark)) {
+  border: 0;
+  font: 600 13px/1.3 var(--font-body);
+}
+.planet-inspector .insp-plant__name {
+  text-align: left;
+}
+.insp-lamp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 12px/1.3 var(--font-mono);
+  color: var(--light-warm);
+}
+.insp-lamp::before {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+  content: '';
+}
+.insp-lamp[data-status='active'] {
+  color: var(--light-blue);
+}
+/* What another captain, or a permanent choice, puts on the desk. */
+.insp-slip {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 4px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.insp-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.insp-keys > button {
+  flex: 1 1 auto;
+}
+.planet-inspector button[data-tone='go']:not(:disabled) {
+  color: var(--light-warm) !important;
+  text-shadow: var(--phosphor-amber);
+}
+.planet-inspector button[data-tone='grave']:not(:disabled) {
+  background: linear-gradient(#8e3017, #5a1110) !important;
+  color: #ffdec4 !important;
+}
+.planet-inspector :is(button, input, select):focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .planet-inspector .hw-block,
+  .insp-slip {
+    border: 1px solid CanvasText;
+  }
+  .insp-lamp::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .planet-inspector {
+    animation: none;
+  }
+}

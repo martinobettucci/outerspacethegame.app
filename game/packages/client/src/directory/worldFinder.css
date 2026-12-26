@@ -1,0 +1,347 @@
+/* @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/* World directory: interior of the modal shell. Everything is scoped under .wf. */
+
+.wf {
+  --wf-screen: #03100e;
+  --wf-panel: #0a1f1c;
+  --wf-line: #2c5f55;
+  --wf-control-line: #4d9686;
+  --wf-text: #b4f7d6;
+  --wf-muted: #86c4b0;
+  --wf-green: #5cf2a0;
+  --wf-teal: #58dcd6;
+  --wf-amber: #ffb84d;
+  --wf-focus: #ffe0a3;
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  /* Fills a sized shell; otherwise grows with its content up to the cap. */
+  height: 100%;
+  max-height: 100%;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--wf-line);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #11302b88, #071c19a6 64px), var(--smoke, var(--wf-panel));
+  box-shadow:
+    inset 0 1px 0 rgb(180 247 214 / 14%),
+    inset 0 -2px 0 rgb(0 0 0 / 45%);
+  color: var(--wf-text);
+  color-scheme: dark;
+  font-family: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.wf *,
+.wf *::before,
+.wf *::after {
+  box-sizing: border-box;
+}
+
+/* Controls */
+
+.wf-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wf-control {
+  min-width: 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--wf-control-line);
+  border-radius: 2px;
+  background-color: var(--wf-screen);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 65%);
+  color: var(--wf-text);
+  font: inherit;
+}
+
+.wf-search {
+  flex: 3 1 240px;
+  appearance: none;
+  font-size: 16px;
+}
+
+.wf-search::placeholder {
+  color: var(--wf-muted);
+  opacity: 1;
+}
+
+.wf-search::-webkit-search-cancel-button {
+  display: none;
+}
+
+.wf-select {
+  flex: 1 1 200px;
+  padding-right: 32px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--wf-green) 50%),
+    linear-gradient(135deg, var(--wf-green) 50%, transparent 50%);
+  background-position:
+    right 17px center,
+    right 11px center;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  cursor: pointer;
+}
+
+.wf-select option {
+  background: var(--wf-screen);
+  color: var(--wf-text);
+}
+
+.wf-control:hover {
+  border-color: var(--wf-green);
+}
+
+.wf-control:focus-visible,
+.wf-row:focus-visible {
+  outline: 2px solid var(--wf-focus);
+  outline-offset: -2px;
+}
+
+/* Screen: scanlines sit behind the text so they never reduce legibility. */
+
+.wf-list,
+.wf-empty {
+  flex: 1 1 auto;
+  min-height: 92px;
+  margin: 0;
+  border: 1px solid var(--wf-line);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(0deg, rgb(92 242 160 / 4%) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, #08241f, var(--wf-screen) 85%);
+  box-shadow: inset 0 0 18px rgb(0 0 0 / 70%);
+}
+
+.wf-list {
+  padding: 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* An empty string, unlike `none`, preserves list semantics in Safari. */
+  list-style-type: '';
+  scroll-padding-block: 3px;
+  scrollbar-color: var(--wf-control-line) var(--wf-screen);
+  scrollbar-width: thin;
+}
+
+.wf-list > li {
+  margin: 0;
+  padding: 0;
+}
+
+.wf-list > li + li {
+  margin-top: 1px;
+}
+
+/* Rows */
+
+.wf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 5px 10px 5px 20px;
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--wf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wf-row:hover {
+  background: rgb(88 220 214 / 9%);
+}
+
+/* Highlighted: the row Enter will open. Frame, fill and pointer. */
+.wf-row[data-highlighted='true'] {
+  border-color: var(--wf-green);
+  background: linear-gradient(90deg, rgb(92 242 160 / 26%), rgb(88 220 214 / 10%));
+}
+
+.wf-row[data-highlighted='true']::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  width: 7px;
+  height: 12px;
+  background: var(--wf-green);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+}
+
+/* Current: the world already open in the game. Side rail and solid tag. */
+.wf-row[aria-current='true'] {
+  box-shadow: inset 3px 0 0 var(--wf-teal);
+}
+
+.wf-name {
+  flex: 1 1 14ch;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wf-tag {
+  flex: none;
+  padding: 1px 6px;
+  border: 1px solid var(--wf-control-line);
+  border-radius: 2px;
+  font-size: 13px;
+}
+
+.wf-tag-current {
+  border-color: var(--wf-teal);
+  background: var(--wf-teal);
+  color: #03201e;
+  font-weight: 700;
+}
+
+.wf-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--wf-green);
+  font-size: 13px;
+}
+
+.wf-state svg {
+  flex: none;
+}
+
+.wf-row[data-state='awaiting'] .wf-state {
+  color: var(--wf-amber);
+}
+
+.wf-row[data-state='orbital'] .wf-state {
+  color: var(--wf-teal);
+}
+
+.wf-led {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--wf-green);
+  box-shadow:
+    0 0 0 2px #020a09,
+    0 0 6px rgb(92 242 160 / 45%);
+}
+
+.wf-row[data-state='orbital'] .wf-led {
+  background: var(--wf-teal);
+  box-shadow:
+    0 0 0 2px #020a09,
+    0 0 6px rgb(88 220 214 / 45%);
+}
+
+.wf-row[data-state='awaiting'] .wf-led {
+  background: var(--wf-amber);
+  box-shadow:
+    0 0 0 2px #020a09,
+    0 0 6px rgb(255 184 77 / 50%);
+}
+
+/* Empty state and footer */
+
+.wf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.wf-empty p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.wf-reset {
+  cursor: pointer;
+}
+
+.wf-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  color: var(--wf-muted);
+  font-size: 13px;
+}
+
+.wf-count {
+  color: var(--wf-text);
+}
+
+.wf-sr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Motion is opt-in: users who ask for less get steady lamps. */
+@media (prefers-reduced-motion: no-preference) {
+  .wf-row[data-state='awaiting'] .wf-led {
+    animation: wf-led-breathe 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes wf-led-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (forced-colors: active) {
+  .wf-row[data-highlighted='true'] {
+    border-color: Highlight;
+  }
+
+  .wf-row[data-highlighted='true']::before,
+  .wf-led {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .wf-row[aria-current='true'] {
+    border-left: 4px solid ButtonText;
+  }
+
+  .wf-select {
+    appearance: auto;
+    background-image: none;
+  }
+}

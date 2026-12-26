@@ -1,0 +1,237 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+/** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/SCHEMA.md §078/078.1 */
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { type ApprovedPoint, type Passage, gateExitPoint, stargateExitOffset } from '@atg/shared';
+import { setMarketSlot } from '../../src/services/market.js';
+import { moveShip } from '../../src/services/ships.js';
+import { Lane, scale } from './flightLab.js';
+const lab = new Lane();
+beforeAll(() => lab.start());
+afterAll(() => lab.db.end());
+
+async function market(port: ApprovedPoint, buy = 0.5, sell = 2, player = lab.owner) {
+  const { id } = await lab.row(
+    `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce)
+    VALUES($1,'market',3,1,'active',0) RETURNING id`,
+    port.id,
+  );
+  const terms = { dailyLimitT: 0, absoluteLimitT: 0, whitelist: [] };
+  const then = { nowMs: lab.now - 600_000 };
+  await setMarketSlot(
+    lab.db,
+    player,
+    port.id,
+    id,
+    0,
+    { ...terms, give: 'ore', get: 'fuel_cells', rate: sell },
+    then,
+  );
+  await setMarketSlot(
+    lab.db,
+    player,
+    port.id,
+    id,
+    1,
+    { ...terms, give: 'fuel_cells', get: 'carbon', rate: buy },
+    then,
+  );
+  await lab.stock(port, 'fuel_cells', 10);
+  return async (rate: number) =>
+    setMarketSlot(
+      lab.db,
+      player,
+      port.id,
+      id,
+      1,
+      { ...terms, give: 'fuel_cells', get: 'carbon', rate },
+      { nowMs: lab.now },
+    );
+}
+
+async function link(y: number, toll = 0.25) {
+  const entry = await lab.body(1002, y, lab.foreign),
+    exit = await lab.body(1005, y, lab.foreign);
+  const { id } = await lab.row(
+    `INSERT INTO stargates(a_body_id,b_body_id,owner_id,status,toll_resource,toll_amount)
+    VALUES($1,$2,$3,'active','ore',$4) RETURNING id`,
+    entry.id,
+    exit.id,
+    lab.foreign,
+    toll,
+  );
+  const signature: NonNullable<Passage['gate']> = {
+    id,
+    resource: 'ore',
+    tollCap: 0.25,
+    via: { entry, exit },
+  };
+  return { signature, entry, exit, id };
+}
+it('never sells twice after an expensive purchase, even with enough unrelated fuel cells on board', async () => {
+  const { home, away, commerce } = await lab.pair();
+  const id = await lab.vessel(home, 'cargo', 60, { fuel_cells: 1 });
+  const price = await market(away, 0.2);
+  await lab.order(id, { ...commerce, back: { ...commerce.back, maximum: 6 } });
+  const held = await lab.cycle(id);
+  expect(held.phase).toBe('buy');
+  expect(held.blocked).toMatch(/sale earned/);
+  expect(held.progress.cells).toBeCloseTo(2);
+  expect((await lab.hull(id)).cargo).toEqual({ fuel_cells: 3 });
+  const count = async () =>
+    Number((await lab.row('SELECT count(*) FROM trades WHERE body_id=$1', away.id)).count);
+  expect(await count()).toBe(1);
+  await lab.action(held, 'resume');
+  const heldAgain = await lab.step(id);
+  expect(heldAgain.phase).toBe('buy');
+  expect(heldAgain.progress.current).toEqual(held.progress.current);
+  expect(held.progress.current?.at(-1)?.action).toContain('Sold 1 T ore');
+  expect(await count()).toBe(1);
+  await price(0.5);
+  await lab.action(heldAgain, 'resume');
+  const done = await lab.cycle(id);
+  expect(done.blocked).toBeNull();
+  expect(done.completed).toBe(1);
+  expect(await count()).toBe(2);
+  const receipts = done.progress.previous?.map((item) => item.action);
+  expect(receipts?.filter((x) => x.startsWith('Sold '))).toEqual([
+    'Sold 1 T ore · received 2 T fuel_cells',
+  ]);
+  expect(receipts).toContain('Spent 1 T fuel_cells · received 0.5 T carbon');
+  expect(receipts).toContain('Returned 1 T of unspent cells');
+  expect(done.progress.current).toBeUndefined();
+  expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.5);
+  expect(await lab.quantity(home, 'fuel_cells')).toBeCloseTo(1);
+  expect((await lab.hull(id)).cargo).toEqual({ fuel_cells: 1 });
+  await lab.stop(id);
+});
+
+it('refuses a below-floor sale and does not leak a remote foreign market through a price condition', async () => {
+  const { home, away, commerce } = await lab.pair();
+  const id = await lab.vessel(home);
+  await lab.row('UPDATE bodies SET owner_id=$2 WHERE id=$1', away.id, lab.foreign);
+  await lab.row(
+    'UPDATE buildings SET config=config || \'{"landing":"everyone"}\'::jsonb WHERE body_id=$1 AND key=\'spaceport\'',
+    away.id,
+  );
+  await market(away, 1, 0.25, lab.foreign);
+  await lab.order(id, {
+    ...commerce,
+    checks: [{ kind: 'price', resource: 'ore', side: 'sell', limit: 0.1 }],
+  });
+  expect((await lab.step(id)).blocked).toMatch(/No current reading/);
+  await lab.stop(id);
+  await lab.order(id, commerce);
+  const stopped = await lab.cycle(id);
+  expect(stopped.phase).toBe('sell');
+  expect(stopped.blocked).toMatch(/floor/);
+  expect((await lab.hull(id)).cargo).toEqual({ ore: 1 });
+  await lab.stop(id);
+});
+
+it('pays two third-party passages in separate ore, approaches each dispersed exit and returns only net receipts', async () => {
+  const { home, away, commerce, y } = await lab.pair();
+  const gate = await link(y);
+  await market(away);
+  const id = await lab.vessel(home, 'cargo', 60, { ore: 0.5 });
+  await lab.order(id, { ...commerce, gate: gate.signature, checks: [{ kind: 'toll', ceiling: 0.25 }] });
+  const done = await lab.cycle(id);
+  expect(done.blocked).toBeNull();
+  expect(done.completed).toBe(1);
+  expect(await lab.quantity(gate.entry, 'ore')).toBeCloseTo(0.25);
+  expect(await lab.quantity(gate.exit, 'ore')).toBeCloseTo(0.25);
+  expect(await lab.quantity(home, 'carbon')).toBeCloseTo(0.5);
+  expect((await lab.hull(id)).cargo).toEqual({});
+  await lab.stop(id);
+});
+
+it('does not consume the protected sale lot to pay a gate and rechecks the cap under lock', async () => {
+  const { home, commerce, y } = await lab.pair();
+  const gate = await link(y);
+  const id = await lab.vessel(home);
+  await lab.order(id, { ...commerce, gate: gate.signature });
+  const stopped = await lab.cycle(id);
+  expect(stopped).toMatchObject({ phase: 'gate', completed: 0 });
+  expect(stopped.blocked).toMatch(/separate/);
+  expect((await lab.hull(id)).cargo).toEqual({ ore: 1 });
+  expect(await lab.quantity(gate.entry, 'ore')).toBe(0);
+  await lab.row('UPDATE stargates SET toll_amount=.3 WHERE id=$1', gate.id);
+  await lab.action(stopped, 'resume');
+  expect((await lab.step(id)).blocked).toMatch(/terms changed/);
+  await lab.stop(id);
+});
+
+it('authorises only an actual short gate approach or mobile approach, with an ordinary paid receipt', async () => {
+  const { home, y } = await lab.pair(),
+    { exit } = await link(y);
+  const id = await lab.vessel(home, 'cargo', 60, {}, 'idle');
+  let tick = 1,
+    dispersion = stargateExitOffset(id, tick);
+  while (Math.hypot(dispersion.dx, dispersion.dy) > 0.49 && tick < 10000)
+    dispersion = stargateExitOffset(id, ++tick);
+  const pos = gateExitPoint(exit, dispersion);
+  await lab.row('UPDATE ships SET x=$2,y=$3 WHERE id=$1', id, pos.x, pos.y);
+  await expect(
+    moveShip(lab.db, lab.owner, id, { x: exit.x, y: exit.y }, { nowMs: lab.now, timeScale: scale }),
+  ).rejects.toThrow();
+  const paid = await moveShip(
+    lab.db,
+    lab.owner,
+    id,
+    { bodyId: exit.id, from: pos, to: exit },
+    { nowMs: lab.now, timeScale: scale },
+  );
+  expect(paid.fuelBurned).toBeGreaterThan(0);
+  expect(paid.distancePc).toBeLessThan(0.5);
+  await lab.run(paid.arrivesAt.getTime());
+  expect(await lab.hull(id)).toMatchObject({ status: 'hovering', hover_body_id: exit.id });
+});
+
+it('rejects closed gates before taking cargo and revocation also blocks the paid approach', async () => {
+  const { home, commerce, y } = await lab.pair();
+  const gate = await link(y);
+  const id = await lab.vessel(home, 'cargo', 60, { ore: 0.5 });
+  const plan = { ...commerce, gate: gate.signature };
+  await lab.row('UPDATE stargates SET restricted=true WHERE id=$1', gate.id);
+  await expect(lab.order(id, plan)).rejects.toThrow(/permit/);
+  expect(await lab.quantity(home, 'ore')).toBe(9);
+  await lab.row('INSERT INTO gate_permits(gate_id,guest_id) VALUES($1,$2)', gate.id, lab.owner);
+  await lab.order(id, plan);
+  const first = await lab.step(id);
+  expect(first).toMatchObject({ blocked: null, phase: 'arrive' });
+  await lab.row('DELETE FROM gate_permits WHERE gate_id=$1', gate.id);
+  const held = await lab.step(id);
+  expect(held.blocked).toMatch(/permit/);
+  expect(held.phase).toBe('gate');
+  expect((await lab.hull(id)).cargo.ore).toBe(1.5);
+  expect(await lab.quantity(gate.entry, 'ore')).toBe(0);
+  await lab.stop(id);
+});
+
+it('honours a fractional fare decrease when the return balance differs by one binary digit', async () => {
+  const { home, away, commerce, y } = await lab.pair();
+  const gate = await link(y, 0.2);
+  await market(away, 1, 1);
+  await lab.row("UPDATE stargates SET toll_resource='water' WHERE id=$1", gate.id);
+  const id = await lab.vessel(home, 'cargo', 60, { water: 0.3 });
+  await lab.order(id, { ...commerce, gate: { ...gate.signature, resource: 'water' } });
+  await lab.step(id);
+  const trip = await lab.step(id);
+  expect(trip.blocked).toBeNull();
+  expect(await lab.quantity(gate.entry, 'water')).toBeCloseTo(0.2, 12);
+  await lab.row('UPDATE stargates SET toll_amount=.1 WHERE id=$1', gate.id);
+  // Inspect the landing tax on the second host at the instant of passage.
+  // Its inhabitants subsequently consume this water during the return flight.
+  const approach = await lab.step(id);
+  expect(approach.phase).toBe('arrive');
+  expect(approach.progress.course?.body).toBe(away.id);
+  const sold = await lab.step(id);
+  expect(sold.progress.bought).toBeCloseTo(0.5);
+  const returned = await lab.step(id);
+  expect(returned.blocked).toBeNull();
+  expect(await lab.quantity(gate.exit, 'water')).toBeCloseTo(0.1, 12);
+  const done = await lab.cycle(id);
+  expect(done.blocked).toBeNull();
+  expect(done.completed).toBe(1);
+  expect((await lab.hull(id)).cargo).toEqual({});
+  await lab.stop(id);
+});

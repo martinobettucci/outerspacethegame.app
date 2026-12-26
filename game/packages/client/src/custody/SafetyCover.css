@@ -1,0 +1,544 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/* @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+/* SafetyCover: painted flight-console panel with a hinged red safety cover.
+   Everything is scoped under .safe-hinge and drawn with gradients only. */
+
+.safe-hinge {
+  --sh-ink: #0c1424;
+  --sh-paint: #ece5d3;
+  --sh-amber: #ffb02e;
+  --sh-focus: #fff1a8;
+  --sh-glow: 0.12;
+  --sh-travel: 320ms;
+  --sh-steel: linear-gradient(180deg, #f3f5f7 0%, #a4adb6 26%, #4b545e 60%, #a9b2ba 84%, #2a3038 100%);
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.375rem;
+  inline-size: 100%;
+  max-inline-size: 17rem;
+  padding: 0.75rem 1.125rem 0.875rem;
+  border: 0;
+  border-radius: 0.375rem;
+  color: var(--sh-paint);
+  font-family: 'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  background: var(--bezel);
+  box-shadow: var(--raised);
+}
+
+.safe-hinge *,
+.safe-hinge *::before,
+.safe-hinge *::after {
+  box-sizing: border-box;
+}
+
+.safe-hinge[data-lamp='off'] {
+  --sh-glow: 0;
+}
+
+.safe-hinge[data-lamp='armed'] {
+  --sh-glow: 0.8;
+}
+
+.safe-hinge[data-lamp='busy'] {
+  --sh-glow: 1;
+}
+
+/* Lamp light spilling over the paint. */
+.safe-hinge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    11rem 7rem at 1.75rem 1.25rem,
+    rgb(255 176 46 / 0.42),
+    rgb(255 140 20 / 0.12) 46%,
+    transparent 72%
+  );
+  opacity: var(--sh-glow);
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+/* Hardware ---------------------------------------------------------------- */
+
+.safe-hinge__screw {
+  --sh-slot: 24deg;
+
+  position: absolute;
+  inline-size: 0.5625rem;
+  block-size: 0.5625rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(
+      var(--sh-slot),
+      transparent 42%,
+      #0d1117 43% 56%,
+      rgb(255 255 255 / 0.6) 57% 60%,
+      transparent 61%
+    ),
+    conic-gradient(
+      from 20deg,
+      #e9edf0,
+      #7c858e 14%,
+      #ced4d9 27%,
+      #67707a 45%,
+      #eef1f3 58%,
+      #808992 76%,
+      #e9edf0
+    );
+  box-shadow:
+    inset 0 0 0 1px rgb(20 26 34 / 0.45),
+    0 0 0 1.5px rgb(4 8 16 / 0.65),
+    0 1.5px 0 1px rgb(170 195 240 / 0.2);
+  pointer-events: none;
+}
+
+.safe-hinge__screw[data-corner='tl'] {
+  inset: 0.3125rem auto auto 0.3125rem;
+}
+
+.safe-hinge__screw[data-corner='tr'] {
+  --sh-slot: 71deg;
+
+  inset: 0.3125rem 0.3125rem auto auto;
+}
+
+.safe-hinge__screw[data-corner='bl'] {
+  --sh-slot: 128deg;
+
+  inset: auto auto 0.3125rem 0.3125rem;
+}
+
+.safe-hinge__screw[data-corner='br'] {
+  --sh-slot: 163deg;
+
+  inset: auto 0.3125rem 0.3125rem auto;
+}
+
+.safe-hinge__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.safe-hinge__lamp {
+  position: relative;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid #89929b;
+  border-color: #e4e8eb #8d969f #4d5660 #a8b0b8;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #a9712a 0%, #5d3508 48%, #2a1603 100%);
+  box-shadow: 0 0 0 1px #05080f;
+}
+
+.safe-hinge__lamp::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 40% 34%,
+    #fffbe2 0%,
+    #ffd05c 32%,
+    var(--sh-amber) 60%,
+    #c46a04 100%
+  );
+  box-shadow: 0 0 0.5rem 0.125rem rgb(255 170 40 / 0.75);
+  opacity: var(--sh-glow);
+  transition: opacity 220ms ease-out;
+}
+
+.safe-hinge[data-lamp='busy'] .safe-hinge__lamp::before {
+  animation: safe-hinge-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes safe-hinge-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.safe-hinge__name {
+  min-inline-size: 0;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+/* Bay: the first row is the headroom of the raised cover. The cover and the
+   well share the second row, so long labels size both together. */
+.safe-hinge__bay {
+  display: grid;
+  grid-template: 2.75rem minmax(5.25rem, auto) / minmax(0, 1fr);
+  perspective: 56rem;
+  perspective-origin: 50% 40%;
+}
+
+.safe-hinge__lid,
+.safe-hinge__well,
+.safe-hinge__pin {
+  grid-area: 2 / 1;
+}
+
+.safe-hinge__pin {
+  z-index: 3;
+  align-self: start;
+  block-size: 0.625rem;
+  margin-block-start: -0.3125rem;
+  margin-inline: 0.25rem;
+  border-radius: 0.1875rem;
+  /* Knuckle joints over a turned steel barrel. */
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 1.25rem,
+      #0a0e15 1.25rem calc(1.25rem + 1px),
+      rgb(255 255 255 / 0.55) calc(1.25rem + 1px) calc(1.25rem + 2px)
+    ),
+    var(--sh-steel);
+  box-shadow:
+    0 0 0 1px rgb(5 8 15 / 0.7),
+    0 2px 3px rgb(0 0 0 / 0.55);
+  pointer-events: none;
+}
+
+/* Buttons ------------------------------------------------------------------ */
+
+.safe-hinge__lid,
+.safe-hinge__switch,
+.safe-hinge__cancel {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-hinge [aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.safe-hinge button:focus-visible {
+  outline: 3px solid var(--sh-focus);
+  outline-offset: 2px;
+}
+
+.safe-hinge__lid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-inline-size: 0;
+  padding: 0.875rem 0.5rem 0.75rem;
+  border: 1px solid rgb(90 4 8 / 0.9);
+  border-radius: 0.1875rem 0.1875rem 0.4375rem 0.4375rem;
+  color: var(--sh-ink);
+  /* Moulded plastic: hot specular streak, soft sheen, thicker tinted edges. */
+  background:
+    linear-gradient(
+      104deg,
+      transparent 16%,
+      rgb(255 255 255 / 0.4) 20% 24%,
+      rgb(255 255 255 / 0.08) 27% 40%,
+      transparent 44%
+    ),
+    linear-gradient(180deg, rgb(255 170 160 / 0.42) 0%, transparent 20%),
+    linear-gradient(90deg, rgb(110 0 8 / 0.62), transparent 9% 91%, rgb(110 0 8 / 0.62)),
+    linear-gradient(180deg, rgb(226 28 32 / 0.66), rgb(172 8 18 / 0.76));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 150 140 / 0.4),
+    inset 0 -0.3125rem 0.25rem rgb(96 0 8 / 0.5),
+    0 0.25rem 0.375rem rgb(0 0 0 / 0.5);
+  transform: rotateX(0deg);
+  transform-origin: 50% 0;
+  transition: transform var(--sh-travel) cubic-bezier(0.3, 0.9, 0.35, 1);
+}
+
+/* Amber reflection inside the plastic. */
+.safe-hinge__lid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(75% 85% at 24% 88%, rgb(255 190 80 / 0.75), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+
+/* Finger lip on the free edge. */
+.safe-hinge__lid::before {
+  content: '';
+  position: absolute;
+  inset: auto 28% 0.1875rem;
+  block-size: 0.25rem;
+  border-radius: 0.125rem;
+  background: repeating-linear-gradient(90deg, rgb(255 190 180 / 0.75) 0 1px, rgb(84 0 6 / 0.8) 1px 4px);
+}
+
+/* Past vertical, the cover folds into the headroom above its hinge. */
+.safe-hinge:not([data-phase='closed']) .safe-hinge__lid {
+  transform: rotateX(112deg);
+}
+
+.safe-hinge:not([data-phase='closed']) .safe-hinge__lid::after {
+  opacity: var(--sh-glow);
+}
+
+.safe-hinge__placard {
+  position: relative;
+  z-index: 1;
+  max-inline-size: 100%;
+  padding: 0.3125rem 0.5rem;
+  border-radius: 0.125rem;
+  background: linear-gradient(180deg, #f6f0e1, #ddd4bf);
+  box-shadow:
+    inset 0 0 0 1px rgb(12 20 36 / 0.55),
+    0 1px 2px rgb(40 0 4 / 0.7);
+  overflow-wrap: anywhere;
+  transition: opacity 120ms linear;
+}
+
+/* Upside down once raised; the button keeps its accessible name. */
+.safe-hinge:not([data-phase='closed']) .safe-hinge__placard {
+  opacity: 0;
+}
+
+.safe-hinge[data-phase='closed'] .safe-hinge__lid[aria-disabled='true'] {
+  filter: saturate(0.4) brightness(0.88);
+}
+
+.safe-hinge__well {
+  display: grid;
+  min-inline-size: 0;
+  padding: 0.625rem 0.375rem 0.375rem;
+  border-radius: 0.25rem;
+  background: linear-gradient(180deg, #020809, #0b181b);
+  box-shadow:
+    inset 0 3px 6px #000,
+    0 1px 0 rgb(170 195 240 / 0.28);
+}
+
+.safe-hinge__switch {
+  display: grid;
+  grid-template-rows: 1.5rem auto;
+  align-content: space-between;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  padding: 0.375rem;
+  border: 1px solid #5d574a;
+  border-radius: 0.1875rem;
+  color: var(--sh-ink);
+  background:
+    repeating-linear-gradient(49deg, rgb(120 104 70 / 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #faf5e8 0%, var(--sh-paint) 45%, #cfc6b0 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 2px rgb(80 70 45 / 0.45),
+    0 3px 0 #4a4538,
+    0 4px 5px rgb(0 0 0 / 0.8);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out;
+}
+
+/* Horizontal brushing crossed by machined ridges. */
+.safe-hinge__grip {
+  border-radius: 0.125rem;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.5) 0 1px,
+      transparent 1px 3px,
+      rgb(10 14 20 / 0.6) 3px 5px,
+      transparent 5px 7px
+    ),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.16) 0 1px, rgb(0 0 0 / 0.1) 1px 2px),
+    var(--sh-steel);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 26 34 / 0.6),
+    0 1px 1px rgb(70 60 35 / 0.6);
+}
+
+.safe-hinge__legend {
+  align-self: center;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The switch stays physically down while latched. */
+.safe-hinge[data-phase='open'] .safe-hinge__switch:active,
+.safe-hinge[data-phase='latched'] .safe-hinge__switch {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 3px rgb(80 70 45 / 0.6),
+    0 0 0 1px #2c281f;
+}
+
+.safe-hinge[data-phase='latched'] .safe-hinge__grip {
+  transform: scaleY(-1);
+}
+
+.safe-hinge__cancel {
+  justify-self: center;
+  min-inline-size: 5.5rem;
+  max-inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0.3125rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+  color: #fff;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  overflow-wrap: anywhere;
+}
+
+.safe-hinge__cancel:active {
+  box-shadow: var(--well);
+}
+
+.safe-hinge__cancel[aria-disabled='true'] {
+  color: #a9b9bf;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+
+@media (pointer: coarse) {
+  .safe-hinge__cancel {
+    min-block-size: 2.75rem;
+  }
+}
+
+/* Reduced motion: same poses, no travel, steady lamp. ---------------------- */
+
+.safe-hinge[data-reduced='true']::after,
+.safe-hinge[data-reduced='true'] *,
+.safe-hinge[data-reduced='true'] *::before,
+.safe-hinge[data-reduced='true'] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .safe-hinge::after,
+  .safe-hinge *,
+  .safe-hinge *::before,
+  .safe-hinge *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Forced colors: a flat cover that moves above the switch. ----------------- */
+
+@media (forced-colors: active) {
+  .safe-hinge {
+    border-color: CanvasText;
+    color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .safe-hinge::after,
+  .safe-hinge__lid::before,
+  .safe-hinge__lid::after,
+  .safe-hinge__lamp::before,
+  .safe-hinge__screw,
+  .safe-hinge__pin,
+  .safe-hinge__grip {
+    display: none;
+  }
+
+  .safe-hinge__bay {
+    grid-template-rows: minmax(2.75rem, auto) minmax(5.25rem, auto);
+    row-gap: 0.25rem;
+    perspective: none;
+  }
+
+  .safe-hinge__well {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .safe-hinge__lid,
+  .safe-hinge__switch,
+  .safe-hinge__cancel,
+  .safe-hinge__cancel:active,
+  .safe-hinge__cancel[aria-disabled='true'] {
+    border: 2px solid ButtonBorder;
+    color: ButtonText;
+    background: ButtonFace;
+    box-shadow: none;
+  }
+
+  .safe-hinge__switch {
+    grid-template-rows: auto;
+    align-content: center;
+  }
+
+  .safe-hinge__lid {
+    align-items: center;
+    padding: 0.375rem;
+  }
+
+  .safe-hinge:not([data-phase='closed']) .safe-hinge__lid {
+    grid-area: 1 / 1;
+    transform: none;
+  }
+
+  .safe-hinge__placard {
+    padding: 0;
+    color: inherit;
+    background: none;
+    box-shadow: none;
+  }
+
+  .safe-hinge:not([data-phase='closed']) .safe-hinge__placard {
+    opacity: 1;
+  }
+
+  .safe-hinge button[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .safe-hinge[data-phase='closed'] .safe-hinge__lid[aria-disabled='true'] {
+    filter: none;
+  }
+
+  .safe-hinge[data-phase='latched'] .safe-hinge__switch {
+    border-style: double;
+    border-width: 4px;
+    transform: none;
+  }
+
+  .safe-hinge__lamp {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .safe-hinge[data-lamp='armed'] .safe-hinge__lamp,
+  .safe-hinge[data-lamp='busy'] .safe-hinge__lamp {
+    background: Highlight;
+  }
+
+  .safe-hinge button:focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -1,0 +1,315 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+html[data-access-text='110'] {
+  font-size: 110%;
+}
+html[data-access-text='120'] {
+  font-size: 120%;
+}
+html[data-access-text] .ls-shell {
+  --iris-host-scale: 1;
+}
+html:is([data-access-text='110'], [data-access-text='120']) .ls-shell {
+  font-size: 0.875rem;
+}
+html:is([data-access-text='110'], [data-access-text='120'])
+  .ls-shell
+  :is(.ls-rail-button__label, .ls-ribbon__location strong, .ls-ribbon__pilot-copy strong, .ls-button) {
+  font-size: 0.875rem;
+  line-height: 1.28;
+}
+html[data-access-text='120'] .ls-shell .ls-ribbon__location > span {
+  display: none;
+}
+html[data-contrast='high']
+  .ls-shell
+  :is(.ls-rail-button, .ls-button, .sim-clock, .ots-open, .ls-ribbon__logout) {
+  color: #e4fffa;
+  border-color: #95d8e3;
+  background: #00131d;
+  text-shadow: none;
+}
+html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--primary) {
+  color: #fff1b7;
+  border-color: #ffe07a;
+  background: #342209;
+}
+.ls-shell .ls-ribbon .ots-open {
+  border-radius: 4px;
+  flex: 0 0 39px;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  background: var(--cap);
+  border: 1px solid #60828c;
+  box-shadow: var(--raised);
+  color: #b5edeb;
+  cursor: pointer;
+}
+.ots-open:hover,
+.ots-open:focus-visible {
+  color: #ffeeb8 !important;
+  outline: 2px solid #efbe68;
+  outline-offset: 1px;
+}
+.ots-open:active {
+  transform: translateY(1px);
+}
+.ls-shell .cab-opt {
+  inset: 0;
+  margin: auto;
+  border-radius: 11px;
+  border-width: 5px;
+  padding: 8px;
+  height: min(714px, 94dvh);
+  max-height: 94dvh;
+  box-shadow:
+    0 28px 95px #000b,
+    0 0 1px 2px #17242c;
+}
+.cab-opt .cab-opt-header {
+  padding: 0 18px 4px;
+  min-height: 44px;
+}
+.cab-opt .cab-opt-tabs {
+  padding: 5px;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.cab-opt .cab-opt-panel {
+  padding: 9px;
+}
+.cab-opt :is(.cab-opt-tab, .cab-opt-close) {
+  min-height: 44px;
+  font-size: 0.885rem;
+}
+.ots-grid,
+.ots-commands {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: #cedfe5;
+}
+.ots-grid .iris-access {
+  max-inline-size: none;
+  block-size: 100%;
+  min-block-size: 335px;
+  max-block-size: 100%;
+}
+.ots-grid .iris-close {
+  display: none;
+}
+.ots-channel {
+  padding: 5px 8px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.ots-glass {
+  margin: 0;
+  box-shadow: var(--well);
+  border-radius: 8px;
+  background: var(--smoke);
+  overflow: hidden;
+}
+.ots-glass :is(canvas, svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 416/269;
+}
+.ots-glass figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font:
+    500 0.807rem/1.35 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+  color: #b5d7df;
+  padding: 7px 10px 11px;
+}
+.ots-glass figcaption strong {
+  color: #7df6d4;
+}
+.ots-language {
+  display: flex;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #53707c;
+  border-radius: 4px;
+}
+.ots-language legend {
+  font-size: 0.85rem;
+  color: #cde7ee;
+  padding: 0 4px;
+}
+.ots-language label {
+  cursor: pointer;
+  flex: 1;
+  position: relative;
+}
+.ots-language input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ots-language span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #587481;
+  background: var(--cap);
+  line-height: 1.2;
+  min-height: 40px;
+  padding: 4px;
+  border-radius: 3px;
+  color: #c3d6e5;
+  box-shadow: var(--raised);
+}
+.ots-language span::before {
+  content: '';
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: #0a1a21;
+  box-shadow: 0 0 0 1px #050b10;
+}
+.ots-language input:checked + span {
+  color: #ffdc91;
+  border: 1px solid currentColor;
+  background: #24201c;
+  box-shadow: var(--well);
+}
+.ots-language input:checked + span::before {
+  background: #ffdf91;
+  box-shadow: 0 0 7px #f7a737;
+}
+.ots-language input:focus-visible + span {
+  outline: 3px solid #fffbd4;
+  outline-offset: 1px;
+}
+.ots-channel p,
+.ots-commands p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+}
+.ots-channel p[role='status'] {
+  border-left: 3px solid #83d8c4;
+  background: #143338;
+  padding: 7px 10px;
+  color: #b8ece5;
+}
+.ots-commands {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.ots-commands aside {
+  margin: 4px 8px;
+  min-width: 0;
+}
+.ots-commands aside h3 {
+  margin: 0 0 8px;
+  font-size: 1.06rem;
+}
+.ots-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+.ots-shortcuts > button {
+  cursor: pointer;
+  min-width: 0;
+  text-align: left;
+  box-shadow: var(--raised);
+  border: 0;
+  border-radius: 4px;
+  color: #c2dfe5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 6px;
+  min-height: 40px;
+  background: var(--cap);
+  font:
+    0.83rem/1.2 'JetBrains Mono',
+    monospace;
+}
+.ots-shortcuts > button[aria-current='page'] {
+  color: #ffe4b2;
+  background: var(--latched);
+  box-shadow: var(--lit-switch), var(--well);
+}
+.ots-shortcuts > button:is(:hover, :focus-visible) {
+  color: #fcf9e3;
+  outline: 2px solid #94f3d9;
+}
+.ots-shortcuts > button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ots-shortcuts > button:last-of-type:nth-of-type(odd) {
+  grid-column: span 2;
+}
+.ots-shortcuts kbd {
+  color: #ffdc91;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  border: 1px solid #587481;
+  border-radius: 3px;
+  min-width: 26px;
+  line-height: 1.45;
+  text-align: center;
+}
+@media (max-height: 780px) {
+  .ots-channel {
+    gap: 7px;
+  }
+  .ots-glass {
+    width: 93%;
+    margin: 0 auto;
+  }
+  .ots-glass figcaption {
+    padding: 3px 8px 8px;
+  }
+  .cab-opt .cmd-band__list {
+    max-height: 42dvh;
+  }
+}
+@media (max-width: 725px) {
+  .ots-grid,
+  .ots-commands {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .ots-grid .iris-access {
+    height: 500px;
+  }
+  .ots-glass {
+    max-width: 320px;
+  }
+}
+@media (forced-colors: active) {
+  .ots-language input:checked + span {
+    outline: 2px solid Highlight;
+    text-decoration: underline;
+  }
+  .ots-language input:focus-visible + span {
+    outline: 3px dashed CanvasText;
+  }
+}

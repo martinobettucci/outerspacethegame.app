@@ -1,0 +1,655 @@
+/* @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+/*
+ * ReceiptGuard: a worn instrument plate, lit from the upper left.
+ * Standalone, no assets. Everything lives under .deed-guard.
+ */
+
+.deed-guard {
+  --deed-paint: #1d2221;
+  --deed-paint-low: #131716;
+  --deed-primer: #6a3b27;
+  --deed-ivory: #eee5cf;
+  --deed-ivory-dim: #c2b99f;
+  --deed-paper: #e8dec3;
+  --deed-ink: #231d14;
+  --deed-ink-dim: #5a4f3b;
+  --deed-amber: #ffb236;
+  --deed-green: #9fd8a4;
+  --deed-metal-hi: #d9dad4;
+  --deed-metal: #8b8e89;
+  --deed-metal-low: #3c403e;
+  --deed-detent: 190ms cubic-bezier(0.3, 1.55, 0.5, 1);
+
+  container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 50rem;
+  color: var(--deed-ivory);
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.deed-guard *,
+.deed-guard *::before,
+.deed-guard *::after {
+  box-sizing: border-box;
+}
+
+/* :where() keeps this reset weaker than the class rules that follow. */
+.deed-guard :where(h2, p, dl, dt, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+/* Plate: chips down to primer and bare metal, scratches, then the paint. */
+
+.deed-guard__plate {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 0.875rem;
+  border: 1px solid #050706;
+  border-radius: 6px;
+  background:
+    radial-gradient(
+      9px 4px at 0% 21%,
+      var(--deed-metal) 0 45%,
+      var(--deed-primer) 50% 85%,
+      transparent 90%
+    ),
+    radial-gradient(
+      5px 13px at 100% 68%,
+      var(--deed-metal) 0 35%,
+      var(--deed-primer) 42% 85%,
+      transparent 90%
+    ),
+    radial-gradient(
+      22px 4px at 73% 0%,
+      var(--deed-metal) 0 40%,
+      var(--deed-primer) 46% 85%,
+      transparent 90%
+    ),
+    radial-gradient(15px 5px at 17% 100%, var(--deed-primer) 0 80%, transparent 88%),
+    linear-gradient(117deg, transparent 61.8%, rgb(238 229 207 / 9%) 61.9% 62%, transparent 62.1%),
+    linear-gradient(104deg, transparent 27.6%, rgb(238 229 207 / 7%) 27.7% 27.8%, transparent 27.9%),
+    radial-gradient(70% 45% at 82% 88%, rgb(106 59 39 / 20%), transparent),
+    radial-gradient(60% 40% at 12% 6%, rgb(238 229 207 / 9%), transparent),
+    repeating-linear-gradient(91deg, rgb(255 255 255 / 2%) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, var(--deed-paint), var(--deed-paint-low));
+  box-shadow:
+    inset 1px 1px 0 rgb(238 229 207 / 24%),
+    inset -1px -2px 0 rgb(0 0 0 / 65%),
+    3px 6px 14px rgb(0 0 0 / 45%);
+}
+
+.deed-guard__title {
+  color: var(--deed-ivory);
+  font: inherit;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 80%);
+}
+
+.deed-guard__fiction {
+  margin-block-start: 0.25rem;
+  color: var(--deed-amber);
+  font-size: 0.9375rem;
+}
+
+/* Aperture: the paper receipt sits behind the plate. */
+
+.deed-guard__aperture {
+  min-inline-size: 0;
+  padding: 5px;
+  border-radius: 4px;
+  background: #060807;
+  box-shadow:
+    inset 3px 4px 6px #000,
+    1px 1px 0 rgb(238 229 207 / 26%),
+    -1px -1px 0 rgb(0 0 0 / 70%);
+}
+
+.deed-guard__receipt {
+  block-size: 100%;
+  padding: 0.625rem 0.75rem;
+  border-radius: 1px;
+  color: var(--deed-ink);
+  background:
+    linear-gradient(145deg, rgb(35 29 20 / 38%), transparent 13%),
+    radial-gradient(45% 60% at 88% 92%, rgb(140 98 42 / 18%), transparent), var(--deed-paper);
+}
+
+.deed-guard__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding-block: 0.3125rem;
+  border-block-end: 1px dashed rgb(35 29 20 / 35%);
+}
+
+.deed-guard__line dt {
+  color: var(--deed-ink-dim);
+  font-size: 0.9375rem;
+}
+
+.deed-guard__line dd {
+  min-inline-size: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.deed-guard__docket {
+  font-family: 'Courier New', Courier, monospace;
+  overflow-wrap: anywhere;
+}
+
+.deed-guard__line--total {
+  padding-block: 0.5rem 0.125rem;
+  border-block-end: 0;
+}
+
+.deed-guard__line--total strong {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+/* Closing time and fader */
+
+.deed-guard__timing {
+  display: grid;
+  align-content: center;
+  gap: 0.625rem;
+  min-inline-size: 0;
+}
+
+.deed-guard__caption,
+.deed-guard__date,
+.deed-guard__elapsed {
+  color: var(--deed-ivory-dim);
+  font-size: 0.9375rem;
+}
+
+.deed-guard__time {
+  margin-inline: 0.25rem;
+  color: var(--deed-ivory);
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.deed-guard__elapsed {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.deed-guard__fader {
+  --deed-cap: 20px;
+  --deed-travel: calc(var(--deed-elapsed, 1) * (100% - var(--deed-cap)));
+
+  position: relative;
+  block-size: 50px;
+}
+
+/* Ticks are inset by half a cap so its centre line meets them. */
+.deed-guard__ticks {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: calc(var(--deed-cap) / 2);
+  block-size: 8px;
+  border-inline-end: 1px solid var(--deed-ivory);
+  background: repeating-linear-gradient(90deg, var(--deed-ivory) 0 1px, transparent 1px 10%);
+}
+
+.deed-guard__slot {
+  position: absolute;
+  inset-block-start: 25px;
+  inset-inline: 0;
+  block-size: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #050706;
+  box-shadow:
+    inset 2px 2px 3px #000,
+    1px 1px 0 rgb(238 229 207 / 24%);
+}
+
+.deed-guard__strip {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 0;
+  inline-size: calc(var(--deed-travel) + var(--deed-cap) / 2);
+  background: var(--deed-amber);
+  box-shadow: 0 0 6px rgb(255 178 54 / 65%);
+  transition: inline-size 240ms ease-out;
+}
+
+.deed-guard__cap {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: var(--deed-travel);
+  inline-size: var(--deed-cap);
+  block-size: 36px;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 9px, var(--deed-ink) 9px 11px, transparent 11px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 22%) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--deed-metal-hi), var(--deed-metal) 38% 62%, var(--deed-metal-low));
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 60%),
+    inset -1px -1px 0 rgb(0 0 0 / 55%),
+    4px 6px 6px rgb(0 0 0 / 60%);
+  transition: inset-inline-start 240ms ease-out;
+}
+
+/* Switch */
+
+.deed-guard__switch,
+.deed-guard__button {
+  appearance: none;
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.deed-guard__switch {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.5rem;
+  border: 1px solid #050706;
+  border-radius: 5px;
+  color: var(--deed-ivory);
+  background:
+    linear-gradient(98deg, transparent 71%, rgb(238 229 207 / 7%) 71.2% 71.5%, transparent 71.7%),
+    linear-gradient(155deg, #2b3130, #191d1c);
+  box-shadow:
+    inset 1px 1px 0 rgb(238 229 207 / 20%),
+    inset -1px -1px 0 rgb(0 0 0 / 60%);
+  text-align: start;
+}
+
+.deed-guard__toggle {
+  position: relative;
+  display: block;
+  inline-size: 88px;
+  block-size: 116px;
+  perspective: 260px;
+}
+
+/* Bevelled collar, dark well and a brushed inner ring. */
+.deed-guard__bushing {
+  position: absolute;
+  inset-block-start: 27px;
+  inset-inline-start: 13px;
+  inline-size: 62px;
+  block-size: 62px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #050606 0 30%, #2a2d2b 32% 35%, transparent 36%),
+    conic-gradient(
+      from 315deg,
+      #f1f1eb,
+      #9b9e98 14%,
+      #55595a 34%,
+      #2f3332 50%,
+      #5e625f 66%,
+      #a9aca6 86%,
+      #f1f1eb
+    );
+  box-shadow:
+    inset 2px 2px 1px rgb(255 255 255 / 50%),
+    inset -2px -3px 2px rgb(0 0 0 / 60%),
+    0 0 0 2px #0a0c0b,
+    5px 8px 9px rgb(0 0 0 / 60%);
+}
+
+/*
+ * The light is up and to the left, so the shadow always falls to the right:
+ * short when the lever is up, long when it is down.
+ */
+.deed-guard__shadow {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 34px;
+  inline-size: 20px;
+  block-size: 44px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(0deg, rgb(0 0 0 / 75%), rgb(0 0 0 / 35%));
+  filter: blur(3px);
+  transform: rotate(152deg) scaleY(1.15);
+  transform-origin: 50% 100%;
+  transition: transform var(--deed-detent);
+}
+
+/*
+ * The lever hinges at the collar centre and swings through the viewer's axis.
+ * The tip turns by the opposite angle, so it always reads as a sphere.
+ */
+.deed-guard__lever {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 37px;
+  inline-size: 14px;
+  block-size: 42px;
+  border-radius: 7px 7px 4px 4px;
+  background: linear-gradient(90deg, #6f736f, #fbfbf6 28%, #b3b6b0 46%, #5b5f5c 74%, #242726);
+  transform: rotateX(-142deg);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transition: transform var(--deed-detent);
+}
+
+.deed-guard__tip {
+  position: absolute;
+  inset-block-start: -12px;
+  inset-inline-start: -5px;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #fff 0 7%,
+    #d5d7d1 22%,
+    #8a8e89 52%,
+    #3a3e3c 82%,
+    #1d201f
+  );
+  transform: rotateX(142deg);
+  transition: transform var(--deed-detent);
+}
+
+.deed-guard[data-armed='true'] .deed-guard__lever {
+  transform: rotateX(-38deg);
+}
+
+.deed-guard[data-armed='true'] .deed-guard__tip {
+  transform: rotateX(38deg);
+}
+
+.deed-guard[data-armed='true'] .deed-guard__shadow {
+  transform: rotate(34deg) scaleY(0.8);
+}
+
+.deed-guard__legend {
+  display: grid;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.deed-guard__arm {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Telltales: lit state shows as fill, ring and weight, not only as hue. */
+
+.deed-guard__telltale {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--deed-ivory-dim);
+  font-size: 0.9375rem;
+}
+
+.deed-guard__lamp {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid var(--deed-metal);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a4a42, #141614 70%);
+  box-shadow: 1px 2px 2px rgb(0 0 0 / 70%);
+}
+
+.deed-guard[data-armed='true'] .deed-guard__telltale--armed,
+.deed-guard[data-armed='false'] .deed-guard__telltale--safe {
+  color: var(--deed-ivory);
+  font-weight: 700;
+}
+
+.deed-guard[data-armed='true'] .deed-guard__telltale--armed .deed-guard__lamp {
+  border-color: var(--deed-metal-hi);
+  background: radial-gradient(circle at 40% 35%, #fff3d2, var(--deed-amber) 45%, #b86a00);
+  box-shadow: 0 0 12px 2px rgb(255 178 54 / 70%);
+}
+
+.deed-guard[data-armed='false'] .deed-guard__telltale--safe .deed-guard__lamp {
+  border-color: var(--deed-metal-hi);
+  background: radial-gradient(circle at 40% 35%, #f0fff0, var(--deed-green) 45%, #3f7f4b);
+}
+
+.deed-guard__switch[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.deed-guard__switch[aria-disabled='true'] .deed-guard__arm {
+  color: var(--deed-ivory-dim);
+  font-weight: 400;
+}
+
+/* Status and actions */
+
+.deed-guard__decision {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+/* Two lines are reserved to limit button movement as the message changes. */
+.deed-guard__status {
+  min-block-size: 2.8em;
+  color: var(--deed-ivory);
+}
+
+.deed-guard__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.deed-guard__button {
+  flex: 1 1 auto;
+  min-block-size: 48px;
+  padding: 0.625rem 1rem;
+  border: 1px solid #050706;
+  border-radius: 4px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.deed-guard__button--confirm {
+  flex-grow: 3;
+  color: #1c1302;
+  background: linear-gradient(170deg, #ffd07c, var(--deed-amber) 45%, #e08f12);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 60%),
+    inset -1px -2px 0 rgb(90 48 0 / 55%),
+    0 0 14px rgb(255 178 54 / 38%),
+    2px 4px 5px rgb(0 0 0 / 55%);
+}
+
+.deed-guard__button--confirm[aria-disabled='true'] {
+  border-style: dashed;
+  border-color: var(--deed-metal);
+  color: var(--deed-ivory-dim);
+  background: #141817;
+  box-shadow: inset 2px 2px 4px rgb(0 0 0 / 70%);
+  cursor: not-allowed;
+}
+
+.deed-guard__button--cancel {
+  color: var(--deed-ink);
+  background: linear-gradient(170deg, #f0e8d4, #cfc5aa);
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 70%),
+    inset -1px -2px 0 rgb(35 29 20 / 45%),
+    2px 4px 5px rgb(0 0 0 / 55%);
+}
+
+.deed-guard__button:not([aria-disabled='true']):active {
+  transform: translate(1px, 2px);
+}
+
+.deed-guard__switch:focus-visible,
+.deed-guard__button:focus-visible {
+  outline: 3px solid var(--deed-ivory);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .deed-guard__switch:not([aria-disabled='true']):hover {
+    border-color: var(--deed-ivory-dim);
+  }
+
+  .deed-guard__button:not([aria-disabled='true']):hover {
+    filter: brightness(1.07);
+  }
+}
+
+/* Follows the space given to the instrument, not the viewport. */
+
+@container (min-width: 35rem) {
+  .deed-guard__plate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .deed-guard__head {
+    grid-column: 1 / -1;
+  }
+
+  .deed-guard__title {
+    font-size: 1.375rem;
+  }
+
+  .deed-guard__time {
+    font-size: 1.75rem;
+  }
+
+  .deed-guard__decision {
+    align-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deed-guard *,
+  .deed-guard *::before,
+  .deed-guard *::after {
+    transition: none;
+  }
+
+  .deed-guard__button:not([aria-disabled='true']):active {
+    transform: none;
+  }
+}
+
+/* The user's palette replaces the materials; position and fill still speak. */
+
+@media (forced-colors: active) {
+  .deed-guard__plate,
+  .deed-guard__receipt {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .deed-guard__aperture {
+    padding: 0;
+    background: Canvas;
+  }
+
+  .deed-guard__line {
+    border-color: CanvasText;
+  }
+
+  .deed-guard__switch,
+  .deed-guard__button,
+  .deed-guard__button--confirm[aria-disabled='true'] {
+    border-color: ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+
+  .deed-guard__switch[aria-disabled='true'],
+  .deed-guard__switch[aria-disabled='true'] .deed-guard__arm,
+  .deed-guard__button--confirm[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .deed-guard__ticks,
+  .deed-guard__slot,
+  .deed-guard__strip,
+  .deed-guard__cap,
+  .deed-guard__bushing,
+  .deed-guard__lever,
+  .deed-guard__tip,
+  .deed-guard__lamp {
+    box-shadow: none;
+    forced-color-adjust: none;
+  }
+
+  .deed-guard__ticks {
+    border-color: CanvasText;
+    background: repeating-linear-gradient(90deg, CanvasText 0 1px, transparent 1px 10%);
+  }
+
+  .deed-guard__slot {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .deed-guard__strip {
+    background: Highlight;
+  }
+
+  .deed-guard__cap {
+    border: 2px solid Canvas;
+    background: CanvasText;
+  }
+
+  .deed-guard__shadow {
+    display: none;
+  }
+
+  .deed-guard__bushing {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+  }
+
+  .deed-guard__lever,
+  .deed-guard__tip {
+    background: ButtonText;
+  }
+
+  .deed-guard__lamp {
+    border-color: ButtonText;
+    background: ButtonFace;
+  }
+
+  .deed-guard[data-armed='true'] .deed-guard__telltale--armed .deed-guard__lamp,
+  .deed-guard[data-armed='false'] .deed-guard__telltale--safe .deed-guard__lamp {
+    border-color: ButtonText;
+    background: Highlight;
+    box-shadow: none;
+  }
+
+  .deed-guard__switch:focus-visible,
+  .deed-guard__button:focus-visible {
+    outline-color: Highlight;
+  }
+}

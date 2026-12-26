@@ -1,0 +1,358 @@
+/* @spec docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/DESIGN_SYSTEM_APP.md §14.93 */
+/** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
+.galaxy-scene .galaxy-panel.helm{
+  position:absolute;top:15px;left:15px;display:flex;flex-direction:column;align-items:stretch;
+  width:clamp(344px,26vw,412px);overflow:hidden;isolation:isolate;scrollbar-gutter:auto;
+  padding:9px!important;gap:7px!important;max-height:calc(100% - 119px)!important;
+  --helm-muted:#b8cbd7;
+}
+.helm>*{flex:none}
+.helm .helm-plate:first-child{display:grid;grid-template-columns:74px 1fr auto;
+  align-items:center;gap:9px;padding:3px 5px 3px 0;border:0;
+  background:linear-gradient(100deg,#134a4f44,#0b141900),var(--smoke)}
+.helm-plate>img{width:85px;height:60px;object-fit:contain;filter:drop-shadow(3px 5px 4px #010811)}
+.helm-plate>div{min-width:0;padding:4px 0}
+.helm-plate h2{font:500 15px/1.35 var(--font-display);overflow-wrap:anywhere;letter-spacing:.025em}
+.helm-plate small,.helm-signal,.helm-coords,.helm-bank>h3{
+  font:500 11px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.115em;
+}
+.helm-plate small{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.helm-signal,.helm-coords{
+  display:flex;gap:8px;align-items:center;justify-content:space-between;
+  padding:5px 8px;background:var(--smoke);box-shadow:var(--well);border-radius:3px;color:var(--light-blue)
+}
+.helm-signal{margin-top:-5px}
+.helm-signal strong,.helm-coords b{display:flex;gap:8px;align-items:center;font-weight:500;flex-shrink:0}
+.helm-signal[data-alert="true"] strong{color:#ffb378}
+.helm-signal span,.helm-coords span{color:#d9ecf7;text-transform:none;text-align:right;font-size:12px;letter-spacing:.025em;overflow-wrap:anywhere}
+.helm-index{display:flex;align-items:stretch;gap:4px}
+.helm .helm-index>button{
+  position:relative;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;flex:1;
+  background:var(--cap);box-shadow:var(--raised);border:0!important;border-radius:4px;
+  min-height:47px;font:500 11px/1.2 var(--font-body);color:#e2eef8;cursor:pointer;padding:4px 1px;
+}
+.helm .helm-index>button svg{color:#a7cddc}
+.helm .helm-index>button[aria-selected=true]{
+  background:linear-gradient(#2c201950,#5a341930),var(--smoke);box-shadow:var(--well),inset 0 -3px #f4bc68;
+  color:var(--light-warm);text-shadow:var(--phosphor-amber)
+}
+.helm .helm-index>button[aria-selected=true] svg{color:var(--light-warm)}
+.helm .helm-index>button:hover{color:#ffebbe;filter:brightness(1.16)}
+.helm .chart-launch{min-height:42px;width:100%;font-size:14px}
+.helm .helm-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+  scrollbar-color:#6c8999 #06131c;scrollbar-width:thin;padding:0 6px 0 0;scroll-padding:4px}
+.helm .helm-scroll:focus-visible{outline-offset:-2px}
+.helm-bank{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:7px;
+  color:#d5e5ee;font-size:13px;border-radius:4px;padding:2px 2px 6px}
+.helm-bank[hidden]{display:none}
+.helm-index .hw-led{position:absolute;top:4px;right:4px}
+/* A round lamp means work in progress. An amber diamond asks for a decision. */
+.helm-index [data-lamp=urgent] .hw-led{
+  border-radius:1px;transform:rotate(45deg);
+  background:radial-gradient(circle at 38% 36%,white,#ffce7d 40%,#d56a21 70%,#6b2c0b);
+  box-shadow:0 0 0 1px #0b0502,0 0 6px #ffa14ccc,0 0 13px #ff8a355c;
+}
+@media (forced-colors:active){
+  .helm .helm-index>button[aria-selected=true]{outline:2px solid Highlight;outline-offset:-3px}
+  .helm-index .hw-led{forced-color-adjust:none}
+}
+.helm-bank:focus{outline:none}
+.helm-bank:focus-visible{box-shadow:inset 0 0 0 1px #ffcf87}
+.helm-bank>h3{
+  display:flex;margin:0;padding:6px;gap:7px;
+  align-items:center;font-weight:500;color:var(--light-warm);text-shadow:0 1px 2px #000;
+}
+.helm-bank>h3::after{content:'';flex:1;margin-left:4px;height:3px;border-radius:4px;background:#0b1521;
+  box-shadow:inset 0 1px 1px #030607,0 1px #9caebb42}
+.helm-bank>section,.helm-bank>details,.helm-bank>.helm-display{
+  box-shadow:var(--well);background:var(--smoke)!important;
+  border-radius:4px!important;border:0!important;padding:9px!important;color:var(--helm-muted)!important;
+}
+.helm-bank>small,.helm-bank>span:not(.hw-switch){
+  padding:4px 6px;line-height:1.55;font-size:12px;color:#dfebf7!important;
+}
+.helm-bank>section>strong,.helm-bank>section>div>strong,.helm-bank>details>summary{color:#d7f0f3!important}
+.helm-bank>section>strong>span,.helm-bank>section>div>strong>span{color:var(--light-blue)}
+.helm-bank>section [role=progressbar]{border-radius:2px!important;box-shadow:var(--well)}
+.helm-bank>section [role=progressbar]>div{
+  background:repeating-linear-gradient(90deg,transparent 0 10px,#081119c0 10px 12px),linear-gradient(0deg,#40acac,#94fde3)!important;
+}
+.helm-bank button:not(.chart-key,.crew-trigger,.hw-toggle,.gate-go,.ls-help-mark){
+  border-radius:4px!important;box-shadow:var(--raised);font-size:12px!important;font-weight:500;
+  background:var(--cap)!important;color:#e3f0fc!important;border:none!important;min-height:44px;cursor:pointer;
+}
+.helm-bank button:disabled,.helm-bank .chart-key:disabled{
+  opacity:.56;cursor:not-allowed;box-shadow:var(--well);
+}
+.helm .helm-bank button:enabled:hover{box-shadow:var(--raised),inset 0 0 0 1px #8df5e5af;filter:brightness(1.12)}
+.helm .helm-bank button:enabled:active{box-shadow:var(--well);transform:translateY(1px)}
+.helm-bank :is(input:not([type=range],[type=checkbox]),select){
+  min-width:0;max-width:100%;background-color:#0a1e2c!important;color:#cef5f1!important;
+  border-radius:3px!important;font:12px/1.35 var(--font-mono);box-shadow:var(--well);
+}
+.helm-bank :is(input,select,button):focus-visible,
+.helm-index button:focus-visible{outline:2px solid #ffe6a6;outline-offset:-2px}
+@media(min-height:910px){
+  .helm .helm-plate:first-child{grid-template-columns:92px 1fr auto}
+  .helm-plate>img{width:96px;height:68px}
+  .helm-plate h2{font-size:17px}
+}
+
+.helm .helm-gauge,.helm .helm-life{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font:12px var(--font-body)}
+.helm .helm-gauge strong,.helm .helm-life strong{display:flex;align-items:center;gap:6px;color:#d9eef4!important;font-weight:500}
+.helm .helm-gauge strong span{margin-left:auto;font:500 13px var(--font-mono);text-shadow:var(--phosphor)}
+.helm .helm-gauge>span,.helm .helm-life>span{font-size:12px;color:#c5d8e3}
+.helm .helm-gauge[data-warning=true] strong span{color:#ffcb83;text-shadow:var(--phosphor-amber)}
+.helm .helm-gauge [role=progressbar]{background:#06141a;height:6px}
+.helm .helm-gauge [role=progressbar]>div{height:100%}
+.helm .helm-gauge[data-warning=true] [role=progressbar]>div{
+  background:repeating-linear-gradient(90deg,transparent 0 10px,#081119c0 10px 12px),linear-gradient(0deg,#cb7837,#ffdea4)!important;
+}
+.helm .helm-gauge span[data-earning=true]{color:var(--light-blue)}
+.helm-life p{margin:0;color:var(--light-blue);font:500 12px var(--font-mono);line-height:1.55}
+.helm .helm-bank .helm-toggle{display:flex;align-items:center;gap:10px;padding:1px 5px;text-align:left;line-height:1.25}
+.helm .helm-toggle .hw-flight{flex:none}
+.helm-pair,.helm-freight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:center}
+.helm-pair button,.helm-freight button{display:flex;gap:6px;align-items:center;justify-content:center;padding:5px}
+.helm .helm-pair button:first-child{color:var(--light-warm)!important}
+.helm-pair button:only-child{grid-column:span 2}
+.helm-freight>:is(select,input){width:100%!important;max-width:none!important}
+.helm .helm-freight>:is(select,input){min-height:40px}
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+/* The longest material is read whole beside its tonnage. */
+.helm-freight{grid-template-columns:repeat(4,minmax(0,1fr))}
+.helm-freight>select{grid-column:span 3}
+.helm-freight>button{grid-column:span 2}
+.helm .helm-bank .crew-trigger{min-height:44px}
+.helm .helm-bank>details summary{display:flex;min-height:40px;align-items:center}
+.helm .helm-bank>details summary::before{content:'+';font:17px var(--font-mono);color:var(--light-warm);padding-right:7px}
+.helm .helm-bank>details[open] summary::before{content:'−'}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_SYSTEM_APP.md §14.106 */
+.helm .helm-stores{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:10px;margin:0;padding:0;list-style:none;color:#dbe5e8;font:500 12px/1.55 var(--font-mono)}
+.helm .helm-stores li{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+.helm .helm-stores :is(span+span,b){text-align:right;font-weight:500}
+.helm .helm-stores span:first-child{color:var(--light-blue);overflow-wrap:anywhere}
+.helm .helm-stores li[data-empty=true]>*{color:#ffb779}
+.helm .helm-life .helm-loss{color:#dbe5e8;line-height:1.35}
+.helm .helm-life .helm-loss[data-tone=warning]{color:#ffd18b}
+.helm .helm-life .helm-loss[data-tone=danger]{color:#ffb779;font-weight:700}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+.helm .line-desk{display:grid;min-width:0;gap:8px;grid-template-columns:minmax(0,1fr);font:12px/1.35 var(--font-body)}
+.helm .line-desk+.line-desk{border-top:1px solid #7998a75e;padding-top:10px}
+.line-desk>strong,.line-desk>label,.line-route,.line-level>span,.line-freight button{
+   display:flex;gap:7px;align-items:center;color:#e3f5f8}
+.helm .line-desk>strong,.line-level,.line-strip{font:500 12px/1.25 var(--font-mono)}
+.line-desk>strong .hw-led{margin-left:auto}
+.helm .line-desk select{height:34px;flex:auto;width:150px;padding:4px 7px;border-color:#accdd947}
+.helm .line-freight{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
+.helm .line-freight button{padding:3px;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.2}
+.helm .line-freight button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--light-blue),var(--well);color:var(--light-blue)!important}
+.helm .line-freight small{display:block;color:#ffdd9b;font:11px/1.6 var(--font-mono)}
+.line-level span{justify-content:space-between}
+.line-level strong{font-weight:500;color:var(--light-blue)}
+.line-level[data-alarm=true] strong{color:#ffa383}
+.line-level>div{height:9px;position:relative;margin:5px 0 0;box-shadow:var(--well);background:#071522;border-radius:2px;overflow:hidden}
+.line-level>div>*{position:absolute;inset:0 auto 0 0;background:#e6ad58}
+.line-level>div>b{background:#75dac8}
+.line-level>div:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,#04141cc2 8px 10px)}
+.line-strip{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px;min-width:0;align-items:center}
+.line-strip>.hw-range{grid-column:span 2}
+.helm .line-strip>input[type=number]{height:38px;text-align:right;font-size:14px;letter-spacing:.03em;padding:0 6px;border:1px solid #395c69}
+.line-strip button{overflow-wrap:anywhere}
+.line-route{cursor:pointer;font:500 13px var(--font-body)}
+.line-review dd{overflow-wrap:anywhere;min-width:0}
+
+.line-review .line-alert{
+  margin:4px 0;
+  border-left:3px solid #ffc575;
+  padding:9px 13px;
+  color:#ffdda2;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  font-size:14px;
+}
+
+.gate-inspection{
+  margin:7px 0;
+  display:grid;
+  min-width:0;
+  gap:6px;
+  padding:7px;
+  border-radius:5px;
+  background:var(--bezel);
+  box-shadow:var(--raised);
+}
+.gate-inspection>div:first-of-type{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  background:var(--smoke);
+  box-shadow:var(--well);
+  padding:7px;
+  font:500 12px var(--font-mono);
+  color:var(--light-warm);
+}
+.gate-inspection[data-mode=active]>div:first-of-type{color:var(--light-blue)}
+.gate-inspection>div:first-of-type>span:last-child{margin-left:auto;color:#edf4f2;overflow-wrap:anywhere}
+.gate-inspection .atg-vessel-stage.stock-turntable{
+  width:100%;
+  position:relative;
+  height:239px;
+  min-height:0;
+  border-radius:5px;
+  background:var(--night-display);
+  box-shadow:var(--well);
+}
+.gate-inspection .stock-turntable .atg-turn{
+  bottom:4px;
+  gap:3px;
+  padding:3px;
+}
+.gate-inspection .stock-turntable .atg-turn button{
+  display:grid;
+  place-items:center;
+  width:35px;
+  min-width:0;
+  height:31px;
+  min-height:0;
+  padding:0;
+}
+.gate-inspection .stock-turntable canvas{height:calc(100% - 39px)}
+.gate-inspection .chart-key{gap:7px;display:flex;align-items:center;justify-content:center;width:100%}
+
+.helm .helm-plate:first-child{grid-template-columns:68px minmax(0,1fr) auto auto;gap:6px}
+.helm .helm-follow{position:relative}
+.helm .helm-follow[aria-pressed=true]{color:var(--light-blue);box-shadow:var(--well);background:var(--smoke)}
+.helm-follow>span:last-child{position:absolute;top:3px;right:3px;width:5px;height:5px}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+.galaxy-panel .probe-feed,.galaxy-panel .service-target{display:grid;min-width:0;gap:6px;grid-template-columns:minmax(0,1fr)}
+.galaxy-panel .probe-feed{font-size:12px;line-height:1.55;border-top:1px solid #47707f;padding:9px 0 0;color:#ccdae0}
+.probe-feed strong,.probe-release,.probe-relay>div{display:flex;align-items:center;gap:6px}
+.probe-feed strong,.probe-relay{color:var(--light-blue);font:500 12px/1.5 var(--font-mono);text-shadow:var(--phosphor)}
+.galaxy-panel .service-target{gap:4px;font-size:12px;color:#c3d6e0}
+.galaxy-panel .service-target select,.galaxy-panel .probe-release input{
+  font:500 12px/1.5 var(--font-mono);color:var(--light-blue);background:var(--smoke),#09141a;border:1px solid #385764;
+  border-radius:4px;width:100%;min-width:0;max-width:100%;padding:6px;box-shadow:var(--well);color-scheme:dark
+}
+.galaxy-panel .service-target option{color:#eef8fc;background-color:#0d212b}
+.galaxy-panel .probe-release input{width:111px}
+.probe-feed .probe-relay{padding:9px 12px;border-radius:4px;box-shadow:var(--well);background:var(--smoke)}
+.probe-release,.probe-relay>div{justify-content:space-between}
+.probe-feed .probe-release .chart-key{width:70px}
+.probe-feed .hw-horizontal{margin:0 auto}
+.probe-feed [data-danger=true],.course-slip .course-fix,.probe-relay b{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.course-slip .course-fix{font:500 12px/1.5 var(--font-mono);background:var(--smoke);padding:6px 11px;box-shadow:var(--well)}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+.helm-bank .mobile-port{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:12px;line-height:1.55;border-top:1px solid #487686;margin-top:8px;padding:8px 0}
+.mobile-port>strong,.carrier-ledger>div,.carrier-bill,.mobile-port .carrier-guest {display:flex;align-items:center;gap:7px;min-width:0}
+.mobile-port>strong{font:500 12px/1.5 var(--font-mono);color:var(--light-warm);letter-spacing:.045em;text-transform:uppercase;text-shadow:var(--phosphor-amber)}
+.mobile-port>small,.mobile-port>strong small{color:#bfced9;font:12px/1.5 var(--font-body);letter-spacing:normal;text-shadow:none;text-transform:none}
+.mobile-port>strong small{margin-left:auto}
+.carrier-docks,.carrier-ledger,.carrier-bill{border:1px solid #253e4a;border-radius:4px;padding:9px 10px;background:var(--smoke);box-shadow:var(--well);color:var(--light-blue);font:500 12px/1.45 var(--font-mono)}
+.carrier-ledger{display:grid;gap:6px}
+.carrier-ledger b,.carrier-bill .cmd-cost{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.carrier-cohorts{justify-content:space-between;color:#c1d9e3;font-size:11px;padding:0 0 6px;border-bottom:1px solid #224255}
+.carrier-ledger .carrier-goods{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.carrier-goods>span{display:flex;align-items:center;gap:5px}
+.carrier-docks,.carrier-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.carrier-docks>div{display:grid;gap:6px;min-width:0}
+.carrier-docks>div>div{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.carrier-docks i{background:#071013;border:1px solid #26555a;display:block;height:16px;box-shadow:var(--well);border-radius:2px}
+.carrier-docks i[data-used=true]{background:linear-gradient(180deg,#b9762a,#ffe1a0 60%,#e0ad5a);box-shadow:0 0 8px #fcbc6652;border-color:#efc480}
+.carrier-tools{grid-template-columns:1.25fr .8fr 1fr}
+/* O2.46 · DESIGN_SYSTEM_APP §14.118 */
+.carrier-tools--pair{grid-template-columns:1.6fr 1fr}
+.carrier-docks>span{font:12px/1.5 var(--font-mono);color:var(--light-blue)}
+.carrier-docks>[data-full]{color:#ffb36b}
+.helm-bank .probe-grade button[aria-pressed=true]{color:var(--light-warm)!important;box-shadow:var(--well),inset 0 0 0 2px var(--light-warm)}
+.carrier-danger{color:#ffb36b}
+.mobile-port .carrier-guest{display:grid;grid-template-columns:44px 1fr auto;text-align:left;overflow-wrap:anywhere}
+.carrier-bill>span:last-child{display:grid;gap:4px;min-width:0}
+.mobile-port .carrier-bill .cmd-cost{display:flex;flex-wrap:wrap}
+.mobile-port>input{padding:7px 10px;background:var(--smoke);color:var(--light-blue);border:1px solid #416577;box-shadow:var(--well);border-radius:4px}
+.cmd-ship-modal p.cmd-service-receipt{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+.carrier-mount{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center}
+.carrier-mount span{display:grid;gap:4px;min-width:0}
+.carrier-mount select{min-width:0;max-width:100%;width:100%}
+.carrier-ledger .carrier-goods>span{display:grid;min-width:0;grid-template-columns:22px minmax(0,1fr);overflow-wrap:anywhere;font-size:11px}
+.carrier-ledger b{overflow-wrap:anywhere}
+
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+.atg-vessel:has(.atg-vessel-stage[data-space]),.cmd-modal .cmd-hull-bay__visual:has(.atg-vessel-stage[data-space]){
+  background:radial-gradient(ellipse at 42% 34%,#00567440,#0c102533 65%,#040914ba),#040817 url('/generated/veil.webp') 36% 41% / cover;
+}
+.drive-indicator{
+  display:grid;justify-items:center;gap:4px;position:absolute;left:29px;top:15px;z-index:2;
+  pointer-events:none;padding:6px 10px 8px;border:1px solid #51646a84;border-radius:4px;
+  background:var(--smoke);box-shadow:var(--well);color:#abbbbe;font:500 11px/1.35 var(--font-mono);
+  letter-spacing:1.6px;text-transform:uppercase;
+}
+.drive-indicator small{font-size:10px;font-weight:400;display:flex;gap:20px;letter-spacing:1px}
+.drive-indicator small b:first-child{color:#ffcb6b}
+.drive-indicator small b:last-child{color:#8eefed}
+.atg-vessel-stage .drive-indicator img{display:block;width:120px;height:62px;object-fit:contain}
+.drive-indicator>div{background:var(--smoke);padding:4px 5px;width:100%;text-align:center;line-height:1.04;letter-spacing:.9px}
+@media(max-height:820px){.drive-indicator{transform:scale(.88);transform-origin:top left}}
+.drive-indicator span{color:var(--light-warm);text-shadow:var(--phosphor-amber)}
+.planet-inspector .ls-efficiency__metric strong{font-size:clamp(11px,.97vw,15px)}
+.planet-inspector .ls-efficiency__metric span{color:#b4d2d3}
+
+.helm .chart-launch .helm-formation{max-width:49%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.helm-formation-info{display:grid;gap:4px;padding:8px 10px;background:var(--smoke);box-shadow:var(--well);border-radius:4px;line-height:1.35;overflow-wrap:anywhere}
+.helm-formation-info b{color:var(--sea)}
+.helm-formation-info span{font-size:12px;color:#c1d9e3}
+
+/* @spec docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.30, 14.33, 14.113 */
+/* The key of the flight programmes, on the ship panel before the desk itself is loaded. */
+.helm .flight-tape {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  width: 100%;
+  margin: 2px 0 5px;
+}
+.flight-tape small {
+  margin-left: auto;
+  font:
+    600 11px 'JetBrains Mono',
+    monospace;
+  text-transform: uppercase;
+}
+.flight-tape[data-signal='held'] small {
+  color: #ffb29c;
+}
+.flight-tape[data-signal='working'] small {
+  color: var(--light-blue);
+}
+.flight-tape::after {
+  content: '';
+  margin-left: auto;
+  border-radius: 4px;
+  width: 6px;
+  height: 7px;
+  background: #627b86;
+  box-shadow: 0 0 0 2px #09111c;
+}
+.flight-tape[data-signal='working']::after {
+  margin-left: 0;
+  background: #9fffde;
+  box-shadow: 0 0 8px #6fffc9;
+}
+.flight-tape[data-signal='held']::after {
+  margin-left: 0;
+  background: #ff8868;
+  box-shadow: 0 0 6px #ff5e39;
+}

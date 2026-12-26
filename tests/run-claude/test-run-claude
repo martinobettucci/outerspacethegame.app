@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# @spec docs/BACKLOG.md#P0-runclaude | docs/DAT.md#run-claude
+# @verifies docs/BACKLOG.md#P0-runclaude | docs/DAT.md#run-claude
+# Un faux `claude` joue un scénario par lancement ; aucun compte n'est utilisé.
+set -uo pipefail
+
+launcher="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)/runClaude"
+root="$(mktemp -d "${TMPDIR:-/tmp}/run-claude.XXXXXX")"
+trap 'rm -rf -- "$root"' EXIT
+mkdir -p "$root/bin" "$root/dossier avec espace"
+failures=0
+
+cat >"$root/bin/claude" <<'FAKE'
+#!/usr/bin/env bash
+printf '%s|%s\n' "$PWD" "$*" >>"$FAKE_ROOT/calls"
+step="$(sed -n "$(wc -l <"$FAKE_ROOT/calls")p" "$FAKE_ROOT/steps")"
+group="/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)"
+# Garde : ne jamais plafonner un autre scope que celui du lanceur.
+limit() {
+  [[ "$group" == */run-claude-*.scope ]] || exit 99
+  echo 0 >"$group/memory.swap.max" && echo 80M >"$group/memory.max" || exit 98
+}
+hog='x = bytearray(400 * 1024 * 1024)'
+case "$step" in
+  oom) limit; exec python3 -c "$hog" ;;
+  child-oom) limit; python3 -c "$hog"; [[ $? == 137 ]] || exit 97; exit 0 ;;
+  leftover) sleep 300 & echo $! >"$FAKE_ROOT/leftover"; kill -KILL $$ ;;
+  kill) kill -KILL $$ ;;
+  abort) kill -ABRT $$ ;;
+  *) exit "${step:-96}" ;;
+esac
+FAKE
+chmod +x "$root/bin/claude"
+
+# check <nom> <étapes> <code attendu> <arguments attendus par lancement> [options]
+check() {
+  local name="$1" steps="$2" want="$3" calls="$4" code got
+  shift 4
+  rm -f "$root/calls"
+  tr ' ' '\n' <<<"$steps" >"$root/steps"
+  (cd "$root/dossier avec espace" && FAKE_ROOT="$root" RUN_CLAUDE_DELAY=0 \
+    PATH="$root/bin:$PATH" timeout 60 "$launcher" "$@") >"$root/out" 2>&1
+  code=$?
+  got="$(sed "s#^$root/dossier avec espace|##" "$root/calls" | paste -sd,)"
+  if [[ "$code" == "$want" && "$got" == "$calls" ]]; then
+    echo "OK   $name"
+  else
+    echo "FAIL $name : code $code (attendu $want), appels [$got] (attendus [$calls])" >&2
+    sed 's/^/     /' "$root/out" >&2
+    failures=$((failures + 1))
+  fi
+}
+
+rc=remote-control
+check "sortie normale : aucune relance" "0" 0 "$rc"
+check "erreur ordinaire : même code, aucune relance" "1" 1 "$rc"
+check "SIGTERM : aucune relance" "143" 143 "$rc"
+check "vrai OOM du noyau : relance et reprise" "oom 0" 0 "$rc,$rc --continue"
+check "OOM d'un processus fils : Claude survit" "child-oom" 0 "$rc"
+check "plantage par abort : relance" "abort 0" 0 "$rc,$rc --continue"
+check "reprise refusée : démarrage neuf" "kill 1 0" 0 "$rc,$rc --continue,$rc"
+check "options transmises" "kill 0" 0 "$rc --name a b,$rc --name a b --continue" --name "a b"
+check "option incompatible : pas de --continue" "kill 0" 0 "$rc --spawn=worktree,$rc --spawn=worktree" --spawn=worktree
+check "cinq plantages rapides : arrêt" "kill kill kill kill kill 0" 137 \
+  "$rc,$rc --continue,$rc --continue,$rc --continue,$rc --continue"
+check "orphelins : relance" "leftover 0" 0 "$rc,$rc --continue"
+if kill -0 "$(cat "$root/leftover")" 2>/dev/null; then
+  echo "FAIL orphelin encore vivant après la relance" >&2
+  failures=$((failures + 1))
+else
+  echo "OK   orphelin tué avant la relance"
+fi
+
+((failures == 0)) || { echo "$failures échec(s)" >&2; exit 1; }

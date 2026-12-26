@@ -1,0 +1,105 @@
+/** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
+/** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+import * as T from 'three';
+import { projectMetal } from '../atelier';
+import type { Actuator } from './equipment';
+
+export const houseX = -0.48;
+export const rigX = 0.56;
+export const deckY = 0.078;
+export const yardWidth = 0.88;
+
+/** The annexes are authored in XY, with Z up. Preserve every local origin
+ * (including translations on the subassembly root) while moving to Y up. */
+export function dockMachine(actor: Actuator) {
+  const berth = new T.Group();
+  berth.name = 'service-berth';
+  berth.position.set(rigX, deckY, 0);
+  berth.rotation.x = -Math.PI / 2;
+  berth.scale.setScalar(yardWidth);
+  berth.add(actor.group);
+  machineFinish(actor.group);
+  return berth;
+}
+
+/** Moving parts keep their pivot, skinning and UV masks when fitted on a landing field. */
+export function machineFinish(root: T.Object3D, density = 3.8) {
+  const processed = new Set<T.BufferGeometry>();
+  root.traverse((o) => {
+    if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial)) return;
+    const m = o.material;
+    const g = o.geometry as T.BufferGeometry;
+    const original = g.getAttribute('uv1') ?? g.getAttribute('uv');
+    // Keep the author's metal, roughness and electrical masks at the exact
+    // texel they were reading. Some of these are only one pixel high.
+    const palette = [m.map, m.metalnessMap, m.roughnessMap, m.emissiveMap];
+    const lookup = palette.some(Boolean);
+    if (lookup && original) {
+      g.setAttribute('uv1', original);
+      for (const texture of palette) if (texture) texture.channel = 1;
+    }
+    // Leave glass, dedicated lamps, overlays and custom instruments untouched.
+    if (
+      m.transparent ||
+      m.opacity < 1 ||
+      (m.map && !(m.map instanceof T.DataTexture)) ||
+      (m.emissive.getHex() !== 0 && !m.emissiveMap) ||
+      m.wireframe ||
+      !m.depthWrite
+    )
+      return;
+    const p = g.getAttribute('position');
+    if (!p || !p.count) return;
+    if (!processed.has(g)) {
+      processed.add(g);
+      if (!g.getAttribute('normal')) g.computeVertexNormals();
+      // Per-face mapping for batches. Indexed primitives keep their lathe UVs.
+      if (!g.index && p.count % 3 === 0) projectMetal(g, density);
+      else if (lookup || !g.getAttribute('uv')) {
+        const uv = new Float32Array(p.count * 2),
+          n = g.getAttribute('normal');
+        for (let i = 0; i < p.count; i++) {
+          const x = Math.abs(n.getX(i)),
+            y = Math.abs(n.getY(i)),
+            z = Math.abs(n.getZ(i));
+          uv[i * 2] = (x >= y && x >= z ? p.getZ(i) : p.getX(i)) * density;
+          uv[i * 2 + 1] = (y > x && y >= z ? p.getZ(i) : p.getY(i)) * density;
+        }
+        g.setAttribute('uv', new T.BufferAttribute(uv, 2));
+      }
+    }
+    o.castShadow = true;
+    o.receiveShadow = true;
+    // Preserve the material's own response and any baked per-vertex livery.
+    o.userData.machined = true;
+    o.userData.skin = lookup || m.metalness <= 0.48 ? 'service' : 'alloy';
+  });
+}
+
+/** Exact visible bounds at lens setup. The general bounding volume
+ * of a moving instance includes the empty corners of its rotation.
+ * Update the skeleton first, then sample the actual transformed surface. */
+export function equipmentBounds(berth: T.Group) {
+  berth.updateMatrixWorld(true);
+  const bounds = new T.Box3(),
+    point = new T.Vector3(),
+    instance = new T.Matrix4(),
+    world = new T.Matrix4();
+  berth.traverseVisible((mesh) => {
+    if (!(mesh instanceof T.Mesh)) return;
+    const copies = mesh instanceof T.InstancedMesh ? mesh.count : 1;
+    for (let n = 0; n < copies; n++) {
+      if (mesh instanceof T.InstancedMesh) {
+        mesh.getMatrixAt(n, instance);
+        world.multiplyMatrices(mesh.matrixWorld, instance);
+      } else world.copy(mesh.matrixWorld);
+      const count = mesh.geometry.getAttribute('position').count;
+      for (let v = 0; v < count; v++) {
+        mesh.getVertexPosition(v, point);
+        bounds.expandByPoint(point.applyMatrix4(world));
+      }
+    }
+  });
+  return bounds;
+}

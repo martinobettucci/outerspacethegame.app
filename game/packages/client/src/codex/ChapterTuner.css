@@ -1,0 +1,305 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/* @spec docs/BACKLOG.md#O1-36 | docs/OVERHAUL.md §O1.36 | docs/DESIGN_SYSTEM_APP.md §14.50 | docs/MANUAL_PLAN.md §1/6/10.28 */
+/* ChapterTuner: brass bezel, graphite fascia, smoked blue glass. */
+
+.chtuner {
+  --chtuner-ivory: #f3e8cb;
+  --chtuner-lume: #d3fb52;
+  --chtuner-focus: #ffd879;
+
+  container: chtuner / inline-size;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  width: 100%;
+  min-width: 230px;
+  max-width: 420px;
+  height: 42px;
+  padding: 2px 4px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 3px) padding-box,
+    linear-gradient(#3d4145, #24272a) padding-box,
+    linear-gradient(170deg, #f0d694, #a27a35 38%, #6a4b1c 62%, #cfa95a) border-box;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 60%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+  color: var(--chtuner-ivory);
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.chtuner *,
+.chtuner *::before,
+.chtuner *::after {
+  box-sizing: border-box;
+}
+
+/* The label stays in the accessibility tree when there is no room to engrave it. */
+.chtuner-sr,
+.chtuner-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container chtuner (min-width: 316px) {
+  .chtuner-label {
+    position: static;
+    flex: 0 0 62px;
+    align-self: center;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip-path: none;
+    color: #ecd59b;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    text-shadow: 0 -1px 0 #000;
+    white-space: normal;
+  }
+}
+
+.chtuner-glass {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(#0a131c, #142a3b 70%, #1a364a);
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 85%),
+    0 1px 0 rgb(255 255 255 / 14%);
+}
+
+/* Reflection on the glass, above the printed scale and the text. */
+.chtuner-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgb(170 210 240 / 13%) 0 28%, transparent 28.5%);
+  pointer-events: none;
+}
+
+.chtuner-scale {
+  position: absolute;
+  inset: auto 0 2px;
+  height: 8px;
+  overflow: hidden;
+  opacity: 0.6;
+  transition: opacity 180ms ease-out;
+  pointer-events: none;
+}
+
+.chtuner-glass:focus-within .chtuner-scale {
+  opacity: 0.95;
+}
+
+/* 150 px of spare tape covers the full 144 px travel. */
+.chtuner-tape {
+  position: absolute;
+  inset: 0 -150px 0 0;
+  background:
+    repeating-linear-gradient(90deg, var(--chtuner-ivory) 0 1px, transparent 1px 30px) 0 100% / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--chtuner-ivory) 0 1px, transparent 1px 6px) 0 100% / 100% 4px no-repeat;
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+/* Fixed index hairline. */
+.chtuner-scale::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  background: #ff7a3c;
+}
+
+.chtuner-input {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 8px 9px;
+  border: 0;
+  border-radius: 3px;
+  appearance: none;
+  background: transparent;
+  color: var(--chtuner-ivory);
+  caret-color: var(--chtuner-lume);
+  font: 500 15px/1.3 'Helvetica Neue', Arial, sans-serif;
+}
+
+.chtuner-input::placeholder {
+  color: #b4c3ce;
+  opacity: 1;
+}
+
+.chtuner-input::-webkit-search-cancel-button,
+.chtuner-input::-webkit-search-decoration {
+  display: none;
+  appearance: none;
+}
+
+.chtuner-input:focus-visible {
+  outline: 2px solid var(--chtuner-focus);
+  outline-offset: -2px;
+}
+
+.chtuner-window {
+  position: relative;
+  flex: none;
+  align-self: center;
+  min-width: 40px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: radial-gradient(ellipse at center, #2b3a0d, #121905 85%);
+  box-shadow:
+    inset 0 2px 4px #000,
+    0 0 0 1px #15171a,
+    0 1px 0 1px rgb(255 255 255 / 16%);
+  font: 700 15px/26px ui-monospace, 'DejaVu Sans Mono', Consolas, monospace;
+  text-align: right;
+}
+
+/* Unlit segments. */
+.chtuner-window::before {
+  content: '888';
+  position: absolute;
+  inset: 0 6px 0 auto;
+  color: rgb(211 251 82 / 10%);
+}
+
+.chtuner-digits {
+  position: relative;
+  display: inline-block;
+  color: var(--chtuner-lume);
+  text-shadow: 0 0 5px rgb(190 255 50 / 65%);
+  animation: chtuner-strike 200ms ease-out;
+}
+
+@keyframes chtuner-strike {
+  from {
+    opacity: 0.35;
+  }
+}
+
+.chtuner-reset {
+  flex: 0 0 40px;
+  align-self: center;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #3b2a10;
+  border-radius: 4px;
+  background:
+    linear-gradient(#e9cc87, #b48a42) center / 14px 100% no-repeat,
+    repeating-linear-gradient(90deg, #f3dca0 0 1px, #a07a37 1px 2px, #57401a 2px 3px);
+  box-shadow:
+    0 2px 2px rgb(0 0 0 / 65%),
+    inset 0 1px 0 rgb(255 255 255 / 50%);
+  color: #211705;
+  font: 700 17px/1 Arial, sans-serif;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 60%);
+  cursor: pointer;
+  transition:
+    transform 80ms ease-out,
+    filter 160ms ease-out;
+}
+
+.chtuner-reset:hover:enabled {
+  filter: brightness(1.1);
+}
+
+.chtuner-reset:active:enabled {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 55%);
+}
+
+.chtuner-reset:disabled {
+  filter: saturate(0.35) brightness(0.62);
+  cursor: default;
+}
+
+.chtuner-reset:focus-visible {
+  outline: 2px solid var(--chtuner-focus);
+  outline-offset: 1px;
+}
+
+/* Below 16 px, iOS zooms the page when the field takes focus. */
+@media (pointer: coarse) {
+  .chtuner-input {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chtuner-scale,
+  .chtuner-tape,
+  .chtuner-reset {
+    transition: none;
+  }
+
+  .chtuner-digits {
+    animation: none;
+  }
+
+  .chtuner-reset:active:enabled {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .chtuner,
+  .chtuner-glass,
+  .chtuner-window,
+  .chtuner-reset {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .chtuner-window {
+    line-height: 24px;
+  }
+
+  .chtuner-label,
+  .chtuner-digits,
+  .chtuner-input {
+    color: CanvasText;
+    text-shadow: none;
+  }
+
+  .chtuner-reset {
+    border-color: ButtonBorder;
+    background: ButtonFace;
+    color: ButtonText;
+    text-shadow: none;
+  }
+
+  .chtuner-reset:disabled {
+    border-color: GrayText;
+    color: GrayText;
+    filter: none;
+  }
+
+  .chtuner-input:focus-visible,
+  .chtuner-reset:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .chtuner-scale,
+  .chtuner-glass::after,
+  .chtuner-window::before {
+    display: none;
+  }
+}

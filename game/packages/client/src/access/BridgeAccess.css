@@ -1,0 +1,554 @@
+/* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.114 */
+/* @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/*
+ * Bridge access panel. Every selector is prefixed with iris-.
+ * If the host already scales its root font size from the profile, set
+ * --iris-host-scale: 1 on an ancestor so that text is not enlarged twice.
+ */
+
+.iris-access {
+  --iris-scale: var(--iris-host-scale, 1);
+  --iris-ground: var(--bezel);
+  --iris-panel: rgb(4 12 16 / 46%);
+  --iris-well: var(--smoke);
+  --iris-line: #55707a;
+  --iris-etch: rgb(160 200 220 / 5%);
+  --iris-cream: #f3e8cf;
+  --iris-muted: #bcc3c4;
+  --iris-teal: var(--light-blue);
+  --iris-ink: #06111a;
+  --iris-amber: var(--light-warm);
+  --iris-focus-color: #fff6dc;
+  --iris-focus-width: 2px;
+  --iris-focus-offset: 2px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 420px;
+  block-size: min(calc(520px * var(--iris-scale)), calc(100vh - 1.5rem));
+  block-size: min(calc(520px * var(--iris-scale)), calc(100dvh - 1.5rem));
+  max-block-size: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--iris-line);
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, var(--iris-etch) 0 1px, transparent 1px 4px),
+    var(--iris-ground);
+  box-shadow:
+    inset 0 1px 0 rgb(220 240 255 / 18%),
+    inset 0 -1px 0 rgb(0 0 0 / 60%);
+  color: var(--iris-cream);
+  color-scheme: dark;
+  font-family: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  font-size: calc(0.875rem * var(--iris-scale));
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: start;
+}
+
+.iris-access[data-iris-text='110'] {
+  --iris-scale: var(--iris-host-scale, 1.1);
+}
+
+.iris-access[data-iris-text='120'] {
+  --iris-scale: var(--iris-host-scale, 1.2);
+}
+
+.iris-access[data-iris-focus='strong'] {
+  --iris-focus-width: 4px;
+  --iris-focus-offset: 3px;
+}
+
+.iris-access[data-iris-contrast='high'] {
+  --iris-ground: #000308;
+  --iris-panel: #000308;
+  --iris-well: #000;
+  --iris-line: #f8fbff;
+  --iris-etch: transparent;
+  --iris-cream: #fffdf5;
+  --iris-muted: #fffdf5;
+  --iris-teal: #92fff0;
+  --iris-ink: #000;
+  --iris-amber: #ffd98f;
+  --iris-focus-color: #fff;
+
+  background: var(--iris-ground);
+}
+
+.iris-access *,
+.iris-access *::before,
+.iris-access *::after {
+  box-sizing: border-box;
+}
+
+/* Header and footer stay in place while the body scrolls. */
+
+.iris-header,
+.iris-footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.5em 0.85em;
+}
+
+.iris-header {
+  justify-content: space-between;
+  border-block-end: 1px solid var(--iris-line);
+}
+
+.iris-footer {
+  flex-wrap: wrap;
+  border-block-start: 1px solid var(--iris-line);
+}
+
+.iris-title {
+  margin: 0;
+  color: var(--iris-cream);
+  font: inherit;
+  font-size: 1.15em;
+  font-weight: 650;
+}
+
+.iris-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.6em;
+  min-block-size: 0;
+  padding: 0.7em 0.85em;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0.75em;
+  scrollbar-color: var(--iris-line) transparent;
+}
+
+.iris-body > * {
+  flex: none;
+}
+
+.iris-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-block-size: max(2.15em, 40px);
+  margin: 0;
+  padding: 0.3em 0.8em;
+  border: 1px solid var(--iris-line);
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: var(--iris-cream);
+  font: inherit;
+  cursor: pointer;
+}
+
+.iris-button:hover {
+  border-color: var(--iris-teal);
+  color: var(--iris-teal);
+}
+
+.iris-button:active {
+  background: var(--iris-well);
+}
+
+.iris-access[data-iris-contrast='high'] .iris-button {
+  background: var(--iris-ground);
+}
+
+.iris-close {
+  flex: none;
+}
+
+.iris-close-mark {
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.iris-status {
+  margin: 0;
+  color: var(--iris-teal);
+  font-size: 0.93em;
+}
+
+/* Example */
+
+.iris-preview {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0.55em 0.75em 0.65em;
+  border: 1px solid var(--iris-line);
+  border-radius: 6px;
+  background: var(--iris-well);
+}
+
+.iris-preview-caption {
+  color: var(--iris-muted);
+  font-size: 0.86em;
+}
+
+.iris-preview-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  margin: 0;
+  color: var(--iris-amber);
+}
+
+.iris-preview-warning strong {
+  margin-inline-end: 0.25em;
+  font-weight: 700;
+}
+
+.iris-preview-icon {
+  flex: none;
+  inline-size: 1.25em;
+  block-size: 1.15em;
+  margin-block-start: 0.08em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.iris-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em 1em;
+}
+
+.iris-preview-reading {
+  margin: 0;
+  color: var(--iris-teal);
+}
+
+.iris-preview-reading-name {
+  color: var(--iris-cream);
+}
+
+.iris-preview-number {
+  font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.iris-preview-focus {
+  margin: 0.3em;
+  padding: 0.12em 0.6em;
+  border: 1px solid var(--iris-line);
+  border-radius: 4px;
+  outline: var(--iris-focus-width) solid var(--iris-focus-color);
+  outline-offset: var(--iris-focus-offset);
+  font-size: 0.93em;
+}
+
+/* Switches */
+
+.iris-switches {
+  border: 1px solid var(--iris-line);
+  border-radius: 6px;
+  background: var(--iris-panel);
+}
+
+.iris-switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  padding: 0.35em 0.75em;
+}
+
+.iris-switch + .iris-switch {
+  border-block-start: 1px solid var(--iris-line);
+}
+
+.iris-switch-text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.iris-switch-label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Extends the native label target to the whole row. */
+.iris-switch-label::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.iris-help {
+  margin: 0;
+  color: var(--iris-muted);
+  font-size: 0.88em;
+}
+
+.iris-switch-state {
+  flex: none;
+  color: var(--iris-muted);
+  font-size: 0.93em;
+  font-weight: 600;
+}
+
+.iris-switch-state[data-iris-on='true'] {
+  color: var(--iris-teal);
+}
+
+.iris-toggle {
+  position: relative;
+  flex: none;
+  inline-size: 2.1em;
+  block-size: 2.9em;
+}
+
+/* The real input covers the drawing, so touch exploration finds it there. */
+.iris-toggle-input,
+.iris-option-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.iris-toggle-plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 1px solid var(--iris-line);
+  border-radius: 5px;
+  background: linear-gradient(135deg, #5c6c72, #263338 55%, #44545a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%);
+}
+
+/* Threaded collar */
+.iris-toggle-plate::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 1.3em;
+  block-size: 1.3em;
+  border: 1px solid #0b1214;
+  border-radius: 50%;
+  background: radial-gradient(circle, #05090a 0 34%, #9aa8aa 38% 52%, #435054 58%);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+/* Lever. Down is off, up is on; scaling through zero reads as a throw. */
+.iris-toggle-bat {
+  position: absolute;
+  inset-block-end: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0.62em;
+  block-size: 1.25em;
+  border: 1px solid #0b1214;
+  border-radius: 0.31em 0.31em 0.16em 0.16em;
+  background: linear-gradient(90deg, #7b8c99, #f5f8fa 40%, #6b7c8a);
+  transform: translateX(-50%) scaleY(-1);
+  transform-origin: 50% 100%;
+}
+
+.iris-toggle-input:checked + .iris-toggle-plate .iris-toggle-bat {
+  background:
+    linear-gradient(var(--iris-teal) 0 0) 0 0 / 100% 38% no-repeat,
+    linear-gradient(90deg, #7b8c99, #f5f8fa 40%, #6b7c8a);
+  transform: translateX(-50%) scaleY(1);
+}
+
+.iris-access[data-iris-contrast='high'] .iris-toggle-plate {
+  background: #000;
+}
+
+/* Radio groups */
+
+.iris-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+  gap: 0.6em;
+}
+
+.iris-choices {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.iris-choices-legend {
+  margin: 0;
+  padding: 0 0 0.25em;
+  color: var(--iris-cream);
+  font-weight: 600;
+}
+
+.iris-choices-track {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--iris-line);
+  border-radius: 6px;
+  background: var(--iris-well);
+}
+
+.iris-option {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+}
+
+.iris-option-face {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-block-size: 2em;
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+  color: var(--iris-cream);
+  font-size: 0.93em;
+  text-align: center;
+}
+
+/* A filled or empty lamp keeps the selection clear without colour. */
+.iris-option-face::before {
+  flex: none;
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  content: '';
+}
+
+.iris-option-input:hover + .iris-option-face {
+  color: var(--iris-teal);
+}
+
+.iris-option-input:checked + .iris-option-face {
+  background: var(--latched);
+  box-shadow: var(--lit-switch), var(--well);
+  color: var(--iris-amber);
+  font-weight: 650;
+}
+
+.iris-access[data-iris-contrast='high'] .iris-option-input:checked + .iris-option-face {
+  background: var(--iris-teal);
+  color: var(--iris-ink);
+}
+
+.iris-option-input:checked + .iris-option-face::before {
+  background: currentcolor;
+}
+
+/* Manual */
+
+.iris-manual {
+  border-radius: 4px;
+}
+
+.iris-manual-title {
+  inline-size: fit-content;
+  padding: 0.2em 0.3em;
+  border-radius: 4px;
+  color: var(--iris-teal);
+  cursor: pointer;
+}
+
+.iris-manual-list {
+  display: grid;
+  gap: 0.6em;
+  margin: 0.4em 0 0;
+  padding: 0 0.3em 0.3em;
+}
+
+.iris-manual-entry dt {
+  font-weight: 600;
+}
+
+.iris-manual-entry dd {
+  margin: 0;
+  color: var(--iris-muted);
+}
+
+/* Focus */
+
+.iris-button:focus-visible,
+.iris-manual-title:focus-visible,
+.iris-toggle-input:focus-visible + .iris-toggle-plate,
+.iris-option-input:focus-visible + .iris-option-face {
+  outline: var(--iris-focus-width) solid var(--iris-focus-color);
+  outline-offset: var(--iris-focus-offset);
+}
+
+.iris-option:focus-within {
+  z-index: 1;
+}
+
+/* Larger targets for touch; the body scrolls if they need more height. */
+@media (pointer: coarse) {
+  .iris-button,
+  .iris-option-face {
+    min-block-size: 44px;
+  }
+
+  .iris-manual-title {
+    padding-block: 0.8em;
+  }
+}
+
+/* Movement exists only when both the device and the profile allow it. */
+@media (prefers-reduced-motion: no-preference) {
+  .iris-access[data-iris-motion='system'] .iris-toggle-bat {
+    transition: transform 130ms ease-out;
+  }
+
+  .iris-access[data-iris-motion='system'] .iris-button,
+  .iris-access[data-iris-motion='system'] .iris-option-face {
+    transition:
+      color 120ms ease-out,
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  .iris-toggle-bat,
+  .iris-toggle-input:checked + .iris-toggle-plate .iris-toggle-bat {
+    border-color: ButtonText;
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .iris-toggle-input:checked + .iris-toggle-plate .iris-toggle-bat {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .iris-option-input:checked + .iris-option-face {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .iris-button:focus-visible,
+  .iris-manual-title:focus-visible,
+  .iris-preview-focus,
+  .iris-toggle-input:focus-visible + .iris-toggle-plate,
+  .iris-option-input:focus-visible + .iris-option-face {
+    outline-color: CanvasText;
+  }
+}

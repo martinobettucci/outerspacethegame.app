@@ -1,0 +1,404 @@
+/* @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
+/* @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/*
+ * Supply strip. Text always sits on a flat colour; gradients are confined to
+ * the brass caps, which carry no text.
+ *
+ * Host hooks (set them on any ancestor):
+ *   --supply-font             font family, inherited by default
+ *   --supply-details-top      100% by default; use auto to open upwards
+ *   --supply-details-bottom   auto by default; use 100% to open upwards
+ */
+
+.supply-strip {
+  --supply-panel: #062a2e;
+  --supply-text: #e6f4ef;
+  --supply-muted: #a9cfc8;
+  --supply-brass: #c9a24b;
+  --supply-brass-light: #f0d68e;
+  --supply-brass-dark: #7a5a1e;
+  --supply-limit: #ffcf70;
+  --supply-empty: #ffb3a1;
+
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 260px;
+  max-width: 600px;
+  color: var(--supply-text);
+  font-family: var(--supply-font, inherit);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.875rem;
+  text-align: start;
+}
+
+.supply-strip[data-open='true'] {
+  z-index: 20;
+}
+
+.supply-strip *,
+.supply-strip *::before,
+.supply-strip *::after {
+  box-sizing: border-box;
+}
+
+.supply-strip__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Height at the default text size: 2 borders + 4 padding + 14 + 2 + 10 + 2 + 14. */
+.supply-strip__panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 1px solid var(--supply-brass);
+  border-radius: 4px;
+  background: var(--supply-panel);
+}
+
+.supply-strip__list {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A crew of several peoples lives on more reserves: one row holds two or three. */
+.supply-strip__list[data-count='2'],
+.supply-strip__list[data-count='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.supply-strip__item {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0 8px;
+}
+
+.supply-strip__item + .supply-strip__item {
+  border-inline-start: 1px solid var(--supply-brass);
+}
+
+.supply-strip__gauge {
+  display: grid;
+  grid-template-areas:
+    'label label days'
+    'bar bar bar'
+    'amount mark mark';
+  grid-template-columns: auto 1fr auto;
+  column-gap: 6px;
+  row-gap: 2px;
+}
+
+.supply-strip__label {
+  grid-area: label;
+  color: var(--supply-muted);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.supply-strip__days {
+  grid-area: days;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.supply-strip__amount {
+  grid-area: amount;
+  white-space: nowrap;
+}
+
+.supply-strip__mark {
+  grid-area: mark;
+  color: var(--supply-muted);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: end;
+  text-transform: uppercase;
+}
+
+.supply-strip__gauge:is(
+    [data-mark='limit'],
+    [data-mark='known-limit'],
+    [data-mark='tie'],
+    [data-mark='known-tie']
+  )
+  :is(.supply-strip__days, .supply-strip__mark) {
+  color: var(--supply-limit);
+}
+
+.supply-strip__gauge[data-mark='empty'] :is(.supply-strip__days, .supply-strip__mark) {
+  color: var(--supply-empty);
+}
+
+/* Cartridge: two machined brass caps around a translucent tube. */
+
+.supply-strip__cartridge {
+  display: flex;
+  grid-area: bar;
+  align-items: center;
+  min-width: 0;
+  height: 10px;
+}
+
+.supply-strip__cap {
+  position: relative;
+  flex: none;
+  width: 4px;
+  height: 10px;
+  border: 1px solid var(--supply-brass-dark);
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(
+    var(--supply-brass-light),
+    var(--supply-brass) 45%,
+    var(--supply-brass-dark)
+  );
+}
+
+.supply-strip__cap--terminal {
+  margin-inline-end: 2px;
+  border-radius: 0 2px 2px 0;
+}
+
+/* Contact pin at the far end of the cartridge. */
+.supply-strip__cap--terminal::after {
+  position: absolute;
+  top: 2px;
+  left: 100%;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: var(--supply-brass);
+  content: '';
+}
+
+.supply-strip__tube {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 10px;
+  overflow: hidden;
+}
+
+.supply-strip__glass {
+  fill: #9fe0d6;
+  fill-opacity: 0.14;
+  stroke: #9fe0d6;
+  stroke-opacity: 0.55;
+}
+
+.supply-strip__fluid {
+  fill-opacity: 0.74;
+}
+
+[data-supply='food'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #a6d672;
+}
+
+[data-supply='cultured'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #e3b86a;
+}
+
+[data-supply='cells'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #f2a072;
+}
+
+[data-supply='silicon'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #b9b4e0;
+}
+
+[data-supply='water'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #4fbdf0;
+}
+
+[data-supply='oxygen'] > .supply-strip__tube > .supply-strip__fluid {
+  fill: #c5eef5;
+}
+
+.supply-strip__meniscus {
+  fill: #ffffff;
+  fill-opacity: 0.85;
+}
+
+.supply-strip__shine {
+  fill: #ffffff;
+  fill-opacity: 0.32;
+}
+
+.supply-strip__shade {
+  fill: #001416;
+  fill-opacity: 0.3;
+}
+
+.supply-strip__separator {
+  fill: var(--supply-brass);
+}
+
+.supply-strip__hatch,
+.supply-strip__idle {
+  stroke: var(--supply-muted);
+  stroke-width: 1;
+}
+
+.supply-strip__idle {
+  stroke-dasharray: 3 3;
+}
+
+.supply-strip__cartridge[data-state='empty'] .supply-strip__glass {
+  stroke: var(--supply-empty);
+  stroke-opacity: 1;
+}
+
+/* Details */
+
+.supply-strip__button {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--supply-brass);
+  border-radius: 50%;
+  background: var(--supply-panel);
+  color: var(--supply-text);
+  font: 700 0.8125rem/1 Georgia, serif;
+  cursor: pointer;
+}
+
+.supply-strip__button:hover,
+.supply-strip__button[aria-expanded='true'] {
+  background: #0e464b;
+}
+
+.supply-strip__button:focus-visible {
+  outline: 2px solid var(--supply-limit);
+  outline-offset: 1px;
+}
+
+/* No gap with the panel: the pointer must be able to travel onto the details. */
+.supply-strip__details {
+  position: absolute;
+  top: var(--supply-details-top, 100%);
+  bottom: var(--supply-details-bottom, auto);
+  left: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--supply-brass);
+  border-radius: 4px;
+  background: var(--supply-panel);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.supply-strip__details[hidden] {
+  display: none;
+}
+
+.supply-strip__details p {
+  margin: 6px 0 0;
+  color: var(--supply-muted);
+}
+
+.supply-strip__details .supply-strip__summary {
+  margin-top: 0;
+  color: var(--supply-text);
+  font-weight: 600;
+}
+
+.supply-strip__sources {
+  margin: 6px 0 0;
+}
+
+.supply-strip__source {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 6px;
+}
+
+.supply-strip__ration {
+  display: block;
+}
+
+.supply-strip__source dt {
+  color: var(--supply-muted);
+}
+
+.supply-strip__source dd {
+  margin: 0;
+}
+
+/* Small variant, chosen from the strip's own width rather than the viewport. */
+@container (max-width: 539px) {
+  .supply-strip__list,
+  .supply-strip__list[data-count] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .supply-strip__item {
+    padding: 2px 0;
+  }
+
+  .supply-strip__item + .supply-strip__item {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--supply-brass);
+  }
+
+  .supply-strip__gauge {
+    grid-template-areas:
+      'label bar days'
+      'amount mark mark';
+    grid-template-columns: 7rem minmax(0, 1fr) minmax(4.25rem, auto);
+    align-items: center;
+    row-gap: 0;
+  }
+}
+
+/* SVG paint is not adjusted by the browser, so every visible part is set here. */
+@media (forced-colors: active) {
+  .supply-strip .supply-strip__cartridge .supply-strip__glass {
+    fill: Canvas;
+    fill-opacity: 1;
+    stroke: CanvasText;
+    stroke-opacity: 1;
+  }
+
+  .supply-strip .supply-strip__cartridge .supply-strip__fluid {
+    fill: Highlight;
+    fill-opacity: 1;
+  }
+
+  .supply-strip__separator,
+  .supply-strip__meniscus {
+    fill: CanvasText;
+    fill-opacity: 1;
+  }
+
+  .supply-strip__hatch,
+  .supply-strip__idle {
+    stroke: CanvasText;
+  }
+
+  .supply-strip__shine,
+  .supply-strip__shade {
+    display: none;
+  }
+}

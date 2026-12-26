@@ -1,0 +1,31 @@
+/* @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+.people-mix{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
+.people-mix>li{display:inline-flex;align-items:center;gap:5px}
+.people-mix strong{font-family:var(--font-mono);color:#eef5f3}
+.colony-peoples{display:grid;gap:9px}
+.colony-peoples>header{display:grid;gap:3px}
+.colony-peoples h4{display:flex;align-items:center;gap:8px;margin:0;font:650 15px/1.3 var(--font-body);color:#eef5f3}
+.colony-peoples p{margin:0}
+.people-card .ls-stat-tile__value small{font-size:13px;color:#c0d2d8}
+.people-card__daily{font-size:12px;color:#b9cfd4}
+.people-card__needs{display:flex;flex-wrap:wrap;gap:3px 12px;margin:3px 0 0;padding:0;list-style:none;font-size:13px;color:#c0d2d8}
+.people-card__needs strong{font:600 13px/1.35 var(--font-mono);color:#eef5f3}
+.colony-peoples__orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:9px}
+.people-order{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.people-hold{display:flex;align-items:center;gap:7px}
+.people-hold svg{flex:none;color:var(--light-warm)}
+.colony-peoples__problem{color:#ffb29c;font-size:13px}
+.silicon-lanes{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.silicon-lanes>li{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;align-items:center;gap:6px}
+.silicon-lanes span{font:600 13px/1 var(--font-mono);color:var(--light-blue)}
+.silicon-lanes strong{font-size:13px;font-weight:600;color:#eef5f3}
+.silicon-estimate{width:100%;border-collapse:collapse;font:13px/1.5 var(--font-body);color:#c0d2d8}
+.silicon-estimate caption{padding-bottom:3px;text-align:left;font-size:12px;color:#b9cfd4}
+.silicon-estimate :is(th,td){padding:2px 4px;font-weight:500;text-align:right}
+.silicon-estimate tbody th{padding-left:0;text-align:left}
+.silicon-estimate td{font-family:var(--font-mono);color:#eef5f3}
+.silicon-estimate [data-moved]{color:var(--light-warm)}
+.passenger-peoples{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0}
+.passenger-peoples legend{padding:0 0 4px;font-size:12px;color:#b9cfd4}
+.passenger-peoples label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.passenger-peoples input{accent-color:var(--light-blue);margin:0}

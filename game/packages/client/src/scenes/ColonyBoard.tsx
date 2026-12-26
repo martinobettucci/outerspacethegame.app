@@ -1,0 +1,559 @@
+/** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O4-19 | docs/COMBAT.md §§4, 26 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
+/** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
+/** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+import { useLanguage as usePanelLanguage } from '../i18n/session';
+import { nameCanvas } from '../i18n/canvasNames';
+import { colonyLabels } from '../i18n/colonyLabels';
+import { useAudio } from '../audio/useAudio';
+import { localIndustry } from '../audio/locations';
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+import { useEffect, useRef, useState } from 'react';
+import { Home, Minus, Plus, Rocket, Warehouse } from 'lucide-react';
+import type { ColonyCraft } from './colonyCraft';
+import { StationCard } from '../components/StationCard';
+import { CraftRoster } from '../components/CraftRoster';
+import { whereLabels } from '../i18n/whereLabels';
+import type { ShipView } from '../api';
+import type { BuildingKey } from '@atg/shared';
+import type { PlanetBuilding } from '../api';
+import { DOME, settlementLook, type SurfaceWorld } from './settlement';
+import { SettlementCard, type Desk } from '../components/SettlementCard';
+import { settlementLabels } from '../i18n/settlementLabels';
+import { formatPeople } from '../i18n/displayUnits';
+import { useGameClock } from '../hooks/useGameClock';
+import { ParcelStatus, readSite, SightPlate } from '../components/SiteSight';
+import { BearingControls } from '../components/BearingControls';
+import { Analog } from '../components/Hardware';
+import { ProgressLine } from '../components/Machining';
+import { OperationTimer } from '../components/OperationTimer';
+import {useCombatText} from '../combat/copy';
+import { createSurface, surfaceLimits, type Projected,type ProjectedPost } from './three/surfaceRuntime';
+import type { PlanView } from './three/orbit';
+
+type BoardProps = {
+  closeUp: { id: string } | null;
+  /** A room is open over the colony. */
+  covered?: boolean;
+  scale: number;
+  planet: SurfaceWorld;
+  card: BuildingKey | null;
+  selected: string | null;
+  defend?: (id:string)=>void;
+  /** Opens one of the existing windows on the people of this world. */
+  affairs?: (desk: Desk) => void;
+  craft: ColonyCraft | null;
+  command: (ship: ShipView) => void;
+  inspect: (id: string) => void;
+  place: (index: number) => void;
+  cancel: () => void;
+};
+import { term, levelMark } from '../i18n/catalogue';
+import {siteCodes,placeBeacons} from './workBeacons';
+import {stationedUnits,type StationedUnit} from './garrisonPosts';
+import {UnitArt} from '../combat/Instruments';
+/** Below the header plate, with half a sign to spare. */
+const signTop=84;
+/** The list of a sign and its margins, as laid out in surface.css. */
+const listWidth=310;
+export function ColonyBoard(props: BoardProps) {
+  const {copy,format}=useCombatText();
+  const [posts,setPosts]=useState<ProjectedPost[]>([]);
+  const [station,setStation]=useState<string>();
+  const activeGuard=posts.some(p=>p.id===station)?station:posts[0]?.id;
+  const lang=usePanelLanguage(),fr=lang==='fr';
+  const [parked,setParked]=useState<ProjectedPost[]>([]);
+  const [sign,openSign]=useState<string|null>(null);
+  const words=whereLabels[lang];
+  const [dome,setDome]=useState<Projected|null>(null);
+  const [settled,openSettled]=useState(false);
+  const people=settlementLabels[lang];
+  const human=(key:string)=>term(lang,key);
+  const legends = colonyLabels[lang];
+  const [frame,setFrame]=useState({width:0,height:0});
+  const mount = useRef<HTMLDivElement>(null);
+  const parcelRadar = useRef<HTMLElement>(null);
+  const surface = useRef<ReturnType<typeof createSurface> | null>(null);
+  const latest = useRef(props);
+  latest.current = props;
+  const { planet, card, selected, craft } = props;
+  const guards=stationedUnits(planet);
+  const guardName=(u:StationedUnit)=>[copy.tabs.garrison,u.code,format.selectedUnit(u.key,u.level),u.powered?copy.online:copy.offline].join(' · ');
+  const [pose, setPose] = useState<PlanView>({ x: 0, z: 0, zoom: 1, yaw: 45, tilt: 30 });
+  const [positions, setPositions] = useState<Projected[]>([]);
+  const { manager } = useAudio();
+  const [target, setTarget] = useState(-1);
+  const [error, setError] = useState(false);
+  const [cycle, restart] = useState(0);
+  const spoken = useRef(lang);
+  useEffect(() => {
+    spoken.current = lang;
+    nameCanvas(mount.current, 'colony', lang);
+  }, [lang]);
+  useEffect(() => {
+    if (!mount.current) return;
+    const host = mount.current;
+    const lost = (e: Event) => {
+      e.preventDefault();
+      setError(true);
+    };
+    const restore = () => restart((i) => i + 1);
+    host.addEventListener('webglcontextlost', lost, true);
+    host.addEventListener('webglcontextrestored', restore, true);
+    const next = requestAnimationFrame(() => {
+      const { planet: initial, card, selected } = latest.current;
+      try {
+        const live = createSurface(host, initial, {
+          speed: () => latest.current.scale,
+          aim: setTarget,
+          pick: (index) => {
+            const { planet, card, inspect, place } = latest.current;
+            if (index === DOME) {
+              openSign(null);
+              openSettled(true);
+              return;
+            }
+            openSettled(false);
+            const occupied =
+              index >= planet.tiles
+                ? planet.buildings.filter((b) => b.tileIndex === null)[index - planet.tiles]
+                : planet.buildings.find((b) => b.tileIndex === index);
+            if (occupied) inspect(occupied.id);
+            else if (card && index >= 0 && index < planet.tiles) place(index);
+          },
+          view: (pins, p,guards,aprons,settlement) => {
+            setDome(settlement);
+            setParked(aprons);
+            setFrame(prev=>prev.width===host.clientWidth&&prev.height===host.clientHeight?prev:{width:host.clientWidth,height:host.clientHeight});
+            setPosts(guards);
+            setPositions(pins);
+            setPose(p);
+          },
+        });
+        surface.current = live;
+        live.reconcile(initial, !!card, selected, latest.current.craft);
+        live.rest(!!latest.current.covered);
+        nameCanvas(host, 'colony', spoken.current);
+        setError(false);
+      } catch (e) {
+        console.warn('Unable to initialise the surface renderer', e);
+        setError(true);
+      }
+    });
+    return () => {
+      host.removeEventListener('webglcontextlost', lost, true);
+      host.removeEventListener('webglcontextrestored', restore, true);
+      cancelAnimationFrame(next);
+      surface.current?.dispose();
+      surface.current = null;
+    };
+  }, [planet.id, planet.tiles, planet.climate, cycle]);
+  useEffect(() => {
+    surface.current?.reconcile(planet, !!card, selected, craft);
+  }, [planet, card, selected, craft]);
+  useEffect(() => surface.current?.rest(!!props.covered), [props.covered]);
+  useEffect(() => {
+    if (!props.closeUp) return;
+    if (error) {
+      // The physical control still expands the site when the live
+      // camera is unavailable. Leave focus on the initiating button.
+      parcelRadar.current?.scrollTo({ top: 0, behavior: 'instant' });
+    } else surface.current?.inspect(props.closeUp.id);
+  }, [props.closeUp, error]);
+  useEffect(() => {
+    const layer = mount.current;
+    if (!layer) return;
+    const { sources, working } = localIndustry(
+      planet,
+      positions,
+      layer.clientWidth,
+      layer.clientHeight,
+      selected,
+      Date.now(),
+      props.scale,
+    );
+    manager.listener.field(layer, sources, pose.zoom * 1.38);
+    manager.action.visible(layer, working ? 'work' : null);
+  }, [manager, planet, pose, positions, selected, props.scale]);
+  useEffect(() => {
+    const layer = mount.current;
+    return () => {
+      if (layer) {
+        manager.listener.clear(layer);
+        manager.action.visible(layer, null);
+      }
+    };
+  }, [manager]);
+  useEffect(() => {
+    if (!card) return;
+    function exit(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('[aria-modal=true]')) {
+        e.preventDefault();
+        latest.current.cancel();
+      }
+    }
+    window.addEventListener('keydown', exit);
+    return () => window.removeEventListener('keydown', exit);
+  }, [card]);
+  const buildings = new Map(
+    planet.buildings.filter((b) => b.tileIndex !== null).map((b) => [b.tileIndex!, b]),
+  );
+  planet.buildings
+    .filter((b) => b.tileIndex === null)
+    .forEach((b, i) => buildings.set(planet.tiles + i, b));
+  const tip =
+    target >= planet.tiles
+      ? planet.buildings.filter((b) => b.tileIndex === null)[target - planet.tiles]
+      : buildings.get(target);
+  const now = useGameClock();
+  const stopped =
+    planet.hibernation?.mode === 'sealed'
+      ? (planet.hibernation.sealedMs ?? planet.hibernation.dueMs)
+      : null;
+  const reading = (b: PlanetBuilding | undefined) =>
+    b ? readSite(b.condition, b.status, now, props.scale, stopped,lang) : null;
+  const incident = reading(tip);
+  const closeUp =
+    error && selected && selected === props.closeUp?.id
+      ? planet.buildings.find((b) => b.id === selected)
+      : undefined;
+  const closeReading = reading(closeUp);
+  const codes=siteCodes(planet.buildings);
+  const beacons=placeBeacons(positions,buildings,codes,selected,target,card?[]:posts,frame);
+  const signs=card||error||!craft||!frame.width?[]:[...buildings].flatMap(([index,b])=>{
+    const at=positions[index];
+    if(!at||index>=planet.tiles)return [];
+    const load=craft.loads.find(l=>l.portId===b.id);
+    const stored=b.id===craft.storeId?craft.stored.length:0;
+    if(!load&&!stored)return [];
+    // The numbered work plate keeps the mast. The sign stands above it.
+    const busy=beacons.some(plate=>plate.index===index);
+    const mast=at.top-(busy?30:6),y=Math.max(signTop,mast);
+    // Under the header of a short screen the sign comes down beside the
+    // building, clear of the berths. A back row hidden there keeps its signs.
+    const x=at.x-Math.min(y-mast,(at.y-at.top)*.95);
+    // Outside the picture the sign goes with its building. It stays in the Tab
+    // order, and taking the focus brings the view back.
+    const out=at.y<0||x<30||x>frame.width-30;
+    return [{id:b.id,index,code:codes.get(b.id)??'',x:out?at.x:x,y:out?mast:y,load,stored}];
+  });
+  const opened=signs.find(s=>s.id===sign);
+  // A list whose sign is gone is closed for good. It never comes back alone.
+  const orphan=!!sign&&!opened;
+  useEffect(()=>{if(orphan)openSign(null)},[orphan]);
+  useEffect(()=>{if(!sign)surface.current?.leaveSite()},[sign]);
+  const atWork=tip&&planet.machining?.find(o=>o.targetId===tip.id);
+  const targetName =
+    target < planet.tiles
+      ? 'Site ' + String(target + 1).padStart(2, '0')
+      : (fr?'Ponton ':'Pier ') + (target - planet.tiles + 1);
+  const look=settlementLook(planet);
+  const domeName=look==='living'?people.mark(planet.name,formatPeople(lang,planet.population)):people.ruinMark(planet.name);
+  const domeKey=useRef<HTMLButtonElement>(null);
+  const callOn=()=>{openSign(null);openSettled(open=>!open)};
+  const leaveDome=()=>{openSettled(false);domeKey.current?.focus({preventScroll:true})};
+  const zoom = (level: number) => surface.current?.zoom(level);
+  return (
+    <>
+      <div ref={mount} className="planet-canvas" data-testid="planet-canvas" />
+      {!card&&!error&&props.defend&&posts.length>0&&<div role="group" aria-label={copy.tabs.garrison} className="planet-emplacements">
+        {posts.map(({id,x,y},i)=>{
+          const u=guards.find(unit=>unit.id===id);
+          if(!u)return null;
+          const name=guardName(u);
+          return <button type="button" className="planet-post" key={id}
+            title={name} aria-label={name} tabIndex={activeGuard===id?0:-1}
+            data-power={u.powered?'on':'off'}
+            style={{left:x,top:y}}
+            onFocus={e=>{setStation(id);if(e.currentTarget.matches(':focus-visible'))surface.current?.focusGuard(id)}}
+            onKeyDown={e=>{
+              const delta=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;
+              if(!delta)return;
+              e.stopPropagation();e.preventDefault();
+              const other=(i+delta+posts.length)%posts.length;
+              e.currentTarget.parentElement?.querySelectorAll('button')[other]?.focus({preventScroll:true});
+            }}
+            onClick={()=>props.defend?.(id)}><span>{u.code}</span></button>
+        })}
+      </div>}
+      {craft&&!card&&!error&&(craft.ground.length>0||signs.length>0)&&<div role="group" aria-label={words.craftHere} className="planet-emplacements planet-berths"
+        onKeyDown={e=>{
+          if(e.key!=='Escape'||!sign||e.defaultPrevented)return;
+          e.preventDefault();e.stopPropagation();openSign(null);
+        }}>
+        {parked.map(({id,x,y})=>{
+          const ship=craft.ground.find(s=>s.id===id);
+          if(!ship)return null;
+          const name=words.command(ship.name,words.places.ground);
+          return <button type="button" key={id} className="planet-post planet-craft" title={name} aria-label={name}
+            style={{left:x,top:y}}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.focusGuard(id)}}
+            onClick={()=>props.command(ship)}><span aria-hidden><Rocket size={11}/></span></button>
+        })}
+        {signs.map(({id,index,code,x,y,load,stored})=>{
+          const label=load?words.portSign(code,load.taken,load.berths,load.overflow):words.storeSign(stored);
+          return <button type="button" key={'sign-'+id} className="craft-mark" data-sign={load?'port':'store'}
+            style={{left:x,top:y}} title={label} aria-label={label} aria-expanded={sign===id}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.showSite(index)}}
+            onClick={()=>{
+              openSettled(false);
+              if(sign!==id)surface.current?.showSite(index,listWidth);
+              openSign(sign===id?null:id);
+            }}>
+            {load?<Rocket size={12} aria-hidden/>:<Warehouse size={12} aria-hidden/>}
+            <span aria-hidden>{load?load.taken+'/'+load.berths:stored}</span>
+            {!!load?.overflow&&<b aria-hidden>+{load.overflow}</b>}
+          </button>
+        })}
+      </div>}
+      {craft&&opened&&<StationCard key={opened.id} craft={craft} buildingId={opened.id} code={opened.code} lang={lang}
+        command={props.command} close={()=>{
+          openSign(null);
+          mount.current?.parentElement?.querySelector<HTMLElement>('.craft-mark[aria-expanded=true]')?.focus({preventScroll:true});
+        }}/>}
+      {look&&!card&&!error&&dome&&<div className="planet-emplacements planet-settlement"
+        onKeyDown={e=>{
+          if(e.key!=='Escape'||!settled||e.defaultPrevented)return;
+          e.preventDefault();e.stopPropagation();leaveDome();
+        }}>
+        <button type="button" ref={domeKey} className="settlement-mark" data-look={look}
+          style={{left:dome.x,top:dome.top-9}} title={domeName} aria-label={domeName} aria-expanded={settled}
+          onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))surface.current?.focus(DOME)}}
+          onBlur={()=>surface.current?.aim(-1)}
+          onClick={callOn}><Home size={13} aria-hidden/></button>
+      </div>}
+      {look&&!card&&settled&&<SettlementCard world={planet.name} look={look} lang={lang}
+        population={planet.population} popCap={planet.popCap} asleep={planet.hibernation?.mode==='sealed'}
+        open={props.affairs&&(desk=>{
+          // Statistics open over the card. The other desks are beside it.
+          if(desk!=='statistics')openSettled(false);
+          props.affairs!(desk);
+        })} close={leaveDome}/>}
+      <div className="planet-tile-keyboard-layer" role="group" aria-label={legends.planetSurfaceTiles}>
+        {beacons.map(({index,code,x,y,priority,kind})=>(
+          <span key={'work-'+index} className="work-beacon" data-kind={kind}
+            data-highlight={priority<2||undefined} aria-hidden="true"
+            style={{left:x,top:y}}>
+            <i/>{code}
+          </span>
+        ))}
+        {positions.map(({ x, y }, index) => {
+          const b = buildings.get(index);
+          if (!b && (!card || index >= planet.tiles)) return null;
+          const label =
+            b && index >= planet.tiles
+              ? (fr?'Ponton de service ':'Service pier ') + (index - planet.tiles + 1) + ' — ' + human(b.key) + ' ' + levelMark(lang, b.level)
+              : b
+                ? `${legends.tile} ${index + 1} — ${human(b.key)} ${levelMark(lang, b.level)}`
+                : `${legends.tile} ${index + 1} — ${fr?'construire':'build'} ${human(card!)}`;
+          const sight = reading(b);
+          const state = sight ? [sight.label, sight.status, sight.armour].join(' · ') : '';
+          return (
+            <span key={index}>
+              <button
+                type="button"
+                className="planet-tile-keyboard-target"
+                data-occupied={!!b}
+                style={{ left: x, top: y }}
+                aria-label={state ? label + ' · ' + state : label}
+                title={state ? label + ' · ' + state : label}
+                onFocus={() => surface.current?.focus(index)}
+                onBlur={() => surface.current?.aim(-1)}
+                onClick={() => (b ? props.inspect(b.id) : props.place(index))}
+              >
+                <span aria-hidden="true">
+                  {index >= planet.tiles ? 'P' + (index - planet.tiles + 1) : index + 1}
+                </span>
+              </button>
+            </span>
+          );
+        })}
+      </div>
+
+      {error && (
+        <section className="surface-fallback" ref={parcelRadar} aria-label={legends.surfaceRadar}>
+          <p role="alert">{legends.surfaceVideoOfflineParcelCommands}</p>
+          {closeUp && closeReading && (
+            <div className="surface-magnifier" role="group" aria-label={legends.parcelInspection}>
+              <img
+                src={
+                  '/generated/models/building-' + closeUp.key + '-' + Math.min(3, closeUp.level) + '.webp'
+                }
+                alt=""
+              />
+              <SightPlate lang={lang}
+                name={human(closeUp.key)}
+                level={closeUp.level}
+                sight={closeReading}
+                site={
+                  closeUp.tileIndex === null
+                    ? (fr ? 'Ponton ' : 'Pier ') +
+                      (planet.buildings
+                        .filter((b) => b.tileIndex === null)
+                        .findIndex((b) => b.id === closeUp.id) +
+                        1)
+                    : 'Site ' + (closeUp.tileIndex + 1)
+                }
+              />
+            </div>
+          )}
+          {!card &&
+            props.defend &&
+            guards.map((u) => (
+              <button
+                key={u.id}
+                type="button"
+                className="surface-guard"
+                data-power={u.powered ? 'on' : 'off'}
+                aria-label={guardName(u)}
+                onClick={() => props.defend?.(u.id)}
+              >
+                <UnitArt kind={u.key} level={u.level} size={53} />
+                <span>
+                  {u.code} · {format.selectedUnit(u.key, u.level)}
+                  <small>{u.powered ? copy.online : copy.offline}</small>
+                </span>
+              </button>
+            ))}
+          {look && !card && (
+            <button type="button" ref={domeKey} className="surface-settlement" data-look={look}
+              aria-label={domeName} aria-expanded={settled} onClick={callOn}>
+              <Home size={34} strokeWidth={1.4} aria-hidden />
+              <span>
+                {look === 'living' ? people.dome : people.ruin}
+                {look === 'living' && <small>{formatPeople(lang, planet.population)}</small>}
+              </span>
+            </button>
+          )}
+          {planet.buildings
+            .filter((b) => b.tileIndex === null)
+            .map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => props.inspect(b.id)}
+                aria-pressed={selected === b.id}
+              >
+                <img
+                  alt=""
+                  src={'/generated/models/building-' + b.key + '-' + Math.min(3, b.level) + '.webp'}
+                />
+                <span>
+                  {legends.pier} {human(b.key)}
+                  <ParcelStatus sight={reading(b)} />
+                </span>
+              </button>
+            ))}
+          {Array.from({ length: planet.tiles }, (_, i) => {
+            const b = buildings.get(i);
+            const depicted = b?.key ?? card;
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={!b && !card}
+                aria-pressed={!!b && selected === b.id}
+                onClick={() => (b ? props.inspect(b.id) : props.place(i))}
+              >
+                {depicted ? (
+                  <img
+                    alt=""
+                    src={
+                      '/generated/models/building-' + depicted + '-' + Math.min(3, b?.level ?? 1) + '.webp'
+                    }
+                  />
+                ) : (
+                  <i aria-hidden />
+                )}
+                <span>
+                  {legends.tile} {i + 1} · {b ? human(b.key) : card ? `${legends.build} ` + human(card) : legends.free}
+                  <ParcelStatus sight={reading(b)} />
+                </span>
+              </button>
+            );
+          })}
+          {craft&&craft.roster.length>0&&<div className="surface-craft"><CraftRoster groups={craft.roster} lang={lang} onSelect={props.command}/></div>}
+        </section>
+      )}
+      <div className="surface-console">
+        {error ? (
+          <>
+            <span className="surface-code">{legends.auxiliaryReceiver}</span>
+            <span className="auxiliary-reading">
+              {planet.tiles} {legends.landParcels}
+              <br />
+              {planet.buildings.length} {legends.facilities}
+            </span>
+            <button className="chart-key" type="button" onClick={() => restart((i) => i + 1)}>
+              {legends.restoreSurfaceVideo}
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="surface-code">{legends.surfaceOptics}</span>
+            <div className="surface-zoom" role="group" aria-label={legends.surfaceMagnification}>
+              <button type="button" aria-label={legends.zoomOut} onClick={() => zoom(pose.zoom / 1.25)}>
+                <Minus size={16} aria-hidden />
+              </button>
+              <Analog
+                name={fr?'Zoom de surface':'Surface zoom'}
+                kind="rotary"
+                min={surfaceLimits.minZoom}
+                max={surfaceLimits.maxZoom}
+                value={pose.zoom}
+                onValue={zoom}
+                step={0.01}
+                formatted={pose.zoom.toFixed(2).replace('.',fr?',':'.') + '×'}
+              />
+              <button type="button" aria-label={legends.zoomIn} onClick={() => zoom(pose.zoom * 1.25)}>
+                <Plus size={16} aria-hidden />
+              </button>
+            </div>
+            <BearingControls name="Surface" turn={(key) => surface.current?.key(key)} />
+            <div className="surface-bearing" title={legends.dragToPanRightDrag}>
+              <span>
+                {legends.mag} <strong>{pose.zoom.toFixed(2).replace('.',fr?',':'.')}×</strong>
+              </span>
+              <span>
+                AZ <b>{Math.round(pose.yaw) % 360}°</b> {legends.el} <b>{Math.round(pose.tilt)}°</b>
+              </span>
+            </div>
+          </>
+        )}
+      </div>
+      {!error && target >= 0 && tip && incident && (
+        <SightPlate lang={lang} sight={incident} site={targetName} name={human(tip.key)} level={tip.level} />
+      )}
+      {!error && target === DOME && look && (
+        <div className="surface-plot">
+          <b>{look === 'living' ? people.dome : people.ruin}</b>
+          {look === 'living' ? formatPeople(lang, planet.population) : planet.name}
+        </div>
+      )}
+      {!error && target >= 0 && !incident && (
+        <div className="surface-plot">
+          <b>{targetName}</b>
+          {tip
+            ? human(tip.key) + ' · ' + levelMark(lang, tip.level) + ' · ' + human(tip.status)
+            : card
+              ? `${legends.place} ` + human(card)
+              : legends.unoccupied}
+          {tip?.completesAt&&(atWork?<ProgressLine order={atWork}/>:<OperationTimer label={human(tip.status)} completesAt={tip.completesAt} compact tone={tip.status==='demolishing'?'danger':'warning'}/>)}
+        </div>
+      )}
+    </>
+  );
+}

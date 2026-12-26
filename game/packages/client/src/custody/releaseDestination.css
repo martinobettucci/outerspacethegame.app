@@ -1,0 +1,445 @@
+/* @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+/* ReleaseDestination: every selector and custom property is scoped to "desti-". */
+
+.desti-root {
+  --desti-metal: #1a1f1d;
+  --desti-metal-high: #2b3330;
+  --desti-metal-low: #0d100f;
+  --desti-line: #465049;
+  --desti-text: #dbe5de;
+  --desti-muted: #a3b3a9;
+  --desti-phosphor: #8dffb0;
+  --desti-phosphor-dim: #74c08d;
+  --desti-glass: #06110b;
+  --desti-amber: #ffc36b;
+  --desti-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  max-width: 48rem;
+  padding: 0.75rem 0.625rem;
+  border: 1px solid var(--desti-line);
+  border-radius: 6px;
+  background: linear-gradient(170deg, var(--desti-metal-high), var(--desti-metal) 35%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 -2px 0 rgb(0 0 0 / 0.45);
+  color: var(--desti-text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.desti-root *,
+.desti-root *::before,
+.desti-root *::after {
+  box-sizing: border-box;
+}
+
+.desti-root p {
+  margin: 0;
+}
+
+/* Header ---------------------------------------------------------------- */
+
+.desti-header {
+  margin-bottom: 0.625rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--desti-metal-low);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.desti-title {
+  font-family: var(--desti-mono);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 -1px 0 rgb(0 0 0 / 0.8);
+  text-transform: uppercase;
+}
+
+.desti-intro {
+  color: var(--desti-muted);
+  font-size: 0.8125rem;
+}
+
+/* Layout ---------------------------------------------------------------- */
+
+.desti-body {
+  display: grid;
+  grid-template-areas:
+    'dial screen'
+    'controls controls';
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: start;
+}
+
+.desti-dial {
+  display: block;
+  grid-area: dial;
+  width: 100%;
+  height: auto;
+}
+
+.desti-screen {
+  grid-area: screen;
+}
+
+.desti-controls {
+  grid-area: controls;
+  min-width: 0;
+}
+
+@container (min-width: 34rem) {
+  .desti-body {
+    grid-template-areas:
+      'dial screen'
+      'dial controls';
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 0.75rem 1rem;
+  }
+}
+
+/* Engraved dial ---------------------------------------------------------- */
+
+.desti-bezel {
+  fill: var(--desti-metal-low);
+  stroke: var(--desti-line);
+  stroke-width: 2;
+}
+
+.desti-face {
+  fill: #151a18;
+  stroke: #000;
+  stroke-width: 1;
+}
+
+.desti-rest {
+  stroke: var(--desti-muted);
+  stroke-width: 2;
+}
+
+.desti-detent line {
+  stroke: var(--desti-phosphor-dim);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.desti-detent text {
+  fill: var(--desti-text);
+  dominant-baseline: central;
+  font-family: var(--desti-mono);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.desti-detent--blocked line {
+  stroke: var(--desti-line);
+}
+
+.desti-detent--blocked text {
+  fill: #87958c;
+}
+
+.desti-detent--selected line {
+  stroke: var(--desti-phosphor);
+  stroke-width: 4;
+}
+
+.desti-detent--selected text {
+  fill: var(--desti-phosphor);
+  font-weight: 700;
+}
+
+/* The viewBox is centred on 0,0, so the knob turns around its own axis. */
+.desti-knob {
+  transform-origin: 0 0;
+  transition: transform 220ms cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+.desti-knurl {
+  fill: #0a0c0b;
+  stroke: #59645d;
+  stroke-dasharray: 3 2.97;
+  stroke-width: 5;
+}
+
+.desti-cap {
+  fill: #29312d;
+  stroke: #0a0c0b;
+  stroke-width: 1.5;
+}
+
+.desti-pointer {
+  stroke: #87958c;
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.desti-pointer--lit {
+  stroke: var(--desti-phosphor);
+}
+
+/* Phosphor screen -------------------------------------------------------- */
+
+.desti-screen {
+  position: relative;
+  min-width: 0;
+  padding: 0.5rem;
+  overflow: hidden;
+  border: 2px solid #000;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 35%, #0d2417, var(--desti-glass) 80%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12);
+  color: var(--desti-phosphor);
+  font-family: var(--desti-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.desti-screen::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px);
+  content: '';
+  pointer-events: none;
+}
+
+.desti-lock {
+  color: var(--desti-amber);
+  font-weight: 700;
+}
+
+.desti-lock--open {
+  color: var(--desti-phosphor);
+}
+
+.desti-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.desti-caption {
+  color: var(--desti-phosphor-dim);
+}
+
+.desti-readout {
+  margin-top: 0.375rem;
+  padding-top: 0.375rem;
+  border-top: 1px dashed #2f6343;
+}
+
+.desti-readout--lapsed {
+  padding: 0.375rem;
+  border: 1px solid var(--desti-amber);
+  color: var(--desti-amber);
+}
+
+/* Identities ------------------------------------------------------------- */
+
+.desti-identity {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.desti-name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-weight: 700;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+/* The code never shrinks: it is what tells two identical names apart. */
+.desti-code {
+  flex: none;
+  color: var(--desti-phosphor);
+  font-family: var(--desti-mono);
+  font-size: 0.75rem;
+}
+
+.desti-readout--lapsed .desti-code {
+  color: inherit;
+}
+
+/* Detented options ------------------------------------------------------- */
+
+.desti-options {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+  max-height: 19rem;
+  padding: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.desti-option {
+  position: relative;
+  display: block;
+  min-width: 0;
+  cursor: pointer;
+}
+
+/* The native radio covers its plate: same hit area, native keyboard. */
+.desti-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: inherit;
+  opacity: 0;
+}
+
+.desti-plate {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 0.75rem;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--desti-line);
+  border-radius: 4px;
+  background: #1d2320;
+}
+
+.desti-option:not(.desti-option--disabled):hover .desti-plate {
+  border-color: var(--desti-muted);
+}
+
+.desti-input:focus-visible + .desti-plate {
+  outline: 2px solid var(--desti-phosphor);
+  outline-offset: 1px;
+}
+
+/* A selected or focused name is shown in full. */
+.desti-option--selected .desti-name,
+.desti-input:focus-visible + .desti-plate .desti-name {
+  display: block;
+  overflow: visible;
+}
+
+.desti-stop {
+  color: var(--desti-muted);
+  font-family: var(--desti-mono);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 -1px 0 #000;
+}
+
+.desti-label {
+  display: block;
+  min-width: 0;
+}
+
+.desti-tag,
+.desti-reason,
+.desti-previous {
+  display: block;
+  color: var(--desti-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.desti-previous {
+  color: var(--desti-amber);
+  font-weight: 700;
+}
+
+.desti-lamp {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--desti-muted);
+  border-radius: 50%;
+  background: #000;
+}
+
+.desti-option--selected .desti-plate {
+  border-color: var(--desti-phosphor);
+  background: #13281c;
+}
+
+.desti-option--selected .desti-stop {
+  color: var(--desti-phosphor);
+}
+
+.desti-option--selected .desti-lamp {
+  border-color: var(--desti-phosphor);
+  background: var(--desti-phosphor);
+  box-shadow: 0 0 6px rgb(141 255 176 / 0.55);
+}
+
+.desti-option--previous .desti-plate {
+  border-color: var(--desti-amber);
+  border-style: dashed;
+}
+
+.desti-option--disabled {
+  cursor: not-allowed;
+}
+
+.desti-option--disabled:not(.desti-option--selected) .desti-plate {
+  background: #131715;
+  color: var(--desti-muted);
+}
+
+.desti-option--disabled:not(.desti-option--selected) .desti-code {
+  color: inherit;
+}
+
+.desti-option--disabled:not(.desti-option--selected) .desti-lamp {
+  border-color: var(--desti-line);
+}
+
+.desti-note {
+  padding: 0.375rem 3px 0;
+  color: var(--desti-muted);
+  font-size: 0.75rem;
+}
+
+.desti-note--busy {
+  color: var(--desti-amber);
+}
+
+.desti-note--busy:empty {
+  padding: 0;
+}
+
+/* Preferences ------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .desti-knob {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .desti-screen::after {
+    display: none;
+  }
+
+  .desti-input:focus-visible + .desti-plate {
+    outline-color: Highlight;
+  }
+
+  .desti-option--selected .desti-plate {
+    border: 3px solid Highlight;
+  }
+
+  .desti-option--selected .desti-lamp {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .desti-option--disabled .desti-plate {
+    color: GrayText;
+  }
+}

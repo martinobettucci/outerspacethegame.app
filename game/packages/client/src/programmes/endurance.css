@@ -1,0 +1,352 @@
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
+/* Route endurance recorder. Every class is prefixed "endurance-". */
+
+.endurance-root {
+  --endurance-ivory: #e9e2cd;
+  --endurance-dim: #a9b3a6;
+  --endurance-mint: #9fe3c4;
+  --endurance-amber: #f5b75f;
+  --endurance-red: #ff8f7a;
+  --endurance-limit: #ff4b36;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  container: endurance / inline-size;
+  color: var(--endurance-ivory);
+  font: 12px/1.1 var(--mono, ui-monospace, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.endurance-root *,
+.endurance-root *::before {
+  box-sizing: border-box;
+}
+
+.endurance-root :is(p, ul, h3) {
+  margin: 0;
+  padding: 0;
+}
+
+.endurance-case {
+  padding: 4px;
+  border-radius: 7px;
+  background-color: #34372f;
+  background-image: var(--bezel, linear-gradient(#56594f, #2a2c26));
+  box-shadow: var(--raised, 0 2px 5px rgb(0 0 0 / 55%));
+}
+
+.endurance-screen {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--smoke, #07110d);
+  box-shadow: var(--well, inset 0 1px 5px rgb(0 0 0 / 85%));
+}
+
+/* Engraved enamel plate */
+
+.endurance-plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: 16px;
+}
+
+.endurance-title {
+  color: var(--endurance-ivory);
+  font: 600 12px/16px var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.04em;
+  text-shadow: 0 -1px 0 #000;
+}
+
+.endurance-route {
+  color: var(--endurance-dim);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* Dual tape: both channels share one grid, so the two scales line up. */
+
+.endurance-channels {
+  display: grid;
+  grid-template-columns: 10px auto minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.endurance-channel {
+  display: contents;
+}
+
+.endurance-lamp {
+  grid-column: 1;
+}
+.endurance-label {
+  grid-column: 2;
+}
+.endurance-tape {
+  grid-column: 3;
+}
+.endurance-readout {
+  grid-column: 4;
+}
+
+.endurance-label,
+.endurance-readout {
+  display: grid;
+  align-content: center;
+  min-height: 26px;
+  white-space: nowrap;
+}
+
+.endurance-label strong,
+.endurance-readout strong {
+  font-weight: 600;
+}
+
+.endurance-label span {
+  color: var(--endurance-dim);
+  font-size: 11px;
+}
+
+.endurance-readout {
+  min-width: 88px;
+  text-align: right;
+}
+
+.endurance-readout span {
+  font-size: 11px;
+}
+
+/* State colour, always doubled by a word. */
+
+.endurance-root :is(p, td).endurance-is-ok {
+  color: var(--endurance-mint);
+}
+.endurance-root :is(p, td):is(.endurance-is-dry, .endurance-is-alarm, .endurance-is-unknown) {
+  color: var(--endurance-amber);
+}
+.endurance-root :is(p, td):is(.endurance-is-short, .endurance-is-fatal) {
+  color: var(--endurance-red);
+}
+.endurance-root :is(p, td):is(.endurance-is-idle, .endurance-is-none) {
+  color: var(--endurance-dim);
+}
+
+/* Incandescent lamps: dark when there is nothing to report. */
+
+.endurance-lamp {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #0a0a08;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #857a60, #3a3325 55%, #1d1a13);
+  box-shadow: 0 0 0 1px #6d6a5c;
+}
+
+.endurance-lamp:is(.endurance-is-dry, .endurance-is-alarm, .endurance-is-unknown) {
+  background: radial-gradient(circle at 48% 45%, #fff3cf, #ffc25e 45%, #a85a12);
+  box-shadow:
+    0 0 0 1px #6d6a5c,
+    0 0 7px 1px rgb(255 176 72 / 55%);
+}
+
+.endurance-lamp:is(.endurance-is-short, .endurance-is-fatal) {
+  background: radial-gradient(circle at 48% 45%, #ffe6c8, #ff6242 45%, #8c1609);
+  box-shadow:
+    0 0 0 1px #6d6a5c,
+    0 0 8px 2px rgb(255 82 52 / 60%);
+}
+
+/* Tape */
+
+.endurance-tape {
+  display: block;
+  width: 100%;
+  height: 20px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #030806;
+  box-shadow: inset 0 0 0 1px #26332c;
+  forced-color-adjust: none;
+}
+
+.endurance-tape line {
+  vector-effect: non-scaling-stroke;
+}
+
+.endurance-void {
+  fill: rgb(255 60 40 / 16%);
+}
+.endurance-graduation {
+  stroke: #7d8a80;
+  stroke-width: 1px;
+}
+
+.endurance-block {
+  fill: var(--endurance-mint);
+}
+.endurance-block-odd {
+  opacity: 0.62;
+}
+.endurance-block:is(.endurance-is-dry, .endurance-is-alarm, .endurance-is-unknown) {
+  fill: var(--endurance-amber);
+}
+.endurance-block:is(.endurance-is-short, .endurance-is-fatal) {
+  fill: var(--endurance-limit);
+}
+
+.endurance-pip {
+  stroke: var(--endurance-ivory);
+  stroke-width: 2px;
+}
+.endurance-pip-gate {
+  stroke-dasharray: 2 2;
+}
+.endurance-lost {
+  stroke: var(--endurance-amber);
+  stroke-width: 6px;
+  stroke-dasharray: 2 6;
+  opacity: 0.7;
+}
+.endurance-alarm-line {
+  stroke: var(--endurance-amber);
+  stroke-width: 2px;
+}
+.endurance-limit {
+  stroke: var(--endurance-limit);
+  stroke-width: 3px;
+}
+
+/* Warnings: no height at all while the region is empty. */
+
+.endurance-warnings ul {
+  display: grid;
+  gap: 3px;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.endurance-warnings li {
+  padding-left: 7px;
+  border-left: 3px solid var(--endurance-amber);
+  color: var(--endurance-amber);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.endurance-warnings .endurance-grave {
+  border-left-color: var(--endurance-limit);
+  color: var(--endurance-red);
+  font-weight: 600;
+}
+
+/* Folding log */
+
+.endurance-details summary {
+  min-height: 24px;
+  color: var(--endurance-dim);
+  font-size: 11px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.endurance-details summary:hover {
+  color: var(--endurance-ivory);
+}
+
+.endurance-details summary:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--endurance-amber);
+  outline-offset: -1px;
+}
+
+.endurance-table {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.35;
+}
+
+.endurance-table caption {
+  padding: 2px 0 6px;
+  color: var(--endurance-dim);
+  font-size: 11px;
+  text-align: left;
+}
+
+.endurance-table :is(th, td) {
+  padding: 4px 8px 4px 0;
+  border-top: 1px solid #2c3a32;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+}
+
+.endurance-table :is(th, td):last-child {
+  padding-right: 0;
+}
+.endurance-table thead th {
+  color: var(--endurance-dim);
+  font-size: 11px;
+}
+.endurance-table :is(td, th) span {
+  display: inline-block;
+}
+.endurance-table td span:first-child {
+  min-width: 7ch;
+  color: var(--endurance-ivory);
+}
+.endurance-table .endurance-name {
+  overflow-wrap: anywhere;
+}
+.endurance-table .endurance-kind {
+  color: var(--endurance-dim);
+  font-size: 11px;
+}
+
+.endurance-root .endurance-notes {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0 8px 14px;
+  border-top: 1px solid #2c3a32;
+  color: var(--endurance-dim);
+  line-height: 1.4;
+}
+
+/* Narrow bay: each tape drops to full width beneath its own figures. */
+
+@container endurance (max-width: 459px) {
+  .endurance-channels {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    grid-auto-flow: row;
+  }
+
+  .endurance-readout {
+    grid-column: 3;
+  }
+  .endurance-tape {
+    grid-column: 1 / -1;
+    margin-bottom: 4px;
+  }
+  .endurance-label {
+    white-space: normal;
+  }
+  .endurance-table :is(td, th) span {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .endurance-lamp:is(.endurance-is-short, .endurance-is-fatal) {
+    animation: endurance-filament 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes endurance-filament {
+  50% {
+    opacity: 0.68;
+  }
+}

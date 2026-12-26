@@ -1,0 +1,23 @@
+/** @spec docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM.md §6 | docs/DESIGN_SYSTEM_APP.md §14.102 */
+.scan-stamp {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--accent-500, #d9cf4a);
+  background: rgb(217 207 74 / 10%);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.scan-stamp svg {
+  margin-top: 1px;
+  color: var(--accent-500, #d9cf4a);
+}
+.scan-stamp div {
+  display: grid;
+  gap: 2px;
+}
+.scan-stamp span {
+  color: var(--text-secondary);
+}

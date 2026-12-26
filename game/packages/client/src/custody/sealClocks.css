@@ -1,0 +1,239 @@
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/* @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
+/* Seal clocks: dark enamel instrument, designed for 350 to 640px. */
+
+.seal-clock-root {
+  --seal-clock-cyan: #6fe3ee;
+  --seal-clock-gold: #f1c56a;
+  --seal-clock-text: #dbe6ea;
+  --seal-clock-muted: #a3b3bb;
+  --seal-clock-line: #3b4750;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  padding: 11px;
+  border: 1px solid #55626b;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #20282e, #11161a 45%, #181f24);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+  color: var(--seal-clock-text);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.seal-clock-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.seal-clock-title {
+  margin: 0;
+  color: var(--seal-clock-text);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+/* The border style changes with the phase, so colour is never the only cue. */
+.seal-clock-state {
+  margin: 8px 0 10px;
+  padding: 6px 9px;
+  border: 1px solid var(--seal-clock-line);
+  border-radius: 6px;
+  background: #0b1013;
+}
+
+.seal-clock-state-packing {
+  border-color: var(--seal-clock-cyan);
+  border-style: dashed;
+}
+
+.seal-clock-state-sealed {
+  border-color: var(--seal-clock-gold);
+}
+
+.seal-clock-state-released {
+  border-color: var(--seal-clock-cyan);
+  border-width: 2px;
+}
+
+.seal-clock-state-lost {
+  border-color: var(--seal-clock-muted);
+  border-style: dotted;
+}
+
+.seal-clock-state-title {
+  margin-right: 4px;
+}
+
+/* One column up to about 615px, then both clocks side by side. */
+.seal-clock-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+
+.seal-clock-panel {
+  --seal-clock-accent: var(--seal-clock-cyan);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--seal-clock-line);
+  border-radius: 8px;
+  background: #141b20;
+}
+
+.seal-clock-panel-account {
+  --seal-clock-accent: var(--seal-clock-gold);
+}
+
+.seal-clock-dial {
+  display: block;
+  flex: 0 0 116px;
+  width: 116px;
+  height: 116px;
+}
+
+.seal-clock-readout {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.seal-clock-panel-title {
+  margin: 0;
+  color: var(--seal-clock-accent);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.seal-clock-subtitle {
+  color: var(--seal-clock-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.seal-clock-status {
+  margin: 1px 0 4px;
+}
+
+.seal-clock-glyph {
+  display: inline-block;
+  width: 1.2em;
+  color: var(--seal-clock-accent);
+  font-weight: 700;
+}
+
+.seal-clock-rows {
+  margin: 0;
+}
+
+.seal-clock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 2px 0;
+  border-top: 1px solid #28323a;
+}
+
+.seal-clock-label {
+  margin: 0;
+  color: var(--seal-clock-muted);
+  font-size: 12px;
+}
+
+.seal-clock-value {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.seal-clock-legend {
+  margin: 4px 0 0;
+  color: var(--seal-clock-muted);
+  font-size: 11px;
+}
+
+/* Dial */
+
+.seal-clock-gear {
+  fill: #1b242a;
+  stroke: #46535c;
+  stroke-width: 0.8;
+}
+
+.seal-clock-track {
+  fill: none;
+  stroke: #26313a;
+  stroke-width: 3;
+}
+
+.seal-clock-arc {
+  fill: none;
+  stroke: var(--seal-clock-accent);
+  stroke-width: 3;
+}
+
+.seal-clock-tick {
+  stroke: #7f8f98;
+  stroke-width: 0.8;
+}
+
+.seal-clock-tick-major {
+  stroke: var(--seal-clock-accent);
+  stroke-width: 1.6;
+}
+
+.seal-clock-numeral {
+  fill: var(--seal-clock-text);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.seal-clock-hand-glow {
+  stroke: var(--seal-clock-accent);
+  stroke-linecap: round;
+  stroke-opacity: 0.28;
+  stroke-width: 8;
+}
+
+.seal-clock-hand-body {
+  fill: var(--seal-clock-accent);
+  stroke: #071014;
+  stroke-width: 0.5;
+}
+
+.seal-clock-fine-hand {
+  stroke: #eef6f8;
+  stroke-linecap: round;
+  stroke-width: 1;
+}
+
+.seal-clock-hub {
+  fill: #2c363d;
+  stroke: var(--seal-clock-accent);
+  stroke-width: 1.4;
+}
+
+.seal-clock-cross {
+  fill: none;
+  stroke: var(--seal-clock-text);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+/* The system setting removes the fastest movement even without `reduced`. */
+@media (prefers-reduced-motion: reduce) {
+  .seal-clock-fine-hand,
+  .seal-clock-fine-legend {
+    display: none;
+  }
+}

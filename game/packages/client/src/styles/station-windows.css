@@ -1,0 +1,436 @@
+/* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14, 14.95 */
+/* @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
+/*
+ * The one frame of the windows that open over a station: painted bezel, header
+ * plate, one glass well that scrolls, and a footer plate. Its parts reuse the
+ * hardware tokens of bridge.css.
+ */
+.hw-window-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vh, 24px);
+  background: radial-gradient(ellipse at 50% 40%, #09172790, #010307cc);
+}
+.hw-window,
+.hw-window * {
+  box-sizing: border-box;
+}
+.hw-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #e5efee;
+  font: 500 14px/1.45 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+/* Short confirmations keep their own layout inside the same painted bezel. */
+.hw-window,
+.ls-shell .def-confirm,
+.ls-shell .dip-screen .dip-dialog {
+  border: 1px solid #7691a0;
+  border-radius: 12px;
+  background:
+    var(--fastener) left 5px top 5px / 11px 11px no-repeat,
+    var(--fastener) right 5px top 5px / 11px 11px no-repeat,
+    var(--bezel);
+  box-shadow:
+    inset 0 1px 1px #dce5ed55,
+    0 0 0 3px #03070a,
+    0 0 0 4px #4e5e6a,
+    0 26px 70px 12px #000b;
+}
+.ls-shell .def-confirm > #def-order-summary,
+.ls-shell .dip-dialog #dip-consequence {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--lines), var(--smoke);
+  box-shadow: var(--well);
+  color: #dbe8ea;
+}
+.hw-window:focus {
+  outline: none;
+}
+.hw-window :is(h2, h3, h4, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+.hw-window__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  padding: 11px 18px 10px 20px;
+}
+.hw-window__header > svg {
+  flex-shrink: 0;
+  color: var(--light-warm);
+}
+.hw-window__name {
+  flex: 1;
+  min-width: 0;
+}
+.hw-window__name small {
+  display: block;
+  font: 600 11px/1.35 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: #b9cdd4;
+}
+.hw-window__name :is(h2, h3) {
+  font: 650 19px/1.2 var(--font-display);
+  color: #f1f6f4;
+  overflow-wrap: anywhere;
+}
+.hw-window__name p {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #c0d2d8;
+}
+.hw-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #dbe8ee;
+  font: 650 14px/1.25 var(--font-body);
+  cursor: pointer;
+}
+.hw-key:hover:not(:disabled) {
+  filter: brightness(1.25);
+}
+.hw-key:active:not(:disabled, [aria-disabled='true']) {
+  box-shadow: var(--well);
+}
+.hw-key:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.hw-window :is(button, [tabindex='0']):focus-visible {
+  outline: 2px solid #ffe691;
+  outline-offset: 2px;
+}
+.hw-window__glass {
+  min-height: 0;
+  margin: 0 12px 12px;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--lines), var(--smoke);
+  box-shadow: var(--well);
+  scrollbar-color: #466671 #0c202a;
+}
+.hw-window__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex: none;
+  padding: 0 14px 12px;
+}
+.hw-block {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: #0b1b2473;
+  box-shadow: inset 0 0 0 1px #7fa6b52e;
+}
+.hw-block__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 650 12px/1.3 var(--font-mono);
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+}
+.hw-gauge {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: #40676478;
+  mask-image: repeating-linear-gradient(90deg, black 0 5px, transparent 5px 7px);
+}
+.hw-gauge > span {
+  display: block;
+  height: 100%;
+  background: var(--light-blue);
+}
+
+/* Planet ledger ------------------------------------------------------- */
+.ls-stats-modal {
+  max-width: 1500px;
+}
+.ls-stats-content,
+.ls-survival-grid,
+.ls-stats-summary,
+.ls-demographic-grid {
+  display: grid;
+  gap: 9px;
+}
+.ls-survival-grid {
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+.ls-stats-summary {
+  grid-template-columns: minmax(180px, 0.6fr) minmax(320px, 1.4fr) minmax(280px, 1fr);
+}
+.ls-demographic-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ls-survival-alert {
+  --lamp: var(--light-blue);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: #0b1b2473;
+  box-shadow: inset 3px 0 var(--lamp), inset 0 0 0 1px #7fa6b52e;
+}
+.ls-survival-alert[data-tone='warning'] {
+  --lamp: #ffbe60;
+  background: #33231066;
+}
+.ls-survival-alert[data-tone='danger'] {
+  --lamp: #ff8868;
+  background: #3a171366;
+}
+.ls-survival-alert > svg {
+  margin-top: 2px;
+  color: var(--lamp);
+}
+.ls-survival-alert__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font: 500 13px/1.4 var(--font-mono);
+  color: #cfe0e2;
+}
+.ls-survival-alert__body strong {
+  font: 650 14px/1.3 var(--font-body);
+  color: #eef5f3;
+}
+.ls-survival-alert__deadline {
+  color: #ffc9b4;
+}
+.ls-stat-tile__value {
+  font: 650 26px/1.1 var(--font-mono);
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+}
+.ls-stat-tile__meta,
+.ls-window-note {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #b9cfd4;
+}
+.ls-window-note strong {
+  font-family: var(--font-mono);
+  color: #eef5f3;
+}
+.ls-pyramid {
+  display: grid;
+  gap: 7px;
+}
+.ls-pyramid__row {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) minmax(60px, 1fr) minmax(64px, auto) 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.ls-pyramid__row :is(strong, small) {
+  text-align: right;
+  font: 600 13px/1.2 var(--font-mono);
+}
+.ls-pyramid__row small {
+  color: #b4cbd2;
+}
+.ls-factor-list {
+  display: grid;
+}
+.ls-factor-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid #7fa6b526;
+}
+.ls-factor-list > div:first-child {
+  border-top: 0;
+}
+.ls-factor-list dt {
+  font-size: 13px;
+  color: #c0d2d8;
+}
+.ls-factor-list dd {
+  text-align: right;
+  font: 600 13px/1.35 var(--font-mono);
+  color: #eef5f3;
+}
+.ls-factor-list > div[data-tone='success'] dd,
+.ls-net-row strong[data-tone='success'],
+.ls-table-status[data-tone='success'] {
+  color: var(--light-blue);
+}
+.ls-factor-list > div[data-tone='danger'] dd,
+.ls-net-row strong[data-tone='danger'],
+.ls-table-status[data-tone='danger'] {
+  color: #ffb29c;
+}
+.ls-table-status[data-tone='warning'] {
+  color: var(--light-warm);
+}
+.ls-net-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 0 18px;
+}
+.ls-net-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(86px, auto);
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  border-bottom: 1px solid #7fa6b526;
+  font: 500 13px/1.2 var(--font-mono);
+}
+.ls-net-row > span:first-child {
+  min-width: 0;
+  font-family: var(--font-body);
+}
+.ls-net-row strong {
+  text-align: right;
+}
+.ls-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.ls-data-table :is(th, td) {
+  padding: 7px 8px;
+  text-align: left;
+  border-bottom: 1px solid #7fa6b526;
+}
+.ls-data-table th {
+  font: 600 12px/1.3 var(--font-mono);
+  color: #b4cbd2;
+}
+.ls-data-table tbody tr:hover {
+  background: #56c8cd14;
+}
+.ls-data-table .ls-data-table__number {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+.ls-data-table__unit {
+  color: #f1f6f4;
+}
+.ls-data-table__unit,
+.ls-table-status {
+  text-transform: capitalize;
+}
+
+/* DESIGN_SYSTEM_APP §14.109: `::first-letter` only paints a block. The unit is
+   a table cell and already is one. */
+.ls-table-status {
+  display: inline-block;
+}
+
+/* Production routing -------------------------------------------------- */
+.ls-recipe-modal {
+  max-width: 760px;
+}
+.ls-recipe-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* A short screen scrolls the list and never squeezes a key. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 8px;
+}
+.ls-recipe-modal .hw-window__name h3 {
+  text-transform: capitalize;
+}
+.ls-recipe-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 62px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px 12px 4px 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e4edf2;
+  text-align: left;
+  cursor: pointer;
+}
+.ls-recipe-option:is(:hover, :focus-visible) {
+  background: linear-gradient(90deg, #ff9e292e, #221b15c4), var(--smoke);
+  box-shadow: var(--well), inset 4px 0 #ffd38d;
+  color: #ffe0a6;
+}
+.ls-recipe-option > svg {
+  color: var(--light-warm);
+}
+.ls-recipe-option__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.ls-recipe-option__label {
+  font: 650 14px/1.25 var(--font-body);
+}
+.ls-recipe-option__hint {
+  font: 500 12px/1.35 var(--font-mono);
+  color: #c0d2d8;
+}
+.ls-recipe-option__copy > span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .ls-stats-summary,
+  .ls-demographic-grid,
+  .ls-recipe-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Durations ----------------------------------------------------------- */
+.sim-clock-panel {
+  max-width: 440px;
+}
+.sim-clock-panel .hw-window__glass {
+  display: grid;
+  gap: 12px;
+}
+
+/* Order windows opened from the chart sit outside the shell. */
+dialog.ex-dialog :is(.ex-action:not([data-tone], .ex-primary, .ex-critical, .ex-danger), .ex-icon):enabled {
+  border-color: transparent;
+  border-radius: 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e4edf2;
+}
+dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
+  box-shadow: var(--well);
+}

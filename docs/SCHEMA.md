@@ -1,0 +1,895 @@
+# SCHEMA — PostgreSQL authoritative schema (ATG)
+
+> Source of truth for the applied schema: `game/packages/server/migrations/`
+> (SQL, versioned, transactional). This document explains the design, the
+> conventions and the reasons, and changes in the same commit as any
+> migration (CLAUDE.md §24). Aggregate overview: `docs/DAT.md` §3.
+
+## Conventions
+
+- **Lazy quantities `(value, rate, t0)`** (DG §1): every continuous quantity
+  is stored as `(amount, rate_per_day, as_of)` and evaluated on read with
+  `evalLazy` (`server/src/sim/lazy.ts`). The tick worker only materializes
+  at event boundaries (`rebase`). API and worker share the same code — the
+  determinism guarantee is structural (single implementation, single V8).
+- **Event queue** (`events`): priority is `(due_at, id)`. Consumers take the
+  timeline lock (727002) per transaction and claim the next row with
+  `FOR UPDATE`. Re-read after each handler. Handlers are idempotent
+  (at-least-once semantics on crash-resume).
+- **Generation randomness** is never stored as state: bodies carry a `seed`
+  (text) and every roll derives from it deterministically (`@atg/shared`
+  `SeededStream`) — tech DNA is *recomputed*, never persisted (GB §18).
+- **Hidden information stays server-side**: `bodies.star_fuel_stock` is
+  never exposed by any API (GB §22 — no gauge; only the flare is public, never its threshold). The contents of a private warehouse follow the same rule.
+- Quantities are `double precision` (tons/units); money does not exist.
+
+## Tables (001_baseline)
+
+| Table | Purpose | Notes |
+|---|---|---|
+| `players` | account, politics archetype | politics = personal-ship identity (GB §21) |
+| `sessions` | server-side auth sessions | token stored hashed |
+| `bodies` | planets, stars, black holes | planet: size/climate/quality/tiles/owner/total population + pyramid (`pop_children`/`pop_seniors`, actives derived, DG §3.2-v2), its Forged and Vess by age class (`peoples`, §120), illness, `clock_deadlines` (death clocks, fixed dates), `demo_counters` (deaths and departures per age, read by intel); star: class/fuel_type/hidden stock/`r_nova`; spatial index on 64 pc grid (DG §9.2) |
+| `deposits` | finite per-planet deposits | lazy `(amount_t, rate_t_per_day, as_of)`; dry-forever at 0 (GB §3) |
+| `planet_stock` | ready fungible stock per planet | lazy; capped by base allowance + depots (DG §3.3b) at evaluation |
+| `buildings` | placed instances | `status ∈ constructing/active/demolishing`, `completes_at`; one tile per building (`UNIQUE(body_id, tile_index)`) except tile-free `probe_pad`; `recipe` for industry, `run_pct`, `workforce` |
+| `tech_unlocks` | per-planet unlocked nodes | unlock = permanent knowledge (GB §18) |
+| `npcs` | characters | people/role/rarity + individual `stat_rolls` (GB §12), binding host, account-bind timer |
+| `ships` | hulls incl. personal & probe | tanks/survival/cargo as jsonb; missions: 002 |
+| `events` | simulation event queue | partial index on unprocessed |
+| `schema_migrations` | migration ledger | managed by the runner |
+
+## 002_ship_missions (free flight, GB §6)
+
+`ships` gains mission columns — one straight segment per flight, position
+derived lazily at read time (pure interpolation, nothing ticks per frame):
+`origin_x/y`, `dest_x/y`, `dest_body_id`, `departed_at`, `arrives_at`,
+`speed_pc_per_day`; status gains `idle` (stopped in the void — distinct
+from `stranded` = out of fuel). Partial index `ships_transit (arrives_at)
+WHERE status='transit'` feeds the arrival scheduler.
+
+## 003_pings_channels (the Silence protocol, GB §5)
+
+| Table | Purpose | Notes |
+|---|---|---|
+| `pings` | hails (contact requests) | `status ∈ sent/answered/ignored`; partial index on pending per recipient; `(from_player, created_at)` index backs the daily quota |
+| `channels` | 1↔1 conversation, opened by ping-back only | canonical pair: `CHECK (player_a < player_b)` + `UNIQUE` — one channel per couple regardless of who answered |
+| `messages` | channel messages | `bigserial` id = stable ordering; `CHECK char_length(body) BETWEEN 1 AND 2000` mirrors `normalizeMessageBody` |
+
+No unilateral contact exists at the schema level: nothing references a
+channel except through the canonical pair, and the only writer of
+`channels` is the ping-back service path.
+
+## 004_landing_cargo (landing & carriage, GB §9 / DG §7)
+
+- `ships.hover_body_id` — arrival keeps the body under the hull; landing
+  is an explicit command (`docked` ⇄ `hovering` moves the reference
+  between `docked_body_id` and `hover_body_id`; departure clears both).
+- `buildings.config jsonb` — per-building configuration: spaceport landing
+  policy (`{"landing": "self"|"everyone"}`, default self, extended by 044),
+  market slots (005). Cargo sits in `ships.cargo` (jsonb, tons per
+  resource, 001). Capacity is enforced in code via `containersUsed`
+  (1 container = 1 T of one fungible, partial tons monopolize — DG §7).
+
+## 005_market_trades (fixed-rate market L1, GB §9/§13)
+
+`trades` — append-only journal of executed swaps (`market_building_id`,
+`slot_index`, trader, gave/got resource+tons). Slot configuration lives in
+`buildings.config.slots` (jsonb from 004): a slot is DIRECTIONAL (market
+buys `give`, pays `get` at the posted rate — the rate IS the price, no
+separate fee in fixed mode [TUNE-v1]). Daily/absolute slot limits are
+enforced by summing this journal (`trades_slot_day` index); physicality is
+code-enforced: trader's ship must be docked on the market's planet, cargo
+containers and planet storage cap both checked, planet pays only from
+evaluated stock.
+
+## 006_innate_trading (merchant-world hospitality, GB §9)
+
+- `bodies.config jsonb` — per-body configuration; the innate offers
+  of a merchant world (`innateOffers`: sell/want/price/keepFloorT). Offers
+  are stored data but only SERVED while governance stays all-mercantile
+  (re-checked at read and trade time).
+- `trades.market_building_id` becomes nullable: innate trades journal with
+  a NULL building and `slot_index = -1`, so that every trade flow feeds the
+  same ledger.
+
+## 007_colonization (settlers & the second planet, GB §19/§12, DG §3.2/§12)
+
+- `ships.settlers int` (CHECK ≥ 0), `ships.settlers_origin_body_id uuid
+  REFERENCES bodies` (one origin per load — the toll is a property of the
+  ROUTE). `ships.colony_kit boolean` is no longer read: see 041.
+- `ships.status` gains `'colonizing'` (establishment window; the hull is
+  consumed by the `colony_established` event).
+- `settler_routes` — deterministic-toll accumulator per (origin, dest)
+  pair: `loss_carry` (CHECK 0 ≤ x < 1) carries the fractional expectation
+  so sub-20 cohorts still pay over time (DG §3.2, "no free sub-20
+  cohorts"). Expectation is quantized to 1e-9 in code before flooring —
+  the toll must not depend on IEEE dust.
+
+## 008_hover_drain (loitering drains & stranding, GB §7/§13, DG §3.5)
+
+- `ships.fuel_rate_u_per_day` + `ships.fuel_as_of` — the tank becomes a
+  LAZY quantity (amount stays in `ships.fuel` jsonb):
+  hovering/idle hulls burn 0.2/0.4/0.8 u/day (S/M/L [TUNE]) continuously.
+  Hovering over your OWN world drains the planet's `fuel_<type>` stock
+  instead (GB §7 — resupply round-trips), computed inside the planet's
+  rate rebase; the ship's tank is then frozen (rate 0).
+- `ships_hover` index — aggregating an owner's hovering hulls per body at
+  rebase time.
+- Edge event `ship_fuel_out` (events table, no schema change): purge +
+  reschedule on every tank rebase (same pattern as `stock_edge`); firing
+  with an empty tank flips the hull to `stranded` (status of
+  001). Recovery paths: `refuel` from an owned world below, or
+  ship-to-ship `transfer-fuel` within 1 pc [TUNE-GAP].
+
+## 009_census (global supply census, GB §13, DG §11.5)
+
+- `census_snapshots` — per-resource totals taken CENSUS_PER_DAY times a
+  game day [TUNE] by the recurring `census_run` event (no cron; the
+  worker re-seeds the chain at boot, idempotent). `totals` keeps the
+  per-source breakdown (planet stock vs ship cargo) INTERNAL — for
+  debugging and future server-side valuations (plunder, bonds); the API
+  publishes `totalT` only, never any breakdown. `meta.sources` records
+  which sources were counted.
+
+## 010_pods (recruitment pods, GB §12/§13, DG §11.4)
+
+- `pod_openings` — append-only journal of pod purchases: enforces the
+  daily cap (10/account [TUNE]) and feeds the IMMEDIATE price impact
+  (tons paid since the last census snapshot are subtracted from S_r
+  before pricing). The rolled NPC lands in `npcs` with
+  `account_bound_until` = opening + 60 days [TUNE] (column of
+  001) — recruitment is a sink, not a mint.
+
+The authenticated pricing projection also carries the current player's
+age-gate status (`eligible`, minimum age and ISO unlock date). It is a UI aid,
+not authorization: `POST /pods/open` rechecks the locked player row at the
+exact command time.
+
+## 011_docks (spaceport dock counts & dwell eviction, GB §9/§14, DG §5.1/§8.6)
+
+- `ships.docked_at timestamptz` — timestamp of the LAST landing. The
+  `dock_eviction` event carries `landedAtMs` and only evicts when
+  `docked_at` still matches: undock + re-land reschedules its own
+  eviction and silently expires the old one (idempotence guard). Also
+  feeds the UI ("docked since"). Backfilled to `now()` for hulls already
+  docked at migration time (display-only approximation — no retroactive
+  eviction exists for them). Dock capacity itself needs no schema:
+  counts derive from active spaceport levels, per-port `dwellHours` /
+  `reservedForSelf` live in `buildings.config` (jsonb, 004 pattern).
+
+## 012_manual_offers (manual trade channel, GB §9 / DG §6 round 7)
+
+- `manual_offers` — buyer's manual purchase offers on a world's browsable
+  stock: pins the buyer's DOCKED ship (`ship_id`) so acceptance settles
+  physically (planet stock ↔ that ship's cargo, still docked); status
+  lifecycle open → accepted/declined/expired/cancelled, `expires_at` =
+  created + 48 REAL hours [TUNE] (lazy sweep on read — no event needed,
+  expiry has no side effects). Partial index on open offers per body
+  (seller inbox), (buyer, created_at) index for the 20/24 h creation
+  window. Warehouse public/private visibility lives in `buildings.config`
+  (004 pattern) — no dedicated schema.
+
+## 013_retool (industry retooling, DG §5.1)
+
+- `buildings.status` gains `retooling`: production pauses while the new
+  recipe (written immediately) awaits `retool_complete`; the rebase only
+  counts ACTIVE industries, so no other schema is needed. The
+  Industrialist instant-switch window lives in `buildings.config`
+  (`lastInstantRetoolMs`, 004 pattern).
+
+## 014_survival (death clocks & derelict, GB §6 / DG §3.5)
+
+- `ships.owner_id` is NULLABLE: survival-out STRIPS ownership — a
+  derelict is an ownerless salvageable wreck.
+- `ships.survival` with `survival_as_of`: lazy reserves of the crew. Migration 116 gives them their present shape.
+- `ships.flee_armed boolean DEFAULT true`: the anti-extortion
+  auto-flee-home policy (DG §3.5), disarmable per ship.
+
+## 015_harvest.sql
+
+- `ships.harvest_rig boolean NOT NULL DEFAULT false` — effect flag of the
+  mounted accessory (034).
+- `ships.harvesting_star_id uuid REFERENCES bodies(id)` — harvest in progress
+  (partial index `ships_harvesting`).
+- `bodies.star_fuel_rate_u_per_day / star_fuel_as_of` — LAZY star stock
+  (sum of the harvesters' yields).
+- `bodies.star_fuel_initial` — HIDDEN initial stock. The flare threshold is a share of it, per star (§118).
+
+## 016_wear.sql
+
+- `ships.hull_hp / hull_wear_hp_per_day / hull_as_of` — LAZY hull HP
+  (NULL = new hull; wear stops at 1 HP, debris of §101 can destroy the
+  hull).
+- `ships.shield_hot / shield_cold / shield_radio` — active climate shield.
+
+## 017_junk.sql
+
+- `junk_fields` — one field per CELL of 0.5 pc (UNIQUE cell_x, cell_y),
+  mass decaying exponentially at 10 %/day (amount_t + as_of, evaluated on
+  read), created_by (author of the first dump). Attribution reads
+  `junk_contributors` (102).
+- `ships.junk_collector` — effect flag of the accessory.
+- `ships.dump_day (text) / dump_count` — quota of 5 dumps per real day
+  (UTC day as TEXT: a date column read back drifts with the time zone).
+- `ships.last_junk_scoop` — cooldown of the scoop (24 game hours).
+
+## 018_claim.sql
+
+- `ships.claim_rig` — effect flag of the accessory (claims wrecks).
+- `ships.claiming_target_id` — wreck being claimed (ON DELETE SET NULL, so
+  an annihilated target falls back cleanly).
+
+## 019_stargates.sql
+
+- `stargates` — UNIQUE pair of endpoints (CASCADE on a deleted row). An
+  annihilated endpoint keeps its row and its position: the active gate stays
+  as a one-way exit, a gate under construction and a gate without a living
+  world are deleted (DESIGN_GUIDE §9.3). Status building/active, toll
+  (resource + amount), timestamp per direction (capacity 1/tick/direction).
+
+## 020_stargate_proposals.sql
+
+- `stargate_proposals` — 50/50 consent (canon): pinned proposal
+  (open/accepted/declined/cancelled/expired), TTL of 48 real hours swept
+  lazily. Acceptance pays both halves and creates the gate (table stargates).
+
+## 021_auto_trade.sql
+
+- `ships.auto_trade (jsonb)` — auto-trade rules of the foreign hover
+  ({resource, belowT, buyT} × 3 max [TUNE-v1]), evaluated lazily by the
+  `auto_trade_check` event.
+
+## 022_pop_v2.sql
+
+- `bodies.pop_children` / `pop_seniors` split the total `population`. Actives
+  are derived. The backfill applies the stationary pyramid.
+- `clock_deadlines` holds the fixed water and food dates, `demo_counters` the
+  cumulated C/A/S deaths and departures for intel.
+
+## 023_pop_v2_unemployment.sql
+
+- `bodies.unemp_over_days` accumulates the consecutive days above the
+  tolerance of unemployment before the waves of deaths.
+
+## 024_pop_v2_settler_categories.sql
+
+- `ships.settlers_children/actives/seniors` hold the manifest. The constraint
+  `ships_settler_manifest_total` keeps their sum equal to `settlers`. The
+  backfill places earlier settlers among the actives.
+
+## 025_telescope_tile.sql (unique surface telescope, owner decision, 2026-07-20)
+
+- Existing single telescope rows receive the lowest available surface tile,
+  deterministically. The migration aborts with an explicit diagnostic if a
+  legacy planet has multiple telescopes or no free tile; it never deletes a
+  player asset, expands a planet or chooses silently between duplicates.
+- A partial unique index enforces one telescope per body. A tile-contract
+  check makes `probe_pad` the only building allowed to keep `tile_index NULL`;
+  all telescope and ordinary-building writes require a tile.
+- Rollback is manual and preproduction-only: drop the index/check and set
+  telescope tile indices back to NULL. That loses chosen board positions, so
+  no automatic down migration can be lossless.
+
+## 026–040. Flight, equipment and fabrication
+
+Each row gives the change of one migration. Later migrations extend some
+of the initial constraints. See FLIGHT §§8–14 and MASTER_PLAN W1–W9.
+
+| Migration | Data and invariants |
+|---|---|
+| 026_probe_levels.sql | Adds `ships.probe_level`, required and defaulting to 1. Initially accepts 1 and 2. Migration 029 widens that set. |
+| 027_probe_fuel_order.sql | Nullable `ships.fuel_order` JSONB. A missing order uses the default consumption sequence. The quantities stay in `fuel`. |
+| 028_engine_types.sql | Nullable `ships.engine_type` accepts cold, hot or gas. For hulls other than probes and personal craft, prefer an existing positive fuel, then a present fuel key, then cold. |
+| 029_probe_l3_transfer.sql | Accepts levels 1, 2 and 3. Records `transfer_target_id` (self-reference cleared on deletion with a partial index for non-null targets), `transfer_fuel_type`, `transfer_units` and `transfer_started_at`. An interrupted transfer uses that start instant. |
+| 030_star_fields_morph.sql | `morphing_shield` is the pending hot, cold or radio chemistry. `morph_started_at` marks the start of the rewrite. Both can be absent. |
+| 031_gear_items.sql | Each `planet_items` UUID identifies a physical unit with body, item key and creation time. The body reference cascades on deletion and has an index. Ship accessories start as an empty JSON array and upgrades as an empty JSON object. `installing_item` and `install_started_at` describe work in progress. |
+| 032_work_orders.sql | Each planetary order identifies a ship or item job with JSONB payload and cost, steps completed (0), total steps (20), running or starved status and creation time. Factory and time form an index. Removing the factory clears the reference. Deleting the parent world cascades. See 038 and 040. |
+| 033_crusader.sql | Adds nullable `crusader_stock`, `crusader_pop` and `crusader_infra` JSONB. Deleting the lead ship clears `follow_ship_id`. Berthed or stored large combat craft with a known berth return to hover at that body and lose their berth timestamps. |
+| 034_rigs_as_accessories.sql | Merges existing harvest, junk and claim fittings into the accessory array, retaining other entries and removing duplicates on affected hulls. The effect flags of 015, 017 and 018 stay. |
+| 035_metamorphic_hull.sql | Adds a single `metamorphic_hull` where missing on hulls with slots. Excludes personal craft and probes. Removal and subsequent refitting are player decisions. |
+| 036_conversions.sql | Each ship gets a non-null `conversions` JSONB object, empty until a conversion is recorded. |
+| 037_deep_scan_intel.sql | `player_body_intel` keeps a tier from 1 to 4 and its grant time per player and body. Both references cascade on deletion. The pair is the primary key. |
+| 038_crusader_fabrication.sql | Work orders may identify a ship instead of a world. The database requires at least one of `body_id` or `ship_id`. The service treats an order with a ship as onboard work. This reference cascades on deletion and is indexed with creation time. `ships.crusader_items` is nullable JSONB. |
+| 039_item_cargo.sql | `ships.item_cargo` is a non-null JSONB array, initially empty. Each occurrence represents one transported item. Cargo and onboard fabrication stock are separate. |
+| 040_building_work_orders.sql | Extends `work_orders.kind` to ship, item and building. Orders keep their existing costs, progress and host. |
+
+The migration runner records file names. Restore a verified development
+backup to recover exact prior berths, fitting duplicates, balances and
+work in progress. Deleting columns cannot reconstruct those records.
+
+## 041_colony_reform (anti-soft-lock colonizer, GB §18/§19.3/§12, DG §5/§6/§12, owner decision 2026-07-24)
+
+- `bodies.free_colonizer_granted boolean NOT NULL DEFAULT false` — the persisted
+  once-ever flag. Set true when the world is first granted its **free colonizer
+  accessory** (active spaceport L1 + `colony_program` unlocked). A demolish/
+  rebuild never re-grants; the flag **rides with the world through ownership
+  transfer** (conquest/trade), so a conquered world that already spent its free
+  colonizer receives no new one. Down: `ALTER TABLE bodies DROP COLUMN
+  free_colonizer_granted`.
+- **No other schema change.**
+  - `spaceport_S` is in the **never-seed-masked** set in `techtree.ts`. DNA is a
+    pure function of `(DAG, seed)` recomputed at read time, with no stored tree.
+  - The **colonizer accessory** is an item key of the `@atg/shared` catalog,
+    carried in `ships.item_cargo` (039) and held in `planet_items` (031).
+  - The **spaceport colonizer recipe** (producer `spaceport`, minLevel 1,
+    basics-only deposit-biased cost) lives in `recipes.ts`.
+  - Colonize eligibility checks that the hull carries a colonizer accessory.
+    The column `ships.colony_kit` (007) stays in place, unread.
+- **Development data.** On a simulated development database, a world with an
+  active spaceport mints one free colonizer on the next grant check.
+
+## Rollback
+
+Development-only baseline: rollback = `pnpm resetDb` (drop volume, re-migrate,
+re-seed). Once staging/production exist, each migration must ship its
+documented down-path or an explicit "irreversible" statement
+(`docs/PROD_MIGRATIONS.md`). Migration 025's specific non-lossless board-position
+rollback is documented in its own section above.
+
+## O3–O4. Protection, diplomacy, exchange and combat (042–062)
+
+The protection record (042) is the prerequisite to all title movements.
+See [Combat §1 and §6](COMBAT.md). Original title and shield forfeiture
+survive a change in the current owner. Preserve recruitment history through
+host death. A single receipt ledger serializes new-account transfers.
+
+[Diplomacy §§1–6](DIPLOMACY.md) defines persistent membership, invitations,
+moderation, channels, shares and snapshots (043), then per-owner grants,
+reservations, parking references and departure provenance (044). Visibility
+of an asset cannot authorize another owner's commands. A sold world loses
+its former owner's permissions and retains permanent governors.
+
+[Exchange §§2–6](EXCHANGE.md) defines a physical display reference for
+movables, counterproposals, listings, neutral bid custody, collection rights
+and liquidity liens (050). Record the same quantity in only one location.
+Lock disputed assets and balances before a sale, return or seizure.
+[Combat §§3–6](COMBAT.md) adds physical ground-unit locations and weighted
+vehicle occupancy (060), then engagements, orders, delayed operations,
+damage and reports (061). Revalidate timers at settlement. A replay cannot
+pay, kill, transfer or plunder twice.
+
+### Migrations 042 to 061
+
+| Change | Scope |
+|---|---|
+| 042 | Original starter, protected receipts, primary designation, capsule history |
+| 043 | Charter and comms identities, role and consent, sharing and reports |
+| 044 | Ownership-scoped access, warehousing, departure, hostility and grants |
+| 050 | Named display, revised proposals, auctions, custody, claims and liens |
+| 060 | Ground orders, vehicle location, cargo count maintained in the database |
+| 061 | Engagements, operations, reports, patrol index, building damage |
+
+### 062. Unit card projection
+
+Unit rights have one authoritative owner, `tech_unlocks`. The card table of
+060 is a projection of the same keys. The migration refuses to run if any row
+of that table would be lost.
+
+### 070. Flight programme
+
+For the coordinated change in FLIGHT §4, copy each paid legacy kit once
+to the existing ship cargo array. A per-world production history counts
+built probes independently of the current fleet and allows a quota check
+to lock the source world. Historical destroyed probes cannot be recreated.
+
+### 071. Physical item manifests
+
+For EXCHANGE §4.1 add three server-side JSONB fields on ships. Initialize
+item_cargo_ids to an array and crusader_item_ids and accessory_ids to
+objects. Cargo indexes match the portable cargo array. Queues hold repeated
+cargo copies on board. Attached accessories keep their planetary item ID
+until removal. Older hardware without IDs is identified on landing.
+
+### 072. Combat orders
+
+COMBAT §9.1. Add an automatic order flag to combat_participants and a
+combat_screen_orders table keyed by engagement and ground unit, tied to
+a live target. Delete orders with their engagement, battery or target.
+Preserve an unambiguously manual legacy focus from the currently pending
+round. Do not assign new unrestricted fire to an old automatic order.
+No change to the round, deadline, hit points or stores.
+
+### 073. Building condition
+
+COMBAT §10 and ANIMATION §3. Keep the existing combat_hp convention.
+Add nullable incident, abandonment and repair deadline timestamps and
+a monotonically increasing condition revision. Legacy damage of unknown
+age is cold. Mark abandoned sites on unowned worlds without inventing
+an attack. The completion event contains the site, payer, world and
+expected revision. Invalidate work on damage or transfer. Write no
+repair bill or new event during the migration.
+
+COMBAT §10.1 uses buildings.config.upgradeTo only while a new promotion
+is being assembled. Keep level at the standing grade until the completion
+event consumes that field. No schema change for this JSON property.
+
+### 074. News service
+
+BROADCAST §§1–6. Persist news_events with an internal id, event kind and
+simulation time, and only the player, body, gate, faction, governor role
+and people, tariff, previous tariff and scheduled opening references
+necessary for that event. Never persist free-form user messages or
+coordinates in this journal. Produce stories in the transaction of the
+actual change. Index by scope and date. No fabricated announcements for
+old worlds. Authorize from current state on every read. No global
+sequence or hidden identifiers in a broadcast response.
+
+### 075. Appointment identity
+
+BROADCAST §7.3. Add a private nullable official_id UUID to news_events,
+referencing npcs(id) with cascading delete. An index covers the reference.
+Only appointments can carry this key. Require the exact person on all new
+appointment writes. Do not assign subjects to legacy rows by inference.
+Leave pre-upgrade rows unchanged, invisible if unprovable. No change to
+the wire types. Check a populated 074, no-op replay and a fresh install.
+
+### 076. Funded projects and permanent environmental change
+
+CIVIL_ENGINEERING §§1–2. Store one balance per world and advanced node in
+research_funds with a fixed discounted total, separate paid quantities
+and a positive revision. The row represents only unfinished work.
+Forbid overpayment, negative or empty commitments. Completed knowledge
+lives in tech_unlocks as usual. Remove the balance on completion.
+
+Add terraformed_at to bodies. Default NULL. Never infer a historic
+operation from a grade. Store at most one temporary terraform_cycles
+order per world, referencing its active machine and author with the
+original grade, start and deadline. Foreign keys remove undeliverable
+orders. A loss of ownership or the machine ceasing active service also
+cancels the order. Only a matching order may finish. No changes to
+existing balances, grades or technology. Roll back with a coordinated
+snapshot including events.
+
+### 077. Fabricated worlds and courses
+
+ARTIFICIAL_WORLDS §§1–3. One orbital_projects row per parent world
+with a unique receipt, paid totals within the fixed bill, positive
+revision and paired timestamps on completed funding. Preserve it until
+commissioning or world destruction. Mark artificial planets in bodies.config.
+Do not infer the origin of existing bodies. One orbital_courses row per
+moving world, unique order, issuer, route, cost, start, deadline,
+step count and processed count. Reserve the unburned balance outside
+spendable stocks. Return unburned propellant on interruption exactly once.
+Remove completed orders. No retroactive changes to planets or hulls.
+Restore worlds, events, hangars, gates and stocks from one backup. Verify
+replay on both a populated 076 and a fresh development database.
+
+Keep a nonnegative orbital_revision on bodies, initially zero. After
+commissioning, advance it beyond the last delivery for the next new
+hull. When an obstacle stops a course, bodies.config keeps orbital_stop,
+{at, owner}: the instant and the owner of that course. Only that owner reads
+it, while the world is still theirs. The next departure removes it. No
+migration (O5.21). Clear orbital_projects and orbital_courses on a nova even if
+the affected world persists as ash (ARTIFICIAL_WORLDS §5).
+
+### 078. Signed flight programmes
+
+FLEET_INSTRUCTIONS §§1–6. Keep one ship_programmes row per hull, keyed
+by ships.id, with a unique issuance UUID, player reference, validated
+strategy, approved endpoints and checks, phase, monotonically increasing
+wake number, nonnegative completed count, original anchor, period in
+integer game days, last departure slot, next wake or a blocking reason,
+and the last accepted step and time. The phase record contains the
+current receipt and the quantities attributable to this circuit, including
+the proceeds of a sale not yet exchanged. Constrain JSON shapes, dates,
+positive period and the waiting/blocked alternatives. Keep progress
+separate from the immutable signature. An owner index supports the bridge.
+
+A scheduled fleet_instruction uses the existing events queue, with ship,
+issuance and wake number. Validate all three and the due time. No public
+schedule. Remove the programme on hull deletion, loss, disposal into
+storage or change of owner. Previously queued wakes become ineligible.
+No inherited orders, historical backfill or new cargo. Restore events,
+hulls, bodies, stocks, trade pools and programmes together. Check on a
+clean development universe and on a populated 077, then replay migrations.
+
+#### 078.1. Bounded receipts in progress
+
+The existing progress JSON can carry a current and a previous list of
+accepted {index, at, action} entries. Each list has at most one entry per
+signed step. Absent lists mean no slips retained. Old rows remain valid.
+The list is private to the active programme owner and deleted with the
+programme. No schema migration or new table. See FLEET_INSTRUCTIONS §8.
+
+### 079. Economic observations
+
+O6.17, OBSERVATORY §§1–4. A database-local observation origin has an
+opaque identity. Private observation facts have a sequence, unique
+semantic identity (stream and source key), effective timestamp, positive
+clock scale, kind and a JSON object of domain-specific observations.
+Index time windows and subject transitions. The journal must survive
+removal of a market, a sale, an individual or a body. There is no
+foreign key to an evictable subject. A repeated observation agrees or
+is a conflict. Never silently replace a divergent result. A state
+transition is unique within one subject's history. Same-tick ordering
+uses the sequence. Census observations use the actual census identity
+and include a population denominator from the same observation.
+No backfill of earlier economic events. Preserve the existing public
+census response. No table is an authority for game play.
+
+O6.45 adds the stream `house_fee`: world, owner, trader (whose receipt was charged), resource and amount in tonnes. The stream column already accepts it, so there is no migration. Earlier fees are not backfilled.
+
+### 080. A poison-world winch
+
+O2.21, FLIGHT §19, DAT §14.18. Optional ships.nox_work records a
+single in-progress extraction. An opaque run, original world and
+commander, requested and delivered mass, pull start and due time are
+internal. Invalid work cannot move to another owner, location or
+convoy. No new resource, deposit or hull in this migration. Existing
+ships start idle. Use the existing event queue and finite deposit
+balances. Restore ship data and the event queue together.
+
+### 081 — Local charter dockets and first occupation
+
+O5.5, OPTIONAL_SERVICES §5. A row in world_charters has its own UUID,
+an issuing player and an issuing universe, the original client intent,
+charge in cents and currency, count and quality minimum, creation
+and real expiration timestamps, final disposition and timestamp.
+A second intent with the same account and request id is a replay,
+never a new quote. A payment identity cannot pay two dockets.
+Only a settled docket carries a non-empty list of exactly the
+requested length. A receipt records the new public identities,
+coordinates, first climate, size and grades. It never includes a
+private catalogue of deposits or an undiscovered neighbour.
+The ordinary bodies table is authoritative after delivery. A body
+can identify its paid origin and whether first occupation has yet
+to occur. No historical planet starts with either marker. Deed
+history does not cascade a second world into existence.
+
+### 082 — Physical custody receipts and paused jobs
+
+O5.6b, OPTIONAL_SERVICES §7 and DAT §14.21. custody_receipts stores
+the immutable original owner, universe, intent, kind, subject and
+physical host UUIDs, a short label, current phase and positive or
+zero revision. The original host and subject are historical values.
+Destruction may remove their live representations. Keep the receipt
+and its history independent of that removal. Use bigint epoch
+milliseconds for order, due, sealing, earliest non-minter delivery
+and final disposition. Record any recipient and reason as appropriate.
+Require the packing deadline to follow admission. The earliest
+alternate recipient date is exactly 60 real days after sealing.
+A partial uniqueness constraint limits simultaneous receipts to one
+per subject. Usable types are world, ship, unit, npc, article and
+card. A ship treated as a vehicle is still the same ship.
+
+custody_events is a journal by receipt and revision. Duplicate
+revisions are invalid. At creation, record revision zero. A sealed
+or interrupted receipt has at least one later revision. Release,
+loss, interruption and conquest are terminal. Reconcile this table
+against the current state from a consistent snapshot.
+
+custody_paused keeps the original event id, creation time, due
+time, kind, payload, receipt and stopping time. Its rows never
+participate in normal processing. Move rows atomically. Restore
+the event queue, held jobs, physical subjects, receipts and
+journal together. Start with empty tables. No pre-existing order
+or expired entitlement becomes active during migration.
+
+### 083 — Available magazine stock
+
+O5.6c, OPTIONAL_SERVICES §7.3. The available_planet_items view
+reads the existing physical inventory minus rows with active article
+or card custody. It holds no data. Keep planet_items as the single
+physical store for packing, capacity, recovery and loss. A lock on a
+selected row of the projection is a lock on the underlying inventory
+row. Keep the enclosing world lock to serialize concurrent admission.
+No historical item, identity, order or resource is rewritten.
+
+### 084 — Ordered planetary pauses
+
+O5.6e. Allow a zero remainder in the existing custody_paused
+constraint on due_at and frozen_ms for a same-instant successor
+in the ordered queue. Negative delays remain forbidden. Introduce
+a read-only view of sealed planetary receipt id, body, original
+owner and sealed instant over custody_receipts. Reuse its active
+subject index. No new copies of planets, historical records,
+identities or simulated stock. No write to an existing event or
+receipt during migration. The old constraint is restored only
+on a consistent pre-change backup.
+
+### 085 — Galactic Exchange and sealed convoys
+
+O3.2b–c, BOURSE §§1–6 and 8. Keep bourse_places and bourse_shares
+separate. Record a permanent entry in bourse_visits on ownership,
+arrival of a crewed hull or assignment of its first operator on site.
+Backfill current owners and eligible berths and orbital stops. Never
+infer a historical journey or open a place by default. Opening and
+per-resource shares are separate decisions. Revoke both on transfer.
+
+Each row of bourse_orders holds principal and bond in mT. A null
+depot identifies a title reservation. Record fills in bourse_trades with
+an immutable trade sequence for resolving the last price. One signed
+spot position per place, player and resource in bourse_positions
+combines dated lots in bourse_titles and outstanding freight liens.
+Its maturity is null.
+The deadline of each delivery is independent. Check the sum of those
+positions against the vault, including after fees, netting and loss.
+
+Keep a distinct bourse_trips row per parcel in bourse_parcels.
+Its physical amount may exceed its remaining
+obligation after netting at sea. The hull occupancy trigger adds the
+parcel to the existing vehicle count. The bourse_locks view covers
+orders, deliveries, bonds and carrier rewards. The bourse_escrow
+view counts these locks, bourse_vault and sealed parcels once. A title adds no mass. Expiry, delivery
+and reservation events recheck identity and effective time. Restore
+stocks, hulls, visits, orders, titles, vaults, trips, trades, ordinary
+claims and the live queue from one consistent snapshot for rollback.
+
+### 086 — Rights on a late parcel
+
+`bourse_restitution` (`trip_id`, `player_id`, `amount_mt`) keeps the exact
+quantity each holder lost when a parcel at sea could not be replaced at its
+deadline (BOURSE §5). The row disappears with the parcel. It holds no stock
+and no census counts it. Losses settled before this migration cannot be
+attributed and are left alone.
+
+### 087 — Remote stock exposure
+
+O3.4, BOURSE §§3/11. Clamp earlier individual settings in bourse_shares to
+0–50 before replacing the percentage check. No migration of amounts,
+possessions, bonds, receipts or event times.
+
+Migration 115 (O3.7) widens the check to 0–100. No row is rewritten: a world
+without a row stays at the shared default of 50, and a stored share keeps its
+value. To roll back, set every share above 50 to 50 and restore the 0–50 check;
+signed orders and rewards stay as they are.
+
+### 088 — Dated markets and covered rights
+
+Extend 087 without re-dating spot balances or touching goods in flight.
+A null date is spot. The vault is unique per place, resource and date,
+including null. Dated orders, positions, title reservations and last
+fills must agree on this key. Keep a single maturity event per place
+and date. Several named series can expire together. Preserve history
+after retirement. Dated liens retain depot principal and bond until
+maturity. They never enter a hold before the date.
+
+A live option keeps the writer's locked payment, current holder,
+strike, expiry, premium resource and revision. Record paid premiums
+once by revision. Store both committed payments for a queued exercise.
+Register physical cover, dated liens, vaults, cargo and rewards exactly
+once in the ordinary escrow census. Rights and receipts are not physical
+goods. Preserve the restitution ledger of 086. Verify the migration on a
+populated 087 development snapshot and a new database.
+
+### 089 — Fleet tactics
+
+On a populated 088 database preserve current orders, deadlines and damage. Add a regular-fire default to vessels and reset it on transfer of ownership. Store the last actual activation, one-round intent keyed to the turn, any named target, consecutive escape protection and pending gun or sensor effects on the engagement participant. A disengagement, capture or destruction must not carry a pending effect or a private instruction into another engagement. Index existing identifiers rather than keeping a second combat clock. Check legal choices and nonnegative turn numbers. No public manifest or durable second copy of the onboard supplies.
+
+### 090 — Formations and reinforcement intent
+
+Represent an owned formation, a deterministic leadership order and at most one membership per ship. Keep the existing unique physical ship. Independent ships require no empty placeholder records. Guard mutations against stale membership and transfers. Record a scoped late-arrival intent at the time of a signed reinforcement departure, bound to the committed flight, owner, friendly side, battle and reviewed point. Preserve mission receipts even if the battle ends first. Keep activation age for ground guns on their engagement. Migration from 089 must leave single-ship movements and existing participants untouched.
+
+### 091 — Witnessed hostility
+
+Keep a private observation keyed by observer and the actual aggressor at the time of the incident, dated and associated with the historical encounter. Do not store a live target position in this registry. Any operational link must cease on transfer, destruction or cancellation. A chase is a separate owned mission with a unique active commitment per member, a reviewed known arrival point and guarded events. Resuming old events must not reanimate a completed chase, a lapsed battle or a former owner’s mandate. Preserve 090 movements and unrelated diplomatic hostilities.
+
+### 092 — Departure review
+
+Store at most one private short-lived departure comparison per captain. Use an opaque unique key and a database transaction. A successful authorization consumes its review. Isolate historical launch receipts from the current quote. Older saves require no backfill. Keep a scheduled contact check on each live pursuit. A superseded or duplicate check has no authority over a later leg.
+
+### 093 — Combat entry order
+
+Keep an integer entry cohort on each combat participant, default zero for existing participants. Allocate the next cohort for an addition under the engagement lock. Do not renumber earlier participants, alter deadlines or change the withdrawal counter. Equal cohorts retain the existing deterministic identifier rule. No historical queue reconstruction on an upgrade.
+
+### 094 — Live receipt of a vengeance order
+
+Keep the original objective constraints. Its battle destination must remain empty for a Vengeance order. Store the resulting engagement, when known, in a separate nullable foreign key limited to successfully engaged hunts. Drop the pointer on engagement deletion and show it to a viewer only while authorized for that same battle. Do not infer a link from later fighting with the same adversary. No reconstruction of old sorties.
+
+### 095 — A prepaid flight leg
+
+O2.25, FLIGHT §20. The nullable ships.flight_leg holds a fresh UUID,
+the ordered grade debits and, for a ram scoop, the private intervals and
+actual advance paid into the tank. The owner sees the debits and current
+unearned advance without the intervals. Arrival, contact, crossing and
+life support events carry legId. A partial index covers pending leg events.
+A successful manual turn replaces the receipt and plans under the hull
+lock. Landing and loss of the crew clear the receipt. An older flight
+without a receipt finishes under its existing plans. No reconstruction
+of a past selector, load or payment. Restore a consistent database backup
+to revert while ships are in flight.
+
+O2.30. The receipt may also hold `bends`, an ordered list of `{atMs, share}`:
+the instant of a change of speed and the share of the leg flown by then. It
+is written only when a primer boost ends before arrival. Absent, the leg is a
+straight line between its two dates, as for every flight recorded earlier.
+The owner sees the bends. No migration.
+
+### 096 — Remainder of an ordinary colony's staffing calculation
+
+Add bodies.workforce_remainder, an integer in [0, 1000000000), non-null with zero default. The stored value is the fractional part of the last retained staffing total in billionths of one job. Do not expose it as an inhabitant, a worker, a seat, an available passenger or a public reading. Read and write under the colony lock. Reset at depopulation or refounding. Existing worlds start with the actual saved staff, with no attempt to recreate earlier losses. A rollback restores the pre-change backup if the old staffing history is needed.
+
+### 097 — Names assigned to the starting pair
+
+Add ships.issued_name, a nullable discriminator for the personal anchor and first hauler. Shipyard orders default to no discriminator. Stamp the two initial inserts explicitly. For older accounts recognise the personal craft by its reserved class and default name. Recognise an older hauler only by an unambiguous original pair with identical owner and creation timestamp and the original cargo name. Leave ambiguous or custom names unchanged. Never change a name, ship id, owner, right, order or hull. Apply safely to a new database and to an existing one. Roll back by returning to the earlier views before removing this optional column.
+
+### 101 — Flight hazards
+
+O2.26, FLIGHT §21. `ships.hazard_as_of` is the end of the last paid
+interval. It remains distinct from the hull balance date, which combat
+can change. `hull_kinetic_hp_per_day` is the positive debris part of
+the existing net rate. It can take the last hull point. Both rates are
+those of `hull_as_of`. The kinetic part then loses a tenth per day like
+its field, so a field never takes more hull than its remaining mass is
+worth. A write that moves `hull_as_of` writes both rates at that instant.
+Retain the served `hull_repair_hp_per_day` when a change in exposure
+interrupts a workshop interval. The migration copies the positive rate of
+a docked hull into it.
+
+Keep `bodies.star_flare_at` private. A change in fuel draw replaces a
+future onset and preserves a past one. The chart receives only the
+present warning. The migration queues one-time `hazard_rebase` work
+for active draws and occupied cells so the worker applies its own
+clock. `star_flare` and `debris_loss` recheck their subjects under lock.
+A dump or a scoop never waits for a neighbour's hull. It queues
+`hazard_rebase` with the cell when one is busy.
+
+Use the body and ship grids, the debris cell key and the partial
+`ships_hazard_routes` GiST index for a new field along moving routes.
+A later field mutation preserves the prior mass and date on a pending
+`combat_crossing` already due. These readings never enter the chart.
+A matching old damage report identifies a paid impact on a flight
+already in progress. For rollback restore hulls, stars, fields, damage
+reports and events from a single pre-migration snapshot.
+
+### 102 — Debris contributors
+
+O2.27, FLIGHT §22. `102_junk_contributors.sql` stores a set of
+`(field_id, player_id)` pairs with a composite primary key. Both keys
+reference existing records. Deleting a field cascades to its contributors.
+A deposit into a dissipated field replaces it, so reuse of the cell cannot
+restore old names. Only deliberate dumps add a row. Collection and hull
+loss never add an identity. A fresh universe needs no contributor seed.
+
+The migration retains the sole recorded legacy origin, `junk_fields.created_by`,
+where available. Older merged authors cannot be reconstructed. Earlier
+Starfall debris could also record a hull owner in that column, without
+a source marker. New reads use the set exclusively. Reverting to the old
+column loses merged authors. Restore a consistent pre-migration backup
+to revert both the schema and the affected simulation history.
+
+### 103 — Vehicle freight
+
+VEHICLE_FREIGHT.md, GAME_BOOK §9, DESIGN_GUIDE §§6–7. A stored ship can
+enter `ships.status='cargo'` with a single `freight_ship_id` referencing its
+physical carrier. Its independent owner, berth and host links are null.
+Only the parent gives it position and title. A packed hull is neither a
+contact nor a claimable derelict. The same row returns to `warehoused` with
+the carrier's current owner at the destination. Its equipment, supplies,
+damage and serial survive. Ground units keep the relation from 060.
+
+`ships.freight_orders` holds the stowing captain's id and standing orders
+(posture, priority, retaliation, evasion, maneuver) while the hull is
+packed, because 061 and 089 reset them on any change of title. Landing
+restores them for that captain only and clears the column. A check keeps
+it null for every other status.
+
+`maintain_hull_containers` adds to the existing `vehicle_containers`
+meter. This counter also includes ground units (060) and sealed parcels
+(085). Sizes S/M/L cost 1/2/4. The zero-content check forbids nested
+carriers. The indexed parent key cascades deletion. Only the carrier's
+loss event accounts for its contents. No backfill is needed. Apply before
+deploying services. Restore the common pre-migration backup of inventories,
+ships, events and observations for rollback once freight has moved.
+
+### 104 — Owner of a pending claim
+
+O2.27, FLIGHT §22. New `salvage_claimed` events bind the original owner to
+the claimant and wreck. `104_claim_owners.sql` records the current owner of
+each claiming hull on the claims already under way, so they finish normally.
+An order that still names no owner releases its line at completion without
+transferring title. Data only. The added key is ignored by earlier code.
+
+### 112 — Resistance during a boarding
+
+COMBAT §5, DESIGN_GUIDE §10.3. `combat_can_resist(hull)` is true when the
+hull has fuel its engine can use and at least one person bound to it. The
+trigger function `combat_break_hold` (061) calls it when fuel changes,
+instead of testing the category of the hull. A new trigger
+`combat_crew_hold` on `npcs` calls it when somebody boards. Both set
+`combat_operations.interrupted`. A change of position, title or status
+still interrupts as before. No table, column or stored row changes. Roll
+back by restoring `combat_break_hold` from 061, then dropping the trigger
+and the two new functions.
+
+### 113 — Refusal details
+
+O1.51, DAT §14.76. `113_refusal_details.sql` adds `ship_programmes.blocked_detail`, null or an object with a string `key`, only while `blocked` is set. It holds the name and arguments of the refusal that suspended the programme. `blocked` keeps the English sentence. Rows suspended before the migration keep null and their English sentence until they resume. Rollback: drop the column before restarting the previous code, which would otherwise clear `blocked` alone and break the check.
+
+### 108 — Founding supplies aboard
+
+`ships.founding_supplies` is null or a JSON object of tons per resource, taken from the world the expedition left. The check requires settlers aboard. The trigger `founding_supplies_owner` clears the column when the last settler leaves the hull, whatever the reason. The supplies use no container and no command sells or eats them.
+
+The migration gives the former stock once to expeditions already away from their owner's worlds, because they left under the former rule. An expedition still at home, or bound for a world of its owner, pays at its next departure. Rollback drops the trigger, its function and the column. Supplies aboard at that time are lost.
+
+### 116 — Supplies of each people
+
+O2.38, DESIGN_GUIDE §4.2, DAT §14.90. `ships.survival` holds up to six reserves in tonnes: `food`, `cultured`, `water`, `oxygen`, `cells`, `silicon`. A missing `oxygen` is a hull older than its air reserve and does not limit the crew. `ships.survival_watch` names who draws on them: null when nobody does, otherwise `{human, forged, vess}`, each a number of people times the saving of the water purifier. A check requires the three numbers. It replaces `survival_rate_t_per_day`, which is dropped.
+
+The migration divides food and water by ten, because one ration is now 0.001 T. It then raises every crewed hull to 200 game days of what its own people need, on top of the days left on a running clock. Food and water rules of `auto_trade` are divided by ten. Pending `survival_low` and `survival_out` events are deleted, and one `crew_watch` event per crewed hull that needs it makes the worker compute the new deadlines. Paid flights, orders and contracts are not touched.
+
+`combat_can_resist` no longer counts a Forged on standby. `combat_break_hold` also reads a change of `survival`, so that a crew that wakes resists again.
+
+The reverse is written at the head of `116_crew_supplies.sql`. It keeps the allowance aboard. Give food to a Forged crew before restarting the former services, which would starve it.
+
+### 114 — The deep scan picture
+
+O2.42, DAT §14.85. `114_scan_picture.sql` adds `player_body_intel.picture`, null or a JSON object: the step 3 projection of the body (`PlanetIntel`) taken when the pulse ended. `granted_at` is now the instant of that picture, and `tier` the step it holds; a new pulse replaces all three. Rows written before the migration keep their date with a null picture and grant no step any more until the next pulse. Rollback: `ALTER TABLE player_body_intel DROP COLUMN picture` before restarting the previous code, which raises live readings to the stored step again.
+
+### 119 — Not used by O2.40
+
+No migration. `npcs.stat_rolls` already holds the draw of each person, one key per role, as a share: `{"industry_bonus": 0.1187}`. Since O2.40 the server reads each of the six keys. The keys keep their names because the archives of the bourse and of the custody hold copies of them. A person without a key has no effect and no sentence. Nothing to roll back.
+
+### 118 — A secret flare threshold per star
+
+`bodies.star_flare_fraction double precision NULL`, `CHECK BETWEEN 0.01 AND 0.2`.
+Secret: no reply, notice or report carries it. A star flares when
+`current < star_fuel_initial × star_flare_fraction`. New stars get it at
+insertion. For older stars the migration queues one `star_threshold` event per
+`body_type='star'` row (payload `{bodyId}`, due at once); the worker draws it, or
+gives 0.05 to a star that already flares. `NULL` (not drawn yet, or a body that
+is not a star) reads as 0.05 for a star.
+
+Rollback, with the former server stopped: delete the pending `star_threshold`
+events, drop the column, set `star_flare_at` to NULL where it is in the future,
+delete those pending `star_flare` events, then queue one `hazard_rebase` per star
+with a pending `star_supernova`, as migration 101 does. A flare already seen
+above 5 % goes dark, and hull wear already paid stays paid.
+
+### 120 — Residents of each people
+
+O2.39, DESIGN_GUIDE §3.2-v2 n, DAT §14.98. `120_resident_peoples.sql`.
+
+| Column | Holds |
+|---|---|
+| `bodies.peoples` | Forged and Vess of a world by age class: `{forged: {actives, seniors}, vess: {children, actives, seniors}}`. A missing part is zero. Everyone else is human |
+| `ships.settlers_peoples` | the same for the settlers aboard |
+| `ships.crusader_pop.peoples` | the same inside the document of a mobile world |
+| `bodies.silicon_order` | the three uses `parts`, `meals`, `fleet`, first served first. Each appears once |
+| `bodies.chassis_order` | Forged still to build, 0 to 10,000, to the inhabitant (`numeric(9,3)`): a day of a workshop can build a part of a unit. An order is placed in whole units |
+| `buildings.staffed_at` | last change of the team. Null is a settled team |
+
+For the Forged, `actives` are the Forged in service or on standby and `seniors` the worn ones. They have no children.
+
+`peoples_fit(peoples, children, actives, seniors)` guards the first three rows. It refuses a negative number, a Forged child, and any age class where the two peoples exceed the total. A write that lowers a total must therefore lower the peoples with it.
+
+The trigger `bodies_new_owner_orders` returns `silicon_order` and `chassis_order` to their defaults when `owner_id` changes, whatever the reason.
+
+`clock_deadlines` gains the family `cultured`, the clock of the Vess. The events `pop_daily`, `pop_clock` and `stock_edge` keep their names.
+
+Every existing row reads as human. No row is rewritten. The reverse is written at the head of the file. It counts the Forged and the Vess as human: give the worlds food before restarting the former services.
+
+### 121 — Industry of a Crusader
+
+O2.46, DAT §14.100. `probe_builds` names the site that built a probe: `body_id` becomes nullable, `ship_id` is added, and `probe_builds_site` requires exactly one of the two. The receipt of a ship goes with the ship. `probe_builds_carrier_window` serves the count of the rolling day.
+
+`work_orders.kind` gains `unit`. `work_orders_unit_aboard` accepts it only with a `ship_id`: on a world a vehicle keeps its line in the military district.
+
+A ground unit may now be `stored` in a ship, without world and without warehouse row. `ground_units_place` replaces the unnamed check of 060. `maintain_vehicle_containers` counts `cargo` only, so a stored vehicle takes no container, and it also runs when only the status changes.
+
+No existing row changes. Rollback is safe only while no receipt, vehicle or order belongs to a Crusader: its steps stand at the head of `121_crusader_industry.sql`. Otherwise restore the backup.
+
+### 122 — The look of a character
+
+O1.68, GAME_BOOK §12, DAT §14.102. `npcs.gender text NOT NULL`, one of `she`, `he`, `androgynous`; `npcs.face smallint NOT NULL`, at least 1. Neither has a default: an insertion that forgets them fails. `npcs_look_kept` refuses any later change of either column, whoever asks.
+
+Existing characters receive theirs from their identifier: the first 32 bits of `md5(id)`, modulo nine, give the gender (remainder of three) and the face (quotient plus one). The same base gives the same result each time, before or after a restore.
+
+Two stored copies are completed with the same rule, also for a character who has died since: `exchange_listings.lot -> npc` gains `gender` and `face`, and a `custody_receipts.label` of kind `npc` gains the gender as a fourth part (`pilot · human · rare · she`). The archive reads that part to agree the words and never prints it.
+
+`face` has no upper bound in the base: `FACES_PER_LOOK` in `@atg/shared` sets how many are drawn, so a later unit can raise it without a migration. Lowering it would leave characters without a picture of their own.
+
+Rollback, with the former server stopped: `DROP TRIGGER npcs_look_kept ON npcs`, `DROP FUNCTION keep_npc_look()`, then drop both columns. The added part of the receipts and of the listings may stay: the former client ignores the listing keys and prints the fourth part of a label as it is.
+
+### 123 — Makers and repeated export
+
+O5.24, OPTIONAL_SERVICES §7.7, DAT §14.103.
+
+`asset_makers` holds one row per subject whose origin is recorded: `subject_id` (primary key, the identity that the article keeps from the store to the hold, the hull or the parcel), `kind` (`world`, `ship`, `unit`, `item`), `maker_id` and `made_at`. A NULL `maker_id` means that the game gave the subject and nobody made it. No row means that it was made before makers were recorded. A column on the article would be lost, because `planet_items` rows are deleted and written again at each move. A row is written once, never changed, and outlives its subject.
+
+`custody_receipts` gains `maker_state` (`account`, `none`, `unrecorded`), `maker_id` and `share_bp` (basis points). The account is present exactly when the state is `account`, and the share is zero otherwise. They are written with the order. `custody_maker` serves the count of the sealed claims that name an account.
+
+Rows written by the migration: the ground units proved by their delivery report to a single account, the artificial worlds proved by their founding, and `none` on the existing receipts of characters and natural worlds. Other existing receipts stay `unrecorded` with no share.
+
+Rollback: stop the server, drop the index, the three columns and the table. Receipts and articles are untouched, only the makers are lost.

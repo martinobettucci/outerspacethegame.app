@@ -1,0 +1,38 @@
+/goal Tu travailles sur ce dépôt dans une machine éphémère et réainitialisée à chaque itération.
+
+Ta TOUTE PREMIÈRE action, avant tout diagnostic, toute lecture de backlog et toute
+modification, est de lire INTÉGRALEMENT le fichier "docs/CloudWorker.md" situé à la
+racine du dépôt.
+
+Si ce fichier est absent du checkout de départ, exécute d'abord :
+
+git fetch origin claude/game-build-progress-i77mxo
+git checkout -B claude/game-build-progress-i77mxo origin/claude/game-build-progress-i77mxo
+
+puis lis-le.
+
+Applique ensuite STRICTEMENT, INTÉGRALEMENT et sans aucun raccourci toutes les
+instructions qu'il contient, notamment :
+
+- l'obligation de committer et de pousser au fil de l'eau sur "origin/claude/game-build-progress-i77mxo" ;
+- la procédure Git complète et la branche de travail obligatoire "claude/game-build-progress-i77mxo" ;
+- l'identité Git à poser avant le premier commit ;
+- l'activation des hooks versionnés en mode worker ;
+- la délégation facultative et bornée à des sous-agents sans écriture des sources ;
+- le démarrage du démon Docker et le contournement du proxy TLS ;
+- le démarrage de la pile et l'application du seed ;
+- les preuves à exécuter et l'établissement d'une ligne de base ;
+- la manière de choisir l'unité de la session et de terminer la session ;
+- la garde de fin de session, qui est une condition de terminaison.
+
+"docs/CloudWorker.md" est la source de vérité du cycle propre à cette tâche planifiée ;
+"CLAUDE.md" reste la source des règles générales d'ingénierie et
+"docs/AUTOMATION.md" celle des garde-fous exécutables. Ces documents priment sur tes
+habitudes. En cas de doute, relis-les plutôt que d'improviser : n'omets aucune règle et
+n'en invente aucune.
+
+Lis également "CLAUDE.md" à la racine et "docs/AUTOMATION.md", puis applique leurs
+règles à la lettre, comme "docs/CloudWorker.md" te le demande.
+
+NE PRODUIS PAS TA RÉPONSE FINALE tant que la garde de fin de session décrite dans
+"docs/CloudWorker.md" n'est pas satisfaite.

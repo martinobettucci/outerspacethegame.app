@@ -1,0 +1,24 @@
+/* @spec docs/BACKLOG.md#O6-31 | docs/BACKLOG.md#O1-66 | docs/DAT.md §2/§14 | docs/DESIGN_SYSTEM_APP.md §§5, 8, 14.111 | CLAUDE.md §21/22 */
+/* A station that is already there within a few frames shows no wait at all. */
+.station-wait {
+  height: 100%;
+  animation: station-wait 200ms ease 140ms both;
+}
+@keyframes station-wait {
+  from { opacity: 0; }
+}
+.station-failure {
+  height: 100%;
+}
+/* Over a station: the receiver alone, near the bottom of the screen. */
+.station-failure[data-overlay] {
+  position: fixed;
+  z-index: 1000;
+  inset: auto 50% var(--space-6) auto;
+  width: min(440px, 100vw);
+  height: auto;
+  transform: translateX(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .station-wait { animation-duration: 1ms; }
+}

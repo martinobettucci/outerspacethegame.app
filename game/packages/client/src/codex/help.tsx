@@ -1,0 +1,121 @@
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/**
+ * Help at the station. A topic names one titled part of one Codex chapter.
+ * The same table gives the `?` buttons their label and the parts their
+ * heading, so a button can never name something the Codex does not show.
+ * This file loads with the bridge and must not import any article.
+ */
+import {
+  createContext,
+  useContext,
+  useEffect,
+  type MutableRefObject,
+  type ReactNode,
+} from 'react';
+import { CircleHelp } from 'lucide-react';
+import { useLanguage } from '../i18n/session';
+import type { CodexSectionId } from './route';
+
+export const HELP_TOPICS = {
+  shift: { section: 'efficiency', en: 'Staff and output', fr: 'Personnel et cadence' },
+  retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },
+  press: { section: 'buildings', en: 'Print and use building plans', fr: 'Imprimer et utiliser un plan' },
+  hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },
+  telescope: { section: 'discovery', en: 'What a telescope sees', fr: 'La vue d’un télescope' },
+  levels: { section: 'discovery', en: 'Levels of knowledge', fr: 'Niveaux de connaissance' },
+  probes: { section: 'discovery', en: 'Order a probe', fr: 'Commander une sonde' },
+  governors: { section: 'governance', en: 'Appoint a governor', fr: 'Nommer un gouverneur' },
+  sovereign: { section: 'governance', en: 'Your personal ship', fr: 'Votre vaisseau personnel' },
+  gear: { section: 'gear', en: 'Make and fit accessories', fr: 'Fabriquer et monter des accessoires' },
+  conversions: { section: 'gear', en: 'Use active gear', fr: 'Utiliser l’équipement actif' },
+  workshops: { section: 'crusader', en: 'Workshops on board', fr: 'Ateliers de bord' },
+  hangar: { section: 'crusader', en: 'Plans, vehicles and probes on board', fr: 'Plans, véhicules et sondes à bord' },
+  units: { section: 'combat', en: 'Production and deployment', fr: 'Production et déploiement' },
+  census: { section: 'exchange', en: 'Census', fr: 'Recensement' },
+  recruit: { section: 'exchange', en: 'Recruitment', fr: 'Recrutement' },
+  specialities: { section: 'exchange', en: 'Specialities', fr: 'Spécialités' },
+  pairs: { section: 'exchange', en: 'Pairs and pools', fr: 'Paires et fonds' },
+  interior: { section: 'buildings', en: 'Go inside', fr: 'Entrer dans un bâtiment' },
+  warehouse: { section: 'exchange', en: 'Warehouse', fr: 'Entrepôt' },
+  proposals: { section: 'exchange', en: 'Barter proposals', fr: 'Propositions de troc' },
+  hospitality: { section: 'exchange', en: 'Hospitality', fr: 'Accueil' },
+  orders: { section: 'exchange', en: 'Automatic orders', fr: 'Ordres automatiques' },
+  sales: { section: 'exchange', en: 'Listings and sealed bids', fr: 'Annonces et enchères sous pli fermé' },
+  collect: { section: 'exchange', en: 'Collecting at the port', fr: 'Récupérer ses biens au port' },
+  positions: { section: 'exchange', en: 'Pool shares', fr: 'Parts du fonds' },
+} as const satisfies Record<string, { section: CodexSectionId; en: string; fr: string }>;
+
+export type HelpTopic = keyof typeof HELP_TOPICS;
+
+/** Where the Codex opens. Without a topic it opens at the top of the chapter. */
+export interface CodexTarget {
+  section: CodexSectionId;
+  topic?: HelpTopic;
+}
+
+export const targetFor = (topic: HelpTopic): CodexTarget => ({
+  section: HELP_TOPICS[topic].section,
+  topic,
+});
+
+interface HelpDesk {
+  open: (target: CodexTarget) => void;
+  /** The topic of the tab in use, read when the player opens the Codex. */
+  station: MutableRefObject<HelpTopic | null>;
+}
+
+export const HelpContext = createContext<HelpDesk | null>(null);
+
+/** A screen with tabs says which one is in use. The value leaves with the tab. */
+export function useStationTopic(topic: HelpTopic | null) {
+  const station = useContext(HelpContext)?.station;
+  useEffect(() => {
+    if (!station || !topic) return;
+    station.current = topic;
+    return () => {
+      if (station.current === topic) station.current = null;
+    };
+  }, [station, topic]);
+}
+
+/** The `?` beside a control. It needs the bridge to open the Codex. */
+export function HelpMark({ topic }: { topic: HelpTopic }) {
+  const desk = useContext(HelpContext);
+  const lang = useLanguage();
+  if (!desk) return null;
+  const label = `Codex${lang === 'fr' ? ' :' : ':'} ${HELP_TOPICS[topic][lang]}`;
+  return (
+    <button
+      type="button"
+      className="ls-help-mark"
+      aria-haspopup="dialog"
+      aria-label={label}
+      title={label}
+      data-help={topic}
+      onClick={() => desk.open(targetFor(topic))}
+    >
+      <CircleHelp size={17} aria-hidden />
+    </button>
+  );
+}
+
+/** The heading a topic leads to. */
+export function Passage({
+  topic,
+  as: Tag = 'h4',
+  children,
+}: {
+  topic: HelpTopic;
+  as?: 'h3' | 'h4';
+  children?: ReactNode;
+}) {
+  const lang = useLanguage();
+  return (
+    <Tag className="ls-codex-passage" data-passage={topic} tabIndex={-1}>
+      {children ?? HELP_TOPICS[topic][lang]}
+    </Tag>
+  );
+}

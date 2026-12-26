@@ -1,0 +1,440 @@
+/* @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
+/* @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §8 | docs/DESIGN_SYSTEM_APP.md §14.81 */
+/* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Tech tree runtime”; docs/GAME_BOOK.md §18; docs/DESIGN_GUIDE.md §5. */
+/* The frame, keys and blocks come from station-windows.css. */
+.tech-tree-layer {
+  z-index: 2200;
+  background:
+    radial-gradient(ellipse at 50% 40%, #09172790, #010307e6),
+    url('/generated/research-vault.webp') center / cover no-repeat #02040a;
+}
+.tech-tree-shell {
+  max-width: 1640px;
+  height: min(940px, 100%);
+}
+.tech-tree-counts {
+  display: flex;
+  flex: none;
+  border-radius: 5px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.tech-tree-counts span {
+  display: grid;
+  min-width: 78px;
+  padding: 5px 12px;
+  text-align: center;
+  font: 500 12px/1.3 var(--font-mono);
+  color: #b9cdd4;
+}
+.tech-tree-counts span + span {
+  border-left: 1px solid #7fa6b52e;
+}
+.tech-tree-counts strong {
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+}
+.tech-tree-workspace {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 356px;
+  gap: 12px;
+  min-height: 0;
+  padding: 0 12px 12px;
+}
+
+/* Chart --------------------------------------------------------------- */
+.tech-tree-map {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.tech-tree-map__toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 7px 14px;
+  border-bottom: 1px solid #7fa6b52e;
+  font: 500 12px/1.35 var(--font-mono);
+}
+.tech-tree-map__toolbar > div {
+  display: grid;
+  color: #b9cdd4;
+}
+.tech-tree-map__toolbar strong {
+  font-weight: 650;
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+}
+.tech-tree-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 14px;
+  list-style: none;
+}
+.tech-tree-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--lamp);
+}
+.tech-tree-legend li,
+.tech-tree-node,
+.tech-dossier__status {
+  --lamp: #f0b277;
+}
+.tech-tree-map [data-state='unlocked'],
+.tech-dossier__status[data-state='unlocked'] {
+  --lamp: var(--light-blue);
+}
+.tech-tree-map [data-state='unlockable'],
+.tech-dossier__status[data-state='unlockable'] {
+  --lamp: #ffe07a;
+}
+.tech-tree-map [data-state='governance-blocked'],
+.tech-dossier__status[data-state='governance-blocked'] {
+  --lamp: #cdb6f5;
+}
+.tech-tree-map [data-state='dna-absent'],
+.tech-dossier__status[data-state='dna-absent'] {
+  --lamp: #8fa6af;
+}
+.tech-tree-map__viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #466671 #0c202a;
+}
+.tech-tree-canvas {
+  position: relative;
+  isolation: isolate;
+}
+.tech-tree-tier {
+  position: absolute;
+  top: 12px;
+  bottom: 14px;
+  width: 1px;
+  pointer-events: none;
+}
+.tech-tree-tier span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 650 13px/1.3 var(--font-mono);
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+}
+.tech-tree-tier i {
+  position: absolute;
+  inset: 24px auto 0 0;
+  width: 1px;
+  background: #7fa6b526;
+}
+.tech-tree-edges {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.tech-tree-edge {
+  color: #6d8c98;
+  fill: none;
+  stroke: #6d8c9880;
+  stroke-width: 1.2;
+}
+.tech-tree-edge.is-energized {
+  color: #62b3ae;
+  stroke: #62b3aebf;
+}
+.tech-tree-edge.is-related {
+  color: var(--light-warm);
+  stroke: url('#tech-edge-energy');
+  stroke-width: 2.2;
+}
+.tech-tree-node {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+  padding: 4px 6px 4px 12px;
+  border: 0;
+  border-radius: 4px 10px 4px 4px;
+  background: var(--cap);
+  box-shadow: var(--raised), inset 3px 0 var(--lamp);
+  color: #e4edf2;
+  text-align: left;
+  cursor: pointer;
+}
+.tech-tree-node > svg {
+  color: #b9cdd4;
+}
+.tech-tree-node:hover {
+  z-index: 4;
+  filter: brightness(1.25);
+}
+.tech-tree-node[data-related]:not([data-selected]) {
+  box-shadow: var(--raised), inset 3px 0 var(--lamp), 0 0 0 1px #ffd18b8f;
+}
+.tech-tree-node[data-selected] {
+  z-index: 5;
+  background: linear-gradient(90deg, #ff9e2942, #221b15e8), #12202a;
+  box-shadow: var(--well), inset 4px 0 #ffd38d, 0 0 0 1px #ffd38d;
+  color: #ffe0a6;
+}
+.tech-tree-node[data-state='dna-absent']:not([data-selected]) {
+  background: #0d1a22;
+  box-shadow: inset 0 0 0 1px #7fa6b526;
+  color: #a3b6be;
+}
+.tech-tree-node[data-state='dna-absent'] > svg {
+  color: #8fa6af;
+}
+.hw-window .tech-tree-node:focus-visible {
+  z-index: 6;
+  outline-offset: 1px;
+}
+.tech-tree-node__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tech-tree-node__copy strong {
+  font: 650 12.5px/1.15 var(--font-body);
+}
+.tech-tree-node__copy > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 500 11px/1.25 var(--font-mono);
+  color: var(--lamp);
+  /* §14.95: the letters draw closer so that « Plan en stock » fits the narrowest key. */
+  letter-spacing: -0.03em;
+}
+.tech-tree-node__copy svg {
+  flex: none;
+}
+/* A narrow glass keeps the whole name. The dossier shows the kind. */
+.tech-tree-canvas[data-compact] .tech-tree-node > svg {
+  display: none;
+}
+.tech-tree-canvas[data-compact] .tech-tree-node {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 3px 4px 7px;
+}
+.tech-tree-canvas[data-compact] .tech-tree-node__copy > span {
+  gap: 3px;
+}
+/* §14.81/§14.95: the longest French name keeps two lines in a 108 px key. */
+.tech-tree-canvas[data-compact] .tech-tree-node__copy strong {
+  font-size: 12px;
+}
+
+/* Dossier ------------------------------------------------------------- */
+.tech-dossier {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+}
+.tech-dossier__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 14px;
+  border-bottom: 1px solid #7fa6b52e;
+}
+.tech-dossier__header > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--light-warm);
+}
+.tech-dossier__header div {
+  min-width: 0;
+}
+.tech-dossier__header span {
+  font: 500 12px/1.35 var(--font-mono);
+  color: #b9cdd4;
+}
+.tech-dossier__header h3 {
+  font: 650 17px/1.2 var(--font-display);
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+  overflow-wrap: anywhere;
+}
+.tech-dossier__glass {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 9px;
+  min-height: 0;
+  padding: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #466671 #0c202a;
+}
+.tech-dossier__status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #0b1b2473;
+  box-shadow: inset 3px 0 var(--lamp), inset 0 0 0 1px #7fa6b52e;
+}
+.tech-dossier__status > svg {
+  margin-top: 4px;
+  color: var(--lamp);
+}
+.tech-dossier__status strong {
+  font-size: 14px;
+  color: #eef5f3;
+}
+.tech-dossier__status p,
+.tech-dossier__description,
+.tech-dossier__empty {
+  font-size: 13px;
+  line-height: 1.42;
+  color: #c0d2d8;
+}
+.tech-dossier__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tech-dossier__facts dt {
+  font-size: 12px;
+  color: #b4cbd2;
+}
+.tech-dossier__facts dd {
+  font: 600 13px/1.35 var(--font-mono);
+  color: #eef5f3;
+  overflow-wrap: anywhere;
+}
+.tech-dossier__links,
+.tech-dossier__children {
+  display: grid;
+  gap: 6px;
+}
+.tech-dossier :is(.tech-dossier__links, .tech-dossier__children) button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 4px 10px 4px 4px;
+  background: var(--cap);
+  box-shadow: var(--raised);
+  color: #e4edf2;
+  font: 600 13px/1.25 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.tech-dossier :is(.tech-dossier__links, .tech-dossier__children) button:hover {
+  filter: brightness(1.25);
+}
+.tech-dossier__links svg {
+  color: #f0b277;
+}
+.tech-dossier__links [data-satisfied] svg {
+  color: var(--light-blue);
+}
+.tech-dossier__children button {
+  justify-content: space-between;
+}
+.tech-dossier__children span {
+  font: 600 12px/1 var(--font-mono);
+  color: var(--light-blue);
+}
+.tech-dossier__costs > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 14px;
+  gap: 8px;
+  align-items: center;
+  min-height: 30px;
+  border-top: 1px solid #7fa6b526;
+  color: #ffc08a;
+}
+.tech-dossier__costs > div:first-child {
+  border-top: 0;
+}
+.tech-dossier__costs > div[data-enough] {
+  color: var(--light-blue);
+}
+.tech-dossier__costs span {
+  font-size: 13px;
+  color: #dbe8ea;
+  text-transform: capitalize;
+}
+.tech-dossier__costs strong {
+  font: 600 13px/1.3 var(--font-mono);
+}
+.tech-dossier__commit {
+  display: grid;
+  flex: none;
+  gap: 7px;
+  padding: 9px 10px 10px;
+  border-top: 1px solid #7fa6b52e;
+}
+.tech-dossier__commit p[role='status'] {
+  font-size: 13px;
+  color: var(--light-blue);
+}
+.tech-dossier__unlock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: #0d1a22;
+  box-shadow: var(--well);
+  color: #a9bcc4;
+  font: 650 14px/1.25 var(--font-body);
+}
+.tech-dossier__unlock[data-ready] {
+  background: linear-gradient(174deg, #ffdf9c, #e8a94f);
+  box-shadow: var(--raised);
+  color: #1b1206;
+  cursor: pointer;
+}
+.tech-dossier__unlock[data-ready]:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 1300px) {
+  .tech-tree-workspace {
+    grid-template-columns: minmax(0, 1fr) 312px;
+    gap: 9px;
+  }
+}
+/* The colony behind already carries the world's story. */
+@media (max-height: 620px) {
+  .tech-tree-shell .hw-window__name p {
+    display: none;
+  }
+}

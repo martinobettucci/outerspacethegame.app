@@ -1,0 +1,108 @@
+# @spec docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | CLAUDE.md §15/§16
+# @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.27
+# Development checks only. No secret, no deployment, read-only token.
+# Started by hand or by a pull request, never by an ordinary push.
+name: Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: Also run the technical browser campaign (about 40 minutes)
+        type: boolean
+        default: true
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: game
+
+jobs:
+  fast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:config
+      - run: pnpm build
+
+  database:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        time_scale: ['1', '3600']
+    services:
+      db: &db
+        image: postgres:16
+        env:
+          POSTGRES_USER: atg
+          POSTGRES_PASSWORD: atg
+          POSTGRES_DB: atg
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U atg -d atg"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TIME_SCALE: ${{ matrix.time_scale }}
+      DATABASE_URL: postgres://atg:atg@localhost:55432/atg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @atg/shared build
+      - run: pnpm test:integration
+
+  browser:
+    if: github.event_name == 'pull_request' || inputs.browser
+    needs: [fast, database]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    services:
+      db: *db
+    env:
+      DATABASE_URL: postgres://atg:atg@localhost:55432/atg_dev_ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @atg/shared build
+      - run: pnpm --filter @atg/e2e exec playwright install --with-deps chromium
+      - run: PGPASSWORD=atg createdb -h localhost -p 55432 -U atg atg_dev_ci
+      - run: pnpm migrate
+      - run: pnpm seed
+      - run: pnpm test:e2e
+      # Captures and videos stay available for the human visual review.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: browser-evidence
+          path: |
+            game/packages/e2e/captures/
+            game/packages/e2e/test-results/
+          retention-days: 7
+          if-no-files-found: warn

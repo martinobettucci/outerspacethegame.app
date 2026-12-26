@@ -1,0 +1,533 @@
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
+/** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
+/** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
+/** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
+/** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
+/** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
+/** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §5/10.79 */
+/** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/MANUAL_PLAN.md §5/10.78 */
+/** @spec docs/BACKLOG.md#O1-61 | docs/MANUAL_PLAN.md §§5, 10.77 */
+/** @spec docs/BACKLOG.md#O1-60 | docs/MANUAL_PLAN.md §§5, 10.76 */
+/** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
+/** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
+/** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/MANUAL_PLAN.md §10.74 */
+/** @spec docs/BACKLOG.md#O1-50 | docs/MANUAL_PLAN.md §§4–6 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 */
+/** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
+/** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
+/** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
+/** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
+/** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
+/** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
+/** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
+/** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+/** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
+/** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
+/** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+/** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
+/** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/MANUAL_PLAN.md §2/§5/§10.59 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
+/** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/** @spec docs/BACKLOG.md#O1-35 | docs/EXCHANGE.md §2/10.1 | docs/GAME_BOOK.md §9/13 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
+/** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
+/** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @spec docs/BACKLOG.md#O6-20 | docs/OVERHAUL.md §O6.20 | docs/GAME_BOOK.md §9/14/19 | docs/FLIGHT.md §1–12 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
+/** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+/** @spec docs/BACKLOG.md#O1-31 | docs/GAME_BOOK.md §3/17 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
+/** @spec docs/BACKLOG.md#O5-5b | docs/OPTIONAL_SERVICES.md §5.4 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.39 | docs/MANUAL_PLAN.md §10.18 */
+/** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
+/** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
+/** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
+/** @spec docs/BACKLOG.md#O2-19 | docs/FLIGHT.md §17 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §2 | docs/DESIGN_SYSTEM_APP.md §14.34 | docs/DAT.md §14.16 | docs/MANUAL_PLAN.md §10.13 */
+/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–7 | docs/SCHEMA.md §078 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.8/10.11 */
+/** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
+/** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
+/** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
+/** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+/** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4 | docs/DESIGN_SYSTEM_APP.md §14.16 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.9 | docs/GAME_BOOK.md §4 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
+/** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
+/** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
+/** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/EXCHANGE.md §1–§6 | docs/DIPLOMACY.md §1–§6 | docs/DAT.md §13 */
+
+/** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
+import { exchangeEn } from './exchangeStrings';
+import { bourseCopy } from './bourseCopy';
+import { diplomacyEn } from './diplomacyStrings';
+import { combatCopy } from './combatCopy';
+import { people } from '@atg/shared';
+/** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”/§P2.codex; docs/MANUAL_PLAN.md §2–§7; docs/DESIGN_SYSTEM_APP.md §5.1. */
+/**
+ * Codex prose (English). Centralised here as a dedicated i18n namespace.
+ *
+ * CONCURRENCY DEVIATION (documented — docs/MANUAL_PLAN.md §2): the shared
+ * `i18n/en.ts` is under active edit by a parallel workstream, so Codex text
+ * lives in its own module rather than being merged into `t` right now. It is
+ * still centralised and translatable; folding `codexEn` into `en.ts` under
+ * `t.codex.*` is a mechanical follow-up once that file settles.
+ *
+ * RULE: no numeric game values in this file. Numbers render at display time
+ * from `CODEX_FACTS` (see facts.ts), so prose never drifts from the sim.
+ */
+
+export const codexEn = {
+  combat: combatCopy,
+  diplomacy: diplomacyEn,
+  exchange: exchangeEn,
+  bourse: bourseCopy.en,
+  title: 'Codex',
+  subtitle: 'Field manual — how the galaxy actually works',
+  tagline: 'Systems, not spoilers. The Codex explains the rules; the map is yours to discover.',
+  navHeading: 'Chapters',
+  watch: 'First watch · Flight school',
+  watchHelp:
+    'Press H to tune the training receiver. The language switch here also changes the bridge. Use I to change it again. Turn the knob with the mouse or arrow keys. You can visit the lessons in any order, in English or French. The receiver takes you to the controls. Orders still need your approval. Each pilot keeps a separate record on this device. Press Escape to return.',
+  exactRuleToggle: 'Exact rule & formula',
+  close: 'Close the Codex',
+  open: 'Codex',
+
+  deposits: {
+    title: 'Deposits & mining',
+    storage: (start: string) =>
+      `A mine can slow down while its deposit still has ore. Open Planet stats and look at Storage. Once the dot passes ${start}, a lack of room cuts output across the colony. See Efficiency & employment for the curve and the next threshold.`,
+    lead: 'Every world is born with a handful of natural deposits — the resources that are genuinely present in its ground. That is why a planet lists far fewer resources than the full catalogue: you only see what it actually holds.',
+    finite:
+      'Deposits are finite. Every day you mine one, it shrinks. When it is exhausted it is gone for good — and the mine sitting on it then produces nothing, forever. Depletion is permanent; there is no regeneration.',
+    trace:
+      'The twelve basic materials are a special case: you can always place a mine for any of them on any world, even one with no such deposit. But with no deposit the yield is only a flat trace trickle, unaffected by how well the mine is staffed.',
+    trap: 'The trap worth remembering: a rich deposit you exhaust does NOT fall back to the trace trickle — it drops to zero and stays there. The trace rate only ever applies to a basic the world never had a deposit for. "Never had one" pays a trickle forever; "used it up" pays nothing forever.',
+    crystals:
+      'Climate crystals are stricter than basics. A crystal extractor only works where the world truly has that crystal deposit — no deposit, no extraction. Refined and propulsion goods are never mined at all; they are manufactured in factories from other resources.',
+    firstMine: (ore: string) =>
+      `Keep ${ore} of ore for the first ore mine. While a colony has no ore mine built or under way, and no ore in the hold of one of your ships bound for it, an order that would leave less shows an amber note with what remains and what has to wait. The order still goes through with the same click. The note leaves once the mine is placed or the cargo is on its way.`,
+    exactIntro: 'How the numbers work:',
+    exactTrace: 'Trace mining (no deposit) yields a flat rate, ignoring staffing efficiency.',
+    exactDeposit:
+      'A real deposit yields far more, scaled by the mine’s efficiency and the deposit’s richness, and draws that tonnage down until it is dry.',
+    exactDry: 'A depleted deposit is fixed at zero output, permanently.',
+    diagramCaption:
+      'A deposit drains to zero and stops; the trace floor is a separate, much lower trickle that only applies where no deposit ever existed.',
+  },
+
+  population: {
+    title: 'Population',
+    dome:
+      'Every inhabited world shows a glass dome beside its plots, even before the first building. Your people live there. It takes no plot, costs nothing and asks for no order. Select the dome or its marker with the mouse, a finger or the Tab key. Its card opens Population, Supplies, Government and Statistics. Escape closes it. While the picture is down, the dome stands at the head of the parcels.',
+    ruins: (level: number) =>
+      `A dark dome with broken panes marks a free world whose people left or died. With a Level ${level} survey of such a world, Look at the ruins appears under its report on the chart and shows the surface. The places of the buildings are estimated, and you can give no order there. When people live there again, the dome is clean and lit.`,
+    lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
+    consumers:
+      'Children and seniors produce nothing but still consume. Among humans and Vess, their ration of meals, water and hostile-climate oxygen is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',
+    natality:
+      'Births need residential districts and good management. A healthy average efficiency together with a local surplus of water, food and oxygen where it is required fills the cradle; shortages brake it. No residential district means no births at all.',
+    lifesupport:
+      'On climates hostile to life your people also breathe from your oxygen stockpile. Water and food start fixed death clocks when dry; hostile-climate oxygen is immediate. Medicine is deliberately outside this survival trio.',
+    overcap:
+      'A world has a comfortable capacity. Push population far beyond it and crowding breeds illness and extra deaths. Growth is the engine of expansion, but a colony crammed past its means pays for it in lives.',
+    health:
+      'Medicine is optional: running out never starts a death clock and never changes births. While a family stock remains, people burn the full daily need and receive illness mitigation. At exact zero the bonus ends; a full live supply keeps it, a partial live trickle does not. Production beyond the burn remains ordinary stock that you may sell.',
+    clinic:
+      'Illness is an index that climbs the more you exceed a world’s capacity, and an unmedicated population accumulates that pressure faster. A clinic is a separate defence: each level lowers the illness that actually reaches your citizens. Medical supply controls new pressure; the clinic reduces its lethal effect.',
+    extinction:
+      `Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
+    exactIntro: 'The fixed schedules and rates:',
+    exactAges: 'Human age spans (children / actives / seniors), in game-days.',
+    exactRation: 'Human and Vess children and seniors each use this share of an active’s survival ration.',
+    exactOxygen: `Hostile-climate oxygen draw, per ${people(1000, 'en')} inhabitants per day.`,
+    exactMedicine: `Optional medicine base burn, per ${people(1000, 'en')} weighted inhabitants per day.`,
+    exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
+    exactClocks:
+      'Death-clock delays once water or food runs out. People die steadily until that date. The alarm shows when the stock ran out and when nobody will be left. Full rations and a day in reserve stop the clock.',
+    exactClinic: 'Illness-index reduction by clinic level (L1 / L2 / L3).',
+    exactStarter: 'A starter world begins at this population, on the stable pyramid.',
+    diagramCaption: 'The stable age pyramid that a steady population settles into.',
+  },
+
+  efficiency: {
+    title: 'Efficiency & employment',
+    controls:
+      'Open an industry to tune its shift. Workforce moves the marker on the curve. Run at changes how fast the shift consumes ingredients and delivers batches. An amber Apply key means the settings are still a preview. After you apply them, check the net flows in the stock list to see if you can keep up with demand.',
+    example:
+      'A fast waterworks can drain a new world’s hydrogen. Reduce its rate while you start extracting the gases. A farm can also draw down your water and minerals. Check the rates for every ingredient when changing a recipe.',
+    lead: 'The first counter compares residents with population capacity. On the shift scope each marker represents a staffed installation. Equal ratios overlap. Assigned includes crews reserved for construction. The mean weights each running shift by its workforce. With nobody at work there is no mean to show. Watch traffic around settled plots. More people and work bring more traffic. Gantries move on working industrial lines and cranes on funded building sites. These vehicles illustrate your colony’s activity. Select a building for the actual rates. On a service building open Service shift or Short shift. Move the fader or enter a headcount, then Apply shift. If the order is refused, the reason and the button come into view together. Other shifts include crews reserved for construction. Deaths and settlers leaving can thin several shifts. Losses are shared across the colony in proportion to shift size. If your entry exceeds the stated limit, release workers elsewhere or enter a lower number. During a water shortage, check hydrogen and oxygen at the waterworks and restore output before the deadline. Changing only the run rate keeps the latest crew count. In factories, the curve shows how staffing affects output. Too few or too many workers can slow production.',
+    drift:
+      'The sweet spot is a ratio, not a headcount — and that optimum drifts upward as your total population grows. A building that was perfectly tuned can quietly slip out of tune as the colony expands, so staffing is something you revisit, not set once.',
+    unemployment:
+      'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
+    storage:
+      'Read Storage on the colony, in Planet stats or at a depot or market. The dot shows how full the whole world is and how much output the storage brake allows. Ready stock includes fuel. The striped share belongs to market pools. It already counts in the total, but workshops cannot draw on it.',
+    forecast:
+      'Low stock leaves production alone. Beyond the first mark, the curve falls. Next gives the higher threshold and the estimated date and time in UTC if current rates hold. A flat or falling stock has no forecast. A delivery or swap can take you over capacity. At the limit, production stops until you make room.',
+    exactIntro: 'Where the curve sits:',
+    exactPeak: 'Output peaks at this fraction of a building’s optimal staffing.',
+    exactFloor: 'Even badly-staffed buildings keep at least this efficiency.',
+    exactUnemp: 'Unemployment tolerance, and the grace period before deaths begin.',
+    exactBrake: 'Storage allows full output up to and including this fill level.',
+    exactCheck: 'Next storage check and the output multiplier there.',
+    exactHalt: 'Fill level at which production stops.',
+    diagramCaption:
+      'The efficiency curve: the peak is the sweet spot, the right shoulder is the overstaffing choke.',
+  },
+  buildings: {
+    localOrders:
+      'Select an active building and look for Gear fabrication. Each card shows what this site can make, the local materials it needs and its base time. A disabled order names the requirement. Choose Fabricate and follow the order under Fabricating here. Look under Items in store for completed stock shared by all sites on this world.',
+    inspection: 'Select a building and open Inspect site on its portrait. Whole site shows the building on its plot. Machinery follows its equipment. Drag or use the arrow keys on the screen to turn and tilt. Use the wheel or + and − to zoom. Home resets the view. Still frame freezes the image while the colony keeps working. Escape returns to your settings without applying them. The wind and waves keep moving when a shift stops. Check the indicator and the production panel for the actual state of the site. If the camera fails, the portrait stays on screen. Select Reconnect to try again. Changing a shift in the development exercise affects the sample alone. The camera also moves your listening position. Machinery brings the equipment closer. Turn the view to follow it in stereo. Still frame keeps the sound live. Adjust Ambience in the audio mixer.',
+    berths:
+      'Each pad on a spaceport is a real berth and shows the hull docked there. A small hull can use a larger free berth. The sign above the port reads berths taken over berths built, then a plus and the number of hulls left without one. Those hulls stay on this world. A shrouded hull belongs to a visitor. The warehouse sign counts the vessels stored inside. Select a sign to list your craft. The view moves to its building when needed, and returns when you close the list. Pick a craft to take command. Craft on the ground, such as Sovereign anchor, stand at the edge of the plots. Select the marker above a hull to command it. Tab reaches every marker and sign, and Escape closes the list. While the picture is down, the same list sits with the parcels.',
+    traffic:
+      'Follow the lights and the freight tenders above the spaceport roof to see a shift at work. A temperate coast needs a clear channel for launch traffic. These tenders are local scenery. Check staffing and output on the tile. The fire lane can carry foam before you order repairs. A cordon marks a cold site. Check the repair order for paid work. Sealing the world stops the shift while an existing fire can still burn out.',
+    title: 'Buildings',
+    retool:
+      'Select a building at work, choose Retool, then a recipe. The building starts the new recipe with the same crew and output setting. It must be running, with no repair under way. Two extractors cannot use the same deposit.',
+    retoolPause: (hours: number) =>
+      `The change normally takes ${hours} game hours. Until it ends, the building makes nothing and uses no ingredients. You cannot cancel it, and going back to the old recipe takes a second stop.`,
+    retoolBefore:
+      'Before you confirm, check the stock of what this building supplies. Other buildings may run out during the stop. Its crew counts as out of work until production starts again. The building’s own timer shows the time left.',
+    retoolYard:
+      'A shipyard changes its engine tooling the same way. It cannot start a new hull during the stop.',
+    retoolGovernment: (hours: number) =>
+      `Industrialist governors shorten the stop. If they alone govern the world, a building changes at once, up to one time every ${hours} game hours. A second change within that time takes the shortened stop.`,
+    press: (hours: number) =>
+      `To teach a design elsewhere, select an active spaceport and open Plan press. Choose a building known on this world. Review the materials and print one copy. The port pays the full research bill in its own local materials. Base printing time is ${hours} game hours. Check the manufacturing queue before loading. A printed plan takes one cargo space. It cannot be installed or dismantled.`,
+    reader:
+      'Unload the plan at the new world. Choose the matching node in Technology DNA. Review plan lets you spend one local copy instead of paying for ordinary research. The review names the building and states that the plan is used up. The key that names the building spends it. The design stays learned on both worlds. You still need materials and a free site to place it from your hand. Normal research leaves the plan untouched. Check political access, local terrain and prerequisites before shipment. Projects funded in stages through Review funding need their own research.',
+    unlock:
+      'Unlocking is a payment of its own. It only gives this world the right to build the design. A review opens before any payment. It lists what is paid now and does not come back, what the construction will still cost, what the store will have left for it, and whether a plot is free. A warning appears when something is missing for the construction. You may still unlock early. The amounts follow the store while the review is open. The key that names the price is the only one that pays. Cancel, the close key and Escape pay nothing. The same review opens everywhere an unlock is offered.',
+    tree:
+      'Technology DNA draws every design this world can learn as a key on one chart. The columns run from the first designs on the left to the deepest on the right, so a line always leads from a requirement to what it opens. Scroll down to see the rest of a column. The word on a key gives its state: unlocked, ready, short of materials, waiting for a requirement, closed by your government or absent from this world. Select a key to open its file beside the chart. The key that unlocks the design stays below it.',
+    placement:
+      'On an empty rack, select a first workshop to see the research and placement bills. Missing shows how much you still need to unload after counting local stock once. The estimate reserves nothing. Open Technology DNA for prerequisites or Fleet to choose a cargo ship. An affordable design enters the rack. Browse the rack with the pointer or the left and right arrow keys. Unlock a design, read the review, then choose Place, select a production recipe when asked, then click a free parcel. You can also Tab across parcels and press Enter. Escape puts the card away. A probe pad gets its own service pier on the shore and leaves every plot available.',
+    optics:
+      'The drive strip follows each flight from preheat to cooldown. A white engine core comes before thrust. The jet fades as the ship slows, then the nozzle cools. The route and arrival clock give the actual position and time. If the picture cuts out, the chart switches to a tactical display. You can still issue orders. On a world, use the parcel and pier list until you can restore video. Drag the ground to pan. Drag with the right button or hold Shift while dragging to rotate and tilt. On the focused view use arrows to pan, Shift and arrows to orbit, plus and minus to zoom and Home to return to the opening view. The camera controls stay on the lower right. Zoom in to follow the dark service roads between plots. Oil marks on landing pads and scuffs on white cladding are ordinary wear.',
+    gas: 'A tower of tanks marks a gas well. Derrick cranes mark dry mines. Select a building or a pier to inspect it. Match the number on a work light to Active works, or Surface watch during an incident. P marks a pier. If sites overlap in the view, the list still shows each job. When jobs are out of sight, a button under the list counts them and brings them up. Select its row to locate it and compare game time with real time. To remove a building choose Demolish and confirm. Close the inspector to cancel before confirming.',
+    grant:
+      'Open your spaceport and research the Colony program to receive the first free portable colonizer on this world. The grant belongs to the planet. Rebuilding the port or buying the planet cannot trigger a second grant. Further units use the local materials shown below.',
+    lead: 'Every structure belongs to one of two families. SINGLE buildings work alone: a second copy adds nothing (or is simply not allowed) — you grow them by LEVELING. MULTIPLE buildings stack: each copy adds its own output, storage or docks, bounded only by your free tiles and deposits.',
+    context:
+      'This chapter shows the building types available in THIS world’s tech DNA — as your horizons widen, so does the chapter.',
+    partial:
+      'With an active level-3 industry, place or upgrade a building, order a hull or fabricate equipment without a deposit. Research is paid up front unless the project offers Review funding. Open Active works to check the queue, paid steps and next payment. Each step needs every listed resource, including the crystal of the paying world. A shortage pauses work until supplies return. Losing the machining line pauses work until another can take over. Losing the actual yard or workshop cancels its builds. Demolition refunds a share of the investment already paid.',
+    yardExit:
+      'Before you order a hull, read Leaving the yard. A finished hull needs a free berth at a port on the world where it is built. Without one it goes to a free private place and stays there without crew or upkeep until you retrieve it. The yard refuses the order when it has neither, and takes no materials. Hulls already ordered count before yours. If the place closes during the work, or another ship takes it, the finished hull waits in the yard and leaves as soon as a place is free. A civil M can make its first departure from the yard without a berth of its size. Retrieving a stored ship needs a free berth. On a world with no spaceport at all, it comes out onto the bare ground.',
+    interior: (tiers: number, crew: number) =>
+      `Select a standing spaceport or warehouse, then press Go inside at the top of its panel. The room is built from the real state of the building. In the port, every hull stands on the same berth as on the surface, and a shrouded hull belongs to a visitor. In the warehouse, each level adds one tier of bays, up to ${tiers}. The racks hold your articles and the receiving floor shows what still waits for a place. Up to ${crew} people work there, in proportion to the service crew. Aim at an object to read its name. Select a hull to command it, a control desk to reach its settings, or an article, a rack or a ground vehicle to open the reserve. Tab goes through the same objects. The building panel stays beside the room and can be folded. Esc brings you back to the colony and its construction cards. Nobody else can go inside your buildings.`,
+    warehouse:
+      'Open a warehouse to check total storage and the private places still free. New equipment and returning vehicles use active private rooms first, then your ground buffer. Opening a room to visitors displays your objects there. Guest property stays hidden. Fabricated items are grouped into engine, armour, fuel, observation, weapon, cargo and accessory bays; stored vehicles keep separate S, M and L vaults. Select a cell and drag the model to inspect it. Use the arrow keys to turn, plus and minus to zoom, and Home to reset the angle. The dossier lists the actions available to you. A portable colonizer travels as cargo and cannot be dismantled.',
+    noPlanet: 'Open one of your worlds to browse the building types its tech DNA allows.',
+    loadError: 'Could not read this world’s tech DNA — try again.',
+    single: 'Single',
+    multiple: 'Stacks',
+    availableHere: 'types available on this world',
+  },
+
+  flight: {
+    title: 'Flight & settlement',
+    hazards: 'Known hazards',
+    sightTitle: 'See where a ship goes',
+    seeCourse: 'Choose a destination in the list or on the chart. Review course opens with its picture, name, type, owner and distance. The chart moves to show your ship, the course and the target together. Drag the chart to look around: it then stays where you leave it. If you do not move it, your earlier view returns when you close the review.',
+    unseenCourse: 'A plain silhouette marked Not surveyed means that your instruments see the world without its details. A course to free coordinates shows an empty chart and the distance. The bridge never says whether something lies there. Any equipment that draws on a star counts only the stars on your chart at launch.',
+    readCourse: 'In Review course, open Known hazards. Match a debris code to the chart and compare Expected loss with your hull. The estimate uses what you can see now. A field can change before you reach it. In flight it also counts wear from the course already flown. Choose Adjust course to try another destination without spending fuel.',
+    fields: (radius: number, percent: number, floor: number) =>
+      `Each unshielded stellar field costs ${percent}% of maximum hull per game day inside it. A flare or a black hole adds radio wear at the same rate within ${radius} pc. These costs add up and leave ${floor} HP. If you are already in the zone when a flare begins, wear starts immediately. Match the shield to the field. A gas field also calls for radio protection.`,
+    impacts: (cell: number, impact: number, stopped: number) =>
+      `Crossing a ${cell} pc debris cell costs ${impact} HP per tonne present at entry. At either end of a flight you pay only for time stopped there, at ${stopped} HP per tonne left in the field per game day. Fields thin out, and that wear fades with them. Kinetic plating softens the blow. Debris can destroy a ship. A working rig can add heat damage at the same time.`,
+    escorts: 'Exterior escorts use their own protection. Ships inside the carrier are sheltered. Personal craft can cross these hazards unharmed.',
+
+    programmes: 'Flight programmes',
+    programmeIntro:
+      'In Fleet, choose a crewed hull and Command ship, then Flight programmes. A ship keeps one signed programme. Check the crew, tank and stores before departure. Review the steps without paying. Edit returns to the draft. Sign programme puts the order on watch, even while you are away.',
+    shuttle:
+      'A supply shuttle needs two of your own worlds. Set the load and the stock to keep at home. Bring cargo back uses the same hold after delivery. The counter shows how many trips the present stores can cover. Production, consumption and traffic can change the result.',
+    circuit:
+      'For a trade circuit, set the least you will accept for your goods and the most you will pay for the return cargo in fuel cells per tonne. The purchase uses the proceeds of that sale. A price outside your limits pauses the order. The remaining cells return home with the goods. For a paid gate, carry both tolls separately. The display counts crossings still ahead. Loaded goods, purchases and proceeds are protected. Each crossing checks admission and the price again. Keep fuel for the approach after a scattered exit.',
+    patrol:
+      'Set a combat hull to patrol known stops in order and choose when to open fire. An independent escort pays its own way to the lead ship. In Refuel, pick a compatible ship and protect the donor’s reserve. The transfer cannot exceed the space in the receiving tank.',
+    checks:
+      'Departure checks can hold a departure for supplies, hull condition, a market quote, rights, tolls or nearby threats. After loading the return trip, landing checks refer to the home berth. A missing reading cannot clear a check. The endurance forecast assumes ordinary speed. Keep time for waiting and emergencies. A survival alarm can take control of your ship.',
+    stopped:
+      'The tape points to the next service. Open Current receipts for the accepted steps so far. Last circuit shows the previous loop, including sales, purchases and returned cells. After a confirmed stop you can still inspect the last receipts until you close the desk or sign another order. The endurance estimate allows for the longest approach from a gate exit. If the programme pauses, correct the cause and choose Resume. Stop asks for confirmation. A paid flight continues and settled trades stay settled. A manual course pauses a running programme. A cargo operation can replace the programme. Review the firing policy separately.',
+    programmeLimits: 'Patrol stops',
+    programmeInterval: 'Maximum interval in game days',
+    programmeChecks: 'Maximum departure checks',
+    bearings:
+      'When contacts are close, their symbols shrink around their true positions. A fine line leads from a displaced name to its contact. Zoom in or use the contact index to pick a destination by name. Flight distance is measured from the centre of each contact.',
+    recover:
+      'Select the beacon on the chart or in the contact index. Fit a claim rig in storage and retrieve the ship. Review approach shows the distance and cost before you sign. On arrival, use Systems and match the short code. Reviewed signal marks your intended hull. Each nearby wreck has a separate control. Hold position until it joins the fleet. Use Cancel claim to release the rig early. Moving, running dry or losing the rig also ends the attempt. The same ship must still be yours and in position when the clock runs out. A rival can recover the wreck first.',
+    salvage: (level: number) =>
+      `Select a debris field to read its tonnage, its danger and the equipment it takes. Send a ship lists your hulls, those with a junk collector first. A hull that cannot leave keeps its row and says why. Pick a ready one to review its course. If none of your ships carries a collector, the card says so. A workshop of level ${level} or higher makes it. Fit it to a ship in storage. On arrival, stop in the same cell and use Collect junk in Systems. Check free space and the amount left in the field. The collector has a cooldown.`,
+    fleetWatch:
+      'On Fleet, enter a short code or combine port:Velix and hull:cargo to narrow the list. Arrow keys move the highlight. Enter opens the matching hull for inspection and Esc resets the filters. Command ship returns to the chart without launching the vessel. A guest sees stock only in warehouses open to trade. Ration gauges express what the current crew would consume aboard, even when shore service is feeding it. The gauges list only the reserves this crew lives on. Select the information button for actual masses, the ration of each people and the first function you will lose. An older hull can have no air reading. The trip gauge keeps the real arrival date separate from the hours of flight in the game. A due service order still needs a delivery report. The maintenance drones do not repair hull damage.',
+    callsign:
+      'Use the short code on a distress beacon to find the recovered ship in Fleet, even if it shares a name. Inspect its hold, crew and fuel before planning another trip. A recovered ship brings its surviving cargo and supplies. It may have no crew or fuel.',
+    endurance:
+      'The fill marks compare stores with the normal refill target. Starting stores can exceed it. The gauge reads >999 above its percentage scale. Use the days beside it to plan your return. The instrument holds three tubes. A larger crew shows its three lowest reserves there, and the list below shows them all.',
+    near: 'Maximum claim range',
+    claimDuration: 'Basic claim time',
+    cell: 'Debris cell width',
+    limit: 'Standard scoop',
+    wait: 'Collector cooldown',
+    debris:
+      'A large wreck among tumbling fragments marks a debris field. It can come from a hull, from cargo, from an engine, from solar panels or from crushed plating. Near a world the fragments spread along the orbit, outside the ring of the ships. In deep space they drift as a cloud. You see only the fields within range of your sensors. Click any part of one to select it. Its mass can damage a ship. A dark hull with an amber beacon is a derelict. Inspect it before committing a ship to a recovery attempt. When beacons overlap, a dotted line connects each displaced marker to the exact recovery point.',
+    first:
+      'Before placing a build order, check the shipyard readout for crew, hold, speed and base duration. Open Fleet to inspect a hull. First hauler launches with its pilot at the controls. You command Sovereign anchor yourself. The Governance chapter says where it can go. Cancel course leaves the review without spending anything. In your fleet these two starting names follow the bridge language. Names you choose at the yard stay as written. Check Crew manifest before ordering a departure. Other professions can occupy seats. The pilot contributes to passenger safety.',
+    crew: 'Assign an available recruit at a permitted berth or from a warehouse. A stopped Crusader can also receive recruits for its docked ships and escorts. A vessel leaving during flight starts at the carrier’s current position. Return a ship to a warehouse to release its crew. Storing needs an active spaceport on that world. Stranded in open space? Bring an independent, crewed escort close to your stopped hull and use the manifest to ferry a recruit aboard. An unmanned scout cannot do this.',
+    whereabouts:
+      'The look of a hull on the chart tells what it is doing. A wake and a nose on its heading mean flight. A still hull with a white light is at anchor in open space. A hull turning slowly around a world is in orbit there. Craft that have landed leave the chart. The numbered mark on a world counts yours on the ground, at the dock and in the warehouse. Select the mark or the world to open the list, then pick a craft to command it. If your selected ship is on a world, the reticle rests on that world.',
+    order:
+      'Open the World index (W) to search your holdings by name and status. Arrow keys move the highlight. Enter opens the world. Escape leaves this view unchanged. P opens the first planet. In the rail, the planet keys sit directly below the World index. The short names by the planet keys distinguish close names on compact screens. For a ship, choose Command ship. Its orders are grouped under tabs, one group at a time. Flight opens its gauges, hull and crew. Berth covers docking and supplies, Hold handles freight, Cabin manages settlers, Trade shows offers and Systems controls fitted machinery. Use Send ship at the foot of the instrument to plot a route. Select a known contact or click a point in space. You can move the chart and press Enter to use the central reticle. Review the distance, tank, local refill, fuel burn and time. Only Launch commits the order. The chart follows the selected ship. Drag the map or pan with the arrow keys to leave tracking. Use Track ship by its name to centre it again. Escape returns to targeting. Press it again to leave targeting.',
+    tabsTitle: 'Tabs of a ship',
+    tabs:
+      'Only the tabs that hold something for this ship are listed. A ship with a single group shows no tabs. Its name, state, timer and launch key stay in view whatever tab is open. A round lamp on a tab means work in progress there. An amber diamond asks for your attention, such as a low gauge or a paused programme. Point at the tab to read which one it is. A quantity you typed is kept when you change tabs. The open tab stays the same when you select another ship that has it. On the keyboard, use the left and right arrows, Home and End to move between tabs, then Tab to enter the orders.',
+    engineTitle: 'Engine and fuel',
+    engine:
+      'A hull keeps the engine its yard fits and burns only that fuel. Before you lay a keel, the shipyard compares speed, burn and star wear for the three engines. Retool the yard first if another one suits your route. The differences are small, so weigh them against the fuel your worlds can supply. Review course shows the engine effect, already counted in the speed and the launch burn. A matching shield still stops the wear of a star’s field. Scouts and Sovereign anchor have no engine effect.',
+    engineSpeed: 'speed',
+    engineBurn: 'burn',
+    engineWear: 'star wear in flight',
+    primerTitle: 'Jump primer',
+    primer:
+      'A ship fitted with a jump primer can charge it at rest from its Systems controls. Charging is free, but the hull stays held until it ends. Then the boost starts at once and runs out on the clock, even at a dock, even in flight. Once it stops, the rest of the trip runs at ordinary speed. Fuel burn does not change. Launch soon after the charge. Review course shows where the boost ends and the speed that follows. The flight time already counts both speeds. A fleet always keeps to its slowest ship of the moment.',
+    primerCharge: 'Charge',
+    primerSpeed: 'Boosted speed',
+    primerLast: 'The boost lasts, in charge times',
+    primerLastEnhanced: 'With an enhanced primer',
+    turnTitle: 'Change course in flight',
+    turn: 'Open the instrument of a ship or probe in flight. Choose Change course and aim as usual. Turn position follows the ship while you review. Fuel returned shows the unused part of the old burn by grade. Check Fuel at launch against the new burn. The ship keeps flying until you press Launch. Cancelling or receiving a refusal leaves the original flight in place.',
+    turnCost: 'Tanks pay in advance for each flight. A turn returns unused fuel to the same tanks before the new payment. Only the part of a pickup already earned counts. The reserves of the crew keep running down, and the hull keeps the wear from the distance flown. A lone ship on an expedition or pursuit leaves that mission. A manual course pauses a running programme. Open Flight programmes to review it before choosing Resume.',
+    turnMinimum: 'Minimum ordinary flight distance',
+    supplies:
+      'A full hold costs speed and fuel. Check the reserves of your crew before flight. The shortest one its living members depend on sets endurance. A legacy manifest starts counting oxygen on its first air delivery. The cyan circle shows crew endurance. Keep a margin for the crossing. An empty life-support reserve on arrival kills the crew. The white stop on the course gauge marks fuel at launch. Red cells need more fuel. The lower track budgets the same load for the return at normal thrust, with no pickups. The wreck can be recovered where the supplies ran out, with only the remaining stock. A survival alarm can order a real return only while the ship can still fly.',
+    needsTitle: 'What each people needs',
+    needs: 'Each people lives on its own supplies. The ship panel, Fleet and the course review list only the reserves of the crew aboard, then name the first function you will lose and its date. A human eats any food and needs water and oxygen. A Forged runs on fuel cells, with a little water as coolant, and needs neither food nor air. A Vess eats cultured meals and needs water and oxygen. Without cultured meals, a Vess can live on ordinary food for as long as silicon lasts. A mixed crew adds up its needs, and cultured meals go to the Vess first.',
+    standby: 'Without fuel cells or water, the Forged go on standby. They do not die, but they hold no post and give no bonus. A flight under way goes on. A new departure needs enough crew awake. They wake as soon as the missing supply is aboard.',
+    provision: (days: number) => `Provision fills every reserve of the crew from one of your worlds or from your Crusader. Fuel cells for the crew stay apart from the fuel tank, the hold and gate tolls. In orbit or at a dock, your world supplies each people it can feed in full, and the others live on the reserves of the ship. The pilot of your first ship starts with ${days} days of supplies suited to its people.`,
+    plan: 'Load a portable colonizer into the hold of a Civil M or L and embark settlers at the origin. A passenger manifest records children, active adults and seniors separately. Use Plan to split the suggested number of people in the proportions of the home population. You can move the slider or edit each group before you press Embark. The safety estimate includes the pilot and a possible fraction of a loss carried over from earlier crossings. Local Civic benefits may improve the result. Pick All aboard and Disembark to return everyone to a port.',
+    founding:
+      'An expedition carries the first stock of its colony. When a transport leaves one of your worlds for a world that is not yours, with a colonizer and enough settlers aboard, its first stores are taken from the departure world. They fit the peoples aboard and last each of them as long: food, water and oxygen for the humans, cultured meals for the Vess, fuel cells for the Forged. They do not use cargo space. The course review shows each amount, what stays at home and what is missing. The ship cannot leave while someone aboard has nothing to live on. Missing cultured meals are replaced by ordinary food with silicon. Missing fuel cells do not hold the ship, because the Forged can wait on standby. The supplies are lost with the settlers. They return to the stock when the last settler lands on one of your worlds. If you abandon a world, the last people to board take them when the stock is sufficient. Review departure says so before you confirm. Load the colonizer first.',
+    homeLeft:
+      'Your people keep eating at home. When a launch leaves too little of a supply the travellers take, or of the fuel loaded, the review names each one, with the time left at the current rates. The review of a fleet says the same. This is only a warning, and you can still launch.',
+    establish:
+      'Inspect the destination first. The course review repeats whether the surface can host a colony. Poisonous and scorched worlds cannot be settled. Reach an unclaimed, habitable world with the required crew, settlers and colonizer. Read the establishment order and choose Keep ship to cancel, or confirm to start work. On success the transport becomes part of the new settlement. Its extra goods, vehicles and equipment pass to the colony. Existing buildings keep their plots. The founding supplies become the first stock. Next berths names the spaceport level that adds berths for larger hulls when this world can build it. Begin with food, water and a check of the remaining jobs.',
+    pump: 'To carry a reserve, open the hull at your port and load canisters as freight. When stopped, choose Hold and use Supply line. Select this ship or another stopped ship of yours in reach. Match the fuel to its engine. Move the fader, enter a quantity or choose Fit, then pump. Only the amount transferred leaves your cargo.',
+    purchase:
+      'At a trading world, open Trade to see the local hospitality offers. Carry what the seller asks for in the hold. Set the quantity and flip Direct delivery to feed the tank or crew straight away. Otherwise you need cargo space. Choose Buy, check the destination and maximum cost, then confirm. A price increase cancels the order. The first successful transfer ends initial protection for both Sovereigns.',
+    departure:
+      `Check the number staying at home. If the remaining age groups total less than ${people(1, 'en')} people, Review departure shows who will board and what you will lose. Use Keep the colony to change your manifest. Departures and deaths are counted separately.`,
+    needsList: 'What one person uses in a game day',
+    needsRelief: 'Vess, emergency ration',
+    lineDistance: 'Maximum distance between ships for a supply line, in pc',
+    mobile:
+      'Use a current chart contact to plot a route to a mobile world. Recheck the course if either berth moves during review. Once you launch, the crew flies to the coordinates you paid for. If the world has moved, you arrive in open space. Select the world again to close even a short gap. The gate follows its endpoint and disperses travellers nearby.',
+    crewRequirement: 'Crew required on S / M / L',
+    scouting: 'Telescopes, probes and radar have their own chapter: Discovery & telescopes.',
+    meet: 'Select Ready probe to send a particular instrument from the rack. A stopped probe near a fuel star can refill its spare capacity with Star scoop. Check the hull first. Confirming a fatal scoop loses the probe and all reserves.',
+    relays:
+      'For a rescue, select the tanker in Fleet. Choose Command ship, Send ship, then find your stopped ship under Rendezvous in the destination list. You can also mark wrecks and debris. The course ends at those coordinates even if the contact moves. On arrival, use Systems to anchor, choose the recipient and check its engine type. Set the fader or type the amount to pump. Both ships remain exposed until you finish or cancel. Cancelling delivers the share already pumped.',
+    noxTitle: 'Winching Nox from poison worlds',
+    nox: 'Fit the Harvest rig in a warehouse and assign your crew. Plot a course to a poison planet. Hover independently and open Systems → Nox winch. Check the return fuel with a loaded hold. Move the mass slider in kilograms or choose One pull or Fill hold. Lower winch starts the first pull. Raise winch abandons an unfinished pull and keeps the crystals already aboard.',
+    hazard:
+      'The radio adaptation stops toxic wear. Keep the metamorphic hull installed to retain the adaptation. A small freighter has room for only one accessory. Choose a large freighter to carry both. Toxic wear lasts only during the pull. Ordinary hazards, crew consumption and hovering costs continue.',
+    noxQuay:
+      'A short final pull takes a whole cycle. Another ship can exhaust the seam first. Fly home, Land and Open hull. Unload the crystals for trade or select the Nox recipe at a refinery or fuel-cell plant.',
+    noxRange:
+      'Return limit sets the largest payload you can take to the nearest stationary home with one extra pull of supplies and fuel to manoeuvre. Check the estimated fuel and crew days left after arrival. This assumes normal thrust, a full seam and no encounters. No berth is reserved. Review the real load once the winch is up. A return shortfall on that course includes an extra trip back to the seam.',
+    noxLimit: 'Maximum per pull',
+    noxWear: 'Unshielded hull per game day',
+    noxCells: 'Cell production',
+    rigTitle: 'Working a star',
+    rig: 'Choose a ship fitted with a Harvest rig and a tank that accepts the star’s fuel. In Send ship, select the star. Turn on Collector approach and slide Working distance to preview collection and heat loss. Confirm Launch. Once stopped in open space choose Harvest. Direct flight leaves you in orbit, where you cannot lower the rig. On the Systems panel, the trace follows net intake. Read the ship’s tank beside it. Collection stops at a full tank. Choose Stop harvest to stow the rig sooner.',
+    flare: (low: string, high: string) => `Below a secret share of its original stock, between ${low} and ${high}, a star flares and a telescope reports it as unstable. Each star has its own share. No instrument gives it or the remaining reserve, so the flare is a warning, never a gauge. A flaring star may last a long while or explode without further warning. Leave the blast radius. Heat protection and a safe working distance cannot save a ship from Starfall. The exact rim is safe. Open Defense, then Reports for a confirmed Starfall loss. Losing sight of a star alone does not establish its fate. Your personal ship survives.`,
+    stores:
+      'Evacuate ships from warehouses, including allied berths. Withdraw and carry away physical stock. An open sale returns the item to the store before the blast destroys it. Settled claims and bid refunds in neutral custody can still be collected on another world you own.',
+    safeDistance: 'Minimum distance without collection heat, pc',
+    workRange: 'Collection stops at this distance, pc',
+    scoopDistance: 'Maximum scoop distance in pc',
+    scoopCost: 'Hull lost per scoop in HP',
+    tankerDistance: 'Maximum anchor distance in pc',
+    flow: 'Fuel units per game hour at anchor',
+    settlers: 'Settlers needed at arrival',
+    foundingFood: 'Founding food for a group of humans, tonnes, any meal',
+    foundingWater: 'Founding water for a group of humans, tonnes',
+    foundingAir: 'Founding oxygen for a group of humans, tonnes',
+    homeReserve: 'Warning when a home reserve lasts less than, game days',
+    risk: 'Base loss per crossing',
+    cautious: 'Conservative starting headcount for a single crossing at base risk',
+    duration: 'Establishment time in game hours',
+    protection: 'New colony grace period',
+  },
+  cargo: {
+    dump: (radius: number, limit: number, level: number) =>
+      `In open space, use Hold to dump cargo. Each ship can make ${limit} dumps per UTC day. Stay at least ${radius} pc from a founding world while it is its Sovereign’s only world. With Level ${level} telescope coverage, inspect a debris field to see everyone who dumped there. The record disappears with the field.`,
+    clock:
+      'Open Durations on the command ribbon to compare an hour, a day or a week of game time with the real wait. Shipyards, flights, life support and combat continue while you are away. The account age asked before the first recruitment is counted in game days. Messaging limits and session expiry use real time only. Every date and clock time on board is marked UTC, wherever you are.',
+    clockFact: 'A day on board',
+    title: 'Cargo & the hold',
+    lead: 'Every hull has a hold, and its size is counted in containers — the boxes you see fill up on the ship panel. A hull with no hold carries nothing; a freighter carries the most. The number beside the boxes, used over total, is your whole capacity at a glance.',
+    quay: 'At a berth on your own world, choose Open hull. Choose a supply on the shelf, inspect dock stock or pick a cargo box to see the goods, the stock ashore and how much the ship can still take. Move the fader or type a quantity in tonnes. Fit selects the largest possible load. All selects the amount aboard. Use Load or Unload to make the transfer.',
+    fungible:
+      'Fungible matter is measured in tonnes, and one container holds one tonne of a single resource — but only one resource, and only whole containers. A part-tonne still monopolizes an entire box, and two half-tonnes of different ores never share one: each takes its own. Plan your hauls in whole tonnes, because that is how the hold actually counts.',
+    items:
+      'Discrete items ride the same hold. A single piece of gear — fitted-grade or raw — occupies one full container, exactly like a tonne of ore. A ship can therefore carry a mix: some boxes full of matter, some holding one item each, up to the same total.',
+    capacity:
+      'Only Cargo hulls take hold extensions. At a shipyard, choose Gear fabrication and order either grade. Once the ship is warehoused, choose Open hull, select the extension in the reserve and preview the new racks. The extra containers become usable when installation finishes.',
+    netting:
+      'The grade multiplies the bare hold. Add the best fitted netting bonus afterwards. An extension and a net each use a cargo slot. A small freighter has room for only one of them. Before removing either, unload enough to fit the smaller hold. Count each resource separately, then include loose items and vehicles.',
+    holdCounts: (size: string) => `Cargo ${size} · bare → lower → higher grade`,
+    netBonus: 'Netting · standard / enhanced',
+    weight:
+      'A loaded hull moves slower and burns more fuel over the same distance. Armour adds weight even when the ship carries no cargo. The course review shows the filled fraction of the hold and any armour surcharge separately. A full, reinforced ship can exceed the normal weight of a full hold. Leave room for the return.',
+    exactIntro: 'The fixed frame of the hold:',
+    exactContainer: 'One container',
+    exactCeil: 'Part-tonnes and single items',
+    exactUpgrade: 'Cargo-capacity upgrade multiplies a freighter’s containers by',
+    exactSpeed: 'Speed lost at a completely full hold',
+    exactBurn: 'Extra fuel burn at a completely full hold',
+  },
+
+  gear: {
+    title: 'Ship gear',
+    preview:
+      'The service bay shows the actual hull, its fittings and its cargo. Select available equipment while the ship is warehoused and choose Preview on hull. Rotate it to check the mount. Chipped paint and scorched nozzles are ordinary wear. Check hull integrity to assess damage. Choose Show fitted hull to remove the preview. Only installation spends materials and reserves a bay.',
+    lead: 'Accessories and upgrades share the slots of their family. Open the hull to see the occupied slots and the reserve. A fitting needs a compatible hull and a free slot, unless it replaces a lower grade.',
+    fabrication:
+      'Open the active building that makes the item. Choose Fabricate under Gear fabrication to spend local materials. The selected building must meet the level shown, even if another site is more advanced. There is no separate research step for accessories. Check the free private places before ordering. Pending work reserves space. If the room becomes public, a finished item waits for private space. Move an item or make a warehouse private to release it. It keeps waiting even if you demolish its factory. A finished piece fits any compatible hull with a free slot, whether you made it, bought it or salvaged it.',
+    extensions:
+      'A shipyard can make either hold grade directly. Fitting the higher grade consumes the installed lower grade. They never stack. To keep the old part, remove it first. Preview on hull shows the change without spending anything.',
+    extensionBill: (level: number) => `Cargo L${level} · fabrication`,
+    extensionFitting: (level: number) => `Cargo L${level} · installation`,
+    extensionCost: (steel: number, cells: number, hours: number) =>
+      `${steel} T light steel + ${cells} T fuel cells, ${hours} h`,
+    extensionFittingCost: (steel: number, hours: number) => `${steel} T light steel, ${hours} h`,
+    management:
+      'A quick ship selection keeps fuel, hull and their current flows visible. Open the hull for hands-on work: the hull sits in a maintenance cradle where you can rotate it and inspect its fittings, fitted systems occupy their true family slots, cargo occupies visible boxes and the instrument column stays alongside them. Select the object you mean to use, install, remove, activate or unload; its dossier then shows only actions that are legal now.',
+    classes:
+      'Fitted gear comes in three temperaments, visible on the ship panel. PASSIVE pieces simply work: the moment one is aboard, the numbers it touches — drains, capacities, timers, tolls — shift accordingly, live. CONTINUOUS pieces are throttled flows: set a percentage and they convert cargo at that pace anywhere, even in transit, burning engine fuel to run; if an input runs dry they throttle themselves to zero. BATCH pieces are one-shot procedures: they take their inputs the instant you start, demand a stopped ship for a fixed process time, and burn no fuel at all — the efficient, patient option.',
+    output:
+      'Before you confirm a conversion, the dossier lists its output with the current load. A batch shows what arrives at completion. A continuous system shows the next 24 game hours. Anything marked as lost has no room, so unload or fit a larger hold first. A full hold does not stop a continuous system. It keeps using inputs and fuel. Over a junk field, Systems shows how much the collector will load. Junk without a container stays in the field.',
+    warnBatch:
+      'A started batch procedure immobilises the hull until its term — and aborting one does not give the inputs back. Commit only what you can afford to lose the moment you press start.',
+    freight:
+      'Docking clamps and a kedge winch from a spaceport are fittings. A colonizer and printed plans travel as freight. A docked ship can also load any other stored piece and set it down in another reserve. Each loose item takes a full container. Unload it into local storage before fitting it. If private storage is full, the item stays aboard.',
+    removal:
+      'Select the fitted accessory or hold extension, choose Remove from hull and check the remaining capacity before confirming. Removal takes time and reserves a free private place at the yard or aboard the carrier. The ship must still have room for the entire manifest when work ends, otherwise the piece stays mounted. It also stays mounted if the ship or host changes hands. If storage is full when removal ends, the yard breaks the piece down for materials. You can also dismantle a stored piece yourself.',
+    exactIntro: 'The fixed frame around every piece of gear:',
+    exactUninstall: 'Removal time for an accessory or hold extension',
+    exactRefund: 'Disassembly refunds this share of the fabrication cost',
+    exactEnhanced: 'Enhanced grade: host building level required at fabrication',
+    exactEnhancedRate: 'Enhanced continuous gear runs faster by',
+    exactStep: 'Continuous gear throttles in steps of',
+  },
+
+  audio: {
+    orders: 'A refusal tells you why the order stopped. Correct the cause and review the terms again. If the reply is lost, the order may already have gone through. Check the latest stock, fleet positions or receipts before sending it again.',
+    access:
+      'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. Goods, equipment, buildings, hulls, technologies, the words engraved on your dials and your combat reports all follow it. So do the two ships you started with. It does not rename commanders, worlds or a ship you named yourself. A level reads L in English and N in French. Order refusals follow your bridge language. When you change it, a refusal on screen is rewritten with the same names and quantities. So is the reason that holds an order or a ship. Older logs can keep their original wording.',
+    visibility:
+      'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
+    escape:
+      'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
+    relay:
+      'Press N or the TV key to unfold Relay. Tune with 1, 2 or 3 for Elias Venn, Sable Nine or Iri Vaal. The left and right arrows also change the channel. The three anchors cover the same known sector. The lit underline shows which key is engaged. Select Hold to pause, use Up and Down for the previous or next report, rewind to start over, or press Text to read the entire story. On tuning, each presenter names the station. The TV sound key silences the set while the game stays audible. The small arrow beside the station name moves the set across the bridge. Escape folds it away.',
+    editions:
+      'Only confirmed events within your current coverage appear. Both gate endpoints must be visible. A projected opening needs confirmation. Check tolls and entry permissions on the chart before you leave. A governor appointment is private to the ruling Sovereign. Access changes can withdraw an item even on hold.',
+    field:
+      'Ambience follows the camera. Centre a site and zoom in to hear its machinery. Pan or turn to move it between your speakers. Idle equipment is quieter. Crews, drive nozzles, repairs and a burning site each have a separate sound. The two needles show actual left and right output.',
+    score:
+      'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
+    reply:
+      'With Order reply on, a unit or ship can speak when selected and acknowledge an accepted order. Switch it off to keep the mechanical selection sounds alone. Buildings answer with machinery. A reply confirms receipt only. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',
+    analog:
+      'Drag the ribbed handle along a slot to set a level. Hold Shift while dragging for fine control. Turn the zoom dial around its centre or click a graduation. For exact steps, focus the control and use the arrow keys. Home and End reach the limits. A lifted switch and a lit lamp indicate an active circuit.',
+    bridge:
+      'The left console shows the key for each station. Press G for the chart, P for your first world, F for Fleet, D for Defense, M for Market, C for Comms or B for Factions. Press ? to open the Codex. These shortcuts pause while typing or using a dialog. A station loads when you first open it. If the link drops, choose Reload the bridge. Confirmed orders are kept.',
+    keys:
+      'An amber key carries out what you have prepared, such as a message or a purchase. A lit amber bar marks the page, the filter or the row that you have chosen. A key edged in red destroys something or gives it up.',
+    receiver:
+      'While a screen waits for its reading, a receiver shows a moving blue wave. A broken amber line means that no answer came. Press the key under it to call again. If a world does not answer, a second key takes you back to the chart. A flat line means that there is nothing to show yet.',
+    signal:
+      'The CRT key switches the glass displays between phosphor and direct picture. Both keep the controls sharp. With reduced motion enabled, ambient movement and interference stop. The signal choice stays on this device.',
+    title: 'Audio',
+    lead: 'The mixer lives in the top bar. Click the speaker to mute or unmute everything at once; open the panel beside it to balance four independent channels, each keyboard-reachable.',
+    sounds:
+      'The effects fader controls switches, acknowledgements, unit and vessel selection, hails, engines, cannon reports and impacts. A soft click means a control moved. A separate response means the order was accepted or refused. Check the on-screen response for its outcome.',
+    buses:
+      'Master scales the whole mix. Music is the score behind each screen — kept deliberately low so it never covers the action. Ambience carries the flight deck or hangar sound. On a planet the climate recedes as an active installation comes forward. Effects are the short confirmations, like the sound a ship makes the instant you select it.',
+    autoplay:
+      'Sound waits for you: nothing plays until your first click or keypress, so a freshly opened tab stays silent until you act.',
+    persistence:
+      'Your levels and switches are saved on this device once you adjust them. The game remains playable with the sound off.',
+    exactIntro: 'Default channel levels (0–100):',
+    exactMaster: 'Master',
+    exactMusic: 'Music (background level)',
+    exactAmbience: 'Ambience',
+    exactSfx: 'Effects',
+  },
+  crusader: {
+    title: 'Flying colony',
+    lead: "A Crusader is a colony that never lands. It is born hovering, carries a quarter of its birth-world's people aboard, and everything a settled world does — breathing, eating, aging, working, building — it does from its own hold. There is no ground under it and there never will be.",
+    breath:
+      "Before ordering, check the shipyard estimate for residents leaving, adults available to work and reserves. The estimate changes with the census. At launch the ship draws stores from its birth world for the peoples aboard: oxygen, water and food, cultured meals for the Vess and fuel cells for the Forged. Humans take staple rations first, then richer grades. Check Systems before departure. Your people breathe, eat and drink from the ship's stock — oxygen straight from storage, with no sky to fall back on. Keep the hold fed by cargo runs, because an empty larder aboard is measured in days and an empty oxygen store is measured in nothing at all.",
+    docks:
+      'Its flying docks berth your other hulls. A berthed ship keeps its fuel and avoids field damage. An escort follows outside and shares exposure. Check all passenger lists before launch. Both groups risk losing settlers on a flight to a planet. Keep those ships with the convoy until arrival. A gate can carry berthed hulls with you. Escorts cross separately. No settlers through a gate. Leave Crusader releases a craft into open space. At a stop over a planet you own, Return to orbit keeps that planet under the ship. Land separately. Every release requires a crew and the supplies its people need.',
+    company: (range: string) =>
+      `It leaves with its orbit. Your ships hovering or idle within ${range} pc join the escort when the colony departs, and ships already in escort go along. The departure review names who follows and who stays, with the fuel of each. In a fleet check, an escort that carries an expedition also shows the founding supplies that it takes from the port. Keep behind leaves a ship there for that departure. A ship stays on its own when its crew or stores cannot take an escort order, when it is stranded or busy, when it holds its own flight programme or fleet mission, or when it carries settlers and the course does not end at a planet. Probes, personal craft and other flying colonies stay. A departure that no captain reviews takes every ship that can follow. A gate crossing or a change of course adds nobody.`,
+    supply:
+      'Load a cargo ship at your world. Select Undock, then Dock at Crusader in Berth. The amber bars on the three collars and the matching lamps in Systems count docked ships by size. Open that ship’s hull. Use Unload to add a delivery to the named carrier. Click a supply there to bring it back. An escort must berth before moving freight. Both ships must stop and be clear of combat. Open the carrier hold to move materials between stores and the ship’s own containers. Residents eat first each day. Shortfalls draw on the reserves of each visiting crew, and escorts burn their own fuel once the matching stock runs short. Bring spare rations and fuel. An unfed crew can die, and an empty escort will be stranded.',
+    fitting:
+      'Read the next payment in Systems. Goods delivered to the carrier feed the waiting line. Open a docked guest’s hull to preview and install equipment from the carrier. To fit the carrier itself, hover above a world you own and use its planetary reserve.',
+    fabrication:
+      'The decks fabricate. Every workshop, yard and lab a world could host is aboard and running — so workshop gear at any grade can be laid down without a single technology unlocked, paid step by step from the hold as an automatic work order. Finished items wait in the hold balance; docked hulls fit them without ever touching a warehouse. Keels are laid the same way. A new ship wakes up berthed or in escort when all docks of its size are full. Colonizers and new flying colonies require a planet.',
+    plans:
+      'The workshops also print every building plan. Pick one under Building plans in the same list. The bill names each material, crystal included. A finished plan waits with the other items. Load it into a docked hold to take it to a planet.',
+    vehicles: (hours: string) =>
+      `Ground vehicles join the same queue and pay in the same instalments. One takes ${hours} h when no material is missing. The ship has separate places for small, medium and large vehicles. An order keeps its place from the start, so a full row stops new orders of that size. To send a vehicle out, stop the ship, open the hold of a docked ship and choose the vehicle under Onboard warehouses. It can come back the same way. Vehicles stored aboard change hands with the ship and are lost with it.`,
+    probes: (cap: string, fuel: string) =>
+      `The ship carries one probe pad of the highest level. It builds ${cap} probes per game day, of any design, paid at once from the stores. The day is a rolling one, as on a planet. Stop the ship first. Each probe leaves with exactly ${fuel} T of star-fuel, the ship’s own type first. It waits beside the ship on its own tank, takes no dock and does not follow. Pick it under Ready probe to send it. Fuel cells do not fill a tank: without this whole load of star-fuel in the stores the order is refused.`,
+    noMarkets:
+      'What the decks do not have is a marketplace. Nothing aboard is for sale and nothing can be bought; the hold fills the old way — flown in, crate by crate.',
+    exactIntro: 'The fixed frame of the flying colony:',
+    exactPop: 'Population cap aboard',
+    exactStock: 'Fungible hold capacity',
+    exactMigration: "Share of the birth-world's people who board at launch",
+    exactJobs: 'Fixed jobs aboard (unemployment is measured against this)',
+    exactDocks: 'Flying docks (S / M / L berths)',
+    exactItems: 'Item balance aboard',
+    exactVehicles: 'Ground vehicles stored aboard (S / M / L)',
+    exactProbes: 'Probes built aboard per rolling game day',
+  },
+} as const;
+
+export type CodexStrings = import('../i18n/en').TextFields<typeof codexEn>;
