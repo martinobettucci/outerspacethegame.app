@@ -1,3 +1,5 @@
+/** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/MANUAL_PLAN.md §10.100 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -95,7 +97,7 @@ async function readRules(host: Page, proof: TestInfo) {
   await expect(host.getByRole('rowheader', { name: 'Ore', exact: true })).toBeVisible();
   await main(host, 'Census').press('ArrowRight');
   await expect(main(host, 'Recruitment')).toBeFocused();
-  await expect(host.getByRole('note')).toContainText('45 days old');
+  await expect(host.getByRole('note')).toContainText('A new account waits 45 d in game');
   await expect(button(host, /^Open pod/)).toBeDisabled();
   await choose(select(host, 'Pay with'), 'c', 'carbon');
   await shot(host, proof, '01-age-and-prices');

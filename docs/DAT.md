@@ -191,15 +191,14 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    daily-cadence sim (`pop_daily`, `crusader_daily`, `pop_clock` death
    clocks, colony grace) reschedules via `gameDaysToRealMs(days, scale)`.
    Timestamps stay stored in REAL ms. Only SOCIAL/real-world timers stay
-   real: account age (45 d), manual-offer TTL/quota, sessions. Dev runs
+   real: the shield and the bonds of a new account, manual-offer TTL/quota, sessions. Dev runs
    `TIME_SCALE=3600` + `TICK_MS=1000` via `runDev.sh`; the value is one
    deployment constant shared by API and worker, preserving the
-   reader-independent determinism of DG §1. The release setting is
-   undecided.
+   reader-independent determinism of DG §1. Staging and production run at 4 (§14.101).
 8. **Recruitment pods:** priced against the
    latest census (S_r minus pod tons paid since the snapshot — immediate
    impact), paid PHYSICALLY from an owned world's stock (co-location;
-   the sink removes real tons and rebases rates). Account age ≥ 45 days
+   the sink removes real tons and rebases rates). Account age ≥ 45 game days
    and 10/day cap enforced server-side; the NPC is rolled by seeded
    generation-moment RNG (universe:pod:player:purchase-index, serialized
    by the player row lock) and lands account-bound for 60 days.
@@ -711,7 +710,7 @@ Use the normal deduplication to retire the initial migration event.
 Only the local O6.1 runner selects historical evaluation. A career may
 only advance through elapsed instants. There is no API or client switch.
 Use the same clock for internal assignment of operators and all other
-benchmark actions. Preserve the 45 real days required for a pod purchase.
+benchmark actions. Preserve the 45 game days required for a pod purchase.
 
 ### 14.2. Sound at the presentation boundary
 
@@ -2074,5 +2073,42 @@ Cost per picture, 1440×900, measured on the draw calls of the browser. « Colon
 The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.
 
 ## 14.101 — The production clock and the rate of an understaffed world (O6.54, O5.22)
+
+**Clock.** `PRODUCTION_TIME_SCALE = 4` (`shared/src/constants.ts`). `loadConfig` treats `NODE_ENV=staging` and `NODE_ENV=production` as deployed: an absent `TIME_SCALE` becomes 4, any other value stops the API and the worker with a message that says what to set. Development and tests keep their own value, 1 by default. `runStaging` and `runProd` export both variables and refuse a different preset. A deployment that sets neither `NODE_ENV` nor `TIME_SCALE` still runs at 1: the deployment contract lists `NODE_ENV`.
+
+**First recruitment.** `POD_MIN_ACCOUNT_AGE_DAYS = 45` counts game days. `podEligibleAtMs(createdAt, scale)` gives the instant; `podEligibility` and `openPod` read it with the configured speed, so the rule is the server's and nothing is stored. The custody deposit keeps `custodyClock.MIN_ACCOUNT_AGE_DAYS = 45` real days.
+
+**Delays that protect a player.** Counted in real time, value unchanged, and therefore covering four times more game time than at speed 1:
+
+| Delay | Real value, unchanged |
+| --- | --- |
+| Combat shield of a new account, and its limit of goods received | 14 days (56 game days); 100 T per UTC day |
+| Resale bond of the founding world | 45 days |
+| Bond of a recruit | 60 days |
+| First holder of a sealed receipt, transfer lock of a receipt | 60 days |
+| Account age before a custody deposit | 45 days |
+| Recruitment quota | 10 per rolling 24 h |
+| Manual offers: life, daily quota | 48 h; 20 per 24 h |
+| Hails and pings | 20 per 24 h |
+| Banner grace | 24 h |
+| Life of a gate proposal | 48 h |
+| Junk dumps per hull | 5 per UTC day |
+| Repricing interval, charter quote, fleet review, session | 60 s; 15 min; 5 min; 30 days |
+
+Counted in game time, and therefore four times shorter in real time than at speed 1:
+
+| Delay | At speed 1 | At speed 4 |
+| --- | --- | --- |
+| First recruitment (was 45 real days) | 45 days | 11 days 6 h (changed by the owner) |
+| Grace of a new colony | 14 days | 3 days 12 h |
+| Death by thirst, by hunger, once a stock is empty | 3 days, 10 days | 18 h, 2 days 12 h |
+| Grace before unemployment kills | 3 days | 18 h |
+| Impoundment of a seized ship | 72 h | 18 h |
+| Occupation of a world | 24 h | 6 h |
+| Boarding | 2 h | 30 min |
+| Fire of a structure, emergency | 6 h, 2 h | 1 h 30, 30 min |
+| Claim of a wreck | 2 h | 30 min |
+| Auctions and orders counted in game hours | — | a quarter of their former real time |
+| Sealing of a holding (48 h) | 48 h | 12 h |
 
 **Governance.** `GOVERNANCE_UNDERSTAFFED_G = { s: 1, m: 0.75, l: 0.5 }` (`shared/src/governance.ts`) is the only source of the rate of a world whose required seats are not filled. `rebaseProduction` stores the multiplied rates; the preview, the statistics, the forecast, the sale card and the Codex read the same function. No migration: an existing medium world takes the new rate at its next rebase, at the latest at its daily reading.

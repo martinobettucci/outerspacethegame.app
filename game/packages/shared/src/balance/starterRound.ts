@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/BALANCE_LOG.md Round 42 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/FLIGHT.md §§1–6/12 | docs/DESIGN_GUIDE.md §§1–8/11–12/17/19 | docs/BALANCE_LOG.md Rounds 9–12 */
 import { BUILDINGS, BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, type BuildingKey } from '../buildings.js';
 import { STARTER_PRE_UNLOCKED, TECH_NODES, archetypeAllows, planetTechAvailability, type TechNodeKey } from '../techtree.js';
@@ -279,7 +280,8 @@ export function opening(index: number, options: OpeningOptions = {}) {
     log('refill');
   }
   function recruit() {
-    const ageDays = (history === 'fresh' ? 0 : POD_MIN_ACCOUNT_AGE_DAYS) + day / scale;
+    // The wait is counted in game days, like `day` (O6.54): the clock speed does not move it.
+    const ageDays = (history === 'fresh' ? 0 : POD_MIN_ACCOUNT_AGE_DAYS) + day;
     if (ageDays < POD_MIN_ACCOUNT_AGE_DAYS) throw new Shortfall('account age');
     if (MIN_CREW.m > POD_DAILY_CAP) throw new Shortfall('pod quota');
     if (reserve) refill();

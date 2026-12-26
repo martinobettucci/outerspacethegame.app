@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-54 | docs/OPTIONAL_SERVICES.md §3 | docs/DESIGN_GUIDE.md §1 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -10,7 +11,6 @@ import { mobileKind } from './mobileGuard.js';
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 import type { PoolClient, Pool } from 'pg';
 import {
-  POD_MIN_ACCOUNT_AGE_DAYS,
   GAME_DAY_SECONDS,
   custodyClock,
   GEAR,
@@ -34,6 +34,8 @@ import { readReceipts, type ReceiptListOptions } from './receiptList.js';
 import type { OrderSubjectBody, ReleaseSubjectBody } from './receiptInput.js';
 import { config } from '../config.js';
 
+// Real days, at every clock speed: a holding can leave the account.
+const minimum = custodyClock.MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
 type Conn = PoolClient;
 type Clock = { at?: number; scale?: number };
 type Stored = {
@@ -45,7 +47,6 @@ type Stored = {
   public: boolean;
 };
 const articleType = (key: string) => (GEAR[key]?.design ? ('card' as const) : ('article' as const));
-const minimum = POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
 async function issuer(c: Conn, actor: string) {
   const {
     rows: [owner],

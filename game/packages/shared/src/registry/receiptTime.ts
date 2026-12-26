@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-6b | docs/GAME_BOOK.md §16 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §3/4/7 | docs/SCHEMA.md §082 | docs/DAT.md §14.21 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/OPTIONAL_SERVICES.md §3 | docs/DESIGN_GUIDE.md §1 */
 /**
  * Pure time projection for warehouse receipts.
  *
@@ -13,6 +14,9 @@ export const PACK_HOURS = 48;
 
 /** How long the first holder must keep a sealed receipt, in real days. */
 export const FIRST_HOLDER_DAYS = 60;
+/** Real days an account must have lived before it may seal a holding. The
+ * recruitment wait is counted in game days (O6.54); this one is not. */
+export const MIN_ACCOUNT_AGE_DAYS = 45;
 
 const SECOND_MS = 1_000;
 const MINUTE_MS = 60 * SECOND_MS;

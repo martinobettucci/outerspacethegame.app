@@ -1,5 +1,6 @@
 /** @verifies docs/BACKLOG.md#O2-40 | docs/MANUAL_PLAN.md §10.97 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
+/** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_GUIDE.md §11.1–§11.5 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -41,7 +42,7 @@ describe('Market Codex', () => {
       [label.duration]: `${shared.AUCTION_HOURS.join(' / ')} game hours`,
       [label.bump]: pct(shared.AUCTION_SECOND_PRICE_BUMP),
       [label.relist]: `${shared.AUCTION_RELIST_HOURS} game hours`,
-      [label.pod]: `${shared.POD_MIN_ACCOUNT_AGE_DAYS} real days`,
+      [label.pod]: `${shared.POD_MIN_ACCOUNT_AGE_DAYS} game days`,
       [label.opens]: String(shared.POD_DAILY_CAP),
       [label.lock]: `${shared.POD_NPC_ACCOUNT_BIND_DAYS} real days`,
       [label.trim]: pct(shared.POD_TRIM_FRACTION),

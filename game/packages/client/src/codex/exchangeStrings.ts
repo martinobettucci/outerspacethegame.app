@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
@@ -86,5 +87,5 @@ export const exchangeEn = {
     appraisal: 'The census conversion divides the pod price in the payment resource by the pod price in the requested resource. Before the first census, the conversion is at parity. Appraisals use these same prices to value replacement materials in fuel cells.',
     podRule: 'For a recruitment price, divide this resource’s supply by the trimmed supply-weighted mean. Raise the result to the supply exponent, multiply by the base, round to hundredths of a tonne and apply the floor.',
   },
-  units: { items: 'items', tonnes: 'T', seconds: 'real seconds', hours: 'real hours', days: 'real days', duration: 'game hours', bp: 'bp' },
+  units: { items: 'items', tonnes: 'T', seconds: 'real seconds', hours: 'real hours', days: 'real days', gameDays: 'game days', duration: 'game hours', bp: 'bp' },
 } as const;

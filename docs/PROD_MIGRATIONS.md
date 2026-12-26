@@ -128,7 +128,8 @@ inventaires et la file de travail lors d'un retour en arrière.
 | `SESSION_SECRET` | signature des cookies de session (≥ 32 car., dédié) | oui |
 | `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
 | `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
-| `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. Valeur de production : 4, soit un jour de jeu en six heures réelles (O6.54) | oui |
+| `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. En préproduction et en production : 4, soit un jour de jeu en six heures réelles. Absente, elle vaut 4 ; toute autre valeur refuse le démarrage (O6.54) | non |
+| `NODE_ENV` | `staging` ou `production` sur les environnements déployés : impose l’horloge ci-dessus. Sans elle, la vitesse retombe à 1 | oui |
 | `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |
 | `ATG_TEST_ENDPOINTS` | **NE JAMAIS provisionner en production** — instrumentation E2E (§15) | interdit en prod |
 | `CENSUS_PER_DAY` | cadence du census global (entier > 0, défaut 4 [TUNE]) | non (défaut) |
@@ -143,6 +144,9 @@ inventaires et la file de travail lors d'un retour en arrière.
    migrations du code déployé.
 3. Le worker journalise ses ticks et la table `events` ne laisse pas
    d'événements échus non traités au-delà d'un tick.
+
+- O6.54 : aucune migration. Définir `NODE_ENV` sur l’API et le worker, retirer tout `TIME_SCALE` différent de 4, puis vérifier au démarrage qu’aucun refus n’apparaît.
+- O5.22 : aucune migration ; les mondes moyens sans gouverneur prennent le nouveau taux à leur prochain recalcul.
 
 ## Risques connus
 

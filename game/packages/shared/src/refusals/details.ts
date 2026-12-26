@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -191,8 +192,8 @@ export const details = {
     ),
   recruitmentAge: (days: Argument) =>
     pair(
-      `Your account must be at least ${days} days old to recruit.`,
-      `Votre compte doit avoir au moins ${decimal(days)} jours pour recruter.`,
+      `Your account must be at least ${days} game days old to recruit.`,
+      `Votre compte doit avoir au moins ${decimal(days)} jours de jeu pour recruter.`,
     ),
   dailyPodLimit: (limit: Argument) =>
     pair(

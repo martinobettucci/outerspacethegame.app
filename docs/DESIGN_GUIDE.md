@@ -66,7 +66,7 @@ alerts — with zero simulation drift vs. a player who watched live.
   when reading, real duration ÷ scale when scheduling — so a world run at scale
   N is state-identical to one run at scale 1 fast-forwarded N×. **Social /
   real-world timers are deliberately excluded** (manual-offer TTL & daily
-  quota, sessions): they measure human wall-clock, not simulation, so they stay
+  quota, sessions, the shield and the resale bonds of a new account): they measure human wall-clock, not simulation, so they stay
   real (see `manualTrade.ts`). Determinism (above) holds per fixed scale:
   `TIME_SCALE` is one deployment constant shared by API and worker, so
   `evalLazy` stays a pure, reader-independent function of `(value, rate, t0,
@@ -147,7 +147,7 @@ usually close, occasionally far (canon: "bad luck or good luck").
 **Anti-abuse:** starter planets are **account-bound for 45 days** [TUNE]
 (non-tradeable, non-extractable to NFT) and **cannot be conquered while it is
 the owner's only planet**. Free accounts get exactly one starter, ever.
-Accounts **< 45 game days old cannot buy recruitment pods or mint NFTs** (§11.4,
+Accounts **< 45 game days old cannot buy recruitment pods**, and accounts **< 45 real days old cannot mint NFTs** (§11.4,
 §14). Assets of accounts **< 14 days old cannot be engaged in combat unless
 they fire first** — but this shield **does not cover an asset beyond 100 pc of
 the account's starter planet, and voids on any inter-account transfer** [TUNE]
@@ -1269,7 +1269,7 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   `price_r = max(5, B × (S_r / S̄)^0.7)`, B = 40 [TUNE], S̄ = **trimmed
   supply-weighted mean** (not median) [TUNE].
 - Cap: **10 pods/day/account**; **no pods for accounts < 45 game days** (owner,
-  2026-12-25; the game still counts real days, BACKLOG O6.54).
+  2026-12-25).
 - Contents: **1 NPC** (canon). Rarity: Common 62 / Uncommon 24 / Rare 10 /
   Epic 3.4 / Legendary 0.6 (%) [TUNE]; role uniform; people 60/30/10
   human/Forged/Vess [TUNE]. Governor-grade = Rare+. Bonuses +4%/tier [TUNE].
@@ -1360,7 +1360,7 @@ listings disclose the governance mask (§11.3).
   is a deed, not a bunker — and wars rewrite deeds.* [TUNE]
 - **Burn:** relayer observes → asset rematerializes at its recorded location,
   live (canon). **Burned assets credit only the minting account for 60 days**
-  [TUNE]; **no minting for accounts < 45 days** (§2.2) — the bridge is a
+  [TUNE]; **no minting for accounts < 45 real days** (§2.2) — the bridge is a
   vault, not a teleporter.
 - **Repeatable export** (owner, 2026-12-25): once burned, an asset may be
   extracted again with a new packing window and a new token. The former token

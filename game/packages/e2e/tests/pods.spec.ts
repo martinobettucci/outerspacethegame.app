@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import { localRun } from '../localRun';
@@ -43,8 +44,11 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
   // 2. Compte neuf : le verrou est EXPLIQUÉ avant toute interaction.
   await page.getByLabel(/Pay with/).selectOption('ore');
   const ageLock = page.getByTestId('recruit-age-lock');
-  await expect(ageLock).toContainText('at least 45 days old');
   await expect(ageLock).toContainText('Recruitment unlocks on');
+  // O6.54: the wait is in game days, beside its real time at the running clock.
+  // The server's own refusal, below, says "game days".
+  await expect(ageLock).toContainText('A new account waits 45 d in game · ');
+  await expect(ageLock).toContainText(' real time. Recruitment unlocks on');
   await expect(page.getByRole('button', { name: /Open pod/ })).toBeDisabled();
   await shot(page, 'pod-01-too-young');
 
@@ -54,7 +58,7 @@ test('pods : le puits de ressources produit un personnage', async ({ page }) => 
     data: { planetId, resource: 'ore' },
   });
   expect(refused.status()).toBe(403);
-  expect((await refused.json()).message).toContain('Your account must be at least');
+  expect((await refused.json()).message).toContain('at least 45 game days old');
 
   // 3. Instrumentation §15 : vieillir LE compte courant, puis ouvrir.
   const aged = await page.request.post('/api/test/age-account', {

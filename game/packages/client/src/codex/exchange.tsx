@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -46,7 +47,7 @@ function marketRules({ c, pct, lang }: ReturnType<typeof useBook>) {
     [labels.duration, `${f.biddingHours.join(' / ')} ${u.duration}`],
     [labels.bump, pct(f.secondBump)],
     [labels.relist, `${f.relistHours} ${u.duration}`],
-    [labels.pod, time(f.podAgeDays)],
+    [labels.pod, `${f.podAgeDays} ${u.gameDays}`],
     [labels.opens, f.podDaily],
     [labels.lock, time(f.podBindDays)],
     [labels.trim, pct(f.podTrim)],

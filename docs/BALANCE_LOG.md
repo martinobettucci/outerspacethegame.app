@@ -1922,3 +1922,19 @@ O5.22. `game/packages/server/test/unit/secondWorldGovernance.test.ts`, on the pr
 | No governor (former rule) | 0.5 | 5 | 4.8, then 9.6 |
 
 Water never runs short at any of the three rates (the chain makes more than ten times the need): the rate sets the pace of a second world, not its survival. The missing governor still costs a quarter of every output. Not measured: research, the freight from the first world, and a full opening of the second world.
+
+## Round 42. A night of eight real hours away [TUNE]
+
+O6.54. `game/packages/server/test/unit/absenceRound.test.ts`, from the shared rules and the founding grant. At speed 4 the night holds 32 game hours, against 8 at speed 1.
+
+| What can be lost | Speed 1 | Speed 4 |
+| --- | --- | --- |
+| Vital stocks of a founding world (32 T of water and of food, 350 people) | 0.12 T each | 0.47 T each: more than sixty nights in store |
+| A world that runs dry as the night starts, people lost to thirst (worst daily reading) | 1/9 | 4/9 |
+| The same, to hunger | 1/30 | 2/15 |
+| A level 1 ore mine whose storage is full (output not produced, at the 10 T a day of Round 41) | 3.3 T | 13.3 T |
+| Occupation of a world (24 game h) | cannot end | can end after 6 h |
+| Boarding, emergency, fire, claim | 2 h, 2 h, 6 h, 2 h real | 30 min, 30 min, 1 h 30, 30 min |
+| Impoundment (72 h), unemployment (3 d), colony grace (14 d), a full death clock | do not end | do not end |
+
+Reading: a supplied world loses nothing by sleeping. The two losses that grew are a dry world (four times as many dead) and an undefended world under assault outside the shield of a new account. The second protection of an absent defender, no fall before 36 game hours (COMBAT §29.3), is specified and not served: it would cover this night. The shield (14 real days) outlasts the wait before the first recruitment (11 days 6 h). Not measured: played assaults, market orders filled during the night.

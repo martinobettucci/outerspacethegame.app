@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DAT.md §6; README.md §Environment variables. */
 /**
@@ -8,6 +9,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { PRODUCTION_TIME_SCALE } from '@atg/shared';
 
 // Charge game/.env s'il existe (développement) ; les environnements
 // staging/production injectent leurs variables directement.
@@ -48,12 +50,10 @@ const schema = z.object({
     .default('dev-only-luck-pepper-change-me-0123456789'),
   TICK_MS: z.coerce.number().int().positive().default(60_000),
   /**
-   * Accélérateur de temps DEV/TEST uniquement (instrumentation §15 :
-   * observer en E2E des durées de plusieurs heures). Divise les durées
-   * (construction, démolition…) au moment de la commande.
-   * Décision du responsable : 4 en production, soit six heures réelles par
-   * jour de jeu (DESIGN_GUIDE §1). Le défaut reste 1 pour les essais, et rien
-   * n'impose encore la valeur de production ici (BACKLOG O6.54).
+   * Horloge du jeu : secondes de jeu par seconde réelle. Staging et production
+   * tournent à PRODUCTION_TIME_SCALE, 4 en production, et refusent toute autre valeur (voir
+   * loadConfig). Développement et tests choisissent la leur, 1 par défaut.
+   * Divise les durées (construction, démolition…) au moment de la commande.
    */
   TIME_SCALE: z.coerce.number().positive().default(1),
   /**
@@ -75,13 +75,23 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema>;
 
+/** NODE_ENV values of a deployment. Its universe keeps one clock. */
+const DEPLOYED = new Set(['staging', 'production']);
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = schema.safeParse(env);
+  const deployed = DEPLOYED.has(env.NODE_ENV ?? '');
+  const parsed = schema.safeParse(deployed && env.TIME_SCALE === undefined
+    ? { ...env, TIME_SCALE: String(PRODUCTION_TIME_SCALE) } : env);
   if (!parsed.success) {
     throw new Error(
       `Configuration invalide : ${parsed.error.issues
         .map((i) => `${i.path.join('.')} — ${i.message}`)
         .join(' ; ')}`,
+    );
+  }
+  if (deployed && parsed.data.TIME_SCALE !== PRODUCTION_TIME_SCALE) {
+    throw new Error(
+      `Configuration invalide : TIME_SCALE — ${env.NODE_ENV} exige ${PRODUCTION_TIME_SCALE} ; retirez la variable ou fixez TIME_SCALE=${PRODUCTION_TIME_SCALE}.`,
     );
   }
   return parsed.data;

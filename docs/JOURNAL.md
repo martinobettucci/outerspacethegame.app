@@ -10201,3 +10201,16 @@ Décision du responsable du 25 décembre : un monde moyen sans gouverneur perd u
 - le message du panneau dit le rendement (« 75 % ») au lieu de « moitié ».
 
 **Intégration.** Après fusion avec O6.54, O2.46 et les corrections du registre : types, build et options verts (91 sur 91) ; essais unitaires verts (2 387 du paquet partagé, 3 450 du serveur, 9 855 du client) ; campagne d’intégration complète, 144 fichiers et 1 282 essais, verte aux horloges 3600 et 1. Essai de navigateur `governance` vert, capture regardée : « produces at 75% ». Le parcours joué n’a pas été rejoué après fusion.
+
+## 2026-12-26 · O6.54 : l’horloge de production
+
+Décision du responsable : un jour de jeu en six heures, premier recrutement après 45 jours de jeu. Points tranchés :
+- un environnement est déployé quand `NODE_ENV` vaut `staging` ou `production`. `TIME_SCALE` y vaut 4 s’il est absent, et toute autre valeur arrête le démarrage. Le développement et les tests gardent leur défaut 1. Écarté : un défaut 4 partout, qui ralentirait ou accélérerait les tests existants. Limite : un déploiement qui oublierait `NODE_ENV` tournerait à 1, d’où son inscription au contrat de déploiement ;
+- l’attente du recrutement suit la vitesse en vigueur (`podEligibleAtMs`), sans valeur stockée ni migration ;
+- le dépôt sous scellés gardait le même âge de compte dans le code. Il reste à 45 jours **réels** avec sa propre constante : la décision nomme le recrutement, OPTIONAL_SERVICES dit « jours réels », et cette protection garde un bien qui peut quitter le compte. DESIGN_GUIDE §2.2 parle de « 45 game days » pour les deux : à corriger. Le responsable peut aligner le dépôt en changeant une ligne ;
+- aucune autre protection en temps réel ne change. Chacune couvre maintenant quatre fois plus de temps de jeu (liste au DAT §14.101). Les délais en temps de jeu durent quatre fois moins en heures réelles : une occupation de 24 h tient en six heures réelles, et la protection d’un défenseur absent (COMBAT §29.3) n’est pas encore dans le jeu ;
+- le compte local « de retour » des parcours de développement reste daté de 45 jours réels, plus vieux que toute protection d’un compte neuf ;
+- le simulateur d’ouverture compte désormais l’âge en jours de jeu. Les sorties chiffrées de l’étude O2.38 à ×3600 pour un compte neuf décrivaient l’ancienne règle.
+- le commentaire de `game/.env.example` n’est pas changé : ce fichier est fermé aux agents. Il reste au registre d’incohérences.
+
+**Intégration.** Mêmes contrôles après fusion que l’entrée O5.22. Essai de navigateur `pods` vert, capture regardée : l’attente est dite en jours de jeu et en temps réel. Le commentaire de `TIME_SCALE` dans la configuration du serveur, réécrit par deux livraisons, garde le texte de celle-ci et la valeur 4. Le parcours joué n’a pas été rejoué après fusion.

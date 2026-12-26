@@ -8,6 +8,16 @@
 # real status and exits non-zero so nothing downstream assumes staging is up.
 set -euo pipefail
 
+# @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/PROD_MIGRATIONS.md
+# Production clock: six real hours for a game day. A shell that carries another
+# value is refused here, and the server refuses it again (game/packages/server/src/config.ts).
+if [[ -n "${TIME_SCALE:-}" && "${TIME_SCALE}" != "4" ]]; then
+  echo "[runStaging] TIME_SCALE=${TIME_SCALE} refusé : staging exige 4. Retirez la variable." >&2
+  exit 2
+fi
+export NODE_ENV=staging
+export TIME_SCALE=4
+
 cat >&2 <<'EOF'
 [runStaging] L'environnement de STAGING n'existe pas encore.
 

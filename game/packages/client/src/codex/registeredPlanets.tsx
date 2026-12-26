@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O2-23 | docs/FLIGHT.md §19.2 | docs/DESIGN_GUIDE.md §8.6 | docs/GAME_BOOK.md §14 | docs/DESIGN_SYSTEM_APP.md §14.45 | docs/MANUAL_PLAN.md §10.23 */
@@ -12,7 +13,6 @@ import { formatPeople } from '../i18n/displayUnits';
 import { BookKey } from 'lucide-react';
 import {
   custodyClock,
-  POD_MIN_ACCOUNT_AGE_DAYS,
   worldCharter as cp,
   GRADE_TICKETS as grades,
   CHARTER_QUOTE_MINUTES,
@@ -61,7 +61,7 @@ function Guidelines() {
       <p>{extra.firstWorkshop}</p>
       <h3>{extra.custody}</h3>
       <p>
-        {extra.deposit} {POD_MIN_ACCOUNT_AGE_DAYS} {extra.age}
+        {extra.deposit} {custodyClock.MIN_ACCOUNT_AGE_DAYS} {extra.age}
       </p>
       <p>
         {extra.packing} {custodyClock.PACK_HOURS} {extra.risk}

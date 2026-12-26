@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -11,6 +12,7 @@ import { problemText } from '../i18n/problems';
 import { specialityLabels } from '../i18n/specialityLabels';
 import { SpecialityLines } from '../components/SpecialityLines';
 import { formatWatch } from '../i18n/displayUnits';
+import { durationPair, useTimeBasis } from '../hooks/durations';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
 import {
@@ -28,7 +30,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ALL_RESOURCE_IDS, RESOURCES, type ResourceTier } from '@atg/shared';
+import { ALL_RESOURCE_IDS, GAME_DAY_SECONDS, RESOURCES, type ResourceTier } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
 import { SignalState } from '../components/SignalState';
 import {term, localeFor} from '../i18n/catalogue';
@@ -71,6 +73,7 @@ export function MarketScreen() {
 const locale=localeFor(lang);
 const legends = bridgeLabels[lang];
   const t = useText();
+  const timeBasis = useTimeBasis();
   const services = [
     { id: 'census', title: t.market.censusTab, icon: BarChart3 },
     { id: 'recruit', title: t.market.recruitTab, icon: UserPlus },
@@ -231,7 +234,7 @@ const legends = bridgeLabels[lang];
                     <strong>{t.market.recruitAgeLockTitle}</strong>
                     <span>
                       {t.market.recruitAgeLockHint(
-                        eligibility.minAccountAgeDays,
+                        durationPair(eligibility.minAccountAgeDays * GAME_DAY_SECONDS * 1000, timeBasis, lang),
                         formatWatch(lang, Date.parse(eligibility.eligibleAt), false),
                       )}
                     </span>

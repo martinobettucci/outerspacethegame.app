@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -385,7 +386,7 @@ export const codexEn = {
     dump: (radius: number, limit: number, level: number) =>
       `In open space, use Hold to dump cargo. Each ship can make ${limit} dumps per UTC day. Stay at least ${radius} pc from a founding world while it is its Sovereign’s only world. With Level ${level} telescope coverage, inspect a debris field to see everyone who dumped there. The record disappears with the field.`,
     clock:
-      'Open Durations on the command ribbon to compare an hour, a day or a week of game time with the real wait. Shipyards, flights, life support and combat continue while you are away. Account age, messaging limits and session expiry use real time only. Every date and clock time on board is marked UTC, wherever you are.',
+      'Open Durations on the command ribbon to compare an hour, a day or a week of game time with the real wait. Shipyards, flights, life support and combat continue while you are away. The account age asked before the first recruitment is counted in game days. Messaging limits and session expiry use real time only. Every date and clock time on board is marked UTC, wherever you are.',
     clockFact: 'A day on board',
     title: 'Cargo & the hold',
     lead: 'Every hull has a hold, and its size is counted in containers — the boxes you see fill up on the ship panel. A hull with no hold carries nothing; a freighter carries the most. The number beside the boxes, used over total, is your whole capacity at a glance.',

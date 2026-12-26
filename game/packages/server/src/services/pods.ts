@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -19,6 +20,7 @@ import {
   GAME_DAY_SECONDS,
   POD_DAILY_CAP,
   POD_MIN_ACCOUNT_AGE_DAYS,
+  podEligibleAtMs,
   POD_NPC_ACCOUNT_BIND_DAYS,
   podPrices,
   rollPodNpc,
@@ -63,9 +65,7 @@ export async function podEligibility(
     [playerId],
   );
   if (!rows[0]) throw new CommandError('not_found', notices.sovereignNotFound);
-  const eligibleAtMs =
-    new Date(rows[0].created_at).getTime() +
-    POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
+  const eligibleAtMs = podEligibleAtMs(new Date(rows[0].created_at).getTime(), config.TIME_SCALE);
   return {
     eligible: nowMs >= eligibleAtMs,
     minAccountAgeDays: POD_MIN_ACCOUNT_AGE_DAYS,

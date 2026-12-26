@@ -24,8 +24,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 
 ### La configuration annonce encore la vitesse 1 en production
 - Status: open
-- Constat : la valeur de production de `TIME_SCALE` est 4 (O6.54). Deux commentaires disent encore qu’elle vaut toujours 1.
-- Mesure : `game/.env.example`, commentaire de `TIME_SCALE`, et `game/packages/server/src/config.ts:49-55`.
+- Constat : la valeur de production de `TIME_SCALE` est 4 (O6.54). Un commentaire dit encore qu’elle vaut toujours 1. Le serveur refuse maintenant une autre valeur sur un environnement déployé.
+- Mesure : `game/.env.example`, commentaire de `TIME_SCALE`.
+- Arbitrage (cas 4) : ce fichier est fermé aux agents, le responsable le modifie.
 
 ### En anglais, un refus montre une date brute
 - Status: open

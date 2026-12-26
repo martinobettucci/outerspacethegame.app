@@ -533,7 +533,8 @@ dev placeholders — staging/production get their own dedicated values.
 | `LUCK_PEPPER` | Secret pepper for pocket-luck `HMAC(LUCK_PEPPER, email)` (≥ 16 chars, §2.2b) | Yes outside dev | Anti-abuse; rotatable without regenerating pockets |
 | `TICK_MS` | Tick-worker cadence in ms (how often due events settle; canon DG §0) | No | `60000`; **`pnpm runDev` lowers to `1000`**; E2E may lower it |
 | `CENSUS_PER_DAY` | Supply-census snapshots per game-day (GB §13) | No | `4` `[TUNE]` |
-| `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1`; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); production value to be decided by the owner (O6.34) |
+| `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1` in development and tests; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); `staging` and `production` run at `4` and refuse another value (O6.54) |
+| `NODE_ENV` | `staging` or `production` marks a deployed environment and fixes the game clock at 4 | Yes on a deployed environment | unset |
 | `ATG_TEST_ENDPOINTS` | Enables E2E-only test instrumentation (`/test/grant`) | Never in production | Set to `1` by the Playwright config only |
 
 ### Tooling / asset generation (root `.env`, preproduction only)

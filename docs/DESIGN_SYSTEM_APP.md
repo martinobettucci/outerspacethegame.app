@@ -395,7 +395,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   60-day account-bind date. Roster below lists every owned character
   (role, rarity color, stats, host binding or "unassigned", bind date).
   Refusals surface the server reason in the status line. For accounts
-  younger than 45 days, the console additionally presents a persistent lock
+  younger than 45 game days, the console additionally presents a persistent lock
   explanation **before interaction**, including the server-derived unlock
   date; the Open action is disabled with the same reason. The POST refusal
   remains authoritative and is still tested directly.
@@ -2035,3 +2035,4 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 ## 14.119 — Waits and rates said in numbers (O5.22, O6.54)
 
 - The under-governed warning of the governance panel states the rate of the world as a percentage in the captain's language ("75%", "75 %"), never "half".
+- The lock of the recruitment window states the wait as a game duration and its real equivalent (`durationPair`, §14.56), then the date on which the window opens. No factor is shown.

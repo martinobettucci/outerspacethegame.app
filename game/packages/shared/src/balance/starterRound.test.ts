@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/FLIGHT.md §§1–6/12 | docs/DESIGN_GUIDE.md §§1–8/11–12/17/19 | docs/BALANCE_LOG.md Rounds 9–12 */
+/** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/BALANCE_LOG.md Round 42 */
 import { describe, expect, it } from 'vitest';
 import { cohort } from './campaignRound.js';
 import { opening } from './starterRound.js';
@@ -41,11 +42,11 @@ describe('Deterministic starter careers', () => {
     expect(row.unpaid.map(u => u.index)).toEqual([35, 53, 174]);
   }, 60000);
 
-  it('keeps fresh registration age separate from scaled gameplay and the returning account', () => {
+  it('counts the registration age in game days, so the clock speed does not move the outcome', () => {
     const fast = opening(6, { scale: 3600, history: 'fresh' });
-    expect(fast.blocked).toBe('account age');
+    expect(fast.blocked).toBeNull();
     expect(fast.dates.colonyKit).toBe(49.75);
-    expect(fast.dates.crew).toBeUndefined();
+    expect(fast.dates.crew).toBeGreaterThanOrEqual(45);
     expect(opening(6, { scale: 1, history: 'fresh' }).dates.owned).toBeDefined();
     expect(opening(6, { scale: 3600, history: 'returning' }).dates.owned).toBeDefined();
     expect(() => cohort(1, { history: 'fresh' }, true)).toThrow();

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /**
  * Intégration : pods de recrutement (GB §12/§13, DG §11.4) sur vraie
@@ -17,10 +18,12 @@ import {
   POD_NPC_ACCOUNT_BIND_DAYS,
   POD_PRICE_FLOOR_T,
   podPrices,
+  podEligibleAtMs,
   rollPodNpc,
   SeededStream,
   type ResourceId,
 } from '@atg/shared';
+import { config } from '../../src/config.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
@@ -101,12 +104,14 @@ describe('pods de recrutement (DG §11.4)', () => {
     expect(p.prices.ore).toBeGreaterThan(POD_PRICE_FLOOR_T);
   });
 
-  it('âge de compte : < 45 jours ⇒ refus (requête directe)', async () => {
+  it('âge de compte : < 45 jours de JEU ⇒ refus (requête directe)', async () => {
     const eligibility = await podEligibility(pool, buyer);
     expect(eligibility.eligible).toBe(false);
     expect(eligibility.minAccountAgeDays).toBe(POD_MIN_ACCOUNT_AGE_DAYS);
-    expect(new Date(eligibility.eligibleAt).getTime()).toBeGreaterThan(
-      Date.now() + 44 * GAME_DAY_SECONDS * 1000,
+    const { rows: born } = await pool.query(`SELECT created_at FROM players WHERE id = $1`, [buyer]);
+    // O6.54 : l'attente est en temps de jeu, divisée par la vitesse en vigueur.
+    expect(new Date(eligibility.eligibleAt).getTime()).toBe(
+      podEligibleAtMs(new Date(born[0].created_at).getTime(), config.TIME_SCALE),
     );
     const threshold = new Date(eligibility.eligibleAt).getTime();
     expect((await podEligibility(pool, buyer, threshold - 1)).eligible).toBe(false);
@@ -116,6 +121,21 @@ describe('pods de recrutement (DG §11.4)', () => {
         universeSeed: UNIVERSE,
       }),
     ).rejects.toMatchObject({ code: 'forbidden' });
+  });
+
+  it('le seuil réel suit la vitesse : une minute avant, refus ; une minute après, admis', async () => {
+    const waitS = (POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS) / config.TIME_SCALE;
+    const born = async (ageS: number) =>
+      pool.query(`UPDATE players SET created_at = now() - make_interval(secs => $2) WHERE id = $1`, [stranger, ageS]);
+    await born(waitS - 60);
+    expect((await podEligibility(pool, stranger)).eligible).toBe(false);
+    await expect(
+      openPod(pool, stranger, { planetId: strangerStarter, resource: 'ore' }, { universeSeed: UNIVERSE }),
+    ).rejects.toMatchObject({ code: 'forbidden' });
+    await born(waitS + 60);
+    expect((await podEligibility(pool, stranger)).eligible).toBe(true);
+    // Remis à neuf pour les cas suivants.
+    await born(0);
   });
 
   it('ouverture : payé du stock, PNJ lié 60 j, roll DÉTERMINISTE, impact de prix', async () => {

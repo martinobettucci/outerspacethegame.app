@@ -20,7 +20,26 @@ import {
   ROLE_STAT,
   rollPodNpc,
   trimmedSupplyWeightedMean,
+  podEligibleAtMs,
 } from './pods.js';
+
+/** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 */
+describe('attente du premier recrutement, en jours de jeu (O6.54)', () => {
+  const born = Date.UTC(2026, 0, 1);
+  const hour = 3_600_000;
+
+  it('45 jours de jeu : 270 heures réelles à la vitesse 4, soit onze jours et six heures', () => {
+    expect(podEligibleAtMs(born, 4) - born).toBe(270 * hour);
+    expect(podEligibleAtMs(born, 1) - born).toBe(45 * 24 * hour);
+    expect(podEligibleAtMs(born, 3600) - born).toBe(18 * 60_000);
+  });
+
+  it('refuse une vitesse qui ne fait pas avancer le temps', () => {
+    for (const scale of [0, -4, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => podEligibleAtMs(born, scale)).toThrow(RangeError);
+    }
+  });
+});
 
 describe('prix des pods (DG §11.4)', () => {
   it('price_r = max(5, 40 × (S_r/S̄)^0.7) — offre moyenne ⇒ B exactement', () => {

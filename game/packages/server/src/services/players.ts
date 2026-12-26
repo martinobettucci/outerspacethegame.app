@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -70,6 +71,7 @@ export async function registerPlayer(
         !input.email.endsWith('@atg.local') || nowMs > Date.now()) {
       throw new RegistrationError('invalid_input', registration.localCareer);
     }
+    // Real days, on purpose: older than every delay of a new account at any clock.
     joinedAt -= POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000;
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email)) {

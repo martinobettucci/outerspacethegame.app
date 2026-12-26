@@ -869,3 +869,7 @@ gives up.
 ## 10.100 — A missing governor and the first recruitment (O5.22, O6.54)
 
 - Governance chapter: with a required seat empty, a medium world runs at 75 % and a large one at 50 %. Both numbers are read from `@atg/shared`.
+
+- Exchange chapter, recruitment facts: the account age is given in game days.
+- Durations passage (cargo chapter): the age asked before the first recruitment is counted in game days; messaging limits and session expiry use real time.
+- Registry chapter: the custody deposit keeps its wait in real days.

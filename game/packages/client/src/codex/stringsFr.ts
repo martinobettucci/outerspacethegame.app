@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 | docs/MANUAL_PLAN.md §§5, 10.95 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §§5, 10.82 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
@@ -333,7 +334,7 @@ export const codexFr = {
     dump: (radius: number, limit: number, level: number) =>
       `En espace libre, ouvrez la soute pour larguer du fret. Chaque vaisseau peut effectuer ${limit} largages par jour UTC. Restez à ${radius} pc au moins d’un monde fondateur tant qu’il est le seul monde de son Souverain. Sous la couverture d’un télescope de niveau ${level}, inspectez un champ de débris pour voir tous ceux qui y ont largué du fret. Ce registre disparaît avec le champ.`,
     clock:
-      'Ouvrez Durées dans le bandeau de commande pour connaître la durée réelle d’une heure, d’un jour ou d’une semaine de jeu. Les chantiers, les vols, la consommation de vivres et les combats se poursuivent en votre absence. L’âge du compte, les limites de messagerie et l’expiration de la session suivent toujours le temps réel. Toutes les dates et heures affichées à bord portent la mention UTC, où que vous soyez.',
+      'Ouvrez Durées dans le bandeau de commande pour connaître la durée réelle d’une heure, d’un jour ou d’une semaine de jeu. Les chantiers, les vols, la consommation de vivres et les combats se poursuivent en votre absence. L’âge de compte demandé avant le premier recrutement se compte en jours de jeu. Les limites de messagerie et l’expiration de la session suivent toujours le temps réel. Toutes les dates et heures affichées à bord portent la mention UTC, où que vous soyez.',
     clockFact: 'Un jour à bord',
     title: 'Fret et soute',
     lead: 'La capacité d’une coque se compte en conteneurs. Les cases du tableau de bord se remplissent au chargement. Sans conteneur, un appareil ne transporte rien. Le cargo offre le plus de place. Le compteur donne les places utilisées puis la capacité totale.',

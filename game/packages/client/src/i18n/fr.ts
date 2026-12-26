@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/DESIGN_SYSTEM_APP.md §14.119 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -27,7 +28,7 @@ export const fr = {
     day: 'Un jour de jeu',
     week: 'Une semaine de jeu',
     exception:
-      'L’âge du compte, l’expiration de la session et les limites de messagerie suivent toujours le temps réel.',
+      'La protection des nouveaux comptes, les verrous de revente, l’expiration de la session et les limites de messagerie suivent toujours le temps réel.',
   },
   status: {
     checkingServer: 'Connexion au serveur de jeu…',
@@ -80,8 +81,8 @@ export const fr = {
     recruitOpened: 'La capsule s’ouvre. Une recrue en sort.',
     recruitRefused: 'Recrutement refusé',
     recruitAgeLockTitle: 'Protection des nouveaux comptes',
-    recruitAgeLockHint: (days: number, date: string) =>
-      `Votre compte doit avoir au moins ${days} jours. Le recrutement ouvrira le ${date}.`,
+    recruitAgeLockHint: (wait: string, date: string) =>
+      `Un nouveau compte attend ${wait}. Le recrutement ouvrira le ${date}.`,
     recruitPriceLine: 'Prix actuel',
     recruitRoster: 'Votre personnel',
     recruitRosterEmpty: 'Aucune recrue. Ouvrez une capsule.',

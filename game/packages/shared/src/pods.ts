@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 /**
@@ -7,7 +8,7 @@
  * dérivé du census global (`price_r = max(5, B × (S_r/S̄)^0.7)`, B = 40
  * [TUNE]) ; les achats comptent dans l'offre IMMÉDIATEMENT (impact de
  * prix dans la fenêtre entre deux census) ; cap 10 pods/jour/compte
- * [TUNE] ; comptes < 45 jours interdits [TUNE] ; 1 PNJ par pod, rareté
+ * [TUNE] ; comptes < 45 jours de JEU interdits [TUNE] ; 1 PNJ par pod, rareté
  * 62/24/10/3.4/0.6 %, rôle uniforme, peuple 60/30/10 [TUNE] ; rolls
  * individuels À L'OUVERTURE : baseline de rareté × U(0.5, 1.5) par stat
  * (RNG seedé au moment de génération, DG §1) ; PNJ lié au compte 60
@@ -19,6 +20,7 @@
  * chaque extrême (floor), puis moyenne PONDÉRÉE PAR L'OFFRE sur le
  * reste (S̄ = Σ s² / Σ s) — à valider en tour d'équilibrage (JOURNAL).
  */
+import { GAME_DAY_SECONDS } from './constants.js';
 import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
 import type { NpcRole, People, Rarity } from './types.js';
 import type { SeededStream } from './rng.js';
@@ -27,10 +29,16 @@ export const POD_PRICE_BASE_T = 40; // B [TUNE]
 export const POD_PRICE_FLOOR_T = 5;
 export const POD_PRICE_EXPONENT = 0.7; // [TUNE]
 export const POD_DAILY_CAP = 10; // [TUNE]
-export const POD_MIN_ACCOUNT_AGE_DAYS = 45; // [TUNE]
+export const POD_MIN_ACCOUNT_AGE_DAYS = 45; // [TUNE] game days
 export const POD_NPC_ACCOUNT_BIND_DAYS = 60; // [TUNE]
 /** Fraction écartée à CHAQUE extrême du tri des offres (trim). [TUNE] */
 export const POD_TRIM_FRACTION = 0.1;
+
+/** The instant a new account may recruit: forty-five days of the game clock. */
+export function podEligibleAtMs(createdAtMs: number, timeScale: number): number {
+  if (!Number.isFinite(timeScale) || timeScale <= 0) throw new RangeError('invalid_time_scale');
+  return createdAtMs + Math.ceil(POD_MIN_ACCOUNT_AGE_DAYS * GAME_DAY_SECONDS * 1000 / timeScale);
+}
 
 /** Rareté : Common 62 / Uncommon 24 / Rare 10 / Epic 3.4 / Legendary 0.6. */
 export const POD_RARITY_TABLE: readonly { rarity: Rarity; weight: number }[] = [

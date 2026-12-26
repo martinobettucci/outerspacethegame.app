@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **O6.54 · Un jour de jeu dure six heures en production.** La préproduction et la production tournent à la vitesse 4 et refusent de démarrer à une autre. Un nouveau compte recrute après 45 jours de jeu, soit onze jours et six heures, au lieu de 45 jours réels. La fenêtre de recrutement dit les deux durées et la date. Les protections en temps réel (bouclier d’un nouveau compte, liens de revente, dépôt sous scellés, offres, sessions) ne changent pas.
 - **O5.22 · Un monde moyen sans gouverneur produit aux trois quarts.** Il perdait la moitié. Un grand monde sans ses trois gouverneurs reste à la moitié. Le panneau de gouvernance affiche le rendement exact et le Codex donne les deux valeurs.
 - **O1.63 · Correction.** L’icône de la touche « Programmes de vol » est alignée dès l’ouverture du panneau d’un vaisseau. Sa mise en forme n’arrivait qu’après une première ouverture de la fenêtre.
 - **O1.52 / O1.61 · Correction.** Sur la carte des technologies, l’état d’une touche tient sur une ligne et les longs noms français gardent deux lignes. Dans les fenêtres de station, « En activité » prend sa majuscule.
