@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/21 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §21 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
@@ -97,11 +98,16 @@ export async function chargeLeg(
   return result.hp;
 }
 
+/** The hulls in flight which the field or the blast of this star may still charge. */
+export function crossersOfNova(star: ShipRow, at: number) {
+  const radius = Math.max(HAZARD_RADIUS_PC, starFieldRadiusPc(Number(star.r_nova)));
+  return { where: movingGrid + ' AND departed_at < $4', values: [star.x, star.y, radius, new Date(at)] };
+}
+
 /** Settle before a star disappears or changes into a black hole. A fast
  * ship may have crossed the entire field and escaped the blast already. */
 export async function beforeNova(c: pg.PoolClient, star: ShipRow, at: number) {
-  const radius = Math.max(HAZARD_RADIUS_PC, starFieldRadiusPc(Number(star.r_nova)));
-  const { rows } = await c.query(`SELECT * FROM ships WHERE ${movingGrid}
-      AND departed_at < $4 ORDER BY id FOR UPDATE`, [star.x, star.y, radius, new Date(at)]);
+  const crossers = crossersOfNova(star, at);
+  const { rows } = await c.query(`SELECT * FROM ships WHERE ${crossers.where} ORDER BY id FOR UPDATE`, crossers.values);
   for (const ship of rows) await chargeLeg(c, ship, new Date(ship.departed_at).getTime(), at);
 }

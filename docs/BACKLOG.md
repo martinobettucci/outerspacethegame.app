@@ -331,6 +331,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-71"></a>
+- [~] O6.71 · Five defects of the inconsistency register: a capsule order carries the price read; a finished removal, the loss of a hull and a nova lock the hulls in identifier order; a refusal writes its date like the rest of the bridge; each ground unit has one English name; the French sweep leaves hull codes out. GAME_BOOK §13, FLIGHT §14, DAT §14.100, DESIGN_SYSTEM_APP §5, MANUAL_PLAN §5. JOURNAL 2026-12-26 O6.71.
+
 <a id="O6-70"></a>
 - [~] O6.70 · Haiku only when Gemini is spent. Owner request, 2026-12-26. DAT §14.75. `scripts/ventilation.mjs` reads the quota of the day (500 requests, renewed at 09:00) from the logs of the missions: open, Haiku is not proposed; spent, it says so with the time of renewal and proposes Haiku. One Gemini mission at a time stays: alone, it already meets the 250,000 tokens a minute. Proof: `tests/ventilation/`, and one real reading.
 <a id="O6-69"></a>

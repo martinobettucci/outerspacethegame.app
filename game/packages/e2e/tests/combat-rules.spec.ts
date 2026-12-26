@@ -66,7 +66,7 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   await page.getByRole('button', { name: /Technology DNA/i }).click();
   const tree = page.getByRole('dialog');
   // The chart reads the shared name table, in sentence case (DAT §14.93).
-  await tree.getByRole('button', { name: /^Turret light/ }).click();
+  await tree.getByRole('button', { name: /^Light turret/ }).click();
   const dossier = tree.getByRole('complementary');
   for (const figure of figures(price)) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toBeVisible();
   await shot(page, 'combat-rules-01-research-price');

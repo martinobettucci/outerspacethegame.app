@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import type { BuildingKey } from '../buildings.js';
 import type { ItemSlot } from '../items.js';
@@ -82,12 +83,12 @@ export const buildingNames: Names<BuildingKey> = {
 /** Ground units. */
 export const unitNames: Names<UnitKey> = {
   en: {
-    turret_light: 'turret light',
-    turret_heavy: 'turret heavy',
-    cannon: 'cannon',
-    tank_ground: 'tank ground',
-    tank_antiair: 'tank antiair',
-    tank_combined: 'tank combined',
+    turret_light: 'light turret',
+    turret_heavy: 'heavy turret',
+    cannon: 'orbital cannon',
+    tank_ground: 'ground tank',
+    tank_antiair: 'anti-air tank',
+    tank_combined: 'combined tank',
   },
   fr: {
     turret_light: 'tourelle légère',

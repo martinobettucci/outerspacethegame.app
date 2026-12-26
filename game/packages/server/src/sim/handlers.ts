@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -62,7 +63,8 @@ import {chronicleColony, chronicleGate} from '../services/chronicle.js';
 import { armourAt } from '@atg/shared';
 import {serveGuests,leaveWreck} from './guestLedger.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
-import { beforeNova } from './legHazards.js';
+import { beforeNova, crossersOfNova } from './legHazards.js';
+import { lockFleets } from '../services/hullLocks.js';
 import { debrisLoss, hazardRebase, starFlare, starThreshold } from './stoppedHazards.js';
 import {formation,arriveInFormation,wakeCarrier} from './convoy.js';
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
@@ -701,6 +703,8 @@ export const itemUninstalled: EventHandler = async (client, event) => {
   if (!shipId || !itemKey || !startedAtMs) return;
   const def = GEAR[itemKey];
   if (!def) return;
+  // The hull and its carrier, in identifier order like the orders of a captain.
+  await lockFleets(client, () => [shipId]);
   const { rows } = await client.query(
     `SELECT * FROM ships
      WHERE id = $1 AND installing_item = $2
@@ -1918,6 +1922,26 @@ export const harvestFull: EventHandler = async (client, event) => {
   await releaseHarvest(client, rows[0], event.dueAt.getTime(),'event');
 };
 
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100
+ * In flight across the field, near the star, at or over a world of the blast,
+ * or collecting at the star. */
+async function novaHulls(client: pg.PoolClient, star: pg.QueryResultRow, nowMs: number): Promise<string[]> {
+  const crossers = crossersOfNova(star as never, nowMs);
+  const { rows: flying } = await client.query<{ id: string }>(
+    `SELECT id FROM ships WHERE ${crossers.where}`, crossers.values);
+  const { rows: near } = await client.query<{ id: string }>(
+    `WITH doomed AS (
+       SELECT id FROM bodies WHERE body_type='planet' AND sqrt(power(x-$1,2)+power(y-$2,2)) < $3
+     )
+     SELECT id FROM ships
+      WHERE harvesting_star_id=$4 OR (abs(x-$1)<$3 AND abs(y-$2)<$3)
+         OR (status='transit' AND least(origin_x,dest_x)<$1+$3 AND greatest(origin_x,dest_x)>$1-$3
+             AND least(origin_y,dest_y)<$2+$3 AND greatest(origin_y,dest_y)>$2-$3)
+         OR docked_body_id IN (SELECT id FROM doomed) OR hover_body_id IN (SELECT id FROM doomed)`,
+    [star.x, star.y, Number(star.r_nova ?? 0), star.id]);
+  return [...flying, ...near].map((row) => row.id);
+}
+
 /**
  * star_supernova { bodyId } — le stock caché touche zéro : Starfall
  * (GB §22). Annihilation dans R_nova : coques (équipages host-fate,
@@ -1958,6 +1982,8 @@ export const starSupernova: EventHandler = async (client, event) => {
     }
     return;
   }
+  // Every hull the blast will write is taken at once, in identifier order.
+  await lockFleets(client, () => novaHulls(client, star, nowMs));
   await beforeNova(client, star, nowMs);
   const rNova = Number(star.r_nova ?? 0);
   const losses=new DamageList(bodyId)

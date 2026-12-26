@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -137,7 +138,7 @@ export interface OpenedPod {
 export async function openPod(
   pool: pg.Pool,
   playerId: string,
-  input: { planetId: string; resource: string },
+  input: { planetId: string; resource: string; expected?: { maxT: number } },
   opts: { universeSeed: string; nowMs?: number } = { universeSeed: '' },
 ): Promise<OpenedPod> {
   const nowMs = opts.nowMs ?? Date.now();
@@ -173,6 +174,10 @@ export async function openPod(
     // Prix courant (census + impact immédiat), lu DANS la transaction.
     const pricing = await podPricing(client);
     const price = pricing.prices[resource];
+    // The price read is a limit: a rise is refused, a fall profits the buyer.
+    if (input.expected && price > input.expected.maxT) {
+      throw new CommandError('not_available', notices.podPriceRose(price, resource));
+    }
 
     // Paiement physique depuis un monde possédé.
     const { rows: bodies } = await client.query(

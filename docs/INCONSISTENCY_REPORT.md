@@ -28,11 +28,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `game/.env.example`, commentaire de `TIME_SCALE`.
 - Arbitrage (cas 4) : ce fichier est fermé aux agents, le responsable le modifie.
 
-### En anglais, un refus montre une date brute
-- Status: open
-- Constat : la phrase anglaise d’un refus cite une date ISO. Le français montre une date lisible.
-- Mesure : « Relisting opens at 2026-12-25T09:49:13.018Z. ». `game/packages/shared/src/refusals/details.ts`, premier argument de chaque `pair` qui reçoit un instant.
-
 ### L’atelier fabrique les accessoires dès le premier niveau
 - Status: open
 - Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue n’impose aucun niveau.
@@ -71,13 +66,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `play.sh` avec la carrière `gate`, `TIME_SCALE=3600`. Au moment de l'échec, le focus est sur « World index » et la page compte 94 commandes actives, dont la touche cherchée.
 - Cause : non établie. Deux pistes non vérifiées : plus de 90 arrêts de tabulation sur cet écran, ou un focus qui tourne dans une partie de l'écran. Prochaine étape : relever `document.activeElement` à chaque Tab. Allonger la boucle sans ce relevé masquerait un éventuel défaut d'accès au clavier.
 
-### Deux noms anglais pour la même unité
-
-- Status: open
-- Constat : la carte des technologies dit « Turret light », « Turret heavy », « Tank ground » (`shared/src/vocabulary/names.ts`), le commandement de surface dit « Light turret », « Ground tank » (`client/src/combat/copy.ts`).
-- Mesure : ouvrir en anglais la carte des technologies puis le commandement de surface.
-- Liée : `packages/e2e/proof/unitPrice.play.ts` (lignes 49 et 62) cherche encore « Turret Light » avec une majuscule. Cette preuve n'a pas été rejouée ; elle échouerait selon toute vraisemblance.
-
 ### Au téléphone couché, l'enseigne d'un port peut reposer hors de l'image
 
 - Status: open
@@ -89,12 +77,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : sous « Survie de l'équipage », la passerelle française écrit « 1 membres · 2.00 nourriture / 2.00 eau (T) » : pas d'accord au singulier, et un point à la place de la virgule, alors que le reste du panneau emploie la virgule.
 - Mesure : ouvrir « Premier cargo », onglet Vol, en français (`captures/flight-programmes-key-first-opening-fr.jpeg`). Le mot vient de `client/src/i18n/colonyLabels.ts`, ligne 463. Lié à la limite déjà notée sous O1.52 (des décimales à point).
-
-### Le démontage terminé d'un article verrouille encore l'amarré avant son Crusader
-
-- Status: open
-- Constat : suite de la correction d'O2.46. Dans `sim/handlers.ts`, `itemUninstalled` prend le vaisseau amarré puis le porteur, à l'inverse des commandes. Un ordre reçu au même moment peut être annulé par la base. La nova (`handlers.ts`) et la destruction d'un porteur (`services/combatDamage.ts`) ont le même risque.
-- Mesure : lecture du code, sans exécution. Issue retenue : l'ordre des identifiants là aussi, par `services/hullLocks.ts`.
 
 ### Au téléphone couché, un repère « 1 » est coupé de 1,7 px sur la surface d’un monde
 
@@ -109,20 +91,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `tests/crusaderBuild.spec.ts`, capture `crb-01-plan-bill`.
 - Cause probable, non prouvée par une exécution : la capture part avant l’image, dont le chargement est différé (`InventoryVisuals.tsx`). Les 27 images de plans existent, et un article a le même cadre vide sur `crb-10-plans-small-en`.
 - Issue retenue : l’essai attend l’image. Si elle reste vide après l’attente, c’est un défaut du jeu.
-
-### Une capsule peut être payée à un autre prix que celui du bouton
-
-- Status: open
-- Constat : le prix d'une capsule suit le stock de tout l'univers. Le serveur prend le prix du moment de la commande, qui peut dépasser celui que le bouton affiche ; après un refus, le bouton garde l'ancien prix.
-- Mesure : `services/pods.ts` et `screens/MarketScreen.tsx`, relevé par la mission `double-order`, 26 décembre.
-- Issue retenue : la commande porte le prix lu. Si le prix du moment est plus haut, elle est refusée avec le nouveau prix et le bouton se met à jour. S'il est plus bas, le joueur paie le plus bas.
-
-### Un identifiant tiré au hasard est pris pour un mot anglais
-
-- Status: open
-- Constat : l'essai `french-names` compare les textes français et anglais. Un identifiant de vaisseau fait surtout de lettres, « 00DABB », passe pour un mot non traduit. L'essai échoue selon le tirage.
-- Mesure : `tests/french-names.spec.ts`, ligne 96, vue 1440 × 900, station « fleet », 26 décembre. Vert à 1152 × 720 dans la même campagne.
-- Issue retenue : l'essai écarte les six signes de l'identifiant, et rien d'autre.
 
 ### Le district militaire et la fonderie ignorent les peuples de leur équipe
 
@@ -160,3 +128,34 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : un compte sur cent reçoit deux mondes de départ, un sur mille trois (GAME_BOOK). `exchange.spec.ts` attend une seule place.
 - Mesure : `e2e/tests/exchange.spec.ts`, premier essai, 26 décembre : trois places, « Ilrim », « Nula », « Orxax ». Vert au rejeu.
 - Issue retenue : l’essai compte les mondes du capitaine et attend autant de places. Chercher la même attente dans les autres essais.
+
+### D’autres chemins peuvent encore prendre deux verrous dans l’ordre inverse
+
+- Status: open
+- Constat : relevé en corrigeant O6.71, hors de son périmètre. Trois chemins ne garantissent pas l’ordre des identifiants.
+  1. Une coque en vol dans des débris (`chargeLeg`) atteint `destroyShip` depuis des appelants qui la tiennent déjà.
+  2. La formation d’un convoi verrouille les invitées après le porteur.
+  3. `lockStationedShip` prend le monde puis le vaisseau, le changement d’équipement fait l’inverse. La nova prend l’étoile avant les coques, à l’inverse des ordres de récolte.
+- Mesure : lecture du code, 26 décembre. Aucun blocage reproduit.
+- Issue retenue : un seul ordre partout, monde ou étoile puis coques par identifiant, avec `services/hullLocks.ts`.
+
+### Quatre fichiers d’intégration écrivent l’adresse de la base en dur
+
+- Status: open
+- Constat : `custodyCounter`, `custodyMobile`, `worldCharters` et `refusalDetails` nomment le port 55432.
+- Mesure : recherche du port dans `server/test/integration`, 26 décembre.
+- Issue retenue : lire l’adresse de `DATABASE_URL`, comme les autres.
+
+### La carte des technologies nomme ses paliers de deux façons en français
+
+- Status: open
+- Constat : le sous-titre dit « N0 → N5 », les colonnes disent « T0 » à « T5 ».
+- Mesure : écran français, mission `fair-orders`, 26 décembre.
+- Issue retenue : « N » partout en français.
+
+### La preuve jouée `printMine` ne peut plus ouvrir le port
+
+- Status: open
+- Constat : le repère des vaisseaux garés prend le clic destiné au spatioport. L’aide attend aussi « plan mine » là où l’écran dit « mine plan ». Les preuves `storage`, `commerce` et `landfall` l’emploient.
+- Mesure : `e2e/proof/printMine.ts`, relevé par la mission `repeat-export`, 26 décembre.
+- Issue retenue : ouvrir le port au clavier, comme `repeatExport.play.ts`, et lire le nom courant.

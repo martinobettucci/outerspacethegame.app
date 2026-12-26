@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
@@ -49,6 +50,7 @@ export * from './constants.js';
 export * from './types.js';
 export * from './resources.js';
 export * from './formulas.js';
+export * from './instants.js';
 export * from './rng.js';
 export * from './buildings.js';
 export * from './units.js';

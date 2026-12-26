@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import { BUILDINGS, GEAR, UNITS, characterTitle, isGender } from '@atg/shared';
 import { levelMark, term, titleTerm } from './catalogue';
@@ -7,12 +8,22 @@ import type { Language } from './terms';
 /** A receipt or a report keeps the English label written at the time of the act.
  * It is read back by catalogue name. Text nobody wrote in the catalogue, such
  * as a name chosen by a player, comes back unchanged. */
-const written = new Map(
-  [...Object.keys(UNITS), ...Object.keys(BUILDINGS), ...Object.keys(GEAR)].map((key) => [
-    term('en', key).toLowerCase(),
-    key,
-  ]),
-);
+/** The ground units as earlier records spell them. */
+const earlier: ReadonlyArray<readonly [string, string]> = [
+  ['turret light', 'turret_light'],
+  ['turret heavy', 'turret_heavy'],
+  ['cannon', 'cannon'],
+  ['tank ground', 'tank_ground'],
+  ['tank antiair', 'tank_antiair'],
+  ['tank combined', 'tank_combined'],
+];
+
+const written = new Map([
+  ...earlier,
+  ...[...Object.keys(UNITS), ...Object.keys(BUILDINGS), ...Object.keys(GEAR)].map(
+    (key) => [term('en', key).toLowerCase(), key] as const,
+  ),
+]);
 
 export function catalogueKey(label: string): string | undefined {
   return written.get(label.toLowerCase());

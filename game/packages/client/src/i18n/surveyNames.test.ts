@@ -17,7 +17,7 @@ describe('names in a survey report', () => {
       if (!shared.includes(key)) expect(surveyName('fr', key), key).not.toBe(surveyName('en', key));
   });
   it('uses the words of the other stations', () => {
-    expect(surveyName('en', 'unit_turret_light')).toBe('turret light');
+    expect(surveyName('en', 'unit_turret_light')).toBe('light turret');
     expect(surveyName('fr', 'unit_turret_light')).toBe('tourelle légère');
     expect(surveyName('en', 'crystal_extractor')).toBe('crystal extractor');
     expect(surveyName('fr', 'colony_program')).toBe('programme colonial');

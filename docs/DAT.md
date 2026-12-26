@@ -206,6 +206,10 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    age-gate state (eligible/minimum/unlock timestamp), allowing the client to
    explain and disable the action before a refused click. `POST /pods/open`
    still locks and rechecks the player row; the projection grants no authority.
+   Its body is `{ planetId, resource, expected?: { maxT } }`, the price read as
+   a limit: a price of the moment above `maxT` answers `not_available` with that
+   price and nothing is paid; at or below it, the price of the moment is paid.
+   The client always sends it (O6.71).
    When a bound host changes hands, it inherits the strictest account bind of
    its people (DG §11.4).
 8a. **Unique surface telescope (owner decision 2026-07-20):** the
@@ -2122,6 +2126,10 @@ Known limits: a military district and a foundry read plain staffing and ignore t
 - `GET /fleet` adds `probes`, `vehicles` and `vehiclePlaces` to `crusader`, for the owner only. The manifest of a level three telescope reads freight, never the warehouses.
 - Answers: 401 without session, 403 for the ship of another captain, 404 for an unknown ship or variant, 409 for a refusal of the game, 400 for a malformed request.
 - `CRUSADER.climate` answers for `crystal_any`, on the bill and in the instalments.
+
+**Hull locks (O2.46, O6.71).** `services/hullLocks.ts` holds the one order: hulls are locked by identifier. A command takes a hull and its carrier (`lockWithCarrier`, `lockWithCarriers`) and is refused when the link moved. A finished removal, `destroyShip`, a hull broken by debris, a volley and a supernova call `lockFleets` before their first hull lock: it takes at once the named hulls, their carriers, the hulls moored to them, the vehicles in their holds and the far ends of their fuel links, then reads the list again under the locks and starts over if it grew. A supernova names every hull in flight across the field, near the star, at or over a world of the blast, or collecting there. A hull lost during a flight leg is still destroyed by a caller that already holds it (`sim/legHazards.ts`). `test/integration/hullLockOrder.test.ts` proves the order.
+
+**Dates in refusals.** `formatWatch` lives in `shared/src/instants.ts`; the client and the sentence of a refusal call the same function.
 
 ## 14.101 — The production clock and the rate of an understaffed world (O6.54, O5.22)
 

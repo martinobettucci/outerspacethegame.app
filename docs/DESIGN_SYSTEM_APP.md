@@ -99,7 +99,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
 - **HUD frame** — persistent top bar (player, cells balance, alerts) + left
   rail nav (galaxy · planets · fleet · market · comms · factions). Compact,
   keyboard-navigable, collapsible.
-- **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. The number carries the thousands unit of §14.98. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
+- **Units and clocks** — Tonnes are written `T` in both languages (`kT`, `MT`, `GT`). Every date and clock time is UTC and carries the label. `formatWatch` writes it, in a refusal of the server as on a panel. The year may be left out on a compact plaque. People are whole numbers, written by `formatPeople`. The number carries the thousands unit of §14.98. Rates keep their decimals. A crew that would leave less than one resident behind reads 0, because the world is then released. `readingRules.test.ts` reads every client module and refuses another symbol, a device clock, a mention of the reader's local time or a second head count.
 - **Game card (hand)** — bottom-docked fan of construction/NPC cards: object
   art, cost chips (resource icons + qty), politics-lock badge, disabled state
   with reason ("no free tile", "mask denies"). The resting deck exposes a
@@ -398,7 +398,10 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   younger than 45 game days, the console additionally presents a persistent lock
   explanation **before interaction**, including the server-derived unlock
   date; the Open action is disabled with the same reason. The POST refusal
-  remains authoritative and is still tested directly.
+  remains authoritative and is still tested directly. The order carries the
+  price on the button. A higher price refuses it, names the new price in the
+  notice and the button takes that price; a lower one is paid. The button
+  stays held until the next price is read (O6.71).
 - **Toasts & event feed** — combat, arrivals, flares, dry deposits; grouped,
   timestamped, deep-linked.
 - **Empty/loading/error states** — explicitly designed for every screen

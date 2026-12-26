@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §3 | docs/DESIGN_GUIDE.md §9.2 | docs/MANUAL_PLAN.md §6 */
@@ -10,6 +11,7 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
+import { lockFleets } from './hullLocks.js';
 import { compareTurn, term } from '@atg/shared';
 import { hitStore, hitWorld } from '../custody/incidents.js';
 import { openingSalvo } from '../observatory/materiel.js';
@@ -271,6 +273,8 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
   const { rows: participants } = await c.query(
     'SELECT ship_id FROM combat_participants WHERE engagement_id=$1 ORDER BY ship_id FOR UPDATE', [battle.id],
   );
+  // A volley may break a carrier: the hulls moored to it are taken with the fighters.
+  await lockFleets(c, () => participants.map((p) => String(p.ship_id)));
   const hulls = await hullRows(c, 's.id=ANY($1::uuid[])', [participants.map((p) => p.ship_id)], true);
   const ships = await fighters(c, hulls.filter(exposed), when);
   const ground = battle.body_id ? await defendingSite(c, battle, when) : null;

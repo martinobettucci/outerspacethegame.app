@@ -75,7 +75,7 @@ test('Examine stored vehicles at Velix and return to the same selection', async 
     }
     await expect(tab).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ccx-row')).toHaveCount(1);
-    await expect(title).toContainText(['First hauler', 'turret light', 'pilot'][i]!);
+    await expect(title).toContainText(['First hauler', 'light turret', 'pilot'][i]!);
     if (i === 2) await expect(page.locator('.ppass .atg-portrait')).toBeVisible();
     else await expect(page.locator('.vr-vehicle')).toBeVisible();
     await wait(680);
@@ -89,7 +89,7 @@ test('Examine stored vehicles at Velix and return to the same selection', async 
     await chosen(i);
     const prior = await title.innerText();
     const state = await status.innerText();
-    const show = button(i ? /Inspect Turret light/i : /Inspect First hauler/i);
+    const show = button(i ? /Inspect Light turret/i : /Inspect First hauler/i);
     await expect(show).toBeVisible();
     await view(i, '00');
     if (i) await show.click();

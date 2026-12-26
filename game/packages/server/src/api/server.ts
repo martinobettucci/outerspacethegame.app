@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84, §14.90 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
@@ -371,6 +372,8 @@ const refuelSchema = z.object({ units: z.number().positive().optional() });
 const podOpenSchema = z.object({
   planetId: z.string().uuid(),
   resource: z.string().min(1),
+  /** The price the captain read. Without it the price of the moment applies. */
+  expected: z.object({ maxT: z.number().finite().positive() }).strict().optional(),
 });
 const transferFuelSchema = z.object({
   toShipId: z.string().uuid(),

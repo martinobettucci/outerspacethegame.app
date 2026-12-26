@@ -893,3 +893,7 @@ Chapter Flying colony, part Plans, vehicles and probes on board, both languages.
 ## 10.102 — Exporting again and the maker's share (O5.24)
 
 Registry chapter, under Custody at the port, both languages. Say that an article that came back can be put under seal again, that each time starts a new packing and a new receipt, and that the former receipt is void. Say who the maker is: the captain who held the workshop at the delivery. Give the share from `makerShare.MAKER_SHARE_BP`, say that an outside marketplace may ignore it and that this local register pays nothing. Name what has no maker without listing anything the captain has not met: discovered worlds, recruited personnel, what the game gave. Say what « Not recorded » means and where a maker reads how many claims name them.
+
+## 10.104 — The price of a pod (O6.71)
+
+- Exchange chapter, recruitment passage, both languages: the price moves with the census and with every pod paid. The key shows the price read. If it has risen when the order arrives, nothing is paid and the key shows the new price; if it has fallen, the lower price is paid. No figure and no resource is named.

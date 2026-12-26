@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -116,16 +117,16 @@ const legends = bridgeLabels[lang];
 
   const refreshRecruit = useCallback(() => {
     api
+      .npcs()
+      .then((r) => setRoster(r.npcs))
+      .catch(() => setRoster([]));
+    return api
       .podPrices()
       .then((r) => {
         setPrices(r.prices);
         setEligibility(r.eligibility);
       })
       .catch(() => setPrices(null));
-    api
-      .npcs()
-      .then((r) => setRoster(r.npcs))
-      .catch(() => setRoster([]));
   }, []);
 
   useEffect(() => {
@@ -301,7 +302,7 @@ const legends = bridgeLabels[lang];
                       if (!planetId || opening) return;
                       setOpening(true);
                       api
-                        .openPod({ planetId, resource: payWith })
+                        .openPod({ planetId, resource: payWith, expected: { maxT: prices[payWith]! } })
                         .then((r) => {
                           setNotice('opened');
                           setLastOpened({
@@ -314,11 +315,13 @@ const legends = bridgeLabels[lang];
                             accountBoundUntil: r.npc.accountBoundUntil,
                             paid: r.paid,
                           });
-                          refreshRecruit();
+                          return refreshRecruit();
                         })
-                        .catch((err: ApiError) =>
-                          setNotice({ error: err }),
-                        )
+                        .catch((err: ApiError) => {
+                          setNotice({ error: err });
+                          return refreshRecruit();
+                        })
+                        // The key waits for the price of the next pod.
                         .finally(() => setOpening(false));
                     }}
                   >

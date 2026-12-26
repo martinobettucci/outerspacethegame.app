@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -10,6 +11,9 @@
  */
 
 import { people } from '@atg/shared';
+
+/** The one way to write an instant: the refusals of the server use it too. */
+export { formatWatch } from '@atg/shared';
 
 export type L = 'en' | 'fr';
 
@@ -127,47 +131,6 @@ export function formatDuration(l: L, seconds: number, style: 'short' | 'long'): 
     rest = remainder;
   }
   return parts.join(' ');
-}
-
-// Written out because Intl abbreviations change between ICU releases ("Sep", "Sept").
-const MONTHS: Readonly<Record<L, readonly string[]>> = {
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  fr: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-};
-
-function twoDigits(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-/**
- * @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.81
- *
- * The one way to write an instant in the client. Every date and hour a player
- * reads is UTC and says so, whatever the zone of the device: forecasts, daily
- * limits and arrivals can then be compared with each other and between players.
- * `Dec 24, 2026, 14:05 UTC`, `24 déc. 2026, 14:05 UTC`. A countdown a few days
- * long can drop the year.
- *
- * Like any clock it shows the minute or second in progress, never the next one.
- * The text can wrap only between the date and the time.
- */
-export function formatWatch(l: L, epochMs: number, showSeconds: boolean, withYear = true): string {
-  // Date truncates towards zero, which would run ahead for instants before 1970.
-  const date = new Date(Math.floor(epochMs));
-  // An out-of-range or non-finite instant has a NaN month, hence no name.
-  const month = MONTHS[l][date.getUTCMonth()];
-  if (month === undefined) return INVALID;
-
-  const day = date.getUTCDate();
-  const year = date.getUTCFullYear();
-  const calendar =
-    l === 'fr'
-      ? `${day === 1 ? '1er' : day}${NBSP}${month}${withYear ? NBSP + year : ''}`
-      : `${month}${NBSP}${day}${withYear ? ',' + NBSP + year : ''}`;
-
-  const fields = [date.getUTCHours(), date.getUTCMinutes()];
-  if (showSeconds) fields.push(date.getUTCSeconds());
-  return `${calendar}, ${fields.map(twoDigits).join(':')}${NBSP}UTC`;
 }
 
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.81

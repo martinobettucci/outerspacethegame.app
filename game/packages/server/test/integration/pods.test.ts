@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
 /**
@@ -9,6 +10,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
+import type { FastifyInstance } from 'fastify';
 import { randomUUID } from 'node:crypto';
 import {
   ALL_RESOURCE_IDS,
@@ -23,6 +25,7 @@ import {
   SeededStream,
   type ResourceId,
 } from '@atg/shared';
+import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
@@ -197,6 +200,68 @@ describe('pods de recrutement (DG §11.4)', () => {
     expect(npcs[0].owner_id).toBe(buyer);
     expect(npcs[0].bound_host_type).toBeNull();
     expect(npcs[0].account_bound_until).not.toBeNull();
+  });
+
+  const oreAboard = async () => Number((await pool.query(
+    `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'ore'`, [starter],
+  )).rows[0].amount_t);
+  const opened = async () => (await pool.query(
+    `SELECT count(*)::int AS n FROM pod_openings WHERE player_id = $1`, [buyer],
+  )).rows[0].n as number;
+  const order = (maxT: number) => openPod(
+    pool, buyer, { planetId: starter, resource: 'ore', expected: { maxT } }, { universeSeed: UNIVERSE },
+  );
+
+  it('le prix lu est une limite : plus haut, la commande est refusée avec le nouveau prix', async () => {
+    const price = (await podPricing(pool)).prices.ore;
+    const stock = await oreAboard();
+    const before = await opened();
+    await expect(order(price - 0.01)).rejects.toMatchObject({
+      code: 'not_available',
+      message: expect.stringContaining(`${price} T`),
+    });
+    expect(await oreAboard()).toBeCloseTo(stock, 2);
+    expect(await opened()).toBe(before);
+  });
+
+  it('prix égal ou plus bas que celui lu : le joueur paie le prix du moment', async () => {
+    for (const above of [0, 5]) {
+      const price = (await podPricing(pool)).prices.ore;
+      const stock = await oreAboard();
+      const paid = (await order(price + above)).paid.tons;
+      expect(paid).toBe(price);
+      expect(await oreAboard()).toBeCloseTo(stock - price, 1);
+    }
+  });
+
+  it('en HTTP : le champ est accepté et la limite s’applique ; une forme inconnue est refusée', async () => {
+    const app: FastifyInstance = await buildServer({ pool, config: { ...config, UNIVERSE_SEED: UNIVERSE } });
+    try {
+      const email = `pods-http-${run}@test.local`;
+      const joined = await app.inject({ method: 'POST', url: '/auth/register',
+        payload: { displayName: 'Guichet', email, password: 'testing-new-account-321', politics: 'industrialist' } });
+      expect(joined.statusCode, joined.body).toBe(201);
+      const header = joined.headers['set-cookie'];
+      const cookie = (Array.isArray(header) ? header[0] : header)!.split(';')[0]!;
+      const { rows: [row] } = await pool.query(
+        `SELECT p.id, b.id AS world FROM players p JOIN bodies b ON b.owner_id = p.id WHERE p.email = $1`, [email]);
+      await ageAccount(row.id, 46);
+      await pool.query(
+        `INSERT INTO planet_stock (body_id, resource, amount_t, as_of) VALUES ($1, 'ore', 100000, now())
+         ON CONFLICT (body_id, resource) DO UPDATE SET amount_t = 100000, as_of = now()`, [row.world]);
+      const price = (await podPricing(pool)).prices.ore;
+      const send = async (expected: unknown) => {
+        const reply = await app.inject({ method: 'POST', url: '/pods/open', headers: { cookie },
+          payload: { planetId: row.world, resource: 'ore', expected } });
+        return { status: reply.statusCode, body: reply.json() };
+      };
+      expect(await send({ maxT: price - 1 })).toMatchObject({ status: 409, body: { error: 'not_available' } });
+      expect(await send({ maxT: 'ten' })).toMatchObject({ status: 400 });
+      expect(await send({ maxT: price, minT: 1 })).toMatchObject({ status: 400 });
+      expect(await send({ maxT: price })).toMatchObject({ status: 200, body: { paid: { tons: price } } });
+    } finally {
+      await app.close();
+    }
   });
 
   it('cap quotidien : 10 pods/jour, le 11e est refusé', async () => {

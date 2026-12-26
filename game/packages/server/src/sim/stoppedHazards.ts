@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
@@ -11,6 +12,7 @@ import { notices } from '../messages/catalogue.js';
 import { config } from '../config.js';
 import { destroyShip } from '../services/combatDamage.js';
 import { reportCombat } from '../services/combatReports.js';
+import { lockFleets } from '../services/hullLocks.js';
 import { enqueue, type EventHandler } from './events.js';
 import { rollStarFlareFraction } from '../gen/rolls.js';
 import {
@@ -129,6 +131,8 @@ export async function scheduleLoss(
 }
 
 export const debrisLoss: EventHandler = async (c, event) => {
+  // The loss takes the carried hulls too: all of them before the first one.
+  await lockFleets(c, () => [String(event.payload.shipId)]);
   const { rows: [ship] } = await c.query(
     `SELECT * FROM ships WHERE id=$1 AND hull_kinetic_hp_per_day > 0
        AND status IN ('idle','stranded','hovering','docked') FOR UPDATE`, [event.payload.shipId]);

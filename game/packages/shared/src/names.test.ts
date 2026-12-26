@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 import { describe, expect, it } from 'vitest';
 import {
@@ -44,6 +45,17 @@ describe('Names of the catalogue', () => {
   it('keeps the same keys in both languages of each table', () => {
     for (const table of [buildingNames, gearNames, hullNames, recipeNames, slotNames, unitNames])
       expect(Object.keys(table.fr).sort()).toEqual(Object.keys(table.en).sort());
+  });
+
+  it('gives each ground unit the one English name the Codex uses', () => {
+    expect(Object.fromEntries(ALL_UNIT_KEYS.map((key) => [key, term('en', key)]))).toEqual({
+      turret_light: 'light turret',
+      turret_heavy: 'heavy turret',
+      cannon: 'orbital cannon',
+      tank_ground: 'ground tank',
+      tank_antiair: 'anti-air tank',
+      tank_combined: 'combined tank',
+    });
   });
 
   it('returns an unknown key untouched, so that the gap is seen', () => {

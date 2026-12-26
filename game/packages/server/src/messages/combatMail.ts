@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { decimal, equipmentLevel, factLabel as label, type CombatHit } from '@atg/shared';
+import { ALL_UNIT_KEYS, decimal, equipmentLevel, factLabel as label, term, type CombatHit } from '@atg/shared';
 import { guards } from './catalogue.js';
 
 /** The mailbox stores one English wording, also for reports written long ago.
@@ -11,7 +12,9 @@ import { guards } from './catalogue.js';
 type Reading = readonly [pattern: RegExp, french: (...parts: string[]) => string];
 
 const plural = (n: string, one: string, many: string) => `${decimal(n)} ${n === '1' ? one : many}`;
-const system = (words: string) => label(words.replaceAll(' ', '_'));
+/** A stored unit name: the present one, or the key spelled out, as older reports wrote it. */
+const units = new Map<string, string>(ALL_UNIT_KEYS.map((key) => [term('en', key), key]));
+const system = (words: string) => label(units.get(words) ?? words.replaceAll(' ', '_'));
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const model = (words: string, level: string) => system(words) + equipmentLevel(' L' + level);
 const named = (en: string, fr: string): Reading => [new RegExp(`^${en} · (.+)$`, 'u'), (name) => `${fr} · ${name}`];
@@ -49,7 +52,7 @@ const titles: readonly Reading[] = [
 const details: readonly Reading[] = [
   [/^(.+) opened fire at (\d+\.\d+) pc\.$/u, (team, pc) => `Tir ouvert par ${team} à ${decimal(pc)} pc.`],
   [/^(.+) committed to ground fire\.$/u, (team) => `Tir sur la surface engagé par ${team}.`],
-  [/^([a-z ]+) opened fire on (.+)\.$/u, (unit, target) => `${capital(system(unit!))} · tir ouvert sur ${target}.`],
+  [/^([a-z -]+) opened fire on (.+)\.$/u, (unit, target) => `${capital(system(unit!))} · tir ouvert sur ${target}.`],
   [/^(\d+) hits? · (\d+\.\d+) HP of fire$/u, (n, hp) =>
     `${plural(n!, 'impact', 'impacts')} · ${decimal(hp)} PV de dégâts`],
   [/^Released after (\d+) rounds in contact\.$/u, (n) =>
@@ -76,15 +79,15 @@ const details: readonly Reading[] = [
   exact('The attacking hull was lost.', 'Le vaisseau attaquant est perdu.'),
   exact('Ownership changed.', 'Le propriétaire a changé.'),
   [/^(.+) was destroyed during the operation\.$/u, (ship) => `${ship} a été détruit pendant l’opération.`],
-  [/^([a-z ]+) L(\d) entered a private warehouse\.$/u, (unit, n) =>
+  [/^([a-z -]+) L(\d) entered a private warehouse\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · rangement dans un entrepôt privé.`],
-  [/^([a-z ]+) L(\d) entered the ground buffer\.$/u, (unit, n) =>
+  [/^([a-z -]+) L(\d) entered the ground buffer\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · rangement dans la réserve au sol.`],
-  [/^([a-z ]+) L(\d) entered the onboard warehouses\.$/u, (unit, n) =>
+  [/^([a-z -]+) L(\d) entered the onboard warehouses\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · rangement dans les entrepôts du bord.`],
-  [/^([a-z ]+) L(\d) received its daily service\.$/u, (unit, n) =>
+  [/^([a-z -]+) L(\d) received its daily service\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · service du jour reçu.`],
-  [/^([a-z ]+) L(\d) has no power\. Supply cells before the next daily service\.$/u, (unit, n) =>
+  [/^([a-z -]+) L(\d) has no power\. Supply cells before the next daily service\.$/u, (unit, n) =>
     `${capital(model(unit!, n!))} · hors tension. Livrez des cellules avant le prochain service du jour.`],
   [/^Fire control disabled\. Removal after (\d+) game hours off siege\.$/u, (hours) =>
     `Tir désactivé. Retrait après ${decimal(hours)} heures de jeu hors siège.`],
@@ -118,7 +121,7 @@ function read(text: string, readings: readonly Reading[]): string | undefined {
 function systemName(name: string): string | undefined {
   if (name === 'Defense screen') return 'Écran de défense';
   if (name === 'Surface structure') return 'Structure au sol';
-  const known = /^([a-z ]+) L(\d)$/u.exec(name);
+  const known = /^([a-z -]+) L(\d)$/u.exec(name);
   return known ? capital(model(known[1]!, known[2]!)) : undefined;
 }
 

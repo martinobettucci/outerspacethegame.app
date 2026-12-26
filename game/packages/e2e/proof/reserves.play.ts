@@ -62,7 +62,7 @@ test('Inspect Velix, pack three physical identities, reconnect and release each 
     }
     await expect(tab).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.ccx-row')).toHaveCount(1);
-    await expect(title).toContainText(['First hauler', 'turret light', 'pilot'][i]!);
+    await expect(title).toContainText(['First hauler', 'light turret', 'pilot'][i]!);
     if (i === 2) await expect(page.locator('.ppass .atg-portrait')).toBeVisible();
     else await expect(page.locator('.vr-vehicle')).toBeVisible();
     await wait(680);

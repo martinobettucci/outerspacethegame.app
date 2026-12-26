@@ -46,7 +46,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
   await button(page, /Technology DNA/).click();
   const tree = page.getByRole('dialog');
-  await button(tree, /^Turret Light/).click();
+  await button(tree, /^Light turret/).click();
   const dossier = tree.getByRole('complementary');
   for (const figure of figures) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toBeVisible();
   await shot(page, proof, '01-research-price');
@@ -59,7 +59,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   await button(tree, /^Spaceport/).click();
   await dossier.locator('.tech-dossier__commit').getByRole('button').first().click();
   await expect(button(tree, /^Spaceport.*Unlocked/i)).toBeVisible();
-  await button(tree, /^Turret Light/).click();
+  await button(tree, /^Light turret/).click();
   await expect.poll(reserve).toBeCloseTo(before - TECH_NODES.spaceport.unlockCost.steel_l! * researchCostFactor(['scientific'], 1), 1);
   const steel = await reserve();
   expect(steel).toBeGreaterThan(raw.steel_l!);

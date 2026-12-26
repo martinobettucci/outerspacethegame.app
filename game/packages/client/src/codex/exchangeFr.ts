@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.104 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
@@ -49,7 +50,7 @@ export const exchangeFr = {
   census:
     'Le recensement publie les totaux de l’univers, y compris les fonds et les séquestres. Il ne dit pas qui détient quoi.',
   recruit:
-    'Les totaux du recensement fixent le prix d’une capsule de recrutement. Choisissez la ressource et la colonie qui paiera. Les recrues restent temporairement liées à votre compte.',
+    'Les totaux du recensement fixent le prix d’une capsule de recrutement. Choisissez la ressource et la colonie qui paiera. Le prix bouge avec le recensement et avec chaque capsule payée. La touche montre le prix que vous avez lu : s’il a monté quand votre ordre arrive, rien n’est payé et la touche affiche le nouveau prix. S’il a baissé, vous payez le plus bas. Les recrues restent temporairement liées à votre compte.',
   specialities: {
     look: 'Chaque personnage est féminin, masculin ou androgyne, et a son visage. Les deux sont tirés au recrutement et gardés à vie, même après une vente. Ils ne changent ni ses capacités ni son prix.',
     lead: 'Chaque fiche dit ce que fait la spécialité, avec le chiffre tiré pour cette personne. Ce chiffre ne change jamais. Deux personnages de même spécialité et de même rareté peuvent être très différents. Comparez les fiches avant toute affectation.',

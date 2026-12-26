@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/COMBAT.md §7 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -29,7 +30,7 @@ function written() {
         const code = span.expression.getText();
         const inner = ts.isConditionalExpression(span.expression) ? samples(span.expression)
           : /toFixed\(2\)/u.test(code) ? ['3.25'] : /toFixed\(1\)/u.test(code) ? ['7.5']
-          : /unit_key|^term\(/u.test(code) ? ['turret light'] : /name|world|destination|losses/u.test(code) ? ['Rysh'] : ['2'];
+          : /unit_key|^term\(/u.test(code) ? ['light turret'] : /name|world|destination|losses/u.test(code) ? ['Rysh'] : ['2'];
         return all.flatMap((a) => inner.map((b) => a + b + span.literal.text));
       }, [node.head.text]);
     return [];
@@ -111,6 +112,22 @@ describe('French reading of the combat mailbox', () => {
 
   it('says where a vehicle built aboard is stored', () => {
     expect(detail('tank ground L2 entered the onboard warehouses.')).toMatch(/ N2 · rangement dans les entrepôts du bord\.$/u);
+  });
+
+  it('reads each unit under its present name and under the one written before', () => {
+    for (const [now, before, french] of [
+      ['light turret', 'turret light', 'Tourelle légère'],
+      ['heavy turret', 'turret heavy', 'Tourelle lourde'],
+      ['orbital cannon', 'cannon', 'Canon orbital'],
+      ['ground tank', 'tank ground', 'Char terrestre'],
+      ['anti-air tank', 'tank antiair', 'Char antiaérien'],
+      ['combined tank', 'tank combined', 'Char polyvalent'],
+    ] as const)
+      for (const written of [now, before]) {
+        expect(detail(written + ' opened fire on Icarus.'), written).toBe(french + ' · tir ouvert sur Icarus.');
+        expect(detail(written + ' L2 entered the ground buffer.'), written)
+          .toBe(french + ' N2 · rangement dans la réserve au sol.');
+      }
   });
 
   it('leaves an unknown sentence as it was written', () => {

@@ -93,7 +93,7 @@ export const details = {
       `Aucun quai de ce spatioport ne peut accueillir une coque de taille ${size}. Essayez un autre port.`,
     ),
   reopensAt: (opensAt: Argument) =>
-    pair(`Relisting opens at ${opensAt}.`, `Remise en vente possible à partir de ${moment(opensAt)}.`),
+    pair(`Relisting opens at ${moment(opensAt, 'en')}.`, `Remise en vente possible à partir du ${moment(opensAt, 'fr')}.`),
   tradeSpace: (occupied: Argument, capacity: Argument) =>
     pair(
       `Clear space in the hold. This trade needs ${occupied} of ${capacity} containers.`,
@@ -213,6 +213,12 @@ export const details = {
     pair(
       `You have opened ${limit} pods in the last 24 hours. Try again later.`,
       `Vous avez ouvert ${decimal(limit)} capsules dans les dernières 24 heures. Réessayez plus tard.`,
+    ),
+  /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 */
+  podPriceRose: (price: Argument, resource: Argument) =>
+    pair(
+      `The pod price rose to ${price} T of ${word(resource)}. Check the new price, then open the pod again.`,
+      `Le prix de la capsule est monté à ${decimal(price)} T ${ofResource(resource)}. Vérifiez le nouveau prix, puis ouvrez la capsule de nouveau.`,
     ),
   podStock: (available: Argument, price: Argument, resource: Argument) =>
     pair(

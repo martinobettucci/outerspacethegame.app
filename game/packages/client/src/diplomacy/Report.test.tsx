@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md §P0.4 | docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/MANUAL_PLAN.md §§5/10.32 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -29,7 +30,7 @@ const read = (lang: 'en' | 'fr') =>
 describe('a survey copy received from another Sovereign', () => {
   it('uses the names of the chart report in English', () => {
     const page = read('en');
-    for (const words of ['Nox crystal', 'Crystal extractor · L2', 'Tank combined · L3', 'Colony program · L1', 'Temperate'])
+    for (const words of ['Nox crystal', 'Crystal extractor · L2', 'Combined tank · L3', 'Colony program · L1', 'Temperate'])
       expect(page).toContain(words);
     expect(page).not.toMatch(/unit tank/i);
   });

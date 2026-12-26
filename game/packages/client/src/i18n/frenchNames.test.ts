@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -9,8 +10,9 @@ import {
   GEAR,
   frenchOf,
 } from '@atg/shared';
+import { combatText } from '../combat/copy';
 import { canvasNames } from './canvasNames';
-import { term } from './catalogue';
+import { term, titleTerm } from './catalogue';
 import { t as en } from './en';
 import { fr } from './fr';
 import { drawnFigure, engravings } from './engravings';
@@ -154,6 +156,25 @@ describe('Labels written in English at the time of the act', () => {
     expect(machineName('turret heavy L2', 'fr')).toBe('Tourelle lourde N2');
     expect(machineName('Turret heavy · L2', 'fr')).toBe('Tourelle lourde · N2');
     expect(machineName('turret heavy L2', 'en')).toBe('turret heavy L2');
+  });
+
+  it('reads a unit under its present name and under the one written before', () => {
+    for (const [before, now, french] of [
+      ['turret light L2', 'light turret L2', 'Tourelle légère N2'],
+      ['Turret heavy · L1', 'Heavy turret · L1', 'Tourelle lourde · N1'],
+      ['cannon L3', 'orbital cannon L3', 'Canon orbital N3'],
+      ['tank ground L2', 'ground tank L2', 'Char terrestre N2'],
+      ['Tank antiair · L2', 'Anti-air tank · L2', 'Char antiaérien · N2'],
+      ['Tank combined · L3', 'Combined tank · L3', 'Char polyvalent · N3'],
+    ] as const) {
+      expect(machineName(now, 'fr'), now).toBe(french);
+      expect(machineName(before, 'fr'), before).toBe(french);
+    }
+  });
+
+  it('names a ground unit the same on the technology map and in the surface command', () => {
+    for (const lang of ['en', 'fr'] as const)
+      for (const key of ALL_UNIT_KEYS) expect(combatText(lang).unitNames[key]).toBe(titleTerm(lang, key));
   });
 
   it('never translates a name a player chose', () => {

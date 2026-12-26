@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -167,6 +168,28 @@ describe('recruitment', () => {
       place,
       'Recruitment refused — Insufficient resources. Check available stock.',
       'Recrutement refusé — Ressources insuffisantes. Vérifiez le stock disponible.',
+    );
+  });
+  it('sends the price read and follows a price that rose', async () => {
+    let price = 12;
+    const rose = refusals.notices.podPriceRose(15.5, 'ore');
+    const body = { error: 'not_available', message: rose.en, detail: { ...refusalDetail(rose), en: rose.en } };
+    screen = await mountScreen(<MarketScreen />, (r) => {
+      if (r.method !== 'GET') { price = 15.5; return { status: 409, body }; }
+      if (r.path.includes('npcs')) return { body: { npcs: [] } };
+      if (/price/.test(r.path))
+        return { body: { prices: { ore: price }, eligibility: { eligible: true, minAccountAgeDays: 0, eligibleAt: '2026-01-01T00:00:00Z' } } };
+      return undefined;
+    });
+    const button = () => screen.all('.recruit-open')[0]!;
+    expect(words(button())).toBe('Open pod — 12 T');
+    await screen.press(button());
+    expect(screen.orders()[0]!.body).toEqual({ planetId: 'home', resource: 'ore', expected: { maxT: 12 } });
+    expect(words(button())).toBe('Open pod — 15.5 T');
+    await follow(
+      place,
+      'Recruitment refused — The pod price rose to 15.5 T of ore. Check the new price, then open the pod again.',
+      'Recrutement refusé — ' + rose.fr.replace(/\u00a0/g, ' '),
     );
   });
   it('repeats a refusal with its name and quantities', async () => {

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §5 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { isResource, resourceName } from '../vocabulary/terms.js';
 import { term } from '../vocabulary/catalogue.js';
+import { formatWatch } from '../instants.js';
 
 export type Description = Readonly<{ en: string; fr: string }>;
 export type Argument = string | number | null | undefined;
@@ -57,10 +59,11 @@ export function decimal(value: Argument): string {
   const integral = integer!.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
   return fraction === undefined ? integral : integral + ',' + fraction;
 }
-const utc = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' });
-export function moment(value: Argument) {
+/** An instant in a sentence, written like every date of the bridge. The seconds
+ * stay: a captain who comes back on the minute shown would be refused again. */
+export function moment(value: Argument, lang: 'en' | 'fr') {
   const ms = typeof value === 'number' ? value : Date.parse(String(value));
-  return Number.isFinite(ms) ? utc.format(ms) + ' UTC' : String(value);
+  return Number.isFinite(ms) ? formatWatch(lang, ms, true) : String(value);
 }
 export function equipmentLevel(value: Argument) {
   return String(value).replace(/^ L(?=\d)/u, ' N');

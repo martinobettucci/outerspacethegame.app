@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { describe, it, expect } from 'vitest';
@@ -26,8 +27,7 @@ describe('Public command notices', () => {
       expect(text).not.toMatch(/undefined|NaN|\[object Object\]|\$\{/u);
     }
     expect(sample.fr).not.toBe(sample.en);
-    if (key !== 'reopensAt')
-      expect(sample.fr.match(/[0-9]+/g) ?? []).toEqual(sample.en.match(/[0-9]+/g) ?? []);
+    expect(sample.fr.match(/[0-9]+/g) ?? []).toEqual(sample.en.match(/[0-9]+/g) ?? []);
   });
   it('keeps a custom ship name and translates only sanctioned tokens', () => {
     const personal = 'hot <Meridian> / 5.2';
@@ -36,7 +36,14 @@ describe('Public command notices', () => {
     expect(notices.tollCargo(0.001, 'fuel_cells').fr).toMatch(/0,001.*piles à combustible/i);
     expect(decimal(-2312345.42)).toBe('-2 312 345,42');
     expect(decimal('123456789012345678.000100')).toBe('123 456 789 012 345 678,000100');
-    expect(notices.reopensAt('2026-03-16T13:07:45Z').fr).toMatch(/16 mars 2026.*13:07:45 UTC/u);
+  });
+  it('writes the date of a relisting like the rest of the bridge, in both languages', () => {
+    const plain = (text: string) => text.replace(/\u00a0/g, ' ');
+    const refusal = notices.reopensAt('2026-03-16T13:07:45.018Z');
+    expect(plain(refusal.en)).toBe('Relisting opens at Mar 16, 2026, 13:07:45 UTC.');
+    expect(plain(refusal.fr)).toBe('Remise en vente possible à partir du 16 mars 2026, 13:07:45 UTC.');
+    // The client renders the sentence again from the key and the raw instant.
+    expect(plain(refusalText(refusal, 'en'))).toBe(plain(refusal.en));
   });
   it('keeps the default error for the simulation and public code for the caller', () => {
     const failure = new CommandError('not_available', notices.planetNotYours);

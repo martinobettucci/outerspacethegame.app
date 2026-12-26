@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -27,6 +28,7 @@ import {
   type GroundPosture,
   type HullIdentity,
   type ReportKind,
+  ALL_UNIT_KEYS,
   type UnitKey,
   type UnitState,
 } from '@atg/shared';
@@ -41,14 +43,10 @@ function messages(french: boolean) {
     const text = fixed ? raw : String(Number(raw));
     return french ? text.replace('.', ',') : text;
   };
-  const unitNames: Record<UnitKey, string> = {
-    turret_light: french ? 'Tourelle légère' : 'Light turret',
-    turret_heavy: french ? 'Tourelle lourde' : 'Heavy turret',
-    cannon: french ? 'Canon orbital' : 'Orbital cannon',
-    tank_ground: french ? 'Char terrestre' : 'Ground tank',
-    tank_antiair: french ? 'Char antiaérien' : 'Anti-air tank',
-    tank_combined: french ? 'Char polyvalent' : 'Combined tank',
-  };
+  // The names of the catalogue: the technology map and the Codex say the same.
+  const unitNames = Object.fromEntries(
+    ALL_UNIT_KEYS.map((key) => [key, titleTerm(french ? 'fr' : 'en', key)]),
+  ) as Record<UnitKey, string>;
   const targets: Record<UnitKey, string> = {
     turret_light: french ? 'Vaisseaux en vol stationnaire' : 'Hovering ships',
     turret_heavy: french ? 'Vaisseaux en vol stationnaire' : 'Hovering ships',

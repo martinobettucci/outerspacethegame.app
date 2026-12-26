@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 import { BUILDINGS, GEAR, HULLS, resourceName, RESOURCES, TECH_NODES, term, UNITS } from '@atg/shared';
 import type { Page, Response } from '@playwright/test';
@@ -136,6 +137,10 @@ export function hearNames(page: Page, captain: string): Set<string> {
 
 export interface Leak { station: string; kind: string; reason: string; text: string }
 
+/** The six signs of an identifier: a hull code, the serial of an article. In small letters
+ * it needs a figure among them, for « facade » is a word. Set aside, never read as one. */
+const CODE = /(?<![\p{L}\p{N}])(?:[0-9A-F]{6}|(?=[a-f]{0,5}[0-9])[0-9a-f]{6})(?![\p{L}\p{N}])/gu;
+
 /** The rest of the screen was read when its dialog opened. */
 export const frontOnly = (station: string) => (/ dossier |^technology /.test(station) ? '[role=dialog]' : null);
 
@@ -144,10 +149,13 @@ export function leaks(station: string, english: readonly Reading[], french: read
   // Only the lists of the Defense console show ships of other captains.
   const theirs = /^defense/.test(station) ? [...names].filter((name) => name.startsWith(foreign)).map((name) => name.slice(foreign.length)) : [];
   const allow = [...reviewed, ...theirs, ...[...names].filter((name) => !name.startsWith(foreign))];
-  // The key is the caption with its figures and hull codes set aside: only a caption that
-  // reads the same in both languages meets its counterpart.
+  // Hull codes are set aside from what is compared. The key is the caption with its figures
+  // set aside too: only a caption that reads the same in both languages meets its counterpart.
   const keyed = (list: readonly Reading[]): Caption[] =>
-    list.map((item) => ({ ...item, key: item.text.replace(/\b[0-9A-F]{6}\b/g, '#').toLowerCase().replace(/\d+(?:[.,\s]\d+)*/gu, '#') }));
+    list.map((item) => {
+      const text = item.text.replace(CODE, '#');
+      return { ...item, text, key: text.toLowerCase().replace(/\d+(?:[.,\s]\d+)*/gu, '#') };
+    });
   const result: Leak[] = untranslatedPairs(keyed(english), keyed(french), { allow })
     .map((f) => ({ station, kind: f.kind, reason: 'same text', text: f.translated }));
   const known = [...allow].map(fold).filter((name) => name.trim()).sort((a, b) => b.length - a.length);
