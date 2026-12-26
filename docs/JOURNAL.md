@@ -11077,3 +11077,10 @@ Points tranchés :
 - Constat : l’ADN d’un monde plafonne chaque bâtiment. Sur 4 000 mondes de départ tirés, 755 (19 %) ont un atelier plafonné au niveau 1. Les accessoires demandent le niveau 2 : ces mondes proposaient encore de payer leur déblocage, sans jamais pouvoir les fabriquer.
 - Décision : un accessoire que son bâtiment ne peut pas atteindre est absent de l’ADN du monde. L’écran et le refus du serveur sont ceux qui existent déjà.
 - Écarté : garantir le niveau 2 à tous les ateliers. Le plafond par monde est voulu par DESIGN_GUIDE §5.1 et fait vivre le commerce. Écarté aussi : un simple avertissement, qui laisserait payer pour rien.
+
+## 2026-12-26 · O1.79 : la série complète des voix est dans le jeu
+
+- 1 986 répliques, trois peuples, trois genres, deux langues, en Ogg et en MP3 : 3 972 fichiers, 128 Mo. Les anciennes voix sans peuple sont retirées.
+- Contrôle : volume entre −19,6 et −18,9 LUFS partout, décodage complet, puis chaque réplique transcrite et comparée à son texte. Les 238 répliques douteuses ont été relues seules : sept étaient coupées par le service et ont été refaites, les autres étaient des erreurs du transcripteur. Coût des reprises : 0,03 $.
+- Limite : la transcription entend les mots, pas le jeu de l’acteur. L’écoute du responsable reste la preuve.
+- Reste : une seconde copie des originaux hors de cette machine, avant la fermeture du service le 6 janvier 2027.
