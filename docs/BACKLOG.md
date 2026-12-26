@@ -618,7 +618,34 @@ and W/R rows remain the inventory for individual mechanics.
 - [ ] O1.69 · The news names the people of a new colony. After O2.39. BROADCAST §§3, 7.1, SCHEMA §074, MANUAL_PLAN §10.1. Owner request, 2026-12-23. The bulletin names the world and its founder only, because no people is recorded. It will carry the mix of the settlers who landed, written with the event and never drawn again. One people is named, several are listed from the largest. An older bulletin keeps its text. Permissions do not change. Both languages, a direct request of an unauthorised reader, played proof.
 
 <a id="O2-51"></a>
-- [ ] O2.51 · Assign a character to a building for a bonus. GAME_BOOK §12. Owner idea, 2026-12-26: each building accepts only some characters (spaceport: engineer or pilot, never a merchant). Rule, table of roles by building and values to write before the code.
+- [ ] O2.51 · Assign a character to a building for a bonus. GAME_BOOK §12. Owner idea, 2026-12-26: each building accepts only some characters (spaceport: engineer or pilot, never a merchant). After the interiors (O1.76, O1.59). This replaces « never on a building » in the canon.
+
+  Decided by the coordinator, open to revision: (1) one post for each building, any rarity, any people. The strength is the personal statistic of the character (O2.40), with no second figure. (2) The post is optional: an empty one costs nothing and removes nothing. (3) The bonus runs only while the building works and the character is supplied. (4) It never adds to the same effect given by a governor or a docked ship: the best one counts alone. Existing caps stay. (5) The server refuses a role the building does not accept. The screen names the accepted roles and shows the bonus before the confirmation. (6) The character is seen at work inside the building. (7) Every value is `[TUNE]` until a balance round.
+
+  To confirm by the owner: is the assignment permanent, as for a governor? Proposed: yes. The character is lost if the building is destroyed or demolished, with a warning before a demolition, and passes to the winner of a conquest. Nothing is built on this point before the answer.
+
+  | Building | Roles accepted | Bonus |
+  |---|---|---|
+  | `mine`, `crystal_extractor`, `waterworks`, `smelter`, `refinery`, `fuelcell_plant` | engineer, scientist | output |
+  | `farm` | scientist, engineer | output |
+  | `lab` | scientist | output |
+  | `clinic` | scientist | less illness |
+  | `depot`, `warehouse` | merchant, engineer | room |
+  | `spaceport` | engineer, pilot | engineer: repairs; pilot: landing wear |
+  | `workshop` | engineer, scientist | making time |
+  | `shipyard` | engineer, pilot | building time of hulls |
+  | `weapon_foundry` | engineer, soldier | making time |
+  | `military_district` | soldier, pilot | soldier: ground fire; pilot: making time of vehicles |
+  | `telescope`, `obs_station` | scientist, pilot | range |
+  | `probe_pad` | scientist, pilot | making time of probes |
+  | `research_center` | scientist | unlock cost, within the present cap |
+  | `market`, `commerce_district`, `casino` | merchant, diplomat | house fee collected |
+  | `residential` | diplomat, merchant | room for residents |
+  | `diplomatic_district`, `faction_hq` | diplomat | hails |
+  | `stargate_yard`, `artificial_planet_yard` | engineer, scientist | building time |
+  | `terraformer` | scientist, engineer | working time |
+
+  The table covers the 29 building types of `shared/src/buildings.ts`. First step of the work: check that each effect exists in the simulation, replace one that does nothing, then measure.
 
 <a id="O1-77"></a>
 - [ ] O1.77 · The planet statistics show the resources again, with what makes and what uses them. GAME_BOOK §10, DESIGN_SYSTEM_APP §14.129, DAT §14.111, MANUAL_PLAN §10.111. Owner feedback, 2026-12-26. Cause: O2.39 placed the three peoples, the Forged workshop and the silicon priorities above the block « Net production by resource », which is now several screens down. That block also gives the net balance only. Decided: (1) the window gets tabs, as the ship panel has since O1.63: Resources, Population, Work. Resources opens first; survival alarms stay above the tabs. (2) Each resource shows its stock, what is produced a day, what is consumed a day and the balance. (3) Opening a resource lists every source and every use: each building with its recipe, each people, visitors, repairs, garrison, workshop and any other flow the simulation counts. The lines add up to the balance; a remainder is named, never hidden. (4) Resources in use come first, the others stay reachable. (5) The figures come from the server, from the same calculation as the simulation, for the owner of the world only. (6) Any other place that hides the same figures, starting with Supplies in the colony panel, gets the same reading. Both languages, phone, keyboard, Codex in the same commit.

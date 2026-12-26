@@ -435,8 +435,8 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   - as a **governor** → enable **safer landing & leaving**, both for you and for
     your planet's visitors.
 - **Binding is permanent and shares the host's fate — with TWO exceptions.**
-  An NPC is installed on a ship, a vehicle or a planet, never on a building
-  or a resource. If the ship is destroyed, the NPC dies with it. A ship
+  An NPC is installed on a ship, a vehicle, a planet or, once O2.51 is built,
+  a building; never on a resource. If the ship is destroyed, the NPC dies with it. A ship
   without fuel keeps its crew alive until the rations of its living members run out (§6).
   **Warehouse (canon): while a vehicle is stored there, its crew may
   disembark and return to the player's hand. Founding: the ship that founds
@@ -447,6 +447,10 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   conqueror** — they serve the *world*, not the owner, so they transfer with
   it (exactly as they do when a planet is traded). Permanence is never
   launderable: no event un-binds a living NPC.
+- **A character can run a building** (owner, 2026-12-26; not built yet). One
+  post for each building, which accepts only some roles: a spaceport takes an
+  engineer or a pilot, never a merchant. The character gives that building a
+  bonus drawn from their own statistic. Roles and bonuses: BACKLOG O2.51.
 - This closes an economic loop: loot boxes (a resource sink) → NPCs → bound to
   assets → lost on destruction → buy more.
 
