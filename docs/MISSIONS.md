@@ -21,8 +21,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/media-gen.mjs`, API d’OpenAI | `.tmp/claude/portrait-andro-u/run.sh` | `portrait-andro` (O1.68 : 25 visages androgynes refaits, demande du responsable) | lancée le 26/12 (charge prévue : 5 min, 1,2 $) |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-two-edits-u/MISSION.md` | `gm-two-edits` (O1.68 : liste des 162 visages ; O3.8 : un essai lit la soute et le réservoir) | lancée le 26/12 (charge prévue : 5 min, gratuit) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
@@ -137,6 +135,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relecture `gm-french-new` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | refusée : « rien trouvé », alors qu’un test signalait un chiffre à point dans ses fichiers |
 | 26/12 | `portrait-series` (O1.68) | outil d’images | crédit API | 10 min | 7,1 $ | acceptées, les 162 regardées, aucune refaite |
 | 26/12 | `gm-faces` (O1.68) | Gemini 3.5 Flash Lite | OpenCode | 6 min | gratuit | en partie : images réduites acceptées ; liste des métiers échangée et textes inventés, refaits |
+| 26/12 | `gm-two-edits` (O1.68, O3.8) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | retouchée : ordre des déclarations oublié ; la consigne donnait aussi un carburant fixe, à tort |
+| 26/12 | `portrait-andro` (O1.68) | outil d’images | crédit API | 3 min | 1,15 $ | acceptées, les 25 regardées ; trois essais d’abord |
 
 ## Preuves du coordinateur
 
