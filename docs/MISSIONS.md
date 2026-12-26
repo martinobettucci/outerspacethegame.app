@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | en cours, lancée 26/12, une heure au plus ; Sonnet par l’API car le forfait est à 99 % et DeepSeek occupé |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-chassis-review-u/MISSION.md` | `oc-chassis-review` (relecture de `chassis.ts`, oublié dans celle de O2.39) | en cours, lancée 26/12, trente minutes au plus ; Sonnet par l’API car le forfait est à 99 % et DeepSeek occupé |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
+| `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

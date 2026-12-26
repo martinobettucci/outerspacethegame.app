@@ -116,7 +116,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   livraison, recherche d'un défaut, petite fonction spécifiée. S'il choisit
   Sonnet, la ligne du registre dit pourquoi.
   Gemini 3.5 Flash Lite prend aussi toute tâche destinée à Haiku, sous-agents
-  compris. Haiku ne sert que si Gemini est à son quota du jour ou échoue, ou pour
+  compris. Gemini occupé n'est pas une raison de payer : la tâche attend sa place.
+  Haiku ne sert que si Gemini est à son quota du jour ou a échoué deux fois, ou pour
   un usage que ce chapitre lui ferme.
 - **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
   six modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son

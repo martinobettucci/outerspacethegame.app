@@ -332,6 +332,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-70"></a>
+- [~] O6.70 · Haiku only when Gemini is spent. Owner request, 2026-12-26. DAT §14.75. `scripts/ventilation.mjs` reads the quota of the day (500 requests, renewed at 09:00) from the logs of the missions: open, Haiku is not proposed; spent, it says so with the time of renewal and proposes Haiku. One Gemini mission at a time stays: alone, it already meets the 250,000 tokens a minute. Proof: `tests/ventilation/`, and one real reading.
 <a id="O6-69"></a>
 - [x] O6.69 · The API credit starts as soon as the plan is tight. Owner report, 2026-12-26. DAT §14.75. `scripts/ventilation.mjs` answered « AUCUN DÉPART » because four deliveries waited, which also closed the API credit and the free models, and it called Haiku a mere fallback. The deliveries now hold back only the missions that write new code. When the plan is tight, the tool says to launch through the API now and how many places are free. Proof: `tests/ventilation/`, and one real reading.
 <a id="O6-68"></a>
