@@ -358,6 +358,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-81"></a>
 - [x] O6.81 · A filter for the robotic voice of the Forged. Serves O1.79. DAT §14.130. `finish` of `scripts/voice-batch.mjs` accepts `afftfilt`, with a closed grammar for its expressions. Proof: a test that accepts the two real settings and one that refuses each expression outside the grammar.
 
+<a id="O6-86"></a>
+- [~] O6.86 · The Claude API follows its real month and a weekly limit. Owner request, 2026-12-26, 21:39. CLAUDE_PROJECT.md, DAT §14.75. 100 $ from the 7th to the next 7th, 20 $ over seven rolling days. The reading counted from the 1st and had no weekly limit. The reading, the dashboard and its help show both, close the way at the first one reached and say when it opens again. Proof: tests around the 7th and at the exact limit, then the real reading.
+
 <a id="O6-85"></a>
 - [~] O6.85 · The rules of the missions, one button away on the dashboard. Owner request, 2026-12-26, 21:45. DAT §14.87. A help button opens a full summary in plain French: who does what, order of the models, thresholds, places, purses, launch, resumption, register. The numbers come from the constants of the tools, so the page cannot say another rule than the one applied. Each way also says if it is open now. Keyboard, computer and phone. Proof: tests of the content and of the numbers, then the page viewed by mouse and keyboard.
 

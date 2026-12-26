@@ -1648,7 +1648,10 @@ Run only one heavy test campaign at a time.
   closes. Above 75% of the five hours, avoid long Opus jobs. Compare usage
   with elapsed time. Existing spending controls allow Sonnet below $80 spent
   and stop API launches at $95 to protect the $100 cap. They never authorize
-  Haiku on their own.
+  Haiku on their own. The $100 run from the 7th of each month to the next
+  (Paris). O6.86: $20 over any seven days in a row apply too. At either limit
+  the way closes, running missions finish, and the reading says when enough
+  credit is back.
 - Use the Codex plan first for media when open or renewed. When closed,
   reserve the cost of images and voices against the API credit. Codex agents
   use this credit too, for hard independent work: above 85% of the Codex plan
