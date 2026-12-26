@@ -142,3 +142,26 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
   4. Même erreur pour les naissances de Vess à bord d'un monde mobile (`sim/handlers.ts`). Même issue, par la même fonction.
   5. Plusieurs expéditions parties ensemble : le partage des vivres par vaisseau peut échouer après un accord, ou ne plus faire la somme de ce qui est pris au monde (`services/foundingSupplies.ts`). Issue : ce qui est pris au monde est réparti entre les vaisseaux, les Vess servis d'abord ; la somme des parts est exactement le prélèvement.
   6. Le minimum vital de la Bourse laisse vendre toutes les rations cultivées d'un monde sans silicium : les Vess meurent (`shared/src/bourse.ts`). Issue : après une vente, il doit rester trois jours d'un régime que les Vess peuvent vraiment manger, cultivé, de secours avec son silicium, ou les deux ensemble. La vente du silicium suit la même règle.
+
+### Atelier des Forgés : trois défauts trouvés à la seconde relecture d'O2.39
+
+- Status: open
+- Constat : lecture de `shared/src/chassis.ts` et calcul des formules, 26 décembre.
+  1. Le dernier millier de Forgés usés n'est jamais révisé : l'usure est continue, mais l'atelier ne traite que des milliers entiers.
+  2. Un atelier de niveau 1 avec tout son personnel ne fait rien. L'efficacité culmine à 70 % des postes, comme dans tout le jeu, et le résultat, inférieur à 1, est arrondi à zéro.
+  3. Le panneau dit alors « Construisez un atelier et affectez-y une équipe », alors que les deux sont faits. Le Codex promet 4, 10 ou 20 par jour à « un atelier au complet ».
+- Issue retenue : l'atelier travaille en continu, une fraction de millier est faite et payée en proportion ; la commande et le reste à construire suivent. Garder l'arrondi en l'affichant a été écarté : une partie des Forgés resterait usée pour toujours. L'efficacité du jeu ne change pas. Les textes donnent le rendement au meilleur effectif, 70 % des postes, et le panneau distingue l'absence d'atelier d'une équipe trop petite ou trop nombreuse.
+- Une commande laissée par l'ancien propriétaire avait aussi été signalée : c'est faux, le déclencheur de la migration 120 la remet à zéro.
+- Correction confiée à la mission `chassis-work`. O2.39 n'est pas publiée avant.
+
+### Un essai d'intégration échoue quand une coordonnée ressemble à un chiffre caché
+
+- Status: open
+- Constat : `starThreshold.test.ts` cherche le seuil caché d'une étoile dans les réponses. Le 26 décembre, à l'horloge 3600, des coordonnées tirées au sort (`519 472,8…`) ont été prises pour une fuite. À l'horloge 1, le même code passe.
+- Mesure : `test/integration/starThreshold.test.ts:290`. Correction de l'essai confiée à la mission `ds-star-digits`.
+
+### Le démontage terminé d'un article verrouille encore l'amarré avant son Crusader
+
+- Status: open
+- Constat : suite de la correction d'O2.46. Dans `sim/handlers.ts`, `itemUninstalled` prend le vaisseau amarré puis le porteur, à l'inverse des commandes. Un ordre reçu au même moment peut être annulé par la base. La nova (`handlers.ts`) et la destruction d'un porteur (`services/combatDamage.ts`) ont le même risque.
+- Mesure : lecture du code, sans exécution. Issue retenue : l'ordre des identifiants là aussi, par `services/hullLocks.ts`.
