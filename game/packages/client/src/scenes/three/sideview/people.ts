@@ -395,6 +395,8 @@ export class Person {
     this.mesh.bind(new T.Skeleton(this.bones));
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
+    // Known in advance: working it out would move every point of the body once.
+    this.mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 1.2);
     this.grip.position.set(0, -0.12, 0.36);
     this.bones[B.chest]!.add(this.grip);
     this.root.add(this.mesh);
@@ -438,9 +440,14 @@ export class Wardrobe {
     const key = who + (i % 4);
     let g = this.cut.get(key);
     if (!g) this.cut.set(key, (g = body(outfit(who, i))));
+    return new Person(g, this.cloth(who), i, who === 'vess' ? 1.04 : who === 'forged' ? 1.03 : 0.95 + ((i * 7) % 5) * 0.022);
+  }
+  /** A body without a shape, for the card to prepare the drawing of the crew. */
+  sample() { return new T.SkinnedMesh(new T.BufferGeometry(), this.cloth('human')); }
+  private cloth(who: People) {
     let m = this.finish.get(who);
     if (!m) this.finish.set(who, (m = peopleMatter(who, this.matter)));
-    return new Person(g, m, i, who === 'vess' ? 1.04 : who === 'forged' ? 1.03 : 0.95 + ((i * 7) % 5) * 0.022);
+    return m;
   }
   dispose() {
     this.cut.forEach((g) => g.dispose());

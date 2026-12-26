@@ -11,10 +11,7 @@ export const hue = {
 const lampOf = (c: number, k: number) => new T.Color(c).multiplyScalar(k);
 /** Lamps above white: the print needs real highlights. */
 export function lamp(k: Kit, color: number, power: number, at: readonly [number, number, number], size: readonly [number, number, number]) {
-  const before = k.batches.get('lamp')?.col.length ?? 0;
-  k.box('lamp', color, at, size, { bevel: 0 });
-  const col = k.batches.get('lamp')!.col, c = lampOf(color, power);
-  for (let i = before; i < col.length; i += 3) c.toArray(col, i);
+  k.box('lamp', lampOf(color, power), at, size, { bevel: 0 });
 }
 
 /** Closed transport case, 1.7 m wide, on its pallet. White: tinted per copy. */
@@ -220,6 +217,8 @@ export function sparks(count = 90) {
   const mat = new T.MeshBasicMaterial({ toneMapped: false, transparent: true, blending: T.AdditiveBlending, depthWrite: false });
   const mesh = new T.InstancedMesh(new T.BoxGeometry(0.012, 0.012, 0.09), mat, count);
   mesh.frustumCulled = false;
+  // Tinted copies are another drawing than plain ones: the card is told before the first spark.
+  mesh.setColorAt(0, new T.Color(0));
   const light = new T.Color(), m = new T.Matrix4(), q = new T.Quaternion(), z = new T.Vector3(0, 0, 1), v = new T.Vector3(), p = new T.Vector3(), one = new T.Vector3();
   const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
   return {

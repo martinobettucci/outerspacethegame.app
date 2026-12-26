@@ -57,7 +57,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
   const live = useRef<RoomStage | null>(null);
   const [view, setView] = useState<{ pins: Pin[]; pose: StagePose } | null>(null);
   const [aimed, aim] = useState<string | null>(null);
-  const [error, setError] = useState(false), [cycle, restart] = useState(0);
+  const [error, setError] = useState(false), [cycle, restart] = useState(0), [walls, setWalls] = useState(false);
   const act = (id: string) => {
     const action = plan.objects.find((o) => o.id === id)?.action;
     if (action?.open === 'ship') command(action.ship);
@@ -73,6 +73,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
     const host = mount.current;
     if (!host) return;
     let left = false;
+    setWalls(false);
     const fail = (e: unknown) => {
       if (left) return;
       console.warn('Unable to open the interior scene', e);
@@ -88,6 +89,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
       const stage = openStage(host, latest.current.plan, {
         select: (id) => latest.current.act(id),
         hover: aim,
+        walls: () => setWalls(true),
         view: (pins, pose) => setView({ pins, pose }),
         corner: () => (latest.current.folded ? keys.current?.offsetWidth ?? 0 : 0),
         lost: () => fail(new Error('Graphics context lost')),
@@ -135,9 +137,10 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
   const zoom = (value: number) => live.current?.zoom(value);
   return (
     <>
-      <section className="room-view" data-room={building.key} data-folded={room.folded} aria-label={name}>
+      <section className="room-view" data-room={building.key} data-folded={room.folded}
+        data-wait={!error && !view && !walls} aria-label={name}>
         <div className="room-canvas" ref={mount} data-testid="interior-canvas" hidden={error} />
-        {!error && !view && <p className="room-loading" role="status">{t.loading}</p>}
+        {!error && !view && <p className="room-loading" role="status"><span>{walls ? t.filling : t.loading}</span></p>}
         <header className="room-plate">
           <button type="button" ref={back} className="room-key" onClick={room.leave}>
             <ArrowLeft size={16} aria-hidden /><span>{t.leave}</span>

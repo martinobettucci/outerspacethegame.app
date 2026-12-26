@@ -2117,6 +2117,7 @@ handler for `star_threshold` and leaves these events pending.
 O1.58 and O1.76. Client only: no route, table or field is added.
 
 - `client/src/interior/roomPlan.ts` turns the readings already on screen into facts: the objects with their id and kind, the action that selecting one runs, the notes, the crew, the peoples of the crew by eighths and the climate. It gives no place and draws nothing. The order of the berths comes from `portBerths` and the hulls from `colonyCraft` (§14.77), so the surface and the room cannot disagree. Capacities come from `WAREHOUSE_L1_CAPACITY` and `roomCapacity` in `@atg/shared`. Hulls and counts come from the planet and fleet readings, articles from `/planets/:id/items`, ground vehicles from `/planets/:id/vehicles`. What has no place in the picture is told in a note.
+- `prepareCareer.ts commerce rooms` prepares a world with both buildings at level 3, through the same orders as the `commerce` career.
 - `client/src/interior/InteriorView.tsx` is the frame of every room: name plate, signs, notes, camera keys, and the list of objects when the picture fails. `useInterior.ts` keeps which building is open, whether the panel is folded, and the last order sent to the panel. The panel answers the order: it opens the section that already holds the control, or the reserve window on the chosen object.
 - `scenes/three/sideview/` is the scene kit, loaded by a dynamic import on entry. `rooms.ts` lists the rooms.
 
@@ -2131,8 +2132,12 @@ O1.58 and O1.76. Client only: no route, table or field is added.
 | `crew.ts`, `people.ts`, `machines.ts` | Bodies, poses, vehicles, crane |
 | `frame.ts`, `kit.ts`, `matter.ts`, `bake.ts` | Shell, bevelled parts, surfaces, joined models |
 | `lens.ts`, `quality.ts` | Contact shade, dust in the light, reflections, tone; the three grades |
+| `pace.ts` | Work cut in slices of 12 ms, waits that do not hold the page |
+| `../corners.ts`, `../decodedPicture.ts` | Shared with every 3D view: the arithmetic of the parts, and pictures decoded away from the main thread |
 
 - The stage opens again when the level or the service changes. When `contentSignature` changes, the room is built again in the same renderer and the camera stays where it is. Fuel, damage or a changed action rebuild nothing.
+- **Opening.** `openStage` works in slices and gives the page its turn between two of them. (1) The first step of the builder hangs the lamps, since a drawing of the card is prepared for a number of lamps. One sample of each way of drawing, shadows included, goes to the card, which prepares them on its own threads while the walls are built. (2) The pictures go up one by one. A fence says, without holding the page, when the card has caught up. The empty shell is then drawn under a third of its light. (3) The contents are built the same way, the room takes its own reflection, and the whole room is drawn while its lamps come up. Leaving stops the work at the next slice and frees everything. Until the shell is drawn, `data-wait` keeps the last picture of the colony in view behind a dark glass, and `inert` keeps the keys away from it.
+- **One program for the matters.** Every solid matter is the same drawing for the card, and its numbers tell concrete from steel. A room asks for 44 to 48 programs, shadows included, prepared together and not one by one. No program may appear after the first full picture: a new way of drawing adds its sample in `matter.samples`, or in `samples` and `wares` of `stage.ts`. In the built client the notes of the card about each program are not read, because reading them holds the page.
 - One room at a time. While it is open, `rest(true)` stops the drawing of the colony, which stays in memory. Leaving disposes geometry, materials, textures, observers and the WebGL context. A lost context or a failed load gives the list and a key to retry. The browser remembers a module that did not arrive, so `interior/scene.ts` asks for it again at a new address.
 - Pictures: 3.9 MB in `public/generated/interiors/`, of which a room asks only for its own matters, its sky and its peoples. The loader shares each picture and frees it with the room. A picture that does not arrive leaves the plain colour of the part, and never holds the room back more than eight seconds.
 - A page in the background draws nothing. Under reduced motion the loop draws only after a change.
@@ -2150,6 +2155,36 @@ O1.58 and O1.76. Client only: no route, table or field is added.
 | Spaceport 3, 1152×720 | 172 → 130 | 996,051 → 912,527 | 57–52 → 93–80 | 8.7 → 5.8 | 18.4 → 17.2 |
 
 At 1440×900, level 3, the lighter grades take 22.4 ms (`light`) and 13.1 ms (`spare`) in the warehouse, 16.4 ms and 11.4 ms in the spaceport. No real phone and no weak card was measured.
+
+**Opening time.** The client of `pnpm build`, a new browser with an empty store of drawings for each opening, five openings of each kind, median–worst in ms, before → after. « Opened before » is a second entry in the same session. The first picture is the one of the budget: walls and light. The whole room is there when its signs can be used.
+
+| Room, view, cache | First picture | Whole room | Longest hold of the page |
+|---|---|---|---|
+| Warehouse 1, 1440×900, empty | 3,971–4,262 → 938–953 | 5,972–6,612 → 1,611–1,703 | 5,297–5,904 → 65–73 |
+| Warehouse 1, 1440×900, opened before | 2,096–3,409 → 368–386 | 2,378–3,786 → 778–866 | 1,818–2,320 → 0–51 |
+| Warehouse 3, 1440×900, empty | 3,712–5,683 → 867–890 | 6,110–7,921 → 1,530–1,572 | 5,310–6,267 → 73–77 |
+| Warehouse 3, 1440×900, opened before | 1,848–2,189 → 371–384 | 2,130–2,466 → 773–815 | 1,516–1,753 → 65–70 |
+| Spaceport 1, 1440×900, empty | 3,506–4,026 → 911–1,033 | 5,382–6,318 → 1,914–2,143 | 4,824–5,625 → 82–100 |
+| Spaceport 1, 1440×900, opened before | 2,025–2,341 → 374–386 | 2,275–2,556 → 923–952 | 1,819–1,910 → 0–52 |
+| Spaceport 3, 1440×900, empty | 4,094–4,512 → 976–1,029 | 6,309–6,883 → 2,037–2,088 | 5,539–6,008 → 81–88 |
+| Spaceport 3, 1440×900, opened before | 2,190–2,967 → 424–619 | 2,441–3,299 → 979–1,147 | 1,859–2,518 → 57–65 |
+| Warehouse 1, phone, empty | 3,198–3,501 → 800–889 | 3,252–3,564 → 1,536–1,641 | 2,688–2,926 → 57–60 |
+| Warehouse 1, phone, opened before | 1,654–1,831 → 338–371 | 1,698–1,884 → 752–820 | 1,273–1,393 → 0–51 |
+| Warehouse 3, phone, empty | 3,847–4,217 → 720–771 | 3,974–4,298 → 1,328–1,468 | 3,139–3,423 → 70–82 |
+| Warehouse 3, phone, opened before | 1,902–2,687 → 359–383 | 1,960–2,820 → 744–796 | 1,296–1,822 → 52–66 |
+| Spaceport 1, phone, empty | 3,918–4,881 → 822–1,268 | 4,276–5,465 → 1,666–2,279 | 3,603–4,538 → 73–76 (1) |
+| Spaceport 1, phone, opened before | 2,186–2,774 → 329–443 | 2,290–2,943 → 837–1,116 | 1,798–2,290 → 68–72 |
+| Spaceport 3, phone, empty | 3,195–3,545 → 920–1,092 | 3,527–3,880 → 1,961–2,204 | 2,864–3,130 → 75–80 |
+| Spaceport 3, phone, opened before | 1,937–1,998 → 394–438 | 2,021–2,107 → 927–955 | 1,513–1,538 → 56–61 |
+
+(1) Four openings. In the fifth, the measure itself held the page for 389 ms: it had made a graphics context of its own to read the name of the card, and the browser waits for the card when it throws a context away. A measure of the opening must make none.
+
+- After this table the colony was kept in view during the wait and the lamps were given their rise. The delivered client was then opened 32 more times with an empty cache, on a calm machine, over the eight cases: first picture 730 to 1,080 ms, whole room 1,911 ms at worst on a phone and 2,161 ms at 1440×900. Second entries: 337 to 503 ms. Without a context of its own, the measure never held the page more than 82 ms (14 openings on a phone).
+- With other heavy work on the machine (load 6 to 10 on 16 threads), the medians of the eight cases go up to 1.0–1.7 s with an empty cache and 0.4–0.6 s afterwards, with a worst of 3.0 s and holds up to 467 ms. The target is held on a calm machine only.
+- Where the time went, warehouse 3 at 1440×900 with an empty cache: programs 4,280 → 62 ms, for 71 → 44 of them, pictures given to the card 797 → 163 ms, shapes 17 → 6 ms. The downloads end at 1,112 ms instead of 787: they now share the time with the rest.
+- The screen itself can wait longer than the page while the card works: 0.2 to 0.45 s between two pictures of the darkened colony with an empty cache.
+
+Time of one picture once the room is open, two runs, median in ms, before → after: warehouse 1 15.4, 16.8 → 14.2, 16.4; warehouse 3 16.8, 16.2 → 16.5, 17.0; spaceport 1 13.1, 13.2 → 13.2, 13.0; spaceport 3 13.6, 13.0 → 13.3, 13.3; on a phone warehouse 3 10.9, 10.7 → 10.9, 10.5 and spaceport 3 9.0, 8.5 → 8.5, 8.8. Same draw calls and triangles.
 
 - Any change of size or grade empties the canvas, so `resize` draws the room again before the page can show it. The browser spec counts the empty pictures while the panel folds: none.
 - Under reduced motion the clock of the dust and of the film grain stands still: two pictures of the same view are identical.

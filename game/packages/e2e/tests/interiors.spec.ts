@@ -136,9 +136,23 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   expect(loaded).toEqual([]);
   const before = await living(page);
 
-  // Empty: the bays, the shelves and the floor say so.
+  // Out again while the room is still opening: its drawing stops and its card memory is given back.
   await enter('warehouse');
   const store = room(page, 'warehouse');
+  await expect(store.getByRole('status')).toHaveText(/^(Opening the room|The room is open)/);
+  await expect.poll(() => living(page)).toBe(before + 1);
+  // The colony may still be in view under the glass, but the keys no longer reach it.
+  const ground = page.getByTestId('planet-canvas');
+  await expect(ground).toHaveAttribute('inert', '');
+  await store.getByRole('button', { name: 'Back to the colony' }).click();
+  await expect(store).toHaveCount(0);
+  await expect(ground).toBeVisible();
+  await expect(ground).not.toHaveAttribute('inert');
+  await expect.poll(() => living(page)).toBe(before);
+  await page.keyboard.press('Escape');
+
+  // Empty: the bays, the shelves and the floor say so.
+  await enter('warehouse');
   await expect(button(page, 'Size S bays: 0 stored, 8 places')).toBeVisible({ timeout: 30_000 });
   await expect(button(page, 'Receiving floor: nothing is waiting')).toBeAttached();
   await expect(button(page, /^Articles: 0 stored/)).toBeAttached();
@@ -146,6 +160,9 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   expect(loaded.length).toBeGreaterThan(0);
   await expect(panel).toHaveCount(1);
   expect(await living(page)).toBe(before + 1);
+  // Nothing is said about the wait once the room is there.
+  await expect(store.getByRole('status')).toHaveCount(0);
+  await expect(ground).toBeHidden();
   await measure(page, 'warehouse empty');
   await shot(page, 'room-01-warehouse-empty');
   // The panel comes and goes, the room keeps its picture.

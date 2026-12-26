@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (both rooms at level 3) */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§7 | docs/OVERHAUL.md §O6.1 | docs/DIPLOMACY.md §7 | docs/FLIGHT.md §5 | docs/DESIGN_GUIDE.md §6/§8/§11 */
@@ -18,13 +19,24 @@ import { placeBuilding, setBuildingSettings } from '../services/planets.js';
 import { registerPlayer } from '../services/players.js';
 import { landShip, moveShip, refuelShip, transferCargo } from '../services/ships.js';
 import { visibleBodies } from '../services/world.js';
-import { LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
+import { careers, LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
 
-export async function seedCommerce(pool: pg.Pool, sealed=false) {
+/** The two buildings with a room are paid up to their last level before the opening.
+ * The technology of the usual world stops its warehouse at level 2: this captain
+ * has the same seams on a world that allows both. */
+const greatRooms = {
+  ...careers.commerce,
+  email: 'exchange-428@atg.local',
+  facilities: careers.commerce.facilities.map((site): typeof site =>
+    site[0] === 'spaceport' || site[0] === 'warehouse' ? [site[0], 3] : site),
+};
+
+export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {
   const timeScale = config.TIME_SCALE;
   if(sealed&&timeScale!==1)throw Error('Use calendar time for a mature local receipt.')
   const arrivalBase=Date.now()-gameDaysToRealMs(11,timeScale)
-  const host=await seedIndustry(pool,'commerce',arrivalBase-gameDaysToRealMs(sealed?65:0,timeScale));
+  const host=await seedIndustry(pool,'commerce',arrivalBase-gameDaysToRealMs(sealed?65:0,timeScale),'fresh',undefined,
+    rooms ? greatRooms : careers.commerce);
   const options = () => ({ nowMs: host.nowMs, timeScale });
   const world = await host.detail();
   const port = world.buildings.find((b) => b.key === 'spaceport' && b.status === 'active');

@@ -12,7 +12,7 @@ import { Kit, type V3 } from './kit';
 import type { Shaft } from './lens';
 import { caseKit, containerKit, crane, forklift, hue, lamp, pallet, screen, tug } from './machines';
 import { crewOf, type Vehicle } from './crew';
-import type { Mark, Scene, Stage } from './stage';
+import type { Building, Mark, Place, Scene, Stage } from './stage';
 import { DESK, dropOf, GALLERY, HAUL, storeShift } from './storeCrew';
 import { aisleOf, articles, bayOf, levelOf, shelfOf, STORE, storeRoom, vehicles } from './sidePlan';
 
@@ -166,10 +166,11 @@ function fit(model: T.Object3D, metres: number, limit: [number, number]) {
   return holder;
 }
 
-export function buildStore(stage: Stage, plan: RoomPlan): Scene {
+export const storePlace = (level: number): Place => ({ room: storeRoom(level), start: aisleOf(0), narrow: aisleOf(0) - 4.2 });
+export function* buildStore(stage: Stage, plan: RoomPlan, root: T.Group): Building {
   const { matter: m, library } = stage;
-  const level = levelOf(plan.level), room = storeRoom(level), { length: L, height: H, depth: D } = room, lit = plan.active, on = lit ? 1 : 0.02;
-  const root = new T.Group(), plates = new Plates(), stretches = Array.from({ length: level }, (_, i) => i);
+  const level = levelOf(plan.level), { room } = storePlace(level), { length: L, height: H, depth: D } = room, lit = plan.active, on = lit ? 1 : 0.02;
+  const plates = new Plates(), stretches = Array.from({ length: level }, (_, i) => i);
   const gaps: Gap[] = stretches.map((s) => ({ x: aisleOf(s), width: 5.0, height: 5.4 }));
   const marks = markings(room, (g) => {
     const y = '#c99a24', w = '#cfcab8';
@@ -192,13 +193,16 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
     });
     for (let x = 4; x < L; x += 14) { g.line(w, [x, -3.9], [x + 1.6, -3.9], 0.1); for (const u of [-1, 1]) g.line(w, [x + 1.7, -3.9], [x + 1.1, -3.9 + u * 0.5], 0.1); }
   });
-  root.add(hall(m, room, gaps, marks));
-  root.add(cutFrame(m, room, stretches.flatMap((s) => [s * STORE.stretch + 11.9 + 0.1, s * STORE.stretch + 29.4, s * STORE.stretch + STORE.stretch]).filter((x) => x < L - 1), lit, 2));
+  yield;
+  yield* hall(root, m, room, gaps, marks);
+  yield* cutFrame(root, m, room, stretches.flatMap((s) => [s * STORE.stretch + 11.9 + 0.1, s * STORE.stretch + 29.4, s * STORE.stretch + STORE.stretch]).filter((x) => x < L - 1), lit, 2);
+  yield 'walls';
 
   const shafts: Shaft[] = [], pools: T.Vector3[] = [], glows: Scene['glows'] = [];
-  stretches.forEach((s) => {
+  for (const s of stretches) {
     const k = new Kit(), o = s * STORE.stretch, a = aisleOf(s);
     structure(k, plates, s, on);
+    yield;
     hoist(k, o + STORE.m.x + 2 * STORE.m.width + 0.3, H - 0.9, on);
     for (const [x, z, c] of [[o + 6.5, -4.4, hue.warm], [a - 6.4, -4.4, hue.warm], [a, -4.4, hue.white], [a + 6.4, -4.4, hue.warm], [o + 33.6, -4.4, hue.warm], [o + 41.2, -4.4, hue.white], [o + 50.4, -4.4, hue.warm], [a, -12.6, hue.cool], [a, -19, hue.cool]] as const) {
       const y = H - 2.0;
@@ -221,8 +225,10 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
     }
     gallery(k, o, o + STORE.stretch, D, on, a);
     fittings(k, a, on);
+    yield;
     root.add(m.mesh(k, 'Stretch ' + (s + 1)));
-  });
+    yield;
+  }
   if (lit) {
     // Outside: the apron in full sun. It is only seen through the doors.
     const out = new Kit();
@@ -277,16 +283,18 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
       const own = mine.filter((i) => !all[i]!.first && (all[i]!.family === 'fuel' ? 2 : (i * 7 + all[i]!.itemKey.length) % 2) === kind);
       root.add(m.copies(caseKit(kind), 'Cases ' + kind, own.map((i) => put(i)), own.map((i) => new T.Color(hue.crate[all[i]!.family] ?? 0x7a7a72).offsetHSL(0, 0, (((i * 13) % 9) - 4) * 0.012).getHex())));
     }
+    yield;
   }
-  all.forEach((x, i) => {
-    if (!x.first || !GEAR[x.itemKey]) return;
+  for (const [i, x] of all.entries()) {
+    if (!x.first || !GEAR[x.itemKey]) continue;
     const g = buildGear(x.itemKey), box = new T.Box3().setFromObject(g), h = new T.Group();
     g.position.y = -box.min.y;
     h.add(g);
     h.applyMatrix4(put(i, 0.16));
     opened[Math.floor(i / per)]!.add(h);
-  });
-  for (const g of opened) { g.updateMatrixWorld(true); bake(g); root.add(g); library.finish(g); }
+    yield;
+  }
+  for (const g of opened) { g.updateMatrixWorld(true); yield* bake(g); root.add(g); library.finish(g); }
 
   // Vehicles in their bays, one draw group for each stretch.
   const seen: Record<HullSize, number> = { s: 0, m: 0, l: 0 }, groups = stretches.map(() => new T.Group());
@@ -298,8 +306,9 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
     groups[Math.floor(i / WAREHOUSE_L1_CAPACITY[v.size])]!.add(h);
     const { min, max } = new T.Box3().setFromObject(h);
     spot(v.id, [min.x, min.y, min.z], [max.x, max.y, max.z], [(min.x + max.x) / 2, (min.y + max.y) / 2, max.z]);
+    yield;
   }
-  for (const g of groups) { g.updateMatrixWorld(true); bake(g); root.add(g); library.finish(g); }
+  for (const g of groups) { g.updateMatrixWorld(true); yield* bake(g); root.add(g); library.finish(g); }
   root.add(plates.mesh(m.noise));
 
   // Things left on the lane stand there in every state of the building.
@@ -328,6 +337,7 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
     for (let i = 0; i < 4; i++) k.at([0, i * 0.155, 0], (i % 3) * 0.05, (n) => pallet(n));
   });
   root.add(m.mesh(rest, 'Lane'));
+  yield;
   // Finished printings that find no place wait on the receiving floor.
   spot('arrivals', [a0 - 8.6, 0, -5.9], [a0 - 4.2, 0.12, -3.7], [a0 - 6.4, 0.5, -3.7], 2);
   const waiting = plan.objects.flatMap((o) => (o.kind === 'arrivals' ? o.waiting : [])).slice(0, 4).map((itemKey, i) => ({
@@ -340,6 +350,8 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
   }
   const board = crane(m, H - 1.55, -1.3, -7.0);
   root.add(board.root);
+
+  yield;
 
   // An empty warehouse has nothing to carry: its crane is parked and its machines run empty.
   const stocked = all.length > 0 || vehicles(plan).length > 0;
@@ -379,14 +391,13 @@ export function buildStore(stage: Stage, plan: RoomPlan): Scene {
         },
       };
     };
-    const crew = crewOf(stage, root, storeShift(level, stocked, plan.id), crewShown(plan.crew, level), plan.folk, vehicle);
+    const crew = yield* crewOf(stage, root, storeShift(level, stocked, plan.id), crewShown(plan.crew, level), plan.folk, vehicle);
     // Crane: takes the container of a carrier on the left, sets it down on the right, and back.
     if (stocked) { const freight = m.mesh(containerKit(0x8d3c1d), 'Container'); crew.haul(board, freight, HAUL, 6.4); root.add(freight); }
     tick = crew.tick;
   }
   return {
-    root, room, shafts, pools, glows, tick, marks: spots,
+    shafts, pools, glows, tick, marks: spots,
     openings: lit ? stretches.map((s) => ({ at: new T.Vector3(aisleOf(s), 2.7, -D), half: new T.Vector2(2.4, 2.6), way: new T.Vector3(0.12, -0.16, 1), color: new T.Color(0xdcebff), power: 1.25 })) : [],
-    start: a0, narrow: a0 - 4.2,
   };
 }

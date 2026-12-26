@@ -4,10 +4,12 @@
  * and a warehouse with five articles. A wide desk with the mouse, a small desk
  * with the keyboard alone, and a phone held sideways, in both languages.
  * Nothing is changed, so the same database serves every visit. The visitor
- * leaves after 720 game hours: prepare the career less than 25 minutes before. */
+ * leaves after 720 game hours: at 600 times the real pace, 25 minutes after the preparation.
+ * `ATG_PROOF_ROOMS=1` visits the captain of `commerce rooms`, whose two buildings are at level 3. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 
+const great = process.env.ATG_PROOF_ROOMS === '1', captain = great ? 'exchange-428@atg.local' : 'exchange-176@atg.local', level = great ? 3 : 1;
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const words = {
   en: {
@@ -33,7 +35,7 @@ const reachable = (control: Locator) =>
 async function aboard(page: Page, fr: boolean) {
   await page.goto('/');
   await page.getByLabel('E-mail').click();
-  await page.keyboard.type('exchange-176@atg.local');
+  await page.keyboard.type(captain);
   await page.getByLabel('Password', { exact: true }).click();
   await page.keyboard.type('OrbitStage-47');
   await page.keyboard.press('Enter');
@@ -106,13 +108,28 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     expect(clash).toBe(0);
   };
 
+  /** The door works during the wait: out before the room is there, and nothing of it stays. */
+  const turnBack = async (site: RegExp, name: string) => {
+    await choose(site);
+    await press(button(w.enter));
+    await expect(room(name)).toBeVisible();
+    await press(room(name).getByRole('button', { name: w.leave }));
+    await expect(room(name)).toHaveCount(0);
+    await expect(page.locator('.room-canvas canvas')).toHaveCount(0);
+    await expect(button(w.enter)).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.ls-building-panel')).toHaveCount(0);
+  };
+
   const nav = await aboard(page, lang === 'fr');
   await press(nav.getByRole('group', { name: lang === 'fr' ? 'Planètes' : 'Planets', exact: true }).getByRole('button').first());
   await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 60_000 });
   await page.waitForTimeout(4000);
   await shot('1-colony');
 
+  await turnBack(w.port, w.inPort);
   await enter(w.port, w.inPort);
+  await expect(room(w.inPort).locator('.room-plate p')).toContainText(new RegExp('^\\D*' + level + ' ·'));
   const panel = page.locator('.ls-building-panel');
   expect(await panel.isVisible()).toBe(!folded);
   await shot('2-port');
@@ -158,6 +175,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
   await expect(panel).toHaveCount(0);
 
   await enter(w.store, w.inStore);
+  await expect(room(w.inStore).locator('.room-plate p')).toContainText(new RegExp('^\\D*' + level + ' ·'));
   await expect(room(w.inStore).getByRole('button', { name: w.bays })).toBeVisible();
   await expect(room(w.inStore).getByRole('button', { name: w.articles })).toBeAttached();
   await shot('6-warehouse');

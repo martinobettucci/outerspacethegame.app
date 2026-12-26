@@ -4,6 +4,7 @@ import * as T from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildGear } from '../props';
 import { bake } from './bake';
+import { whole } from './pace';
 
 const meshes = (root: T.Object3D) => {
   const all: T.Mesh[] = [];
@@ -24,7 +25,7 @@ describe('one mesh per finish', () => {
     });
     root.updateWorldMatrix(true, true);
     const before = { parts: meshes(root).length, corners: corners(root), box: new T.Box3().setFromObject(root, true) };
-    bake(root);
+    whole(bake(root));
     const box = new T.Box3().setFromObject(root, true);
     expect(corners(root)).toBe(before.corners);
     expect(meshes(root).length).toBeLessThan(before.parts / 2);
@@ -44,7 +45,7 @@ describe('one mesh per finish', () => {
     add(new T.MeshStandardMaterial({ color: 1 }), (o) => o.scale.set(-1, 1, 1));
     add(new T.MeshStandardMaterial({ color: 1 }), (o) => { o.visible = false; });
     add(new T.MeshStandardMaterial({ color: 1 }), (o) => { o.userData.skin = 'glass'; });
-    bake(root);
+    whole(bake(root));
     expect(meshes(root)).toHaveLength(5);
   });
 });

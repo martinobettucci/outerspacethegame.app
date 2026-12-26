@@ -445,6 +445,10 @@ The height comes from the colour: `node game/scripts/tileMaps.mjs IN OUT_DIR NAM
 
 A light grey picture takes its colour from the part. A new picture enters in the same way: its file here, its name and the size of its tile in `recipes`.
 
+**Weight of a room**, the figures of DESIGN_SYSTEM_APP §14.115: at most 12 painted pictures of its own and 3 MB, 36 pictures and 21 MB with the plates shared with the whole game, 1,024 px for the side of a picture and 1,536 px for a sky, 300 drawn parts, 2.2 million triangles and 250 MB of shapes in the whole room, 300 draw calls and 1.5 million triangles in one picture. The first picture comes within 1.5 s with an empty cache and 0.5 s when the room was opened before, and nothing holds the page more than 100 ms. `rooms.test.ts` weighs every room, full. Today the warehouse asks for 10 pictures of its own and 2.3 MB, the spaceport for 11 and 2.7 MB; both take about 20 MB with the shared plates, of which the colony has already brought most.
+
+The page decodes these pictures away from its main thread, already upright, and frees the decoded copy once it is on the card (`decodedPicture.ts`).
+
 ### 10.16. The painted debris maps
 
 O1.75, DAT §14.113, DESIGN_SYSTEM_APP §14.130. Origin of the five colour paintings: OpenAI API credit (O6.75), 1024 × 1024, from the texts below, no picture given as input. Each was made to tile, its normal (OpenGL) and height maps were computed from its colour, and the three were served at 512 × 512 in webp under `game/packages/client/public/generated/`.

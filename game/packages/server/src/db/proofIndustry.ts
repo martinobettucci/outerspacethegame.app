@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (both buildings that have a room, at level 3) */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories studied before the yard makes them) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DAT.md §14 | docs/OVERHAUL.md §O6.1 */
@@ -649,12 +650,12 @@ export async function seedIndustry(
   pool: pg.Pool, profile: Profile, endingMs = Date.now(),
   history: 'fresh' | 'returning-local' = 'fresh',
   demoInput?: string,
-  /** Another captain on the same plan, or other studies before the opening. */
-  captain: Pick<Career, 'email' | 'displayName' | 'politics' | 'studies'> = careers[profile],
+  /** Another captain on the same plan, other studies or higher levels before the opening. */
+  captain: Pick<Career, 'email' | 'displayName' | 'politics' | 'studies'> & Partial<Pick<Career, 'facilities'>> = careers[profile],
 ): Promise<IndustryHost> {
   endingMs = Math.trunc(endingMs);
   const host = await beginLocalCareer(pool, captain, endingMs, 345, history, demoInput);
-  const story = new Settlement(pool, host, profile, endingMs, undefined, undefined, undefined, captain.studies);
+  const story = new Settlement(pool, host, profile, endingMs, undefined, captain.facilities, undefined, captain.studies);
   try {
     await story.mark('registered');
     await story.start();

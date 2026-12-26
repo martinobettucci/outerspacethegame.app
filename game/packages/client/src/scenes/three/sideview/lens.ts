@@ -203,6 +203,20 @@ export class Lens {
     this.renderer.clear();
     this.renderer.setClearColor(this.kept, alpha);
   }
+  /** Asks the card to prepare the drawings of the room and of the print, without
+   * waiting for them. Each one is tied to the kind of picture it is drawn on. */
+  prepare(scene: T.Scene, camera: T.Camera) {
+    const { renderer: r, shaders: s } = this, sheet = new T.Mesh(this.sheet), before = r.getRenderTarget();
+    r.setRenderTarget(this.hdr);
+    r.compile(scene, camera);
+    for (const [name, material] of Object.entries(s)) {
+      sheet.material = material;
+      r.setRenderTarget(name === 'develop' ? null : this.air);
+      r.compile(sheet, camera);
+    }
+    r.setRenderTarget(before);
+  }
+  private sheet = new T.PlaneGeometry(2, 2);
   private kept = new T.Color();
   private pass(m: T.ShaderMaterial, to: T.WebGLRenderTarget | null) {
     this.quad.material = m;
@@ -242,6 +256,6 @@ export class Lens {
   }
   dispose() {
     for (const t of [this.hdr, this.air, this.airB, ...this.glow, ...Object.values(this.shaders)]) t.dispose();
-    this.quad.dispose();
+    this.quad.dispose(); this.sheet.dispose();
   }
 }

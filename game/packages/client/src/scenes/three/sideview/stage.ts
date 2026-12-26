@@ -2,11 +2,13 @@
 import * as T from 'three';
 import { motionSignal } from '../../../access/motionSignal';
 import type { RoomPlan } from '../../../interior/roomPlan';
+import { Atelier, coat, halo, paint } from '../atelier';
 import { SurfaceLibrary } from '../surfaces';
 import { hullSignature } from '../vessels';
 import type { Room } from './frame';
 import { Lens, SHAFTS, type Opening, type Shaft } from './lens';
 import { Matter } from './matter';
+import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
@@ -17,16 +19,18 @@ export interface Stage { matter: Matter; library: SurfaceLibrary; wardrobe: Ward
 export const evening = (id: string) => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 2 === 0;
 /** Where an object of the plan is: the boxes that a pointer finds, and the points where its sign may hang. */
 export interface Mark { boxes: T.Box3[]; pins: T.Vector3[]; /** Of two objects in one place, the closer in meaning wins. */ behind?: number }
+/** What is known of a room before anything is built: its size and the first place of the camera, on a wide and on a narrow screen. */
+export interface Place { room: Room; start: number; narrow?: number }
 export interface Scene {
-  root: T.Group; room: Room; marks: Map<string, Mark>;
+  marks: Map<string, Mark>;
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
-  /** First place of the camera along the room, and on a narrow screen. */
-  start: number;
-  narrow?: number;
   /** `dt` is zero while nothing may move. `seen` tells which part of the room is in the picture. */
   tick(dt: number, seen: (x: number) => boolean): void;
 }
-export type Builder = (stage: Stage, plan: RoomPlan) => Scene;
+/** A room is built in small steps under `root`. The first step hangs its lamps. The mark
+ * `walls` says that the empty shell can be shown. */
+export type Building = Generator<'walls' | void, Scene>;
+export type Builder = (stage: Stage, plan: RoomPlan, root: T.Group) => Building;
 export interface Mood { key: number; keyColor: number; rim: number; fill: number; haze: number; dust: number; exposure: number; low: number; high: number }
 
 export interface Pin { id: string; x: number; y: number }
@@ -34,6 +38,8 @@ export interface StagePose { zoom: number; min: number; max: number; share: numb
 export interface StageEvents {
   select: (id: string) => void;
   hover: (id: string | null) => void;
+  /** The walls are in the picture, under the night lamps. The rest is on its way. */
+  walls?: () => void;
   view: (pins: Pin[], pose: StagePose) => void;
   /** Width taken by the camera keys over the bottom right corner. */
   corner: () => number;
@@ -47,16 +53,24 @@ export const contentSignature = (plan: RoomPlan) =>
     key === 'action' ? undefined : key === 'ship' && value ? [value.id, hullSignature(value)] : value,
   );
 
-/** One room, seen from the side, on its own canvas. A change of level or of
+/** Light of the empty walls, then the time that the lamps take to come up, in ms. */
+const NIGHT = 0.34, RISE = 320;
+/** The pictures of the matters arrive, or not: after a while the room opens with what it has. */
+const LATE = 8000;
+
+/** One room, seen from the side, on its own canvas. It opens in two pictures: the walls, then the
+ * whole room as its lamps come up. No step holds the page for long. A change of level or of
  * service opens the stage again. Everything else is rebuilt in place. */
 export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEvents, force?: Grade) {
-  const { build, mood } = rooms[first.key], on = first.active;
+  const { place, build, mood } = rooms[first.key], on = first.active, { room, start, narrow } = place(first.level);
   const renderer = new T.WebGLRenderer({ powerPreference: 'high-performance', antialias: false });
   renderer.setClearColor(0x05070a, 1);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.info.autoReset = false;
+  // Reading the notes of the card about each drawing makes the page wait for it. They serve while the game is written.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   mount.append(canvas);
@@ -64,15 +78,17 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   let q = grades[governor.grade];
 
   const movement = motionSignal();
-  let dirty = true, stopped = false, shown = false;
-  const paint = () => { dirty = true; };
-  const scene = new T.Scene(), matter = new Matter(), library = new SurfaceLibrary(scene, paint), wardrobe = new Wardrobe(matter);
+  let dirty = true, stopped = false, drawn: 'nothing' | 'walls' | 'room' = 'nothing', lamps = NIGHT;
+  const repaint = () => { dirty = true; };
+  const scene = new T.Scene(), matter = new Matter(), library = new SurfaceLibrary(scene, repaint), wardrobe = new Wardrobe(matter);
   matter.rim.value = on ? 1 : 0.3;
   const stage: Stage = { matter, library, wardrobe, climate: first.climate, evening: evening(first.id) };
   const lens = new Lens(renderer, matter.noise, q);
-  let plan = first, signature = contentSignature(first), made = build(stage, first);
-  const view = new SideView(made.room, made.start, made.narrow);
-  lens.set({ back: made.room.depth, haze: mood.haze, dust: on ? mood.dust : 0, exposure: mood.exposure, hazeLow: on ? mood.low : 0x070c12, hazeHigh: on ? mood.high : 0x04070b });
+  let walls: ReadonlySet<T.Object3D> = new Set();
+  let plan = first, signature = contentSignature(first), root = new T.Group();
+  let made: Scene = { marks: new Map(), shafts: [], pools: [], glows: [], openings: [], tick: () => undefined };
+  const view = new SideView(room, start, narrow);
+  lens.set({ back: room.depth, haze: mood.haze, dust: on ? mood.dust : 0, exposure: mood.exposure * lamps, hazeLow: on ? mood.low : 0x070c12, hazeHigh: on ? mood.high : 0x04070b });
 
   const key = new T.DirectionalLight(mood.keyColor, on ? mood.key : 0.4);
   key.castShadow = true;
@@ -102,10 +118,10 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     });
   }
   function enter() {
-    scene.add(made.root);
-    made.root.updateMatrixWorld(true);
-    library.finish(made.root);
-    if (!on) sleep(made.root);
+    scene.add(root);
+    root.updateMatrixWorld(true);
+    library.finish(root);
+    if (!on) sleep(root);
   }
   /** Frees what belongs to one reading. The shared matters, clothes and pictures stay. */
   function release(root: T.Object3D) {
@@ -138,7 +154,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     key.position.set(x - 14, 17, 21);
     Object.assign(key.shadow.camera, { left: -reach, right: reach, top: 17, bottom: -14, near: 4, far: 62 });
     key.shadow.camera.updateProjectionMatrix();
-    rim.position.set(x + 9, 13, -made.room.depth - 8); rim.target.position.set(x, 1, 0);
+    rim.position.set(x + 9, 13, -room.depth - 8); rim.target.position.set(x, 1, 0);
     const near = (p: { x: number }) => Math.abs(p.x - x), fade = (p: { x: number }, edge: number) => Math.min(1, Math.max(0, (edge - near(p)) / 3));
     const pools = [...made.pools].sort((a, b) => near(a) - near(b)), spots = [...made.glows].sort((a, b) => near(a.at) - near(b.at));
     const poolEdge = pools[q.pools] ? near(pools[q.pools]!) : Infinity, glowEdge = spots[q.glows] ? near(spots[q.glows]!.at) : Infinity;
@@ -158,25 +174,37 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     });
     lens.lights([...made.shafts].sort((a, b) => near(a.at) - near(b.at)).slice(0, SHAFTS), [...made.openings].sort((a, b) => near(a.at) - near(b.at)));
   }
-  /** Light of the room on its own things, taken once from its middle. */
+  /** Light of the room on its own things, taken once from its middle, one side after the other. */
+  const side = governor.grade === 'full' ? 256 : 128;
   let mirror: T.WebGLRenderTarget | undefined;
-  function reflect() {
-    const g = new T.PMREMGenerator(renderer), hidden = made.root.getObjectByName('Cut frame');
-    scene.environmentIntensity = 0.4;
-    if (hidden) hidden.visible = false;
-    const cube = new T.WebGLCubeRenderTarget(governor.grade === 'full' ? 256 : 128, { type: T.HalfFloatType }), at = new T.CubeCamera(0.5, 120, cube);
-    at.position.set(view.x, 3.2, -5);
-    scene.add(at);
-    at.update(renderer, scene);
-    at.removeFromParent();
-    const next = g.fromCubemap(cube.texture);
-    cube.dispose();
-    if (hidden) hidden.visible = true;
-    g.dispose();
-    scene.environment = next.texture;
-    scene.environmentIntensity = on ? 1.35 : 0.8;
-    mirror?.dispose();
+  const surround = (from: T.WebGLCubeRenderTarget) => {
+    const g = new T.PMREMGenerator(renderer), next = g.fromCubemap(from.texture);
+    g.dispose(); from.dispose(); mirror?.dispose();
     mirror = next;
+    scene.environment = next.texture;
+  };
+  /** Until the room is there, the common light of the game stands in for it, at the
+   * same size: another size would have every drawing of the room prepared twice. */
+  function outside() {
+    surround(new T.WebGLCubeRenderTarget(side, { type: T.HalfFloatType }).fromEquirectangularTexture(renderer, scene.environment as T.DataTexture));
+    scene.environmentIntensity = 0.4;
+  }
+  async function reflect(pace: Pace) {
+    const hidden = root.getObjectByName('Cut frame'), cube = new T.WebGLCubeRenderTarget(side, { type: T.HalfFloatType }), at = new T.CubeCamera(0.5, 120, cube);
+    at.position.set(view.x, 3.2, -5);
+    at.coordinateSystem = renderer.coordinateSystem;
+    at.updateCoordinateSystem();
+    at.updateMatrixWorld(true);
+    for (const [i, face] of (at.children as T.PerspectiveCamera[]).entries()) {
+      if (hidden) hidden.visible = false;
+      renderer.setRenderTarget(cube, i);
+      renderer.render(scene, face);
+      renderer.setRenderTarget(null);
+      if (hidden) hidden.visible = true;
+      if (!(await pace.breathe())) return cube.dispose();
+    }
+    surround(cube);
+    scene.environmentIntensity = on ? 1.35 : 0.8;
   }
 
   // Aim: corner brackets around every place of the object, seen through the others.
@@ -210,7 +238,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     mark(id);
     canvas.style.cursor = id ? 'pointer' : 'grab';
     events.hover(id);
-    paint();
+    repaint();
   }
   const ray = new T.Raycaster(), hit = new T.Vector3(), spot = new T.Vector3();
   function find(x: number, y: number) {
@@ -226,7 +254,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
   /** Of all the places of a sign, the one nearest to the middle of the picture. */
   const pinOf = (m: Mark) => m.pins.reduce((a, b) => (Math.abs(b.x - eye.x) < Math.abs(a.x - eye.x) ? b : a));
   function layout() {
-    if (!shown) return;
+    if (drawn !== 'room') return;
     const pins = plan.objects.flatMap(({ id }) => {
       const m = made.marks.get(id);
       if (!m) return [];
@@ -247,11 +275,18 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     frame();
     layout();
     // A size, even the same one, empties the canvas: it is drawn again at once, or the page would show a black room.
-    if (shown) draw(0, clock);
-    else paint();
+    if (drawn === 'room') draw(0, clock);
+    else if (drawn === 'walls') {
+      // What is still being built is not shown before all of it is there.
+      const coming = root.children.filter((o) => o.visible && !walls.has(o));
+      coming.forEach((o) => { o.visible = false; });
+      draw(0, clock);
+      coming.forEach((o) => { o.visible = true; });
+    }
+    else repaint();
   }
 
-  let raf = 0, last = 0, clock = 0, drawn = 0, count = 0, cost = { calls: 0, triangles: 0 }, fixed = false;
+  let raf = 0, last = 0, clock = 0, paced = false, count = 0, cost = { calls: 0, triangles: 0 }, fixed = false;
   function draw(dt: number, seconds: number) {
     const s = frame(), edge = s.half + 3.2;
     lights(eye.x, s.half);
@@ -261,16 +296,21 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     lens.draw(scene, camera, seconds);
     cost = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   }
+  function light(level: number) {
+    lamps = Math.min(1, level);
+    lens.set({ exposure: mood.exposure * lamps });
+  }
   function loop(now: number) {
     if (stopped) return;
     raf = requestAnimationFrame(loop);
     if (fixed || document.hidden) { last = now; return; }
     const still = movement.matches, moves = Math.abs(view.x - eye.x) > 0.005 || Math.abs(view.lift - eye.lift) > 0.002 || Math.abs(view.zoom - eye.zoom) > 0.002;
-    if (!dirty && !moves && (still || !plan.crew)) { last = now; return; }
+    if (!dirty && !moves && lamps >= 1 && (still || !plan.crew)) { last = now; return; }
     if (now - last < q.pace - 2) return;
     const since = now - last, dt = Math.min(0.1, since / 1000);
     last = now;
     dirty = false;
+    if (lamps < 1) light(still ? 1 : lamps + ((1 - NIGHT) * since) / RISE);
     if (moves) {
       const k = still ? 1 : 1 - Math.exp(-dt * 11);
       for (const f of ['x', 'lift', 'zoom'] as const) eye[f] += (view[f] - eye[f]) * k;
@@ -279,8 +319,8 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     // Under reduced motion the dust and the grain of the film stand still too.
     draw(still ? 0 : dt, (clock = still ? 0 : now / 1000));
     if (moves) layout();
-    const next = drawn && !force ? governor.frame(since) : null;
-    drawn++;
+    const next = paced && !force ? governor.frame(since) : null;
+    paced = true;
     if (next) grade(next);
   }
   function grade(next: Grade) {
@@ -325,7 +365,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
       view.slide(dx, dy);
     }
     Object.assign(eye, { x: view.x, lift: view.lift, zoom: view.zoom });
-    frame(); layout(); paint();
+    frame(); layout(); repaint();
   }, o);
   const drop = (e: PointerEvent) => {
     const click = grab && !grab.moved && fingers.size === 1 && fingers.has(e.pointerId) && e.type === 'pointerup';
@@ -344,53 +384,140 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     e.preventDefault();
     if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) view.slide(-(e.deltaX || e.deltaY), 0);
     else view.near(view.zoom * (e.deltaY < 0 ? 1.16 : 1 / 1.16), local(e).x);
-    paint();
+    repaint();
   }, { ...o, passive: false });
   canvas.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || !view.key(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
-    paint();
+    repaint();
   }, o);
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); events.lost(); }, o);
 
   const observer = new ResizeObserver(resize);
   observer.observe(mount);
-  movement.addEventListener('change', paint);
+  movement.addEventListener('change', repaint);
   canvas.dataset.grade = governor.grade;
-  enter();
   resize();
-  // The pictures of the matters arrive, or not: after a while the room opens with what it has.
-  const late = new Promise<void>((go) => setTimeout(go, 8000));
-  const ready = Promise.race([Promise.all([matter.ready, library.ready]), late]).then(() => {
+
+  /** Hands the pictures over to the card one by one: a big one is a slice of its own. */
+  async function upload(pace: Pace) {
+    const seen = new Set<T.Texture>(matter.came.splice(0));
+    root.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return;
+      for (const m of [o.material].flat() as T.Material[]) for (const field of Object.values(m)) if (field instanceof T.Texture && !(field as { isRenderTargetTexture?: boolean }).isRenderTargetTexture) seen.add(field);
+    });
+    for (const t of seen) {
+      if (t.image) renderer.initTexture(t);
+      if (!(await pace.breathe())) return false;
+    }
+    return true;
+  }
+  /** The card prepares its drawings on its own threads, and takes the pictures in its own time.
+   * A question or a picture sent before the end would hold the page. */
+  async function prepared(pace: Pace) {
+    const all = () => renderer.info.programs as unknown as { isReady(): boolean; getUniforms(): unknown }[];
+    if (!(await pace.until(() => all().every((p) => p.isReady())))) return false;
+    // The page then reads the list of the numbers of each one, once.
+    for (const p of all()) { p.getUniforms(); if (!(await pace.breathe())) return false; }
+    return true;
+  }
+  async function caughtUp(pace: Pace) {
+    const gl = renderer.getContext() as WebGL2RenderingContext, mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!mark) return !stopped;
+    const there = await pace.until(() => gl.clientWaitSync(mark, gl.SYNC_FLUSH_COMMANDS_BIT, 0) !== gl.TIMEOUT_EXPIRED);
+    gl.deleteSync(mark);
+    return there;
+  }
+  /** One of each way of drawing, shown to the card before the first model exists. */
+  function samples() {
+    const all = matter.samples(), person = wardrobe.sample();
+    const plain = new T.Mesh(), copies = new T.InstancedMesh(new T.BufferGeometry(), undefined, 1), tinted = copies.clone();
+    tinted.setColorAt(0, new T.Color(0));
+    // Shadows have their own drawings: for each body and side, with and without a picture on it.
+    const cast = [plain, copies, tinted, person].flatMap((o) => [T.BackSide, T.DoubleSide].flatMap((side) => [null, matter.noise].map((map) => {
+      const c = o.clone() as T.Mesh;
+      c.material = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side, map });
+      return c;
+    })));
+    return all.add(person, ...cast);
+  }
+  /** The same for the models that the room shares with the rest of the game. */
+  function wares() {
+    const a = new Atelier(16);
+    a.box(paint.frost, [0, 0, 0], [1, 1, 1]).box(paint.glass, [0, 0, 0], [1, 1, 1]).lamp(paint.ice, [0, 0, 0], [1, 1, 1]);
+    a.box(coat.refractory(paint.slate), [0, 0, 0], [1, 1, 1]);
+    return a.finish('Wares').add(halo(paint.ice, 1, 0.5));
+  }
+  async function open() {
+    const pace = new Pace(() => !stopped), late = new Promise<void>((go) => setTimeout(go, LATE)), soon = (p: Promise<unknown>) => pace.wait(Promise.race([p, late]));
+    if (!(await pace.rest())) return;
+    outside();
+    frame(); lights(eye.x, 1);
+    if (!(await pace.rest())) return;
+    // The first step hangs the lamps of the room: a drawing is prepared for a number of lamps.
+    const kit = samples(), steps = build(stage, first, root);
+    steps.next();
+    scene.add(kit, root);
+    lens.prepare(scene, camera);
+    kit.removeFromParent();
+    if (!(await pace.breathe()) || !(await pace.run(steps))) return;
+    enter();
+    lens.prepare(scene, camera);
+    if (!(await soon(matter.ready)) || !(await prepared(pace)) || !(await upload(pace)) || !(await caughtUp(pace))) return;
+    draw(0, 0);
+    drawn = 'walls';
+    events.walls?.();
+    walls = new Set(root.children);
+    if (!(await pace.rest())) return;
+    // The drawings of ships, machines and goods are prepared while these are built.
+    const goods = wares();
+    library.finish(goods);
+    scene.add(goods);
+    lens.prepare(scene, camera);
+    goods.removeFromParent();
+    const end = await pace.run(steps);
+    if (!end || !('made' in end)) return;
+    if (!(await soon(Promise.all([matter.ready, library.ready])))) return;
+    made = end.made;
+    enter();
+    lights(eye.x, 1);
+    lens.prepare(scene, camera);
+    if (!(await prepared(pace)) || !(await upload(pace)) || !(await caughtUp(pace))) return;
+    await reflect(pace);
     if (stopped) return;
-    library.finish(made.root);
-    if (!on) sleep(made.root);
     draw(0, 0);
-    reflect();
-    shown = true;
-    draw(0, 0);
+    drawn = 'room';
+    // A change that arrived during the opening is taken in now.
+    follow();
     layout();
+    dirty = true;
+    last = performance.now();
     raf = requestAnimationFrame(loop);
-  });
+  }
+  /** The room as the last reading tells it. */
+  function follow() {
+    const state = contentSignature(plan);
+    if (drawn !== 'room' || state === signature) return;
+    signature = state;
+    stage.climate = plan.climate;
+    const before = root;
+    root = new T.Group();
+    made = whole(build(stage, plan, root));
+    release(before);
+    enter();
+    mark(aimed);
+    repaint();
+  }
+  const ready = open();
   return {
     ready, renderer, scene, camera, view,
-    get room() { return made.room; },
+    get room() { return room; },
     get cost() { return cost; },
     get grade() { return governor.grade; },
     reconcile(next: RoomPlan) {
       plan = next;
-      const state = contentSignature(next);
-      if (state !== signature) {
-        signature = state;
-        stage.climate = next.climate;
-        const before = made.root;
-        made = build(stage, next);
-        release(before);
-        enter();
-        mark(aimed);
-        paint();
-      }
+      follow();
       layout();
     },
     fit: resize,
@@ -402,20 +529,20 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
       const at = pinOf(m), box = m.boxes[0];
       view.bring(at.x, box ? (box.min.y + box.max.y) / 2 : at.y);
       aim(id);
-      paint();
+      repaint();
     },
-    key(command: string) { view.key(command); paint(); },
-    zoom(zoom: number) { view.near(zoom); paint(); },
+    key(command: string) { view.key(command); repaint(); },
+    zoom(zoom: number) { view.near(zoom); repaint(); },
     /** Measures and films draw the pictures themselves, one step at a time. */
-    hold(v: boolean) { fixed = v; },
+    hold(v: boolean) { fixed = v; if (v) light(1); },
     step(dt: number, x = view.x) { view.x = x; view.settle(); Object.assign(eye, { x: view.x, lift: view.lift, zoom: view.zoom }); draw(dt, performance.now() / 1000); },
     dispose() {
       stopped = true;
       cancelAnimationFrame(raf);
       finish.abort();
       observer.disconnect();
-      movement.removeEventListener('change', paint);
-      release(made.root);
+      movement.removeEventListener('change', repaint);
+      release(root);
       mirror?.dispose();
       bracket.geometry.dispose();
       bracket.material.dispose();

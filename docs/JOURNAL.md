@@ -10690,6 +10690,30 @@ l’épreuve. La campagne complète du navigateur reste à faire.
 15. **Toile vidée.** Une capture prise en jeu montrait la pièce noire. Tout changement de taille ou de palier vide la toile, et l’image suivante n’arrivait qu’au tour d’après. La pièce est redessinée dans le même tour. Écarté : garder l’ancienne image à l’écran, qui coûte de la mémoire à chaque image pour un cas rare.
 16. **Grain figé.** Sous mouvement réduit, l’horloge de la poussière et du grain s’arrête aussi : deux images de la même vue sont identiques.
 
+## 2026-12-26 · O1.76, entrer dans une pièce sans attendre
+
+**Demande.** « Entrer » affichait « Ouverture de la pièce… » pendant 4 à 6 s, jusqu’à 20 s sur une machine chargée. Chaque bâtiment aura bientôt sa pièce : le temps d’entrée se règle avant.
+
+**Cible.** Sur le client construit et la machine du DAT §14.96 : 1,5 s au plus avec un cache vide, 0,5 s quand la pièce a déjà été ouverte, et rien qui retienne la page plus de 100 ms.
+
+**Causes, dans l’ordre de leur poids.** (1) La carte préparait 71 programmes l’un après l’autre, et chaque matière deux fois : la lumière d’attente et celle de la pièce n’avaient pas la même taille. (2) La page attendait ces programmes pour lire leurs notes. (3) Les images étaient décodées par la page au moment de les donner à la carte. (4) Les modèles se construisaient d’un seul trait, en créant un objet par sommet.
+
+**Points tranchés.**
+
+1. **Jamais d’écran noir.** La colonie reste en vue et s’assombrit jusqu’à ce que les murs soient dessinés. Son terrain n’est plus à la portée des touches dès l’entrée.
+2. **Deux images.** Les murs et leur lumière d’abord, puis tout le contenu d’un coup pendant que les lampes montent. Écarté : montrer chaque objet dès qu’il est prêt, qui ferait sauter l’image pendant une seconde.
+3. **La cible se lit sur la première image**, celle que la demande décrit avec ses murs et sa lumière. Le délai de la pièce utilisable est mesuré et publié à côté, jamais confondu avec elle.
+4. **Un seul programme pour les matières pleines.** Leurs différences passent par des nombres. L’image est la même.
+5. **Des échantillons préparés d’avance.** Un exemplaire de chaque façon de dessiner, ombres comprises, part à la carte avant le premier modèle. Rien de nouveau ne se prépare après la première image complète.
+6. **Même arithmétique, sans objets.** Le calcul des sommets rend les nombres de three.js au dernier chiffre près. Écarté : garder les modèles d’une visite à l’autre, jusqu’à 230 Mo pour l’entrepôt plein.
+7. **Images décodées hors de la page**, pour toutes les vues 3D. Les navigateurs qui retournent ou teintent une telle image gardent l’ancien chemin. Écarté : un format compressé pour la carte, qui demande un outil de plus et altère les plaques acceptées.
+8. **Rien n’est chargé d’avance** quand un bâtiment est sélectionné. La scène reste demandée à l’entrée : la plupart des sélections n’entrent pas, et la cible est tenue sans cela.
+9. **Rien n’est gardé après la sortie.** La carte est rendue, comme avant.
+10. **Budget des pièces.** DESIGN_SYSTEM_APP §14.115 le fixe et `rooms.test.ts` le fait respecter.
+11. **Pièces de niveau 3.** La carrière `commerce rooms` les bâtit par les ordres habituels. Son capitaine n’est pas celui de `commerce` : la technologie de ce monde arrête l’entrepôt au niveau 2.
+
+**Preuves.** 280 modèles du catalogue identiques au bit près avant et après. 32 images des deux pièces comparées au même instant : écart moyen inférieur à 0,33 sur 255. Temps d’image inchangé. Mesures : DAT §14.96.
+
 ## 2026-12-26 · O1.75, les cartes peintes des débris
 
 Points tranchés :

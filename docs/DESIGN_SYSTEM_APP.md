@@ -1996,6 +1996,7 @@ The inside of a building is a room cut open and seen from the side. This is the 
 - **Signs.** 24 px high, mono 11 px, with a 44 px reach. A sign stands above its object, never on it. When two signs meet, the further one steps aside, or moves up when that is not enough. Berths carry their number and size, bays and articles their count over their capacity, control desks an icon. A place repeated along the room keeps one sign, on the copy nearest to the middle of the picture. An article and a vehicle have no permanent sign: aiming at one shows its name, and amber corners around every place that it fills.
 - **Colours.** Teal for a place, blue for a taken berth, amber for what is aimed at. The words always say the same.
 - **Keyboard.** The focus enters on « Back to the colony ». Tab goes through the objects and brings each one into view. Enter selects. Esc leaves the room and the focus returns to « Go inside ». On the picture, left and right slide, up and down raise and lower a closer view, plus and minus zoom, Home returns to the first view.
+- **Opening.** The colony stays in view and its light goes down. The room then opens in two pictures. First its empty shell, walls, roof, floor and sky, under a third of its light. Then all that it holds, at once, while the lamps come up in 0.3 s. A small plate at the bottom says which of the two is on its way and never covers the room. The way back works from the first moment. Under reduced motion the light does not rise: it is there.
 - **Without a picture.** The scene is a file of its own, asked for when the player goes in. If it fails, the same objects are keys in a list, with a key to try again. The game goes on.
 - **Reduced motion.** People and machines stand still at their post. The picture is drawn only when something changes, and the camera jumps to its place.
 - **Quality.** Three grades, chosen by the program: full, light, spare. A touch device, a mobile card or a small memory starts light, a picture drawn by the processor starts spare. Slow pictures step down one grade, never up during a visit. Nothing is asked and nothing is shown.
@@ -2009,16 +2010,28 @@ The inside of a building is a room cut open and seen from the side. This is the 
 
 **Rules of machines.** A machine has a driver taken from the crew; at least half of the crew stays on foot. It follows a closed way with stops, turns more slowly than its way, and stops for whoever is already in front of it. A crane never sets its load down on somebody. A room with nothing to carry has no load in motion.
 
-**Limits.** 300 draw calls and 1.5 million triangles for one picture, shadows included, at the worst place of the fullest room.
+**Budget of a room.** Every room respects these figures, full, at its highest level. `budget` in `sideview/rooms.ts` holds the weights and `rooms.test.ts` fails when a room of the list exceeds one. ASSET_PIPELINE §10.15 gives the same figures.
+
+| What | At most |
+|---|---|
+| One picture, shadows included, at the worst place | 300 draw calls, 1.5 million triangles |
+| Painted pictures of its own, under `interiors/` | 12 files, 3 MB |
+| With the plates that it shares with the whole game | 36 files, 21 MB |
+| Side of one of its own pictures | 1,024 px, 1,536 px for a sky |
+| Whole room | 300 drawn parts, 2.2 million triangles, 250 MB of shapes |
+| First picture, walls and light | 1.5 s with an empty cache, 0.5 s when the room was opened before |
+| Longest hold of the page while it opens | 100 ms |
+
+The times are those of the built client on the machine of DAT §14.96, median of five openings.
 
 **To add a room.** `scenes/three/sideview/rooms.ts` is the only list to extend.
 
 1. `interior/roomPlan.ts`: the key in `RoomKey`, its desks, its reading, that is the list of real objects and what selecting each one opens. The names go in `i18n/interiorLabels.ts`, in both languages.
 2. A plan file without 3D, like `sidePlan.ts`: the length, height and depth of the room, and the place in metres of each object. Test that no two places meet and that a level moves nothing.
 3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds.
-4. A builder that returns a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign.
+4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds.
 5. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
-6. Measure along the whole room, empty and full, at levels 1 and 3, then look at it at 1440×900, 1152×720 and on a phone.
+6. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
 
 A picture comes from `recipes` in `matter.ts`, with the size of its tile. The register of the painted pictures is ASSET_PIPELINE §10.15. A picture that a part must tint is light grey. The sky follows the climate of the world and the name of the building: half of them look out on the day, half on the evening, always the same ones. The four painted faces of each people lie on the modelled head: the picture gives the skin, the shape gives the light.
 

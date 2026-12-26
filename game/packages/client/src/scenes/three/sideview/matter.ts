@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-76 | docs/ASSET_PIPELINE.md §§10.1, 10.3 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
-import type { Kit } from './kit';
+import { closePicture, loadPicture } from '../decodedPicture';
+import { Kit } from './kit';
 
 /** What a part is made of. The colour comes from the part, the rest from here.
  * `map` is a picture of `public/generated`, with its `-height` twin beside it, and
@@ -26,28 +27,37 @@ export const recipes = {
 } satisfies Record<string, Recipe>;
 export type Stuff = keyof typeof recipes | 'lamp' | 'glass' | 'mesh';
 
-/** Tiling noise, four independent octave stacks. It breaks every repeat. */
-function noise() {
-  const n = 256, data = new Uint8Array(n * n * 4);
+const NOISE = 256;
+let grain: Uint8Array<ArrayBuffer> | undefined;
+/** Always the same values: worked out for the first room, kept for the next ones. */
+export function noiseData() {
+  if (grain) return grain;
+  const n = NOISE, data = new Uint8Array(n * n * 4), field = new Float32Array(n * n);
   let s = 77;
   const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
   for (let ch = 0; ch < 4; ch++) {
-    const field = new Float32Array(n * n);
+    field.fill(0);
     let amp = 0.5;
     for (let cells = ch === 3 ? 32 : 4 << (ch & 1); cells <= 128; cells *= 2, amp *= 0.56) {
       const g = Float32Array.from({ length: cells * cells }, rnd);
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-        const u = (x / n) * cells, v = (y / n) * cells, i = Math.floor(u), j = Math.floor(v);
-        const fu = (u - i) ** 2 * (3 - 2 * (u - i)), fv = (v - j) ** 2 * (3 - 2 * (v - j));
-        const at = (a: number, b: number) => g[((b % cells) * cells) + (a % cells)]!;
-        field[y * n + x]! += amp * ((at(i, j) * (1 - fu) + at(i + 1, j) * fu) * (1 - fv) + (at(i, j + 1) * (1 - fu) + at(i + 1, j + 1) * fu) * fv);
+      const ease = Float64Array.from({ length: n }, (_, x) => { const u = (x / n) * cells, f = u - Math.floor(u); return f ** 2 * (3 - 2 * f); });
+      for (let y = 0; y < n; y++) {
+        const j = Math.floor((y / n) * cells), low = j * cells, high = ((j + 1) % cells) * cells, fv = ease[y]!;
+        for (let x = 0; x < n; x++) {
+          const i = Math.floor((x / n) * cells), k = (i + 1) % cells, fu = ease[x]!;
+          field[y * n + x]! += amp * ((g[low + i]! * (1 - fu) + g[low + k]! * fu) * (1 - fv) + (g[high + i]! * (1 - fu) + g[high + k]! * fu) * fv);
+        }
       }
     }
     let lo = 9, hi = -9;
-    for (const f of field) { lo = Math.min(lo, f); hi = Math.max(hi, f); }
-    field.forEach((f, i) => { data[i * 4 + ch] = (255 * (f - lo)) / (hi - lo); });
+    for (const f of field) { if (f < lo) lo = f; if (f > hi) hi = f; }
+    for (let i = 0; i < field.length; i++) data[i * 4 + ch] = (255 * (field[i]! - lo)) / (hi - lo);
   }
-  const t = new T.DataTexture(data, n, n);
+  return (grain = data);
+}
+/** Tiling noise, four independent octave stacks. It breaks every repeat. */
+function noise() {
+  const t = new T.DataTexture(noiseData(), NOISE, NOISE);
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.magFilter = T.LinearFilter;
   t.minFilter = T.LinearMipmapLinearFilter;
@@ -65,6 +75,8 @@ export class Matter {
   readonly noise = noise();
   private blank = new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
   private waits: Promise<unknown>[] = [];
+  /** Pictures that arrived and are not on the card yet. */
+  readonly came: T.Texture[] = [];
   /** 0 in a dark building, 1 in service: drives the light caught by the cut frame. */
   readonly rim = { value: 1 };
   constructor() { this.blank.needsUpdate = true; }
@@ -76,10 +88,13 @@ export class Matter {
   map(name: string, srgb: boolean) {
     let p = this.maps.get(name);
     if (!p) {
-      p = new T.TextureLoader().loadAsync('/generated/' + name + '.webp').then((t) => {
+      p = loadPicture('/generated/' + name + '.webp').then((t) => {
         t.wrapS = t.wrapT = T.RepeatWrapping;
         t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace;
         t.anisotropy = 8;
+        // Once on the card, the decoded copy is of no more use.
+        t.onUpdate = () => closePicture(t);
+        this.came.push(t);
         return t;
       });
       this.maps.set(name, p);
@@ -120,69 +135,78 @@ export class Matter {
     };
     return m;
   }
+  /** Every solid matter is the same program. What tells them apart is read from
+   * numbers, so that the card prepares one drawing and not one for each matter. */
   private solid(stuff: keyof typeof recipes, marks?: { map: T.Texture; box: [number, number, number, number] }) {
-    const r: Recipe = recipes[stuff], [px, py, pz] = r.phase ?? [0.137, 0.291, 0.137];
+    const r: Recipe = recipes[stuff], fixed = (...x: number[]) => x.map((v) => +v.toFixed(3));
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: r.rough, metalness: r.metal });
     const u = {
       plate: { value: this.blank as T.Texture }, height: { value: this.blank as T.Texture }, grain: { value: this.noise },
       marks: this.ink.marks, plan: this.ink.plan, rim: this.rim,
+      phase: { value: new T.Vector3().fromArray(fixed(...(r.phase ?? [0.137, 0.291, 0.137]))) },
+      /** Tile in metres, step of a laid copy (none: every copy starts anywhere), second reading of the picture. */
+      lay: { value: new T.Vector3().fromArray(fixed(r.tile, r.phase ? r.tile / 8 : 0, r.map.startsWith('interiors/') ? 0 : /^(panel|machine|tiles|shade)$/.test(stuff) ? 0.12 : 0.4)) },
+      tone: { value: new T.Vector3().fromArray(fixed(r.sat, r.contrast, r.grime)) },
+      wear: { value: new T.Vector2().fromArray(fixed(r.chip, r.chip * 0.75)) },
+      bump: { value: new T.Vector2().fromArray(fixed(r.relief * 3.2, 0.35 + r.relief * 0.3)) },
+      /** Painted lines, and the cut section that catches the light. */
+      role: { value: new T.Vector2(marks ? 1 : 0, stuff === 'shade' ? 1 : 0) },
     };
     this.map(r.map, true).then((t) => { u.plate.value = t; }).catch(() => undefined);
     this.map(r.map + '-height', false).then((t) => { u.height.value = t; }).catch(() => undefined);
-    const f = (x: number) => x.toFixed(3);
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = 'attribute float edge;' + head + '\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      s.vertexShader = 'attribute float edge; uniform vec3 lay;' + head + '\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vSpot=position; vFace=normal; vEdge=edge; vFrame=normalMatrix; vRoom=(modelMatrix*vec4(position,1.)).xyz;
         #ifdef USE_INSTANCING
           vFrame=normalMatrix*mat3(instanceMatrix);
           vRoom=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
-          vSpot+=${r.phase ? `floor(fract(instanceMatrix[3].xyz*vec3(.37,0.,.53))*8.)*${f(r.tile / 8)}` : 'fract(instanceMatrix[3].xyz*vec3(.37,.71,.53))*7.'};
+          vSpot+=lay.y>0.?floor(fract(instanceMatrix[3].xyz*vec3(.37,0.,.53))*8.)*lay.y:fract(instanceMatrix[3].xyz*vec3(.37,.71,.53))*7.;
         #endif`);
-      s.fragmentShader = `uniform sampler2D plate,height,grain,marks; uniform vec4 plan; uniform float rim;` + head + '\n' + s.fragmentShader
+      s.fragmentShader = 'uniform sampler2D plate,height,grain,marks; uniform vec4 plan; uniform float rim; uniform vec3 phase,lay,tone; uniform vec2 wear,bump,role;' + head + '\n' + s.fragmentShader
         .replace('#include <map_fragment>', `
         vec3 af=abs(vFace), tu, tv; vec2 st, wide, shift;
-        if(af.x>af.y&&af.x>af.z){st=vSpot.zy;wide=vRoom.zy;tu=vec3(0.,0.,1.);tv=vec3(0.,1.,0.);shift=vec2(${f(pz)},${f(py)});}
-        else if(af.y>af.z){st=vSpot.xz;wide=vRoom.xz;tu=vec3(1.,0.,0.);tv=vec3(0.,0.,1.);shift=vec2(${f(px)},${f(pz)});}
-        else{st=vSpot.xy;wide=vRoom.xy;tu=vec3(1.,0.,0.);tv=vec3(0.,1.,0.);shift=vec2(${f(px)},${f(py)});}
-        vec2 q=st/${f(r.tile)}+shift;
+        if(af.x>af.y&&af.x>af.z){st=vSpot.zy;wide=vRoom.zy;tu=vec3(0.,0.,1.);tv=vec3(0.,1.,0.);shift=phase.zy;}
+        else if(af.y>af.z){st=vSpot.xz;wide=vRoom.xz;tu=vec3(1.,0.,0.);tv=vec3(0.,0.,1.);shift=phase.xz;}
+        else{st=vSpot.xy;wide=vRoom.xy;tu=vec3(1.,0.,0.);tv=vec3(0.,1.,0.);shift=phase.xy;}
+        vec2 q=st/lay.x+shift;
         vec4 broad=texture2D(grain,wide*.031+.17), mid=texture2D(grain,wide*.19), fine=texture2D(grain,wide*.9);
-        vec3 a0=texture2D(plate,q).rgb, mean=max(textureLod(plate,q,9.).rgb,vec3(.004));
-        vec3 a1=texture2D(plate,q.yx*.371+.4).rgb;
-        vec3 ratio=mix(a0,a1,${r.map.startsWith('interiors/') ? '0.' : stuff === 'panel' || stuff === 'machine' || stuff === 'tiles' || stuff === 'shade' ? '.12' : '.4'})/mean;
-        ratio=mix(vec3(dot(ratio,vec3(.3333))),ratio,${f(r.sat)});
-        ratio=clamp(mix(vec3(1.),ratio,${f(r.contrast)}),.25,1.9);
+        vec3 a0=texture2D(plate,q).rgb, mean=max(textureLod(plate,q,9.).rgb,vec3(.004)), a1=a0;
+        if(lay.z>0.)a1=texture2D(plate,q.yx*.371+.4).rgb;
+        vec3 ratio=mix(a0,a1,lay.z)/mean;
+        ratio=mix(vec3(dot(ratio,vec3(.3333))),ratio,tone.x);
+        ratio=clamp(mix(vec3(1.),ratio,tone.y),.25,1.9);
         diffuseColor.rgb*=ratio*(.82+.36*broad.r);
         float up=vFace.y, wall=1.-smoothstep(.3,.7,abs(up));
         float run=texture2D(grain,vec2(wide.x*.55,wide.y*.045)).g;
         float dirt=smoothstep(.42,.86,broad.g*.55+mid.r*.5)*.75+wall*smoothstep(.52,.8,run)*.6;
         dirt+=wall*(1.-smoothstep(.0,.9,vRoom.y+mid.g*.5-.2))*.7;
-        dirt=clamp(dirt*${f(r.grime)},0.,.85);
+        dirt=clamp(dirt*tone.z,0.,.85);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.34,.29,.24),dirt);
-        float chip=smoothstep(.5,.66,vEdge*(.36+.42*mid.b+.3*fine.a)+.0*fine.r)*${f(r.chip)};
-        chip=max(chip,smoothstep(.79,.86,mid.r*.55+fine.b*.5)*${f(r.chip * 0.75)}*(1.-step(.5,vEdge)));
+        float chip=smoothstep(.5,.66,vEdge*(.36+.42*mid.b+.3*fine.a))*wear.x;
+        chip=max(chip,smoothstep(.79,.86,mid.r*.55+fine.b*.5)*wear.y*(1.-step(.5,vEdge)));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.27,.24)*(.55+.8*fine.g),chip);
         float glossy=0.;
-        ${marks ? `
-        vec2 pq=(vRoom.xz-plan.xy)/plan.zw;
-        vec4 ink=texture2D(marks,vec2(pq.x,1.-pq.y));
-        float rub=smoothstep(.30,.52,mid.r*.4+fine.g*.36+broad.b*.26);
-        ink.a*=mix(.16,.95,rub);
-        // The painted joint stays legible from afar, and each slab is a little different.
-        vec2 slab=q+.5; vec2 js=abs(fract(slab)-.5);
-        vec2 jw=max(fwidth(slab),vec2(.0018));
-        float joint=max(smoothstep(.5-.002-jw.x,.5-.001,js.x),smoothstep(.5-.002-jw.y,.5-.001,js.y));
-        float tone=fract(sin(dot(floor(slab),vec2(12.99,78.23)))*4375.5);
-        diffuseColor.rgb*=.86+.2*tone;
-        float oil=smoothstep(.66,.83,broad.b*.5+mid.g*.55);
-        diffuseColor.rgb*=1.-.55*oil;
-        float path=(1.-smoothstep(1.2,2.7,abs(vRoom.z+4.4)))*(.4+.6*smoothstep(.35,.6,texture2D(grain,vec2(wide.x*.02,wide.y*1.1)).a));
-        diffuseColor.rgb*=1.-.3*path;
-        // The tint of the floor is applied after this: the paint must not take it.
-        diffuseColor.rgb=mix(diffuseColor.rgb,ink.rgb*.5/max(vColor.rgb,vec3(.02)),ink.a);
-        diffuseColor.rgb*=1.-.62*joint;
-        glossy=clamp(.4*path+.6*oil+.2*tone-.12*ink.a,0.,.8);` : ''}
-        `)
+        if(role.x>.5){
+          vec2 pq=(vRoom.xz-plan.xy)/plan.zw;
+          vec4 ink=texture2D(marks,vec2(pq.x,1.-pq.y));
+          float rub=smoothstep(.30,.52,mid.r*.4+fine.g*.36+broad.b*.26);
+          ink.a*=mix(.16,.95,rub);
+          // The painted joint stays legible from afar, and each slab is a little different.
+          vec2 slab=q+.5; vec2 js=abs(fract(slab)-.5);
+          vec2 jw=max(fwidth(slab),vec2(.0018));
+          float joint=max(smoothstep(.5-.002-jw.x,.5-.001,js.x),smoothstep(.5-.002-jw.y,.5-.001,js.y));
+          float tint=fract(sin(dot(floor(slab),vec2(12.99,78.23)))*4375.5);
+          diffuseColor.rgb*=.86+.2*tint;
+          float oil=smoothstep(.66,.83,broad.b*.5+mid.g*.55);
+          diffuseColor.rgb*=1.-.55*oil;
+          float path=(1.-smoothstep(1.2,2.7,abs(vRoom.z+4.4)))*(.4+.6*smoothstep(.35,.6,texture2D(grain,vec2(wide.x*.02,wide.y*1.1)).a));
+          diffuseColor.rgb*=1.-.3*path;
+          // The tint of the floor is applied after this: the paint must not take it.
+          diffuseColor.rgb=mix(diffuseColor.rgb,ink.rgb*.5/max(vColor.rgb,vec3(.02)),ink.a);
+          diffuseColor.rgb*=1.-.62*joint;
+          glossy=clamp(.4*path+.6*oil+.2*tint-.12*ink.a,0.,.8);
+        }`)
         .replace('#include <roughnessmap_fragment>', `
         float roughnessFactor=roughness;
         roughnessFactor=clamp(roughnessFactor+(1.-ratio.g)*.35+dirt*.35-chip*.12-.27*glossy+(mid.a-.5)*.16,.2,1.);`)
@@ -192,13 +216,12 @@ export class Matter {
         float px=max(1.6/1024.,.7*length(fwidth(q))), wx=max(.004,.7*length(fwidth(wide))*.9), ease=1.6/1024./px;
         float h0=texture2D(height,q).g, hu=texture2D(height,q+vec2(px,0.)).g, hv=texture2D(height,q+vec2(0.,px)).g;
         float g0=fine.g, gu=texture2D(grain,wide*.9+vec2(wx,0.)).g, gv=texture2D(grain,wide*.9+vec2(0.,wx)).g;
-        vec2 slope=vec2(h0-hu,h0-hv)*ease*${f(r.relief * 3.2)}+vec2(g0-gu,g0-gv)*(.004/wx)*${f(0.35 + r.relief * 0.3)};
+        vec2 slope=vec2(h0-hu,h0-hv)*ease*bump.x+vec2(g0-gu,g0-gv)*(.004/wx)*bump.y;
         normal=normalize(normal+(vFrame*(tu*slope.x+tv*slope.y))*(gl_FrontFacing?1.:-1.));`)
-        .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${marks ? 'reflectedLight.indirectSpecular*=.3;reflectedLight.directSpecular*=.3;' : ''}`)
-        .replace('#include <emissivemap_fragment>', stuff === 'shade' ? `
-        totalEmissiveRadiance+=vEdge*rim*vec3(.62,.80,1.)*(.05+.16*smoothstep(.3,.7,mid.g))*(.35+.65*max(0.,vFace.y));` : '');
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nif(role.x>.5){reflectedLight.indirectSpecular*=.3;reflectedLight.directSpecular*=.3;}')
+        .replace('#include <emissivemap_fragment>', 'if(role.y>.5)totalEmissiveRadiance+=vEdge*rim*vec3(.62,.80,1.)*(.05+.16*smoothstep(.3,.7,mid.g))*(.35+.65*max(0.,vFace.y));');
     };
-    m.customProgramCacheKey = () => 'side-' + stuff + (marks ? '-marks' : '');
+    m.customProgramCacheKey = () => 'side-matter';
     return m;
   }
   mesh(kit: Kit, name: string, marks?: { map: T.Texture; box: [number, number, number, number] }) {
@@ -209,6 +232,16 @@ export class Matter {
       this.shade(mesh, stuff);
       group.add(mesh);
     }
+    return group;
+  }
+  /** One small part for each way of drawing the shared matters. Shown to the card
+   * before any model exists, so that it prepares them while the room is built. */
+  samples() {
+    const k = new Kit(), here = [new T.Matrix4()], group = new T.Group();
+    for (const stuff of ['paint', 'lamp', 'glass'] as const) k.box(stuff, 0, [0, 0, 0], [1, 1, 1], { bevel: 0 });
+    group.add(this.mesh(k, 'Plain'), this.copies(k, 'Copies', here), this.copies(k, 'Tinted copies', here, [0]));
+    // The nearest parts of the cut frame are one flat colour.
+    group.add(new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial()));
     return group;
   }
   /** Many copies of one kit. One draw for each matter it uses. */

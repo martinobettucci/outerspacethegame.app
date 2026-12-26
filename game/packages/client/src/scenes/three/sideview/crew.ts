@@ -17,25 +17,28 @@ export interface Vehicle { machine: Machine; tick?: (m: Somebody & { clock: numb
 
 /** The people and the machines of one room, drawn where the traffic puts them.
  * The picture never shows more people than the staff allows. */
-export function crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number, folk: readonly [number, number, number], vehicle: (id: string) => Vehicle) {
+export function* crewOf(stage: Stage, root: T.Group, shift: Shift, hands: number, folk: readonly [number, number, number], vehicle: (id: string) => Vehicle) {
   const { matter: m, wardrobe } = stage, traffic = new Traffic(shift, hands), who = faces(folk), others: ((t: number, dt: number) => void)[] = [];
   const box = () => { const k = new Kit(); k.box('paint', 0x8c6a34, [0, 0, 0], [0.52, 0.34, 0.36], { bevel: 0.025 }); for (const x of [-0.17, 0.17]) k.box('rubber', 0x2a2a2a, [x, 0, 0], [0.04, 0.36, 0.38], { bevel: 0 }); return m.mesh(k, 'Small case'); };
   const slate = () => { const k = new Kit(); k.box('shade', 0x1c2126, [0, 0.02, -0.04], [0.24, 0.02, 0.32]); lamp(k, 0x8fe6ff, 1.2, [0, 0.034, -0.04], [0.2, 0.005, 0.27]); const g = m.mesh(k, 'Slate'); g.rotation.x = 0.6; return g; };
   let hired = 0;
   const person = (): Person => { const p = wardrobe.person(who[hired % who.length]!, hired); hired++; return p; };
-  const cars = traffic.machines.map((state, i) => {
+  const cars: (Vehicle & { state: Traffic['machines'][number]; driver: Person })[] = [], team: { state: Traffic['people'][number]; w: Shift['walkers'][number]; p: Person; held?: T.Object3D; carries: boolean }[] = [];
+  for (const [i, state] of traffic.machines.entries()) {
     const v = vehicle(shift.drivers[i]!.id), driver = person();
     v.machine.root.add(driver.root);
     driver.root.position.copy(v.machine.seat);
     root.add(v.machine.root);
-    return { state, driver, ...v };
-  });
-  const team = traffic.people.map((state, i) => {
+    cars.push({ state, driver, ...v });
+    yield;
+  }
+  for (const [i, state] of traffic.people.entries()) {
     const w = shift.walkers[i]!, p = person(), held = w.stops.some((s) => s.carry) ? box() : w.slate ? slate() : undefined;
     root.add(p.root);
     if (held) p.grip.add(held);
-    return { state, w, p, held, carries: w.stops.some((s) => s.carry) };
-  });
+    team.push({ state, w, p, held, carries: w.stops.some((s) => s.carry) });
+    yield;
+  }
   return {
     /** The staff is large enough for somebody to hold a torch. */
     welds: team.some(({ w }) => w.stops.some((s) => s.deed === 'weld')),

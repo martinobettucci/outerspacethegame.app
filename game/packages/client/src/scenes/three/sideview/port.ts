@@ -10,7 +10,7 @@ import { crane, hue, lamp, screen, sparks, tug } from './machines';
 import { crewOf } from './crew';
 import { portShift, SLING, TOWER, type Door } from './portCrew';
 import { BELLY, berthsOf, doorOf, HULL_METRES, levelOf, portRoom, type Berth } from './sidePlan';
-import type { Mark, Scene, Stage } from './stage';
+import type { Building, Mark, Place, Scene, Stage } from './stage';
 
 interface Standing { length: number; width: number; height: number; belly: number }
 function legs(k: Kit, { length: l, width: w, height: h, belly }: Standing) {
@@ -157,9 +157,10 @@ function vista(m: Stage['matter'], L: number, D: number, { climate, evening }: P
   return sky;
 }
 
-export function buildPort(stage: Stage, plan: RoomPlan): Scene {
-  const { matter: m, library } = stage, level = levelOf(plan.level), room = portRoom(level), { length: L, height: H, depth: D } = room;
-  const lit = plan.active, on = lit ? 1 : 0.02, root = new T.Group(), plates = new Plates(), spots = berthsOf(level);
+export const portPlace = (level: number): Place => ({ room: portRoom(level), start: levelOf(level) === 1 ? 20 : berthsOf(level)[0]!.x });
+export function* buildPort(stage: Stage, plan: RoomPlan, root: T.Group): Building {
+  const { matter: m } = stage, level = levelOf(plan.level), { room } = portPlace(level), { length: L, height: H, depth: D } = room;
+  const lit = plan.active, on = lit ? 1 : 0.02, plates = new Plates(), spots = berthsOf(level);
   const held = new Map(plan.objects.flatMap((o) => (o.kind === 'berth' && o.hull ? [[o.n - 1, o.hull] as const] : [])));
   const door = (b: Berth): Gap => ({ x: b.x, width: b.width - 3.2, height: Math.min(H - 2.6, b.size === 's' ? 8.4 : b.size === 'm' ? 11.2 : 14.6) });
   const gaps = spots.map(door);
@@ -177,13 +178,19 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
       g.line(w, [b.x - b.width / 2, -7.2], [b.x - b.width / 2, -D], 0.12);
     });
   });
-  root.add(hall(m, room, gaps, marks, { wall: 0x4d5a63, low: 0x3a434a }));
+  // Every matter is prepared for a number of lamps: the torch hangs here before the walls are drawn.
+  const flash = new T.PointLight(0x9fd4ff, 0, 11, 1.7);
+  if (plan.crew) root.add(flash);
+  yield;
+  yield* hall(root, m, room, gaps, marks, { wall: 0x4d5a63, low: 0x3a434a });
   const borders = spots.map((b) => b.x - b.width / 2).concat(L - 6);
-  root.add(cutFrame(m, room, borders.filter((_, i) => i % 2 === 0 || level > 1), lit, 5));
+  yield* cutFrame(root, m, room, borders.filter((_, i) => i % 2 === 0 || level > 1), lit, 5);
+  yield 'walls';
 
   const k = new Kit(), shafts: Shaft[] = [], pools: T.Vector3[] = [], glows: Scene['glows'] = [];
   borders.forEach((x, i) => rib(k, plates, x, H, on, i < spots.length ? 'B' + (i + 1) : 'F1'));
   gallery(k, plates, on, H);
+  yield;
   spots.forEach((b, i) => {
     const g = gaps[i]!, w = g.width / 2;
     // The leaves of the great door, slid open, and its sill of lamps.
@@ -224,7 +231,8 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
   spot('desk-landing', [TOWER.x - 5.6, TOWER.y - 0.2, TOWER.z - 5.6], [TOWER.x + 5.6, Math.min(H - 2.3, 9.4), TOWER.z + 0.7], [TOWER.x - 2, TOWER.y + 1.9, TOWER.z + 0.7]);
   spot('desk-press', [TOWER.x + 1.8, 0, TOWER.z - 0.25], [TOWER.x + 2.7, 2.05, TOWER.z + 0.4], [TOWER.x + 2.24, 2.3, TOWER.z + 0.4]);
   spot('desk-shift', [TOWER.x - 2, 0, TOWER.z - 0.35], [TOWER.x + 1.7, 2.15, TOWER.z + 0.2], [TOWER.x - 0.4, 2.3, TOWER.z + 0.3]);
-  spots.forEach((b, i) => {
+  yield;
+  for (const [i, b] of spots.entries()) {
     const hull = held.get(i), size = hull?.size ?? b.size;
     if (!hull) {
       const r = b.width * 0.36;
@@ -233,7 +241,7 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
       for (const s of [-1, 1]) dress.box('paint', hue.hazard, [b.x + s * 1.1, 0.12, b.z + 1], [0.36, 0.24, 1], { bevel: 0.06 });
       dress.at([b.x - b.width * 0.36, 0, b.z - 2], 0.5, (n) => gangway(n, BELLY[b.size] + 0.7));
       for (let j = 0; j < 3; j++) dress.add('rubber', 0x1d1e20, new T.TorusGeometry(0.52 - j * 0.1, 0.06, 7, 26).rotateX(Math.PI / 2).translate(b.x + b.width * 0.3, 0.07 + j * 0.09, b.z + b.width * 0.24));
-      return;
+      continue;
     }
     const metres = HULL_METRES[size], holder = new T.Group(), frame: Standing = { length: metres, width: 0, height: 0, belly: BELLY[size] };
     if (hull.ship) {
@@ -268,11 +276,12 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
       dress.at([at.x, 0, at.z], at.yaw, (n) => gangway(n, at.y));
       doors.set(i, at);
     }
-  });
+    yield;
+  }
   hulls.updateMatrixWorld(true);
-  bake(hulls);
-  library.finish(hulls);
+  yield* bake(hulls);
   root.add(hulls, m.mesh(k, 'Hangar'), m.mesh(dress, 'Berths'), plates.mesh(m.noise));
+  yield;
 
   // Outside: the field, its lamps and the sky of the world.
   const out = new Kit();
@@ -282,6 +291,7 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
   const field = m.mesh(out, 'Field');
   field.traverse((o) => { o.castShadow = false; });
   root.add(field, vista(m, L, D, stage));
+  yield;
 
   const board = crane(m, H - 1.55, -1.3, -7.0);
   root.add(board.root);
@@ -292,15 +302,15 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
     cart.root.position.set(L - 9, 0, -5.4); cart.root.rotation.y = -1.45;
     root.add(cart.root);
   } else {
-    const crew = crewOf(stage, root, portShift(level, doors, plan.id), crewShown(plan.crew, level), plan.folk, () => ({ machine: tug(m) }));
+    const crew = yield* crewOf(stage, root, portShift(level, doors, plan.id), crewShown(plan.crew, level), plan.folk, () => ({ machine: tug(m) }));
     const freight = m.mesh(engineKit(), 'Engine'), first = spots.findIndex((_, i) => doors.has(i));
     crew.haul(board, freight, SLING, Math.min(H - 3.6, 8.4));
     root.add(freight);
     if (first >= 0 && crew.welds) {
-      const arc = sparks(), b = spots[first]!, flash = new T.PointLight(0x9fd4ff, 0, 11, 1.7);
+      const arc = sparks(), b = spots[first]!;
       arc.mesh.position.set(b.x + b.width * 0.1 - 0.3, 0.85, b.z + b.width * 0.2 - 0.85);
       flash.position.copy(arc.mesh.position);
-      root.add(arc.mesh, flash);
+      root.add(arc.mesh);
       crew.every((t, dt) => {
         const burn = dt > 0 && Math.sin(t * 0.9) > -0.55 && Math.sin(t * 2.3 + 1) > -0.8 ? 1 : 0, flick = burn * (0.6 + 0.4 * Math.sin(t * 61) * Math.sin(t * 37));
         arc.tick(t, burn);
@@ -310,8 +320,7 @@ export function buildPort(stage: Stage, plan: RoomPlan): Scene {
     tick = crew.tick;
   }
   return {
-    root, room, shafts, pools, glows, tick, marks: places,
+    shafts, pools, glows, tick, marks: places,
     openings: lit ? spots.map((b, i) => ({ at: new T.Vector3(b.x, gaps[i]!.height / 2, -D), half: new T.Vector2(gaps[i]!.width / 2, gaps[i]!.height / 2), way: new T.Vector3(0.05, -0.2, 1), color: new T.Color(0x9cc4e6), power: 0.5 })) : [],
-    start: level === 1 ? 20 : spots[0]!.x,
   };
 }

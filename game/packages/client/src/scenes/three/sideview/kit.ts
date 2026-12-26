@@ -1,22 +1,97 @@
 /** @spec docs/BACKLOG.md#O1-76 | docs/ASSET_PIPELINE.md §10.1 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
+import { measured } from '../corners';
 import type { Stuff } from './matter';
 
 export type V3 = readonly [number, number, number];
-interface Batch { pos: number[]; nor: number[]; col: number[]; edge: number[] }
+/** Colour of a part, or of a lamp above white. */
+type Ink = number | T.Color;
 export interface BoxOptions { rot?: V3; bevel?: number; wear?: number }
+
+/** Corners of one matter: place, normal, colour and edge. Grows by doubling. */
+class Batch {
+  private n = 0;
+  private pos = new Float32Array(768);
+  private nor = new Float32Array(768);
+  private col = new Float32Array(768);
+  private edge = new Float32Array(256);
+  /** Room for `more` corners. Called once a part, never once a corner. */
+  need(more: number) {
+    let size = this.edge.length;
+    if (this.n + more <= size) return this;
+    while (size < this.n + more) size *= 2;
+    for (const [key, by] of [['pos', 3], ['nor', 3], ['col', 3], ['edge', 1]] as const) { const next = new Float32Array(size * by); next.set(this[key]); this[key] = next; }
+    return this;
+  }
+  put(px: number, py: number, pz: number, nx: number, ny: number, nz: number, c: T.Color, edge: number) {
+    const i = this.n++, k = i * 3, { pos, nor, col } = this;
+    pos[k] = px; pos[k + 1] = py; pos[k + 2] = pz;
+    nor[k] = nx; nor[k + 1] = ny; nor[k + 2] = nz;
+    col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
+    this.edge[i] = edge;
+  }
+  geometry() {
+    const g = new T.BufferGeometry();
+    for (const [name, key, by] of [['position', 'pos', 3], ['normal', 'nor', 3], ['color', 'col', 3], ['edge', 'edge', 1]] as const)
+      g.setAttribute(name, new T.BufferAttribute(this[key].slice(0, this.n * by), by));
+    return measured(g);
+  }
+}
+
+/** A bevelled box is always the same solid: which end of each axis, how far inside
+ * it, its normal and its edge. The size only moves the corners. Worked out once. */
+function solid(bevelled: boolean) {
+  const out: number[] = [];
+  type Corner = [end: number[], inside: number[], normal: number[], edge: number];
+  const quad = (q: Corner[]) => {
+    // Winding follows the mean normal, read on a cube with a quarter of bevel.
+    const [p0, p1, p2] = q.map(([end, inside]) => end.map((e, a) => e * (1 - inside[a]! / 4))) as [number[], number[], number[]];
+    const u = p1.map((v, a) => v - p0[a]!), w = p2.map((v, a) => v - p0[a]!);
+    const x = [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!];
+    const flip = x.reduce((s, v, a) => s + v * q.reduce((m, k) => m + k[2][a]!, 0), 0) < 0;
+    for (const i of q.length === 3 ? (flip ? [0, 2, 1] : [0, 1, 2]) : flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) {
+      const [end, inside, normal, edge] = q[i]!;
+      out.push(...end, ...inside, ...normal, edge);
+    }
+  };
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) {
+    const u = (a + 1) % 3, w = (a + 2) % 3;
+    quad(([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([i, j]) => {
+      const end = [0, 0, 0], inside = [1, 1, 1], normal = [0, 0, 0];
+      end[a] = normal[a] = s; end[u] = i; end[w] = j; inside[a] = 0;
+      return [end, inside, normal, 0];
+    }));
+  }
+  if (!bevelled) return Float64Array.from(out);
+  for (let a = 0; a < 3; a++) for (const i of [-1, 1]) for (const j of [-1, 1]) {
+    const u = (a + 1) % 3, w = (a + 2) % 3;
+    const at = (end: number, first: boolean): Corner => {
+      const e = [0, 0, 0], inside = [0, 0, 0], normal = [0, 0, 0];
+      e[a] = end; e[u] = i; e[w] = j;
+      inside[a] = 1; inside[first ? w : u] = 1;
+      normal[u] = i * (first ? 0.8 : 0.45); normal[w] = j * (first ? 0.45 : 0.8);
+      return [e, inside, normal, 1];
+    };
+    quad([at(-1, true), at(1, true), at(1, false), at(-1, false)]);
+  }
+  for (const i of [-1, 1]) for (const j of [-1, 1]) for (const k of [-1, 1]) {
+    const s = [i, j, k];
+    quad([0, 1, 2].map((a) => [s, s.map((_, n) => (n === a ? 0 : 1)), s.map((q, n) => q * (n === a ? 0.8 : 0.42)), 1]));
+  }
+  return Float64Array.from(out);
+}
+const PLAIN = solid(false), BEVELLED = solid(true), CORNER = 10;
 
 /** Solid parts in metres, gathered by matter. Each bevel carries an `edge`
  * value: the matter shows bare metal and catches the light there. */
 export class Kit {
-  readonly batches = new Map<Stuff, Batch>();
+  private batches = new Map<Stuff, Batch>();
   private frame = new T.Matrix4();
   private turn = new T.Matrix3();
-  private v = new T.Vector3();
-  private batch(stuff: Stuff) {
+  private batch(stuff: Stuff, more: number) {
     let b = this.batches.get(stuff);
-    if (!b) this.batches.set(stuff, (b = { pos: [], nor: [], col: [], edge: [] }));
-    return b;
+    if (!b) this.batches.set(stuff, (b = new Batch()));
+    return b.need(more);
   }
   /** Everything built by `make` is placed at `at`, turned by `yaw`. */
   at(at: V3, yaw: number, make: (k: this) => void, scale = 1) {
@@ -28,101 +103,63 @@ export class Kit {
     this.turn.getNormalMatrix(before);
     return this;
   }
-  private corner(b: Batch, p: T.Vector3, n: T.Vector3, c: T.Color, edge: number) {
-    this.v.copy(p).applyMatrix4(this.frame);
-    b.pos.push(this.v.x, this.v.y, this.v.z);
-    this.v.copy(n).applyMatrix3(this.turn).normalize();
-    b.nor.push(this.v.x, this.v.y, this.v.z);
-    b.col.push(c.r, c.g, c.b);
-    b.edge.push(edge);
+  /** One corner given in the frame of the caller. */
+  private corner(b: Batch, x: number, y: number, z: number, nx: number, ny: number, nz: number, c: T.Color, edge: number) {
+    const m = this.frame.elements, t = this.turn.elements;
+    const X = t[0]! * nx + t[3]! * ny + t[6]! * nz, Y = t[1]! * nx + t[4]! * ny + t[7]! * nz, Z = t[2]! * nx + t[5]! * ny + t[8]! * nz, l = 1 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1);
+    b.put(m[0]! * x + m[4]! * y + m[8]! * z + m[12]!, m[1]! * x + m[5]! * y + m[9]! * z + m[13]!, m[2]! * x + m[6]! * y + m[10]! * z + m[14]!, X * l, Y * l, Z * l, c, edge);
   }
-  box(stuff: Stuff, color: number, at: V3, size: V3, { rot, bevel, wear = 1 }: BoxOptions = {}) {
-    const b = this.batch(stuff), c = new T.Color(color);
-    const h = [size[0] / 2, size[1] / 2, size[2] / 2] as const;
-    const r = Math.min(bevel ?? 0.025, Math.min(...h) * 0.45);
-    const m = rot ? new T.Matrix4().makeRotationFromEuler(new T.Euler(...rot)) : undefined;
-    const put = (p: number[], n: number[], e: number) => {
-      const P = new T.Vector3(...p), N = new T.Vector3(...n);
-      if (m) { P.applyMatrix4(m); N.applyMatrix4(m); }
-      P.x += at[0]; P.y += at[1]; P.z += at[2];
-      this.corner(b, P, N, c, e * wear);
-    };
-    const quad = (q: [number[], number[], number][]) => {
-      // Winding follows the mean normal, so every caller may list the corners freely.
-      const [p0, p1, p2] = [q[0]![0], q[1]![0], q[2]![0]];
-      const u = [p1[0]! - p0[0]!, p1[1]! - p0[1]!, p1[2]! - p0[2]!], w = [p2[0]! - p0[0]!, p2[1]! - p0[1]!, p2[2]! - p0[2]!];
-      const x = [u[1]! * w[2]! - u[2]! * w[1]!, u[2]! * w[0]! - u[0]! * w[2]!, u[0]! * w[1]! - u[1]! * w[0]!];
-      const mean = [0, 1, 2].map((i) => q.reduce((s, k) => s + k[1][i]!, 0));
-      const flip = x[0]! * mean[0]! + x[1]! * mean[1]! + x[2]! * mean[2]! < 0;
-      const order = q.length === 3 ? (flip ? [0, 2, 1] : [0, 1, 2]) : flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
-      for (const i of order) put(...q[i]!);
-    };
-    for (let a = 0; a < 3; a++) for (const s of [-1, 1]) {
-      const u = (a + 1) % 3, w = (a + 2) % 3, n = [0, 0, 0];
-      n[a] = s;
-      quad(([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([i, j]) => {
-        const p = [0, 0, 0];
-        p[a] = s * h[a]!; p[u] = i * (h[u]! - r); p[w] = j * (h[w]! - r);
-        return [p, n, 0] as [number[], number[], number];
-      }));
-    }
-    if (r > 0.004) {
-      for (let a = 0; a < 3; a++) for (const i of [-1, 1]) for (const j of [-1, 1]) {
-        const u = (a + 1) % 3, w = (a + 2) % 3;
-        const nu = [0, 0, 0], nw = [0, 0, 0];
-        nu[u] = i; nw[w] = j;
-        const p = (end: number, first: boolean) => {
-          const q = [0, 0, 0];
-          q[a] = end * (h[a]! - r);
-          q[u] = i * (h[u]! - (first ? 0 : r)); q[w] = j * (h[w]! - (first ? r : 0));
-          return q;
-        };
-        const nm = (k: number[], o: number[]) => k.map((x, z) => x * 0.8 + o[z]! * 0.45);
-        quad([[p(-1, true), nm(nu, nw), 1], [p(1, true), nm(nu, nw), 1], [p(1, false), nm(nw, nu), 1], [p(-1, false), nm(nw, nu), 1]]);
+  box(stuff: Stuff, color: Ink, at: V3, size: V3, { rot, bevel, wear = 1 }: BoxOptions = {}) {
+    const hx = size[0] / 2, hy = size[1] / 2, hz = size[2] / 2, r = Math.min(bevel ?? 0.025, Math.min(hx, hy, hz) * 0.45);
+    const part = r > 0.004 ? BEVELLED : PLAIN, b = this.batch(stuff, part.length / CORNER), c = new T.Color(color);
+    const m = rot && new T.Matrix4().makeRotationFromEuler(new T.Euler(...rot)).elements;
+    for (let i = 0; i < part.length; i += CORNER) {
+      let x = part[i]! * (hx - part[i + 3]! * r), y = part[i + 1]! * (hy - part[i + 4]! * r), z = part[i + 2]! * (hz - part[i + 5]! * r);
+      let nx = part[i + 6]!, ny = part[i + 7]!, nz = part[i + 8]!;
+      if (m) {
+        const X = x, Y = y, NX = nx, NY = ny;
+        x = m[0]! * X + m[4]! * Y + m[8]! * z; y = m[1]! * X + m[5]! * Y + m[9]! * z; z = m[2]! * X + m[6]! * Y + m[10]! * z;
+        nx = m[0]! * NX + m[4]! * NY + m[8]! * nz; ny = m[1]! * NX + m[5]! * NY + m[9]! * nz; nz = m[2]! * NX + m[6]! * NY + m[10]! * nz;
       }
-      for (const i of [-1, 1]) for (const j of [-1, 1]) for (const k of [-1, 1]) {
-        const s = [i, j, k];
-        quad([0, 1, 2].map((a) => [s.map((q, n) => q * (h[n]! - (n === a ? 0 : r))), s.map((q, n) => q * (n === a ? 0.8 : 0.42)), 1] as [number[], number[], number]));
-      }
+      this.corner(b, x + at[0], y + at[1], z + at[2], nx, ny, nz, c, part[i + 9]! * wear);
     }
     return this;
   }
   /** Round bar or cone between two points, with caps. */
-  rod(stuff: Stuff, color: number, from: V3, to: V3, radius: number, tip = radius, sides = 10, caps = true) {
-    const b = this.batch(stuff), c = new T.Color(color);
-    const a = new T.Vector3(...from), z = new T.Vector3(...to), dir = z.clone().sub(a).normalize();
-    const u = new T.Vector3(0, 1, 0);
-    if (Math.abs(dir.y) > 0.9) u.set(1, 0, 0);
-    const x = new T.Vector3().crossVectors(dir, u).normalize(), y = new T.Vector3().crossVectors(dir, x).normalize();
-    const ring = Array.from({ length: sides + 1 }, (_, i) => {
-      const q = (i / sides) * Math.PI * 2;
-      return x.clone().multiplyScalar(Math.cos(q)).addScaledVector(y, Math.sin(q));
-    });
-    const p = (o: T.Vector3, n: T.Vector3, r: number) => o.clone().addScaledVector(n, r);
-    for (let i = 0; i < sides; i++) {
-      const m = ring[i]!, n = ring[i + 1]!;
-      const [A, B, C, D] = [p(a, m, radius), p(a, n, radius), p(z, n, tip), p(z, m, tip)];
-      for (const [P, N] of [[A, m], [B, n], [C, n], [A, m], [C, n], [D, m]] as const) this.corner(b, P, N, c, 0);
-      if (!caps) continue;
-      const back = dir.clone().negate();
-      for (const [P, N] of [[a, back], [B, back], [A, back], [z, dir], [D, dir], [C, dir]] as const) this.corner(b, P, N, c, 0);
+  rod(stuff: Stuff, color: Ink, from: V3, to: V3, radius: number, tip = radius, sides = 10, caps = true) {
+    const b = this.batch(stuff, sides * (caps ? 12 : 6)), c = new T.Color(color);
+    const d = new T.Vector3(...to).sub(new T.Vector3(...from)).normalize(), up = Math.abs(d.y) > 0.9 ? new T.Vector3(1, 0, 0) : new T.Vector3(0, 1, 0);
+    const x = new T.Vector3().crossVectors(d, up).normalize(), y = new T.Vector3().crossVectors(d, x).normalize();
+    // A corner on the ring of one end, `u` across: its normal is the ring's, or the end's on a cap.
+    const ring = (end: V3, r: number, u: V3, n: V3, s = 1) => this.corner(b, end[0] + u[0] * r, end[1] + u[1] * r, end[2] + u[2] * r, n[0] * s, n[1] * s, n[2] * s, c, 0);
+    const way: V3 = [d.x, d.y, d.z];
+    let m: V3 = [x.x, x.y, x.z];
+    for (let i = 1; i <= sides; i++) {
+      const q = (i / sides) * Math.PI * 2, u = Math.cos(q), v = Math.sin(q), n: V3 = [x.x * u + y.x * v, x.y * u + y.y * v, x.z * u + y.z * v];
+      ring(from, radius, m, m); ring(from, radius, n, n); ring(to, tip, n, n);
+      ring(from, radius, m, m); ring(to, tip, n, n); ring(to, tip, m, m);
+      if (caps) {
+        ring(from, 0, n, way, -1); ring(from, radius, n, way, -1); ring(from, radius, m, way, -1);
+        ring(to, 0, n, way); ring(to, tip, m, way); ring(to, tip, n, way);
+      }
+      m = n;
     }
     return this;
   }
   /** Hose or cable through points, smoothed. */
-  hose(stuff: Stuff, color: number, points: readonly V3[], radius: number, steps = points.length * 4, sides = 6) {
+  hose(stuff: Stuff, color: Ink, points: readonly V3[], radius: number, steps = points.length * 4, sides = 6) {
     const curve = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)));
     return this.add(stuff, color, new T.TubeGeometry(curve, steps, radius, sides));
   }
   /** Cable that sags between two points. */
-  sag(stuff: Stuff, color: number, a: V3, b: V3, drop: number, radius: number) {
+  sag(stuff: Stuff, color: Ink, a: V3, b: V3, drop: number, radius: number) {
     const at = (t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - drop * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
     return this.hose(stuff, color, [0, 0.25, 0.5, 0.75, 1].map(at), radius, 12, 5);
   }
   /** A profile [across, out] pushed along the third axis. `axis` is the direction of the ribs. */
-  ribs(stuff: Stuff, color: number, at: V3, width: number, height: number, pitch: number, depth: number, axis: 'x' | 'z' = 'z', side = 1) {
+  ribs(stuff: Stuff, color: Ink, at: V3, width: number, height: number, pitch: number, depth: number, axis: 'x' | 'z' = 'z', side = 1) {
     // Pressed sheet: ribs stand vertical, the sheet faces +axis * side.
-    const b = this.batch(stuff), c = new T.Color(color), n = Math.max(1, Math.round(width / pitch)), step = width / n;
+    const n = Math.max(1, Math.round(width / pitch)), step = width / n, b = this.batch(stuff, (n * 4 + 1) * 6), c = new T.Color(color);
     const line: [number, number][] = [];
     for (let i = 0; i < n; i++) for (const [f, o] of [[0, 0], [0.3, 0], [0.42, 1], [0.88, 1]] as const) line.push([(i + f) * step - width / 2, o * depth]);
     line.push([width / 2, 0]);
@@ -133,12 +170,12 @@ export class Kit {
       const N = axis === 'z' ? new T.Vector3(-d / l, 0, (du / l) * side) : new T.Vector3((du / l) * side, 0, -d / l);
       const q = [place(u0, -height / 2, o0), place(u1, -height / 2, o1), place(u1, height / 2, o1), place(u0, height / 2, o0)];
       const flip = q[1]!.clone().sub(q[0]!).cross(q[2]!.clone().sub(q[0]!)).dot(N) < 0;
-      for (const k of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) this.corner(b, q[k]!, N, c, 0);
+      for (const k of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) this.corner(b, q[k]!.x, q[k]!.y, q[k]!.z, N.x, N.y, N.z, c, 0);
     }
     return this;
   }
   /** Steel section along an axis: flanges and web, the most common bar of both rooms. */
-  girder(stuff: Stuff, color: number, from: V3, to: V3, depth: number, width: number) {
+  girder(stuff: Stuff, color: Ink, from: V3, to: V3, depth: number, width: number) {
     const a = new T.Vector3(...from), b = new T.Vector3(...to), l = a.distanceTo(b), mid = a.clone().lerp(b, 0.5);
     const d = b.clone().sub(a).normalize();
     const e = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(1, 0, 0), d));
@@ -151,23 +188,18 @@ export class Kit {
     return this.box(stuff, color, [mid.x, mid.y, mid.z], [l, depth - t, Math.max(0.025, width * 0.12)], { rot, bevel: 0 });
   }
   /** Any three.js geometry, coloured and handed over to a matter. */
-  add(stuff: Stuff, color: number, geometry: T.BufferGeometry, edge = 0) {
-    const g = geometry.index ? geometry.toNonIndexed() : geometry;
-    const p = g.getAttribute('position'), n = g.getAttribute('normal'), c = new T.Color(color), b = this.batch(stuff);
-    const P = new T.Vector3(), N = new T.Vector3();
-    for (let i = 0; i < p.count; i++) this.corner(b, P.fromBufferAttribute(p, i), N.fromBufferAttribute(n, i), c, edge);
+  add(stuff: Stuff, color: Ink, geometry: T.BufferGeometry, edge = 0) {
+    // Corners are read through the index: a copy without one would cost more than the part.
+    const { position: p, normal: n } = geometry.attributes as Record<'position' | 'normal', T.BufferAttribute>, index = geometry.index, count = index ? index.count : p.count;
+    const b = this.batch(stuff, count), c = new T.Color(color);
+    for (let i = 0; i < count; i++) {
+      const k = index ? index.getX(i) : i;
+      this.corner(b, p.getX(k), p.getY(k), p.getZ(k), n.getX(k), n.getY(k), n.getZ(k), c, edge);
+    }
     geometry.dispose();
-    if (g !== geometry) g.dispose();
     return this;
   }
   geometries() {
-    return [...this.batches].map(([stuff, b]) => {
-      const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(b.pos, 3));
-      g.setAttribute('normal', new T.Float32BufferAttribute(b.nor, 3));
-      g.setAttribute('color', new T.Float32BufferAttribute(b.col, 3));
-      g.setAttribute('edge', new T.Float32BufferAttribute(b.edge, 1));
-      return [stuff, g] as const;
-    });
+    return [...this.batches].map(([stuff, b]) => [stuff, b.geometry()] as const);
   }
 }
