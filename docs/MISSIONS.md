@@ -21,7 +21,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-faces-u/MISSION.md` | `gm-faces` (O1.68 : mise en service des 162 portraits, images réduites et liste) | lancée le 26/12 (charge prévue : 15 min, gratuit) |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-two-edits-u/MISSION.md` | `gm-two-edits` (O1.68 : liste des 162 visages ; O3.8 : un essai lit la soute et le réservoir) | lancée le 26/12 (charge prévue : 5 min, gratuit) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
@@ -135,6 +135,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relevé `gm-post-effects` (O2.51) | Gemini 3.5 Flash Lite | OpenCode | 20 min | gratuit | refusée : ni ligne, ni formule. Les 29 bâtiments faisaient trop de fichiers pour lui. La table des effets de O5.23 (DESIGN_GUIDE §3.4.1) en tient lieu |
 | 26/12 | relecture `gm-french-new` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | refusée : « rien trouvé », alors qu’un test signalait un chiffre à point dans ses fichiers |
 | 26/12 | `portrait-series` (O1.68) | outil d’images | crédit API | 10 min | 7,1 $ | acceptées, les 162 regardées, aucune refaite |
+| 26/12 | `gm-faces` (O1.68) | Gemini 3.5 Flash Lite | OpenCode | 6 min | gratuit | en partie : images réduites acceptées ; liste des métiers échangée et textes inventés, refaits |
 
 ## Preuves du coordinateur
 
