@@ -169,11 +169,33 @@ async function getRoutes() {
 
 type Reply = { who: string; call: string; status: number; text: string };
 
+/** The hidden figures of the sun: original reserve, flare threshold, share left. */
+type Secrets = [initial: number, fraction: number, share: number];
+
+// Every point of these universes lies in this span: pockets are drawn in the
+// belt of gen/spawn.ts (480 000 to 520 000) with their neighbours and bonus
+// worlds a few thousand parsecs around, and the older suns stand past 900 000.
+// No figure may come within the scanner's margin of it, or a public coordinate
+// could pass for a leak.
+const SKY = [400_000, 1_000_000] as const;
+const MARGIN = 2e-4;
+
+// Two flaring suns: 13.7 % of 7.6 M with 5 % left, 2.3 % of 61 M with 1.7 % left.
+const LIT: [Secrets, Secrets] = [[7_654_321.375, 0.137291, 0.0512], [61_234_567.625, 0.023417, 0.0171]];
+// Two quiet suns, one a hair above its threshold, one untouched.
+const QUIET: [Secrets, Secrets] = [[9_876_543.125, 0.181913, 0.18192], [44_332_211.875, 0.031719, 0.9731]];
+// The sun that falls.
+const FALLEN = { initial: 33_221_144.375, fraction: 0.149731 };
+
+const figuresOf = ([initial, fraction, share]: Secrets) =>
+  [initial, initial * share, fraction, fraction * 100, initial * fraction, initial * (share - fraction)];
+const FALLEN_FIGURES = [FALLEN.initial, FALLEN.fraction, FALLEN.fraction * 100, FALLEN.initial * FALLEN.fraction];
+
 /** Figures and instants that no reply may carry. */
 function leaks(replies: Reply[], figures: number[], instants: number[]) {
   const found: string[] = [];
   const near = (n: number) =>
-    figures.some((s) => Math.abs(n - s) <= Math.abs(s) * 2e-4) ||
+    figures.some((s) => Math.abs(n - s) <= Math.abs(s) * MARGIN) ||
     instants.some((t) => Math.abs(n - t) < 2_000);
   const walk = (value: unknown, where: string) => {
     if (typeof value === 'number') {
@@ -193,6 +215,30 @@ function leaks(replies: Reply[], figures: number[], instants: number[]) {
   for (const r of replies) walk(JSON.parse(r.text || 'null'), `${r.who} ${r.call}`);
   return found;
 }
+
+describe('the scanner', () => {
+  const carrying = (value: unknown): Reply[] =>
+    [{ who: 'probe', call: 'x', status: 200, text: JSON.stringify({ value }) }];
+
+  it('finds a planted figure as a number, rounded, written, in a text or scaled', () => {
+    const [initial, fraction] = QUIET[1];
+    const threshold = initial * fraction;
+    for (const planted of [
+      threshold, Math.round(threshold), String(threshold), `${Math.round(threshold)} u left`,
+      fraction, fraction * 100, `flare under ${(fraction * 100).toFixed(4)} %`,
+    ]) expect(leaks(carrying(planted), figuresOf(QUIET[1]), []), String(planted)).not.toEqual([]);
+  });
+
+  it('finds no figure in a public coordinate', () => {
+    const figures = [...[...LIT, ...QUIET].flatMap(figuresOf), ...FALLEN_FIGURES];
+    // Body coordinates of a run that failed by chance.
+    const points = [519472.804137397, 519453.7057856641, 519484.34468736156, 519443.6520947724,
+      519429.511517559, 519496.1472930714, 519443.74650381826].map((x) => ({ x }));
+    expect(leaks(carrying(points), figures, [])).toEqual([]);
+    // And no other point of the sky can be one.
+    expect(figures.filter((s) => s * (1 + MARGIN) >= SKY[0] && s * (1 - MARGIN) <= SKY[1])).toEqual([]);
+  });
+});
 
 describe('direct requests', () => {
   it('answer alike whatever the hidden threshold and reserve of a star are', async () => {
@@ -249,7 +295,8 @@ describe('direct requests', () => {
     };
 
     /** Rewrite the three secrets of the sun, then let the server redate its own edges. */
-    const universe = async (initial: number, fraction: number, share: number) => {
+    const universe = async (secrets: Secrets) => {
+      const [initial, fraction, share] = secrets;
       const flaring = starIsFlaring(initial * share, initial, fraction);
       await pool.query(`UPDATE bodies SET star_fuel_initial=$2,star_fuel_stock=$3,star_flare_fraction=$4,
           star_fuel_as_of=$5,star_flare_at=$6 WHERE id=$1`,
@@ -273,18 +320,18 @@ describe('direct requests', () => {
       expect(edges.length).toBe(flaring ? 1 : 2);
       return {
         flaring,
-        figures: [initial, initial * share, fraction, fraction * 100, initial * fraction, initial * (share - fraction)],
+        figures: figuresOf(secrets),
         instants: edges.map((e) => e.due_at.getTime() as number),
       };
     };
 
-    const compare = async (first: [number, number, number], second: [number, number, number], flaring: boolean) => {
-      const a = await universe(...first);
+    const compare = async ([first, second]: [Secrets, Secrets], flaring: boolean) => {
+      const a = await universe(first);
       expect(a.flaring).toBe(flaring);
       await readAll(); // first-read bookkeeping, if any
       const seenA = await readAll();
       expect(leaks(seenA, a.figures, a.instants)).toEqual([]);
-      const b = await universe(...second);
+      const b = await universe(second);
       expect(b.flaring).toBe(flaring);
       const seenB = await readAll();
       expect(leaks(seenB, b.figures, b.instants)).toEqual([]);
@@ -299,10 +346,8 @@ describe('direct requests', () => {
       return seenB;
     };
 
-    // Two flaring suns: 13.7 % of 7.6 M with 5 % left, 2.3 % of 61 M with 1.7 % left.
-    const lit = await compare([7_654_321.375, 0.137291, 0.0512], [61_234_567.625, 0.023417, 0.0171], true);
-    // Two quiet suns, one a hair above its threshold, one untouched.
-    const quiet = await compare([9_876_543.125, 0.181913, 0.18192], [44_332_211.875, 0.011719, 0.9731], false);
+    const lit = await compare(LIT, true);
+    const quiet = await compare(QUIET, false);
 
     // The harness does see the sun: the flare is the one thing that shows.
     const chart = (seen: Reply[], who: Actor) => JSON.parse(
@@ -321,9 +366,8 @@ describe('direct requests', () => {
       [7_654_321.375], [])).not.toEqual([]);
 
     // Starfall, then every reading again: reports and history included.
-    const last = 33_221_144.375, share = 0.149731;
     await pool.query('UPDATE bodies SET star_fuel_initial=$2,star_flare_fraction=$3 WHERE id=$1',
-      [sun.id, last, share]);
+      [sun.id, FALLEN.initial, FALLEN.fraction]);
     await setStarStockForTest(pool, sun.id, 1e-4, { nowMs: now });
     vi.setSystemTime(now + 60_000);
     for (let i = 0; i < 4 && await body(sun.id); i++) await processDueEvents(pool, baseHandlers());
@@ -331,7 +375,7 @@ describe('direct requests', () => {
     const after = await readAll();
     expect(after.find((r) => r.who === 'harvester' && r.call === 'GET /combat/reports')!.text)
       .toContain('supernova');
-    expect(leaks(after, [last, share, share * 100, last * share], [])).toEqual([]);
+    expect(leaks(after, FALLEN_FIGURES, [])).toEqual([]);
     vi.useRealTimers();
   }, 120_000);
 });

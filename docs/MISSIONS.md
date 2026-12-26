@@ -27,7 +27,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fair-orders-u/MISSION.md` | `fair-orders` (registre : prix d’une capsule, ordre des verrous, date brute, nom anglais, essai `french-names`) | en cours, lancée 26/12 05:35, deux heures au plus ; Sonnet car les verrous demandent des essais avec la base |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | en cours, lancée 26/12 05:06, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | livré le 26/12, corrections en cours par `chassis-work` |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/ds-star-digits-u/MISSION.md` | `star-digits` (essai `starThreshold` : une coordonnée prise pour un chiffre caché ; reprise de `ds-star-digits`) | en cours, lancée 26/12, trente minutes au plus ; Sonnet car DeepSeek a abandonné à sa limite et Gemini a épuisé son quota du jour |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | livré le 26/12, posé sur la pile d’intégration |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/chassis-work-u/MISSION.md` | `chassis-work` (O2.39 : l’atelier des Forgés travaille en continu, textes et Codex) | en cours, lancée 26/12 05:15, quatre-vingt-dix minutes au plus ; Sonnet car la correction touche trois paquets et demande un parcours joué |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
@@ -59,6 +58,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 25/12 | `gear-table` (O2.44) | DeepSeek | OpenCode | 2 min, deux départs | gratuit | refaite par le coordinateur, limite gratuite atteinte |
 | 25/12 | `space-debris` (O1.67) | Opus | forfait | 80 min | forfait | acceptée, une bulle traduite à l’intégration |
 | 25/12 | relevé `oc-french-figures` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée comme point de départ, à compléter par une recherche |
+| 26/12 | `ds-star-digits` puis `star-digits` (registre) | DeepSeek, puis Sonnet 5.6 | OpenCode, puis forfait | 36 min perdues à la limite, puis 5 min | gratuit, puis forfait | acceptée telle quelle |
 | 26/12 | `oc-red-refusal` (essai rouge) | Gemini Flash Lite | OpenCode | 4 min, pauses de quota comprises | gratuit | acceptée, cause vérifiée dans la source |
 | 26/12 | `oc-memory-only` (O6.63) | Gemini 3.5 Flash Lite, après un refus de DeepSeek | OpenCode | 7 min, attentes de quota comprises | gratuit | acceptée |
 | 26/12 | `auto-resume` (O6.62) | Sonnet | forfait | 15 min | forfait | retouchée, une coupure à code 0 passait pour une réussite |

@@ -112,12 +112,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Une commande laissée par l'ancien propriétaire avait aussi été signalée : c'est faux, le déclencheur de la migration 120 la remet à zéro.
 - Correction confiée à la mission `chassis-work`. O2.39 n'est pas publiée avant.
 
-### Un essai d'intégration échoue quand une coordonnée ressemble à un chiffre caché
-
-- Status: open
-- Constat : `starThreshold.test.ts` cherche le seuil caché d'une étoile dans les réponses. Le 26 décembre, à l'horloge 3600, des coordonnées tirées au sort (`519 472,8…`) ont été prises pour une fuite. À l'horloge 1, le même code passe.
-- Mesure : `test/integration/starThreshold.test.ts:290`. Correction de l'essai confiée à la mission `ds-star-digits`.
-
 ### Le démontage terminé d'un article verrouille encore l'amarré avant son Crusader
 
 - Status: open

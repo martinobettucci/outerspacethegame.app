@@ -10253,3 +10253,11 @@ Points tranchés :
 - `refusal-language` lit le prix d’une capsule dans la réponse de chaque commande : ce prix suit le stock de tout l’univers et bougeait entre deux lectures. `unlock-review` cherche le nom français du terraformeur.
 
 **Vérifications.** Mêmes contrôles après fusion que l’entrée O5.22. Essais de navigateur : `crusader`, `vehicleFreight`, `interiors` et les six cas de `unlock-review` verts ; `french-names` vert à 1440 × 900 et 1152 × 720 ; `refusal-language` vert aux deux tailles de bureau. Au téléphone, un rouge connu : le repère coupé de 1,7 px, inscrit au registre. Un autre rouge, `refusal-language` au téléphone, était une erreur du coordinateur : l’essai avait été remplacé pendant qu’il tournait. Rejoué douze fois sur un clone neuf, il est vert, et un toucher envoie une seule commande.
+
+### 2026-12-26 · Registre d’incohérences : l’essai `starThreshold` ne dépend plus du tirage
+
+Constat : le seuil caché d’un soleil d’essai valait 519 529, au milieu des positions tirées pour les mondes. Une coordonnée publique passait pour une fuite.
+
+Décision : le chiffre caché change, la recherche garde la même marge et ne laisse aucun champ de côté. Exclure les coordonnées aurait ouvert un trou. Deux cas neufs : une fuite posée exprès est trouvée sous chaque forme, et aucun chiffre caché ne peut tomber dans le ciel.
+
+**Vérifications.** Le fichier est vert quatre fois de suite sur une vraie base, deux fois à l’horloge 3600 et deux fois à l’horloge 1.
