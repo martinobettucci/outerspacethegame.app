@@ -18,6 +18,7 @@ import { diplomacyLabels } from './diplomacyLabels';
 import { fleetLabels } from './fleetLabels';
 import { helmLabels } from './helmLabels';
 import { industryLabels } from './industryLabels';
+import { transponderLabels } from './transponderLabels';
 
 function captions(catalogue: object, parent = ''): Caption[] {
   return Object.entries(catalogue).flatMap(([name, value]) => {
@@ -29,6 +30,7 @@ function captions(catalogue: object, parent = ''): Caption[] {
 
 const panels = {
   bridge: bridgeLabels,
+  transponder: transponderLabels,
   sign: signLabels,
   colony: colonyLabels,
   industry: industryLabels,

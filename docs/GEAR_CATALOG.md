@@ -45,6 +45,7 @@ Tous les chiffres, tels que le jeu les applique : [GEAR_TABLE](GEAR_TABLE.md).
 | solar_sails | fuel | fuelcell_plant | survol GRATUIT à ≤ 8 / ≤ 15 pc d'une étoile | ✔ |
 | escape_thrusters | engine | military_district | alarme d'auto-fuite à 40 % / 50 % | ✔ |
 | gyro_stabilizers | accessory | shipyard | usure à l'atterrissage −50 % / −75 % (DIPLOMACY §5) | ✔ |
+| beacon_transponder | obs | obs_station | éteinte à la pose ; montre le vaisseau, sa position et sa route aux amis du capitaine (canal ouvert, en paix, sans bannissement), à toute distance / aussi à sa faction. Coques Combat M et L, seules à avoir un emplacement d'observation. N'ouvre aucun droit (DAT §14.135) | ✔ |
 
 ## 2. Accessoires ACTIFS CONTINUS (mobiles, brûlent du carburant)
 
@@ -215,7 +216,6 @@ Measured: BALANCE_LOG Round 45.
 | Accessoire | Slot | Fabrication | Effet std / enhanced | Unité |
 |---|---|---|---|---|
 | probe_cradle | cargo | probe_pad | Porte 1 / 2 sondes finies, chargées sur un site de lancement. Le vaisseau à l'arrêt les lance d'où il se trouve : la portée de la sonde part de ce point. Une sonde portée ne compte pas dans la limite du jour, elle y a déjà compté à sa fabrication. | BACKLOG O2.50 |
-| beacon_transponder | obs | obs_station | Montre le vaisseau, sa position et sa route aux amis du capitaine, à toute distance ; le modèle amélioré le montre aussi à sa faction. Le capitaine l'éteint quand il veut. Aucun droit d'atterrissage n'en dépend : le monde d'accueil décide toujours seul (DIPLOMACY §4). | BACKLOG O2.50 |
 
 `fermentation_vats` reste hors du catalogue tant que la nourriture ne périme pas.
 

@@ -27,6 +27,7 @@ import {starfallReports} from '../services/stellarReports.js'
 import {registerFlightProgrammes} from './programmes.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { setTransponder, transponderBeacons } from '../services/transponder.js';
 import { deliverHabitat,launchHabitat } from '../services/orbitalWorlds.js';
 import { moveHabitat } from '../services/orbitalDrive.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -556,8 +557,11 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.get('/galaxy', async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
     const player = await requirePlayer(req);
+    const bodies = await visibleBodies(deps.pool, player.id);
     return {
-      bodies: await visibleBodies(deps.pool, player.id),
+      bodies,
+      // @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135
+      beacons: await transponderBeacons(deps.pool, player.id, bodies),
       starfall:await starfallReports(deps.pool,player.id),
       junkFields: await visibleJunkFields(deps.pool, player.id, {
         baseSkyPc: BASE_SKY_PC,
@@ -914,6 +918,15 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         timeScale: deps.config.TIME_SCALE,
       }),
     );
+  });
+
+  /** @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135 */
+  app.post('/ships/:id/transponder', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const parsed = z.object({ on: z.boolean() }).strict().safeParse(req.body);
+    if (!params.success || !parsed.success) return reply.status(400).send({ error: 'invalid_body' });
+    return wrap(reply, () => setTransponder(deps.pool, player.id, params.data.id, parsed.data.on));
   });
 
   // W8c : docks volants du Crusader.

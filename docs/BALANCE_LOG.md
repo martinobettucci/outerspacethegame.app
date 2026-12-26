@@ -2238,3 +2238,21 @@ Every rarity now counts. Only the best legendary draw cancels the risk alone.
 **No starting world loses its colony to this rule.** A founding needs 200 settlers on arrival. The 211 of the conservative load are sized for the full 5 %: with no pilot, no governor and the largest carried fraction of a route, 11 are lost and 200 land.
 
 Kept: divisor 6, base risk 5 %. Not measured: a captain who embarks fewer than 211, the later flights between own colonies over a long game, and the price that players will give to a good pilot.
+
+## Round 49. The beacon transponder against its neighbours
+
+O2.50, 26 December 2026. Question: what should a part that changes no figure of flight or fight cost? Compared with the other parts of the observation slot, prices and times read from `items.ts`.
+
+| Part | Host | Materials | Time |
+| --- | --- | --- | ---: |
+| **beacon_transponder** | observation station | 20 T silicon, 5 T gold | 24 h |
+| signal_mirror | telescope | 25 T silicon, 5 T gold | 24 h |
+| survey_suite | research centre | 30 T silicon, 10 T gold | 24 h |
+| deep_scan_pulse | research centre | 35 T silicon, 15 T gold | 48 h |
+| obs_l2 (upgrade) | shipyard | 40 T silicon, 10 T gold | 24 h |
+
+Enhanced: 40 T silicon, 10 T gold, 48 h, at level 3, the common rule. Fitting 10 T light steel, 12 h, as for every neighbour. Study: twice the standard copy, 40 T silicon and 10 T gold.
+
+**Retained [TUNE]: 20 silicon, 5 gold, 24 h.** It is the cheapest of the slot because it gives information away and adds no sight, speed or fire. Its real price is the slot: only Combat M (2) and Combat L (4) have one, and a transponder there takes the place of an aiming or survey part. The catalogue of accessories goes from 44 to 45 studies; the draw of each other accessory is unchanged.
+
+Not measured: whether captains fit it at all, and whether civil or cargo hulls should be able to carry it (they have no observation slot today).

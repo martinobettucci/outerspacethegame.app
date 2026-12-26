@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.135 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/GEAR_CATALOG.md §6 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -267,6 +268,7 @@ export const GEAR: Record<string, GearDef> = {
   cryo_larder: { key: 'cryo_larder', kind: 'accessory', slot: 'accessory', fabricator: 'lab', fabricationCost: { steel_l: 15, silicon: 10, phosphor: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Deep-cold stores — crew provisions capacity +50%.' },
   docking_clamps: { key: 'docking_clamps', kind: 'accessory', slot: 'accessory', fabricator: 'spaceport', fabricationCost: { steel_l: 25, aluminium: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Heavy moorings — foreign dock dwell ×2.' },
   signal_mirror: { key: 'signal_mirror', kind: 'accessory', slot: 'obs', fabricator: 'telescope', fabricationCost: { silicon: 25, gold: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Folded optics — ship scan 20 → 60 pc.' },
+  beacon_transponder: { key: 'beacon_transponder', kind: 'accessory', slot: 'obs', fabricator: 'obs_station', fabricationCost: { silicon: 20, gold: 5 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Shows the ship and its route to friends, at any distance. Off when fitted.' },
   survey_suite: { key: 'survey_suite', kind: 'accessory', slot: 'obs', fabricator: 'research_center', fabricationCost: { silicon: 30, gold: 10 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Field instruments — +1 intel tier while hovering (cap L2).' },
   ballast_shielding: { key: 'ballast_shielding', kind: 'accessory', slot: 'armor', fabricator: 'military_district', fabricationCost: { steel_l: 30 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Kinetic baffles — junk-field damage −50%.' },
   flare_dampers: { key: 'flare_dampers', kind: 'accessory', slot: 'armor', fabricator: 'obs_station', fabricationCost: { steel_l: 20, silicon: 15 }, fabricationHours: 24, installCost: { steel_l: 10 }, installHours: 12, note: 'Ablative weave — star-field & flare wear −50% (stacks with morphing).' },
@@ -343,7 +345,7 @@ for (const key of [
   'electrolysis_vat', 'hydroponic_run', 'smelting_run',
   'apothecary_still', 'hull_patch_kit',
   'ram_scoop', 'gravity_sling', 'jump_primer', 'kedge_winch',
-  'deep_scan_pulse', 'cryo_stasis_pod',
+  'deep_scan_pulse', 'cryo_stasis_pod', 'beacon_transponder',
 ]) {
   GEAR[`${key}_enhanced`] = enhanced(GEAR[key]!);
 }

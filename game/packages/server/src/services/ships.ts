@@ -202,6 +202,7 @@ export interface ShipView {
   } & CrusaderWorkshops | null;
   /** Harvest rig monté (GB §22, DG §8.8). */
   probeLevel: number;
+  transponderOn: boolean;
   harvestRig: boolean;
   /** Étoile en cours de récolte (id), sinon null. */
   harvestingStarId: string | null;
@@ -512,6 +513,7 @@ export async function fleet(
       probeLevel: Number(r.probe_level ?? 1),
       harvestRig: !!r.harvest_rig,
       harvestingStarId: r.harvesting_star_id ?? null,
+      transponderOn: !!r.transponder_on,
       noxWork:publicWork(r.nox_work),
       noxSource:r.status==='hovering'&&r.nox_name?{id:r.hover_body_id,name:r.nox_name}:null,
       hull: (() => {

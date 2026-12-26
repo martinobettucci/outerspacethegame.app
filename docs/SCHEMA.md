@@ -939,3 +939,9 @@ The value is derived. Only the computation of the rates of a world writes it, on
 Rollback, with the former server stopped: `ALTER TABLE bodies DROP COLUMN service_rates`. Nothing is lost.
 
 `bodies.config.open_quays` keeps the quays that had opened when a port lost hands (DAT §14.107): an object `{ship id: instant in milliseconds at which the hull took its berth}`. Only the computation of the rates writes it, when the rate of the spaceport falls, and drops the hulls that have left. An entry counts while the hull still has that `docked_at`. A hull already at a berth when this is deployed has no entry: its quay is read from the rate of the moment and is recorded at the next fall of that rate if it is open then. No migration; a former server ignores the key.
+
+### 132 — The switch of a beacon transponder
+
+O2.50, GEAR_CATALOG §1, DAT §14.135. `ships` gains `transponder_on boolean NOT NULL DEFAULT false`, with the partial index `ships_transponder_on` on `owner_id`. The trigger `transponder_reset` (function of the same name), before an update of `accessories` or `owner_id`, sets it back to false when the hull changes hands or no longer carries either grade. No existing row is rewritten.
+
+Rollback, with the former server stopped: `DROP TRIGGER transponder_reset ON ships; DROP FUNCTION transponder_reset(); DROP INDEX ships_transponder_on; ALTER TABLE ships DROP COLUMN transponder_on`. Only the positions of the switches are lost.

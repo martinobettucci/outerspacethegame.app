@@ -39,7 +39,7 @@ const DRAWN_ACCESSORIES = [
   'ore_hopper', 'solar_sails', 'escape_thrusters', 'gyro_stabilizers', 'cell_cracker', 'arc_furnace',
   'med_synth', 'fab_bay', 'electrolysis_vat', 'hydroponic_run', 'smelting_run', 'apothecary_still',
   'salvo_router', 'repair_cassette', 'hull_patch_kit', 'ram_scoop', 'gravity_sling', 'jump_primer',
-  'kedge_winch', 'deep_scan_pulse', 'cryo_stasis_pod',
+  'kedge_winch', 'deep_scan_pulse', 'cryo_stasis_pod', 'beacon_transponder',
 ] as const;
 export type AccessoryNodeKey = `gear_${(typeof DRAWN_ACCESSORIES)[number]}`;
 export const ACCESSORY_NODES = DRAWN_ACCESSORIES.map((key) => `gear_${key}` as const) satisfies AccessoryNodeKey[];

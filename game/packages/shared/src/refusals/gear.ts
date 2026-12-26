@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.135 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -13,6 +14,10 @@ export const gear = {
   accessoryCannotRunReverse: pair(
     'This accessory cannot run in reverse.',
     'Cet accessoire ne peut pas fonctionner en sens inverse.',
+  ),
+  noTransponderAboard: pair(
+    'This ship carries no beacon transponder.',
+    'Ce vaisseau ne porte pas de balise d’identification.',
   ),
   shipNotFound: pair('Ship not found.', 'Vaisseau introuvable.'),
   doNotCommandShip: pair('You do not command this ship.', 'Ce vaisseau n’est pas sous vos ordres.'),

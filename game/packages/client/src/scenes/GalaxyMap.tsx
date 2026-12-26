@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/DAT.md §14.135 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -96,6 +97,10 @@ import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
 import {jointFlight} from '../watch/fleetIndex';
 import { ShipBank, ShipInstrument } from '../components/ShipInstrument';
+import { TransponderSwitch } from '../components/TransponderSwitch';
+import { BeaconMarks } from '../components/BeaconMarks';
+import { transponderLabels } from '../i18n/transponderLabels';
+import type { TransponderBeacon } from '@atg/shared';
 import type { Bank } from '../i18n/banks';
 import { SettlementPanel, settlementReadout } from '../components/SettlementPanel';
 import { CrewBoard } from '../components/CrewBoard';
@@ -199,6 +204,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [junkFields, setJunkFields] = useState<JunkFieldView[]>([]);
   const [derelicts, setDerelicts] = useState<DerelictView[]>([]);
   const [stargates, setStargates] = useState<StargateView[]>([]);
+  const [beacons, setBeacons] = useState<TransponderBeacon[]>([]);
+  const [beaconId, setBeaconId] = useState<string | null>(null);
   const [dumpRes, setDumpRes] = useState('');
   const [dumpTons, setDumpTons] = useState('1');
   const [error, setError] = useState(false);
@@ -595,6 +602,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               ? current
               : (r.stargates ?? []),
           );
+          setBeacons((current) =>
+            JSON.stringify(current) === JSON.stringify(r.beacons ?? [])
+              ? current
+              : (r.beacons ?? []),
+          );
         })
         .catch(() => !cancelled && generation>displayed && setError(true));
       api
@@ -951,7 +963,10 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           }
           onChange={(event) => {
             const [kind, id] = event.target.value.split(':');
-            if (kind === 'body') {
+            if (kind === 'beacon') {
+              const beacon = beacons.find((candidate) => candidate.id === id);
+              if (beacon) { sceneRef.current?.focus(beacon); setBeaconId(beacon.id); }
+            } else if (kind === 'body') {
               const body = bodies.find((candidate) => candidate.id === id);
               if(body){if(!targeting)sceneRef.current?.focus(body);chooseBody(body);}
             } else if (targeting) {
@@ -996,6 +1011,15 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {!targeting && junkFields.length>0&&<optgroup label={lang==='fr'?'Champs de débris':'Debris fields'}>
             {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {routeValue(f.amountT, lang, 2)} T · {codes.get(f.id)}</option>)}
           </optgroup>}
+          {!targeting && beacons.length > 0 && (
+            <optgroup label={transponderLabels[lang].legend}>
+              {localFleet(beacons, lang).map((beacon) => (
+                <option key={beacon.id} value={`beacon:${beacon.id}`}>
+                  {beacon.name} · {beacon.ownerName}
+                </option>
+              ))}
+            </optgroup>
+          )}
           {!targeting && ships.length > 0 && (
             <optgroup label={lang==='fr'?'Flotte':'Fleet'}>
               {ships.map((ship) => (
@@ -1065,6 +1089,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           {noticeText}
         </p>
       )}
+      <BeaconMarks beacons={beacons} lang={lang} selected={targeting?null:beaconId}
+        select={(beacon)=>setBeaconId(beacon?.id??null)}
+        project={(x,y)=>sceneRef.current?.rig.project(x,y)??null}/>
       {signal&&<RecoveryWatch codes={codes} mark={signal} fleet={ships} scrap={junkFields} close={closeContact}
         select={(ship,approach)=>{
           const target=rendezvous(ships,derelicts,junkFields,ship.id,codes).find(o=>o.beacon.kind===signal.kind&&o.beacon.id===signal.id)
@@ -2152,6 +2179,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               }} />
           )}
 
+          <TransponderSwitch key={'transponder-'+selectedShip.id} ship={selectedShip} refresh={refreshShips}
+            failed={(error)=>setNotice(tellChart('failed', error))}/>
           {/* W9b : actifs de conversion des accessoires montés. */}
           {selectedShip.accessories
             .filter((a) => conversionOf(a))

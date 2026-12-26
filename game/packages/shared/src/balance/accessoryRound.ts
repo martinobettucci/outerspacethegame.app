@@ -130,6 +130,8 @@ function effect(key: string): string {
     case 'cryo_larder': return d(h.survivalCrewDays * p.survivalCapacityMult(keys), 'rated days');
     case 'docking_clamps': return d(DOCK_DWELL_HOURS_DEFAULT * p.dwellMult(keys), 'h stay');
     case 'signal_mirror': return d(p.shipScanPc(keys, 20), 'pc scan');
+    case 'beacon_transponder': return d(keys.includes('beacon_transponder_enhanced') ? 2 : keys.includes(key) ? 1 : 0,
+      'audiences that see the ship');
     case 'survey_suite': return 'intel cap L' + p.surveyIntelCap(keys);
     case 'ballast_shielding': return d(junkHazardHpPerDay(30) * p.junkDamageMult(keys), 'HP/d at 30 T');
     case 'flare_dampers': return d(hullWearPerDay(h.armorHp, {

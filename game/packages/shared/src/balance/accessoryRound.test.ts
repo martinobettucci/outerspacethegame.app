@@ -9,8 +9,8 @@ describe('Paid accessory choices', () => {
   it('covers exactly the installable catalogue, enumerating all grades and hull constraints', () => {
     const ledger = accessoryLedger();
     const base = ledger.filter(r => r.key === r.base);
-    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([27, 9, 10]);
-    expect(ledger).toHaveLength(85);
+    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([28, 9, 10]);
+    expect(ledger).toHaveLength(87);
     expect(ledger.map(r => r.key)).toEqual(ALL_GEAR_KEYS.filter(k =>
       GEAR[k]!.kind === 'accessory' && !GEAR[k]!.freightOnly));
     for (const r of ledger) {

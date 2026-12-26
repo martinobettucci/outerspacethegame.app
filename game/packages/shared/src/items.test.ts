@@ -53,6 +53,7 @@ describe('W6 — catalogue ITEMS', () => {
         'bilge_purifier_enhanced', 'stargate_caller_enhanced', 'salvage_grapnel_enhanced',
         'haggler_matrix_enhanced', 'ore_hopper_enhanced', 'solar_sails_enhanced',
         'escape_thrusters_enhanced', 'gyro_stabilizers', 'gyro_stabilizers_enhanced',
+        'beacon_transponder', 'beacon_transponder_enhanced',
         'electrolyzer_enhanced',
         'cell_decompressor_enhanced',
         'electrolyzer_l2_enhanced',

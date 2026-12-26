@@ -151,6 +151,12 @@ Any loss of alliance rechecks foreign installed units immediately. Ground
 combat owns the 72 game-hour impound, siege pause, return capacity and
 dockside escrow. A declination, truce or appeal cannot bypass those locks.
 
+A beacon transponder that its captain has turned on shows the ship, its
+position and its route to the captains who share an open channel with them,
+and with the enhanced model to their faction. Hostilities or a ban between
+the two close the view. It grants no right to land and no command
+(GEAR_CATALOG §1, DAT §14.135).
+
 ## 5. Governance
 
 Use the effective governor list and the canonical intersection for unlocks.

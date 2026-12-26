@@ -2238,3 +2238,11 @@ BACKLOG O1.79, AUDIO_PLAN §12.8. A key named Credits sits beside the CRT key on
 The glass scrolls and holds, in order: the name of the game and its owner as in LICENSE; a plain notice that the voices and many pictures are made by artificial intelligence; then the fonts and the libraries of the client, each closed on its name, version and licence, and opening on the text of that licence. The words are in `i18n/creditsLabels.ts`, in English and French. The login screen speaks English, as the rest of its form does.
 
 The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin, reads the package files of every runtime dependency at build time and serves it as `virtual:third-party`. The licence texts are shown word for word, as each licence asks. `thirdParty.test.ts` compares the list with the lock file and fails when a shipped package is missing.
+
+## 14.133 — The beacon transponder (O2.50)
+
+- **Switch.** Systems tab of a ship that carries the part, and nowhere else. A `role="switch"` key, its state in a sentence that names who sees the ship, then what a friend is. A stored hull or one aboard a carrier says that it is silent. No confirmation: the next press undoes it.
+- **Marks.** A ship that another captain shows has a mark beside its point, tied by a leader: a disc with the radio icon for a friend, a square with the flag icon for the faction. Shape and icon carry the difference, color only repeats it. Under way, a dashed line runs to the destination. Marks that share a point stand side by side. While a course is being aimed, the marks let the pointer through.
+- **Legend.** Present only while such a ship is on the chart.
+- **Reading a mark.** It is a button named with the link, ship, captain and position. It opens a card with hull, captain, position, the world and destination when known; Escape or the close key shuts it. The contact index lists the same ships under Transponders, so no pointer is needed.
+- **Sizes.** Marks 32 px, 44 px under a finger.

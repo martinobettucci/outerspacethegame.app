@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Balise d’identification.** Un nouvel accessoire pour les vaisseaux de guerre moyens et lourds : allumée par son capitaine, elle montre le vaisseau, sa position et sa route à ses amis, et avec le modèle amélioré à sa faction. Elle est éteinte à la pose et un monde non découvert n’est jamais nommé. Migration 132 ; déployer l’API et le client ensemble.
+
 - **Le grade d’un pilote compte pour les colons.** Chaque pilote à bord retire du risque de traversée (5 %) un sixième du chiffre tiré. Un pilote commun laisse entre 4,7 et 4 % de risque, seul le meilleur pilote légendaire l’annule à lui seul. La fiche donne les points réellement retirés et le registre d’équipage ne compte plus un Forgé en veille.
 
 - **La fondation annonce ses gouverneurs avant le départ.** La revue de route vers un monde sans maître et la confirmation de la fondation nomment les membres d’équipage qui deviendront gouverneurs pour de bon, avec l’effet de chacun. Pour en écarter un, débarquez-le au port avant le départ. Le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.

@@ -93,6 +93,7 @@ import './relay.css';
 import '../components/courseHazards.css';
 import '../components/orbitCompany.css';
 import '../components/scanStamp.css';
+import '../components/transponder.css';
 import '../components/tripSight.css';
 import '../bourse/channel.css';
 import '../bourse/SeriesSwitch.css';
