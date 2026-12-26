@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -14,8 +14,12 @@ export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75, nearResetMin: 30,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
   budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
-  agents: { claude: 6, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, deepseekPauseMin: 10,
+  mediaLeft: 0.25,
+  agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, deepseekPauseMin: 10,
 };
+
+/** Dernière ligne de chaque relevé. */
+export const REMINDER = 'À écrire dans la conversation, au lancement et à l’intégration : ce relevé, la charge estimée puis réelle, la suite de chaque place libre.';
 
 /** « Dec 25, 6:50pm », heure locale. L'année est celle qui rend la date proche. */
 export function parseReset(text, now) {
@@ -79,19 +83,20 @@ export function parseGeminiDay(text) {
 }
 
 /** `null` veut dire « relevé impossible » : la voie concernée reste fermée. */
-export function decide({ now, claude, codex, spent, machine, missions, running, freeLimitAt = null, geminiDayReset = null }) {
+export function decide({ now, claude, codex, spent, media = null, machine, missions, running, freeLimitAt = null, geminiDayReset = null }) {
   const state = ways({ now, claude, codex, spent, freeLimitAt, geminiDayReset });
   const L = LIMITS, allowed = [], refused = [], notes = [];
   const geminiAgain = geminiDayReset && new Date(geminiDayReset).toLocaleTimeString('fr-FR', { timeStyle: 'short' });
-  let order = null;
+  let order = null, byApi = 0;
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
-    if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt.`);
+    if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt des départs par l'API.`);
     const free = running ? L.agents.opencode - running.opencode : 0;
     if (free <= 0) return refused.push('Crédit API : les places d’OpenCode sont prises, aucun départ par l’API.');
     const simple = state.gemini === 'pause'
       ? `Sonnet pour les tâches bornées, Haiku pour les simples, Gemini étant épuisé jusqu'à ${geminiAgain}.`
       : 'Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.';
+    byApi = free;
     order = `À LANCER MAINTENANT par l'API (OpenCode) : ${free} ${free > 1 ? 'places libres' : 'place libre'}. ${spent >= L.budgetHaikuOnly ? 'Haiku seul (budget).' : simple}`;
   };
 
@@ -103,8 +108,8 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
     const tight = state.claude !== 'ouvert';
     if (weekOver) refused.push(`Forfait Claude : ${left} % restants sur la semaine, aucun départ.`);
     else if (shortOver) refused.push(`Forfait Claude : ${claude.used5h} % de la fenêtre de 5 h, aucun départ.`);
-    else if (tight) allowed.push('Forfait Claude : seulement ce qui exige Opus, en mission courte.');
-    else if (claude.used5h >= L.long5h) allowed.push('Forfait Claude : missions courtes, aucune longue mission Opus.');
+    else if (tight) allowed.push('Forfait Claude : seulement ce qui exige Opus.');
+    else if (claude.used5h >= L.long5h) allowed.push('Forfait Claude : aucune longue mission Opus.');
     else allowed.push('Forfait Claude : Opus pour le difficile, Sonnet pour les tâches bornées que les modèles gratuits ne peuvent pas prendre.');
     if (tight) {
       const weekFine = left >= L.tightWeekLeft;
@@ -122,7 +127,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   }
 
   if (!codex) refused.push('Codex : relevé impossible, ne rien lancer dessus.');
-  else if (state.codex === 'renouvele') notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission courte.');
+  else if (state.codex === 'renouvele') notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission.');
   else {
     const left = 100 - codex.used, until = new Date(codex.reset).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
     if (left < L.otherWeekLeft) refused.push(`Codex : ${left} % restants, réservé à l'urgence jusqu'au ${until}.`);
@@ -141,13 +146,17 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   if (running && running.gemini === 0 && state.gemini === 'ouvert') notes.push('Gemini est inactif : lui donner la prochaine petite tâche.');
   if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 
+  const mediaLeft = media && media.limit - media.used, mediaOpen = media !== null && mediaLeft >= L.mediaLeft;
+  if (!media) refused.push('audiovisuel : relevé impossible');
+  else if (mediaOpen) allowed.push(`Images et voix par l'API : ${mediaLeft.toFixed(2)} $ libres sur sept jours, par scripts/media-gen.mjs.${state.codex === 'ouvert' ? ' Le forfait Codex, ouvert, passe d’abord.' : ''}`);
+  else refused.push(`Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.limit} sur sept jours, moins de ${L.mediaLeft.toFixed(2)} $ libres.`);
+
   let launch = true;
   if (running === null) { launch = false; refused.push('Agents en cours illisibles, ne rien lancer.'); }
   else {
     const names = { claude: 'Claude', codex: 'Codex', opencode: 'OpenCode' };
     for (const [tool, most] of Object.entries(L.agents)) if (running[tool] >= most) refused.push(`${names[tool]} : ${running[tool]} agents en cours pour ${most} au plus, aucun départ.`);
     if (Object.entries(L.agents).every(([tool, most]) => running[tool] >= most)) launch = false;
-    notes.push(`Places libres : ${Object.entries(L.agents).map(([tool, most]) => `${names[tool]} ${Math.max(0, most - running[tool])}`).join(', ')}. À remplir seulement si les travaux sont indépendants.`);
   }
   if (missions === null) { launch = false; refused.push('Registre des missions illisible, ne rien lancer.'); }
   else if (missions.waiting >= L.waiting) refused.push(`${missions.waiting} livraisons attendent : aucune nouvelle mission qui écrit du code à intégrer. Relectures, relevés, essais et correctifs de ces livraisons partent quand même.`);
@@ -159,7 +168,28 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
     notes.push('Une seule campagne de tests lourde à la fois.');
   }
 
-  return { launch, allowed, refused, notes };
+  return { launch, allowed, refused, notes, free: freePlaces(), reminder: REMINDER };
+
+  /** Une ligne par voie qui a une place libre et un usage permis. Rien si rien ne doit partir. */
+  function freePlaces() {
+    const lines = [];
+    if (running === null || missions === null || machine.freeGb < L.minFreeGb) return lines;
+    const places = (n) => `${n} ${n > 1 ? 'places libres' : 'place libre'}`;
+    const plan = (tool) => Math.max(0, L.agents[tool] - running[tool]);
+    const shared = ` (OpenCode : ${places(plan('opencode'))} en tout)`;
+    if (claude && state.claude !== 'ferme' && plan('claude')) {
+      lines.push(`Forfait Claude : ${places(plan('claude'))} sur ${L.agents.claude}${state.claude === 'serre' ? ', pour ce qui exige Opus seulement' : ''}.`);
+    }
+    if (order) lines.push(`Claude par l'API : ${places(byApi)}${shared}.`);
+    if (plan('codex') && state.codex === 'ouvert') lines.push(`Codex : ${places(plan('codex'))} sur ${L.agents.codex}.`);
+    if (plan('codex') && state.codex === 'renouvele') lines.push(`Codex : ${places(plan('codex'))} sur ${L.agents.codex}, forfait renouvelé à relever d'abord.`);
+    if (mediaOpen) lines.push(`Images et voix par l'API : ${mediaLeft.toFixed(2)} $ libres sur sept jours.`);
+    for (const [name, label] of [['deepseek', 'DeepSeek'], ['gemini', 'Gemini'], ['qwen', 'Qwen']]) {
+      // Qwen n'a pas de pause : son état n'existe pas.
+      if (space(name) && state[name] !== 'pause') lines.push(`${label} : ${places(space(name))}${shared}.`);
+    }
+    return lines;
+  }
 }
 
 const run = (cmd, args) => new Promise((done) => {
@@ -208,17 +238,28 @@ export function readRunning() {
   return { ...Object.fromEntries(count), ...Object.fromEntries(['deepseek', 'qwen', 'gemini'].map((name) => [name, live.filter((j) => j.model?.includes(name)).length])) };
 }
 
+/** Crédit des images et des voix engagé sur sept jours, en dollars. `null` si le registre est illisible. */
+export async function readMedia(env = process.env) {
+  try {
+    // Chargé à la demande : lire les places ne doit pas dépendre du registre audiovisuel.
+    const { LIMIT, mediaHome, readLedger } = await import('./media-gen.mjs');
+    const { spent, reserved } = readLedger(join(mediaHome(env), 'ledger.jsonl'));
+    return { used: (spent + reserved) / 1e6, limit: LIMIT / 1e6 };
+  } catch { return null; }
+}
+
 /** Relevés des forfaits et du budget. `null` pour ce qui n'a pas pu être lu. */
 export async function readPlans() {
   const now = Date.now();
-  const [claude, stats] = await Promise.all([
+  const [claude, media, stats] = await Promise.all([
     readClaude(),
+    readMedia(),
     // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
     run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
   ]);
   const log = attempt(() => tail(join(homedir(), '.local/share/opencode/log/opencode.log')));
   return {
-    now, claude, codex: attempt(readCodex),
+    now, claude, media, codex: attempt(readCodex),
     freeLimitAt: attempt(() => parseFreeLimit(log)),
     geminiDayReset: attempt(() => parseGeminiDay(log)),
     spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
@@ -235,10 +276,11 @@ async function main() {
   };
   const result = decide(input);
   if (process.argv.includes('--json')) return console.log(JSON.stringify({ input, result }, null, 2));
-  const { claude, codex, spent, missions, machine, running } = input;
+  const { claude, codex, spent, media, missions, machine, running } = input;
   console.log(`Claude : ${claude ? `${claude.used5h} % sur 5 h, ${claude.usedWeek} % sur la semaine` : 'illisible'}`);
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
   console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur 100`}`);
+  console.log(media ? `Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.limit} sur sept jours` : 'audiovisuel : relevé impossible');
   console.log(`DeepSeek : ${ways(input).deepseek === 'pause' ? 'limite atteinte, en pause' : 'disponible'}`);
   console.log(`Gemini : ${ways(input).gemini === 'pause' ? 'quota du jour épuisé' : 'disponible'}`);
   console.log(`Machine : charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres`);
@@ -247,6 +289,8 @@ async function main() {
   console.log(`\n${result.launch ? 'Départs possibles' : 'AUCUN DÉPART'}`);
   const show = (title, lines) => lines.length && console.log(`\n${title}\n${lines.map((l) => `- ${l}`).join('\n')}`);
   show(result.launch ? 'Voies ouvertes' : 'Voies ouvertes une fois le blocage levé', result.allowed); show('Interdit maintenant', result.refused); show('À savoir', result.notes);
+  show('Places libres, à remplir maintenant ou à justifier dans la conversation', result.free);
+  console.log(`\n${result.reminder}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

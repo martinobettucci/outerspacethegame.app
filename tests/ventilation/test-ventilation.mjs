@@ -1,17 +1,17 @@
-// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { decide, parseClaude, parseFreeLimit, parseGeminiDay, parseMissions, parseReset, tail, ways } from '../../scripts/ventilation.mjs';
+import { decide, parseClaude, parseFreeLimit, parseGeminiDay, parseMissions, parseReset, readMedia, REMINDER, tail, ways } from '../../scripts/ventilation.mjs';
 
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, media: { used: 3, limit: 20 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 const ORDER = 'À LANCER MAINTENANT par l\'API (OpenCode)';
@@ -89,13 +89,14 @@ test('machine et livraisons en attente', () => {
   const late = make({}, { missions: { waiting: 4, running: 1 } });
   assert(late.launch && has(late.refused, '4 livraisons attendent : aucune nouvelle mission qui écrit du code à intégrer. Relectures, relevés, essais et correctifs de ces livraisons partent quand même.'));
 });
-test('six Claude, quatre Codex, quatre OpenCode, quatorze en tout', () => {
+test('quatre Claude, quatre Codex, quatre OpenCode, douze en tout', () => {
   const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode, deepseek: 0, qwen: 0, gemini: 0 } });
-  assert(!has(at(5, 3, 3).refused, 'au plus') && has(at(5, 3, 3).notes, 'Claude 1, Codex 1, OpenCode 1'));
-  const full = at(6, 0, 0);
-  assert(full.launch && has(full.refused, 'Claude : 6 agents') && has(full.notes, 'Codex 4, OpenCode 4'));
+  const almost = at(3, 3, 3);
+  assert(!has(almost.refused, 'au plus') && has(almost.free, 'Forfait Claude : 1 place libre sur 4') && has(almost.free, 'Codex : 1 place libre sur 4') && has(almost.free, 'OpenCode : 1 place libre en tout'));
+  const full = at(4, 0, 0);
+  assert(full.launch && has(full.refused, 'Claude : 4 agents') && !has(full.free, 'Forfait Claude') && has(full.free, 'Codex : 4 places libres sur 4') && has(full.free, 'OpenCode : 4 places libres en tout'));
   assert(has(at(0, 4, 0).refused, 'Codex : 4 agents') && has(at(0, 0, 4).refused, 'OpenCode : 4 agents'));
-  assert.equal(at(6, 4, 4).launch, false);
+  assert.equal(at(4, 4, 4).launch, false);
   assert.equal(make({}, { running: null }).launch, false);
 });
 test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
@@ -214,4 +215,69 @@ test('Gemini : quota du jour renouvelé, l’heure passée ne bloque plus', () =
   const r = real({}, { geminiDayReset: now - min });
   assert.equal(r.allowed[0], `${ORDER} : 3 places libres. Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.`);
   assert(!has(r.refused, 'Gemini : quota') && has(make({}, { geminiDayReset: now - min }).allowed, 'Gemini, gratuit'));
+});
+
+const idle = { claude: 0, codex: 0, opencode: 0, deepseek: 0, qwen: 0, gemini: 0 };
+const ways_ = (lines) => lines.map((l) => l.split(' : ')[0]);
+
+test('places libres : une ligne par voie ouverte, sans la note d’avant', () => {
+  const r = make({}, { running: idle });
+  assert.deepEqual(ways_(r.free), ['Forfait Claude', 'Codex', 'Images et voix par l\'API', 'DeepSeek', 'Gemini', 'Qwen']);
+  assert(!has(r.notes, 'Places libres') && !has([...r.allowed, ...r.notes], 'indépendants'));
+  assert.equal(r.reminder, REMINDER);
+  assert.equal(REMINDER, 'À écrire dans la conversation, au lancement et à l’intégration : ce relevé, la charge estimée puis réelle, la suite de chaque place libre.');
+});
+test('places libres : Claude par l’API seulement quand le script l’ouvre', () => {
+  assert(!has(make({}, { running: idle }).free, 'Claude par l\'API'));
+  const tight = make({ used5h: 86 }, { running: idle });
+  assert(has(tight.free, 'Claude par l\'API : 4 places libres (OpenCode : 4 places libres en tout).') && has(tight.free, 'exige Opus seulement'));
+  const over = make({ used5h: 91 }, { running: idle });
+  assert(!has(over.free, 'Forfait Claude') && has(over.free, 'Claude par l\'API'));
+  for (const rest of [{ spent: 95 }, { spent: null }]) assert(!has(make({ used5h: 91 }, { running: idle, ...rest }).free, 'Claude par l\'API'));
+});
+test('places libres : une voie fermée n’y figure pas, sa raison reste dans les refus', () => {
+  const r = make({}, {
+    running: idle, claude: null, codex: { used: 100, reset: now + day }, media: { used: 19.76, limit: 20 },
+    freeLimitAt: now - min, geminiDayReset: now + 60 * min,
+  });
+  assert.deepEqual(ways_(r.free), ['Qwen']);
+  for (const reason of ['Forfait Claude : relevé impossible', 'Codex : 0 % restants', 'Images et voix par l\'API : 19.76 $ sur 20 sur sept jours', 'DeepSeek : limite gratuite', 'Gemini : quota du jour']) assert(has(r.refused, reason), reason);
+  const busy = make({}, { running: { claude: 4, codex: 4, opencode: 3, deepseek: 1, qwen: 1, gemini: 1 } });
+  assert.deepEqual(ways_(busy.free), ['Images et voix par l\'API']);
+});
+test('places libres : Codex renouvelé à relever, illisible absent', () => {
+  assert(has(make({}, { codex: { used: 100, reset: now - min } }).free, 'Codex : 4 places libres sur 4, forfait renouvelé'));
+  assert(!has(make({}, { codex: null }).free, 'Codex'));
+});
+test('images et voix : ouvertes à partir de 0,25 $ libres', () => {
+  const at = (media) => make({}, { media });
+  assert(has(at({ used: 19.75, limit: 20 }).free, 'Images et voix par l\'API : 0.25 $ libres sur sept jours.'));
+  const short = at({ used: 19.750001, limit: 20 });
+  assert(!has(short.free, 'Images et voix') && !has(short.allowed, 'Images et voix') && has(short.refused, 'moins de 0.25 $ libres'));
+  assert(!has(at({ used: 20.3, limit: 20 }).free, 'Images et voix'));
+  const unread = at(null);
+  assert(unread.launch && !has(unread.free, 'Images et voix') && has(unread.refused, 'audiovisuel : relevé impossible'));
+});
+test('places libres : aucune ligne sous 6 Go, ni quand rien ne doit partir', () => {
+  for (const rest of [{ machine: { load: 1, cores: 16, freeGb: 5.9 } }, { running: null }, { missions: null }]) assert.deepEqual(make({}, rest).free, [], JSON.stringify(rest));
+  assert(make({}, { machine: { load: 1, cores: 16, freeGb: 6 } }).free.length);
+});
+test('aucun conseil de durée maximale ni d’arrêt d’une mission', () => {
+  const cases = [make(), make({ used5h: 75 }), make({ used5h: 86 }), make({ used5h: 91 }), make({}, { spent: 95, codex: { used: 100, reset: now - min } })];
+  const said = cases.flatMap((r) => [...r.allowed, ...r.refused, ...r.notes, ...r.free, r.reminder]).join('\n');
+  assert.doesNotMatch(said, /durée|mission courte|missions courtes|minutes au plus|arrêter|interrompre|tuer|timeout/i);
+});
+test('registre audiovisuel : lu dans ATG_MEDIA_HOME, sept jours seulement, illisible sans planter', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'ventilation-media-')), ledger = join(home, 'ledger.jsonl');
+  const line = (id, ago, microUsd) => `${JSON.stringify({ type: 'reserve', id, at: new Date(Date.now() - ago).toISOString(), microUsd })}\n`;
+  try {
+    assert.deepEqual(await readMedia({ ATG_MEDIA_HOME: home }), { used: 0, limit: 20 });
+    writeFileSync(ledger, line('a', 8 * day, 5_000_000) + line('b', day, 1_500_000));
+    assert.deepEqual(await readMedia({ ATG_MEDIA_HOME: home }), { used: 1.5, limit: 20 });
+    writeFileSync(ledger, 'abîmé\n');
+    assert.equal(await readMedia({ ATG_MEDIA_HOME: home }), null);
+    rmSync(ledger);
+    mkdirSync(ledger);
+    assert.equal(await readMedia({ ATG_MEDIA_HOME: home }), null);
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });
