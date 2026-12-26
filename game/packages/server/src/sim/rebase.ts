@@ -408,7 +408,7 @@ export async function loadProductionSnapshot(
     storageU: live.storageU, stockRates: {}, depositRates: {}, industries: [],
     popNeeds: residentNeeds(emptyResidents(), false, 0),
     popConsumption: residentNeeds(emptyResidents(), false, 0),
-    forgedAwake: 1, maintained: 1, vessEmergency: 0,
+    forgedAwake: 1, maintained: 1, vessEmergency: 0, culturedByOthers: 0,
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };

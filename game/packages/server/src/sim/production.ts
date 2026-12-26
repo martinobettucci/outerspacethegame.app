@@ -33,6 +33,7 @@ import {
   type Residents,
   residentNeeds,
   serveResidents,
+  culturedMeals,
   REPAIR_STEEL_H_T_PER_HP,
   REPAIR_STEEL_T_PER_HP,
   STORAGE_EDGE_FRACTIONS,
@@ -141,6 +142,8 @@ export interface RatesResult {
   maintained: number;
   /** Share of the Vess on ordinary food and silicon. */
   vessEmergency: number;
+  /** Cultured meals eaten by others than the resident Vess (T/day). */
+  culturedByOthers: number;
   /** Drain de loitering SERVI par le stock, par fuel_x (T/jour). */
   hoverConsumption: Partial<Record<ResourceId, number>>;
   /** Survie d'équipage en survol SERVIE par le stock (T/jour). */
@@ -383,6 +386,7 @@ export function computeRates(input: RatesInput): RatesResult {
     family.some((res) => (input.stocks[res] ?? 0) > EMPTY) ? perDay
       : Math.min(perDay, family.reduce((sum, res) => sum + Math.max(0, stockRates[res] ?? 0), 0));
   const grown = stockRates.silicon ?? 0;
+  const cultivated = stockRates.food_3 ?? 0;
   const table = serveResidents(popNeeds, { draw: consumeFamily, offer,
     parts(perDay) {
       // Below the reserve, parts only take the arrivals that the meals leave.
@@ -456,6 +460,8 @@ export function computeRates(input: RatesInput): RatesResult {
     repairLServed +
     repairHServed * (REPAIR_STEEL_T_PER_HP / REPAIR_STEEL_H_T_PER_HP);
 
+  const others = cultivated - (stockRates.food_3 ?? 0) - culturedMeals(table, popNeeds.cultured);
+
   return {
     stockRates,
     depositRates,
@@ -465,6 +471,7 @@ export function computeRates(input: RatesInput): RatesResult {
     forgedAwake: table.awake,
     maintained: table.maintained,
     vessEmergency: table.emergency,
+    culturedByOthers: others > EMPTY ? others : 0,
     hoverConsumption,
     hoverSurvivalConsumption,
     hoverFed,

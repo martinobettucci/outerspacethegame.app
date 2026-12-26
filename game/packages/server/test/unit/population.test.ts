@@ -57,6 +57,7 @@ function snapshot(
       popNeeds: { food: 2, water: 3, medicine: 0, oxygen: 1, cultured: 0, cells: 0, coolant: 0 },
       forgedAwake: 1,
       vessEmergency: 0,
+      culturedByOthers: 0,
       hoverConsumption: {},
       hoverSurvivalConsumption: { food: 0, water: 0 },
       repairSteelConsumption: 0,
@@ -78,7 +79,61 @@ describe('populationIndicators', () => {
   });
 });
 
+/** 1000 humans eat 2 T a day, 1000 Vess 0.8 T of cultured meals or, on the
+ * emergency diet, 1 T of ordinary food and 0.1 T of silicon. */
+function table(stocks: Record<string, number>, stockRates: Record<string, number>, vessEmergency = 0,
+  cultured = 0.8, human = 2) {
+  const { rates } = snapshot();
+  return snapshot({ stocks: { water: 1000, oxygen: 1000, ...stocks }, rates: { ...rates, stockRates, vessEmergency,
+    popNeeds: { ...rates.popNeeds, food: human, cultured: 0.8 },
+    popConsumption: { ...rates.popConsumption, food: human, cultured } } });
+}
+
+describe('food balance of a mixed world', () => {
+  const rhos = (snap: ProductionSnapshot) => {
+    const { food, cultured } = populationIndicators(snap).localRhos;
+    const round = (x: number) => Math.round(x * 1e9) / 1e9;
+    return { food: round(food), cultured: cultured === null ? null : round(cultured) };
+  };
+  it('does not charge the humans for the meals of the Vess taken from the reserves', () => {
+    expect(rhos(table({ food_3: 8 }, { food_1: 0, food_3: -0.8 }))).toMatchObject({ food: 1, cultured: 0 });
+    expect(rhos(table({ food_1: 8, silicon: 1 }, { food_1: -1, silicon: -0.1 }, 1))).toMatchObject({ food: 1, cultured: 0 });
+  });
+  it('gives the cultured harvest to the Vess up to their need, and the rest to the humans', () => {
+    const r = rhos(table({}, { food_1: -0.4, food_3: 0.4 }));
+    expect(r.cultured).toBeCloseTo(1.5, 9);
+    expect(r.food).toBeCloseTo(1, 9);
+    // The humans empty the cultured reserve while the farm feeds the Vess.
+    const snap = table({ food_3: 50 }, { food_3: -2 });
+    snap.rates.culturedByOthers = 2;
+    expect(rhos(snap)).toMatchObject({ food: 0, cultured: 1 });
+  });
+  it('never counts a partial emergency ration as a cultured harvest', () => {
+    expect(rhos(table({}, {}, 0.5, 0.4, 0)).cultured).toBe(0);
+  });
+  it('keeps the figures of a world of one people', () => {
+    const { rates } = snapshot();
+    const snap = snapshot({ rates: { ...rates, stockRates: { food_1: -0.5, food_3: 0.2, water: -3, oxygen: -1 } } });
+    expect(rhos(snap).food).toBeCloseTo((-0.5 + 0.2 + 2) / 2, 12);
+    expect(rhos(snap).cultured).toBeNull();
+  });
+});
+
 describe('survivalForecasts', () => {
+  it('Vess already on the emergency diet: dates the end of it, never « stable »', () => {
+    const now = Date.UTC(2026, 6, 20), day = 86_400_000;
+    const vess = (snap: ProductionSnapshot) => survivalForecasts(snap, now).cultured!;
+    const whole = vess(table({ food_1: 4, silicon: 1 }, { food_1: -1, silicon: -0.1 }, 1, 0.8, 0));
+    expect(whole.state).toBe('projected');
+    expect(new Date(whole.dryAt!).getTime()).toBe(now);
+    expect(new Date(whole.deathAt!).getTime()).toBe(now + 14 * day);
+    // Half of the meals are harvested: the silicon lasts for the other half.
+    const half = vess(table({ food_1: 100, silicon: 0.1 }, { food_1: -0.5, silicon: -0.05 }, 0.5, 0.8, 0));
+    expect(new Date(half.deathAt!).getTime()).toBe(now + 12 * day);
+    // Arrivals cover the emergency diet: it lasts.
+    expect(vess(table({}, {}, 1, 0.8, 0))).toMatchObject({ state: 'stable', dryAt: null, deathAt: null });
+  });
+
   it('Vess: the death date follows the emergency diet, not the last cultured meal', () => {
     const now = Date.UTC(2026, 6, 20), day = 86_400_000;
     const base = snapshot();

@@ -52,7 +52,11 @@ The local barter of EXCHANGE §§1–10 coexists with it.
   eaten, fabricated or pledged twice. The unexecuted part returns on
   cancellation or expiry, even above the storage cap.
 - **Vital minimum.** A lock on water, any food or oxygen must leave three game
-  days [TUNE] of the population's present consumption on that world.
+  days [TUNE] of the population's present consumption on that world. For the
+  Vess, those three days must be of a diet they can really eat: cultured meals,
+  ordinary food (`food_1` or `food_2`) with its silicon, or both together,
+  beside the food of the humans. A lock on silicon on a world with Vess follows
+  the same rule. A freight reward does too.
 - **Share.** For each world and resource the owner sets the part of the stock
   open to the exchange, from 0 to 100 % (owner, 2026-12-24), 50 % until another
   is chosen. It binds remote depots only: goods at the place itself have no trip

@@ -240,34 +240,83 @@ export interface BoursePopulation extends Pyramid {
 /** Rates of the table are decimal tonnes. Whole grams keep the sum exact. */
 const grams = (tonnes: number) => BigInt(Math.round(tonnes * 1e6));
 
-/** The reserve that keeps everyone alive. A Vess can always fall back on one
- * ordinary ration, so any meal counts for one, as for a human. */
+/** What three days ask of a group, in parts of a thousandth: `100_000 *
+ * unitsPerHead` of them to the mT. Children and seniors take a part of a ration. */
+function threeDays({ children, actives, seniors }: Pyramid, tonnesPerDay: number): bigint {
+  const small = BigInt(Math.round(RATION_CS * 100));
+  return (amount(actives) * 100n + (amount(children) + amount(seniors)) * small) *
+    grams(tonnesPerDay) * BigInt(BOURSE_VITAL_DAYS);
+}
+const partsOfMt = (unitsPerHead: number) => 100n * 1000n * BigInt(unitsPerHead);
+
+function humansOf(population: BoursePopulation): Pyramid {
+  const { forged, vess } = population.others ?? {};
+  const rest = (age: keyof Pyramid) => Math.max(0, population[age] - (forged?.[age] ?? 0) - (vess?.[age] ?? 0));
+  return { children: rest('children'), actives: rest('actives'), seniors: rest('seniors') };
+}
+
+/** The reserve that keeps everyone alive, taken family by family. For food it
+ * counts one ordinary ration for a Vess; `bourseVitalRoomMt` checks that the
+ * Vess can really eat what is left. */
 function vitalMinimum(resource: ResourceId, population: BoursePopulation, climate: Climate, unitsPerHead: number): bigint {
   const need = FOOD_RESOURCES.includes(resource) ? 'food' : resource === 'water' ? 'water'
     : resource === 'oxygen' && breathesFromStock(climate) ? 'oxygen' : null;
   if (!need) return 0n;
   if (!natural(unitsPerHead) || !unitsPerHead) throw new RangeError('invalid_population_scale');
   const { forged, vess } = population.others ?? {};
-  const rate = (people: 'human' | 'forged' | 'vess') =>
-    grams(people === 'vess' && need === 'food' ? VESS_EMERGENCY.food : PEOPLE_NEEDS[people][need]);
-  // Children and seniors take a part of a ration, in hundredths.
-  const small = BigInt(Math.round(RATION_CS * 100));
-  let total = 0n;
-  const serve = (group: Pyramid, perHead: bigint, share: bigint) => {
-    total += (amount(group.actives) * 100n + (amount(group.children) + amount(group.seniors)) * share) * perHead;
-  };
-  const rest = (age: keyof Pyramid) => Math.max(0, population[age] - (forged?.[age] ?? 0) - (vess?.[age] ?? 0));
-  serve({ children: rest('children'), actives: rest('actives'), seniors: rest('seniors') }, rate('human'), small);
-  if (vess) serve(vess, rate('vess'), small);
+  let total = threeDays(humansOf(population), PEOPLE_NEEDS.human[need]);
+  if (vess) total += threeDays(vess, need === 'food' ? VESS_EMERGENCY.food : PEOPLE_NEEDS.vess[need]);
   // A worn chassis draws nothing.
-  if (forged) serve({ children: 0, actives: forged.actives, seniors: 0 }, rate('forged'), 0n);
-  return up(total * BigInt(BOURSE_VITAL_DAYS), 100n * 1000n * BigInt(unitsPerHead));
+  if (forged) total += threeDays({ children: 0, actives: forged.actives, seniors: 0 }, PEOPLE_NEEDS.forged[need]);
+  return up(total, partsOfMt(unitsPerHead));
 }
 
 export function bourseVitalMinimumMt(
   resource: ResourceId, population: BoursePopulation, climate: Climate, unitsPerHead = 1,
 ): number {
   return safe(vitalMinimum(resource, population, climate, unitsPerHead));
+}
+
+/** How much of the free stock of a resource may leave the world. Three days must
+ * remain of a diet the Vess can really eat: cultured meals, ordinary food with
+ * its silicon, or both, and the humans' food beside it. */
+export function bourseVitalRoomMt(
+  resource: ResourceId,
+  { freeMt, population, climate, unitsPerHead = 1 }:
+    Pick<BourseWorldStock, 'freeMt' | 'population' | 'climate' | 'unitsPerHead'>,
+): number {
+  const free = freeMt[resource] ?? 0;
+  const food = FOOD_RESOURCES.includes(resource);
+  const vess = population.others?.vess;
+  const cultured = vess ? threeDays(vess, PEOPLE_NEEDS.vess.cultured) : 0n;
+  if (!cultured && resource === 'silicon') return free;
+  if (!cultured || (!food && resource !== 'silicon')) {
+    const family = food ? FOOD_RESOURCES.reduce((sum, key) => sum + BigInt(freeMt[key] ?? 0), 0n) : BigInt(free);
+    const surplus = family - vitalMinimum(resource, population, climate, unitsPerHead);
+    return surplus <= 0n ? 0 : surplus >= BigInt(free) ? free : safe(surplus);
+  }
+  if (!natural(unitsPerHead) || !unitsPerHead) throw new RangeError('invalid_population_scale');
+  // The silicon rule is about the diet of the Vess alone.
+  const humans = resource === 'silicon' ? 0n : threeDays(humansOf(population), PEOPLE_NEEDS.human.food);
+  const fed = (taken: bigint) => {
+    const held = (key: ResourceId) =>
+      (BigInt(freeMt[key] ?? 0) - (key === resource ? taken : 0n)) * partsOfMt(unitsPerHead);
+    const meals = held('food_3');
+    const missing = cultured > meals ? cultured - meals : 0n;
+    const replace = (diet: number) => up(missing * grams(diet), grams(PEOPLE_NEEDS.vess.cultured));
+    const ordinary = held('food_1') + held('food_2'), instead = replace(VESS_EMERGENCY.food);
+    return held('silicon') >= replace(VESS_EMERGENCY.silicon) && ordinary >= instead &&
+      ordinary + meals - (cultured - missing) - instead >= humans;
+  };
+  if (!fed(0n)) return 0;
+  // Every stock helps, so the largest quantity that may leave is found by halves.
+  let low = 0n, high = BigInt(free);
+  while (low < high) {
+    const middle = (low + high + 1n) / 2n;
+    if (fed(middle)) low = middle;
+    else high = middle - 1n;
+  }
+  return safe(low);
 }
 
 export interface BourseWorldStock {
@@ -315,11 +364,7 @@ export function checkBourseLock(
       !natural(unitsPerHead) || !unitsPerHead) return { ok: false, code: 'invalid_stock' };
   if (!natural(sharePct) || sharePct > BOURSE_MAX_SHARE_PCT) return { ok: false, code: 'invalid_share' };
   const free = freeMt[resource] ?? 0;
-  const floor = vitalMinimum(resource, population, climate, unitsPerHead);
-  const family = FOOD_RESOURCES.includes(resource)
-    ? FOOD_RESOURCES.reduce((sum, key) => sum + BigInt(freeMt[key] ?? 0), 0n) : BigInt(free);
-  const surplus = family - floor;
-  const vital = surplus <= 0n ? 0 : surplus >= BigInt(free) ? free : safe(surplus);
+  const vital = bourseVitalRoomMt(resource, { freeMt, population, climate, unitsPerHead });
   const share = depot.kind === 'place' ? free : bourseShareRoomMt(free, lockedMt, sharePct);
   const available = Math.min(free, vital, share);
   if (available >= totalMt) return null;

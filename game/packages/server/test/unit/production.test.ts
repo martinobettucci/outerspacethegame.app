@@ -195,6 +195,11 @@ describe('computeRates — a world of three peoples (O2.39)', () => {
     expect(r).toMatchObject({ forgedAwake: 1, vessEmergency: 0 });
   });
 
+  it('tells the cultured meals eaten by others than the Vess', () => {
+    expect(world({ food_3: 10, water: 10 }).culturedByOthers).toBeCloseTo(0.22, 9);
+    expect(world({ food_1: 10, food_3: 10, water: 10 }).culturedByOthers).toBe(0);
+  });
+
   it('puts the Vess on ordinary food and silicon, and nobody else', () => {
     const r = world({ food_1: 10, water: 10, fuel_cells: 10, silicon: 1 });
     expect(r.vessEmergency).toBeCloseTo(1, 9);

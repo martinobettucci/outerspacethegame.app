@@ -90,7 +90,7 @@ import {
   hasResidents,
   afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,CLOCK_PEOPLES,LIVING,
   chassisCapacity,serviceChassis,siliconFloor,wearChassis,workshopDay,
-  otherPeoples,peopleCounts,residentNeeds,residentsOf,residentTotals,serveResidents,settleResidents,
+  otherPeoples,peopleCounts,residentNeeds,residentsOf,residentTotals,serveResidents,culturedMeals,settleResidents,
   headcount,packProvisions,type ClockFamily,type OtherPeoples,type People,
   breathesFromStock,
   BUILD_FUEL_FRACTION,
@@ -657,7 +657,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   const born = (people: 'human' | 'vess', meals: number) =>
     natality * residents[people].actives * growthModulator(GROWTH_EFF_NEUTRAL, [meals, ...shared]);
   const births = { human: born('human', cover(served.food, needs.food)),
-    vess: born('vess', cover(served.cultured * (1 - served.emergency), needs.cultured)) };
+    vess: born('vess', cover(culturedMeals(served, needs.cultured), needs.cultured)) };
   const aged = ageResidents(residents);
   residents = aged.residents;
   // No workshop aboard: a worn chassis waits for a world that has one.

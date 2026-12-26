@@ -1,6 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
-import { foundingSupplies, residentsOf, SURVIVAL_FOOD, type Residents, type SupplyLine } from '@atg/shared';
+import { foundingSupplies, residentsOf, shareFoundingSupplies, SURVIVAL_FOOD, type Residents, type SupplyLine } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { requireWorldService } from '../custody/worldAccess.js';
@@ -58,12 +58,10 @@ export async function loadFoundingSupplies(
       [bodyId, resource, stock[resource]! - tons, nowMs],
     );
   }
-  const left: Record<string, number> = { ...stock };
-  for (const ship of leaving) {
-    const { draw: share } = foundingSupplies(left, [passengersOf(ship)]);
-    for (const [resource, tons] of Object.entries(share!)) left[resource]! -= tons;
-    ship.founding_supplies = share;
-    await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, share]);
+  const shares = shareFoundingSupplies(draw, leaving.map(passengersOf));
+  for (const [i, ship] of leaving.entries()) {
+    ship.founding_supplies = shares[i];
+    await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, shares[i]]);
   }
 }
 

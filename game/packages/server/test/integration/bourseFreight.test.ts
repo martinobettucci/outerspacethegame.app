@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/BOURSE.md §3 */
 /** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8,10 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -40,6 +41,20 @@ async function sink(ship: string) {
 }
 
 describe('Sealed convoys', () => {
+  it('refuses a reward that would leave the Vess with food they cannot eat', async () => {
+    const { visitor } = s;
+    await s.cross();
+    const tripId = (await s.shipment(visitor)).id;
+    // 1000 adult Vess eat 2.4 T of cultured meals in three days. No silicon: ordinary food cannot replace one.
+    await lab.pool.query(
+      `UPDATE bodies SET population=1000,pop_children=0,pop_seniors=0,peoples='{"vess":{"actives":1000}}' WHERE id=$1`,
+      [visitor.home]);
+    await s.stock(visitor.home, 'food_3', 3);
+    const offer = (mT: number) => ({ tripId, reward: { resource: 'food_3', mT, depotBodyId: visitor.home } });
+    await s.post(visitor, 'offer', offer(601), 409);
+    await s.post(visitor, 'offer', offer(600));
+  });
+
   it('shares the hold with ground units, splits a lien, then unloads only at the destination', async () => {
     const { owner, visitor, place } = s;
     const shipId = visitor.ship;

@@ -10,6 +10,7 @@
 import {
   CLINIC_REDUCTION,
   CLOCK_DAYS,
+  culturedMeals,
   effectiveIllness,
   efficiency,
   FOOD_RESOURCES,
@@ -51,6 +52,9 @@ export interface PopulationIndicators {
 /** One Vess ration of each diet, per day. */
 const crewDiet = (key: 'food' | 'silicon' | 'cultured') =>
   key === 'cultured' ? PEOPLE_NEEDS.vess.cultured : VESS_EMERGENCY[key];
+/** Tonnes a day of one emergency reserve that stand for these cultured meals. */
+const emergencyDraw = (key: 'food' | 'silicon', culturedT: number): number =>
+  (crewDiet(key) * culturedT) / crewDiet('cultured');
 
 const satisfaction = (served: number, need: number): number =>
   need > 1e-9 ? served / need : 1;
@@ -86,12 +90,21 @@ export function populationIndicators(
   const gross = (family: readonly ResourceId[], consumed: number): number =>
     family.reduce((sum, resource) => sum + (rateOf[resource] ?? 0), 0) +
     consumed;
+  const { cultured } = snap.rates.popNeeds;
+  const meals = culturedMeals(
+    { cultured: snap.rates.popConsumption.cultured, emergency: snap.rates.vessEmergency }, cultured);
+  // The cultured harvest feeds the Vess first, up to their need. Every other
+  // harvest counts for the humans. A ration from a reserve counts against nobody.
+  const culturedHarvest = Math.max(0, gross(['food_3'], meals + snap.rates.culturedByOthers));
+  const foodHarvest = gross(
+    FOOD_RESOURCES,
+    snap.rates.popConsumption.food +
+      snap.rates.hoverSurvivalConsumption.food +
+      meals +
+      emergencyDraw('food', snap.rates.vessEmergency * cultured),
+  );
   const foodRho = satisfaction(
-    gross(
-      FOOD_RESOURCES,
-      snap.rates.popConsumption.food +
-        snap.rates.hoverSurvivalConsumption.food,
-    ),
+    Math.max(0, foodHarvest - Math.min(culturedHarvest, cultured)),
     snap.rates.popNeeds.food,
   );
   const waterRho = satisfaction(
@@ -110,10 +123,7 @@ export function populationIndicators(
           snap.rates.popNeeds.oxygen,
         )
       : null;
-  const { cultured } = snap.rates.popNeeds;
-  // Emergency meals feed a Vess and do not count as a harvest of its own.
-  const culturedRho = cultured > 1e-9
-    ? gross(['food_3'], snap.rates.popConsumption.cultured * (1 - snap.rates.vessEmergency)) / cultured : null;
+  const culturedRho = cultured > 1e-9 ? culturedHarvest / cultured : null;
   const shared = [waterRho, ...(oxygenRho === null ? [] : [oxygenRho])];
   const rhos = [foodRho, ...shared];
 
@@ -265,21 +275,25 @@ export function survivalForecasts(
    * then ordinary food as long as the silicon lasts. */
   const vessForecast = (): SurvivalForecast => {
     const meals = forecast('cultured', ['food_3'], false);
-    if (meals.state === 'countdown' || meals.dryAt === null) return meals;
-    const daily = (key: 'food' | 'silicon') => (crewDiet(key) * snap.rates.popNeeds.cultured) / crewDiet('cultured');
-    const mealDays = ((new Date(meals.dryAt).getTime() - nowMs) * scale) / GAME_DAY_MS;
+    const share = snap.rates.vessEmergency;
+    if (meals.state === 'countdown' || (meals.dryAt === null && !(share > 1e-9))) return meals;
+    const need = snap.rates.popNeeds.cultured;
+    const mealDays = meals.dryAt === null ? 0 : ((new Date(meals.dryAt).getTime() - nowMs) * scale) / GAME_DAY_MS;
     // Between now and then the other two reserves keep moving at their own rate.
     const cover = ([sources, key]: readonly [readonly ResourceId[], 'food' | 'silicon']) => {
-      const drawn = daily(key) * snap.rates.vessEmergency;
+      const drawn = emergencyDraw(key, need) * share;
       const others = rateOf(sources) + drawn;
       const left = Math.max(0, amountOf(sources) + others * mealDays);
-      const net = others - daily(key);
+      // Meals that last keep the emergency diet at its present share.
+      const net = others - (meals.dryAt === null ? drawn : emergencyDraw(key, need));
       return net >= -1e-9 && (left > 1e-9 || others > 1e-9) ? Infinity : left / Math.max(1e-9, -net);
     };
     const days = Math.min(cover([['food_1', 'food_2'], 'food']), cover([['silicon'], 'silicon']));
-    if (days === Infinity) return { ...meals, deathAt: null, state: 'stable' };
-    const dryMs = new Date(meals.dryAt).getTime() + (days * GAME_DAY_MS) / scale;
-    return { ...meals, deathAt: new Date(dryMs + (CLOCK_DAYS.cultured * GAME_DAY_MS) / scale).toISOString() };
+    if (days === Infinity) return meals.dryAt === null ? meals : { ...meals, deathAt: null, state: 'stable' };
+    const dryAt = meals.dryAt ?? new Date(nowMs).toISOString();
+    const endMs = new Date(dryAt).getTime() + (days * GAME_DAY_MS) / scale;
+    return { ...meals, state: 'projected', dryAt,
+      deathAt: new Date(endMs + (CLOCK_DAYS.cultured * GAME_DAY_MS) / scale).toISOString() };
   };
 
   return {

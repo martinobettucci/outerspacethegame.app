@@ -4,7 +4,7 @@ import { crewNeeds } from './crewSupplies.js';
 import { foundingSupplies, packProvisions, starterProvisions } from './founding.js';
 import { settlePyramid, stableSplit, STARTER_POP } from './popv2.js';
 import {
-  AGE_KEYS, afterDeparture, ageResidents, apportionPeoples, bury, headcount, otherPeoples, peopleCounts, residentNeeds,
+  AGE_KEYS, afterDeparture, ageResidents, apportionPeoples, bury, culturedMeals, headcount, otherPeoples, peopleCounts, residentNeeds,
   residentsOf, residentTotals, settleResidents, starterResidents, STARTER_SHARES, type Residents,
 } from './residents.js';
 import { SeededStream } from './rng.js';
@@ -105,6 +105,15 @@ describe('one table aboard and on a world', () => {
       expect(here.oxygen).toBe(aboard.oxygen);
       expect(here.cells).toBe(aboard.cells);
     }
+  });
+});
+
+describe('cultured meals really eaten', () => {
+  it('leaves the emergency diet out, and is never negative', () => {
+    expect(culturedMeals({ cultured: 0.4, emergency: 0.5 }, 0.8)).toBe(0);
+    expect(culturedMeals({ cultured: 0.8, emergency: 0.5 }, 0.8)).toBeCloseTo(0.4, 12);
+    expect(culturedMeals({ cultured: 0.3, emergency: 0.5 }, 0.8)).toBe(0);
+    expect(culturedMeals({ cultured: 0, emergency: 0 }, 0)).toBe(0);
   });
 });
 

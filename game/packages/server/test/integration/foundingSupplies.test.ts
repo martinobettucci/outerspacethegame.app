@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 import { randomUUID } from 'node:crypto';
@@ -192,6 +193,26 @@ describe('an expedition without supplies', () => {
 });
 
 describe('a fleet that carries an expedition', () => {
+  it('splits one debit between two expeditions, the Vess served first', async () => {
+    // The first hull is short of simple food and there is no silicon for the Vess.
+    const stock = { food_1: 10, food_3: 44, water: 100, oxygen: 100 };
+    const { s, owner, home, wild, ark, read } = await expedition(stock);
+    const humans = await ark('Humans'), vess = await ark('Vess');
+    await pool.query('UPDATE ships SET settlers_peoples=$2 WHERE id=$1', [vess, { vess: { actives: 250 } }]);
+    const group = await organizeFleet(pool, owner, { name: 'Dawn', members: [humans, vess] });
+    const draft = { wing: { group }, goal: { kind: 'orbit' as const, bodyId: wild } };
+    const plan = await reviewFlight(pool, owner, draft, s.now);
+    await sendExpedition(pool, owner, draft, plan.signature, s.now);
+    const loads = [(await read(humans))!.founding_supplies, (await read(vess))!.founding_supplies];
+    expect(loads[1].food_3).toBeCloseTo(24, 9);
+    expect(loads[1].food_1).toBeUndefined();
+    const { rows } = await pool.query('SELECT resource,amount_t FROM planet_stock WHERE body_id=$1', [home]);
+    const left = Object.fromEntries(rows.map((row) => [row.resource, Number(row.amount_t)]));
+    for (const [resource, tons] of Object.entries(stock)) {
+      expect((loads[0][resource] ?? 0) + (loads[1][resource] ?? 0)).toBeCloseTo(tons - left[resource], 9);
+    }
+  });
+
   it('reviews the debit, refuses a short stock and pays once at launch', async () => {
     const { s, owner, home, wild, ark, read, held } = await expedition();
     const lead = await ark(), escort = await s.ship(owner, 'Shield', { category: 'cargo', dock: home });

@@ -2080,7 +2080,7 @@ The first four rows come from the browser spec, which refuses 120 draw calls or 
 | `chassis.ts` | wear of the Forged, day of a workshop, costs |
 | `mixedTeams.ts` | output and inputs of a team by its mix and by its days of service |
 | `siliconOrder.ts` | the three uses, the protected floor and the sharing |
-| `founding.ts` | supplies of a founding group and of a starting world, by people |
+| `founding.ts` | supplies of a founding group and of a starting world, by people, and their sharing between expeditions |
 
 The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by age for humans and Vess and adds the silicon parts of the Forged. `serveResidents` is the only place that serves a world, in daily flow for `computeRates` and for a mobile world in `crusader_daily`.
 
@@ -2089,6 +2089,12 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 **Flows.** Boarding, landing, founding, conquest, sale and evacuation move the census with the totals in the same transaction. No code draws it again. `spawn.ts` draws the mix of a starting world on the stream `starter-peoples:<player>:<n>`, separate from every other draw.
 
 **Day of a world (`pop_daily`).** Ageing and wear, births of humans and Vess, unemployment, illness, then the workshop: overhauls, then the standing order, each unit paid when it is finished. A Forged built today looks for work tomorrow.
+
+**Food balance.** The cultured harvest serves the Vess first, up to their need. Every other food harvest counts for the humans, and a ration taken from a reserve counts against nobody. `culturedMeals` gives the cultured meals really eaten, `served − emergency share × need`, never below zero; births aboard a mobile world use it too. `computeRates` reports `culturedByOthers`, the cultured meals that humans or hover crews took.
+
+**Reserve of the Vess.** Its forecast reads both diets. The death date follows the end of the last one, also when the cultured meals are already gone; the reserve is then dated empty now.
+
+**Expeditions.** What a departure takes from the world is shared between its hulls by `shareFoundingSupplies`: cultured meals to the Vess first, then each resource in proportion to the need of each hull. The parts add up to what was taken.
 
 **Edges.** A world is recomputed when a reserve ends, and also when a changed team reaches its first and its fourth day. Both use `stock_edge`, so a late worker finds the same result as a punctual one.
 

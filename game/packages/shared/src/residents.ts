@@ -251,6 +251,12 @@ export function serveResidents(needs: ResidentNeeds, larder: Larder): TableServi
     emergency: needs.cultured > 0 ? (emergency * PEOPLE_NEEDS.vess.cultured) / needs.cultured : 0 };
 }
 
+/** Cultured meals really eaten, in tonnes: what was served counts the emergency
+ * diet as meals, and this leaves it out. */
+export function culturedMeals(served: Pick<TableService, 'cultured' | 'emergency'>, need: number): number {
+  return Math.max(0, served.cultured - served.emergency * need);
+}
+
 /** Reserves whose end kills, and whom. */
 export type ClockFamily = 'water' | 'food' | 'cultured';
 export const CLOCK_FAMILIES: readonly ClockFamily[] = ['water', 'food', 'cultured'];

@@ -249,6 +249,34 @@ describe('One named depot, full cover', () => {
     expect(checkBourseCover(air, { ...world, climate: 'temperate' })).toBeNull();
   });
 
+  it('keeps three days of a diet the Vess can really eat', () => {
+    const local: BourseDepot = { kind: 'place' };
+    // 1000 adult Vess: 2.4 T of cultured meals, or 3 T of ordinary food and 0.3 T of silicon.
+    const group = { children: 0, actives: 1_000, seniors: 0 };
+    const population = { ...group, others: { forged: { children: 0, actives: 0, seniors: 0 }, vess: group } };
+    const sell = (base: ResourceId, baseMt: number, freeMt: Partial<Record<ResourceId, number>>) =>
+      checkBourseCover(order('v', 'sell', { base, baseMt, depot: local }), { ...stock, population, freeMt, sharePct: 100 });
+    const refused = (missingMt: number) => ({ ok: false, code: 'vital_minimum', missingMt });
+    // No silicon: the ordinary food cannot replace a single meal.
+    expect(sell('food_3', 100, { food_3: 2_400, food_1: 9_000 })).toEqual(refused(100));
+    expect(sell('food_3', 100, { food_3: 2_500, food_1: 9_000 })).toBeNull();
+    expect(sell('food_1', 9_000, { food_3: 2_400, food_1: 9_000 })).toBeNull();
+    // Silicon makes the ordinary food stand in.
+    expect(sell('food_3', 2_400, { food_3: 2_400, food_1: 3_000, silicon: 300 })).toBeNull();
+    expect(sell('food_1', 100, { food_1: 3_000, silicon: 300 })).toEqual(refused(100));
+    // Both diets together: half the meals cultured.
+    expect(sell('food_3', 100, { food_3: 1_200, food_1: 1_500, silicon: 150 })).toEqual(refused(100));
+    expect(sell('food_3', 100, { food_3: 1_300, food_1: 1_500, silicon: 150 })).toBeNull();
+    // The silicon follows the same rule.
+    expect(sell('silicon', 101, { food_1: 3_000, silicon: 400 })).toEqual(refused(1));
+    expect(sell('silicon', 100, { food_1: 3_000, silicon: 400 })).toBeNull();
+    expect(sell('silicon', 400, { food_3: 2_400, silicon: 400 })).toBeNull();
+    expect(sell('silicon', 100, { food_3: 100, silicon: 400 })).toEqual(refused(100));
+    // Without Vess nothing holds the silicon, and food is counted as one family.
+    expect(checkBourseCover(order('h', 'sell', { base: 'silicon', baseMt: 400, depot: local }),
+      { ...stock, population: group, freeMt: { silicon: 400 }, sharePct: 100 })).toBeNull();
+  });
+
   it('protects the full free food family and locks only the selected grade', () => {
     for (const base of FOOD_RESOURCES) {
       const food = order('f', 'sell', { base });

@@ -99,6 +99,42 @@ export function foundingSupplies(stock: Readonly<Record<string, number>>, expedi
   return { lines, draw: lines.some((line) => line.missing && !line.optional) ? null : draw };
 }
 
+/** Hand what was drawn for several expeditions out to each of them, the Vess
+ * served first. The parts of a resource add up to what was drawn. */
+export function shareFoundingSupplies(draw: ResourceBundle, groups: readonly Residents[]): ResourceBundle[] {
+  // With nothing in stock, each line is the whole need, every meal replaced.
+  const needs = groups.map((group) => new Map(
+    packProvisions({}, [group], FOUNDING).lines.map((line) => [line.key, line.tons] as const)));
+  const of = (key: SupplyLine['key']) => needs.map((need) => need.get(key) ?? 0);
+  const sum = (values: readonly number[]) => values.reduce((n, value) => n + value, 0);
+  const meals = of('cultured');
+  const eaten = Math.min(draw.food_3 ?? 0, sum(meals));
+  const served = meals.map((tons) => (tons > 0 ? (eaten * tons) / sum(meals) : 0));
+  const ordinary = of('food').map((tons, i) => {
+    const due = tons - (served[i]! * VESS_EMERGENCY.food) / PEOPLE_NEEDS.vess.cultured;
+    return due > 1e-9 ? due : 0;
+  });
+  const rest = (draw.food_3 ?? 0) - eaten;
+  const weights: Partial<Record<keyof ResourceBundle, number[]>> = {
+    food_1: ordinary, food_2: ordinary,
+    food_3: served.map((tons, i) => tons + (rest > 0 ? (rest * ordinary[i]!) / sum(ordinary) : 0)),
+    silicon: meals, fuel_cells: of('cells'), water: of('water'), oxygen: of('oxygen'),
+  };
+  const parts: ResourceBundle[] = groups.map(() => ({}));
+  for (const [resource, tons] of Object.entries(draw) as [keyof ResourceBundle, number][]) {
+    const weight = weights[resource]!;
+    const all = sum(weight);
+    let before = 0, reached = 0;
+    weight.forEach((value, i) => {
+      reached += value;
+      const upTo = tons * (reached / all);
+      if (upTo - before > 1e-12) parts[i]![resource] = upTo - before;
+      before = upTo;
+    });
+  }
+  return parts;
+}
+
 /** A hull that can found a world on arrival. */
 export function isExpedition(ship: {
   category: string; size: string | null; items: readonly string[] | null | undefined; settlers: number;
