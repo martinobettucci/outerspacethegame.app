@@ -1589,7 +1589,7 @@ O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launche
 nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex logs,
 `opencode stats` for the Anthropic spending of the month, the load and the free
 memory of the machine, the agents that run now as the dashboard counts them
-(§14.87), and the first table of `docs/MISSIONS.md`. At most twelve Claude agents,
+(§14.87), and the first table of `docs/MISSIONS.md`. At most six Claude agents,
 four Codex and four OpenCode run at once. Among the four of OpenCode, at most one
 is DeepSeek, one is Qwen and one is Gemini. DeepSeek comes first for every bounded task, in
 addition to the plan, and the script says when it is idle. It prints the

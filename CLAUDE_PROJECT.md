@@ -208,10 +208,9 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Moins de 5 % sur le forfait de l'autre agent : le coordinateur cesse de
     l'utiliser, pour le garder disponible en cas d'urgence. Claude coordinateur
     n'utilise plus Codex ; Codex coordinateur n'utilise plus Claude.
-- **Cadence Claude, décision du 24 décembre 2026.** Cette règle remplace le
-  minimum de vingt demandé auparavant. Viser en continu cinq à dix missions
-  Claude indépendantes en parallèle, au plus douze en comptant les missions
-  Claude déjà en cours. Avant chaque lot, vérifier les livraisons précédentes, les deux
+- **Cadence Claude (exigence du responsable, 26 décembre 2026).** Au plus six
+  missions Claude en parallèle, celles déjà en cours comprises, toutes sessions
+  confondues. Avant chaque lot, vérifier les livraisons précédentes, les deux
   forfaits, la consommation de la fenêtre Claude de cinq heures et son heure
   de renouvellement. Au-delà de 90 % consommés sur cette fenêtre, suspendre
   tout nouveau départ, y compris les relances et les tâches en attente.
@@ -228,8 +227,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Avant chaque lot, lire `free -g`. Moins de 6 Go disponibles : ne rien
     lancer. Une mission OpenCode occupe environ 400 Mo. La mémoire est la seule
     limite de la machine : la charge du processeur n'interdit aucun départ.
-  - Agents en même temps, au plus (exigence du responsable) : douze Claude,
-    quatre Codex, quatre OpenCode, donc vingt en tout. Ce total suppose des
+  - Agents en même temps, au plus (exigence du responsable) : six Claude,
+    quatre Codex, quatre OpenCode, donc quatorze en tout. Ce total suppose des
     conditions propices : travaux adaptés et indépendants, mémoire disponible.
     Sinon, en lancer moins.
     Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus,
@@ -310,6 +309,17 @@ Les commandes font foi dans `README.md`. Correspondance pour
   « oui ». Après un résumé de contexte ou un redémarrage, relire ce registre
   avant d’agir ou d’inscrire une décision. Entre deux documents, l’entrée la
   plus récente l’emporte.
+- **Après un plantage ou un arrêt de la machine, relire toute la conversation
+  (exigence du responsable, 26 décembre 2026).** Le coordinateur relit sa propre
+  conversation depuis le début, avant de relancer, d’intégrer ou de décider quoi
+  que ce soit. La machine s’est arrêtée si `uptime -s` est plus récent que le
+  dernier message d’avant la reprise.
+  Le résumé de contexte ne remplace pas cette lecture. Ensuite seulement, lire
+  `docs/OWNER_DIRECTIVES.md` et `docs/MISSIONS.md`, corriger ce qui manque, puis
+  reprendre. Le journal est `~/.claude/projects/<projet>/<session>.jsonl`. Lire
+  tous les messages, sans les sorties d’outils, par tranches et jusqu’au bout :
+  `jq -r 'select((.type=="user" or .type=="assistant") and (.isSidechain|not)) | "[\(.timestamp)] \(.type): " + (.message.content | if type=="string" then . else [.[]? | select(.type=="text") | .text] | join("\n") end)' <journal> | grep -vE '^\[[^]]*\] (user|assistant): $'`.
+  Ce texte peut contenir une clé : ne le copier nulle part.
 - **Player Codex — porte de la Definition of Done (exigence du responsable).**
   Le jeu embarque un manuel joueur in-game (« le Codex », `game/packages/client/src/codex/`,
   spec `docs/MANUAL_PLAN.md`). **Tout chunk qui change ce que le joueur VOIT ou

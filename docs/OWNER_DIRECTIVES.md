@@ -189,7 +189,7 @@ with the owner.
 - **Attack on a planet explained.** The order of orbital defence, orbit, buildings and ground fire is to be shown. Specified: COMBAT §23. In the game.
 - **Ground of the attacked world.** Both sides see it, with its buildings. No unit floats in space. Each range (orbit, hover, landing) has its own battlefield. Specified: COMBAT §§25–26. Built: BACKLOG O4.22.
 - **Landing with soldiers.** An idea, not a decision. Studied: COMBAT §28. BACKLOG O4.21 asks for the answer.
-- **Pace of missions.** Five to ten at once, twelve at most, none above 90 % of the short window. Specified: CLAUDE_PROJECT.md. In force.
+- **Pace of missions.** Five to ten at once, twelve at most, none above 90 % of the short window. The number is replaced on 2026-12-26 by six at most. Specified: CLAUDE_PROJECT.md. In force for the short window.
 
 ## 2026-12-25, before 11:04
 
@@ -250,7 +250,7 @@ with the owner.
 - **A dome for the people of a world.** Purely cosmetic. A populated world without buildings is hard to believe. A small dome shows where the colony lives, and selecting it opens the affairs of the world. An abandoned world shows it derelict, and it is as new after the reconquest. Specified: GAME_BOOK §10, BACKLOG O1.72. In the code, not deployed.
 - **A web dashboard of the delegated agents.** Show in a web page every delegated agent, by type: Claude, Codex or OpenCode, and by way of payment, plan or API credit. The dashboard starts with each agent, unless it already runs. The register drops a mission once it is integrated, so a removed job stays only in the IndexedDB of the browser. Specified: DAT §14.87, BACKLOG O6.56. In force.
 - **The dashboard opens on the local network.** It listens on `0.0.0.0` by default, so that the owner can monitor the agents from a phone on the same network. Specified: DAT §14.87, BACKLOG O6.56. In force.
-- **How many agents at once.** Twelve at most for Claude, four for Codex and four for OpenCode. In good conditions (suitable work, memory available), twenty agents in all can work on the machine. This replaces the count of the OpenCode missions within the twelve. Specified: CLAUDE_PROJECT.md, DAT §14.75. In force.
+- **How many agents at once.** Twelve at most for Claude, four for Codex and four for OpenCode. In good conditions (suitable work, memory available), twenty agents in all can work on the machine. This replaces the count of the OpenCode missions within the twelve. Specified: CLAUDE_PROJECT.md, DAT §14.75. In force. The twelve of Claude become six on 2026-12-26.
 - **Free places and plans on the dashboard.** The dashboard also shows how many agents can still start for each tool, and what is left of each plan. Specified: DAT §14.87, BACKLOG O6.57. In force.
 - **DeepSeek is underused.** It is free and passed every test, so it must work more. Specified: CLAUDE_PROJECT.md, DAT §14.75, BACKLOG O6.57. In force.
 - **What the four places of OpenCode are for.** Qwen one at most, DeepSeek one at most (lowered from two by the owner the same evening, after the measure of its free limit). Haiku and Sonnet through OpenCode take places among the same four, by the rules that spare the plan. DeepSeek adds capacity to the plan. Haiku and Sonnet through OpenCode serve to escape the limit of five hours, except when waiting for the renewal is worth it. Specified: CLAUDE_PROJECT.md, DAT §14.75, BACKLOG O6.57. In force.
@@ -283,3 +283,5 @@ with the owner.
 - **Codex for images and sounds on the API credit.** 20 $ at most, with an OpenAI key given by the owner, only for images, sounds and music, so as not to wait for the Codex plan. Everything else of Codex keeps waiting for the plan. Specified: CLAUDE_PROJECT.md, BACKLOG O6.75. In force, being set up.
 - **Show the interiors once they are in the game.** The owner wants a video and pictures, taken inside the game, as soon as the rooms are wired. Specified: BACKLOG O1.76, O1.59. To do.
 - **Show the first portraits as soon as they are ready.** The owner sees the six trial portraits before the series of 162 is made. Specified: BACKLOG O1.68. To do.
+- **Six Claude missions at most.** Down from twelve, all sessions together. Codex and OpenCode keep four each. Missions already running end normally, and none starts until fewer than six run. Specified: CLAUDE_PROJECT.md « Cadence Claude », DAT §14.75, BACKLOG O6.76. In force.
+- **Read the whole conversation again after a crash.** When the machine has crashed or stopped, the coordinator reads its own conversation again from the beginning before anything else. Specified: CLAUDE_PROJECT.md « Après un plantage ou un arrêt de la machine », MISSIONS, BACKLOG O6.76. In force.

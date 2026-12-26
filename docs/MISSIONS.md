@@ -6,7 +6,8 @@ Ce registre permet de reprendre après un plantage. Il est écrit, committé et
 poussé **avant** chaque lancement ou reprise. Une mission terminée et intégrée
 est retirée du fichier ; son résultat vit dans le backlog et le journal.
 
-Après un redémarrage : lire ce fichier, comparer avec les processus vivants,
+Après un plantage ou un arrêt de la machine : relire d'abord toute la
+conversation du coordinateur (`CLAUDE_PROJECT.md`). Ensuite lire ce fichier, comparer avec les processus vivants,
 puis reprendre chaque ligne par son script et son identifiant. Une mission
 reprise repart des fichiers de son dossier (`STATUS.md`, `PATCH.diff`).
 
@@ -30,6 +31,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; à assembler |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | en cours, lancée 26/12 10:15 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-six-u/` | `gm-six` (O6.76 : six agents Claude au plus dans `scripts/ventilation.mjs` et ses essais) | en cours, lancée le 26/12 par la session de l’outillage |
 | OpenCode, Qwen 3.8 | banc de O6.53 | `bench-q38low` (O6.68, réflexion réduite) | en cours, lancée 26/12 10:55 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
