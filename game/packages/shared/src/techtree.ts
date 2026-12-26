@@ -239,19 +239,22 @@ export interface PlanetTechAvailability {
   available: Set<TechNodeKey>;
   /** Niveau max constructible par bâtiment (plafond de profondeur). */
   maxLevel: Map<TechNodeKey, 1 | 2 | 3>;
-  /** Accessories the seed teaches, whether or not their host is in the DNA. */
+  /** Accessories the seed teaches, whether or not their host is in the DNA
+   * or can reach the level they ask for. */
   drawn: ReadonlySet<AccessoryNodeKey>;
 }
 
 /** An accessory has no levels: its host caps the enhanced grade. It can be
- * learned as soon as its host is in the DNA or stands on the world, so call
- * this again after adding a host. */
+ * learned once its host, in the DNA or standing on the world, can reach the
+ * level the item asks for, so call this again after adding or raising a host. */
 export function withLearnableAccessories(availability: PlanetTechAvailability): PlanetTechAvailability {
-  for (const key of availability.drawn)
-    if (TECH_NODES[key].prerequisites.every((host) => availability.available.has(host))) {
+  for (const key of availability.drawn) {
+    const level = GEAR[technologySubject(key)]!.fabricatorMinLevel ?? 1;
+    if (TECH_NODES[key].prerequisites.every((host) => (availability.maxLevel.get(host) ?? 0) >= level)) {
       availability.available.add(key);
       availability.maxLevel.set(key, 1);
     }
+  }
   return availability;
 }
 

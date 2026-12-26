@@ -11084,3 +11084,10 @@ Points tranchés :
 - Contrôle : volume entre −19,6 et −18,9 LUFS partout, décodage complet, puis chaque réplique transcrite et comparée à son texte. Les 238 répliques douteuses ont été relues seules : sept étaient coupées par le service et ont été refaites, les autres étaient des erreurs du transcripteur. Coût des reprises : 0,03 $.
 - Limite : la transcription entend les mots, pas le jeu de l’acteur. L’écoute du responsable reste la preuve.
 - Reste : une seconde copie des originaux hors de cette machine, avant la fermeture du service le 6 janvier 2027.
+
+## 2026-12-26 · Registre : un accessoire hors de portée est absent de l’ADN
+
+- Correction : `withLearnableAccessories` compare le plafond du bâtiment au niveau demandé par l’accessoire. L’écran et le refus du serveur sont ceux d’un accessoire absent. Un déblocage déjà payé reste inscrit.
+- Mesure : les accessoires de l’atelier passent de 76 % à 61 % des mondes. Les 44 accessoires restent présents dans chacune des 500 petites galaxies tirées (BALANCE_LOG, manche 45).
+- Essais : l’entrée « Electrolyzer L2 » était prise pour « Electrolyzer » ; la touche est choisie par son nom exact. Deux essais de base construisaient encore un atelier de niveau 1, et un troisième un niveau que son monde ne pouvait pas avoir : corrigés.
+- Preuves : 173 essais de base aux deux horloges, 2 554 essais partagés, six parcours dans le navigateur, image vue.

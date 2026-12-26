@@ -831,6 +831,9 @@ One building instance, 3 levels (level-up in place); `spaceport`, `shipyard`
 and `market` tech nodes (`spaceport_M`, `shipyard_M/L`, `market_T2`) are the
 **level-2/3 unlocks of the same building**, matching the 3-level art.
 
+A world whose host is capped below the level an accessory asks for does not
+carry that accessory in its DNA; a study already paid stays listed.
+
 | Building | Tier | Politics | Effect L1 → L2 → L3 |
 |---|---|---|---|
 | telescope | T0 | — | scope +200 pc/level; **max 1 instance; exactly 1 tile** |

@@ -26,7 +26,7 @@ test('usinage partiel : rien d\'avance, paliers visibles, l\'item naît', async 
     (av) =>
       av.available.has('mine') &&
       (av.maxLevel.get('mine') ?? 0) >= 3 &&
-      av.available.has('workshop') &&
+      (av.maxLevel.get('workshop') ?? 0) >= 2 &&
       av.available.has('gear_advanced_refueling_system') &&
       av.available.has('warehouse'),
     0,

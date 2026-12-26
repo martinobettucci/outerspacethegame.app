@@ -2169,6 +2169,8 @@ node src/balance/runRounds.mjs discovery 500
 
 **The price** follows the buildings: the unlock price over the placement price of the 29 buildings is between 1.8 and 2.0 for 28 of them, 1.0 for the depot. A study therefore costs two copies [TUNE]. Not measured: the effect of the study on the date of the first refit of a real player. The deterministic openings (Rounds 25 to 43) make no accessory before their second world, so their figures do not move.
 
+**Re-measured with the level cap (26 December 2026).** A world now carries an accessory only if its host can reach the level the item asks for. Same command. The accessories of the workshop go from 76 % to 61 % of the worlds (starting worlds alone too), with 153 workshops at least in a galaxy of 300 worlds, 41 at least on starting worlds alone. The other shares of the table above do not change. A world learns 24 accessories at the median instead of 25, 5 to 37. All 44 are still present in each of the 500 galaxies of 300 worlds; on starting worlds alone, the same 24 lack `stargate_caller`. The count with the real rolls was not run again.
+
 ## Round 46. Services that follow their staff, on the starting world of three peoples
 
 O5.23. Head `e5aff4f`, 26 December 2026, development databases only. The question: does the rule of DESIGN_GUIDE §3.4.1 keep the second planet inside days 45 to 60, and what does a captain have to change? The twelve openings and the four sequences of Round 43, `TIME_SCALE=1`, 48 careers for each line:

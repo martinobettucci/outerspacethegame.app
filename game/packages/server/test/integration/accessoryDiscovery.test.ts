@@ -22,11 +22,12 @@ afterAll(async () => { await app.close(); await pool.end(); });
 
 const KNOWN = 'gear_hull_patch_kit', PART = 'hull_patch_kit';
 
-/** A seed whose DNA holds, or lacks, these technologies. */
+/** A seed whose DNA holds, or lacks, these technologies. Its workshop can reach
+ * every level, so no test builds one that a world could not have. */
 function seedWith(present: TechNodeKey[], absent: TechNodeKey[] = [], kind = 'wild'): string {
   for (let i = 0; ; i++) {
-    const seed = `${randomUUID()}:${kind}:captain-${i}`, { available } = planetTechAvailability(seed);
-    if (present.every((key) => available.has(key)) && absent.every((key) => !available.has(key))) return seed;
+    const seed = `${randomUUID()}:${kind}:captain-${i}`, { available, maxLevel } = planetTechAvailability(seed);
+    if (present.every((key) => available.has(key) && (key !== 'workshop' || maxLevel.get(key) === 3)) && absent.every((key) => !available.has(key))) return seed;
   }
 }
 
@@ -99,9 +100,48 @@ describe('O2.41 · a study before the manufacture', () => {
     expect((await c.tech()).available).not.toContain(KNOWN);
   });
 
+  it('refuses the study of an accessory whose site is capped below its level, and takes nothing', async () => {
+    let seed: string;
+    for (let i = 0; ; i++) {
+      seed = `${randomUUID()}:starter:capped-${i}`;
+      const dna = planetTechAvailability(seed);
+      if (dna.maxLevel.get('workshop') === 1 && dna.drawn.has(KNOWN)) break;
+    }
+    const c = await captain(seed);
+    expect((await c.unlock('workshop')).statusCode).toBe(200);
+    await c.build('workshop');
+    expect((await c.tech()).available).not.toContain(KNOWN);
+    const before = await c.steel();
+    const refused = await c.unlock(KNOWN);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ error: 'not_available' });
+    expect(refused.body).toContain('tech DNA');
+    const after = await c.steel();
+    expect(after.amount).toBeCloseTo(carriedTo(before, after), 5);
+    expect((await c.tech()).unlocked).not.toContain(KNOWN);
+  });
+
+  it('keeps an accessory unlocked before on a capped site, and names the level it cannot reach', async () => {
+    let seed: string;
+    for (let i = 0; ; i++) {
+      seed = `${randomUUID()}:starter:held-${i}`;
+      if (planetTechAvailability(seed).maxLevel.get('workshop') === 1) break;
+    }
+    const c = await captain(seed);
+    await c.build('workshop');
+    await pool.query('INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,$2)', [c.world, KNOWN]);
+    const { available, unlocked } = await c.tech();
+    expect(available).toContain(KNOWN);
+    expect(unlocked).toContain(KNOWN);
+    const refused = await c.make(PART);
+    expect(refused.statusCode).toBe(409);
+    expect(refused.json()).toMatchObject({ error: 'not_available' });
+    expect(refused.body).toContain('L2+');
+  });
+
   it('never asks a study for the metamorphic hull, the harvest rig, an upgrade or a plan', async () => {
     const c = await captain(seedWith(['workshop'], [KNOWN]));
-    await c.build('workshop');
+    await c.build('workshop', 2);
     await c.build('shipyard');
     await pool.query("INSERT INTO planet_stock(body_id,resource,amount_t) VALUES($1,'crystal_temperate',50) ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=50", [c.world]);
     for (const item of ['metamorphic_hull', 'harvest_rig', 'armor_l2']) {
@@ -123,7 +163,10 @@ describe('O2.41 · a study before the manufacture', () => {
     }
     const c = await captain(seed);
     expect((await c.tech()).available).not.toContain(KNOWN);
+    // A ruin outside the DNA cannot be raised: only the level it stands at counts.
     await c.build('workshop');
+    expect((await c.tech()).available).not.toContain(KNOWN);
+    await pool.query("UPDATE buildings SET level=2 WHERE body_id=$1 AND key='workshop'", [c.world]);
     expect((await c.tech()).available).toContain(KNOWN);
     expect((await c.unlock('workshop')).statusCode).toBe(200);
     expect((await c.unlock(KNOWN)).statusCode).toBe(200);
@@ -132,7 +175,7 @@ describe('O2.41 · a study before the manufacture', () => {
 
   it('keeps a known accessory outside the draw, on the screen and in the workshop', async () => {
     const c = await captain(seedWith(['workshop'], [KNOWN]));
-    await c.build('workshop');
+    await c.build('workshop', 2);
     await pool.query('INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,$2)', [c.world, KNOWN]);
     const { available, unlocked } = await c.tech();
     expect(available).toContain(KNOWN);

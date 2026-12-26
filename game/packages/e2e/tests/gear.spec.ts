@@ -26,7 +26,7 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
     `e2e-gr-${runId}`,
     (av) =>
       av.available.has('mine') &&
-      av.available.has('workshop') &&
+      (av.maxLevel.get('workshop') ?? 0) >= 2 &&
       av.available.has('gear_advanced_refueling_system') &&
       av.available.has('warehouse'),
     0,

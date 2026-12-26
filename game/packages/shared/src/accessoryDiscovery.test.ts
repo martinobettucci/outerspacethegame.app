@@ -9,6 +9,10 @@ import {
 } from './techtree.js';
 
 const always = ['colonizer', 'metamorphic_hull', 'harvest_rig'];
+/** A world learns an accessory only if its host can reach the level the item asks for. */
+const reaches = (world: ReturnType<typeof planetTechAvailability>, key: AccessoryNodeKey) =>
+  (world.maxLevel.get(TECH_NODES[key].prerequisites[0]!) ?? 0) >= (GEAR[technologySubject(key)]!.fabricatorMinLevel ?? 1);
+const SHOP = ACCESSORY_NODES.filter((key) => TECH_NODES[key].prerequisites[0] === 'workshop');
 const seeds = Array.from({ length: 300 }, (_, i) => `discovery:wild:captain-${i}`);
 
 describe('an accessory is a technology of the common tree', () => {
@@ -86,7 +90,7 @@ describe('the draw of a world', () => {
     const worlds = Array.from({ length: 3000 }, (_, i) => planetTechAvailability(`tiers-${i}`));
     for (const key of ['gear_signal_mirror', 'gear_hull_patch_kit', 'gear_trim_vanes', 'gear_course_optimizer'] as const) {
       const host = TECH_NODES[key].prerequisites[0]!;
-      const hosts = worlds.filter((world) => world.available.has(host));
+      const hosts = worlds.filter((world) => world.available.has(host) && reaches(world, key));
       const share = hosts.filter((world) => world.available.has(key)).length / hosts.length;
       expect(Math.abs(share - SEED_KEEP_PROBABILITY[TECH_NODES[key].tier]!), key).toBeLessThan(0.04);
     }
@@ -109,9 +113,13 @@ describe('the draw of a world', () => {
     for (const world of lost) {
       expect(world.available.has('gear_hull_patch_kit')).toBe(false);
       world.available.add('workshop');
+      // A ruin outside the DNA cannot be raised: its cap is the level it stands at.
+      world.maxLevel.set('workshop', 1);
       withLearnableAccessories(world);
-      for (const key of ACCESSORY_NODES.filter((node) => TECH_NODES[node].prerequisites[0] === 'workshop'))
-        expect(world.available.has(key), key).toBe(world.drawn.has(key));
+      for (const key of SHOP) expect(world.available.has(key), key).toBe(false);
+      world.maxLevel.set('workshop', 2);
+      withLearnableAccessories(world);
+      for (const key of SHOP) expect(world.available.has(key), key).toBe(world.drawn.has(key));
     }
   });
 
@@ -119,7 +127,30 @@ describe('the draw of a world', () => {
     const starters = Array.from({ length: 400 }, (_, i) => planetTechAvailability(`u:starter:captain-${i}`));
     for (const world of starters)
       for (const key of ACCESSORY_NODES)
-        expect(world.available.has(key)).toBe(world.drawn.has(key) && world.available.has(TECH_NODES[key].prerequisites[0]!));
+        expect(world.available.has(key)).toBe(world.drawn.has(key) && reaches(world, key));
+  });
+
+  it.each([1, 2, 3] as const)('teaches what a workshop capped at level %i can make', (cap) => {
+    const worlds = Array.from({ length: 400 }, (_, i) => planetTechAvailability(`atg-dev-universe-0001:starter:captain-${i}`))
+      .filter((world) => world.maxLevel.get('workshop') === cap);
+    expect(worlds.length).toBeGreaterThan(0);
+    for (const world of worlds)
+      for (const key of SHOP) expect(world.available.has(key), key).toBe(cap >= 2 && world.drawn.has(key));
+    // The draw itself is untouched: a capped world only loses what it could never make.
+    expect(worlds.some((world) => SHOP.some((key) => world.drawn.has(key)))).toBe(true);
+  });
+
+  it('applies the level of the item to every kind of host', () => {
+    let capped = 0;
+    for (const seed of seeds) {
+      const world = planetTechAvailability(seed);
+      for (const key of ACCESSORY_NODES) {
+        const host = TECH_NODES[key].prerequisites[0]!;
+        expect(world.available.has(key), `${seed} ${key}`).toBe(world.drawn.has(key) && reaches(world, key));
+        if (world.maxLevel.get(host) === 1 && world.available.has(key)) capped++;
+      }
+    }
+    expect(capped).toBeGreaterThan(0);
   });
 
   it('is never closed by a governor', () => {

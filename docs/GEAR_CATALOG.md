@@ -179,6 +179,11 @@ stands there. Each accessory has a draw of its own, addressed by its key: a new
 accessory never changes what a world knew how to learn, and the building DNA of
 every existing world stays what it was.
 
+**The level.** The cap of the host must also reach the level the item asks for:
+a workshop capped at level 1 carries none of its accessories. A building that
+stands outside the DNA cannot be raised, so only its standing level counts. An
+accessory already studied stays listed, though its level is still asked.
+
 **The cost.** A study costs twice the materials of one standard copy [TUNE],
 less the research discounts. This is the ratio of the buildings: of the 29, 28
 ask for 1.8 to 2.0 times the price of one building, the depot for once.

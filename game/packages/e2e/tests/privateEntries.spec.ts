@@ -7,7 +7,8 @@ import { boardHelpers, pickEmailByDna, raiseWorkshop, registerSovereign } from '
 test('a public-only warehouse cannot take a paid delivery, reopening private space releases it once', async ({ page }, proof) => {
   test.setTimeout(240_000);
   const email = pickEmailByDna(`storage-${Date.now().toString(36)}`,
-    ({ available }) => (['mine', 'workshop', 'warehouse', 'gear_hull_patch_kit'] as const).every(k => available.has(k)), 0);
+    ({ available, maxLevel }) => (maxLevel.get('workshop') ?? 0) >= 2 &&
+      (['mine', 'workshop', 'warehouse', 'gear_hull_patch_kit'] as const).every(k => available.has(k)), 0);
   const planetId = await registerSovereign(page, email, 'Quartermaster', 'Scientific');
   const api = page.request, world = `/api/planets/${planetId}`;
   const detail = async () => (await (await api.get(world)).json()) as {
