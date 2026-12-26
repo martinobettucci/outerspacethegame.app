@@ -98,8 +98,8 @@ async function readRules(host: Page, proof: TestInfo) {
   await expect(host.getByRole('rowheader', { name: 'Ore', exact: true })).toBeVisible();
   await main(host, 'Census').press('ArrowRight');
   await expect(main(host, 'Recruitment')).toBeFocused();
-  await expect(host.getByRole('note')).toContainText('A new account waits 45 d in game');
-  await expect(button(host, /^Open pod/)).toBeDisabled();
+  await expect(host.getByTestId('recruit-age-lock')).toHaveCount(0);
+  await expect(button(host, /^Open pod/)).toBeEnabled();
   await choose(select(host, 'Pay with'), 'c', 'carbon');
   await shot(host, proof, '01-age-and-prices');
   await click(host, 'Codex');
@@ -168,8 +168,8 @@ async function publish(host: Page, proof: TestInfo) {
   await shot(host, proof, '05-price-interval');
   await host.keyboard.press('Escape');
   await click(host, 'Seed pool');
-  await enter(number(d, 'Deposit · ORE (T)'), '10');
-  await enter(number(d, 'Deposit · CARBON (T)'), '10');
+  await enter(number(d, 'Deposit · Ore (T)'), '10');
+  await enter(number(d, 'Deposit · Carbon (T)'), '10');
   await order(host, 'Seed pool', 'Seed pool', 'Pool seeded.');
   await expect(button(host, 'Terms')).toHaveCount(2);
   await button(host, 'Terms').last().click();

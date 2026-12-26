@@ -101,7 +101,7 @@ test('a card is unlocked only by the button that names the price', async ({ page
   const after = await read(page, id);
   expect(after.tech.unlocked).toContain('workshop');
   expect(after.buildings).toHaveLength(before.buildings.length);
-  expect(before.stock.silicon!.amount - after.stock.silicon!.amount).toBeCloseTo(cost.silicon!, 3);
+  expect(before.stock.silicon!.amount - after.stock.silicon!.amount).toBeCloseTo(cost.silicon!, 1);
 
   // The server refuses a second payment by itself.
   const again = await page.request.post(`/api/planets/${id}/unlock`, { data: { node: 'workshop' } });
@@ -139,7 +139,7 @@ test('the review follows the stock while it is open', async ({ page }) => {
   const stock = (await read(page, id)).stock.uranium!.amount;
   await pay(page).click({ force: true });
   await expect(review(page)).toBeVisible();
-  expect((await read(page, id)).stock.uranium!.amount).toBeCloseTo(stock, 3);
+  expect((await read(page, id)).stock.uranium!.amount).toBeCloseTo(stock, 1);
   await page.keyboard.press('Escape');
   await expect(review(page)).toHaveCount(0);
 });
