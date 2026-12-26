@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { CREW_OXYGEN_PER_DAY, HULLS, HULL_WEAR_FRACTION_PER_DAY } from '@atg/shared';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { config } from '../../src/config.js';
 import { moveShip } from '../../src/services/ships.js';
@@ -40,7 +40,7 @@ beforeAll(async () => {
   const player = await registerPlayer(pool, {
     displayName: 'Navigator',
     politics: 'industrialist',
-    universeSeed: seed,
+    universeSeed: seed, luckPepper: LUCK_PEPPER,
     email: seed + '@test.local',
     password: 'One-universe-123',
   });

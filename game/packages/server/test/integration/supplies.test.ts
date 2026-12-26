@@ -10,7 +10,7 @@ import { executeInnateTrade, setInnateOffers } from '../../src/services/market.j
 import { transferStores } from '../../src/services/lifeSupport.js';
 import { exchangeBoard } from '../../src/services/exchangeBoard.js';
 import { config } from '../../src/config.js';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool, merchant: string, pilot: string, body: string, now: number;
 const row = async (sql: string, args: unknown[] = []) => (await pool.query(sql, args)).rows[0];
@@ -25,14 +25,14 @@ beforeAll(async () => {
     email: seed + 'a@test.local',
     displayName: 'Supply',
     politics: 'mercantile',
-    universeSeed: seed,
+    universeSeed: seed, luckPepper: LUCK_PEPPER,
     password: 'Depot-test-1',
   });
   const ship = await registerPlayer(pool, {
     email: seed + 'b@test.local',
     displayName: 'Freight',
     politics: 'industrialist',
-    universeSeed: seed,
+    universeSeed: seed, luckPepper: LUCK_PEPPER,
     password: 'Depot-test-2',
   });
   merchant = world.playerId;

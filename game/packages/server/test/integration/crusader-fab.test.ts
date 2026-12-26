@@ -24,7 +24,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fabricateGearAboard, installGear, uninstallGear } from '../../src/services/gear.js';
 import { provisionShip,assignCrew, fleet, transferFuel, moveShip, buildShipAboard, dockAtCrusader, undockFromCrusader } from '../../src/services/ships.js';
-import { createTestPool, staffTestHull, readyTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -63,7 +63,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Shipwright',
     politics: 'industrialist',
-    universeSeed: `cf-universe-${run}`,
+    universeSeed: `cf-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   const { rows: st } = await pool.query(`SELECT x, y FROM bodies WHERE id = $1`, [
@@ -111,7 +111,7 @@ describe('W8e — fabrication d\'items à bord', () => {
       password: 'motdepasse-solide-2',
       displayName: 'Interloper',
       politics: 'mercantile',
-      universeSeed: `cf-universe-${run}`,
+      universeSeed: `cf-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     await expect(
       fabricateGearAboard(pool, b.playerId, crusaderId, 'cargo_netting', FAST),

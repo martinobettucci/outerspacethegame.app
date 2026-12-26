@@ -13,7 +13,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail, retoolBuilding } from '../../src/services/planets.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -46,14 +46,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Forgeron',
     politics: 'industrialist',
-    universeSeed: `ret-universe-${run}`,
+    universeSeed: `ret-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `ret-merc-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Marchand',
     politics: 'mercantile',
-    universeSeed: `ret-universe-${run}`,
+    universeSeed: `ret-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   indus = a.playerId;
   indusStarter = a.spawn.starterPlanetId;

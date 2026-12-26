@@ -53,6 +53,10 @@ export async function createTestPool(): Promise<pg.Pool> {
   return lease.value;
 }
 
+/** The pepper of the configuration: a registration names it, as the game does.
+ * @spec docs/DESIGN_GUIDE.md §2.2b */
+export const LUCK_PEPPER = config.LUCK_PEPPER;
+
 /** Buildings inserted without staff work slowly (DESIGN_GUIDE §3.4.1). A test
  * about something else gives the services of its world their crew, with a small
  * margin for the births of the run. The next computation finds the same rates. */

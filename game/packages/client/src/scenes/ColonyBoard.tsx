@@ -43,6 +43,7 @@ import { ProgressLine } from '../components/Machining';
 import { OperationTimer } from '../components/OperationTimer';
 import {useCombatText} from '../combat/copy';
 import { createSurface, surfaceLimits, type Projected,type ProjectedPost } from './three/surfaceRuntime';
+import { boardPlan } from './three/parcelLayout';
 import type { PlanView } from './three/orbit';
 
 type BoardProps = {
@@ -210,12 +211,7 @@ export function ColonyBoard(props: BoardProps) {
     window.addEventListener('keydown', exit);
     return () => window.removeEventListener('keydown', exit);
   }, [card]);
-  const buildings = new Map(
-    planet.buildings.filter((b) => b.tileIndex !== null).map((b) => [b.tileIndex!, b]),
-  );
-  planet.buildings
-    .filter((b) => b.tileIndex === null)
-    .forEach((b, i) => buildings.set(planet.tiles + i, b));
+  const { plan: buildings } = boardPlan(planet.buildings, planet.tiles);
   const tip =
     target >= planet.tiles
       ? planet.buildings.filter((b) => b.tileIndex === null)[target - planet.tiles]

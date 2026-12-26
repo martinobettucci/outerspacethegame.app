@@ -18,6 +18,7 @@ export async function seedSounding(pool: pg.Pool) {
     displayName: 'Sounder',
     politics: 'militarist',
     universeSeed: config.UNIVERSE_SEED,
+    luckPepper: config.LUCK_PEPPER,
   });
   const { rows: worlds } = await pool.query(
     `SELECT w.id, w.name, w.x, w.y FROM bodies w, bodies home

@@ -10,7 +10,7 @@ import { afterAll, beforeAll, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { engineTravel, HULLS, CRUSADER, GEAR, MACHINING_STEPS } from '@atg/shared';
-import { createTestPool, readyTestHull, staffTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, staffTestHull, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { fabricateGearAboard, uninstallGear, loadItemCargo } from '../../src/services/gear.js';
 import {
@@ -37,7 +37,7 @@ beforeAll(async () => {
       password: 'stage-pilote-77',
       displayName: i === 1 ? 'Aurora' : 'Mistral',
       politics: 'industrialist',
-      universeSeed: run,
+      universeSeed: run, luckPepper: LUCK_PEPPER,
     });
     players.push(p.playerId);
   }

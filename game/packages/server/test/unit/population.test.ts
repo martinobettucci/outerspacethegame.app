@@ -2,7 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /** Indicateurs/projections de la page stats — purs, sans base. */
-import { emptyResidents, residentNeeds, residentsOf, siliconFloor } from '@atg/shared';
+import { CLOCK_DAYS, emptyResidents, residentNeeds, residentsOf, siliconFloor } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ProductionSnapshot } from '../../src/sim/rebase.js';
 import {
@@ -181,7 +181,8 @@ describe('one walk through the reserves, phase by phase', () => {
 
   it('a world that keeps up has no date, and a sealed one is not walked', () => {
     const calm = world(['human', 'vess'], { food_1: 10, food_3: 10 });
-    expect(reserveDates({ ...calm, sealedMs: now })).toEqual({ meals: null, vess: null, food: null, parts: null });
+    expect(reserveDates({ ...calm, sealedMs: now }))
+      .toEqual({ meals: null, vess: null, food: null, foodStore: null, parts: null });
     expect(reserveDates(world(['human'], {}))).toMatchObject({ food: 0, meals: null, vess: null, parts: null });
   });
 });
@@ -297,6 +298,95 @@ describe('survivalForecasts', () => {
     expect(water.state).toBe('projected');
     expect(new Date(water.dryAt!).getTime()).toBe(now);
     expect(new Date(water.deathAt!).getTime()).toBe(now + 3 * 86_400_000);
+  });
+
+  // Water, ordinary food and oxygen, one test per limit of an alarm: what it
+  // says never contradicts its dates, nor the ration that the residents get.
+  describe.each(['water', 'food', 'oxygen'] as const)('the %s alarm at its limits', (family) => {
+    const now = Date.UTC(2026, 6, 20), day = 86_400_000;
+    const stock = family === 'food' ? 'food_1' : family;
+    const lossDays = family === 'oxygen' ? 0 : CLOCK_DAYS[family];
+    /** A store, its flow and the share of a 2 T ration that is served. */
+    const read = (amountT: number, ratePerDay: number, served = 2) => {
+      const { rates } = snapshot();
+      const snap = snapshot({
+        stocks: { water: 1_000, food_1: 1_000, oxygen: 1_000, [stock]: amountT },
+        rates: { ...rates, stockRates: { [stock]: ratePerDay },
+          popNeeds: { ...rates.popNeeds, [family]: 2 },
+          popConsumption: { ...rates.popConsumption, [family]: served } },
+      });
+      // The food alarm walks the reserves, so its phases use these figures too.
+      snap.rateInput = { ...snap.rateInput, stocks: snap.stocks };
+      return survivalForecasts(snap, now)[family]!;
+    };
+
+    it('is stable without a date when the arrivals feed an empty store', () => {
+      for (const surplus of [0, 0.01]) {
+        expect(read(0, surplus)).toMatchObject({ state: 'stable', dryAt: null, deathAt: null });
+      }
+    });
+
+    it('is never stable when the store is empty and the ration short', () => {
+      for (const served of [0, 1.5]) {
+        const alarm = read(0, 0, served);
+        expect(alarm).toMatchObject({ state: 'projected', dryAt: new Date(now).toISOString() });
+        expect(Date.parse(alarm.deathAt!)).toBe(now + lossDays * day);
+      }
+    });
+
+    it('is stable without a date while the store does not fall', () => {
+      for (const rate of [0, 1, -1e-10]) {
+        expect(read(8, rate)).toMatchObject({ state: 'stable', dryAt: null, deathAt: null });
+      }
+    });
+  });
+
+  // Water and oxygen date a falling store from its own flow. The food alarm
+  // dates the ration instead, from the walk through the reserves (above).
+  it.each(['water', 'oxygen'] as const)('the %s alarm dates a falling store, a crumb included', (family) => {
+    const now = Date.UTC(2026, 6, 20), day = 86_400_000;
+    const { rates } = snapshot();
+    const lossDays = family === 'oxygen' ? 0 : CLOCK_DAYS[family];
+    for (const [amount, days] of [[8, 4], [1e-8, 0]] as const) {
+      const alarm = survivalForecasts(snapshot({ stocks: { water: 1_000, oxygen: 1_000, [family]: amount },
+        rates: { ...rates, stockRates: { [family]: -2 } } }), now)[family]!;
+      expect(alarm.state).toBe('projected');
+      expect(Date.parse(alarm.dryAt!)).toBeCloseTo(now + days * day, -2);
+      expect(Date.parse(alarm.deathAt!) - Date.parse(alarm.dryAt!)).toBe(lossDays * day);
+    }
+  });
+
+  it('a world with no air in store and none made is not called stable', () => {
+    const now = Date.UTC(2026, 6, 20);
+    const residents = emptyResidents();
+    residents.human.actives = 1_000;
+    // The figures of the simulation itself: nothing flows, nothing is served.
+    const rateInput: RatesInput = { planetMultiplier: 1, population: 1_000, residents, breathesOxygen: true,
+      storageCapT: 100_000, stocks: { water: 1_000, food_1: 1_000 }, deposits: {}, industries: [] };
+    const snap = snapshot({ residents, rateInput, stocks: rateInput.stocks, rates: computeRates(rateInput) });
+    expect(snap.rates.stockRates.oxygen ?? 0).toBe(0);
+    expect(snap.rates.popConsumption.oxygen).toBeLessThan(snap.rates.popNeeds.oxygen);
+    expect(survivalForecasts(snap, now).oxygen).toMatchObject({ amountT: 0, ratePerDay: 0, state: 'projected',
+      dryAt: new Date(now).toISOString(), deathAt: new Date(now).toISOString() });
+  });
+
+  it('a food store that runs out while every resident stays fed is dated, with no death', () => {
+    const now = Date.UTC(2026, 6, 20);
+    const need = world(['human'], {}).rates.popNeeds.food;
+    // The farm covers the residents; the crew of a hull in orbit takes from the store.
+    const port = world(['human'], { food_1: 4, carbon: 1e3, silicon: 1e3, phosphor: 1e3, sulfur: 1e3 },
+      [farm('food_1', need * 1.1)]);
+    const rateInput = { ...port.rateInput, hoverCrews: [{ watch: { human: 1_000, forged: 0, vess: 0 }, air: false }] };
+    const snap = { ...port, rateInput, rates: computeRates(rateInput) };
+    expect(snap.rates.stockRates.food_1).toBeLessThan(0);
+    const alarm = survivalForecasts(snap, now).food!;
+    expect(alarm).toMatchObject({ state: 'projected', deathAt: null });
+    expect(Date.parse(alarm.dryAt!)).toBeCloseTo(now + (4 / -snap.rates.stockRates.food_1!) * 86_400_000, -2);
+    // A crumb runs out at once: not « stable » either.
+    const crumbStocks = { ...snap.stocks, food_1: 1e-8 };
+    const crumb = survivalForecasts({ ...snap, stocks: crumbStocks }, now).food!;
+    expect(crumb).toMatchObject({ state: 'projected', deathAt: null });
+    expect(Date.parse(crumb.dryAt!)).toBeCloseTo(now, -3);
   });
 
   it('horloge de jeu unifiée : les échéances RÉELLES se compressent par timeScale (DG §1)', () => {

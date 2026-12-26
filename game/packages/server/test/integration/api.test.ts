@@ -1,6 +1,7 @@
 /** @verifies docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P1 “Observability baseline”; CLAUDE.md §15/§20; docs/DAT.md §4. */
+/** @verifies docs/BACKLOG.md#O4-15 | docs/DAT.md §14.55 */
 /**
  * Intégration API : inscription/login/session, lecture galaxie/planète,
  * unlock + construction, et REFUS d'autorisation vérifiés par requêtes
@@ -252,6 +253,23 @@ describe('tech + construction (GB §18, DG §5/§6)', () => {
        WHERE kind = 'construction_complete' AND processed_at IS NULL`,
     );
     expect(rows[0].n).toBeGreaterThanOrEqual(1);
+  });
+
+  it('aucune tuile hors de la grille : refus par requête directe, rien n’est écrit', async () => {
+    const read = async () =>
+      (await app.inject({ method: 'GET', url: `/planets/${starterB}`, headers: { cookie: cookieB } })).json();
+    const before = await read();
+    for (const tileIndex of [-1, before.tiles, before.tiles + 40]) {
+      const refused = await app.inject({
+        method: 'POST',
+        url: `/planets/${starterB}/build`,
+        payload: { building: 'telescope', tileIndex },
+        headers: { cookie: cookieB },
+      });
+      expect(refused.statusCode, `tuile ${tileIndex}`).toBe(400);
+      expect(refused.json().error).toBe('tile_invalid');
+    }
+    expect((await read()).buildings).toEqual(before.buildings);
   });
 
   it('télescope : tuile obligatoire, une seule instance par planète', async () => {

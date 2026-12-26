@@ -21,22 +21,15 @@ import { SpawnSaturationError, spawnStarterSystem, type SpawnResult } from '../g
 import { registration, type Notice } from '../messages/catalogue.js';
 import { hashPassword } from './passwords.js';
 
-/**
- * Poivre de luck de REPLI (dev/test) — identique au défaut de config, pour
- * que seed, dev et tests partagent UN seul poivre déterministe. La prod
- * passe TOUJOURS `config.LUCK_PEPPER` explicitement (server.ts) ; ce repli
- * n'est atteint que si un appelant l'omet (jamais en prod). [dev-only]
- */
-export const FALLBACK_LUCK_PEPPER = 'dev-only-luck-pepper-change-me-0123456789';
-
 export interface RegisterInput {
   email: string;
   password: string;
   displayName: string;
   politics: Archetype;
   universeSeed: string;
-  /** Secret du tirage de pocket-luck (§2.2b PATCH 10-5) ; repli dev si omis. */
-  luckPepper?: string;
+  /** Secret du tirage de pocket-luck (§2.2b PATCH 10-5) : chaque appel passe
+   * `LUCK_PEPPER` de la configuration, il n'existe aucune valeur de repli. */
+  luckPepper: string;
 }
 
 export interface RegisterResult {
@@ -115,7 +108,7 @@ export async function registerPlayer(
       nowMs,
       playerKey: input.email.toLowerCase(),
       universeSeed: input.universeSeed,
-      luckPepper: input.luckPepper ?? FALLBACK_LUCK_PEPPER,
+      luckPepper: input.luckPepper,
     });
     await client.query('COMMIT');
     return { playerId, spawn };

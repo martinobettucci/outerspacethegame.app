@@ -157,6 +157,11 @@ Environment variables are documented in `game/.env.example` (copy to
 
 ### Demo accounts (dev seed — never valid outside local dev)
 
+Their passwords are written in this repository. With `NODE_ENV` set to `staging`
+or `production`, the seed and the demonstration program (`prepareCareer.ts`)
+stop before they open the database, even with secrets of their own. A deployed
+universe creates no account in advance: each player registers in the game.
+
 | Email | Password | Politics | Purpose |
 |---|---|---|---|
 | `demo@atg.local` | `demo-password-1` | industrialist | main demo Sovereign |
@@ -580,7 +585,7 @@ dev placeholders — staging/production get their own dedicated values.
 | `TICK_MS` | Tick-worker cadence in ms (how often due events settle; canon DG §0) | No | `60000`; **`pnpm runDev` lowers to `1000`**; E2E may lower it |
 | `CENSUS_PER_DAY` | Supply-census snapshots per game-day (GB §13) | No | `4` `[TUNE]` |
 | `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1` in development and tests; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); `staging` and `production` run at `4` and refuse another value (O6.54) |
-| `NODE_ENV` | `staging` or `production` marks a deployed environment: it fixes the game clock at 4 and requires own values for the three secrets above | Yes on a deployed environment | unset |
+| `NODE_ENV` | `staging` or `production` marks a deployed environment: it fixes the game clock at 4, requires own values for the three secrets above, and refuses the seed and the demonstration program | Yes on a deployed environment | unset |
 | `ATG_TEST_ENDPOINTS` | Enables E2E-only test instrumentation (`/test/grant`) | Never in production | Set to `1` by the Playwright config only |
 
 ### Tooling / asset generation (root `.env`, preproduction only)

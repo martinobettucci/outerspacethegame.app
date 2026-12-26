@@ -19,7 +19,7 @@ import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { evalShipSurvival, rebaseShipSurvival } from '../../src/sim/shipDrain.js';
 import { CombatSite } from './combatFixtures.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const day = gameDaysToRealMs(1, config.TIME_SCALE);
@@ -275,7 +275,7 @@ it('packs the first pilot of every people for the same number of days', async ()
     const seed = `o238-${i}-${randomUUID()}`;
     const { spawn } = await registerPlayer(pool, {
       email: `${seed}@test.local`, displayName: `First ${i}`, password: 'One-universe-123',
-      politics: 'industrialist', universeSeed: seed });
+      politics: 'industrialist', universeSeed: seed, luckPepper: LUCK_PEPPER });
     const { rows: [pilot] } = await pool.query('SELECT people FROM npcs WHERE id=$1', [spawn.pilotNpcId]);
     if (met.has(pilot.people)) continue;
     met.add(pilot.people);

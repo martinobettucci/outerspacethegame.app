@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { expect } from 'vitest';
 import { type ApprovedPoint, type Shuttle, type Passage, type FlightRecord } from '@atg/shared';
-import { createTestPool, staffServices, staffTestHull } from './helpers.js';
+import { createTestPool, staffServices, staffTestHull, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { config } from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -28,7 +28,7 @@ export class Lane {
       const player = await registerPlayer(this.db, {
         displayName: 'Captain ' + key,
         politics: 'industrialist',
-        universeSeed,
+        universeSeed, luckPepper: LUCK_PEPPER,
         email: randomUUID() + '@test.local',
         password: 'Mission-Tests-123',
       });

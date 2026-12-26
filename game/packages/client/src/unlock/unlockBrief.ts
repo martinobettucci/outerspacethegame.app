@@ -23,6 +23,7 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { enablesMachining } from '../components/Machining';
+import { occupiedLots } from '../scenes/lots';
 import { acceptsSurface } from '../plans/designs';
 
 export type BriefWorld = Pick<
@@ -122,8 +123,7 @@ export function unlockBrief(
           : (world.colony?.cost ?? {});
   const build = lines(cost, world, spent);
 
-  const taken = new Set(world.buildings.flatMap((b) => (b.tileIndex === null ? [] : [b.tileIndex]))).size;
-  const free = Math.max(0, world.tiles - taken);
+  const free = Math.max(0, world.tiles - occupiedLots(world.buildings, world.tiles).size);
   const open = (key: BuildingKey, level = 1) =>
     world.buildings.some((b) => b.key === key && b.status === 'active' && b.level >= level);
   const hostLevel = recipe?.fabricatorMinLevel ?? 1;

@@ -3,6 +3,7 @@ import type * as T from 'three';
 import { Atelier, paint as enamel } from './atelier';
 import { padSpur, padCollar, deckScale } from './orbitalPlatform';
 import { servicePier, type Field } from './planetRelief';
+import { onLot } from '../lots';
 
 function caisson() {
   const frame = new Atelier(16, 3.8);
@@ -31,6 +32,18 @@ export function moorings(grid: Field, artificial: boolean, count: number) {
   return Array.from({ length: count }, (_, i) =>
     artificial ? padSpur(i, uniform) : servicePier(grid, i),
   );
+}
+
+/** The slot of each building: its own lot, or a service pier after the lots.
+ * A record outside the grid has no place to stand. It is left out, so that the
+ * rest of the colony is still drawn. */
+export function boardPlan<B extends { tileIndex: number | null }>(buildings: readonly B[], tiles: number) {
+  const plan = new Map<number, B>();
+  for (const b of buildings)
+    if (onLot(b.tileIndex, tiles)) plan.set(b.tileIndex, b);
+  const extra = buildings.filter((b) => b.tileIndex === null);
+  extra.forEach((b, i) => plan.set(tiles + i, b));
+  return { plan, piers: extra.length };
 }
 
 export function placeParcel(

@@ -20,6 +20,7 @@ import { confirmUnlock } from '../proof/confirmUnlock';
 import { BUILDINGS, GEAR, PEOPLES, planetTechAvailability, SeededStream, TECH_NODES, term, type People } from '@atg/shared';
 import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
+import { loadConfig } from '../../server/src/config.js';
 
 export const CAPTURES = new URL('../captures/', import.meta.url).pathname;
 mkdirSync(CAPTURES, { recursive: true });
@@ -168,7 +169,7 @@ export function pickEmailByStarterSize(
  * receive two or three worlds (GAME_BOOK §19).
  * @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_GUIDE.md §2.2b */
 export function pickEmailByWorlds(prefix: string, worlds: 1 | 2): string {
-  const pepper = process.env.LUCK_PEPPER ?? 'dev-only-luck-pepper-change-me-0123456789';
+  const pepper = loadConfig().LUCK_PEPPER;
   for (let i = 0; i < 5000; i++) {
     const email = `${prefix}-${i}@test.local`;
     const u = new SeededStream(createHmac('sha256', pepper).update(email).digest('hex'), 'pocket-luck').float();

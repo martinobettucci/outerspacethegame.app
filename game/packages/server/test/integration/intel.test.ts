@@ -13,7 +13,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail } from '../../src/services/planets.js';
 import { bodyIntel, visibleBodies } from '../../src/services/world.js';
 import { CommandError } from '../../src/services/planets.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -37,7 +37,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Observer',
     politics: 'industrialist',
-    universeSeed: `intel-universe-${run}`,
+    universeSeed: `intel-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   // Le second inscrit bénéficie de la garantie voisin 150–240 pc — la
   // SEULE ancre active est l'observateur : distance déterministe ≤ 240,
@@ -47,7 +47,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-2',
     displayName: 'Target',
     politics: 'mercantile',
-    universeSeed: `intel-universe-${run}`,
+    universeSeed: `intel-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   observer = a.playerId;
   obsStarter = a.spawn.starterPlanetId;

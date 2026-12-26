@@ -16,9 +16,10 @@
  *   jusqu'au premier e-mail à ≥ 2 starters : le multi-starter est
  *   démontré par le vrai flux, jamais fabriqué.
  * Idempotent : ne recrée pas les comptes existants.
+ * Refusé en staging et en production : ces mots de passe sont publics.
  */
 import { ACCESSORY_NODES } from '@atg/shared';
-import { config } from '../config.js';
+import { config, refuseDeployedAccounts } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { registerPlayer } from '../services/players.js';
@@ -96,6 +97,7 @@ export async function logDemoPyramid(
 }
 
 export async function seed(databaseUrl?: string): Promise<void> {
+  refuseDeployedAccounts('Seed');
   const pool = createPool(databaseUrl);
   try {
     await runMigrations(pool);

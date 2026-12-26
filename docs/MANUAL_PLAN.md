@@ -745,7 +745,7 @@ screen in both languages.
 
 ## 10.78 — The picture of a destination
 
-Flight & settlement chapter, under its own heading before Known hazards. Say that the review opens with the picture of the target, that the chart shows ship and target together, and that a drag looks around. Explain the silhouette marked Not surveyed, and the free point with no known contact. Do not suggest that something may be hidden there.
+Flight & settlement chapter, under its own heading before Known hazards. Say that the review opens with the picture of the target, that the chart shows ship and target together, that names keep clear of the review with the target named first, and that a drag looks around. Explain the silhouette marked Not surveyed, and the free point with no known contact. Do not suggest that something may be hidden there.
 
 ## 10.79 — Ship radar
 
@@ -942,8 +942,8 @@ No new passage. The Codex names the five sources of a field and describes no col
 
 ## 10.111 — Reading the resources of a world (O1.77)
 
-- Population chapter, passage on Planet stats, both languages: the three tabs, alarms above them, Resources first.
-- Same passage: an alarm says stable only when no stock-out is ahead. A stock-out date without a date of loss means that something else still feeds those people. Name no people and no diet.
+- Population chapter, passage on Planet stats, both languages: the three tabs, alarms above them, Resources first. Each alarm gives the stock of its reserve and its change in a day.
+- Same passage: an alarm says stable only when no stock-out is ahead, and never while an empty reserve leaves people short. A stock-out date without a date of loss means that something else still feeds those people. Name no people and no diet.
 - Storage passage, both languages: how to read a row (stock, made, used, balance), how to open it, what the lines are, why a stopped building is still listed, and that lines add up to the balance.
 - Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
 - Say that Supplies opens the same reading. Name no resource or building that the captain has not met.

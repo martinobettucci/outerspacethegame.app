@@ -20,7 +20,7 @@ import type pg from 'pg';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail } from '../../src/services/planets.js';
 import { logDemoPyramid } from '../../src/db/seed.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -40,7 +40,7 @@ describe('logDemoPyramid — seed idempotent sur base simulée (§18)', () => {
       password: 'motdepasse-solide-bd',
       displayName: 'Idempotent',
       politics: 'industrialist',
-      universeSeed: `bd-seed-pyramid-universe-${run}`,
+      universeSeed: `bd-seed-pyramid-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const playerId = account.playerId;
     const bodyId = account.spawn.starterPlanetId;

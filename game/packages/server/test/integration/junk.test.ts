@@ -32,7 +32,7 @@ import {
 } from '../../src/services/world.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -80,14 +80,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Scrapper',
     politics: 'industrialist',
-    universeSeed: `jk-universe-${run}`,
+    universeSeed: `jk-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `jk-other-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'FarAway',
     politics: 'mercantile',
-    universeSeed: `jk-universe-${run}`,
+    universeSeed: `jk-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;

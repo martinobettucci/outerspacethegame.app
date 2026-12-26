@@ -11,7 +11,7 @@ import {
   SURVIVAL_ALARM_FRACTION,
 } from '@atg/shared';
 import { auditClock, GAME_DAY_MS } from '../unit/reserveAudit.js';
-import { createTestPool, humanPilot } from './helpers.js';
+import { createTestPool, humanPilot, LUCK_PEPPER } from './helpers.js';
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { moveShip, refuelShip, provisionShip, setFleePolicy } from '../../src/services/ships.js';
@@ -31,7 +31,7 @@ it('retains the founder’s surplus at launch, alerts against the service target
         displayName: 'Watchman',
         password: 'One-universe-123',
         politics: 'industrialist',
-        universeSeed: seed,
+        universeSeed: seed, luckPepper: LUCK_PEPPER,
       },
       start,
     );

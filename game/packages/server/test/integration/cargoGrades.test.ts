@@ -18,7 +18,7 @@ import { holdCapacity } from '../../src/services/exchangeBase.js';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { moveVehicleFreight, vehicleDeck } from '../../src/services/vehicleFreight.js';
 import { warehouseAssets } from '../../src/services/exchangeInventory.js';
-import { createTestPool, staffServices, studied } from './helpers.js';
+import { createTestPool, staffServices, studied, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const timeScale = loadConfig(process.env).TIME_SCALE;
@@ -71,7 +71,7 @@ beforeAll(async () => {
   const run = randomUUID();
   const player = await registerPlayer(pool, {
     email: 'hold-' + run + '@test.local', password: randomUUID(), displayName: 'Stevedore',
-    politics: 'scientific', universeSeed: run,
+    politics: 'scientific', universeSeed: run, luckPepper: LUCK_PEPPER,
   });
   owner = player.playerId;
   home = player.spawn.starterPlanetId;
@@ -328,7 +328,7 @@ describe('Local fabrication and hold extensions at TIME_SCALE=' + timeScale, () 
     const run = randomUUID();
     const pilot = await registerPlayer(pool, {
       email: 'pilot-' + run + '@test.local', password: randomUUID(), displayName: 'Pilot',
-      politics: 'scientific', universeSeed: run,
+      politics: 'scientific', universeSeed: run, luckPepper: LUCK_PEPPER,
     });
     const id = pilot.spawn.cargoShipId;
     const { rows: [origin] } = await pool.query(

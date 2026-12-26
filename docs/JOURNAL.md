@@ -10959,3 +10959,53 @@ Points tranchés :
   si les vraies marques changent. L'essai du tableau de bord ne lit plus aucun compte réel.
 - **Limite.** Une vraie mission DeepSeek qui finit pendant ces essais les fait échouer.
 - **Preuves.** Confinement 68, relais 5, tableau de bord 23, et un relevé réel juste après.
+
+## 2026-12-26 · Registre : les comptes de démonstration restent en développement
+
+- Constat : le seed créait sur n’importe quel environnement des comptes dont le mot de passe est écrit dans le dépôt.
+- Programmes concernés : `db/seed.ts` (par `pnpm seed`, `runDev`, `resetDb`) et `db/prepareCareer.ts`, seul chemin vers les modules `db/*Proof.ts`. `measureCampaign.ts` lit seulement. Les essais créent leurs comptes dans leur propre base.
+- Point tranché : un refus commun, `refuseDeployedAccounts`, appelé avant la création du pool, dans `seed()` même et en tête de `prepareCareer`. Écarté : ne garder que le point d’entrée en ligne de commande du seed, qu’un appel direct de `seed()` contournerait.
+- Rien d’autre n’est à rendre atteignable sur un environnement déployé : le seed ne crée aucune donnée de référence.
+- Preuves : `deployedAccounts.test.ts` lance les deux programmes avec des secrets propres ; rouge avant la correction pour les quatre refus, avec un témoin en développement qui atteint bien la base.
+
+## 2026-12-26 · Registre : le poivre de développement écrit une fois
+
+- Constat : `services/players.ts` recopiait la valeur de développement de `LUCK_PEPPER` et l’employait quand un appel l’oubliait. L’aide des essais dans le navigateur (`e2e/tests/lib.ts`) en avait une seconde copie.
+- Point tranché : `RegisterInput.luckPepper` est obligatoire. Les essais passent la valeur de la configuration (`LUCK_PEPPER` dans `test/integration/helpers.ts`), l’aide du navigateur la lit par `loadConfig`. La préparation du sondage (`db/soundingProof.ts`), qui ne la passait pas, la passe.
+- Preuves : `developmentPepper.test.ts` cherche la valeur dans les sources des quatre paquets ; `spawn.test.ts` refuse une inscription sans poivre et vérifie qu’aucun compte n’est écrit. Les deux étaient rouges avant la correction.
+
+## 2026-12-26 · Registre : les alarmes d’eau, de vivres et d’oxygène relues
+
+- Lecture des trois avec un essai par cas limite : réserve vide et ration servie, réserve vide et ration courte, débit nul ou positif, réserve qui descend, miette de réserve.
+- L’eau est juste. L’oxygène disait « stable au rythme actuel » avec une réserve vide et moins d’air produit que respiré, alors que la simulation tue dans cet état. Les vivres disaient « stable » alors que leur stock allait se vider et que les arrivages continuaient de nourrir.
+- Point tranché : la même règle que pour les repas cultivés. « Stable » veut dire qu’aucune rupture de la réserve n’est prévue. Les vivres datent alors le stock, sans date de perte. L’oxygène date la rupture et la perte à maintenant, par `isBreathless`, que la simulation emploie aussi.
+- Preuves : `population.test.ts`, limites des trois alarmes ; rouge avant la correction pour les deux cas d’oxygène et pour le stock de vivres. Jouées depuis l’accueil avec la ligne des alarmes au téléphone : `proof/reserveAlarm.play.ts`, état de `reserveAlarm.sql`, anglais et français, trois écrans.
+
+## 2026-12-26 · Registre : la ligne d’une alarme vitale sur un écran bas
+
+- Constat : sous 600 px de haut, le téléphone couché, une règle de `station-windows.css` masquait le stock et le débit des alarmes. Le téléphone debout les montrait déjà.
+- Point tranché : la ligne reste à toutes les tailles. L’en-tête garde seul son titre ; les premières lignes du tableau restent visibles à l’ouverture.
+- Preuves : `vital-alarms-phone.spec.ts`, téléphone debout et couché, en anglais et en français : ligne visible, aucun débordement de carte, première ligne du tableau en vue. Rouge couché avant la correction.
+
+## 2026-12-26 · Registre : un bâtiment hors de la grille
+
+- Constat : un bâtiment dont la case n’existe pas rendait la vue noire. La vue 3D cherchait sa parcelle, ne la trouvait pas et levait une erreur dans la mise à jour, sans rien pour la retenir. Un numéro juste après la grille pouvait aussi prendre la place d’un ponton.
+- Le serveur refuse déjà une telle case (`tile_invalid`) : seule une donnée écrite à la main en contient une.
+- Point tranché : une seule règle, `scenes/lots.ts`. Le bâtiment n’est pas dessiné et ne prend aucune case, ni dans le décompte des cases libres, ni pour les cartes, ni pour la fenêtre de déblocage. Il reste dans les listes qui nomment les bâtiments : le cacher partout masquerait l’écart.
+- Preuves : `parcelLayout.test.ts` ; `off-grid-building.spec.ts`, rouge avant la correction (écran vide, puis « 6 cases libres » au lieu de 9), avec le refus par requête directe ; même refus dans `api.test.ts`.
+
+## 2026-12-26 · Registre : le nom de la destination et la revue de route
+
+- Constat : serrée contre deux mondes, la destination voyait son nom repoussé sous la fiche.
+- Cause : la fiche est posée sur la page, hors du cadre de la carte. La recherche des panneaux ne la voyait pas. La carte classait les noms selon le monde sélectionné, pas selon la destination.
+- Correction : la fiche compte comme un panneau, et la destination est nommée la première, sur la carte et sur la carte de secours.
+- Carte fixée : le monde de départ reçoit une taille et un nom fixes dans la réponse, car les deux changent l’orientation de la carte.
+- Preuves : `destination-name.spec.ts`. Sans la correction, échec à chaque passage en 1440 (nom jusqu’à 643 px pour une fiche à 624), et selon les passages en 1152 et au téléphone. Avec elle, les trois tailles passent deux fois de suite. `trip-sight.spec.ts` passe.
+
+## 2026-12-26 · Registre : le refus d’un district aux Forgés en veille
+
+- Constat : l’entrée décrit une commande qui répond « ajoutez du personnel » quand toute l’équipe est faite de Forgés en veille.
+- Ce refus n’existe plus. Depuis O5.23, un district et une fonderie sans personne au travail prennent l’ordre et tournent au bas de la courbe (DAT §14.107). Le seul refus est un régime à 0 %, et il nomme le régime.
+- Tranché sans changement de code. Écarté : rétablir un refus pour y nommer les Forgés. Il arrêterait la ligne, contre la règle « aucun service ne s’arrête ».
+- Preuve : `combatGround.test.ts`, équipe de Forgés sans eau : 0 au travail, rythme `efficiency(0)`, ordre pris par le district et par la fonderie, refus au seul régime nul.
+- Ce qui reste vrai : la lecture du bâtiment ne dit pas la cause. Entrée ouverte au registre.

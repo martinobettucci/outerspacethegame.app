@@ -31,7 +31,7 @@ import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers, censusRun } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { openPod, podEligibility, podPricing } from '../../src/services/pods.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -67,14 +67,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Recruteur',
     politics: 'industrialist',
-    universeSeed: UNIVERSE,
+    universeSeed: UNIVERSE, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `pods-x-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Étranger',
     politics: 'militarist',
-    universeSeed: UNIVERSE,
+    universeSeed: UNIVERSE, luckPepper: LUCK_PEPPER,
   });
   buyer = a.playerId;
   starter = a.spawn.starterPlanetId;

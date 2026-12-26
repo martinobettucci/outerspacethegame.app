@@ -15,7 +15,7 @@ import {
   listInnateOffers,
   setInnateOffers,
 } from '../../src/services/market.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -38,14 +38,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Innkeeper',
     politics: 'mercantile',
-    universeSeed: `inn-universe-${run}`,
+    universeSeed: `inn-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const v = await registerPlayer(pool, {
     email: `inn-visitor-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Thirsty',
     politics: 'militarist',
-    universeSeed: `inn-universe-${run}`,
+    universeSeed: `inn-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   merchant = m.playerId;
   merchantStarter = m.spawn.starterPlanetId;

@@ -118,6 +118,19 @@ function refuseDevelopmentSecrets(env: NodeJS.ProcessEnv): void {
   );
 }
 
+/** @spec docs/BACKLOG.md §P1 “Seed contract” | docs/DAT.md §6 | docs/PROD_MIGRATIONS.md */
+/**
+ * A program that creates accounts with a password written in the repository
+ * belongs to development and tests. It calls this before it opens a database;
+ * secrets of its own change nothing.
+ */
+export function refuseDeployedAccounts(program: string, env: NodeJS.ProcessEnv = process.env): void {
+  if (!DEPLOYED.has(env.NODE_ENV ?? '')) return;
+  throw new Error(
+    `${program} refusé : NODE_ENV=${env.NODE_ENV} — ce programme crée des comptes dont le mot de passe est écrit dans le dépôt. Il ne sert qu'au développement ; ici, chaque compte s'ouvre par l'inscription du jeu.`,
+  );
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const deployed = DEPLOYED.has(env.NODE_ENV ?? '');
   if (deployed) refuseDevelopmentSecrets(env);

@@ -20,7 +20,7 @@ import {
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { evalShipFuelTotal } from '../../src/sim/shipDrain.js';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, LUCK_PEPPER } from './helpers.js';
 const timeScale = config.TIME_SCALE;
 const day = 86_400_000 / timeScale;
 const key = randomUUID();
@@ -38,7 +38,7 @@ beforeAll(async () => {
     politics: 'industrialist',
     email: key + '@test.local',
     password: 'Test-flight-47',
-    universeSeed: key,
+    universeSeed: key, luckPepper: LUCK_PEPPER,
   });
   owner = p.playerId;
   home = p.spawn.starterPlanetId;

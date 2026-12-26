@@ -16,7 +16,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { placeBuilding } from '../../src/services/planets.js';
 import { fleet, buildProbe, scoopProbeFuel, sendProbe, setProbeFuelOrder, moveShip, shipPosition } from '../../src/services/ships.js';
 import { visibleBodies } from '../../src/services/world.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -46,7 +46,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Navigator',
     politics: 'scientific',
-    universeSeed: `nav-universe-${run}`,
+    universeSeed: `nav-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   playerId = r.playerId;
   starterId = r.spawn.starterPlanetId;
@@ -147,7 +147,7 @@ describe('vol libre (GB §6)', () => {
       password: 'motdepasse-solide-2',
       displayName: 'Pirate',
       politics: 'militarist',
-      universeSeed: `nav-universe-${run}`,
+      universeSeed: `nav-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     await expect(
       moveShip(pool, other.playerId, cargoId, { bodyId: wildId }, FAST),

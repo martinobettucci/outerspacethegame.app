@@ -24,7 +24,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { fleet, moveShip, setShipFuelForTest } from '../../src/services/ships.js';
 import { completeLanding } from '../../src/services/diplomacyPorts.js';
 import { visibleBodies } from '../../src/services/world.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -74,7 +74,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Outfitter',
     politics: 'scientific',
-    universeSeed: `pas-universe-${run}`,
+    universeSeed: `pas-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

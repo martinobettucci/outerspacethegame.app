@@ -118,6 +118,7 @@ import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
 import { HelpMark } from '../codex/help';
+import { occupiedLots } from './lots';
 import { ResourceInline, ResourceIcon, ResourceStockDeck } from '../components/InventoryVisuals.tsx';
 import '../styles/scenes.css';
 
@@ -519,7 +520,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
       place?.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
   };
-  const usedTiles = planet.buildings.filter((b) => b.tileIndex !== null).length;
+  const usedTiles = occupiedLots(planet.buildings, planet.tiles).size;
   const sites=siteCodes(planet.buildings);
   const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null);
   const machining = new Map(

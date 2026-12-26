@@ -72,60 +72,46 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `server/src/db/civilProof.ts`, relevé par la mission O5.23, 26 décembre. Jour 1 472 : 200 T d’acier encore à livrer. Sans la règle, il en reste 100 T au jour 1 007.
 - Issue retenue : doter la fonderie avant les services pendant cette phase, ou allonger l’histoire.
 
-### Le refus d’un district dont les Forgés sont en veille ne dit pas la cause
-
-- Status: open
-- Constat : quand toute l’équipe est faite de Forgés en veille, la commande répond « ajoutez du personnel ».
-- Mesure : `server/src/services/combatIndustry.ts`, message `staffDistrictRaiseProductionRate`, relevé par la mission O6.72, 26 décembre. La fonderie suit le même chemin.
-- Issue retenue : nommer les Forgés en veille et les piles qui leur manquent.
-
-### Le nom de la destination peut passer sous la revue de route
-
-- Status: open
-- Constat : à 1152 de large, quand la destination est serrée contre deux autres mondes, son étiquette est repoussée sous la fiche. Le monde et son repère restent visibles.
-- Mesure : `trip-sight.spec.ts`, un échec en 1152 sur six passages, carte tirée au hasard, étiquette 13 px trop à droite, 26 décembre.
-- Issue retenue : une fiche ouverte compte comme un panneau pour le placement des étiquettes, et la destination choisie est placée la première.
-
 ### Un Crusader n’a pas le détail de ses ressources
 
 - Status: open
 - Constat : le bilan d’un monde montre chaque production et chaque consommation (O1.77). Un Crusader, qui a aussi une population et un stock, ne montre que ses quantités.
 - Mesure : `game/packages/client/src/**/CarrierOperations.tsx`, 26 décembre. À traiter avec O1.70.
 
-### Le seed peut créer ses comptes sur un environnement déployé
+### Un service dit que toute l’équipe est au travail quand personne ne travaille
 
 - Status: open
-- Constat : le seed crée des comptes dont le mot de passe est écrit dans le dépôt, et rien ne le refuse en préproduction ni en production.
-- Mesure : vu en corrigeant les secrets d’un environnement déployé, 26 décembre. Aucune production n’existe encore.
-- Issue retenue : le seed refuse de démarrer quand `NODE_ENV` vaut `staging` ou `production`. À faire avant tout déploiement.
+- Constat : un bâtiment au complet dont les Forgés sont en veille affiche « 0 » au travail, puis « L’équipe est au complet. Son premier jour, ou des Forgés en veille, la font compter un peu moins. » En anglais : « Everyone is at work ». Ni le nombre de Forgés en veille ni ce qui leur manque ne sont nommés.
+- Mesure : `game/packages/client/src/components/ServiceReading.tsx`, texte `teamSettling`, tous les services, district et fonderie compris. Le serveur donne, pour un district : 0 au travail, rythme 13 % (`combatGround.test.ts`). 26 décembre.
+- Issue retenue : quand des Forgés du bâtiment sont en veille, les nommer avec ce qui leur manque, piles ou eau, dans les deux langues.
 
-### La valeur de développement du poivre est écrite deux fois
-
-- Status: open
-- Constat : `players.ts` recopie la valeur de développement de `LUCK_PEPPER` (`FALLBACK_LUCK_PEPPER`). Le serveur passe toujours la valeur configurée, mais un appel qui l’oublierait tirerait avec une valeur connue.
-- Mesure : `game/packages/server/src/services/players.ts`, 26 décembre.
-- Issue retenue : retirer la copie et rendre la valeur obligatoire dans l’appel.
-
-### Un bâtiment hors de la grille donne un écran noir
+### L’alarme d’eau annonce une perte sur un monde qui n’a que des Forgés
 
 - Status: open
-- Constat : un bâtiment posé hors de la grille de son monde rend toute la vue 3D noire. Obtenu avec des données écrites à la main.
-- Mesure : vu pendant les preuves jouées de l’alarme des repas, 26 décembre.
-- Issue retenue : la vue ignore ce bâtiment et montre le reste de la colonie. Vérifier aussi que le serveur refuse une telle case.
+- Constat : les Forgés sans eau passent en veille et ne meurent pas. L’alarme donne pourtant une date de perte.
+- Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`. Essai jetable : 1 000 Forgés, 1 T d’eau, rupture au jour 3,3 et perte au jour 6,3. 26 décembre.
+- Issue retenue : sans humain ni Vess à abreuver, l’alarme d’eau garde la date de rupture et ne donne pas de date de perte.
 
-### Au téléphone, une alarme vitale cache son stock et son débit
-
-- Status: open
-- Constat : sur un petit écran, les cartes d’alarme du bilan planétaire montrent les dates, sans la ligne du stock et du débit. Une alarme stable y est vide.
-- Mesure : `1-alarm-phone-fr.jpeg` de la mission `register-fixes`, 26 décembre.
-- Issue retenue : garder la ligne à toutes les tailles : elle dit pourquoi l’alarme existe.
-
-### Trois alarmes vitales n’ont pas été relues
+### L’alarme des vivres d’un monde de Vess repousse sa date chaque jour
 
 - Status: open
-- Constat : la contradiction corrigée sur les repas cultivés, « stable » avec une date de rupture, n’a pas été cherchée dans les trois autres alarmes.
-- Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`, 26 décembre.
-- Issue retenue : relire les trois autres, avec un essai par cas limite.
+- Constat : sans humain, l’alarme des vivres annonce une perte dix jours après la lecture, à côté du vrai compte à rebours des repas.
+- Mesure : `survivalForecasts`, même fichier. Essai jetable : 1 000 Vess sans vivres, compte à rebours au jour 10. Lue le jour 3, l’alarme des vivres dit jour 13, celle des repas jour 10. 26 décembre.
+- Issue retenue : sans humain, la date de perte vient des seuls repas des Vess.
+
+### La fiche de route couvre le message et des touches de la carte
+
+- Status: open
+- Constat : à 1440 de large, la fiche « Vérifier la route » recouvre le message du bas de la carte et une partie des touches de la caméra.
+- Mesure : capture jouée de `destination-name.spec.ts` en 1440, 26 décembre.
+- Issue retenue : la fiche s’arrête au-dessus des touches, ou les touches se déplacent à gauche tant qu’elle est ouverte.
+
+### Trois essais d’intégration dépendent de ce que les précédents laissent en base
+
+- Status: open
+- Constat : dans la suite entière, trois essais échouent ; les deux mêmes fichiers passent seuls.
+- Mesure : `fuelPayment.test.ts:538` reçoit 0,9999999999999999 pour 1 ; `newsPeoples.test.ts:117` et `:136`, un lecteur sans droit reçoit l’avis d’une colonie, sans doute parce que le tirage l’a placé à portée de vue (hypothèse). Suite entière : 1 487 sur 1 490. Seuls, trois fois de suite : 48 sur 48. 26 décembre. Pas rejoué sur la base sans les corrections de ce jour.
+- Issue retenue : comparer la quantité à une tolérance ; placer le lecteur à une position fixe, hors de portée.
 
 ### La carrière « porte, ravitaillement » ne tient plus dans sa durée
 

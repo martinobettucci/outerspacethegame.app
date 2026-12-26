@@ -10,7 +10,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { collectJunk, depositJunkAt } from '../../src/services/junk.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { fleet, setShipFuelForTest } from '../../src/services/ships.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const timeScale = loadConfig(process.env).TIME_SCALE;
@@ -54,7 +54,7 @@ beforeAll(async () => {
   pool = await createTestPool();
   const player = () => registerPlayer(pool, {
     email: 'output-' + randomUUID() + '@test.local', password: randomUUID(), displayName: 'Output ' + randomUUID().slice(0, 6),
-    politics: 'scientific', universeSeed: randomUUID(),
+    politics: 'scientific', universeSeed: randomUUID(), luckPepper: LUCK_PEPPER,
   });
   const mine = await player();
   owner = mine.playerId;

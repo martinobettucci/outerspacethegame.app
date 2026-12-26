@@ -17,7 +17,7 @@ import {
   listMarkets,
   setMarketSlot,
 } from '../../src/services/market.js';
-import { carriedTo, createTestPool, stockRecord, staffServices } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord, staffServices, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -44,14 +44,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Marketeer',
     politics: 'mercantile',
-    universeSeed: `mkt-universe-${run}`,
+    universeSeed: `mkt-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `mkt-trader-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Trader',
     politics: 'industrialist',
-    universeSeed: `mkt-universe-${run}`,
+    universeSeed: `mkt-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;

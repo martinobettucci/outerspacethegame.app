@@ -24,7 +24,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { moveShip } from '../../src/services/ships.js';
 import { bodyIntel } from '../../src/services/world.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -93,7 +93,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Voyager',
     politics: 'scientific',
-    universeSeed: `ac2-universe-${run}`,
+    universeSeed: `ac2-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   const { rows: st } = await pool.query(
@@ -284,7 +284,7 @@ describe('W9e — cryostase et scan profond', () => {
       password: 'motdepasse-solide-2',
       displayName: 'Rival',
       politics: 'militarist',
-      universeSeed: `ac2-universe-${run}`,
+      universeSeed: `ac2-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const { rows: foreign } = await pool.query(
       `SELECT id, x, y FROM bodies WHERE id = $1`,

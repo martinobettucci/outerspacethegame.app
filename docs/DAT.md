@@ -561,7 +561,17 @@ a deployment. `loadConfig` (`server/src/config.ts`) then refuses to start when
 development takes. One message names every variable at fault and what to set,
 and no value. The API, the tick worker, the migration, the seed and the career
 scripts all read this module before they open the database. Development and
-tests keep their defaults. The clock rule is in §14.101.
+tests keep their defaults, written in this module only: a registration names
+`LUCK_PEPPER` in its call, and no stand-in exists elsewhere. The clock rule is
+in §14.101.
+
+**No demonstration account on a deployment.** The seed (`db/seed.ts`) and the
+demonstration program (`db/prepareCareer.ts`, the only way to the modules in
+`db/*Proof.ts`) create accounts whose password is written in the repository.
+Both call `refuseDeployedAccounts` and stop on `staging` and `production` before
+they open the database, whatever the secrets are. No reference data depends on
+them: the migrations carry the schema and its values, and the universe grows
+with the accounts that players register.
 
 <a id="run-claude"></a>
 
@@ -1434,6 +1444,8 @@ Compare a paid, inhabited and defended development planet in the live builder, i
 
 `scenes/garrisonPosts.ts` gives the number of each deployed unit from the ordinary planet reading, which includes a unit on its way out and an impounded one. The live markers and the surface radar both use it. The number follows the sorted identifiers, like `perimeterPosts`. In each belt, `perimeterPosts` fills the +x and +z sides before the other two. The colony and the battlefield share this order. `coastline().clear(posts)` fells the plants on a gun pad and those that hide it from the camera at rest, and grows them back when the unit leaves. On the battlefield it uses only the local plan of the owner, so an attacker learns nothing from the trees. The power state is the one the server sends, also on a sealed world, where a powered unit still returns fire. `groundPositions.test.ts` proves by direct request that the owner receives the deployed units without the reserves, that another captain gets 403 and that a request without a session gets 401.
 
+**Lots.** A building stands on a lot of the grid, or on a service pier when it takes no lot. `placeBuilding` refuses any other tile with `tile_invalid`, so only hand-written data can hold one. Such a record is drawn nowhere and takes no lot. The rest of the colony is shown. `scenes/lots.ts` is the one rule, used by the picture, its keyboard keys, the free-tile count, the construction cards and the unlock review. The lists that name buildings keep the record.
+
 ## 14.56 — Camera continuity
 
 From the active viewer open, operate and leave enlarged optics with keyboard and mouse at compact and normal sizes. Confirm the same canvas and 3D context survive, keyboard focus stays in the raised view, Escape restores the opener, still and replay controls work, deadlines are live, and resuming a battle order remains possible. Exercise a duel and a colony. Include geometry checks for label and button collisions, and the fallback if WebGL is unavailable.
@@ -2163,6 +2175,8 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 **Food balance.** The cultured harvest serves the Vess first, up to their need. Every other food harvest counts for the humans, and a ration taken from a reserve counts against nobody. `culturedMeals` gives the cultured meals really eaten, `served − emergency share × need`, never below zero; births aboard a mobile world use it too. `computeRates` reports `culturedByOthers`, the cultured meals that humans or hover crews took.
 
 **Dates of the table.** The cultured meals, the food alarm and the spare parts of the Forged take their dates from one walk, `reserveDates` (O6.72). It advances the three foods and silicon phase by phase: a phase ends when one of them empties, silicon first stopping at its floor, and `computeRates` gives the rates of the next one, so the humans who turn to the cultured meals and the Vess who turn to silicon are counted. Every other stock keeps today's figures, as for the other dates. A sealed world is not walked.
+
+**What « stable » means.** It holds for the four alarms. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date, as the meals do. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
 
 **Reserve of the Vess.** Its forecast reads both diets. The death date follows the end of the last one, also when the cultured meals are already gone; the reserve is then dated empty now. While the emergency diet has no end, the alarm still dates the day the meal store runs out, with no death date. « Stable » means that the store has no such date: one alarm never says both.
 

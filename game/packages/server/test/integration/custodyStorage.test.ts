@@ -3,7 +3,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { newReceipt, advanceReceipt } from '../../src/custody/receiptWrites.js';
 import { registerInspectionSpec } from './custody/registerInspectionSpec.js';
@@ -35,7 +35,7 @@ beforeAll(async () => {
         email: name + '@test.local',
         displayName: name,
         password: 'Storage-test-347',
-        universeSeed: 'suspension',
+        universeSeed: 'suspension', luckPepper: LUCK_PEPPER,
         politics: 'civic',
       })
     ).playerId;

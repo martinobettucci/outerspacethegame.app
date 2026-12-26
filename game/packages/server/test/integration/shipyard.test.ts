@@ -13,7 +13,7 @@ import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { buildShip, fleet, pendingShipBuilds } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -42,14 +42,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Shipwright',
     politics: 'industrialist',
-    universeSeed: `yard-universe-${run}`,
+    universeSeed: `yard-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `yard-x-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Intruder',
     politics: 'militarist',
-    universeSeed: `yard-universe-${run}`,
+    universeSeed: `yard-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

@@ -29,7 +29,7 @@ import {
   warehouseShip,
   morphShield,
 } from '../../src/services/ships.js';
-import { createTestPool, staffServices, studied } from './helpers.js';
+import { createTestPool, staffServices, studied, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -67,14 +67,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Outfitter',
     politics: 'scientific',
-    universeSeed: `gear-universe-${run}`,
+    universeSeed: `gear-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `gear-x-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Intruder',
     politics: 'militarist',
-    universeSeed: `gear-universe-${run}`,
+    universeSeed: `gear-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   intruder = b.playerId;
@@ -346,7 +346,7 @@ describe('W9a — métamorphose d\'office, démontage, désassemblage', () => {
       password: 'motdepasse-solide-3',
       displayName: 'Fresh',
       politics: 'scientific',
-      universeSeed: `gear-universe-w9-${run}`,
+      universeSeed: `gear-universe-w9-${run}`, luckPepper: LUCK_PEPPER,
     });
     const { rows } = await pool.query(
       `SELECT accessories FROM ships WHERE id = $1`,

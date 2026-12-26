@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import type { Pool, PoolClient } from 'pg';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { newReceipt, type Receipt } from '../../src/custody/receiptWrites.js';
@@ -26,7 +26,7 @@ beforeAll(async () => {
     email: 'cold-storage@test.local',
     displayName: 'Gimbal',
     password: 'Storage-test-347',
-    universeSeed: 'suspension',
+    universeSeed: 'suspension', luckPepper: LUCK_PEPPER,
     politics: 'civic',
   });
   player = a.playerId;

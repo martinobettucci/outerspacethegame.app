@@ -35,7 +35,7 @@ vi.mock('../../src/gen/spawn.js', async (importOriginal) => {
 import { registerPlayer, RegistrationError } from '../../src/services/players.js';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -58,7 +58,7 @@ describe('R4 — univers saturé', () => {
         password: 'motdepasse-solide-1',
         displayName: 'Latecomer',
         politics: 'scientific',
-        universeSeed: `sat-universe-${run}`,
+        universeSeed: `sat-universe-${run}`, luckPepper: LUCK_PEPPER,
       });
     } catch (err) {
       caught = err;

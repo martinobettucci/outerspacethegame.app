@@ -21,7 +21,7 @@ import {
   previewGovernance,
 } from '../../src/services/governance.js';
 import { landShip, undockShip } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -56,14 +56,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Regent',
     politics: 'industrialist',
-    universeSeed: `gov-universe-${run}`,
+    universeSeed: `gov-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `gov-foreign-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Outsider',
     politics: 'mercantile',
-    universeSeed: `gov-universe-${run}`,
+    universeSeed: `gov-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

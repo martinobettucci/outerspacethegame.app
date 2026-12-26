@@ -24,7 +24,7 @@ import {
 } from '../../src/services/stargates.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -71,14 +71,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Gatewright',
     politics: 'industrialist',
-    universeSeed: `sg-universe-${run}`,
+    universeSeed: `sg-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `sg-other-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Wayfarer',
     politics: 'mercantile',
-    universeSeed: `sg-universe-${run}`,
+    universeSeed: `sg-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;

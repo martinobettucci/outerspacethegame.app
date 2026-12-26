@@ -27,6 +27,7 @@ import {projectData} from '../engineering/projects'
  */
 import { enablesMachining } from './Machining';
 import { FirstMineNotice } from './FirstMineNotice';
+import { occupiedLots } from '../scenes/lots';
 import { useId, useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
@@ -79,10 +80,7 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
   const available = new Set(planet.tech.available);
   const unlocked = new Set(planet.tech.unlocked);
   const mask = new Set(planet.tech.maskAllowed);
-  const usedTiles = new Set(
-    planet.buildings.filter((b) => b.tileIndex !== null).map((b) => b.tileIndex),
-  );
-  const freeTiles = planet.tiles - usedTiles.size;
+  const freeTiles = planet.tiles - occupiedLots(planet.buildings, planet.tiles).size;
 
   const enough = (cost: CostBundle) =>
     Object.entries(cost).every(([res, qty]) => {

@@ -9,7 +9,7 @@ import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { transferSettlers } from '../../src/services/colonization.js';
 import { thinShifts } from '../../src/sim/shifts.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 /** One game day in real milliseconds, whatever the clock of the run. */
 const DAY = 86_400_000 / config.TIME_SCALE;
@@ -62,7 +62,7 @@ beforeAll(async () => {
       password: 'Watch-bridge-47',
       displayName: 'Lior',
       politics: 'industrialist',
-      universeSeed: `shifts-${run}`,
+      universeSeed: `shifts-${run}`, luckPepper: LUCK_PEPPER,
     },
     born,
   );

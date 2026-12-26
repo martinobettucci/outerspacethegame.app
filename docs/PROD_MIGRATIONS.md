@@ -145,8 +145,15 @@ inventaires et la file de travail lors d'un retour en arrière.
 Avec `NODE_ENV` à `staging` ou `production`, le serveur refuse de démarrer si
 `SESSION_SECRET`, `UNIVERSE_SEED` ou `LUCK_PEPPER` manque, est vide, trop court
 ou garde la valeur du développement. Le message nomme chaque variable en faute,
-jamais une valeur. La règle vaut pour l’API, le worker, la migration et le seed :
+jamais une valeur. La règle vaut pour l’API, le worker et la migration :
 définir les trois avant la première migration.
+
+Le seed et la préparation des démonstrations (`prepareCareer.ts`) ne
+s’exécutent jamais sur ces environnements : ils créent des comptes dont le mot
+de passe est écrit dans le dépôt, et s’arrêtent avant d’ouvrir la base. Aucune
+donnée de référence n’en dépend : les migrations posent le schéma et ses
+valeurs, l’univers naît avec les inscriptions des joueurs. `pnpm runDev` et
+`pnpm resetDb` appellent le seed : ils ne servent pas au déploiement.
 
 ## Tâches de vérification post-déploiement
 
@@ -168,6 +175,7 @@ définir les trois avant la première migration.
 - Quai ouvert qui le reste : aucune migration, aucune variable. Déployer l’API et le worker ensemble : l’ancien worker baisse le service d’un port sans noter les quais déjà ouverts. Un retour arrière laisse la clé `open_quays` dans `bodies.config`, sans effet.
 - Secrets d’un environnement déployé : aucune migration. Définir `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` propres à l’environnement avant de lancer la migration, l’API et le worker.
 - O1.79, qui répond et crédits : aucune migration, aucune variable. Déployer l’API et le client ensemble.
+- Comptes de démonstration : aucune migration, aucune variable. Ne lancer ni le seed ni `prepareCareer.ts` en préproduction ou en production ; les deux refusent quand `NODE_ENV` y est posé.
 
 ## Risques connus
 

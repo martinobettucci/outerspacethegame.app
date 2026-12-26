@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import { loadItemCargo, unloadItemCargo } from '../../src/services/gear.js';
 import { transferCargo } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -34,7 +34,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Hauler',
     politics: 'mercantile',
-    universeSeed: `ic-universe-${run}`,
+    universeSeed: `ic-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;
@@ -135,7 +135,7 @@ describe('W6c-b1 — fret d\'items', () => {
       password: 'motdepasse-solide-2',
       displayName: 'Rival',
       politics: 'militarist',
-      universeSeed: `ic-universe-${run}`,
+      universeSeed: `ic-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     await expect(
       loadItemCargo(pool, b.playerId, shipId, 'heat_recycler'),

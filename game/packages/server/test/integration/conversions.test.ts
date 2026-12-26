@@ -18,7 +18,7 @@ import { registerPlayer } from '../../src/services/players.js';
 import { setConversion } from '../../src/services/conversions.js';
 import { fabricateGear } from '../../src/services/gear.js';
 import { moveShip } from '../../src/services/ships.js';
-import { createTestPool, readyTestHull, studied } from './helpers.js';
+import { createTestPool, readyTestHull, studied, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -52,7 +52,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Alchemist',
     politics: 'scientific',
-    universeSeed: `conv-universe-${run}`,
+    universeSeed: `conv-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;
@@ -209,7 +209,7 @@ describe('W9b — vivarium continu + §10 + enhanced', () => {
       password: 'motdepasse-solide-2',
       displayName: 'Intruder',
       politics: 'militarist',
-      universeSeed: `conv-universe-${run}`,
+      universeSeed: `conv-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     await expect(
       setConversion(pool, b.playerId, bigId, { itemKey: 'vivarium', runPct: 50 }, FAST),

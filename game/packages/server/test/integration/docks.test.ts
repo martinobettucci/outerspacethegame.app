@@ -20,7 +20,7 @@ import { planetDetail, setBuildingSettings } from '../../src/services/planets.js
 import { landShip, undockShip, fleet } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -85,14 +85,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'DockHost',
     politics: 'mercantile',
-    universeSeed: `dock-universe-${run}`,
+    universeSeed: `dock-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `dock-visit-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'DockVisitor',
     politics: 'industrialist',
-    universeSeed: `dock-universe-${run}`,
+    universeSeed: `dock-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   host = a.playerId;
   hostStarter = a.spawn.starterPlanetId;

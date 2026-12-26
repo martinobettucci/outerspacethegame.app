@@ -147,7 +147,7 @@ import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
 import { finishedHullExit, vaultBerthFree } from '../services/hullExit.js';
 import { populationIndicators } from './population.js';
-import { isStarving } from './survival.js';
+import { isBreathless, isStarving } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
 import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
 import { holdsRig, releaseClaim, releaseWreck } from './claimLinks.js';
@@ -859,13 +859,7 @@ export const stockEdge: EventHandler = async (client, event) => {
   if (snap?.sealedMs != null) return;
   // Oxygène (DG §3.2-v2 i) : la population d'un climat hostile qui
   // épuise son stock meurt INSTANTANÉMENT — vérifié au bord exact.
-  if (
-    snap?.ownerId &&
-    snap.population > 0 &&
-    snap.rates.popNeeds.oxygen > 1e-9 &&
-    snap.rates.popConsumption.oxygen < snap.rates.popNeeds.oxygen - 1e-9 &&
-    (snap.stocks.oxygen ?? 0) <= 1e-6
-  ) {
+  if (snap?.ownerId && snap.population > 0 && isBreathless(snap)) {
     await losePeoples(client, snap, LIVING, nowMs);
   }
 };
@@ -984,11 +978,7 @@ export const popDaily: EventHandler = async (client, event) => {
     mourn(clockDeaths(among.reduce((sum, people) => sum + headcount(residents[people]), 0), nowMs,
       new Date(deadline).getTime(), CLOCK_DAYS[family], config.TIME_SCALE), among);
   }
-  if (
-    snap.rates.popNeeds.oxygen > 1e-9 &&
-    snap.rates.popConsumption.oxygen < snap.rates.popNeeds.oxygen - 1e-9 &&
-    (snap.stocks.oxygen ?? 0) <= 1e-6
-  ) mourn(living());
+  if (isBreathless(snap)) mourn(living());
 
   // 5. The workshop: worn chassis first, then the standing order. The new hands
   //    look for a post from tomorrow. Everything is paid from the stock of today.

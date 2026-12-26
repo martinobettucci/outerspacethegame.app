@@ -31,6 +31,14 @@ export function isStarving(snap: Supplies, family: ClockFamily): boolean {
   return unserved && stockT <= 1e-6;
 }
 
+/** Air has no reserve clock: an empty store with too little arriving kills at
+ * once. The simulation and the oxygen alarm read this one rule.
+ * @spec docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
+export function isBreathless({ stocks, rates }: Supplies): boolean {
+  const need = rates.popNeeds.oxygen;
+  return need > 1e-9 && rates.popConsumption.oxygen < need - 1e-9 && (stocks.oxygen ?? 0) <= 1e-6;
+}
+
 /** A crumb does not reset the clock. Relief is a covered ration that lasts a game day. */
 export function isRelieved(snap: Supplies, family: ClockFamily): boolean {
   const { stockT, ratePerDay, unserved } = supply(snap, family);

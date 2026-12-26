@@ -9,7 +9,7 @@ import {
   weightedHeads,
   OXYGEN_PER_1000_PER_DAY,
 } from '@atg/shared';
-import { createTestPool, staffTestHull, readyTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, readyTestHull, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { requestCharter, resolveCharter } from '../../src/services/charters.js';
 import { bodyIntel } from '../../src/services/world.js';
@@ -59,7 +59,7 @@ beforeAll(async () => {
     displayName: 'Touchdown',
     password: 'Hold-steady-857',
     politics: 'industrialist',
-    universeSeed: 'standstill',
+    universeSeed: 'standstill', luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   home = a.spawn.starterPlanetId;

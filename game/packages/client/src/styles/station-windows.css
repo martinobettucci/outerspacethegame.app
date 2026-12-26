@@ -482,8 +482,9 @@ dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
 }
 /* A low screen, the bridge on a phone: the first rows must be in sight at once. */
 @media (max-height: 600px) {
-  .ls-stats-modal .hw-window__name :is(small, p),
-  .ls-survival-alert__reading {
+  /* @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129
+     The stock and the flow of an alarm stay: they say why it exists. */
+  .ls-stats-modal .hw-window__name :is(small, p) {
     display: none;
   }
   .ls-stats-modal .hw-window__header {

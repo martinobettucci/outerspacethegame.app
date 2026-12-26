@@ -17,7 +17,7 @@ import { destroyBuilding, physicalMass } from '../../src/services/combatDamage.j
 import { listWorkOrders } from '../../src/services/workOrders.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 let pool: pg.Pool;
 const timeScale = 3600;
 const one = async (q: string, args: unknown[] = []) => (await pool.query(q, args)).rows[0];
@@ -32,7 +32,7 @@ async function colony(withLine = true) {
     politics: 'industrialist',
     email: seed + '@test.local',
     password: 'Test-flight-47',
-    universeSeed: seed,
+    universeSeed: seed, luckPepper: LUCK_PEPPER,
   });
   const owner = p.playerId,
     home = p.spawn.starterPlanetId,

@@ -21,7 +21,7 @@ import { undockShip } from '../../src/services/ships.js';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -41,7 +41,7 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
       password: 'motdepasse-solide-bd',
       displayName: 'Phoenix',
       politics: 'industrialist',
-      universeSeed: `bd-extinction-universe-${run}`,
+      universeSeed: `bd-extinction-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const bodyId = account.spawn.starterPlanetId;
 

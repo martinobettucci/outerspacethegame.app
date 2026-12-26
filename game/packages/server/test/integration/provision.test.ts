@@ -27,7 +27,7 @@ import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import {config} from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool, humanPilot } from './helpers.js';
+import { createTestPool, humanPilot, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -84,14 +84,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Steward',
     politics: 'industrialist',
-    universeSeed: `pv-universe-${run}`,
+    universeSeed: `pv-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `pv-other-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Stranger',
     politics: 'mercantile',
-    universeSeed: `pv-universe-${run}`,
+    universeSeed: `pv-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;

@@ -18,7 +18,7 @@ import {
   POCKET_WILD_MAX_PC,
 } from '../../src/gen/spawn.js';
 import { registerPlayer, type RegisterResult } from '../../src/services/players.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 interface Point {
   x: number;
@@ -43,7 +43,7 @@ const enrol = (name: string) =>
     password: 'Watch-bridge-47',
     displayName: 'Lior',
     politics: 'scientific',
-    universeSeed: `full-sky-${run}`,
+    universeSeed: `full-sky-${run}`, luckPepper: LUCK_PEPPER,
   });
 const points = async (sql: string, args: unknown[] = []) => (await pool.query<Point & { id: string }>(sql, args)).rows;
 /** Every table that a founding writes to. */

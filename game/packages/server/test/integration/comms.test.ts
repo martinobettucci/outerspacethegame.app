@@ -15,7 +15,7 @@ import {
   postMessage,
   sendPing,
 } from '../../src/services/comms.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -31,14 +31,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Alice',
     politics: 'diplomatic',
-    universeSeed: `comms-universe-${run}`,
+    universeSeed: `comms-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `bob-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Bob',
     politics: 'mercantile',
-    universeSeed: `comms-universe-${run}`,
+    universeSeed: `comms-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   alice = a.playerId;
   bob = b.playerId;
@@ -110,7 +110,7 @@ describe('pings (GB §5)', () => {
       password: 'motdepasse-solide-3',
       displayName: 'Eve',
       politics: 'militarist',
-      universeSeed: `comms-universe-${run}`,
+      universeSeed: `comms-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const { channels } = await listComms(pool, alice);
     await expect(

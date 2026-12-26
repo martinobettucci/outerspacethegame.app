@@ -29,7 +29,7 @@ import {
 import type { ClockFamily, ResourceId } from '@atg/shared';
 import type { ProductionSnapshot } from './rebase.js';
 import { computeRates } from './production.js';
-import { isStarving } from './survival.js';
+import { isBreathless, isStarving } from './survival.js';
 
 export interface PopulationIndicators {
   employedActives: number;
@@ -212,6 +212,8 @@ export interface ReserveDates {
   vess: number | null;
   /** The ordinary ration is no longer served. */
   food: number | null;
+  /** The food store runs out, whether or not the ration stays served. */
+  foodStore: number | null;
   /** The Forged no longer get all their spare parts. */
   parts: number | null;
 }
@@ -225,17 +227,18 @@ const TABLE_RESERVES: readonly ResourceId[] = [...FOOD_RESOURCES, 'silicon'];
  * the Vess to ordinary food and silicon), so the rates of the next phase come
  * from the same calculation as the world itself. A sealed world is not walked. */
 export function reserveDates(snap: ProductionSnapshot): ReserveDates {
-  const dates: ReserveDates = { meals: null, vess: null, food: null, parts: null };
+  const dates: ReserveDates = { meals: null, vess: null, food: null, foodStore: null, parts: null };
   if (snap.sealedMs != null) return dates;
   const floor = siliconFloor(snap.residents);
   const stocks: ProductionSnapshot['stocks'] = { ...snap.stocks };
   const short = (got: number, need: number) => need > 1e-9 && got < need - 1e-6;
+  const noFood = () => FOOD_RESOURCES.every((resource) => !(stocks[resource]! > 1e-9));
   let rates = snap.rates, days = 0, emptied: number | null = null;
   const unfed = !(stocks.food_3! > 1e-9) && rates.vessEmergency > 1e-9;
   // Each phase empties a reserve, or takes silicon down to its floor.
   for (let phase = 0; phase < 16; phase++) {
     const { popNeeds: need, popConsumption: got } = rates;
-    const bare = FOOD_RESOURCES.every((resource) => !(stocks[resource]! > 1e-9));
+    const bare = noFood();
     if (dates.vess === null && short(got.cultured, need.cultured)) dates.vess = days;
     // Without humans, only the emergency diet of the Vess eats ordinary food.
     if (dates.food === null && bare && (need.food > 1e-9 ? short(got.food, need.food) : short(got.cultured, need.cultured))) {
@@ -258,6 +261,7 @@ export function reserveDates(snap: ProductionSnapshot): ReserveDates {
       stocks[resource] = rate < 0 && next < stop + 1e-9 ? Math.min(amount, stop) : Math.max(0, next);
       if (resource === 'food_3' && amount > 1e-9 && stocks.food_3 === 0) emptied ??= days;
     }
+    if (!bare && noFood()) dates.foodStore ??= days;
     rates = computeRates({ ...snap.rateInput, stocks });
   }
   // Meals that never were in store run out when the Vess go short: already now
@@ -317,7 +321,7 @@ export function survivalForecasts(
         instantDeath,
       };
     }
-    const dry = family !== 'oxygen' && isStarving(snap, family);
+    const dry = family === 'oxygen' ? isBreathless(snap) : isStarving(snap, family);
     const runway = walked === undefined ? stockRunway(amountT, ratePerDay) : walked;
     if (runway !== null || dry) {
       // A walked date already counts an empty store: arrivals can feed for a while.
@@ -358,9 +362,17 @@ export function survivalForecasts(
       deathAt: new Date(realMs(dates.vess + CLOCK_DAYS.cultured)).toISOString() };
   };
 
+  /** The ration dates the food alarm. While arrivals still serve it, the day
+   * the store runs out stands without a death, as for the meals. */
+  const foodForecast = (): SurvivalForecast => {
+    const ration = forecast('food', FOOD_RESOURCES, false, dates.food);
+    if (ration.state !== 'stable' || dates.foodStore === null) return ration;
+    return { ...ration, state: 'projected', dryAt: new Date(realMs(dates.foodStore)).toISOString() };
+  };
+
   return {
     water: forecast('water', ['water'], false),
-    food: forecast('food', FOOD_RESOURCES, false, dates.food),
+    food: foodForecast(),
     cultured: snap.rates.popNeeds.cultured > 1e-9 ? vessForecast() : null,
     oxygen:
       snap.rates.popNeeds.oxygen > 1e-9

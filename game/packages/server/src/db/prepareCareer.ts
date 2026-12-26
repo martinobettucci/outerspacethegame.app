@@ -37,11 +37,13 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.6–§O6.7 | docs/MASTER_PLAN.md §W7 | docs/DESIGN_GUIDE.md §3/§5/§9.3/§17/§19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–4 | docs/FLIGHT.md §5/§6 | docs/DESIGN_GUIDE.md §17/§19 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DIPLOMACY.md §7 | docs/DAT.md §6 */
-import { config } from '../config.js';
+import { config, refuseDeployedAccounts } from '../config.js';
 import { createPool } from './pool.js';
 import { runMigrations } from './migrate.js';
 import { careers, seedIndustry } from './proofIndustry.js';
 
+// Every demonstration module is reached through this program: none creates an account on a deployment.
+refuseDeployedAccounts('prepareCareer');
 const career = process.argv[2] ?? '';
 const url = new URL(config.DATABASE_URL);
 if (

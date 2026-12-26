@@ -19,7 +19,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { placeBuilding, setBuildingSettings, planetDetail } from '../../src/services/planets.js';
-import { createTestPool, staffServices } from './helpers.js';
+import { createTestPool, staffServices, LUCK_PEPPER } from './helpers.js';
 
 /** One game day in real milliseconds, whatever the clock of the run. */
 const DAY = 86_400_000 / config.TIME_SCALE;
@@ -49,7 +49,7 @@ describe('boucle colonie', () => {
     const { playerId, spawn } = await registerPlayer(pool, {
       email: `loop-crew-${run}@test.local`,
       password: 'motdepasse-solide-1', displayName: 'Quay', politics: 'industrialist',
-      universeSeed: `loop-crew-${run}`,
+      universeSeed: `loop-crew-${run}`, luckPepper: LUCK_PEPPER,
     });
     const body = spawn.starterPlanetId;
     const { rows } = await pool.query(
@@ -79,7 +79,7 @@ describe('boucle colonie', () => {
       password: 'motdepasse-solide-1',
       displayName: 'Loop',
       politics: 'industrialist',
-      universeSeed: `loop-universe-${run}`,
+      universeSeed: `loop-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const planetId = spawn.starterPlanetId;
 
@@ -137,7 +137,7 @@ describe('boucle colonie', () => {
       password: 'motdepasse-solide-1',
       displayName: 'LoopB',
       politics: 'civic',
-      universeSeed: `loop-universe-${run}`,
+      universeSeed: `loop-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const { buildingId } = await placeBuilding(
       pool,
@@ -161,7 +161,7 @@ describe('boucle colonie', () => {
       password: 'motdepasse-solide-1',
       displayName: 'LoopC',
       politics: 'mercantile',
-      universeSeed: `loop-universe-${run}`,
+      universeSeed: `loop-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const planetId = spawn.starterPlanetId;
     await placeBuilding(pool, playerId, planetId, 'mine', 0, {
@@ -428,7 +428,7 @@ describe('boucle colonie', () => {
       password: 'motdepasse-solide-1',
       displayName: 'Medic',
       politics: 'scientific',
-      universeSeed: `loop-med-universe-${run}`,
+      universeSeed: `loop-med-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     let coordinate = 900_170;
     const mk = async (
@@ -707,7 +707,7 @@ describe('boucle colonie', () => {
       password: 'motdepasse-solide-1',
       displayName: 'LoopD',
       politics: 'scientific',
-      universeSeed: `loop-universe-${run}`,
+      universeSeed: `loop-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     const planetId = spawn.starterPlanetId;
     await placeBuilding(pool, playerId, planetId, 'mine', 0, {

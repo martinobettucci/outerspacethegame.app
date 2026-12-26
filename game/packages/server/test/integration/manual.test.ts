@@ -20,7 +20,7 @@ import {
   listPlanetOffers,
   respondManualOffer,
 } from '../../src/services/manual.js';
-import { carriedTo, createTestPool, stockRecord } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -48,14 +48,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Seller',
     politics: 'mercantile',
-    universeSeed: `man-universe-${run}`,
+    universeSeed: `man-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `man-buyer-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Buyer',
     politics: 'industrialist',
-    universeSeed: `man-universe-${run}`,
+    universeSeed: `man-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   seller = a.playerId;
   sellerStarter = a.spawn.starterPlanetId;

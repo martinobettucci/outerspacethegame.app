@@ -15,7 +15,7 @@ import { orderChassis, orderSilicon } from '../../src/services/mixedColony.js';
 import { planetDetail, setBuildingSettings } from '../../src/services/planets.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, LUCK_PEPPER } from './helpers.js';
 
 const DAY = 86_400_000 / config.TIME_SCALE;
 const run = randomUUID().slice(0, 8);
@@ -28,7 +28,7 @@ async function player(mixed = false) {
   const name = `peoples-${run}-${n++}`;
   (globalThis as { mixedStarters?: boolean }).mixedStarters = mixed;
   const { playerId, spawn } = await registerPlayer(pool, { email: `${name}@test.local`, password: 'motdepasse-solide-1',
-    displayName: 'Mixed ' + n, politics: 'industrialist', universeSeed: name }).finally(() => {
+    displayName: 'Mixed ' + n, politics: 'industrialist', universeSeed: name, luckPepper: LUCK_PEPPER }).finally(() => {
     (globalThis as { mixedStarters?: boolean }).mixedStarters = false;
   });
   return { playerId, home: spawn.starterPlanetId, pilotShip: spawn, name };

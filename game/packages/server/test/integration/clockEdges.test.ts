@@ -14,7 +14,7 @@ import { loadProductionSnapshot, recomputePlanetRates } from '../../src/sim/reba
 import { enqueue, processDueEvents } from '../../src/sim/events.js';
 import { rebaseShipSurvival } from '../../src/sim/shipDrain.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool, owner: string, home: string, now: number;
 const clock = config.TIME_SCALE;
@@ -46,7 +46,7 @@ beforeAll(async () => {
     politics: 'industrialist',
     email: run + '@test.local',
     password: 'Test-flight-47',
-    universeSeed: run,
+    universeSeed: run, luckPepper: LUCK_PEPPER,
   });
   owner = player.playerId;
   home = player.spawn.starterPlanetId;

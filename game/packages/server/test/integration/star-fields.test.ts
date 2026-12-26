@@ -20,7 +20,7 @@ import { config } from '../../src/config.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { moveShip, setShipFuelForTest } from '../../src/services/ships.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -72,7 +72,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Fieldwalker',
     politics: 'scientific',
-    universeSeed: `field-universe-${run}`,
+    universeSeed: `field-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

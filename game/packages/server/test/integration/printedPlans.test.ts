@@ -5,7 +5,7 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 import { PLAN_PRINT_HOURS, BUILDINGS, planetTechAvailability } from '@atg/shared';
-import { createTestPool, staffServices } from './helpers.js';
+import { createTestPool, staffServices, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import {
   disassembleGear,
@@ -26,7 +26,7 @@ async function player() {
     password: 'Plan-reader-32',
     displayName: 'Mapper' + randomUUID().slice(0, 7),
     politics: 'scientific',
-    universeSeed,
+    universeSeed, luckPepper: LUCK_PEPPER,
   });
   return { id: p.playerId, body: p.spawn.starterPlanetId, ship: p.spawn.cargoShipId };
 }

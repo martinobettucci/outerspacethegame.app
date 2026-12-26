@@ -11,10 +11,11 @@ import { randomUUID } from 'node:crypto';
 import {
   registerPlayer,
   RegistrationError,
+  type RegisterInput,
   type RegisterResult,
 } from '../../src/services/players.js';
 import { verifyPassword } from '../../src/services/passwords.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 import {
   POCKET_MIN_ISOLATION_PC,
   POCKET_NEIGHBOR_MAX_PC,
@@ -22,7 +23,6 @@ import {
   POCKET_WILD_MAX_PC,
 } from '../../src/gen/spawn.js';
 import { pocketLuckStream, rollPocketLuck } from '../../src/gen/rolls.js';
-import { FALLBACK_LUCK_PEPPER } from '../../src/services/players.js';
 import {
   STABLE_PYRAMID,
   STARTER_POP,
@@ -47,14 +47,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Premier',
     politics: 'industrialist',
-    universeSeed,
+    universeSeed, luckPepper: LUCK_PEPPER,
   }, registeredAt);
   second = await registerPlayer(pool, {
     email: `second-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Second',
     politics: 'mercantile',
-    universeSeed,
+    universeSeed, luckPepper: LUCK_PEPPER,
   });
 });
 
@@ -152,10 +152,10 @@ describe('spawn starter — garanties DG §2.2', () => {
     expect(d).toBeLessThanOrEqual(POCKET_STAR_MAX_PC + 1e-6);
     expect(d).toBeGreaterThanOrEqual(Number(star.r_nova) - 1e-6);
     // §2.2b : la luck (déterministe par e-mail, tirée du poivre secret —
-    // ici le repli dev puisque register omet luckPepper) fixe le compte
+    // ici celui de la configuration) fixe le compte
     // exact — 2 par défaut, 3 à 1 %, 4 à 0,1 %.
     const luck = rollPocketLuck(
-      pocketLuckStream(FALLBACK_LUCK_PEPPER, `first-${run}@test.local`),
+      pocketLuckStream(LUCK_PEPPER, `first-${run}@test.local`),
     );
     expect(first.spawn.wildPlanetIds).toHaveLength(luck.wilds);
     expect(first.spawn.starterPlanetIds).toHaveLength(luck.starters);
@@ -217,6 +217,17 @@ describe('spawn starter — garanties DG §2.2', () => {
     expect(roll).toBeGreaterThan(0);
   });
 
+  // The call must name the pepper: there is no stand-in value to draw with.
+  it('une inscription sans poivre est refusée : rien n’est tiré ni écrit', async () => {
+    const email = `no-pepper-${run}@test.local`;
+    const incomplete = {
+      email, password: 'motdepasse-solide-4', displayName: 'Sans Poivre', politics: 'civic', universeSeed,
+    } as RegisterInput;
+    await expect(registerPlayer(pool, incomplete)).rejects.toThrow();
+    const { rowCount } = await pool.query('SELECT 1 FROM players WHERE email=$1', [email]);
+    expect(rowCount).toBe(0);
+  });
+
   it('autorisations & intégrité : e-mail unique refusé, mot de passe haché vérifiable', async () => {
     await expect(
       registerPlayer(pool, {
@@ -224,7 +235,7 @@ describe('spawn starter — garanties DG §2.2', () => {
         password: 'motdepasse-solide-3',
         displayName: 'Doublon',
         politics: 'civic',
-        universeSeed,
+        universeSeed, luckPepper: LUCK_PEPPER,
       }),
     ).rejects.toThrowError(RegistrationError);
     const { rows } = await pool.query(

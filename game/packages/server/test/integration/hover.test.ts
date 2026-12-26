@@ -24,7 +24,7 @@ import {
   transferFuel,
   undockShip,
 } from '../../src/services/ships.js';
-import { carriedTo, createTestPool } from './helpers.js';
+import { carriedTo, createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -106,14 +106,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Loiterer',
     politics: 'industrialist',
-    universeSeed: `hover-universe-${run}`,
+    universeSeed: `hover-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `hover-x-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Intruder',
     politics: 'militarist',
-    universeSeed: `hover-universe-${run}`,
+    universeSeed: `hover-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

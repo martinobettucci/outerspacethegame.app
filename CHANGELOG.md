@@ -2,6 +2,18 @@
 
 ## [Non publié]
 
+- **Le nom de la destination ne passe plus sous la revue de route.** La fiche compte comme un panneau de la carte, et la destination est nommée avant ses voisins.
+
+- **Une donnée de bâtiment hors de la grille ne noircit plus la colonie.** Le bâtiment n’est pas dessiné et n’occupe aucune case ; le reste de la colonie reste à l’écran.
+
+- **Au téléphone couché, les alarmes vitales gardent leur stock et leur débit.** La ligne disparaissait sur les écrans bas ; une alarme stable y était une carte vide.
+
+- **Les alarmes d’oxygène et de vivres ne disent plus « stable » à tort.** Une réserve d’air vide avec trop peu d’arrivages s’annonce comme une rupture immédiate. Un stock de vivres qui va se vider pendant que les arrivages nourrissent encore est daté, sans date de perte.
+
+- **Les comptes de démonstration restent en développement.** En préproduction et en production, le seed et la préparation des démonstrations s’arrêtent avant d’ouvrir la base : leurs mots de passe sont écrits dans le dépôt.
+
+- **Le poivre de développement n’est écrit qu’une fois.** La copie du service d’inscription et celle des essais dans le navigateur disparaissent : toute inscription doit nommer le poivre de la configuration.
+
 - **O1.79 · Vos équipages parlent.** Un vaisseau ou une unité répond avec la voix du peuple et du genre de la personne qui tient le poste, dans la langue de l’interface. Un personnage choisi dans un équipage ou pour un poste de gouverneur répond aussi. Sans personne d’éveillé à bord, il ne reste que le bruit de la machine, et les autres joueurs ne parlent jamais. **Réponse aux ordres** coupe toujours la parole. Le Codex l’explique en français et en anglais. Les enregistrements sont en cours de fabrication : tant qu’ils manquent, seuls les bruits des machines s’entendent.
 
 - **O1.79 · Le serveur dit qui répond.** Pour vos vaisseaux, la flotte et le tableau de combat donnent le peuple et le genre du pilote éveillé, sinon du premier personnage éveillé à bord. Pour vos unités au sol, ils viennent des habitants de leur monde ; une unité transportée en soute n’en a pas. Personne d’autre ne les reçoit. Aucune migration.
@@ -9,8 +21,6 @@
 - **La touche clavier d’une case reste dans l’image.** Sur un petit écran, la case du haut peut garder son repère visible quand le clavier la choisit. La liste des travaux d’une planète dit aussi au lecteur d’écran les noms des ressources, plus leurs codes.
 
 - **Une page de crédits.** Elle s’ouvre depuis l’écran de connexion et depuis les réglages de passerelle. Elle nomme le jeu et son propriétaire, dit que les voix et beaucoup d’images sont produites par une intelligence artificielle, et donne les bibliothèques et les polices libres utilisées avec leur licence. Le chapitre Son du Codex le dit aussi pour les voix.
-
-- **O1.79 · Le serveur dit qui répond.** Pour vos vaisseaux, la flotte et le tableau de combat donnent le peuple et le genre du pilote éveillé, sinon du premier personnage éveillé à bord. Pour vos unités au sol, ils viennent des habitants de leur monde ; une unité transportée en soute n’en a pas. Personne d’autre ne les reçoit. Le jeu ne les fait pas encore entendre. Aucune migration.
 
 - **Une équipe incomplète ne prend plus que ce qu’elle doit.** La remise d’un centre de recherche baisse avec son équipe, sans perdre un niveau entier. Une colonie fondée sur un monde où un port ou un dépôt est déjà debout leur donne une équipe, le port d’abord. Dans un port en sous-effectif, un colis repris vers un vaisseau à quai attend l’ouverture du quai, comme le fret ; vers le stock du monde ou depuis l’orbite, il part tout de suite. Une livraison automatique peut dépasser la place d’un entrepôt, comme une livraison à la main, et la prévision d’une navette en tient compte. La liste des marchés d’un port donne le plafond du jour qui s’applique vraiment. Le Codex le dit pour le colis, en français et en anglais. Aucune migration.
 

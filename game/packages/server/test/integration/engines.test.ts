@@ -16,7 +16,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { planetDetail, retoolBuilding } from '../../src/services/planets.js';
 import { buildShip, fleet, refuelShip, transferFuel } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -58,7 +58,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Enginewright',
     politics: 'scientific',
-    universeSeed: `engine-universe-${run}`,
+    universeSeed: `engine-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

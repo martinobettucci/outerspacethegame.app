@@ -22,7 +22,7 @@ import {
   fleet,
   moveShip,
 } from '../../src/services/ships.js';
-import { createTestPool, staffServices } from './helpers.js';
+import { createTestPool, staffServices, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -80,14 +80,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Tanker',
     politics: 'scientific',
-    universeSeed: `anchor-universe-${run}`,
+    universeSeed: `anchor-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `anchor-x-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Intruder',
     politics: 'militarist',
-    universeSeed: `anchor-universe-${run}`,
+    universeSeed: `anchor-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   intruder = b.playerId;

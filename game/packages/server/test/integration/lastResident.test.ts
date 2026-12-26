@@ -10,7 +10,7 @@ import { popDaily } from '../../src/sim/handlers.js';
 import { config } from '../../src/config.js';
 import { gameDaysToRealMs } from '../../src/sim/lazy.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 beforeAll(async () => {
@@ -25,7 +25,7 @@ async function settlement(children: number, actives: number, seniors: number) {
     password: 'resettlement-local',
     displayName: 'Harbor',
     politics: 'industrialist',
-    universeSeed: key,
+    universeSeed: key, luckPepper: LUCK_PEPPER,
   });
   const body = player.spawn.starterPlanetId;
   const at = Date.now();

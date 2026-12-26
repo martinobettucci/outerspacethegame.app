@@ -220,7 +220,8 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       w.root.scale.setScalar(d.r / Math.max(1e-8, rig.scale * w.radius));
     }
     const panels = chartPanels(mount);
-    const labels = chartLabels(rig, bodies, selected, discs, panels);
+    // The destination under review is named first, before its neighbours.
+    const labels = chartLabels(rig, bodies, planned?.course.id ?? selected, discs, panels);
     obstacles = [...discs];
     plates.clear();
     for (const label of labels) {
@@ -610,7 +611,7 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
       planned?.line.dispose();
       planned = course && { course, line: courseLine() };
       if (planned) scene.add(planned.line.root);
-      invalidate();
+      layout();
     },
     portrait(body: GalaxyBody, canvas: HTMLCanvasElement) {
       const sun = body.bodyType === 'planet' ? nearestSun(body, bodies.filter((b) => b.bodyType === 'star')) : undefined;

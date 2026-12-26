@@ -11,7 +11,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { COLONY_SEED_STOCK, GAME_DAY_SECONDS, PROBE, probeBuildCost } from '@atg/shared';
-import { createTestPool, staffTestHull, readyTestHull, staffServices, studied } from './helpers.js';
+import { createTestPool, staffTestHull, readyTestHull, staffServices, studied, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { config } from '../../src/config.js';
 import { assignCrew, buildProbe, moveShip, fleet, setProbeFuelOrder } from '../../src/services/ships.js';
@@ -39,7 +39,7 @@ async function inspect<T>(fn:(c:pg.PoolClient)=>Promise<T>) {
 beforeAll(async()=>{
   pool=await createTestPool();
   const spawn = (name:string) => registerPlayer(pool,{
-    displayName:name, politics:'industrialist', universeSeed:seed,
+    displayName:name, politics:'industrialist', universeSeed:seed, luckPepper: LUCK_PEPPER,
     email:name+'-'+seed+'@test.local',password:'One-universe-123',
   });
   const a=await spawn('Archivist'), b=await spawn('Custodian');

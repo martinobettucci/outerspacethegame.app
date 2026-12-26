@@ -10,7 +10,7 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { registerPlayer } from '../../src/services/players.js';
 import { visibleBodies } from '../../src/services/world.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -43,7 +43,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Farseer',
     politics: 'scientific',
-    universeSeed: `sight-universe-${run}`,
+    universeSeed: `sight-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

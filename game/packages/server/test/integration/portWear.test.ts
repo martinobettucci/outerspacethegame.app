@@ -15,7 +15,7 @@ import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { depositJunkAt } from '../../src/services/junk.js';
 import { refreshCell } from '../../src/sim/stoppedHazards.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 // Every delay is in game time: the file also runs at TIME_SCALE=3600.
 let pool: pg.Pool;
@@ -44,7 +44,7 @@ beforeAll(async () => {
   const run = randomUUID().slice(0, 8);
   const { playerId, spawn } = await registerPlayer(pool, {
     email: `port-wear-${run}@test.local`, password: 'motdepasse-solide-1', displayName: 'Wright',
-    politics: 'industrialist', universeSeed: `port-wear-${run}`,
+    politics: 'industrialist', universeSeed: `port-wear-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = playerId;
   port = spawn.starterPlanetId;
@@ -162,7 +162,7 @@ it('refuses a stranger at once, without waiting for the port', async () => {
   const run = randomUUID().slice(0, 8);
   const { playerId: stranger } = await registerPlayer(pool, {
     email: `port-stranger-${run}@test.local`, password: 'motdepasse-solide-1', displayName: 'Passer-by',
-    politics: 'civic', universeSeed: `port-stranger-${run}`,
+    politics: 'civic', universeSeed: `port-stranger-${run}`, luckPepper: LUCK_PEPPER,
   });
   const worker = await pool.connect();
   try {

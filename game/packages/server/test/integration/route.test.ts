@@ -22,7 +22,7 @@ import {
   executeAmmRoute,
   seedAmmPool,
 } from '../../src/services/market.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -60,14 +60,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'RouteOwner',
     politics: 'mercantile',
-    universeSeed: `route-universe-${run}`,
+    universeSeed: `route-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `route-visit-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'RouteVisitor',
     politics: 'industrialist',
-    universeSeed: `route-universe-${run}`,
+    universeSeed: `route-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   ownerStarter = a.spawn.starterPlanetId;

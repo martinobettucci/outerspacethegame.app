@@ -70,7 +70,7 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     radii.clear();
     for (const disc of discs) radii.set(disc.id, disc.r);
     const panels = chartPanels(mount);
-    const labels = chartLabels(rig, contacts, selected, discs, panels);
+    const labels = chartLabels(rig, contacts, course?.id ?? selected, discs, panels);
     const names = labels.map((l) => ({
       x: l.captionX - l.captionWidth / 2,
       y: l.y + l.lift,

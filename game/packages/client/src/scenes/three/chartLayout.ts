@@ -176,6 +176,9 @@ export function chartLabels(
   return result;
 }
 
+/** What names and marks must keep clear of. An open card counts as a panel:
+ * the course review lies over the chart from outside its frame.
+ * @spec docs/BACKLOG.md#O1-64 | docs/DESIGN_SYSTEM_APP.md §§14.28, 14.96 */
 export function chartPanels(mount: HTMLElement) {
   const container = mount.parentElement;
   if (!container) return [];
@@ -183,7 +186,7 @@ export function chartPanels(mount: HTMLElement) {
   const panels = container.querySelectorAll<HTMLElement>(
     '.galaxy-scene__readout,.galaxy-panel,.galaxy-zoom,.bearing-controls,.galaxy-contact-index,.chart-abort',
   );
-  return Array.from(panels)
+  return [...panels, ...mount.ownerDocument.querySelectorAll<HTMLElement>('.course-slip')]
     .map((x) => x.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({

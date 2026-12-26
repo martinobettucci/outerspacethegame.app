@@ -18,7 +18,7 @@ import {
   placeBuilding,
   setBuildingSettings,
 } from '../../src/services/planets.js';
-import { carriedTo, createTestPool, stockRecord } from './helpers.js';
+import { carriedTo, createTestPool, stockRecord, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -34,7 +34,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Leveler',
     politics: 'industrialist',
-    universeSeed: `lvl-universe-${run}`,
+    universeSeed: `lvl-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   playerId = r.playerId;
   planetId = r.spawn.starterPlanetId;
@@ -203,7 +203,7 @@ describe('montée de niveau (GB §18, DG §5.1)', () => {
       password: 'motdepasse-solide-2',
       displayName: 'Autre',
       politics: 'mercantile',
-      universeSeed: `lvl-universe-${run}`,
+      universeSeed: `lvl-universe-${run}`, luckPepper: LUCK_PEPPER,
     });
     await expect(
       levelUpBuilding(pool, other.playerId, planetId, mineId, FAST),

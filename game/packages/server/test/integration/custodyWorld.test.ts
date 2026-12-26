@@ -8,7 +8,7 @@ import { conquer } from '../../src/services/combatPlunder.js';
 import { DamageList } from '../../src/services/stellarReports.js';
 import { evacuateStores } from '../../src/services/stellarLoss.js';
 import { gateOnClient } from '../../src/services/stargates.js';
-import { createTestPool, readyTestHull } from './helpers.js';
+import { createTestPool, readyTestHull, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { loadOwnedPlanet } from '../../src/services/planets.js';
 import { lockWorlds } from '../../src/services/exchangeBase.js';
@@ -61,7 +61,7 @@ beforeAll(async () => {
       displayName: name,
       email: name + '@test.local',
       password: 'Example-Bay-384',
-      universeSeed: 'sleet',
+      universeSeed: 'sleet', luckPepper: LUCK_PEPPER,
       politics: 'civic',
     });
   const first = await spawn('Portman');
@@ -383,7 +383,7 @@ describe('protected colony counter', () => {
         displayName: 'Courier',
         email: 'courier@test.local',
         password: 'Example-Bay-384',
-        universeSeed: 'sleet',
+        universeSeed: 'sleet', luckPepper: LUCK_PEPPER,
         politics: 'civic',
       })
     ).playerId;

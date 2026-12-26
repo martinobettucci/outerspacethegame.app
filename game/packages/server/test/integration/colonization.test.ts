@@ -37,7 +37,7 @@ import {
 import { fabricateGear, loadItemCargo } from '../../src/services/gear.js';
 import { assignCrew, fleet, listNpcs, moveShip } from '../../src/services/ships.js';
 import {provisionShip} from '../../src/services/ships.js';
-import { createTestPool, staffTestHull } from './helpers.js';
+import { createTestPool, staffTestHull, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -79,14 +79,14 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Coloniser',
     politics: 'industrialist',
-    universeSeed: `col-universe-${run}`,
+    universeSeed: `col-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   const b = await registerPlayer(pool, {
     email: `col-x-${run}@test.local`,
     password: 'motdepasse-solide-2',
     displayName: 'Intrus',
     politics: 'militarist',
-    universeSeed: `col-universe-${run}`,
+    universeSeed: `col-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

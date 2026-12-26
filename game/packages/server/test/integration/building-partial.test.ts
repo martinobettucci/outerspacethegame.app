@@ -20,7 +20,7 @@ import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { demolishBuilding, placeBuilding,levelUpBuilding,planetDetail } from '../../src/services/planets.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 
 let pool: pg.Pool;
 const run = randomUUID().slice(0, 8);
@@ -80,7 +80,7 @@ beforeAll(async () => {
     password: 'motdepasse-solide-1',
     displayName: 'Foreman',
     politics: 'industrialist',
-    universeSeed: `bp-universe-${run}`,
+    universeSeed: `bp-universe-${run}`, luckPepper: LUCK_PEPPER,
   });
   owner = a.playerId;
   starter = a.spawn.starterPlanetId;

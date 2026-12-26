@@ -5,13 +5,14 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GEAR, HULLS, unitBuildCost } from '@atg/shared';
+import { GEAR, HULLS, efficiency, unitBuildCost } from '@atg/shared';
 import { garrisonWorld } from '../../src/services/combatIntel.js';
 import { refreshAllyUnits, storedGroundCount } from '../../src/services/combatGround.js';
 import { combatReports } from '../../src/services/combatReports.js';
 import { assertOffSiege, combatTransaction, gameHoursMs, isUnderSiege } from '../../src/services/combatRules.js';
 import { contactAtRest } from '../../src/services/combatWatch.js';
 import { fabricateGear, installGear, loadItemCargo, uninstallGear } from '../../src/services/gear.js';
+import { planetDetail } from '../../src/services/planets.js';
 import { config } from '../../src/config.js';
 import { createTestPool } from './helpers.js';
 import { CombatSite } from './combatFixtures.js';
@@ -60,7 +61,7 @@ describe('O4 · ground industry and logistics', () => {
     expect((await made()) / first).toBeCloseTo(1.04, 3);
   });
 
-  it('takes an order from Forged on standby, and refuses only a district set to zero', async () => {
+  it('takes an order from Forged on standby, and refuses only a line set to zero', async () => {
     const s = new CombatSite(pool), owner = await s.player();
     const { bodyId, districtId } = await military(s, owner);
     await s.stock(bodyId, 'steel_l', 100);
@@ -69,10 +70,24 @@ describe('O4 · ground industry and logistics', () => {
     const order = { action: 'unit_build' as const, bodyId, districtId, key: 'turret_light' as const, level: 1 };
     await s.order(owner, order);
     expect((await garrisonWorld(pool, owner, bodyId, s.now)).lines[0]!.jobs).toHaveLength(1);
+    // Cells for the article, no water: the Forged have no coolant and stay on standby.
+    await s.stock(bodyId, 'fuel_cells', 100);
+    const crew = (await planetDetail(pool, owner, bodyId)).buildings.find((b) => b.id === districtId)!.service;
+    expect(crew!.present).toBe(0);
+    expect(crew!.rate).toBeCloseTo(efficiency(0), 9);
+    // The foundry takes its order from the same crew.
+    const foundry = await s.building(bodyId, 'weapon_foundry', 2);
+    const make = () => fabricateGear(pool, owner, bodyId, 'weapon_l2',
+      { nowMs: s.now, timeScale: config.TIME_SCALE, hostId: foundry });
+    expect((await make()).completesAt.getTime()).toBeGreaterThan(s.now);
     // The refusal names the setting that causes it, never the crew.
-    await pool.query('UPDATE buildings SET run_pct=0 WHERE id=$1', [districtId]);
+    await pool.query('UPDATE buildings SET run_pct=0 WHERE id=ANY($1::uuid[])', [[districtId, foundry]]);
     await expect(s.order(owner, order)).rejects.toMatchObject({
       code: 'workforce_invalid', message: 'Raise the production rate of the district.',
+    });
+    await pool.query("DELETE FROM events WHERE kind='item_fabricated' AND payload->>'hostId'=$1", [foundry]);
+    await expect(make()).rejects.toMatchObject({
+      code: 'workforce_invalid', message: 'Raise the production rate of the foundry.',
     });
   });
 

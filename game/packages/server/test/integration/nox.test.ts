@@ -6,7 +6,7 @@ import { type NoxWork, NOX_MATERIAL, NOX_PULL_HOURS, noxWearPerDay } from '@atg/
 import { shipFuelOut, survivalLow } from '../../src/sim/handlers.js';
 import { config } from '../../src/config.js';
 import { moveShip, transferFuel } from '../../src/services/ships.js';
-import { createTestPool } from './helpers.js';
+import { createTestPool, LUCK_PEPPER } from './helpers.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { startWinch, stopWinch, noxPull } from '../../src/services/nox.js';
 import { gameHoursMs } from '../../src/services/combatRules.js';
@@ -24,7 +24,7 @@ async function captain(tag: string) {
     password: 'seam-check-83',
     displayName: tag,
     politics: 'industrialist',
-    universeSeed: run,
+    universeSeed: run, luckPepper: LUCK_PEPPER,
   });
   return { player: playerId, ship: spawn.cargoShipId, home: spawn.starterPlanetId };
 }

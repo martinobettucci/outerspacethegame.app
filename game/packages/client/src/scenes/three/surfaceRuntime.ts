@@ -12,7 +12,7 @@ import { harbour } from './harbour';
 import { motionSignal } from '../../access/motionSignal';
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
-import {moorings,placeParcel} from './parcelLayout';
+import {boardPlan,moorings,placeParcel} from './parcelLayout';
 import { orbitalPlatform, deckScale } from './orbitalPlatform';
 import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
@@ -253,14 +253,11 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     if (leg) heading = Math.atan2(leg.y - leg.from.y, leg.x - leg.from.x);
     const buildings = reading.buildings;
     placing = card;
-    const plan = new Map<number, PlanetBuilding>();
-    for (const b of buildings) if (b.tileIndex !== null) plan.set(b.tileIndex, b);
     // A probe installation does not consume any tile. A service pier on
     // the sheltered bank shows the pad separately from the buildable grid.
-    const extra = buildings.filter((b) => b.tileIndex === null);
-    extra.forEach((b, i) => plan.set(tiles + i, b));
-    if (piers.length !== extra.length) {
-      piers = moorings(grid,!!platform,extra.length);
+    const { plan, piers: moored } = boardPlan<PlanetBuilding>(buildings, tiles);
+    if (piers.length !== moored) {
+      piers = moorings(grid,!!platform,moored);
       const bounds = { minX: -w, maxX: w, minZ: -d, maxZ: d };
       for (const p of piers) {
         bounds.minX = Math.min(bounds.minX, p.x);
