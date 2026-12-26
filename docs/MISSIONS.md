@@ -29,7 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/ds-media-codex-u/MISSION.md` | `ds-media-codex` (O6.79 : essai de la première correction à récrire, puis son payé retrouvé après une coupure ; Sonnet, car Gemini a échoué deux fois et DeepSeek a été refusé à deux lancements) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 10 min, 1 % de la fenêtre) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/ds-media-codex-u/MISSION.md` | `ds-media-codex` (O6.79 : Codex passe d’abord pour les images et les voix, son payé retrouvé après une coupure, ordre de lancer par l’API quand les places Claude sont prises ; Sonnet, car Gemini a échoué deux fois et DeepSeek est à sa limite) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 20 min, 1 $ au plus) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

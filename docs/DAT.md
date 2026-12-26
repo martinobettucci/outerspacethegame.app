@@ -1614,9 +1614,15 @@ since its last reading, it comes first for images and voices (O6.79): the line o
 says so in both cases, and the list of free places leaves this way out.
 
 The free limit of DeepSeek is read from the end of the OpenCode log. After the
-last refusal the way stays closed for ten minutes. Measured on 2026-12-25: four
+last refusal the way stays closed for one hour (O6.79): on 2026-12-26 it was refused at
+each try from 17:08 to 18:30. Measured on 2026-12-25: four
 starts together were refused twice, one mission passed again about four minutes
 after a refusal, and two started one minute later were refused.
+
+O6.79. The same order is given when the four Claude places are taken or when DeepSeek is
+at its limit, whatever the plan: a bounded job does not wait for a place. The renewal of
+the five hours does not hold it back then, since it frees no place. The order gives its
+reason.
 
 O6.69. When the plan is tight or closed, the first line is an order to launch by
 the API credit now, with the number of free OpenCode places. It is left out thirty
