@@ -54,11 +54,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : le serveur envoie `mayInstall` et `guestPlaces` quel que soit le niveau, la fiche du monde ne les montre qu’avec le détail des ports.
 - Mesure : `game/packages/client/src/diplomacy/EntryPoints.tsx`, deux lignes sous la condition `free`. Lecture du code, sans essai joué.
 
-### Un avis de travail en cours reste après la fin du travail
-- Status: open
-- Constat : « Redéploiement en cours. » reste affiché quand le vaisseau est déjà à quai. L’avis ne part qu’à la main. La correction d’« Avis dépassé après un accord conclu » ne traite que les avis d’une offre en attente.
-- Mesure : `game/packages/client/src/scenes/GalaxyMap.tsx` (`retrieveStarted`), captures `entry11-4-out-again-1440` et `-1152`. Les autres avis de travail lancé n’ont pas été relevés.
-
 ### La preuve jouée `gate` n'atteint plus le chantier naval au clavier
 
 - Status: open
@@ -72,11 +67,12 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur un écran de 1280 × 534, l'enseigne du port de la case 1 repose à 41 px au-dessus de l'image. Il faut faire glisser le sol pour la toucher. La vue remontée pour montrer tout le dôme (§14.99) y contribue, sans suffire à l'expliquer.
 - Mesure : `tests/whereabouts.spec.ts`, partie au doigt, avant le glissement.
 
-### « 1 membres » et décimales à point sur le panneau d'un vaisseau
+### Un nombre d’équipage reste sans singulier dans deux phrases
 
 - Status: open
-- Constat : sous « Survie de l'équipage », la passerelle française écrit « 1 membres · 2.00 nourriture / 2.00 eau (T) » : pas d'accord au singulier, et un point à la place de la virgule, alors que le reste du panneau emploie la virgule.
-- Mesure : ouvrir « Premier cargo », onglet Vol, en français (`captures/flight-programmes-key-first-opening-fr.jpeg`). Le mot vient de `client/src/i18n/colonyLabels.ts`, ligne 463. Lié à la limite déjà notée sous O1.52 (des décimales à point).
+- Constat : le chantier naval écrit « 1 membres d’équipage » pour une petite coque. Le combat écrit « Complétez l’équipage de 1 personnes. » et « Supply 1 more crew members. ».
+- Mesure : `client/src/components/YardReadout.tsx` et `client/src/combat/copy.ts` (`resupply`), lecture du code, 26 décembre.
+- Issue retenue : le singulier dans les deux phrases, dans les deux langues.
 
 ### Au téléphone couché, un repère « 1 » est coupé de 1,7 px sur la surface d’un monde
 
@@ -104,7 +100,8 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : la révision passe avant la construction. Avec une équipe trop nombreuse et des Forgés usés, la commande n’avance presque pas et le panneau ne dit pas pourquoi.
 - Mesure : 51k Forgés dont 1k usés, 40k ouvriers, commande de 6k immobile pendant environ sept jours de jeu (mission `chassis-work`, 26 décembre).
-- Issue retenue : le panneau dit la part du travail du jour prise par les révisions. La règle ne change pas.
+- Cause : `services/mixedColony.ts` calcule les révisions et ne les envoie pas. Son aperçu part des usés de la veille, alors que l’usure du jour passe avant l’atelier.
+- Issue retenue : le panneau dit la part du travail du jour prise par les révisions, usure du jour comprise. La règle ne change pas.
 
 ### La Bourse n’annonce pas la réserve de silicium d’un monde de Vess
 
@@ -127,7 +124,7 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : un compte sur cent reçoit deux mondes de départ, un sur mille trois (GAME_BOOK). `exchange.spec.ts` attend une seule place.
 - Mesure : `e2e/tests/exchange.spec.ts`, premier essai, 26 décembre : trois places, « Ilrim », « Nula », « Orxax ». Vert au rejeu.
-- Issue retenue : l’essai compte les mondes du capitaine et attend autant de places. Chercher la même attente dans les autres essais.
+- Issue retenue : l’essai compte les mondes du capitaine et attend autant de places. La même attente est dans `sovereign-course`, `berths-supplies` et `colonization`, et dans les preuves jouées `exchange` et `homecoming` : même correction.
 
 ### D’autres chemins peuvent encore prendre deux verrous dans l’ordre inverse
 

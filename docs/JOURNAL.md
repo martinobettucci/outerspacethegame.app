@@ -10359,3 +10359,9 @@ Les cinq entrées quittent le registre, chacune corrigée.
 **Reste hors de cette unité.** La traversée de débris en vol atteint la destruction d’une coque depuis des appelants qui la tiennent déjà. L’ordre entre monde et vaisseau, et entre étoile et coque, diffère d’un chemin à l’autre.
 
 **Intégration d’O6.71.** Contrôles au-dessus d’O1.68 et d’O5.24 : 2 445 essais partagés, 3 479 du serveur, 9 902 du client, types et build. Intégration complète : 1 352 essais verts aux échelles 1 et 3600. Navigateur : `register-defects` dans les trois vues, `combat-rules` et `pods`, 5 sur 5, captures observées. La campagne complète du navigateur reste à faire.
+
+### 2026-12-26 · Registre : deux entrées closes, deux causes précisées
+
+- « Un avis de travail en cours reste après la fin du travail » : tranchée sans changement. L’entrée disait que l’avis ne part qu’à la main. `GalaxyMap.tsx` le retire après 8,5 s. Il ne survit au travail que sur une horloge d’essai très accélérée : à l’échelle de production, le redéploiement le plus court dure cinq minutes réelles.
+- « 1 membres » sur le panneau d’un vaisseau : déjà tranchée plus haut, l’entrée était restée par oubli. Deux autres phrases sans singulier la remplacent au registre.
+- Atelier des Forgés et essais à plusieurs mondes de départ : causes écrites au registre, corrections à faire.
