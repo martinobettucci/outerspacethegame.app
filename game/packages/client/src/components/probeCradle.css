@@ -1,0 +1,16 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.136 */
+.probe-cradle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.probe-cradle select,
+.probe-cradle button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.probe-cradle small {
+  color: var(--text-secondary);
+  line-height: 1.45;
+}

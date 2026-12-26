@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DESIGN_SYSTEM_APP.md §14.133 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 | docs/ASSET_PIPELINE.md §10 */
@@ -20,6 +21,7 @@ import { build as optics } from './fixtures/observatory';
 import { build as recovery } from './fixtures/recovery';
 import { build as habitat } from './fixtures/habitat';
 import { build as gyro } from './fixtures/gyro';
+import { build as probeCradle } from './fixtures/probeCradle';
 import { build as beacon } from './fixtures/beacon';
 
 const ores: Partial<Record<ResourceId, [number, number]>> = {
@@ -410,6 +412,7 @@ export function buildGear(key: string) {
   if(k==='salvo_router')routerCradle(a)
   else if(k==='repair_cassette')repairCradle(a)
   else if (k === 'gyro_stabilizers') gyro(enhanced, a);
+  else if (k === 'probe_cradle') probeCradle(enhanced, a);
   else if (k === 'beacon_transponder') beacon(enhanced, a);
   else if (gear.slot === 'cargo' && gear.kind === 'upgrade') holdExtension(a, grade);
   else if (gear.slot === 'obs' || k === 'stargate_caller') {

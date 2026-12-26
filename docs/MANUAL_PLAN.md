@@ -969,3 +969,10 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 ## 10.117 — Trades (O2.48)
 
 In the Population chapter, `peoplesCopy` explains both rolls, targets, who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` supplies the live figures. No assault or undiscovered site.
+
+## 10.119 — Probe cradle (O2.50)
+
+Galaxy, beside the transponder: where to load and unload, how to send
+from a stop, which fuel sets the range and when the daily limit applies.
+Explain removal and loss. Both capacities read from `cradleCapacity` in
+both languages. No list of hulls, sites or destinations to discover.

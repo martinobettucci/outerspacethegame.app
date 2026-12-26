@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
@@ -45,6 +46,7 @@
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+import { cradleCapacity } from '@atg/shared';
 import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
@@ -471,6 +473,9 @@ function FlightBody() {
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>
       <p>{copy.turnMinimum} · {routeValue(f.minimum, lang)} pc</p>
+      <h3>{copy.cradleTitle}</h3>
+      <p>{copy.cradle(cradleCapacity(['probe_cradle']), cradleCapacity(['probe_cradle_enhanced']))}</p>
+      <p>{copy.cradleLaunch}</p>
       <h3>{copy.beaconTitle}</h3>
       <p>{copy.beaconSwitch}</p>
       <p>{copy.beaconSight}</p>

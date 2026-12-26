@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/DAT.md §14.135 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
@@ -97,6 +98,7 @@ import { SupplyLine, SupplyOrder } from '../components/SupplyLine';
 import { Meters, LifeSupport } from '../components/ShipReadouts';
 import {jointFlight} from '../watch/fleetIndex';
 import { ShipBank, ShipInstrument } from '../components/ShipInstrument';
+import { ProbeCradle, launchSubject } from '../components/ProbeCradle';
 import { TransponderSwitch } from '../components/TransponderSwitch';
 import { BeaconMarks } from '../components/BeaconMarks';
 import { transponderLabels } from '../i18n/transponderLabels';
@@ -241,7 +243,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [openHullId, setOpenHullId] = useState<string | null>(null);
   const [targeting, setTargeting] = useState<
     | { kind: 'ship'; shipId: string; legId?: string }
-    | { kind: 'probe'; shipId:string }
+    | { kind: 'probe'; shipId:string; cradleId?: string }
     | null
   >(null);
   const [notice, setNotice] = useState<ChartNotice | null>(null);
@@ -491,7 +493,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       .catch(() => undefined);
 
   const [course,setCourse]=useState<CourseTarget|null>(null);
-  const subject=ships.find(s=>s.id===targeting?.shipId);
+  const cradleId = targeting?.kind === 'probe' ? targeting.cradleId : undefined;
+  const originShip = ships.find(s => s.id === (cradleId ?? targeting?.shipId));
+  const subject = cradleId && targeting && originShip ? launchSubject(originShip, targeting.shipId) : originShip;
   const legId = targeting?.kind === 'ship' ? targeting.legId : undefined;
   // The personal craft lands on a friendly world, never on a bare fix.
   const contacts=subject&&subject.hullCategory!=='personal'?rendezvous(ships,derelicts,junkFields,subject.id,codes,lang):[];
@@ -535,7 +539,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     const destination = target.id ? { bodyId: target.id, ...departure, to: coords } : { ...coords, ...departure };
     submitting.current=true;
     try{
-      const result=await api.moveShip(targeting.shipId,destination,keepBehind);
+      const result = cradleId
+        ? await api.launchCarried(cradleId, targeting.shipId, destination)
+        : await api.moveShip(targeting.shipId, destination, keepBehind);
       if(targeting.kind==='ship'){
         setFreeFrom(null);
         setApproaches(current=>({...current,[subject.id]:target.beacon?.kind==='wreck'?target.beacon.id:undefined}));
@@ -2179,6 +2185,12 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               }} />
           )}
 
+          <ProbeCradle key={'cradle-'+selectedShip.id} ship={selectedShip} fleet={ships} refresh={refreshShips}
+            failed={error => setNotice(tellChart('failed', error))}
+            send={shipId => {
+              setTargeting({ kind: 'probe', shipId, cradleId: selectedShip.id });
+              setNotice(tellChart('line', 'probeHint'));
+            }} />
           <TransponderSwitch key={'transponder-'+selectedShip.id} ship={selectedShip} refresh={refreshShips}
             failed={(error)=>setNotice(tellChart('failed', error))}/>
           {/* W9b : actifs de conversion des accessoires montés. */}

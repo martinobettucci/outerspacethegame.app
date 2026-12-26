@@ -11195,3 +11195,25 @@ each clock, `residentPeoples.spec.ts`, images read on a phone and at 1440 px.
 - Point tranché : la garde refuse un second groupe de coques même quand ses identifiants suivent les premiers. Sinon, le même essai passerait ou échouerait selon le tirage.
 - À l’intégration : 239 essais de base à chaque horloge avec la garde, dont la balise et les peuples arrivés depuis, 3 610 essais du serveur. La suite de base entière est rejouée ensuite.
 - Reste : voir l’unité et DAT §14.134.
+
+## 2026-12-26 — O2.50, a probe in the hold
+
+We pay for moving the launch point with a cargo slot, not a second probe.
+The ore hopper's 25 T of light steel and day of work buy the frame; add
+10 T of silicon for guidance. Civil and Cargo hulls and Combat L take one
+cradle. Both grades use the same fitting bill (10 T light steel, 12 h).
+Each probe sleeps with its remaining fuel and damage, without sight or
+drain. Handle it only at an owned working pad or a stopped Crusader of
+the same captain. Fire independently at rest (idle, hovering or at a world
+berth), never while following, stored, in custody or inside a Crusader.
+Storage and docking keep the load. Empty it before removal. Forced removal,
+loss, seizure or a new captain including a sale loses it: no hidden prize
+or second owner. The original day receipt stands in every case.
+
+Checked on integration: shared 2,577, server 3,617 and client 10,278 unit
+tests, the affected database files at ×1 and ×3600, and the browser journey.
+Three faults were found there and corrected: the probe pad fixture has no
+tile, the list of accessories opened by migration 124 no longer takes later
+ones, and the two portraits were missing. The guide collars lay flat in the
+model; they now stand around the probe. French and phone views remain to be
+looked at.

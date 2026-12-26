@@ -2250,3 +2250,14 @@ The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin,
 ## 14.134 — Trades (O2.48)
 
 Planet stats → Population, after the colony orders of §14.117. One block with five rows, each with the effect of its trade. Without housing in service, one sentence says that nobody can be trained. A share is entered beside its name, 30rem at most. Working adults, retired specialists and current pupils beside a labelled integer share. Pupils still count as civilians. The total and one button follow the last field. Only whole nonnegative shares totalling 100 enable the order. Native keyboard input and wrapping captions keep the two columns together on a phone. No individual assignments.
+
+## 14.136 — Probe cradle (O2.50)
+
+Systems shows the fitting only on a hull that carries it. A live count,
+then a named selector with level and fuel for probes aboard. At an
+independent stop, Send probe opens the chart with its usual contact index,
+review, confirmation and Escape. An active pad adds Unload and, with
+room left, a selector for free probes and Load. A line replaces the
+missing controls at sea or under way. Single column, native keyboard
+controls and 44 px targets. One guide rail with two collars in both the
+part portrait and the fitted view, paired rails for the enhanced part.

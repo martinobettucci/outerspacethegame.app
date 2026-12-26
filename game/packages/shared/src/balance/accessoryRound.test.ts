@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @verifies docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/GEAR_CATALOG.md §6 */
 /** @verifies docs/MASTER_PLAN.md §W9f | docs/BACKLOG.md#O2-28 | docs/BACKLOG.md#O6 | docs/GEAR_CATALOG.md §§1–5 | docs/BALANCE_LOG.md Round 11 | docs/DESIGN_GUIDE.md §§7–8 | docs/FLIGHT.md §12 */
 import { describe, expect, it } from 'vitest';
@@ -9,8 +10,8 @@ describe('Paid accessory choices', () => {
   it('covers exactly the installable catalogue, enumerating all grades and hull constraints', () => {
     const ledger = accessoryLedger();
     const base = ledger.filter(r => r.key === r.base);
-    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([28, 9, 10]);
-    expect(ledger).toHaveLength(87);
+    expect(['passive', 'continuous', 'batch'].map(m => base.filter(r => r.mode === m).length)).toEqual([29, 9, 10]);
+    expect(ledger).toHaveLength(89);
     expect(ledger.map(r => r.key)).toEqual(ALL_GEAR_KEYS.filter(k =>
       GEAR[k]!.kind === 'accessory' && !GEAR[k]!.freightOnly));
     for (const r of ledger) {

@@ -29,6 +29,7 @@ import {starfallReports} from '../services/stellarReports.js'
 import {registerFlightProgrammes} from './programmes.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
+import { cradleOrder } from '../services/probeCradle.js';
 import { setTransponder, transponderBeacons } from '../services/transponder.js';
 import { deliverHabitat,launchHabitat } from '../services/orbitalWorlds.js';
 import { moveHabitat } from '../services/orbitalDrive.js';
@@ -941,6 +942,19 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     const parsed = z.object({ on: z.boolean() }).strict().safeParse(req.body);
     if (!params.success || !parsed.success) return reply.status(400).send({ error: 'invalid_body' });
     return wrap(reply, () => setTransponder(deps.pool, player.id, params.data.id, parsed.data.on));
+  });
+
+  /** @spec docs/BACKLOG.md#O2-50 | docs/DAT.md §14.139 */
+  app.post('/ships/:id/cradle', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const uuid = z.string().uuid().transform(id => id.toLowerCase());
+    const params = z.object({ id: uuid }).safeParse(req.params);
+    const parsed = z.union([
+      z.object({ action: z.enum(['load', 'unload']), probeId: uuid, carrierId: uuid.optional() }).strict(),
+      z.object({ action: z.literal('launch'), probeId: uuid, destination: moveSchema }).strict(),
+    ]).safeParse(req.body);
+    if (!params.success || !parsed.success) return reply.status(400).send({ error: 'invalid_body' });
+    return wrap(reply, () => cradleOrder(deps.pool, player.id, params.data.id, parsed.data, deps.config.TIME_SCALE));
   });
 
   // W8c : docks volants du Crusader.

@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
+
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
@@ -423,6 +425,8 @@ export interface ShipView {
   autoTrade: import('@atg/shared').AutoTradeRule[];
   autoTradeRefusals?: import('@atg/shared').AutoTradeRefusals;
   probeLevel: number;
+  atProbePad?: boolean;
+  cradledProbes?: import('@atg/shared').CarriedProbe[];
   /** The captain's switch of a beacon transponder. */
   transponderOn: boolean;
   harvestRig: boolean;
@@ -591,6 +595,11 @@ export const api = {
   amendFlight: (shipId:string,change:import('@atg/shared').ProgrammeChange) =>
     call<{programme:import('@atg/shared').FlightRecord|null}>('POST','/ships/'+shipId+'/programme/control',change),
   fleet: () => call<{ ships: ShipView[] }>('GET', '/fleet'),
+  transferProbe: (ship: string, action: 'load' | 'unload', probeId: string, carrierId?: string) =>
+    call<{ probeId: string }>('POST', `/ships/${ship}/cradle`, { action, probeId, carrierId }),
+  launchCarried: (ship: string, probeId: string, destination: FlightDestination) =>
+    call<{ arrivesAt: string; fuelBurned: number; distancePc: number; turn?: FlightTurn }>(
+      'POST', `/ships/${ship}/cradle`, { action: 'launch', probeId, destination }),
   setTransponder: (shipId: string, on: boolean) =>
     call<{ on: boolean }>('POST', '/ships/' + shipId + '/transponder', { on }),
   moveShip: (shipId: string, dest: FlightDestination, keepBehind?: string[]) =>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -203,6 +204,8 @@ export interface ShipView {
   } & CrusaderWorkshops | null;
   /** Harvest rig monté (GB §22, DG §8.8). */
   probeLevel: number;
+  atProbePad?: boolean;
+  cradledProbes?: import('@atg/shared').CarriedProbe[];
   transponderOn: boolean;
   harvestRig: boolean;
   /** Étoile en cours de récolte (id), sinon null. */
@@ -362,6 +365,11 @@ export async function fleet(
   // déplaçait les marqueurs de l'éventail).
   const { rows } = await pool.query(
     `SELECT s.*,
+      CASE WHEN s.accessories ?| ARRAY['probe_cradle','probe_cradle_enhanced'] THEN EXISTS (
+        SELECT FROM bodies b JOIN buildings pad ON pad.body_id=b.id
+        WHERE b.id=coalesce(s.docked_body_id,s.hover_body_id) AND b.owner_id=s.owner_id
+          AND pad.key='probe_pad' AND pad.status='active'
+      ) END AS at_probe_pad,
       (SELECT json_build_object('id',f.id,'name',f.name,'size',
         (SELECT count(*) FROM fleet_members other WHERE other.formation_id=f.id))
        FROM fleet_members fm JOIN fleet_formations f ON f.id=fm.formation_id
@@ -521,6 +529,10 @@ export async function fleet(
       probeLevel: Number(r.probe_level ?? 1),
       harvestRig: !!r.harvest_rig,
       harvestingStarId: r.harvesting_star_id ?? null,
+      ...(r.at_probe_pad ? { atProbePad: true } : {}),
+      ...(r.cradled_probes?.length ? { cradledProbes: r.cradled_probes.map(
+        ({ id, name, level, hp, fuelUnits }: import('@atg/shared').CarriedProbe) => ({ id, name, level, hp, fuelUnits }),
+      ) } : {}),
       transponderOn: !!r.transponder_on,
       noxWork:publicWork(r.nox_work),
       noxSource:r.status==='hovering'&&r.nox_name?{id:r.hover_body_id,name:r.nox_name}:null,

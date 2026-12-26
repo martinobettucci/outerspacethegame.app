@@ -87,7 +87,8 @@ export class CombatSite {
   async building(bodyId: string, key: string, level = 1): Promise<string> {
     const row = await this.row(
       `INSERT INTO buildings(body_id,key,level,status,workforce,tile_index)
-       VALUES ($1,$2,$3,'active',50,(SELECT coalesce(max(tile_index),-1)+1 FROM buildings WHERE body_id=$1))
+       VALUES ($1,$2,$3,'active',50,CASE WHEN $2::text<>'probe_pad' THEN
+         (SELECT coalesce(max(tile_index),-1)+1 FROM buildings WHERE body_id=$1) END)
        RETURNING id`, [bodyId, key, level],
     );
     await staffServices(this.pool, bodyId);

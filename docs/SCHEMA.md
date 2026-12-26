@@ -949,3 +949,16 @@ Rollback, with the former server stopped: `DROP TRIGGER transponder_reset ON shi
 ### 133 — Trades (O2.48)
 
 `133_trades.sql`, after §120. `bodies.trades`, `ships.settlers_trades` are non-null JSON objects defaulting to `{}`. `ships.crusader_pop.trades` is optional. Empty means civilian. The checks bound active specialists plus pupils and retired specialists separately by rounded seats and check the five targets. Civilians are the complement, never a second written total. `cancel_school` strips orders and classes on owner change, preserving skills. Stop writers for rollback: follow the DROP statements and mobile cleanup in the migration. This discards all training and skills, without refund.
+
+### 135 — Probe cradle
+
+`135_probe_cradle.sql` adds `ships.cradled_probes`, a JSON array, initially
+empty, at most two entries. Each stores the probe UUID, name, creation date,
+level, hull points, fuel by type, total and draw order. While aboard it has
+no independent `ships` row. The build receipt is independent (§070).
+
+An ordinary removal refuses a nonempty cradle. `clear_probe_cradle` empties
+it on forced removal, change of owner or abandonment. Deletion loses the
+load; docking, storage and custody keep it under the same owner. For rollback
+unload first, stop writers and use the drops in the migration. If a probe
+cannot be unloaded, restore the pre-deployment backup.

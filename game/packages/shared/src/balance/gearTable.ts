@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O2-44 | docs/GEAR_CATALOG.md §§1–4 | docs/GEAR_TABLE.md | docs/DESIGN_GUIDE.md §8.2 */
+import { cradleCapacity } from '../probeCradle.js';
 import { CONVERSIONS, conversionOf, ENHANCED_RATE_MULT, ENHANCED_SUFFIX, GRAVITY_SLING, RAM_SCOOP } from '../conversions.js';
 import { GEAR, type GearDef } from '../items.js';
 import { CLAIM_HOURS, JUNK_SCOOP_COOLDOWN_HOURS, JUNK_SCOOP_T } from '../junk.js';
@@ -22,6 +24,7 @@ const PASSIVE: Record<string, (fit: Fit) => string> = {
   cryo_larder: (fit) => 'room for provisions ' + percent(passive.survivalCapacityMult(fit)),
   docking_clamps: (fit) => `stay at a foreign berth ×${figure(passive.dwellMult(fit))}`,
   signal_mirror: (fit) => `ship scan ${figure(passive.shipScanPc(fit, SHIP_SCAN_PC))} pc instead of ${SHIP_SCAN_PC}`,
+  probe_cradle: (fit) => `probes carried for launch at rest: ${cradleCapacity(fit)}`,
   beacon_transponder: (fit) => fit.includes('beacon_transponder_enhanced')
     ? 'ship and route shown to friends and faction, at any distance, when on'
     : 'ship and route shown to friends, at any distance, when on',
