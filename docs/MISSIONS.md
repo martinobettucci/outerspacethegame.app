@@ -23,7 +23,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | en cours, lancée le 26/12 à 10:45 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours, lancée le 26/12 à 10:45 |
-| `scripts/media-gen.mjs image` | `.tmp/claude/interior-images-u/run.sh` | `interior-images` (O1.76, O1.75 : 17 textures et ciels des intérieurs, puis 5 matières de débris ; textes de `image-prompts-u/`, qualité finale ; crédit API d’O6.75, 6,50 $ au plus) | en cours, lancée le 26/12 à 11:50 |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/debris-maps-u/MISSION.md` | `debris-maps` (O1.75 : les cinq matières peintes des débris, DAT §14.113 ; Sonnet, car les modèles gratuits n’ont pas la 3D) | en cours, lancée le 26/12 à 12:00 |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-post-effects-u/MISSION.md` | relevé `ds-post-effects` (O2.51 : où chaque bonus du tableau se calcule aujourd’hui) | en cours, lancée le 26/12 à 12:00 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | en cours, lancée 26/12 10:15 |
@@ -122,6 +123,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `media-gen` (O6.75) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
 | 26/12 | `image-prompts` (O1.76, O1.75, O1.68) | Sonnet | forfait | 40 min environ | forfait | acceptée ; 184 textes, dont six éprouvés |
 | 26/12 | `image-trials` (O1.68) | outil d’images | crédit API | moins de 5 min | 0,38 $ | acceptée ; les textes suffisent, une image modèle fait copier des détails ; avis du responsable attendu avant la série |
+| 26/12 | `interior-images` (O1.76, O1.75) | outil d’images | crédit API | 5 min | 1,09 $ | acceptées, les 22 regardées ; branchées par `interiors-wiring` et `debris-maps` |
 
 ## Preuves du coordinateur
 
