@@ -25,7 +25,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-level-cap-u/MISSION.md` | `sn-level-cap` (registre : un monde dont l’atelier plafonne au niveau 1 ne vend plus l’accès à un accessoire qu’il ne peut pas fabriquer ; Sonnet par l’API, car DeepSeek est à sa limite et le quota du jour de Gemini est atteint, règle partagée avec le serveur) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/careers-u/MISSION.md` | `careers` (registre : cinq carrières de démonstration à réparer, dont la campagne O6.83 a besoin ; Sonnet sur forfait, car il faut une base et un navigateur) | départ prévu le 26/12 à 20 h 01, au renouvellement de la fenêtre (charge prévue : 2 h 30, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fuel-rest-u/MISSION.md` | `fuel-rest` (O3.8 : carburant accepté pour les offres manuelles, les enchères scellées, les ordres, primes, exercices et transports de la bourse, puis manche d’équilibrage ; Sonnet sur forfait, car il faut une base et un navigateur) | lancée le 26/12 (charge prévue : 3 h, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/lock-order-u/MISSION.md` | `lock-order` (O6.74 : un seul ordre de verrous sur le serveur ; Opus, car c’est de la concurrence sur 28 chemins) | lancée le 26/12 (charge prévue : 3 h, 20 % de la fenêtre) |
@@ -173,6 +172,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-carrier-ledger` (O1.77) | Sonnet | API | environ 35 min pour 40 prévues | coût non isolé, 3 $ prévus | acceptée |
 | 26/12 | `gm-workshop-level` (registre) | Gemini, puis Haiku | OpenCode puis API | environ 25 min pour 20 prévues | coût non isolé, 0,50 $ prévu | retouchée : un texte d’essai oublié ; les mondes plafonnés au niveau 1, hors de sa demande, confiés à `sn-level-cap` |
 | 26/12 | `interior-entry` (O1.76) | Opus | forfait | plusieurs heures pour 90 min prévues | forfait | acceptée : première image d’une pièce en moins d’une seconde |
+| 26/12 | `sn-level-cap` (registre, O2.41) | Sonnet | API | environ 12 min pour 25 prévues | environ 1 $ pour 2 $ prévus | acceptée ; trois essais de base non jouables par elle, corrigés à l’intégration |
 
 ## Preuves du coordinateur
 
