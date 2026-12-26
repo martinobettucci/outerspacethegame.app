@@ -33,21 +33,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue n’impose aucun niveau.
 - Mesure : `game/packages/shared/src/items.ts`, aucun niveau minimal sur les accessoires de l’atelier. Trouvé en récrivant les documents (O6.50).
 
-### L’image d’un champ de débris dans la vérification de la route
-
-- Status: open
-- Constat : la carte montre cinq familles de débris depuis O1.67. La vérification de la route garde un dessin plat, le même pour toutes.
-- Mesure : choisir un champ comme destination, puis lire l’image de la cible. `components/Rendezvous.ts` ne transmet pas la famille.
-
 ### La préparation de la carrière `conquest occupation` échoue
 - Status: open
 - Constat : la préparation s’arrête sur « Ship unavailable (warehoused) » quand le militariste fait le plein de sa coque neuve. Elle échoue de même avec les sources serveur de la base d105199.
 - Mesure : `game/packages/server/src/db/conquestProof.ts:189` (`armBattalion`). Cause probable, non vérifiée : faute de quai libre, la coque neuve rejoint une place privée (O2.37). Le parcours joué `occupation` ne peut donc pas être rejoué.
-
-### La route d’essai des points de coque verrouille le vaisseau avant son monde
-- Status: open
-- Constat : `setShipHullForTest` garde l’ordre que `setShipFuelForTest` avait. Le recalcul d’un monde verrouille dans l’ordre inverse.
-- Mesure : `game/packages/server/src/services/ships.ts`, `lockOwnedShip` sans `lockStationedShip`. Aucun interblocage relevé. La route n’existe pas hors des essais.
 
 ### La preuve jouée `gate` n'atteint plus le chantier naval au clavier
 
@@ -74,13 +63,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : le repère des vaisseaux garés prend le clic destiné au spatioport. L’aide attend aussi « plan mine » là où l’écran dit « mine plan ». Les preuves `storage`, `commerce` et `landfall` l’emploient.
 - Mesure : `e2e/proof/printMine.ts`, relevé par la mission `repeat-export`, 26 décembre.
 - Issue retenue : ouvrir le port au clavier, comme `repeatExport.play.ts`, et lire le nom courant.
-
-### La route d’un Crusader seul ne nomme pas les provisions de son escorte
-
-- Status: open
-- Constat : le contrôle d’une flotte les nomme (O6.72). La revue de route d’un Crusader seul ne les montre pas, alors que le départ les prélève.
-- Mesure : relevé par la mission O6.72, 26 décembre, lecture du code.
-- Issue retenue : la même ligne dans les deux revues.
 
 ### Trois carrières de démonstration laissent un monde sans vivres
 

@@ -2548,6 +2548,8 @@ export async function setShipHullForTest(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // World before ship, as for the fuel. @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92.
+    await lockStationedShip(client, playerId, shipId);
     const ship = await lockOwnedShip(client, playerId, shipId);
     await client.query(
       `UPDATE ships SET hull_hp = $2, hull_as_of = to_timestamp($3 / 1000.0)

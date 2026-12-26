@@ -584,8 +584,11 @@ export const api = {
       keepBehind?.length ? { ...dest, keepBehind } : dest,
     ),
   /** @spec docs/BACKLOG.md#O2-43 — who would follow a Crusader leaving now, and who would stay. */
-  company: (shipId: string, planetBound: boolean) =>
-    call<{ hulls: import('@atg/shared').CompanyHull[] }>('GET', `/ships/${shipId}/company?planet=${planetBound ? 1 : 0}`),
+  /** `to` and `keep` let the server name what each escort would take.
+   * @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
+  company: (shipId: string, planetBound: boolean, to?: string, keep: readonly string[] = []) =>
+    call<{ hulls: import('@atg/shared').CompanyHull[] }>('GET', `/ships/${shipId}/company?planet=${planetBound ? 1 : 0}` +
+      (to ? `&to=${to}` : '') + (keep.length ? `&keep=${keep.join(',')}` : '')),
   /** Construit une sonde — elle reste en SURVOL du monde (2026-07-20). */
   probeFuelOrder:(id:string,order:string[])=>call<{ok:true}>('POST',`/ships/${id}/fuel-order`,{order}),
   buildProbe: (planetId: string, level?: import('@atg/shared').ProbeLevel) =>

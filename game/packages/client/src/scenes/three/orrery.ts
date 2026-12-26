@@ -47,7 +47,7 @@ import {
 import { freeBerth, markerSignature, navigationAids, ringRoom, shipMarker, type Footprint } from './chartTraffic';
 import { deepSky } from './deepSky';
 import { courseLine, type PlannedCourse } from './courseLine';
-import { worldPortrait } from './worldPortrait';
+import { fieldPortrait, worldPortrait } from './worldPortrait';
 import { disposeTree, lights, seedOf } from './atelier';
 import { Picture } from './picture';
 import type { PlanView } from './orbit';
@@ -615,6 +615,14 @@ export function createChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     portrait(body: GalaxyBody, canvas: HTMLCanvasElement) {
       const sun = body.bodyType === 'planet' ? nearestSun(body, bodies.filter((b) => b.bodyType === 'star')) : undefined;
       return worldPortrait(renderer, canvas, body, sun, rig.camera.quaternion, {
+        weather,
+        environment: scene.environment,
+        finish: (root) => material.finish(root),
+      });
+    },
+    /** @spec docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96 */
+    wreckPortrait(field: Parameters<typeof fieldPortrait>[2], canvas: HTMLCanvasElement) {
+      return fieldPortrait(renderer, canvas, field, rig.camera.quaternion, {
         weather,
         environment: scene.environment,
         finish: (root) => material.finish(root),

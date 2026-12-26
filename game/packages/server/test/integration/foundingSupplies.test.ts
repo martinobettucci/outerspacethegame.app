@@ -16,6 +16,7 @@ import { combatTransaction } from '../../src/services/combatRules.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
 import { reviewFlight } from '../../src/services/fleetTravel.js';
 import { organizeFleet } from '../../src/services/formations.js';
+import { readCompany } from '../../src/services/orbitCompany.js';
 import { sendExpedition } from '../../src/services/expeditions.js';
 import { planetDetail } from '../../src/services/planets.js';
 import { fleet, landShip, moveShip } from '../../src/services/ships.js';
@@ -256,6 +257,12 @@ describe('a fleet that carries an expedition', () => {
     const plan = await reviewFlight(pool, owner, draft, s.now);
     expect(plan.company?.find((entry) => entry.id === escort)?.foundingSupplies)
       .toEqual([{ key: 'food', tons: 12 }, { key: 'water', tons: 12 }, { key: 'oxygen', tons: 8 }]);
+    // The route check of the Crusader alone names the same load, and nothing for an escort kept behind.
+    const alone = async (keep: string[] = []) => (await readCompany(pool, owner, carrier, {
+      planetBound: true, timeScale: config.TIME_SCALE, to: wild, keepBehind: new Set(keep), nowMs: s.now,
+    })).hulls.find((entry) => entry.id === escort)?.foundingSupplies;
+    expect(await alone()).toEqual(plan.company?.find((entry) => entry.id === escort)?.foundingSupplies);
+    expect(await alone([escort])).toBeUndefined();
     expect(await held()).toMatchObject({ food_1: 50 });
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
     expect((await read(escort))!.founding_supplies).toEqual(load);

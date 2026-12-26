@@ -8,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type pg from 'pg';
-import { loadFoundingSupplies, lowAtHome, passengersOf } from './foundingSupplies.js';
+import { foundingWorld, loadFoundingSupplies, lowAtHome, passengersOf } from './foundingSupplies.js';
 import {
   combatDistance,
   samePosition,
@@ -351,20 +351,6 @@ async function homeReading(
   const { rows: [body] } = await c.query('SELECT name FROM bodies WHERE id=$1 AND owner_id=$2', [world, player]);
   const low = body ? await lowAtHome(c, world, { expeditions, fuel }, when) : [];
   return low.length ? { name: body.name, low } : undefined;
-}
-
-/** The captain's world that stocks a founding voyage, unless the wing only
- * moves between two of the captain's worlds. */
-async function foundingWorld(
-  c: pg.PoolClient, player: string, ships: pg.QueryResultRow[], destination: FlightDestination,
-): Promise<string | null> {
-  const home = ships[0]?.docked_body_id ?? ships[0]?.hover_body_id;
-  if (!home || !('bodyId' in destination)) return null;
-  const { rows } = await c.query(
-    `SELECT h.id FROM bodies h JOIN bodies d ON d.id=$2 AND d.owner_id IS DISTINCT FROM h.owner_id
-       WHERE h.id=$1 AND h.owner_id=$3`, [home, destination.bodyId, player],
-  );
-  return rows[0]?.id ?? null;
 }
 
 export async function reviewFlight(

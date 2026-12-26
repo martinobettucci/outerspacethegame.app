@@ -1,13 +1,24 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 | docs/ASSET_PIPELINE.md §10.12 */
 import * as T from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import type { GalaxyBody } from '../../api';
-import { disposeTree, lights } from './atelier';
+import { disposeTree, lights, seedOf } from './atelier';
 import { celestial } from './celestials';
+import { driftWreckage, FIELD_REACH } from './driftWreckage';
+import type { DebrisFamily } from '../debrisField';
 
 /** Radii shown around the centre: a corona and a disc need more room. */
 export const portraitReach = (b: Pick<GalaxyBody, 'bodyType' | 'artificial'>) =>
   b.bodyType === 'star' ? 1.95 : b.bodyType === 'black_hole' ? 1.04 : b.artificial ? 1.5 : 1.2;
+
+type Library = {
+  weather: Parameters<typeof celestial>[2];
+  environment: T.Texture | null;
+  finish: (root: T.Object3D) => void;
+};
+/** Puts its subject in the scene and says how far around it the camera looks. */
+type Sitter = (scene: T.Scene) => { reach: number; face?: (camera: T.OrthographicCamera) => void };
 
 /** One still picture of a contact by the renderer that draws the chart: the
  * globe on the sheet is the globe on the chart. No second graphics context. */
@@ -17,31 +28,56 @@ export function worldPortrait(
   body: GalaxyBody,
   sun: GalaxyBody | undefined,
   eye: T.Quaternion,
-  library: {
-    weather: Parameters<typeof celestial>[2];
-    environment: T.Texture | null;
-    finish: (root: T.Object3D) => void;
-  },
+  library: Library,
+) {
+  return still(renderer, canvas, eye, library.environment, (scene) => {
+    const world = celestial(body, sun, library.weather);
+    if (body.artificial) library.finish(world.root);
+    world.root.position.set(0, 0, 0);
+    scene.add(world.root);
+    const reach = world.radius * portraitReach(body);
+    return { reach, face: (camera) => world.tick(camera, 0, canvas.width / (2 * reach)) };
+  });
+}
+
+/** The wreckage of a debris field, built as the chart builds it. */
+export function fieldPortrait(
+  renderer: T.WebGLRenderer,
+  canvas: HTMLCanvasElement,
+  field: { id: string; family: DebrisFamily; amountT: number },
+  eye: T.Quaternion,
+  library: Library,
+) {
+  return still(renderer, canvas, eye, library.environment, (scene) => {
+    const { root } = driftWreckage(seedOf(field.id), field.amountT, field.family);
+    library.finish(root);
+    scene.add(root);
+    return { reach: FIELD_REACH };
+  });
+}
+
+function still(
+  renderer: T.WebGLRenderer,
+  canvas: HTMLCanvasElement,
+  eye: T.Quaternion,
+  environment: T.Texture | null,
+  sitter: Sitter,
 ) {
   const c = canvas.getContext('2d');
   if (!c || renderer.getContext().isContextLost()) return false;
   const size = canvas.width;
   const scene = new T.Scene();
-  scene.environment = library.environment;
+  scene.environment = environment;
   scene.environmentIntensity = 0.62;
   const { sun: key, rim } = lights(scene);
   key.intensity = 2.19;
   rim.intensity = 1.61;
-  const world = celestial(body, sun, library.weather);
-  if (body.artificial) library.finish(world.root);
-  world.root.position.set(0, 0, 0);
-  scene.add(world.root);
-  const reach = world.radius * portraitReach(body);
+  const { reach, face } = sitter(scene);
   const camera = new T.OrthographicCamera(-reach, reach, reach, -reach, 0.1, reach * 8);
   camera.quaternion.copy(eye);
   camera.position.set(0, 0, reach * 4).applyQuaternion(eye);
   camera.updateMatrixWorld(true);
-  world.tick(camera, 0, size / (2 * reach));
+  face?.(camera);
 
   const hdr = new T.WebGLRenderTarget(size, size, {
     type: renderer.extensions.get('EXT_color_buffer_float') ? T.HalfFloatType : T.UnsignedByteType,

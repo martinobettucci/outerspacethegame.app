@@ -10895,3 +10895,10 @@ Points tranchés :
 - Constat : deux petites missions ont attendu tout l’après-midi une place Claude ou DeepSeek, avec trois places d’OpenCode et 90 $ de crédit libres. Le relevé ne proposait l’API qu’avec un forfait serré, et annonçait DeepSeek disponible dix minutes après un refus.
 - Correction : le relevé ordonne l’API dès que les quatre places Claude sont prises ou que DeepSeek est à sa limite, avec la raison. DeepSeek reste fermé une heure après un refus. Un forfait Claude illisible n’ouvre toujours pas la dépense.
 - Aussi : le forfait Codex, ouvert ou renouvelé, passe avant l’API pour les images et les voix ; l’outil des voix nomme le son payé qu’une coupure a pu laisser.
+
+## 2026-12-26 · Registre : débris de la route, provisions d’une escorte, verrous d’une route d’essai
+
+- La vérification de la route dessine la famille d’épaves du champ avec le modèle de la carte. Sans affichage en trois dimensions, l’ancien dessin plat reste.
+- La lecture de l’escorte d’un Crusader reçoit la destination et les vaisseaux laissés sur place, et nomme la part de chaque escorte avec le calcul du départ. Elle ne verrouille ni n’écrit rien. Si le stock est trop court, elle ne nomme rien : le refus appartient au départ.
+- `setShipHullForTest` verrouille le monde avant le vaisseau, comme celle du carburant.
+- Preuves : unités 2532, 3537 et 10151 ; 26 essais de base aux vitesses 1 et 3600, dont l’accord entre la lecture et ce que le départ prélève ; quatorze champs regardés dans le navigateur sur trois formats.

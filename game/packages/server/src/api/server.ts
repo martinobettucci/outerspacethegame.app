@@ -804,10 +804,18 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
   app.get('/ships/:id/company', async (req, reply) => {
     const player = await requirePlayer(req);
     const id = z.string().uuid().safeParse((req.params as { id: string }).id);
-    const query = z.object({ planet: z.enum(['0', '1']).default('0') }).safeParse(req.query);
+    /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
+    const query = z.object({
+      planet: z.enum(['0', '1']).default('0'),
+      to: z.string().uuid().optional(),
+      keep: z.string().transform((v) => v.toLowerCase().split(','))
+        .pipe(z.array(z.string().uuid()).max(500)).optional(),
+    }).safeParse(req.query);
     if (!id.success || !query.success) return reply.status(400).send({ error: 'invalid_input' });
-    return wrap(reply, () => readCompany(deps.pool, player.id, id.data,
-      { planetBound: query.data.planet === '1', timeScale: deps.config.TIME_SCALE }));
+    return wrap(reply, () => readCompany(deps.pool, player.id, id.data, {
+      planetBound: query.data.planet === '1', timeScale: deps.config.TIME_SCALE,
+      to: query.data.to, keepBehind: new Set(query.data.keep),
+    }));
   });
 
   // Refonte sondes (2026-07-20) : build et envoi DÉCOUPLÉS.

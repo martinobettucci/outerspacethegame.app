@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- **La route d’essai des points de coque prend le monde avant le vaisseau.** Elle suit le même ordre de verrous que celle du carburant. Elle n’existe que pour les essais : rien ne change pour le joueur.
+
+- **Le départ d’un Crusader seul nomme les provisions de son escorte.** La vérification de la route montre, sous chaque escorte qui porte une expédition, les provisions de fondation qu’elle prélève au port, avec les mêmes mots que le contrôle d’une flotte. Le Codex le dit dans les deux langues. Déployer l’API et le client ensemble.
+
+- **La vérification de la route montre le bon champ de débris.** L’image de la destination reprend la famille d’épaves que la carte dessine, au lieu d’un même dessin plat pour tous les champs. Sans affichage en trois dimensions, le dessin plat reste. Le Codex le dit dans les deux langues.
+
 - **L’alarme des repas cultivés ne dit plus deux choses à la fois.** Quand leur réserve va se vider alors que la ration de secours tient, l’alarme annonce « Épuisement prévu » avec la date de la rupture, sans date de perte. « Stable au rythme actuel » ne s’affiche plus que sans rupture prévue. Le Codex le dit dans les deux langues.
 
 - **Un quai ouvert reste ouvert.** Quand l’équipe d’un port diminue, les vaisseaux dont le quai était déjà ouvert continuent de charger et décharger jusqu’à leur départ. Un vaisseau qui attend encore suit l’équipe du moment, et un nouvel atterrissage repart pour une nouvelle attente. Le Codex le dit. Aucune migration.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/FLIGHT.md §5 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -176,7 +177,8 @@ export function CourseReview({
   // A Crusader leaves with its orbit: the server says who can follow, the captain who stays.
   const carrier = isCrusader(ship.hullCategory, ship.hullSize) && !ship.followShipId;
   const planetBound = body?.bodyType === 'planet';
-  const companyKey = `${ship.id}:${planetBound}`;
+  const planetId = planetBound ? body.id : undefined;
+  const companyKey = `${ship.id}:${planetId ?? ''}`;
   const [company, setCompany] = useState<{ key: string; hulls: CompanyHull[] | null }>();
   const [keptIds, setKeptIds] = useState<string[]>([]);
   const kept = useMemo(() => new Set(keptIds), [keptIds]);
@@ -185,7 +187,7 @@ export function CourseReview({
     let live = true;
     const load = () =>
       api
-        .company(ship.id, planetBound)
+        .company(ship.id, planetBound, planetId, keptIds)
         .then(({ hulls }) => {
           if (live) setCompany({ key: companyKey, hulls });
         })
@@ -198,7 +200,7 @@ export function CourseReview({
       live = false;
       clearInterval(timer);
     };
-  }, [carrier, ship.id, planetBound, companyKey]);
+  }, [carrier, ship.id, planetBound, companyKey, keptIds]);
   const orbit = carrier && company?.key === companyKey ? company : undefined;
   const hulls = orbit?.hulls ?? null;
   const following = new Set((hulls ?? []).filter((h) => travelsWith(h, kept)).map((h) => h.id));

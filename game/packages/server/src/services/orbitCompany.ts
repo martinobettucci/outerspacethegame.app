@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** What leaves with a Crusader: its berths, its escorts and, by default,
  * every other own hull hovering there that could be ordered into escort. */
 import type pg from 'pg';
-import { ESCORT_RANGE_PC, isCrusader, type CompanyHull, type Notice } from '@atg/shared';
+import {
+  ESCORT_RANGE_PC, isCrusader, takenLines, travelsWith, type CompanyHull, type Notice,
+} from '@atg/shared';
 import { notices } from '../messages/catalogue.js';
 import { wakeCarrier } from '../sim/convoy.js';
 import {
@@ -11,7 +14,7 @@ import {
 } from '../sim/shipDrain.js';
 import { checkDeparture } from '../sim/stoppedHazards.js';
 import { assertShipFree } from './combatRules.js';
-import { unsupplied } from './foundingSupplies.js';
+import { foundingWorld, loadFoundingSupplies, passengersOf, unsupplied } from './foundingSupplies.js';
 import { requireClearLines, requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
 import { refreshOrbit } from './lifeSupport.js';
 import { CommandError } from './planets.js';
@@ -160,10 +163,34 @@ export async function describeCompany(
   return list;
 }
 
+/** The load of each escort that a departure towards this world would take, as
+ * the departure shares it. A refusal of that world stays with the order.
+ * @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
+export async function nameFoundingSupplies(
+  c: pg.PoolClient, host: pg.QueryResultRow, hulls: CompanyHull[],
+  { to, keepBehind, nowMs }: { to: string; keepBehind: ReadonlySet<string>; nowMs: number },
+) {
+  const world = await foundingWorld(c, host.owner_id, [host], { bodyId: to });
+  const leaving = hulls.filter((hull) => travelsWith(hull, keepBehind));
+  if (!world || !leaving.length) return;
+  const { rows } = await c.query('SELECT * FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id', [leaving.map((h) => h.id)]);
+  let parts: Awaited<ReturnType<typeof loadFoundingSupplies>> | undefined;
+  await refused(async () => {
+    parts = await loadFoundingSupplies(c, world, [host, ...rows], nowMs, 'preview');
+  });
+  for (const row of rows) {
+    const part = parts?.get(row.id);
+    const hull = leaving.find((h) => h.id === row.id);
+    if (part && hull) hull.foundingSupplies = takenLines(part, passengersOf(row));
+  }
+}
+
 /** Read only: the database refuses any write made while describing. */
 export async function readCompany(
   pool: pg.Pool, playerId: string, shipId: string,
-  { planetBound, timeScale, nowMs = Date.now() }: { planetBound: boolean; timeScale: number; nowMs?: number },
+  { planetBound, timeScale, to, keepBehind = new Set(), nowMs = Date.now() }: {
+    planetBound: boolean; timeScale: number; to?: string; keepBehind?: ReadonlySet<string>; nowMs?: number;
+  },
 ): Promise<{ hulls: CompanyHull[] }> {
   const client = await pool.connect();
   try {
@@ -174,6 +201,7 @@ export async function readCompany(
     const hulls = carriesCompany(host)
       ? await describeCompany(client, host, nowMs, timeScale, { planetBound })
       : [];
+    if (to) await nameFoundingSupplies(client, host, hulls, { to, keepBehind, nowMs });
     return { hulls };
   } finally {
     await client.query('ROLLBACK').catch(() => undefined);

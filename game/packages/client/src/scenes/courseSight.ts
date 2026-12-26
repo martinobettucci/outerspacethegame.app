@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { motionSignal } from '../access/motionSignal';
@@ -8,12 +9,15 @@ import { shipReach } from './three/chartTraffic';
 import { chartZoom, interpolatedShip } from './three/chartLayout';
 import { between, frameCourse, type OpenGlass, type PlannedCourse, type Spot } from './three/courseLine';
 import type { createChart } from './three/orrery';
+import type { DebrisFamily } from './debrisField';
 
-type Chart = Pick<ReturnType<typeof createChart>, 'rig' | 'view' | 'plan' | 'portrait'>;
+type Chart = Pick<ReturnType<typeof createChart>, 'rig' | 'view' | 'plan' | 'portrait' | 'wreckPortrait'>;
 /** Handles the review sheet uses on the chart behind it. */
 export interface CourseSight {
   /** Paint a contact as the chart shows it. False when this display has no globe. */
   portrait: (body: GalaxyBody, canvas: HTMLCanvasElement) => boolean;
+  /** The same for a debris field. */
+  wreckPortrait: (field: { id: string; family: DebrisFamily; amountT: number }, canvas: HTMLCanvasElement) => boolean;
   pan: (dx: number, dy: number) => void;
   magnify: (factor: number, clientX: number, clientY: number) => void;
 }
@@ -151,6 +155,7 @@ export function useCourseSight(
     };
     return {
       portrait: (body, canvas) => !!chartRef.current?.portrait(body, canvas),
+      wreckPortrait: (field, canvas) => !!chartRef.current?.wreckPortrait(field, canvas),
       pan: (dx, dy) => byHand((chart) => chart.rig.pan(dx, dy)),
       magnify: (factor, clientX, clientY) =>
         byHand((chart) => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -6,9 +7,16 @@ import { routeValue } from '../i18n/issuedNames';
 import { levelMark, term } from '../i18n/catalogue';
 import { FUEL_TRANSFER_RADIUS_PC, MAX_ANCHORED_PROBES, PROBE, totalFuelUnits } from '@atg/shared';
 import type { Language } from '../i18n/terms';
+import { debrisFamily, type DebrisFamily } from '../scenes/debrisField';
 import type { DerelictView, GalaxyBody, JunkFieldView, ShipView } from '../api';
 
-export type Beacon = { id: string; kind: 'ship' | 'wreck' | 'junk'; name: string };
+export type Beacon = {
+  id: string;
+  kind: 'ship' | 'wreck' | 'junk';
+  name: string;
+  /** What the picture of a debris field needs, as the chart draws it. */
+  field?: { family: DebrisFamily; amountT: number };
+};
 export type Fix = { x: number; y: number; beacon: Beacon };
 
 export const identity = (s: ShipView, codes?: ReadonlyMap<string,string>, lang: Language = 'en') =>
@@ -47,6 +55,7 @@ export function rendezvous(
       beacon: {
         kind: 'junk',
         id: d.id,
+        field: { family: debrisFamily(d.id), amountT: d.amountT },
         name: (lang === 'fr' ? 'Débris' : 'Debris') + ' · ' + routeValue(d.amountT, lang, 1) + ' T · ' + (codes?.get(d.id)??d.id.slice(0, 6)),
       },
     });

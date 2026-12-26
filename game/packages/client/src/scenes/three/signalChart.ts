@@ -442,6 +442,8 @@ export function signalChart(mount: HTMLElement, initial: GalaxyBody[], actions: 
     },
     /** This display draws no globes. The sheet shows its own symbol. */
     portrait: (_body: GalaxyBody, _canvas: HTMLCanvasElement) => false,
+    /** @spec docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96 */
+    wreckPortrait: (_field: unknown, _canvas: HTMLCanvasElement) => false,
     dispose() {
       detach();
       watch.disconnect();

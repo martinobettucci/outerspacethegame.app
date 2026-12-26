@@ -1,6 +1,8 @@
+/** @verifies docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 import { describe, expect, it } from 'vitest';
 import { FUEL_TRANSFER_RADIUS_PC, PROBE } from '@atg/shared';
+import { debrisFamilies, debrisFamily } from '../scenes/debrisField';
 import type { GalaxyBody, ShipView } from '../api';
 import { receivers, rendezvous, starWithinRange, transferPlan, validFix } from './Rendezvous';
 
@@ -51,6 +53,13 @@ describe('fixed chart contacts', () => {
       expect(validFix(fixes, { ...f, x: f.x + 1e-4 })).toBe(false);
     }
     expect(validFix([], { x: 20, y: 25 })).toBe(true);
+  });
+  it('hands the family and the load of a debris field to its picture, the same as on the map', () => {
+    const fields = Array.from({ length: 40 }, (_, i) => ({ id: 'field-' + i, x: i, y: 1, amountT: i + 1 }));
+    const fixes = rendezvous([], [], fields, 'source');
+    for (const [i, { beacon }] of fixes.entries())
+      expect(beacon.field).toEqual({ family: debrisFamily(fields[i]!.id), amountT: i + 1 });
+    expect(new Set(fixes.map((f) => f.beacon.field?.family)).size).toBe(debrisFamilies.length);
   });
   it('allows stranded open-space recipients at the exact limit, with a matching engine and only spare capacity', () => {
     const fleet = [

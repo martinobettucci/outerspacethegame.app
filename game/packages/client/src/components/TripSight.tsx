@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-67 | docs/BACKLOG.md#O1-75 | docs/DESIGN_SYSTEM_APP.md §14.96, §14.100 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 import { useEffect, useRef, useState } from 'react';
 import { Crosshair, EyeOff, Orbit } from 'lucide-react';
@@ -84,11 +85,15 @@ export function TripSight({
       c = canvas?.getContext('2d');
     if (!canvas || !c) return;
     if (kind === 'space') paintOpenSpace(c, PICTURE_PX);
-    else if (kind === 'junk') paintDebris(c, PICTURE_PX);
+    else if (kind === 'junk') {
+      const { id, field } = target.beacon!;
+      // The flat drawing serves a display without three dimensions.
+      if (!(field && sight?.wreckPortrait({ id, ...field }, canvas))) paintDebris(c, PICTURE_PX);
+    }
     else if (!(shown && body && sight?.portrait(body, canvas)))
       paintSilhouette(c, PICTURE_PX, body ? Math.min(0.86, 0.34 + cartographicRadius(body) * 0.045) : 0.5);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, shown, look, sight]);
+  }, [kind, shown, look, sight, target.beacon?.id]);
 
   const type =
     kind === 'body' && body
