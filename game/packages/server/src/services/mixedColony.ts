@@ -113,7 +113,8 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
       crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands) },
     silicon: mixed ? {
       order: snap.siliconOrder, stockT: stock, floorT: floor,
-      short: stock <= floor + 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon')),
+      short: stock <= floor + 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon'
+        && rateInput.industries.some((o) => o.buildingId === i.buildingId && o.runPct > 0))),
       estimates: SILICON_ORDERS.map((order) => estimate(rateInput, order, floor)),
     } : null,
   };

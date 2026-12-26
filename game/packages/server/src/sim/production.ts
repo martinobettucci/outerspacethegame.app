@@ -76,6 +76,7 @@ export interface IndustryState {
 
 export type LimitingFactor =
   | 'ok'
+  | 'paused'
   | 'understaffed'
   | 'storage_brake'
   | 'storage_full'
@@ -218,6 +219,9 @@ export function computeRates(input: RatesInput): RatesResult {
     if (brake === 0) limiting = 'storage_full';
     else if (brake < 1) limiting = 'storage_brake';
     else if (workforceU < 0.35) limiting = 'understaffed';
+    // @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129
+    // At 0 % the building is paused, unless what stops it would still do so after.
+    if (runFrac === 0 && brake > 0) limiting = 'paused';
 
     if (ind.recipe.startsWith('extract:')) {
       const resource = ind.recipe.slice('extract:'.length) as ResourceId;
@@ -371,6 +375,14 @@ export function computeRates(input: RatesInput): RatesResult {
           (q as number) > EMPTY && !inStock(r as ResourceId),
       );
       if (starving) limiting = `input:${starving[0]}`;
+    }
+    if (limiting === 'paused') {
+      // A paused line asks for nothing: its recipe says what it would lack.
+      const recipe = input.industries.find((i) => i.buildingId === f.buildingId)!.recipe;
+      const missing = Object.keys(RECIPES[recipe as RecipeId]?.inputs ?? {}).find(
+        (r) => !inStock(r as ResourceId) && !flows.some((o) => (o.outputs[r as ResourceId] ?? 0) * frac.get(o.buildingId)! > EMPTY),
+      );
+      if (missing) limiting = `input:${missing}`;
     }
     const site = only({ kind: 'building', id: f.buildingId });
     for (const [r, q] of Object.entries(f.outputs)) post(r as ResourceId, (q as number) * k, true, site);

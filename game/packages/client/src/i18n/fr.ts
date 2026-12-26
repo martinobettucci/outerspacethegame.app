@@ -457,6 +457,7 @@ export const fr = {
     apply: 'Appliquer',
     limiting: {
       ok: 'Fonctionnement normal',
+      paused: 'Production suspendue',
       understaffed: 'Sous-effectif. Affectez du personnel.',
       storage_brake: `Stockage supérieur à ${routeValue(STORAGE_BRAKE_START * 100, 'fr')} %. Production ralentie.`,
       storage_full: 'Stockage plein. Production arrêtée.',

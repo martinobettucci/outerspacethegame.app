@@ -11150,3 +11150,16 @@ Points tranchés :
 - Point tranché : horloge ×60. À ×3600, une nuit d’absence dure des années de jeu ; à ×4, le rythme de production, un essai prend des jours. `ATG_LIVE_SPEED` change ce choix.
 - Point tranché : pas de rechargement automatique des fichiers. Une mise à jour change le code, puis la base ; un service relancé entre les deux écrirait avec le mauvais schéma.
 - Observé sur une copie jetable : la première panne d’essai ne se déclenchait pas, l’erreur étant placée après l’attente de l’API. Placée en tête, la version est refusée, la table qu’elle avait créée disparaît et les comptes qu’elle avait modifiés reviennent.
+
+## 2026-12-26 · Registre : un bâtiment à 0 % dit qu’il est suspendu
+
+- Essai d’abord, sur les écrans : le panneau disait « Running clean », l’écran d’inspection « Production paused », le bilan et le registre « Run at 0% ». Le sol était déjà immobile.
+- Point tranché : un seul mot, celui de l’inspection. Un gisement épuisé, un stockage plein, un ingrédient ni en stock ni en arrivage passent devant, car la reprise ne les lèverait pas. Le sous-effectif et le freinage ralentissent sans arrêter : « suspendue » l’emporte.
+- Les débits ne changent pas. L’alarme du silicium ne compte toujours pas une ligne suspendue.
+- Preuves : `pausedIndustry.test.ts` et `pausedBuilding.test.tsx`, rouges avant la correction.
+
+## 2026-12-26 · Registre : l’alarme d’air avec des équipages en orbite
+
+- Essai d’abord, en avançant le monde pas à pas : des arrivages qui couvrent les habitants, des équipages en orbite qui vident la réserve. Personne ne meurt en trente jours, mais l’alarme datait une perte au sixième.
+- Point tranché : la règle de l’eau vaut pour l’air. Une date de perte demande que la ration des habitants ne soit plus servie, réserve vide. Sans elle, l’écran colore l’alarme en avertissement et non plus en danger.
+- Preuves : `population.test.ts` et `PlanetStats.test.ts`, rouges avant la correction. Des arrivages sous la ration gardent la date.

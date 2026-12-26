@@ -613,7 +613,9 @@ export async function planetDetail(
           limiting: r
             ? r.limiting
             : b.status === 'active'
-              ? workforceU !== null && workforceU < 0.35
+              ? b.run_pct === 0 && BUILDINGS[b.key as BuildingKey].batchesPerDayByLevel
+                ? 'paused'
+                : workforceU !== null && workforceU < 0.35
                 ? 'understaffed'
                 : 'ok'
               : null,

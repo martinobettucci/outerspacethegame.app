@@ -127,6 +127,9 @@ describe('boucle colonie', () => {
     // runPct 0 : la mine s'arrête, le débit retombe à zéro.
     await setBuildingSettings(pool, playerId, planetId, buildingId, { runPct: 0 });
     expect((await stockRow(planetId, 'ore')).rate_t_per_day).toBe(0);
+    // @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129
+    const halted = await planetDetail(pool, playerId, planetId);
+    expect(halted.buildings.find((b) => b.id === buildingId)!.limiting).toBe('paused');
     await setBuildingSettings(pool, playerId, planetId, buildingId, { runPct: 100 });
   });
 

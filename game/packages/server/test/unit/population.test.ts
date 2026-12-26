@@ -10,7 +10,7 @@ import {
   reserveDates,
   survivalForecasts,
 } from '../../src/sim/population.js';
-import { isStarving } from '../../src/sim/survival.js';
+import { isBreathless, isStarving } from '../../src/sim/survival.js';
 import { computeRates, type IndustryState, type RatesInput } from '../../src/sim/production.js';
 
 function snapshot(
@@ -523,5 +523,65 @@ describe('the alarms against what the simulation does', () => {
     const { water, clocks } = thirst(['forged'], [sized(['forged'], 'heavy_water', 0.5)]);
     expect(clocks).toEqual({});
     expect(water.deathAt).toBeNull();
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
+describe('the air alarm against what the simulation does', () => {
+  const now = Date.UTC(2026, 6, 20), day = 86_400_000, step = 0.01, until = 30;
+
+  /** 1000 humans on a world without air, 1000 more in orbit, one day of rations
+   * in the store and an extractor that gives so many rations a day. */
+  function run(arrivals: number, read: number) {
+    const residents = emptyResidents();
+    residents.human.actives = 1_000;
+    const need = residentNeeds(residents, true, 0).oxygen;
+    const extractor = (baseBatchesPerDay: number): IndustryState => ({ buildingId: 'air', key: 'mine', level: 1,
+      recipe: 'extract:oxygen', baseBatchesPerDay, workforce: 35, runPct: 100 });
+    const rateInput: RatesInput = { planetMultiplier: 1, population: 1_000, residents, breathesOxygen: true,
+      storageCapT: 100_000, stocks: { water: 1_000, food_1: 1_000, oxygen: need * 3 }, deposits: { oxygen: 1e6 },
+      industries: arrivals > 0 ? [extractor(1)] : [],
+      hoverCrews: [{ watch: { human: 1_000, forged: 0, vess: 0 }, air: true }] };
+    if (arrivals > 0) rateInput.industries = [extractor((need * arrivals) / computeRates(rateInput).industries[0]!.effBatchesPerDay)];
+    const held = { ...rateInput.stocks };
+    let lost: number | null = null;
+    let snap!: ProductionSnapshot;
+    for (let tick = 0; tick <= Math.round(until / step); tick++) {
+      const rates = computeRates({ ...rateInput, stocks: held });
+      // The edge is exact in the server: a crumb left by the steps is nothing.
+      for (const resource of Object.keys(held) as (keyof typeof held)[]) if (held[resource]! < 1e-6) held[resource] = 0;
+      const at = { ...snapshot({ residents }), rates, stocks: { ...held }, rateInput: { ...rateInput, stocks: { ...held } } };
+      if (tick === Math.round(read / step)) snap = at;
+      if (lost === null && isBreathless({ stocks: held, rates: computeRates({ ...rateInput, stocks: held }) })) lost = tick * step;
+      for (const [resource, rate] of Object.entries(rates.stockRates) as [keyof typeof held, number][]) {
+        held[resource] = Math.max(0, (held[resource] ?? 0) + rate * step);
+      }
+    }
+    const air = survivalForecasts(snap, now).oxygen!;
+    const days = (date: string | null) => (date === null ? null : (Date.parse(date) - now) / day + read);
+    return { lost, air, dry: days(air.dryAt), death: days(air.deathAt) };
+  }
+
+  it('crews in orbit alone empty the store: a stock-out date, no loss date', () => {
+    for (const read of [0, 1]) {
+      const { lost, air, dry, death } = run(1.5, read);
+      expect(lost).toBeNull();
+      expect(air.state).toBe('projected');
+      expect(dry).toBeCloseTo(6, 1);
+      expect(death).toBeNull();
+    }
+    // Once empty, the residents still breathe what arrives.
+    expect(run(1.5, 10).air).toMatchObject({ state: 'stable', dryAt: null, deathAt: null });
+  });
+
+  it('arrivals short of the ration of the residents: the loss date stays', () => {
+    for (const arrivals of [0, 0.5]) {
+      for (const read of [0, 0.5]) {
+        const { lost, dry, death } = run(arrivals, read);
+        expect(lost).not.toBeNull();
+        expect(dry).toBeCloseTo(lost!, 1);
+        expect(death).toBeCloseTo(lost!, 1);
+      }
+    }
   });
 });

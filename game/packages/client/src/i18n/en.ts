@@ -461,6 +461,7 @@ export const t = {
     apply: 'Apply',
     limiting: {
       ok: 'Running clean',
+      paused: 'Production paused',
       understaffed: 'Understaffed — assign workforce',
       storage_brake: `Storage past ${STORAGE_BRAKE_START * 100}% — output braking`,
       storage_full: 'Storage full — production halted',

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { ResourceId, ResourceLedgerEntry } from '@atg/shared';
 import { Package, Users } from 'lucide-react';
 import { ledgerLabels } from '../i18n/ledgerLabels';
+import { textFor } from '../i18n/language';
 import { LanguageScope } from '../i18n/session';
 import { ResourceBreakdown, ResourceLedger, type LedgerWorld } from './ResourceLedger';
 import { readResource } from './resourceReading';
@@ -17,7 +18,7 @@ const text = (html: string) => html.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>
 
 const site = (id: string, tileIndex: number, limiting = 'ok') =>
   ({ id, key: 'mine', level: 1, recipe: null, tileIndex, limiting, runPct: id === 'a' ? 0 : 100 }) as unknown as LedgerWorld['buildings'][number];
-const buildings = [site('a', 3), site('b', 7, 'understaffed')];
+const buildings = [site('a', 3, 'paused'), site('b', 7, 'understaffed')];
 const water: ResourceLedgerEntry = {
   made: [{ source: { kind: 'building', id: 'a' }, tPerDay: 2 }, { source: { kind: 'building', id: 'b' }, tPerDay: 0.5 }],
   used: [{ source: { kind: 'people', people: 'human' }, tPerDay: 3 }, { source: { kind: 'people', people: 'forged' }, tPerDay: 0.25 }],
@@ -52,7 +53,7 @@ describe.each(['en', 'fr'] as const)('resource ledger in %s', (lang) => {
     expect(html).toContain(words.plot(4));
     expect(html).toContain(words.plot(8));
     expect(html).toContain(words.coolant);
-    expect(html).toContain(words.halted);
+    expect(html).toContain(textFor(lang).planet.limiting.paused);
     expect(html).toContain(lang === 'fr' ? 'Sous-effectif' : 'Understaffed');
     expect(html.indexOf(words.sources)).toBeLessThan(html.indexOf(words.uses));
     expect(html).not.toContain(words.other);

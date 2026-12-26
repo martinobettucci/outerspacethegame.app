@@ -57,11 +57,11 @@ type Forecast = NonNullable<
 export const stockOutLabel = (state: Forecast['state'], text: TextCatalogue) =>
   state === 'countdown' ? text.planet.statsDrySince : text.planet.statsDryAt;
 
-function forecastTone(
+export function forecastTone(
   forecast: Forecast,
 ): 'success' | 'warning' | 'danger' {
   if (forecast.state === 'stable') return 'success';
-  if (forecast.state === 'countdown' || forecast.instantDeath) return 'danger';
+  if (forecast.state === 'countdown' || (forecast.instantDeath && forecast.deathAt)) return 'danger';
   return 'warning';
 }
 
@@ -344,7 +344,7 @@ export function PlanetStats({
                     : t.planet.statsService}
                 </td>
                 <td>
-                  {building.runPct === 0 ? words.halted : limitingText(lang, building.limiting)}
+                  {limitingText(lang, building.limiting)}
                 </td>
               </tr>
             ))}

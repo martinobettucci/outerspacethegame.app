@@ -294,11 +294,11 @@ export function survivalForecasts(
     );
 
   const dates = reserveDates(snap);
-  // The residents drink before the cooling of the Forged and the crews in orbit:
-  // the arrivals can still serve their ration once the store is empty.
-  const drinkersShortWhenDry = () =>
-    computeRates({ ...snap.rateInput, stocks: { ...snap.stocks, water: 0 } }).popConsumption.water
-      < snap.rates.popNeeds.water - 1e-9;
+  // The residents drink and breathe before the cooling of the Forged and the
+  // crews in orbit: the arrivals can still serve their ration once the store is empty.
+  const residentsShortWhenDry = (good: 'water' | 'oxygen') =>
+    computeRates({ ...snap.rateInput, stocks: { ...snap.stocks, [good]: 0 } }).popConsumption[good]
+      < snap.rates.popNeeds[good] - 1e-9;
   const realMs = (days: number) => nowMs + (days * GAME_DAY_MS) / scale;
 
   const forecast = (
@@ -337,7 +337,8 @@ export function survivalForecasts(
       // Nobody who lives on this reserve, or everyone still served once it is
       // empty: the store runs out and no one is lost. Forged without water stand
       // by; Vess without humans die of their own meals.
-      const mortal = snap.rates.popNeeds[family] > 1e-9 && (family !== 'water' || dry || drinkersShortWhenDry());
+      const mortal = snap.rates.popNeeds[family] > 1e-9
+        && ((family !== 'water' && family !== 'oxygen') || dry || residentsShortWhenDry(family));
       return {
         family,
         amountT,

@@ -55,7 +55,7 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
       const twin = buildings.some((b) => b.id !== site.id && b.key === site.key && b.level === site.level && b.recipe === site.recipe);
       return { icon: Factory,
         name: `${term(lang, site.key)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
-        note: site.runPct === 0 ? words.halted : site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
+        note: site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
     }
     case 'people': {
       const use = source.people === 'forged' ? { silicon: words.parts, water: words.coolant }[resource as 'silicon']
