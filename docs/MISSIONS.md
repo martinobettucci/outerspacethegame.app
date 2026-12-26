@@ -20,7 +20,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/anywhere-world-u/MISSION.md` | `anywhere-world` (O5.21 : un monde artificiel placé n’importe où) | en cours, lancée 26/12 05:35, deux heures au plus |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/anywhere-world-u/MISSION.md` | `anywhere-world` (O5.21 : un monde artificiel placé n’importe où) | livré le 26/12, relu, accepté ; report sur les trois peuples par `anywhere-port` |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/anywhere-port-u/MISSION.md` | `anywhere-port` (O5.21 : report sur O2.39, provisions par peuple ; Sonnet, car le travail écrit du code sur plusieurs paquets et joue des essais de navigateur) | en cours, lancé le 26/12, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/own-faces-u/MISSION.md` | `own-faces` (O1.68 : genre et visage des personnages, migration 122, sans les images) | livré le 26/12, relu, accepté ; attend la fin de la campagne d’O2.39 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/repeat-export-u/MISSION.md` | `repeat-export` (O5.24 : export répétable et part du fabricant, migration 123) | livré le 26/12, relu, accepté ; attend la fin de la campagne d’O2.39 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/second-planet-u/MISSION.md` | `second-planet` (O6.49 : une deuxième planète en 30 à 45 jours, mesure et équilibrage) | livré le 26/12, relu, accepté ; report sur les trois peuples par `second-planet-port` |
