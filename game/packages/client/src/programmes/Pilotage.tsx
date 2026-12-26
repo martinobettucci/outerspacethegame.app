@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import { STARGATE_EXIT_SCATTER_MAX_PC as maxPc } from '@atg/shared';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowRight, Ban, Info } from 'lucide-react';
 import './pilotage.css';
+import { routeValue } from '../i18n/issuedNames';
 
 export type Anchorage = { id: string; name: string; x: number; y: number; own: boolean };
 export type Passage = { id: string; a: string; b: string; resource: string | null; toll: number };
@@ -441,8 +443,8 @@ export function Pilotage({
             <b>{t.docked}</b>
             <p>
               {lang === 'fr'
-                ? 'Après chaque passage, prévoir jusqu’à ' + maxPc + ' pc pour rejoindre le quai.'
-                : 'After each crossing, allow up to ' + maxPc + ' pc to reach the dock.'}
+                ? 'Après chaque passage, prévoir jusqu’à ' + routeValue(maxPc, 'fr') + ' pc pour rejoindre le quai.'
+                : 'After each crossing, allow up to ' + routeValue(maxPc, 'en') + ' pc to reach the dock.'}
             </p>
           </div>
         </div>

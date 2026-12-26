@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
+
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
@@ -26,11 +28,12 @@ import {
   COLONY_MIN_SETTLERS,
 } from '@atg/shared';
 import type { CodexSection } from './sections';
+import { routeValue } from '../i18n/issuedNames';
 function Guidelines() {
   const { extra, lang } = useBook();
   const amount = (n: number) =>
     lang === 'en'
-      ? '€' + (n / 100).toFixed(2)
+      ? '€' + routeValue(n / 100, 'en', 2)
       : (n / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
   const percent = (n: number) => n + (lang === 'fr' ? '\u00a0%' : '%');
   return (
@@ -58,7 +61,7 @@ function Guidelines() {
       </p>
       <p className="ls-codex-warn">
         {extra.climate}
-        {POISON_CHANCE * 100}
+        {routeValue(POISON_CHANCE * 100, lang)}
         {extra.poison}
       </p>
       <p>

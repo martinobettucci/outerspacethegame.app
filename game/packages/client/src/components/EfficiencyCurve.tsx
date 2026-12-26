@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-30 | docs/FIRST_HOUR.md §1–2 | docs/GAME_BOOK.md §0/4/19 | docs/DESIGN_GUIDE.md §17/19 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/MANUAL_PLAN.md §10.8 | docs/DAT.md §14.12 */
@@ -18,6 +19,7 @@ import { efficiency, EFFICIENCY_MU } from '@atg/shared';
 import { formatPeople } from '../i18n/displayUnits';
 import { useText } from '../i18n/language';
 import '../styles/planet-panels.css';
+import { routeValue } from '../i18n/issuedNames';
 
 const W = 300;
 const H = 132;
@@ -262,7 +264,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
       <div className="ls-efficiency__readout" aria-hidden="true">
         <span className="ls-efficiency__metric">
           <span>{stats ? legends.assigned : legends.staffing}</span>
-          <strong>{stats ? stats.jobs : 'u = ' + (u * 100).toFixed(0) + '%'}</strong>
+          <strong>{stats ? stats.jobs : 'u = ' + routeValue(u * 100, lang, 0) + '%'}</strong>
         </span>
         <span className="ls-efficiency__metric">
           <span>{stats ? legends.weightedMean : legends.efficiency}</span>
@@ -271,7 +273,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
               ? stats.average === null
                 ? '—'
                 : stats.label
-              : 'E = ' + (liveE * 100).toFixed(0) + '%'}
+              : 'E = ' + routeValue(liveE * 100, lang, 0) + '%'}
           </strong>
         </span>
       </div>

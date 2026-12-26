@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -96,7 +97,7 @@ export function YardReadout({
         <>
           <strong>{legends.atLaunch} {world.name}</strong>
           <p>
-            {CRUSADER.migrationFraction * 100}{legends.ofResidentsBoardUpTo} {formatPeople(lang, CRUSADER.popCap)}{legends.atTodaySCensus} <b>{formatPeople(lang, estimate.migration.total)}</b> {legends.leaveIncluding} {formatPeople(lang, estimate.migration.actives)}{' '}
+            {routeValue(CRUSADER.migrationFraction * 100, lang)}{legends.ofResidentsBoardUpTo} {formatPeople(lang, CRUSADER.popCap)}{legends.atTodaySCensus} <b>{formatPeople(lang, estimate.migration.total)}</b> {legends.leaveIncluding} {formatPeople(lang, estimate.migration.actives)}{' '}
             {legends.workingAgeAdults} {formatPeople(lang, estimate.remaining)} {legends.stay}
           </p>
           <div className="yard-tanks">
@@ -104,7 +105,7 @@ export function YardReadout({
               <span key={store.name} data-short={store.short}>
                 {store.name === 'food' ? legends.food : resourceName(lang, store.name)}
                 <strong>
-                  {cargoMass(store.tons)}/{store.cap} T
+                  {cargoMass(store.tons, lang)}/{store.cap} T
                 </strong>
               </span>
             ))}

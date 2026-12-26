@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.110 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
@@ -6,6 +7,7 @@ import { STORAGE_EDGE_FRACTIONS, storageBrake, type StorageReading } from '@atg/
 import { useId } from 'react';
 import { defineCopy, formatTonnes, LOCALES, type Lang } from '../access/bridgeCopy';
 import './StorageCurve.css';
+import { routeValue } from '../i18n/issuedNames';
 
 const copy = defineCopy({
   title: { en: 'Colony storage', fr: 'Stockage de la colonie' },
@@ -109,7 +111,7 @@ export function StorageCurve({ storage, lang = 'en' }: { storage: StorageReading
         </div>
         <div className="storage-curve__ticks" data-condensed={extent > 1.2}>
           {(extent > 2.5 ? [halt] : [0, ...STORAGE_EDGE_FRACTIONS]).map((edge) => (
-            <span key={edge} style={{ left: x(edge) }}>{edge === halt ? scale(edge) : edge * 100}</span>
+            <span key={edge} style={{ left: x(edge) }}>{routeValue(edge * 100, lang) + (edge === halt ? '%' : '')}</span>
           ))}
         </div>
       </div>

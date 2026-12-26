@@ -1,4 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
+
+import { routeValue } from '../i18n/issuedNames';
+
 /**
  * Pure model behind the CharterPlot instrument: offsets from an origin, ring
  * scales, projection onto the dial, tag layout, keyboard order and figures.
@@ -400,6 +404,6 @@ export function formatDistance(value: number, lang: Lang, signed = false): strin
 export function formatBearing(bearing: number | null, lang: Lang): string {
   if (bearing === null) return '—';
   const tenths = Math.round(bearing * 10) % 3600;
-  const text = `${(tenths / 10).toFixed(1).padStart(5, '0')}°`;
+  const text = `${routeValue(tenths / 10, lang, 1).padStart(5, '0')}°`;
   return lang === 'fr' ? text.replace('.', ',') : text;
 }

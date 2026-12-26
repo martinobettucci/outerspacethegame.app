@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§5, 7 | docs/DAT.md §§14.33, 14.64 | docs/DESIGN_SYSTEM_APP.md §§14.55, 14.83 | docs/MANUAL_PLAN.md §10.33 */
@@ -33,15 +34,15 @@ import {
   type UnitState,
 } from '@atg/shared';
 import { durationPair, remainingPair, span } from '../hooks/durations';
+import { routeValue } from '../i18n/issuedNames';
 
 export const groundPolicies: readonly GroundPosture[] = ['hold', 'respond', 'unknown', 'all'];
 
 function messages(french: boolean) {
   // Retain every pilot's established precision on the narrow scope.
   const reading = (value: number, precision?: number, fixed = false) => {
-    const raw = precision === undefined ? String(value) : value.toFixed(precision);
-    const text = fixed ? raw : String(Number(raw));
-    return french ? text.replace('.', ',') : text;
+    const shown = precision === undefined || fixed ? value : Number(value.toFixed(precision));
+    return routeValue(shown, french ? 'fr' : 'en', fixed ? precision : undefined);
   };
   // The names of the catalogue: the technology map and the Codex say the same.
   const unitNames = Object.fromEntries(
@@ -139,8 +140,8 @@ function messages(french: boolean) {
     unprotected: french ? 'Exposé' : 'Exposed',
     quota: french ? 'Reçu aujourd’hui' : 'Received today',
     quotaHint: french
-      ? `Les nouveaux comptes peuvent recevoir ${COMBAT.receiptLimitT} T par jour UTC pendant ${COMBAT.shieldDays} jours réels.`
-      : `New accounts may receive ${COMBAT.receiptLimitT} T per UTC day for ${COMBAT.shieldDays} real days.`,
+      ? `Les nouveaux comptes peuvent recevoir ${reading(COMBAT.receiptLimitT)} T par jour UTC pendant ${COMBAT.shieldDays} jours réels.`
+      : `New accounts may receive ${reading(COMBAT.receiptLimitT)} T per UTC day for ${COMBAT.shieldDays} real days.`,
     noQuota: french ? 'Aucun plafond initial' : 'No founding limit',
     local: 'Local',
     station: 'Station',
@@ -276,8 +277,8 @@ function messages(french: boolean) {
       ? `Écartez les défenseurs en orbite et au sol. Avec un vaisseau de combat moyen, tenez ${COMBAT.occupationHours} heures de jeu.`
       : `Clear orbital and ground defenders. Hold for ${COMBAT.occupationHours} game hours with a medium combat ship.`,
     occupationCost: french
-      ? `Tenez ${COMBAT.occupationHours} heures de jeu pour conquérir ce monde, sa population et ${COMBAT.plunderFraction * 100} % du stock de matériaux. Le retour d’un défenseur peut interrompre l’occupation.`
-      : `Maintain control for ${COMBAT.occupationHours} game hours to take the world, its residents and ${COMBAT.plunderFraction * 100}% of material stock. A returning defender can interrupt the hold.`,
+      ? `Tenez ${COMBAT.occupationHours} heures de jeu pour conquérir ce monde, sa population et ${reading(COMBAT.plunderFraction * 100)} % du stock de matériaux. Le retour d’un défenseur peut interrompre l’occupation.`
+      : `Maintain control for ${COMBAT.occupationHours} game hours to take the world, its residents and ${reading(COMBAT.plunderFraction * 100)}% of material stock. A returning defender can interrupt the hold.`,
     mediumOnly: french
       ? 'Choisissez un vaisseau de combat moyen pour forcer l’atterrissage.'
       : 'Select a medium combat ship for the forced landing.',
@@ -310,7 +311,7 @@ function messages(french: boolean) {
     capacity: french ? 'Stockage' : 'Storage',
     service: french ? 'Entretien quotidien' : 'Daily service',
     upkeep: french
-      ? `L’hôte paie ${UNIT_UPKEEP_CELLS_PER_DAY} piles par unité déployée et par jour de jeu.`
+      ? `L’hôte paie ${reading(UNIT_UPKEEP_CELLS_PER_DAY)} piles par unité déployée et par jour de jeu.`
       : `${UNIT_UPKEEP_CELLS_PER_DAY} cells per deployed unit per game day, paid by the host.`,
     buying: french
       ? 'Accostez avec un transporteur pour retirer votre achat.'

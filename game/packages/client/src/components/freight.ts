@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { containersUsedTotal } from '@atg/shared';
 import type { ShipView } from '../api';
+import { routeValue } from '../i18n/issuedNames';
 
 type Manifest = Pick<ShipView, 'cargo' | 'itemCargo' | 'vehicleContainers' | 'containers'>;
 export function freightLimits(ship: Manifest, resource: string, available: number) {
@@ -15,7 +17,7 @@ export function freightLimits(ship: Manifest, resource: string, available: numbe
   return { aboard, room, load: Math.max(0, Math.min(available, room)) };
 }
 
-export function cargoMass(value: number) {
-  if (value > 0 && value < 0.001) return '<0.001';
-  return String(Number(value.toFixed(3)));
+export function cargoMass(value: number, lang: 'en' | 'fr' = 'en') {
+  if (value > 0 && value < 0.001) return '<' + routeValue(0.001, lang);
+  return routeValue(Number(value.toFixed(3)), lang);
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -101,12 +102,13 @@ import { WarehouseModal } from './WarehouseModal.tsx';
 import { RoomKey } from '../interior/RoomKey';
 import { showDesk, type PanelInterior } from '../interior/useInterior';
 import '../styles/planet-panels.css';
+import { routeValue } from '../i18n/issuedNames';
 
 function costText(cost: CostBundle, lang:Language): string {
   return Object.entries(cost)
     .map(
       ([res, qty]) =>
-        `${qty} ${
+        `${routeValue(qty as number, lang)} ${
           res === 'crystal_any' ? term(lang,'crystal') : term(lang, res)
         }`,
     )
@@ -478,7 +480,7 @@ export function BuildingPanel({
                   `${t.planet.yardEngine}: ${tankLabel(lang, recipeEngine(building.recipe) ?? building.recipe)}`
                 : `${legends.minting} ${recipeName(lang, building.recipe)}`}
             {building.effBatchesPerDay !== null
-              ? ` — ${building.effBatchesPerDay} ${t.planet.perDay}`
+              ? ` — ${routeValue(building.effBatchesPerDay, lang)} ${t.planet.perDay}`
               : ''}
           </strong>
         </p>
@@ -672,7 +674,7 @@ export function BuildingPanel({
                 )}{' '}
                 · {gate.lostBodyId ? t.planet.stargateLost : gate.status === 'active' ? t.planet.stargateActive : t.planet.stargateBuilding}
                 {gate.tollResource
-                  ? ` · ${t.galaxy.gateToll} ${gate.tollAmount} ${term(lang, gate.tollResource)}`
+                  ? ` · ${t.galaxy.gateToll} ${routeValue(gate.tollAmount, lang)} ${term(lang, gate.tollResource)}`
                   : ''}
               </span>
               {building.status==='active'&&gate.status==='active'&&gate.ownerId===stargateContext.ownerId && (
@@ -1058,9 +1060,9 @@ export function BuildingPanel({
                   <span className="ls-mono-line" data-testid="amm-pool-line">
                     #{i} · {term(lang, s.pool.x)} ⇄{' '}
                     {term(lang, s.pool.y)} ·{' '}
-                    {Math.floor(s.pool.rx * 10) / 10}/
-                    {Math.floor(s.pool.ry * 10) / 10} {legends.tSpot}{' '}
-                    {Math.round((s.pool.ry / s.pool.rx) * 10_000) / 10_000} ·{' '}
+                    {routeValue(Math.floor(s.pool.rx * 10) / 10, lang)}/
+                    {routeValue(Math.floor(s.pool.ry * 10) / 10, lang)} {legends.tSpot}{' '}
+                    {routeValue(Math.round((s.pool.ry / s.pool.rx) * 10_000) / 10_000, lang)} ·{' '}
                     {ammLpFeeBp(building.level)}{legends.value25Bp}
                   </span>
                   <div className="ls-inline-fields">
@@ -1206,7 +1208,7 @@ export function BuildingPanel({
                     </label>
                   </div>
                   <span className="ls-mono-line" data-testid="amm-implied-price">
-                    {t.planet.ammImpliedPrice} {impliedSpot}{' '}
+                    {t.planet.ammImpliedPrice} {routeValue(impliedSpot, lang)}{' '}
                     {term(lang, ammY)}/{term(lang, ammX)}
                   </span>
                   <FirstMineNotice

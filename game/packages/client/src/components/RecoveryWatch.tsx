@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -28,6 +29,7 @@ import type { JunkFieldView } from '../api';
 import { search } from './search';
 import { despatch } from './despatch';
 import { tubeNames, type pressure } from './recovery';
+import { routeValue } from '../i18n/issuedNames';
 
 export function Scope({ rack }: { rack: NonNullable<ReturnType<typeof pressure>> }) {
   const lang = usePanelLanguage();
@@ -183,14 +185,14 @@ export function RecoveryWatch({
           <dl>
             <dt>Position</dt>
             <dd>
-              {mark.point.x.toFixed(2)} · {mark.point.y.toFixed(2)} pc
+              {routeValue(mark.point.x, lang, 2)} · {routeValue(mark.point.y, lang, 2)} pc
             </dd>
             {amount > 0 && (
               <>
                 <dt>Fragments</dt>
                 <dd>
                   {amount.toLocaleString(localeFor(lang), { maximumFractionDigits: 2 })} T · −
-                  {+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3)} {legends.hpD}
+                  {routeValue(+(amount * JUNK_HAZARD_HP_PER_T_PER_DAY).toFixed(3), lang)} {legends.hpD}
                 </dd>
               </>
             )}
@@ -199,7 +201,7 @@ export function RecoveryWatch({
             {craft && (
               <>
                 <dt>{legends.range}</dt>
-                <dd>{craft.distance.toFixed(2)} pc</dd>
+                <dd>{routeValue(craft.distance, lang, 2)} pc</dd>
               </>
             )}
           </dl>

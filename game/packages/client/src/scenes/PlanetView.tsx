@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
@@ -70,7 +71,7 @@ const SpaceportPress=lazy(()=>import('../plans/SpaceportPress'))
 import { ColonyBoard } from './ColonyBoard';
 import type { Desk } from '../components/SettlementCard';
 import { colonyCraft, type ColonyCraft } from './colonyCraft';
-import { localFleet } from '../i18n/issuedNames';
+import { routeValue, localFleet } from '../i18n/issuedNames';
 import { industryLabels } from '../i18n/industryLabels';
 import { ColonyTreaties } from '../diplomacy/EntryPoints';
 import {
@@ -1094,7 +1095,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 data-tone={planet.governance.fullyGoverned ? 'good' : 'bad'}
               >
                 {planet.governance.governors.length}/{planet.governance.required}{' '}
-                {t.planet.governanceSeats} · G ×{String(planet.governance.g).replace('.',lang === 'fr' ? ',' : '.')}
+                {t.planet.governanceSeats} · G ×{routeValue(planet.governance.g, lang)}
               </span>
             </span>
             {planet.governance.personalShipParked && (
@@ -1168,7 +1169,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         className="insp-slip"
                       >
                         <span className="insp-line">
-                          → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{String(govPreview.g).replace('.',lang === 'fr' ? ',' : '.')}
+                          → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{routeValue(govPreview.g, lang)}
                         </span>
                         <GovernanceMask allowed={govPreview.maskAllowed.length} lost={govPreview.maskLost} />
                         <label className="insp-field">
@@ -1285,7 +1286,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   className="insp-slip"
                 >
                   <span className="insp-line">
-                    {o.buyerName ?? '?'} · {o.getTons} T {term(lang, o.getResource)} ← {o.giveTons} T{' '}
+                    {o.buyerName ?? '?'} · {routeValue(o.getTons, lang)} T {term(lang, o.getResource)} ← {routeValue(o.giveTons, lang)} T{' '}
                     {term(lang, o.giveResource)}
                   </span>
                   <FirstMineNotice
@@ -1351,8 +1352,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 ) : (
                   hospOffers.map((o) => (
                     <span key={o.offerIndex} className="insp-line">
-                      {term(lang, o.sell)} @ {o.price} {term(lang, o.want)}/T
-                      {' · '}{legends.floor} {o.keepFloorT} T · {o.availableT} T {t.galaxy.hospitalityAvailable}
+                      {term(lang, o.sell)} @ {routeValue(o.price, lang)} {term(lang, o.want)}/T
+                      {' · '}{legends.floor} {routeValue(o.keepFloorT, lang)} T · {routeValue(o.availableT, lang)} T {t.galaxy.hospitalityAvailable}
                     </span>
                   ))
                 )}

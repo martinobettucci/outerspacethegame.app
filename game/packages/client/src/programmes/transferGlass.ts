@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 /**
@@ -416,6 +417,7 @@ function drawGraduations(
   top: number,
   bottom: number,
   limit: number,
+  lang: Language,
 ): void {
   const height = bottom - top;
   const step = graduationStep(limit);
@@ -447,9 +449,9 @@ function drawGraduations(
     const y = bottom - k * stepRatio * height;
     // The capacity numeral owns the top of the scale.
     if (y - top < NUMERAL_CLEARANCE) break;
-    drawText(ctx, formatMark(k * step), numeralX, y, align, NUMERAL_FONT, TRANSFER_PALETTE.ivory, 32);
+    drawText(ctx, drawnFigure(formatMark(k * step), lang), numeralX, y, align, NUMERAL_FONT, TRANSFER_PALETTE.ivory, 32);
   }
-  drawText(ctx, formatMark(limit), numeralX, top, align, NUMERAL_FONT, TRANSFER_PALETTE.limitLine, 32);
+  drawText(ctx, drawnFigure(formatMark(limit), lang), numeralX, top, align, NUMERAL_FONT, TRANSFER_PALETTE.limitLine, 32);
 }
 
 function drawFuel(
@@ -699,8 +701,8 @@ export function drawTransfer(
     if (hasScale) {
       const scaleTop = top + SCALE_HEAD;
       const scaleBottom = bottom - SCALE_FOOT;
-      drawGraduations(ctx, leftA, -1, scaleTop, scaleBottom, limit);
-      drawGraduations(ctx, rightB, 1, scaleTop, scaleBottom, limit);
+      drawGraduations(ctx, leftA, -1, scaleTop, scaleBottom, limit, lang);
+      drawGraduations(ctx, rightB, 1, scaleTop, scaleBottom, limit, lang);
     }
 
     if (breached) {

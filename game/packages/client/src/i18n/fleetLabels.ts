@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
@@ -7,6 +8,9 @@
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.54 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+
+import { routeValue } from './issuedNames';
+
 const en = {
   changeCourse: 'Change course',
   waitForArrivalCourse: 'Wait for arrival before setting a new course.',
@@ -517,7 +521,7 @@ const fr: typeof en = {
   claimEnded: 'Récupération interrompue',
   claimCancelled: 'Récupération annulée.',
   wreckSignal: 'Épave',
-  foundingBan: (pc: number) => `Restez à ${pc} pc au moins d’un monde fondateur tant qu’il est le seul monde de son Souverain.`,
+  foundingBan: (pc: number) => `Restez à ${routeValue(pc, 'fr')} pc au moins d’un monde fondateur tant qu’il est le seul monde de son Souverain.`,
   leaveTheBlastRadiusTo: 'Quittez le rayon de l’explosion pour survivre.',
   transmitting: 'Transmission…',
   uDay: 'u/jour)',

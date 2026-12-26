@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -54,6 +55,7 @@ import { HelpMark } from '../codex/help';
 import { cargoMass } from './freight';
 import { EngineComparison } from './EngineComparison';
 import { tankLabel, formatPeople } from '../i18n/displayUnits';
+import { routeValue } from '../i18n/issuedNames';
 
 const bays = crusaderDocks();
 const parts = ALL_GEAR_KEYS.filter((k) => !GEAR[k]?.freightOnly);
@@ -156,7 +158,7 @@ export function CarrierOperations({
           <Boxes size={14} aria-hidden />
           {label.cruStock}{' '}
           <b>
-            {cargoMass(total)} / {CRUSADER.stockCapT} T
+            {cargoMass(total, lang)} / {routeValue(CRUSADER.stockCapT, lang)} T
           </b>
         </div>
         <div className="carrier-goods">
@@ -166,7 +168,7 @@ export function CarrierOperations({
               <span>
                 {resourceName(lang, k)}
                 <br />
-                {cargoMass(n)} T
+                {cargoMass(n, lang)} T
               </span>
             </span>
           ))}

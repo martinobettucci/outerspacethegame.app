@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -49,6 +50,7 @@ import { textFor } from '../i18n/language';
 import { Analog, Indicator } from './Hardware';
 import { OperationTimer } from './OperationTimer';
 import { duty } from './CrewBoard';
+import { routeValue } from '../i18n/issuedNames';
 
 type Draft = Record<keyof SettlerManifest, string>;
 const groups = ['children', 'actives', 'seniors'] as const;
@@ -57,7 +59,7 @@ const display = (p: SettlerManifest): Draft => ({
   actives: String(p.actives),
   seniors: String(p.seniors),
 });
-const riskPercent = (r: number) => Number((r * 100).toFixed(2)) + '%';
+const riskPercent = (r: number, lang: 'en' | 'fr') => routeValue(Number((r * 100).toFixed(2)), lang) + '%';
 
 export function settlementReadout(body: GalaxyBody,lang:'en'|'fr'='en') {
   const t=textFor(lang);
@@ -84,11 +86,11 @@ export function PassageRisk({ count, risk }: { count: number; risk: number }) {
   return (
     <div className="voyage-risk" aria-label={legends.passengerSurvival} role="group">
       <span>{legends.baseTripRisk}</span>
-      <strong>{riskPercent(SETTLER_TRIP_RISK_BASE)}</strong>
+      <strong>{riskPercent(SETTLER_TRIP_RISK_BASE, language)}</strong>
       <span>{legends.tripRiskWithCrew}</span>
-      <strong>{riskPercent(margin.risk)}</strong>
+      <strong>{riskPercent(margin.risk, language)}</strong>
       <span>{legends.pilotMitigation}</span>
-      <strong>{Number(((margin.risk - SETTLER_TRIP_RISK_BASE) * 100).toFixed(2))} pts</strong>
+      <strong>{routeValue(Number(((margin.risk - SETTLER_TRIP_RISK_BASE) * 100).toFixed(2)), language)} pts</strong>
       <span>{legends.conservativeLoad}</span>
       <strong>{formatPeople(language, margin.target)}</strong>
       <span>{legends.requiredAtArrival}</span>
@@ -304,7 +306,7 @@ export function SettlementPanel({
               {world ? (
                 world.awaitingFounders&&me?.localRegistry ? ship.settlers>0?(
                    <Suspense fallback={<small>{legends.checkingTheLandingParty}</small>}>
-                   {world.foundingStock&&world.foundingStock.orbitOxygen>0&&<small>{legends.reservedForOrbit} {(world.foundingStock.orbitOxygen*1000).toFixed(2)} {legends.kgOfOxygenPerDay}</small>}
+                   {world.foundingStock&&world.foundingStock.orbitOxygen>0&&<small>{legends.reservedForOrbit} {routeValue(world.foundingStock.orbitOxygen*1000, language, 2)} {legends.kgOfOxygenPerDay}</small>}
                    <LandingBerths lang={lang} stock={world.foundingStock} world={world.name} minimum={COLONY_MIN_SETTLERS} main={ship.id}
                      ships={fleet.filter(s=>s.hullCategory==='civil'&&s.status==='docked'&&s.dockedBodyId===world.id&&!s.followShipId&&s.settlers>0)}
                      oxygenKg={breathesFromStock(world.climate)?Math.max(0,((world.foundingStock?.oxygen??0)-(world.foundingStock?.orbitOxygen??0))*1000):null}

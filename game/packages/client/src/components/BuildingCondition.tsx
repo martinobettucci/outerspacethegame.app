@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -17,6 +18,7 @@ import { durationPair, remainingPair } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { OperationTimer } from './OperationTimer';
 import type { PlanetBuilding } from '../api';
+import { routeValue } from '../i18n/issuedNames';
 
 type Props = {
   site: StructureCondition;
@@ -113,7 +115,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
             <>
               <div className="condition-signal">
                 <span>
-                  {site.abandoned ? legends.reclaimRepair : legends.repair} · {site.repairOre} {legends.tOre}
+                  {site.abandoned ? legends.reclaimRepair : legends.repair} · {routeValue(site.repairOre, lang)} {legends.tOre}
                 </span>
                 <span>
                   {durationPair(EMERGENCY_HOURS * 3600000, scale, lang)}
@@ -148,7 +150,7 @@ export function BuildingCondition({ building, site, scale, ore, blocked, onLocat
                         }
                       }}
                     >
-                      {legends.spend} {site.repairOre} {legends.tOre}
+                      {legends.spend} {routeValue(site.repairOre, lang)} {legends.tOre}
                     </button>
                   </div>
                 </div>

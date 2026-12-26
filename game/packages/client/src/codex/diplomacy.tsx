@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O2-36 | docs/FLIGHT.md §28 | docs/ANIMATION.md §15 | docs/DESIGN_SYSTEM_APP.md §14.78 | docs/MANUAL_PLAN.md §10.58 | docs/DAT.md §14.59 */
@@ -11,10 +12,11 @@ import { useBook } from './language';
 import { CODEX_FACTS } from './facts.ts';
 import { codexEn as c } from './strings.ts';
 import './diplomacy.css';
+import { routeValue } from '../i18n/issuedNames';
 
 const f = CODEX_FACTS.diplomacy;
 type Fact = [string, string | number];
-function diplomaticRules({ c, pct, count }: ReturnType<typeof useBook>) {
+function diplomaticRules({ c, pct, count, lang }: ReturnType<typeof useBook>) {
   const text = c.diplomacy;
   const labels = text.exact;
   const unit = text.units;
@@ -36,7 +38,7 @@ function diplomaticRules({ c, pct, count }: ReturnType<typeof useBook>) {
     [labels.grace, `${f.bannerHours} ${unit.real}`],
     [labels.tier, f.strategic],
     [labels.deep, f.deep],
-    [labels.report, `${f.reportPrice.join('–')} ${unit.tonnes}`],
+    [labels.report, `${f.reportPrice.map((v) => routeValue(v, lang)).join('–')} ${unit.tonnes}`],
     [labels.age, `${f.earlyDays} ${unit.days}`],
     [labels.young, `${count(f.receiptT)} ${unit.tonnes}`],
     [labels.distance, `${count(f.distance)} ${unit.pcs}`],
@@ -52,12 +54,13 @@ function diplomaticRules({ c, pct, count }: ReturnType<typeof useBook>) {
   return { text, labels, unit, facts };
 }
 function Values({ rows }: { rows: Fact[] }) {
+  const { lang } = useBook();
   return (
     <ul className="ls-codex-facts">
       {rows.map(([label, amount]) => (
         <li className="ls-codex-fact" key={label}>
           <span>{label}</span>
-          <strong>{amount}</strong>
+          <strong>{typeof amount === 'number' ? routeValue(amount, lang) : amount}</strong>
         </li>
       ))}
     </ul>

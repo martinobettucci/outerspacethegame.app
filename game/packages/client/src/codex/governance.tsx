@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 import { Landmark } from 'lucide-react';
@@ -6,6 +7,7 @@ import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
 import { governanceCopy } from './governanceCopy.ts';
+import { routeValue } from '../i18n/issuedNames';
 
 type Row = [string, string | number];
 
@@ -43,7 +45,7 @@ export function GovernanceBody() {
       {list.map(([label, amount]) => (
         <li className="ls-codex-fact" key={label}>
           <span>{label}</span>
-          <strong>{amount}</strong>
+          <strong>{typeof amount === 'number' ? routeValue(amount, lang) : amount}</strong>
         </li>
       ))}
     </ul>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/DESIGN_SYSTEM_APP.md §14.104 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { frenchOf } from '@atg/shared';
+import { routeValue } from './issuedNames';
 
 const en = {
   shiftOnline: 'ONLINE',
@@ -602,7 +604,7 @@ const fr: typeof en = {
   intact: 'Aucun dégât',
   repairLocked: 'Impossible pendant un siège ou une occupation',
   repairInactive: 'Attendez que le site soit en activité',
-  repairShort: (tons) => `Il manque ${String(tons).replace('.', ',')} T de minerai`,
+  repairShort: (tons) => `Il manque ${routeValue(tons, 'fr')} T de minerai`,
   lineNeeded: 'Chaîne N3 requise',
   awaitingStock: 'En attente de stock',
   queuePlace: 'File',

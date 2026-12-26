@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -125,7 +126,7 @@ export function Instrument(input: Screen) {
           still,
           spoken.current,
         );
-      if (p.kind === 'sweep') clearance(ctx, p.dx, p.dy, p.range, p.near, t, still);
+      if (p.kind === 'sweep') clearance(ctx, p.dx, p.dy, p.range, p.near, t, still, spoken.current);
       if (p.kind === 'fuel')
         drawTelegraph(ctx, 360, 76, still ? 0 : t, p.available, p.required, p.progress, still, true, spoken.current);
     }

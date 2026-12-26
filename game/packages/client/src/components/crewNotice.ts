@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { noticeBook, type Told } from '../i18n/notices';
@@ -21,7 +22,7 @@ const book = noticeBook(
     settling: 'The settlement team is already at work.',
     working: 'End the current operation before sending relief.',
     tooFar: (radiusPc: number) =>
-      `Dock or bring a crewed ship within ${radiusPc} pc. Both must be stationary and independent.`,
+      `Dock or bring a crewed ship within ${routeValue(radiusPc, 'en')} pc. Both must be stationary and independent.`,
   },
   {
     offline: 'Aucun signal du registre. Reconnectez-vous pour voir qui est disponible.',

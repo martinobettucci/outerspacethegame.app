@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -99,7 +100,8 @@ function EditSupplies({ current, index }: { current: Supply[]; index?: number })
 
 function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
   const {exchangeText: t, cargoProblem, resourceName, tonnes, number}=usePortText();
-  const legends = bridgeLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = bridgeLabels[lang];
   const { port, ship, review } = useDesk();
   const [amount, setAmount] = useState('1');
   const [direct, route] = useState(false);
@@ -143,7 +145,7 @@ function BuySupplies({ supply, index }: { supply: Supply; index: number }) {
             [
               t.estimatedBalance,
               stores
-                ? projectedBalance(gauge.amount+buyT,gauge.slot==='fuel') + (gauge.slot === 'fuel' ? ' u' : ' T')
+                ? projectedBalance(gauge.amount+buyT,gauge.slot==='fuel',lang) + (gauge.slot === 'fuel' ? ' u' : ' T')
                 : tonnes((ship?.cargo[sell] ?? 0) + buyT),
             ],
             [t.capacity, `${after} / ${ship?.capacity}`],

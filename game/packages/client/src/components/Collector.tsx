@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O2-20 | docs/FLIGHT.md §18 | docs/GAME_BOOK.md §21/§22 | docs/ANIMATION.md §5 | docs/DESIGN_SYSTEM_APP.md §14.35 | docs/DAT.md §14.17 | docs/MANUAL_PLAN.md §10.14 | docs/AUDIO_PLAN.md §10 */
@@ -19,6 +20,7 @@ import { useText } from '../i18n/language';
 import { Display } from './RecoveryWatch';
 import { drawFlux } from './harvestTrace';
 import './solarApproach.css';
+import { routeValue } from '../i18n/issuedNames';
 
 interface Props {
   ship: ShipView;
@@ -89,7 +91,7 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
         <b>{collecting ? legends.intake : legends.standby}</b>
         <span>
           {star?.name ?? legends.noSignal}
-          {target ? ' · ' + target.d.toFixed(2) + ' pc' : ''}
+          {target ? ' · ' + routeValue(target.d, lang, 2) + ' pc' : ''}
         </span>
       </div>
       <Display
@@ -109,18 +111,18 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
       />
       <div>
         <span>
-          {legends.tank} {level.toFixed(2)} / {capacity} u
+          {legends.tank} {routeValue(level, lang, 2)} / {routeValue(capacity, lang)} u
         </span>
         <b>
           {collecting ? '' : `${legends.ready} `}
           {rate > 0 ? '+' : ''}
-          {rate.toFixed(1)} u/d
+          {routeValue(rate, lang, 1)} u/d
         </b>
       </div>
       <div>
         <span>
           {collecting ? legends.hullWear : legends.rigHeat}{' '}
-          {collecting ? s.hull.wearPerDay.toFixed(1) : heat?.toFixed(1)} {legends.hpD}
+          {collecting ? routeValue(s.hull.wearPerDay, lang, 1) : heat == null ? heat : routeValue(heat, lang, 1)} {legends.hpD}
         </span>
         {star?.flaring && <strong>{legends.flare}</strong>}
       </div>
@@ -137,7 +139,7 @@ export function Collector({ ship: s, bodies, refresh, notice }: Props) {
           : blocked ||
             (collecting
               ? t.galaxy.harvestStop
-              : t.galaxy.harvest + ' ' + star?.name + ' (+' + rate.toFixed(1) + ` ${legends.uDay}`)}
+              : t.galaxy.harvest + ' ' + star?.name + ' (+' + routeValue(rate, lang, 1) + ` ${legends.uDay}`)}
       </button>
     </section>
   );

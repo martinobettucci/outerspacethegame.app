@@ -2123,3 +2123,9 @@ The founding report gains one sentence between the founding and the chart, spoke
 - **Refused.** A quote without a valid share cannot be confirmed and says so.
 
 Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.128 — Figures and the letter of a level (O1.74)
+
+- **One mark per language.** Every figure a player reads or hears takes the decimal mark of the screen: comma in French, point in English. This covers panels, notices, accessible names, figures drawn on a canvas and the Codex. Coordinates written with a comma between them in English take a middle dot in French, so that two commas never run together.
+- **What does not change.** The digits, the rounding and the units of each instrument. No thousands separator is added where there was none. Geometry, keys and typed values keep the point.
+- **Level letter.** French writes N before a level or a tier everywhere (§14.109): the construction card reads N1 as the technology chart does, and the site sight reads « N2 », not « Niv. 2 ». A column header keeps the word « Niv. ». A tile code is not a level.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -15,6 +16,7 @@ import { Passage } from './help';
 import { CODEX_FACTS } from './facts';
 import { codexEn as c } from './strings';
 import './exchange.css';
+import { routeValue } from '../i18n/issuedNames';
 
 const f = CODEX_FACTS.exchange;
 function marketRules({ c, pct, lang }: ReturnType<typeof useBook>) {
@@ -26,21 +28,21 @@ function marketRules({ c, pct, lang }: ReturnType<typeof useBook>) {
   const sizes = (stock: Record<'s' | 'm' | 'l' | 'items', number>) =>
     `${stock.s} S · ${stock.m} M · ${stock.l} L · ${stock.items} ${u.items}`;
   const rules: [string, string | number][] = [
-    [labels.shield, `${f.receiptLimitT} ${u.tonnes}`],
+    [labels.shield, `${routeValue(f.receiptLimitT, lang)} ${u.tonnes}`],
     [labels.age, time(f.protectionDays)],
     [labels.starter, time(f.starterBindDays)],
     [labels.slots, Object.values(f.slots).join(' / ')],
-    [labels.reprice, `${f.priceIntervalMs / 1000} ${u.seconds}`],
+    [labels.reprice, `${routeValue(f.priceIntervalMs / 1000, lang)} ${u.seconds}`],
     [labels.proposal, f.proposalPerItem],
     [labels.daily, f.proposalDaily],
     [labels.expiry, `${f.proposalHours} ${u.hours}`],
-    [labels.minimum, `${f.seedMinimumT} ${u.tonnes}`],
+    [labels.minimum, `${routeValue(f.seedMinimumT, lang)} ${u.tonnes}`],
     [labels.provider, `${f.providerBp} / ${f.upgradedProviderBp} ${u.bp}`],
     [labels.house, `${f.houseBp} ${u.bp}`],
     [labels.casino, pct(f.casinoBonus)],
     [labels.district, pct(f.commerceBonus)],
     [labels.hover, f.hoverRules],
-    [labels.ceiling, `×${f.hoverMultiplier}`],
+    [labels.ceiling, `×${routeValue(f.hoverMultiplier, lang)}`],
     [labels.buffer, sizes(f.buffer)],
     [labels.room, sizes(f.room)],
     [labels.bond, pct(f.bondRate)],
@@ -52,8 +54,8 @@ function marketRules({ c, pct, lang }: ReturnType<typeof useBook>) {
     [labels.opens, f.podDaily],
     [labels.lock, time(f.podBindDays)],
     [labels.trim, pct(f.podTrim)],
-    [labels.base, `${f.podBaseT} / ${f.podFloorT} ${u.tonnes}`],
-    [labels.exponent, f.podExponent],
+    [labels.base, `${routeValue(f.podBaseT, lang)} / ${routeValue(f.podFloorT, lang)} ${u.tonnes}`],
+    [labels.exponent, routeValue(f.podExponent, lang)],
   ];
 
   return { text, u, rules, labels };

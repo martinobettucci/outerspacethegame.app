@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/DESIGN_SYSTEM_APP.md §14.122 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 | docs/MANUAL_PLAN.md §10.32 */
 import { refusals } from '@atg/shared';
 import { noticeBook, type Told } from '../i18n/notices';
 import { problemText } from '../i18n/problems';
 import { localeFor } from '../i18n/catalogue';
+import { routeValue } from '../i18n/issuedNames';
 
 const tonnes = (lang: 'en' | 'fr', tons: number) => tons.toLocaleString(localeFor(lang), { maximumFractionDigits: 6 });
 
@@ -23,7 +25,7 @@ const book = noticeBook(
     position: (min: number, max: number) => `Select a position ${min}–${max} pc away, inside the galaxy.`,
     place: (min: number) => `Choose a place inside the galaxy, at least ${min} pc from this world.`,
     unseen: refusals.notices.surveyPlaceFirst.en,
-    crowded: (pc: number) => `Another known body is too close. Leave ${pc} pc of clearance.`,
+    crowded: (pc: number) => `Another known body is too close. Leave ${routeValue(pc, 'en')} pc of clearance.`,
     yard: 'The original hull or its yard is unavailable.',
     council: 'An Industrialist council must authorize departure.',
     passengers: 'The population has changed. Review the passenger list again.',
@@ -54,7 +56,7 @@ const book = noticeBook(
       `Choisissez une position entre ${String(min).replace('.', ',')} et ${String(max).replace('.', ',')} pc, dans la galaxie.`,
     place: (min) => `Choisissez un endroit dans la galaxie, à ${String(min).replace('.', ',')} pc au moins de ce monde.`,
     unseen: refusals.notices.surveyPlaceFirst.fr,
-    crowded: (pc) => `Un autre corps connu est trop proche. Laissez ${String(pc).replace('.', ',')} pc de marge.`,
+    crowded: (pc) => `Un autre corps connu est trop proche. Laissez ${routeValue(pc, 'fr')} pc de marge.`,
     yard: 'La coque d’origine ou son chantier est indisponible.',
     council: 'Un conseil Industrialiste doit autoriser le départ.',
     passengers: 'La population a changé. Vérifiez à nouveau la liste des passagers.',

@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 import { memo, useId } from 'react';
 import type { ReactElement } from 'react';
 import './inspectionReticle.css';
+import { routeValue } from '../i18n/issuedNames';
 
 export type ReticleLang = 'en' | 'fr';
 export type ReticleMode = 'free' | 'packing' | 'sealed';
@@ -161,9 +163,9 @@ export function formatMagnification(value: number, lang: ReticleLang): string {
   if (!isMagnification(value)) return `\u00D7${MISSING}`;
   let text: string;
   if (value < 0.01) text = '<0.01';
-  else if (value < 9.995) text = value.toFixed(2);
-  else if (value < 99.95) text = value.toFixed(1);
-  else if (value < 9999.5) text = value.toFixed(0);
+  else if (value < 9.995) text = routeValue(value, lang, 2);
+  else if (value < 99.95) text = routeValue(value, lang, 1);
+  else if (value < 9999.5) text = routeValue(value, lang, 0);
   else text = '>9999';
   return `\u00D7${lang === 'fr' ? text.replace('.', ',') : text}`;
 }

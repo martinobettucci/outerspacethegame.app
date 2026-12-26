@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
@@ -102,6 +103,7 @@ import { tankLabel } from '../i18n/displayUnits';
 import { buildingGuideFr } from './buildingGuideFr';
 import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { BUILDING_CODEX, CODEX_BUILDING_KEYS } from './codexBuildings.ts';
+import { routeValue } from '../i18n/issuedNames';
 
 /** Contexte de rendu d'un chapitre (planète actuellement ouverte). */
 export interface CodexBodyContext {
@@ -160,7 +162,7 @@ function DepositsBody() {
         : 'On the chart, select one of your worlds with an active telescope. Press the range in parsecs to frame that instrument’s blue circle. Other sensors can report contacts beyond its circle. The hazard outline around a star is separate from sensor range.'}</p>
       <p>{c.deposits.finite}</p>
       <p>{c.deposits.storage(pct(f.storageBrakeStart))}</p>
-      <p>{c.deposits.firstMine(`${f.firstMineOreT} T`)}</p>
+      <p>{c.deposits.firstMine(`${routeValue(f.firstMineOreT, lang)} T`)}</p>
       <p>{c.deposits.trace}</p>
       <p className="ls-codex-warn">{c.deposits.trap}</p>
       <p>{c.deposits.crystals}</p>
@@ -210,7 +212,7 @@ function PopulationBody() {
           <Fact label={c.population.exactMedicine} value={perDay(f.medicineNeedPer1000PerDay)} />
           <Fact
             label={c.population.exactMedicineWeights}
-            value={`${f.medicineAgeWeights.children}× / ${f.medicineAgeWeights.actives}× / ${f.medicineAgeWeights.seniors}×`}
+            value={`${routeValue(f.medicineAgeWeights.children, lang)}× / ${routeValue(f.medicineAgeWeights.actives, lang)}× / ${routeValue(f.medicineAgeWeights.seniors, lang)}×`}
           />
           <Fact
             label={c.population.exactClocks}
@@ -229,7 +231,7 @@ function PopulationBody() {
 }
 
 function EfficiencyBody() {
-  const { c, days, pct, extra } = useBook();
+  const { c, days, pct, extra, lang } = useBook();
   const f = CODEX_FACTS;
   return (
     <>
@@ -255,7 +257,7 @@ function EfficiencyBody() {
           <Fact label={c.efficiency.exactBrake} value={pct(f.storageBrakeStart)} />
           <Fact
             label={c.efficiency.exactCheck}
-            value={`${pct(f.storageCheck)} · ×${f.storageCheckFactor.toFixed(3)}`}
+            value={`${pct(f.storageCheck)} · ×${routeValue(f.storageCheckFactor, lang, 3)}`}
           />
           <Fact label={c.efficiency.exactHalt} value={pct(f.storageHalt)} />
         </ul>
@@ -297,9 +299,9 @@ function OrbitalManual({ yard }: { yard: boolean }) {
             </>
           )}
           <Fact label={extra.capacity} value={formatPeople(lang, limit)} />
-          <Fact label={extra.drive} value={h.minTripPc + '–' + h.maxTripPc} />
+          <Fact label={extra.drive} value={routeValue(h.minTripPc, lang) + '–' + routeValue(h.maxTripPc, lang)} />
           <Fact label={extra.clearance} value={count(h.clearancePc)} />
-          <Fact label={extra.speed} value={String(h.pcPerDay)} />
+          <Fact label={extra.speed} value={routeValue(h.pcPerDay, lang)} />
           <Fact label={extra.fuel} value={count(h.cellsPerDay)} />
         </ul>
       </ExactRule>
@@ -456,7 +458,7 @@ function FlightBody() {
       <h3>{copy.turnTitle}</h3>
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>
-      <p>{copy.turnMinimum} · {f.minimum} pc</p>
+      <p>{copy.turnMinimum} · {routeValue(f.minimum, lang)} pc</p>
       <h3>{copy.sightTitle}</h3>
       <p>{copy.seeCourse}</p>
       <p>{copy.unseenCourse}</p>
@@ -496,10 +498,10 @@ function FlightBody() {
           {copy.claimDuration} · {f.rescue.hours} h
         </li>
         <li>
-          {copy.cell} · {f.rescue.cell} pc
+          {copy.cell} · {routeValue(f.rescue.cell, lang)} pc
         </li>
         <li>
-          {copy.limit} · {f.rescue.tonnes} T
+          {copy.limit} · {routeValue(f.rescue.tonnes, lang)} T
         </li>
         <li>
           {copy.wait} · {f.rescue.cooldown} h
@@ -529,10 +531,10 @@ function FlightBody() {
       <p className="ls-codex-warn">{copy.hazard}</p>
       <ul className="ls-codex-facts">
         <li>
-          {copy.noxLimit} · {f.nox.tonnes} T / {f.nox.hours} h
+          {copy.noxLimit} · {routeValue(f.nox.tonnes, lang)} T / {f.nox.hours} h
         </li>
         <li>
-          {copy.noxWear} · {f.nox.wear * 100}%
+          {copy.noxWear} · {routeValue(f.nox.wear * 100, lang)}%
         </li>
         <li>
           {copy.noxCells} · {f.nox.recipe.inputs.crystal_nox} T Nox + {f.nox.recipe.inputs.silicon}{' '}
@@ -643,7 +645,7 @@ function GearBody() {
           <Fact label={c.gear.exactUninstall} value={`${f.gearUninstallHours} h`} />
           <Fact label={c.gear.exactRefund} value={pct(f.gearRefundFraction)} />
           <Fact label={c.gear.exactEnhanced} value={levelMark(lang, f.gearEnhancedFabricatorLevel)} />
-          <Fact label={c.gear.exactEnhancedRate} value={`×${f.gearEnhancedRateMult}`} />
+          <Fact label={c.gear.exactEnhancedRate} value={`×${routeValue(f.gearEnhancedRateMult, lang)}`} />
           <Fact label={c.gear.exactStep} value={pct(f.gearRunPctStep / 100)} />
         </ul>
       </ExactRule>

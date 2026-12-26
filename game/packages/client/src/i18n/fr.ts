@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §14.111 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -16,6 +17,7 @@ import {
   AUTO_TRADE_MAX_COST_PER_T, FREE_GROUND_BUFFER, PROBE, FUEL_TRANSFER_RADIUS_PC, STORAGE_BRAKE_START, type Archetype,
 } from '@atg/shared';
 import type { TextCatalogue } from './en';
+import { routeValue } from './issuedNames';
 
 export const fr = {
   appName: 'ATG — Across The Galaxies',
@@ -455,7 +457,7 @@ export const fr = {
     limiting: {
       ok: 'Fonctionnement normal',
       understaffed: 'Sous-effectif. Affectez du personnel.',
-      storage_brake: `Stockage supérieur à ${STORAGE_BRAKE_START * 100} %. Production ralentie.`,
+      storage_brake: `Stockage supérieur à ${routeValue(STORAGE_BRAKE_START * 100, 'fr')} %. Production ralentie.`,
       storage_full: 'Stockage plein. Production arrêtée.',
       deposit_dry: 'Gisement définitivement épuisé',
     } as Record<string, string>,

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
@@ -37,6 +38,7 @@ import './WorkshopMonitor.css';
 
 import { useAudio } from '../audio/useAudio';
 import type { ListeningDesk } from '../audio/listeningDesk';
+import { routeValue } from '../i18n/issuedNames';
 interface Feed {
   listener?: ListeningDesk;
   lang: Language;
@@ -221,7 +223,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
             </strong>
             <span>
               {b.condition?.repairOre
-                ? word('Integrity', 'Intégrité') + ' ' + b.condition.hp + ' / ' + b.condition.maxHp
+                ? word('Integrity', 'Intégrité') + ' ' + routeValue(b.condition.hp, lang) + ' / ' + routeValue(b.condition.maxHp, lang)
                 : word('Personnel', 'Personnel') + ' ' + formatPeople(fr ? 'fr' : 'en', b.workforce)}
             </span>
           </div>

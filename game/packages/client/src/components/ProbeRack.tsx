@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -23,6 +24,7 @@ import { OperationTimer } from './OperationTimer';
 import { FirstMineNotice } from './FirstMineNotice';
 import { useText } from '../i18n/language';
 import { HelpMark, type HelpTopic } from '../codex/help';
+import { routeValue } from '../i18n/issuedNames';
 
 type Updates = { refresh: () => Promise<unknown>; feedback: (message: ChartNotice) => void };
 export function FuelSelector({ ship, refresh, feedback }: Updates & { ship: ShipView }) {
@@ -255,7 +257,7 @@ export function ProbeBench({
           <div className="probe-cost">
             {bill.map(([resource, amount]) => (
               <span key={resource} data-low={stock(resource) < amount}>
-                {amount} T {resourceName(lang, resource)}
+                {routeValue(amount, lang)} T {resourceName(lang, resource)}
               </span>
             ))}
           </div>
@@ -288,7 +290,7 @@ export function ProbeBench({
               <option key={s.id} value={s.id}>
                 {s.probeLevel && levelMark(lang, s.probeLevel)} ·{' '}
                 {s.probeLevel === 1 ? legends.scout : s.probeLevel === 2 ? legends.telescope : legends.tanker} ·{' '}
-                {s.id.slice(0, 6)} · {totalFuelUnits(s.fuel).toFixed(2)} u
+                {s.id.slice(0, 6)} · {routeValue(totalFuelUnits(s.fuel), lang, 2)} u
               </option>
             ))}
           </select>

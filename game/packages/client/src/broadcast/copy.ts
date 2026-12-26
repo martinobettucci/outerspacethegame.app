@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -10,6 +11,7 @@ import { formatWatch } from '../i18n/displayUnits';
 import { television } from './television';
 import { readNews } from './readNews';
 import { captionAt, captions } from './captions';
+import { routeValue } from '../i18n/issuedNames';
 
 export const HOSTS: ReadonlyArray<{ name: string; people: People; channel: string }> = [
   { name: 'Elias Venn', people: 'human', channel: '01' },
@@ -140,7 +142,7 @@ export function bulletinCopy(event: Bulletin, lang: Language = 'en') {
           'Gate toll lifted',
           event.controller + ' has lifted the toll' + route + '. Passage restrictions may still apply.',
         );
-      const price = String(event.price.amount) + ' T of ' + RESOURCES[event.price.resource].name;
+      const price = routeValue(event.price.amount, 'en') + ' T of ' + RESOURCES[event.price.resource].name;
       const change = { new: 'posted', adjusted: 'revised', restored: 'restored' }[event.change];
       return phrase(
         'Gate toll ' + change,

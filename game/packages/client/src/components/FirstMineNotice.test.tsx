@@ -91,6 +91,15 @@ describe('order panels', () => {
     expect(card).toContain('aria-describedby=');
     expect(card).not.toContain('disabled');
   });
+  // @verifies docs/BACKLOG.md#O1-74 | docs/DESIGN_SYSTEM_APP.md §14.128
+  it('writes the tier of a building card with the French letter', () => {
+    const html = renderToStaticMarkup(createElement(CardHand, {
+      planet: world(BUILDINGS.telescope.placementCost.ore! + 1), selectedCard: null, selectedRecipe: null, lang: 'fr',
+      onAction: () => undefined, onResearch: () => undefined, onFleet: () => undefined,
+    }));
+    expect(html).toContain(`N${BUILDINGS.telescope.tier} · `);
+    expect(html).not.toMatch(/ls-card-tier">T\d/);
+  });
   it('passes the plan review through unchanged when there is nothing to say', () => {
     const design = { key: 'plan_depot', label: 'Depot', image: '', hours: 1, materials: [{ key: 'ore', label: 'Ore', tons: 10 }] };
     const review = (ore: number) => renderToStaticMarkup(createElement(ReviewPanel, {

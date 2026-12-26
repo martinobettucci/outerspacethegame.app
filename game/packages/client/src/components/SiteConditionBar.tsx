@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O4-1 | docs/OVERHAUL.md §O4.1 | docs/COMBAT.md §10 | docs/ANIMATION.md §6 | docs/DESIGN_SYSTEM_APP.md §14.51 | docs/MANUAL_PLAN.md §10.29 */
 import type { ReactElement } from 'react';
 
@@ -26,6 +27,8 @@ interface Strings {
   readonly abandoned: string;
   readonly level: string;
   readonly levelShort: string;
+  /** Between the short word and the figure: « Lv 3 », « N3 ». */
+  readonly levelGap: string;
   readonly hpLabel: string;
   readonly hpUnit: string;
   readonly outOf: string;
@@ -53,6 +56,7 @@ const STRINGS: Readonly<Record<SiteConditionLang, Strings>> = {
     abandoned: 'Abandoned',
     level: 'level',
     levelShort: 'Lv',
+    levelGap: '\u00a0',
     hpLabel: 'Hit points: ',
     hpUnit: 'HP',
     outOf: ' of ',
@@ -74,7 +78,8 @@ const STRINGS: Readonly<Record<SiteConditionLang, Strings>> = {
     unknownOperation: 'Inconnue',
     abandoned: 'À l’abandon',
     level: 'niveau',
-    levelShort: 'Niv.',
+    levelShort: 'N',
+    levelGap: '',
     hpLabel: `Points de vie${NBSP}: `,
     hpUnit: 'PV',
     outOf: ' sur ',
@@ -177,9 +182,8 @@ export function SiteConditionBar({
         <span className="scb__building">
           <bdi>{building}</bdi>{' '}
           <span className="scb__level">
-            <span aria-hidden="true">{strings.levelShort}</span>
-            <span className="scb__sr">{strings.level}</span>
-            {NBSP}
+            <span aria-hidden="true">{strings.levelShort + strings.levelGap}</span>
+            <span className="scb__sr">{strings.level + NBSP}</span>
             {formatExact(level, strings)}
           </span>
         </span>

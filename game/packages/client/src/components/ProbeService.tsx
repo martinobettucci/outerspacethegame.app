@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -20,6 +21,8 @@ import { Analog } from './Hardware';
 import { OperationTimer } from './OperationTimer';
 import { identity, receivers, starWithinRange, transferPlan } from './Rendezvous';
 import { useDialogFocus } from './useDialogFocus';
+import { routeValue } from '../i18n/issuedNames';
+import { drawnFigure } from '../i18n/engravings';
 
 type Props = {
   ship: ShipView;
@@ -71,9 +74,9 @@ function ScoopWarning({
         <p id="loss-info">
           {legends.theScoopCosts} {PROBE.scoopHullDamage} {legends.hp}{' '}
           {loss
-            ? `${legends.only} ` + ship.hull.hp.toFixed(2) + ` ${legends.hpRemainTheProbeAnd}`
+            ? `${legends.only} ` + routeValue(ship.hull.hp, lang, 2) + ` ${legends.hpRemainTheProbeAnd}`
             : `${legends.youCanTakeOn} ` +
-              (gain < 0.01 ? legends.lessThan001 : precise(gain)) +
+              (gain < 0.01 ? legends.lessThan001 : precise(gain, lang)) +
               ` ${legends.uOfFuelScoopAgain}`}
         </p>
         <footer>
@@ -90,7 +93,7 @@ function ScoopWarning({
   );
 }
 
-const precise = (n: number) => (n > 0 && n < 0.01 ? n.toPrecision(2) : n.toFixed(2));
+const precise = (n: number, lang: 'en' | 'fr') => drawnFigure(n > 0 && n < 0.01 ? n.toPrecision(2) : n.toFixed(2), lang);
 
 export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) {
   const lang = usePanelLanguage();
@@ -145,7 +148,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
           <Anchor size={15} aria-hidden /> {label.anchorInProgress}
         </strong>
         <span>
-          {receiving ? identity(receiving, undefined, lang) : legends.receivingShip} · {precise(line.unitsPlanned)} u{' '}
+          {receiving ? identity(receiving, undefined, lang) : legends.receivingShip} · {precise(line.unitsPlanned, lang)} u{' '}
           {line.fuelType && tankLabel(lang, line.fuelType)}
         </span>
         {line.endsAt && <OperationTimer label={lang === 'fr' ? 'Mise à disposition' : 'Release'} completesAt={line.endsAt} />}
@@ -165,15 +168,15 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
         {star ? (
           <span data-danger={loss}>
             {loss ? `${legends.hullLoss} ` : ''}
-            {precise(ship.hull.hp)} {legends.hpPlate}{' '}
+            {precise(ship.hull.hp, lang)} {legends.hpPlate}{' '}
             {room < 1e-9
               ? legends.tanksFull
               : room < 0.01
                 ? legends.room001U
-                : legends.upTo + precise(room) + ' u ' + tankLabel(lang, star.starFuelType ?? '')}
+                : legends.upTo + precise(room, lang) + ' u ' + tankLabel(lang, star.starFuelType ?? '')}
           </span>
         ) : (
-          <span>{legends.stopWithin} {PROBE.scoopRangePc} {legends.pcOfAFuelStar}</span>
+          <span>{legends.stopWithin} {routeValue(PROBE.scoopRangePc, lang)} {legends.pcOfAFuelStar}</span>
         )}
         <button
           type="button"
@@ -228,10 +231,10 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
                 <>
                   <div className="probe-relay">
                     <div>
-                      {tankLabel(lang, plan.fuel)} {legends.aboard} <b>{precise(plan.available)} u</b>
+                      {tankLabel(lang, plan.fuel)} {legends.aboard} <b>{precise(plan.available, lang)} u</b>
                     </div>
                     <div>
-                      {legends.room} <b>{precise(plan.room)} u</b>
+                      {legends.room} <b>{precise(plan.room, lang)} u</b>
                     </div>
                     <div>
                       {PROBE.transferUPerHour} u / h{' '}
@@ -257,7 +260,7 @@ export function ProbeService({ ship, fleet, bodies, refresh, feedback }: Props) 
                         onValue={(n) => writeAmount(String(n))}
                         disabled={busy}
                         name={legends.transferSetting}
-                        formatted={precise(valid ? units : 0) + ' u'}
+                        formatted={precise(valid ? units : 0, lang) + ' u'}
                       />
                       <div className="probe-release">
                         <label>

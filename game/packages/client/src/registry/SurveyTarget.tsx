@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -15,6 +16,7 @@ import { LandfallChecklist } from './LandfallChecklist';
 import type { Bank } from '../i18n/banks';
 import { partyNeeds } from './partyNeeds';
 import { WorldLens } from './WorldLens';
+import { routeValue } from '../i18n/issuedNames';
 export function SurveyTarget({
   lang,
   planet: p,
@@ -82,7 +84,7 @@ export function SurveyTarget({
           {p.quality} · {climate} · {p.tiles} {fr ? 'sites' : 'tiles'}
         </b>
         <small>
-          {p.x.toFixed(2)} / {p.y.toFixed(2)} pc
+          {routeValue(p.x, lang, 2)} / {routeValue(p.y, lang, 2)} pc
         </small>
       </div>
       <div className="rg-actions">
@@ -130,7 +132,7 @@ export function SurveyTarget({
       </div>
       {unoccupied && berth && range > 0 && (
         <small>
-          {berth.name} → {p.name} · {range.toFixed(2)} pc{' '}
+          {berth.name} → {p.name} · {routeValue(range, lang, 2)} pc{' '}
           {fr ? 'depuis le quai actuel' : 'from current berth'}
         </small>
       )}

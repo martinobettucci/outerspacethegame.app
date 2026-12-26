@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -53,6 +54,7 @@ import { localField } from '../battleField';
 import { battleRange, inRange, orbitGround, rangeName, rangeOf, reportRange } from '../battleRange';
 import { api, type GalaxyBody } from '../../api';
 import './engagementWatch.css';
+import { routeValue } from '../../i18n/issuedNames';
 
 type WatchProps = { board: CombatBoard; controls: Controls; selected?: string };
 function theaterName(w: CombatWatch, fr: boolean) {
@@ -668,7 +670,7 @@ function Panel({
     selected === 'patch' && !block
       ? patchSupply(state) === 'repair_cassette'
         ? t('One repair cassette', 'Une cassette de dépannage')
-        : FLEET_RULES.repairSteelT + t(' T of light steel', ' T d’acier léger')
+        : routeValue(FLEET_RULES.repairSteelT, fr ? 'fr' : 'en') + t(' T of light steel', ' T d’acier léger')
       : null;
   return (
     <section className="fw-order" aria-label={t('Fire control', 'Conduite de tir')}>

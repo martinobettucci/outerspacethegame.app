@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -25,6 +26,7 @@ import { paintAssay } from '../scenes/three/assay';
 import { Analog, Indicator } from './Hardware';
 import { Display } from './RecoveryWatch';
 import './nox.css';
+import { routeValue } from '../i18n/issuedNames';
 
 interface Props {
   ship: ShipView;
@@ -73,7 +75,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
   const target = work?.target ?? chosen / 1000;
   const received = work?.delivered ?? 0;
   const gauge = returnGauge(s, bodies, target, now);
-  const signed = (n: number) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(2);
+  const signed = (n: number, lang: 'en' | 'fr') => (n < 0 ? '−' : '+') + routeValue(Math.abs(n), lang, 2);
   const follow = deadline !== undefined && now >= deadline;
   useEffect(() => {
     synchronise.current = refresh;
@@ -148,7 +150,7 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
           {mass(NOX_PULL_T)} / {NOX_PULL_HOURS} h
         </span>
         <b data-alert={!s.shields.radio}>
-          {s.shields.radio ? legends.radioShieldOnline : legends.toxicWear + Number(rate.toFixed(2)) + ` ${legends.hpD}`}
+          {s.shields.radio ? legends.radioShieldOnline : legends.toxicWear + routeValue(+rate.toFixed(2), lang) + ` ${legends.hpD}`}
         </b>
       </div>
       {!work && blocked ? (
@@ -205,13 +207,13 @@ export function NoxStation({ ship: s, refresh, notice, bodies }: Props) {
             <section className="nox-caliper" aria-label={legends.loadedReturn} data-safe={gauge.predicted.ready}>
               <div className="nox-line">
                 <b>{legends.home} {gauge.name}</b>
-                <span>{gauge.pc.toFixed(2)} pc</span>
+                <span>{routeValue(gauge.pc, lang, 2)} pc</span>
               </div>
               <div className="nox-line">
                 <span>{gauge.predicted.ready ? legends.afterArrival : legends.shortfall}</span>
                 <strong>
-                  {signed(gauge.predicted.fuel)} u
-                  {gauge.predicted.life !== null && ' · ' + signed(gauge.predicted.life) + ' d'}
+                  {signed(gauge.predicted.fuel, lang)} u
+                  {gauge.predicted.life !== null && ' · ' + signed(gauge.predicted.life, lang) + (lang === 'fr' ? ' j' : ' d')}
                 </strong>
               </div>
               {!work && gauge.maxKg !== null && (

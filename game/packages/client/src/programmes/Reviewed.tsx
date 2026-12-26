@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -26,6 +27,7 @@ import {
 } from './logbook';
 import { Pilotage, type Via, type Anchorage } from './Pilotage';
 import { ArrowDownToLine, ArrowUpFromLine, Clock4, CircleCheck, Undo2 } from 'lucide-react';
+import { routeValue } from '../i18n/issuedNames';
 
 function Forecast({
   lang,
@@ -66,7 +68,7 @@ function Forecast({
             ? fr
               ? 'relevé manquant'
               : 'unread'
-            : Number(why.availableT.toFixed(3)) + ' / ' + why.requestedT + ' T'}
+            : routeValue(Number(why.availableT.toFixed(3)), lang) + ' / ' + routeValue(why.requestedT, lang) + ' T'}
         </p>
       )}
       <small>
@@ -170,12 +172,12 @@ export function Reviewed({
           </span>
           {record.progress.cells !== undefined && (
             <span>
-              {Number(record.progress.cells.toFixed(6))} T · {fr ? 'solde en piles' : 'remaining cells'}
+              {routeValue(Number(record.progress.cells.toFixed(6)), lang)} T · {fr ? 'solde en piles' : 'remaining cells'}
             </span>
           )}
           {record.progress.bought !== undefined && record.progress.bought > 0 && (
             <span>
-              {Number(record.progress.bought.toFixed(6))} T · {fr ? 'achetées' : 'purchased'}
+              {routeValue(Number(record.progress.bought.toFixed(6)), lang)} T · {fr ? 'achetées' : 'purchased'}
             </span>
           )}
         </div>
@@ -186,7 +188,7 @@ export function Reviewed({
           <div>
             <ArrowUpFromLine size={14} />
             <b>
-              {p.out.tons} T · {resourceName(lang, p.out.resource)}
+              {routeValue(p.out.tons, lang)} T · {resourceName(lang, p.out.resource)}
             </b>
             <small>
               {fr ? 'Réserve' : 'Keep'} ≥ {p.out.floor} T
@@ -196,7 +198,7 @@ export function Reviewed({
             <ArrowDownToLine size={14} />
             <b>
               {p.back
-                ? p.back.tons + ' T · ' + resourceName(lang, p.back.resource)
+                ? routeValue(p.back.tons, lang) + ' T · ' + resourceName(lang, p.back.resource)
                 : fr
                   ? 'Retour à vide'
                   : 'Empty return'}

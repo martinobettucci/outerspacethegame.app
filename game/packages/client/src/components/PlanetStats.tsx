@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -36,6 +37,7 @@ import { StorageCurve } from './StorageCurve';
 import { ToneIcon } from './SurfaceNotes';
 import { useDialogFocus } from './useDialogFocus.ts';
 import '../styles/station-windows.css';
+import { routeValue } from '../i18n/issuedNames';
 
 function statusTone(status: string): 'success' | 'warning' | 'danger' {
   if (status === 'active') return 'success';
@@ -78,7 +80,7 @@ export function PlanetStats({
   const NUMBER = new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-US', { maximumFractionDigits: 1 });
 
   function percent(value: number, digits = 0): string {
-    return `${(value * 100).toFixed(digits)}%`;
+    return `${routeValue(value * 100, lang, digits)}%`;
   }
 
   function dateLabel(value: string | null): string {
@@ -326,15 +328,15 @@ export function PlanetStats({
                 <div>
                   <dt>Ē / M_eff</dt>
                   <dd>
-                    {working ? planet.demographics.meanEfficiency.toFixed(3) : '—'} /{' '}
-                    {planet.demographics.efficiencyModulator.toFixed(3)}
+                    {working ? routeValue(planet.demographics.meanEfficiency, lang, 3) : '—'} /{' '}
+                    {routeValue(planet.demographics.efficiencyModulator, lang, 3)}
                   </dd>
                 </div>
                 <div>
                   <dt>M_life / M_growth</dt>
                   <dd>
-                    {planet.demographics.lifeModulator.toFixed(3)} /{' '}
-                    {planet.demographics.growthModulator.toFixed(3)}
+                    {routeValue(planet.demographics.lifeModulator, lang, 3)} /{' '}
+                    {routeValue(planet.demographics.growthModulator, lang, 3)}
                   </dd>
                 </div>
                 <div>

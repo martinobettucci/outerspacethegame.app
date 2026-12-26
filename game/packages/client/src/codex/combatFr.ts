@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/4/5/9 | docs/DIPLOMACY.md §5 | docs/MANUAL_PLAN.md §§5/6 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
 import type { combatCopy } from './combatCopy';
+import { routeValue } from '../i18n/issuedNames';
 
 export const combatFr = {
   title: 'Défense et conquête',
@@ -60,9 +62,9 @@ export const combatFr = {
     ' heures de jeu. Un site brûlé conserve ses services. Le personnel et la production ont des relevés distincts. Un bâtiment survivant conserve ses dégâts lors d’une amélioration ou d’un changement de propriétaire. Le blindage supplémentaire arrive en fin de chantier.',
   repair: (hp: number, ore: number, hours: number) =>
     'Quand le site est actif, hors siège et occupation, ouvrez le devis de réparation. Chaque tranche commencée de ' +
-    hp +
+    routeValue(hp, 'fr') +
     ' PV coûte une tonne de minerai. Remettre en état un bâtiment abandonné ajoute ' +
-    ore +
+    routeValue(ore, 'fr') +
     ' T par niveau. Les travaux durent ' +
     hours +
     ' heures de jeu. Un nouvel impact ou un changement de propriétaire interrompt le travail sans remboursement. À zéro PV, le bâtiment est perdu.',
@@ -110,10 +112,10 @@ export const combatFr = {
   pillage: 'Part des matériaux et plafond de valeur des objets entiers',
   gameHours: (n: number) => `${n} h de jeu`,
   escapeFormula: (ratio: number, limit: number) =>
-    `${ratio} × vitesse du poursuivant / vitesse propre, maximum ${limit}`,
-  pocket: (pc: number, days: number) => `${pc} pc · ${days} jours`,
-  hold: (pc: number, hours: number) => `${pc} pc · ${hours} h de jeu`,
+    `${routeValue(ratio, 'fr')} × vitesse du poursuivant / vitesse propre, maximum ${routeValue(limit, 'fr')}`,
+  pocket: (pc: number, days: number) => `${routeValue(pc, 'fr')} pc · ${days} jours`,
+  hold: (pc: number, hours: number) => `${routeValue(pc, 'fr')} pc · ${hours} h de jeu`,
   tons: (n: number) => `${n} T`,
   parsecs: (value: string | number) => `${value} pc`,
-  timesLabel: (value: number) => `×${value}`,
+  timesLabel: (value: number) => `×${routeValue(value, 'fr')}`,
 } as const satisfies TextFields<typeof combatCopy>;

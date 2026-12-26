@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.49/14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
@@ -38,7 +39,7 @@ import { SignalState } from '../components/SignalState';
 import { CrewBoard, duty } from '../components/CrewBoard';
 import { containersUsedTotal, survivalDrainMult, totalFuelUnits } from '@atg/shared';
 import { ExpeditionDesk } from '../watch/ExpeditionDesk';
-import { localFleet } from '../i18n/issuedNames';
+import { routeValue, localFleet } from '../i18n/issuedNames';
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { hullPortrait, VesselStage } from '../scenes/three/VesselStage';
@@ -253,7 +254,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
               {detail.get(current.id)?.port}
               <br />
               <small>
-                {current.x.toFixed(1)} · {current.y.toFixed(1)} pc
+                {routeValue(current.x, lang, 1)} · {routeValue(current.y, lang, 1)} pc
               </small>
               {current.visitCheckAt && <PortWatch at={current.visitCheckAt} lang={lang} />}
             </div>
@@ -271,7 +272,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <strong>
                   {current.hull.maxHp > 0 ? (
                     <>
-                      {Math.ceil(current.hull.hp)} <small>/ {current.hull.maxHp} {legends.hpPlateDetail}</small>
+                      {Math.ceil(current.hull.hp)} <small>/ {routeValue(current.hull.maxHp, lang)} {legends.hpPlateDetail}</small>
                     </>
                   ) : current.hullCategory === 'personal' ? (
                     legends.protected
@@ -288,7 +289,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <strong>
                   {current.tankU > 0 ? (
                     <>
-                      {formatMetric(lang,fuel,'',1)} <small>/ {current.tankU} u</small>
+                      {formatMetric(lang,fuel,'',1)} <small>/ {routeValue(current.tankU, lang)} u</small>
                     </>
                   ) : (
                     legends.notRequired

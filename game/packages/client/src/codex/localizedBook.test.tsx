@@ -66,6 +66,19 @@ describe('Field manual in the active bridge language', () => {
       },
     );
   }
+  // @verifies docs/BACKLOG.md#O1-74 | docs/DESIGN_SYSTEM_APP.md §14.128
+  it('writes every live figure of the French book with its comma', () => {
+    const left = CODEX_SECTIONS.flatMap((item) => {
+      const html = renderToStaticMarkup(
+        <BookLanguage lang="fr">
+          <item.Body lang="fr" planetId={null} />
+        </BookLanguage>,
+      );
+      const plain = html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]*>/g, ' ');
+      return [...plain.matchAll(/.{0,30}\d\.\d.{0,10}/g)].map((m) => item.id + ': ' + m[0]);
+    });
+    expect(left).toEqual([]);
+  });
   it('translates all surveyed building designs and preserves their single or stackable rule', () => {
     expect(Object.keys(buildingGuideFr).sort()).toEqual([...ALL_BUILDING_KEYS].sort());
     for (const key of ALL_BUILDING_KEYS) {

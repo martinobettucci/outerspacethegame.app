@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/FLIGHT.md §5 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101, §14.106 | docs/MANUAL_PLAN.md §10.84, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
@@ -376,7 +377,7 @@ export function CourseReview({
             )}
             <dt>{legends.flightTime}</dt>
             <dd>
-              {lang === 'fr' ? duration.toFixed(3).replace('.', ',') + ' j de jeu' : duration.toFixed(3) + ' game d'} · {asReal(wall, lang)}
+              {routeValue(duration, lang, 3) + (lang === 'fr' ? ' j de jeu' : ' game d')} · {asReal(wall, lang)}
             </dd>
             {leg.slingWear > 0 && (
               <>

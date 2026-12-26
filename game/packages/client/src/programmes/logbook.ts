@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30/14.33 | docs/MANUAL_PLAN.md §10.11 */
 import {
@@ -72,7 +73,7 @@ export function portOf(p: GalaxyBody): Anchorage {
 export function readyPorts(planets: GalaxyBody[]) {
   return planets.filter((p) => p.bodyType === 'planet' && !p.annihilated && p.ownerId).map(portOf);
 }
-export function gatePaths(home: Anchorage, ports: Anchorage[], gates: StargateView[], ship: ShipView) {
+export function gatePaths(home: Anchorage, ports: Anchorage[], gates: StargateView[], ship: ShipView, lang: Language = 'en') {
   const known = gates
     .filter((g) => g.status === 'active' && g.admitted !== false && !g.lostBodyId)
     .map((g) => ({
@@ -90,7 +91,7 @@ export function gatePaths(home: Anchorage, ports: Anchorage[], gates: StargateVi
       passages(home, away, ports, known, discount).map((via) => ({
         id: via.key,
         port: away.id,
-        name: via.entry.name + ' → ' + via.exit.name + ' · ' + via.distance.toFixed(1) + ' pc',
+        name: via.entry.name + ' → ' + via.exit.name + ' · ' + routeValue(via.distance, lang, 1) + ' pc',
         resource: via.gate.resource,
         toll: via.fee,
         via,

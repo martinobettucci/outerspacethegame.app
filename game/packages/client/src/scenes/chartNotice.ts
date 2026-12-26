@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/MANUAL_PLAN.md §10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.85 | docs/MANUAL_PLAN.md §5 */
@@ -19,6 +20,7 @@ import { textFor } from '../i18n/language';
 import { noticeBook, type Told } from '../i18n/notices';
 import { problemText } from '../i18n/problems';
 import { resourceName, type Language } from '../i18n/terms';
+import { drawnFigure } from '../i18n/engravings';
 
 type GalaxyText = ReturnType<typeof textFor>['galaxy'];
 /** A caption of the galaxy dictionary that is a complete text. */
@@ -36,7 +38,7 @@ interface Receipt {
 const compact = (lang: Language, value: number, digits: number) =>
   routeValue(Number(value.toFixed(digits)), lang);
 const volume = (lang: Language, units: number) =>
-  units > 0 && units < 0.01 ? units.toPrecision(2).replace('.', lang === 'fr' ? ',' : '.') : routeValue(units, lang, 2);
+  units > 0 && units < 0.01 ? drawnFigure(units.toPrecision(2), lang) : routeValue(units, lang, 2);
 const reserve = (lang: Language, slot: string) =>
   SUPPLY_KEYS.includes(slot as SupplyKey) ? supplyNoun(lang, slot as SupplyKey) : lang === 'fr' ? 'carburant' : slot;
 /** What came aboard, reserve by reserve. */
@@ -177,7 +179,7 @@ const book = noticeBook(
     served: (paidT, paid, boughtT, bought) =>
       `Échange d’hospitalité conclu · −${compact('fr', paidT, 6)} T ${resourceName('fr', paid)} · +${compact('fr', boughtT, 6)} T ${resourceName('fr', bought)}`,
     cargoMoved: (direction, tons, resource) =>
-      `${direction === 'load' ? 'Chargé' : 'Déchargé'} · ${cargoMass(tons).replace('.', ',')} T · ${good('fr', resource)}`,
+      `${direction === 'load' ? 'Chargé' : 'Déchargé'} · ${cargoMass(tons, 'fr')} T · ${good('fr', resource)}`,
   },
 );
 

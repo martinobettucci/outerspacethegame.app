@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
@@ -68,6 +69,7 @@ import {
 } from './logbook';
 import { type useFlightBook, useHarbour } from './useFlightBook';
 import './flight.css';
+import { routeValue } from '../i18n/issuedNames';
 
 export type FlightDeskProps = {
   ship: ShipView;
@@ -206,7 +208,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
   );
   const other = useHarbour(!t && away?.own && mode === 'shuttle' ? away.id : undefined, viewer);
   const deals = useMemo(
-    () => (home && mode === 'trade' ? gatePaths(home, ports, gates, ship) : []),
+    () => (home && mode === 'trade' ? gatePaths(home, ports, gates, ship, lang) : []),
     [home, mode, ports, gates, ship],
   );
   const via =
@@ -240,7 +242,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
       display:
         s.name +
         ' · ' +
-        Math.hypot(s.x - ship.x, s.y - ship.y).toFixed(2) +
+        routeValue(Math.hypot(s.x - ship.x, s.y - ship.y), lang, 2) +
         ' pc · ' +
         s.id.slice(0, 4).toUpperCase(),
     }));
@@ -683,7 +685,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                 </div>
                 <div>
                   {fr ? 'Réservoir' : 'Tank'}
-                  <b>{digits(fuel)} u</b>
+                  <b>{routeValue(digits(fuel), lang)} u</b>
                 </div>
                 <div>
                   {fr ? 'Équipage' : 'Crew'}
@@ -726,7 +728,7 @@ export function FlightDesk({ ship, fleet, bodies, gates, book, viewer, close, re
                       : 'Signed orders run while you are away. An accepted manual course takes over.'}
                 </p>
                 <span>
-                  {ship.x.toFixed(2)} · {ship.y.toFixed(2)} pc
+                  {routeValue(ship.x, lang, 2)} · {routeValue(ship.y, lang, 2)} pc
                 </span>
               </div>
             )}

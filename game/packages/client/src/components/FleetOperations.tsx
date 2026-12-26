@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -14,6 +15,7 @@ import type { GalaxyBody, ShipView } from '../api.js';
 import { useGameClock } from '../hooks/useGameClock.ts';
 import { OperationTimer } from './OperationTimer.tsx';
 import '../styles/fleet-operations.css';
+import { routeValue } from '../i18n/issuedNames';
 
 function bodyAt(
   bodies: readonly GalaxyBody[],
@@ -25,8 +27,8 @@ function bodyAt(
   );
 }
 
-function coordinateLabel(x: number, y: number): string {
-  return `${x.toFixed(1)}, ${y.toFixed(1)} pc`;
+function coordinateLabel(x: number, y: number, lang: 'en' | 'fr'): string {
+  return `${routeValue(x, lang, 1)}${lang === 'fr' ? ' · ' : ', '}${routeValue(y, lang, 1)} pc`;
 }
 
 function dueAt(ship: ShipView): string | null {
@@ -71,14 +73,14 @@ export function FleetOperations({
           const destination = mission
             ? mission.destBodyId
               ? bodies.find((body) => body.id === mission.destBodyId)?.name ??
-                coordinateLabel(mission.destX, mission.destY)
-              : coordinateLabel(mission.destX, mission.destY)
+                coordinateLabel(mission.destX, mission.destY, lang)
+              : coordinateLabel(mission.destX, mission.destY, lang)
             : bodies.find(
                 (body) => body.id === ship.hoverBodyId || body.id === ship.dockedBodyId,
-              )?.name ?? coordinateLabel(ship.x, ship.y);
+              )?.name ?? coordinateLabel(ship.x, ship.y, lang);
           const origin = mission
             ? bodyAt(bodies, mission.originX, mission.originY)?.name ??
-              coordinateLabel(mission.originX, mission.originY)
+              coordinateLabel(mission.originX, mission.originY, lang)
             : legends.orbitalHold;
           const start = mission ? Date.parse(mission.departedAt) : Number.NaN;
           const end = mission ? Date.parse(mission.arrivesAt) : Number.NaN;

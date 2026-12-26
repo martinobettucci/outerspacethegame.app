@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -6,7 +7,7 @@
 // `t` is in seconds. Strata are ordered youngest to oldest.
 
 import { peopleUnit } from '@atg/shared';
-import { engravings } from '../i18n/engravings';
+import { drawnFigure, engravings } from '../i18n/engravings';
 import type { Language } from '../i18n/terms';
 type Triple = readonly [number, number, number];
 type Stop = readonly [offset: number, colour: string];
@@ -299,7 +300,7 @@ function drawBay(
     'center',
     rgba(CREAM, 0.88),
   );
-  drawDrums(ctx, figure(total), { x: b.x + 5, y: b.y + b.h * 0.16, w: b.w - 10, h: b.h * 0.29 }, tint);
+  drawDrums(ctx, drawnFigure(figure(total), lang), { x: b.x + 5, y: b.y + b.h * 0.16, w: b.w - 10, h: b.h * 0.29 }, tint);
 
   const nameSize = 8.5 * s;
   const figureW = b.w - 20 * s - 5 * ADVANCE * nameSize;
@@ -317,7 +318,7 @@ function drawBay(
     const level = value > 0 ? (0.6 + 0.4 * saturate(value)) * shimmer : 0;
     drawBulb(ctx, b.x + 8 * s, y, 3.3 * s, tint, level);
 
-    const text = figure(value);
+    const text = drawnFigure(figure(value), lang);
     label(ctx, name, b.x + 14 * s, y, nameSize, 'left', rgba(CREAM, 0.82));
     label(
       ctx,
@@ -334,7 +335,7 @@ function drawBay(
 /** One cylinder per glyph; the decimal point rides on a half-width drum. */
 function drawDrums(ctx: CanvasRenderingContext2D, text: string, b: Box, tint: Triple): void {
   const glyphs = [...text.padStart(4, ' ')];
-  const units = glyphs.reduce((n, g) => n + (g === '.' ? 0.5 : 1), 0);
+  const units = glyphs.reduce((n, g) => n + (g === '.' || g === ',' ? 0.5 : 1), 0);
   const pitch = Math.min(b.w / units, b.h * 0.66);
   const size = Math.min(b.h * 0.8, (pitch - 1.5) / ADVANCE);
 
@@ -352,7 +353,7 @@ function drawDrums(ctx: CanvasRenderingContext2D, text: string, b: Box, tint: Tr
 
   let x = b.x + (b.w - pitch * units) / 2;
   for (const glyph of glyphs) {
-    const advance = glyph === '.' ? pitch / 2 : pitch;
+    const advance = glyph === '.' || glyph === ',' ? pitch / 2 : pitch;
     ctx.fillStyle = cylinder;
     ctx.fillRect(x + 0.5, b.y + 1, advance - 1, b.h - 2);
     line(ctx, x + 1, b.y + 2, x + 1, b.y + b.h - 2, rgba(WHITE, 0.09), 0.7);

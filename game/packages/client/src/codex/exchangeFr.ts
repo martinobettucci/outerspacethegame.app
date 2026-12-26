@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.104 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import type { TextFields } from '../i18n/en';
 import type { exchangeEn } from './exchangeStrings';
+import { routeValue } from '../i18n/issuedNames';
 
 export const exchangeFr = {
   title: 'Marché et retraits',
@@ -26,7 +28,7 @@ export const exchangeFr = {
   hover:
     'Ouvrez le commerce de votre vaisseau ou sélectionnez-le au port marchand. Dans Ordres automatiques, choisissez Ajouter un ordre. Réglez la ressource, le seuil et la quantité avec les curseurs ou saisissez les valeurs. Vérifiez et enregistrez. Revoir les conditions conserve les modifications. Fermer abandonne les changements sans signature. Pour désactiver les achats, supprimez tous les ordres et signez à nouveau. En orbite étrangère, la première offre admissible, à prix fixe ou sur un fonds, puise dans la soute de ce vaisseau. Le carburant compatible rejoint le réservoir. Les vivres, l’oxygène et l’eau rejoignent les provisions. Le reste va en soute. Un changement de propriétaire annule les ordres d’achat.',
   guard: (multiple: number) =>
-    `Un ordre paie au plus ${multiple} fois le cours du dernier recensement par tonne reçue. Avant le premier recensement, ce cours vaut un. Le calcul comprend l’effet sur le prix et les deux commissions du fonds. Le vaisseau ignore les offres au-dessus du plafond. Si aucune ne convient, il continue à puiser dans son réservoir.`,
+    `Un ordre paie au plus ${routeValue(multiple, 'fr')} fois le cours du dernier recensement par tonne reçue. Avant le premier recensement, ce cours vaut un. Le calcul comprend l’effet sur le prix et les deux commissions du fonds. Le vaisseau ignore les offres au-dessus du plafond. Si aucune ne convient, il continue à puiser dans son réservoir.`,
   automatic:
     'Les livraisons et les véhicules de retour rejoignent d’abord un entrepôt privé, puis votre réserve au sol. Les salles publiques ne reçoivent aucune livraison automatique. Si une commande attend, déplacez une unité ou rendez un entrepôt privé. Une commande payée reprend sans second prélèvement. Les biens de vos invités restent cachés et leur stationnement exige une salle privée ouverte aux invités.',
   warehouse:

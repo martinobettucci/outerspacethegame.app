@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import type { CSSProperties, ReactElement } from "react";
 import { legProgress, type LegBend } from "@atg/shared";
 import "./FleetOrders.css";
+import { routeValue } from '../i18n/issuedNames';
 
 export type FleetOrdersLang = "en" | "fr";
 
@@ -234,7 +236,7 @@ export function formatGameHours(gameMs: number, lang: FleetOrdersLang): string {
   const tenths = Math.max(1, Math.ceil(gameMs / TENTH_HOUR_MS - EPSILON));
   const hours =
     tenths < 1000
-      ? localiseDecimal((tenths / 10).toFixed(1), lang)
+      ? routeValue(tenths / 10, lang, 1)
       : String(Math.ceil(gameMs / HOUR_MS - EPSILON));
   return `${hours}${NBSP}h`;
 }
@@ -254,7 +256,7 @@ export function formatRange(
   if (rangePc === undefined || !Number.isFinite(rangePc) || rangePc < 0) return null;
   if (rangePc > 0 && rangePc < 0.01) return `<${localiseDecimal("0.01", lang)}${NBSP}pc`;
   const digits = rangePc < 10 ? 2 : rangePc < 1000 ? 1 : 0;
-  return `${localiseDecimal(rangePc.toFixed(digits), lang)}${NBSP}pc`;
+  return `${routeValue(rangePc, lang, digits)}${NBSP}pc`;
 }
 
 /** Rounds down and holds at 99 % until the arrival time has actually been reached. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
@@ -140,7 +141,7 @@ import {
 import { api, type ApiError, type DerelictView, type GalaxyBody, type JunkFieldView, type ShipView, type StargateView } from '../api.js';
 import type { PlanetIntel } from '@atg/shared';
 import { readChart, tellChart, type ChartNotice } from './chartNotice';
-import { localFleet } from '../i18n/issuedNames';
+import { routeValue, localFleet } from '../i18n/issuedNames';
 import { textFor } from '../i18n/language';
 import { surveyName } from '../i18n/surveyNames';
 import { localeFor, term, titleTerm, levelMark, slotName } from '../i18n/catalogue';
@@ -180,8 +181,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const t = textFor(lang);
   const localResource=(id:string)=>resourceName(lang,id);
   const localTerm=(id:string)=>surveyName(lang,id);
-  const localZoom=(v:number)=>v.toFixed(2).replace('.',lang==='fr'?',':'.')+'×';
-  const chartPc=(n:number)=>n.toFixed(2).replace('.',lang==='fr'?',':'.');
+  const localZoom=(v:number)=>routeValue(v,lang,2)+'×';
+  const chartPc=(n:number)=>routeValue(n,lang,2);
   const { view, setView, refreshMe, me } = useAppState();
   const { manager: audio } = useAudio();
   const mountRef = useRef<HTMLDivElement>(null);
@@ -860,7 +861,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       chart.focus(chart.scene.getObjectByName('tele-scan-sweep')?.userData.scope??scanHalo);
       chart.zoom(frameScope(chart.rig,scanHalo.radiusPc));
     }}>
-      {radarHull&&!hullRadar(radarHull).telescopeLevel?<Radar size={14} aria-hidden="true"/>:<Telescope size={14} aria-hidden="true"/>}<span>{scanHalo.radiusPc} pc</span><Scan size={14} aria-hidden="true"/>
+      {radarHull&&!hullRadar(radarHull).telescopeLevel?<Radar size={14} aria-hidden="true"/>:<Telescope size={14} aria-hidden="true"/>}<span>{routeValue(scanHalo.radiusPc, lang)} pc</span><Scan size={14} aria-hidden="true"/>
     </button>;
   useEffect(()=>{sceneRef.current?.invalidate();},[scanHalo,selected,selectedShip]);
 
@@ -892,7 +893,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       </div>}
       <div className="galaxy-scene__readout" aria-hidden="true">
         <span>{legends.sectorChart} <b> / {Math.round(pose?.yaw??0)}°</b></span>
-        <span>{pose?.x.toFixed(1)} · {pose?.z.toFixed(1)} pc</span>
+        <span>{pose && routeValue(pose.x, lang, 1)} · {pose && routeValue(pose.z, lang, 1)} pc</span>
         <small>{legends.dragToPanRightDrag}</small>
       </div>
       <div className="galaxy-zoom" role="group" aria-label={legends.galaxyZoom}>
@@ -976,7 +977,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             ))}
           </optgroup>
           {targeting&&contacts.length>0&&<optgroup label={lang==='fr'?'Rendez-vous · point fixe':'Rendezvous · fixed position'}>
-            {contacts.map(f=><option key={f.beacon.kind+':'+f.beacon.id} value={f.beacon.kind+':'+f.beacon.id}>{f.beacon.name} · {position(f)}</option>)}
+            {contacts.map(f=><option key={f.beacon.kind+':'+f.beacon.id} value={f.beacon.kind+':'+f.beacon.id}>{f.beacon.name} · {position(f, lang)}</option>)}
           </optgroup>}
           {!targeting && derelicts.length > 0 && (
             <optgroup label={lang==='fr'?'Épaves':'Wrecks'}>
@@ -988,7 +989,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             </optgroup>
           )}
           {!targeting && junkFields.length>0&&<optgroup label={lang==='fr'?'Champs de débris':'Debris fields'}>
-            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {f.amountT.toFixed(2)} T · {codes.get(f.id)}</option>)}
+            {junkFields.map(f=><option key={f.id} value={'junk:'+f.id}>{legends.debris} {routeValue(f.amountT, lang, 2)} T · {codes.get(f.id)}</option>)}
           </optgroup>}
           {!targeting && ships.length > 0 && (
             <optgroup label={lang==='fr'?'Flotte':'Fleet'}>
@@ -1376,7 +1377,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
               ) : (
                 Object.entries(selectedShip.cargo).map(([res, tons]) => (
                   <span key={res} className="gx-figure">
-                    {term(lang, res)} · {tons.toFixed(1)} {t.galaxy.tons}
+                    {term(lang, res)} · {routeValue(tons, lang, 1)} {t.galaxy.tons}
                   </span>
                 ))
               )}
@@ -1723,7 +1724,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   )}
                   {warehouse.stock.map((s) => (
                     <span key={s.resource}>
-                      {term(lang, s.resource)} · {s.amountT} {t.galaxy.tons}
+                      {term(lang, s.resource)} · {routeValue(s.amountT, lang)} {t.galaxy.tons}
                     </span>
                   ))}
                 </div>
@@ -1817,8 +1818,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                       className="gx-slip gx-spread"
 >
                       <span>
-                        {o.getTons} {t.galaxy.tons} {term(lang, o.getResource)} ←{' '}
-                        {o.giveTons} {t.galaxy.tons} {term(lang, o.giveResource)}
+                        {routeValue(o.getTons, lang)} {t.galaxy.tons} {term(lang, o.getResource)} ←{' '}
+                        {routeValue(o.giveTons, lang)} {t.galaxy.tons} {term(lang, o.giveResource)}
                       </span>
                       <button
                         type="button"
@@ -1859,7 +1860,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
                         <span className="gx-figure">
                           AMM {term(lang, s.x)} ⇄ {term(lang, s.y)} ·{' '}
-                          {s.rx}/{s.ry} {t.galaxy.tons} {legends.spot} {s.spot} ·{' '}
+                          {routeValue(s.rx, lang)}/{routeValue(s.ry, lang)} {t.galaxy.tons} {legends.spot} {routeValue(s.spot, lang)} ·{' '}
                           {s.lpFeeBp}+{s.houseFeeBp} {legends.bp}
                         </span>
                         <div className="gx-row">
@@ -1926,9 +1927,9 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
                     <span className="gx-figure">
                       {term(lang, s.give)} → {term(lang, s.get)} @{' '}
-                      {s.rate}
+                      {routeValue(s.rate, lang)}
                       {' · '}
-                      {s.payableStockT} {t.galaxy.tons} {t.galaxy.marketStock}
+                      {routeValue(s.payableStockT, lang)} {t.galaxy.tons} {t.galaxy.marketStock}
                     </span>
                     <div className="gx-row">
                       <input
@@ -2063,8 +2064,8 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 className="gx-slip"
 >
                 <span className="gx-note gx-warm">
-                  {t.galaxy.junkFieldHere} — {field.amountT.toFixed(2)} T ·{' '}
-                  {t.galaxy.junkHazard} −{(selectedShip.hull.kineticPerDay ?? field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY * junkDamageMult(selectedShip.accessories)).toFixed(2)} {legends.hpDay}
+                  {t.galaxy.junkFieldHere} — {routeValue(field.amountT, lang, 2)} T ·{' '}
+                  {t.galaxy.junkHazard} −{routeValue(selectedShip.hull.kineticPerDay ?? field.amountT * JUNK_HAZARD_HP_PER_T_PER_DAY * junkDamageMult(selectedShip.accessories), lang, 2)} {legends.hpDay}
                 </span>
                 {!error && <Dumpers names={field.dumpers} />}
                 {selectedShip.junkCollector && selectedShip.status==='stranded' && <p>{t.galaxy.strandedHint}</p>}
@@ -2125,7 +2126,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
                   <Anchor size={14} aria-hidden />
                   <span>{t.galaxy.claim} {near.w.name} · {codes.get(near.w.id)}
-                    <small className="gx-whole">{near.reviewed?`${legends.reviewedSignal} `:''}{near.d.toFixed(2)} pc</small>
+                    <small className="gx-whole">{near.reviewed?`${legends.reviewedSignal} `:''}{routeValue(near.d, lang, 2)} pc</small>
                   </span>
                 </button>
               ))}
@@ -2470,7 +2471,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             {scanHalo&&selected.owned&&<><dt>{legends.localTelescope}</dt><dd className="gx-aided">{scopeButton}<HelpMark topic="telescope"/></dd></>}
             <dt>Position</dt>
             <dd>
-              {selected.x.toFixed(0)} · {selected.y.toFixed(0)} pc
+              {routeValue(selected.x, lang, 0)} · {routeValue(selected.y, lang, 0)} pc
             </dd>
             {selected.ownerName && (
               <>
@@ -2558,7 +2559,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                     <span>
                       {t.galaxy.intelOffers} :{' '}
                       {intel.data.innateOffers!
-                        .map((o) => `${localResource(o.sell)}@${o.price} ${localResource(o.want)}/T`)
+                        .map((o) => `${localResource(o.sell)}@${routeValue(o.price, lang)} ${localResource(o.want)}/T`)
                         .join(', ')}
                     </span>
                   )}

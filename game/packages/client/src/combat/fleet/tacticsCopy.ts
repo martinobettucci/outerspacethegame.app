@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/DAT.md §14.34 | docs/DESIGN_SYSTEM_APP.md §14.58 | docs/MANUAL_PLAN.md §10.35 */
 import { FLEET_RULES, type FleetTactic, type TacticBlock } from '@atg/shared';
+import { routeValue } from '../../i18n/issuedNames';
 
 export type DoctrineText = Record<FleetTactic, [string, string, string]>;
 export function doctrineText(fr: boolean): DoctrineText {
@@ -22,14 +24,14 @@ export function doctrineText(fr: boolean): DoctrineText {
         ],
         guns: ['Armement', 'Soldat', 'Divise par deux la puissance du prochain tir adverse.'],
         sensors: ['Capteurs', 'Ingénieur', 'La cible perd sa visée et sa manœuvre au prochain tir.'],
-        breach: ['Soute', 'Soldat', 'Éjecte jusqu’à ' + breachT + ' T de fret libre si la cible survit.'],
+        breach: ['Soute', 'Soldat', 'Éjecte jusqu’à ' + routeValue(breachT, 'fr') + ' T de fret libre si la cible survit.'],
         patch: [
           'Réparation',
           'Ingénieur',
           'Restaure jusqu’à ' +
             repairHp +
             ' points de coque avec ' +
-            repairSteelT +
+            routeValue(repairSteelT, 'fr') +
             ' T d’acier léger et un atelier ou un nécessaire, ou une cassette.',
         ],
         pierce: [
@@ -55,7 +57,7 @@ export function doctrineText(fr: boolean): DoctrineText {
         breach: [
           'Hold',
           'Soldier',
-          'Spill up to ' + breachT + ' T of loose freight if the target survives.',
+          'Spill up to ' + routeValue(breachT, 'en') + ' T of loose freight if the target survives.',
         ],
         patch: [
           'Field repair',
@@ -63,7 +65,7 @@ export function doctrineText(fr: boolean): DoctrineText {
           'Restore up to ' +
             repairHp +
             ' hull points with ' +
-            repairSteelT +
+            routeValue(repairSteelT, 'en') +
             ' T of light steel and a bay or kit, or one cassette.',
         ],
         pierce: ['Piercing', 'Engineer', 'Bypass armor. The opposing pilot can still evade.'],

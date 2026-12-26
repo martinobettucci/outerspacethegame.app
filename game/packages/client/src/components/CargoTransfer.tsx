@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -17,6 +18,7 @@ import { Analog, Indicator } from './Hardware';
 import { cargoMass, freightLimits } from './freight';
 import { FirstMineNotice } from './FirstMineNotice';
 import { ResourceIcon } from './InventoryVisuals';
+import { routeValue } from '../i18n/issuedNames';
 
 export type FreightCommand = (
   resource: string,
@@ -96,7 +98,7 @@ export function SupplyShelf({
           >
             <ResourceIcon resource={key} size={34} />
             <span>{resourceName(lang, key)}</span>
-            <strong>{cargoMass(stock[key]!.amount)} T</strong>
+            <strong>{cargoMass(stock[key]!.amount, lang)} T</strong>
           </button>
         ))}
       </div>
@@ -193,13 +195,13 @@ export function CargoTransfer({
       <div className="quay-source">
         <Indicator on={!!stock} />
         <span title={port}>{port}</span>
-        <b>{stock ? cargoMass(shore) + ' T' : stock === null ? legends.offline : legends.reading}</b>
+        <b>{stock ? cargoMass(shore, lang) + ' T' : stock === null ? legends.offline : legends.reading}</b>
       </div>
       {carrierRoom !== undefined && (
         <div className="quay-source">
           <span>{legends.carrierCapacityLeft}</span>
           <b>
-            {cargoMass(carrierRoom)} / {CRUSADER.stockCapT} T
+            {cargoMass(carrierRoom, lang)} / {routeValue(CRUSADER.stockCapT, lang)} T
           </b>
         </div>
       )}
@@ -212,7 +214,7 @@ export function CargoTransfer({
             max={stop}
             step={0.1}
             value={Math.min(stop, Math.max(0, valid ? amount : 0))}
-            formatted={cargoMass(Math.min(stop, valid ? amount : 0)) + ' T'}
+            formatted={cargoMass(Math.min(stop, valid ? amount : 0), lang) + ' T'}
             disabled={pending || max < 0.1 - 1e-9}
             onValue={(value) => adjust(String(value))}
           />
@@ -239,7 +241,7 @@ export function CargoTransfer({
       <div ref={controls} className="quay-keys">
         <button className="ls-button" aria-describedby="quay-first-mine" disabled={pending || !canLoad} onClick={() => void send('load')}>
           <ArrowDownToLine size={15} aria-hidden />
-          {legends.load} {valid ? cargoMass(amount) : '—'} T
+          {legends.load} {valid ? cargoMass(amount, lang) : '—'} T
         </button>
         {aboard > 1e-9 ? (
           <button
@@ -248,7 +250,7 @@ export function CargoTransfer({
             onClick={() => void send('unload')}
           >
             <ArrowUpFromLine size={15} aria-hidden />
-            {legends.unload} {valid ? cargoMass(amount) : '—'} T
+            {legends.unload} {valid ? cargoMass(amount, lang) : '—'} T
           </button>
         ) : (
           <span>{legends.noneAboard}</span>
@@ -258,7 +260,7 @@ export function CargoTransfer({
           disabled={pending || load <= 1e-9}
           onClick={() => adjust(String(clean(load)))}
         >
-          {legends.fit} {cargoMass(load)} T
+          {legends.fit} {cargoMass(load, lang)} T
         </button>
         {aboard > 1e-9 && (
           <button
@@ -266,7 +268,7 @@ export function CargoTransfer({
             disabled={pending || unload <= 0}
             onClick={() => adjust(String(clean(unload)))}
           >
-            {unload < aboard ? legends.fill : legends.all} {cargoMass(unload)} T
+            {unload < aboard ? legends.fill : legends.all} {cargoMass(unload, lang)} T
           </button>
         )}
       </div>
@@ -281,7 +283,7 @@ export function CargoTransfer({
                 : carrierRoom !== undefined && aboard >= amount && !canUnload
                   ? legends.noRoomOnTheCarrier
                   : canLoad || canUnload
-                    ? `${legends.roomFor} ` + cargoMass(room) + ` ${legends.tOf} ` + resourceName(lang, resource).toLowerCase()
+                    ? `${legends.roomFor} ` + cargoMass(room, lang) + ` ${legends.tOf} ` + resourceName(lang, resource).toLowerCase()
                     : room <= 1e-9
                       ? legends.noSpaceForAnotherLoad
                       : !shore

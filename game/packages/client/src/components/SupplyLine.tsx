@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -28,8 +29,11 @@ import { Analog, Indicator, Switch } from './Hardware';
 import { ResourceIcon } from './InventoryVisuals';
 import { useDialogFocus } from './useDialogFocus';
 import { createPortal } from 'react-dom';
+import { routeValue } from '../i18n/issuedNames';
+import { drawnFigure } from '../i18n/engravings';
 
 const precise = (n: number) => String(Number(n.toFixed(6)));
+const shown = (n: number, lang: 'en' | 'fr') => routeValue(Number(n.toFixed(6)), lang);
 const lower = (n: number) => Math.floor(n * 1e6) / 1e6;
 const canServe = (s: ShipView) =>
   SERVICE_POSITIONS.includes(s.status) &&
@@ -71,7 +75,7 @@ function QuantityControl({
         max={Math.max(step, max)}
         step={step}
         value={Number.isFinite(tons) ? Math.min(Math.max(0, tons), max) : 0}
-        formatted={precise(tons) + ' T'}
+        formatted={shown(tons, lang) + ' T'}
         onValue={(v) => setAmount(precise(v))}
         name={legends.faderOf(title)}
       />
@@ -85,13 +89,14 @@ function QuantityControl({
         onChange={(e) => setAmount(e.target.value)}
       />
       <button type="button" disabled={busy || !max} onClick={() => setAmount(precise(max))}>
-        {legends.fit} {precise(max)} T
+        {legends.fit} {shown(max, lang)} T
       </button>
     </div>
   );
 }
 
 function Receiving({ gauge, tons }: { gauge: Receivable; tons: number }) {
+  const lang = usePanelLanguage();
   const after = gauge.amount + (validExchangeQuantity(tons) ? tons : 0);
   const unit = gauge.slot === 'fuel' ? ' u' : ' T';
   const pct = (n: number) => 100 * Math.min(1, n / Math.max(1e-9, gauge.capacity)) + '%';
@@ -99,12 +104,12 @@ function Receiving({ gauge, tons }: { gauge: Receivable; tons: number }) {
     <div className="line-level" data-alarm={after > gauge.capacity + 1e-9}>
       <span>
         <span>
-          {projectedBalance(gauge.amount,gauge.slot==='fuel')}
+          {projectedBalance(gauge.amount,gauge.slot==='fuel',lang)}
           {unit}
         </span>
         <ArrowRight size={14} aria-hidden />
         <strong>
-          {projectedBalance(after,gauge.slot==='fuel')} / {precise(gauge.capacity)}
+          {projectedBalance(after,gauge.slot==='fuel',lang)} / {shown(gauge.capacity, lang)}
           {unit}
         </strong>
       </span>
@@ -184,7 +189,7 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
             <option key={v.id} value={v.id}>
               {v.id === ship.id ? `${legends.thisShip} ` : ''}
               {v.name}
-              {v.id !== ship.id ? ' · ' + Math.hypot(v.x - ship.x, v.y - ship.y).toFixed(2) + ' pc' : ''}
+              {v.id !== ship.id ? ' · ' + routeValue(Math.hypot(v.x - ship.x, v.y - ship.y), lang, 2) + ' pc' : ''}
             </option>
           ))}
         </select>
@@ -204,7 +209,7 @@ export function SupplyLine({ ship, fleet, refresh, feedback }: Completion & { fl
             <ResourceIcon resource={res} size={38} />
             <span>
               {resourceName(lang, res)}
-              <small>{precise(ship.cargo[res] ?? 0)} T</small>
+              <small>{shown(ship.cargo[res] ?? 0, lang)} T</small>
             </span>
           </button>
         ))}
@@ -288,19 +293,19 @@ function SupplyInvoice({
           <dd>{quote.stores ? (quote.slot === 'fuel' ? legends.fuelTank : legends.crewStores) : legends.cargoHold}</dd>
           <dt>{legends.receive}</dt>
           <dd>
-            {quote.buyT} T · {resourceName(lang, quote.resource)}
+            {routeValue(quote.buyT, lang)} T · {resourceName(lang, quote.resource)}
           </dd>
           <dt>{legends.unitPrice}</dt>
           <dd>
-            {quote.price} T · {resourceName(lang, quote.tender)}
+            {routeValue(quote.price, lang)} T · {resourceName(lang, quote.tender)}
           </dd>
           <dt>{legends.payAtMost}</dt>
           <dd>
-            {quote.fee} T · {resourceName(lang, quote.tender)}
+            {drawnFigure(quote.fee, lang)} T · {resourceName(lang, quote.tender)}
           </dd>
           <dt>{legends.estimatedBalance}</dt>
           <dd>
-            {projectedBalance(quote.after,quote.slot==='fuel')}
+            {projectedBalance(quote.after,quote.slot==='fuel',lang)}
             {unit}
           </dd>
         </dl>
@@ -383,10 +388,10 @@ export function SupplyOrder({
     <div className="line-desk">
       <strong>
         <ResourceIcon resource={sell} size={36} />
-        {resourceName(lang, sell)} · {precise(availableT)} {legends.tOnOffer}
+        {resourceName(lang, sell)} · {shown(availableT, lang)} {legends.tOnOffer}
       </strong>
       <span>
-        {precise(perTon)} T {resourceName(lang, want)} {legends.perTonne} {precise(funds)} {legends.tAboard}
+        {shown(perTon, lang)} T {resourceName(lang, want)} {legends.perTonne} {shown(funds, lang)} {legends.tAboard}
       </span>
       {gauge && (
         <label className="line-route">

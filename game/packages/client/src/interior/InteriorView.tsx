@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -19,6 +20,7 @@ import { roomPlan, type Desk, type RoomKey, type RoomObject, type RoomState } fr
 import { objectName, roomLine, settleSigns, signText } from './signs';
 import type { useInterior } from './useInterior';
 import '../styles/interior.css';
+import { routeValue } from '../i18n/issuedNames';
 
 const deskIcons: Record<Desk, LucideIcon> = { landing: Anchor, press: FileText, shift: UsersRound, store: Warehouse };
 function SignIcon({ o }: { o: RoomObject }) {
@@ -189,12 +191,12 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
         <div className="surface-zoom" role="group" aria-label={t.zoom}>
           <button type="button" aria-label={t.zoomOut} onClick={() => zoom(view.pose.zoom / 1.25)}><Minus size={16} aria-hidden /></button>
           <Analog name={t.zoom} kind="rotary" min={roomLimits.minZoom} max={roomLimits.maxZoom} step={0.01}
-            value={view.pose.zoom} onValue={zoom} formatted={view.pose.zoom.toFixed(2).replace('.', lang === 'fr' ? ',' : '.') + '×'} />
+            value={view.pose.zoom} onValue={zoom} formatted={routeValue(view.pose.zoom, lang, 2) + '×'} />
           <button type="button" aria-label={t.zoomIn} onClick={() => zoom(view.pose.zoom * 1.25)}><Plus size={16} aria-hidden /></button>
         </div>
         <BearingControls name="Interior" turn={(key) => live.current?.key(key)} />
         <div className="surface-bearing" title={t.drag}>
-          <span><strong>{view.pose.zoom.toFixed(2).replace('.', lang === 'fr' ? ',' : '.')}×</strong></span>
+          <span><strong>{routeValue(view.pose.zoom, lang, 2)}×</strong></span>
           <span>AZ <b>{Math.round(view.pose.yaw) % 360}°</b></span>
         </div>
       </div>}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 // search.ts: analog rescue direction finder, authored on a 260 x 88 grid.
@@ -327,7 +328,7 @@ export function search(
     ]);
   }
   drawReticle(ctx);
-  drawReadout(ctx, 16, known ? pc.toFixed(0) : '---', 'pc');
+  drawReadout(ctx, 16, known ? drawnFigure(pc.toFixed(0), lang) : '---', 'pc');
   const [mass, unit] = massText(tonnes);
   drawReadout(ctx, 46, drawnFigure(mass, lang), unit);
   ctx.restore();

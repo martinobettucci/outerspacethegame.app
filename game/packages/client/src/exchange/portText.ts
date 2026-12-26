@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -22,6 +23,7 @@ import { exchangeText, type PortCopy } from './en';
 import { marketFr } from './fr';
 import { asReal, remainingPair, span } from '../hooks/durations';
 import { packAfter } from './desk';
+import { drawnFigure } from '../i18n/engravings';
 
 /** The port assigns numbered sites. Never reinterpret a captain's own ship or world names. */
 export function localSites(board: ExchangeBoard | undefined, t: PortCopy): ExchangeBoard | undefined {
@@ -54,7 +56,7 @@ function portText(lang: Language, t: PortCopy) {
   const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
   const decimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
   const number = (n: number) =>
-    !Number.isFinite(n) ? '—' : n !== 0 && Math.abs(n) < 0.000001 ? n.toExponential(3) : decimal.format(n);
+    !Number.isFinite(n) ? '—' : n !== 0 && Math.abs(n) < 0.000001 ? drawnFigure(n.toExponential(3), lang) : decimal.format(n);
   const tonnes = (n: number) => `${number(n)} T`;
   const date = (value: string) => formatWatch(lang, Date.parse(value), false, false);
   const label = (key: string) => titleTerm(lang, key);

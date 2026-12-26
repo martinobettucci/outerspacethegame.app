@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -274,13 +275,13 @@ export function ShipCommandDeck({
                 <span className="cmd-hull-callout cmd-hull-callout--fuel">
                   <Gauge size={12} aria-hidden />
                   {ship.tankU > 0
-                    ? totalFuelUnits(ship.fuel).toFixed(1) + '/' + ship.tankU + ' u'
+                    ? routeValue(totalFuelUnits(ship.fuel), lang, 1) + '/' + routeValue(ship.tankU, lang) + ' u'
                     : legends.noFuelRequired}
                 </span>
                 <span className="cmd-hull-callout cmd-hull-callout--hp">
                   <Activity size={12} aria-hidden />
                   {ship.hull.maxHp > 0
-                    ? ship.hull.hp.toFixed(0) + '/' + ship.hull.maxHp + ` ${legends.hp}`
+                    ? routeValue(ship.hull.hp, lang, 0) + '/' + routeValue(ship.hull.maxHp, lang) + ` ${legends.hp}`
                     : ship.hullCategory === 'personal'
                       ? legends.protected
                       : legends.noPlating}
@@ -373,7 +374,7 @@ export function ShipCommandDeck({
                         key={`${resource}:${index}`}
                       >
                         <ResourceIcon resource={resource} size={38} />
-                        <span>{cargoMass(inCell)} T</span>
+                        <span>{cargoMass(inCell, lang)} T</span>
                         <small>{resourceName(lang,resource)}</small>
                       </button>
                     );
@@ -486,7 +487,7 @@ export function ShipCommandDeck({
                     <h3>{resourceName(lang,selection.key)}</h3>
                     <div className="quay-aboard">
                       <ResourceIcon resource={selection.key} size={25} />
-                      {cargoMass(ship.cargo[selection.key] ?? 0)} {legends.tAboard}
+                      {cargoMass(ship.cargo[selection.key] ?? 0, lang)} {legends.tAboard}
                       <span>
                         {usedContainers}/{ship.containers} {legends.boxes}
                       </span>
@@ -794,14 +795,14 @@ export function ShipCommandDeck({
                   <dt>{legends.fuelFlow}</dt>
                   <dd>
                     {ship.fuelRatePerDay > 0 ? '+' : ''}
-                    {ship.fuelRatePerDay.toFixed(2)} {legends.uDay}
+                    {routeValue(ship.fuelRatePerDay, lang, 2)} {legends.uDay}
                   </dd>
                 </div>
                 <div>
                   <dt>{legends.hullFlow}</dt>
                   <dd>
                     {ship.hull.wearPerDay > 0 ? '−' : ship.hull.wearPerDay < 0 ? '+' : ''}
-                    {Math.abs(ship.hull.wearPerDay).toFixed(2)} {legends.hpDay}
+                    {routeValue(Math.abs(ship.hull.wearPerDay), lang, 2)} {legends.hpDay}
                   </dd>
                 </div>
                 <div>
@@ -829,7 +830,7 @@ export function ShipCommandDeck({
                 <div>
                   <dt>Position</dt>
                   <dd>
-                    {ship.x.toFixed(0)}, {ship.y.toFixed(0)}
+                    {routeValue(ship.x, lang, 0)}{lang === 'fr' ? ' · ' : ', '}{routeValue(ship.y, lang, 0)}
                   </dd>
                 </div>
               </dl>

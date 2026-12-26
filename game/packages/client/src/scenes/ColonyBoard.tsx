@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -65,6 +66,7 @@ import { term, levelMark } from '../i18n/catalogue';
 import {siteCodes,placeBeacons} from './workBeacons';
 import {stationedUnits,type StationedUnit} from './garrisonPosts';
 import {UnitArt} from '../combat/Instruments';
+import { routeValue } from '../i18n/issuedNames';
 /** Below the header plate, with half a sign to spare. */
 const signTop=84;
 /** The list of a sign and its margins, as laid out in surface.css. */
@@ -516,7 +518,7 @@ export function ColonyBoard(props: BoardProps) {
                 value={pose.zoom}
                 onValue={zoom}
                 step={0.01}
-                formatted={pose.zoom.toFixed(2).replace('.',fr?',':'.') + '×'}
+                formatted={routeValue(pose.zoom, lang, 2) + '×'}
               />
               <button type="button" aria-label={legends.zoomIn} onClick={() => zoom(pose.zoom * 1.25)}>
                 <Plus size={16} aria-hidden />
@@ -525,7 +527,7 @@ export function ColonyBoard(props: BoardProps) {
             <BearingControls name="Surface" turn={(key) => surface.current?.key(key)} />
             <div className="surface-bearing" title={legends.dragToPanRightDrag}>
               <span>
-                {legends.mag} <strong>{pose.zoom.toFixed(2).replace('.',fr?',':'.')}×</strong>
+                {legends.mag} <strong>{routeValue(pose.zoom, lang, 2)}×</strong>
               </span>
               <span>
                 AZ <b>{Math.round(pose.yaw) % 360}°</b> {legends.el} <b>{Math.round(pose.tilt)}°</b>

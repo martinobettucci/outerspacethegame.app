@@ -80,13 +80,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `e2e/proof/printMine.ts`, relevé par la mission `repeat-export`, 26 décembre.
 - Issue retenue : ouvrir le port au clavier, comme `repeatExport.play.ts`, et lire le nom courant.
 
-### Une carte de bâtiment garde « T1 » en français
-
-- Status: open
-- Constat : la carte des technologies dit « N1 », mais la main des bâtiments du monde écrit « T1 · bloqué ».
-- Mesure : `client/src/components/CardHand.tsx:304`, capture française du chantier naval, 26 décembre.
-- Issue retenue : la même lettre que la carte des technologies, dans les deux langues.
-
 ### La route d’un Crusader seul ne nomme pas les provisions de son escorte
 
 - Status: open

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -37,6 +38,7 @@ import {
 import { api, type ApiError, type ShipView, type GalaxyBody } from '../api';
 import { useText } from '../i18n/language';
 import { Lever } from './Hardware';
+import { drawnFigure } from '../i18n/engravings';
 
 export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody[] }) {
   const t = useText();
@@ -76,7 +78,7 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
             {rate !== 0 &&
               (rate > 0 ? '+' : '') +
                 (Math.abs(rate) < 0.01
-                  ? rate.toPrecision(2).replace('.',lang==='fr'?',':'.')
+                  ? drawnFigure(rate.toPrecision(2), lang)
                   : formatMetric(lang,rate,'',label === t.galaxy.fuelTitle && Math.abs(rate) >= 0.1 ? 1 : 2)) +
                 ' '}
             {hint}

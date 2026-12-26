@@ -1,5 +1,9 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** Orbital clearance scope, 256x136 px. Origin = mother world, +x right, +z down. Stateless: all motion derives from `seconds`. */
+import { drawnFigure } from '../i18n/engravings';
+import type { Language } from '../i18n/terms';
+
 export interface Exclusion {
   readonly x: number;
   readonly z: number;
@@ -202,6 +206,7 @@ function readout(
   values: readonly [number, number, number, number],
   range: number,
   ink: string,
+  lang: Language,
 ): void {
   const places = Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(range))));
   const text = (v: number): string =>
@@ -231,7 +236,7 @@ function readout(
   ] as const) {
     ctx.font = `${size}px monospace`;
     ctx.fillStyle = rgba(rgb, 0.95);
-    ctx.fillText(text(v), 251, y, 42);
+    ctx.fillText(drawnFigure(text(v), lang), 251, y, 42);
   }
 }
 function reticle(ctx: Ctx, x: number, y: number, hazard: boolean, pulse: number): void {
@@ -279,6 +284,7 @@ export function clearance(
   exclusions: ReadonlyArray<{ x: number; z: number; radius: number }>,
   seconds: number,
   still: boolean,
+  lang: Language = 'en',
 ): void {
   const valid = scaleFor(range) > 0 && Number.isFinite(deltaX) && Number.isFinite(deltaZ);
   const a = assess(deltaX, deltaZ, range, exclusions),
@@ -367,7 +373,7 @@ export function clearance(
       [1, '#07303a'],
     ),
   );
-  readout(ctx, [deltaX, deltaZ, a.margin, range], range, ink);
+  readout(ctx, [deltaX, deltaZ, a.margin, range], range, ink, lang);
   if (valid) {
     orbitTrace(ctx, deltaX, deltaZ, range, exclusions, ink, sweep);
     ctx.setLineDash([2, 2]);

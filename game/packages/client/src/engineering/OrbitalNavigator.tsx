@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -482,7 +483,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
                   <dt>{legends.courseLength}</dt>
                   <dd>{format(pc)} pc</dd>
                   <dt>{legends.driveSpeed}</dt>
-                  <dd>{HABITAT.pcPerDay} {legends.pcDay}</dd>
+                  <dd>{routeValue(HABITAT.pcPerDay, lang)} {legends.pcDay}</dd>
                   <dt>{using ? legends.fuelReserved : legends.fuelRequired}</dt>
                   <dd>{q ? format(expected) + ' T' : '—'}</dd>
                   <dt>{legends.cellsInStore}</dt>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §5/§10.91 | docs/DAT.md §14.91 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -42,6 +43,7 @@ import { Passage } from './help';
 import { useBook } from './language';
 import { CODEX_FACTS } from './facts';
 import { codexEn } from './strings';
+import { routeValue } from '../i18n/issuedNames';
 
 function sizes(record: { s: number; m: number; l: number }) {
   return [record.s, record.m, record.l].join(' / ');
@@ -205,7 +207,7 @@ export function FleetCommands() {
             return (
               <p key={k}>
                 <strong>
-                  {label} · {crew} · {FLEET_RULES.fireShare[k] * 100} %
+                  {label} · {crew} · {routeValue(FLEET_RULES.fireShare[k] * 100, lang)} %
                 </strong>
                 <br />
                 {detail}
@@ -296,8 +298,8 @@ export function SurfaceApproach() {
       </p>
       <p>
         {fr
-          ? `Les tourelles tirent sur les vaisseaux en survol. Le canon orbital fait de même jusqu’à ${bandPc} pc inclus. Les chars antiaériens et polyvalents peuvent aussi frapper au sol et pendant un atterrissage forcé. Un char terrestre protège les bâtiments, mais ne peut tirer que sur une cible posée ou en train d’atterrir.`
-          : `Turrets fire on hovering ships. Orbital cannons can do so within ${bandPc} pc, including the boundary. Anti-air and combined tanks can also hit landed and force-landing ships. Ground tanks shield buildings but can only shoot targets on the ground or landing.`}
+          ? `Les tourelles tirent sur les vaisseaux en survol. Le canon orbital fait de même jusqu’à ${routeValue(bandPc, 'fr')} pc inclus. Les chars antiaériens et polyvalents peuvent aussi frapper au sol et pendant un atterrissage forcé. Un char terrestre protège les bâtiments, mais ne peut tirer que sur une cible posée ou en train d’atterrir.`
+          : `Turrets fire on hovering ships. Orbital cannons can do so within ${routeValue(bandPc, 'en')} pc, including the boundary. Anti-air and combined tanks can also hit landed and force-landing ships. Ground tanks shield buildings but can only shoot targets on the ground or landing.`}
       </p>
       <h4>{fr ? 'Si vous donnez l’ordre de bombarder' : 'If you order a surface strike'}</h4>
       <p>
@@ -350,6 +352,7 @@ export function CombatBody() {
   const {
     c: { combat: c },
     pct,
+    lang,
   } = useBook();
   const f = CODEX_FACTS.combat;
   const r = f.rules;
@@ -420,7 +423,7 @@ export function CombatBody() {
           [c.buffer, sizes(f.reserve)],
           [c.wait, c.gameHours(f.deploymentHours)],
           [c.fast, sizes(f.warehouseMinutes)],
-          [c.upkeep, f.service],
+          [c.upkeep, typeof f.service === 'number' ? routeValue(f.service, lang) : f.service],
           [c.detention, c.gameHours(r.impoundHours)],
         ]}
       />

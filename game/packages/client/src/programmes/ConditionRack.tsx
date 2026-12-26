@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-15 | docs/FLEET_INSTRUCTIONS.md §1–3 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM.md §6–9 | docs/DESIGN_SYSTEM_APP.md §14.30 | docs/DAT.md §14.12 | docs/MANUAL_PLAN.md §10.8 */
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
@@ -19,6 +20,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import './conditions.css';
+import { routeValue } from '../i18n/issuedNames';
 
 /* -------------------------------------------------------------------------- */
 /* Model                                                                      */
@@ -193,8 +195,7 @@ export function parseEntry(text: string, limit: AmountLimit, language: GateLangu
 /** Text of a committed amount inside its field: no grouping, local decimal mark. */
 export function formatEntry(amount: number, language: GateLanguage): string {
   if (!Number.isFinite(amount)) return '';
-  const text = String(amount);
-  return language === 'fr' ? text.replace('.', ',') : text;
+  return routeValue(amount, language);
 }
 
 /** Moves to the next multiple of the step, then clamps to the limit. */

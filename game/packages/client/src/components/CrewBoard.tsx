@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
@@ -25,6 +26,7 @@ import { useDialogFocus } from './useDialogFocus';
 import { readyCrew } from '../watch/crewReserves';
 import { Indicator } from './Hardware';
 import { SpecialityLines } from './SpecialityLines';
+import { routeValue } from '../i18n/issuedNames';
 
 type Person = Awaited<ReturnType<typeof api.npcs>>['npcs'][number];
 
@@ -49,7 +51,7 @@ export function reliefEscorts(ship: ShipView, fleet: ShipView[]) {
 }
 const tag = (id: string) => id.slice(0,6).toUpperCase();
 const riskRoll = (n: Person) => n.role === 'pilot' ? n.statRolls.settler_risk_reduction ?? 0 : 0;
-const percent = (x:number) => Number((100*x).toFixed(2))+'%';
+const percent = (x:number, lang:'en'|'fr') => routeValue(Number((100*x).toFixed(2)), lang)+'%';
 
 function Identity({ person, asleep }: { person: Person; asleep?: string }) {
   const lang = usePanelLanguage();
@@ -157,7 +159,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
               <div key={i} className="crew-vacancy"><Users size={20}/> {legends.seat} {occupied+i+1} {legends.vacant}</div>)}
           </div>}
           {ship.hullCategory==='civil'&&<p className="crew-estimate">
-            {legends.settlerRiskPerJourney} <b>{percent(risk)}{prospective!==risk?' → '+percent(prospective):''}</b>
+            {legends.settlerRiskPerJourney} <b>{percent(risk, lang)}{prospective!==risk?' → '+percent(prospective, lang):''}</b>
             <small>{legends.beforeLocalModifiersAndPrevious}</small>
           </p>}
           <p>{legends.anyProfessionCanFillA}</p>
@@ -167,7 +169,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           {roster && !full && !blocked && !port && escort && <label>{legends.reliefEscort}
             <select value={escort.ship.id} onChange={e=>setEscort(e.target.value)}>
               {support.map(({ship:s,distance})=><option key={s.id} value={s.id}>
-                {s.name} · {distance.toFixed(2)} pc
+                {s.name} · {routeValue(distance, lang, 2)} pc
               </option>)}
             </select>
           </label>}

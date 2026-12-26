@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -17,7 +18,7 @@ export const identity = (s: ShipView, codes?: ReadonlyMap<string,string>, lang: 
     : ' · ' + term(lang, s.hullCategory) + (s.hullSize ? ' ' + s.hullSize.toUpperCase() : '')) +
   ' · ' +
   (codes?.get(s.id)??s.id.slice(0, 6));
-export const position = (fix: Fix) => fix.x.toFixed(2) + ' · ' + fix.y.toFixed(2) + ' pc';
+export const position = (fix: Fix, lang: Language = 'en') => routeValue(fix.x, lang, 2) + ' · ' + routeValue(fix.y, lang, 2) + ' pc';
 export const openSpace = (s: ShipView) =>
   !s.dockedBodyId && !s.hoverBodyId && !s.followShipId && ['idle', 'stranded'].includes(s.status);
 

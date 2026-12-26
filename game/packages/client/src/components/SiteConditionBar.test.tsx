@@ -116,7 +116,9 @@ describe('SiteConditionBar numbers', () => {
 
   it('shows the building level, including zero', () => {
     expect(visibleText(render({ level: 0 }))).toContain(`Refinery Lv${NBSP}0`);
-    expect(visibleText(render({ level: 12, lang: 'fr' }))).toContain(`Refinery Niv.${NBSP}12`);
+    // @verifies docs/BACKLOG.md#O1-74 | docs/DESIGN_SYSTEM_APP.md §14.128
+    expect(visibleText(render({ level: 12, lang: 'fr' }))).toContain('Refinery N12');
+    expect(spokenText(render({ level: 12, lang: 'fr' }))).toContain(`niveau${NBSP}12`);
   });
 });
 

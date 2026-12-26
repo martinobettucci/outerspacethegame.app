@@ -1,14 +1,17 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { Analog } from '../components/Hardware';
 import type { ReactNode } from 'react';
+import { useLanguage } from '../i18n/session';
 import { Facts, Material, NumberField, ResourceField, Risk, ShipField, Time, useMarket, validity, worldName } from './instruments';
 import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_LOAD_HOURS, BOURSE_MAX_SHARE_PCT, bourseContainers, COMBAT,
   FOOD_RESOURCES, type ResourceId } from '@atg/shared';
 import { available, loadingShips, loadLimit, pair, parcelReward, shipLabel, units } from './market';
 import type { Action, Fields } from './review';
+import { routeValue } from '../i18n/issuedNames';
 
 type Rows = [string, ReactNode][];
 
@@ -16,6 +19,7 @@ type Rows = [string, ReactNode][];
  * not: an open order returns to stock before the plunder draw (O3.7). */
 function ShareReach({ item, pct }: { item: Extract<Action, { kind: 'share' }>; pct: number }) {
   const { f, t } = useMarket();
+  const lang = useLanguage();
   const stockMt = item.depot.stock[item.resource] ?? 0;
   const { oxygen, silicon } = item.depot.keeps;
   const vital = item.resource === 'water' || FOOD_RESOURCES.includes(item.resource as ResourceId) ||
@@ -24,7 +28,7 @@ function ShareReach({ item, pct }: { item: Extract<Action, { kind: 'share' }>; p
     : silicon ? t.shareVitalSilicon : t.shareVital;
   return <>
     <Facts rows={[[t.shareReach, f.quantity(Math.floor(stockMt * pct / 100))]]} />
-    <p className="b4-risk">{t.shareRaid.replace('{plunder}', String(COMBAT.plunderFraction * 100))}</p>
+    <p className="b4-risk">{t.shareRaid.replace('{plunder}', routeValue(COMBAT.plunderFraction * 100, lang))}</p>
     {vital && <small>{reserve}</small>}
   </>;
 }

@@ -10562,3 +10562,18 @@ Points tranchés :
 - des arrivées triplées du jour au lendemain le déclenchent à tort pendant 24 jours. La limite est acceptée : le devis dit la part avant le paiement, et une exception pour les nouveaux venus aurait créé une seconde mesure à côté de M1.
 
 Le registre local ne s’ouvre que si l’adresse de la base porte le port 55432. La preuve jouée tourne sur une base privée : son lanceur, hors du dépôt, donne au serveur une adresse qui porte ce port et garde la connexion sur la base privée.
+
+## 2026-12-26 · O1.74, les chiffres à virgule et la lettre du niveau
+
+Relevé refait avec le vérificateur de types sur tout le client, au-delà du premier relevé (qui ne listait que 36 lignes).
+
+Points tranchés :
+
+1. **Un seul formateur : `routeValue`, déjà là.** Il garde en anglais les chiffres exacts de `toFixed` et de `String`, donc aucun écran anglais ne change. `formatMetric` est écarté : il groupe les milliers et changerait l’anglais.
+2. **Pas de séparateur de milliers ajouté** en français : l’unité porte sur la marque décimale. Les écrans qui groupent déjà par `Intl` avec la langue gardent leur écriture.
+3. **Coordonnées « x, y »** : en français le séparateur devient « · », sinon « 12,5, 3,0 » ne se lit pas.
+4. **Essai de garde par le compilateur**, sur les appels et sur les noms de grandeurs. Exiger la mise en forme de tout nombre imprimé est écarté : un millier d’entiers légitimes, et chaque mission parallèle casserait l’essai. La limite est écrite au DAT §14.110.
+5. **Lettre du niveau** : « N » sur la carte de construction et la plaque de site. L’en-tête de colonne « Niv. » reste, c’est le mot abrégé. « T3 » de l’alarme de dégâts est un code de parcelle, pas un niveau : inchangé.
+6. **« 1 membres »** : déjà tranché sous O2.38, rien à faire.
+
+Le parcours au navigateur a trouvé ce que l’essai laissait passer : « 0.2 piles » à la défense, une constante au nom sans indice. L’essai lit désormais le type des constantes, et laisse au côté anglais d’un choix de langue son point.

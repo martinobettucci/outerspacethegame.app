@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -41,6 +42,7 @@ import {resourceName, type Language} from '../i18n/terms';
 import { term, titleTerm, buildingEffect } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
 import '../styles/planet-panels.css';
+import { routeValue } from '../i18n/issuedNames';
 
 export type CardAction =
   | { kind: 'unlock'; node: TechNodeKey }
@@ -65,7 +67,7 @@ export interface CardState {
 function costChips(cost: CostBundle, lang:Language) {
   return Object.entries(cost).map(([res, qty]) => (
     <span key={res} className="ls-cost-chip">
-      {qty}
+      {routeValue(qty as number, lang)}
       <span>
         {resourceName(lang,res)}
       </span>
@@ -301,7 +303,7 @@ export function CardHand({
                 height={400}
               />
               <span className="ls-card-tier">
-                T{def.tier} · {partial&&card.status==='placeable'?MACHINING_STEPS+` ${legends.payments}`:term(lang,card.status)}
+                {legends.tierMark}{def.tier} · {partial&&card.status==='placeable'?MACHINING_STEPS+` ${legends.payments}`:term(lang,card.status)}
               </span>
             </div>
 
