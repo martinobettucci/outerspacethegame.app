@@ -130,3 +130,14 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : essai `refusal-language` au téléphone, 26 décembre. La réponse gardée porte 37,22 T, l'avis à l'écran 36,8 T. Les deux tailles de bureau passent. Un ordre envoyé deux fois pour un seul toucher n'est pas exclu ; avec assez de stock, il pourrait être payé deux fois.
 - Mesure : `tests/refusal-language.spec.ts`, partie téléphone, ligne 54. Recherche de la cause confiée à la mission `ds-double-order`.
+
+### Six défauts trouvés à la relecture d'O2.39, avant sa publication
+
+- Status: open
+- Constat et issue retenue, dans l'ordre de la relecture. Lecture du code seule, rien n'a été exécuté. Correction confiée à la mission `oc-peoples-fixes` ; O2.39 n'est pas publiée avant.
+  1. La réserve des Vess est dite « stable » quand il n'y a aucune ration cultivée et que la ration de secours s'épuise (`sim/population.ts`, `vessForecast`). Issue : la prévision lit toujours les deux régimes et donne la date de la fin du dernier.
+  2. Les repas des Vess baissent le bilan alimentaire des humains, donc leurs naissances (`populationIndicators`). Issue : la récolte de rations cultivées sert d'abord les Vess, jusqu'à leur besoin ; tout le reste de la récolte alimentaire compte pour les humains. Une ration prise dans la réserve ne compte contre personne.
+  3. Une ration de secours partielle est comptée comme récolte cultivée (même fonction). Issue : on retire la part de secours, soit `consommé − part de secours × besoin`, jamais moins de zéro.
+  4. Même erreur pour les naissances de Vess à bord d'un monde mobile (`sim/handlers.ts`). Même issue, par la même fonction.
+  5. Plusieurs expéditions parties ensemble : le partage des vivres par vaisseau peut échouer après un accord, ou ne plus faire la somme de ce qui est pris au monde (`services/foundingSupplies.ts`). Issue : ce qui est pris au monde est réparti entre les vaisseaux, les Vess servis d'abord ; la somme des parts est exactement le prélèvement.
+  6. Le minimum vital de la Bourse laisse vendre toutes les rations cultivées d'un monde sans silicium : les Vess meurent (`shared/src/bourse.ts`). Issue : après une vente, il doit rester trois jours d'un régime que les Vess peuvent vraiment manger, cultivé, de secours avec son silicium, ou les deux ensemble. La vente du silicium suit la même règle.
