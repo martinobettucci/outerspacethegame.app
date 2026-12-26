@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Une série de voix d'après une table. Node et ffmpeg. Tout paiement passe par media-gen.mjs, son
 // registre et son plafond. Les originaux, sous .tmp/voices/masters/, ne sont jamais changés ni effacés.
 // Usage : node scripts/voice-batch.mjs check --table T [--effects E]
@@ -15,6 +15,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { creditLeft, LIMIT, mediaHome, redact, run as mediaRun, VOICE_MODEL, voiceCost } from './media-gen.mjs';
+import { readPurse, until } from './openai-purse.mjs';
 
 const MASTERS = join(import.meta.dirname, '..', '.tmp/voices/masters');
 const JOURNAL = join(MASTERS, 'journal.jsonl');
@@ -238,7 +239,16 @@ function leftover(row) {
 
 const costOf = (rows) => rows.reduce((total, row) => total + voiceCost(row.text, row.instructions), 0);
 
-function plan(rows, { env, log }) {
+/** Le plus petit des deux plafonds, avec ce qui le borne. Une bourse illisible ne laisse rien. */
+async function available(env, home) {
+  const week = creditLeft(home), purse = await readPurse({ env });
+  if (purse.closed) return { left: 0, where: `: bourse OpenAI fermée, ${purse.closed}` };
+  const inPurse = Math.max(0, Math.round(purse.left * 1e6));
+  return inPurse < week ? { left: inPurse, where: `dans la bourse OpenAI jusqu'au ${until(purse.to)}` }
+    : { left: week, where: 'sur sept jours' };
+}
+
+async function plan(rows, { env, log }) {
   const state = states(rows), of = (...names) => rows.filter((row) => names.includes(state.get(row)));
   const todo = of('à faire', 'modifiée'), changed = of('modifiée'), doubts = of('incertaine');
   const home = mediaHome(env);
@@ -246,7 +256,8 @@ function plan(rows, { env, log }) {
   log(`Choix : ${rows.length} répliques`);
   log(`À faire : ${todo.length} (dont ${changed.length} modifiées) · déjà faites : ${of('faite').length} · incertaines : ${doubts.length}`);
   log(`Caractères : ${todo.reduce((total, row) => total + row.text.length, 0)} · coût le plus haut : ${dollars(costOf(todo))}`);
-  log(`Crédit restant : ${dollars(creditLeft(home))} sur ${dollars(LIMIT)} sur sept jours`);
+  const { left, where } = await available(env, home);
+  log(where === 'sur sept jours' ? `Crédit restant : ${dollars(left)} sur ${dollars(LIMIT)} sur sept jours` : `Crédit restant : ${dollars(left)} ${where}`);
   for (const row of changed) log(`  modifiée   ${row.id}`);
   for (const row of doubts) log(`  incertaine ${row.id}${leftover(row)}`);
   if (doubts.length) log(`Avec --retry-uncertain : ${dollars(costOf(doubts))} de plus.`);
@@ -343,9 +354,9 @@ async function make(rows, given, context) {
       if (found) log(`Incertaine, reprise demandée : ${row.id}${found}`);
     }
 
-    const total = costOf(todo), left = creditLeft(home);
+    const total = costOf(todo), { left, where } = await available(env, home);
     if (total > max) fail(`Coût le plus haut ${dollars(total)} au-dessus de --max-usd ${dollars(max)}. Aucune requête : monter --max-usd ou réduire le choix.`);
-    if (total > left) fail(`Coût le plus haut ${dollars(total)} au-dessus du crédit restant ${dollars(left)} sur sept jours. Aucune requête : réduire le choix ou attendre.`);
+    if (total > left) fail(`Coût le plus haut ${dollars(total)} au-dessus du crédit restant ${dollars(left)} ${where}. Aucune requête : réduire le choix ou attendre.`);
 
     const tally = { made: 0, refused: [], doubt: [] };
     let spent = 0, tried = 0, inARow = 0, stopped = null;
@@ -523,7 +534,7 @@ export async function run(argv, { env = process.env, log = console.log, warn = c
       return 0;
     }
     const rows = select(table, given), context = { env, log, warn, sleep };
-    if (command === 'plan') return plan(rows, context);
+    if (command === 'plan') return await plan(rows, context);
     if (command === 'make') return await make(rows, given, context);
     return finish(rows, given, context);
   } catch (error) {

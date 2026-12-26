@@ -1789,7 +1789,9 @@ Astra 6.3, input 8 $, cached input 0.40 $, cache writing 10 $, output 40 $; abov
 272,000 input tokens 16, 0.80, 20 and 60 $. The cached and written tokens are part of
 the input, the reasoning tokens part of the output. A model without a known price is
 named and makes the total « incomplete », never zero. It is a calculated cost, not the
-bill. This credit has no limit of its own yet. A Codex mission started with this
+bill. Its limit is the OpenAI purse (§14.75): `scripts/openai-purse.mjs` is the only
+source of its periods and limits, and adds the three counts. `scripts/rules.mjs` holds
+the text of the help; a test fails when a sentence it relies on leaves CLAUDE_PROJECT.md. A Codex mission started with this
 folder is shown under « Crédit API ».
 
 O6.61. For such a mission the tool, the way and the model come from the « Run »
@@ -2357,7 +2359,8 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 O6.80. Use the Codex plan first, including after renewal. When it is closed,
 only `scripts/media-gen.mjs` may spend the image and voice credit. Codex agents
 share the same purse (§14.75, O6.84): a call is refused when the purse would pass
-its limit, even under the 20 $ of the seven days.
+its limit, even under the 20 $ of the seven days. The script therefore needs `opencode`
+in the `PATH`: without it, or with an unreadable count, no call leaves.
 
 | Command | Effect |
 |---|---|

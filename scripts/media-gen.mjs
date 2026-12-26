@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
 // Images et voix par le crédit API d'OpenAI, sous un plafond de 20 $ sur sept jours glissants.
 // Un appel compte sept jours à partir de sa réservation. Le registre garde tout. Node seul.
+// Il doit aussi tenir dans la bourse OpenAI, partagée avec les agents Codex (openai-purse.mjs).
 // Usage : node scripts/media-gen.mjs status
 //         node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size S] [--quality Q] [--transparent] [--ref image]…
 //         node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice V] [--instructions-file F]
@@ -13,10 +14,12 @@ import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import { balance, readOutside, readPurse, until } from './openai-purse.mjs';
 
 // Montants en millionièmes de dollar : des entiers, sans arrondi. Aucune variable ni option ne change le plafond.
 export const LIMIT = 20_000_000;
-const WEEK = 7 * 24 * 3_600_000; // la fenêtre du plafond, en millisecondes
+export const WINDOW_DAYS = 7;
+const WEEK = WINDOW_DAYS * 24 * 3_600_000; // la fenêtre du plafond, en millisecondes
 const TEXT_IN = 5, IMAGE_IN = 8, IMAGE_OUT = 30; // par jeton
 const PER_REFERENCE = 100_000, MOST_CHARACTERS = 4096, FIVE_MINUTES = 300_000;
 const PER_CHARACTER = 100, PER_INSTRUCTION_BYTE = 1, LEAST_VOICE = 1000;
@@ -144,8 +147,8 @@ export function creditLeft(home) {
   return Math.max(0, LIMIT - spent - reserved);
 }
 
-/** Inscrit le coût le plus haut avant l'appel, ou refuse. */
-function reserve(home, call, result) {
+/** Inscrit le coût le plus haut avant l'appel, ou refuse. `outside` : la bourse hors registre, ou son erreur. */
+function reserve(home, call, outside, result) {
   return locked(home, () => {
     const now = Date.now();
     const { spent, reserved, calls } = readLedger(join(home, 'ledger.jsonl'), now);
@@ -154,6 +157,12 @@ function reserve(home, call, result) {
       result.limit = true;
       const when = call.microUsd > LIMIT ? 'Cet appel dépasse à lui seul le plafond : le réduire.' : `Assez de crédit revient le ${freedAt(calls, need, now)}.`;
       fail(`Plafond de ${dollars(LIMIT)} sur sept jours : dépensé ${dollars(spent)}, réservé ${dollars(reserved)}, cet appel ${dollars(call.microUsd)}. ${when} Aucune requête envoyée.`);
+    }
+    if (outside instanceof Error) fail(`Bourse OpenAI fermée : ${outside.message}. Aucune requête envoyée.`);
+    const purse = balance(now, calls, outside);
+    if (purse.spent + call.microUsd > purse.limit) {
+      result.purse = true;
+      fail(`Bourse OpenAI de ${dollars(purse.limit)} jusqu'au ${until(purse.to)} : dépensé ou réservé ${dollars(purse.spent)}, cet appel ${dollars(call.microUsd)}. Aucune requête envoyée.`);
     }
     const id = randomUUID();
     append(home, { type: 'reserve', id, at: new Date(now).toISOString(), ...call });
@@ -333,7 +342,9 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn,
   const target = checkOutput(given.out[0], root);
   const url = new URL(serviceBase(env) + job.path);
   const key = readKey(home);
-  const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd }, result);
+  // Lu avant le verrou : lire OpenCode est long, et le verrou ne protège que le registre.
+  const outside = await readOutside({ env, home, now: Date.now() }).catch((error) => error);
+  const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd }, outside, result);
   result.id = id;
   const kept = `La réservation de ${dollars(job.microUsd)} reste comptée. Voir « status » avant de relancer.`;
 
@@ -371,10 +382,16 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn,
   log(redact(`Écrit : ${written}\nCoût : ${counted}. À regarder ou écouter avant d'entrer dans le jeu.`, key));
 }
 
-function status({ home, log }) {
+async function status({ env, home, log }) {
+  const purse = await readPurse({ env, media: { mediaHome, readLedger } });
   const { spent, reserved, total, calls } = locked(home, () => readLedger(join(home, 'ledger.jsonl')));
   log(`Dépensé : ${dollars(spent)} · réservé : ${dollars(reserved)} · reste : ${dollars(Math.max(0, LIMIT - spent - reserved))} sur ${dollars(LIMIT)} sur sept jours`);
   log(`Depuis le début : ${dollars(total)}, réservations gardées comprises`);
+  if (purse.closed) log(`Crédit OpenAI : bourse fermée, ${purse.closed}. Aucun appel ne partira.`);
+  else {
+    const left = Math.max(0, Math.min(LIMIT - spent - reserved, Math.round(purse.left * 1e6)));
+    log(`Crédit OpenAI : ${dollars(Math.round(purse.spent * 1e6))} sur ${dollars(purse.limit * 1e6)}, jusqu'au ${until(purse.to)}. Reste pour les images et voix : ${dollars(left)}`);
+  }
   for (const call of calls.slice(-10)) {
     const cost = call.paid === null ? `réservé ${dollars(call.microUsd)}` : call.paid === 0 ? 'refusé, rien' : `payé ${dollars(call.paid)}`;
     log(redact(oneLine(`${call.at}  ${call.kind}  ${call.mission}  ${cost}  ${call.out}`)));
@@ -384,7 +401,7 @@ function status({ home, log }) {
 /**
  * Rend le code de sortie. `timeoutMs` ne sert qu'aux essais : la ligne de commande attend cinq minutes.
  * `result` est rempli pour un appelant : `id` dès qu'une requête est réservée, puis `status`,
- * `retryAfter` (secondes demandées), `written`, ou `limit` quand le plafond refuse.
+ * `retryAfter` (secondes demandées), `written`, `limit` quand le plafond refuse, ou `purse` quand c'est la bourse.
  */
 export async function run(argv, { env = process.env, timeoutMs = FIVE_MINUTES, log = console.log, warn = console.error, result = {} } = {}) {
   try {
@@ -394,7 +411,7 @@ export async function run(argv, { env = process.env, timeoutMs = FIVE_MINUTES, l
     const home = mediaHome(env);
     mkdirSync(home, { recursive: true, mode: 0o700 });
     const context = { env, home, root: join(import.meta.dirname, '..'), timeoutMs, log, warn, result };
-    if (command === 'status') status(context);
+    if (command === 'status') await status(context);
     else await generate(command, given, context);
     return 0;
   } catch (error) {

@@ -32,7 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-price-u/MISSION.md` | `hk-price` (O6.83, échec de campagne : un essai compare un prix lu à deux moments ; Haiku, car le travail est simple, DeepSeek est à sa limite et Gemini au bout de son quota) | livré, en essai ; lancée le 26/12 (charge prévue : 15 min, 1 $) |
 | `scripts/opencode-sandbox`, Codex Astra 6.3 moyen, crédit OpenAI | `.tmp/claude/cx-trades-u/MISSION.md` | `cx-trades` (O2.48 : les métiers de la population ; Codex, car le travail est difficile, indépendant, et que les quatre places Claude sont prises) | prête, part dès que le lanceur accepte ce modèle (O6.84) ; charge prévue : 1 h 30, 8 $ sur les 35 $ |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-pause-u/MISSION.md` | `sn-pause` (registre : bâtiment en pause, alarme d’air, ligne de campagne ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | lancée le 26/12 (charge prévue : 40 min, 2,50 $) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/openai-purse-u/MISSION.md` | `openai-purse` (O6.84 et O6.85 : une bourse commune aux images, aux voix et aux agents Codex, passage par OpenCode, aide du tableau de bord ; Sonnet, car des refus de dépense touchent quatre outils et DeepSeek et Gemini sont fermés) | lancée le 26/12 (charge prévue : 45 min, 6 $ environ) ; intégrée par la session de l’outillage |
+| `scripts/opencode-sandbox`, Codex par le crédit OpenAI | `.tmp/claude/api-week-u/MISSION.md` | `api-week` (O6.86 et O6.87 : crédit API de Claude du 7 au 7 et 20 $ sur sept jours, fin de chaque mission OpenCode dite sur la page ; Codex, car les quatre places Claude sont prises, l’API de Claude, DeepSeek et Gemini fermés) | lancée le 26/12 (charge prévue : 25 min, 6 $ environ sur les 35 $) ; intégrée par la session de l’outillage |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -181,6 +181,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-pilot` (O2.40, grade du pilote) | Sonnet | API | 15 min | environ 2,50 $ | acceptée, une valeur attendue d’un essai corrigée ; annonce des gouverneurs remontée à l’intégration |
 | 26/12 | `rooms-facts` (O1.59, relevé des bâtiments) | Haiku | API | 12 min | environ 1,50 $ | acceptée comme relevé, `.tmp/claude/rooms-facts-u/FACTS.md` ; un défaut trouvé |
 | 26/12 | `port-sign` (registre, trois écarts) | Sonnet | API, DeepSeek ayant refusé | 22 min | environ 2 $ | acceptée ; `crew.play.ts` pas encore rejoué, sa carrière est en réparation |
+| 26/12 | `openai-purse` (O6.84, O6.85) | Sonnet | API | 18 min pour 45 prévues | environ 4 $, 6 $ prévus | acceptée ; une phrase de règle changée entre-temps et la mention « Source » répétée retouchées à l’intégration |
 
 ## Preuves du coordinateur
 
