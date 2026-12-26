@@ -28,7 +28,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/careers-u/MISSION.md` | `careers` (registre : cinq carrières de démonstration à réparer, dont la campagne O6.83 a besoin ; Sonnet sur forfait, car il faut une base et un navigateur) | départ prévu le 26/12 à 20 h 01, au renouvellement de la fenêtre (charge prévue : 2 h 30, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fuel-rest-u/MISSION.md` | `fuel-rest` (O3.8 : carburant accepté pour les offres manuelles, les enchères scellées, les ordres, primes, exercices et transports de la bourse, puis manche d’équilibrage ; Sonnet sur forfait, car il faut une base et un navigateur) | lancée le 26/12 (charge prévue : 3 h, 10 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/qw-stale-tests-u/MISSION.md` | `qw-stale-tests` (O6.83 : deux essais du navigateur, onglets du vaisseau et population de départ, décrivent un ancien écran ; Qwen, car Gemini et DeepSeek sont fermés et le forfait Claude est plein) | lancée le 26/12 (charge prévue : 10 min, gratuit, 2 Go) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/order-retry-u/MISSION.md` | `order-retry` (O6.74 : un ordre arrêté par la base repart seul ; Sonnet sur forfait, car il faut une base) | lancée le 26/12 (charge prévue : 1 h 30, 6 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/motion-choice-u/MISSION.md` | `motion-choice` (O1.80 : le joueur décide si les images bougent ; Sonnet sur forfait, car il faut un navigateur et la limite de DeepSeek et Gemini est atteinte) | lancée le 26/12 (charge prévue : 1 h, 6 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -186,6 +186,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `cx-trades` (O2.48) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 5 min pour 1 h 30 prévues | 8,18 $ avec `api-week` | retouchée : cadre et unité de l’écran, effet de chaque métier, monde sans logement, montage d’un essai |
 | 26/12 | `cx-cradle` (O2.50) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 15 min pour 25 prévues | 9,31 $ avec `cx-landing` | retouchée : colliers du modèle à plat, deux portraits absents, deux essais voisins à accorder |
 | 26/12 | `cx-landing` (O4.21) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 10 min pour 30 prévues | 9,31 $ avec `cx-cradle` | retouchée : chiffres du manuel écrits à la main, montage d’un essai, formule française ambiguë ; règle et preuves jouées reprises telles quelles |
+| 26/12 | `order-retry` (O6.74) | Sonnet | forfait | 1 h environ pour 1 h 30 prévues | forfait | acceptée ; seuls des documents à fusionner |
 
 ## Preuves du coordinateur
 
