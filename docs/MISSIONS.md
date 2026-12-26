@@ -21,6 +21,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/media-gen.mjs`, API d’OpenAI | `.tmp/claude/portrait-andro-u/run.sh` | `portrait-andro` (O1.68 : 25 visages androgynes refaits, demande du responsable) | lancée le 26/12 (charge prévue : 5 min, 1,2 $) |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-two-edits-u/MISSION.md` | `gm-two-edits` (O1.68 : liste des 162 visages ; O3.8 : un essai lit la soute et le réservoir) | lancée le 26/12 (charge prévue : 5 min, gratuit) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
