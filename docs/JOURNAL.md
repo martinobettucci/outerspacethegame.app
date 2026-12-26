@@ -10519,3 +10519,19 @@ portrait avec une planche de référence (0,0560 $) et une voix de 4,8 secondes
 demande, sans texte. La voix a un signal normal (crête −5,4 dB) mais personne ne
 l’a écoutée. Une planche de référence coûte environ 0,012 $, bien moins que les
 0,10 $ réservés.
+
+### 2026-12-26 · O6.68 · Qwen 3.8 à réflexion réduite : 3.6 reste
+
+| Épreuve | 3.8, réflexion réduite | 3.6 |
+|---|---|---|
+| Libellé | 1/1, 234 s | 1/1, 101 s |
+| Relecture de règles | rien rendu en 600 s | 3/5, 237 s |
+| Écran | 10/10, 103 s | 10/10, 91 s |
+| Dépendances | 5/5, 102 s | 5/5, 96 s |
+| Long document | rien rendu dans le délai | 10/10, 123 s |
+| Défauts | 2/6, non terminée | 5/6, non terminée |
+
+Arrêté avant les deux épreuves d’algorithme : la condition fixée, au moins aussi
+juste en dix minutes, ne pouvait plus être remplie. La machine locale était très
+chargée pendant le long document, ce qui a pu fausser cette seule épreuve ; les
+autres suffisent. Le 3.8 reste réglé dans OpenCode, sans usage pour ce projet.
