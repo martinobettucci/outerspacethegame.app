@@ -2370,22 +2370,25 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 | `sim/rebase.ts`, `sim/population.ts` | births, care, storage before the brakes |
 | `quay.ts`: `transferCargo`, items, vehicles, settlers | refusal `quayWait` until the quay opens |
 | `ships.ts`, `gear.ts`, `vehicleFreight.ts`, `combatGround.ts` | retrieval of hulls, articles, deployment of ground units |
+| `exchangeBase.ts`: `collectExchangeClaim` into a hull | refusal `quayWait` at a berth |
 | `flightIndustry.ts`, `civilEngineering.ts`, `stargates.ts`, `orbitalWorlds.ts`, `combatIndustry.ts` | duration of a work, fixed at the order |
 | `world.ts`, `fleetRadar.ts`, `diplomacyCharts.ts` | range of a telescope, own or shared |
 | `combatHulls.ts`, `planets.ts`, `diplomacyCore.ts`, `exchangeBase.ts`, `exchangeBook.ts` | repairs, probe starts, study price, diplomatic allowances, daily limits |
 
-**The quay.** The wait runs from `ships.docked_at` with the rate of the moment, so a stronger crew opens the quay at once and nobody has an event to cancel. An opened quay stays open (DESIGN_GUIDE §3.4.1). Only a lower rate can close one: before `recomputePlanetRates` writes it, `keepOpenQuays` records the hulls that the former rate has served by then, by the instant of the computation or by the clock when the worker is late, in `bodies.config.open_quays` (SCHEMA §126). The record names the instant the hull took its berth, so it stops counting at the next landing. It is written on the row of the world, which the computation holds: no hull is locked. `requireOpenQuay`, the fleet and the board of the market read it with the rate. The refusal is a 409 `not_available` that carries the opening; a flight programme reads it with `quayOpening` and sleeps until then instead of stopping. The rule is that of the port: it holds for every hull in it, visitors included. Landing, take-off, fuel, provisions, founding and trades at the market never ask for the quay.
+The study price takes the level of the research centre times its rate, as a fraction: a short crew loses a share of the discount, never a whole level. An automatic delivery (`flightCargo.ts`) lands like one by hand, past the storage too, so a depot short of staff never stops it; the shuttle forecast of the client counts no storage limit. A founding takes over the spaceports and depots left standing and staffs them for their level, the ports first (`settlement.ts`).
+
+**The quay.** The wait runs from `ships.docked_at` with the rate of the moment, so a stronger crew opens the quay at once and nobody has an event to cancel. An opened quay stays open (DESIGN_GUIDE §3.4.1). Only a lower rate can close one: before `recomputePlanetRates` writes it, `keepOpenQuays` records the hulls that the former rate has served by then, by the instant of the computation or by the clock when the worker is late, in `bodies.config.open_quays` (SCHEMA §126). The record names the instant the hull took its berth, so it stops counting at the next landing. It is written on the row of the world, which the computation holds: no hull is locked. `requireOpenQuay`, the fleet and the board of the market read it with the rate. The refusal is a 409 `not_available` that carries the opening; a flight programme reads it with `quayOpening` and sleeps until then instead of stopping. The rule is that of the port: it holds for every hull in it, visitors included. Landing, take-off, fuel, provisions, founding and trades at the market never ask for the quay. A parcel collected later into a hull at a berth asks for it, like freight; into the stores of a world, or into a hull in orbit, it does not.
 
 **A telescope that loses its crew** changes what its owner and guests see. `setBuildingSettings` refreshes their pursuits at once. A slow drift of the population refreshes them at the next checkpoint of the pursuit.
 
-**Answers.** `GET /planets/:id` gives each active service `service: { rate, present, needed }`, or null when the crew changes nothing. `GET /fleet` and the board of the market (`exchangeBoard`) give a waiting hull `quayOpensAt`.
+**Answers.** `GET /planets/:id` gives each active service `service: { rate, present, needed }`, or null when the crew changes nothing. `GET /fleet` and the board of the market (`exchangeBoard`) give a waiting hull `quayOpensAt`. `GET /bodies/:id/markets` gives as `dailyLimitT` the limit that applies, the smaller of the owner's and the crew's (`dailyCapT`), and 0 when there is none.
 
 **Proof careers.** The scripted player of `proofIndustry.ts` staffs its homes first, with the few hands that keep the depots large enough for the goods to come. Then come the running lines, the services and the trace mines, and last the idle lines. `crewService` gives a yard, a port or a workshop its crew for each order, and `awaitQuay` waits until the port has prepared the hull (BALANCE_LOG Round 46). The seed places a telescope on the world of the third account with two people out of seven.
 
 **Known limits.**
 - A district or a foundry takes an order with nobody at work, at the bottom of the curve. It refuses only a production rate of 0 %, and the refusal names that setting.
 - A work keeps the duration of its order, like a district. A captain can therefore staff a yard for the order and release the crew afterwards.
-- Inherited or captured buildings without a crew run at the floor until somebody staffs them.
+- Inherited or captured buildings without a crew run at the floor until somebody staffs them, except the spaceports and depots that a founding takes over.
 - An automatic order that waits reads the quay again at the opening it was given: a crew that arrives meanwhile does not wake it earlier.
 
 ## 14.111 — The parts of a resource rate (O1.77)

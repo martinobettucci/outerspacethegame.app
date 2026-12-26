@@ -86,11 +86,14 @@ export const probeStartsPerDay = (pads: number, rate: number) =>
   pads > 0 ? Math.max(1, Math.round(pads * PROBE.buildCapPerDayPerPad * rate)) : 0;
 
 /** Crews of the buildings that a new world opens with, in the order given: what
- * the panel recommends, as far as adults are free. The rule of an ordinary site. */
-export function openingCrews(keys: readonly BuildingKey[], population: number, adults: number): number[] {
+ * the panel recommends, as far as adults are free. The rule of an ordinary site.
+ * A building taken over keeps its level: `levels` follows `keys`, 1 by default. */
+export function openingCrews(
+  keys: readonly BuildingKey[], population: number, adults: number, levels: readonly (1 | 2 | 3)[] = [],
+): number[] {
   let free = Math.max(0, Math.floor(adults));
-  return keys.map((key) => {
-    const crew = Math.min(free, Math.round(EFFICIENCY_MU * jobsOptimal(key, 1, population)));
+  return keys.map((key, i) => {
+    const crew = Math.min(free, Math.round(EFFICIENCY_MU * jobsOptimal(key, levels[i] ?? 1, population)));
     free -= crew;
     return crew;
   });

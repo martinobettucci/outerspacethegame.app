@@ -19,7 +19,6 @@ import {
   type ResourceId,
 } from '@atg/shared';
 import { config } from '../config.js';
-import { loadProductionSnapshot } from '../sim/rebase.js';
 import { readStock, assertTradeAccess, holdCapacity } from './exchangeBase.js';
 import { lockedPaths, swapOnClient } from './exchangeSwap.js';
 import { gateOnClient } from './stargates.js';
@@ -37,16 +36,6 @@ function slip(paid: ResourceBundle) {
 }
 function amount(t: number) {
   return Number(t.toFixed(6));
-}
-
-async function release(ctx: FlightContext, id: string, resource: ResourceId, tons: number) {
-  const { c, ship, player, now } = ctx;
-  const snap = await loadProductionSnapshot(c, id, now, { forUpdate: true });
-  if (!snap) denied(notices.destinationStockMissing);
-  const used = Object.values(snap.stocks).reduce((s, n) => s + (n ?? 0), 0) + snap.pooledT;
-  if (used + tons > snap.storageCapT + 1e-9)
-    denied(manifest.space(amount(tons),resource));
-  await cargoOnClient(c, player, ship.id, { direction: 'unload', resource, tons }, { nowMs: now });
 }
 
 export async function freight(ctx: FlightContext, r: FlightRecord, step: Cargo): Promise<Booking> {
@@ -67,7 +56,8 @@ export async function freight(ctx: FlightContext, r: FlightRecord, step: Cargo):
   }
   const quantity = r.signature.kind === 'trade' ? r.progress.bought : tons;
   if (!quantity || quantity < tons) denied(notices.confirmedPurchaseRequired);
-  await release(ctx, port.id, resource, quantity);
+  // @spec docs/BACKLOG.md#O5-23. A delivery may overfill, as one by hand does.
+  await cargoOnClient(c, player, ship.id, { direction: 'unload', resource, tons: quantity }, { nowMs: now });
   return { text: 'Delivered ' + amount(quantity) + ' T · ' + resource, changes: { bought: 0 } };
 }
 
@@ -149,7 +139,8 @@ export async function settleTrade(ctx: FlightContext, p: Passage, r: FlightRecor
   if (ship.docked_body_id !== world.id || ship.status !== 'docked' || (home && world.owner_id !== player))
     denied(notices.operationRequiresApprovedBerth);
   if (r.phase === 'receipts') {
-    if (proceeds > 0) await release(ctx, world.id, 'fuel_cells', proceeds);
+    if (proceeds > 0)
+      await cargoOnClient(c, player, ship.id, { direction: 'unload', resource: 'fuel_cells', tons: proceeds }, { nowMs: now });
     return { text: 'Returned ' + amount(proceeds) + ' T of unspent cells', changes: { cells: 0 } };
   }
   if (r.phase === 'refill') {

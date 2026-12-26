@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Une équipe incomplète ne prend plus que ce qu’elle doit.** La remise d’un centre de recherche baisse avec son équipe, sans perdre un niveau entier. Une colonie fondée sur un monde où un port ou un dépôt est déjà debout leur donne une équipe, le port d’abord. Dans un port en sous-effectif, un colis repris vers un vaisseau à quai attend l’ouverture du quai, comme le fret ; vers le stock du monde ou depuis l’orbite, il part tout de suite. Une livraison automatique peut dépasser la place d’un entrepôt, comme une livraison à la main, et la prévision d’une navette en tient compte. La liste des marchés d’un port donne le plafond du jour qui s’applique vraiment. Le Codex le dit pour le colis, en français et en anglais. Aucune migration.
+
 - **La route d’essai des points de coque prend le monde avant le vaisseau.** Elle suit le même ordre de verrous que celle du carburant. Elle n’existe que pour les essais : rien ne change pour le joueur.
 
 - **Le départ d’un Crusader seul nomme les provisions de son escorte.** La vérification de la route montre, sous chaque escorte qui porte une expédition, les provisions de fondation qu’elle prélève au port, avec les mêmes mots que le contrôle d’une flotte. Le Codex le dit dans les deux langues. Déployer l’API et le client ensemble.

@@ -55,7 +55,7 @@ export const exchangeFr = {
   pricing:
     'Le maximum le plus élevé l’emporte. En cas d’égalité, la première offre gagne. Un seul enchérisseur paie le prix de réserve. Sinon le prix dépasse le maximum du deuxième sans excéder celui du gagnant.',
   claims:
-    'Ouvrez Retraits pour les produits de vente, remboursements, équipements et retraits du visiteur. Sur votre monde, récupérez les biens dans le stock local. Ailleurs, envoyez un vaisseau au port d’origine. Il peut les retirer depuis l’orbite même si le droit d’atterrir a été retiré. Manque de place en soute ? Prenez une partie du lot. Si le monde a été détruit, choisissez une colonie restante.',
+    'Ouvrez Retraits pour les produits de vente, remboursements, équipements et retraits du visiteur. Sur votre monde, récupérez les biens dans le stock local. Ailleurs, envoyez un vaisseau au port d’origine. Il peut les retirer depuis l’orbite même si le droit d’atterrir a été retiré. Dans un port en sous-effectif, charger un colis dans un vaisseau à quai attend l’ouverture du quai, comme le fret. Manque de place en soute ? Prenez une partie du lot. Si le monde a été détruit, choisissez une colonie restante.',
   vehicles:
     'Un vaisseau acheté reste à son poste. Affectez-lui un équipage complet pour le lancer à l’étranger. Embarquez les unités terrestres achetées depuis la garnison locale. Les personnages rejoignent votre effectif. Retrouvez le reçu dans l’historique des ventes.',
   history:

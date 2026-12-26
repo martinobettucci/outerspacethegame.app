@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_BUILDING_KEYS, BUILDINGS } from './buildings.js';
 import { BASE_STORAGE_ALLOWANCE_T, efficiency } from './formulas.js';
 import { jobsOptimal } from './popv2.js';
-import { remainingInputs, type ExchangePair } from './exchange.js';
+import { dailyCapT, remainingInputs, type ExchangePair } from './exchange.js';
 import { SHIP_RETRIEVE_HOURS } from './docks.js';
 import { telescopeRangePc } from './radar.js';
 import {
@@ -83,6 +83,13 @@ describe('a service follows its staff', () => {
     expect(remainingInputs({ ...pair, crewLimitT: 125, dailyLimitT: 800 }, SERVICE_FLOOR).left).toBeCloseTo(800 * SERVICE_FLOOR - 100, 6);
   });
 
+  it('gives as the limit of a day the one that applies, the smaller of the owner and the crew', () => {
+    expect(dailyCapT({ dailyLimitT: 0 }, 1)).toBe(Infinity);
+    expect(dailyCapT({ dailyLimitT: 0, crewLimitT: 125 }, 2)).toBe(125);
+    expect(dailyCapT({ dailyLimitT: 800, crewLimitT: 125 }, 1)).toBe(125);
+    expect(dailyCapT({ dailyLimitT: 800, crewLimitT: 125 }, 0.1)).toBeCloseTo(80, 9);
+  });
+
   it('keeps one probe start and the naked eye with nobody', () => {
     expect(probeStartsPerDay(1, 1)).toBe(5);
     expect(probeStartsPerDay(2, 1)).toBe(10);
@@ -97,5 +104,8 @@ describe('a service follows its staff', () => {
     expect(openingCrews(['spaceport', 'depot'], 200, 120)).toEqual([21, 7]);
     expect(openingCrews(['spaceport', 'depot'], 200, 25)).toEqual([21, 4]);
     expect(openingCrews(['warehouse', 'spaceport'], 200, -3)).toEqual([0, 0]);
+    // A building taken over asks for the crew of its level.
+    expect(openingCrews(['spaceport', 'depot'], 200, 200, [3, 1]))
+      .toEqual([Math.round(0.7 * jobsOptimal('spaceport', 3, 200)), 7]);
   });
 });

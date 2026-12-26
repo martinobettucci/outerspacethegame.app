@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2/11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -76,7 +77,8 @@ export function researchCostFactor(
   centreLevel: number,
   specialistDiscount = 0,
 ): number {
-  const centre = Math.max(0, Math.min(3, Math.trunc(centreLevel)));
+  // A level times the service of its crew: the fraction counts.
+  const centre = Math.max(0, Math.min(3, centreLevel));
   const science = governancePrivileges(archetypes).scientificDiscount;
   return Math.max(
     1 - MAX_RESEARCH_DISCOUNT,

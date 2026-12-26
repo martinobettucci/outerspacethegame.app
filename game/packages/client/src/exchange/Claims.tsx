@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -8,6 +9,7 @@ import type { ExchangeClaim, ExchangeParcel, ExchangePort, ExchangePosition, Exc
 import { Balance, ChoiceBar, Details, Empty, Form, Heading, Parcel, Quantity } from './controls';
 import { usePortText } from './portText';
 import type { HelpTopic } from '../codex/help';
+import { QuayWait } from '../components/QuayWait';
 import {packAfter,post,useDesk,type ClaimPanel,type ReviewRow} from './desk';
 
 import { Reserves, Withdrawal } from './Liquidity';
@@ -70,6 +72,7 @@ function ClaimForm({ claim, choices }: { claim: ExchangeClaim; choices: Destinat
   };
   return <Form onSubmit={submit} label={t.collectReview} reason={reason}
     footnote={claim.annihilated ? t.portClosed : t.claimHelp}>
+    <QuayWait at={vessel?.quayOpensAt} />
     <Details rows={[[t.deliveryAt, claim.port], [t.available, <Parcel value={collectable(claim)} />]]} />
     <label className="ex-field">
       <span>{t.chooseTarget}</span>
