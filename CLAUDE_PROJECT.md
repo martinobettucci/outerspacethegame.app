@@ -76,10 +76,11 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   La persistance est un niveau d'effort de Codex, au-dessus de `high`. Si elle
   est refusée, lancer avec `--effort high`, jamais en dessous.
 - **Codex par l'API, audiovisuel seulement (exigence du responsable, 26 décembre
-  2026).** Tant que le forfait Codex est fermé, les images, les sons et la musique
-  partent par le crédit API d'OpenAI : 20 $ au plus en tout (BACKLOG O6.71). Ni
-  code, ni relecture par cette voie. La clé reste hors du dépôt et n'est donnée à
-  aucune autre mission.
+  2026).** Tant que le forfait Codex est fermé, les images et les voix partent
+  par le crédit API d'OpenAI, avec `scripts/media-gen.mjs` : 20 $ au plus en tout
+  (BACKLOG O6.71). Bruitages et musique n'y existent pas et attendent le forfait.
+  Ni code, ni relecture par cette voie. La clé reste hors du dépôt et aucune
+  mission ne la lit.
 - **Lancement de Claude** : Opus 5.6, effort `high`, mode ultracode.
   `claude -p --model claude-opus-5-6 --effort high --permission-mode auto --settings '{"ultracode":true}' "<mission>" < /dev/null`.
   En session de fond, remplacer `-p` par `--bg` et ajouter
