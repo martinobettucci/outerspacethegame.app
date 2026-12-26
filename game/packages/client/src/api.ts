@@ -194,7 +194,9 @@ export interface PlanetBuilding {
   workforceU: number | null;
   limiting: string | null;
   /** Crew of a building without a recipe, and what it leaves of the service. */
-  service?: { rate: number; present: number; needed: number } | null;
+  service?: { rate: number; present: number; needed: number;
+    /** Forged of this building on standby, and what they lack. */
+    standby: number; lacks: ('fuel_cells' | 'water')[] } | null;
   landing: 'self' | 'friends' | 'neighbours' | 'everyone' | null;
   dwellHours: number | null;
   reservedForSelf: number | null;

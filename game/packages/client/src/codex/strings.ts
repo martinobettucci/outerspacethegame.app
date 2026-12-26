@@ -194,7 +194,7 @@ export const codexEn = {
     unemployment:
       'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
     ledger: (upkeep: string) => [
-      'Planet stats opens on Resources, with the survival alarms above. Each alarm gives the stock of its reserve and its change in a day. An alarm says stable only when its reserve has no stock-out ahead, and never while an empty reserve leaves people short. A stock-out date without a date of loss means that something else will still feed those people. Two more tabs show Population and Work. Each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
+      'Planet stats opens on Resources, with the survival alarms above. Each alarm gives the stock of its reserve and its change in a day. An alarm says stable only when its reserve has no stock-out ahead, and never while an empty reserve leaves people short. A stock-out date without a date of loss means that nobody is lost when that store empties: another supply still feeds them, or those who use it can wait. Two more tabs show Population and Work. Each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
       'Open a row to see where the figures come from: each building with its recipe, each people, your ships above the world and the repairs in port. The lines add up to the balance. A building that has stopped stays in the list with the reason. Select a resource under Supplies to read the same lines.',
       `Some goods leave in one payment a day, and the balance does not include them. The row says how much. The workshop pays for the day’s work, and each ground unit on duty takes ${upkeep} of fuel cells. Keep enough in store for them.`,
     ],
@@ -209,7 +209,7 @@ export const codexEn = {
     exactBrake: 'Storage allows full output up to and including this fill level.',
     exactCheck: 'Next storage check and the output multiplier there.',
     services:
-      'A building without a recipe follows its crew too. With the recommended crew it gives its full service, and more workers add nothing. Below that, it slows down along the same curve. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry.',
+      'A building without a recipe follows its crew too. With the recommended crew it gives its full service, and more workers add nothing. Below that, it slows down along the same curve. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry. When Forged of a building are on standby, its reading says how many, and whether they lack fuel cells, water or both.',
     servicesEffect:
       'Service shows what the crew gives, then the figures it changes: the range of a telescope, the probe starts of a day, the room of a depot, the wait at a port, the time of the works, the limits of a market, the births or the care. Casinos and faction headquarters do not depend on it.',
     servicesPort:

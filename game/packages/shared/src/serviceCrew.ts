@@ -70,6 +70,11 @@ export function lineCrew(post: ServicePost, team: ServiceTeam): ServiceCrew {
       * teamWork(team.mix, post.staffedDays ?? Infinity, team.maintained).output };
 }
 
+/** Share of every post left empty by the Forged on standby. Idle adults take
+ * their place first; posts beyond the actives are empty for another reason. */
+export const standbyShare = (assigned: number, actives: number, hands: number) =>
+  assigned > 0 ? Math.max(0, Math.min(1, actives / assigned) - hands) : 0;
+
 /** Game days before a team that has just changed works normally, or null. */
 export const settlingDays = (staffedDays: number | undefined) =>
   staffedDays !== undefined && staffedDays < TEAM_DAYS.settling - 1e-6 ? TEAM_DAYS.settling - staffedDays : null;

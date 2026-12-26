@@ -888,7 +888,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   }
 
   return (
-    <div className="galaxy-scene" data-aim={targeting?"yes":undefined}>
+    <div className="galaxy-scene" data-aim={targeting?"yes":undefined} data-review={course&&subject?"yes":undefined}>
       <div ref={mountRef} className="galaxy-canvas" data-testid="galaxy-canvas" />
       {(error||backup)&&<div className="chart-link-state">
         {error&&<span role="alert">{legends.lastKnownSurveyReconnecting}</span>}

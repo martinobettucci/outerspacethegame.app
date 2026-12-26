@@ -57,13 +57,25 @@ describe('the reading of a building without a recipe', () => {
   });
 
   it('a complete team on its first day is explained, not flagged', () => {
-    const service = { rate: 0.996, present: 6.94, needed: 7 };
+    const service = { rate: 0.996, present: 6.94, needed: 7, standby: 0, lacks: [] };
     const html = read(site('telescope', null, { service, workforce: 7 }));
     expect(html).toMatch(/99 ?%/);
     expect(html).toMatch(/6\.9[^<]*\/ 7/);
     expect(html).toContain('data-short="false"');
-    expect(html).toContain('Everyone is at work.');
+    expect(html).toContain('Everyone is at work. A team on its first day counts for a little less.');
     expect(read(site('telescope', null, { service, workforce: 6 }))).toContain('data-short="true"');
+  });
+
+  it.each([
+    ['en', ['fuel_cells'], 'Forged of this building on standby: 7k. They lack fuel cells.'],
+    ['en', ['fuel_cells', 'water'], 'Forged of this building on standby: 7k. They lack fuel cells and water.'],
+    ['fr', ['water'], 'Forgés de ce bâtiment en veille : 7k. Il leur manque de l’eau.'],
+    ['fr', ['fuel_cells', 'water'], 'Forgés de ce bâtiment en veille : 7k. Il leur manque des piles et de l’eau.'],
+  ] as const)('names the Forged on standby and what they lack, as the server gives it · %s %s', (lang, lacks, said) => {
+    const service = { rate: 0.136, present: 0, needed: 7, standby: 7, lacks };
+    const html = read(site('telescope', null, { service, workforce: 7 }), lang);
+    expect(html).toContain('data-short="true"');
+    expect(html).toContain(`<small>${said}</small>`);
   });
 
   it('never shows a stopped service, and nothing on an industry or a building site', () => {

@@ -11009,3 +11009,27 @@ Points tranchés :
 - Tranché sans changement de code. Écarté : rétablir un refus pour y nommer les Forgés. Il arrêterait la ligne, contre la règle « aucun service ne s’arrête ».
 - Preuve : `combatGround.test.ts`, équipe de Forgés sans eau : 0 au travail, rythme `efficiency(0)`, ordre pris par le district et par la fonderie, refus au seul régime nul.
 - Ce qui reste vrai : la lecture du bâtiment ne dit pas la cause. Entrée ouverte au registre.
+
+## 2026-12-26 · Registre : un service dit les Forgés en veille
+
+- Constat : « toute l’équipe est au travail » quand des Forgés en veille laissaient le bâtiment vide.
+- Point tranché : le serveur donne, par bâtiment, le nombre de Forgés en veille et ce qui leur manque (piles, eau ou les deux). Les Forgés n’ont pas de poste nommé : la part des postes laissée vide par la veille est la même dans tous les bâtiments, et elle est nulle tant que des adultes libres les remplacent. Le client ne recalcule rien.
+- Preuves : `serviceCrew.test.ts`, `production.test.ts`, `ServiceReading.test.tsx`, rouges avant la correction. `combatGround.test.ts` complété, à jouer avec la base.
+
+## 2026-12-26 · Registre : des alarmes vitales sans personne à perdre
+
+- Constat : l’alarme d’eau annonçait une perte sur un monde de seuls Forgés. Sans humain, l’alarme des vivres datait une perte dix jours après chaque lecture.
+- Point tranché : une date de perte demande quelqu’un qui vit de la réserve. Sinon, la date de rupture reste seule. Pour les Vess, la perte vient de leurs repas.
+- Preuves : `population.test.ts` avance le monde pas à pas avec les calculs et la règle d’horloge du serveur, puis compare chaque alarme à quatre jours de lecture ; rouge avant la correction pour les deux cas.
+
+## 2026-12-26 · Registre : la revue de route et le bas de la carte
+
+- Constat : la fiche couvrait le message et des touches de la caméra.
+- Point tranché : les touches et le message se rangent en colonne à gauche tant que la fiche est ouverte. Arrêter la fiche au-dessus d’eux ne tenait pas au téléphone couché, où la scène fait moins de 500 px de haut. La fiche cède 50 px de plus entre 1 280 et 1 345 px de large pour leur laisser la place.
+- Preuves : `course-sheet-keys.spec.ts`, mesure des recouvrements à 1440, 1152, téléphone debout et couché, en anglais et en français. À jouer : ni navigateur ni base dans cette mission.
+
+## 2026-12-26 · Registre : des essais d’intégration indépendants de la base
+
+- Constat : dans la suite entière, une tonne valait 0,9999999999999999 et un lecteur sans droit recevait l’avis d’une colonie.
+- Point tranché : la quantité est comparée à un milliardième près ; les deux lecteurs sans droit sont placés à une position fixe, loin de tout, avec leurs vaisseaux. Les attentes sur ce qu’ils reçoivent sont inchangées. La cause de l’avis reçu reste une hypothèse : le tirage des mondes de départ.
+- Preuves : aucune ici, il faut la base. À jouer : `fuelPayment.test.ts` et `newsPeoples.test.ts`, seuls puis dans la suite entière.

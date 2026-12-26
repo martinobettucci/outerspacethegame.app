@@ -28,8 +28,10 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
   // One reading per line: the game, then the wall clock.
   const hours = (h: number) => (h > 0 ? durationPair(h * 3_600_000, scale, lang).replace(' · ', '\n') : legends.quayOpen);
   const standing = world?.buildings.filter((b) => b.key === building.key && b.status === 'active').length ?? 1;
-  // A complete team can count for a little less: its first day, or Forged on standby.
-  const manned = standing === 1 && building.workforce >= needed;
+  // Too little to print is nobody.
+  const asleep = service.standby >= 0.05 ? service.standby : 0;
+  // A complete team can count for a little less on its first day.
+  const manned = !asleep && standing === 1 && building.workforce >= needed;
   const short = rate < 1 - 1e-9 && !manned;
   const limit = world && crewDayLimitT(BASE_STORAGE_ALLOWANCE_T[world.size], rate);
   const rows: [string, string][] =
@@ -53,6 +55,8 @@ export function ServiceReading({ building, world }: { building: PlanetBuilding; 
         <dd>{formatPeople(lang, Math.floor(present * 10 + 1e-6) / 10, 1)} / {formatPeople(lang, needed)}</dd>
         {rows.map(([label, value]) => [<dt key={label}>{label}</dt>, <dd key={label + '='}>{value}</dd>])}
       </dl>
+      {asleep > 0 && <small>{legends.teamStandby(formatPeople(lang, Math.round(asleep * 10) / 10, 1),
+        service.lacks.map((lack) => legends.standbyLacks[lack]).join(legends.and))}</small>}
       {manned && rate < 1 - 1e-9 && <small>{legends.teamSettling}</small>}
     </section>
   );

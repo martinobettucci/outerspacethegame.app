@@ -34,6 +34,7 @@ import {
   type Residents,
   residentNeeds,
   serveResidents,
+  type StandbyLack,
   culturedMeals,
   REPAIR_STEEL_H_T_PER_HP,
   REPAIR_STEEL_T_PER_HP,
@@ -146,6 +147,8 @@ export interface RatesResult {
   popNeeds: ResidentNeeds;
   /** Share of the Forged kept in service. The others are on standby. */
   forgedAwake: number;
+  /** What keeps the others on standby. */
+  forgedLacks: StandbyLack[];
   /** Share of their spare parts delivered to the Forged in service. */
   maintained: number;
   /** Share of the Vess on ordinary food and silicon. */
@@ -503,6 +506,7 @@ export function computeRates(input: RatesInput): RatesResult {
     popConsumption,
     popNeeds,
     forgedAwake: table.awake,
+    forgedLacks: table.lacks,
     maintained: table.maintained,
     vessEmergency: table.emergency,
     culturedByOthers: others > EMPTY ? others : 0,

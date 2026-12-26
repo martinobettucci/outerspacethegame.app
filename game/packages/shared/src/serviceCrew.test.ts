@@ -9,7 +9,7 @@ import { SHIP_RETRIEVE_HOURS } from './docks.js';
 import { telescopeRangePc } from './radar.js';
 import {
   crewDayLimitT, crewNeeded, isService, openingCrews, probeStartsPerDay, quayWaitHours, SERVICE_EFFECTS, SERVICE_FLOOR, serviceRate,
-  serviceRates, type ServicePost,
+  serviceRates, standbyShare, type ServicePost,
 } from './serviceCrew.js';
 
 const post = (key: ServicePost['key'], workforce: number, level: 1 | 2 | 3 = 1): ServicePost => ({ key, level, workforce });
@@ -60,6 +60,16 @@ describe('a service follows its staff', () => {
     expect(serviceRates([{ ...post('spaceport', 21), staffedDays: 1 }], { ...settled, mix })).toEqual({});
     // An industry is not a service, and the two military lines keep their own clock.
     expect(serviceRates([post('mine', 0), post('military_district', 0), post('weapon_foundry', 0)], settled)).toEqual({});
+  });
+
+  it('gives the share of each post left empty by the Forged on standby', () => {
+    // Nobody is able: every post is empty. Idle hands cover the standby: none is.
+    expect(standbyShare(7, 4530, 0)).toBe(1);
+    expect(standbyShare(100, 1000, 1)).toBe(0);
+    expect(standbyShare(1000, 1000, 0.8)).toBeCloseTo(0.2, 9);
+    // Posts beyond the actives are not the doing of the standby.
+    expect(standbyShare(2000, 1000, 0.4)).toBeCloseTo(0.1, 9);
+    expect(standbyShare(0, 1000, 1)).toBe(0);
   });
 
   it('opens a quay at once with a full crew and before the water clock with nobody', () => {

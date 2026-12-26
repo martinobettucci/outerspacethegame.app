@@ -75,6 +75,9 @@ describe('O4 · ground industry and logistics', () => {
     const crew = (await planetDetail(pool, owner, bodyId)).buildings.find((b) => b.id === districtId)!.service;
     expect(crew!.present).toBe(0);
     expect(crew!.rate).toBeCloseTo(efficiency(0), 9);
+    // The whole crew of the building is on standby, for want of water alone.
+    const { workforce } = (await planetDetail(pool, owner, bodyId)).buildings.find((b) => b.id === districtId)!;
+    expect(crew).toMatchObject({ standby: workforce, lacks: ['water'] });
     // The foundry takes its order from the same crew.
     const foundry = await s.building(bodyId, 'weapon_foundry', 2);
     const make = () => fabricateGear(pool, owner, bodyId, 'weapon_l2',

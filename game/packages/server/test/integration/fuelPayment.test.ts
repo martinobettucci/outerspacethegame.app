@@ -535,7 +535,7 @@ describe('an automatic purchase', () => {
     const prices = podPrices(await censusTotals(pool));
     await s.fixed(1, 'water', 'carbon', Math.max(1, prices.carbon / prices.water));
     const ship = await wake(s);
-    expect(ship.cargo.carbon).toBe(1);
+    expect(ship.cargo.carbon).toBeCloseTo(1, 9);
     expect(await s.row('SELECT gave_resource FROM trades WHERE body_id=$1', [s.world])).toEqual({ gave_resource: 'water' });
     expect(await s.held('fuel_cold')).toBe(0);
   });

@@ -329,3 +329,10 @@
 .craft-roster strong{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .craft-roster small{font-size:11px;color:#b5cddb}
 .craft-roster li svg{flex:none;color:var(--light-blue)}
+
+/** @spec docs/BACKLOG.md#O1-64 | docs/DESIGN_SYSTEM_APP.md §14.96 */
+/* Under a course review, the camera keys and the message stack at the left of the sheet. */
+.galaxy-scene[data-review] .bearing-controls{left:18px;bottom:105px}
+.ls-shell .ls-game-stage .galaxy-scene[data-review] .galaxy-notice{
+  left:18px;right:auto;bottom:195px;max-width:272px;transform:none;animation:none}
+.galaxy-scene[data-review] .chart-link-state{bottom:290px}

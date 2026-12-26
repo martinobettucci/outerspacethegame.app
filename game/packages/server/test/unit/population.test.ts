@@ -2,7 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /** Indicateurs/projections de la page stats — purs, sans base. */
-import { CLOCK_DAYS, emptyResidents, residentNeeds, residentsOf, siliconFloor } from '@atg/shared';
+import { CLOCK_DAYS, CLOCK_FAMILIES, type ClockFamily, emptyResidents, residentNeeds, residentsOf, siliconFloor } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ProductionSnapshot } from '../../src/sim/rebase.js';
 import {
@@ -10,6 +10,7 @@ import {
   reserveDates,
   survivalForecasts,
 } from '../../src/sim/population.js';
+import { isStarving } from '../../src/sim/survival.js';
 import { computeRates, type IndustryState, type RatesInput } from '../../src/sim/production.js';
 
 function snapshot(
@@ -54,6 +55,7 @@ function snapshot(
     ],
     serviceRates: {},
     serviceCrews: {},
+    standby: { share: 0, lacks: [] },
     hoverShips: [],
     repairShips: [],
     rates: {
@@ -63,6 +65,7 @@ function snapshot(
       popConsumption: { food: 2, water: 3, medicine: 0, oxygen: 1, cultured: 0, cells: 0, coolant: 0 },
       popNeeds: { food: 2, water: 3, medicine: 0, oxygen: 1, cultured: 0, cells: 0, coolant: 0 },
       forgedAwake: 1,
+      forgedLacks: [],
       vessEmergency: 0,
       culturedByOthers: 0,
       hoverConsumption: {},
@@ -402,5 +405,69 @@ describe('survivalForecasts', () => {
     // Échelle 1 : comportement historique inchangé.
     const oxy1 = survivalForecasts(snapshot(), now, 1).oxygen!;
     expect(new Date(oxy1.dryAt!).getTime()).toBe(now + 100 * 86_400_000);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
+describe('the alarms against what the simulation does', () => {
+  const now = Date.UTC(2026, 6, 20), day = 86_400_000, step = 0.01;
+
+  /** Runs a world as the server does: stocks move at the computed rates and a
+   * death clock starts when `isStarving` says so. */
+  function run(peoples: Parameters<typeof world>[0], stocks: RatesInput['stocks'], until: number) {
+    const first = world(peoples, stocks);
+    const held: RatesInput['stocks'] = { ...first.stocks };
+    const clocks: Partial<Record<ClockFamily, number>> = {};
+    let snap = first;
+    for (let tick = 0; tick <= Math.round(until / step); tick++) {
+      const rates = computeRates({ ...first.rateInput, stocks: held });
+      snap = { ...first, rates, stocks: { ...held }, rateInput: { ...first.rateInput, stocks: { ...held } } };
+      for (const family of CLOCK_FAMILIES) {
+        if (clocks[family] === undefined && isStarving(snap, family)) clocks[family] = tick * step + CLOCK_DAYS[family];
+      }
+      for (const [resource, rate] of Object.entries(rates.stockRates) as [keyof typeof held, number][]) {
+        held[resource] = Math.max(0, (held[resource] ?? 0) + rate * step);
+      }
+    }
+    snap.clockDeadlines = Object.fromEntries(Object.entries(clocks)
+      .map(([family, at]) => [family, new Date(now + (at - until) * day).toISOString()]));
+    return { snap, clocks };
+  }
+
+  /** Read on several days, every alarm gives the loss day of the clock, or none. */
+  function compare(peoples: Parameters<typeof world>[0], stocks: RatesInput['stocks']) {
+    const { clocks } = run(peoples, stocks, 30);
+    for (const read of [0, 1, 3, 6]) {
+      const forecasts = survivalForecasts(run(peoples, stocks, read).snap, now);
+      for (const family of CLOCK_FAMILIES) {
+        const deathAt = forecasts[family]?.deathAt;
+        // A date past the end of the run is one the run cannot judge.
+        const at = deathAt ? (Date.parse(deathAt) - now) / day + read : null;
+        const said = at !== null && at <= 30 ? at : null;
+        if (clocks[family] === undefined) expect(said, `${family} read on day ${read}`).toBeNull();
+        else expect(said, `${family} read on day ${read}`).toBeCloseTo(clocks[family]!, 1);
+      }
+    }
+    return clocks;
+  }
+
+  it('Forged alone lose nobody to the water: a stock-out date, no loss date', () => {
+    const stocks = { water: 1, fuel_cells: 1_000 };
+    expect(compare(['forged'], stocks)).toEqual({});
+    const water = survivalForecasts(run(['forged'], stocks, 0).snap, now).water!;
+    expect(water.state).toBe('projected');
+    expect((Date.parse(water.dryAt!) - now) / day).toBeCloseTo(3.33, 1);
+  });
+
+  it('Vess without food: the loss comes from their meals alone, and does not move', () => {
+    expect(compare(['vess'], {}).cultured).toBeCloseTo(10, 6);
+    expect(compare(['vess'], {}).food).toBeUndefined();
+    // Four days of the emergency diet: the ordinary food is dated, without a loss.
+    expect(compare(['vess'], { food_1: 4, silicon: 100 }).cultured).toBeCloseTo(14, 1);
+  });
+
+  it('humans keep their loss dates', () => {
+    const clocks = compare(['human'], { water: 2, food_1: 4 });
+    expect(Object.keys(clocks).sort()).toEqual(['food', 'water']);
   });
 });

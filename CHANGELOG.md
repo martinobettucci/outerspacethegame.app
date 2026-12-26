@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- **La revue de route ne couvre plus la carte à gauche.** Tant qu’elle est ouverte, le message et les touches de la caméra se rangent en bas à gauche.
+
+- **Les alarmes d’eau et de vivres n’annoncent plus une perte qui n’arrivera pas.** Sans humain ni Vess à abreuver, l’alarme d’eau donne la seule date de rupture. Sans humain, l’alarme des vivres aussi : la date de perte des Vess est celle de leurs repas, et elle ne recule plus chaque jour.
+
+- **Un bâtiment dit quand ses Forgés sont en veille.** Sa lecture de service donne leur nombre et ce qui leur manque, piles ou eau, au lieu d’annoncer que toute l’équipe est au travail.
+
 - **Le nom de la destination ne passe plus sous la revue de route.** La fiche compte comme un panneau de la carte, et la destination est nommée avant ses voisins.
 
 - **Une donnée de bâtiment hors de la grille ne noircit plus la colonie.** Le bâtiment n’est pas dessiné et n’occupe aucune case ; le reste de la colonie reste à l’écran.

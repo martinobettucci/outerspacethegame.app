@@ -212,9 +212,12 @@ export interface TableService {
   emergency: number;
   /** Share of the chassis kept in service. The others are on standby. */
   awake: number;
+  /** What keeps the others on standby. Empty while all are awake. */
+  lacks: StandbyLack[];
   /** Share of their spare parts delivered to the chassis in service. */
   maintained: number;
 }
+export type StandbyLack = 'fuel_cells' | 'water';
 /** The supplies a table can take from. `draw` takes at most `tonnes`, in the
  * order of the family, and returns what it took. `eater` says for whom, `living`
  * being humans and Vess together. `offer` only reads. */
@@ -248,15 +251,19 @@ export function serveResidents(needs: ResidentNeeds, larder: Larder): TableServi
   const water = larder.draw(['water'], needs.water, 'living');
   const oxygen = needs.oxygen > DUST ? larder.draw(['oxygen'], needs.oxygen, 'living') : 0;
   let awake = 1;
+  const lacks: StandbyLack[] = [];
   if (needs.cells > 0) {
-    awake = Math.max(0, Math.min(1, larder.offer(['fuel_cells'], needs.cells) / needs.cells,
-      larder.offer(['water'], needs.coolant) / needs.coolant));
+    const cells = larder.offer(['fuel_cells'], needs.cells) / needs.cells;
+    const coolant = larder.offer(['water'], needs.coolant) / needs.coolant;
+    if (cells < 1 - DUST) lacks.push('fuel_cells');
+    if (coolant < 1 - DUST) lacks.push('water');
+    awake = Math.max(0, Math.min(1, cells, coolant));
     larder.draw(['fuel_cells'], needs.cells * awake, 'forged');
     larder.draw(['water'], needs.coolant * awake, 'forged');
   }
   const wanted = needs.parts * awake;
   const maintained = wanted > 0 ? Math.min(1, Math.max(0, larder.parts(wanted) / wanted)) : 1;
-  return { maintained, food, cultured: meals + emergency * PEOPLE_NEEDS.vess.cultured, water, oxygen, awake,
+  return { lacks, maintained, food, cultured: meals + emergency * PEOPLE_NEEDS.vess.cultured, water, oxygen, awake,
     emergency: needs.cultured > 0 ? (emergency * PEOPLE_NEEDS.vess.cultured) / needs.cultured : 0 };
 }
 

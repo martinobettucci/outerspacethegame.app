@@ -50,6 +50,8 @@ import {
   type ServicePost,
   type ServiceCrew,
   type ServiceRates,
+  standbyShare,
+  type StandbyLack,
   type TeamMix,
   isAmmSlot,
   type PlanetSize,
@@ -129,6 +131,8 @@ export interface ProductionSnapshot {
   storageCapT: number;
   /** Services short of staff, by kind. A kind that is absent runs in full. */
   serviceRates: ServiceRates;
+  /** Share of the posts that the Forged on standby leave empty, and what they lack. */
+  standby: { share: number; lacks: StandbyLack[] };
   /** The port as the world had it written before this computation. */
   formerPort: { rate: number; openQuays: Record<string, number> | undefined };
   /** The crew behind the service of each active building, by its id. */
@@ -434,6 +438,7 @@ export async function loadProductionSnapshot(
   let live = computeRates(rateInput);
   let workforce = pyramid.actives, hands = 1, awake = 1, maintained = 1;
   const posts = rateInput.industries;
+  let lacks = live.forgedLacks;
   for (let i = 0; i < 12; i++) {
     const kept = Math.min(maintained, live.maintained), up = Math.min(awake, live.forgedAwake);
     if (awake - up < 1e-6 && maintained - kept < 1e-6) break;
@@ -447,13 +452,14 @@ export async function loadProductionSnapshot(
       repairSteelVisitors: crewed.repairSteelVisitors,
       industries: posts.map((b) => ({ ...b, workforce: b.workforce * hands })) };
     live = computeRates(rateInput);
+    if (live.forgedLacks.length) lacks = live.forgedLacks;
   }
 
   const rates: RatesResult = !stopped ? live : {
     storageU: live.storageU, stockRates: {}, flows: [], depositRates: {}, industries: [],
     popNeeds: residentNeeds(emptyResidents(), false, 0),
     popConsumption: residentNeeds(emptyResidents(), false, 0),
-    forgedAwake: 1, maintained: 1, vessEmergency: 0, culturedByOthers: 0,
+    forgedAwake: 1, forgedLacks: [], maintained: 1, vessEmergency: 0, culturedByOthers: 0,
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };
@@ -483,6 +489,7 @@ export async function loadProductionSnapshot(
     popAsOfMs: body.pop_as_of ? toMs(body.pop_as_of) : null,
     storageCapT: crewed.storageCapT,
     serviceRates: crewed.rates,
+    standby: { share: awake < 1 ? standbyShare(assigned, pyramid.actives, hands) : 0, lacks: awake < 1 ? lacks : [] },
     formerPort: { rate: body.service_rates?.spaceport ?? 1, openQuays: body.config?.open_quays },
     serviceCrews: Object.fromEntries(services.flatMap((s) => {
       const crew = SERVICE_EFFECTS[s.key as ServiceKey] === 'clock' ? lineCrew(s, crewed.team) : crewed.crews[s.key as ServiceKey];

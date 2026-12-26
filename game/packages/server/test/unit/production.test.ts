@@ -383,3 +383,16 @@ describe('computeRates — consommations de population (DG §3.2)', () => {
     ).toBe(false);
   });
 });
+
+/** @verifies docs/BACKLOG.md#O5-23 */
+describe('computeRates — what the Forged on standby lack', () => {
+  const forged = { ...emptyResidents(), forged: { children: 0, actives: 1_000, seniors: 0 } };
+  const lacks = (stocks: RatesInput['stocks']) => computeRates(base({ population: 1_000, residents: forged, stocks })).forgedLacks;
+
+  it('names cells, water or both, and nothing while they are all awake', () => {
+    expect(lacks({ fuel_cells: 100, water: 100 })).toEqual([]);
+    expect(lacks({ water: 100 })).toEqual(['fuel_cells']);
+    expect(lacks({ fuel_cells: 100 })).toEqual(['water']);
+    expect(lacks({})).toEqual(['fuel_cells', 'water']);
+  });
+});

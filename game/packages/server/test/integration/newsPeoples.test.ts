@@ -28,6 +28,12 @@ async function reader(tag: string, name: string): Promise<Reader> {
   const me = await app.inject({ method: 'GET', url: '/me', headers: { cookie } });
   return { id: me.json().player.id, cookie, home: res.json().starterPlanetId };
 }
+/** Puts a reader far from everything: the draw of the homes can place one within sight of the new colony. */
+async function farAway(who: Reader, offset: number) {
+  const at = [2_000_000, 2_000_000 + offset];
+  await pool.query('UPDATE bodies SET x=$2,y=$3 WHERE owner_id=$1', [who.id, ...at]);
+  await pool.query('UPDATE ships SET x=$2,y=$3 WHERE owner_id=$1', [who.id, ...at]);
+}
 /** The request a reader makes without the screen. */
 async function news(who: Reader) {
   const res = await app.inject({ method: 'GET', url: '/news', headers: { cookie: who.cookie, 'x-atg-viewer': who.id } });
@@ -57,6 +63,8 @@ beforeAll(async () => {
   founder = await reader('a', 'Pathfinder');
   guest = await reader('b', 'Neighbour');
   stranger = await reader('c', 'Outsider');
+  await farAway(guest, 0);
+  await farAway(stranger, 10_000);
   const { docket } = await requestCharter(pool, founder.id, { requestId: randomUUID(), worlds: 5, minimumGrade: null });
   const issued = await resolveCharter(pool, founder.id, reviewedDocket(docket), 'confirm');
   world = issued.docket.worlds[0]!.id;

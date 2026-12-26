@@ -329,12 +329,15 @@ export function survivalForecasts(
       const deathMs = instantDeath
         ? dryMs
         : dryMs + (CLOCK_DAYS[family as ClockFamily] * GAME_DAY_MS) / scale;
+      // Nobody who lives on this reserve: the store runs out and no one is lost.
+      // Forged without water stand by; Vess without humans die of their own meals.
+      const mortal = snap.rates.popNeeds[family] > 1e-9;
       return {
         family,
         amountT,
         ratePerDay,
         dryAt: new Date(dryMs).toISOString(),
-        deathAt: new Date(deathMs).toISOString(),
+        deathAt: mortal ? new Date(deathMs).toISOString() : null,
         state: 'projected',
         instantDeath,
       };

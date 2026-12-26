@@ -111,7 +111,7 @@
   }
   .course-overlay .course-slip:has(.course-engine) {
     /* The instruments keep a readable column on a small desktop. */
-    width: min(795px, max(730px, calc(100vw - 500px)));
+    width: min(795px, max(730px, calc(100vw - 550px)));
   }
 }
 @media (max-width: 999px) {
