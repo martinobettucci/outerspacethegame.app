@@ -24,6 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/dash-codex-credit-u/MISSION.md` | `dash-codex-credit` (O6.82 : crédit API de Codex sur le tableau de bord ; Sonnet, car DeepSeek est à sa limite) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 15 min, 1 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-holder-u/MISSION.md` | `sn-voice-holder` (O1.79, AUDIO_PLAN §12.8 points 2 et 3 : le serveur dit qui parle ; Sonnet par l’API, places du forfait prises) | lancée le 26/12 (charge prévue : 25 min, 1,50 $ environ) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-credits-u/MISSION.md` | `sn-credits` (O1.79, AUDIO_PLAN §12.8 point 9 : page de crédits et mention des voix ; même raison) | lancée le 26/12 (charge prévue : 25 min, 1,50 $ environ) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/voice-fft-u/MISSION.md` | `voice-fft` (O6.81 : filtre `afftfilt` pour la voix robotique des Forgés ; Sonnet, car le script de dépense est fermé à Gemini et DeepSeek est à sa limite) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 10 min, 0,50 $) |

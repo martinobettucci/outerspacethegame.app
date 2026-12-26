@@ -1750,6 +1750,18 @@ The first table of `docs/MISSIONS.md` gives the units and the state, and its
 « Bilan » the outcome. A mission present in the register without a process is
 shown as delivered, or as stopped when the register still says it is running.
 
+O6.82. The page also follows the OpenAI credit. Images and voices come from the
+ledger of `scripts/media-gen.mjs` (§14.105). Codex by the API runs with its own folder,
+`~/.config/atg-media/codex-home`: `scripts/codex-credit.mjs` reads there the
+`token_usage_record` lines of the sessions and nothing else, never `auth.json`. It
+multiplies them by the published prices, read on 2026-12-26 for a million tokens:
+Astra 6.3, input 8 $, cached input 0.40 $, cache writing 10 $, output 40 $; above
+272,000 input tokens 16, 0.80, 20 and 60 $. The cached and written tokens are part of
+the input, the reasoning tokens part of the output. A model without a known price is
+named and makes the total « incomplete », never zero. It is a calculated cost, not the
+bill. This credit has no limit of its own yet. A Codex mission started with this
+folder is shown under « Crédit API ».
+
 O6.61. For such a mission the tool, the way and the model come from the « Run »
 column, never from the mission name or its folder. When the end of `run.log`
 in the mission folder shows that a plan or free limit was reached, the page says
