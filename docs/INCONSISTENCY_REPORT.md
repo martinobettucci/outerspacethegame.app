@@ -148,3 +148,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : les humains passent aux repas de culture quand les vivres ordinaires manquent (DESIGN_GUIDE §4.2). L’alarme « Vivres » en tient compte, celle des repas de culture non. Elle annonce donc une fin trop tardive.
 - Mesure : `peoples-01-no-workshop.jpeg`, 26 décembre, échelle 7200. Repas de culture épuisés à 14:01, alors que tous les vivres, repas compris, le sont à 09:07. `vessForecast`, `server/src/sim/population.ts`. La date se corrige d’elle-même quand les vivres ordinaires finissent.
 - Issue retenue : la prévision des Vess compte la part des humains à partir de la fin des vivres ordinaires.
+
+### Un essai de la Bourse échoue quand le capitaine reçoit plusieurs mondes de départ
+
+- Status: open
+- Constat : un compte sur cent reçoit deux mondes de départ, un sur mille trois (GAME_BOOK). `exchange.spec.ts` attend une seule place.
+- Mesure : `e2e/tests/exchange.spec.ts`, premier essai, 26 décembre : trois places, « Ilrim », « Nula », « Orxax ». Vert au rejeu.
+- Issue retenue : l’essai compte les mondes du capitaine et attend autant de places. Chercher la même attente dans les autres essais.

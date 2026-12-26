@@ -22,8 +22,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/anywhere-world-u/MISSION.md` | `anywhere-world` (O5.21 : un monde artificiel placé n’importe où) | livré le 26/12, relu, accepté ; report sur les trois peuples par `anywhere-port` |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/anywhere-port-u/MISSION.md` | `anywhere-port` (O5.21 : report sur O2.39, provisions par peuple ; Sonnet, car le travail écrit du code sur plusieurs paquets et joue des essais de navigateur) | en cours, lancé le 26/12, deux heures au plus |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/own-faces-u/MISSION.md` | `own-faces` (O1.68 : genre et visage des personnages, migration 122, sans les images) | livré le 26/12, relu, accepté ; attend la fin de la campagne d’O2.39 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/repeat-export-u/MISSION.md` | `repeat-export` (O5.24 : export répétable et part du fabricant, migration 123) | livré le 26/12, relu, accepté ; attend la fin de la campagne d’O2.39 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/second-planet-u/MISSION.md` | `second-planet` (O6.49 : une deuxième planète en 30 à 45 jours, mesure et équilibrage) | livré le 26/12, relu, accepté ; report sur les trois peuples par `second-planet-port` |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/second-planet-port-u/MISSION.md` | `second-planet-port` (O6.49 : report sur O2.39, mesures refaites ; Sonnet, car le travail écrit du code sur plusieurs paquets et joue des essais de navigateur) | en cours, lancé le 26/12 |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-register-causes-u/MISSION.md` | `ds-register-causes` (cause de quatre défauts du registre, lecture seule) | en cours, lancé le 26/12, une heure et demie au plus |
@@ -100,6 +98,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `mixed-peoples` (O2.39) | Opus | forfait | 1 h 40 | forfait | retouchée : six défauts trouvés à la relecture |
 | 26/12 | `oc-peoples-fixes` (O2.39) | Sonnet | OpenCode | non relevé | crédit API | acceptée |
 | 26/12 | `chassis-work` (O2.39) | Sonnet | forfait | 35 min | forfait | acceptée |
+| 26/12 | `own-faces` (O1.68) | Opus | forfait | non relevé | forfait | acceptée |
+| 26/12 | `repeat-export` (O5.24) | Opus | forfait | non relevé | forfait | acceptée ; deux personnages d’essai complétés à la fusion avec O1.68 |
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
