@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-78 | docs/DAT.md §14.130
-// @verifies docs/BACKLOG.md#O6-78 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.130
+// @verifies docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/voice-batch/test-voice-batch.mjs   (ffmpeg et ffprobe requis)
 // Aucun service extérieur : un serveur local de remplacement. Chaque essai copie les deux scripts
 // dans un faux dépôt temporaire : ni les vrais originaux ni le vrai registre ne sont touchés.
@@ -383,6 +383,28 @@ test('journal : fin coupée ignorée, ligne abîmée bloquante, original retiré
   appendFileSync(b.journal, 'xx\n');
   assert.match((await b.make()).stderr, /Journal abîmé, ligne 5/);
   assert.equal(b.requests.length, 2);
+});
+
+test('son laissé par un processus tué : nommé avant de repayer, jamais touché', async () => {
+  const rows = [line('a'), line('b')];
+  const b = await bench(rows);
+  assert.equal((await b.make('--id', 'a')).code, 0);
+  const print = fingerprint(rows[1]), part = join(b.masters, `b.${print}.0123abcd.part`);
+  appendFileSync(b.journal, `${JSON.stringify({ id: 'b', print, event: 'sent' })}\n`);
+  writeFileSync(part, 'son');
+  writeFileSync(join(b.masters, `b.${'0'.repeat(16)}.0123abcd.part`), 'autre texte');
+  const named = `son peut-être déjà payé : ${part}, à écouter avant de repayer`;
+  const files = readdirSync(b.masters).sort();
+  for (const r of [await b.plan(), await b.make()]) {
+    assert(r.stdout.includes(named), r.all);
+    assert.equal(r.stdout.split('son peut-être').length, 2, 'ce fichier seulement');
+  }
+  assert.equal(b.requests.length, 1);
+  assert.deepEqual(readdirSync(b.masters).sort(), files);
+  const retried = await b.make('--retry-uncertain');
+  assert.equal(retried.code, 0, retried.all);
+  assert(retried.stdout.includes(named) && retried.stdout.indexOf(named) < retried.stdout.indexOf('Faite : b'), retried.all);
+  assert.equal(readFileSync(part, 'utf8'), 'son');
 });
 
 test('trop de requêtes : attente puis succès', async () => {

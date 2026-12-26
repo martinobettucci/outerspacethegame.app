@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -104,9 +104,9 @@ test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
   assert(at(0).allowed[0].startsWith('DeepSeek d') && has(at(0).notes, 'DeepSeek est inactif'));
   assert(!has(at(1).allowed, 'DeepSeek d') && !has(at(1).notes, 'DeepSeek est inactif'));
   assert(!has(at(0, 4).allowed, 'DeepSeek d'));
-  const limited = at(0, 0, { freeLimitAt: now - 9 * min });
+  const limited = at(0, 0, { freeLimitAt: now - 59 * min });
   assert(has(limited.refused, 'réessayer à 17:01') && !has(limited.allowed, 'DeepSeek d') && !has(limited.notes, 'DeepSeek est inactif'));
-  assert(has(at(0, 0, { freeLimitAt: now - 10 * min }).allowed, 'DeepSeek d'));
+  assert(has(at(0, 0, { freeLimitAt: now - 60 * min }).allowed, 'DeepSeek d'));
   assert.equal(parseFreeLimit('timestamp=2026-12-25T10:00:00.000Z Free usage limit reached\ntimestamp=2026-12-25T11:00:00.000Z Free usage limit reached\nautre'), Date.parse('2026-12-25T11:00:00Z'));
   assert.equal(parseFreeLimit('rien'), null);
 });
@@ -222,7 +222,7 @@ const ways_ = (lines) => lines.map((l) => l.split(' : ')[0]);
 
 test('places libres : une ligne par voie ouverte, sans la note d’avant', () => {
   const r = make({}, { running: idle });
-  assert.deepEqual(ways_(r.free), ['Forfait Claude', 'Codex', 'Images et voix par l\'API', 'DeepSeek', 'Gemini', 'Qwen']);
+  assert.deepEqual(ways_(r.free), ['Forfait Claude', 'Codex', 'DeepSeek', 'Gemini', 'Qwen']);
   assert(!has(r.notes, 'Places libres') && !has([...r.allowed, ...r.notes], 'indépendants'));
   assert.equal(r.reminder, REMINDER);
   assert.equal(REMINDER, 'À écrire dans la conversation, au lancement et à l’intégration : ce relevé, la charge estimée puis réelle, la suite de chaque place libre.');
@@ -242,21 +242,34 @@ test('places libres : une voie fermée n’y figure pas, sa raison reste dans le
   });
   assert.deepEqual(ways_(r.free), ['Qwen']);
   for (const reason of ['Forfait Claude : relevé impossible', 'Codex : 0 % restants', 'Images et voix par l\'API : 19.76 $ sur 20 sur sept jours', 'DeepSeek : limite gratuite', 'Gemini : quota du jour']) assert(has(r.refused, reason), reason);
-  const busy = make({}, { running: { claude: 4, codex: 4, opencode: 3, deepseek: 1, qwen: 1, gemini: 1 } });
-  assert.deepEqual(ways_(busy.free), ['Images et voix par l\'API']);
+  const busy = make({}, { running: { claude: 4, codex: 4, opencode: 3, deepseek: 1, qwen: 1, gemini: 1 }, codex: { used: 95, reset: now + day } });
+  // Quatre places Claude prises : la dernière place d'OpenCode va à Claude par l'API.
+  assert.deepEqual(ways_(busy.free), ['Claude par l\'API', 'Images et voix par l\'API']);
+  assert(has(busy.free, 'Claude par l\'API : 1 place libre'));
 });
 test('places libres : Codex renouvelé à relever, illisible absent', () => {
   assert(has(make({}, { codex: { used: 100, reset: now - min } }).free, 'Codex : 4 places libres sur 4, forfait renouvelé'));
   assert(!has(make({}, { codex: null }).free, 'Codex'));
 });
 test('images et voix : ouvertes à partir de 0,25 $ libres', () => {
-  const at = (media) => make({}, { media });
-  assert(has(at({ used: 19.75, limit: 20 }).free, 'Images et voix par l\'API : 0.25 $ libres sur sept jours.'));
-  const short = at({ used: 19.750001, limit: 20 });
+  const at = (media, rest = {}) => make({}, { media, ...rest });
+  assert(has(at({ used: 19.75, limit: 20 }, { codex: { used: 95, reset: now + day } }).free, 'Images et voix par l\'API : 0.25 $ libres sur sept jours.'));
+  const short = at({ used: 19.750001, limit: 20 }, { codex: { used: 95, reset: now + day } });
   assert(!has(short.free, 'Images et voix') && !has(short.allowed, 'Images et voix') && has(short.refused, 'moins de 0.25 $ libres'));
-  assert(!has(at({ used: 20.3, limit: 20 }).free, 'Images et voix'));
+  assert(!has(at({ used: 20.3, limit: 20 }, { codex: { used: 95, reset: now + day } }).free, 'Images et voix'));
   const unread = at(null);
   assert(unread.launch && !has(unread.free, 'Images et voix') && has(unread.refused, 'audiovisuel : relevé impossible'));
+});
+
+test('images et voix : Codex ouvert, renouvelé ou fermé', () => {
+  const at = (used, reset) => {
+    const r = make({}, { codex: { used, reset } });
+    return { line: r.allowed.find((l) => l.startsWith('Images et voix')), free: has(r.free, 'Images et voix') };
+  };
+  const open = at(50, now + day), renewed = at(100, now - min), closed = at(95, now + day);
+  assert(open.line.endsWith(' Le forfait Codex, ouvert, passe d’abord.') && !open.free);
+  assert(renewed.line.endsWith(' Le forfait Codex, renouvelé, passe d’abord : le relever.') && !renewed.free);
+  assert(closed.line.endsWith(' par scripts/media-gen.mjs.') && closed.free);
 });
 test('places libres : aucune ligne sous 6 Go, ni quand rien ne doit partir', () => {
   for (const rest of [{ machine: { load: 1, cores: 16, freeGb: 5.9 } }, { running: null }, { missions: null }]) assert.deepEqual(make({}, rest).free, [], JSON.stringify(rest));
@@ -280,4 +293,59 @@ test('registre audiovisuel : lu dans ATG_MEDIA_HOME, sept jours seulement, illis
     mkdirSync(ledger);
     assert.equal(await readMedia({ ATG_MEDIA_HOME: home }), null);
   } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+const FOUR = 'Raison : les quatre places Claude sont prises.', PAUSED = 'Raison : DeepSeek est à sa limite.';
+/** Forfait à l'aise, sauf indication. */
+const launch = ({ claude = 0, opencode = 0, plan = {}, ...rest } = {}) => make(plan, { running: { ...idle, claude, opencode }, ...rest });
+const orders = (r) => r.allowed.filter((l) => l.startsWith(ORDER));
+const limit = { freeLimitAt: now - min };
+const BASE = `${ORDER} : 4 places libres. Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.`;
+
+test('ordre API : quatre places Claude prises, forfait à l’aise', () => {
+  const r = launch({ claude: 4 });
+  assert.deepEqual(orders(r), [`${BASE} ${FOUR}`]);
+  assert.equal(r.allowed[0], orders(r)[0]);
+  assert(has(r.free, 'Claude par l\'API : 4 places libres'));
+});
+test('ordre API : DeepSeek en pause seul', () => {
+  const r = launch({ claude: 3, ...limit });
+  assert.deepEqual(orders(r), [`${BASE} ${PAUSED}`]);
+  assert(has(r.free, 'Claude par l\'API'));
+});
+test('ordre API : les deux raisons, un seul ordre, aussi avec un forfait serré', () => {
+  for (const plan of [{}, { used5h: 86 }, { used5h: 91 }]) assert.deepEqual(orders(launch({ claude: 4, plan, ...limit })), [`${BASE} ${FOUR} ${PAUSED}`]);
+});
+test('ordre API : près du renouvellement, les deux nouveaux cas n’attendent pas', () => {
+  const plan = { used5h: 95, reset5h: now + 20 * min };
+  for (const rest of [{ claude: 4 }, limit]) {
+    const r = launch({ plan, ...rest });
+    assert.equal(orders(r).length, 1);
+    assert(!has(r.notes, 'attendre'));
+  }
+  const alone = launch({ plan });
+  assert(!orders(alone).length && has(alone.notes, 'attendre'));
+});
+test('ordre API : budget atteint ou illisible, aucun ordre', () => {
+  for (const spent of [95, null]) {
+    const r = launch({ claude: 4, spent, ...limit });
+    assert(!orders(r).length && !has(r.free, 'Claude par l\'API') && has(r.refused, 'Crédit API'));
+  }
+});
+test('ordre API : OpenCode plein, aucun ordre', () => {
+  const r = launch({ claude: 4, opencode: 4, ...limit });
+  assert(!orders(r).length && has(r.refused, 'places d’OpenCode sont prises'));
+});
+test('ordre API : mémoire, registre ou relevés illisibles, aucun ordre', () => {
+  for (const rest of [{ machine: { load: 1, cores: 16, freeGb: 5 } }, { missions: null }, { claude: null }]) {
+    assert(!orders(make({}, { running: { ...idle, claude: 4 }, ...limit, ...rest })).length, JSON.stringify(rest));
+  }
+  // Agents illisibles : ce n'est pas « places prises ».
+  const unread = make({}, { running: null });
+  assert(!orders(unread).length && !has(unread.refused, 'Crédit API'));
+});
+test('ordre API : ni places prises ni DeepSeek en pause, aucun ordre ni raison', () => {
+  const r = launch({ claude: 3, freeLimitAt: now - 60 * min });
+  assert(!orders(r).length && !has(r.free, 'Claude par l\'API'));
+  assert(!has(launch({ plan: { used5h: 86 } }).allowed, 'Raison'));
 });

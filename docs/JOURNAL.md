@@ -10889,3 +10889,9 @@ Points tranchés :
 - Le jeu n’est pas en cause : la création d’un joueur sépare toujours ses planètes.
 - Second défaut du même essai, vu en cherchant : il écrit à la main une population qu’aucun monde ne peut porter. Passé 24 s à la vitesse 3600, le jour de jeu suivant vidait le monde, et l’essai lisait 0 habitant.
 - Correction, dans l’essai : une seule planète va au point de rencontre, le tirage est fixé sur un joueur à deux planètes, et le jour de ce monde est retenu. Aucun contrôle retiré, aucune attente ajoutée.
+
+## 2026-12-26 · O6.79 : ne plus attendre une place quand l’API est libre
+
+- Constat : deux petites missions ont attendu tout l’après-midi une place Claude ou DeepSeek, avec trois places d’OpenCode et 90 $ de crédit libres. Le relevé ne proposait l’API qu’avec un forfait serré, et annonçait DeepSeek disponible dix minutes après un refus.
+- Correction : le relevé ordonne l’API dès que les quatre places Claude sont prises ou que DeepSeek est à sa limite, avec la raison. DeepSeek reste fermé une heure après un refus. Un forfait Claude illisible n’ouvre toujours pas la dépense.
+- Aussi : le forfait Codex, ouvert ou renouvelé, passe avant l’API pour les images et les voix ; l’outil des voix nomme le son payé qu’une coupure a pu laisser.

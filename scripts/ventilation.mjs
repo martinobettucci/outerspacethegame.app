@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -15,7 +15,7 @@ export const LIMITS = {
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5, paceGap: 10,
   budgetHaikuOnly: 80, budgetStop: 95, minFreeGb: 6, waiting: 4,
   mediaLeft: 0.25,
-  agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, deepseekPauseMin: 10,
+  agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, deepseekPauseMin: 60,
 };
 
 /** Dernière ligne de chaque relevé. */
@@ -87,17 +87,23 @@ export function decide({ now, claude, codex, spent, media = null, machine, missi
   const state = ways({ now, claude, codex, spent, freeLimitAt, geminiDayReset });
   const L = LIMITS, allowed = [], refused = [], notes = [];
   const geminiAgain = geminiDayReset && new Date(geminiDayReset).toLocaleTimeString('fr-FR', { timeStyle: 'short' });
-  let order = null, byApi = 0;
+  let order = null, byApi = 0, tightPays = false;
+  // Places Claude prises ou DeepSeek à sa limite : l'API part, sans attendre le renouvellement.
+  const reasons = [];
+  if (running && running.claude >= L.agents.claude) reasons.push('Raison : les quatre places Claude sont prises.');
+  if (state.deepseek === 'pause') reasons.push('Raison : DeepSeek est à sa limite.');
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
     if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt des départs par l'API.`);
     const free = running ? L.agents.opencode - running.opencode : 0;
     if (free <= 0) return refused.push('Crédit API : les places d’OpenCode sont prises, aucun départ par l’API.');
+    // Mémoire ou registre : « ne rien lancer » est déjà dit plus bas.
+    if (machine.freeGb < L.minFreeGb || missions === null) return;
     const simple = state.gemini === 'pause'
       ? `Sonnet pour les tâches bornées, Haiku pour les simples, Gemini étant épuisé jusqu'à ${geminiAgain}.`
       : 'Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.';
     byApi = free;
-    order = `À LANCER MAINTENANT par l'API (OpenCode) : ${free} ${free > 1 ? 'places libres' : 'place libre'}. ${spent >= L.budgetHaikuOnly ? 'Haiku seul (budget).' : simple}`;
+    order = `À LANCER MAINTENANT par l'API (OpenCode) : ${free} ${free > 1 ? 'places libres' : 'place libre'}. ${[spent >= L.budgetHaikuOnly ? 'Haiku seul (budget).' : simple, ...reasons].join(' ')}`;
   };
 
   if (!claude) refused.push('Forfait Claude : relevé impossible, ne rien lancer dessus.');
@@ -114,8 +120,8 @@ export function decide({ now, claude, codex, spent, media = null, machine, missi
     if (tight) {
       const weekFine = left >= L.tightWeekLeft;
       if (weekFine && wait !== null && wait <= L.nearResetMin) {
-        notes.push(`Fenêtre de 5 h renouvelée dans ${wait} min : attendre et intégrer, sans payer le crédit API, sauf blocage.`);
-      } else api();
+        if (!reasons.length) notes.push(`Fenêtre de 5 h renouvelée dans ${wait} min : attendre et intégrer, sans payer le crédit API, sauf blocage.`);
+      } else tightPays = true;
     }
     if (claude.resetWeek !== null) {
       const gone = Math.round(100 * Math.min(1, Math.max(0, 1 - (claude.resetWeek - now) / WEEK)));
@@ -125,6 +131,7 @@ export function decide({ now, claude, codex, spent, media = null, machine, missi
       else notes.push(`Semaine au rythme : ${claude.usedWeek} % consommés pour ${gone} % écoulés.`);
     }
   }
+  if (claude && (tightPays || reasons.length)) api();
 
   if (!codex) refused.push('Codex : relevé impossible, ne rien lancer dessus.');
   else if (state.codex === 'renouvele') notes.push('Codex : forfait renouvelé depuis le dernier relevé, à relever par une mission.');
@@ -148,7 +155,7 @@ export function decide({ now, claude, codex, spent, media = null, machine, missi
 
   const mediaLeft = media && media.limit - media.used, mediaOpen = media !== null && mediaLeft >= L.mediaLeft;
   if (!media) refused.push('audiovisuel : relevé impossible');
-  else if (mediaOpen) allowed.push(`Images et voix par l'API : ${mediaLeft.toFixed(2)} $ libres sur sept jours, par scripts/media-gen.mjs.${state.codex === 'ouvert' ? ' Le forfait Codex, ouvert, passe d’abord.' : ''}`);
+  else if (mediaOpen) allowed.push(`Images et voix par l'API : ${mediaLeft.toFixed(2)} $ libres sur sept jours, par scripts/media-gen.mjs.${state.codex === 'ouvert' ? ' Le forfait Codex, ouvert, passe d’abord.' : state.codex === 'renouvele' ? ' Le forfait Codex, renouvelé, passe d’abord : le relever.' : ''}`);
   else refused.push(`Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.limit} sur sept jours, moins de ${L.mediaLeft.toFixed(2)} $ libres.`);
 
   let launch = true;
@@ -183,7 +190,7 @@ export function decide({ now, claude, codex, spent, media = null, machine, missi
     if (order) lines.push(`Claude par l'API : ${places(byApi)}${shared}.`);
     if (plan('codex') && state.codex === 'ouvert') lines.push(`Codex : ${places(plan('codex'))} sur ${L.agents.codex}.`);
     if (plan('codex') && state.codex === 'renouvele') lines.push(`Codex : ${places(plan('codex'))} sur ${L.agents.codex}, forfait renouvelé à relever d'abord.`);
-    if (mediaOpen) lines.push(`Images et voix par l'API : ${mediaLeft.toFixed(2)} $ libres sur sept jours.`);
+    if (mediaOpen && state.codex !== 'ouvert' && state.codex !== 'renouvele') lines.push(`Images et voix par l'API : ${mediaLeft.toFixed(2)} $ libres sur sept jours.`);
     for (const [name, label] of [['deepseek', 'DeepSeek'], ['gemini', 'Gemini'], ['qwen', 'Qwen']]) {
       // Qwen n'a pas de pause : son état n'existe pas.
       if (space(name) && state[name] !== 'pause') lines.push(`${label} : ${places(space(name))}${shared}.`);

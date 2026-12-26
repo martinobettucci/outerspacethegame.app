@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Une série de voix d'après une table. Node et ffmpeg. Tout paiement passe par media-gen.mjs, son
 // registre et son plafond. Les originaux, sous .tmp/voices/masters/, ne sont jamais changés ni effacés.
 // Usage : node scripts/voice-batch.mjs check --table T [--effects E]
@@ -220,6 +220,15 @@ function states(rows) {
   }));
 }
 
+/** Nomme le son qu'un appel coupé avant `keep()` a pu laisser. Il n'est ni repris ni effacé. */
+function leftover(row) {
+  const prefix = `${row.id}.${fingerprint(row)}.`;
+  return (existsSync(MASTERS) ? readdirSync(MASTERS) : [])
+    .filter((name) => name.startsWith(prefix) && /^[0-9a-f]{8}\.part$/.test(name.slice(prefix.length)))
+    .map((name) => ` · son peut-être déjà payé : ${join(MASTERS, name)}, à écouter avant de repayer`)
+    .join('');
+}
+
 const costOf = (rows) => rows.reduce((total, row) => total + voiceCost(row.text, row.instructions), 0);
 
 function plan(rows, { env, log }) {
@@ -232,7 +241,7 @@ function plan(rows, { env, log }) {
   log(`Caractères : ${todo.reduce((total, row) => total + row.text.length, 0)} · coût le plus haut : ${dollars(costOf(todo))}`);
   log(`Crédit restant : ${dollars(creditLeft(home))} sur ${dollars(LIMIT)} sur sept jours`);
   for (const row of changed) log(`  modifiée   ${row.id}`);
-  for (const row of doubts) log(`  incertaine ${row.id}`);
+  for (const row of doubts) log(`  incertaine ${row.id}${leftover(row)}`);
   if (doubts.length) log(`Avec --retry-uncertain : ${dollars(costOf(doubts))} de plus.`);
   return 0;
 }
@@ -321,7 +330,11 @@ async function make(rows, given, context) {
     const state = states(rows), retry = given['retry-uncertain'];
     const todo = rows.filter((row) => ['à faire', 'modifiée'].includes(state.get(row)) || (retry && state.get(row) === 'incertaine'));
     const aside = retry ? [] : rows.filter((row) => state.get(row) === 'incertaine');
-    for (const row of aside) log(`Incertaine, laissée de côté : ${row.id}. Reprendre avec --retry-uncertain.`);
+    for (const row of aside) log(`Incertaine, laissée de côté : ${row.id}. Reprendre avec --retry-uncertain.${leftover(row)}`);
+    for (const row of retry ? todo : []) {
+      const found = state.get(row) === 'incertaine' && leftover(row);
+      if (found) log(`Incertaine, reprise demandée : ${row.id}${found}`);
+    }
 
     const total = costOf(todo), left = creditLeft(home);
     if (total > max) fail(`Coût le plus haut ${dollars(total)} au-dessus de --max-usd ${dollars(max)}. Aucune requête : monter --max-usd ou réduire le choix.`);

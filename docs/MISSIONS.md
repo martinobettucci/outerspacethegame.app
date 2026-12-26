@@ -32,7 +32,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/ds-media-codex-u/MISSION.md` | `ds-media-codex` (O6.79 : Codex passe d’abord pour les images et les voix, son payé retrouvé après une coupure, ordre de lancer par l’API quand les places Claude sont prises ; Sonnet, car Gemini a échoué deux fois et DeepSeek est à sa limite) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 20 min, 1 $ au plus) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -154,6 +153,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `gm-media-codex` (O6.79) | Gemini 3.5 Flash Lite | OpenCode | 2 essais, 15 min | gratuit | code juste au second essai, compte rendu faux au premier ; essai à récrire, passé à DeepSeek |
 | 26/12 | `register-fixes`, seconde série (quatre défauts du registre) | Sonnet | forfait | 56 min, pour 75 prévues | forfait | acceptée ; cinq défauts vus en passant ajoutés au registre |
 | 26/12 | `ds-staff-review` (O5.23, seconde lecture) | Sonnet | API, après l’abandon de DeepSeek | 10 min environ | moins de 1,50 $ | acceptée ; cinq défauts vrais, vérifiés dans le code |
+| 26/12 | `ds-media-codex` (O6.79) | DeepSeek, puis Sonnet | OpenCode gratuit, puis API | 2 lancements refusés, puis Sonnet | 2,32 $ au plus, relecture `ds-staff-review` comprise | acceptée telle quelle |
 
 ## Preuves du coordinateur
 
