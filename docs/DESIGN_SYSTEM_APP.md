@@ -1969,7 +1969,9 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - On a surface with active works, the placement hint and the notice start to
   the right of the works list. Neither covers the other.
 
-## 14.115 — Inside a building (O1.58)
+## 14.115 — Inside a building (O1.58, picture refused, O1.76)
+
+- **Picture to build (owner, 2026-12-26).** The inside of a building is seen from the side, as a cut section, like the ship of XCOM 2. This is the exception to the semi-isometric camera of the worlds. Contents at real size fill the back, people and machines work in front of them. BACKLOG O1.76 holds the full request. The line « Picture » below describes the refused rooms still in the code.
 
 - **Place.** The room takes the ground of the colony and the rack of the construction cards. The building panel stays on the right and can be folded. It starts folded when the window is under 980 px wide or 560 px high. The camera keys keep their corner; a folded room moves aside for them.
 - **Picture.** Cutaway of two walls and a floor, semi-isometric camera, 45° at first. The whole room fits the first view. Concrete, steel and paint with colour, normal and relief maps. White tubes on the walls, one warm lamp in the far corner. Out of service: lamps off, crew gone, contents in place.
