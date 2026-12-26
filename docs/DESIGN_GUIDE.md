@@ -1434,6 +1434,14 @@ Per canon §5/§23. Concrete:
   applied as a **clamp** (a below-floor roll becomes exactly the floor —
   A/B odds never rise above their base rates). **A/B never purchasable** —
   top grades stay luck.
+- **Before the payment** (GAME_BOOK §19, owner, 2026-12-26): the offer shows the
+  price, the number of worlds, the minimum grade and the odds of each grade.
+  It never shows the world, its size, its deposits or a range of tonnes. When
+  the regulator (O5.20) lowers the deposits of the worlds on sale, one sentence
+  says so with its percentage, because the buyer pays real money. The draw
+  comes after the payment and is final.
+- **Law.** Selling a random draw for real money is regulated or forbidden in some
+  countries. To check for each country before any real sale.
 - No other real-money surface. Ever. (Canon.)
 - **Supply monitor:** each purchased planet injects deposits; if sales volume
   pushes the cells-inflation target (§19), the generator's regional deposit

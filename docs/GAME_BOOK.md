@@ -759,6 +759,11 @@ The engine of specialization, progression and production-balancing.
   the game** (fiat, via Stripe). A purchase **mints a new random planet** entity
   for the buyer. Indicative pricing: **€2.99** (one random planet) / **€9.99**
   (pack of 5). The first planet is always kept.
+- **A purchase is a draw, never a choice** (owner, 2026-12-26). The world is drawn
+  after the payment. Nobody sees it before, nor any figure of what it could
+  hold, and it cannot be refused, exchanged or drawn again. Otherwise everybody
+  would keep only the best worlds. The offer says the price, the number of
+  worlds, the minimum grade paid for and the odds of each grade.
 - **Three ways to expand your holdings:**
   1. **Buy** a planet (fiat) — the **fast pass**, spawns near you (§ spawn rule).
   2. **Colonize** an **uninhabited planet** (§3) with a **colony ship** — the
