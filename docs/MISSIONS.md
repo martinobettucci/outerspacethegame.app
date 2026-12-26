@@ -31,7 +31,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | livré le 26/12, code relu ; captures à regarder, puis à assembler |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; à assembler |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | livré le 26/12 ; à relire, puis à assembler |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-six-u/` | `gm-six` (O6.76 : six agents Claude au plus dans `scripts/ventilation.mjs` et ses essais) | en cours, lancée le 26/12 par la session de l’outillage |
 | OpenCode, Qwen 3.8 | banc de O6.53 | `bench-q38low` (O6.68, réflexion réduite) | en cours, lancée 26/12 10:55 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -121,6 +120,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relevé `gm-port-services` (O3.10) | DeepSeek, puis Gemini 3.5 Flash Lite | OpenCode | non relevée | gratuit | refusée ; DeepSeek à sa limite, Gemini sans aucune ligne de code et avec des faits inexacts sur le carburant. Relevé trop large pour lui ; il revient à la mission O3.10 |
 | 26/12 | `hk-gemini-day` (O6.70) | Haiku 5.5 | OpenCode, API | moins de 10 min | crédit API | acceptée |
 | 26/12 | `media-gen` (O6.75) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
+| 26/12 | `gm-six` (O6.76) | Gemini 3.5 Flash Lite | OpenCode | 10 min, deux départs | gratuit | acceptée ; premier départ perdu, fichiers écrits hors de son dossier faute d’un chemin complet dans l’ordre |
 | 26/12 | `image-prompts` (O1.76, O1.75, O1.68) | Sonnet | forfait | 40 min environ | forfait | acceptée ; 184 textes, dont six éprouvés |
 | 26/12 | `image-trials` (O1.68) | outil d’images | crédit API | moins de 5 min | 0,38 $ | acceptée ; les textes suffisent, une image modèle fait copier des détails ; avis du responsable attendu avant la série |
 | 26/12 | `interior-images` (O1.76, O1.75) | outil d’images | crédit API | 5 min | 1,09 $ | acceptées, les 22 regardées ; branchées par `interiors-wiring` et `debris-maps` |

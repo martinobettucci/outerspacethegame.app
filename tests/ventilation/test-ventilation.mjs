@@ -89,13 +89,13 @@ test('machine et livraisons en attente', () => {
   const late = make({}, { missions: { waiting: 4, running: 1 } });
   assert(late.launch && has(late.refused, '4 livraisons attendent : aucune nouvelle mission qui écrit du code à intégrer. Relectures, relevés, essais et correctifs de ces livraisons partent quand même.'));
 });
-test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
+test('six Claude, quatre Codex, quatre OpenCode, quatorze en tout', () => {
   const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode, deepseek: 0, qwen: 0, gemini: 0 } });
-  assert(!has(at(11, 3, 3).refused, 'au plus') && has(at(11, 3, 3).notes, 'Claude 1, Codex 1, OpenCode 1'));
-  const full = at(12, 0, 0);
-  assert(full.launch && has(full.refused, 'Claude : 12 agents') && has(full.notes, 'Codex 4, OpenCode 4'));
+  assert(!has(at(5, 3, 3).refused, 'au plus') && has(at(5, 3, 3).notes, 'Claude 1, Codex 1, OpenCode 1'));
+  const full = at(6, 0, 0);
+  assert(full.launch && has(full.refused, 'Claude : 6 agents') && has(full.notes, 'Codex 4, OpenCode 4'));
   assert(has(at(0, 4, 0).refused, 'Codex : 4 agents') && has(at(0, 0, 4).refused, 'OpenCode : 4 agents'));
-  assert.equal(at(12, 4, 4).launch, false);
+  assert.equal(at(6, 4, 4).launch, false);
   assert.equal(make({}, { running: null }).launch, false);
 });
 test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
