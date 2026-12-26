@@ -87,7 +87,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Warehouses | Separate room by size, no upkeep, factories wait when full | 2026-07-12 | [DESIGN_GUIDE §6](DESIGN_GUIDE.md#6-buildings--industry) | served | – |
 | Allies in a warehouse | Chosen per planet and per warehouse | 2026-07-12 | [DIPLOMACY §4](DIPLOMACY.md#4-gates-landing-and-allied-facilities) | served, campaign open | O3.5 |
 | Berths for new hulls | A hull appears only in a free berth | 2026-12-25 | [DAT §14.88](DAT.md#1488--berths-and-founding-supplies) | served, campaign open | O2.37 |
-| Inside the buildings | Port, warehouse and every building can be visited | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.58, O1.59 |
+| Inside the buildings | Every building has its own interior, a cut room seen from the side; look accepted on the warehouse and the spaceport | 2026-12-26 | [BACKLOG](BACKLOG.md#O1-76) | in progress | O1.58, O1.76, O1.59 |
 | Civil works | One grade of improvement per world, funded in parts | 2026-12-23 | [CIVIL_ENGINEERING §2](CIVIL_ENGINEERING.md#2-one-grade-of-improvement) | served | – |
 | Artificial worlds | An owned world built anywhere in space, that moves slowly and carries its gate | 2026-07-11 | [GAME_BOOK §25](GAME_BOOK.md#25-content-catalogue-buildings-districts-ground-units--v0) | served, full campaigns left | O5.21 |
 | Poison worlds | Never settled. Nox is lifted from orbit | 2026-12-23 | [FLIGHT §19](FLIGHT.md#19-winching-nox-from-a-poison-world) | served | – |
