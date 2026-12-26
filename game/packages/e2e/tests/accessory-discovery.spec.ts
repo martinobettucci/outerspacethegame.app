@@ -85,7 +85,7 @@ test('the workshop asks for one unlock, then makes the accessory', async ({ page
   await shop.getByRole('button', { name: 'Unlock ' + name, exact: true }).click();
   await expect(review(page)).toContainText('The right to make ' + titleTerm('en', ITEM));
   await expect(review(page)).toContainText('Still to pay for one copy');
-  await expect(review(page)).toContainText('Workshop, level 1 or higher. Active here.');
+  await expect(review(page)).toContainText('Workshop, level 2 or higher. Active here.');
   await expect(pay(page)).toHaveText(`Unlock ${titleTerm('en', ITEM)} · ${cost.steel_l} T Light steel, ${cost.silicon} T Silicon`);
   await shot(page, 'accessory-discovery-review');
   await page.keyboard.press('Escape');
