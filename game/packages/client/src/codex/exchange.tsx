@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
@@ -194,6 +195,8 @@ function ExchangeBody() {
       <Passage topic="fuelRates" />
       <p>{text.fuel}</p>
       <p>{text.fuelWhere}</p>
+      <p>{text.fuelOffer}</p>
+      <p>{text.fuelSealed}</p>
       <p>{text.fuelStock}</p>
       <p>{text.fuelRates(f.fuelRateMin, f.fuelRateMax)}</p>
       <Passage topic="orders" />

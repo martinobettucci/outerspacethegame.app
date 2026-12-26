@@ -108,10 +108,47 @@ aucun service déployé, aucun secret provisionné.
 | 125 | `125_fuel_rates.sql` | Taux du carburant d’un monde (O3.8, SCHEMA §125) : table `world_fuel_rates` et colonne `ships.auto_trade_refusal`. Aucune ligne n’est écrite : chaque monde suit la proposition du jeu. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client ; l’ancien client reste sans paiement en carburant. Aucune variable nouvelle. | 123 | Arrêter le serveur, supprimer la table et la colonne. Les taux choisis entre-temps sont perdus ; aucun stock, aucune soute ni aucun réservoir ne change. |
 | 126 | `126_service_rates.sql` | Services selon leur personnel (O5.23, SCHEMA §126) : colonne `bodies.service_rates`, vide au départ. Aucune ligne n’est réécrite. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client. Aucune variable nouvelle. Chaque monde reçoit sa première lecture à son prochain calcul, un jour de jeu plus tard au plus. Vérifier ensuite qu’un monde dont un service manque de personnel porte une clé, et qu’un monde doté lit `{}`. Prévenir les joueurs : un bâtiment sans équipe tourne désormais au ralenti | 001, 120 | Arrêter le nouveau serveur, `ALTER TABLE bodies DROP COLUMN service_rates`, relancer l’ancien code. Aucune donnée perdue |
 | 128 | `128_news_settlers.sql` | Peuples d’un bulletin de fondation (O1.69, SCHEMA §128) : colonne `news_events.settlers` et sa contrainte. Aucune ligne existante n’est écrite. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client : une fondation traitée par l’ancien worker après la migration resterait sans peuples. Aucune variable nouvelle | 074, 120 | Possible : supprimer la contrainte et la colonne ; seules les compositions notées sont perdues |
+| 131 | `131_fuel_last_payments.sql` | Carburant d’étoile pour les derniers paiements (O3.8, SCHEMA §131) : propositions, offres sous pli, ordres immédiats, primes, levées et salaires de transport du Négoce. Colonnes nouvelles et vue `bourse_locks` remplacée ; aucune ligne n’est écrite. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client ensemble : l’ancien worker ignorerait la part en carburant d’un salaire ou d’une levée. Aucune variable nouvelle. Vérifier ensuite que `SELECT count(*) FROM bourse_locks` se lit et que le recensement ne change pas | 050, 088, 125 | Seulement quand le port ne retient plus de carburant pour ces colonnes : étapes sous ce tableau. Sinon, restaurer la sauvegarde commune |
 | 132 | `132_beacon_transponder.sql` | Balise d’identification (O2.50, SCHEMA §132) : colonne `ships.transponder_on`, index partiel et déclencheur `transponder_reset`. Aucune ligne n’est réécrite. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client. Aucune variable nouvelle. | 031, 043, 044 | Arrêter le serveur, supprimer le déclencheur, sa fonction, l’index et la colonne ; seules les positions des interrupteurs sont perdues |
+| 133 | `133_trades.sql` | Métiers (O2.48). Arrêter les écritures, appliquer avant le serveur et le client. Tous civils, aucune commande. | 120 | Supprimer le déclencheur, les colonnes, le contrôle et la clé du monde mobile puis les fonctions suivant le fichier. Métiers perdus, dépenses non remboursées. |
 | 135 | `135_probe_cradle.sql` | Berceau de sondes (O2.50, SCHEMA §135). Arrêter l’API et la boucle du jeu, sauvegarder, appliquer puis déployer ensemble serveur et client. Vérifier que `ships.cradled_probes` est vide partout avant reprise. | 031, 070, 121 | Décharger toutes les sondes, arrêter les écritures puis supprimer le déclencheur, sa fonction et la colonne comme indiqué dans la migration. Sinon restaurer la sauvegarde. |
 
-| 133 | `133_trades.sql` | Métiers (O2.48). Arrêter les écritures, appliquer avant le serveur et le client. Tous civils, aucune commande. | 120 | Supprimer le déclencheur, les colonnes, le contrôle et la clé du monde mobile puis les fonctions suivant le fichier. Métiers perdus, dépenses non remboursées. |
+Retour arrière de la migration 131, API et worker arrêtés. L’ancien code
+ne lit ni les salaires, ni les levées, ni les dépôts en carburant : les trois
+comptes ci-dessous doivent valoir 0 avant de continuer. Sinon, relancer le
+nouveau code, laisser ces affaires se conclure ou être retirées, et
+recommencer.
+
+```sql
+SELECT
+  (SELECT count(*) FROM bourse_trips WHERE reward_fuel IS NOT NULL) AS salaires,
+  (SELECT count(*) FROM bourse_options WHERE exercise_fuel IS NOT NULL) AS levees,
+  (SELECT count(*) FROM exchange_bids b JOIN exchange_listings l ON l.id = b.listing_id
+    WHERE l.status = 'open' AND EXISTS (SELECT 1 FROM jsonb_array_elements(b.deposit) d
+      WHERE d->>'resource' <> l.resource)) AS offres_sous_pli;
+```
+
+Exécuter ensuite, en une seule transaction, l’instruction
+`CREATE OR REPLACE VIEW bourse_locks` de `088_bourse_terms.sql`, puis :
+
+```sql
+ALTER TABLE manual_offers DROP COLUMN fuel, DROP COLUMN paid;
+ALTER TABLE exchange_listings DROP COLUMN fuel_rates;
+ALTER TABLE exchange_bids DROP COLUMN deposit;
+ALTER TABLE bourse_trips DROP COLUMN reward_fuel, DROP COLUMN reward_fuel_mt;
+ALTER TABLE bourse_options DROP COLUMN exercise_good_mt, DROP COLUMN exercise_fuel,
+  DROP COLUMN exercise_fuel_mt, DROP COLUMN exercise_fuel_bond_mt, DROP COLUMN exercise_rate;
+ALTER TABLE bourse_premiums DROP COLUMN fuel, DROP COLUMN fuel_mt, DROP COLUMN fuel_fee_mt;
+DELETE FROM schema_migrations WHERE name = '131_fuel_last_payments.sql';
+```
+
+Les contraintes partent avec leurs colonnes. Une proposition
+encore ouverte et signée en carburant redevient payable dans le seul bien
+demandé : la faire annuler avant le retour
+(`SELECT count(*) FROM manual_offers WHERE fuel IS NOT NULL AND status = 'open'`).
+L’historique perd la part en carburant des primes et le détail payé des
+propositions ; les réclamations déjà créées en carburant restent des
+réclamations ordinaires.
 
 Les numéros absents entre les groupes sont réservés et ne désignent pas des
 migrations manquantes. Appliquer le lot complet sur une base de développement

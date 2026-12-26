@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -69,8 +70,11 @@ export function oreTaken(
 ): { worldId: string; tons: number } | undefined {
   if (item.kind === 'order') {
     const { depot, give } = item.ticket;
-    return receipt?.ok && give === 'ore' && depot.kind === 'world'
-      ? { worldId: depot.bodyId, tons: (receipt.lockMt + receipt.bondMt) / 1000 } : undefined;
+    if (!receipt?.ok || give !== 'ore' || depot.kind !== 'world') return undefined;
+    // Fuel may complete the cover: only the ore part leaves the ore stock.
+    const ore = receipt.paid?.find((line) => line.resource === 'ore');
+    const mT = receipt.paid ? (ore ? ore.principalMt + ore.bondMt : 0) : receipt.lockMt + receipt.bondMt;
+    return mT ? { worldId: depot.bodyId, tons: mT / 1000 } : undefined;
   }
   if (command?.kind !== 'offer' || command.body.reward.resource !== 'ore') return undefined;
   return { worldId: command.body.reward.depotBodyId, tons: command.body.reward.mT / 1000 };
@@ -105,7 +109,8 @@ export function current(item: Review, fields: Fields, desk: BourseDesk) {
       trip.shipId !== item.trip.shipId || trip.from.bodyId !== item.trip.from.bodyId ||
       trip.to.bodyId !== item.trip.to.bodyId || trip.resource !== item.trip.resource ||
       trip.mine !== item.trip.mine || trip.dueAt !== item.trip.dueAt ||
-      trip.reward?.resource !== item.trip.reward?.resource || trip.reward?.mT !== item.trip.reward?.mT) return false;
+      trip.reward?.resource !== item.trip.reward?.resource || trip.reward?.mT !== item.trip.reward?.mT ||
+      trip.rewardFuel?.mT !== item.trip.rewardFuel?.mT) return false;
   if (item.kind === 'deliver' && (!trip.atDestination || !item.trip.atDestination || trip.status !== 'aboard')) return false;
   if (item.kind === 'deliver' && trip.shipId) {
     return desk.ships.some(s => s.id === trip.shipId && s.bodyId === trip.to.bodyId);

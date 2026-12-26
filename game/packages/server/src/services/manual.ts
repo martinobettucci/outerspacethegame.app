@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §2 | docs/DESIGN_GUIDE.md §6 */
@@ -94,7 +95,7 @@ export async function listPlanetOffers(
     `SELECT o.*, p.display_name AS buyer_name FROM manual_offers o
      JOIN players p ON p.id = o.buyer_id
      WHERE o.body_id = $1 AND o.status = 'open' AND o.seller_id = $2
-       AND o.get_asset IS NULL AND o.give_asset IS NULL AND o.revision = 0
+       AND o.get_asset IS NULL AND o.give_asset IS NULL AND o.revision = 0 AND o.fuel IS NULL
      ORDER BY o.created_at`,
     [bodyId, playerId],
   );
@@ -111,7 +112,7 @@ export async function listMyOffers(
   const { rows } = await pool.query(
     `SELECT o.*, b.name AS body_name FROM manual_offers o
      JOIN bodies b ON b.id = o.body_id
-     WHERE o.buyer_id = $1 AND o.get_asset IS NULL AND o.give_asset IS NULL AND o.revision = 0
+     WHERE o.buyer_id = $1 AND o.get_asset IS NULL AND o.give_asset IS NULL AND o.revision = 0 AND o.fuel IS NULL
      ORDER BY o.created_at DESC LIMIT 50`,
     [buyerId],
   );
@@ -127,7 +128,7 @@ export async function cancelManualOffer(
   const { rows } = await retryStopped(() => pool.query(
     `UPDATE manual_offers SET status = 'cancelled', resolved_at = now()
      WHERE id = $1 AND buyer_id = $2 AND status = 'open'
-       AND get_asset IS NULL AND give_asset IS NULL AND revision = 0
+       AND get_asset IS NULL AND give_asset IS NULL AND revision = 0 AND fuel IS NULL
      RETURNING id`,
     [offerId, buyerId],
   ), notices.exchangeChangedCheckLatestReceipt);

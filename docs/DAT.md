@@ -2587,6 +2587,19 @@ A Crusader has no rate: `crusader_daily` takes from the stores once a day and ea
 
 Every renderer of the client is made by `createRenderer` (`scenes/three/renderer.ts`); a test refuses any other `new WebGLRenderer`. It gives `renderer.debug.checkShaderErrors` as a reading, not a stored value: true in development while the context is alive. A built game never reads a compile report, since each read makes the page wait for the card; a shader that does not compile is reported in development. A lost context answers `null` to every read, and three.js throws on it (`trim` of `null`); the context is asked at each read, because the loss can reach a program before the `webglcontextlost` event does. Each scene keeps its own fallback on that event.
 
+## 14.133 — Star-fuel on the last payments (O3.8)
+
+Rules: EXCHANGE §11.7. Tables: SCHEMA §131. It extends §14.106 and adds no second mechanism: accepted proposals and sealed bids call `settlePayment`, the screen uses `useFuelTender` and `FuelTender`, and the Exchange shares its cover with the split of §14.106.
+
+- **Accepted proposals.** The proposer signs `{resource, maxT}` with the offer. `signFuel` keeps with it the rate of the port on that day and refuses at once a proposal that the hold and the tank above `restingReserve` cannot pay. At acceptance, `settlePayment` runs on the `signed` tender: the signed rate, the signed maximum, the reserve of that moment. Its refusal names nothing that the proposer holds, since the owner of the world reads it. A counter offer drops the signature, and only the proposer who accepts it may sign again. `GET /bodies/:id/fuel-rates?shipId=` adds the reserve of the caller's own ship, docked there.
+- **Sealed bids.** `exchange_listings.fuel_rates` is written when the sale opens. `exchange_bids.deposit` holds what the port took, in the order of deposit, and every return reads it, good by good and fuel by fuel. The board serves the rates of the sale to all, and each deposit to its author only.
+- **The Exchange.** `server/src/bourse/fuel.ts` (`fuelCover`) is the one cover of an immediate order, a premium, an exercise and a haulage reward. It asks the depot for the asked good first, then for the missing part in the signed fuel, at the proposed rate, each within its share and vital bounds, the bond in the same proportion (`splitBourseLock`). Without a signature it answers the usual refusal with the terms in the three fuels. A resting order and a written option stay in their goods.
+- **Shares of a fill.** `shareBourseFills` divides the good and the fuel between the fills of one order. Ledgers, fees of the house, transfer authorisations and notices read those shares, so that fees are collected in what was handed over.
+- **What waits.** A haulage reward and a signed exercise keep two deposits until they end. `bourse_locks` counts both. Unloading in parts shares the fuel like the reward, and the remainder stays with the last part. Loss of the market, withdrawal and expiry give each deposit back to its depot.
+- **Preview of a reward.** `POST /bourse/offer/preview` takes the body of `offer`, holds nothing and answers the terms. An offer is signed only after it.
+- **Observation.** The stream `fuel_payment` of §14.106 gains the channels `manual`, `bid`, `order`, `premium`, `exercise` and `haulage`.
+- **Preparation.** `prepareCareer.ts commerce fuel exchange` prepares, on the port of `commerce fuel`, a sealed sale, a resting order, an option to exercise and a right left on sale.
+
 ## 14.134 — One order of locks (O6.74)
 
 **Rule.** A transaction takes worlds and stars, one class, by identifier, then hulls by identifier, then any other row. It takes each class once. Two paths that follow the rule never wait for each other in a circle.

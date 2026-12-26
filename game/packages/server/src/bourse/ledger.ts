@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -123,10 +124,12 @@ export async function tripById(c: Client, id: string): Promise<Row | undefined> 
 
 /** Apply a complete crossing in memory first, so previews and submitted
  * orders agree even when several fills repay the same lien. */
-export function postFills(base: Ledger, quote: Ledger, fills: readonly rules.BourseFill[]) {
+export function postFills(
+  base: Ledger, quote: Ledger, fills: readonly rules.BourseFill[], paid?: rules.BoursePaidInFuel,
+) {
   return rules.settleBourseFills(fills.map((fill) => ({
     fill, tradeId: fill.incomingOrderId + '/' + fill.restingOrderId,
-  })), base, quote, config.TIME_SCALE);
+  })), base, quote, config.TIME_SCALE, paid);
 }
 
 /** There is no trip or delivery event for a forward. Removing a lot
@@ -193,6 +196,7 @@ export async function settlePosting(
       if (t.ship_id) aboard.add(t.id);
       if (!rest && !t.ship_id) {
         if (t.reward_mt) release(t.reward_body_id, t.player_id, t.reward_resource, BigInt(t.reward_mt));
+        if (t.reward_fuel_mt) release(t.reward_body_id, t.player_id, t.reward_fuel, BigInt(t.reward_fuel_mt));
         remove.push(t.id);
       } else {
         update.push({ id: t.id, owed: rest?.amountMt ?? 0, bond: rest?.bondMt ?? 0,

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **O3.8 · Le carburant paie aussi les propositions, les offres sous pli et la Bourse.** Une proposition se signe avec un type de carburant, un maximum et le taux du jour ; le réservoir garde sa réserve jusqu’à la réponse. Une vente sous pli garde les taux de son ouverture : le maximum reste dans le bien demandé, et ce qui n’est pas dépensé revient sous Retraits, le carburant en cargaison et non au réservoir. Sur la Bourse, un ordre immédiat, une prime, une levée et le salaire d’un transport sont complétés en carburant par le même dépôt, caution comprise ; un ordre qui attend reste en biens. Dix-huit paiements sur vingt acceptent le carburant. Le Codex l’explique en français et en anglais. Migration 131 ; arrêter puis relancer l’API et le worker ensemble avec le client.
+
 - **Deux ordres qui se croisent n’affichent plus d’erreur du serveur (O6.74).** Le serveur rejoue lui-même l’ordre arrêté par la base, jusqu’à trois essais, sans rien faire deux fois ; s’il échoue encore, le message demande de vérifier puis de réessayer. Attaquer pendant un raid ou un tir depuis le sol ne provoque plus ce croisement. Aucune migration.
 
 - **Atterrir sous le feu.** Un blindage ou une diversion permet de tenter la descente. Avant de donner l’ordre, vérifiez les risques : si le vaisseau est détruit, vous perdez tout ce qu’il transporte et toutes les personnes à bord.

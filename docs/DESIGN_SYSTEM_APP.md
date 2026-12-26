@@ -2239,6 +2239,20 @@ The glass scrolls and holds, in order: the name of the game and its owner as in 
 
 The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin, reads the package files of every runtime dependency at build time and serves it as `virtual:third-party`. The licence texts are shown word for word, as each licence asks. `thirdParty.test.ts` compares the list with the lock file and fails when a shipped package is missing.
 
+## 14.132 — Star-fuel on proposals, sealed bids and the Exchange (O3.8)
+
+The part of §14.124 serves these payments too. No surface draws its own.
+
+- **A payment settled later.** A proposal is paid when the owner answers. The plate adds "Kept in the tank", the reserve that the answer cannot touch, and the note above the control says that the rate of today applies. The proposal then reads its terms: the author reads "Signed: at most …", the owner of the port reads the type and the rate only, never an amount that the proposer holds. After acceptance, "Handed over" lists each good and fuel.
+- **A sealed sale.** "Fuel rates of this sale" lists the three rates that the sale keeps, before anything is chosen. Once a bid is held, "Held in custody" lists what the port holds, on the sale and on its record, in the order of deposit.
+- **A depot of the Exchange.** Orders, premiums, exercises and haulage pay are paid by a depot, not by a hold and a tank. The plate reads "From the stock" for a world or "From the title" for a title, then "The depot may give" and "Most taken in fuel". A stock drifts while its owner reads, so "Most taken" carries two percent above the quoted cost, within what the depot may give [TUNE]. A title does not drift and carries no margin.
+- **Missing states what the refusal states.** The legend of the plate and the refusal above it give the same figure, bond included.
+- **Terms before the control.** The usual refusal stays in view until a type is chosen, and the signing control names why it is disabled. An offer of pay is previewed by the server before it can be confirmed.
+- **The receipt of an agreement.** One block per line taken from the depot, the good first, then the fuel, each with its own principal and bond. Under "lost if the right expires" stands the premium alone: the bond of its delivery comes back.
+- **A cover paid wholly in fuel** shows the fuel line alone, never a line of zero tonnes.
+
+Reference captures: `fuelExchange.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
 ## 14.133 — The beacon transponder (O2.50)
 
 - **Switch.** Systems tab of a ship that carries the part, and nowhere else. A `role="switch"` key, its state in a sentence that names who sees the ship, then what a friend is. A stored hull or one aboard a carrier says that it is silent. No confirmation: the next press undoes it.

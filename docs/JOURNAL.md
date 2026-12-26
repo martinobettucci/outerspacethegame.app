@@ -11234,3 +11234,55 @@ looked at.
 - La ligne d’une bataille : deux croisements reproduits sur les chemins réels, une attaque contre un raid puis contre un tir au sol. Un ordre pour tous : les coques, puis la ligne, comme pour toute autre ligne. L’attaque et la manœuvre d’un duel changent ; le raid, le tir au sol, le secours et la poursuite le suivaient déjà. La volée reste comme elle est : elle cède après 100 ms.
 - Point tranché : les essais de verrous comptent les arrêts de la base eux-mêmes. La reprise les cacherait.
 - Vu en passant, et corrigé parce que l’essai « connexion perdue » le demande : une connexion coupée pendant un ordre arrêtait le serveur, faute d’écouteur.
+
+## 2026-12-26 · O3.8, les derniers paiements : décisions avant le code
+
+Restaient les offres manuelles, les offres sous pli fermé et quatre paiements
+de la Bourse. EXCHANGE §11.7 porte les règles. Points tranchés :
+
+1. **Offre manuelle, taux figé à la signature.** « A change of rate never touches
+   an order already signed » (§11.1). La proposition garde le taux du jour.
+   Écarté : le taux du jour de l’acceptation, que le vendeur pourrait relever
+   pour faire échouer l’offre sans rien dire.
+2. **Offre manuelle, réserve gardée.** L’acceptation débite en l’absence du
+   capitaine : la réserve d’un vaisseau au repos s’applique, et la proposition
+   qui la casserait est refusée tout de suite. Écarté : aucun contrôle, qui
+   viderait un réservoir sans témoin.
+3. **Offre manuelle, rien n’est dit au vendeur.** Il lit le type et le taux,
+   jamais la quantité, qui donnerait le contenu de la soute. Le refus d’une
+   acceptation est le même quel que soit le manque.
+4. **Enchère scellée.** La mise reste un maximum dans le bien demandé ; le
+   carburant ne fait que la financer, au taux gardé à l’ouverture de la vente.
+   Deux mises se comparent donc sans conversion, à une valeur fixée au moment de
+   la mise. Écarté : comparer à la clôture au taux du jour, une mise saisie en
+   carburant, rendre la valeur dans le bien demandé.
+5. **Bourse, juste valeur.** Un marché par correspondance n’a pas de
+   propriétaire qui fixe son taux : la juste valeur s’applique (§11.2). Écarté :
+   les taux de la place, que son propriétaire fixerait pour ses propres ordres
+   (il prendrait les ordres posés presque pour rien), et ceux du dépôt, que le
+   payeur fixe lui-même. Le choix se change en un seul point du serveur.
+6. **Bourse, un ordre posé reste en bien.** Il est apparié sans que personne ne
+   le relise : le carburant ne paie que celui qui répond à une offre (ordre
+   immédiat, prime, levée) ou dont l’offre est lue avant d’être prise (solde
+   d’un transport). Écarté : couvrir un ordre posé en carburant, qui livrerait
+   du carburant à qui venait acheter un bien précis.
+
+
+### Défauts trouvés à l’écran, puis tour d’équilibrage
+
+Trois défauts vus seulement en jouant, chacun corrigé après un test qui échoue :
+
+1. Après une levée payée entièrement en carburant, toute la Bourse affichait
+   « Signal lost » : le client refusait une couverture dont la part en bien vaut 0.
+2. La mise en garde d’une prime comptait la caution de livraison parmi les
+   pertes, alors qu’elle revient.
+3. La plaque annonçait un manque sans la caution, et le refus un manque avec.
+
+La note d’un dépôt d’enchère disait que tout revient « tel que remis ». Un
+carburant pris au réservoir revient en cargaison sous Retraits : la
+note et le Codex le disent.
+
+Tour 47 : à une vente, le propriétaire du port fixe le taux et le vendeur reçoit
+le carburant. Un taux de 0,001 lui permet d’acheter presque pour rien le lot
+d’un tiers. La décision en vigueur (§11.2, taux du monde) n’est pas changée ;
+la proposition est dans BALANCE_LOG, à trancher par le responsable.

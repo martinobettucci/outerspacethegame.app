@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import { useState, useCallback, useRef } from 'react';
 import { Archive, FileSignature, RadioTower } from 'lucide-react';
@@ -47,9 +48,9 @@ function Right({ entry, review }: { entry: BourseOptionRow; review: (d: OptionDr
       </header>
       {cover && (
         <div className="b4-collateral">
-          <span>
+          {cover.lockedMt > 0 && <span>
             {words.cover} · {f.material(cover.lockedMt, cover.resource)}
-          </span>
+          </span>}
           <span>
             {words.deposit} ·{' '}
             {cover.depot.kind === 'world' ? worldName(desk, cover.depot.bodyId, t) : t.giveTitle}
@@ -57,6 +58,12 @@ function Right({ entry, review }: { entry: BourseOptionRow; review: (d: OptionDr
           {cover.bondMt > 0 && (
             <span>
               {words.bond} · {f.material(cover.bondMt, cover.resource)}
+            </span>
+          )}
+          {cover.fuel && (
+            <span>
+              {words.cover} · {f.material(cover.fuel.principalMt, cover.fuel.resource)}
+              {cover.fuel.bondMt > 0 && ` · ${words.bond} · ${f.material(cover.fuel.bondMt, cover.fuel.resource)}`}
             </span>
           )}
         </div>

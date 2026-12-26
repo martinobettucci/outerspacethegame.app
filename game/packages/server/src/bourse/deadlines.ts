@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { bourseRules as rules } from '@atg/shared';
@@ -70,7 +71,8 @@ export async function burnFreight(c: Client, ship: string, at: number, lost?: Re
     } else {
       await c.query(
         `UPDATE bourse_trips SET amount_mt=$2,owed_mt=$2,bond_mt=$3,carrier_id=NULL,
-           reward_body_id=NULL,reward_resource=NULL,reward_mt=NULL WHERE id=$1`,
+           reward_body_id=NULL,reward_resource=NULL,reward_mt=NULL,reward_fuel=NULL,reward_fuel_mt=NULL
+         WHERE id=$1`,
         [t.id, rest.amountMt, rest.bondMt],
       );
       if (ms(t.due_at) <= at) await closeLien(c, (await tripById(c, t.id))!, at);

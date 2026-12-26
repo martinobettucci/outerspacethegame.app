@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 import { useId } from 'react';
 import { CircleAlert, Fuel, RotateCw } from 'lucide-react';
+import type { ResourceId } from '@atg/shared';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { fuelLabels } from '../i18n/fuelLabels';
 import { usePortText } from '../exchange/portText';
@@ -10,6 +11,13 @@ import './fuel.css';
 
 /** Six digits are enough for the screen. The signature keeps the exact figure. */
 const shown = (n: number) => Number(n.toPrecision(6));
+
+/** Goods and fuels handed over, in the order given: "1 T Ore + 1.5 T Cold fuel". */
+export function useParcelList() {
+  const { tonnes, resourceName } = usePortText();
+  return (parcels: ReadonlyArray<{ resource: ResourceId; tons: number }>) => parcels
+    .map(({ resource, tons }) => `${tonnes(shown(tons))} ${resourceName(resource)}`).join(' + ');
+}
 
 /** Nothing while the hold covers the price. Otherwise the missing part, its
  * cost in each type of fuel, and what the chosen one takes and leaves. */
@@ -45,13 +53,21 @@ export function FuelTender({ tender }: { tender: FuelTenderState }) {
       </div>}
       {picked && <dl aria-live="polite">
         <div><dt>{words.rate}</dt><dd>{tonnes(shown(picked.rate))}</dd></div>
-        {tender.fromStock ? <>
+        {tender.depot ? <>
+          <div><dt>{tender.depot.title ? words.fromTitle : words.fromStock}</dt>
+            <dd>{tonnes(shown(picked.parts.fuelT))}</dd></div>
+          <div><dt>{words.mayGive}</dt><dd>{tonnes(shown(tender.depot.mayT))}</dd></div>
+          {tender.signature
+            && <div><dt>{words.most}</dt><dd>{tonnes(shown(tender.signature.maxT))}</dd></div>}
+        </> : tender.fromStock ? <>
           <div><dt>{words.fromStock}</dt><dd>{tonnes(shown(picked.parts.fromHoldT))}</dd></div>
           <div><dt>{words.leftStock}</dt><dd>{tonnes(shown(tender.leftT))}</dd></div>
         </> : <>
           <div><dt>{words.fromHold}</dt><dd>{tonnes(shown(picked.parts.fromHoldT))}</dd></div>
           <div><dt>{words.fromTank}</dt><dd>{tonnes(shown(picked.parts.fromTankT))}</dd></div>
           <div><dt>{words.left}</dt><dd>{number(shown(tender.leftT))} {words.units}</dd></div>
+          {tender.keptT !== undefined
+            && <div><dt>{words.kept}</dt><dd>{number(shown(tender.keptT))} {words.units}</dd></div>}
         </>}
       </dl>}
     </fieldset>

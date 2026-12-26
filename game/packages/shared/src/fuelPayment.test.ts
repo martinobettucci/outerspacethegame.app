@@ -1,7 +1,7 @@
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.7 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §14.106 */
 import { describe, expect, it } from 'vitest';
 import {
-  acceptsPayment, FUEL_RATE_MAX, FUEL_RATE_MIN, splitPayment, STAR_FUELS, unattendedFuel, validFuelRate,
+  acceptsPayment, addDeposit, takeFromDeposit, FUEL_RATE_MAX, FUEL_RATE_MIN, splitPayment, STAR_FUELS, unattendedFuel, validFuelRate,
 } from './fuelPayment.js';
 import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
 
@@ -79,4 +79,33 @@ it('refuses an empty, null or unlimited rate', () => {
     expect(validFuelRate(rate)).toBe(false);
   }
   expect(validFuelRate(FUEL_RATE_MIN) && validFuelRate(FUEL_RATE_MAX)).toBe(true);
+});
+
+describe('the deposit of a sealed bid', () => {
+  const rates = { fuel_cold: 0.5, fuel_hot: 4 };
+
+  it('keeps each type in the order of its first deposit', () => {
+    const first = addDeposit([], { ore: 1, fuel_hot: 8 });
+    expect(addDeposit(first, { fuel_cold: 2, ore: 0, fuel_hot: 4 })).toEqual([
+      { resource: 'ore', tons: 1 }, { resource: 'fuel_hot', tons: 12 }, { resource: 'fuel_cold', tons: 2 },
+    ]);
+    expect(first).toEqual([{ resource: 'ore', tons: 1 }, { resource: 'fuel_hot', tons: 8 }]);
+  });
+
+  it('takes the good first, then each fuel in the order of deposit, and leaves the rest', () => {
+    const held = addDeposit(addDeposit([], { fuel_hot: 8 }), { fuel_cold: 2, ore: 1 });
+    expect(takeFromDeposit(held, 4, 'ore', rates))
+      .toEqual({ taken: { ore: 1, fuel_hot: 8, fuel_cold: 0.5 }, left: { fuel_cold: 1.5 } });
+    expect(takeFromDeposit(held, 1, 'ore', rates)).toEqual({ taken: { ore: 1 }, left: { fuel_hot: 8, fuel_cold: 2 } });
+  });
+
+  it('leaves no dust and loses nothing', () => {
+    const held = [{ resource: 'ore', tons: 0.1 }, { resource: 'fuel_cold', tons: 0.1 }] as const;
+    const all = takeFromDeposit([...held], 0.1 + 0.2, 'ore', { fuel_cold: 0.5 });
+    expect(all).toEqual({ taken: { ore: 0.1, fuel_cold: 0.1 }, left: {} });
+  });
+
+  it('refuses to spend a fuel whose rate the sale does not keep', () => {
+    expect(() => takeFromDeposit([{ resource: 'fuel_gas', tons: 1 }], 1, 'ore', {})).toThrow(RangeError);
+  });
 });

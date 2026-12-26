@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
@@ -8,8 +9,8 @@ import type { ReactNode } from 'react';
 import { useLanguage } from '../i18n/session';
 import { Facts, Material, NumberField, ResourceField, Risk, ShipField, Time, useMarket, validity, worldName } from './instruments';
 import { BOURSE_DEFAULT_SHARE_PCT, BOURSE_LOAD_HOURS, BOURSE_MAX_SHARE_PCT, bourseContainers, COMBAT,
-  FOOD_RESOURCES, type ResourceId } from '@atg/shared';
-import { available, loadingShips, loadLimit, pair, parcelReward, shipLabel, units } from './market';
+  FOOD_RESOURCES, type BoursePaidLine, type ResourceId } from '@atg/shared';
+import { available, loadingShips, loadLimit, pair, parcelReward, rewards, shipLabel, units } from './market';
 import type { Action, Fields } from './review';
 import { routeValue } from '../i18n/issuedNames';
 
@@ -100,11 +101,15 @@ function RouteFacts({ item, children }: { item: Extract<Action, { trip: unknown 
     [t.containers, trip.containers], [t.deadline, <Time value={trip.dueAt} />],
   ];
   if (item.kind === 'accept') rows.push([t.loadWithin, validity(BOURSE_LOAD_HOURS, market)]);
-  if (trip.reward) rows.push([t.reward, f.material(trip.reward.mT, trip.reward.resource)]);
+  if (trip.reward) rows.push([t.reward, rewards(trip).map((line) => f.material(line.mT, line.resource)).join(' + ')]);
   return <><Facts rows={rows} />{children}</>;
 }
 
-export function CommandSummary({ item, fields }: { item: Action; fields: Fields }) {
+export function CommandSummary({ item, fields, paid }: {
+  item: Action; fields: Fields;
+  /** What an offer takes from its depot, when fuel completes the good. */
+  paid?: BoursePaidLine[];
+}) {
   const { desk, f, t } = useMarket();
   const { amount, worldId, resource, pct } = fields;
   const mT = units(amount, 3);
@@ -147,10 +152,15 @@ export function CommandSummary({ item, fields }: { item: Action; fields: Fields 
   if (item.kind === 'load' && mT) {
     rows.push([t.load, f.material(mT, item.trip.resource)], [t.usedBoxes, bourseContainers(mT)]);
     if (item.trip.reward && item.trip.mT > mT) {
-      rows.push([t.parcelPay, f.material(parcelReward(item.trip, mT)!, item.trip.reward.resource)]);
+      rows.push([t.parcelPay, rewards(item.trip).flatMap((line) => {
+        const share = parcelReward(item.trip, mT, line)!;
+        return share ? [f.material(share, line.resource)] : [];
+      }).join(' + ')]);
     }
   }
-  if (item.kind === 'offer') rows.push([t.reward, f.material(mT!, resource)], [t.depot, worldName(desk, worldId, t)]);
+  if (item.kind === 'offer') rows.push([t.reward, paid
+    ? paid.map((line) => f.material(line.principalMt, line.resource)).join(' + ')
+    : f.material(mT!, resource)], [t.depot, worldName(desk, worldId, t)]);
   return <>
     {item.kind !== 'deliver' && item.kind !== 'unoffer' && <Risk />}
     <RouteFacts item={item}>{rows.length > 0 && <Facts rows={rows} />}</RouteFacts>

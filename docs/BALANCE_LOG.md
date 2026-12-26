@@ -2210,6 +2210,30 @@ Days are medians. By sequence, before and with the rule:
 
 Not measured: a captain who leaves the depots empty for good, a market between two captains whose crews are both short, the wait at the quay in a real war, and the balance after the first colony.
 
+## Round 47. Fuel on proposals, sealed bids and the Exchange
+
+O3.8, EXCHANGE §11.6, 26 December 2026, development databases only. The questions: share spent as payment, hulls out of fuel, price extortion, hoarding by worlds close to a star. No value is changed. Points 3 and 4 are read from the rules and the code, not played.
+
+**1. Share of the fuel spent as payment.** Not measured: it needs players. The stream `fuel_payment` records every payment with its channel, and `manual`, `bid`, `order`, `premium`, `exercise` and `haulage` are now among them.
+
+**2. What one tank pays.** Fair value of the demonstration universe of `commerce fuel` (census: ore 283 T, carbon 228 T, hot fuel 240 T, no cold or gas fuel), tonnes of fuel for one tonne of the good, cold / hot / gas:
+
+| Census | Ore | Carbon | Water | Gold | Fuel cells |
+| --- | --- | --- | --- | --- | --- |
+| As prepared | 0.11 / 0.89 / 0.11 | 0.13 / 1 / 0.13 | 0.11 / 0.9 / 0.11 | 0.22 / 1.8 / 0.22 | 0.19 / 1.6 / 0.19 |
+| Hot fuel × 10 | 0.11 / 4.5 / 0.11 | 0.13 / 5.2 / 0.13 | 0.11 / 4.5 / 0.11 | 0.23 / 9.2 / 0.23 | 0.2 / 7.9 / 0.2 |
+| Hot fuel × 100 | 0.11 / 22 / 0.11 | 0.13 / 26 / 0.13 | 0.11 / 23 / 0.11 | 0.23 / 46 / 0.23 | 0.2 / 40 / 0.2 |
+
+At the first line the tank of a medium cargo hull, 120 u, pays 135 T of ore in hot fuel. By hand a tank can therefore buy more than a hold carries.
+
+**3. Hulls out of fuel.** The Exchange takes nothing from a tank: its depots are stocks and titles. A proposal keeps the reserve at signature and again at acceptance. A sealed bid is paid by hand and may empty the tank, like any purchase by hand. What it does not spend comes back to Claims as goods, and a hull fills its tank only at a world of its captain: a losing bid can leave a captain abroad with the fuel in the hold and too little in the tank. The sale says so under the deposit. O3.9 sets the limits.
+
+**4. Price extortion.** None on the Exchange, whose rate no player sets. A proposal is paid at the rate signed with it, never above the signed amount. A sealed sale keeps the rates of its opening and shows them to every bidder. **One gap stays.** At a sale the rate belongs to the owner of the port and the fuel goes to the seller, who may be somebody else. That owner can set a rate of 0.001 and then buy, or bid once the sale has opened with it, and pay a thousandth of the price. This holds at a fixed price since that payment was served, and the sealed sale now follows the same decision (EXCHANGE §11.2). Proposal, not applied: at a sale whose seller does not own the port, use the fair value of the game, as the bond of a sale already does. It changes a decision of the project owner.
+
+**5. Hoarding near a star.** The fair value falls with the abundance of a fuel: with ten times more hot fuel in the universe, a tonne of ore costs 4.5 T of it instead of 0.89. A hoard does not keep its purchasing power on the Exchange or against the proposal. An owner who sets a rate by hand is not bound by it.
+
+**Margin of an order paid by a stock.** 2 % above the quoted fuel [TUNE], so that a stock that drifts between the reading and the signature does not refuse. The server charges the cost of the moment, never the margin.
+
 ## Round 48. A pilot takes off a sixth of the draw [TUNE]
 
 O2.40, DESIGN_GUIDE §3.2. Trip risk is now 5 % − (sum of the draws of the pilots aboard) ÷ 6, never below 0. Pure calculation on the shared rules, no player simulated. Run before and after the change, from `game/`, after building `shared`: `node packages/shared/src/balance/runRounds.mjs starter 1024` and `peoples 1024`, `specialitySpread` for the column of Round 38, and `opening` of `starterRound.ts` on the same 1,024 worlds for the losses of each founding.

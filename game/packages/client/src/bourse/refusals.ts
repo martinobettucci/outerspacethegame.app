@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -49,6 +50,11 @@ const reasons = {
   reward: ['The depot cannot cover this reward.', 'Le dépôt ne couvre pas cette prime.'],
   protection: ['Check your initial protection before trading.', 'Vérifiez votre protection initiale avant cet échange.'],
   allowance: ['The receiving allowance is exhausted.', 'Le plafond de réception est atteint.'],
+  fuelNow: ['Only an immediate order can be paid in fuel.', 'Seul un ordre immédiat se paie en carburant.'],
+  fuelSelf: ['Pay with another type of fuel than the one you buy.', 'Payez avec un autre type de carburant que celui que vous achetez.'],
+  fuelType: ['Choose another type of fuel.', 'Choisissez un autre type de carburant.'],
+  fuelRisen: ['The cost in fuel has risen. Review it before signing.', 'Le coût en carburant a augmenté. Relisez-le avant de signer.'],
+  fuelShort: ['This depot is short of that fuel.', 'Ce dépôt manque de ce carburant.'],
 } as const;
 
 // A receipt may contain a code, or a more specific human refusal such as
@@ -73,6 +79,8 @@ const codes: Record<string, keyof typeof reasons> = {
   insufficient_capacity: 'capacity', already_accepted: 'reserved', trip_reserved: 'reserved',
   expired: 'expired', load_expired: 'expired', own_offer: 'own', insufficient_reward: 'reward',
   protection: 'protection', receipt_limit: 'allowance', receive_limit: 'allowance', allowance: 'allowance',
+  fuel_immediate_only: 'fuelNow', fuel_buys_itself: 'fuelSelf', invalid_fuel: 'fuelType',
+  fuel_cost_changed: 'fuelRisen', fuel_short: 'fuelShort',
 };
 
 export function protectionNote(value: string | null, lang: Language) {

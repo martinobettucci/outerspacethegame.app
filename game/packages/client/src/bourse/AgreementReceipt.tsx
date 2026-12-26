@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import { Fragment, useId } from 'react';
 import type { ReactNode } from 'react';
@@ -28,6 +29,8 @@ export interface AgreementReceiptProps {
   dueAt: string | null;
   /** What this step sets aside, or releases when `action` is `cancel`. */
   lock: { resource: string; principalMt: number; bondMt: number } | null;
+  /** Fuel pays a part: every line that leaves the depot, in place of `lock`. */
+  paid?: { resource: string; principalMt: number; bondMt: number }[];
   /** What this step can bring to the player, before and after the fee. */
   receive: { resource: string; grossMt: number; feeMt: number } | null;
   depotName?: string;
@@ -629,6 +632,7 @@ export function AgreementReceipt({
   expiresAt,
   dueAt,
   lock,
+  paid,
   receive,
   depotName,
   pending,
@@ -651,25 +655,31 @@ export function AgreementReceipt({
   const give = givesBase ? baseSide : quoteSide;
   const get = givesBase ? quoteSide : baseSide;
 
+  const locked = paid ?? (lock === null ? [] : [lock]);
   // An unreadable bond still counts as a bond: it must not hide the warning.
-  const bond: Quantity | null =
-    lock === null || lock.bondMt === 0 ? null : { resource: lock.resource, mT: lock.bondMt };
+  const bonds: Quantity[] = locked.filter((line) => line.bondMt !== 0)
+    .map((line) => ({ resource: line.resource, mT: line.bondMt }));
 
-  const loss = ((): { template: string; subject: Quantity } => {
+  const loss = ((): { template: string; subjects: Quantity[] } => {
     switch (step) {
       case 'write':
       case 'exercise':
-        return bond === null
-          ? { template: copy.warning[step], subject: give }
-          : { template: copy.warning.bond, subject: bond };
+        return bonds.length === 0
+          ? { template: copy.warning[step], subjects: [give] }
+          : { template: copy.warning.bond, subjects: bonds };
       case 'buy':
       case 'buyResale':
-        return { template: copy.warning.buy, subject: premium };
+        return {
+          template: copy.warning.buy,
+          // The bond comes back once the premium is delivered: it is not lost with the right.
+          subjects: paid ? paid.filter((line) => line.principalMt !== 0)
+            .map((line) => ({ resource: line.resource, mT: line.principalMt })) : [premium],
+        };
       case 'cancel':
-        return { template: copy.warning.cancel, subject: premium };
+        return { template: copy.warning.cancel, subjects: [premium] };
       case 'resell':
       case 'cancelResale':
-        return { template: copy.warning[step], subject: get };
+        return { template: copy.warning[step], subjects: [get] };
     }
   })();
 
@@ -681,10 +691,6 @@ export function AgreementReceipt({
       <Amount value={toMt(amount)} lang={lang} /> {material(resource)}
     </>
   );
-
-  const principalMt = lock === null ? null : toMt(lock.principalMt);
-  const bondMt = lock === null ? null : toMt(lock.bondMt);
-  const totalMt = principalMt === null || bondMt === null ? null : principalMt + bondMt;
 
   const grossMt = receive === null ? null : toMt(receive.grossMt);
   const feeMt = receive === null ? null : toMt(receive.feeMt);
@@ -749,23 +755,30 @@ export function AgreementReceipt({
       </Block>
 
       <Block title={released ? copy.lock.releasedTitle : copy.lock.title}>
-        {lock === null ? (
+        {locked.length === 0 ? (
           <p>{copy.lock.none}</p>
         ) : (
           <>
-            <dl>
-              <Row label={copy.material}>{material(lock.resource)}</Row>
-              <Row label={copy.lock.goods}>
-                <Amount value={principalMt} lang={lang} />
-              </Row>
-              <Row label={copy.lock.bond}>
-                <Amount value={bondMt} lang={lang} sign="+" />
-              </Row>
-              <Row label={released ? copy.lock.releasedTotal : copy.lock.total} variant="total">
-                <Amount value={totalMt} lang={lang} fallback={copy.unreadableNet} />
-              </Row>
-            </dl>
-            {bond !== null && !released ? (
+            {locked.map((line) => {
+              const principalMt = toMt(line.principalMt);
+              const bondMt = toMt(line.bondMt);
+              return (
+                <dl key={line.resource}>
+                  <Row label={copy.material}>{material(line.resource)}</Row>
+                  <Row label={copy.lock.goods}>
+                    <Amount value={principalMt} lang={lang} />
+                  </Row>
+                  <Row label={copy.lock.bond}>
+                    <Amount value={bondMt} lang={lang} sign="+" />
+                  </Row>
+                  <Row label={released ? copy.lock.releasedTotal : copy.lock.total} variant="total">
+                    <Amount value={principalMt === null || bondMt === null ? null : principalMt + bondMt}
+                      lang={lang} fallback={copy.unreadableNet} />
+                  </Row>
+                </dl>
+              );
+            })}
+            {bonds.length > 0 && !released ? (
               <p className="agreement-receipt__note">{copy.lock.bondNote}</p>
             ) : null}
           </>
@@ -837,12 +850,12 @@ export function AgreementReceipt({
         <h4 className="agreement-receipt__heading">{copy.warning.title}</h4>
         <p>
           {fill(loss.template, {
-            q: (
-              <>
-                <Amount value={toMt(loss.subject.mT)} lang={lang} /> (
-                {material(loss.subject.resource)})
-              </>
-            ),
+            q: loss.subjects.map((subject, index) => (
+              <Fragment key={subject.resource}>
+                {index > 0 && ' + '}
+                <Amount value={toMt(subject.mT)} lang={lang} /> ({material(subject.resource)})
+              </Fragment>
+            )),
           })}
         </p>
       </div>

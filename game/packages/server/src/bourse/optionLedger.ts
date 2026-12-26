@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import { bourseRules as rules, type BourseOptionRow } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
+import { houseFees } from '../observatory/business.js';
 import { iso, ms, type Row } from '../services/exchangeBase.js';
 import { readLedger, recordFill, settlePosting } from './ledger.js';
 import { claim, refund } from './storage.js';
@@ -29,6 +31,19 @@ export function optionFrom(r: Row): rules.BourseOption {
   return option;
 }
 
+/** The two deposits of a signed exercise, shared as they were at signature. */
+export function exerciseSplit(r: Row, held: rules.BourseLock): rules.BourseSplit | undefined {
+  if (!r.exercise_fuel) return undefined;
+  const lock = (resource: rules.BourseLock['resource'], principalMt: number, bondMt: number) =>
+    ({ resource, principalMt, bondMt, totalMt: principalMt + bondMt });
+  return {
+    good: lock(held.resource, Number(r.exercise_good_mt), Number(r.exercise_bond_mt)),
+    fuel: { ...lock(r.exercise_fuel, Number(r.exercise_fuel_mt), Number(r.exercise_fuel_bond_mt)),
+      resource: r.exercise_fuel },
+    rate: Number(r.exercise_rate),
+  };
+}
+
 export function optionRow(r: Row, viewer: string, privateRow: boolean): BourseOptionRow {
   const o = optionFrom(r);
   const writer = o.writerId === viewer;
@@ -39,8 +54,12 @@ export function optionRow(r: Row, viewer: string, privateRow: boolean): BourseOp
     const held = writer ? rules.bourseOptionLock(o) : rules.bourseOptionPayment(
       o, 'exercise', viewer, paymentDepot(o.placeId, bodyId), r.house_id, ms(r.exercise_at),
     );
+    const split = writer ? undefined : exerciseSplit(r, held);
+    const good = split?.good ?? held;
     cover = { depot: bodyId ? { kind: 'world', bodyId } : { kind: 'title' },
-      resource: held.resource, lockedMt: held.principalMt, bondMt: held.bondMt };
+      resource: good.resource, lockedMt: good.principalMt, bondMt: good.bondMt,
+      ...(split && { fuel: { resource: split.fuel!.resource, principalMt: split.fuel!.principalMt,
+        bondMt: split.fuel!.bondMt } }) };
   }
   return {
     id: o.id, revision: r.revision, bodyId: o.placeId, kind: o.kind,
@@ -71,22 +90,35 @@ export async function releaseOption(c: Client, row: Row, now: number, lost?: Rea
 
 export async function planStrike(
   c: Client, o: rules.BourseOption, player: string, depot: rules.BourseDepot, owner: string, at: number, id: string,
+  split?: rules.BourseSplit,
 ) {
   const base = await readLedger(c, o.placeId, o.base);
   const quote = await readLedger(c, o.placeId, o.quote);
-  const result = rules.exerciseBourseOption(o, player, depot, owner, at, id, base, quote, config.TIME_SCALE);
-  return { base, quote, result };
+  const fuel = split?.fuel ? { split, ledger: await readLedger(c, o.placeId, split.fuel.resource) } : undefined;
+  const result = rules.exerciseBourseOption(o, player, depot, owner, at, id, base, quote, config.TIME_SCALE, fuel);
+  return { base, quote, fuel, result };
 }
 
 export async function postStrike(c: Client, plan: Awaited<ReturnType<typeof planStrike>>, now: number, lost?: ReadonlySet<string>) {
-  const { result, base, quote } = plan;
-  const { fill } = result;
+  const { result, base, quote, fuel } = plan;
+  const share = result.shares?.[0];
+  // The fee recorded in a resource is the one collected in that resource.
+  const fill = !share ? result.fill : result.side === 'buy'
+    ? { ...result.fill, quoteFeeMt: share.goodFeeMt } : { ...result.fill, baseFeeMt: share.goodFeeMt };
   const { rowCount } = await c.query('DELETE FROM bourse_options WHERE id=$1', [fill.restingOrderId]);
   if (rowCount !== 1) throw new Error('Missing option at exercise');
   await recordFill(c, fill);
+  if (share && fuel) {
+    await houseFees(c, [{
+      key: fill.incomingOrderId + '/' + fill.restingOrderId + '/fuel', at: fill.atMs, world: fill.placeId,
+      owner: fill.ownerId, trader: result.side === 'buy' ? fill.seller.playerId : fill.buyer.playerId,
+      resource: fuel.ledger.resource, feeMt: share.fuelFeeMt,
+    }]);
+  }
   const timing = { effectiveAt: fill.atMs, lost };
   await settlePosting(c, base, result.base, now, timing);
   await settlePosting(c, quote, result.quote, now, timing);
+  if (fuel && result.fuel) await settlePosting(c, fuel.ledger, result.fuel, now, timing);
 }
 
 /** No repeat debit or allowance check. Both world locks left stock at
@@ -94,8 +126,11 @@ export async function postStrike(c: Client, plan: Awaited<ReturnType<typeof plan
 export async function finishExercise(c: Client, row: Row, now: number, lost?: ReadonlySet<string>) {
   const o = optionFrom(row);
   const depot = paymentDepot(row.body_id, row.exercise_depot_body_id);
-  const plan = await planStrike(c, o, row.holder_id, depot, row.house_id, ms(row.exercise_at), row.exercise_id);
-  if (plan.result.held.bondMt !== Number(row.exercise_bond_mt)) throw new Error('Exercise cover mismatch');
+  const at = ms(row.exercise_at);
+  const split = exerciseSplit(row, rules.bourseOptionPayment(o, 'exercise', row.holder_id, depot, row.house_id, at));
+  const plan = await planStrike(c, o, row.holder_id, depot, row.house_id, at, row.exercise_id, split);
+  const bond = split?.good.bondMt ?? plan.result.held.bondMt;
+  if (bond !== Number(row.exercise_bond_mt)) throw new Error('Exercise cover mismatch');
   await postStrike(c, plan, now, lost);
 }
 

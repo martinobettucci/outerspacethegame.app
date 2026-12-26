@@ -148,9 +148,10 @@ try {
     await seedCommerce(pool, false, true);
   } else if (career === 'commerce' && process.argv[3] === 'fuel') {
     const { seedCommerce } = await import('./commerceProof.js');
-    const { openFuelPort, openFuelCouncil } = await import('./fuelPaymentProof.js');
+    const { openFuelPort, openFuelCouncil, openFuelExchange } = await import('./fuelPaymentProof.js');
     await seedCommerce(pool);
-    await (process.argv[4] === 'council' ? openFuelCouncil : openFuelPort)(pool);
+    const stages = { council: openFuelCouncil, exchange: openFuelExchange } as const;
+    await (stages[process.argv[4] as keyof typeof stages] ?? openFuelPort)(pool);
   } else if(career==='gate' && ['reserves','reserve-visit'].includes(process.argv[3]??'')){
     const {seedReserves}=await import('./reserveProof.js')
     await seedReserves(pool,process.argv[3]==='reserve-visit')

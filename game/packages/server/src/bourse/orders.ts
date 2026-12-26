@@ -1,14 +1,15 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
 import { randomUUID } from 'node:crypto';
-import { bourseRules as rules, type BourseOrderInput, type BourseReceipt } from '@atg/shared';
+import { bourseRules as rules, type BourseOrderInput, type BourseReceipt, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { worldMode } from '../custody/worldAccess.js';
-import { fillFees } from '../observatory/business.js';
+import { fillFees, houseFees } from '../observatory/business.js';
 import { isUnderSiege, recordTradeReceipts, tradeAllowance } from '../services/combatRules.js';
 import { canUseTrade } from '../services/diplomacyAccess.js';
 import {
@@ -16,10 +17,11 @@ import {
 } from '../services/exchangeBase.js';
 import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
+import { fuelCover, observeFuel, paidLines, type CoverProblem } from './fuel.js';
 import { datedBooks, openSeries } from './forwards.js';
 import { postFills, readLedger, settlePosting } from './ledger.js';
 import {
-  deadline, instant, lockScope, merchant, orderFrom, refund, stockAt, titleCover, tonnes, transaction, visibleWorld,
+  asResource, deadline, instant, lockScope, merchant, orderFrom, refund, stockAt, titleCover, tonnes, transaction, visibleWorld,
 } from './storage.js';
 
 type Client = pg.PoolClient;
@@ -51,19 +53,18 @@ export async function activeOrders(
   return rows.map((r) => orderFrom(r, now));
 }
 
-function describe(r: rules.BourseRefusal) {
-  return r.code === 'self_match' ? `self_match ${r.conflictingOrderId}` : r.code;
+function describe(r: rules.BourseRefusal | { code: string }) {
+  return 'conflictingOrderId' in r ? `self_match ${r.conflictingOrderId}` : r.code;
 }
 
-async function cover(
-  c: Client, order: Order, world: Row | undefined, now: number, write: boolean,
-): Promise<rules.BourseRefusal | null> {
-  const { resource } = rules.bourseLock(order);
-  if (!world) {
+/** What the depot of an order may still give of a resource. */
+async function depotCover(c: Client, order: Order, world: Row | undefined, now: number, write: boolean) {
+  const stock = world && await stockAt(c, world, now, write);
+  return async (resource: ResourceId) => {
+    if (stock) return stock.cover(resource);
     const current = await readLedger(c, order.placeId, resource, order.maturityMs);
-    return rules.checkBourseCover(order, await titleCover(c, current, order.playerId, now));
-  }
-  return rules.checkBourseCover(order, (await stockAt(c, world, now, write)).cover(resource));
+    return titleCover(c, current, order.playerId, now);
+  };
 }
 
 /** The matcher has already split the hard budget and bond. No rounding
@@ -101,18 +102,26 @@ async function persistOrder(
   }
 }
 
-export async function authorizeTransfers(c: Client, fills: readonly rules.BourseFill[], taker: string, owner: string, now: number) {
+export async function authorizeTransfers(
+  c: Client, fills: readonly rules.BourseFill[], taker: string, owner: string, now: number,
+  /** The incoming payment shared with fuel: every tonne handed over counts. */
+  paid?: { side: rules.BourseSide; shares: readonly rules.BourseShare[] },
+) {
   if (!fills.length) return true;
   const incoming = new Map<string, bigint>();
   function credit(player: string, mt: number) {
     incoming.set(player, (incoming.get(player) ?? 0n) + BigInt(mt));
   }
-  for (const f of fills) {
-    credit(f.seller.playerId, f.quoteMt - f.quoteFeeMt);
-    credit(f.buyer.playerId, f.baseMt - f.baseFeeMt);
+  for (const [i, f] of fills.entries()) {
+    const share = paid?.shares[i];
+    const leg = (gross: number, fee: number, side: rules.BourseSide) => share && paid.side === side
+      ? { gross: share.goodMt + share.fuelMt, fee: share.goodFeeMt + share.fuelFeeMt } : { gross, fee };
+    const quote = leg(f.quoteMt, f.quoteFeeMt, 'buy'), base = leg(f.baseMt, f.baseFeeMt, 'sell');
+    credit(f.seller.playerId, quote.gross - quote.fee);
+    credit(f.buyer.playerId, base.gross - base.fee);
     // Retaining part of one's own payment is not a transfer.
-    if (f.baseFeeMt && f.seller.playerId !== owner) credit(owner, f.baseFeeMt);
-    if (f.quoteFeeMt && f.buyer.playerId !== owner) credit(owner, f.quoteFeeMt);
+    if (base.fee && f.seller.playerId !== owner) credit(owner, base.fee);
+    if (quote.fee && f.buyer.playerId !== owner) credit(owner, quote.fee);
   }
   const parties = [...new Set([owner, ...incoming.keys()])];
   await c.query('SELECT id FROM players WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [parties]);
@@ -162,9 +171,12 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
     fills: [], restingMt: 0, dueAt: iso(deadline(now, rules.BOURSE_DELIVERY_DAYS * 24)),
     maturityAt: null, protection: protectionNotice(status),
   };
-  function refuse(reason: string | rules.BourseRefusal) {
+  let covered = false;
+  function refuse(reason: CoverProblem) {
     receipt.refusal = typeof reason === 'string' ? reason : describe(reason);
     if (typeof reason !== 'string' && 'missingMt' in reason) receipt.missingMt = reason.missingMt;
+    // A refusal that comes after the cover leaves nothing to sign in fuel.
+    if (covered) delete receipt.fuel;
     return { orderId: null, receipt };
   }
 
@@ -196,35 +208,62 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
   const lock = rules.bourseLock(order);
   receipt.lockMt = lock.principalMt;
   receipt.bondMt = lock.bondMt;
-  const issue = await cover(c, order, source, now, write);
-  if (issue) return refuse(issue);
+  // A resting order is itself an offer: it is covered in its good.
+  if (input.fuel && input.hours !== 0) return refuse('fuel_immediate_only');
+  const pays = await fuelCover(c, {
+    held: lock, depot: order.depot, cover: await depotCover(c, order, source, now, write),
+    signed: input.fuel, buying: asResource(input.get),
+  });
+  // A preview without signature goes on to show the terms, then keeps the refusal.
+  const offered = input.hours === 0 ? pays.quote : undefined;
+  if (offered) receipt.fuel = offered;
+  if (pays.problem && (write || !offered || !pays.split || input.fuel)) {
+    return refuse(pays.problem);
+  }
+  const split = pays.split?.fuel ? pays.split : null;
+  covered = true;
 
   const active = await activeOrders(c, [bodyId], pair, player, now, dates);
   const match = rules.matchBourseOrder(order, active, world.owner_id);
   if (!match.ok) return refuse(match);
   const base = await readLedger(c, bodyId, pair.base, maturityMs);
   const quote = await readLedger(c, bodyId, pair.quote, maturityMs);
+  const shares = split ? rules.shareBourseFills(match.fills, pair.side, split) : undefined;
+  const paid = shares && match.fills.length ? {
+    side: pair.side, shares, ledger: await readLedger(c, bodyId, split!.fuel!.resource, maturityMs),
+  } : undefined;
   let postings: ReturnType<typeof postFills>;
   try {
-    postings = postFills(base, quote, match.fills);
+    postings = postFills(base, quote, match.fills, paid);
   } catch (error) {
     if (error instanceof RangeError && ['insufficient_title', 'overflow'].includes(error.message)) {
       return refuse(error.message);
     }
     throw error;
   }
+  const total = (key: keyof rules.BourseShare) => shares?.reduce((sum, share) => sum + share[key], 0) ?? 0;
+  const lines = paid && paidLines(
+    { resource: lock.resource, principalMt: total('goodMt'), bondMt: total('goodBondMt') },
+    { resource: split!.fuel!.resource, principalMt: total('fuelMt'), bondMt: total('fuelBondMt') },
+  );
   const receives = match.fills.reduce((sum, f) =>
     sum + (pair.side === 'buy' ? f.baseMt - f.baseFeeMt : f.quoteMt - f.quoteFeeMt), 0);
   if (status.remainingT !== null && tonnes(receives) > status.remainingT + 1e-9) return refuse('receive_limit');
 
   if (write) {
-    if (!await authorizeTransfers(c, match.fills, player, world.owner_id, now)) return refuse('transfer_not_available');
+    if (!await authorizeTransfers(c, match.fills, player, world.owner_id, now, paid)) return refuse('transfer_not_available');
     if (termDays !== undefined && current === undefined && (match.incoming.remaining || match.fills.length)) {
       await openSeries(c, bodyId, termDays, now);
     }
     // A price improvement or immediate remainder never leaves the depot.
-    const committed = lock.totalMt - match.incoming.released.totalMt;
-    if (named && committed) await moveStock(c, named, { [lock.resource]: -tonnes(committed) }, now);
+    const committed = lines ?? [{
+      resource: lock.resource, principalMt: lock.totalMt - match.incoming.released.totalMt, bondMt: 0,
+    }];
+    const taken = committed.filter((line) => line.principalMt + line.bondMt);
+    if (named && taken.length) {
+      await moveStock(c, named, Object.fromEntries(taken.map((line) =>
+        [line.resource, -tonnes(line.principalMt + line.bondMt)])), now);
+    }
     const makers = new Map(active.map((o) => [o.id, o]));
     const retired: string[] = [];
     let filled = 0;
@@ -237,7 +276,9 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
     if (retired.length) await c.query('DELETE FROM bourse_orders WHERE id=ANY($1::uuid[])', [retired]);
     if (filled) {
       // Preserve execution order for the identity tie-break on the last price.
-      const fills = match.fills;
+      // The fee recorded in a resource is the one collected in that resource.
+      const fills = !paid ? match.fills : match.fills.map((f, i) => pair.side === 'buy'
+        ? { ...f, quoteFeeMt: paid.shares[i]!.goodFeeMt } : { ...f, baseFeeMt: paid.shares[i]!.goodFeeMt });
       await c.query(
         `INSERT INTO bourse_trades(body_id,base,quote,maker_id,taker_id,price,base_mt,quote_mt,
            base_fee_mt,quote_fee_mt,traded_at,maturity_at)
@@ -249,14 +290,33 @@ async function placeOrPreview(c: Client, player: string, input: OrderInput, writ
           fills.map((f) => f.baseFeeMt), fills.map((f) => f.quoteFeeMt), instant(maturityMs)],
       );
       await fillFees(c, fills);
+      if (paid && total('fuelMt')) {
+        const fuel = split!.fuel!.resource;
+        await houseFees(c, match.fills.map((f, i) => ({
+          key: f.incomingOrderId + '/' + f.restingOrderId + '/fuel', at: f.atMs, world: bodyId, owner: f.ownerId,
+          trader: pair.side === 'buy' ? f.seller.playerId : f.buyer.playerId, resource: fuel,
+          feeMt: paid.shares[i]!.fuelFeeMt,
+        })));
+        await observeFuel(c, {
+          world: bodyId, payer: player, channel: 'order', atMs: now, resource: lock.resource,
+          dueMt: match.fills.reduce((sum, f) => sum + (pair.side === 'buy' ? f.quoteMt : f.baseMt), 0),
+          goodMt: total('goodMt'), fuel, fuelMt: total('fuelMt'),
+        });
+      }
     }
     await persistOrder(c, order, match.incoming, filled, true, now);
     if (filled) {
       await settlePosting(c, base, postings.base, now);
       await settlePosting(c, quote, postings.quote, now);
+      if (paid && postings.fuel) await settlePosting(c, paid.ledger, postings.fuel, now);
     }
   }
-  receipt.ok = true;
+  if (lines?.length) receipt.paid = lines;
+  receipt.ok = !pays.problem;
+  if (pays.problem) {
+    receipt.refusal = typeof pays.problem === 'string' ? pays.problem : describe(pays.problem);
+    if (typeof pays.problem !== 'string' && 'missingMt' in pays.problem) receipt.missingMt = pays.problem.missingMt;
+  }
   receipt.fills = match.fills.map((f) => ({ price: f.priceMicros, mT: f.baseMt }));
   receipt.feeMt = match.fills.reduce((sum, f) => sum + (pair.side === 'buy' ? f.baseFeeMt : f.quoteFeeMt), 0);
   receipt.restingMt = match.incoming.remaining?.baseMt ?? 0;

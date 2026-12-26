@@ -65,6 +65,10 @@ The local barter of EXCHANGE §§1–10 coexists with it.
 - **Bond.** 10 % [TUNE] of the quantity to deliver, same resource, same depot.
   It is zero when the depot is the place itself or a title, since nothing has
   to travel.
+- **Fuel.** An immediate order, the premium of an option, its exercise and a
+  freight reward may be completed in one star-fuel from the same depot, within
+  the same share and vital minimum, bond included (EXCHANGE §11.7). A resting
+  order and a written option are covered in their goods.
 - No uncovered position can exist. An order that cannot be covered is refused
   with the missing quantity. There is no margin call.
 - A lock behind a resting order returns to stock before plunder. A lock behind

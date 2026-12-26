@@ -14,6 +14,7 @@ import type { AutoTradeRefusals, AutoTradeRule } from './autoTrade.js';
 import type { RefusalDetail } from './refusals/index.js';
 import { podPrices } from './pods.js';
 import type { IssuedName } from './ships.js';
+import type { Deposit, StarFuel } from './fuelPayment.js';
 import { ALL_RESOURCE_IDS, type ResourceBundle, type ResourceId } from './resources.js';
 import type { Look } from './characters.js';
 import type { Archetype, NpcRole, People, Rarity, VehicleSize } from './types.js';
@@ -201,6 +202,10 @@ export interface ExchangeListing {
   reserveT: number;
   endsAt: string | null;
   myBidT: number | null;
+  /** A sealed sale: the rates that it keeps for its whole life. */
+  fuelRates?: Record<StarFuel, number>;
+  /** What the caller alone handed over for their bid, in the order of deposit. */
+  myDeposit?: Deposit[];
   canCancel: boolean;
   status: 'open' | 'sold' | 'void' | 'withdrawn' | 'unsold';
   closedAt: string | null;
@@ -231,6 +236,11 @@ export interface ExchangeProposal {
   revision: number;
   expiresAt: string;
   status: 'open' | 'expired' | 'cancelled' | 'declined' | 'accepted';
+  /** Fuel that the proposer signed, at the rate of that day. The most that may
+   * be taken is told to him alone. */
+  fuel?: { resource: StarFuel; rate: number; maxT?: number };
+  /** What left the ship of the proposer when fuel was used. */
+  paid?: ResourceBundle;
 }
 
 export interface ExchangeShip {

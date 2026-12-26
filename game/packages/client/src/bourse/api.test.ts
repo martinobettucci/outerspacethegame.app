@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @verifies docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -46,6 +47,20 @@ describe('Private receiver transport', () => {
     await expect(api.option(input,signal,true)).rejects.toThrow(Refusal);
     expect((await api.option(input,signal,false)).lock).toBeNull();
     await expect(api.option(input,signal,true)).rejects.toThrow(Refusal);
+  });
+  it('reads an exercise paid wholly in fuel, and refuses a cover that holds nothing', async () => {
+    const cover = { depot: { kind: 'world', bodyId: 'B' }, resource: 'carbon', lockedMt: 0, bondMt: 0,
+      fuel: { resource: 'fuel_hot', principalMt: 1000, bondMt: 100 } };
+    const right = { id: 'right', revision: 2, bodyId: 'A', kind: 'put', base: 'carbon', quote: 'ore', mT: 1000,
+      strike: 2000000, quoteMt: 2000, premium: { resource: 'carbon', mT: 50 }, expiresAt: '2027-01-01T12:00:00Z',
+      writer: false, holder: true, resale: false, pending: true, listed: false, cover };
+    const desk = (held: object) => Response.json({ places: [], orders: [], positions: [], trips: [], carrierOffers: [],
+      depots: [], ships: [], options: [{ ...right, cover: held }], serverNow: '2026-12-24T12:00:00Z', timeScale: 1 });
+    stub(desk(cover), desk({ ...cover, fuel: undefined }),
+      desk({ ...cover, fuel: { resource: 'ore', principalMt: 1000, bondMt: 100 } }));
+    expect((await api.desk(signal)).options[0]!.cover).toEqual(cover);
+    await expect(api.desk(signal)).rejects.toThrow(Refusal);
+    await expect(api.desk(signal)).rejects.toThrow(Refusal);
   });
   it('encodes place, resources, ship and quantity, and scopes every read to this viewer', async () => {
     const mock = stub(

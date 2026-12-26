@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -25,6 +26,10 @@ export function Receipt({ item, value, signed, orderId }: {
   const gross = side === 'buy' ? total : value.fills.reduce((sum, fill) =>
     sum + bourseRules.bourseQuoteMt(fill.mT, fill.price), 0);
   const cancelled = mT - value.restingMt - total;
+  // Fuel that completes the cover stands beside the good, each with its bond.
+  const locked = (part: 'principalMt' | 'bondMt', good: number) => value.paid
+    ? value.paid.map((line) => f.material(line[part], line.resource)).join(' + ')
+    : f.material(good, give);
   return <>
     {!signed && <Risk />}
     <div className="b4-receipt">
@@ -38,8 +43,8 @@ export function Receipt({ item, value, signed, orderId }: {
       ]} />
       <Facts rows={[
         [t.depot, depot.kind === 'world' ? worldName(desk, depot.bodyId, t) : t.giveTitle + ' · ' + name],
-        [signed ? t.firstLock : t.cover, f.material(value.lockMt, give)],
-        [signed ? t.firstBond : t.bond, f.material(value.bondMt, give)],
+        [signed ? t.firstLock : t.cover, locked('principalMt', value.lockMt)],
+        [signed ? t.firstBond : t.bond, locked('bondMt', value.bondMt)],
         [t.fee, f.material(value.feeMt, get)],
         ...(total ? [[t.netReceipt, f.material(gross - value.feeMt, get)] as [string, string]] : []),
         ...(value.maturityAt ? [[t.maturity, <Time value={value.maturityAt} />] as [string, JSX.Element]] : []),

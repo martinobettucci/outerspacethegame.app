@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 */
 /** @verifies docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
@@ -198,6 +199,32 @@ describe('Command review', () => {
     expect(instruction(load,{...fields,shipId:'s',amount:'1.2'},desk)).toMatchObject({body:{shipId:'s',mT:1200}});
     expect(loadingShips(desk,{...trip,shipId:'other'})).toEqual([]);
     expect(current(load,{...fields,shipId:'s'}, {...desk,ships:[{...ship,bodyId:null}]})).toBe(false);
+  });
+
+  it('lists a reward in two goods on the manifest and shares both over a parcel', () => {
+    const two: Trip = {...offer,reward:{resource:'ore',mT:1001},rewardFuel:{resource:'fuel_cold',mT:501},
+      status:'accepted',shipId:ship.id};
+    const data = {...desk,ships:[{...ship,freeContainers:1}],carrierOffers:[{...two,status:'offered' as const}]};
+    const listed = render(<Manifest offers />, data);
+    expect(listed).toContain('1.001 T');
+    expect(listed).toContain('0.501 T');
+    const load: Action = {kind:'load',trip:two};
+    const sheet = render(<CommandSummary item={load} fields={initialFields(load,context(data))} />, {...data,trips:[two]});
+    expect(sheet).toContain('0.4 T Ore + 0.2 T Cold');
+    // A share too small to divide stays with the remainder: only the good is named.
+    const thin = {...two,rewardFuel:{resource:'fuel_cold',mT:2}};
+    expect(render(<CommandSummary item={{kind:'load',trip:thin}} fields={initialFields(load,context(data))} />,
+      {...data,trips:[thin]})).not.toContain('0 T Cold');
+    expect(current(load, initialFields(load,context(data)), {...data,trips:[{...two,rewardFuel:{resource:'fuel_cold',mT:1}}]}))
+      .toBe(false);
+  });
+
+  it('counts only the ore that leaves the depot when fuel completes a cover', () => {
+    const sale: Draft = { ...draft, ticket: { ...draft.ticket, give: 'ore', get: 'water', depot: { kind: 'world', bodyId: 'd' } } };
+    const mixed: BourseReceipt = { ...receipt, paid: [{ resource: 'ore', principalMt: 4000, bondMt: 400 },
+      { resource: 'fuel_cold', principalMt: 3000, bondMt: 300 }] };
+    expect(oreTaken(sale, null, mixed)).toEqual({ worldId: 'd', tons: 4.4 });
+    expect(oreTaken(sale, null, { ...mixed, paid: mixed.paid!.slice(1) })).toBeUndefined();
   });
 
   it('caps a partial parcel at the actual hold space and shows the rounded-down reward', () => {

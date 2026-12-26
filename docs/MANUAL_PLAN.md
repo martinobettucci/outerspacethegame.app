@@ -951,14 +951,21 @@ No new passage. The Codex names the five sources of a field and describes no col
 - Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
 - Say that Supplies opens the same reading. Name no resource or building that the captain has not met.
 
-## 10.114 — The stores of a flying colony (O1.77)
-
-Chapter Flying colony, both languages, chapter closed to a captain without a Crusader. Say that the ledger in Systems reads like the one of a world, that figures are what the stores give over the coming day (the daily service, then the instalments of the orders), that nothing is made aboard so deliveries are the only way in, and that a resource under No movement is simply held. Say that a single act (a probe, an installation, a transfer) is not a line. Name no resource.
-
 ## 10.113 — Voices made by AI (O1.79)
 
 - Audio chapter, one sentence in both languages: the voices of the game are made by artificial intelligence, and the Credits in Bridge settings say it too.
 - Audio chapter, the Order reply paragraph, in both languages: the voice is that of the people and gender of whoever holds the post; who speaks for a ship and for a ground unit, and when neither does; the automatic voice of the systems without a crew; the answer of a selected character; the others never speak; the lines follow the bridge language.
+
+## 10.114 — The stores of a flying colony (O1.77)
+
+Chapter Flying colony, both languages, chapter closed to a captain without a Crusader. Say that the ledger in Systems reads like the one of a world, that figures are what the stores give over the coming day (the daily service, then the instalments of the orders), that nothing is made aboard so deliveries are the only way in, and that a resource under No movement is simply held. Say that a single act (a probe, an installation, a transfer) is not a line. Name no resource.
+
+## 10.115 — Fuel on proposals, sealed bids and the Exchange (O3.8)
+
+- Trading chapter, both languages, after "Paying in star-fuel": the list of places gains manual offers. One paragraph on a proposal: the type and the most taken are chosen at sending, the rate of that moment is kept, the tank keeps enough to reach the captain's nearest world or to hover one day, the acceptance is refused if the ship can no longer pay as signed, and other terms are signed again.
+- Same place, one paragraph on a sealed sale: it keeps the fuel rates of its opening, the maximum stays in the asked good, and what is not spent comes back as it was handed over.
+- Exchange chapter, "Paying in fuel": immediate orders, option premiums, exercises and haulage pay. One depot pays, the good first within its limits, then one fuel under the same limits. Bond, fee, deadline and delivery apply to the fuel. An order that waits stays in goods.
+- No rule of the rates' computation is given. The margin on a world stock is not stated as a number: the screen shows the most taken.
 
 ## 10.116 — The beacon transponder (O2.50)
 

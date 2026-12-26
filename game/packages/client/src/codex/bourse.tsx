@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -44,6 +45,8 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
     <p>{c.receipt}</p>
     <p>{c.depots}</p>
     <p>{c.reach}</p>
+    <h4>{c.fuelTitle}</h4>
+    <p>{c.fuel}</p>
     <p className="ls-codex-warn">{c.warning}</p>
     <details className="ls-codex-exact">
       <summary>{c.exact}</summary>

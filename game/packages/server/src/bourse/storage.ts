@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -150,12 +151,16 @@ export async function refund(c: pg.PoolClient, body: string, player: string, res
 
 export async function refundReward(c: pg.PoolClient, t: Row, now: number, lost?: ReadonlySet<string>) {
   if (t.reward_mt) await refund(c, t.reward_body_id, t.player_id, t.reward_resource, Number(t.reward_mt), now, lost);
+  if (t.reward_fuel_mt) {
+    await refund(c, t.reward_body_id, t.player_id, t.reward_fuel, Number(t.reward_fuel_mt), now, lost);
+  }
 }
 
 /** The shipment stays due; only its offer to a pilot ends. */
 export async function clearOffer(c: pg.PoolClient, trip: string) {
   await c.query(
     `UPDATE bourse_trips SET reward_body_id=NULL,reward_resource=NULL,reward_mt=NULL,
+        reward_fuel=NULL,reward_fuel_mt=NULL,
         carrier_id=NULL,reserved_ship_id=NULL,load_until=NULL WHERE id=$1`, [trip],
   );
 }

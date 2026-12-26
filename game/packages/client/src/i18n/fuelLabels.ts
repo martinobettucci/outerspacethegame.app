@@ -17,6 +17,9 @@ const en = {
   fromStock: 'From the stock',
   leftStock: 'Left in the stock',
   stockLacks: (amount: string, fuel: string) => `The stock of this world is short of ${amount} ${fuel}.`,
+  fromTitle: 'From the title',
+  mayGive: 'The depot may give',
+  depotLacks: (amount: string, fuel: string) => `This depot cannot give ${amount} more ${fuel}.`,
   orFuel: 'or pay in fuel below',
   most: 'Most taken in fuel',
   units: 'u',
@@ -40,6 +43,16 @@ const en = {
   saveNote: 'A price already signed does not change.',
   orderFuel: 'If the hold is short of the asked good, the order may pay the rest in fuel. It always keeps the fuel to reach your nearest world or to hover for one day.',
   lastTry: 'Last attempt',
+  kept: 'Kept in the tank',
+  offerMay: (fuel: string, rate: string) => `A missing part is paid this way: ${fuel}, ${rate} for one tonne.`,
+  offerSigned: (amount: string, fuel: string, rate: string) => `Signed: at most ${amount} ${fuel}, ${rate} for one tonne.`,
+  offerNote: 'The owner answers without you: the rate of today applies and the tank keeps its reserve.',
+  handedOver: 'Handed over',
+  offerShort: 'The hold is short. When you accept, fuel can pay the rest.',
+  saleRates: 'Fuel rates of this sale',
+  saleRatesNote: 'A sealed sale keeps the fuel rates of its opening. Fuel only funds your maximum.',
+  deposit: 'Held in custody',
+  depositNote: 'What is not spent comes back to Claims, fuel as cargo. Fuel taken from the tank does not return to it.',
 };
 
 export type FuelCopy = typeof en;
@@ -61,6 +74,9 @@ const fr: FuelCopy = {
   fromStock: 'Pris dans le stock',
   leftStock: 'Reste en stock',
   stockLacks: (amount, fuel) => `Il manque ${amount} dans le stock de ce monde · ${fuel}.`,
+  fromTitle: 'Pris sur le titre',
+  mayGive: 'Le dépôt peut donner',
+  depotLacks: (amount, fuel) => `Ce dépôt ne peut pas donner ${amount} de plus · ${fuel}.`,
   orFuel: 'ou payez en carburant ci-dessous',
   most: 'Carburant prélevé au plus',
   units: 'u',
@@ -84,6 +100,16 @@ const fr: FuelCopy = {
   saveNote: 'Un prix déjà signé ne change pas.',
   orderFuel: 'Si le bien demandé manque en soute, l’ordre peut payer le reste en carburant. Il garde toujours de quoi rejoindre votre monde le plus proche ou tenir un jour en orbite.',
   lastTry: 'Dernière tentative',
+  kept: 'Gardé au réservoir',
+  offerMay: (fuel, rate) => `Une part manquante se paie ainsi : ${fuel}, ${rate} pour une tonne.`,
+  offerSigned: (amount, fuel, rate) => `Signé : au plus ${amount} · ${fuel}, ${rate} pour une tonne.`,
+  offerNote: 'Le propriétaire répond sans vous : le taux du jour s’applique et le réservoir garde sa réserve.',
+  handedOver: 'Remis',
+  offerShort: 'La soute ne suffit pas. En acceptant, vous pouvez payer le reste en carburant.',
+  saleRates: 'Taux du carburant de cette vente',
+  saleRatesNote: 'Une vente sous pli garde les taux de carburant de son ouverture. Le carburant ne fait que financer votre maximum.',
+  deposit: 'Gardé en dépôt',
+  depositNote: 'Ce qui n’est pas dépensé revient sous Retraits, le carburant en cargaison. Le carburant pris au réservoir n’y retourne pas.',
 };
 
 export const fuelLabels = { en, fr };

@@ -440,7 +440,9 @@ asset leaves the development universe.
   captain pays a pair, hospitality, a sale and a gate toll with the tank.
   Prepare `commerce fuel council` in another fresh universe for
   `proof/fuelCouncil.play.ts`: a charter, the bond of a sale and a scan
-  report. `ATG_PROOF_LANG=fr` plays in French, `ATG_SMALL_VIEW=1` and
+  report. Prepare `commerce fuel exchange` in a third universe for
+  `proof/fuelExchange.play.ts`: an order, a haulage offer, a premium, an
+  exercise, a proposal and a sealed bid. `ATG_PROOF_LANG=fr` plays in French, `ATG_SMALL_VIEW=1` and
   `ATG_PHONE_VIEW=1` change the view. Use a fresh copy for each pass.
 * To follow a warehoused freighter, a turret and an unposted pilot,
   prepare `gate reserves` in a fresh development universe and run

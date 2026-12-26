@@ -372,8 +372,9 @@ Every payment in goods that the game asks of a player:
 
 Services of a port join this list with their prices (§12). Refuelling and
 provisioning at one's own world are not purchases. Construction, research and fuel burnt are costs, not
-purchases: they keep their goods. A bid in fuel is compared at the rate of
-the world on the day the auction opened. A pool keeps its two goods: the fuel
+purchases: they keep their goods. A bid funded in fuel is converted at the rate
+of the world on the day the auction opened, and bids are compared by their
+maximum in the asked good (§11.7). A pool keeps its two goods: the fuel
 goes to the stock of the world, which delivers the asked good at the pool's
 price, impact and fees included, or refuses if its free stock is short. What
 is not for sale does not become so.
@@ -514,8 +515,65 @@ keeps one reason per resource, with its date, until it buys or changes.
 **Fuel promised to a toll.** A signed flight that carries fuel for a coming
 toll does not spend it on a purchase before that gate.
 
-**Sealed bids.** A bid stays in the asked good. Comparing a bid in fuel at the
-rate of the opening day (§11.2) means keeping those rates with the sale.
+**Accepted manual offers.** The one who proposes pays, so fuel replaces only
+what he gives in goods. Portable gear stays a piece of gear. When the hold is
+short, he names a type and signs the most that may be taken. A proposal keeps
+the rate of the day of its signature: a change of rate never touches an order
+already signed (§11.1). The owner answers while the captain is away, so the
+debit keeps the reserve of a ship at rest (§11.4), and a proposal that the tank
+cannot pay above that reserve is refused at once. A counter voids the
+signature: the proposer signs again when he accepts the new terms, by hand, at
+the rate of that moment. Nothing is held in custody (§2). The owner reads which
+fuel may pay the missing part and at which rate, never its quantity, which
+would tell what the ship holds. A refused acceptance says only that the ship
+can no longer pay as signed. The history shows what was really handed over.
+Rejected: the rate of the day of acceptance, since the owner could raise it
+after the signature and let the proposal fail without a word; showing the
+owner the most that was signed, which gives away the hold of the visitor.
+
+**Sealed bids.** A bid is a maximum in the asked good. Fuel only funds it. The
+sale keeps the rates of its port at its opening (§11.2), and every bidder reads
+them. The value of a bid is the maximum that its author signs, fixed at that
+moment: two bids compare without any conversion, and equal bids go to the
+earlier one as before. A first deposit and a raise are each one payment, the
+asked good first, then one type of fuel at the rate of the sale, hold then
+tank. A raise may use another type. At settlement the price is taken from the
+winner's deposit, the asked good first, then each fuel in the order in which it
+was deposited, at the rate of the sale. The seller receives those parcels and
+the winner recovers the rest. Every other bidder, and every bidder of a sale
+that is withdrawn, unsold or void, recovers exactly what he deposited, good by
+good and fuel by fuel. A sale opened before the rates were kept takes those of
+the first deposit that needs them. Rejected: comparing at the close with the
+rates of that day, since the seller could then change the winner and a signed
+bid would change value; a bid typed in fuel, which puts two units in one
+auction; refunding the value in the asked good, which the port would have to
+exchange.
+
+**The Exchange.** A deal by correspondence between two Sovereigns has no owner
+who sets its rate, so the fair value applies (§11.2, last line). It is the same
+for orders, premiums, exercises and haulage pay. Rejected: the rates of the
+place, whose owner would set the price of his own orders and premiums and
+could pay almost nothing to sellers who are elsewhere; the rates of the paying
+depot, which the payer sets himself.
+
+Fuel pays for the one who answers a standing offer, or whose own offer is read
+before it is taken:
+
+- an **immediate** order, which takes resting offers and leaves nothing behind.
+  A resting order is itself an offer, matched without the other side reading
+  anything: it is covered in its good. So is the cover of a written option;
+- the premium of an option, at its first sale and at a resale;
+- the exercise of an option;
+- the haulage reward, which a pilot reads before accepting.
+
+One depot pays. It gives what it may of the asked good, under the vital minimum
+and the share of BOURSE §3, then one type of star-fuel for the rest, under the
+same two limits. A title depot pays with the titles held at that place. Good
+and fuel are then two goods like any other: each has its bond, its house fee,
+its delivery and its deadline. Fuel is counted in whole milli-tonnes, rounded
+up. The review shows the missing quantity and the cost in each type, the payer
+names one and signs the most. A haulage reward in two goods is shared between
+partial loads, returned and claimed in both.
 
 **Scan reports.** The buyer pays at the port named by the offer, so the rates
 of that port apply. The giver finds the good and the fuel in its stock.
@@ -531,14 +589,14 @@ included, from the stock of a world of the player. Nothing is converted there.
 | 4 | Automatic purchase in hover | served |
 | 5 | Purchase of a signed trade flight | served |
 | 6 | Hospitality of a mercantile world | served |
-| 7 | Accepted manual offer | not started |
+| 7 | Accepted manual offer | served |
 | 8 | Sale at a fixed price | served |
-| 9 | Sealed bid | not started |
+| 9 | Sealed bid | served |
 | 10 | Scan report | served |
-| 11 | Order on the Exchange | not started |
-| 12 | Option premium | not started |
-| 13 | Exercise of an option | not started |
-| 14 | Haulage pay | not started |
+| 11 | Order on the Exchange | served |
+| 12 | Option premium | served |
+| 13 | Exercise of an option | served |
+| 14 | Haulage pay | served |
 | 15 | Gate toll, by hand and in a signed flight | served |
 | 16 | Toll of FLIGHT §29 | waits for O2.47, which creates it |
 | 17 | Services of a port (§12) | wait for O3.10, which creates them |

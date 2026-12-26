@@ -144,9 +144,9 @@ export const trade = {
       `The stock of this world is short of ${tons} T of ${word(fuel)}.`,
       `Il manque ${decimal(tons)} T ${ofResource(fuel)} dans le stock de ce monde.`,
     ),
-  sealedBidInGood: pair(
-    'A sealed bid is paid in the good that the seller asks for.',
-    'Une enchère scellée se paie dans la ressource demandée par le vendeur.',
+  signedFuelShort: pair(
+    'The vessel of the proposer can no longer pay as signed.',
+    'Le vaisseau qui propose ne peut plus payer comme signé.',
   ),
   fuelReserveKept: pair(
     'The hold cannot pay, and the tank keeps its reserve.',

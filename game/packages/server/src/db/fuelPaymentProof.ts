@@ -5,6 +5,9 @@
  * The gate alone is inserted. Its yard and its cost have their own career. */
 import type pg from 'pg';
 import { config } from '../config.js';
+import { optionCommand } from '../bourse/options.js';
+import { placeOrder } from '../bourse/orders.js';
+import { setPlace } from '../bourse/places.js';
 import { factionOrder, proposeFaction } from '../services/diplomacyFactions.js';
 import { offerReport } from '../services/diplomacyCharts.js';
 import { exchangeBoard } from '../services/exchangeBoard.js';
@@ -44,6 +47,59 @@ export async function openFuelPort(pool: pg.Pool) {
     `INSERT INTO stargates(a_body_id,b_body_id,owner_id,status,toll_resource,toll_amount)
      VALUES($1,$2,$3,'active','ore',4)`, [port.body, far.spawn.starterPlanetId, port.host]);
   console.log(JSON.stringify({ port: port.body, pair, sale: kit.key }));
+}
+
+/**
+ * The same port on the Exchange, for the last payments of O3.8: a sealed sale
+ * in place of the pair, a resting order and two rights written by the owner,
+ * and the captain already owing one delivery and holding one right. Ordinary
+ * orders write all of them. The captain's home stock and tank are set: a little
+ * carbon, the fuel of two stars and a filled tank, which have their own careers.
+ * @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 | docs/MANUAL_PLAN.md §10.115
+ */
+export async function openFuelExchange(pool: pg.Pool) {
+  await openFuelPort(pool);
+  const seats = Object.fromEntries((await pool.query(
+    `SELECT p.email,p.id,b.id AS body FROM players p JOIN bodies b ON b.owner_id=p.id
+      WHERE p.email IN ('exchange-176@atg.local','freight-87@atg.local')`)).rows.map((r) => [r.email.split('-')[0], r]));
+  const host = seats.exchange, captain = seats.freight;
+  const site = (await exchangeBoard(pool, host.id, host.body)).selected!;
+  const market = site.markets.find((m) => m.slots.length > 1)!;
+  const winch = site.assets.find((a) => a.key === 'kedge_winch')!;
+  await amendMarket(pool, host.id, { bodyId: host.body, marketId: market.id, slotIndex: 0, action: 'close' });
+  await createSale(pool, host.id, {
+    bodyId: host.body, marketId: market.id, slotIndex: 0, assetId: winch.id, kind: 'item',
+    resource: 'ore', reserveT: 4, bond: winch.bond, hours: 72,
+  });
+  // The hauler spent its tank on the way in. A captain about to buy has filled it.
+  await pool.query(
+    `UPDATE ships SET fuel=jsonb_build_object('hot',$2::numeric)
+      WHERE owner_id=$1 AND hull_category='cargo'`, [captain.id, 70]);
+  for (const [resource, tons] of [['carbon', 0.6], ['fuel_cold', 40], ['fuel_hot', 40]] as const) {
+    await pool.query(
+      `INSERT INTO planet_stock(body_id,resource,amount_t,rate_t_per_day,as_of) VALUES($1,$2,$3,0,now())
+       ON CONFLICT(body_id,resource) DO UPDATE SET amount_t=$3,rate_t_per_day=0,as_of=now()`,
+      [captain.body, resource, tons]);
+  }
+  await setPlace(pool, host.id, host.body, true);
+  const home = (bodyId: string) => ({ kind: 'world' as const, bodyId });
+  const order = { bodyId: host.body, price: 1_000_000, mT: 100 };
+  await placeOrder(pool, host.id, { ...order, give: 'ore', get: 'carbon', mT: 5000, hours: 168, depot: home(host.body) });
+  const owed = await placeOrder(pool, captain.id, {
+    ...order, give: 'carbon', get: 'ore', hours: 0, depot: home(captain.body),
+  });
+  const right = async (premiumMt: number, strike: number) => optionCommand(pool, host.id, {
+    action: 'write', bodyId: host.body, kind: 'put', base: 'carbon', quote: 'ore', mT: 1000, strike, days: 7,
+    premium: { resource: 'carbon', mT: premiumMt }, depot: home(host.body),
+  }, true);
+  const held = await right(50, 2_000_000);
+  if (!held.ok) throw Error('The first right was refused: ' + held.refusal);
+  const bought = await optionCommand(pool, captain.id, {
+    action: 'buy', bodyId: host.body, optionId: held.optionId!, revision: held.revision!, depot: home(captain.body),
+  }, true);
+  const offered = await right(1000, 3_000_000);
+  if (!owed.receipt.ok || !bought.ok || !offered.ok) throw Error('The Exchange did not take the preparation.');
+  console.log(JSON.stringify({ port: host.body, home: captain.body }));
 }
 
 /**

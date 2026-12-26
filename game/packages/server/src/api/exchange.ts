@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DAT.md §14.106 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DAT.md §§14.106, 14.133 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §9 | docs/DESIGN_GUIDE.md §18 | docs/MANUAL_PLAN.md §6 */
@@ -20,6 +20,7 @@ import { amendMarket, changeLiquidity } from '../services/exchangePools.js';
 import { executeSwap } from '../services/exchangeSwap.js';
 import { executeInnateTrade } from '../services/market.js';
 import { fuelTerms, setFuelRates } from '../services/fuelRates.js';
+import { signingTerms } from '../services/fuelPayment.js';
 
 const id = z.string().uuid();
 const key = z.string().min(1).max(64);
@@ -71,9 +72,12 @@ export function registerExchangeRoutes(
   app.get('/bodies/:id/fuel-rates', async (req, reply) => {
     const player = await requirePlayer(req);
     const where = port.safeParse(req.params);
-    if (!where.success) return invalid(reply);
+    const asked = z.object({ shipId: id.optional() }).strict().safeParse(req.query);
+    if (!where.success || !asked.success) return invalid(reply);
     reply.header('Cache-Control', 'private, no-store');
-    return wrap(reply, () => fuelTerms(pool, player.id, where.data.id));
+    const { shipId } = asked.data;
+    return wrap(reply, () => shipId ? signingTerms(pool, player.id, where.data.id, shipId)
+      : fuelTerms(pool, player.id, where.data.id));
   });
   app.post('/bodies/:id/fuel-rates', async (req, reply) => {
     const player = await requirePlayer(req);
@@ -108,7 +112,7 @@ export function registerExchangeRoutes(
   }).strict(), (player, input) => assignDisplay(pool, player, input));
 
   command('offer', z.object({
-    bodyId: id, shipId: id, give: cargo, get: display,
+    bodyId: id, shipId: id, give: cargo, get: display, fuel,
   }).strict(), async (player, input) => {
     const row = await postProposal(pool, player, input);
     return { id: row.id, expiresAt: row.expires_at };
@@ -116,8 +120,9 @@ export function registerExchangeRoutes(
 
   command('answer', z.object({
     id, revision: z.number().int().min(0), action: z.enum(['accept', 'decline', 'cancel', 'counter']),
-    give: cargo.optional(), getTons: tons.optional(),
-  }).strict().refine((p) => p.action === 'counter' || (!p.give && !p.getTons)),
+    give: cargo.optional(), getTons: tons.optional(), fuel,
+  }).strict().refine((p) => p.action === 'counter' || (!p.give && !p.getTons))
+    .refine((p) => !p.fuel || p.action === 'accept'),
   (player, input) => answerProposal(pool, player, input));
 
   command('terms', z.discriminatedUnion('action', [

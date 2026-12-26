@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §11 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { BadgeCheck, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { BourseReceipt } from '@atg/shared';
+import type { BourseOfferReceipt, BourseReceipt, FuelSignature, ResourceId } from '@atg/shared';
+import { FuelTender } from '../payment/FuelTender';
+import { useQuotedFuel } from '../payment/tender';
 import { useAudio } from '../audio/useAudio';
 import { Refusal, type Acknowledgement, type SignedOrder } from './api';
 import { uncertain } from './refusals';
@@ -35,16 +38,34 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
   const command = item.kind !== 'order' ? instruction(item, fields, desk) : null;
   const valid = current(item, fields, desk) && (editing || item.kind === 'order' || !!command);
   const dirty = JSON.stringify(fields) !== JSON.stringify(original);
-  const preview = useCallback((signal: AbortSignal): Promise<BourseReceipt> => {
-    if (item.kind !== 'order') throw Error('Not an order');
-    return api.preview(item.ticket, signal);
-  }, [api, item]);
-  const reading = useReading(item.kind === 'order' && valid && !result ? preview : null, revision, false);
-  const receipt = reading.state === 'ready' ? reading.data : null;
+  // An order and a freight offer are sized by the server before the signature:
+  // it says what the depot gives, and what fuel would complete it.
+  const offer = !editing && command?.kind === 'offer' ? command.body : null;
+  const asked = item.kind === 'order' ? 'order' : offer ? JSON.stringify(offer) : '';
+  const read = useCallback((signal: AbortSignal, fuel?: FuelSignature): Promise<BourseReceipt | BourseOfferReceipt> =>
+    item.kind === 'order' ? api.preview(fuel ? { ...item.ticket, fuel } : item.ticket, signal)
+      : api.offerPreview(fuel ? { ...offer!, fuel } : offer!, signal), [api, item, asked]);
+  const quoting = !!asked && valid && !result;
+  const reading = useReading(quoting ? read : null, revision, false);
+  const unsigned = reading.state === 'ready' ? reading.data : null;
+  const quote = unsigned?.fuel;
+  const tender = useQuotedFuel({
+    quote, missingMt: unsigned?.missingMt,
+    resource: (item.kind === 'order' ? item.ticket.give : fields.resource) as ResourceId,
+    title: item.kind === 'order' && item.ticket.depot.kind === 'title',
+  });
+  const fuel = quote ? tender.signature : undefined;
+  const readSigned = useCallback((signal: AbortSignal) => read(signal, fuel), [read, fuel?.resource, fuel?.maxT]);
+  const signedReading = useReading(quoting && fuel ? readSigned : null, revision, false);
+  // With fuel, the terms are those of the signed preview.
+  const checked = !quote ? unsigned : signedReading.state === 'ready' ? signedReading.data : null;
+  const receipt = item.kind === 'order' ? checked as BourseReceipt | null : null;
+  const offered = item.kind === 'offer' ? checked as BourseOfferReceipt | null : null;
   const now = useServerTime();
   const elapsed = !!receipt?.ok && !pending && !result && Date.parse(receipt.maturityAt ?? receipt.dueAt) <= now;
   const stopped = !!failure || !valid || pending || elapsed;
-  const canSign = !stopped && (item.kind === 'order' ? receipt?.ok && !receipt.refusal : !!command);
+  const canSign = !stopped && (item.kind === 'order' ? receipt?.ok && !receipt.refusal
+    : !!command && (command.kind !== 'offer' || !!offered?.ok));
   const dangerous = item.kind === 'cancel' || item.kind === 'place' && item.place.open;
   const label = heading(item, market);
   const done = !!result;
@@ -94,12 +115,13 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
     busy(true);
     try {
       if (item.kind === 'order') {
-        const signed = await api.order(item.ticket, controller.signal);
+        const signed = await api.order(fuel ? { ...item.ticket, fuel } : item.ticket, controller.signal);
         const r = signed.receipt;
         if (!r.ok || r.refusal) throw new Refusal(r.refusal || 'refused', '', r.missingMt);
         record(signed);
       } else if (command) {
-        record(await api.submit(command, controller.signal));
+        record(await api.submit(command.kind === 'offer' && fuel
+          ? { kind: 'offer', body: { ...command.body, fuel } } : command, controller.signal));
       }
     } catch (reason) {
       fail(reason ?? new Refusal('unavailable'));
@@ -111,7 +133,26 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
     }
   }
 
-  const declined = item.kind === 'order' && !done && (elapsed || reading.state === 'error' || receipt?.ok === false || !!failure);
+  const unread = reading.state === 'error' || (!!fuel && signedReading.state === 'error');
+  const declined = !!asked && !done && (elapsed || unread || checked?.ok === false && (!quote || !!fuel) || !!failure);
+  const price = item.kind === 'order' ? item.ticket.give : fields.resource;
+  // The plate keeps its place while the figures of the chosen fuel are read.
+  const paying = !!quote && !declined && !elapsed;
+  const figures = <>
+    {reading.state === 'loading' && <Signal text={t.preview} lang={lang} />}
+    {reading.state === 'error' && <Signal error={reading.error} lang={lang} resource={price} />}
+    {item.kind === 'order' && quote && unsigned && !fuel && !unsigned.ok &&
+      <Receipt item={item} value={unsigned as BourseReceipt} signed={false} />}
+    {item.kind === 'offer' && !!offer && unsigned && !unsigned.ok && !fuel && <Signal lang={lang} resource={price}
+      error={new Refusal(unsigned.refusal ?? 'refused', '', unsigned.missingMt)} />}
+    {quote && <FuelTender tender={tender} />}
+    {fuel && signedReading.state === 'loading' && <Signal text={t.preview} lang={lang} />}
+    {fuel && signedReading.state === 'error' && <Signal error={signedReading.error} lang={lang} resource={price} />}
+    {elapsed ? <p role="alert">{t.staleReceipt}</p>
+      : item.kind === 'order' ? receipt && <Receipt item={item} value={receipt} signed={false} />
+        : fuel && offered && !offered.ok && <Signal lang={lang} resource={fuel.resource}
+          error={new Refusal(offered.refusal ?? 'refused', '', offered.missingMt)} />}
+  </>;
   return <dialog ref={panel} className="b4-dialog b4-scroll" aria-modal="true" aria-labelledby={id}
     onKeyDown={e => e.stopPropagation()} onCancel={e => { e.preventDefault(); back(); }}>
     <header>
@@ -135,17 +176,14 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
             <Facts rows={[[t.collected, f.material(result.mT, item.position.resource)]]} />}
           {'loadUntil' in result && result.loadUntil &&
             <Facts rows={[[t.loadBy, <Time value={result.loadUntil} />]]} />}
-        </> : item.kind === 'order' ? <>
-          {reading.state === 'loading' && <Signal text={t.preview} lang={lang} />}
-          {reading.state === 'error' && <Signal error={reading.error} lang={lang} resource={item.ticket.give} />}
-          {elapsed ? <p role="alert">{t.staleReceipt}</p> : receipt && <Receipt item={item} value={receipt} signed={false} />}
-        </> : editing ? <Edit item={item} fields={fields} change={change} /> :
-          <CommandSummary item={item} fields={fields} />}
+        </> : item.kind === 'order' ? figures : editing ? <Edit item={item} fields={fields} change={change} /> :
+          <><CommandSummary item={item} fields={fields} paid={offered?.paid} />{item.kind === 'offer' && figures}</>}
       {!discard && !!failure && <Signal error={failure} lang={lang} write
         resource={item.kind === 'order' ? item.ticket.give : item.kind === 'offer' ? fields.resource :
           'position' in item ? item.position.resource : 'trip' in item ? item.trip.resource : undefined} />}
       {!discard && ore && <FirstMineNotice id={id + '-ore'} worldId={ore.worldId} oreT={ore.tons} />}
       {pending && <p role="status">{t.pending}</p>}
+      {paying && !done && !pending && tender.reason && <p role="status" id={id + '-fuel'}>{tender.reason}</p>}
     </div>
     <footer>
       {discard ? <>
@@ -158,7 +196,7 @@ export function Approval({ item, close }: { item: Review; close: () => void }) {
             onClick={() => edit(false)}>{t.check}<ChevronRight aria-hidden /></button> :
             declined ? <button type="button" onClick={() => { fail(undefined); retry(n => n + 1); }}>{t.reviewAgain}</button> :
             <button type="button" className={dangerous ? 'b4-danger' : 'b4-primary'} disabled={!canSign}
-              aria-describedby={ore && id + '-ore'} onClick={sign}>{item.kind === 'order' ? t.sign : t.confirm + ' · ' + label}</button>}
+              aria-describedby={ore ? id + '-ore' : paying && tender.reason ? id + '-fuel' : undefined} onClick={sign}>{item.kind === 'order' ? t.sign : t.confirm + ' · ' + label}</button>}
         </>}
     </footer>
   </dialog>;

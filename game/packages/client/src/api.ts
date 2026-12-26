@@ -1019,8 +1019,9 @@ export const api = {
       `/ships/${shipId}/traverse`,
       { gateId, ...(fuel && { fuel }) },
     ),
-  fuelRates: (bodyId: string) =>
-    call<import('@atg/shared').FuelTerms>('GET', `/bodies/${bodyId}/fuel-rates`),
+  fuelRates: (bodyId: string, shipId?: string) =>
+    call<import('@atg/shared').FuelTerms>('GET',
+      `/bodies/${bodyId}/fuel-rates${shipId ? `?shipId=${shipId}` : ''}`),
   /** Null returns a rate to the proposal. */
   setFuelRates: (bodyId: string, resource: import('@atg/shared').ResourceId,
     rates: Partial<Record<import('@atg/shared').StarFuel, number | null>>) =>

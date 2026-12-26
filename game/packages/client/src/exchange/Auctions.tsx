@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.132 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -10,10 +10,11 @@
 import { levelMark } from '../i18n/catalogue';
 import { useState } from 'react';
 import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from 'lucide-react';
-import { AUCTION_HOURS, AUCTION_MARKET_LEVEL, validExchangeQuantity, type ExchangeAsset,
+import { AUCTION_HOURS, AUCTION_MARKET_LEVEL, STAR_FUELS, validExchangeQuantity, type ExchangeAsset,
   type ExchangeDuration, type ExchangeListing, type ExchangeLot, type ResourceId } from '@atg/shared';
 import { useAppState } from '../state';
-import { FuelTender, useFuelReceipt } from '../payment/FuelTender';
+import { FuelTender, useFuelReceipt, useParcelList } from '../payment/FuelTender';
+import { fuelLabels } from '../i18n/fuelLabels';
 import { purseOf, useFuelTender } from '../payment/tender';
 import {
   ChoiceBar, Countdown, Details, Empty, Form, Heading, LotArt, LotLabel, LotPreview,
@@ -155,7 +156,9 @@ function Seller() {
 }
 
 function Buyer({ sale }: { sale: ExchangeListing }) {
-  const messages=usePortText(); const {exchangeText: t, tonnes, date}=messages;
+  const messages=usePortText(); const {exchangeText: t, tonnes, date, resourceName}=messages;
+  const words = fuelLabels[messages.lang];
+  const parcels = useParcelList();
   const { port, ship, review, nowMs, sales, claims } = useDesk();
   const { reserveT, resource, endsAt, lot } = sale;
   const held = sale.myBidT ?? 0;
@@ -163,27 +166,33 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
   const amountT = Number(maximum);
   const debit = amountT - held;
   const available = ship?.cargo[resource] ?? 0;
-  const tender = useFuelTender({ bodyId: port.id, resource, dueT: endsAt ? 0 : debit,
+  const tender = useFuelTender({ bodyId: port.id, resource, dueT: debit,
+    rates: endsAt ? sale.fuelRates : undefined,
     purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
   const fuelRows = useFuelReceipt(tender);
   const closed = endsAt && Date.parse(endsAt) <= nowMs;
   const reason = closed ? t.ended
     : !ship?.docked || !ship.capacity || sale.bodyId !== port.id ? t.vesselNeeded
       : !validExchangeQuantity(amountT) || debit <= 0 || amountT < reserveT ? t.bidFloor
-        : endsAt ? debit > available ? t.poor : '' : tender.reason;
+        : tender.reason;
   const rows: ReviewRow[] = [
     [endsAt ? t.reserve : t.price, <Resource id={resource} amount={reserveT} />],
     [t.availableHold, <Resource id={resource} amount={available} />],
   ];
-  if (endsAt) rows.push([t.held, tonnes(held)], [t.debit, <Resource id={resource} amount={Math.max(0, debit)} />]);
+  if (endsAt) rows.push([t.held, tonnes(held)], [t.debit, <Resource id={resource} amount={Math.max(0, tender.goodT)} />]);
+  if (endsAt && sale.myDeposit) rows.push([words.deposit, parcels(sale.myDeposit)]);
+  if (endsAt && sale.fuelRates) rows.push([words.saleRates, STAR_FUELS
+    .filter((fuel) => fuel !== resource)
+    .map((fuel) => `${resourceName(fuel)} ${tonnes(Number(sale.fuelRates![fuel].toPrecision(6)))}`).join(' · ')]);
   const help = deliveryHelp(messages, lot);
   const submit = () => {
     const receipt: ReviewRow[] = [[t.asset, lotName(messages, lot)], [t.port, sale.port], [t.seller, sale.seller],
-      [t.vessel, ship?.name], [t.debit, <Resource id={resource} amount={endsAt ? debit : tender.goodT} />], ...fuelRows];
+      [t.vessel, ship?.name], [t.debit, <Resource id={resource} amount={tender.goodT} />], ...fuelRows];
     if (endsAt) receipt.push([t.myBid, <Resource id={resource} amount={amountT} />], [t.closes, date(endsAt)]);
     review({
       title: endsAt ? t.reviewBid : t.reviewPurchase, rows: receipt, transfer: !endsAt,
-      note: endsAt ? <>{help} {t.sealedHelp} {t.bidProtection}</> : help,
+      note: endsAt ? <>{help} {t.sealedHelp} {!!(tender.signature || sale.myDeposit) && words.depositNote}{' '}
+        {t.bidProtection}</> : help,
       confirm: endsAt ? held ? t.raise : t.bid : t.buyNow, done: endsAt ? 'signed' : 'bought',
       after: () => !endsAt && lot.kind === 'item' ? claims('collect') : sales('history'),
       execute: () => tender.sign(() => post('purchase', {
@@ -193,7 +202,7 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
     });
   };
   return <Form label={endsAt ? t.reviewBid : t.reviewPurchase} onSubmit={submit} reason={reason}
-    footnote={endsAt ? <>{help} {t.sealedHelp}</> : help}>
+    footnote={endsAt ? <>{help} {t.sealedHelp} {tender.shortT > 0 && words.saleRatesNote}</> : help}>
     <LotPreview lot={lot} />
     {endsAt && <>
       <Countdown until={endsAt} />
@@ -246,11 +255,13 @@ function SaleActions({ sale, history }: { sale: ExchangeListing; history: boolea
 
 function SaleCard({ sale, history = false }: { sale: ExchangeListing; history?: boolean }) {
   const messages=usePortText(); const {exchangeText: t, tonnes, date}=messages;
+  const parcels = useParcelList();
   const { lot, endsAt, paidT, closedAt, status, myBidT } = sale;
   const state = sale.won ? t.boughtHere : status === 'sold' && !sale.own ? t.outbid : t.states[status];
   const info: ReviewRow[] = [[sale.own ? t.port : t.seller, sale.own ? sale.port : sale.seller],
     [endsAt ? t.reserve : t.price, <Resource id={sale.resource} amount={sale.reserveT} />]];
   if (myBidT !== null) info.push([t.myBid, tonnes(myBidT)]);
+  if (status === 'open' && sale.myDeposit) info.push([fuelLabels[messages.lang].deposit, parcels(sale.myDeposit)]);
   if (paidT !== null) info.push([t.paid, <Resource id={sale.resource} amount={paidT} />]);
   if (closedAt) info.push([t.settle, date(closedAt)]);
   if (!closedAt && endsAt) info.push([t.closes, date(endsAt)]);

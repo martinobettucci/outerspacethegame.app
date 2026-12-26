@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O3-2f | docs/BOURSE.md §§5/12 | docs/DAT.md §14.31 | docs/DESIGN_SYSTEM_APP.md §14.52 | docs/ANIMATION.md §7 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { ArrowRight, Box, PackageCheck, Ship, Truck } from 'lucide-react';
 import type { BourseTrip } from '@atg/shared';
 import { Blank, Facts, Material, Risk, Time, useMarket, worldName } from './instruments';
-import { loadingShips, shipLabel } from './market';
+import { loadingShips, rewards, shipLabel } from './market';
 
 function Dispatch({ trip, offer }: { trip: BourseTrip; offer: boolean }) {
   const { desk, review, t } = useMarket();
@@ -63,7 +64,8 @@ export function Manifest({ offers = false }: { offers?: boolean }) {
                 [trip.status === 'aboard' ? t.enRoute : t.loadOrigin, <Material id={trip.resource} mt={trip.mT} />],
                 [t.containers, f.number(trip.containers)],
                 [t.deadline, <Time value={trip.dueAt} />],
-                [t.reward, trip.reward ? <Material id={trip.reward.resource} mt={trip.reward.mT} /> : t.noReward],
+                [t.reward, trip.reward ? <>{rewards(trip).map((line) =>
+                  <Material key={line.resource} id={line.resource} mt={line.mT} />)}</> : t.noReward],
                 ...(!offers && trip.shipId ? [[t.pilot, ship ? shipLabel(ship, desk.ships) : t.contracted] as [string, string]] : []),
               ]} />
               <div className="b4-actions"><Dispatch trip={trip} offer={offers} /></div>

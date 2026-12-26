@@ -34,6 +34,8 @@ export interface FuelTerms {
   /** Owner only: the proposal of the game, and the rates that the owner has set. */
   proposed?: FuelRates;
   chosen?: Partial<Record<ResourceId, StarFuel[]>>;
+  /** Fuel that the tank of the named ship keeps under a payment settled later. */
+  reserveT?: number;
 }
 
 /** What a captain signs: a type and the most of it that may be taken. */
@@ -96,6 +98,46 @@ export function unattendedFuel(input: {
   const carried = offers.filter(({ parts }) => parts.fromHoldT + RESIDUE_T >= parts.fuelT)
     .sort((a, b) => a.parts.fuelT - b.parts.fuelT);
   return carried[0] ?? offers.find(({ fuel, parts }) => fuel === input.tank.fuel && !parts.shortT) ?? null;
+}
+
+/** One good or fuel held for a payer, in the order in which it was deposited. */
+export interface Deposit {
+  resource: ResourceId;
+  tons: number;
+}
+
+/** Adds a payment to a deposit: a type already there keeps its place. */
+export function addDeposit(held: readonly Deposit[], paid: ResourceBundle): Deposit[] {
+  const next = held.map((parcel) => ({ ...parcel }));
+  for (const [resource, tons] of Object.entries(paid) as [ResourceId, number][]) {
+    if (!(tons > 0)) continue;
+    const same = next.find((parcel) => parcel.resource === resource);
+    if (same) same.tons += tons;
+    else next.push({ resource, tons });
+  }
+  return next;
+}
+
+/** Takes a price stated in the asked good from a deposit: the good first, then
+ * each fuel in the order of its deposit, at the rates that the sale keeps. Every
+ * tonne ends on one side or on the other. */
+export function takeFromDeposit(
+  held: readonly Deposit[], priceT: number, good: ResourceId, rates: Partial<Record<StarFuel, number>>,
+): { taken: ResourceBundle; left: ResourceBundle } {
+  const taken: ResourceBundle = {};
+  const left: ResourceBundle = {};
+  let due = priceT;
+  const inOrder = [...held].sort((a, b) => Number(b.resource === good) - Number(a.resource === good));
+  for (const { resource, tons } of inOrder) {
+    const rate = resource === good ? 1 : rates[resource as StarFuel];
+    if (rate === undefined || !(rate > 0)) throw new RangeError('A deposit in fuel needs its rate.');
+    const wanted = due > RESIDUE_T ? due * rate : 0;
+    const used = wanted + RESIDUE_T >= tons ? tons : wanted;
+    if (used > 0) taken[resource] = used;
+    if (tons - used > 0) left[resource] = tons - used;
+    due -= used / rate;
+  }
+  return { taken, left };
 }
 
 /** The known bound of unattended purchases, over everything paid at once. Each

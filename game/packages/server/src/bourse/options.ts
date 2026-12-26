@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O6-45 | docs/OBSERVATORY.md §§1, 2, 4.1, 5 | docs/BOURSE.md §2 | docs/BALANCE_LOG.md M8 | docs/SCHEMA.md §079 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -15,6 +16,7 @@ import {
 } from '../services/exchangeBase.js';
 import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
+import { fuelCover, observeFuel, paidLines, type CoverProblem, type DepotCover } from './fuel.js';
 import { readLedger, saveAssets, settlePosting } from './ledger.js';
 import { optionFrom, paymentDepot, planStrike, postStrike, releaseOption } from './optionLedger.js';
 import { authorizeTransfers, newTradeProblem, protectionNotice } from './orders.js';
@@ -78,10 +80,16 @@ async function existing(
   return row;
 }
 
-function refusal(r: Receipt, issue: string | rules.BourseRefusal): Receipt {
+function refusal(r: Receipt, issue: CoverProblem): Receipt {
   r.refusal = typeof issue === 'string' ? issue : issue.code;
   if (typeof issue !== 'string' && 'missingMt' in issue) r.missingMt = issue.missingMt;
   return r;
+}
+
+/** A preview without signature shows the terms of a fuel payment and keeps the refusal. */
+function answered(r: Receipt, problem: CoverProblem | null): Receipt {
+  if (!problem) return { ...r, ok: true };
+  return refusal(r, problem);
 }
 
 async function command(c: Client, player: string, input: BourseOptionInput, write: boolean): Promise<Receipt> {
@@ -167,15 +175,37 @@ async function command(c: Client, player: string, input: BourseOptionInput, writ
   const held = action === 'write' ? rules.writeBourseOption(o, owner)
     : rules.bourseOptionPayment(o, action, player, depot, owner, now);
   r.lock = { resource: held.resource, principalMt: held.principalMt, bondMt: held.bondMt };
-  let cover: rules.BourseWorldStock | { availableTitleMt: number };
-  if (source) cover = (await stockAt(c, source, now, write)).cover(held.resource);
-  else {
-    const ledger = await readLedger(c, bodyId, held.resource);
+  const stock = source && await stockAt(c, source, now, write);
+  const cover: DepotCover = async (resource) => {
+    if (stock) return stock.cover(resource);
+    const ledger = await readLedger(c, bodyId, resource);
     const { availableTitleMt } = await titleCover(c, ledger, player, now);
-    cover = { availableTitleMt: action === 'write' ? Math.min(availableTitleMt, ledger.vaultMt) : availableTitleMt };
+    return { availableTitleMt: action === 'write' ? Math.min(availableTitleMt, ledger.vaultMt) : availableTitleMt };
+  };
+  // The cover of a written option is matched without the other side reading it:
+  // it is given in its good. The one who buys or exercises may pay in fuel.
+  const signed = input.action === 'buy' || input.action === 'exercise' ? input.fuel : undefined;
+  let split: rules.BourseSplit | undefined;
+  let problem: CoverProblem | null;
+  if (action === 'write') problem = rules.checkBourseLock(held, depot, await cover(held.resource));
+  else {
+    const pays = await fuelCover(c, {
+      held, depot, cover, signed,
+      buying: action === 'exercise' ? (o.kind === 'call' ? o.base : o.quote) : undefined,
+    });
+    if (pays.quote) r.fuel = pays.quote;
+    problem = pays.problem;
+    if (problem && (write || signed || !pays.split)) return refusal(r, problem);
+    if (pays.split?.fuel) split = pays.split;
+    if (split) r.paid = paidLines(split.good, split.fuel!);
   }
-  const problem = rules.checkBourseLock(held, depot, cover);
-  if (problem) return refusal(r, problem);
+  if (action === 'write' && problem) return refusal(r, problem);
+  /** A refusal that comes later leaves nothing to sign in fuel. */
+  const refused = (issue: CoverProblem) => {
+    delete r.fuel;
+    delete r.paid;
+    return refusal(r, issue);
+  };
 
   if (action === 'write') {
     r.receive = { resource: o.premium.resource, grossMt: o.premium.amountMt,
@@ -187,43 +217,80 @@ async function command(c: Client, player: string, input: BourseOptionInput, writ
     }
   } else if (action === 'buy') {
     const ledger = await readLedger(c, bodyId, held.resource);
-    const sale = rules.buyBourseOption(o, player, depot, owner, now, ledger, randomUUID(), config.TIME_SCALE);
+    const fuelLedger = split && { split, ledger: await readLedger(c, bodyId, split.fuel!.resource) };
+    const sale = rules.buyBourseOption(
+      o, player, depot, owner, now, ledger, randomUUID(), config.TIME_SCALE, fuelLedger,
+    );
     r.dueAt = iso(deadline(now, 24 * rules.BOURSE_DELIVERY_DAYS));
     if (write) {
-      if (!await authorizePremium(c, player, sale.recipientId, owner, held.principalMt, sale.feeMt, now)) {
-        return refusal(r, 'transfer_not_available');
+      const { fuel } = sale;
+      const gross = sale.grossMt + (fuel?.grossMt ?? 0), fee = sale.feeMt + (fuel?.feeMt ?? 0);
+      if (!await authorizePremium(c, player, sale.recipientId, owner, gross, fee, now)) {
+        return refused('transfer_not_available');
       }
-      if (named) await moveStock(c, named, { [held.resource]: -tonnes(held.totalMt) }, now);
+      const lines = split ? r.paid! : [{ resource: held.resource, principalMt: held.totalMt, bondMt: 0 }];
+      if (named) {
+        await moveStock(c, named, Object.fromEntries(lines.map((line) =>
+          [line.resource, -tonnes(line.principalMt + line.bondMt)])), now);
+      }
       await settlePosting(c, ledger, sale.posting, now);
+      if (fuel) await settlePosting(c, fuelLedger!.ledger, fuel.posting, now);
+      // The record names the good, or the fuel alone when the depot had none of it.
+      const first = sale.grossMt ? { resource: held.resource, grossMt: sale.grossMt, feeMt: sale.feeMt } : fuel!;
+      const second = sale.grossMt ? fuel : null;
       await c.query(
-        `INSERT INTO bourse_premiums(option_id,revision,body_id,seller_id,buyer_id,resource,amount_mt,fee_mt,paid_at)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [o.id, input.revision, bodyId, sale.recipientId, player, held.resource, held.principalMt, sale.feeMt, new Date(now)],
+        `INSERT INTO bourse_premiums(option_id,revision,body_id,seller_id,buyer_id,resource,amount_mt,fee_mt,paid_at,
+           fuel,fuel_mt,fuel_fee_mt) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        [o.id, input.revision, bodyId, sale.recipientId, player, first.resource, first.grossMt, first.feeMt,
+          new Date(now), second?.resource ?? null, second?.grossMt ?? null, second?.feeMt ?? null],
       );
-      await houseFees(c, [{ key: `${o.id}/${input.revision}/premium`, at: now, world: bodyId, owner,
-        trader: sale.recipientId, resource: held.resource, feeMt: sale.feeMt }]);
+      await houseFees(c, [first, second].filter((part) => !!part).map((part, i) => ({
+        key: `${o.id}/${input.revision}/premium${i ? '/fuel' : ''}`, at: now, world: bodyId, owner,
+        trader: sale.recipientId, resource: part!.resource, feeMt: part!.feeMt,
+      })));
+      if (fuel) {
+        await observeFuel(c, {
+          world: bodyId, payer: player, channel: 'premium', atMs: now, resource: held.resource,
+          dueMt: held.principalMt, goodMt: sale.grossMt, fuel: fuel.resource, fuelMt: split!.fuel!.totalMt,
+        });
+      }
       await c.query('UPDATE bourse_options SET holder_id=$2,listed=false,revision=revision+1 WHERE id=$1',
         [o.id, sale.next.holderId]);
       r.revision = input.revision + 1;
     }
   } else {
     const id = randomUUID();
-    const plan = await planStrike(c, o, player, depot, owner, now, id);
+    const plan = await planStrike(c, o, player, depot, owner, now, id, split);
     const f = plan.result.fill;
     r.receive = o.kind === 'call' ? { resource: f.base, grossMt: f.baseMt, feeMt: f.baseFeeMt }
       : { resource: f.quote, grossMt: f.quoteMt, feeMt: f.quoteFeeMt };
     r.dueAt = iso(deadline(now, 24 * rules.BOURSE_DELIVERY_DAYS));
     if (status.remainingT !== null && tonnes(r.receive.grossMt - r.receive.feeMt) > status.remainingT + 1e-9) {
-      return refusal(r, 'receive_limit');
+      return refused('receive_limit');
     }
     if (write) {
-      if (!await authorizeTransfers(c, [f], player, owner, now)) return refusal(r, 'transfer_not_available');
+      const { shares, side } = plan.result;
+      if (!await authorizeTransfers(c, [f], player, owner, now, shares && { side, shares })) {
+        return refused('transfer_not_available');
+      }
+      if (split) {
+        await observeFuel(c, {
+          world: bodyId, payer: player, channel: 'exercise', atMs: now, resource: held.resource,
+          dueMt: held.principalMt, goodMt: split.good.principalMt, fuel: split.fuel!.resource,
+          fuelMt: split.fuel!.totalMt,
+        });
+      }
       if (named) {
-        await moveStock(c, named, { [held.resource]: -tonnes(held.totalMt) }, now);
+        const lines = split ? r.paid! : [{ resource: held.resource, principalMt: held.totalMt, bondMt: 0 }];
+        await moveStock(c, named, Object.fromEntries(lines.map((line) =>
+          [line.resource, -tonnes(line.principalMt + line.bondMt)])), now);
         await c.query(
           `UPDATE bourse_options SET listed=false,revision=revision+1,house_id=$2,exercise_at=$3,
-             exercise_id=$4,exercise_depot_body_id=$5,exercise_bond_mt=$6 WHERE id=$1`,
-          [o.id, owner, new Date(now), id, named, held.bondMt],
+             exercise_id=$4,exercise_depot_body_id=$5,exercise_bond_mt=$6,exercise_good_mt=$7,
+             exercise_fuel=$8,exercise_fuel_mt=$9,exercise_fuel_bond_mt=$10,exercise_rate=$11 WHERE id=$1`,
+          [o.id, owner, new Date(now), id, named, split?.good.bondMt ?? held.bondMt,
+            split?.good.principalMt ?? null, split?.fuel!.resource ?? null, split?.fuel!.principalMt ?? null,
+            split?.fuel!.bondMt ?? null, split?.rate ?? null],
         );
         await enqueue(c, 'bourse_exercise', new Date(now), { optionId: o.id, exerciseId: id });
         r.pending = true;
@@ -235,7 +302,7 @@ async function command(c: Client, player: string, input: BourseOptionInput, writ
       r.revision = null;
     }
   }
-  return { ...r, ok: true };
+  return answered(r, problem);
 }
 
 export async function optionCommand(pool: pg.Pool, player: string, input: BourseOptionInput, write: boolean) {

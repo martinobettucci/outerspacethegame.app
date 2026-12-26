@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
@@ -29,7 +30,11 @@ export const exchangeFr = {
   fuel:
     'Chaque monde accepte le carburant pour ses prix. Quand le bien demandé manque en soute, le formulaire montre la part manquante et son coût en carburant froid, chaud et gazeux. Choisissez un type. Il est pris en soute, puis au réservoir si ce vaisseau brûle ce type. Lisez ce qui reste au réservoir avant de signer, car le retour en a besoin. Le port ne prend jamais plus que le montant signé. Si le taux a monté entre-temps, il refuse et ne prélève rien.',
   fuelWhere:
-    'Les paires, les fonds, les itinéraires, l’accueil, les ventes à prix fixe, les péages des portes et les rapports de balayage suivent cette règle. Un carburant ne peut pas payer son propre achat : pour du carburant chaud, choisissez le froid, le gazeux ou le bien demandé. Une offre sous pli fermé reste dans le bien demandé.',
+    'Les paires, les fonds, les itinéraires, l’accueil, les ventes, les offres manuelles, les péages des portes et les rapports de balayage suivent cette règle. Un carburant ne peut pas payer son propre achat : pour du carburant chaud, choisissez le froid, le gazeux ou le bien demandé.',
+  fuelOffer:
+    'Le propriétaire répond à une offre manuelle en votre absence. Choisissez, à l’envoi, le type et le montant prélevé au plus. L’offre garde le taux de ce moment. Le réservoir garde de quoi rejoindre votre monde le plus proche, ou tenir un jour en orbite. L’acceptation est refusée si votre vaisseau ne peut plus payer comme signé. Si le propriétaire répond avec d’autres conditions, vous signez à nouveau en les acceptant.',
+  fuelSealed:
+    'Une vente sous pli garde les taux de carburant de son ouverture, et chaque enchérisseur les lit. Votre maximum reste dans le bien demandé : le carburant ne fait que le financer. Vous récupérez sous Retraits ce que la vente ne dépense pas, le bien en bien et le carburant en carburant. Il arrive en cargaison : le carburant pris à votre réservoir n’y retourne pas.',
   fuelStock:
     'Le jeu demande certains prix en piles à combustible, comme le dépôt d’une vente ou les frais d’une charte. Quand les piles manquent sur votre monde, choisissez un type de carburant pour la part manquante. Il est pris dans le stock planétaire au taux que le jeu propose, quels que soient les taux fixés pour vos visiteurs.',
   fuelRates: (min: number, max: number) =>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -97,6 +98,7 @@ async function manifest(c: Client, player: string, now: number): Promise<Pick<Bo
       status: t.ship_id ? 'aboard' : reserved ? 'accepted' : t.reward_mt ? 'offered' : 'ready',
       atDestination: t.at_destination, shipId: pilot ? t.ship_id ?? reserved : null,
       reward: t.reward_mt ? { resource: t.reward_resource, mT: Number(t.reward_mt) } : null,
+      ...(t.reward_fuel_mt && { rewardFuel: { resource: t.reward_fuel, mT: Number(t.reward_fuel_mt) } }),
     };
     (mine || pilot ? trips : carrierOffers).push(trip);
   }

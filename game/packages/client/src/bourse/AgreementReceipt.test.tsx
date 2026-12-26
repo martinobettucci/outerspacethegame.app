@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -256,6 +257,13 @@ describe('loss warning', () => {
         `I lose what I paid: 0.75${NBSP}T ( Helium )`,
       );
     }
+  });
+
+  it('does not count the delivery bond of a premium paid in fuel as lost', () => {
+    const paid = [{ resource: 'Helium', principalMt: 0, bondMt: 0 }, { resource: 'Hot fuel', principalMt: 750, bondMt: 75 }];
+    const text = warning(render({ action: 'buy', paid }));
+    expect(text).toContain(`I lose what I paid: 0.75${NBSP}T ( Hot fuel )`);
+    expect(text).not.toContain('Helium');
   });
 
   it('names the right given up by a reseller', () => {

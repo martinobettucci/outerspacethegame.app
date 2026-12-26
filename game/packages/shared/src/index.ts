@@ -111,6 +111,7 @@ export type {
   BourseDepot, BoursePlaceRow, BourseLevel, BourseBook, BourseOrder,
   BoursePosition, BourseTrip, BourseDesk, BourseQuoteRow, BourseReceipt,
   BourseOrderInput, BourseOptionInput, BourseOptionRow, BourseOptionReceipt,
+  BourseOfferReceipt, BourseFuelQuote, BoursePaidLine,
 } from './bourseWire.js';
 export * from './combat.js';
 export * from './descent.js';

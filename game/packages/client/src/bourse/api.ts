@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
 import { languageHeader, type ReceivedDetail } from '../i18n/problems';
-import { boursePair, isExchangeResource, type BourseBook, type BourseOptionInput, type BourseOptionReceipt, type BourseOptionRow, type BourseOrderInput, type BourseTermDays, type BourseDesk, type BourseQuoteRow, type BourseReceipt } from '@atg/shared';
+import { boursePair, isExchangeResource, isStarFuel, type BourseBook, type BourseOptionInput, type BourseOptionReceipt, type BourseOptionRow, type BourseOrderInput, type BourseTermDays, type BourseDesk, type BourseQuoteRow, type BourseReceipt,
+  type BourseFuelQuote, type BourseOfferReceipt, type FuelSignature } from '@atg/shared';
 
 export type Ticket = BourseOrderInput;
 
@@ -15,7 +17,7 @@ export type Instruction =
   | { kind: 'seal'; body: { bodyId: string; resource: string; mT: number; toBodyId: string } }
   | { kind: 'load'; body: { tripId: string; shipId: string; mT: number } }
   | { kind: 'deliver' | 'unoffer'; body: { tripId: string } }
-  | { kind: 'offer'; body: { tripId: string; reward: { resource: string; mT: number; depotBodyId: string } } }
+  | { kind: 'offer'; body: { tripId: string; reward: { resource: string; mT: number; depotBodyId: string }; fuel?: FuelSignature } }
   | { kind: 'accept'; body: { tripId: string; shipId: string } };
 
 export interface SignedOrder {
@@ -56,7 +58,7 @@ export function bourseApi(viewer: string) {
       body: body && JSON.stringify(body),
     });
     const data = response.status === 204 ? null : await response.json().catch(() => null);
-    if (!response.ok || (data?.ok === false && path !== '/preview' && path !== '/option/preview')) {
+    if (!response.ok || (data?.ok === false && !path.endsWith('/preview'))) {
       // A hidden place and a missing record have exactly the same reply.
       const code = data?.refusal ?? data?.code ?? data?.error;
       if (response.status === 404 || code === 'not_found')
@@ -115,6 +117,12 @@ export function bourseApi(viewer: string) {
       if (!validReceipt(receipt, ticket)) throw new Refusal('unavailable');
       return receipt;
     },
+    /** What an offer takes from its depot, and what fuel would complete it. */
+    async offerPreview(body: Extract<Instruction, { kind: 'offer' }>['body'], signal: AbortSignal) {
+      const r = await send<BourseOfferReceipt>('/offer/preview', signal, body);
+      if (typeof r?.ok !== 'boolean' || !validFuel(r.fuel)) throw new Refusal('unavailable');
+      return r;
+    },
     async order(ticket: Ticket, signal: AbortSignal) {
       const result = await send<SignedOrder>('/order', signal, ticket);
       if (!validReceipt(result?.receipt, ticket)) throw new Refusal('unavailable');
@@ -141,15 +149,23 @@ const date = (value: string) => typeof value === 'string' && Number.isFinite(Dat
 const optionalDate = (value: string | null) => value === null || date(value);
 const positive = (n: number) => Number.isSafeInteger(n) && n > 0;
 const amount = (n: number) => Number.isSafeInteger(n) && n >= 0;
+const validFuel = (quote: BourseFuelQuote | undefined) => quote === undefined || (positive(quote.missingMt) &&
+  Array.isArray(quote.costs) && quote.costs.every(c => isExchangeResource(c.resource) && c.rate > 0 &&
+    positive(c.mT) && amount(c.roomMt)));
 const validOption = (r: BourseOptionRow) => r && typeof r.id === 'string' && typeof r.bodyId === 'string' &&
   positive(r.revision) && (r.kind === 'call' || r.kind === 'put') && date(r.expiresAt) &&
   isExchangeResource(r.base) && isExchangeResource(r.quote) && r.base < r.quote &&
   positive(r.mT) && positive(r.strike) && positive(r.quoteMt) && isExchangeResource(r.premium?.resource) && positive(r.premium.mT) &&
   [r.writer,r.holder,r.resale,r.pending,r.listed].every(v => typeof v === 'boolean') &&
-  (!r.cover || (isExchangeResource(r.cover.resource) && positive(r.cover.lockedMt) && amount(r.cover.bondMt) &&
+  (!r.cover || (isExchangeResource(r.cover.resource) && validCover(r.cover) && amount(r.cover.bondMt) &&
     (r.cover.depot?.kind === 'title' || (r.cover.depot?.kind === 'world' && typeof r.cover.depot.bodyId === 'string'))));
+/** Fuel may stand for the whole of an exercise: the good then holds nothing. */
+const validCover = (c: NonNullable<BourseOptionRow['cover']>) => c.fuel
+  ? amount(c.lockedMt) && isStarFuel(c.fuel.resource) && positive(c.fuel.principalMt) && amount(c.fuel.bondMt)
+  : positive(c.lockedMt);
 function validOptionReceipt(r: BourseOptionReceipt, input: BourseOptionInput, preview:boolean):boolean {
-  if (r?.ok === false) return typeof r.refusal === 'string' && (r.missingMt === null || amount(r.missingMt));
+  if (r?.ok === false) return typeof r.refusal === 'string' && (r.missingMt === null || amount(r.missingMt)) &&
+    validFuel(r.fuel);
   if (r?.ok !== true || r.refusal || !r.expiresAt || !date(r.expiresAt) || !optionalDate(r.dueAt) ||
       typeof r.pending !== 'boolean' || (input.action !== 'write' && r.optionId !== input.optionId)) return false;
   if (r.receive && (!isExchangeResource(r.receive.resource) || !positive(r.receive.grossMt) ||
@@ -168,7 +184,7 @@ const levels = (rows: BourseBook['bids']) => Array.isArray(rows) &&
 
 function validReceipt(r: BourseReceipt | undefined, ticket: Ticket): boolean {
   if (r?.ok === false) return (r.refusal === null || typeof r.refusal === 'string') &&
-    (r.missingMt === null || Number.isSafeInteger(r.missingMt));
+    (r.missingMt === null || Number.isSafeInteger(r.missingMt)) && validFuel(r.fuel);
   if (!r || r.ok !== true || r.refusal || !date(r.dueAt) || !levels(r.fills) ||
       ![r.lockMt, r.bondMt, r.feeMt, r.restingMt].every(n => Number.isSafeInteger(n) && n >= 0)) return false;
   if(!optionalDate(r.maturityAt) || !!ticket.termDays !== !!r.maturityAt ||

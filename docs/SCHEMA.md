@@ -940,6 +940,26 @@ Rollback, with the former server stopped: `ALTER TABLE bodies DROP COLUMN servic
 
 `bodies.config.open_quays` keeps the quays that had opened when a port lost hands (DAT §14.107): an object `{ship id: instant in milliseconds at which the hull took its berth}`. Only the computation of the rates writes it, when the rate of the spaceport falls, and drops the hulls that have left. An entry counts while the hull still has that `docked_at`. A hull already at a berth when this is deployed has no entry: its quay is read from the rate of the moment and is recorded at the next fall of that rate if it is open then. No migration; a former server ignores the key.
 
+### 131 — Star-fuel for the last payments
+
+O3.8, EXCHANGE §§11.2, 11.7, DAT §14.133.
+
+No table is added. Every column below is NULL for a payment made in goods, and no row is written by the migration.
+
+`manual_offers.fuel jsonb` is `{resource, rate, maxT}`: the type that the proposer signed, the rate of the port on that day and the most that may be taken. `manual_offers.paid jsonb` records, good by good, what left the ship of the proposer when fuel was used.
+
+`exchange_listings.fuel_rates jsonb` holds the tonnes of each star-fuel for one tonne of the asked good. A sealed sale keeps them from its opening, so that every bid is valued alike. NULL: a fixed-price sale, or a sale opened before this migration that no deposit in fuel has needed yet. `exchange_bids.deposit jsonb` is `[{resource, tons}]`, what the port holds for one bid, in the order of deposit. NULL is a bid older than this migration: its whole maximum in the asked good.
+
+`bourse_trips.reward_fuel` and `reward_fuel_mt` are the fuel part of a haulage reward, beside `reward_mt`. `bourse_reward_fuel` keeps both or neither, and only beside a reward.
+
+`bourse_options.exercise_good_mt`, `exercise_fuel`, `exercise_fuel_mt`, `exercise_fuel_bond_mt` and `exercise_rate` describe a signed exercise while it waits, all five or none (`bourse_exercise_fuel`). `exercise_bond_mt` stays the bond of the good.
+
+`bourse_premiums.fuel`, `fuel_mt` and `fuel_fee_mt` are the fuel part of a premium and its fee, all three or none (`bourse_premium_fuel`).
+
+The view `bourse_locks` is replaced under the same name. It adds one row for the fuel part of a reward and one for the fuel part of an exercise, so escrow, census and the exposed share count them.
+
+Rollback: see `docs/PROD_MIGRATIONS.md`, migration 131. The former code does not read these columns, so it must not run while the port holds fuel for one of them.
+
 ### 132 — The switch of a beacon transponder
 
 O2.50, GEAR_CATALOG §1, DAT §14.135. `ships` gains `transponder_on boolean NOT NULL DEFAULT false`, with the partial index `ships_transponder_on` on `owner_id`. The trigger `transponder_reset` (function of the same name), before an update of `accessories` or `owner_id`, sets it back to false when the hull changes hands or no longer carries either grade. No existing row is rewritten.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -68,10 +69,13 @@ export function loadLimit(trip: BourseTrip, ship: Ship | undefined) {
   return Math.min(trip.mT, (ship?.freeContainers ?? 0) * BOURSE_MT_PER_T);
 }
 
-export function parcelReward(trip: BourseTrip, mt: number) {
-  if (!trip.reward || !trip.mT) return null;
-  return Number(BigInt(trip.reward.mT) * BigInt(mt) / BigInt(trip.mT));
+export function parcelReward(trip: BourseTrip, mt: number, reward = trip.reward) {
+  if (!reward || !trip.mT) return null;
+  return Number(BigInt(reward.mT) * BigInt(mt) / BigInt(trip.mT));
 }
+
+/** What a haul pays: the offered good, then the fuel that completes it. */
+export const rewards = (trip: BourseTrip) => [trip.reward, trip.rewardFuel].flatMap((line) => line ? [line] : []);
 
 export function shipLabel(ship: Ship, ships: readonly Ship[]) {
   const others = ships.filter(s => s.id !== ship.id && s.name === ship.name);

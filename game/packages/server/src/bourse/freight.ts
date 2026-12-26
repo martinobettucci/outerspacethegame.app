@@ -1,21 +1,24 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/BOURSE.md §3 */
 /** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
 import { randomUUID } from 'node:crypto';
-import { bourseRules as rules } from '@atg/shared';
+import { bourseRules as rules, type BourseOfferReceipt, type FuelSignature } from '@atg/shared';
 import type pg from 'pg';
 import { assertMovable } from '../custody/mobileGuard.js';
 import { requireWorldService } from '../custody/worldAccess.js';
 import { assertOffSiege, assertShipFree } from '../services/combatRules.js';
 import { requireCrewForFlight } from '../services/diplomacyPorts.js';
 import {
-  forbidden, insufficient, lockShip, missing, moveStock, recordExchange, shipView, unavailable, type Row,
+  exchangeTransaction, forbidden, insufficient, lockShip, missing, moveStock, recordExchange, shipView, unavailable,
+  type Row,
 } from '../services/exchangeBase.js';
 import { requireLiveCrew } from '../services/lifeSupport.js';
 import { enqueue } from '../sim/events.js';
 import { settleClocks } from './deadlines.js';
+import { fuelCover, observeFuel, paidLines } from './fuel.js';
 import { readLedger, saveAssets, scheduleDelivery, tripById } from './ledger.js';
 import {
   asResource, claim, clearOffer, deadline, lockScope, refund, refundReward, releaseParcel, stockAt, titleCover, tonnes,
@@ -92,28 +95,81 @@ async function tripFor(
   return { t, worlds, now };
 }
 
-export function offerTrip(pool: pg.Pool, player: string, id: string, reward: Reward) {
+/** What a reward takes from its depot. A reward has no bond: the share and the
+ * vital minimum alone bound the good, then the fuel that completes it. */
+async function rewardCover(
+  c: Client, player: string, source: Row, reward: Reward, now: number, write: boolean, signed?: FuelSignature,
+) {
+  if (source.owner_id !== player) forbidden(notices.chooseDepotOwn);
+  await requireWorldService(c, source.id, 'newMarket', true);
+  await assertOffSiege(c, source.id);
+  const resource = asResource(reward.resource);
+  const stock = await stockAt(c, source, now, write);
+  const pays = await fuelCover(c, {
+    held: { resource, principalMt: reward.mT, bondMt: 0, totalMt: reward.mT }, depot: { kind: 'title' },
+    cover: async (part) => ({ availableTitleMt: rules.bourseRoomMt(
+      part, { kind: 'world', bodyId: source.id }, stock.cover(part)) }),
+    signed,
+  });
+  const split = pays.split?.fuel ? pays.split : null;
+  return {
+    ...pays, resource, split,
+    lines: split ? paidLines(split.good, split.fuel!) : [{ resource, principalMt: reward.mT, bondMt: 0 }],
+  };
+}
+
+/** What the sender reads before signing an offer. Nothing is held. */
+export function previewOffer(
+  pool: pg.Pool, player: string, id: string, reward: Reward, fuel?: FuelSignature,
+): Promise<BourseOfferReceipt> {
+  return exchangeTransaction(pool, async (c) => {
+    const { rows: [t] } = await c.query('SELECT reward_mt FROM bourse_trips WHERE id=$1 AND player_id=$2', [id, player]);
+    if (!t) missing(notices.noShipment);
+    if (t.reward_mt) unavailable(notices.withdrawCurrentOfferFirst);
+    const source = await visibleWorld(c, player, reward.depotBodyId);
+    const pays = await rewardCover(c, player, source, reward, Date.now(), false, fuel);
+    const problem = pays.problem === null ? null : typeof pays.problem === 'string' ? pays.problem : pays.problem.code;
+    return {
+      ok: !problem,
+      refusal: problem === 'insufficient_title' ? 'insufficient_stock' : problem,
+      missingMt: pays.problem && typeof pays.problem !== 'string' && 'missingMt' in pays.problem
+        ? pays.problem.missingMt : null,
+      ...(pays.quote && { fuel: pays.quote }),
+      ...(pays.split && { paid: pays.lines }),
+    };
+  }, true);
+}
+
+export function offerTrip(pool: pg.Pool, player: string, id: string, reward: Reward, fuel?: FuelSignature) {
   return transaction(pool, async (c) => {
     const { t, worlds, now } = await tripFor(c, player, id, 'manage', undefined, reward.depotBodyId);
     if (t.reward_mt) unavailable(notices.withdrawCurrentOfferFirst);
     const source = worlds.get(reward.depotBodyId)!;
-    if (source.owner_id !== player) forbidden(notices.chooseDepotOwn);
-    await requireWorldService(c, source.id, 'newMarket', true);
-    await assertOffSiege(c, source.id);
-    // Freight rewards have no order-size minimum or delivery bond.
-    const resource = asResource(reward.resource);
-    const { freeMt, population, unitsPerHead, climate, lockedMt, sharePct } =
-      (await stockAt(c, source, now, true)).cover(resource);
-    const free = freeMt[resource] ?? 0;
-    if (reward.mT > rules.bourseShareRoomMt(free, lockedMt, sharePct) ||
-        reward.mT > rules.bourseVitalRoomMt(resource, { freeMt, population, climate, unitsPerHead })) {
+    const pays = await rewardCover(c, player, source, reward, now, true, fuel);
+    const { problem, resource, split, lines } = pays;
+    if (problem) {
+      const code = typeof problem === 'string' ? problem : problem.code;
+      if (code === 'fuel_cost_changed') unavailable(notices.fuelCostChanged);
+      if (code === 'invalid_fuel') unavailable(notices.invalidCargo);
+      if (code === 'fuel_short' && typeof problem !== 'string' && 'missingMt' in problem) {
+        insufficient(notices.fuelStockShort(Math.max(0.001, tonnes(problem.missingMt)), fuel!.resource));
+      }
       insufficient(notices.rewardExceedsAvailableExchangeShare);
     }
-    await moveStock(c, source.id, { [resource]: -tonnes(reward.mT) }, now);
+    await moveStock(c, source.id, Object.fromEntries(lines.map((line) => [line.resource, -tonnes(line.principalMt)])), now);
+    // A depot without any of the asked good offers the fuel alone.
+    const [first, second] = lines;
     await c.query(
-      'UPDATE bourse_trips SET reward_body_id=$2,reward_resource=$3,reward_mt=$4 WHERE id=$1',
-      [id, source.id, resource, reward.mT],
+      `UPDATE bourse_trips SET reward_body_id=$2,reward_resource=$3,reward_mt=$4,reward_fuel=$5,reward_fuel_mt=$6
+       WHERE id=$1`,
+      [id, source.id, first!.resource, first!.principalMt, second?.resource ?? null, second?.principalMt ?? null],
     );
+    if (split) {
+      await observeFuel(c, {
+        world: source.id, payer: player, channel: 'haulage', atMs: now, resource, dueMt: reward.mT,
+        goodMt: split.good.principalMt, fuel: split.fuel!.resource, fuelMt: split.fuel!.principalMt,
+      });
+    }
     return { ok: true };
   });
 }
@@ -164,22 +220,28 @@ async function split(c: Client, t: Row, amount: number) {
     const result = rules.splitBourseLien(prior, t.id, id, amount);
     bond = result.liens.find((l) => l.id === id)!.bondMt;
   }
-  const reward = t.reward_mt ? Number(BigInt(t.reward_mt) * BigInt(amount) / BigInt(t.amount_mt)) : null;
+  const share = (mt: string) => Number(BigInt(mt) * BigInt(amount) / BigInt(t.amount_mt));
+  const reward = t.reward_mt ? share(t.reward_mt) : null;
   if (reward === 0) unavailable(notices.loadEnoughEarnLeastOne);
+  // Fuel too small to share stays whole with the remainder.
+  const fuel = t.reward_fuel_mt ? share(t.reward_fuel_mt) || null : null;
   const owed = Number(t.owed_mt) ? amount : 0;
   await c.query(
     `UPDATE bourse_trips SET amount_mt=amount_mt-$2,owed_mt=owed_mt-$3,bond_mt=bond_mt-$4,
-      reward_mt=reward_mt-$5 WHERE id=$1`, [t.id, amount, owed, bond, reward],
+      reward_mt=reward_mt-$5,reward_fuel_mt=reward_fuel_mt-$6 WHERE id=$1`,
+    [t.id, amount, owed, bond, reward, fuel ?? (t.reward_fuel_mt ? 0 : null)],
   );
   await c.query(
     `INSERT INTO bourse_trips(id,body_id,player_id,resource,from_body_id,to_body_id,
-         amount_mt,owed_mt,bond_mt,created_at,due_at,reward_body_id,reward_resource,reward_mt,carrier_id)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+         amount_mt,owed_mt,bond_mt,created_at,due_at,reward_body_id,reward_resource,reward_mt,carrier_id,
+         reward_fuel,reward_fuel_mt)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
     [id, t.body_id, t.player_id, t.resource, t.from_body_id, t.to_body_id, amount, owed, bond,
-      t.created_at, t.due_at, t.reward_body_id, t.reward_resource, reward, t.carrier_id],
+      t.created_at, t.due_at, t.reward_body_id, t.reward_resource, reward, t.carrier_id,
+      fuel && t.reward_fuel, fuel],
   );
   if (owed) await scheduleDelivery(c, id, t.due_at);
-  return { id, reward };
+  return { id, reward, fuel };
 }
 
 export function loadTrip(pool: pg.Pool, player: string, id: string, ship: string, amount: number) {
@@ -200,12 +262,17 @@ export function loadTrip(pool: pg.Pool, player: string, id: string, ship: string
     if (amount > Number(t.amount_mt) || containers > freeContainers(hull)) {
       unavailable(notices.checkRemainingShipmentFreeContainers);
     }
-    let parcel = { id, reward: t.reward_mt ? Number(t.reward_mt) : null };
+    let parcel = {
+      id, reward: t.reward_mt ? Number(t.reward_mt) : null,
+      fuel: t.reward_fuel_mt ? Number(t.reward_fuel_mt) : null,
+    };
     if (amount < Number(t.amount_mt)) parcel = await split(c, t, amount);
     else await c.query('UPDATE bourse_trips SET reserved_ship_id=NULL,load_until=NULL WHERE id=$1', [id]);
     // Delivery must remain unconditional. Authorize the carrier's reward
     // when the paid mandate becomes irrevocable, once per loaded parcel.
-    if (parcel.reward) await recordExchange(c, t.player_id, player, tonnes(parcel.reward), 0, now);
+    if (parcel.reward) {
+      await recordExchange(c, t.player_id, player, tonnes(parcel.reward + (parcel.fuel ?? 0)), 0, now);
+    }
     await c.query(
       'INSERT INTO bourse_parcels(trip_id,ship_id,containers) VALUES($1,$2,$3)', [parcel.id, ship, containers],
     );
@@ -230,6 +297,9 @@ export function deliverTrip(pool: pg.Pool, player: string, id: string) {
     await releaseParcel(c, t, t.to_body_id, 'bourse_parcel', now);
     if (t.reward_mt) {
       await claim(c, t.to_body_id, t.carrier_id, t.reward_resource, Number(t.reward_mt), 'bourse_freight', now);
+    }
+    if (t.reward_fuel_mt) {
+      await claim(c, t.to_body_id, t.carrier_id, t.reward_fuel, Number(t.reward_fuel_mt), 'bourse_freight', now);
     }
     await c.query('DELETE FROM bourse_trips WHERE id=$1', [id]);
     return { ok: true };

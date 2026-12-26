@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
@@ -68,7 +69,7 @@ async function claims(c: Reader, player: string): Promise<ExchangeClaim[]> {
 /** Project only the caller's maximum. Even a seller cannot query the book. */
 async function listings(c: Reader, player: string, nowMs: number, portId?: string): Promise<ExchangeListing[]> {
   const projection = `SELECT l.*,b.name AS port,p.display_name AS seller,
-      mine.max_t AS my_bid,
+      mine.max_t AS my_bid,mine.deposit AS my_deposit,
       (l.seller_id=$1 AND l.status='open' AND NOT EXISTS
         (SELECT FROM exchange_bids eb WHERE eb.listing_id=l.id)) AS withdrawable
     FROM exchange_listings l JOIN bodies b ON b.id=l.body_id JOIN players p ON p.id=l.seller_id
@@ -91,6 +92,8 @@ async function listings(c: Reader, player: string, nowMs: number, portId?: strin
     slotIndex: row.slot_index, seller: row.seller, own: row.seller_id === player, lot: row.lot,
     resource: row.resource, reserveT: Number(row.reserve_t), endsAt: row.ends_at ? iso(row.ends_at) : null,
     myBidT: row.my_bid === null ? null : Number(row.my_bid),
+    ...(row.ends_at && row.fuel_rates && { fuelRates: row.fuel_rates }),
+    ...(row.my_deposit && { myDeposit: row.my_deposit }),
     canCancel: row.withdrawable && (!row.ends_at || ms(row.ends_at) > nowMs), status: row.status,
     closedAt: row.closed_at ? iso(row.closed_at) : null, paidT: row.paid_t === null ? null : Number(row.paid_t),
     won: row.winner_id === player, reason: row.reason,

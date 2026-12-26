@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
@@ -6,6 +7,8 @@
 import { EXCHANGE_HOUR_MS, EXCHANGE_MAX_T, exchangeDeadline, isExchangeResource } from './exchange.js';
 import { PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
 import { breathesFromStock, RATION_CS, type Pyramid } from './popv2.js';
+import { validFuelRate, type StarFuel } from './fuelPayment.js';
+import type { BourseFuelQuote } from './bourseWire.js';
 import { FOOD_RESOURCES, PROPULSION_RESOURCES, type PropulsionResource, type ResourceId } from './resources.js';
 import type { Climate } from './types.js';
 
@@ -370,6 +373,116 @@ export function checkBourseLock(
   if (available >= totalMt) return null;
   const code = available === free ? 'insufficient_stock' : available === vital ? 'vital_minimum' : 'share_cap';
   return { ok: false, code, missingMt: totalMt - available };
+}
+
+// One depot pays with the asked good as far as it may, then with one star-fuel
+// for the rest. Each of the two has its own bond (EXCHANGE §11.7).
+
+/** What one depot may still commit of a resource: its free titles, or its stock
+ * under the vital minimum and, away from the place itself, the share. */
+export function bourseRoomMt(
+  resource: ResourceId, depot: BourseDepot, stock: BourseWorldStock | { availableTitleMt: number },
+): number {
+  if ('availableTitleMt' in stock) return Math.max(0, stock.availableTitleMt);
+  const { freeMt, population, climate, unitsPerHead = 1, lockedMt, sharePct } = stock;
+  const free = freeMt[resource] ?? 0;
+  const vital = bourseVitalRoomMt(resource, { freeMt, population, climate, unitsPerHead });
+  return Math.min(free, vital, depot.kind === 'place' ? free : bourseShareRoomMt(free, lockedMt, sharePct));
+}
+
+/** The largest principal that a depot can commit together with its bond. */
+export function bourseMaxPrincipalMt(roomMt: number, depot: BourseDepot): number {
+  const room = amount(roomMt);
+  return safe(depot.kind === 'world' ? room * BP / (BP + BigInt(BOURSE_BOND_BP)) : room);
+}
+
+/** Fuel for a missing part, in whole mT, rounded up. */
+export function bourseFuelMt(missingMt: number, rate: number): number {
+  if (!validFuelRate(rate)) throw new RangeError('invalid_rate');
+  return safe(up(amount(missingMt) * BigInt(Math.round(rate * Number(SCALE))), SCALE));
+}
+
+export interface BourseSplit {
+  good: BourseLock;
+  /** Null when the asked good covers the whole payment. */
+  fuel: (BourseLock & { resource: StarFuel }) | null;
+  /** Tonnes of fuel for one tonne of the asked good. */
+  rate: number;
+}
+
+export function splitBourseLock(
+  held: BourseLock, depot: BourseDepot, goodRoomMt: number, fuel: StarFuel, rate: number,
+): BourseSplit {
+  if (fuel === held.resource) throw new RangeError('invalid_fuel');
+  const principal = Math.min(held.principalMt, bourseMaxPrincipalMt(goodRoomMt, depot));
+  const good = lock(held.resource, principal, bourseBondMt(principal, depot));
+  const missing = held.principalMt - principal;
+  if (!missing) return { good, fuel: null, rate };
+  const fuelMt = bourseFuelMt(missing, rate);
+  return { good, fuel: { ...lock(fuel, fuelMt, bourseBondMt(fuelMt, depot)), resource: fuel }, rate };
+}
+
+/** What each type would take for the missing part, bond included, beside what
+ * the depot may still give of it. A type that the payment buys is left out. */
+export function bourseFuelQuote(
+  held: BourseLock, depot: BourseDepot, goodRoomMt: number,
+  fuels: readonly { resource: StarFuel; rate: number; roomMt: number }[],
+): BourseFuelQuote {
+  const missingMt = held.principalMt - Math.min(held.principalMt, bourseMaxPrincipalMt(goodRoomMt, depot));
+  return {
+    missingMt,
+    costs: fuels.filter((f) => f.resource !== held.resource).map(({ resource, rate, roomMt }) => {
+      const fuelMt = bourseFuelMt(missingMt, rate);
+      return { resource, rate, mT: add(fuelMt, bourseBondMt(fuelMt, depot)), roomMt };
+    }),
+  };
+}
+
+/** What the incoming payer gives under one fill. */
+export interface BourseShare {
+  goodMt: number;
+  goodBondMt: number;
+  goodFeeMt: number;
+  fuelMt: number;
+  fuelBondMt: number;
+  fuelFeeMt: number;
+}
+
+/** Shares the incoming payment between the fills, the asked good first. The
+ * running totals are rounded, so the fills together never take more than the
+ * split that was quoted. `side` is the side of the incoming payer. */
+export function shareBourseFills(
+  fills: readonly BourseFill[], side: BourseSide, split: BourseSplit,
+): BourseShare[] {
+  let spent = 0, good = 0, fuel = 0;
+  return fills.map((f) => {
+    const payer = side === 'buy' ? f.buyer : f.seller;
+    const recipient = side === 'buy' ? f.seller : f.buyer;
+    spent = add(spent, side === 'buy' ? f.quoteMt : f.baseMt);
+    const nextGood = Math.min(spent, split.good.principalMt);
+    const missing = spent - nextGood;
+    if (missing && !split.fuel) throw new RangeError('invalid_fuel');
+    const nextFuel = missing ? bourseFuelMt(missing, split.rate) : 0;
+    const fee = (mt: number) => bourseHouseFeeMt(mt, recipient.playerId, f.ownerId, f.feeBp);
+    const share = {
+      goodMt: nextGood - good,
+      goodBondMt: bourseBondMt(nextGood, payer.depot) - bourseBondMt(good, payer.depot),
+      goodFeeMt: fee(nextGood - good),
+      fuelMt: nextFuel - fuel,
+      fuelBondMt: bourseBondMt(nextFuel, payer.depot) - bourseBondMt(fuel, payer.depot),
+      fuelFeeMt: fee(nextFuel - fuel),
+    };
+    good = nextGood;
+    fuel = nextFuel;
+    return share;
+  });
+}
+
+/** An incoming payment partly made in fuel, with the ledger of that fuel. */
+export interface BoursePaidInFuel {
+  side: BourseSide;
+  shares: readonly BourseShare[];
+  ledger: BourseLedger;
 }
 
 /** A book and every execution are confined to exactly one market. */
@@ -947,15 +1060,47 @@ function postPayments(
   };
 }
 
-function postLegs(ledger: BourseLedger, trades: readonly BourseTrade[], base: boolean, timeScale: number): BoursePosting {
-  if (!trades.length) return { ledger: checked(ledger), released: [] };
-  const { atMs, ownerId } = trades[0]!.fill;
-  return postPayments(ledger, atMs, ownerId, trades.map(({ tradeId, fill }) => ({
+function fillLeg({ tradeId, fill }: BourseTrade, base: boolean): BourseLeg {
+  return {
     tradeId, payer: base ? fill.seller : fill.buyer,
     recipientId: base ? fill.buyer.playerId : fill.seller.playerId,
     grossMt: base ? fill.baseMt : fill.quoteMt,
     feeMt: base ? fill.baseFeeMt : fill.quoteFeeMt,
-  })), timeScale);
+  };
+}
+
+function postLegs(
+  ledger: BourseLedger, trades: readonly BourseTrade[], base: boolean, timeScale: number, paid?: BoursePaidInFuel,
+): BoursePosting {
+  if (!trades.length) return { ledger: checked(ledger), released: [] };
+  const { atMs, ownerId } = trades[0]!.fill;
+  const legs = trades.map((trade, i) => {
+    const leg = fillLeg(trade, base);
+    if (!paid || (paid.side === 'sell') !== base) return leg;
+    const share = paid.shares[i]!;
+    return { ...leg, payer: { ...leg.payer, bondMt: share.goodBondMt }, grossMt: share.goodMt, feeMt: share.goodFeeMt };
+  });
+  return postPayments(ledger, atMs, ownerId, legs.filter((leg) => leg.grossMt), timeScale);
+}
+
+/** The fuel part of the incoming payment, in its own ledger. It has its own
+ * bond, fee, delivery and deadline, like any other good. */
+function postFuel(trades: readonly BourseTrade[], paid: BoursePaidInFuel, timeScale: number): BoursePosting {
+  const { side, shares, ledger } = paid;
+  const first = trades[0]?.fill;
+  if (!first || shares.length !== trades.length || ledger.placeId !== first.placeId ||
+      ledger.maturityMs !== first.maturityMs || ledger.resource === first.base || ledger.resource === first.quote) {
+    throw new RangeError('wrong_ledger');
+  }
+  const legs = trades.map((trade, i) => {
+    const leg = fillLeg(trade, side === 'sell');
+    const share = shares[i]!;
+    return {
+      ...leg, tradeId: leg.tradeId + '/fuel', payer: { ...leg.payer, bondMt: share.fuelBondMt },
+      grossMt: share.fuelMt, feeMt: share.fuelFeeMt,
+    };
+  });
+  return postPayments(ledger, first.atMs, first.ownerId, legs.filter((leg) => leg.grossMt), timeScale);
 }
 
 function validPayment(payer: BoursePayer, grossMt: number, fill: BourseFill): boolean {
@@ -968,8 +1113,8 @@ function validPayment(payer: BoursePayer, grossMt: number, fill: BourseFill): bo
 
 /** Settle the entire match in one call, with stable trade IDs in execution order. */
 export function settleBourseFills(
-  trades: readonly BourseTrade[], base: BourseLedger, quote: BourseLedger, timeScale = 1,
-): { base: BoursePosting; quote: BoursePosting } {
+  trades: readonly BourseTrade[], base: BourseLedger, quote: BourseLedger, timeScale = 1, paid?: BoursePaidInFuel,
+): { base: BoursePosting; quote: BoursePosting; fuel?: BoursePosting } {
   const first = trades[0]?.fill;
   const ids = new Set<string>(), makers = new Set<string>();
   for (const { fill, tradeId } of trades) {
@@ -994,7 +1139,10 @@ export function settleBourseFills(
       throw new RangeError('invalid_fill');
     }
   }
-  return { base: postLegs(base, trades, true, timeScale), quote: postLegs(quote, trades, false, timeScale) };
+  return {
+    base: postLegs(base, trades, true, timeScale, paid), quote: postLegs(quote, trades, false, timeScale, paid),
+    ...(paid && trades.length && { fuel: postFuel(trades, paid, timeScale) }),
+  };
 }
 
 function requireSpot(ledger: BourseLedger) {
@@ -1285,7 +1433,7 @@ export function bourseOptionPayment(
  * payment makes a normal bonded spot debt, never an instant teleport. */
 export function buyBourseOption(
   o: BourseOption, playerId: string, depot: BourseDepot, ownerId: string, atMs: number, ledger: BourseLedger,
-  paymentId: string, timeScale = 1,
+  paymentId: string, timeScale = 1, fuel?: { split: BourseSplit; ledger: BourseLedger },
 ) {
   const held = bourseOptionPayment(o, 'buy', playerId, depot, ownerId, atMs);
   const { resource, amountMt } = o.premium;
@@ -1293,12 +1441,24 @@ export function buyBourseOption(
   if (ledger.placeId !== o.placeId || ledger.resource !== resource) throw new RangeError('wrong_ledger');
   requireSpot(ledger);
   const recipientId = o.holderId ?? o.writerId;
-  const feeMt = bourseHouseFeeMt(amountMt, recipientId, ownerId);
-  const { bondMt } = held;
-  const posting = postPayments(ledger, atMs, ownerId, [{
-    tradeId: paymentId + '/premium', payer: { playerId, depot, bondMt }, recipientId, grossMt: amountMt, feeMt,
-  }], timeScale);
-  return { next: { ...o, holderId: playerId, listed: false }, recipientId, feeMt, held, posting };
+  const split = fuel?.split.fuel ? fuel.split : null;
+  if (split && (split.good.resource !== resource || split.fuel!.resource !== fuel!.ledger.resource ||
+      fuel!.ledger.placeId !== o.placeId || split.good.principalMt > amountMt)) throw new RangeError('wrong_ledger');
+  if (fuel) requireSpot(fuel.ledger);
+  const grossMt = split ? split.good.principalMt : amountMt;
+  const feeMt = bourseHouseFeeMt(grossMt, recipientId, ownerId);
+  const bondMt = split ? split.good.bondMt : held.bondMt;
+  const leg = (tradeId: string, gross: number, fee: number, bond: number): BourseLeg[] => gross
+    ? [{ tradeId, payer: { playerId, depot, bondMt: bond }, recipientId, grossMt: gross, feeMt: fee }] : [];
+  const posting = postPayments(ledger, atMs, ownerId, leg(paymentId + '/premium', grossMt, feeMt, bondMt), timeScale);
+  const fuelMt = split ? split.fuel!.principalMt : 0;
+  const fuelFeeMt = bourseHouseFeeMt(fuelMt, recipientId, ownerId);
+  const fuelPosting = split ? postPayments(fuel!.ledger, atMs, ownerId,
+    leg(paymentId + '/premium/fuel', fuelMt, fuelFeeMt, split.fuel!.bondMt), timeScale) : undefined;
+  return {
+    next: { ...o, holderId: playerId, listed: false }, recipientId, grossMt, feeMt, held, posting,
+    fuel: split ? { resource: split.fuel!.resource, grossMt: fuelMt, feeMt: fuelFeeMt, posting: fuelPosting! } : null,
+  };
 }
 
 /** Strike the whole deal at the immutable price, even after a transfer
@@ -1306,7 +1466,7 @@ export function buyBourseOption(
  * (or the vault) and cannot require the new owner's permission to pay. */
 export function exerciseBourseOption(
   o: BourseOption, playerId: string, depot: BourseDepot, ownerId: string, atMs: number, exerciseId: string,
-  base: BourseLedger, quote: BourseLedger, timeScale = 1,
+  base: BourseLedger, quote: BourseLedger, timeScale = 1, fuel?: { split: BourseSplit; ledger: BourseLedger },
 ) {
   const held = bourseOptionPayment(o, 'exercise', playerId, depot, ownerId, atMs);
   if (!validId(exerciseId) || exerciseId === o.id) throw new RangeError('invalid_order');
@@ -1329,7 +1489,22 @@ export function exerciseBourseOption(
     quoteFeeMt: bourseHouseFeeMt(quoteMt, seller.playerId, ownerId),
   };
   const trades = [{ tradeId: exerciseId, fill }];
-  return { held, fill, base: postLegs(base, trades, true, timeScale), quote: postLegs(quote, trades, false, timeScale) };
+  const side: BourseSide = o.kind === 'call' ? 'buy' : 'sell';
+  let paid: BoursePaidInFuel | undefined;
+  if (fuel?.split.fuel) {
+    const { resource, principalMt } = fuel.split.good;
+    if (resource !== held.resource || principalMt > held.principalMt || fuel.ledger.resource !== fuel.split.fuel.resource ||
+        fuel.split.fuel.principalMt < bourseFuelMt(held.principalMt - principalMt, fuel.split.rate)) {
+      throw new RangeError('invalid_fuel');
+    }
+    requireSpot(fuel.ledger);
+    paid = { side, shares: shareBourseFills([fill], side, fuel.split), ledger: fuel.ledger };
+  }
+  return {
+    held, fill, side, shares: paid?.shares,
+    base: postLegs(base, trades, true, timeScale, paid), quote: postLegs(quote, trades, false, timeScale, paid),
+    ...(paid && { fuel: postFuel(trades, paid, timeScale) }),
+  };
 }
 
 /** Return a writer's vaulted title to the spot ledger. A debt incurred

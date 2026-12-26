@@ -297,6 +297,11 @@ export const ESCROW_BUNDLES_SQL=`SELECT resource,sum(tons) AS amount FROM (
        SELECT resource, tons FROM exchange_claims WHERE collected_at IS NULL AND resource IS NOT NULL
        UNION ALL
        SELECT l.resource, b.max_t FROM exchange_bids b JOIN exchange_listings l ON l.id=b.listing_id
+       WHERE l.status='open' AND b.deposit IS NULL
+       UNION ALL
+       SELECT d->>'resource', (d->>'tons')::double precision
+       FROM exchange_bids b JOIN exchange_listings l ON l.id=b.listing_id
+         CROSS JOIN LATERAL jsonb_array_elements(b.deposit) d
        WHERE l.status='open'
        UNION ALL
        SELECT resource,amount_mt::double precision / 1000 FROM bourse_escrow

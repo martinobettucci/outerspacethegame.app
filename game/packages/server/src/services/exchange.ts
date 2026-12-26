@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.7 | docs/DAT.md §14.106 */
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.2, 11.7 | docs/SCHEMA.md §131 | docs/DAT.md §§14.106, 14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -16,8 +16,8 @@ import { settleClimate } from '../services/civilEngineering.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1, §4–§6 | docs/DESIGN_GUIDE.md §6, §11.3, §11.4, §12, §18 */
 import {
   AUCTION_HOURS, AUCTION_MARKET_LEVEL, clearSealedSale, exchangeDeadline, isAmmSlot,
-  isExchangeResource, validExchangeQuantity, type ExchangeAssetKind, type ExchangeDuration,
-  type ExchangeLot, type SealedBid,
+  isExchangeResource, validExchangeQuantity, addDeposit, takeFromDeposit, type Deposit, type ResourceBundle, type ExchangeAssetKind, type ExchangeDuration,
+  type ExchangeLot, type SealedBid, type ResourceId,
   readRefusal, type FuelSignature,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -41,7 +41,7 @@ import {
   assertSlotUnlisted, lockSlot, releaseExchangePool, slotsOf, writeSlots,
 } from './exchangePools.js';
 import { settleFromStock, settlePayment, type Payment } from './fuelPayment.js';
-import { forgetFuelRates } from './fuelRates.js';
+import { forgetFuelRates, worldFuelRates } from './fuelRates.js';
 
 // Narrow integration surface for the worker, storage, diplomacy and combat services.
 export { exchangeEscrowBundles, grantExchangeClaim } from './exchangeBase.js';
@@ -120,12 +120,14 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
       if (!rowCount) unavailable(notices.characterAlreadyTakenPost);
     }
     const ends = timed ? new Date(exchangeDeadline(nowMs, input.hours!, config.TIME_SCALE)) : null;
+    // A sealed bid funded in fuel keeps the rates of the opening day.
+    const rates = ends ? (await worldFuelRates(c, port.id))[input.resource as ResourceId] : null;
     const { rows: [listing] } = await c.query(
       `INSERT INTO exchange_listings(body_id,market_id,slot_index,seller_id,warehouse_id,asset_kind,
-        asset_id,lot,resource,reserve_t,bond_cells,created_at,ends_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING id`,
+        asset_id,lot,resource,reserve_t,bond_cells,created_at,ends_at,fuel_rates)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
       [port.id, market.id, input.slotIndex, seller, lot.warehouseId ?? null, lot.kind, lot.id,
-        JSON.stringify(lot), input.resource, input.reserveT, bond, new Date(nowMs), ends],
+        JSON.stringify(lot), input.resource, input.reserveT, bond, new Date(nowMs), ends, rates],
     );
     await transition(c,'escrow',listing.id,nowMs,{active:true,kind:lot.kind,asset:lot.id})
     if(lot.kind==='item')await display(c,port.id,nowMs)
@@ -168,20 +170,32 @@ async function liveSale(c: pg.PoolClient, sale: Sale) {
   await assertOffSiege(c, port.id);
 }
 
-async function readBids(c: pg.PoolClient, id: string): Promise<SealedBid[]> {
+/** A bid with what was handed over for it. A bid older than the fuel holds its
+ * whole maximum in the asked good. */
+type HeldBid = SealedBid & { deposit: Deposit[] };
+
+const held = (listing: Row, row: Row): Deposit[] =>
+  row.deposit ?? [{ resource: listing.resource, tons: Number(row.max_t) }];
+
+async function readBids(c: pg.PoolClient, listing: Row): Promise<HeldBid[]> {
   const { rows } = await c.query(
-    'SELECT * FROM exchange_bids WHERE listing_id=$1 ORDER BY bidder_id FOR UPDATE', [id],
+    'SELECT * FROM exchange_bids WHERE listing_id=$1 ORDER BY bidder_id FOR UPDATE', [listing.id],
   );
-  return rows.map((r) => ({ playerId: r.bidder_id, maxT: Number(r.max_t), placedAtMs: ms(r.placed_at) }));
+  return rows.map((r) => ({
+    playerId: r.bidder_id, maxT: Number(r.max_t), placedAtMs: ms(r.placed_at), deposit: held(listing, r),
+  }));
 }
 
+/** Gives a bidder back what is theirs, good by good and fuel by fuel. */
 async function refund(
-  c: pg.PoolClient, listing: Row, playerId: string, tons: number, nowMs: number,
+  c: pg.PoolClient, listing: Row, playerId: string, parcels: ResourceBundle, nowMs: number,
 ) {
-  await grantExchangeClaim(c, listing.body_id, playerId, {
-    resource: listing.resource, tons,
-  }, 'refund', nowMs);
+  for (const [resource, tons] of Object.entries(parcels)) {
+    await grantExchangeClaim(c, listing.body_id, playerId, { resource, tons }, 'refund', nowMs);
+  }
 }
+
+const whole = (deposit: Deposit[]) => Object.fromEntries(deposit.map((p) => [p.resource, p.tons])) as ResourceBundle;
 
 async function finishSale(c:pg.PoolClient,listing:Row,at:number,
     outcome:'sold'|'withdrawn'|'unsold'|'void', paid:number|null,beforePlunder=false) {
@@ -191,7 +205,7 @@ async function finishSale(c:pg.PoolClient,listing:Row,at:number,
       await observe(c,'settlement',listing.id,at,{kind:listing.asset_kind,method:listing.ends_at?'auction':'fixed',paid,resource:listing.resource})
    }
    if(listing.ends_at){
-     const bids=await readBids(c,listing.id)
+     const bids=await readBids(c,listing)
      await observe(c,'auction',listing.id,at,{outcome,reserve:Number(listing.reserve_t),paid,resource:listing.resource,bidders:bids.length})
    }
 }
@@ -231,7 +245,7 @@ async function returnListing(
     await c.query('UPDATE npcs SET owner_id=$2 WHERE id=$1 AND owner_id IS NULL', [lot.id, listing.seller_id]);
   }
   await finishSale(c, listing, nowMs, status, null, worldChange?.plunder);
-  for (const bid of await readBids(c, listing.id)) await refund(c, listing, bid.playerId, bid.maxT, nowMs);
+  for (const bid of await readBids(c, listing)) await refund(c, listing, bid.playerId, whole(bid.deposit), nowMs);
 }
 
 export function withdrawSale(pool: pg.Pool, seller: string, listingId: string, nowMs = Date.now()) {
@@ -240,7 +254,7 @@ export function withdrawSale(pool: pg.Pool, seller: string, listingId: string, n
     if (!sale || sale.listing.seller_id !== seller) missing(notices.noActiveListingName);
     const { listing } = sale;
     if (listing.ends_at && ms(listing.ends_at) <= nowMs) unavailable(notices.saleClosing);
-    if ((await readBids(c, listingId)).length) unavailable(notices.sealedBidCommittedSale);
+    if ((await readBids(c, listing)).length) unavailable(notices.sealedBidCommittedSale);
     await returnListing(c, listing, 'withdrawn', 'Withdrawn by the seller.', nowMs);
     return { ok: true };
   });
@@ -406,31 +420,39 @@ export function buyOrBid(
     const ship = await lockShip(c, listing.body_id, buyer, input.shipId);
     await assertTradeAccess(c, listing.body_id, buyer);
     const { rows: [previous] } = await c.query(
-      'SELECT max_t FROM exchange_bids WHERE listing_id=$1 AND bidder_id=$2 FOR UPDATE',
+      'SELECT max_t,deposit FROM exchange_bids WHERE listing_id=$1 AND bidder_id=$2 FOR UPDATE',
       [listing.id, buyer],
     );
     const nowMs=clock??Date.now();
     if (auction && ms(listing.ends_at) <= nowMs) unavailable(notices.biddingPeriodEnded);
     const extra = input.amountT - Number(previous?.max_t ?? 0);
     if (extra <= 0) unavailable(notices.newMaximumExceedCurrentBid);
-    // A sealed deposit stays in the asked good (docs/EXCHANGE.md §11.7, line 9).
-    if (auction && input.fuel) unavailable(notices.sealedBidInGood);
+    // A sealed sale keeps the rates of its opening. One that opened before they
+    // were kept takes those of the first deposit that needs them.
+    const rates = !auction || !input.fuel ? undefined : listing.fuel_rates
+      ?? (await worldFuelRates(c, listing.body_id))[listing.resource as ResourceId];
     const paid = await settlePayment(c, {
-      ship, bodyId: listing.body_id, resource: listing.resource, dueT: extra, nowMs,
+      ship, bodyId: listing.body_id, resource: listing.resource, dueT: extra, nowMs, rates,
       tender: { fuel: input.fuel }, channel: auction ? 'bid' : 'sale',
     });
     await writeHold(c, ship);
+    const result = { debitT: extra - paid.replacedT,
+      ...(paid.fuel && { paidFuel: { resource: paid.fuel.resource, tons: paid.fuel.tons } }) };
     if (auction) {
+      if (paid.fuel && !listing.fuel_rates) {
+        await c.query('UPDATE exchange_listings SET fuel_rates=$2 WHERE id=$1', [listing.id, rates]);
+      }
+      const deposit = addDeposit(previous ? held(listing, previous) : [], paid.received);
       await c.query(
-        `INSERT INTO exchange_bids(listing_id,bidder_id,max_t,placed_at) VALUES($1,$2,$3,$4)
-         ON CONFLICT(listing_id,bidder_id) DO UPDATE SET max_t=EXCLUDED.max_t,placed_at=EXCLUDED.placed_at`,
-        [listing.id, buyer, input.amountT, new Date(nowMs)],
+        `INSERT INTO exchange_bids(listing_id,bidder_id,max_t,placed_at,deposit) VALUES($1,$2,$3,$4,$5)
+         ON CONFLICT(listing_id,bidder_id) DO UPDATE SET max_t=EXCLUDED.max_t,placed_at=EXCLUDED.placed_at,
+           deposit=EXCLUDED.deposit`,
+        [listing.id, buyer, input.amountT, new Date(nowMs), JSON.stringify(deposit)],
       );
-      return { status: 'sealed', debitT: extra };
+      return { status: 'sealed', ...result };
     }
     await settle(c, sale, buyer, input.amountT, nowMs, paid);
-    return { status: 'sold', debitT: extra - paid.replacedT,
-      ...(paid.fuel && { paidFuel: { resource: paid.fuel.resource, tons: paid.fuel.tons } }) };
+    return { status: 'sold', ...result };
   });
 }
 
@@ -441,17 +463,23 @@ export const onExchangeClose: EventHandler = async (c, event) => {
   const nowMs = event.dueAt.getTime();
   if (!sale || !sale.listing.ends_at || ms(sale.listing.ends_at) > nowMs) return;
   const { listing } = sale;
-  const bids = await readBids(c, listing.id);
-  const { winnerId, priceT, refunds } = clearSealedSale(Number(listing.reserve_t), bids);
+  const bids = await readBids(c, listing);
+  const { winnerId, priceT } = clearSealedSale(Number(listing.reserve_t), bids);
   if (!winnerId) {
     await returnListing(c, listing, 'unsold', 'No qualifying bid.', nowMs);
     return;
   }
+  const winner = bids.find((b) => b.playerId === winnerId)!;
+  const { taken, left } = takeFromDeposit(winner.deposit, priceT, listing.resource, listing.fuel_rates ?? {});
+  const receivedT = Object.values(taken).reduce((sum, tons) => sum + tons, 0);
   // Stale title, siege and a new-account cap can all invalidate a delayed delivery.
-  const result = await tryExchange(c, () => settle(c, sale, winnerId, priceT, nowMs));
+  const result = await tryExchange(c, () => settle(c, sale, winnerId, priceT, nowMs,
+    { received: taken, receivedT, replacedT: 0 }));
   if (!result.ok) {
     await returnListing(c, listing, 'void', 'The settlement conditions no longer hold.', nowMs);
     return;
   }
-  for (const r of refunds) await refund(c, listing, r.playerId, r.tons, nowMs);
+  for (const bid of bids) {
+    await refund(c, listing, bid.playerId, bid === winner ? left : whole(bid.deposit), nowMs);
+  }
 };

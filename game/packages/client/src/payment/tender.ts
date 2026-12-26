@@ -6,8 +6,8 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import {
-  splitPayment, type FuelSignature, type FuelTerms, type PaymentParts, type ResourceBundle,
-  type ResourceId, type StarFuel,
+  splitPayment, type BourseFuelQuote, type FuelRates, type FuelSignature, type FuelTerms, type PaymentParts,
+  type ResourceBundle, type ResourceId, type StarFuel,
 } from '@atg/shared';
 import { api } from '../api';
 import { fuelLabels } from '../i18n/fuelLabels';
@@ -40,18 +40,20 @@ export function quoteFuels(input: {
 }): Quote[] {
   const { terms, purse, resource, dueT, buying } = input;
   return (['fuel_cold', 'fuel_hot', 'fuel_gas'] as const).map((fuel) => {
+    // A signature that the port settles later leaves the reserve in the tank.
+
     const rate = fuel === resource ? 1 : terms.rates[resource][fuel];
     return {
       fuel, rate, buying: fuel === buying,
       parts: splitPayment({
         resource, dueT, fuel, rate, cargo: purse.cargo,
-        tankT: purse.tank?.fuel === fuel ? purse.tank.units : 0,
+        tankT: purse.tank?.fuel === fuel ? purse.tank.units : 0, reserveT: terms.reserveT,
       }),
     };
   });
 }
 
-type Reading = { bodyId: string; terms?: FuelTerms; failed?: unknown };
+type Reading = { at: string; terms?: FuelTerms; failed?: unknown };
 
 export interface FuelTenderState {
   resource: ResourceId;
@@ -61,6 +63,10 @@ export interface FuelTenderState {
   failed: boolean;
   /** The stock of a world pays, at the rate of the game. */
   fromStock: boolean;
+  /** A depot of the Exchange pays: what it may still give of the chosen fuel. */
+  depot?: { title: boolean; mayT: number };
+  /** Fuel that the tank keeps under a payment settled later. */
+  keptT?: number;
   /** Fuel of the chosen type left where it was taken. */
   leftT: number;
   picked?: Quote;
@@ -78,8 +84,12 @@ export interface FuelTenderState {
   sign: <T>(send: () => Promise<T>) => Promise<T>;
 }
 
-export function useFuelTender({ bodyId, resource, dueT, purse, buying }: {
+export function useFuelTender({ bodyId, resource, dueT, purse, buying, keptBy, rates }: {
   bodyId: string; resource: ResourceId; dueT: number; purse?: Purse; buying?: ResourceId;
+  /** The ship whose signature the port settles later, without its captain. */
+  keptBy?: string;
+  /** The rates that a sale keeps, instead of those of the port today. */
+  rates?: Record<StarFuel, number>;
 }): FuelTenderState {
   const { tonnes, resourceName, lang, exchangeText } = usePortText();
   const words = fuelLabels[lang];
@@ -93,19 +103,21 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying }: {
   const inGood = splitPayment({ resource, dueT: price, cargo, fuel: 'fuel_cold', rate: 1, tankT: 0 });
   const shortT = purse ? inGood.replacedT : 0;
   const wanted = shortT > 0;
+  const at = keptBy ? `${bodyId}/${keptBy}` : bodyId;
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted || rates) return;
     let current = true;
-    api.fuelRates(bodyId).then(
-      (terms) => { if (current) setReading({ bodyId, terms }); },
-      (failed: unknown) => { if (current) setReading({ bodyId, failed: failed ?? true }); },
+    (keptBy ? api.fuelRates(bodyId, keptBy) : api.fuelRates(bodyId)).then(
+      (terms) => { if (current) setReading({ at, terms }); },
+      (failed: unknown) => { if (current) setReading({ at, failed: failed ?? true }); },
     );
     return () => { current = false; };
-  }, [wanted, bodyId, attempt]);
+  }, [wanted, at, bodyId, keptBy, attempt, !!rates]);
   const reload = useCallback(() => { setReading(null); again((n) => n + 1); }, []);
 
-  const here = reading?.bodyId === bodyId ? reading : null;
-  const terms = here?.terms && (fromStock ? { ...here.terms, rates: here.terms.proposed ?? here.terms.rates } : here.terms);
+  const here = reading?.at === at ? reading : null;
+  const read = here?.terms && (fromStock ? { ...here.terms, rates: here.terms.proposed ?? here.terms.rates } : here.terms);
+  const terms: FuelTerms | undefined = rates ? { bodyId, rates: { [resource]: rates } as FuelRates } : read;
   const quotes = wanted && purse && terms
     ? quoteFuels({ terms, purse, resource, dueT: price, buying }) : null;
   const chosen = choice?.resource === resource ? quotes?.find((q) => q.fuel === choice.fuel && !q.buying) : undefined;
@@ -116,12 +128,13 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying }: {
         : parts!.shortT > 0 ? (fromStock ? words.stockLacks : words.lacks)(tonnes(Number(parts!.shortT.toPrecision(4))), resourceName(chosen.fuel)) : '';
   const held = Number(cargo[resource] ?? 0);
   const fuelHeld = chosen
-    ? (chosen.fuel === resource ? 0 : Number(cargo[chosen.fuel] ?? 0)) + (tank?.fuel === chosen.fuel ? tank.units : 0)
+    ? (chosen.fuel === resource ? 0 : Number(cargo[chosen.fuel] ?? 0))
+      + (tank?.fuel === chosen.fuel ? Math.max(0, tank.units - (terms?.reserveT ?? 0)) : 0)
     : 0;
   const stockT = chosen ? Number(cargo[chosen.fuel] ?? 0) : 0;
   const mostT = !parts ? 0 : fromStock ? Math.max(parts.fuelT, Math.min(stockT, parts.fuelT * (1 + STOCK_DRIFT))) : parts.fuelT;
   return {
-    resource, shortT, quotes, fromStock,
+    resource, shortT, quotes, fromStock, keptT: terms?.reserveT,
     leftT: !chosen ? 0 : fromStock ? stockT - parts!.fromHoldT : (tank?.units ?? 0) - parts!.fromTankT,
     failed: !!here?.failed,
     picked: chosen,
@@ -134,6 +147,51 @@ export function useFuelTender({ bodyId, resource, dueT, purse, buying }: {
     sign: async (send) => {
       try { return await send(); } catch (error) { if (wanted) reload(); throw error; }
     },
+  };
+}
+
+/**
+ * The same plate for a payment that the server sizes, such as a deal of the
+ * Exchange: its preview gives what each type would take from the depot, bond
+ * included, and what the depot may still give of it.
+ */
+export function useQuotedFuel({ quote, missingMt, resource, title }: {
+  quote?: BourseFuelQuote;
+  /** What the refusal says the depot lacks, bond included: the fuel covers that. */
+  missingMt?: number | null;
+  resource: ResourceId; title: boolean;
+}): FuelTenderState {
+  const { tonnes, resourceName, lang } = usePortText();
+  const words = fuelLabels[lang];
+  const [choice, pick] = useState<StarFuel | null>(null);
+  const shortT = quote ? (missingMt ?? quote.missingMt) / 1000 : 0;
+  const quotes: Quote[] | null = quote ? quote.costs.map(({ resource: fuel, rate, mT, roomMt }) => ({
+    fuel, rate, buying: false,
+    parts: {
+      goodT: 0, replacedT: shortT, fuelT: mT / 1000, fromHoldT: Math.min(mT, roomMt) / 1000, fromTankT: 0,
+      shortT: Math.max(0, mT - roomMt) / 1000,
+    },
+  })) : null;
+  const cost = quote?.costs.find((row) => row.resource === choice);
+  const picked = quotes?.find((row) => row.fuel === choice);
+  const missingT = picked?.parts.shortT ?? 0;
+  // The stock of a world drifts while its owner reads; a title does not.
+  const mostMt = !cost ? 0 : title ? cost.mT
+    : Math.max(cost.mT, Math.min(cost.roomMt, Math.floor(cost.mT * (1 + STOCK_DRIFT))));
+  return {
+    resource, shortT, quotes, failed: false, fromStock: true,
+    depot: { title, mayT: (cost?.roomMt ?? 0) / 1000 },
+    leftT: 0,
+    picked,
+    pick,
+    reload: () => {},
+    reason: !quote ? '' : !picked ? words.choose
+      : missingT > 0 ? words.depotLacks(tonnes(Number(missingT.toPrecision(4))), resourceName(picked.fuel)) : '',
+    goodT: 0,
+    fromHold: {},
+    affordableT: 0,
+    signature: picked && !missingT ? { resource: picked.fuel, maxT: mostMt / 1000 } : undefined,
+    sign: (send) => send(),
   };
 }
 

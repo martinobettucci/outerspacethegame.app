@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -9,8 +10,8 @@ import { bargain } from '../observatory/business.js';
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§2/§4.1 | docs/GAME_BOOK.md §9 | docs/DESIGN_GUIDE.md §6 */
 import {
   EXCHANGE_MAX_RECENT, GEAR, MANUAL_OFFER_DAILY_MAX, canOpenOffer,
-  isExchangeResource, offerExpiresAtMs, validExchangeQuantity,
-  type ExchangeParcel, type ExchangeProposal, type ResourceBundle,
+  isExchangeResource, offerExpiresAtMs, validExchangeQuantity, type ResourceId,
+  type ExchangeParcel, type ExchangeProposal, type FuelSignature, type ResourceBundle,
 } from '@atg/shared';
 import type pg from 'pg';
 import { assertOffSiege } from './combatRules.js';
@@ -22,12 +23,15 @@ import {
 } from './exchangeBase.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { activeWarehouses, transferStoredVehicle, warehouseAssets } from './exchangeInventory.js';
+import { restingReserve, settlePayment, signFuel, type Payment, type Tender } from './fuelPayment.js';
 
 interface Proposal {
   bodyId: string;
   shipId?: string;
   get: ExchangeParcel;
   give: ExchangeParcel;
+  /** Fuel that may replace a missing part of what the proposer gives. */
+  fuel?: FuelSignature;
 }
 
 interface Reply {
@@ -36,6 +40,8 @@ interface Reply {
   action: 'accept' | 'decline' | 'cancel' | 'counter';
   give?: ExchangeParcel;
   getTons?: number;
+  /** Signed by the proposer when he accepts a counter. */
+  fuel?: FuelSignature;
 }
 
 const identity = (parcel: ExchangeParcel) =>
@@ -132,6 +138,7 @@ export function postProposal(
     if (give.kind === 'item' && !ship.item_cargo?.includes(give.key)) {
       insufficient(notices.loadItemProposingExchange);
     }
+    if (input.fuel && give.kind !== 'resource') unavailable(notices.invalidCargo);
     // Serialize the rolling creation limit across different ports and both entry points.
     await c.query('SELECT id FROM players WHERE id=$1 FOR UPDATE', [buyer]);
     await c.query(
@@ -149,13 +156,19 @@ export function postProposal(
     if (refusal) unavailable(legacy ? refusal : usage.active
       ? notices.alreadyOpenProposalObjectPort
       : notices.dailyProposals(MANUAL_OFFER_DAILY_MAX));
+    // The owner answers without the captain: the signature keeps today's rate.
+    const fuel = input.fuel && give.kind === 'resource' ? await signFuel(c, {
+      ship, bodyId: world.id, resource: give.key, dueT: give.tons, nowMs, fuel: input.fuel,
+      buying: get.kind === 'resource' ? get.key : undefined,
+      reserveT: await restingReserve(c, ship, nowMs),
+    }) : null;
     const { rows: [row] } = await c.query(
       `INSERT INTO manual_offers
        (body_id,buyer_id,seller_id,ship_id,get_resource,get_t,get_asset,give_resource,give_t,
-        give_asset,created_at,expires_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+        give_asset,created_at,expires_at,fuel)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
       [world.id, buyer, world.owner_id, ship.id, identity(get), amount(get), typed(get),
-        identity(give), amount(give), typed(give), new Date(nowMs), new Date(offerExpiresAtMs(nowMs))],
+        identity(give), amount(give), typed(give), new Date(nowMs), new Date(offerExpiresAtMs(nowMs)), fuel],
     );
     return row;
   });
@@ -163,7 +176,7 @@ export function postProposal(
 
 /** Neither parcel is held in escrow. Resolve the whole pack or leave the proposal open. */
 async function settleProposal(
-  c: pg.PoolClient, world: Row, offer: Row, nowMs: number, legacy: boolean,
+  c: pg.PoolClient, world: Row, offer: Row, nowMs: number, legacy: boolean, signed?: FuelSignature,
 ) {
   const { rows: [ship] } = await c.query(
     'SELECT * FROM ships WHERE id=$1 FOR UPDATE', [offer.ship_id],
@@ -180,10 +193,19 @@ async function settleProposal(
   const delta: ResourceBundle = {};
   const ids = cargoItemIds(ship);
   let offeredId: string | null = null;
+  let paid: Payment | undefined;
   if (give.kind === 'resource') {
-    changeCargo(ship, give.key, -give.tons);
-    Object.assign(delta, { [give.key]: give.tons });
+    const tender: Tender = signed ? { fuel: signed }
+      : offer.fuel ? {
+        signed: offer.fuel, reserveT: await restingReserve(c, ship, nowMs), refusal: notices.signedFuelShort,
+      } : {};
+    paid = await settlePayment(c, {
+      ship, bodyId: world.id, resource: give.key, dueT: give.tons, nowMs, tender, channel: 'manual',
+      buying: get.kind === 'resource' ? get.key : undefined,
+    });
+    Object.assign(delta, paid.received);
   } else {
+    if (signed) unavailable(notices.invalidCargo);
     const gear: string[] = [...(ship.item_cargo ?? [])];
     const index = gear.indexOf(give.key);
     if (index < 0) insufficient(notices.offeredGearNoLongerAboard);
@@ -193,7 +215,7 @@ async function settleProposal(
   }
   if (get.kind === 'resource') {
     changeCargo(ship, get.key, get.tons);
-    Object.assign(delta, { [get.key]: -get.tons });
+    delta[get.key as ResourceId] = (delta[get.key as ResourceId] ?? 0) - get.tons;
   } else if (get.kind === 'item') {
     const { rowCount } = await c.query(
       'DELETE FROM available_planet_items WHERE id=$1 AND body_id=$2 AND item_key=$3', [get.id, world.id, get.key],
@@ -210,7 +232,8 @@ async function settleProposal(
   // Check supply before final packing. A missing resource is distinct from a full hold.
   if (Object.keys(delta).length) await moveStock(c, world.id, delta, nowMs);
   await writeHold(c, ship);
-  await recordExchange(c, offer.buyer_id, world.owner_id, weight(give), weight(get), nowMs);
+  await recordExchange(c, offer.buyer_id, world.owner_id, paid?.receivedT ?? weight(give), weight(get), nowMs);
+  if (paid?.fuel) await c.query('UPDATE manual_offers SET paid=$2 WHERE id=$1', [offer.id, paid.received]);
   const {rows:[sale]} = await c.query(
     `INSERT INTO trades(market_building_id,body_id,trader,slot_index,gave_resource,gave_t,
                          got_resource,got_t,created_at)
@@ -233,7 +256,7 @@ export async function answerProposal(
     const visitor = player === offer.buyer_id;
     const owner = player === world.owner_id && player === offer.seller_id;
     if (!visitor && !owner) forbidden(notices.twoPartiesMayAnswerProposal);
-    if (legacy && (offer.get_asset || offer.give_asset || offer.revision)) {
+    if (legacy && (offer.get_asset || offer.give_asset || offer.revision || offer.fuel)) {
       unavailable(notices.reviewFullTermsMarketResponding);
     }
     if (offer.status !== 'open' || offer.revision !== input.revision) {
@@ -244,6 +267,10 @@ export async function answerProposal(
         "UPDATE manual_offers SET status='expired',resolved_at=$2 WHERE id=$1", [input.id, new Date(nowMs)],
       );
       return { status: 'expired' };
+    }
+    // Only the proposer signs for fuel, and only for the terms he accepts.
+    if (input.fuel && !(visitor && offer.revision && input.action === 'accept')) {
+      unavailable(notices.invalidCargo);
     }
     if (input.action === 'cancel') {
       if (!(visitor || (owner && offer.revision > 0))) forbidden(notices.proposerWithdrawOffer);
@@ -263,12 +290,12 @@ export async function answerProposal(
         await displayedRequest(c, world, offer.buyer_id, get, nowMs);
         await c.query(
           `UPDATE manual_offers SET revision=revision+1,get_t=$2,give_resource=$3,give_t=$4,
-             give_asset=$5 WHERE id=$1`,
+             give_asset=$5,fuel=NULL WHERE id=$1`,
           [input.id, amount(get), identity(give), amount(give), typed(give)],
         );
         return { status: 'open' };
       }
-      if (input.action === 'accept') await settleProposal(c, world, offer, nowMs, legacy);
+      if (input.action === 'accept') await settleProposal(c, world, offer, nowMs, legacy, input.fuel);
     }
     const status = input.action === 'cancel' ? 'cancelled'
       : input.action === 'accept' ? 'accepted' : 'declined';
@@ -302,5 +329,11 @@ export async function listProposals(c: Reader, player: string, nowMs: number): P
     ...(row.issued_name && { issuedName: row.issued_name }),
     partner: row.partner, ...terms(row), visitor: row.buyer_id === player, counter: row.revision > 0,
     revision: row.revision, expiresAt: iso(row.expires_at), status: row.state,
+    // The most signed would tell the owner what the hold carries.
+    ...(row.fuel && { fuel: {
+      resource: row.fuel.resource, rate: row.fuel.rate,
+      ...(row.buyer_id === player && { maxT: row.fuel.maxT }),
+    } }),
+    ...(row.paid && { paid: row.paid }),
   }));
 }
