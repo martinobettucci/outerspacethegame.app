@@ -3,12 +3,32 @@
 # @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
 # Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
 set -uo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
-mkdir -p "$root/.tmp/claude"
-work="$(mktemp -d "$root/.tmp/claude/sandbox-test.XXXXXX")"
-bin="$(mktemp -d)"
+source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)" || exit 1
+marker_dates() {
+  local file
+  for file in "$source_root"/.tmp/claude/.deepseek-{refus,succes}; do
+    if [[ -e "$file" ]]; then stat -c '%y' "$file" || return 1
+    else echo absent
+    fi
+  done
+}
+before="$(marker_dates)" || exit 1
+
+# Le lanceur déduit le dépôt de son propre chemin. Lui donner un vrai dépôt
+# jetable avec des témoins de chaque côté de la frontière de lecture.
+bin="$(mktemp -d)" || exit 1
+trap 'rm -rf "$bin"' EXIT
+bin="$(cd "$bin" && pwd -P)" || exit 1
+root="$bin/repo"
+export HOME="$bin/home"
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+mkdir -p "$root"/{scripts,docs,assets,.claude,.tmp/claude} "$HOME"/{.ssh,.claude} || exit 1
+cp "$source_root"/scripts/{opencode-sandbox,dashboard.mjs} "$root/scripts/" || exit 1
+touch "$root/README.md" "$root/docs/BACKLOG.md" "$root/assets/private" "$root/.claude/private" || exit 1
+git -C "$root" init -q || exit 1
+git -C "$root" add -f README.md docs/BACKLOG.md scripts assets .claude || exit 1
+work="$(mktemp -d "$root/.tmp/claude/sandbox-test.XXXXXX")" || exit 1
 witness="$root/.tmp/claude/sandbox-test-witness.$$"
-trap 'rm -rf "$work" "$bin" "$witness"' EXIT
 echo secret > "$witness"
 failed=0
 export ATG_DASHBOARD=off
@@ -44,6 +64,7 @@ chmod +x "$bin/opencode"
 model=opencode/deepseek-v4.1-flash-free
 ATG_SANDBOX_WITNESS=vue PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$model" "une mission"
 check "code de retour" "$?" 0
+check "DeepSeek : réussite dans la copie" "$([ -f "$root/.tmp/claude/.deepseek-succes" ] && echo oui)" oui
 val() { sed -n "s/^$1=//p" "$work/result" 2>/dev/null; }
 named() { val args | sed 's/ses_[0-9a-f]\{24\}/ID/'; }
 check "arguments" "$(named)" "run --standalone --auto -m $model --session ID une mission"
@@ -133,4 +154,6 @@ for other in "$model" gemini/gemini-3.5-flash-lite anthropic/claude-haiku-5-5; d
   check "bwrap en échec, un seul essai : $other" "$(wc -l < "$spy/bwrap-calls")" 1
   check "bwrap en échec, aucun départ : $other" "$([ -e "$spy/launched" ] && echo lancé || echo aucun)" aucun
 done
+after="$(marker_dates)" || exit 1
+check "DeepSeek : dates ou absence des deux marqueurs réels inchangées" "$after" "$before"
 exit "$failed"

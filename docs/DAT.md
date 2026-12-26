@@ -1584,7 +1584,10 @@ returns 75 even if DeepSeek returned 0. It passes the work to the next option
 immediately, without sleeping or retrying. It records refusals and successes
 under `.tmp/claude/`. Every call runs in the sandbox.
 `node --test tests/opencode-sandbox/test-relais.mjs` checks the response to a
-refusal with a stand-in. `test-sandbox` checks confinement. Gemini retries after
+refusal with a stand-in. `test-sandbox` checks confinement with an unchanged
+copy of the launcher in a temporary repository. Both tests check that the
+real refusal and success markers keep their timestamps or remain absent.
+Gemini retries after
 a per-minute quota error only within the session already running.
 
 O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in

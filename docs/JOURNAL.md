@@ -10942,3 +10942,13 @@ Points tranchés :
 - La page de crédits s’ouvre depuis la connexion et les réglages. Point tranché : les licences sont montrées mot pour mot, adresses de leurs auteurs comprises, car une licence demande que son avis reste intact. Écarté : retirer les adresses.
 - Les Forgés prennent le niveau B, choisi par le responsable. Sable Nine le prend un cran plus léger.
 - Preuves : partagés 2544, serveur 3537, client vert après retrait de l’affirmation contraire ; 10 essais de base aux vitesses 1 et 3600 ; crédits joués dans quatre formats et regardés. Les voix ne sont pas encore jouées par le jeu.
+
+### 2026-12-26 · O6.80 · Un essai annonçait DeepSeek revenu
+
+- **Observation.** Après la suite du confinement, le relevé disait « aucun refus actif »
+  alors que le dernier refus datait de 18 h 30. L'essai lançait le lanceur du dépôt, qui
+  écrivait ses marques dans le vrai `.tmp/claude/`.
+- **Correction.** L'essai travaille dans un dépôt temporaire. Les deux suites échouent
+  si les vraies marques changent. L'essai du tableau de bord ne lit plus aucun compte réel.
+- **Limite.** Une vraie mission DeepSeek qui finit pendant ces essais les fait échouer.
+- **Preuves.** Confinement 68, relais 5, tableau de bord 23, et un relevé réel juste après.

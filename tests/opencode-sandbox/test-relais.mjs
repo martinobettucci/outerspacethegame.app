@@ -2,10 +2,15 @@
 // Lecture de la réponse seule. Le confinement réel reste couvert par test-sandbox.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
+
+const markerDates = () => ['.deepseek-refus', '.deepseek-succes'].map((name) =>
+  statSync(join(import.meta.dirname, '../../.tmp/claude', name), { bigint: true, throwIfNoEntry: false })?.mtimeNs);
+const before = markerDates();
+afterEach(() => assert.deepEqual(markerDates(), before, 'Les deux marqueurs réels doivent rester intacts'));
 
 const script = join(import.meta.dirname, '../../scripts/opencode-sandbox');
 const source = readFileSync(script, 'utf8');
