@@ -20,7 +20,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
+| `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | livré 26/12 01:24, à intégrer par la session du jeu |
 | à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
