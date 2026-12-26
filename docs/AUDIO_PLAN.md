@@ -18,7 +18,8 @@ New audio follows Sound and the edit and verification procedure of
 §§10.4–10.5. One Ogg and one MP3 for the same recording count as one sound.
 The catalogue consists of 29 buildings, 3 background contexts, 15 selections,
 18 interface and event cues, 6 environments, 22 machines, 12 musical passages
-and the spoken and Exchange sounds of §11. The procedural director chooses
+and the spoken and Exchange sounds of §11. The voices of each people, still to be
+recorded, are specified in §12. The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -157,8 +158,8 @@ Accepted. The status is carried by BACKLOG P0.3-audio, O1.37 and O1.45.
 
 ## 7. Later families
 
-Encounter sound is in §8, positional sound in §9, the score in §10 and voices
-in §11.
+Encounter sound is in §8, positional sound in §9, the score in §10, the voices
+in play in §11 and the voices of every people in §12.
 
 ## 8. Bridge and encounter sound
 
@@ -557,7 +558,8 @@ instrumentation independent of a device being present.
 
 ## 11. Spoken replies, station idents and Exchange sounds
 
-O1.37. 126 recordings, 252 files, prompts and cuts in AUDIO_TAKES.md.
+O1.37. 126 recordings, 252 files, prompts and cuts in AUDIO_TAKES.md. Speech is
+in English only and names no people: §12 replaces it.
 
 - Six ground units, nine hulls, the probe link and the Sovereign's helm each
   have three selection lines and three order lines. Buildings answer with
@@ -597,3 +599,116 @@ reply off or a peak above −65 dBFS during quiet intervals.
 ### 11.2. Site camera perspective
 
 Use the selected installation's existing spatial voices and its real operational state. Move its mechanical source to the visible moving equipment and its fire, construction or repair source to the main structure. The monitor temporarily takes priority over the underlying colony. Widening the view reduces proximity. A camera turn moves a sound to the other side when its source crosses the frame. A still frame or reduced motion is a visual aid. It does not stop simulation time or mute the sound. Do not layer another copy of the same machinery, restart a loop on every pointer movement, invent activity at an empty installation or start any sound from the development specimen. Return the listener to the previous view after signal loss or closure. Respect mute, user levels, backgrounding and the voice limit.
+
+## 12. Every voice, for every people
+
+O1.79. This chapter decides who speaks, when, with which words and which voice. The recordings are not made yet. Until they are, the game plays the 111 English lines of §11.
+
+The series lives in `game/content/voices/`:
+
+| File | Content |
+|---|---|
+| `text/human.mjs`, `forged.mjs`, `vess.mjs`, `link.mjs` | The lines, in both languages. **The only place where a line is changed.** |
+| `cast.mjs` | The voice and the instructions of each speaker |
+| `lines.jsonl` | The table read by `scripts/voice-batch.mjs`, written by `node scripts/voiceTable.mjs` from `game/`. Never edited by hand |
+| `effects.json` | The sound treatment of each people |
+| `trial.txt` | The 18 lines heard first |
+
+### 12.1. Who speaks
+
+| Speaker | Who can hold the post | Genders | Occasions | Lines |
+|---|---|---|---|---:|
+| Six ground units | Human, Forged, Vess | she, he, androgynous | selection, order | 648 |
+| Nine hulls | Human, Forged, Vess | she, he, androgynous | selection, order | 972 |
+| Six roles: pilot, engineer, merchant, diplomat, soldier, scientist | Human, Forged, Vess | she, he, androgynous | selection | 324 |
+| Probe link | nobody aboard | one androgynous automatic voice | selection, order | 12 |
+| Sovereign's helm | the craft answers its owner | one androgynous automatic voice | selection, order | 12 |
+| Elias Venn, Sable Nine, Iri Vaal | themselves | he, androgynous, she | station name | 18 |
+| **Total** | | | | **1,986** |
+
+Each occasion has three takes in each of the two languages. No rule ties a post, a hull or a role to one people, so the three peoples and the three genders of O1.68 are complete everywhere.
+
+- **A ship** speaks with the voice of the person who holds it: the awake pilot, otherwise the first awake character in the order of the crew manifest. A ship without an awake character aboard keeps only its mechanical sound.
+- **A ground unit** has no character in the game data. Its crew comes from the residents of its world. The people is drawn from those who live there, the gender from the three, both from the identifier of the unit. The voice of a unit therefore stays the same as long as that people lives there. Where the residents are not served to the player, the unit keeps only its mechanical sound.
+- **The probe** has no crew (DESIGN_GUIDE §8.1). An automatic voice answers for the link. It is not a person and belongs to no people.
+- **The Sovereign's ship** carries only the Sovereign, who has neither people nor gender in the game. Its automatic helm answers, never the Sovereign. The table needs a people for each line: `human` satisfies the format for these two speakers and `effects.json` gives them their own treatment.
+- **A character** speaks by role when the player selects an available person in the crew manifest of a ship or among the candidates for governor. Both actions exist. The accepted order is answered as today, by the ship if there is one.
+- **A presenter** is one known person with a voice that nobody else has. The canon gives a man for Elias and a woman for Iri. It gives no gender for Sable Nine: the voice is androgynous.
+
+### 12.2. Occasions left out
+
+These occasions exist in the game but are not in the table. Costs are the highest ones, for every people, gender and language with three takes, without remakes.
+
+| Occasion | Lines | Cost |
+|---|---:|---:|
+| A character accepts an assignment or the office of governor | 324 | 1.11 $ |
+| A ship or a unit reports that its order was refused | 810 | 2.74 $ |
+| A ship reports its arrival | 486 | 1.62 $ |
+| A ship or a unit reports that it is under fire | 810 | 2.74 $ |
+
+The first is the best value. The last two answer an event and not an action of the player: they need a rule against repetition first.
+
+### 12.3. Rules of writing
+
+- A receipt says that the order was heard. It never says that it is done, that it will succeed or that a resource exists.
+- No line names a people, a place, a technology or a danger. No line gives a number or a state that the game would have to check.
+- The player is never given a gender, a name or a rank. French uses « vous ».
+- French is written for itself. A word that describes the speaker agrees with the gender. The androgynous voice uses a form without a mark.
+- Two lines of one speaker never repeat each other, nor do two lines of one people and gender in one language. The three genders of a people share their lines apart from the agreement.
+- **Humans** are varied and direct. They use contractions and everyday words.
+- **The Forged** are exact. They name the post, then state one fact. They never say « I » and never contract. Their covenant is named; an available character says that no post is assigned yet.
+- **The Vess** never hurry. They answer in a whole, courteous sentence. At a post they often say « we ». A character alone says « I ».
+
+### 12.4. Voices and instructions
+
+One voice of the service for each people and gender, the same in both languages, and one more for the automatic links and for each presenter: 13 voices, none shared. Six roles and fifteen posts held by one voice differ by their words and by one word of manner. No instruction asks for a real person, a robot or a creature. The effects carry the machine and the stranger.
+
+### 12.5. Effects
+
+One treatment for each people, applied after the recording:
+
+- **Human**: the radio band only.
+- **Forged**: an even level, three very short reflections of a metal body and a slight doubling.
+- **Vess**: the voice and its resonance are lowered by 8 %, with a light doubling and a distant reflection.
+- **Probe**: a narrow band, a coarse digital grain and a rapid flutter.
+- **Sovereign's helm**: a wide band and a slow phase movement.
+- **Presenters** keep a studio band. Sable Nine has a lighter machine body, Iri Vaal the treatment of the Vess.
+
+Measured on 34 recordings of §11, each finished with its treatments within the loudness of §11. A local speech recogniser then read the same words in the original and in the treated file:
+
+| Treatment | Radio lines, 59 words | Station names, 59 words |
+|---|---:|---:|
+| Original, no treatment | 92 % | 69 % |
+| Human | 92 % | 69 % |
+| Forged | 90 % | 69 % |
+| Vess | 90 % | 69 % |
+| Probe | 90 % | not used |
+| Sovereign's helm | 90 % | not used |
+| Sable Nine | not used | 69 % |
+
+The words missed in the originals are names and homophones (« Bee » read as « B », « Nine » as « 9 »). A treatment costs one word at most: « Light freight » is read « Like freight ». French is not measured, because no French recording exists yet. The ear decides during the trial.
+
+### 12.6. Size and cost
+
+1,986 lines and 62,507 characters. Highest cost 6.74 $, instructions included, and 7.75 $ with 15 % of the lines made again. Humans take 1.84 $, the Forged 2.18 $, the Vess 2.72 $: they speak in longer sentences. The limit set for this series is 8 $, so nothing was removed. If the trial shows a higher price, the roles go first, because they do not speak today. A people, a gender or a language never goes.
+
+At the present quality, both formats of a line weigh about 25 KB for each second. The series would weigh about 110 MB for some 75 minutes of speech, at 14 characters a second. The game loads one take at a time, on demand.
+
+### 12.7. The trial
+
+`trial.txt` gives one line for each people, gender and language: 18 lines that also cover the ground units, the hulls and the roles. The owner hears them with their treatment before the series. The automatic links and the presenters are not among them: hear their first line before their own part of the series. The accepted lines belong to the series and are not paid again.
+
+### 12.8. Playback
+
+Not built. The game must do this:
+
+1. **Voice of the holder.** `audioManager.respond` receives the people and the gender with the actor, and `recordingBank` and `recordingSources` of `shared/src/audio.ts` choose the file from the speaker, people, gender, language, occasion and take. The file keeps the identifier of the table, under `radio/`, or `relay/` for the presenters. The 111 recordings of today are then removed.
+2. **Ships.** `GET /fleet` (`ShipView`, `server/src/services/ships.ts`) serves the number of each people aboard and neither the gender nor the holder. The combat board (`combatHulls.ts`, `combatIntel.ts`) serves only a number. Both must serve `voice: {people, gender} | null` for the ships of the player, computed by one function with the rule of §12.1. A contact never carries it: the crew of another player stays unknown. Callers: `FleetScreen.tsx`, `GalaxyMap.tsx`, `FlightDeck.tsx`.
+3. **Ground units.** The residents of a world are in `GET /planets/:id` for its owner only. The garrison (`combatIntel.ts`, `GroundVehicle`) serves none. It must serve the same `voice` for the units of the player, `null` elsewhere. Caller: `Garrison.tsx`. A card of the production list is a model without a crew and keeps its mechanical sound.
+4. **Characters.** The people, role and gender are already in the client: `components/CrewBoard.tsx` for the crew manifest, `scenes/PlanetView.tsx` for the candidates for governor. Both are silent today.
+5. **Accepted orders.** `audio/orders.ts` gives the subject of the order and `ListeningDesk.identify` finds its actor. The voice travels with the actor in the `cast` that `FlightDeck.tsx` and `Garrison.tsx` register. An actor known without its holder keeps the mechanical sound. The other tab that hears a receipt finds the voice from its own data: the receipt never carries it.
+6. **Language.** The language of the interface (`i18n/session`) chooses the file, presenters included. Changing it stops the line being spoken and applies to the next one.
+7. **Silence.** With **Order reply** off, no unit, ship or character speaks. A missing or unreadable file leaves the sound of the machine, never a voice of another people, gender or language. One line at a time (§11).
+8. **Catalogue.** `game/scripts/checkAudio.mjs` expects 1,968 pairs in `radio` and 18 in `relay`, instead of 102 and 9. It must also compare the names of the files with `lines.jsonl`. `recordings.test.ts` expects 4,002 files with the Exchange, instead of 252.
+9. **Notice.** The game says that its voices are made by AI, in the Audio chapter of the Codex (`codex/strings.ts`, `codex/stringsFr.ts`) and in the credits. No credits page exists in the client: it must be made, reachable from the login screen and from Bridge settings.
+10. **Codex.** `reply` also explains that the voice is that of the people and gender of the holder, that a ship without an awake crew does not speak, and that a selected character answers.

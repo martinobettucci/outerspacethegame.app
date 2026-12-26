@@ -619,6 +619,7 @@ phases are implemented.
 │   ├── packages/server/     # Fastify API + tick worker + SQL migrations
 │   ├── packages/client/     # React + Vite (three.js, shared planar camera)
 │   ├── packages/e2e/        # Playwright E2E + visual captures
+│   ├── content/voices/      # words, voices and effects of every spoken line (AUDIO_PLAN §12)
 │   └── docker-compose.dev.yml, scripts/, .env.example
 ├── assets/              # game and brand sources
 ├── scripts/             # repository guards

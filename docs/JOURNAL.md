@@ -10839,3 +10839,24 @@ Points tranchés :
 - Défaut trouvé avant l’écriture : le coût d’une voix ne comptait pas la consigne de jeu. Corrigé pour toutes les voix, avec un minimum de 0,001 $.
 - Points tranchés : une réplique envoyée sans réponse est laissée de côté, car elle a pu être facturée ; chaque série demande un montant maximal, pour garder du crédit aux images ; les filtres d’effets viennent d’une liste fixe dont aucune option n’ouvre un fichier.
 - Preuves : 21 essais de l’outil, 32 du service et 36 de la ventilation, rejoués après l’intégration. Le vrai service n’a pas été appelé.
+
+## 2026-12-26 · O1.79 : qui parle, avec quels mots et quelle voix
+
+**Besoin.** Écrire toutes les voix avant le premier appel payant. Le service ferme le 6 janvier 2027.
+
+**Constats.** Le jeu a 111 répliques parlées, en anglais, sans peuple. Aucune règle ne lie un poste, une coque ou un métier à un peuple. Une unité au sol n’a aucun personnage dans les données. Le serveur donne le nombre de membres d’équipage par peuple, ni leur genre ni qui tient le vaisseau.
+
+Points tranchés :
+
+1. **Trois peuples et trois genres partout.** Écarté : réserver des postes à un peuple, car le canon ne le dit pas.
+2. **La voix d’un vaisseau est celle de son pilote éveillé**, sinon du premier personnage éveillé de la liste d’équipage. Personne d’éveillé à bord : le son mécanique seul. Écarté : la voix du peuple le plus nombreux, qui ne serait celle de personne.
+3. **La voix d’une unité au sol vient des habitants de son monde**, tirée de l’identifiant de l’unité pour rester la même. Écarté : une voix au hasard à chaque clic.
+4. **La sonde et le vaisseau du Souverain ont une voix automatique androgyne.** Personne n’est à bord de la sonde. Le Souverain n’a ni peuple ni genre dans le jeu, et le jeu ne parle pas à sa place.
+5. **Les personnages parlent quand on les sélectionne**, dans la liste d’équipage et parmi les candidats gouverneurs. Ces deux gestes existent déjà. L’ordre accepté garde sa réponse actuelle, celle du vaisseau s’il y en a un.
+6. **Sable Nine a une voix androgyne** : le canon ne donne pas de genre. Elias est un homme et Iri une femme.
+7. **Une voix par peuple et par genre, la même dans les deux langues**, et une voix propre à chaque présentateur : treize voix différentes.
+8. **Aucune réduction.** Le total est de 7,75 $ au plus, reprises comprises, sous les 8 $ fixés. L’ordre refusé, l’arrivée, l’attaque subie et l’affectation acceptée par le personnage restent hors de la table, avec leur coût (AUDIO_PLAN §12.2).
+
+**Essai des effets.** 161 fichiers traités à partir des enregistrements existants, tous dans le niveau sonore du catalogue. Un premier réglage des Vess faisait lire « Counting » pour « Cannon » et « Lighter » pour « Liner » : le doublage et l’écho sont allégés, et ces deux mots sont de nouveau reconnus.
+
+**Reste.** Aucune voix n’a été produite. L’accord entre une voix du service et un genre n’a pas été entendu, ni aucun effet en français : l’essai de dix-huit répliques en décide.

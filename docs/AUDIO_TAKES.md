@@ -1,6 +1,6 @@
 # Sound production log
 
-24 December 2026 · Original English speech and nonmusical foley for the development catalogue. Playback rules are in AUDIO_PLAN §11. All times are seconds from the start of the named source. An interval ends just before the out sample.
+24 December 2026 · Original English speech and nonmusical foley for the development catalogue. Playback rules are in AUDIO_PLAN §11. The voices of each people that will replace this speech are in AUDIO_PLAN §12. All times are seconds from the start of the named source. An interval ends just before the out sample.
 
 ## Direction and selection
 

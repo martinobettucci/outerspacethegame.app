@@ -1,0 +1,39 @@
+{
+  "human": {
+    "chain": ["highpass=f=135", "lowpass=f=6500", "equalizer=f=2160:t=q:w=1:g=1.6"],
+    "speaker": {
+      "elias": ["highpass=f=85", "lowpass=f=9600"],
+      "probe": ["highpass=f=420", "lowpass=f=3400", "acrusher=bits=9:mode=log:mix=0.35:aa=1", "tremolo=f=38:d=0.22", "equalizer=f=1900:t=q:w=1.1:g=3"],
+      "personal": ["highpass=f=170", "lowpass=f=8200", "aphaser=in_gain=0.7:out_gain=0.8:delay=2.2:decay=0.32:speed=0.4:type=t", "aecho=in_gain=0.9:out_gain=0.9:delays=19:decays=0.16"]
+    }
+  },
+  "forged": {
+    "chain": [
+      "acompressor=threshold=-24dB:ratio=3.5:attack=4:release=70",
+      "aecho=in_gain=0.8:out_gain=0.8:delays=6|11|17:decays=0.42|0.3|0.2",
+      "chorus=in_gain=0.7:out_gain=0.9:delays=14:decays=0.4:speeds=0.25:depths=0.6",
+      "highpass=f=135",
+      "lowpass=f=6500",
+      "equalizer=f=2700:t=q:w=1.1:g=3"
+    ],
+    "speaker": {
+      "sable": [
+        "acompressor=threshold=-24dB:ratio=3:attack=4:release=70",
+        "aecho=in_gain=0.8:out_gain=0.8:delays=6|11:decays=0.34|0.2",
+        "highpass=f=100",
+        "lowpass=f=9000",
+        "equalizer=f=2700:t=q:w=1.1:g=2"
+      ]
+    }
+  },
+  "vess": {
+    "chain": [
+      "rubberband=pitch=0.92:formant=shifted:transients=smooth",
+      "chorus=in_gain=0.75:out_gain=0.9:delays=26|37:decays=0.28|0.2:speeds=0.35|0.6:depths=1.4|1.8",
+      "aecho=in_gain=0.85:out_gain=0.85:delays=48|83:decays=0.16|0.09",
+      "highpass=f=95",
+      "lowpass=f=8000",
+      "bass=g=2:f=190"
+    ]
+  }
+}

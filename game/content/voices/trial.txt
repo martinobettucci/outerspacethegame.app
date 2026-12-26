@@ -1,0 +1,21 @@
+# @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.7
+# The trial heard by the owner before the series: one line for each people, gender and language.
+# These lines belong to the series: once accepted, they are not made nor paid again.
+tank-antiair-human-she-en-select-3
+turret-heavy-human-she-fr-accept-3
+cargo-l-human-he-en-select-3
+merchant-human-he-fr-select-3
+engineer-human-androgynous-en-select-3
+pilot-human-androgynous-fr-select-1
+tank-combined-forged-she-en-select-1
+cargo-l-forged-she-fr-select-3
+combat-l-forged-he-en-accept-2
+tank-ground-forged-he-fr-select-1
+pilot-forged-androgynous-en-select-2
+soldier-forged-androgynous-fr-select-2
+tank-antiair-vess-she-en-accept-2
+pilot-vess-she-fr-select-2
+diplomat-vess-he-en-select-1
+combat-s-vess-he-fr-select-1
+combat-l-vess-androgynous-en-select-2
+merchant-vess-androgynous-fr-select-1
