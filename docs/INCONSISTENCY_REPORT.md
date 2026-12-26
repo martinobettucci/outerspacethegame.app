@@ -107,6 +107,8 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : la facture d’un plan montre un cadre sombre sans image. Un article et un véhicule montrent la leur.
 - Mesure : `tests/crusaderBuild.spec.ts`, capture `crb-01-plan-bill`.
+- Cause probable, non prouvée par une exécution : la capture part avant l’image, dont le chargement est différé (`InventoryVisuals.tsx`). Les 27 images de plans existent, et un article a le même cadre vide sur `crb-10-plans-small-en`.
+- Issue retenue : l’essai attend l’image. Si elle reste vide après l’attente, c’est un défaut du jeu.
 
 ### Une capsule peut être payée à un autre prix que celui du bouton
 
@@ -126,7 +128,8 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 
 - Status: open
 - Constat : leur vitesse se calcule sur l’effectif seul. Elle ignore la composition de l’équipe, les Forgés en veille et le premier jour d’une équipe (O2.39).
-- Mesure : `server/src/services/combatIndustry.ts` et `gear.ts`, lecture du code. Issue proposée : lire `teamWork` et l’effectif en service comme `computeRates`.
+- Mesure : `server/src/services/combatIndustry.ts` et `gear.ts`, lecture du code. Cause : `districtClock` ne lit que l’effectif inscrit.
+- Issue retenue : lire `teamWork` et l’effectif en service comme `computeRates`. Un travail en file garde la durée fixée à la commande. DAT §14.98 cesse alors de déclarer cette limite.
 
 ### L’atelier des Forgés ne dit pas que l’entretien prend tout le travail
 
@@ -139,15 +142,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 
 - Status: open
 - Constat : la phrase de l’écran nomme l’eau, les vivres et l’oxygène. Le serveur garde aussi du silicium là où vivent des Vess.
-- Mesure : `shareVital`, `game/packages/client/src/bourse/copy.ts`.
-- Issue retenue : la phrase nomme le silicium quand le monde abrite des Vess.
+- Mesure : `shareVital`, `game/packages/client/src/bourse/copy.ts`. Cause : `bourse/Command.tsx` a sa propre liste des ressources vitales, et un dépôt ne dit pas si le monde abrite des Vess.
+- Même liste, second écart : elle annonce une réserve d’oxygène sur un monde tempéré, où le serveur n’en garde pas (`shared/src/bourse.ts`).
+- Issue retenue : la phrase nomme le silicium quand le monde abrite des Vess, et l’oxygène seulement là où il est gardé.
 
 ### La date de fin des repas des Vess oublie que les humains en mangeront
 
 - Status: open
 - Constat : les humains passent aux repas de culture quand les vivres ordinaires manquent (DESIGN_GUIDE §4.2). L’alarme « Vivres » en tient compte, celle des repas de culture non. Elle annonce donc une fin trop tardive.
 - Mesure : `peoples-01-no-workshop.jpeg`, 26 décembre, échelle 7200. Repas de culture épuisés à 14:01, alors que tous les vivres, repas compris, le sont à 09:07. `vessForecast`, `server/src/sim/population.ts`. La date se corrige d’elle-même quand les vivres ordinaires finissent.
-- Issue retenue : la prévision des Vess compte la part des humains à partir de la fin des vivres ordinaires.
+- Même cause, relevée à la lecture et sans essai : l’alarme « Vivres » ignore que les Vess prendront des vivres ordinaires après leurs repas, et la date des pièces des Forgés (`services/mixedColony.ts`) ignore qu’ils prendront alors du silicium. Ces deux dates sont trop tardives.
+- Issue retenue : la prévision des Vess compte la part des humains à partir de la fin des vivres ordinaires. Les deux autres dates suivent la même règle.
 
 ### Un essai de la Bourse échoue quand le capitaine reçoit plusieurs mondes de départ
 
