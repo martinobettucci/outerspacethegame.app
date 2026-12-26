@@ -21,16 +21,15 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-faces-u/MISSION.md` | `gm-faces` (O1.68 : mise en service des 162 portraits, images réduites et liste) | lancée le 26/12 (charge prévue : 15 min, gratuit) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-french-new-u/MISSION.md` | `gm-french-new` (O1.74 : chiffres français oubliés dans O3.8 et O5.23, lecture seule) | lancée le 26/12 (charge prévue : 10 min, gratuit) |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-staff-review-u/MISSION.md` | `ds-staff-review` (seconde lecture de O5.23, code du serveur) | prête, part dès que la limite gratuite est levée (charge prévue : 20 min, gratuit) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | livré le 26/12, relu, assemblé ; essais communs en cours |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours ; tuée à 12:38 par sa durée maximale, session reprise le 26/12 à 15:50 (charge prévue : 40 min, 3 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/debris-maps-u/MISSION.md` | `debris-maps` (O1.75 : les cinq matières peintes des débris, DAT §14.113 ; Sonnet, car les modèles gratuits n’ont pas la 3D) | livré le 26/12, relu, assemblé ; essais communs en cours |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/four-each-u/MISSION.md` | `four-each` (O6.77 : relecture de la livraison intégrée) | en cours, attend la fin de la limite de DeepSeek ; suivie par la session de l’outillage |
-| `scripts/media-gen.mjs`, API d’OpenAI | `.tmp/claude/portrait-series-u/run.sh` | `portrait-series` (O1.68 : les 156 portraits qui restent, style accepté) | en cours, lancée le 26/12 à 15:50 (charge prévue : 20 min, 7,1 $) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | livré le 26/12 12:27, relu, assemblé ; essais communs en attente |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | livré le 26/12, relu, assemblé ; essais communs en cours |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | livré le 26/12, relu, assemblé ; essais communs en cours |
@@ -134,6 +133,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `image-trials` (O1.68) | outil d’images | crédit API | moins de 5 min | 0,38 $ | acceptée ; les textes suffisent, une image modèle fait copier des détails ; avis du responsable attendu avant la série |
 | 26/12 | `interior-images` (O1.76, O1.75) | outil d’images | crédit API | 5 min | 1,09 $ | acceptées, les 22 regardées ; branchées par `interiors-wiring` et `debris-maps` |
 | 26/12 | relevé `gm-post-effects` (O2.51) | Gemini 3.5 Flash Lite | OpenCode | 20 min | gratuit | refusée : ni ligne, ni formule. Les 29 bâtiments faisaient trop de fichiers pour lui. La table des effets de O5.23 (DESIGN_GUIDE §3.4.1) en tient lieu |
+| 26/12 | relecture `gm-french-new` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | refusée : « rien trouvé », alors qu’un test signalait un chiffre à point dans ses fichiers |
+| 26/12 | `portrait-series` (O1.68) | outil d’images | crédit API | 10 min | 7,1 $ | acceptées, les 162 regardées, aucune refaite |
 
 ## Preuves du coordinateur
 
