@@ -1602,6 +1602,11 @@ real refusal and success markers keep their timestamps or remain absent.
 Gemini retries after
 a per-minute quota error only within the session already running.
 
+O6.84. OpenAI is declared there as the provider `openai`, with the key in
+`~/.config/opencode/openai.key`, readable by the user only. The launcher accepts
+only the Codex model named in CLAUDE_PROJECT.md, at medium effort. The spending
+belongs to the purse of §14.75.
+
 O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
 `~/.config/opencode/openrouter.key`, readable by the user only. The key has a
 spending limit of 0 $, so the paid models that OpenCode lists cannot be used.
@@ -1646,13 +1651,15 @@ Run only one heavy test campaign at a time.
   Haiku on their own.
 - Use the Codex plan first for media when open or renewed. When closed,
   reserve the cost of images and voices against the API credit. Codex agents
-  may use this credit too, for hard independent work Opus cannot take.
+  use this credit too, for hard independent work: above 85% of the Codex plan
+  used, they start through `scripts/opencode-sandbox` and take an OpenCode slot.
 - One purse holds images, voices and Codex agents (O6.84): 35 $ from
   2026-12-26 21:31 (Paris) to 6 January 2027, then 100 $ from each 6th to the
   next. Only spending after the start of the period counts. The 20 $ over
   seven days of §14.105 stay inside it. No Codex agent starts below 10 $ left,
-  the cost of one long mission: 7.76 $ measured on O6.80. An unreadable count
-  closes the purse.
+  the cost of one long mission: 7.76 $ measured on O6.80. The count adds the
+  ledger of the images and voices, the logs of Codex CLI on the API and the
+  `openai` models of `opencode stats`. An unreadable count closes the purse.
 
 Tests run with `node --test tests/ventilation/test-ventilation.mjs`.
 
