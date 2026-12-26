@@ -30,7 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-register-5-u/MISSION.md` | `sn-register-5` (registre : Forgés en veille nommés, alarmes d’eau et de vivres, fiche de route, trois essais instables ; Sonnet par l’API, car DeepSeek est à sa limite et le forfait Claude à 92 %) | lancée le 26/12 (charge prévue : 40 min, 3 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-carrier-ledger-u/MISSION.md` | `sn-carrier-ledger` (registre : un Crusader montre d’où vient et où va chaque ressource ; Sonnet par l’API, même raison) | lancée le 26/12 (charge prévue : 40 min, 3 $) |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-workshop-level-u/MISSION.md` | `gm-workshop-level` (registre : les accessoires demandent un atelier de niveau 2) | lancée le 26/12 (charge prévue : 15 min, gratuit) |
+| `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/gm-workshop-level-u/MISSION.md` | `gm-workshop-level` (registre : les accessoires demandent un atelier de niveau 2 ; Haiku, car le quota du jour de Gemini est atteint ; il continue la même copie) | reprise le 26/12 (charge prévue : 20 min, 0,50 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
