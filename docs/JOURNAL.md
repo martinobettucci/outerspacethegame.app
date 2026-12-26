@@ -10927,3 +10927,11 @@ Points tranchés :
   médias 32, voix 24, plus confinement, `run-claude` et hooks. Un relevé réel.
 - **Reste au responsable.** Les protections à 80 $ et 95 $ sur le crédit Claude ne viennent
   d'aucune demande datée. Elles sont gardées en attendant sa réponse.
+
+### 2026-12-26 · O6.66 · GLM 5.3 gratuit écarté
+
+- **Observation.** Trois nouveaux appels en fin de journée, trois refus (429). Aucun
+  appel n'a abouti de la journée.
+- **Décision.** Le modèle n'est pas retenu. Une voie qui ne répond pas ferait
+  attendre des tâches prêtes, ce que la règle O6.80 interdit. À rouvrir seulement sur
+  demande du responsable.
