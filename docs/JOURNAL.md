@@ -10285,7 +10285,7 @@ Points tranchés :
 
 **Vérifications.** Sur l’état livré : 2 392 tests partagés, 3 440 du serveur et 9 780 du client, types et build. Intégration complète aux échelles 1 et 3600 : 1 257 tests réussis à chaque échelle. Épreuve jouée depuis l’accueil en trois vues et deux langues, et trois épreuves techniques du navigateur. Non prouvé : une carrière jouée et la migration sur une copie de la production.
 
-**Intégration.** @@P@@
+**Intégration.** Sur l’état publié : 2 432 essais partagés, 3 473 du serveur et 9 874 du client, types et build. Intégration : 1 303 essais verts à l’échelle 1. À l’échelle 3600, 144 fichiers sur 145 ; `refusalDetails` a dépassé son délai de préparation sur une machine saturée, puis passé seul, 14 sur 14. Navigateur : `residentPeoples`, `colonization` et `population-stats` verts, captures observées. La campagne complète du navigateur reste à faire.
 
 ### 2026-12-26 · O2.39 · L’atelier des Forgés travaille en continu
 

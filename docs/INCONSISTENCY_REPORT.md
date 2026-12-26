@@ -141,3 +141,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la phrase de l’écran nomme l’eau, les vivres et l’oxygène. Le serveur garde aussi du silicium là où vivent des Vess.
 - Mesure : `shareVital`, `game/packages/client/src/bourse/copy.ts`.
 - Issue retenue : la phrase nomme le silicium quand le monde abrite des Vess.
+
+### La date de fin des repas des Vess oublie que les humains en mangeront
+
+- Status: open
+- Constat : les humains passent aux repas de culture quand les vivres ordinaires manquent (DESIGN_GUIDE §4.2). L’alarme « Vivres » en tient compte, celle des repas de culture non. Elle annonce donc une fin trop tardive.
+- Mesure : `peoples-01-no-workshop.jpeg`, 26 décembre, échelle 7200. Repas de culture épuisés à 14:01, alors que tous les vivres, repas compris, le sont à 09:07. `vessForecast`, `server/src/sim/population.ts`. La date se corrige d’elle-même quand les vivres ordinaires finissent.
+- Issue retenue : la prévision des Vess compte la part des humains à partir de la fin des vivres ordinaires.

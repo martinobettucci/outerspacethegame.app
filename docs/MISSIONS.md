@@ -26,9 +26,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/second-planet-u/MISSION.md` | `second-planet` (O6.49 : une deuxième planète en 30 à 45 jours, mesure et équilibrage) | en cours, lancée 26/12 05:35, deux heures au plus |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fair-orders-u/MISSION.md` | `fair-orders` (registre : prix d’une capsule, ordre des verrous, date brute, nom anglais, essai `french-names`) | en cours, lancée 26/12 05:35, deux heures au plus ; Sonnet car les verrous demandent des essais avec la base |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | livré le 26/12, montré au responsable ; branchement et autres intérieurs attendent son accord |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | livré le 26/12, corrections en cours par `chassis-work` |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | livré le 26/12, posé sur la pile d’intégration |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/chassis-work-u/MISSION.md` | `chassis-work` (O2.39 : l’atelier des Forgés travaille en continu, textes et Codex) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-gemini-day-u/MISSION.md` | `hk-gemini-day` (O6.70 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 03:05 par la session de l’outillage, quinze minutes au plus ; Haiku car Gemini a épuisé son quota du jour à 02:56, retour à 09:00 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -97,6 +94,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `hk-probe-words` (O2.46) | Haiku 5.5 | OpenCode, API | 3 min environ | crédit API | acceptée telle quelle, avec ses deux essais |
 | 26/12 | `gm-port-word`, `gm-held-word`, `gm-moving-price` (registre) | Gemini 3.5 Flash Lite | OpenCode | quelques minutes chacune | gratuit | retouchées : trois points déclarés faits ne l’étaient pas ; relire tout le diff |
 | 26/12 | `ds-double-order` puis `double-order` (registre) | DeepSeek, puis Sonnet 5.6 | OpenCode, puis forfait | une heure perdue à la limite gratuite, puis 7 min | gratuit, puis forfait | acceptée : aucun défaut du jeu, l’essai avait été remplacé pendant son exécution |
+| 26/12 | `mixed-peoples` (O2.39) | Opus | forfait | 1 h 40 | forfait | retouchée : six défauts trouvés à la relecture |
+| 26/12 | `oc-peoples-fixes` (O2.39) | Sonnet | OpenCode | non relevé | crédit API | acceptée |
+| 26/12 | `chassis-work` (O2.39) | Sonnet | forfait | 35 min | forfait | acceptée |
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
