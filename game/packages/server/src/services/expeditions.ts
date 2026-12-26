@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O4-7 | docs/BACKLOG.md#O4-8 | docs/COMBAT.md §18 | docs/SCHEMA.md §094 | docs/DAT.md §14.41 | docs/DESIGN_SYSTEM_APP.md §14.64 | docs/MANUAL_PLAN.md §10.41 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -8,15 +9,16 @@ import { notices } from '../messages/catalogue.js';
 import { enqueue, type GameEvent } from '../sim/events.js';
 import { combatMs, combatTransaction } from './combatRules.js';
 import { hullRows } from './combatHulls.js';
-import { fleetObjective } from './fleetObjective.js';
 import {
   assessFlight,
   commitFlights,
-  lockOrigins,
+  lockWing,
   releaseReview,
   type FlightReview,
 } from './fleetTravel.js';
+import { lockFleets } from './hullLocks.js';
 import { CommandError } from './planets.js';
+import { battleHulls, battleWorld } from './strikeGround.js';
 import { armTracking, finishSortie } from './pursuitWatch.js';
 import { admitWing, fireOnMarked, settleCoincidence } from './reliefFleet.js';
 
@@ -125,8 +127,7 @@ async function continueChase(c: pg.PoolClient, mission: pg.QueryResultRow, ids: 
     extraPc: mission.remaining_pc,
     reserve: mission.fuel_floor,
   };
-  const rally = await fleetObjective(c, owner, goal, when);
-  await lockOrigins(c, owner, ids, rally);
+  const rally = await lockWing(c, owner, ids, goal, when, undefined, true);
   const ships = await hullRows(c, 's.id=ANY($1::uuid[]) AND s.owner_id=$2', [ids, owner], true);
   const fleet: CommandFleet = {
     id: mission.formation_id ?? ids[0],
@@ -197,7 +198,11 @@ export async function onMuster(c: pg.PoolClient, event: GameEvent) {
     await finishSortie(c, id, ids.length === pending.length ? 'arrived' : 'interrupted');
     return;
   }
-  if (m.kind === 'relief') await settleCoincidence(c, m.battle_id, when);
+  if (m.kind === 'relief') {
+    await lockFleets(c, async () => [...ids, ...await battleHulls(c, m.battle_id)],
+      async () => battleWorld(c, m.battle_id));
+    await settleCoincidence(c, m.battle_id, when);
+  }
   await c.query('SAVEPOINT fleet_arrived');
   try {
     if (m.kind === 'relief') {

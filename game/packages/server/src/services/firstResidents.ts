@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { joinTrades, type Trades } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -25,6 +26,7 @@ import {
   type Pyramid,
 } from '@atg/shared';
 import { combatTransaction } from './combatRules.js';
+import { lockGround } from './hullLocks.js';
 import { requirePortMovement } from './diplomacyPorts.js';
 import { expeditionCrew } from './settlement.js';
 import { missing, unavailable, insufficient } from './exchangeBase.js';
@@ -37,8 +39,8 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
   const desired = new Map(request.map(({ shipId, manifest }) => [shipId, manifest]));
   if (desired.size !== request.length) invalid();
   return combatTransaction(pool, async (c) => {
-    // Take the planetary lock first, including on an aborted first
-    // disembarkation. All participating ships are then locked in UUID order.
+    // The place, the transports and the hulls whose accounts follow.
+    await lockGround(c, { ports: [bodyId], hulls: [...desired.keys()], owner });
     const {
       rows: [world],
     } = await c.query(

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 | docs/SCHEMA.md §118 */
@@ -54,6 +55,15 @@ export class EventFailure extends Error {
     this.eventId = isWorkId(id) ? id : null;
   }
 }
+
+/** How long an event waits for a world or a hull. The worker already holds the row of the
+ * event, and what the events before it in the batch have taken: an order that holds the
+ * world may be waiting for one of them. Shorter than the search for a deadlock, which
+ * starts after one second.
+ * @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
+export const EVENT_WAIT_MS = 100;
+const heldTooLong = (reason: unknown) =>
+  ((reason instanceof EventFailure ? reason.cause : reason) as { code?: string } | null)?.code === '55P03';
 
 interface DrainOptions {
   batchSize?: number;
@@ -165,21 +175,31 @@ export async function processDueEvents(
   const unhandled: string[] = [];
   let processed = 0;
   let exhausted = false;
-  while (!exhausted && !opts.signal?.aborted) {
+  // What the batch in progress may still take, and where a held world cut it.
+  let left = size;
+  let cut = 0;
+  // A stop waits for the end of a batch that has to start again.
+  let again = false;
+  const stopping = () => opts.signal?.aborted && !again;
+  while (!exhausted && !stopping()) {
+    const limit = cut || left;
     const client = await pool.connect();
     const before = processed;
     const missing = unhandled.length;
+    let done = 0;
     try {
-      if (opts.signal?.aborted) break;
+      if (stopping()) break;
       await client.query('BEGIN');
       // Serialize the timeline while allowing other work on the database.
       // Commands in a second worker see the committed head at each batch.
       await lockTimeline(client);
-      if (opts.signal?.aborted) {
+      if (stopping()) {
         await client.query('ROLLBACK');
         break;
       }
-      for (let n = 0; n < size; n++) {
+      await client.query(`SET LOCAL lock_timeout = ${EVENT_WAIT_MS}`);
+      for (let n = 0; n < limit; n++) {
+        done = n;
         const { rows: [row] } = await client.query(
           `SELECT id, due_at, kind, payload FROM events
             WHERE processed_at IS NULL AND due_at <= $1
@@ -213,12 +233,27 @@ export async function processDueEvents(
         }
       }
       await client.query('COMMIT');
+      again = cut > 0;
+      left = again ? left - cut : size;
+      cut = 0;
     } catch (reason) {
+      if (heldTooLong(reason)) {
+        // Give everything back, so that the order can end. Then commit the events
+        // before this one apart, if any, and start again from it.
+        await client.query('ROLLBACK');
+        processed = before;
+        unhandled.length = missing;
+        exhausted = false;
+        cut = done;
+        again = true;
+        continue;
+      }
       if (reason instanceof EventFailure && reason.cause instanceof WorldBusy) {
         await client.query('ROLLBACK');
         processed = before;
         unhandled.length = missing;
         exhausted = false;
+        again = false;
         if (!opts.signal?.aborted) await reason.cause.wait(client);
         continue;
       }

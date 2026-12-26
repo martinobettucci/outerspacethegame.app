@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -18,6 +19,7 @@ import { recomputePlanetRates } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { declareHostility, isPlanetAlly } from './diplomacyAccess.js';
 import { separateHull } from './combatDamage.js';
+import { lockFleets, lockGround } from './hullLocks.js';
 import { visibleShipOwner } from './combatIntel.js';
 import { fighters, hullRows, READY_STATES, type Fighter } from './combatHulls.js';
 import {
@@ -59,6 +61,8 @@ function boardReason(actor: Fighter, target: Fighter | undefined): Notice | null
   return null;
 }
 
+/** Reads the orbit without holding it: the lock of the world already orders the
+ * landings, the takeoffs and the end of the hold (DAT §14.134). */
 async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, nowMs: number) {
   const { rows } = await c.query(
     `SELECT 1 FROM ground_units WHERE body_id=$1 AND status IN ('installed','returning')
@@ -69,7 +73,7 @@ async function defenseReason(c: pg.PoolClient, world: Hold, ownerId: string, now
     `s.hull_category='combat' AND s.status IN ('idle','hovering') AND s.owner_id<>$1
        AND leader.status IS DISTINCT FROM 'transit'
        AND (s.hover_body_id=$2 OR (s.x-$3)^2+(s.y-$4)^2 <= $5::float8^2)`,
-    [ownerId, world.id, world.x, world.y, COMBAT.bandPc], true,
+    [ownerId, world.id, world.x, world.y, COMBAT.bandPc],
   );
   for (const defender of await fighters(c, orbital, nowMs)) {
     if (defender.stats.canFire && (defender.row.owner_id === world.owner_id
@@ -141,7 +145,21 @@ async function clearInterrupted(
   for (const hold of rows) await terminate(c, hold, nowMs, 'The previous hold was interrupted.');
 }
 
+async function holdHulls(c: pg.PoolClient, predicate: string, values: unknown[]) {
+  const { rows } = await c.query<{ id: string }>(
+    `SELECT unnest(ARRAY[actor_id,target_id]) AS id FROM combat_operations WHERE ${predicate}`, values);
+  return rows.map((row) => row.id);
+}
+
 export async function operationOrder(c: pg.PoolClient, playerId: string, order: Operation, nowMs: number) {
+  await lockGround(c, {
+    port: true, hulls: async () => order.action === 'cancel'
+      ? holdHulls(c, 'id=$1 AND owner_id=$2', [order.operationId, playerId])
+      : [order.shipId, ...order.action === 'board' ? [order.targetId] : [],
+        ...await holdHulls(c, 'interrupted AND (actor_id=$1 OR target_id=$2 OR body_id=$3)',
+          [order.shipId, order.action === 'board' ? order.targetId : null, order.action === 'occupy' ? order.bodyId : null])],
+    ports: order.action === 'occupy' ? [order.bodyId] : [],
+  });
   if (order.action === 'cancel') {
     const { rows } = await c.query(
       'SELECT * FROM combat_operations WHERE id=$1 AND owner_id=$2 FOR UPDATE', [order.operationId, playerId],
@@ -246,8 +264,11 @@ export async function onOperation(c: pg.PoolClient, event: GameEvent) {
   const hold = rows[0];
   const nowMs = event.dueAt.getTime();
   if (!hold || combatMs(hold.due_at) !== nowMs) return;
-  if (hold.interrupted) return terminate(c, hold, nowMs, 'The hold was interrupted.');
   const ids = [hold.actor_id, hold.target_id].filter(Boolean);
+  // A captured world hands over every hull in its reserves.
+  await lockFleets(c, async () => [...ids, ...(await c.query<{ id: string }>(
+    'SELECT id FROM ships WHERE docked_body_id=$1', [hold.body_id])).rows.map((row) => row.id)], [hold.body_id]);
+  if (hold.interrupted) return terminate(c, hold, nowMs, 'The hold was interrupted.');
   const fleet = await fighters(c, await hullRows(c, 's.id=ANY($1::uuid[])', [ids], true), nowMs);
   const actor = fleet.find((s) => s.id === hold.actor_id);
   const invalid = actorReason(actor, hold.owner_id, hold);

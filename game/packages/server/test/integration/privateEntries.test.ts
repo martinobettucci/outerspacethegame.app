@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FREE_GROUND_BUFFER, GEAR, MACHINING_STEPS, WAREHOUSE_L1_CAPACITY } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { config } from '../../src/config.js';
 import { gameHoursMs } from '../../src/services/combatRules.js';
 import { exchangeTransaction, putGear } from '../../src/services/exchangeBase.js';
@@ -299,7 +300,7 @@ describe('Private item capacity', () => {
     await s.edge('item_fabricated', filter);
     expect((await gear()).fabricating).toMatchObject([{ hostId: factory, waitingForStorage: true }]);
     if (loss === 'demolition') await demolishBuilding(pool, owner, bodyId, factory, { nowMs: s.now, timeScale: config.TIME_SCALE });
-    else await exchangeTransaction(pool, c => destroyBuilding(c, factory, { x: s.x, y: s.y }, s.now));
+    else await exchangeTransaction(pool, async c => { await lockFleets(c, [], [bodyId]); await destroyBuilding(c, factory, { x: s.x, y: s.y }, s.now); });
     expect((await gear()).fabricating).toMatchObject([{ hostId: null, waitingForStorage: true }]);
     await visibility(store, 'private');
     await s.edge('item_fabricated', filter);
@@ -316,16 +317,16 @@ describe('Private item capacity', () => {
        VALUES($1,$2,$3,'raid',$4,$5) RETURNING id`, [bodyId, observer, owner, new Date(s.now), dueAt]);
     await s.edge('item_fabricated', filter);
     expect((await gear()).items).toEqual([]);
-    await exchangeTransaction(pool, c => destroyBuilding(c, factory, { x: s.x, y: s.y }, s.now));
+    await exchangeTransaction(pool, async c => { await lockFleets(c, [], [bodyId]); await destroyBuilding(c, factory, { x: s.x, y: s.y }, s.now); });
     await pool.query('DELETE FROM combat_engagements WHERE id=$1', [siege!.id]);
     await s.edge('item_fabricated', filter);
     expect(await gear()).toMatchObject({ fabricating: [], items: [{ itemKey: key, count: 1 }] });
   });
 
   it('still cancels unfinished work with its factory', async () => {
-    const { s, factory, print, gear } = await atelier();
+    const { s, factory, bodyId, print, gear } = await atelier();
     await print();
-    await exchangeTransaction(pool, c => destroyBuilding(c, factory, { x: s.x, y: s.y }, s.now));
+    await exchangeTransaction(pool, async c => { await lockFleets(c, [], [bodyId]); await destroyBuilding(c, factory, { x: s.x, y: s.y }, s.now); });
     expect((await gear()).fabricating).toEqual([]);
   });
 
@@ -459,6 +460,7 @@ it('puts inherited expedition freight in private places instead of loose or disp
   await pool.query('UPDATE ships SET item_cargo=$2,item_cargo_ids=$3 WHERE id=$1',
     [ship, JSON.stringify(['colonizer', key]), JSON.stringify([randomUUID(), id])]);
   await exchangeTransaction(pool, async c => {
+    await lockFleets(c, [ship], [bodyId]);
     const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
     const { rows: [hull] } = await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [ship]);
     await convertExpedition(c, world, hull, [], s.now);

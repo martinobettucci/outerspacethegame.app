@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -20,6 +21,7 @@ import { crewOutlook, type Notice, type VitalKey } from '@atg/shared';
 import type pg from 'pg';
 import { evalShipSurvival, readCrew, survivalOverdue, type ShipRow } from '../sim/shipDrain.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
+import { lockGround } from './hullLocks.js';
 import { CommandError } from './planets.js';
 
 /** Check under the ship lock, before any mutation or cancellation. */
@@ -109,8 +111,7 @@ export async function fillReserve(
   return { slot: gauge.slot, after: next, capacity: gauge.capacity };
 }
 
-/** Move freight aboard this ship or a stopped friendly recipient. Body
- * locks precede ordered hull locks. Recheck both locations after waiting. */
+/** Move freight aboard this ship or a stopped friendly recipient. */
 export async function transferStores(
   pool: pg.Pool,
   owner: string,
@@ -123,15 +124,7 @@ export async function transferStores(
   const resource = input.resource;
   return exchangeTransaction(pool, async (c) => {
     const ids = [...new Set([fromId.toLowerCase(), input.shipId.toLowerCase()])].sort();
-    const { rows: locations } = await c.query(
-      `
-      SELECT DISTINCT coalesce(docked_body_id,hover_body_id) AS berth FROM ships
-       WHERE owner_id=$1 AND id=ANY($2::uuid[])`,
-      [owner, ids],
-    );
-    const berths = locations.map((l) => l.berth).filter(Boolean);
-    if (berths.length)
-      await c.query('SELECT id FROM bodies WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [berths]);
+    await lockGround(c, { hulls: ids, owner, port: true, moved: notices.berthChangedRecheckTwoShips });
     const { rows: ships } = await c.query(
       'SELECT * FROM ships WHERE owner_id=$1 AND id=ANY($2::uuid[]) ORDER BY id FOR UPDATE',
       [owner, ids],
@@ -139,13 +132,6 @@ export async function transferStores(
     const source = ships.find((s) => s.id === fromId.toLowerCase());
     const receiver = ships.find((s) => s.id === input.shipId.toLowerCase());
     if (!source || !receiver) throw new CommandError('forbidden', notices.bothVesselsBelong);
-    if (
-      ships.some(
-        (s) =>
-          (s.docked_body_id || s.hover_body_id) && !berths.includes(s.docked_body_id ?? s.hover_body_id),
-      )
-    )
-      throw new CommandError('not_available', notices.berthChangedRecheckTwoShips);
     if (source !== receiver) await requireSupplyLine(c, source, nowMs);
     if (!insideServiceRange(source, receiver))
       throw new CommandError('not_available', notices.moveShipsWithinOneParsec);

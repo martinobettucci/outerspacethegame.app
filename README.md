@@ -228,6 +228,9 @@ The integration suite uses a dedicated local `atg_test` database. It needs
 database that you did not name: after `pnpm runDev:db`, run
 `export DATABASE_URL=postgres://atg:atg@localhost:55432/atg`. The development
 stack keeps that address as its default.
+Every integration test also fails when a path of the server locks a hull before
+its world, or two groups of hulls one after the other. The message names the
+call: take them together with `lockGround` (`docs/DAT.md` §14.134).
 Run one integration command at a time. Each test file reserves it
 through the local PostgreSQL maintenance database before replacing its
 fixtures. A second integration writer receives a conflict instead of

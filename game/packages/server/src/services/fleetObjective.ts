@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
@@ -75,6 +76,8 @@ export async function fleetObjective(
   goal: Objective,
   now: number,
   approved?: Vec2,
+  /** The enemy is taken with the wing: until then its place is only read. */
+  hold = false,
 ): Promise<RallyPoint> {
   switch (goal.kind) {
     case 'relief': {
@@ -85,7 +88,7 @@ export async function fleetObjective(
       return rally;
     }
     case 'vengeance': {
-      const { target, point } = await knownEnemy(c, player, goal.sightingId, now, true);
+      const { target, point } = await knownEnemy(c, player, goal.sightingId, now, hold);
       return { title: target.name, target: target.id, point: approved ?? point };
     }
     case 'orbit': {

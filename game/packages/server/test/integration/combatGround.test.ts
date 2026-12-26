@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GEAR, HULLS, efficiency, unitBuildCost } from '@atg/shared';
+import { lockFleets } from '../../src/services/hullLocks.js';
 import { garrisonWorld } from '../../src/services/combatIntel.js';
 import { refreshAllyUnits, storedGroundCount } from '../../src/services/combatGround.js';
 import { combatReports } from '../../src/services/combatReports.js';
@@ -325,7 +326,7 @@ describe('O4 · siege, boarding and control', () => {
     await s.order(a, order);
     const hold = await s.row('SELECT * FROM combat_operations WHERE actor_id=$1', [shipId]);
     const defender = await s.ship(b, 'Guard', { hover: bodyId });
-    await combatTransaction(pool, (c) => contactAtRest(c, defender, s.now + 1));
+    await combatTransaction(pool, async (c) => { await lockFleets(c, [defender]); await contactAtRest(c, defender, s.now + 1); });
     expect(await s.row('SELECT * FROM combat_operations WHERE id=$1', [hold!.id])).toBeUndefined();
     expect((await s.row('SELECT status FROM ships WHERE id=$1', [shipId]))?.status).toBe('hovering');
     await s.edge('combat_operation', { id: hold!.id });

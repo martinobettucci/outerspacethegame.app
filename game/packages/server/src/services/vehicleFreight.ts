@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/VEHICLE_FREIGHT.md | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -18,6 +19,7 @@ import type { ConversionState } from './conversions.js';
 import { atRest, lockFlyingBerth, vehiclePlaces } from './crusaderWorkshops.js';
 import { visitorRule } from './diplomacyAccess.js';
 import { assertShipUnlisted, assertUnitUnlisted } from './exchangeInventory.js';
+import { lockGround } from './hullLocks.js';
 import { CommandError } from './planets.js';
 import { requireOpenQuay } from './quay.js';
 import { notices } from '../messages/catalogue.js';
@@ -259,6 +261,13 @@ export async function moveVehicleFreight(
 ) {
   const { vehicleId, kind, direction } = order;
   const bodyId = order.bodyId ?? null;
+  await lockGround(c, {
+    worlds: [bodyId],
+    hulls: async () => (await c.query<{ id: string }>(
+      'SELECT id FROM ships WHERE id=ANY($1::uuid[]) AND (owner_id=$2 OR freight_ship_id=$3)',
+      [[shipId, order.carrierId, kind === 'ship' ? vehicleId : null].filter(Boolean), player, shipId],
+    )).rows.map((hull) => hull.id),
+  });
   const berth = order.carrierId
     ? await lockFlyingBerth(c, player, shipId, order.carrierId, at)
     : { ...await lockWorldBerth(c, player, shipId, order.bodyId!), carrier: null };

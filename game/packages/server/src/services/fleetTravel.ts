@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -49,7 +50,9 @@ import { combatMs, combatTransaction } from './combatRules.js';
 import { formationMembers, lockGroup } from './formations.js';
 import { CommandError } from './planets.js';
 import { dispatchFlight, effectiveDrive, knownStars, scheduleTrip, type WingDeparture } from './ships.js';
-import { carriesCompany, describeCompany } from './orbitCompany.js';
+import { companyHulls, carriesCompany, describeCompany } from './orbitCompany.js';
+import { lockGround } from './hullLocks.js';
+import { battleHulls, pursuitHulls } from './strikeGround.js';
 import { fleetObjective, type RallyPoint } from './fleetObjective.js';
 
 type Berth = { resource: string; floor: number };
@@ -95,8 +98,8 @@ export async function lockedWing(
   approved?: Vec2,
 ) {
   const fleet = await formationMembers(c, player, draft.wing);
-  const rally = await fleetObjective(c, player, draft.goal, now, approved);
-  await lockOrigins(c, player, fleet.members, rally);
+  // An approved flight may open fire at once: the other side is taken with the wing.
+  const rally = await lockWing(c, player, fleet.members, draft.goal, now, approved, !!approved);
   const ships = await hullRows(c, 's.id=ANY($1::uuid[]) AND s.owner_id=$2', [fleet.members, player], true);
   if (ships.length !== fleet.members.length) throw new CommandError('not_found', notices.fleetMissing);
   if ('group' in draft.wing) await lockGroup(c, player, draft.wing.group);
@@ -104,13 +107,22 @@ export async function lockedWing(
   return { fleet, rally, ships };
 }
 
-export async function lockOrigins(c: pg.PoolClient, player: string, ids: string[], rally: RallyPoint) {
-  await c.query(
-    `SELECT b.id FROM bodies b WHERE b.id=$1 OR b.id IN (
-    SELECT coalesce(docked_body_id,hover_body_id) FROM ships WHERE id=ANY($2::uuid[]) AND owner_id=$3)
-    ORDER BY b.id FOR UPDATE`,
-    [rally.orbit ?? null, ids, player],
-  );
+/** The hulls of the wing with what leaves beside them, the worlds they leave and
+ * reach, and the hulls they may fire on. The aim is read, taken, then read again. */
+export async function lockWing(
+  c: pg.PoolClient, player: string, ids: string[], goal: ExpeditionDraft['goal'], now: number, approved?: Vec2, fire = false,
+): Promise<RallyPoint> {
+  const rally = await fleetObjective(c, player, goal, now, approved);
+  await lockGround(c, {
+    worlds: [rally.orbit], port: true, fleet: fire && (!!rally.fight || !!rally.target),
+    hulls: async () => [
+      ...await companyHulls(c, player, ids),
+      rally.target ?? null,
+      ...fire && rally.fight ? await battleHulls(c, rally.fight.id) : [],
+      ...fire && rally.target ? await pursuitHulls(c, player, ids, rally.target, now) : [],
+    ].filter((id) => id !== null),
+  });
+  return rally.target ? fleetObjective(c, player, goal, now, approved, true) : rally;
 }
 
 async function support(

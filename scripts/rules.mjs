@@ -1,4 +1,4 @@
-// @spec docs/BACKLOG.md#O6-85 | docs/DAT.md §14.74, §14.75, §14.87, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-85 | docs/DAT.md §14.74, §14.75, §14.87, §14.105 | CLAUDE_PROJECT.md
 // Les règles des missions, en français simple, pour l'aide du tableau de bord. Les nombres viennent des outils.
 // Une règle sans constante est écrite ici, une seule fois, avec sa source.
 // `quote` : la phrase de CLAUDE_PROJECT.md qui fonde la règle. Un essai vérifie qu'elle y est toujours.
@@ -71,11 +71,14 @@ export function rules({ limits: L, purse: P, model, media } = CONSTANTS) {
       from('docs/DAT.md §14.75', `Aucun agent Codex ne part s’il reste moins de ${P.agentMinimum} $ dans la bourse. Un compte illisible la ferme.`),
       from('docs/DAT.md §14.75', 'Le compte d’un agent Codex n’est connu qu’après sa dépense.'),
       local(`Images et voix : ${media.usd} $ au plus sur ${media.days} jours glissants, réservations comprises. La bourse s’applique aussi.`, `Images et voix, ${media.usd} $ sur sept jours glissants`),
-      local(`Claude par l’API (Sonnet et Haiku) : ${L.budgetMonth} $ du 7 de chaque mois au suivant, et 20 $ au plus sur sept jours glissants.`, `Sonnet et Haiku par l'API ensemble : ${L.budgetMonth} $ du 7 de chaque mois au suivant`),
-      from('docs/DAT.md §14.75', `Protection : à partir de ${L.budgetHaikuOnly} $ dépensés, Sonnet ne part plus par l’API. À partir de ${L.budgetStop} $, plus aucun départ.`),
+      local(`Claude par l’API (Sonnet et Haiku) : ${L.budgetMonth} $ du ${L.budgetDay} de chaque mois au suivant à minuit à Paris, et ${L.budgetWeek} $ au plus sur sept jours glissants.`, `Sonnet et Haiku par l'API ensemble : ${L.budgetMonth} $ du ${L.budgetDay} de chaque mois au suivant et ${L.budgetWeek} $ sur sept jours glissants.`),
+      from('docs/DAT.md §14.75', `Sur le mois, Sonnet ne part plus par l’API dès ${L.budgetHaikuOnly} $ et Haiku dès ${L.budgetStop} $. La limite de sept jours bloque les deux dès qu’elle est atteinte. Par précaution, le relevé couvre huit dates entières.`),
       local('Aucun dépassement. On n’estime jamais un solde qui manque.', 'Ne jamais estimer un solde manquant.'),
     ] },
     { title: 'Avant, pendant, après', rules: [
+      from('docs/DAT.md §14.87', 'Prête : la mission est inscrite mais pas encore lancée et ne prend aucune place.'),
+      from('docs/DAT.md §14.87', 'Livré, à intégrer : la mission a réussi et garde sa place jusqu’à son intégration.'),
+      from('docs/DAT.md §14.87', 'Arrêté : un échec, une limite ou une coupure a libéré la place.'),
       local('Avant : la mission est inscrite au registre et publiée, puis lancée.', 'Le registre d’abord, le lancement ensuite.'),
       local('Au lancement et à l’intégration : on écrit le relevé et la charge dans la conversation.', 'À chaque lancement et intégration, écrire dans la conversation le relevé'),
       local('Le tableau de bord s’ouvre avec chaque agent confié.', 'Il s\'ouvre avec chaque agent délégué'),
@@ -101,23 +104,24 @@ export function rules({ limits: L, purse: P, model, media } = CONSTANTS) {
 export function openNow({ plans, running, machine, complete }, L = LIMITS) {
   const names = ['deepseek', 'gemini', 'qwen', 'haiku', 'sonnet', 'opus', 'codex', 'codexApi', 'media'];
   const say = (reason) => (reason ? { open: false, text: `Fermée maintenant : ${reason}` } : { open: true, text: 'Ouverte maintenant' });
-  const blocked = !plans ? 'relevé en cours' : !complete ? 'registre illisible' : !running ? 'agents en cours illisibles' : !memoryFits(machine) ? 'mémoire saturée' : null;
+  if (!plans) return Object.fromEntries(names.map((name) => [name, { open: null, text: 'Relevé en cours' }]));
+  const blocked = !complete ? 'registre illisible' : !running ? 'agents en cours illisibles' : !memoryFits(machine) ? 'mémoire saturée' : null;
   if (blocked) return Object.fromEntries(names.map((name) => [name, say(blocked)]));
   const { ways, codex, purse, media, codexWay } = plans;
   const free = (tool) => L.agents[tool] - running[tool] - (running.delivered?.[tool] ?? 0) > 0;
   const full = free('opencode') ? null : 'les places d’OpenCode sont prises';
   const one = (name) => full ?? (running[name] >= L[name] ? 'sa place est prise' : null);
   const plan = free('claude') && ['ouvert', 'serre'].includes(ways.claude);
-  const paid = (...states) => !full && states.includes(ways.api);
+  const claude = (...states) => plan || (!full && states.includes(ways.api)) ? null
+    : `${free('claude') ? 'forfait Claude fermé ou illisible' : 'places Claude prises'} ; ${full ?? plans.apiReason ?? 'crédit API fermé ou illisible'}`;
   const codexReason = !['ouvert', 'renouvele'].includes(ways.codex) ? 'forfait Codex fermé ou non relevé'
     : !free('codex') ? 'les places Codex sont prises' : null;
   const reasons = {
     deepseek: ways.deepseek === 'pause' ? 'en pause, limite atteinte' : one('deepseek'),
     gemini: ways.gemini === 'pause' ? 'quota du jour épuisé' : one('gemini'),
     qwen: one('qwen'),
-    haiku: ways.gemini !== 'pause' ? `réservée à la fin du quota de Gemini ou à ${L.geminiFailures} échecs sur une tâche`
-      : plan || paid('ouvert', 'serre') ? null : 'ni forfait Claude ni crédit API',
-    sonnet: plan || paid('ouvert') ? null : 'ni forfait Claude ni crédit API',
+    haiku: claude('ouvert', 'serre'),
+    sonnet: claude('ouvert'),
     opus: plan ? null : 'forfait Claude fermé, non relevé ou sans place',
     codex: codexReason ?? (ways.codex === 'ouvert' && codex.used > L.codexApi ? `au-delà de ${L.codexApi} %, le développement passe par OpenCode` : null),
     codexApi: codexWay?.reason ?? (codexWay ? null : 'non relevée'),
@@ -132,6 +136,9 @@ export function openNow({ plans, running, machine, complete }, L = LIMITS) {
 export function help(reading, constants = CONSTANTS) {
   const open = openNow(reading, constants.limits);
   return rules(constants).map(({ title, rules: list }) => ({
-    title, rules: list.map(({ text, source, way }) => ({ text, source, ...(way && { state: open[way] }) })),
+    title, rules: [
+      ...list.map(({ text, source, way }) => ({ text, source, ...(way && { state: open[way] }) })),
+      ...(title === 'L’argent' && reading.plans?.apiReason ? [{ source: 'docs/DAT.md §14.75', text: `Claude API : ${reading.plans.apiReason}.` }] : []),
+    ],
   }));
 }

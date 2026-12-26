@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
@@ -26,7 +27,7 @@ import { shipVoices } from './voices.js';
 import {assertIndependentFlight} from './fleetRoster.js';
 import { readCrusaderLedger } from './crusaderLedger.js';
 import { notices } from '../messages/catalogue.js';
-import { attachEscort, carriesCompany, lockCompany, musterCompany, type CompanyChoice } from './orbitCompany.js';
+import { attachEscort, carriesCompany, companyHulls, musterCompany, type CompanyChoice } from './orbitCompany.js';
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
@@ -125,7 +126,7 @@ import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
 import { carrierProbeQuotas, natalEngine, probeQuota } from './flightIndustry.js';
 import { atRest, commandWorkshops, lockFlyingBerth, workshopsOf } from './crusaderWorkshops.js';
-import { lockHulls, lockWithCarrier, lockWithCarriers } from './hullLocks.js';
+import { lockGround, lockWithCarriers } from './hullLocks.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
@@ -325,6 +326,13 @@ async function carrierFor(
   }
   await requireClearLines(client,[guest,host]);
   return host;
+}
+
+/** Where a hull that leaves its carrier now will stop. */
+async function carrierPoint(client: pg.PoolClient, guestId: string, nowMs: number) {
+  const { rows: [host] } = await client.query(
+    'SELECT h.* FROM ships s JOIN ships h ON h.id=s.follow_ship_id WHERE s.id=$1', [guestId]);
+  return host ? shipPosition(host, nowMs) : null;
 }
 
 async function dropFromCarrier(
@@ -726,6 +734,8 @@ export async function dispatchFlight(
   // Use the same world -> hull order as a moving berth and gate access.
   // Read only links belonging to this captain, then recheck under the hull lock.
   const targetId='bodyId' in dest ? dest.bodyId.toLowerCase() : null
+  await lockGround(client,{hulls:()=>companyHulls(client,playerId,[shipId]),worlds:[targetId],owner:playerId,port:true,
+    moved:notices.berthChangedReviewDepartureAgain});
   const {rows:worlds}=await client.query<Plot & {id:string; owner_id:string|null;body_type:string;mobile:boolean;origin:boolean}>(
     `SELECT b.id,b.x,b.y,b.owner_id,b.body_type,
             b.config @> '{"artificial":true}' AS mobile,
@@ -734,8 +744,8 @@ export async function dispatchFlight(
      WHERE h.id=$1 AND h.owner_id=$2 ORDER BY b.id FOR UPDATE OF b`,[shipId,playerId,targetId])
   const source=worlds.find(world=>world.origin)
   const target=worlds.find(world=>world.id===targetId)
-  await lockCompany(client, playerId, shipId)
-  const ship = await lockWithCarrier(client, shipId, notices.noMatchingMobileBerthCheck);
+  // Already held with its carrier, unless it belongs to another captain.
+  const { rows: [ship] } = await client.query('SELECT * FROM ships WHERE id=$1', [shipId]);
   if (!ship) throw new CommandError('not_found', notices.shipNotFound);
   if (ship.owner_id !== playerId) {
     throw new CommandError('forbidden', notices.doNotCommandShip);
@@ -1220,6 +1230,7 @@ export async function buildProbeAboard(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [crusaderId], owner: playerId, port: true });
     const carrier = await commandWorkshops(client, playerId, crusaderId, notices.crusaderBuildProbesAboard);
     if (!atRest(carrier)) throw new CommandError('not_available', notices.waitFlyingColonyStop);
     if (carrier.hover_body_id) await assertOffSiege(client, carrier.hover_body_id);
@@ -1270,6 +1281,7 @@ export async function setProbeFuelOrder(
   const client=await pool.connect();
   try{
     await client.query('BEGIN');
+    await lockGround(client,{hulls:[probeId],owner:playerId,port:true});
     const ship=await lockOwnedShip(client,playerId,probeId);
     if(ship.hull_category!=='probe')throw new CommandError('not_available',notices.probesCarryMixedReserves);
     if(ship.transfer_target_id)throw new CommandError('not_available',notices.completeOrCancelAnchorTransfer);
@@ -1299,6 +1311,7 @@ export async function scoopProbeFuel(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [probeId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
       [probeId],
@@ -1402,6 +1415,7 @@ export async function anchorTransferFuel(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [probeId, opts.toShipId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
       [[probeId, opts.toShipId]],
@@ -1635,6 +1649,7 @@ export async function cancelAnchorTransfer(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [probeId], owner: playerId, fleet: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
       [probeId],
@@ -1683,6 +1698,7 @@ export async function morphShield(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (ship.hull_category === 'probe') {
       throw new CommandError('not_available', notices.probesCannotCarryShields);
@@ -1756,6 +1772,7 @@ export async function dockAtCrusader(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId, crusaderId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
       [[shipId, crusaderId]],
@@ -1858,6 +1875,7 @@ export async function hoverAtCrusader(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId, crusaderId], owner: playerId, port: true });
     const { rows } = await client.query(
       `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
       [[shipId, crusaderId]],
@@ -1961,15 +1979,13 @@ export async function undockFromCrusader(
     if (!!opts.orbitBodyId !== !!opts.crusaderId) {
       throw new CommandError('not_available', notices.specifyBothCarrierWorld);
     }
+    await lockGround(client, { hulls: [shipId, opts.crusaderId], ports: [opts.orbitBodyId], owner: playerId, port: true,
+      near: () => carrierPoint(client, shipId, nowMs),
+      moved: notices.shipNoCarrier });
     const body = opts.orbitBodyId ? (await client.query(
       "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet' AND NOT (coalesce(config,'{}'::jsonb) @> '{\"annihilated\":true}'::jsonb) FOR UPDATE",
       [opts.orbitBodyId],
     )).rows[0] : null;
-    if (opts.crusaderId) {
-      await lockHulls(client, [shipId, opts.crusaderId]);
-    } else {
-      await lockWithCarrier(client, shipId, notices.shipNoCarrier);
-    }
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.follow_ship_id || !['docked', 'hovering'].includes(ship.status)) {
       throw new CommandError('not_available', notices.shipNoCarrier);
@@ -2079,8 +2095,7 @@ export async function landOnClient(
 ): Promise<{ bodyId: string }> {
   const nowMs = opts.nowMs ?? Date.now();
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
-  // Pré-lecture sans verrou pour connaître le monde survolé, puis verrou
-  // corps → vaisseau ; l'état du vaisseau est re-vérifié après verrou.
+  await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
   // La PROPRIÉTÉ se vérifie avant tout état (§10 : pas d'oracle d'état
   // sur la coque d'autrui) ; lockOwnedShip la re-vérifie sous verrou.
   const { rows: pre } = await client.query(
@@ -2190,8 +2205,7 @@ export async function refuelOnClient(
   opts: { units?: number; nowMs?: number } = {},
 ): Promise<{ loaded: number; fuelType: string; units: number }> {
   const nowMs = opts.nowMs ?? Date.now();
-  // Pré-lecture sans verrou pour connaître le corps source, puis verrou
-  // corps → vaisseau ; l'état du vaisseau est re-vérifié après verrou.
+  await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
   const { rows: pre } = await client.query(
     `SELECT docked_body_id, hover_body_id FROM ships WHERE id = $1`,
     [shipId],
@@ -2439,7 +2453,7 @@ export async function shareFuelOnClient(
   if (!(opts.units > 0)) {
     throw new CommandError('not_available', notices.enterAmountGreaterThanZero);
   }
-  const rows = await lockWithCarriers(client, [fromShipId, opts.toShipId], notices.noMatchingMobileBerthCheck);
+  const rows = await lockWithCarriers(client, [fromShipId, opts.toShipId], notices.noMatchingMobileBerthCheck, { owner: playerId, port: true });
   const from = rows.find((r) => r.id === fromShipId);
   const to = rows.find((r) => r.id === opts.toShipId);
   if (!from || !to) throw new CommandError('not_found', notices.shipNotFound);
@@ -2760,6 +2774,7 @@ export async function setShipSurvivalForTest(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     await rebaseShipSurvival(client, ship, nowMs, { set });
     await client.query('COMMIT');
@@ -2799,6 +2814,7 @@ export async function relocateShipForTest(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId], ports: [bodyId], owner: playerId, port: true });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!['docked', 'hovering', 'idle'].includes(ship.status)) {
       throw new CommandError('not_available', notices.departureState(ship.status));
@@ -2893,19 +2909,11 @@ export async function cargoOnClient(
     const response=await moveFlyingFreight(client,playerId,shipId.toLowerCase(),input.carrierId.toLowerCase(),resource,tons,direction,nowMs);
     return response;
   }
-  // @spec docs/BACKLOG.md#O4-20 | docs/DAT.md §6. The port before the hull, in
-  // the order of its settlement. The other order loses the freight command
-  // to a deadlock while the worker settles the ships at the quay. Only the
-  // owner of the hull may hold its port.
-  const { rows: [berth] } = await client.query(
-    'SELECT docked_body_id FROM ships WHERE id=$1 AND owner_id=$2', [shipId, playerId]);
-  if (berth?.docked_body_id) await client.query('SELECT 1 FROM bodies WHERE id=$1 FOR UPDATE', [berth.docked_body_id]);
+  // @spec docs/BACKLOG.md#O4-20 | docs/DAT.md §6. Only the owner of the hull may hold its port.
+  await lockGround(client, { hulls: [shipId], owner: playerId, port: true });
   const ship = await lockOwnedShip(client, playerId, shipId);
   if (ship.status !== 'docked' || !ship.docked_body_id) {
     throw new CommandError('not_available', notices.dockLoadingOrUnloadingCargo);
-  }
-  if (ship.docked_body_id !== berth?.docked_body_id) {
-    throw new CommandError('not_available', notices.berthChangedCheckFleetRetrying);
   }
   await requirePortMovement(client,ship,nowMs);
   const bodyId = ship.docked_body_id as string;
@@ -3341,6 +3349,7 @@ export async function listNpcs(
 async function reliefPair(
   client: pg.PoolClient, playerId: string, shipId: string, escortId: string, nowMs: number,
 ): Promise<pg.QueryResultRow> {
+  await lockGround(client, { hulls: [shipId, escortId], owner: playerId, port: true });
   const { rows } = await client.query(
     'SELECT * FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [[shipId, escortId]],
   );

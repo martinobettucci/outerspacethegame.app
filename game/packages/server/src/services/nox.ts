@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -23,6 +24,7 @@ import { requireFlightStores } from './lifeSupport.js';
 import { gameHoursMs } from './combatRules.js';
 import { holdCapacity } from './hold.js';
 import { exchangeTransaction } from './exchangeBase.js';
+import { lockGround } from './hullLocks.js';
 import { CommandError } from './planets.js';
 
 type Db = pg.PoolClient;
@@ -42,6 +44,7 @@ function unavailable(message: Notice): never {
  * Never lock a location chosen from an unverified request. Recheck
  * both links after locking the hull, even on a delayed wake. */
 async function station(c: Db, id: string, player?: string) {
+  await lockGround(c, { hulls: [id], owner: player, port: true });
   const hit = await c.query(
     `SELECT b.id FROM bodies b JOIN ships s ON s.hover_body_id=b.id
  WHERE s.id=$1 AND ($2::uuid IS NULL OR s.owner_id=$2) FOR UPDATE OF b`,

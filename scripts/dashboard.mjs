@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -227,7 +227,7 @@ export function readRegister(text) {
 }
 
 /** Réunit les relevés en une ligne par mission. */
-export function mergeJobs({ live, agents, register, activity, cause = () => null, runs = new Map() }) {
+export function mergeJobs({ live, agents, register, activity, cause = () => null, hasLog = () => false, runs = new Map() }) {
   const jobs = new Map();
   const add = (job) => jobs.set(job.id, { units: null, note: null, started: null, active: null, kind: 'commande', role: null, model: null, ...job });
   const wayModel = (tool, model) => ({ way: wayOf(tool, model), model: modelName(model) });
@@ -235,7 +235,7 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
     const delivered = /^livré/i.test(m.state);
     add({ id: m.name, name: m.name, tool: m.tool, kind: m.kind, units: m.units, note: m.state, active: activity(m.name, m.tool),
       way: m.codexApi ? 'api' : m.tool === 'opencode' ? (/sonnet|haiku|astra/.test(m.model ?? '') ? 'api' : 'gratuit') : 'forfait', model: m.model,
-      state: delivered ? 'livre' : 'arrete' });
+      state: delivered ? 'livre' : m.tool === 'opencode' && !runs.has(m.name) && !hasLog(m.name) ? 'prete' : 'arrete' });
   }
   for (const p of live) {
     const known = jobs.get(p.name);
@@ -258,17 +258,25 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
     const job = jobs.get(name);
     job.resumptions = run.resumptions || 0;
     if (takesPlace(job)) continue;
-    // Mission finie sans processus : livrée si elle a réussi, sinon arrêtée par son issue. Le registre « livré » prime.
+    if (run.tool === 'opencode') {
+      Object.assign(job, wayModel('opencode', run.model), { started: run.started, active: run.ended ?? job.active });
+      if (run.state === 'cours') {
+        Object.assign(job, run.lost ? { state: 'arrete', endCause: 'Coupure : lancement disparu sans issue' } : { state: 'cours' });
+        continue;
+      }
+    }
+    // Après une relance OpenCode, l'issue courante remplace même une ancienne livraison.
     if (run.state === 'terminee') {
-      if (!/^livré/i.test(job.note ?? '')) Object.assign(job, run.outcome === 'réussie' ? { state: 'livre' } : { state: 'arrete', endCause: run.outcome ?? null });
+      if (run.tool === 'opencode' || !/^livré/i.test(job.note ?? '')) Object.assign(job, run.outcome === 'réussie' ? { state: 'livre' } : { state: 'arrete', endCause: run.outcome ?? null });
       continue;
     }
     if (!waiting) continue;
     if (run.lost) Object.assign(job, { state: 'arrete', lost: true });
     else Object.assign(job, { state: 'attente', resumeAt: run.resumeAt, reason: run.reason });
   }
-  // La limite lue au journal prime sur l'issue écrite dans mission.json.
-  const why = (j) => (j.state !== 'arrete' ? null : j.lost ? 'Reprise abandonnée : le lancement a disparu' : cause(j.name) ?? j.endCause ?? null);
+  // Un ancien journal ne doit pas masquer le résultat du dernier lancement OpenCode.
+  const why = (j) => (j.state !== 'arrete' ? null : j.lost ? 'Reprise abandonnée : le lancement a disparu'
+    : runs.get(j.name)?.tool === 'opencode' ? j.endCause : cause(j.name) ?? j.endCause ?? null);
   return [...jobs.values()].map((j) => ({ ...j, cause: why(j) })).sort((x, y) => x.name.localeCompare(y.name));
 }
 
@@ -276,6 +284,7 @@ export function snapshot({ root = ROOT, home = homedir(), now = Date.now(), cred
   const register = attempt(() => readRegister(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8')));
   const jobs = mergeJobs({
     live: processes(root, home), agents: subagents(root, home, now), runs: readRuns(root),
+    hasLog: (name) => ['-u', ''].some((suffix) => attempt(() => statSync(join(root, '.tmp/claude', name + suffix, 'run.log')), false)),
     register: register ?? { missions: new Map() }, activity: (name, tool) => lastActivity(name, tool, root, home), cause: (name) => causeOf(name, root),
   });
   const spending = credit && attempt(() => credit({ home, now }));
@@ -315,7 +324,7 @@ async function plans() {
   const [ventilation, rules] = await Promise.all([import('./ventilation.mjs'), import('./rules.mjs')]);
   tools = { ventilation, rules };
   const { LIMITS, readPlans, ways } = ventilation, reading = await readPlans();
-  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, budget: LIMITS.budgetMonth } };
+  return { ...reading, ways: ways(reading), limits: { ...LIMITS, budget: LIMITS.budgetMonth } };
 }
 
 /** Ce qui dépend des agents en cours se juge à chaque demande, pas au rythme des forfaits. */

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -53,6 +54,7 @@ import { evalShipFuel, rebaseShipDrain, survivalOverdue } from '../sim/shipDrain
 import { holdsRig, releaseClaim } from '../sim/claimLinks.js';
 export { releaseClaim };
 import { enqueue, lockTimeline } from '../sim/events.js';
+import { lockGround } from './hullLocks.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
@@ -173,6 +175,7 @@ export async function dumpCargo(
     await client.query('BEGIN');
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
+    await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!['hovering', 'idle', 'stranded'].includes(ship.status)) {
       throw new CommandError(
@@ -271,6 +274,7 @@ export async function collectJunk(
     await client.query('BEGIN');
     // The field also plans crossings and losses. Never race the worker.
     await lockTimeline(client, 'order');
+    await lockGround(client, { hulls: [shipId], owner: playerId });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.junk_collector) {
       throw new CommandError('not_available', notices.fitJunkCollectorShipFirst);
@@ -354,6 +358,7 @@ export async function startClaim(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    await lockGround(client, { hulls: [shipId, targetId] });
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.claim_rig || !ship.accessories?.includes('claim_rig')) {
       throw new CommandError('not_available', notices.fitClaimRigShipFirst);

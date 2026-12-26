@@ -29,7 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fuel-rest-u/MISSION.md` | `fuel-rest` (O3.8 : carburant accepté pour les offres manuelles, les enchères scellées, les ordres, primes, exercices et transports de la bourse, puis manche d’équilibrage ; Sonnet sur forfait, car il faut une base et un navigateur) | lancée le 26/12 (charge prévue : 3 h, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/lock-order-u/MISSION.md` | `lock-order` (O6.74 : un seul ordre de verrous sur le serveur ; Opus, car c’est de la concurrence sur 28 chemins) | livré, en cours d’intégration ; lancée le 26/12 (charge prévue : 3 h, 20 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Codex Astra 6.3 moyen, crédit OpenAI | `.tmp/claude/cx-trades-u/MISSION.md` | `cx-trades` (O2.48 : les métiers de la population ; Codex, car le travail est difficile, indépendant, et que les quatre places Claude sont prises) | livré, en cours d’intégration ; lancée le 26/12 (charge prévue : 1 h 30, 8 $ sur les 34,92 $ restants) |
-| `scripts/opencode-sandbox`, Codex par le crédit OpenAI | `.tmp/claude/api-week-u/MISSION.md` | `api-week` (O6.86 et O6.87 : crédit API de Claude du 7 au 7 et 20 $ sur sept jours, fin de chaque mission OpenCode dite sur la page ; Codex, car les quatre places Claude sont prises, l’API de Claude, DeepSeek et Gemini fermés) | lancée le 26/12 (charge prévue : 25 min, 6 $ environ sur les 35 $) ; intégrée par la session de l’outillage |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -182,6 +181,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-transponder` (O2.50, la balise) | Sonnet | API | 39 min pour 1 h 15 prévue | environ 5 $ | retouchée : marque hors de l’image dans l’essai, nom de coque, touche de fermeture |
 | 26/12 | `hk-price` (O6.83, prix lu à deux moments) | Haiku | API | 7 min pour 15 prévues | moins de 1 $ | retouchée : la virgule de l’écran français |
 | 26/12 | `sn-pause` (registre, trois écarts) | Sonnet | API | 23 min pour 40 prévues | environ 2,50 $ | acceptée |
+| 26/12 | `api-week` (O6.86, O6.87) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 6 min pour 25 prévues | non isolé ; 8,18 $ avec `cx-trades` | acceptée telle quelle ; premier passage réel de Codex par OpenCode |
 
 ## Preuves du coordinateur
 

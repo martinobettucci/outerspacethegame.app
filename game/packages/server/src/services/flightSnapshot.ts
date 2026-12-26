@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -20,6 +21,8 @@ import { type ShipRow, evalShipHull, evalShipFuel } from '../sim/shipDrain.js';
 import { checkBerth, requireCrewForFlight, requirePortMovement } from './diplomacyPorts.js';
 import { requireFlightStores } from './lifeSupport.js';
 import { visibleBodies } from './world.js';
+import { lockGround } from './hullLocks.js';
+import { companyHulls } from './orbitCompany.js';
 import { CommandError } from './planets.js';
 
 export function denied(message: Notice): never {
@@ -64,6 +67,7 @@ export async function lockFlight(
     ...programmePoints(plan).map((w) => w.id),
     ...stations.map((h) => h.berth).filter(Boolean),
   ];
+  await lockGround(c, { hulls: () => companyHulls(c, player, ids), worlds: points, owner: player, port: true });
   const { rows: bodies } = await c.query<WorldRow>(
     'SELECT * FROM bodies WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',
     [points],

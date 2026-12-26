@@ -224,7 +224,7 @@ it('purges the matching timer when a targeted wreck is destroyed', async () => {
   const { s, id, owner, wreck, read, free, begin } = await fixture();
   await begin();
   await combatTransaction(pool, async db => {
-    const row = (await db.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [wreck])).rows[0];
+    const row = (await db.query('SELECT * FROM ships WHERE id=$1', [wreck])).rows[0];
     await destroyShip(db, row, row, s.now + 1, 'nova');
   });
   expect(await read(wreck)).toBeUndefined();

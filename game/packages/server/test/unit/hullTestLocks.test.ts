@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92 */
+/** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @verifies docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92 */
 import type pg from 'pg';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +12,10 @@ async function locks(order: (pool: pg.Pool) => Promise<void>) {
   const ship = { id: 'ship', owner_id: 'captain', docked_body_id: 'world', hover_body_id: null,
     follow_ship_id: null, status: 'docked' };
   const client = {
-    query: async (sql: string) => {
+    query: async (sent: string | { name: string }) => {
+      // The common helper first reads where the hull is, without a lock.
+      if (typeof sent !== 'string') return { rows: [{ id: 'world', world: true }, { id: 'ship', world: false }] };
+      const sql = sent;
       if (/FOR UPDATE/.test(sql)) taken.push(/FROM\s+bodies/.test(sql) ? 'world' : 'ship');
       if (/^\s*UPDATE/.test(sql) || /planet_stock|combat_engagements/.test(sql)) throw stop;
       return { rows: /FROM ships/.test(sql) && !/transfer_target_id/.test(sql) ? [ship] : [] };

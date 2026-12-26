@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §3 | docs/SCHEMA.md §077 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -14,6 +15,7 @@ import { manufactured } from './civilEngineering.js';
 import { assertCourseClear, pathClear, asCourse, lockOrbitalSpace, orbitTransaction } from './orbitalWorlds.js';
 import { contactAtRest, watchGarrison } from './combatWatch.js';
 import { moveStock } from './exchangeBase.js';
+import { lockGround } from './hullLocks.js';
 
 type Client = pg.PoolClient;
 async function immobilized(c: Client, world: string) {
@@ -111,6 +113,9 @@ export const advanceHabitat: EventHandler = async (c, event) => {
     course = String(event.payload.courseId ?? '');
   if (!id || !course) return;
   await lockOrbitalSpace(c);
+  await lockGround(c, { ports: [id], port: true, hulls: async () => (await c.query<{ id: string }>(
+    `SELECT id FROM ships WHERE docked_body_id=$1 OR hover_body_id=$1
+       OR follow_ship_id IN(SELECT id FROM ships WHERE docked_body_id=$1)`, [id])).rows.map((ship) => ship.id) });
   const {
     rows: [body],
   } = await c.query('SELECT owner_id,x,y,config FROM bodies WHERE id=$1 FOR UPDATE', [id]);

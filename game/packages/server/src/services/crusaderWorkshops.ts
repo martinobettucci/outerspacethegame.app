@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/COMBAT.md §4 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /**
@@ -19,7 +20,7 @@ import { assertOffSiege, assertShipFree, type CombatReader } from './combatRules
 import { requireClearLines, requirePortMovement } from './diplomacyPorts.js';
 import { assertShipUnlisted } from './exchangeInventory.js';
 import { carrierProbeQuotas } from './flightIndustry.js';
-import { lockHulls } from './hullLocks.js';
+import { lockGround, lockHulls } from './hullLocks.js';
 import { CommandError } from './planets.js';
 import { createWorkOrder } from './workOrders.js';
 
@@ -45,7 +46,7 @@ export async function commandWorkshops(
 export async function lockFlyingBerth(
   c: pg.PoolClient, player: string, shipId: string, carrierId: string, nowMs: number,
 ) {
-  // Lock the pair in the same order as docking and escort commands.
+  await lockGround(c, { hulls: [shipId, carrierId], owner: player });
   const rows = await lockHulls(c, [shipId, carrierId]);
   const ship = rows.find(s => s.id === shipId);
   const carrier = rows.find(s => s.id === carrierId);
