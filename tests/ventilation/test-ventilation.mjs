@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,25 +14,26 @@ const make = (claude = {}, rest = {}) => decide({
   codex: { used: 50, reset: now + day }, spent: 3, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
+const ORDER = 'À LANCER MAINTENANT par l\'API (OpenCode)';
 
 test('forfait à l’aise : forfait ouvert, crédit API non proposé', () => {
   const r = make();
-  assert(r.launch && has(r.allowed, 'Opus pour le difficile') && !has(r.allowed, 'OpenCode :'));
+  assert(r.launch && has(r.allowed, 'Opus pour le difficile') && !has(r.allowed, ORDER));
   assert(has(r.notes, 'au rythme'));
-  assert(!has(r.allowed, 'OpenCode :'));
+  assert(!has(r.allowed, ORDER));
 });
 test('à partir de 75 %, plus de longue mission, toujours pas de crédit API', () => {
   const r = make({ used5h: 75 });
-  assert(has(r.allowed, 'aucune longue mission') && !has(r.allowed, 'OpenCode :'));
+  assert(has(r.allowed, 'aucune longue mission') && !has(r.allowed, ORDER));
 });
 test('à partir de 85 % loin du renouvellement, OpenCode s’ouvre', () => {
-  assert(!has(make({ used5h: 84 }).allowed, 'OpenCode :'));
-  assert(has(make({ used5h: 85 }).allowed, 'Gemini en premier'));
+  assert(!has(make({ used5h: 84 }).allowed, ORDER));
+  assert(has(make({ used5h: 85 }).allowed, ORDER));
 });
 test('près du renouvellement, attendre plutôt que payer', () => {
   const r = make({ used5h: 95, reset5h: now + 30 * min });
-  assert(has(r.notes, 'attendre') && !has(r.allowed, 'OpenCode :') && has(r.refused, 'aucun départ'));
-  assert(has(make({ used5h: 95, reset5h: now + 31 * min }).allowed, 'OpenCode :'));
+  assert(has(r.notes, 'attendre') && !has(r.allowed, ORDER) && has(r.refused, 'aucun départ'));
+  assert(has(make({ used5h: 95, reset5h: now + 31 * min }).allowed, ORDER));
 });
 test('90 % permet encore, au-delà refuse', () => {
   assert(has(make({ used5h: 90 }).allowed, 'exige Opus'));
@@ -40,8 +41,8 @@ test('90 % permet encore, au-delà refuse', () => {
 });
 test('semaine presque finie : le renouvellement des cinq heures n’y change rien', () => {
   const r = make({ usedWeek: 86, used5h: 10, reset5h: now + min });
-  assert(has(r.allowed, 'exige Opus') && has(r.allowed, 'OpenCode :'));
-  assert(!has(make({ usedWeek: 85 }).allowed, 'OpenCode :'));
+  assert(has(r.allowed, 'exige Opus') && has(r.allowed, ORDER));
+  assert(!has(make({ usedWeek: 85 }).allowed, ORDER));
   assert(has(make({ usedWeek: 93 }).refused, 'restants sur la semaine'));
 });
 test('rythme de la semaine', () => {
@@ -50,9 +51,9 @@ test('rythme de la semaine', () => {
 });
 test('budget du crédit API', () => {
   const at = (spent) => make({ used5h: 86 }, { spent });
-  assert(has(at(79).allowed, 'Sonnet pour le délicat'));
+  assert(has(at(79).allowed, 'Sonnet pour les tâches bornées'));
   assert(has(at(80).allowed, 'Haiku seul'));
-  assert(has(at(95).refused, 'arrêt') && !has(at(95).allowed, 'OpenCode :'));
+  assert(has(at(95).refused, 'arrêt') && !has(at(95).allowed, ORDER));
 });
 test('un relevé impossible ferme la voie, sans estimation', () => {
   assert(has(make({}, { claude: null }).refused, 'Forfait Claude : relevé impossible'));
@@ -85,7 +86,8 @@ test('machine et livraisons en attente', () => {
   assert.equal(r100.notes.at(-1), 'Une seule campagne de tests lourde à la fois.');
 
   assert(make({}, { missions: { waiting: 3, running: 1 } }).launch);
-  assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
+  const late = make({}, { missions: { waiting: 4, running: 1 } });
+  assert(late.launch && has(late.refused, '4 livraisons attendent : aucune nouvelle mission qui écrit du code à intégrer. Relectures, relevés, essais et correctifs de ces livraisons partent quand même.'));
 });
 test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
   const at = (claude, codex, opencode) => make({}, { running: { claude, codex, opencode, deepseek: 0, qwen: 0, gemini: 0 } });
@@ -143,4 +145,43 @@ test('seule la fin d’un journal est lue', () => {
   assert.equal(tail(file, 3), 'fin');
   assert.equal(tail(file), 'début-fin');
   rmSync(dirname(file), { recursive: true });
+});
+
+const tightRunning = (opencode, deepseek = 0) => ({ claude: 0, codex: 0, opencode, deepseek, qwen: 0, gemini: 0 });
+const real = (claude = {}, rest = {}) => make({ used5h: 99, reset5h: now + 130 * min, usedWeek: 43, ...claude }, {
+  spent: 3.21, running: tightRunning(1), missions: { waiting: 4, running: 1 }, ...rest,
+});
+
+test('cas réel : quatre livraisons attendent, le crédit API part quand même et passe en premier', () => {
+  const r = real();
+  assert.equal(r.launch, true);
+  assert.equal(r.allowed[0], `${ORDER} : 3 places libres. Sonnet pour les tâches bornées, Haiku pour les simples que Gemini ne prend pas.`);
+  assert(has(r.allowed.slice(1), 'DeepSeek d'));
+  assert(has(r.refused, '4 livraisons attendent'));
+});
+test('ordre API : forfait serré, fermé sur 5 h ou sur la semaine', () => {
+  for (const claude of [{ used5h: 85 }, { used5h: 91 }, { used5h: 10, usedWeek: 93, reset5h: now + min }]) {
+    assert(real(claude).allowed[0].startsWith(ORDER));
+  }
+});
+test('ordre API : pas à 30 min ou moins du renouvellement', () => {
+  assert(!has(real({ reset5h: now + 20 * min }).allowed, ORDER));
+  assert(!has(real({ reset5h: now + 20 * min }).refused, 'places d’OpenCode'));
+});
+test('ordre API : Haiku seul à 80 $, arrêt à 95 $ ou budget illisible', () => {
+  assert.equal(real({}, { spent: 80 }).allowed[0], `${ORDER} : 3 places libres. Haiku seul (budget).`);
+  assert(!has(real({}, { spent: 95 }).allowed, ORDER) && has(real({}, { spent: 95 }).refused, 'arrêt'));
+  assert(!has(real({}, { spent: null }).allowed, ORDER) && has(real({}, { spent: null }).refused, 'illisible'));
+});
+test('ordre API : places prises ou agents illisibles', () => {
+  assert(real({}, { running: tightRunning(3) }).allowed[0].startsWith(`${ORDER} : 1 place libre.`));
+  for (const running of [tightRunning(4), null]) {
+    const r = real({}, { running });
+    assert(!has(r.allowed, ORDER) && has(r.refused, 'places d’OpenCode sont prises'));
+  }
+  assert.equal(real({}, { running: null }).launch, false);
+});
+test('mémoire insuffisante ou registre illisible : rien ne part', () => {
+  assert.equal(real({}, { machine: { load: 5, cores: 16, freeGb: 5 } }).launch, false);
+  assert.equal(real({}, { missions: null }).launch, false);
 });

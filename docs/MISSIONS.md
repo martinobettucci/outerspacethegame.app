@@ -29,8 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-clock-review-u/MISSION.md` | `gm-clock-review` (relecture de O5.22 et O6.54 contre leurs règles) | en cours, lancée 26/12, trente minutes au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | livré le 26/12, intégration en cours |
-| OpenCode, Qwen 3.8 puis 3.6 | banc de O6.53 | `bench-q38`, `bench-q36` (O6.68, comparaison des deux Qwen) | en cours, lancée 26/12 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-api-now-u/MISSION.md` | `oc-api-now` (O6.69 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 02:55 par la session de l’outillage, quinze minutes au plus ; Sonnet par l’API car le forfait est à 99 %, DeepSeek à sa limite et Gemini occupé |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -84,6 +82,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relecture `gm-review-fixes`, second passage (correctifs 3, 4, 5, 7, 8, 9, 11) | Gemini Flash Lite | OpenCode | 5 min | gratuit | acceptée : aucun défaut, cause et essai cités pour chacun, six titres d’essai contrôlés dans la source |
 | 26/12 | `bridge-windows` (O1.66) | Opus | forfait | 1 h 50 environ, plus une première partie coupée à la fenêtre de cinq heures | forfait | acceptée ; à l’intégration, un bouton masqué par l’effet de survol corrigé par `gm-spec-fixes` |
 | 26/12 | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | Sonnet | forfait | 1 h 55 | forfait | retouchée : quatre essais encore fragiles, corrigés par trois missions Gemini |
+| 26/12 | `oc-api-now` (O6.69) | Sonnet | API, OpenCode | moins de 10 min | environ 0,5 $ | acceptée |
 
 ## Preuves du coordinateur
 

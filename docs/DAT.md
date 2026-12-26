@@ -1592,6 +1592,11 @@ last refusal the way stays closed for ten minutes. Measured on 2026-12-25: four
 starts together were refused twice, one mission passed again about four minutes
 after a refusal, and two started one minute later were refused.
 
+O6.69. When the plan is tight or closed, the first line is an order to launch by
+the API credit now, with the number of free OpenCode places. It is left out thirty
+minutes or less before the five-hour renewal, at 95 $ spent, or without a free place.
+Four deliveries waiting hold back only the missions that write new code.
+
 A reading that fails closes its way and is never estimated. The Codex reading is
 as old as the last Codex session. The API spending covers what OpenCode ran on
 this machine, for every project, and nothing spent elsewhere with the same key.

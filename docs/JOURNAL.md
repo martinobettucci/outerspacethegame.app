@@ -10162,3 +10162,35 @@ Points tranchés :
 - `whereabouts` au téléphone : le doigt fait glisser le sol avant de toucher l'enseigne, comme le ferait un joueur (§14.92, §14.99).
 - Preuves jouées : `whereabouts`, `population` et `scanSale` cherchaient un ordre sur l'ancien onglet ou l'ancien libellé. `longwatch` attendait le carburant d'avant O2.29 (57,0 au lieu de 57,4). `gate` reste rouge, cause non établie.
 - Intégration. Après fusion : types, build et options verts (91 sur 91) ; essais unitaires du client verts (9 845). Verts : `berths-supplies` (3), `colonization`, `combat-rules`, `docks`, `notice-language` (2), `offline-catchup`, `whereabouts` (3), `station-windows` (4). Trois restent rouges, avec une cause connue : `french-names` à 1152 × 720 (« Plan en stock » tient encore sur deux lignes sans `nowrap`) et au téléphone (un repère « 1 » coupé de 1,7 px), `unlock-review` (nom français du terraformeur) et `refusal-language` (le prix d’une capsule bouge entre deux lectures). Le débordement du libellé et les deux essais sont corrigés dans la livraison suivante.
+
+### 2026-12-26 · O6.69 · Le crédit API ne partait pas
+
+- **Problème.** À 02:51, forfait à 99 % jusqu'à 05:00, trois places OpenCode
+  libres, 3,21 $ dépensés sur 100 : rien n'était lancé par l'API.
+- **Causes.** `ventilation` répondait « AUCUN DÉPART » dès quatre livraisons en
+  attente, et fermait ainsi l'API et les modèles gratuits. O6.67 venait en plus d'y
+  présenter Haiku comme un simple secours. Le coordinateur a suivi l'outil au lieu
+  de la règle.
+- **Décision.** Le nombre de livraisons ne retient que les missions qui écrivent du
+  nouveau code. Forfait serré : l'outil donne l'ordre de lancer par l'API.
+- **Vérifications.** 43 essais avec ceux du tableau de bord. Sur les vrais relevés
+  du moment, l'ordre sort en premier. Correction faite par Sonnet, par l'API. Le
+  coordinateur a lancé deux relectures par l'API dans la foulée.
+
+### 2026-12-26 · O6.68 · Qwen 3.8 contre 3.6, réflexion par défaut
+
+- Mêmes huit épreuves de O6.53, une à la fois, dix minutes au plus chacune.
+
+| Épreuve | 3.8 27B | 3.6 35B |
+|---|---|---|
+| Libellé | 1/1, 237 s | 1/1, 101 s |
+| Relecture de règles | 5/5, non terminée à 600 s | 3/5, 237 s |
+| Écran | 10/10, 141 s | 10/10, 91 s |
+| Dépendances | 5/5, 70 s | 5/5, 96 s |
+| Long document | échec, 504 s | 10/10, 123 s |
+| Défauts | 2/6, non terminée | 5/6, non terminée |
+| Algorithme des escales | rien rendu en 600 s | 12/12, 226 s |
+| Algorithme des mines | rien rendu en 600 s | 0/12, non terminée |
+
+- Le 3.8 réfléchit trop longtemps. Sur une petite demande directe, la réflexion
+  réduite répond en 17 s. À rejouer ainsi avant de conclure ; d'ici là, 3.6 reste.

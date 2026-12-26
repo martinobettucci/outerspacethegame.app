@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -69,10 +69,13 @@ export function parseFreeLimit(text) {
 export function decide({ now, claude, codex, spent, machine, missions, running, freeLimitAt = null }) {
   const state = ways({ now, claude, codex, spent, freeLimitAt });
   const L = LIMITS, allowed = [], refused = [], notes = [];
+  let order = null;
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
     if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt.`);
-    allowed.push(spent >= L.budgetHaikuOnly ? 'OpenCode : Haiku seul (budget).' : 'OpenCode : Gemini en premier, Haiku en secours, Sonnet pour le délicat ou le pressé.');
+    const free = running ? L.agents.opencode - running.opencode : 0;
+    if (free <= 0) return refused.push('Crédit API : les places d’OpenCode sont prises, aucun départ par l’API.');
+    order = `À LANCER MAINTENANT par l'API (OpenCode) : ${free} ${free > 1 ? 'places libres' : 'place libre'}. ${spent >= L.budgetHaikuOnly ? 'Haiku seul (budget).' : 'Sonnet pour les tâches bornées, Haiku pour les simples que Gemini ne prend pas.'}`;
   };
 
   if (!claude) refused.push('Forfait Claude : relevé impossible, ne rien lancer dessus.');
@@ -114,6 +117,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   const space = (tool) => running ? Math.max(0, Math.min(L[tool] - running[tool], L.agents.opencode - running.opencode)) : 0;
   if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
   else if (space('deepseek')) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : toute tâche bornée, sauf conception et 3D, une mission à la fois.`);
+  if (order) allowed.unshift(order);
   if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
   if (space('gemini')) allowed.push('Gemini, gratuit, à la place de Haiku : toute petite tâche bornée, une mission à la fois. Flash Lite par défaut, Hydrogen deux ou trois fois par jour.');
   if (running && running.gemini === 0) notes.push('Gemini est inactif : lui donner la prochaine petite tâche.');
@@ -128,7 +132,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
     notes.push(`Places libres : ${Object.entries(L.agents).map(([tool, most]) => `${names[tool]} ${Math.max(0, most - running[tool])}`).join(', ')}. À remplir seulement si les travaux sont indépendants.`);
   }
   if (missions === null) { launch = false; refused.push('Registre des missions illisible, ne rien lancer.'); }
-  else if (missions.waiting >= L.waiting) { launch = false; refused.push(`${missions.waiting} livraisons attendent : intégrer avant tout nouveau départ.`); }
+  else if (missions.waiting >= L.waiting) refused.push(`${missions.waiting} livraisons attendent : aucune nouvelle mission qui écrit du code à intégrer. Relectures, relevés, essais et correctifs de ces livraisons partent quand même.`);
 
   if (machine.freeGb < L.minFreeGb) {
     launch = false;
