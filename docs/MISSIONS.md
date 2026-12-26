@@ -20,12 +20,13 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/gm-spec-fixes-u/MISSION.md` | `gm-spec-fixes` (quatre lignes : prix servi dans `refusal-language`, attente de la déconnexion dans `berths-supplies` et `colonization`, carte de politique au-dessus de son bouton) | en cours, lancée 26/12 02:15 par la session du jeu, vingt minutes au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-word-u/MISSION.md` | `gm-port-word` (registre : « port spatial » et « spatioport », `comingP3`, molette sur la liste des vaisseaux, repère de `groundOpener`) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-held-word-u/MISSION.md` | `gm-held-word` (carte des technologies : « Plan en stock » déborde sur un écran portable, nom français dans `unlock-review`) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-moving-price-u/MISSION.md` | `gm-moving-price` (essai `refusal-language` : lire le prix dans la réponse) | en cours, lancée 26/12, trente minutes au plus |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-crusader-review-u/MISSION.md` | `ds-crusader-review` (relecture du serveur de O2.46) | en cours, lancée 26/12, deux heures au plus avec les attentes de quota |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-crusader-review-u/MISSION.md` | `oc-crusader-review` (relecture du serveur de O2.46, reprise de `ds-crusader-review`) | en cours, lancée 26/12, une heure au plus ; Sonnet par l’API car le forfait est à 99 % et DeepSeek à sa limite |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-review-u/MISSION.md` | `oc-peoples-review` (relecture du serveur et des règles partagées de O2.39) | en cours, lancée 26/12, une heure au plus ; même raison |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-clock-review-u/MISSION.md` | `gm-clock-review` (relecture de O5.22 et O6.54 contre leurs règles) | en cours, lancée 26/12, trente minutes au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | livré le 26/12, intégration en cours |
 | OpenCode, Qwen 3.8 puis 3.6 | banc de O6.53 | `bench-q38`, `bench-q36` (O6.68, comparaison des deux Qwen) | en cours, lancée 26/12 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
