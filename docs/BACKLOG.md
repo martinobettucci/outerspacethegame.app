@@ -333,6 +333,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-68"></a>
+- [~] O6.68 · Qwen 3.8 27B in place of Qwen 3.6 35B on the owner's server. Owner proposal, 2026-12-26. DAT §14.74. Both do the tasks of O6.53. If 3.8 is at least as right within ten minutes, it replaces 3.6 in `scripts/opencode-sandbox` and CLAUDE_PROJECT.md, with its uses fixed on the result. Proof: JOURNAL O6.68 and `tests/opencode-sandbox/test-sandbox`.
 <a id="O6-67"></a>
 - [x] O6.67 · Gemini 3.5 Flash Lite takes every task meant for Haiku. Owner request, 2026-12-26. DAT §14.75. Haiku stays only for a refusal of Gemini, its daily quota or a use closed to it (long document, confinement script). `scripts/ventilation.mjs` names Gemini first and says when it stands idle. Proof: `tests/ventilation/`.
 <a id="O6-66"></a>
