@@ -20,10 +20,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/gm-review-fixes-u/MISSION.md` | `gm-review-fixes` (relecture des correctifs 3, 4, 5, 7, 8, 9 et 11 de `register-fixes`, lecture seule, avec les lignes vérifiées) | en cours, second passage lancé le 26/12 à 02:05 par la session du jeu, quarante minutes au plus |
-| à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
+| OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/gm-spec-fixes-u/MISSION.md` | `gm-spec-fixes` (quatre lignes : prix servi dans `refusal-language`, attente de la déconnexion dans `berths-supplies` et `colonization`, carte de politique au-dessus de son bouton) | en cours, lancée 26/12 02:15 par la session du jeu, vingt minutes au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
-| `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | en cours, lancée 26/12 00:20 par la session du jeu, deux heures au plus ; Sonnet car il faut rejouer les essais dans un navigateur, ce que le bac à sable d’OpenCode ne permet pas |
+| `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | livré le 26/12 02:12 ; `.tmp/claude/red-specs-u/RAPPORT.md` |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus ; Sonnet car il faut une base et un navigateur, fermés aux modèles gratuits |
@@ -78,6 +77,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `register-fixes` (O1.73 et onze entrées du registre) | Sonnet | forfait | 3 h environ, une coupure de cinq heures | forfait | acceptée ; à l’intégration, deux phrases du Codex placées dans les chapitres récents et deux erreurs de types corrigées ; relecture confiée à `gm-review-fixes` |
 | 26/12 | `star-thresholds` (O2.49) | Sonnet | forfait | 1 h 30 environ | forfait | acceptée |
 | 26/12 | `interiors` (O1.58) | Opus | forfait | 1 h 30 environ | forfait | acceptée |
+| 26/12 | relecture `gm-review-fixes`, second passage (correctifs 3, 4, 5, 7, 8, 9, 11) | Gemini Flash Lite | OpenCode | 5 min | gratuit | acceptée : aucun défaut, cause et essai cités pour chacun, six titres d’essai contrôlés dans la source |
 
 ## Preuves du coordinateur
 
