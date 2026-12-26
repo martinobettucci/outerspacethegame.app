@@ -25,13 +25,14 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours, lancée le 26/12 à 10:45 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/debris-maps-u/MISSION.md` | `debris-maps` (O1.75 : les cinq matières peintes des débris, DAT §14.113 ; Sonnet, car les modèles gratuits n’ont pas la 3D) | en cours, lancée le 26/12 à 12:00 |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-post-effects-u/MISSION.md` | relevé `ds-post-effects` (O2.51 : où chaque bonus du tableau se calcule aujourd’hui) | en cours, lancée le 26/12 à 12:00 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | livré le 26/12 12:27, relu, assemblé ; essais communs en attente |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | livré le 26/12, relu, assemblé ; essais communs en attente |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, assemblé ; essais communs en attente |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | livré le 26/12, relu, assemblé ; essais communs en attente |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-ally-rights-u/MISSION.md` | `gm-ally-rights` (registre : garnison alliée et places d’invité visibles à tout niveau d’observation) | livré le 26/12, relu, assemblé ; essais communs en attente |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-stale-proofs-u/MISSION.md` | `gm-stale-proofs` (essais de O2.41 : trois preuves de navigateur attendent un ancien écran) | en cours, lancée 26/12 12:40 |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
