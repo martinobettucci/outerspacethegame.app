@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
-// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @verifies docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-85 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
@@ -147,7 +147,7 @@ test('un arrêt dit quelle limite l’a causé, et seulement un arrêt', () => {
   assert.equal(stopCause("You've hit your weekly limit"), 'Limite du forfait atteinte');
   assert.equal(stopCause('\x1b[91mError: \x1b[0mFree usage limit reached. Connect a provider'), 'Limite gratuite atteinte');
   assert.equal(stopCause(''), null); assert.equal(stopCause('Mission terminée'), null);
-  const jobs = merge({ cause: () => 'Limite du forfait atteinte', live: [{ tool: 'claude', name: 'un', model: 'claude-opus-5-6', started: 1 }] });
+  const jobs = merge({ hasLog: () => true, cause: () => 'Limite du forfait atteinte', live: [{ tool: 'claude', name: 'un', model: 'claude-opus-5-6', started: 1 }] });
   assert.equal(by(jobs, 'un').cause, null, 'en cours'); assert.equal(by(jobs, 'trois').cause, null, 'livrée');
   assert.equal(by(jobs, 'quatre').cause, 'Limite du forfait atteinte');
 });
@@ -283,7 +283,7 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   const { chromium } = await import(join(root, 'game/packages/e2e/node_modules/@playwright/test/index.mjs'));
   const captures = process.env.ATG_CAPTURES;
   const held = { state: 'attente', resumptions: 0, resumeAt: Date.now() + 90_000, reason: null, lost: false, model: 'claude-opus-5-6' };
-  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ cause: () => 'Limite gratuite atteinte',
+  let reading = { at: Date.now(), complete: true, outcomes: {}, jobs: merge({ hasLog: () => true, cause: () => 'Limite gratuite atteinte',
     runs: new Map([['deux', { ...held, resumptions: 1 }], ['sans-releve', { ...held, reason: 'Relevé du forfait impossible' }]]), live: [
     { tool: 'opencode', name: 'attend-gemini', model: 'gemini/gemini-3.5-flash-lite', started: Date.now() - 120_000, waiting: true },
     { tool: 'claude', name: 'trois', model: 'claude-sonnet-5-6', started: Date.now() - 4_000_000 },
@@ -312,14 +312,14 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
   await page.getByText('Relevé des forfaits en cours…').waitFor();
   const hour = 3_600_000, plans = { now: Date.now(), claude: { used5h: 86, reset5h: Date.now() + 2.5 * hour, usedWeek: 28, resetWeek: Date.now() + 60 * hour },
-    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, media: { used: 6.4, limit: 20 }, freeLimitAt: Date.now(),
-    ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, budget: 100 } };
+    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, spentWeek: 2.75, media: { used: 6.4, limit: 20 }, freeLimitAt: Date.now(),
+    ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, budget: 100, budgetDay: 7, budgetWeek: 20 } };
   reading = { ...reading, plans };
   const plan = (name) => page.getByRole('article', { name });
   await plan('Claude').getByText('3 places libres sur 4').waitFor({ timeout: 8000 });
   for (const text of ['Se serre', '86 % consommés', '28 % consommés']) await plan('Claude').getByText(text).waitFor();
   for (const text of ['Aucun départ possible, 2 en cours sur 4', 'Fermé', '100 % consommés']) await plan('Codex').getByText(text).waitFor();
-  for (const text of ['2 places libres sur 4', 'En pause', /Qwen, gratuit\s*0 en cours sur 1/, /Gemini, gratuit\s*1 en cours sur 1/, /Limite atteinte, passer à la voie suivante/, /3,21 \$ sur 100/]) await plan('OpenCode').getByText(text).waitFor();
+  for (const text of ['2 places libres sur 4', 'En pause', /Qwen, gratuit\s*0 en cours sur 1/, /Gemini, gratuit\s*1 en cours sur 1/, /Limite atteinte, passer à la voie suivante/, /3,21 \$ sur 100/, /2,75 \$ sur 20/]) await plan('OpenCode').getByText(text).waitFor();
   for (const text of ['Claude par l’API', 'Images et voix par l’API', /6,4 \$ sur 20/]) await plan('OpenCode').getByText(text).waitFor();
   const byApi = page.getByRole('group', { name: 'Codex par l’API' });
   await byApi.getByText('4,5 $ sur sept jours').waitFor();
@@ -426,6 +426,7 @@ test('aide : toutes les sections, chaque voie avec son état, ni chemin personne
 test('aide : un nombre changé dans une constante change la page', () => {
   const { limits, purse, media } = CONSTANTS;
   const changes = [
+    { limits: { ...limits, budgetWeek: 61 } },
     { limits: { ...limits, codexApi: 61 } }, { limits: { ...limits, stopWeekLeft: 61 } }, { limits: { ...limits, stop5h: 61 } },
     { limits: { ...limits, agents: { ...limits.agents, opencode: 61 } } }, { limits: { ...limits, budgetMonth: 61 } },
     { purse: { ...purse, limit: 61 } }, { purse: { ...purse, agentMinimum: 61 } }, { media: { ...media, usd: 61 } },
@@ -448,7 +449,17 @@ test('aide : l’état des voies suit le relevé', () => {
     purse: { left: 20 }, media: { used: 1, limit: 20 }, codexWay: { state: 'ouvert', reason: null } };
   const open = (more) => openNow({ plans, running, machine: { freeGb: 4 }, complete: true, ...more });
   const names = (states) => Object.keys(states).filter((n) => states[n].open);
-  assert.deepEqual(names(open()), ['gemini', 'sonnet', 'codexApi', 'media']);
+  assert.deepEqual(names(open()), ['gemini', 'haiku', 'sonnet', 'codexApi', 'media']);
+  assert.equal(open({ plans: null }).haiku.text, 'Relevé en cours');
+  const closed = { ...plans, apiReason: 'limite de 20 $ sur sept jours atteinte ; retour le 2 janvier au plus tôt', ways: { ...plans.ways, api: 'ferme' } };
+  assert.match(open({ plans: closed }).sonnet.text, /sept jours.*2 janvier/);
+  assert.match(text(help({ plans: closed, running, complete: true, machine: { freeGb: 4 } })), /sept jours.*2 janvier/);
+  const via = (claude, api) => open({ plans: { ...plans, ways: { ...plans.ways, claude, api } } });
+  for (const model of ['haiku', 'sonnet']) {
+    assert(via('ouvert', 'ferme')[model].open);
+    assert.match(via('ferme', 'ferme')[model].text, /forfait Claude.*crédit API/);
+    assert.equal(via('ferme', 'serre')[model].open, model === 'haiku');
+  }
   assert.match(open().deepseek.text, /en pause/);
   for (const more of [{ machine: { freeGb: 0 } }, { running: null }, { complete: false }, { plans: null }]) assert.deepEqual(names(open(more)), []);
 });
