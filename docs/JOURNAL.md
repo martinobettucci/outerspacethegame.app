@@ -11091,3 +11091,10 @@ Points tranchés :
 - Mesure : les accessoires de l’atelier passent de 76 % à 61 % des mondes. Les 44 accessoires restent présents dans chacune des 500 petites galaxies tirées (BALANCE_LOG, manche 45).
 - Essais : l’entrée « Electrolyzer L2 » était prise pour « Electrolyzer » ; la touche est choisie par son nom exact. Deux essais de base construisaient encore un atelier de niveau 1, et un troisième un niveau que son monde ne pouvait pas avoir : corrigés.
 - Preuves : 173 essais de base aux deux horloges, 2 554 essais partagés, six parcours dans le navigateur, image vue.
+
+## 2026-12-26 · Point tranché : le grade d’un pilote compte pour les colons
+
+- Problème : le jeu retire du risque de base (5 %) tout le tirage du pilote. Dès 5 % de tirage le risque est nul, donc un pilote rare ne vaut pas mieux qu’un bon pilote commun.
+- Décision : le tirage est divisé par six. Un pilote commun laisse 4,7 à 4 % de risque, un légendaire 3,3 à 0 %. Plusieurs pilotes s’ajoutent, comme avant.
+- Écartés : l’ancienne échelle par niveau (0 à 2), car les personnages n’ont plus de niveau mais une rareté et un tirage ; un risque de base plus haut, car il punirait tous les départs.
+- À mesurer avant de livrer : les départs du monde de départ, qui profitaient d’un risque presque nul.

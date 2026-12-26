@@ -269,7 +269,10 @@ Growth, consumption, employment, illness and death are in §3.2-v2.
   qMult: F 1.0, E 1.3, D 1.7, C 2.2, B 3.0, A 4.0 [TUNE].
 - **Settlers:** population moves only by **Civil ship**; loading/unloading
   needs a spaceport on inhabited worlds (colonization: §12). **Trip risk**
-  `= 5% base − 2% × civilPilotLevel (0–2), min 0` [TUNE]; losses are computed
+  `= 5% base − (sum of the pilots' draws) ÷ 6, min 0` [TUNE], decided 2026-12-26:
+  a common pilot (2–6%) leaves 4.7 to 4%, a legendary one (10–30%) 3.3 to 0%.
+  Only the best legendary draw, or several good pilots aboard, removes the
+  whole risk. Losses are computed
   with a **fractional accumulator per route** — route = the persistent
   (origin, destination) planet pair — so deaths carry over between cohorts
   (no free sub-20 cohorts). Deterministic, a known toll, not dice.
