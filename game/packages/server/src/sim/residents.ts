@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { censusTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
  * Written census of a world. Callers hold its lock through the rate rebase.
@@ -25,8 +27,8 @@ export async function losePeoples(client: pg.PoolClient, snap: ProductionSnapsho
   const counters = normalizeDemographicCounters(snap.demoCounters);
   countDeaths(counters, lost);
   await client.query(
-    `UPDATE bodies SET population=$2, pop_children=$3, pop_seniors=$4, peoples=$5, demo_counters=$6 WHERE id=$1`,
-    [snap.bodyId, population, pyramid.children, pyramid.seniors, otherPeoples(residents), counters],
+    `UPDATE bodies SET population=$2, pop_children=$3, pop_seniors=$4, peoples=$5, demo_counters=$6, trades=$7 WHERE id=$1`,
+    [snap.bodyId, population, pyramid.children, pyramid.seniors, otherPeoples(residents), counters,censusTrades(snap.trades,snap.pyramid,pyramid)],
   );
   await thinShifts(client, snap.bodyId, snap.pyramid.actives, pyramid.actives);
   await recomputePlanetRates(client, snap.bodyId, nowMs);

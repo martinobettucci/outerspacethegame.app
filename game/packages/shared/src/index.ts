@@ -134,3 +134,4 @@ export * from './holdOutput.js';
 export * from './people.js';
 export * from './resourceLedger.js';
 export * from './transponder.js';
+export * from './trades.js';

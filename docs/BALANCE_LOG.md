@@ -2256,3 +2256,15 @@ Enhanced: 40 T silicon, 10 T gold, 48 h, at level 3, the common rule. Fitting 10
 **Retained [TUNE]: 20 silicon, 5 gold, 24 h.** It is the cheapest of the slot because it gives information away and adds no sight, speed or fire. Its real price is the slot: only Combat M (2) and Combat L (4) have one, and a transponder there takes the place of an aiming or survey part. The catalogue of accessories goes from 44 to 45 studies; the draw of each other accessory is unchanged.
 
 Not measured: whether captains fit it at all, and whether civil or cargo hulls should be able to carry it (they have no observation slot today).
+
+## Round 50 — A school on each world (O2.48) [TUNE]
+
+Criteria before running: identical civilian figures, visible best gain (over 2% and no more than 10%), no common winner. From shared after build: `node src/balance/trades.mjs`. Fixed census, housing and ample inputs for 60 days. Start at the staffing peak, charge the lost posts through the efficiency curve and count gross batches. Four lines in order: ordinary extraction, meals, steel, cells. Search all 1,001 shares in steps of ten percentage points including the civilian remainder. Balanced means 20% each.
+
+| World, adults | Daily baseline mix | Civilian | Balanced (kg steel) | Best (kg steel) | Best specialist shares | Gain |
+|---|---|---:|---:|---:|---|---:|
+| Starting, 191 | 10/65/20/5 | 6000 | 6165.90 (152) | 6390.51 (190) | 0/60/40/0 | 6.51% |
+| Medium, 1200 | 55/20/15/10 | 6000 | 6172.85 (960) | 6341.88 (1200) | 60/40/0/0 | 5.70% |
+| Old, 4000 | 10/5/30/55 | 6000 | 6152.95 (3200) | 6350.97 (4000) | 0/0/40/60 | 5.85% |
+
+All gates pass. The one-day course at 5% capacity delays full staffing for roughly twenty counts. These are synthetic production portfolios, not observed colonies or a prediction of profit. Scarcity, ageing, congestion and the relative value of batches are outside this comparison.

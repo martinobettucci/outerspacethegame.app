@@ -170,7 +170,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | built, full campaign left | O4.22 |
 | Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.21 |
 | Taking a world by the ground | Inhabitants with trades occupy the buildings, 51 % of them take the world | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.23, O4.24 |
-| Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-proposed) | specified, numbers to study | O2.48 |
+| Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-tune) | implemented, Round 50; full campaign pending | O2.48 |
 
 ## Stars and debris
 

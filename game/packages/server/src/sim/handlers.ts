@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { advanceTrades, censusTrades, splitTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
@@ -590,10 +592,11 @@ export const crusaderDaily: EventHandler = async (client, event) => {
     residents = left;
     countDeaths(counters, lost);
   };
+  let retired = 0;
   const save = (rest: Record<string, unknown>) => {
     const { pyramid, residents: kept } = settleResidents(residents);
     return client.query('UPDATE ships SET crusader_pop=$2, crusader_stock=$3 WHERE id=$1',
-      [shipId, { ...pyramid, peoples: otherPeoples(kept), demo_counters: counters, ...rest }, stock]);
+      [shipId, { ...pyramid, trades: censusTrades((popState.trades as Trades)??{},before,pyramid,retired), peoples: otherPeoples(kept), demo_counters: counters, ...rest }, stock]);
   };
 
   const stillAttached=await serveGuests(client,event,ship,stock);
@@ -656,6 +659,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   residents = aged.residents;
   // No workshop aboard: a worn chassis waits for a world that has one.
   residents = wearChassis(residents, served.awake, served.maintained);
+  retired = residentTotals(residents).seniors-before.seniors+aged.deaths;
   residents.human.children += births.human;
   residents.vess.children += births.vess;
   // (Le schéma DemographicCounters ne trace que morts/exode — les
@@ -887,6 +891,7 @@ export const popDaily: EventHandler = async (client, event) => {
   // 1. Vieillissement (jamais modulé — §3.2-v2 a/d), chacun selon son peuple.
   const aged = ageResidents(snap.residents);
   let residents = wearChassis(aged.residents, snap.rates.forgedAwake, snap.rates.maintained);
+  const retired = residentTotals(residents).seniors - snap.pyramid.seniors + aged.deaths;
   const counters = normalizeDemographicCounters(snap.demoCounters);
   counters.deaths.seniors += aged.deaths;
   const living = () => LIVING.reduce((sum, people) => sum + headcount(residents[people]), 0);
@@ -984,10 +989,17 @@ export const popDaily: EventHandler = async (client, event) => {
     );
     return;
   }
+  const rolls = censusTrades(snap.trades, snap.pyramid, census.pyramid, retired, shop.overhauled);
+  const steel = Math.max(0,(snap.stocks.steel_l ?? 0) - (shop.bill.steel_l ?? 0));
+  const school = snap.buildings.some(b=>b.key==='residential' && b.status==='active');
+  const lesson = advanceTrades(rolls,census.pyramid.actives,Math.floor(steel*1000+1e-8),school,1);
+  if(lesson.kg) await client.query(
+    `UPDATE planet_stock SET amount_t=greatest(0,amount_t-$2) WHERE body_id=$1 AND resource='steel_l'`,
+    [bodyId,lesson.kg/1000]);
   await client.query(
     `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
             illness = $5, clock_deadlines = $6, demo_counters = $7,
-            unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0), peoples = $10
+            unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0), peoples = $10, trades = $11
      WHERE id = $1`,
     [
       bodyId,
@@ -999,7 +1011,7 @@ export const popDaily: EventHandler = async (client, event) => {
       JSON.stringify(counters),
       unempOverDays,
       nowMs,
-      otherPeoples(census.residents),
+      otherPeoples(census.residents), lesson.state,
     ],
   );
   // Use the saved census, including its millesimal rounding. One loss
@@ -1097,9 +1109,9 @@ async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:
                   settlers_children = settlers_children - $3,
                   settlers_actives = settlers_actives - $4,
                   settlers_seniors = settlers_seniors - $5,
-                  settlers_peoples = $6
+                  settlers_peoples = $6, settlers_trades = $7
             WHERE id = $1`,
-          [shipId, deaths, lost.children, lost.actives, lost.seniors, otherPeoples(left)],
+          [shipId, deaths, lost.children, lost.actives, lost.seniors, otherPeoples(left), splitTrades(ship.settlers_trades,manifest,lost).left],
         );
 
         // Les morts de voyage racontent la responsabilité du monde qui a
@@ -1343,7 +1355,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
   // de l'ancien souverain est remis à zéro ; la grâce repart maintenant.
   await client.query(
     `UPDATE bodies SET owner_id = $2, colonized_at = to_timestamp($3 / 1000.0),
-       population = $4, pop_children = $5, pop_seniors = $6, peoples = $7, illness = 0,
+       population = $4, pop_children = $5, pop_seniors = $6, peoples = $7, trades = $8, illness = 0,
        unemp_over_days = 0, clock_deadlines = '{}'::jsonb,
        demo_counters = '{}'::jsonb, workforce_remainder = 0, pop_as_of = to_timestamp($3 / 1000.0)
      WHERE id = $1`,
@@ -1354,7 +1366,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
       ship.settlers,
       ship.settlers_children,
       ship.settlers_seniors,
-      ship.settlers_peoples,
+      ship.settlers_peoples, ship.settlers_trades,
     ],
   );
 
@@ -1521,7 +1533,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
   let crusaderStock: Record<string, number> | null = null;
   if (crusader) {
     const { rows: popRows } = await client.query(
-      `SELECT population, pop_children, pop_seniors, peoples FROM bodies
+      `SELECT population, pop_children, pop_seniors, peoples, trades FROM bodies
        WHERE id = $1 FOR UPDATE`,
       [planetId],
     );
@@ -1539,7 +1551,9 @@ export const shipBuilt: EventHandler = async (client, event) => {
     const m = crusaderMigrants(pyramid);
     const residents = residentsOf(pyramid, src?.peoples);
     const migrants = apportionPeoples(residents, m);
+    const skills=splitTrades(src?.trades??{},pyramid,m);
     crusaderPop = {
+      trades:skills.moved,
       children: m.children,
       actives: m.actives,
       seniors: m.seniors,
@@ -1553,9 +1567,9 @@ export const shipBuilt: EventHandler = async (client, event) => {
             SET population = population - $2,
                 pop_children = pop_children - $3,
                 pop_seniors = pop_seniors - $4,
-                peoples = $5
+                peoples = $5, trades = $6
           WHERE id = $1`,
-        [planetId, m.total, m.children, m.seniors, otherPeoples(afterDeparture(residents, migrants))],
+        [planetId, m.total, m.children, m.seniors, otherPeoples(afterDeparture(residents, migrants)),skills.left],
       );
       // Staff source : si les actifs restants ne couvrent plus les
       // postes, on dégarnit les bâtiments (du plus grand effectif au
@@ -2025,7 +2039,7 @@ export const starSupernova: EventHandler = async (client, event) => {
                 workforce_remainder = 0,
                 pop_children = 0,
                 pop_seniors = 0,
-                peoples = '{}'::jsonb,
+                peoples = '{}'::jsonb, trades = '{}',
                 illness = 0,
                 unemp_over_days = 0,
                 clock_deadlines = '{}'::jsonb,

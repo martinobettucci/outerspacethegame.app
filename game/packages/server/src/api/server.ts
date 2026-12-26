@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
@@ -111,7 +113,7 @@ import {
   stopHarvest,
 } from '../services/harvest.js';
 import { disassembleGear, fabricateGear, fabricateGearAboard, installGear, listPlanetGear, loadItemCargo, uninstallGear, unloadItemCargo } from '../services/gear.js';
-import { orderChassis, orderSilicon } from '../services/mixedColony.js';
+import { orderTrades, orderChassis, orderSilicon } from '../services/mixedColony.js';
 import { setConversion } from '../services/conversions.js';
 import {
   assignCrew,
@@ -711,6 +713,18 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send(commandProblem(reply, err));
       throw err;
     }
+  });
+
+  app.post('/planets/:id/trades', async (req,reply)=>{
+    const player=await requirePlayer(req);
+    const {id}=req.params as {id:string};
+    const target=req.body;
+    if(!z.string().uuid().safeParse(id).success || !tradeTargets(target))
+      return reply.status(400).send({error:'invalid_input'});
+    return wrap(reply,async()=>{
+      await orderTrades(deps.pool,player.id,id,target);
+      return {ok:true};
+    });
   });
 
   app.post('/planets/:id/chassis-order', async (req, reply) => {
@@ -1334,7 +1348,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
             }
             await client.query(
               `UPDATE bodies SET population = $2, pop_children = $3,
-                  pop_seniors = $4, pop_as_of = now(), peoples = $5 WHERE id = $1`,
+                  pop_seniors = $4, pop_as_of = now(), peoples = $5, trades = '{}' WHERE id = $1`,
               [planetId, total, children, seniors, otherPeoples(shares)],
             );
             await recomputePlanetRates(client, planetId, nowMs);

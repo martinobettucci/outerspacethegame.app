@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
@@ -9,6 +11,7 @@ import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, culture
   wearChassis, workshopCrew, workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
+import { worldMode } from '../custody/worldAccess.js';
 import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -27,6 +30,7 @@ export interface SiliconEstimate {
   cellsPerDay: number;
 }
 export interface ColonyPeoples {
+  trades: Trades;
   /** Whole people by age class. Their sums are the figures of the pyramid. */
   counts: Record<People, Pyramid>;
   /** Whole people of each people who can board now. */
@@ -49,7 +53,7 @@ export interface ColonyPeoples {
  * die of age, so a day of wear must not make one of them disappear from the screen. */
 export function wholeCensus(residents: Residents): Residents {
   const totals = residentTotals(residents), left: Pyramid = { ...totals };
-  for (const age of AGE_KEYS) left[age] = Math.round(totals[age]);
+  for (const age of AGE_KEYS) left[age] = age==='children'?Math.round(totals[age]):tradeSeats(totals[age]);
   const worn = Math.min(left.seniors, Math.round(residents.forged.seniors));
   const forged = { children: 0, seniors: worn,
     actives: Math.min(left.actives, Math.round(residents.forged.actives + residents.forged.seniors) - worn) };
@@ -103,6 +107,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   const standby = Math.min(counts.forged.actives, Math.round(counts.forged.actives * (1 - rates.forgedAwake)));
   const floors = (p: Pyramid): Pyramid => ({ children: Math.floor(p.children + 1e-9), actives: Math.floor(p.actives + 1e-9), seniors: Math.floor(p.seniors + 1e-9) });
   return {
+    trades: snap.trades,
     counts,
     boardable: { human: floors(residents.human), forged: floors(residents.forged), vess: floors(residents.vess) },
     forged: { awake: counts.forged.actives - standby, standby, maintained: rates.maintained },
@@ -169,5 +174,14 @@ export function orderSilicon(pool: pg.Pool, playerId: string, bodyId: string, la
   return order(pool, playerId, bodyId, nowMs, async (client) => {
     if (!isSiliconOrder(lanes)) throw new CommandError('workforce_invalid', notices.siliconUses);
     await client.query('UPDATE bodies SET silicon_order = $2 WHERE id = $1', [bodyId, lanes]);
+  });
+}
+
+export function orderTrades(pool:pg.Pool,playerId:string,bodyId:string,target:TradeTargets,nowMs=Date.now()) {
+  return order(pool,playerId,bodyId,nowMs,async client=>{
+    if(!tradeTargets(target)) throw new CommandError('workforce_invalid',notices.tradeShares);
+    if(await worldMode(client,bodyId)!=='active')
+      throw new CommandError('not_available',notices.resolveAllCustodyReceiptsPlanet);
+    await client.query(`UPDATE bodies SET trades=jsonb_set(trades,'{target}',$2::jsonb) WHERE id=$1`,[bodyId,target]);
   });
 }

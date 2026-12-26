@@ -165,3 +165,20 @@ describe('the peoples in the Codex', () => {
     expect(peoplesCopy('fr').facts).toHaveLength(peoplesCopy('en').facts.length);
   });
 });
+
+/** @verifies docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 */
+describe('the trades of a world', () => {
+  const school = (lang: Lang, status?: string) => panel(lang, { trades: { training: { medic: 2 } } },
+    { pyramid: { children: 60, actives: 190, seniors: 60 }, buildings: status ? [{ key: 'residential', status }] : [] } as unknown as Partial<PlanetDetail>)
+    .split('data-testid="trade-school"')[1]!;
+  it('names each trade with its effect and its pupils', () => {
+    expect(school('en', 'active')).toContain('More food and medicine');
+    expect(school('fr', 'active')).toContain('En formation 2k');
+    expect(school('en', 'active')).toContain('1 kg');
+  });
+  it('says that nobody can be trained without housing in service', () => {
+    expect(school('en')).toContain('No housing in service: nobody can be trained.');
+    expect(school('fr', 'under_construction')).toContain('Aucun logement en service : personne ne peut être formé.');
+    expect(school('en', 'active')).not.toContain('nobody can be trained');
+  });
+});

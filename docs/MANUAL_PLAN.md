@@ -965,3 +965,7 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 - Flight chapter, both languages, a heading Beacon transponder: where the switch is, that it is off when fitted, who sees the ship (friends, then the faction with the enhanced model), what a friend is, what it never gives, when the ship stays silent.
 - The marks of the chart, the legend, the contact index, the card, and that an undiscovered world is never named.
 - No figure: the range is unlimited. No accessory, world or faction that the captain has not met is named.
+
+## 10.117 — Trades (O2.48)
+
+In the Population chapter, `peoplesCopy` explains both rolls, targets, who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` supplies the live figures. No assault or undiscovered site.

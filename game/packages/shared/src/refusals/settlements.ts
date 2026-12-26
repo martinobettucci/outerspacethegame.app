@@ -186,6 +186,7 @@ export const settlements = {
     'Stop any automatic instructions aboard the transports first.',
     'Arrêtez d’abord les instructions automatiques à bord des transports.',
   ),
+  tradeShares: pair('Set whole trade shares totalling 100%.', 'Visez des parts entières pour un total de 100 %.'),
   checkPassengerTotal: pair('Check the passenger total.', 'Vérifiez le nombre total de passagers.'),
   foundingSiteChanged: pair('The founding site has changed.', 'Le site de fondation a changé.'),
   smallWorldsNoGovernorSeats: pair(

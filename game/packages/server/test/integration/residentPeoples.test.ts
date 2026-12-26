@@ -364,3 +364,44 @@ describe('workshop, teams and silicon', () => {
     expect(peoples.counts.human).toEqual({ children: 64, actives: 191, seniors: 95 });
   });
 });
+
+/** @verifies docs/BACKLOG.md#O2-48 | docs/SCHEMA.md §133 */
+import { orderTrades } from '../../src/services/mixedColony.js';
+it('keeps skills through the quay, cancels orders on sale and rejects impossible rolls', async()=>{
+  const {home,playerId}=await player(), buyer=await player();
+  await pool.query('DELETE FROM buildings WHERE body_id=$1',[home]);
+  await settle(home,ages,mix,{...plenty,steel_l:2});
+  await port(home);
+  await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config)
+    VALUES($1,'residential',1,1,'active',30,'{}')`,[home]);
+  const target={civilian:40,engineer:60,medic:0,official:0,soldier:0};
+  await expect(orderTrades(pool,buyer.playerId,home,target)).rejects.toMatchObject({code:'forbidden'});
+  await expect(pool.query('UPDATE bodies SET trades=$2 WHERE id=$1',[home,{active:{medic:999999999}}])).rejects.toMatchObject({code:'23514'});
+  await orderTrades(pool,playerId,home,target);
+  const at=Date.now();
+  await run1('pop_daily',{bodyId:home},at+DAY);
+  const read=async()=> (await pool.query('SELECT trades FROM bodies WHERE id=$1',[home])).rows[0].trades;
+  expect((await read()).training.engineer).toBeGreaterThan(0);
+  await run1('pop_daily',{bodyId:home},at+2*DAY);
+  const trained=(await read()).active.engineer;
+  expect(trained).toBeGreaterThan(0);
+  const ship=await ark(playerId,home);
+  const manifest={children:0,actives:100,seniors:0};
+  await transferSettlers(pool,playerId,ship,{direction:'embark',...manifest},{nowMs:at+2*DAY});
+  expect((await read()).active.engineer).toBeLessThan(trained);
+  await transferSettlers(pool,playerId,ship,{direction:'disembark',...manifest},{nowMs:at+2*DAY});
+  await pool.query('UPDATE bodies SET owner_id=$2 WHERE id=$1',[home,buyer.playerId]);
+  const sold=await read();
+  expect(sold.active.engineer).toBe(trained);
+  expect(sold.target).toBeUndefined();
+  expect(sold.training).toBeUndefined();
+});
+it.each(['packing','sealed'])('refuses a world in custody: %s',async phase=>{
+  const {home,playerId}=await player();
+  await pool.query(`INSERT INTO custody_receipts(universe,owner_id,request_id,kind,subject_id,host_id,
+    label,phase,ordered_ms,due_ms,revision,sealed_ms,unlock_ms)
+    SELECT universe,$1,gen_random_uuid(),'world',$2,$2,'School',$3,0,1,$6,$4,$5
+    FROM observation_origin`,[playerId,home,phase,phase==='sealed'?1:null,phase==='sealed'?5184000001:null,phase==='sealed'?1:0]);
+  await expect(orderTrades(pool,playerId,home,{civilian:100,engineer:0,medic:0,official:0,soldier:0}))
+    .rejects.toMatchObject({code:'not_available'});
+});

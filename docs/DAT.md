@@ -2571,6 +2571,12 @@ Every renderer of the client is made by `createRenderer` (`scenes/three/renderer
 - **Reading.** `GET /galaxy` gains `beacons`, computed at each call. The chart served no foreign ship before; the radar of the combat screen is not touched, so a beacon gives no target, order or manifest. Each entry holds the id, name, hull category and size, captain, link, position, and under way the point of the destination. A world where the ship stands or goes is named only when it is in the reader's own chart of that same call.
 - **Client.** `TransponderSwitch` in the Systems tab, `BeaconMarks` over the chart, one group in the contact index.
 
+## 14.136 — Trades of the population (O2.48)
+
+`GET /planets/:id` adds `peoples.trades` for the owner: specialist counts by `active`, `senior` and `training` (a subset of civilians), with optional `target`. Missing rolls and entries mean zero. Subtract specialists from the rounded age totals for civilians. `POST /planets/:id/trades` accepts exactly `civilian`, `engineer`, `medic`, `official`, `soldier` in the body as integer percentages totalling 100; 400 invalid, 403 foreign, 409 packing or sealed. It returns `{ok:true}`. A new order supersedes the old one at the next count.
+
+`shared/src/trades.ts` apportions fixed-size rolls and settles any whole number of counts with a constant census, steel budget and school in one operation. `pop_daily` is already a boundary for age, deaths and stock: reconcile rolls, then spend light steel left after chassis. No new timer. Rates between counts are lazy as before. `rebase.ts` shares absences over assigned posts and adjusts normal batches before the existing input and stock limits. The lesson fee is a discrete payment, not a continuous rate. Boarding, journeys and founding move both rolls with the age manifest, independently of people. No lessons on mobile worlds. See SCHEMA §133.
+
 ## 14.137 — The version played on the local network (O6.87)
 
 `game/scripts/live.sh` keeps one development stack open to the local network and up to date. It is separate from `runDev`, from the tests and from the clones of the missions.

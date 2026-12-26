@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
@@ -239,13 +241,14 @@ export function deliverHabitat(
 }
 
 async function emigrate(c: Client, s: ProductionSnapshot, crew: Pyramid, travellers: Residents) {
+  const skills=splitTrades(s.trades,s.pyramid,crew);
   const ledger = normalizeDemographicCounters(s.demoCounters);
   for (const key of ['children', 'actives', 'seniors'] as const) ledger.exodus[key] += crew[key];
   await c.query(
     `UPDATE bodies SET population=population-$2,pop_children=pop_children-$3,
-     pop_seniors=pop_seniors-$4,demo_counters=$5,peoples=$6 WHERE id=$1`,
+     pop_seniors=pop_seniors-$4,demo_counters=$5,peoples=$6,trades=$7 WHERE id=$1`,
     [s.bodyId, HABITAT.population, crew.children, crew.seniors, ledger,
-      otherPeoples(afterDeparture(s.residents, travellers))],
+      otherPeoples(afterDeparture(s.residents, travellers)),skills.left],
   );
   const { rows: work } = await c.query(
     `SELECT id,workforce FROM buildings WHERE body_id=$1
@@ -260,6 +263,7 @@ async function emigrate(c: Client, s: ProductionSnapshot, crew: Pyramid, travell
     await c.query('UPDATE buildings SET workforce=workforce-$2 WHERE id=$1', [b.id, cut]);
     shortage -= cut;
   }
+  return skills.moved;
 }
 
 export function launchHabitat(
@@ -295,7 +299,7 @@ export function launchHabitat(
         throw denied(notices.populationChangedCheckPassengerList);
       await payCost(c, world, planet.climate, supplies, at);
       const travellers = apportionPeoples(s.residents, r);
-      await emigrate(c, s, r, travellers);
+      const trades=await emigrate(c, s, r, travellers);
       const seed = planet.seed + ':orbital:' + hull.id;
       const tiles = new SeededStream(seed, 'living-decks').int(8, 12);
       const {
@@ -303,8 +307,8 @@ export function launchHabitat(
       } = await c.query(
         `INSERT INTO bodies
      (body_type,name,x,y,seed,size,climate,quality,tiles,owner_id,is_starter,colonized_at,
-      population,pop_children,pop_seniors,pop_as_of,created_at,free_colonizer_granted,config,peoples)
-      VALUES ('planet',$1,$2,$3,$4,$5,$6,$7,$8,$9,false,$10,$11,$12,$13,$10,$10,true,'{"artificial":true}',$14) RETURNING id`,
+      population,pop_children,pop_seniors,pop_as_of,created_at,free_colonizer_granted,config,peoples,trades)
+      VALUES ('planet',$1,$2,$3,$4,$5,$6,$7,$8,$9,false,$10,$11,$12,$13,$10,$10,true,'{"artificial":true}',$14,$15) RETURNING id`,
         [
           name,
           proposal.x,
@@ -319,7 +323,7 @@ export function launchHabitat(
           HABITAT.population,
           r.children,
           r.seniors,
-          otherPeoples(travellers),
+          otherPeoples(travellers), trades,
         ],
       );
       const habitatId: string = created.id;

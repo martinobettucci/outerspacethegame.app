@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { tradeFactor, tradeTotal, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -117,6 +119,7 @@ export interface ProductionSnapshot {
   /** Use of silicon served first when it is short. */
   siliconOrder: SiliconLane[];
   /** Chassis the owner still wants built. */
+  trades: Trades;
   chassisOrder: number;
   /** Échéances FIXES des horloges de mort en cours (ISO), par famille. */
   clockDeadlines: Partial<Record<ClockFamily, string>>;
@@ -179,7 +182,7 @@ export async function loadProductionSnapshot(
   const lock = opts.forUpdate ? ' FOR UPDATE' : '';
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, size, quality, climate, tiles, population, awaiting_founders,
-            pop_children, pop_seniors, peoples, illness, pop_as_of, clock_deadlines,
+            pop_children, pop_seniors, peoples, trades, illness, pop_as_of, clock_deadlines,
             demo_counters, unemp_over_days, colonized_at, config, silicon_order, chassis_order, service_rates
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
@@ -406,7 +409,13 @@ export async function loadProductionSnapshot(
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
   const siliconOrder = isSiliconOrder(body.silicon_order) ? body.silicon_order : [...SILICON_LANES];
-  let crewed = underCrew(1, 1, teamMix(residents, 1));
+  const trades: Trades = body.trades ?? {};
+  const assignedHands = buildingRows.reduce((sum,b)=>sum+Number(b.workforce??0),0);
+  const attending = tradeTotal(trades.training);
+  const present = assignedHands ? Math.max(0,1-attending/assignedHands) : 1;
+  const skilled = industries.map(b=>({...b, baseBatchesPerDay:b.baseBatchesPerDay *
+    tradeFactor(b.recipe,trades.active,pyramid.actives)}));
+  let crewed = underCrew(present, 1, teamMix(residents, 1));
   let rateInput: RatesInput = {
     siliconOrder,
     team: teamMix(residents, 1),
@@ -424,7 +433,7 @@ export async function loadProductionSnapshot(
     // Les ruines conservent leurs bâtiments mais n'exécutent AUCUNE
     // industrie. C'est nécessaire aussi pour le minage de trace, exempté
     // d'efficacité et qui contournerait donc un simple multiplicateur G=0.
-    industries: body.owner_id ? industries : [],
+    industries: body.owner_id ? skilled.map(b=>({...b,workforce:b.workforce*present})) : [],
     hoverFuelNeeds,
     hoverCrews,
     repairSteelNeeds: crewed.repairSteelNeeds,
@@ -436,8 +445,8 @@ export async function loadProductionSnapshot(
   const assigned = buildingRows.reduce((sum, b) => sum + Number(b.workforce ?? 0), 0);
   const ableAt = (awake: number) => pyramid.actives - residents.forged.actives * (1 - awake);
   let live = computeRates(rateInput);
-  let workforce = pyramid.actives, hands = 1, awake = 1, maintained = 1;
-  const posts = rateInput.industries;
+  let workforce = pyramid.actives, hands = present, awake = 1, maintained = 1;
+  const posts = body.owner_id ? skilled : [];
   let lacks = live.forgedLacks;
   for (let i = 0; i < 12; i++) {
     const kept = Math.min(maintained, live.maintained), up = Math.min(awake, live.forgedAwake);
@@ -480,6 +489,7 @@ export async function loadProductionSnapshot(
     hands,
     rateInput,
     siliconOrder,
+    trades,
     chassisOrder: Number(body.chassis_order ?? 0),
     clockDeadlines: (body.clock_deadlines ?? {}) as Partial<Record<ClockFamily, string>>,
     demoCounters: body.demo_counters ?? {},

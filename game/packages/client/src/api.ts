@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
@@ -295,6 +296,7 @@ export interface PlanetDetail extends StorageReading {
     vessEmergency: number;
     needs: ResidentNeeds;
     next: { supply: 'water' | 'food' | 'cultured' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
+    trades?: import('@atg/shared').Trades;
     workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
     silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean;
       estimates: { order: SiliconLane[]; parts: number; meals: number; emergency: number; cellsPerDay: number }[] } | null;
@@ -568,6 +570,7 @@ export const api = {
       `/planets/${planetId}/buildings/${buildingId}/repair`,
       {revision,ore},
     ),
+  orderTrades: (id:string,target:import('@atg/shared').TradeTargets)=>call<{ok:true}>('POST',`/planets/${id}/trades`,target),
   orderChassis: (planetId: string, count: number) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/chassis-order`, { count }),
   orderSilicon: (planetId: string, order: SiliconLane[]) =>

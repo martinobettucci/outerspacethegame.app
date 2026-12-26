@@ -110,6 +110,8 @@ aucun service déployé, aucun secret provisionné.
 | 128 | `128_news_settlers.sql` | Peuples d’un bulletin de fondation (O1.69, SCHEMA §128) : colonne `news_events.settlers` et sa contrainte. Aucune ligne existante n’est écrite. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client : une fondation traitée par l’ancien worker après la migration resterait sans peuples. Aucune variable nouvelle | 074, 120 | Possible : supprimer la contrainte et la colonne ; seules les compositions notées sont perdues |
 | 132 | `132_beacon_transponder.sql` | Balise d’identification (O2.50, SCHEMA §132) : colonne `ships.transponder_on`, index partiel et déclencheur `transponder_reset`. Aucune ligne n’est réécrite. Arrêter l’API et le worker, appliquer, puis démarrer le nouveau code des deux et du client. Aucune variable nouvelle. | 031, 043, 044 | Arrêter le serveur, supprimer le déclencheur, sa fonction, l’index et la colonne ; seules les positions des interrupteurs sont perdues |
 
+| 133 | `133_trades.sql` | Métiers (O2.48). Arrêter les écritures, appliquer avant le serveur et le client. Tous civils, aucune commande. | 120 | Supprimer le déclencheur, les colonnes, le contrôle et la clé du monde mobile puis les fonctions suivant le fichier. Métiers perdus, dépenses non remboursées. |
+
 Les numéros absents entre les groupes sont réservés et ne désignent pas des
 migrations manquantes. Appliquer le lot complet sur une base de développement
 isolée, relancer le migrateur pour contrôler l'idempotence, puis démarrer

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
+import { SCHOOL, TRADES, tradeCounts, tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /**
  * The peoples of a world: who lives here, what each people takes every day, what
@@ -95,6 +97,7 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
         <WorkshopDesk planet={planet} lang={lang} busy={busy} send={send} />
         {peoples.silicon && <SiliconDesk key={peoples.silicon.order.join()} silicon={peoples.silicon} planetId={planet.id} lang={lang} busy={busy} send={send} />}
       </div>
+      {peoples.trades && <TradeSchool key={planet.id+JSON.stringify(peoples.trades.target)} planet={planet} busy={busy} send={send} />}
       {problem !== null && <p role="alert" className="colony-peoples__problem">{problemText(problem, lang)}</p>}
     </section>
   );
@@ -235,4 +238,36 @@ function SiliconDesk({ silicon, planetId, lang, busy, send }: {
       </div>
     </article>
   );
+}
+
+function TradeSchool({planet,busy,send}:{planet:PlanetDetail;busy:boolean;send:Send}) {
+  const lang=useLanguage(), fr=lang==='fr';
+  const names=fr ? {civilian:'Civils',engineer:'Ingénieurs',medic:'Médecins',official:'Fonctionnaires',soldier:'Soldats'}
+    : {civilian:'Civilians',engineer:'Engineers',medic:'Medics',official:'Officials',soldier:'Soldiers'};
+  const roll=planet.peoples.trades!;
+  const active=tradeCounts(roll.active,planet.pyramid.actives), senior=tradeCounts(roll.senior,planet.pyramid.seniors);
+  const [target,setTarget]=useState(roll.target??tradeCounts({},100));
+  const valid=tradeTargets(target), total=TRADES.reduce((n,k)=>n+target[k],0);
+  const goal=fr?'Part visée':'Target share';
+  const effects=fr ? {civilian:'Tous les travaux',engineer:'Extraction plus rapide',medic:'Plus de vivres et de médicaments',official:'Plus d’acier et d’eau',soldier:'Plus de piles'}
+    : {civilian:'Every job',engineer:'Faster mining',medic:'More food and medicine',official:'More steel and water',soldier:'More fuel cells'};
+  const housed=planet.buildings.some(b=>b.key==='residential' && b.status==='active');
+  return <article className="hw-block trade-school" data-testid="trade-school">
+    <h4>{fr?'Métiers':'Trades'}</h4>
+    <p className="ls-window-note">{fr?`Formation dans les logements · ${SCHOOL.days} jour de jeu sans tenir son poste · acier léger pour ${formatPeople(lang,1)} formés : `:
+      `Training in housing · ${SCHOOL.days} game day away from work · light steel per ${formatPeople(lang,1)} trained: `}{weight(lang,SCHOOL.kg/1000)}</p>
+    {!housed && <p className="ls-window-note trade-school__idle" role="status">{fr?'Aucun logement en service : personne ne peut être formé.':'No housing in service: nobody can be trained.'}</p>}
+    {TRADES.map(k=><label key={k}>
+      <span><strong>{names[k]} · {formatPeople(lang,active[k])}</strong><br/>
+        {effects[k]}<br/>
+        {fr?'Retraite':'Retired'} {formatPeople(lang,senior[k])}
+        {k!=='civilian' && <> · {fr?'En formation':'Training'} {formatPeople(lang,roll.training?.[k]??0)}</>}
+      </span>
+      <span>{goal} %<input className="ls-input" aria-label={`${names[k]} · ${goal} %`} type="number" min={0} max={100} step={1}
+        value={Number.isNaN(target[k])?'':target[k]} onChange={e=>setTarget({...target,[k]:e.target.valueAsNumber})}/></span>
+    </label>)}
+    <div className="people-order"><span role="status">{Number.isFinite(total)?formatMetric(lang,total,'%',0):'—'} / 100 %</span>
+      <button className="hw-key" type="button" disabled={busy||!valid} onClick={()=>send(()=>api.orderTrades(planet.id,target))}>
+        {fr?'Fixer les parts':'Set shares'}</button></div>
+  </article>;
 }

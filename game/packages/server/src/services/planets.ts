@@ -504,8 +504,8 @@ export async function planetDetail(
       natalEngine: await natalEngine(client, body),
       pyramid: {
         children: Math.round(snap.pyramid.children),
-        actives: Math.round(snap.pyramid.actives),
-        seniors: Math.round(snap.pyramid.seniors),
+        actives: tradeSeats(snap.pyramid.actives),
+        seniors: tradeSeats(snap.pyramid.seniors),
       },
       peoples: colonyPeoples(snap, survival, cap, nowMs),
       clockDeadlines: snap.clockDeadlines,
@@ -1737,3 +1737,5 @@ export async function demolishBuilding(
     client.release();
   }
 }
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { tradeSeats } from '@atg/shared';

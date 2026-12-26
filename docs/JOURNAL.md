@@ -11169,3 +11169,19 @@ Points tranchés :
 - Essai d’abord, en avançant le monde pas à pas : des arrivages qui couvrent les habitants, des équipages en orbite qui vident la réserve. Personne ne meurt en trente jours, mais l’alarme datait une perte au sixième.
 - Point tranché : la règle de l’eau vaut pour l’air. Une date de perte demande que la ration des habitants ne soit plus servie, réserve vide. Sans elle, l’écran colore l’alarme en avertissement et non plus en danger.
 - Preuves : `population.test.ts` et `PlanetStats.test.ts`, rouges avant la correction. Des arrivages sous la ration gardent la date.
+
+## 2026-12-26 · O2.48 : a school in the neighbourhood
+
+Housing lets a young settlement teach any trade regardless of its industrial draw.
+A small class avoids emptying the entire town at once. Light steel pays for tools
+without competing directly for meals. Unlike extra births or an assault bonus, four
+disjoint production lines can be checked today against the same ceiling. The daily
+count already changes the shifts: use its boundaries, never the frequency of visits.
+Keep a second roll for retirees, not a second simulation for each people. An unset
+order protects arriving specialists; a buyer inherits skills but not a bill.
+
+Integration, 26 December. The screen lacked a frame, the fields sat far from their
+names, one seat read as one person (it is 1k) and nothing said that a world without
+housing trains nobody: corrected, and each trade now shows its effect. 160,000 random
+days kept every roll within its ages. Proofs: 18 tests of the peoples on a database at
+each clock, `residentPeoples.spec.ts`, images read on a phone and at 1440 px.

@@ -945,3 +945,7 @@ Rollback, with the former server stopped: `ALTER TABLE bodies DROP COLUMN servic
 O2.50, GEAR_CATALOG §1, DAT §14.135. `ships` gains `transponder_on boolean NOT NULL DEFAULT false`, with the partial index `ships_transponder_on` on `owner_id`. The trigger `transponder_reset` (function of the same name), before an update of `accessories` or `owner_id`, sets it back to false when the hull changes hands or no longer carries either grade. No existing row is rewritten.
 
 Rollback, with the former server stopped: `DROP TRIGGER transponder_reset ON ships; DROP FUNCTION transponder_reset(); DROP INDEX ships_transponder_on; ALTER TABLE ships DROP COLUMN transponder_on`. Only the positions of the switches are lost.
+
+### 133 — Trades (O2.48)
+
+`133_trades.sql`, after §120. `bodies.trades`, `ships.settlers_trades` are non-null JSON objects defaulting to `{}`. `ships.crusader_pop.trades` is optional. Empty means civilian. The checks bound active specialists plus pupils and retired specialists separately by rounded seats and check the five targets. Civilians are the complement, never a second written total. `cancel_school` strips orders and classes on owner change, preserving skills. Stop writers for rollback: follow the DROP statements and mobile cleanup in the migration. This discards all training and skills, without refund.

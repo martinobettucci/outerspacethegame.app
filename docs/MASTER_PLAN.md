@@ -39,6 +39,7 @@
   et armes actives en combat (COMBAT §2). Preuves : gear.test,
   item-cargo.test, gear.spec. Chaque monde étudie un accessoire avant de le
   fabriquer (GEAR_CATALOG §4.2, BACKLOG O2.41).
+- [~] **Métiers (O2.48).** Deux registres par âge, formation quotidienne dans les logements, transmission aux colons et objectifs dans le bilan. Tour 50, essais sur base et parcours au navigateur verts ; campagne entière à jouer.
 - [x] **W7 — Usinage partiel (usines L3).** Commandes en 20 paliers de 5 %,
   rien d'avance, FIFO strict par usine, arrêt faute d'intrant et reprise
   automatique. Vaut aussi pour le placement et la montée de niveau sur un

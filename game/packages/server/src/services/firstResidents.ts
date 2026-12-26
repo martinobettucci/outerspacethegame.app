@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { joinTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -113,13 +115,14 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     for (const ship of ships) await unloadFoundingSupplies(c, bodyId, ship, now);
     await c.query(
       `UPDATE ships SET settlers=0,settlers_children=0,settlers_actives=0,
-     settlers_seniors=0,settlers_peoples='{}',settlers_origin_body_id=NULL WHERE id=ANY($1::uuid[])`,
+     settlers_seniors=0,settlers_peoples='{}',settlers_trades='{}',settlers_origin_body_id=NULL WHERE id=ANY($1::uuid[])`,
       [ids],
     );
     await c.query(
       `UPDATE bodies SET awaiting_founders=false,population=$2,pop_children=$3,pop_seniors=$4,
-     peoples=$6,colonized_at=$5,pop_as_of=$5 WHERE id=$1`,
-      [bodyId, residents, group.children, group.seniors, new Date(now), otherPeoples(founders)],
+     peoples=$6,trades=$7,colonized_at=$5,pop_as_of=$5 WHERE id=$1`,
+      [bodyId, residents, group.children, group.seniors, new Date(now), otherPeoples(founders),
+        ships.reduce((t:Trades,s)=>joinTrades(t,s.settlers_trades),{})],
     );
     await chronicleColony(c, bodyId, owner, now);
     await recomputePlanetRates(c, bodyId, now);

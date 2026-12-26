@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- Dans le bilan de chaque planète, choisissez la part des habitants à former à chaque métier. Les colons gardent leur métier en voyage.
+
 - **L’alarme d’air ne date plus de perte quand les arrivages suffisent aux habitants.** Si seuls les équipages en orbite vident la réserve, elle donne la seule date de rupture.
 
 - **Un bâtiment réglé à 0 % dit qu’il est suspendu.** Panneau, bilan de la planète et registre des ressources affichent « Production suspendue », comme l’écran d’inspection. Si un gisement épuisé, un stockage plein ou un ingrédient absent devait encore l’arrêter après la reprise, c’est cette raison qui est donnée.

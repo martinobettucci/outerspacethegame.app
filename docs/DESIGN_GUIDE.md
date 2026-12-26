@@ -743,17 +743,32 @@ A mixed crew adds the needs of its members. Cultured food goes to the Vess first
 
 Civil pilots: settler-risk minus a sixth of their draw (crew, §3.2) or landing-wear waiver (governor).
 
-### 4.4 Trades of the population [PROPOSED]
-Owner decision, 2026-12-25: the population has trades. The list, the numbers
-and the effects below are proposals to test (BACKLOG O2.48).
+### 4.4 Trades of the population [TUNE]
+O2.48. Whole seats by age, rounded like the census. Civilians fill the remainder.
+Children entering work and new chassis start civilian. Trades are pooled across peoples.
+Retirement and wear move seats to the senior roll; overhauls restore them. Deaths and
+journeys take proportional shares within each age by largest remainder. A pupil leaves
+as a civilian. Sale and conquest preserve both rolls but cancel orders and classes.
 
-| Trade | Trained in | On the world | In an assault (COMBAT §29) |
-|---|---|---|---|
-| Civilian | everyone at first | every job, at the ordinary rate | does not fight |
-| Engineer | workshop or research centre | industry, mines and repairs work a little better | reduces or restores the defences |
-| Medic | clinic | less illness, fewer deaths | fewer dead on their side |
-| Official | diplomatic district or residential level 2 | faster changes of recipe and training | slows or hastens the change of hands |
-| Soldier | military district | mans the defences | occupies or holds the buildings |
+All classes meet in active housing: an existing neighbourhood needs no new industry.
+At the daily count, graduate yesterday's class, release excess specialists to civilian
+work and enrol up to 5% of adults (floor, at least one if possible), in table order,
+against whole percentage targets totalling 100. No order means keep existing skills.
+Each seat costs 1 kg light steel up front and leaves one post vacant across the shifts
+for one game day. No credit. Losing the last school at a count cancels the class
+without refund. A revised order applies next count. Numbers [TUNE].
+
+| Trade | Effect per share of active adults [TUNE] |
+|---|---|
+| Civilian | ordinary rate, no course |
+| Engineer | ordinary extraction |
+| Medic | food and medicine batches |
+| Official | steel and water batches |
+| Soldier | cell batches (supply corps) |
+
+Each line takes one multiplier only: +10% at 60% specialists, linear below, capped
+above. Inputs and deposit draws follow batches. Trace mining stays fixed. No assault
+effect here (COMBAT §29, O4.23).
 
 - Only working adults have a trade. Children learn none and seniors keep theirs
   without practising it.

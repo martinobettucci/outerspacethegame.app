@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
+import { joinTrades, splitTrades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
@@ -176,6 +178,7 @@ export async function transferSettlers(
       const remaining =
         remainingPyramid.children + remainingPyramid.actives + remainingPyramid.seniors;
       const travellers = chosenPeoples(snap.residents, manifest, input.peoples);
+      const skills=splitTrades(snap.trades,snap.pyramid,manifest);
       const leaving=!hasResidents(remaining)
       if(leaving ? input.abandon!==world.id : input.abandon!==undefined)
         throw new CommandError('not_available',notices.reviewPopulationConfirmWhetherAbandon)
@@ -187,7 +190,7 @@ export async function transferSettlers(
       counters.exodus.seniors += manifest.seniors;
       await client.query(
         `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
-             demo_counters = $5, pop_as_of = to_timestamp($6 / 1000.0), peoples = $7
+             demo_counters = $5, pop_as_of = to_timestamp($6 / 1000.0), peoples = $7, trades = $8
          WHERE id = $1`,
         [
           world.id,
@@ -196,7 +199,7 @@ export async function transferSettlers(
           remainingPyramid.seniors,
           JSON.stringify(counters),
           nowMs,
-          otherPeoples(afterDeparture(snap.residents, travellers)),
+          otherPeoples(afterDeparture(snap.residents, travellers)), skills.left,
         ],
       );
       await client.query(
@@ -205,7 +208,7 @@ export async function transferSettlers(
              settlers_actives = settlers_actives + $4,
              settlers_seniors = settlers_seniors + $5,
              settlers_origin_body_id = $6,
-             settlers_peoples = $7
+             settlers_peoples = $7, settlers_trades = $8
          WHERE id = $1`,
         [
           shipId,
@@ -214,7 +217,7 @@ export async function transferSettlers(
           manifest.actives,
           manifest.seniors,
           world.id,
-          otherPeoples(addResidents(passengersOf(ship), travellers)),
+          otherPeoples(addResidents(passengersOf(ship), travellers)), joinTrades(ship.settlers_trades,skills.moved),
         ],
       );
 
@@ -246,10 +249,11 @@ export async function transferSettlers(
         );
       }
       const travellers = chosenPeoples(passengersOf(ship), manifest, input.peoples);
+      const skills=splitTrades(ship.settlers_trades,{actives:ship.settlers_actives,seniors:ship.settlers_seniors},manifest);
       // Débordement de popCap permis : la cloche (§3.4) punit, pas nous.
       await client.query(
         `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
-           pop_as_of = to_timestamp($5 / 1000.0), peoples = $6
+           pop_as_of = to_timestamp($5 / 1000.0), peoples = $6, trades = $7
          WHERE id = $1`,
         [
           world.id,
@@ -257,7 +261,7 @@ export async function transferSettlers(
           snap.pyramid.children + manifest.children,
           snap.pyramid.seniors + manifest.seniors,
           nowMs,
-          otherPeoples(addResidents(snap.residents, travellers)),
+          otherPeoples(addResidents(snap.residents, travellers)),joinTrades(snap.trades,skills.moved),
         ],
       );
       if (count === ship.settlers) await unloadFoundingSupplies(client, world.id, ship, nowMs);
@@ -266,12 +270,12 @@ export async function transferSettlers(
            settlers_children = settlers_children - $3,
            settlers_actives = settlers_actives - $4,
            settlers_seniors = settlers_seniors - $5,
-           settlers_peoples = $6,
+           settlers_peoples = $6, settlers_trades = $7,
            settlers_origin_body_id = CASE WHEN settlers - $2 = 0 THEN NULL
                                           ELSE settlers_origin_body_id END
          WHERE id = $1`,
         [shipId, count, manifest.children, manifest.actives, manifest.seniors,
-          otherPeoples(afterDeparture(passengersOf(ship), travellers))],
+          otherPeoples(afterDeparture(passengersOf(ship), travellers)),skills.left],
       );
       await recomputePlanetRates(client, world.id, nowMs);
     }

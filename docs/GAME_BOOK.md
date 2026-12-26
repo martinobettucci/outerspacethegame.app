@@ -377,6 +377,8 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 
 ---
 
+**Trades (O2.48).** Every people can learn every trade. Housing teaches working adults, a class at each daily count. Civilians can run every building. Specialists speed one family of batches; settlers carry their trades and seniors retain them without giving a bonus. See DESIGN_GUIDE §4.4 for the targets, bill and ceilings.
+
 ## 11. Governance
 
 - **Small planets** run with **no governor**.

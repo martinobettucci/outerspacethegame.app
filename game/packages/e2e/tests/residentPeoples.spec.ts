@@ -107,3 +107,28 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
     expect((await page.request.post(`/api/planets/${planetId}/${path}`, { data })).status()).toBe(400);
   expect((await read()).peoples.silicon!.order).toEqual(['meals', 'parts', 'fleet']);
 });
+
+/** @verifies docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 */
+test('a captain sets trade shares by keyboard on a phone',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const id=await registerSovereign(page,`trades-${runId}@test.local`,'School');
+  await page.getByRole('navigation',{name:'Main'}).getByRole('group',{name:'Planets',exact:true}).getByRole('button').first().click();
+  await page.getByRole('button',{name:'Planet stats'}).click();
+  const stats=page.getByRole('dialog',{name:'Planet stats'});
+  await stats.getByRole('tab',{name:'Population'}).click();
+  const form=stats.getByTestId('trade-school');
+  await form.getByRole('spinbutton',{name:/Civilians/}).fill('80');
+  const save=form.getByRole('button');
+  await expect(save).toBeDisabled();
+  await form.getByRole('spinbutton',{name:/Engineers/}).fill('20');
+  await expect(save).toBeEnabled();
+  await save.press('Enter');
+  await expect.poll(async()=> (await (await page.request.get(`/api/planets/${id}`)).json()).peoples.trades.target?.engineer).toBe(20);
+  expect(await form.evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true);
+  await form.scrollIntoViewIfNeeded();
+  await page.screenshot({path:'captures/trades-phone.jpeg',type:'jpeg',quality:85});
+  await page.setViewportSize({width:1440,height:900});
+  await form.scrollIntoViewIfNeeded();
+  await page.screenshot({path:'captures/trades-desktop.jpeg',type:'jpeg',quality:85});
+});

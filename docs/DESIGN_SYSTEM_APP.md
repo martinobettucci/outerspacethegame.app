@@ -2246,3 +2246,7 @@ The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin,
 - **Legend.** Present only while such a ship is on the chart.
 - **Reading a mark.** It is a button named with the link, ship, captain and position. It opens a card with hull, captain, position, the world and destination when known; Escape or the close key shuts it. The contact index lists the same ships under Transponders, so no pointer is needed.
 - **Sizes.** Marks 32 px, 44 px under a finger.
+
+## 14.134 — Trades (O2.48)
+
+Planet stats → Population, after the colony orders of §14.117. One block with five rows, each with the effect of its trade. Without housing in service, one sentence says that nobody can be trained. A share is entered beside its name, 30rem at most. Working adults, retired specialists and current pupils beside a labelled integer share. Pupils still count as civilians. The total and one button follow the last field. Only whole nonnegative shares totalling 100 enable the order. Native keyboard input and wrapping captions keep the two columns together on a phone. No individual assignments.
