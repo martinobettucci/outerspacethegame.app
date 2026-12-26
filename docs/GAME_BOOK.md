@@ -948,9 +948,8 @@ yields: DESIGN_GUIDE §6.
   (which moves with it, §6). Artificial planets have **no natural deposits or
   climate crystals** — they live on imports — so they are **strategic
   infrastructure** (positioning, population, a mobile Stargate anchor), not
-  resource sources. The present release limits the position to the parent
-  world's own observation disc, at least 1 pc from any other body
-  (ARTIFICIAL_WORLDS §2, BACKLOG O5.21).
+  resource sources. The captain must see the place at that moment, and it lies at
+  least 1 pc from any other body (ARTIFICIAL_WORLDS §2).
 
 ---
 

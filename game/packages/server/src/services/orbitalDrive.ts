@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §3 | docs/SCHEMA.md §077 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { notices } from '../messages/catalogue.js';
@@ -10,7 +11,7 @@ import { rebaseShipDrain, rebaseShipHull } from '../sim/shipDrain.js';
 import { config } from '../config.js';
 import { loadOwnedPlanet, CommandError, payCost } from './planets.js';
 import { manufactured } from './civilEngineering.js';
-import { assertClear, asCourse, lockOrbitalSpace, orbitTransaction } from './orbitalWorlds.js';
+import { assertCourseClear, pathClear, asCourse, lockOrbitalSpace, orbitTransaction } from './orbitalWorlds.js';
 import { contactAtRest, watchGarrison } from './combatWatch.js';
 import { moveStock } from './exchangeBase.js';
 
@@ -52,7 +53,7 @@ export function moveHabitat(
         throw new CommandError('not_available', notices.courseAlreadyProgress);
       if (await immobilized(c, world))
         throw new CommandError('not_available', notices.resolveBattleOrOccupationMoving);
-      await assertClear(c, body, proposal, world);
+      await assertCourseClear(c, player, body, proposal, world);
       const start = clock ?? Date.now();
       const due = new Date(
         start + Math.max(q.steps, Math.ceil(gameDaysToRealMs(q.days, config.TIME_SCALE))),
@@ -66,6 +67,7 @@ export function moveHabitat(
     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
         [world, player, body.x, body.y, proposal.x, proposal.y, q.cells, q.steps, new Date(start), due],
       );
+      await c.query("UPDATE bodies SET config=config-'orbital_stop' WHERE id=$1", [world]);
       await wake(c, route);
       await recomputePlanetRates(c, world, start);
       return asCourse(route);
@@ -121,26 +123,26 @@ export const advanceHabitat: EventHandler = async (c, event) => {
   if (event.dueAt.getTime() < at) return;
   const journey = asCourse(r);
   const expected = stepPosition(journey.from, journey, r.done, r.step_count);
-  let halt =
+  const halt =
     r.interrupted ||
     body.owner_id !== r.owner_id ||
     !manufactured(body.config) ||
     body.x !== expected.x ||
     body.y !== expected.y ||
     (await immobilized(c, id));
-  if (!halt) {
-    try {
-      await assertClear(c, expected, journey, id);
-    } catch (error) {
-      if (!(error instanceof CommandError)) throw error;
-      halt = true;
-    }
-  }
-  if (halt) {
+  const blocked = !halt && !(await pathClear(c, expected, journey, id));
+  if (halt || blocked) {
     const unburnt =
       Math.floor((Number(r.cells) * 1e6 * (r.step_count - r.done)) / r.step_count + 1e-6) / 1e6;
     await c.query('DELETE FROM orbital_courses WHERE id=$1', [course]);
     if (unburnt > 0 && !body.config?.annihilated) await moveStock(c, id, { fuel_cells: unburnt }, at);
+    // Private to the owner of this course. It never says what stood in the way.
+    if (blocked)
+      await c.query(
+        `UPDATE bodies SET config=config||jsonb_build_object('orbital_stop',
+           jsonb_build_object('at',$2::text,'owner',$3::text)) WHERE id=$1`,
+        [id, new Date(at).toISOString(), r.owner_id],
+      );
     return;
   }
   const next = stepPosition(journey.from, journey, r.done + 1, r.step_count);

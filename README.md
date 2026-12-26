@@ -263,9 +263,12 @@ exercise 1152 × 720 with reduced motion.
 | Preparation stage | Files under packages/e2e/proof, in play order |
 |---|---|
 | orbital standing | orbital.play.ts, programme.play.ts, marketplace.play.ts, circuit.play.ts |
+| orbital standing, separate new career | farHabitat.play.ts, in three runs |
 | carrier | wing.play.ts, patrol.play.ts |
 | carrier, separate new career | longwatch.play.ts |
 | sounding | scan.play.ts |
+
+`farHabitat.play.ts` runs three times on the same database, because the yard world loses residents with each game day: `-g near` at TIME_SCALE=60, `-g light` at 3600, then `-g "far (phone|small|wide)"` at 60. Start right after the preparation. The career leaves no human on the yard world, so first give it its three peoples: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f game/packages/e2e/proof/farHabitat.sql`.
 
 `prepareCareer.ts sounding` prints two world names. Pass them as `ATG_PROOF_SOUNDED` and `ATG_PROOF_OLDER`, on a fresh database at TIME_SCALE=3600.
 

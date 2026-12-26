@@ -37,7 +37,7 @@ with the owner.
 - **Exchange without money.** Pools for fungible goods, fixed price or sealed auction for the rest. Specified: GAME_BOOK §13. In the game.
 - **Recruitment.** Characters come from pods, which contain characters only. They share the fate of their host. Specified: GAME_BOOK §12. In the game. An agent made governors pass to the winner of a conquest: answer awaited, see DESIGN_STATE.
 - **Nine hulls.** Combat, cargo and civil in three sizes. Harvest is an accessory, not a kind of ship. Only combat hulls are armed. Specified: GAME_BOOK §14. In the game.
-- **Artificial worlds.** Built anywhere in space at a very high cost, without deposits, moving slowly with their own gate. Specified: GAME_BOOK §25. In the game near the parent world only: BACKLOG O5.21.
+- **Artificial worlds.** Built anywhere in space at a very high cost, without deposits, moving slowly with their own gate. Specified: GAME_BOOK §25. In the game, full campaigns left: BACKLOG O5.21.
 
 ## 2026-07-12
 

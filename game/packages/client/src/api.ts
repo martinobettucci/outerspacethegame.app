@@ -518,6 +518,8 @@ export const api = {
       derelicts: DerelictView[];
       stargates: StargateView[];
     }>('GET', '/galaxy'),
+  /** @spec docs/BACKLOG.md#O5-21 | docs/DAT.md §14.104 */
+  sight: () => call<{ circles: import('@atg/shared').SightCircle[] }>('GET', '/galaxy/sight'),
   planet: (id: string) => call<PlanetDetail>('GET', `/planets/${id}`),
   orbitalDelivery:(world:string,payload:import('@atg/shared').OrbitalContribution)=>
    call<import('@atg/shared').HabitatProject>('POST','/planets/'+world+'/orbital-delivery',payload),

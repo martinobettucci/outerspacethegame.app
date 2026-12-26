@@ -10401,3 +10401,41 @@ Les cinq entrées quittent le registre, chacune corrigée.
 **Décision.** Le départ d'une flotte prélève les provisions de toutes ses expéditions en une seule fois, par le même appel que le contrôle. Le contrôle lit la part de chaque coque dans cet appel et l'écran l'imprime. Le total pris au monde ne change pas ; seul le partage entre les coques suit la règle écrite. La signature du contrôle compare toujours la seule présence des provisions : un stock qui dérive ne fait pas refuser un départ de plus. Écarté : calculer dans le contrôle un prélèvement coque par coque qui reproduit la boucle d'envoi, car le partage dépendrait d'identifiants tirés au hasard.
 
 **Vérifications.** Essais unitaires des trois paquets ; neuf fichiers d'intégration aux échelles 1 et 3600 (110 cas chaque fois) ; `berths-supplies.spec.ts` ; `homeReserve.play.ts` à 1440, 1152 et au téléphone dans les deux langues, où la ligne de flotte nomme les mêmes biens que le vaisseau seul, à 0,2 T près (arrondi du tableau et stock qui bouge entre les deux lectures).
+
+### 2026-12-26 · O5.21 · Un monde artificiel placé n’importe où
+
+Constat : la position était bornée au disque de 60 pc du monde du chantier. Le contrôle de place libre lisait tous les corps et toutes les routes, vus ou non, et répondait « dégagement insuffisant » : un capitaine pouvait donc chercher un corps inconnu en proposant des positions.
+
+Points tranchés :
+1. **Vu veut dire couvert en entier.** Le disque de 1 pc doit être dans l’union des cercles de vue de la carte. Un seul cercle ne suffit pas toujours et deux cercles voisins peuvent le couvrir ensemble : le calcul est géométrique et exact, sans échantillon de points. Au contact exact de deux bords, la réponse est « non vu ».
+2. **L’obstacle connu d’abord.** Un corps de la carte ou la route d’un de ses propres habitats garde le message de dégagement : le capitaine le sait déjà. Tout le reste donne « Explorez d’abord cet endroit. » : zone non vue, corps inconnu, route d’un autre capitaine. Même statut, même code, même corps de réponse, au même endroit dans l’ordre des contrôles.
+3. **La route d’un autre capitaine est un inconnu.** La carte montre son monde, jamais sa destination.
+4. **Une route n’a pas besoin d’un second contrôle de vue.** 10 pc de trajet et 1 pc de marge tiennent dans les 60 pc de vue propre. Un essai tient cette inégalité.
+5. **Arrêt en vol.** Rien ne change dans le trajet. Seul un arrêt dû à un obstacle laisse une note au propriétaire, avec l’heure et la même phrase neutre. Une bataille ou un changement de propriétaire a déjà ses propres signes. La note tient dans `bodies.config` : une colonne aurait demandé une migration pour une seule date.
+6. **Choisir sur la carte, dans le navigateur de l’habitat.** Une carte plate, nord en haut, avec les corps connus, la zone vue et le disque visé. Mêmes gestes que la carte de la galaxie : glisser, toucher, touches − et +, flèches, Entrée au centre. La molette fait défiler la fenêtre, comme sur cette carte où elle ne règle pas le zoom. Renvoyer le joueur sur la carte de la galaxie aurait perdu le nom saisi et ajouté un aller-retour.
+7. **Les cercles de vue sont envoyés au capitaine** par une lecture à part, `GET /galaxy/sight`, demandée seulement par le navigateur. Elle ne contient que des positions et des rayons déjà déductibles de sa carte. Le serveur reste seul juge.
+8. **Revue.** Le vol est celui d’une coque stationnée au monde du chantier, depuis ce monde : c’est elle qui ira ravitailler l’habitat.
+
+9. **Le motif d’un refus s’affiche aussi sur la carte.** Le bas de la fenêtre est hors de vue au téléphone et à 1152 × 720. La fenêtre seule l’annonce aux lecteurs d’écran.
+
+Limite connue : dans une zone que le capitaine sait vue en entier, la phrase neutre laisse deviner qu’un obstacle inconnu s’y trouve. Il s’agit alors de la route d’un autre habitat, car un corps vu est sur la carte.
+
+Vérifications : requête directe sur les deux refus, comparés en entier ; intégration touchée à TIME_SCALE 1 et 3600 ; partie jouée depuis l’accueil, à trois tailles et en deux langues, jusqu’à un monde mis en service à 81,5 pc du chantier. Le monde du chantier perd des habitants à chaque jour de jeu : les visites se jouent à TIME_SCALE 60, le vol à 3600.
+
+Points tranchés au portage sur les trois peuples (O2.39), avant le code :
+
+10. **La revue part du vrai registre des passagers.** `habitatManifest` rend les habitants par peuple à côté des totaux. `cabinEndurance` reçoit ces habitants et les vivres emportés, et applique la règle de service du monde (`serveResidents`) : repas de culture aux Vess, nourriture aux humains, puis régime de secours des Vess en nourriture et silicium. L'écran dit, peuple par peuple, les tonnes qu'il prend et le temps qu'elles durent. Aucun chiffre n'y est écrit à la main. Une durée comptée comme si tout le monde était humain est écartée.
+11. **L'eau est un stock commun.** Elle dure le même temps pour les trois peuples. La part de chacun suit son besoin, eau de refroidissement des Forgés comprise.
+12. **Les piles de la propulsion restent à part.** Le registre leur garde 200 T ; les Forgés ne comptent que les piles emportées en plus. Dans le nouveau monde le stock est pourtant commun : une fois leur part épuisée, ils puisent dans celles de la propulsion, et la revue le dit. La durée affichée et celle de l'eau sont des minimums, jamais des promesses trop longues. Compter les 200 T pour les Forgés afficherait des années et cacherait que le trajet en a besoin.
+13. **La position de l'en-tête s'arrondit à deux décimales**, comme les panneaux de la galaxie, pour le monde du chantier et pour l'habitat. Les valeurs envoyées au serveur ne changent pas.
+
+Vérifications du portage, 26 décembre : types et build verts ; unitaires 2457
+(shared), 3477 (serveur) et 9914 (client) ; onze fichiers d'intégration, 106
+essais, à TIME_SCALE 3600 et 1 ; `farHabitat.play.ts` en trois temps, treize
+essais verts, sur un monde de trois peuples. La partie jouée a montré deux
+écarts. Deux lignes de durée identiques s'affichaient quand vivres et eau ne
+différaient que d'une fraction de jour : la comparaison se fait en jours entiers,
+essai rouge d'abord. La carrière préparée ne garde aucun humain sur le monde du
+chantier : `farHabitat.sql` y remet les trois peuples avant la partie. Le monde
+natal voit maintenant à 260 pc, donc l'endroit « non vu » de l'essai est placé
+plus loin.

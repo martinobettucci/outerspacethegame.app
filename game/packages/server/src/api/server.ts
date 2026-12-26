@@ -101,6 +101,7 @@ import {
   SHIP_SCAN_PC,
   TELESCOPE_SCOPE_PC_PER_LEVEL,
   visibleBodies,
+  sightCircles,
 } from '../services/world.js';
 import {
   setStarStockForTest,
@@ -542,6 +543,13 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       return reply.code(403).send({ error: 'session_changed' });
     }
     return visibleNews(deps.pool, player.id, deps.config.TIME_SCALE);
+  });
+
+  /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/DAT.md §14.104 */
+  app.get('/galaxy/sight', async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    const player = await requirePlayer(req);
+    return { circles: await sightCircles(deps.pool, player.id) };
   });
 
   app.get('/galaxy', async (req,reply) => {

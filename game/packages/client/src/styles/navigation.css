@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-21 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14.122 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 .orbit-bridge.project-ledger {
   width: min(812px, calc(100vw - 42px));
@@ -219,7 +220,7 @@
   min-height: 36px;
 }
 .orbit-inventory {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(auto, 1fr) auto;
   gap: 5px 10px;
   padding: 12px;
   border-radius: 7px;
@@ -278,4 +279,155 @@
 }
 .orbit-trigger:hover {
   filter: brightness(1.35);
+}
+
+/* The chart of a deployment: a place anywhere in the galaxy. */
+.place-chart {
+  position: relative;
+  flex: 1 0 252px;
+  max-height: 290px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #03090e;
+  box-shadow:
+    var(--well),
+    0 0 0 3px #01070ab3,
+    0 0 0 4px #99b2b933;
+}
+.place-chart canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.place-chart canvas:focus-visible {
+  outline: 2px solid #fee0aa;
+  outline-offset: -3px;
+}
+.place-chart__sight {
+  display: none;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: var(--light-warm);
+  pointer-events: none;
+}
+.place-chart canvas:focus-visible + .place-chart__sight {
+  display: block;
+}
+.place-chart__why {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 100px);
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid #ff8a7a80;
+  border-radius: 6px;
+  background: #0b1016e6;
+  color: #ffb4a0;
+  font:
+    600 12px/1.35 Inter,
+    sans-serif;
+  pointer-events: none;
+}
+.place-chart__keys {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  gap: 5px;
+}
+.place-chart__keys .project-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.orbit-side .orbit-inventory {
+  padding: 8px 12px;
+  row-gap: 3px;
+}
+/* Two clocks do not fit beside a label. */
+.orbit-inventory .orbit-lasts {
+  grid-column: 1 / -1;
+  margin-top: -3px;
+}
+/* One plate per people of the passengers. */
+.orbit-peoples {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.orbit-peoples li {
+  display: grid;
+  gap: 2px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: var(--smoke);
+  box-shadow: var(--well);
+  color: #c6d6d7;
+  font:
+    500 12px/1.35 Inter,
+    sans-serif;
+}
+.orbit-people {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--light-warm);
+  font-weight: 600;
+}
+.orbit-people b {
+  margin-left: auto;
+}
+.orbit-takes {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.orbit-takes > span {
+  white-space: nowrap;
+}
+.orbit-peoples b,
+.orbit-peoples .orbit-lasts {
+  font:
+    500 12px/1.4 'JetBrains Mono',
+    monospace;
+  color: var(--light-blue);
+  text-shadow: var(--phosphor);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-inventory dd[data-short] {
+  color: var(--light-warm);
+  text-shadow: var(--phosphor-amber);
+}
+.orbit-inventory select {
+  max-width: 210px;
+  min-height: 40px;
+  padding: 0 8px;
+  color: #c8fff3;
+  font:
+    500 13px/1.4 'JetBrains Mono',
+    monospace;
+  border: 1px solid #6a9c9859;
+  border-radius: 5px;
+  background: #07131b;
+  box-shadow: var(--well);
+}
+.orbit-inventory select:focus-visible {
+  outline: 2px solid #fee0aa;
+  outline-offset: 2px;
+}
+.orbit-stop,
+.orbit-stopped {
+  color: var(--light-warm);
+}
+.orbit-stopped {
+  font:
+    600 12px Inter,
+    sans-serif;
 }

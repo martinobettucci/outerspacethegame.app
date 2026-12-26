@@ -457,7 +457,10 @@ replay on both a populated 076 and a fresh development database.
 
 Keep a nonnegative orbital_revision on bodies, initially zero. After
 commissioning, advance it beyond the last delivery for the next new
-hull. Clear orbital_projects and orbital_courses on a nova even if
+hull. When an obstacle stops a course, bodies.config keeps orbital_stop,
+{at, owner}: the instant and the owner of that course. Only that owner reads
+it, while the world is still theirs. The next departure removes it. No
+migration (O5.21). Clear orbital_projects and orbital_courses on a nova even if
 the affected world persists as ash (ARTIFICIAL_WORLDS §5).
 
 ### 078. Signed flight programmes

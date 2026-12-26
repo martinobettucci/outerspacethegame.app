@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-24 | docs/MANUAL_PLAN.md §10.102 */
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -12,11 +13,13 @@ const en = {
   cells: 'T fuel cells',
   silicon: 'T silicon →',
   route:
-    'Set course spends local fuel cells. Check the target position and confirm the cost. Track course shows your progress. Docked vessels travel with the colony. Hovering ships stay behind and incoming flights still arrive at their original coordinates. A blockade or change of ownership can stop the journey.',
+    'Set course spends local fuel cells. Check the target position and confirm the cost. Track course shows your progress. Docked vessels travel with the colony. Hovering ships stay behind and incoming flights still arrive at their original coordinates. A blockade, a change of ownership or something in the way can stop the journey. If an obstacle stopped it, the surface shows Course stopped, and navigation gives the time. Survey the place, then set a new course.',
   start:
     'The new colony opens with a warehouse, a spaceport and a two-way gate to its parent. Bring supplies through the gate. There is no native ore or crystal, even in trace amounts. A sealed deck has a lower population ceiling. An enemy can capture it.',
   deploy:
-    'When the yard is ready, open Prepare deployment. Name the habitat. Turn Bearing and adjust Distance or enter both coordinates. Review the passenger manifest and home reserves, then choose Commission world. Keep an adult at each end and leave at least a day of food, water and any required oxygen at home.',
+    'When the yard is ready, open Prepare deployment. Name the habitat, then choose its place on the chart. Distance does not matter and adds no cost. Click or tap a place in a lit area. On the keyboard, move the chart with the arrows, zoom with plus and minus, and press Enter on the center. Show everything I see frames all the lit areas. Bearing, Distance and the coordinates give a finer setting.',
+  lit: 'A lit area is one you see at the moment: the whole surroundings of the place must be lit. If you read “Survey this place first”, bring a ship, a probe or a telescope that sees it.',
+  review: 'The review gives the distance from this world and the flight time and fuel of a ship stationed here. For each people aboard, it shows what they take and how long it lasts for them. The drive keeps its own fuel cells. The Forged carry theirs, then draw on those of the drive. Check the passenger manifest and home reserves, then choose Commission world. Keep an adult at each end and leave at least a day of food, water and any required oxygen at home.',
   yard: 'As an Industrialist, use Review funding in Technology for the artificial planet yard. Finish research, place the yard, then select its tile. These are separate bills. Deliver the hull in stages. Keep complete colonizers in local storage. Contributing the last material begins assembly.',
   orbit: 'Living in orbit',
   restart:
@@ -94,8 +97,8 @@ const en = {
   cores: 'Whole colonizers',
   time: 'Assembly time in game days',
   travelers: 'Passengers / minimum staying home',
-  supplies: 'Food / water / fuel cells in tonnes',
-  placement: 'Placement distance in pc',
+  supplies: 'Food and water for a crew of humans / drive fuel cells, in tonnes',
+  placement: 'Shortest distance from this world and from any other body, in pc',
   capacity: 'Sealed population ceiling',
   drive: 'Drive range per order in pc',
   clearance: 'Clearance along the route in pc',
@@ -111,11 +114,13 @@ const fr: typeof en = {
   cells: 'T piles à combustible',
   silicon: 'T silicium →',
   route:
-    'Le changement de cap consomme des piles à combustible locales. Vérifiez la position visée, confirmez le coût et suivez le trajet. Les vaisseaux à quai accompagnent la colonie. Les appareils en vol stationnaire restent sur place et les vols en approche visent toujours les coordonnées initiales. Un blocus ou un changement de propriétaire peut interrompre le trajet.',
+    'Le changement de cap consomme des piles à combustible locales. Vérifiez la position visée, confirmez le coût et suivez le trajet. Les vaisseaux à quai accompagnent la colonie. Les appareils en vol stationnaire restent sur place et les vols en approche visent toujours les coordonnées initiales. Un blocus, un changement de propriétaire ou un obstacle peut interrompre le trajet. Si un obstacle l’a arrêté, la surface affiche « Trajet arrêté » et la navigation donne l’heure. Explorez l’endroit, puis choisissez un nouveau cap.',
   start:
     'La colonie dispose dès l’ouverture d’un entrepôt, d’un spatioport et d’une porte vers le monde d’origine dans les deux sens. Faites venir des provisions par cette porte. À bord, vous ne trouverez ni minerai ni cristal, même à l’état de traces. Le plafond de population des ponts fermés est plus bas. Un ennemi peut s’emparer de cette colonie.',
   deploy:
-    'Une fois le chantier prêt, préparez le déploiement. Nommez l’habitat. Tournez le sélecteur de cap et réglez la distance ou saisissez les deux coordonnées. Vérifiez le manifeste des passagers et les réserves du monde d’origine avant la mise en service. Gardez un adulte à chaque extrémité et laissez au moins un jour de vivres, d’eau et, si nécessaire, d’oxygène au départ.',
+    'Une fois le chantier prêt, préparez le déploiement. Nommez l’habitat. Choisissez ensuite son emplacement sur la carte. La distance est libre et n’ajoute aucun coût. Cliquez ou touchez un endroit d’une zone éclairée. Au clavier, déplacez la carte avec les flèches, zoomez avec plus et moins, puis appuyez sur Entrée au centre. « Montrer tout ce que je vois » cadre toutes les zones éclairées. Le cap, la distance et les coordonnées servent au réglage fin.',
+  lit: 'Une zone éclairée est une zone que vous voyez en ce moment : tous les abords de l’endroit doivent l’être. Si vous lisez « Explorez d’abord cet endroit », amenez un vaisseau, une sonde ou un télescope qui le voit.',
+  review: 'La vérification donne la distance depuis ce monde, ainsi que le temps de vol et le carburant d’un vaisseau stationné ici. Pour chaque peuple à bord, elle montre ce qu’il emporte et combien de temps cela lui dure. La propulsion garde ses propres piles. Les Forgés emportent les leurs, puis puisent dans celles de la propulsion. Vérifiez le manifeste des passagers et les réserves du monde d’origine avant la mise en service. Gardez un adulte à chaque extrémité et laissez au moins un jour de vivres, d’eau et, si nécessaire, d’oxygène au départ.',
   yard: 'Sous un gouvernement industriel, ouvrez Vérifier le financement dans l’arbre technologique du chantier planétaire. Terminez la recherche, construisez le chantier puis sélectionnez sa parcelle. La recherche et la construction se paient séparément. Livrez les matériaux de coque par étapes. Gardez des colonisateurs complets dans le stock local. Le dernier apport lance l’assemblage.',
   orbit: 'Vivre en orbite',
   restart:
@@ -194,8 +199,8 @@ const fr: typeof en = {
   cores: 'Colonisateurs entiers',
   time: 'Durée d’assemblage en jours de jeu',
   travelers: 'Passagers / minimum restant sur place',
-  supplies: 'Vivres / eau / piles à combustible en tonnes',
-  placement: 'Distance de déploiement en pc',
+  supplies: 'Vivres et eau d’un équipage humain / piles de propulsion, en tonnes',
+  placement: 'Distance minimale de ce monde et de tout autre corps, en pc',
   capacity: 'Plafond de population en milieu fermé',
   drive: 'Portée de déplacement par ordre en pc',
   clearance: 'Marge de sécurité sur le trajet en pc',

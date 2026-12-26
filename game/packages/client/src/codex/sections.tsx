@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
@@ -274,6 +275,8 @@ function OrbitalManual({ yard }: { yard: boolean }) {
         <>
           <p>{extra.yard}</p>
           <p>{extra.deploy}</p>
+          <p>{extra.lit}</p>
+          <p>{extra.review}</p>
         </>
       )}
       <p>{extra.start}</p>
@@ -290,7 +293,7 @@ function OrbitalManual({ yard }: { yard: boolean }) {
               <Fact label={extra.time} value={count(h.buildingDays)} />
               <Fact label={extra.travelers} value={formatPeople(lang, h.population) + ' / ' + formatPeople(lang, h.leaveAtHome)} />
               <Fact label={extra.supplies} value={[h.food, h.water, h.cells].map(count).join(' / ')} />
-              <Fact label={extra.placement} value={h.clearancePc + '–' + h.placementPc} />
+              <Fact label={extra.placement} value={count(h.clearancePc)} />
             </>
           )}
           <Fact label={extra.capacity} value={formatPeople(lang, limit)} />

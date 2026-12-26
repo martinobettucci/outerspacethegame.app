@@ -176,3 +176,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : quand les repas de culture manquent, le tableau écrit « 3 T » prélevées pour 2,2 T en stock, avec « 0,8 T en moins » à côté. Le contrôle d’une flotte écrit ce qui part.
 - Mesure : `03-supplies-fr-1152`, preuve `homeReserve.play.ts`, 26 décembre.
 - Issue retenue : la colonne affiche ce qui part, comme la flotte. Le manque reste écrit à côté.
+
+### La console de propulsion garde « PROPELLANT % OF NEED » en anglais
+
+- Status: open
+- Constat : en version française, le cadran de carburant de la console de propulsion affiche sa légende en anglais, « PROPELLANT % OF NEED ».
+- Mesure : `game/packages/client/src/engineering/telegraph.ts:168`, texte dessiné sans passer par les libellés traduits. Relevé par la mission O5.21, 26 décembre.

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 
@@ -70,6 +71,7 @@ import { ColonyBoard } from './ColonyBoard';
 import type { Desk } from '../components/SettlementCard';
 import { colonyCraft, type ColonyCraft } from './colonyCraft';
 import { localFleet } from '../i18n/issuedNames';
+import { industryLabels } from '../i18n/industryLabels';
 import { ColonyTreaties } from '../diplomacy/EntryPoints';
 import {
   Orbit,
@@ -583,6 +585,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             >
               {planet.orbital.course ? legends.trackCourse : legends.setCourse}
             </button>
+          )}
+          {planet.civil?.artificial && planet.orbital?.stoppedAt && !planet.orbital.course && (
+            <span className="orbit-stopped">{industryLabels[lang].courseStopped}</span>
           )}
           {planet.graceUntil && <GracePlaque until={planet.graceUntil} />}
           <button
@@ -1488,6 +1493,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           world={planet}
           scale={me?.timeScale ?? 1}
           yard={pilot.yard}
+          fleet={fleet && localFleet(fleet, lang)}
           close={() => setPilot(null)}
           complete={async (id) => {
             if (id) {

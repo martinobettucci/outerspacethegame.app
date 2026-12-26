@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §4/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -18,6 +19,7 @@ import {
   validDeployment,
   normalizeDemographicCounters,
   freeCorridor,
+  discSeen,
   SeededStream,
   type Plot,
   type HabitatLaunch,
@@ -36,6 +38,7 @@ import { consumeModules } from './civilEngineering.js';
 import { chronicleColony, chronicleGate } from './chronicle.js';
 import { recordMaker } from '../custody/makers.js';
 import { assertOffSiege } from './combatRules.js';
+import { sightCircles, visibleBodies } from './world.js';
 
 type Client = pg.PoolClient;
 const denied = (reason: Notice) => new CommandError('not_available', reason);
@@ -62,10 +65,15 @@ export async function orbitTransaction<T>(
 export async function lockOrbitalSpace(c: Client) {
   await c.query('SELECT pg_advisory_xact_lock(7701, 7702)');
 }
-/** The public error deliberately omits the obstructing body's ID, bearing or course. */
-export async function assertClear(c: Client, a: Plot, b: Plot, except: string | null) {
+interface Obstacle {
+  id: string;
+  ownerId: string | null;
+  /** Its present position is in the way. Otherwise only the rest of its course is. */
+  standing: boolean;
+}
+async function obstacles(c: Client, a: Plot, b: Plot, except: string | null): Promise<Obstacle[]> {
   const { rows } = await c.query(
-    `SELECT b.x,b.y,t.to_x,t.to_y FROM bodies b LEFT JOIN orbital_courses t ON t.body_id=b.id
+    `SELECT b.id,b.owner_id,b.x,b.y,t.to_x,t.to_y FROM bodies b LEFT JOIN orbital_courses t ON t.body_id=b.id
     WHERE b.id IS DISTINCT FROM $1::uuid
     AND b.x BETWEEN $2 AND $3 AND b.y BETWEEN $4 AND $5`,
     [
@@ -76,12 +84,35 @@ export async function assertClear(c: Client, a: Plot, b: Plot, except: string | 
       Math.max(a.y, b.y) + HABITAT.maxTripPc + 1,
     ],
   );
-  for (const row of rows) {
-    const origin = { x: row.x, y: row.y };
-    const end = row.to_x == null ? origin : { x: row.to_x, y: row.to_y };
-    if (!freeCorridor(a, b, origin, end))
+  return rows.flatMap((row) => {
+    const place = { x: row.x, y: row.y };
+    const standing = !freeCorridor(a, b, place);
+    if (!standing && (row.to_x == null || freeCorridor(a, b, place, { x: row.to_x, y: row.to_y }))) return [];
+    return [{ id: row.id, ownerId: row.owner_id, standing }];
+  });
+}
+/** True when nothing, known or not, passes within the clearance of this path. */
+export async function pathClear(c: Client, a: Plot, b: Plot, except: string) {
+  return !(await obstacles(c, a, b, except)).length;
+}
+/**
+ * The answer to an order never says more than the chart of its captain does.
+ * An obstacle on that chart is named as such. An unseen place, an unknown body
+ * and the course of another captain share one single refusal.
+ */
+async function assertKnownClear(c: Client, player: string, a: Plot, b: Plot, except: string | null, seen: boolean) {
+  const found = await obstacles(c, a, b, except);
+  for (const { id, ownerId, standing } of found)
+    if (ownerId === player || (standing && (await visibleBodies(c, player, { bodyId: id })).length))
       throw denied(notices.insufficientOrbitalClearanceSelectAnother);
-  }
+  if (found.length || !seen) throw denied(notices.surveyPlaceFirst);
+}
+export const assertCourseClear = (c: Client, player: string, from: Plot, to: Plot, world: string) =>
+  // The habitat's own sky holds its longest course and the margin (sightCover.test.ts).
+  assertKnownClear(c, player, from, to, world, true);
+async function assertPlaceKnown(c: Client, player: string, place: Plot) {
+  const seen = discSeen(place, HABITAT.clearancePc, await sightCircles(c, player));
+  await assertKnownClear(c, player, place, place, null, seen);
 }
 async function project(c: Client, world: string, lock = false): Promise<HabitatProject> {
   const {
@@ -123,9 +154,16 @@ export async function orbitalDesk(c: Client, s: ProductionSnapshot): Promise<Orb
   const {
     rows: [r],
   } = await c.query('SELECT * FROM orbital_courses WHERE body_id=$1', [s.bodyId]);
-  const { residents, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate, s.residents);
-  return { hull, course: r ? asCourse(r) : null, cabins: {
-    residents, supplies, issue: refusal?.en ?? null, detail: refusal && refusalDetail(refusal),
+  const {
+    rows: [note],
+  } = await c.query(
+    `SELECT config->'orbital_stop'->>'at' AS at FROM bodies
+      WHERE id=$1 AND config->'orbital_stop'->>'owner'=owner_id::text`,
+    [s.bodyId],
+  );
+  const { residents, peoples, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate, s.residents);
+  return { hull, course: r ? asCourse(r) : null, stoppedAt: note?.at ?? null, cabins: {
+    residents, peoples, supplies, issue: refusal?.en ?? null, detail: refusal && refusalDetail(refusal),
   } };
 }
 async function yard(c: Client, player: string, world: string, building: string) {
@@ -236,12 +274,12 @@ export function launchHabitat(
       if (!name || name.length > 32 || /[\p{Cc}\p{Cf}]/u.test(name))
         throw denied(notices.use132PrintableCharacters);
       if (!validDeployment(planet, proposal))
-        throw denied(notices.chooseEmptyCoordinateWithinLocal);
+        throw denied(notices.choosePlaceAwayFromYard);
       const at = clock ?? Date.now(),
         date = new Date(at);
       if (!hull.id || hull.id !== proposal.id || !hull.readyAt || Date.parse(hull.readyAt) > at)
         throw denied(notices.hullNotReadyDeploy);
-      await assertClear(c, proposal, proposal, null);
+      await assertPlaceKnown(c, player, proposal);
       const s = await loadProductionSnapshot(c, world, at, { forUpdate: true });
       if (!s) throw denied(notices.yardNoLongerAvailable);
       const { residents: r, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate, s.residents);

@@ -1367,9 +1367,9 @@ listings disclose the governance mask (§11.3).
 - Prereq: `artificial_planet_yard` (T5) + Industrialist governance.
 - Cost: **15 000 steelH + 8 000 cells + 2 000 crystals + 10 derived cores**;
   build 60 days [TUNE]. The derived cores are stored colony modules. The hull is
-  placed at any free position, 1 pc from any other body. The present release
-  limits it to the parent world's own observation disc (ARTIFICIAL_WORLDS §2,
-  BACKLOG O5.21).
+  placed at any free position, 1 pc from any other body, at any distance from
+  the yard world. The captain must see the whole disc of 1 pc around it
+  (ARTIFICIAL_WORLDS §2).
 - Result: planet-entity, size M, quality C fixed, **no deposits, no climate
   crystals** (canon), popCap ×0.8 of natural M, tiles 8–12, **integral
   Stargate** (endpoint; moves with it) [TUNE].

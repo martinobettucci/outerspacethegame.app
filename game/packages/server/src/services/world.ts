@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O1-65 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.81 */
@@ -28,6 +29,7 @@ import {
   starIsFlaring,
   INTEL_TIER_STRATEGIC,
   type FactionBanner,
+  type SightCircle,
   type StarHarvester,
   type IntelTier,
   type PlanetIntel,
@@ -95,6 +97,15 @@ const sight = (owned: string) => `WITH scopes AS (
         AND s.departed_at IS NOT NULL AND s.arrives_at IS NOT NULL
     )`;
 export const sightScopes = sight('= $1');
+
+/** What the captain sees now, as the chart does: positions and radii, never the instrument. */
+export async function sightCircles(db: pg.Pool | pg.PoolClient, playerId: string): Promise<SightCircle[]> {
+  const { rows } = await db.query<SightCircle>(
+    `${sightScopes} SELECT DISTINCT x::float8 AS x, y::float8 AS y, radius::float8 AS radius FROM scopes ORDER BY radius DESC, x, y`,
+    [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC, false],
+  );
+  return rows;
+}
 
 /** Grade and range must belong to the same instrument. */
 export function strategicAt(site: 'b' | 'j') {

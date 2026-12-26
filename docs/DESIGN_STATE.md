@@ -89,7 +89,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Berths for new hulls | A hull appears only in a free berth | 2026-12-25 | [DAT §14.88](DAT.md#1488--berths-and-founding-supplies) | served, campaign open | O2.37 |
 | Inside the buildings | Port, warehouse and every building can be visited | 2026-12-25 | [BACKLOG](BACKLOG.md#work-stack) | specified | O1.58, O1.59 |
 | Civil works | One grade of improvement per world, funded in parts | 2026-12-23 | [CIVIL_ENGINEERING §2](CIVIL_ENGINEERING.md#2-one-grade-of-improvement) | served | – |
-| Artificial worlds | An owned world built anywhere in space, that moves slowly and carries its gate | 2026-07-11 | [GAME_BOOK §25](GAME_BOOK.md#25-content-catalogue-buildings-districts-ground-units--v0) | partly served, only near the parent world | O5.21 |
+| Artificial worlds | An owned world built anywhere in space, that moves slowly and carries its gate | 2026-07-11 | [GAME_BOOK §25](GAME_BOOK.md#25-content-catalogue-buildings-districts-ground-units--v0) | served, full campaigns left | O5.21 |
 | Poison worlds | Never settled. Nox is lifted from orbit | 2026-12-23 | [FLIGHT §19](FLIGHT.md#19-winching-nox-from-a-poison-world) | served | – |
 | Printed plans | A plan is a physical copy used once | 2026-12-23 | [OPTIONAL_SERVICES §6](OPTIONAL_SERVICES.md#6-transportable-building-plans) | served | – |
 

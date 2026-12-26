@@ -31,12 +31,33 @@ the same receipt.
 
 ## 2. Establish the habitat
 
-The owned construction area is the parent's own
-unaided observation disc. Select any unoccupied coordinate within it,
-at least one parsec from any other body [TUNE]. Only actual bodies
-constrain the space, including stars, other stations and black holes.
-A position check reveals no additional map data. Recheck under lock.
+Select any place in the galaxy, at any distance from the yard world,
+at least one parsec from every other body [TUNE]. Only actual bodies and
+the courses of other habitats constrain the space, including stars and
+black holes. The place must be known: the captain sees, at this instant,
+the whole disc of one parsec around it. Sight is the sight of the chart
+(own worlds and telescopes, shared telescopes, ships and probes), read by
+the same function. Overlapping circles cover a disc together.
+
+The check runs under the spatial lock, after the receipt of the hull and
+before the manifest, in this order:
+
+1. The place is inside the galaxy and one parsec or more from the yard world.
+2. No body on the chart of the captain, and no course of one of the captain's
+   own habitats, passes within one parsec. The refusal says that the place
+   is too close to a known body.
+3. The disc is wholly seen, and nothing else stands in it. Otherwise the
+   only answer is "Survey this place first." An unseen place, an unknown body
+   and the course of another captain get the same status, code and body, so
+   the answer never tells them apart. The course of another captain is not on
+   the chart, even when the habitat itself is.
+
 Use a bounded, printable, trimmed name. No duplicate world grant.
+
+Distance changes neither the bill, the settlers, the supplies, the gate nor
+the delay. The review shows the distance to the yard world, what each people
+aboard takes and how long that lasts for them, the cells of the drive, and the
+flight time and fuel from the yard world for a hull stationed there.
 
 Move 200 whole residents proportionately by age from the source,
 including at least one active adult. Retain at least 200 residents and
@@ -81,6 +102,10 @@ Clearance applies over the segment. Serialize course changes and
 deployment so that two new routes cannot claim the same space.
 Reserve a one-parsec clearance around other bodies and the remaining
 segments of other habitats. Never disclose a hidden destination.
+A refused course follows the rule of §2: an obstacle on the captain's chart is
+named as such, any other gets "Survey this place first." The longest course and
+its margin fit within the habitat's own unaided sight, so the corridor is
+always seen.
 
 Persist each 1/20 pc at most (2.4 game hours) in chronological order.
 Show the intended line and the current leg on instruments, with final
@@ -88,6 +113,9 @@ movement and consumption tied to the same scaled clock. Check identity,
 revision and timing before each step. A siege, active forced occupation,
 boarding, loss of government control through ownership change or
 a new obstacle stops motion. The world keeps unused propellant.
+When an obstacle stops the course, the owner reads when it stopped and the same
+neutral words, whether the obstacle is known or not. The note is private to
+that owner and leaves with the next departure.
 No teleportation after reconquest. A stopped world can receive a new
 order. Prevent movement escaping an active operation. Transfer every
 docked hull including visitors, stored hulls and redeliveries without

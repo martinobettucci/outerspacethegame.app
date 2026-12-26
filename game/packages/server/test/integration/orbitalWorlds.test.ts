@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/SCHEMA.md §123 | docs/DAT.md §14.103 */
+/** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { moveShip } from '../../src/services/ships.js';
@@ -131,7 +132,8 @@ describe('orbital industry', () => {
     const { s, launch, w, at, proposal } = await ready();
     await expect(launch(proposal, at - 1)).rejects.toThrow(/ready/);
     await expect(launch({ ...proposal, name: '   ' })).rejects.toThrow(/printable/);
-    await expect(launch({ ...proposal, x: s.x + 61 })).rejects.toThrow(/range/);
+    await expect(launch({ ...proposal, x: s.x + 0.5 })).rejects.toThrow(/at least 1 pc/);
+    await expect(launch({ ...proposal, x: s.x + 61 })).rejects.toThrow(/Survey this place first/);
     await expect(
       launch({ ...proposal, residents: { ...proposal.residents, children: 80 } }),
     ).rejects.toThrow(/passenger/);
