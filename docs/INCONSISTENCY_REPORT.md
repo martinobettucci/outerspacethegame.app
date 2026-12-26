@@ -135,9 +135,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : à TIME_SCALE 3600, deux essais de `scanPicture.test.ts` ont échoué une fois : la seconde impulsion n’a pas remplacé l’image. On ne sait pas si le défaut est dans l’essai ou dans le jeu.
 - Mesure : un échec sur neuf passages, machine chargée, 26 décembre. Le même groupe de fichiers, rejoué tel quel, est vert. À chercher dans `pulse()` de l’essai et dans `processDueEvents`.
 
-### Un environnement déployé accepte la graine de développement
+### Un environnement déployé accepte les secrets de développement
 
 - Status: open
-- Constat : `UNIVERSE_SEED` a une valeur par défaut. PROD_MIGRATIONS exige une graine unique et secrète, mais le serveur déployé démarre sans elle. Les capsules sont tirées de cette graine.
-- Mesure : `game/packages/server/src/config.ts:38`. Lecture du code, 26 décembre.
-- Issue retenue : le serveur refuse de démarrer en staging et en production sans une graine donnée, comme il refuse déjà une autre vitesse.
+- Constat : `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` ont des valeurs par défaut écrites dans le code. PROD_MIGRATIONS exige des valeurs propres, mais un serveur déployé démarre sans elles. Il signerait alors ses sessions avec un secret connu, et ses capsules seraient tirées d’une graine connue.
+- Mesure : `game/packages/server/src/config.ts:34-51`. Lecture du code, 26 décembre. Aucune production n’existe encore.
+- Issue retenue : en staging et en production, le serveur refuse de démarrer si l’une des trois manque ou garde sa valeur de développement, comme il refuse déjà une autre vitesse. À faire avant tout déploiement.
