@@ -165,7 +165,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    provisions + fuel unloaded, governor-grade crew (rarity ≥ rare) bound
    to the planet — commons return to the roster unhosted
    — ship deleted.
-   Arrival toll is deterministic (base 5 % − bound-pilot reductions,
+   Arrival toll is deterministic (base 5 % − sum of the bound pilots' draws ÷ 6,
    `settler_routes` accumulator quantized 1e-9); integer route deaths are split
    by category via largest remainder. Fresh colonies carry a
    14-day grace (`colonized_at`). At population zero, the centralized extinction transition
@@ -2045,7 +2045,7 @@ Limit: the picture is taken when the server processes the end of the pulse. Afte
 
 ## 14.97 — One table for the specialities (O2.40)
 
-`shared/src/speciality.ts` says what each statistic does, at which post and with which figure. The server applies the figure, the card prints it. No other file repeats the rule.
+`shared/src/speciality.ts` says what each statistic does, at which post and with which figure. The server applies the figure, the card prints it. No other file repeats the rule. The pilot is the one case where the figure applied is not the draw: `settlerTripRisk` (`shared/src/colonization.ts`) takes off a sixth of it (`SETTLER_DRAW_DIVISOR`), and the card gives the points that this function removes. The stored key `settler_risk_reduction` keeps the raw draw, so there is no migration.
 
 - **Reading a draw.** `specialityRoll(role, statRolls)` reads the only key of the role, refuses what is not a number and stays between 0 and the best draw of the pods (30 %).
 - **Who is at work.** `server/src/services/speciality.ts`. `governingRoll` reads the governors of a world. `dockedRoll` reads the crews of the ships of one player docked there. `postedRoll` keeps the best of both. `postedHails` does it over every world of the player. The best holder counts alone. A Forged on standby (§14.90) holds no post and gives no figure, at the docks or at the guns. Every read happens while the order is handled, never from a stored copy.
@@ -2057,7 +2057,7 @@ Limit: the picture is taken when the server processes the end of the pulse. Afte
 | Hails per 24 h | `services/diplomacyCore.ts` | at each hail |
 | House fee in pools | `services/exchangeBase.ts`, quote and swap, `services/market.ts` | quote and trade use the same fee |
 | Battery fire, ground fire | `services/combatHulls.ts`, `services/combatRound.ts` | at each salvo |
-| Settler risk | `sim/handlers.ts` | at arrival, unchanged |
+| Settler risk | `sim/handlers.ts`, `services/ships.ts` for the reading | at arrival, `settlerTripRisk`: a sixth of the sum of the draws |
 
 **Never from the client.** No request carries a figure. A figure is read from `npcs.stat_rolls`, written once at the opening. The governor view of a world now carries `statRolls` for its owner's screen.
 

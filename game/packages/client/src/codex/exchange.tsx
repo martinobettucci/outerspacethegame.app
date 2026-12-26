@@ -137,8 +137,8 @@ function SealedCalculator() {
 function Specialities() {
   const { c, lang, pct } = useBook();
   const text = c.exchange.specialities;
-  const { diplomat, ...others } = text.roles;
-  const roles = { ...others, diplomat: diplomat(f.pointsPerHail) };
+  const { diplomat, pilot, ...others } = text.roles;
+  const roles = { ...others, pilot: pilot(f.pilotDivisor, pct(f.crossingRisk)), diplomat: diplomat(f.pointsPerHail) };
   return (
     <>
       <Passage topic="specialities" />

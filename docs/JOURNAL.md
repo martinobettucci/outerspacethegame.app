@@ -11097,7 +11097,9 @@ Points tranchés :
 - Problème : le jeu retire du risque de base (5 %) tout le tirage du pilote. Dès 5 % de tirage le risque est nul, donc un pilote rare ne vaut pas mieux qu’un bon pilote commun.
 - Décision : le tirage est divisé par six. Un pilote commun laisse 4,7 à 4 % de risque, un légendaire 3,3 à 0 %. Plusieurs pilotes s’ajoutent, comme avant.
 - Écartés : l’ancienne échelle par niveau (0 à 2), car les personnages n’ont plus de niveau mais une rareté et un tirage ; un risque de base plus haut, car il punirait tous les départs.
-- À mesurer avant de livrer : les départs du monde de départ, qui profitaient d’un risque presque nul.
+- Mesure (BALANCE_LOG, manche 48) : sur 1 024 mondes de départ, 635 fondent leur seconde colonie, avant comme après, au même jour. La première fondation perd 4,3 milliers de colons en moyenne au lieu de 3,1, sur 211.
+- Livré : la fiche du pilote donne les points vraiment retirés. Le manifeste ne compte plus un pilote forgé en veille. Preuves : unités, 58 essais de base aux deux horloges, `colonization.spec.ts` et `specialities.spec.ts`.
+- Dans la même livraison : l’annonce des gouverneurs passe juste sous la destination de la revue de route. Plus bas, il fallait faire défiler pour voir une nomination définitive.
 
 ## 2026-12-26 · Registre : quatre petits écarts
 

@@ -350,6 +350,7 @@ export function CourseReview({
         <TripSight lang={lang} name={targetName} target={target} body={body} distancePc={pc} fleet={fleet} wrecks={wrecks}
           gate={activeGate} sight={sight} />
         {surveyLive && star && <SolarApproach star={star} ship={ship} working={working} busy={busy} radius={radius} onMode={setWorking} onSet={setRadius}/>}
+        {settlers.length > 0 && body?.size && <FoundingGovernors world={targetName} size={body.size} ships={settlers} />}
         <div className="course-console" data-powered={leg.capacity > 0}>
           <dl>
             {legId && !changedLeg && <>
@@ -541,7 +542,6 @@ export function CourseReview({
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
         {founders.length > 0 && <SupplyReview world={home?.name ?? null} stock={larder?.stock ?? null}
           unknown={!!larder && !larder.stock} expeditions={groupsOf(founders)} />}
-        {settlers.length > 0 && body?.size && <FoundingGovernors world={targetName} size={body.size} ships={settlers} />}
         {outlook && crewLines(lang, outlook, ship.survival).map(({ tone, text }) => (
           <p key={text} data-alert={tone !== 'plain' || undefined} className="course-loss">
             {text}{tone === 'plain' && outlook.next ? ' · ' + formatDays(outlook.next.days, lang) : ''}

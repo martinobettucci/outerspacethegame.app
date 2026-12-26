@@ -830,7 +830,7 @@ Codex, chapter Discovery & telescopes, under How knowledge ages: what a dated no
 
 ## 10.97 — Specialities (O2.40)
 
-The Exchange chapter, where recruitment is explained, gains a titled part, « Specialities », opened by the `?` beside the roster. It says in both languages that two people of one type and rarity do not have the same figure, that the card shows the figure applied, what each of the six types does and at which post, that the best one counts alone and that pilots add up. The spread of the draws, the size of one hail and the base risk of a crossing are read from `@atg/shared`. The Diplomacy chapter says that a diplomat at work adds hails. The Governance chapter gives the best a scientist at work can take off. No world, faction or building not yet met is named.
+The Exchange chapter, where recruitment is explained, gains a titled part, « Specialities », opened by the `?` beside the roster. It says in both languages that two people of one type and rarity do not have the same figure, that the card shows the figure applied, what each of the six types does and at which post, that the best one counts alone and that pilots add up. It says what part of the figure drawn a pilot takes off the risk, read from `SETTLER_DRAW_DIVISOR`. The spread of the draws, the size of one hail and the base risk of a crossing are read from `@atg/shared`. The Diplomacy chapter says that a diplomat at work adds hails. The Governance chapter gives the best a scientist at work can take off. No world, faction or building not yet met is named.
 
 ## 10.92 — Codex: titles, storage, offers and sight
 

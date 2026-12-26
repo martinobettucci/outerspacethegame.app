@@ -58,6 +58,10 @@ describe('Market Codex', () => {
       roles.diplomat(100 / shared.SPECIALITY_HAILS_PER_ROLL)]) expect(section).toContain(line);
     expect(section.match(/<dt>/g)).toHaveLength(Object.keys(shared.ROLE_STAT).length);
   });
+  it('says what part of a pilot figure comes off the risk of a crossing', () => {
+    expect(section).toContain(c.exchange.specialities.roles.pilot(shared.SETTLER_DRAW_DIVISOR,
+      `${shared.SETTLER_TRIP_RISK_BASE * 100}%`));
+  });
   it('keeps actionable prose visible and the exact values behind a native disclosure', () => {
     expect(ExchangeCodexSection.id).toBe('exchange');
     expect(section).toContain(c.exchange.claims);

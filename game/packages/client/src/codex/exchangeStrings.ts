@@ -44,7 +44,7 @@ export const exchangeEn = {
     post: 'A character without a post has no effect. Assign the recruit to a ship, or install a governor on a world. A specialist aboard works on your world while the ship is docked there. In orbit or in flight, this work stops.',
     best: 'On one world or one ship, the best specialist of each kind counts alone. Only pilots add up.',
     roles: {
-      pilot: 'Fewer settlers lost on each flight of the ship. With enough pilots, nobody is lost to the crossing itself. No effect in office.',
+      pilot: (divisor: number, base: string) => `Fewer settlers lost on each flight of the ship. Without a pilot, the base risk of a crossing is ${base}. A pilot takes off the figure drawn divided by ${divisor}, and the card gives the points removed. With enough pilots, nobody is lost to the crossing itself. No effect in office.`,
       engineer: 'Shorter construction and upgrades on the world. The duration is set when you give the order. The ships of the yard keep their own.',
       merchant: 'Aboard a docked ship, a lower house fee for you in the pools of that port. In office, a higher house fee for the world, paid by whoever trades there.',
       diplomat: (points: number) => `More hails per window, from any of your worlds. The card gives one hail for about ${points} points drawn, and always one at least.`,

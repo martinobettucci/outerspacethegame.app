@@ -27,6 +27,7 @@ import {
   STABLE_PYRAMID,
   STARTER_POP,
   STARTER_PRE_UNLOCKED,
+  settlerTripRisk,
 } from '@atg/shared';
 import { unlockNode } from '../../src/services/planets.js';
 
@@ -215,6 +216,9 @@ describe('spawn starter — garanties DG §2.2', () => {
     // Roll individuel présent (canon GB §12).
     const roll = npcs[0].stat_rolls.settler_risk_reduction;
     expect(roll).toBeGreaterThan(0);
+    // Un pilote commun laisse entre 4 et 4,7 % de risque à ses colons.
+    expect(settlerTripRisk([roll])).toBeGreaterThanOrEqual(0.05 - 0.06 / 6);
+    expect(settlerTripRisk([roll])).toBeLessThanOrEqual(0.05 - 0.02 / 6);
   });
 
   // The call must name the pepper: there is no stand-in value to draw with.

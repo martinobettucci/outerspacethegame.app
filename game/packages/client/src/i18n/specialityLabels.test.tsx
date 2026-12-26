@@ -32,9 +32,12 @@ describe('the sentences of a card', () => {
       'Construction time −12.34% | On your world where their ship is docked']);
     expect(specialityLines('fr', card('engineer', 0.1234, 'common'))[0]!.effect.replace(/\s/g, ' '))
       .toBe('Durée de construction −12,34 %');
-    expect(read('pilot', 0.024, 'common')).toEqual(['Settler losses in flight −2.4 points | On their ship']);
-    expect(read('pilot', 0.01, 'common')[0]).toContain('−1 point |');
-    expect(read('pilot', 0.2, 'legendary')[0]).toContain('−5 points |');
+    // The card gives the points removed: a sixth of the draw.
+    expect(read('pilot', 0.024, 'common')).toEqual(['Settler losses in flight −0.4 points | On their ship']);
+    expect(read('pilot', 0.06, 'common')[0]).toContain('−1 point |');
+    expect(read('pilot', 0.3, 'legendary')[0]).toContain('−5 points |');
+    expect(specialityLines('fr', card('pilot', 0.04, 'common'))[0]!.effect.replace(/\s/g, ' '))
+      .toBe('Pertes de colons en vol −0,67 point');
     expect(read('diplomat', 0.02, 'common')[0]).toContain('+1 hail per');
     expect(specialityLines('fr', card('diplomat', 0.12))[0]!.effect).toBe('+6 appels par période');
   });

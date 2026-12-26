@@ -251,9 +251,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await page.setViewportSize(wide);
   await speak('English');
 
-  // Péage attendu : mêmes fonctions partagées que le serveur, avec le roll
-  // RÉEL du pilote lié (déterministe par compte ; un pilote fort peut
-  // annuler le risque — zéro mort est alors le résultat CORRECT).
+  // Péage attendu : mêmes fonctions partagées que le serveur, avec le tirage
+  // du pilote lié, s’il en a un. La fonction n’en retient qu’un sixième.
   const fleetNow = (await page.request.get('/api/fleet').then((r) => r.json())) as {
     ships: { id: string; name: string }[];
   };
@@ -286,14 +285,22 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     aboard.filter((n) => n.boundHostId === arkId), chart.bodies.find((b) => b.id === wild!.id)!.size);
   const review = page.getByRole('dialog', { name: 'Review course' });
   await expect(review.getByTestId('founding-governor')).toHaveCount(governors.length);
+  // Three Rare crew aboard a founding ship: a medium world seats one of them.
+  expect(governors).toHaveLength(1);
+  await expect(review.getByTestId('founding-governor')).toBeInViewport({ ratio: 1 });
   await shot(page, 'col-02c-review-governors');
+  const desk = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await review.getByTestId('founding-governor').scrollIntoViewIfNeeded();
+  await shot(page, 'col-02d-review-governors-phone');
+  await page.setViewportSize(desk);
   await review.getByRole('button',{name:'Launch'}).click()
   await expect(page.locator('.galaxy-notice')).toContainText('Course plotted.', {
     timeout: 10_000,
   });
 
   // Arrivée : le péage de route a prélevé EXACTEMENT sa part déterministe
-  // (base 5 % − réduction du pilote, accumulateur de route à report 0).
+  // (base 5 % − tirage du pilote ÷ 6, accumulateur de route à report 0).
   let settlersAfter = 0;
   let peoplesAfter: unknown;
   await expect
@@ -324,6 +331,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   const held = ((await (await page.request.get('/api/me')).json()) as { planets: unknown[] }).planets.length;
   await arkPanel.getByRole('button', { name: 'Colonize', exact: true }).click();
   await expect(arkPanel.getByTestId('founding-governor')).toHaveCount(governors.length);
+  await arkPanel.getByTestId('founding-governor').scrollIntoViewIfNeeded();
+  await shot(page, 'col-03b-founding-governors');
   await page.getByRole('button',{name:'Confirm establishment'}).click()
   await expect(page.getByText(/Establishing colony/).first()).toBeVisible()
   await expect(arkPanel.getByText(/Establishing colony/)).toBeVisible({

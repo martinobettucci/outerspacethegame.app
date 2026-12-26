@@ -4,11 +4,12 @@
  * applies it, and for the card, which prints it: the figure shown is the
  * figure applied.
  *
- * The statistic is the percentage drawn when the pod opens. It never adds to
+ * The statistic is the percentage drawn when the pod opens. A pilot is the one
+ * case where the effect is a part of it (`settlerTripRisk`). It never adds to
  * an effect already paid by rarity or by a privilege of government. The best
  * holder at a post counts alone. Pilots aboard one ship still add up.
  */
-import { SETTLER_TRIP_RISK_BASE } from './colonization.js';
+import { SETTLER_TRIP_RISK_BASE, settlerTripRisk } from './colonization.js';
 import {
   RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE, isGovernorGrade,
 } from './pods.js';
@@ -64,8 +65,8 @@ const EFFECTS: Record<NpcRole, readonly { kind: SpecialityEffectKind; post: Spec
 
 function effectValue(kind: SpecialityEffectKind, roll: number): number {
   if (kind === 'hails') return specialityHails(roll);
-  // A crossing cannot get safer than safe.
-  if (kind === 'settlerRisk') return Math.min(roll, SETTLER_TRIP_RISK_BASE);
+  // The points really removed from the risk, never the draw itself.
+  if (kind === 'settlerRisk') return SETTLER_TRIP_RISK_BASE - settlerTripRisk([roll]);
   return roll;
 }
 

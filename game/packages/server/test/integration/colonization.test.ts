@@ -146,7 +146,7 @@ beforeAll(async () => {
     [starter],
   );
   // The starter stays assigned to the cargo. A new recruit has a fixed
-  // two-point risk reduction and two more neutral seats remain to fill.
+  // draw of 2 % and two more neutral seats remain to fill.
   expect((await listNpcs(pool, owner)).find(n => n.id === a.spawn.pilotNpcId)?.boundHostId)
     .toBe(a.spawn.cargoShipId);
   const { rows: [recruit] } = await pool.query(
@@ -280,7 +280,7 @@ describe('settlers & équipage (DG §3.2, GB §12)', () => {
 });
 
 describe('péage de route déterministe (DG §3.2)', () => {
-  it('arrivée : morts = floor(300 × (5 % − 2 % pilote)), report en route', async () => {
+  it('arrivée : morts = floor(300 × (5 % − 2 % de tirage ÷ 6)), report en route', async () => {
     // Only the crossing may add deaths here. Hold the home world's daily count.
     await pool.query(
       `UPDATE events SET due_at=due_at+interval '1 day'
@@ -291,13 +291,13 @@ describe('péage de route déterministe (DG §3.2)', () => {
     await moveShip(pool, owner, colonyShip, { bodyId: wildId }, FAST);
     await processAll('ship_arrival');
     const s = await ship(colonyShip);
-    // risque = 0,05 − 0,02 = 0,03 → 300 × 0,03 = 9 morts exactement.
-    expect(s.settlers).toBe(291);
+    // risque = 0,05 − 0,02 ÷ 6 = 14/300 → 300 × 14/300 = 14 morts exactement.
+    expect(s.settlers).toBe(286);
     expect({
       children: s.settlers_children,
       actives: s.settlers_actives,
       seniors: s.settlers_seniors,
-    }).toEqual({ children: 58, actives: 175, seniors: 58 });
+    }).toEqual({ children: 57, actives: 172, seniors: 57 });
     expect(s.status).toBe('hovering');
     const { rows: route } = await pool.query(
       `SELECT loss_carry FROM settler_routes
@@ -306,7 +306,7 @@ describe('péage de route déterministe (DG §3.2)', () => {
     );
     expect(Number(route[0].loss_carry)).toBeCloseTo(0, 9);
     const toll = await deathsAt();
-    for (const [age, lost] of [['children', 2], ['actives', 5], ['seniors', 2]] as const)
+    for (const [age, lost] of [['children', 3], ['actives', 8], ['seniors', 3]] as const)
       expect(toll[age] - (earlier?.[age] ?? 0)).toBeCloseTo(lost, 9);
   });
 
@@ -390,14 +390,14 @@ describe('établissement (DG §12.3, GB §19)', () => {
     // Read the world on its founding date: settlers start eating at once.
     const { rows: [founded] } = await pool.query('SELECT colonized_at FROM bodies WHERE id=$1', [wildId]);
     const detail = await planetDetail(pool, owner, wildId, founded.colonized_at.getTime());
-    expect(detail.population).toBe(291);
-    expect(detail.pyramid).toEqual({ children: 58, actives: 175, seniors: 58 });
+    expect(detail.population).toBe(286);
+    expect(detail.pyramid).toEqual({ children: 57, actives: 172, seniors: 57 });
     expect(detail.colonizedAt).toBeTruthy();
     expect(detail.graceUntil).toBeTruthy();
     const opening = await visibleNews(pool, owner, 1, Date.now()+86400000);
     expect(opening.items).toMatchObject([{ kind:'settled', world:detail.name, peoples:['human','vess'] }]);
     const { rows: recorded } = await pool.query("SELECT settlers FROM news_events WHERE kind='settled' AND body_id=$1", [wildId]);
-    expect(recorded).toEqual([{ settlers: { human: 251, forged: 0, vess: 40 } }]);
+    expect(recorded).toEqual([{ settlers: { human: 246, forged: 0, vess: 40 } }]);
     expect((await visibleNews(pool, intruder, 1, Date.now()+86400000)).items).toEqual([]);
     const keys = await pool.query("SELECT node_key FROM tech_unlocks WHERE body_id=$1", [wildId]);
     expect(keys.rows.map(n => n.node_key)).toEqual(expect.arrayContaining([...STARTER_PRE_UNLOCKED]));

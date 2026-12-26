@@ -58,9 +58,14 @@ describe('the place where it works', () => {
     expect(kinds('pilot', 'rare', 'planet')).toEqual([]);
   });
 
-  it('caps the pilot at the risk that exists', () => {
-    expect(specialityEffects(holder('pilot', 0.3, 'legendary', 'ship'))[0]!.value).toBe(SETTLER_TRIP_RISK_BASE);
-    expect(settlerTripRisk([0.02])).toBeCloseTo(SETTLER_TRIP_RISK_BASE - 0.02);
+  it('gives the pilot the risk really removed, never the draw', () => {
+    const value = (roll: number) => specialityEffects(holder('pilot', roll, 'legendary', 'ship'))[0]!.value;
+    for (const roll of [0.02, 0.06, 0.18]) {
+      expect(value(roll)).toBeCloseTo(roll / 6, 10);
+      expect(value(roll)).toBeCloseTo(SETTLER_TRIP_RISK_BASE - settlerTripRisk([roll]), 12);
+    }
+    expect(value(SPECIALITY_MAX_ROLL)).toBeCloseTo(SETTLER_TRIP_RISK_BASE, 12);
+    expect(value(SPECIALITY_MAX_ROLL)).toBeLessThanOrEqual(SETTLER_TRIP_RISK_BASE);
   });
 });
 

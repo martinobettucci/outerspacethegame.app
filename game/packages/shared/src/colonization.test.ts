@@ -18,6 +18,7 @@ import {
   colonizerCost,
   hullCarriesColonizer,
   isInColonyGrace,
+  SETTLER_DRAW_DIVISOR,
   SETTLER_TRIP_RISK_BASE,
   settlerManifestTotal,
   settlerLosses,
@@ -70,11 +71,24 @@ describe('hullCarriesColonizer (réforme anti-soft-lock 2026-07-24, GB §19.3)',
 });
 
 describe('settlerTripRisk (DG §3.2)', () => {
-  it('base 5 % [TUNE] ; les pilotes réduisent, plancher 0', () => {
+  it('base 5 % [TUNE] ; chaque tirage de pilote compte pour un sixième', () => {
+    expect(SETTLER_DRAW_DIVISOR).toBe(6);
     expect(settlerTripRisk([])).toBeCloseTo(0.05, 10);
-    expect(settlerTripRisk([0.02])).toBeCloseTo(0.03, 10);
-    expect(settlerTripRisk([0.04, 0.04])).toBe(0);
+    expect(settlerTripRisk([0.02])).toBeCloseTo(0.05 - 0.02 / 6, 10);
     expect(settlerTripRisk([-1])).toBeCloseTo(SETTLER_TRIP_RISK_BASE, 10);
+  });
+
+  it('un commun laisse 4,7 à 4 %, un légendaire 3,3 à 0 %', () => {
+    expect(settlerTripRisk([0.02])).toBeCloseTo(0.047, 3);
+    expect(settlerTripRisk([0.06])).toBeCloseTo(0.04, 10);
+    expect(settlerTripRisk([0.1])).toBeCloseTo(0.033, 3);
+    expect(settlerTripRisk([0.3])).toBe(0);
+  });
+
+  it('les pilotes s’ajoutent, plancher 0', () => {
+    expect(settlerTripRisk([0.06, 0.12])).toBeCloseTo(0.05 - 0.18 / 6, 10);
+    expect(settlerTripRisk([0.18, 0.12])).toBe(0);
+    expect(settlerTripRisk([0.3, 0.3])).toBe(0);
   });
 });
 

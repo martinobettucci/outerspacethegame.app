@@ -155,7 +155,7 @@ it('shows only bound pilot mitigation and refuses a stellar or void destination 
   await pool.query("UPDATE npcs SET role='pilot',stat_rolls=$2 WHERE id=$1",[pilot,{settler_risk_reduction:.0125}]);
   await pool.query('UPDATE npcs SET stat_rolls=$2 WHERE id=$1',[engineer,{settler_risk_reduction:.85}]);
   const record=async()=>(await fleet(pool,owner,now)).find(ship=>ship.id===id)!;
-  expect((await record()).passengerRisk).toBeCloseTo(.0375,8);
+  expect((await record()).passengerRisk).toBeCloseTo(.05-.0125/6,8);
   const star=await one("SELECT id FROM bodies WHERE body_type='star' LIMIT 1",[]);
   const before=await vessel(id);
   await expect(moveShip(pool,owner,id,{bodyId:star.id},{...fast,nowMs:now})).rejects.toThrow(/planet/);

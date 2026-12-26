@@ -52,7 +52,9 @@ export function reliefEscorts(ship: ShipView, fleet: ShipView[]) {
   }).sort((a,b) => a.distance - b.distance || a.ship.id.localeCompare(b.ship.id));
 }
 const tag = (id: string) => id.slice(0,6).toUpperCase();
-const riskRoll = (n: Person) => n.role === 'pilot' ? n.statRolls.settler_risk_reduction ?? 0 : 0;
+// A forged pilot asleep counts for nothing, as at the arrival.
+const riskRoll = (ship: ShipView) => (n: Person) => n.role === 'pilot' && !(n.people === 'forged' && ship.survival.standby)
+  ? n.statRolls.settler_risk_reduction ?? 0 : 0;
 const percent = (x:number, lang:'en'|'fr') => routeValue(Number((100*x).toFixed(2)), lang)+'%';
 
 function Identity({ person, asleep }: { person: Person; asleep?: string }) {
@@ -106,8 +108,8 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
   const selected=free.find(n=>n.id===pick);
   const occupied=roster?aboard.length:ship.crewCount;
   const full=occupied>=complement;
-  const risk=settlerTripRisk(aboard.map(riskRoll));
-  const prospective=selected?settlerTripRisk([...aboard,selected].map(riskRoll)):risk;
+  const risk=settlerTripRisk(aboard.map(riskRoll(ship)));
+  const prospective=selected?settlerTripRisk([...aboard,selected].map(riskRoll(ship))):risk;
   const blockage: CrewNotice | null=ship.anchoredProbeId || ship.transfer ? tellCrew('fuelLine') :
     ship.installingItem || ship.morphingShield ? tellCrew('refit') :
     ship.followShipId && !aboardCarrier ? tellCrew('carrierMoving') :

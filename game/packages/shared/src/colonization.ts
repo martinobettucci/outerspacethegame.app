@@ -34,15 +34,17 @@ export const COLONY_GRACE_DAYS = 14;
  */
 export const COLONY_CONVERTED_TILES = [0, 1] as const;
 
-/**
- * Risque effectif d'un trajet : base − Σ réductions des pilotes Civil de
- * l'équipage. v1 : la réduction vient de la stat individuelle seedée
- * `settler_risk_reduction` (rolls du spawn) — l'échelle « 2 % ×
- * civilPilotLevel » par rareté reste [TUNE-GAP] pour le chunk NPC/pods.
- */
-export function settlerTripRisk(reductions: number[]): number {
-  const total = reductions.reduce((s, r) => s + Math.max(0, r), 0);
-  return Math.max(0, SETTLER_TRIP_RISK_BASE - total);
+/** Part d'un tirage de pilote qui sort du risque : un sur six [TUNE, DG §3.2]. */
+export const SETTLER_DRAW_DIVISOR = 6;
+
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §3.2
+ * Risque effectif d'un trajet : base − Σ tirages des pilotes de l'équipage ÷ 6,
+ * jamais sous 0. `draws` sont les valeurs brutes `settler_risk_reduction`. */
+export function settlerTripRisk(draws: number[]): number {
+  const total = draws.reduce((s, r) => s + Math.max(0, r), 0);
+  const risk = SETTLER_TRIP_RISK_BASE - total / SETTLER_DRAW_DIVISOR;
+  // Le meilleur tirage laisse une poussière binaire au lieu de zéro.
+  return risk > 1e-12 ? risk : 0;
 }
 
 /**

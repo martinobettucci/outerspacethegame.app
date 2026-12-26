@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
+import { SETTLER_TRIP_RISK_BASE,
   CRUSADER, HULLS, PEOPLE_NEEDS, PEOPLES, STARTER_ALLOWANCE_DAYS, crewOutlook, starterStores, watchOf,
   type People, type Supplies,
 } from '@atg/shared';
@@ -161,7 +161,9 @@ describe('standby and wake', () => {
     const delivered = await transferStores(pool, captain, id, { shipId: id, resource: 'fuel_cells', tons: 0.003 }, s.now);
     expect(delivered.slot).toBe('cells');
     expect((await view()).survival.standby).toBe(false);
-    expect((await view()).passengerRisk).toBeLessThan(idle);
+    // Asleep, the forged pilot counted for nothing. Awake, a sixth of its draw of 4 % counts.
+    expect(idle).toBeCloseTo(SETTLER_TRIP_RISK_BASE, 12);
+    expect((await view()).passengerRisk).toBeCloseTo(SETTLER_TRIP_RISK_BASE - 0.04 / 6, 12);
     await go();
     expect((await hull(id)).status).toBe('transit');
     // The cells of the crew are neither fuel nor toll: the hold keeps its own.

@@ -7,7 +7,7 @@
  * the government. Technical fixture: the draws come from the test endpoint.
  * test/integration/speciality.test.ts proves that the server applies them.
  */
-import { SETTLER_TRIP_RISK_BASE, specialityHails, specialityRoll, type NpcRole } from '@atg/shared';
+import { SETTLER_TRIP_RISK_BASE, settlerTripRisk, specialityHails, specialityRoll, type NpcRole } from '@atg/shared';
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { openTab } from '../proof/shipTabs.js';
 import { collectClipping } from './clipping.js';
@@ -52,8 +52,14 @@ const promise: Record<Exclude<NpcRole, 'pilot'>, Record<Lang, (luck: number) => 
     fr: (l) => `Tir des batteries +${share('fr', roll(l))}`,
   },
 };
-/** The best a pilot can do is to cancel the whole risk: both draws reach it. */
-const pilot = { en: 'Settler losses in flight −5 points', fr: 'Pertes de colons en vol −5 points' };
+/** A pilot card gives the points taken off the risk, not the figure drawn. */
+function pilot(lang: Lang, drawn: number) {
+  const points = +(100 * (SETTLER_TRIP_RISK_BASE - settlerTripRisk([drawn]))).toFixed(2);
+  const locale = lang === 'fr' ? 'fr-FR' : 'en-US';
+  const unit = new Intl.PluralRules(locale).select(points) === 'one' ? 'point' : 'points';
+  const text = `−${points.toLocaleString(locale)} ${unit}`;
+  return lang === 'fr' ? `Pertes de colons en vol ${text}` : `Settler losses in flight ${text}`;
+}
 
 const words = {
   en: {
@@ -86,10 +92,13 @@ async function whole(cards: Locator) {
   for (const card of await cards.all()) expect(await card.evaluate(collectClipping)).toEqual([]);
 }
 
-async function showsBothDraws(root: Locator, lang: Lang, pilots: number) {
+async function showsBothDraws(root: Locator, lang: Lang, pilots: number[]) {
   for (const role of ROLES) {
     if (role === 'pilot') {
-      await expect(root.getByText(pilot[lang], { exact: true })).toHaveCount(pilots);
+      const lines = pilots.map((drawn) => pilot(lang, drawn));
+      for (const line of new Set(lines))
+        await expect(root.getByText(line, { exact: true })).toHaveCount(lines.filter((l) => l === line).length);
+      expect(pilot(lang, roll(LUCK[0]))).not.toBe(pilot(lang, roll(LUCK[1])));
       continue;
     }
     const [worst, best] = LUCK.map(promise[role][lang]);
@@ -122,8 +131,8 @@ for (const [view, use] of Object.entries(VIEWS)) {
         expect(held).toEqual(LUCK.map((l) => +roll(l).toFixed(6)));
       }
 
-      // The pilot of the first ship came with the world and may reach the limit too.
-      const pilots = npcs.filter((n) => n.role === 'pilot' && specialityRoll('pilot', n.statRolls) >= SETTLER_TRIP_RISK_BASE).length;
+      // The pilot of the first ship came with the world: its card counts too.
+      const pilots = npcs.filter((n) => n.role === 'pilot').map((n) => specialityRoll('pilot', n.statRolls));
 
       for (const lang of ['en', 'fr'] as const) {
         const w = words[lang];

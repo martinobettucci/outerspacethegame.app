@@ -741,7 +741,7 @@ any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides suppli
 
 A mixed crew adds the needs of its members. Cultured food goes to the Vess first. Humans eat it only when ordinary food is out. A Forged without cells or without coolant goes on standby: it draws nothing, gives no bonus and wakes when supplied. The first living member without a ration puts the whole crew in distress (GAME_BOOK §6). A departure needs the minimum crew of the hull, active. A flight under way goes on. The first pilot of any people starts with 200 days of its own needs [TUNE].
 
-Civil pilots: settler-risk −2%/level (crew) or landing-wear waiver (governor).
+Civil pilots: settler-risk minus a sixth of their draw (crew, §3.2) or landing-wear waiver (governor).
 
 ### 4.4 Trades of the population [PROPOSED]
 Owner decision, 2026-12-25: the population has trades. The list, the numbers
@@ -1371,8 +1371,8 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   generation-moment RNG, §1): boost = rarity-tier baseline × **U(0.5, 1.5)**
   per stat [TUNE] — two Rare pilots are never equal; pods gamble on quality
   as well as role/rarity.
-- **What a statistic does [TUNE]** (O2.40). The percentage drawn is applied as it is, by the best holder at work alone:
-  engineer, building time of the world, new or raised; scientist, unlock cost of the world; diplomat, one more hail per 24 h for each 2 points, at least one, for the whole account; merchant, house fee paid in the pools of the port where their ship is docked, or house fee collected by the world they govern; soldier, battery fire of their ship, or fire of the owner's ground weapons on the world they govern; pilot, risk of the settlers aboard, where pilots add up. At work on a world: its governor, or a member of the crew of a ship of its owner docked there. A Forged on standby gives nothing.
+- **What a statistic does [TUNE]** (O2.40). The percentage drawn is applied as it is, except for a pilot, by the best holder at work alone:
+  engineer, building time of the world, new or raised; scientist, unlock cost of the world; diplomat, one more hail per 24 h for each 2 points, at least one, for the whole account; merchant, house fee paid in the pools of the port where their ship is docked, or house fee collected by the world they govern; soldier, battery fire of their ship, or fire of the owner's ground weapons on the world they govern; pilot, risk of the settlers aboard, reduced by a sixth of the percentage drawn (§3.2), where pilots add up. At work on a world: its governor, or a member of the crew of a ship of its owner docked there. A Forged on standby gives nothing.
 - **Pod-sourced NPCs are account-bound for 60 days** (no trade, auction, or
   NFT mint until aged) [TUNE] — recruitment is a sink, not a mint. **Host
   transfers inherit the strictest account-bind of any bound NPC** (no

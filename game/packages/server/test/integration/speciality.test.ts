@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  AMM_FEE_HOUSE_BP, BUILD_HOURS_BY_LEVEL, COMBAT, HULLS, PINGS_PER_DAY, ROLE_STAT, SETTLER_TRIP_RISK_BASE,
+  AMM_FEE_HOUSE_BP, BUILD_HOURS_BY_LEVEL, COMBAT, HULLS, PINGS_PER_DAY, ROLE_STAT, SETTLER_DRAW_DIVISOR, SETTLER_TRIP_RISK_BASE,
   TECH_NODES, discountedUnlockCost, governancePrivileges, specialityEffects, specialityHails, unitStats, type NpcRole, type Rarity,
 } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
@@ -306,9 +306,12 @@ describe('O2.40 · pilot', () => {
       await s.apply({ id: String(event.id), kind: event.kind, dueAt: event.due_at, payload: event.payload });
       const after = (await s.row('SELECT settlers FROM ships WHERE id=$1', [ship]))!.settlers;
       lost.push(500 - after);
-      expect(500 - after).toBe(Math.floor(500 * (SETTLER_TRIP_RISK_BASE - roll) + 1e-9));
+      expect(500 - after).toBe(Math.floor(500 * (SETTLER_TRIP_RISK_BASE - roll / SETTLER_DRAW_DIVISOR) + 1e-9));
+      const [card] = specialityEffects({ role: 'pilot', rarity: 'common', statRolls: { settler_risk_reduction: roll }, boundHostType: 'ship' });
+      expect(card!.value).toBeCloseTo(roll / SETTLER_DRAW_DIVISOR, 12);
     }
-    expect(lost).toEqual([15, 5]);
+    // 500 × (5 % − 2 % ÷ 6) = 23,3 and 500 × (5 % − 4 % ÷ 6) = 21,7.
+    expect(lost).toEqual([23, 21]);
   });
 });
 

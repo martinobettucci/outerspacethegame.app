@@ -70,7 +70,7 @@ export const exchangeFr = {
     post: 'Un personnage sans poste n’a aucun effet. Affectez la recrue à un vaisseau ou confiez-lui le gouvernement d’un monde. À bord, un spécialiste travaille pour votre monde tant que le vaisseau y est à quai. En orbite ou en vol, ce travail s’arrête.',
     best: 'Sur un monde ou à bord, seul le meilleur spécialiste de chaque sorte compte. Seuls les pilotes se cumulent.',
     roles: {
-      pilot: 'Moins de colons perdus à chaque vol du vaisseau. Avec assez de pilotes, la traversée elle-même ne fait plus de victime. Aucun effet au gouvernement.',
+      pilot: (divisor: number, base: string) => `Moins de colons perdus à chaque vol du vaisseau. Sans pilote, le risque de base d’une traversée est de ${base}. Un pilote en retire le chiffre tiré divisé par ${divisor}, et la fiche donne les points retirés. Avec assez de pilotes, la traversée elle-même ne fait plus de victime. Aucun effet au gouvernement.`,
       engineer: 'Construction et améliorations plus courtes sur ce monde. La durée est fixée au moment de l’ordre. Les vaisseaux du chantier gardent la leur.',
       merchant: 'À bord d’un vaisseau à quai, des frais de marché réduits pour vous dans les fonds de ce port. Au gouvernement, des frais de marché plus élevés au profit du monde, à la charge de quiconque y commerce.',
       diplomat: (points: number) => `Davantage d’appels par période, depuis n’importe lequel de vos mondes. La fiche donne un appel pour environ ${points} points tirés, et toujours un au moins.`,

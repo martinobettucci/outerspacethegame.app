@@ -1907,7 +1907,7 @@ O2.40. `specialitySpread`, `strongestStacks` and `drawnPairs` in `game/packages/
 - **Rarity and luck overlap.** The best common (6 %) equals the worst rare (6 %). A pod of low rarity can be worth keeping. This is wanted by GAME_BOOK §12.
 - **Strongest stacks.** Three Industrialist voices with the best legendary engineer: building time × 0.35. Three Scientific voices, a centre of level 3 and the best scientist: × 0.5, the cap of the unlocks holds. Hails + 75 %.
 - **Soldier.** Fire grows with every point, but under 20 % it does not save a whole salvo in a duel of bare medium hulls. It counts in fleets and against armour, where damage adds up.
-- **Pilot.** From a draw of 5 % the risk is already nil: every rare pilot, and the best commons. The rule is older than this unit and stays in the register of inconsistencies.
+- **Pilot.** The last column of this table took the whole draw off the risk: from a draw of 5 % nothing was lost. The pilot now takes off a sixth of the draw; Round 48 replays the column.
 
 Kept as they are: scale 1 for every speciality, one hail for two points. Not measured: the price that players will give to a good draw, the ground fire of a whole siege, and trade with several merchants at both ends.
 
@@ -2209,3 +2209,32 @@ Days are medians. By sequence, before and with the rule:
 **What does not move.** First contact stays on day 0.25. The Civil M is out after day 45 in 21 careers, before and after. A world with its recommended crews keeps every duration, limit and range it had: `serviceCrew.test.ts` compares them.
 
 Not measured: a captain who leaves the depots empty for good, a market between two captains whose crews are both short, the wait at the quay in a real war, and the balance after the first colony.
+
+## Round 48. A pilot takes off a sixth of the draw [TUNE]
+
+O2.40, DESIGN_GUIDE §3.2. Trip risk is now 5 % − (sum of the draws of the pilots aboard) ÷ 6, never below 0. Pure calculation on the shared rules, no player simulated. Run before and after the change, from `game/`, after building `shared`: `node packages/shared/src/balance/runRounds.mjs starter 1024` and `peoples 1024`, `specialitySpread` for the column of Round 38, and `opening` of `starterRound.ts` on the same 1,024 worlds for the losses of each founding.
+
+**The settler column of Round 38**, settlers lost in 1,000, worst / best draw, one pilot, no privilege of government:
+
+| Rarity | Draw, worst / best | Before | After |
+| --- | ---: | ---: | ---: |
+| Common | 2 / 6 % | 30 / 0 | 46.7 / 40 |
+| Uncommon | 4 / 12 % | 10 / 0 | 43.3 / 30 |
+| Rare | 6 / 18 % | 0 / 0 | 40 / 20 |
+| Epic | 8 / 24 % | 0 / 0 | 36.7 / 10 |
+| Legendary | 10 / 30 % | 0 / 0 | 33.3 / 0 |
+
+Every rarity now counts. Only the best legendary draw cancels the risk alone.
+
+**First founding from a starting world.** The scripted captain sends 211 settlers with three recruited characters and a Civic governor at home, which halves the risk.
+
+| Career | Expeditions | Settlers lost, mean | Median / most | Expeditions with no loss |
+| --- | ---: | ---: | ---: | ---: |
+| Reserve fuel first, returning or new account | 635 | 3.11 → 4.34 | 5 / 5, unchanged | 194 → 2 |
+| Control | 588 | 3.08 → 4.33 | 5 / 5, unchanged | 182 → 2 |
+
+**Second colony.** Unchanged, on the same worlds. 635 of the 1,024 found it (62 %) with a returning account, on day 49.94 in the median (p10 48.74, p90 51.09), and on day 50.22 (49.23 to 51.17) with a new account. The other 389 stop for the reasons they had before: 357 have no temperate target, 32 lack people at home. The control career stays at 588. The three peoples of Round 39 and the stress trips of `starterStress` give the same output as before.
+
+**No starting world loses its colony to this rule.** A founding needs 200 settlers on arrival. The 211 of the conservative load are sized for the full 5 %: with no pilot, no governor and the largest carried fraction of a route, 11 are lost and 200 land.
+
+Kept: divisor 6, base risk 5 %. Not measured: a captain who embarks fewer than 211, the later flights between own colonies over a long game, and the price that players will give to a good pilot.
