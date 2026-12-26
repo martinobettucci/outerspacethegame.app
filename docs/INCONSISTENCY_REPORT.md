@@ -123,3 +123,15 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : l’ADN d’un monde bonus est tiré avec sa richesse. Le relevé d’un monde étranger l’ignore et relit le tirage ordinaire, donc il peut taire un bâtiment, une unité ou un accessoire que le colon pourra apprendre.
 - Mesure : `server/src/services/planetReading.ts:93` appelle `planetTechAvailability(body.seed)` ; `worldTechAvailability` (`server/src/services/planets.ts`) y ajoute `bonusDnaRho(body.config)`. `services/combatIndustry.ts:107` tient compte de la richesse aussi. Lecture du code, 26 décembre, avant et après O2.41.
 - Issue retenue : une seule lecture de l’ADN d’un monde, avec sa richesse.
+
+### L’alarme des repas cultivés peut se contredire
+
+- Status: open
+- Constat : la même alarme peut dire que le stock est stable au débit actuel et annoncer une rupture immédiate.
+- Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`. Vu pendant O1.77, 26 décembre.
+
+### Un Crusader n’a pas le détail de ses ressources
+
+- Status: open
+- Constat : le bilan d’un monde montre chaque production et chaque consommation (O1.77). Un Crusader, qui a aussi une population et un stock, ne montre que ses quantités.
+- Mesure : `game/packages/client/src/**/CarrierOperations.tsx`, 26 décembre. À traiter avec O1.70.

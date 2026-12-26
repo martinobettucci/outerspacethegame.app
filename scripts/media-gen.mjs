@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-75 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
-// Images et voix par le crédit API d'OpenAI, sous un plafond de 20 $ en tout. Node seul.
+// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
+// Images et voix par le crédit API d'OpenAI, sous un plafond de 20 $ sur sept jours glissants.
+// Un appel compte sept jours à partir de sa réservation. Le registre garde tout. Node seul.
 // Usage : node scripts/media-gen.mjs status
 //         node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size S] [--quality Q] [--transparent] [--ref image]…
 //         node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice V] [--instructions-file F]
@@ -15,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 
 // Montants en millionièmes de dollar : des entiers, sans arrondi. Aucune variable ni option ne change le plafond.
 export const LIMIT = 20_000_000;
+const WEEK = 7 * 24 * 3_600_000; // la fenêtre du plafond, en millisecondes
 const TEXT_IN = 5, IMAGE_IN = 8, IMAGE_OUT = 30; // par jeton
 const PER_REFERENCE = 100_000, PER_CHARACTER = 100, MOST_CHARACTERS = 4096, FIVE_MINUTES = 300_000;
 const SIZES = ['1024x1024', '1536x1024', '1024x1536'];
@@ -24,6 +26,8 @@ const OUTPUT_TOKENS = { low: [824, 664], medium: [1449, 1132], high: [1756, 1372
 const USAGE = `Usage : node scripts/media-gen.mjs status
         node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size ${SIZES.join('|')}] [--quality ${Object.keys(OUTPUT_TOKENS).join('|')}] [--transparent] [--ref image]
         node scripts/media-gen.mjs voice --text-file F --out O --mission M [--voice cedar] [--instructions-file F]`;
+/** Date d'un appel, telle que le script l'écrit : ISO 8601 en temps universel. */
+const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
 /** Options admises par commande, avec leur nombre maximal. 0 : un drapeau sans valeur. */
 const OPTIONS = {
   status: {},
@@ -57,8 +61,15 @@ function parseOptions(args, known) {
 
 // ---- Registre et verrou ----
 
-/** Lit le registre. Une ligne douteuse interdit toute dépense : le total serait faux. */
-export function readLedger(file) {
+/** Dossier de la clé, du registre et du verrou. */
+export const mediaHome = (env) => resolve(env.ATG_MEDIA_HOME || join(homedir(), '.config/atg-media'));
+
+/**
+ * Lit le registre. Une ligne douteuse interdit toute dépense : le total serait faux.
+ * `spent` et `reserved` : les appels réservés depuis moins de sept jours, ceux que le plafond compte.
+ * `total` : la dépense de toujours, réservations gardées comprises.
+ */
+export function readLedger(file, now = Date.now()) {
   let text = '';
   try { text = readFileSync(file, 'utf8'); } catch (error) {
     if (error.code !== 'ENOENT') fail(`Registre illisible (${error.code}) : ${file}. Aucune dépense tant qu'il n'est pas lisible.`);
@@ -70,17 +81,33 @@ export function readLedger(file) {
     let entry;
     try { entry = JSON.parse(line); } catch { damaged(index + 1); }
     if (typeof entry?.id !== 'string' || !entry.id || !Number.isSafeInteger(entry.microUsd) || entry.microUsd < 0) damaged(index + 1);
+    // Sans date sûre, un appel pourrait sortir du plafond : la ligne est abîmée.
+    if (typeof entry.at !== 'string' || !DATE.test(entry.at) || !(Date.parse(entry.at) <= now + FIVE_MINUTES)) damaged(index + 1);
     const call = calls.get(entry.id);
     if (entry.type === 'reserve' && !call && entry.microUsd > 0) calls.set(entry.id, { ...entry, paid: null });
     else if (entry.type === 'settle' && call && call.paid === null) call.paid = entry.microUsd;
     else damaged(index + 1);
   });
-  const all = [...calls.values()];
+  const all = [...calls.values()], recent = all.filter((c) => now - Date.parse(c.at) < WEEK);
+  const paid = (c) => c.paid ?? 0, held = (c) => (c.paid === null ? c.microUsd : 0);
+  const sum = (list, amount) => list.reduce((total, c) => total + amount(c), 0);
   return {
-    spent: all.reduce((sum, c) => sum + (c.paid ?? 0), 0),
-    reserved: all.reduce((sum, c) => sum + (c.paid === null ? c.microUsd : 0), 0),
+    spent: sum(recent, paid),
+    reserved: sum(recent, held),
+    total: sum(all, (c) => paid(c) + held(c)),
     calls: all,
   };
+}
+
+/** Date à laquelle `need` millionièmes sortent des sept jours, à la minute supérieure. */
+function freedAt(calls, need, now) {
+  let freed = 0;
+  for (const call of calls.map((c) => ({ at: Date.parse(c.at), microUsd: c.paid ?? c.microUsd })).sort((a, b) => a.at - b.at)) {
+    if (now - call.at >= WEEK) continue;
+    freed += call.microUsd;
+    if (freed >= need) return new Date(Math.ceil((call.at + WEEK) / 60_000) * 60_000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  }
+  return null;
 }
 
 /**
@@ -112,12 +139,15 @@ function append(home, entry) {
 /** Inscrit le coût le plus haut avant l'appel, ou refuse. */
 function reserve(home, call) {
   return locked(home, () => {
-    const { spent, reserved } = readLedger(join(home, 'ledger.jsonl'));
-    if (spent + reserved + call.microUsd > LIMIT) {
-      fail(`Plafond de ${dollars(LIMIT)} : dépensé ${dollars(spent)}, réservé ${dollars(reserved)}, cet appel ${dollars(call.microUsd)}. Aucune requête envoyée.`);
+    const now = Date.now();
+    const { spent, reserved, calls } = readLedger(join(home, 'ledger.jsonl'), now);
+    const need = spent + reserved + call.microUsd - LIMIT;
+    if (need > 0) {
+      const when = call.microUsd > LIMIT ? 'Cet appel dépasse à lui seul le plafond : le réduire.' : `Assez de crédit revient le ${freedAt(calls, need, now)}.`;
+      fail(`Plafond de ${dollars(LIMIT)} sur sept jours : dépensé ${dollars(spent)}, réservé ${dollars(reserved)}, cet appel ${dollars(call.microUsd)}. ${when} Aucune requête envoyée.`);
     }
     const id = randomUUID();
-    append(home, { type: 'reserve', id, at: new Date().toISOString(), ...call });
+    append(home, { type: 'reserve', id, at: new Date(now).toISOString(), ...call });
     return id;
   });
 }
@@ -324,8 +354,9 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn 
 }
 
 function status({ home, log }) {
-  const { spent, reserved, calls } = locked(home, () => readLedger(join(home, 'ledger.jsonl')));
-  log(`Dépensé : ${dollars(spent)} · réservé : ${dollars(reserved)} · reste : ${dollars(Math.max(0, LIMIT - spent - reserved))} sur ${dollars(LIMIT)}`);
+  const { spent, reserved, total, calls } = locked(home, () => readLedger(join(home, 'ledger.jsonl')));
+  log(`Dépensé : ${dollars(spent)} · réservé : ${dollars(reserved)} · reste : ${dollars(Math.max(0, LIMIT - spent - reserved))} sur ${dollars(LIMIT)} sur sept jours`);
+  log(`Depuis le début : ${dollars(total)}, réservations gardées comprises`);
   for (const call of calls.slice(-10)) {
     const cost = call.paid === null ? `réservé ${dollars(call.microUsd)}` : call.paid === 0 ? 'refusé, rien' : `payé ${dollars(call.paid)}`;
     log(redact(oneLine(`${call.at}  ${call.kind}  ${call.mission}  ${cost}  ${call.out}`)));
@@ -338,7 +369,7 @@ export async function run(argv, { env = process.env, timeoutMs = FIVE_MINUTES, l
     const [command, ...rest] = argv;
     if (!Object.hasOwn(OPTIONS, command ?? '')) fail(command ? `Commande inconnue : ${command}.\n${USAGE}` : USAGE);
     const given = parseOptions(rest, OPTIONS[command]);
-    const home = resolve(env.ATG_MEDIA_HOME || join(homedir(), '.config/atg-media'));
+    const home = mediaHome(env);
     mkdirSync(home, { recursive: true, mode: 0o700 });
     const context = { env, home, root: join(import.meta.dirname, '..'), timeoutMs, log, warn };
     if (command === 'status') status(context);

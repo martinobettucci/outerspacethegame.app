@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-75 | docs/DAT.md §14.105
-// @verifies docs/BACKLOG.md#O6-75 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.105
+// @verifies docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/media-gen/test-media-gen.mjs
 // Aucun service extérieur : un serveur local de remplacement, et ATG_MEDIA_HOME dans un dossier temporaire.
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { imageCost, LIMIT, redact, run, serviceBase } from '../../scripts/media-gen.mjs';
+import { imageCost, LIMIT, readLedger, redact, run, serviceBase } from '../../scripts/media-gen.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const SCRIPT = join(ROOT, 'scripts/media-gen.mjs');
@@ -20,6 +20,10 @@ const USAGE = { input_tokens: 150, input_tokens_details: { text_tokens: 100, ima
 const REAL = 100 * 5 + 50 * 8 + 1000 * 30;
 const PROMPT = 'Une tour de métal';
 const BOOKED = 1449 * 30 + Buffer.byteLength(PROMPT) * 5; // medium, 1024x1024
+const HOUR = 3_600_000, DAY = 24 * HOUR, WEEK = 7 * DAY;
+/** Date d'un appel fait il y a `ms` millisecondes. */
+const ago = (ms) => new Date(Date.now() - ms).toISOString();
+const booking = (id, at, microUsd) => ({ type: 'reserve', id, at, kind: 'image', mission: 'm', out: 'x', microUsd });
 
 mkdirSync(join(ROOT, '.tmp'), { recursive: true });
 const cleanups = [];
@@ -66,7 +70,8 @@ async function bench(answer = image()) {
       const { stdout } = await box.cli(['status']);
       return /Dépensé : (\S+) \$ · réservé : (\S+) \$/.exec(stdout).slice(1).map((v) => Math.round(Number(v) * 1e4) / 1e4);
     },
-    spend: (micro) => writeFileSync(box.ledger, `${JSON.stringify({ type: 'reserve', id: 'ancien', at: '2026-12-26T00:00:00Z', kind: 'image', mission: 'm', out: 'x', microUsd: micro })}\n`, { mode: 0o600 }),
+    write: (...entries) => writeFileSync(box.ledger, entries.map((e) => `${JSON.stringify(e)}\n`).join(''), { mode: 0o600 }),
+    spend: (micro) => box.write(booking('ancien', ago(HOUR), micro)),
   };
   return box;
 }
@@ -158,7 +163,7 @@ test('lancements simultanés au bord du plafond : un seul passe', async () => {
   const b = await bench((res) => setTimeout(() => image()(res), 400));
   // Un long registre : la lecture dure assez pour que, sans verrou, plusieurs lancements se croisent.
   b.spend(LIMIT - BOOKED - 20_000);
-  const old = { type: 'reserve', kind: 'image', mission: 'm', out: 'x', at: '2026-12-26T00:00:00Z', microUsd: 1 };
+  const old = booking('', ago(HOUR), 1);
   writeFileSync(b.ledger, Array.from({ length: 20_000 }, (_, i) => `${JSON.stringify({ ...old, id: `n${i}` })}\n`).join(''), { flag: 'a' });
   const results = await Promise.all(Array.from({ length: 8 }, (_, i) => b.image(`${i}.png`)));
   assert.equal(results.filter((r) => r.code === 0).length, 1, results.map((r) => r.all).join('\n'));
@@ -275,12 +280,12 @@ test('nom apparu pendant l’appel : le résultat payé va à côté, rien n’e
 });
 
 test('registre illisible ou abîmé : aucune dépense', async () => {
-  const good = { type: 'reserve', id: 'a', microUsd: 5 };
+  const good = { type: 'reserve', id: 'a', at: ago(HOUR), microUsd: 5 };
   const line = (o) => `${JSON.stringify(o)}\n`;
   const damaged = {
     'pas du JSON': 'xx\n', 'dernière ligne sans fin': JSON.stringify(good), 'ligne coupée': `${line(good)}{"type":"se`, 'ligne vide': `${line(good)}\n`,
     'montant texte': line({ ...good, microUsd: '5' }), 'montant négatif': line({ ...good, microUsd: -5 }), 'réservation nulle': line({ ...good, microUsd: 0 }),
-    'sans identifiant': line({ type: 'reserve', microUsd: 5 }), 'type inconnu': line({ ...good, type: 'x' }), 'réservation double': line(good) + line(good),
+    'sans identifiant': line({ ...good, id: undefined }), 'type inconnu': line({ ...good, type: 'x' }), 'réservation double': line(good) + line(good),
     'règlement sans réservation': line({ ...good, type: 'settle' }), 'règlement double': line(good) + line({ ...good, type: 'settle' }) + line({ ...good, type: 'settle' }), 'null': 'null\n',
   };
   const b = await bench();
@@ -439,8 +444,68 @@ test('status : totaux, reste, dix derniers appels, aucune requête', async () =>
   for (let i = 0; i < 11; i++) assert.equal((await b.cli(['voice', '--text-file', b.text, '--out', join(b.out, `${i}.mp3`), '--mission', `mission-${i}`])).code, 0);
   const sent = b.requests.length;
   const { stdout } = await b.cli(['status']);
-  assert.match(stdout, /Dépensé : 0\.0198 \$ · réservé : 0\.0000 \$ · reste : 19\.9802 \$/);
-  assert.equal(stdout.trim().split('\n').length, 11);
+  assert.match(stdout, /Dépensé : 0\.0198 \$ · réservé : 0\.0000 \$ · reste : 19\.9802 \$ sur 20\.0000 \$ sur sept jours/);
+  assert.match(stdout, /Depuis le début : 0\.0198 \$/);
+  assert.equal(stdout.trim().split('\n').length, 12);
   assert(!stdout.includes('mission-0 ') && stdout.includes('mission-10 '));
   assert.equal(b.requests.length, sent);
+});
+
+test('sept jours glissants : un appel ne compte plus après sept jours, le total garde tout', async () => {
+  const b = await bench(), now = Date.parse('2027-03-10T12:00:00.000Z');
+  const at = (ms) => new Date(now - ms).toISOString();
+  b.write(
+    booking('sorti', at(WEEK + 1000), 1), booking('juste', at(WEEK), 2), booking('dedans', at(WEEK - HOUR), 4),
+    { type: 'settle', id: 'dedans', at: at(WEEK - HOUR), microUsd: 3 }, booking('vieux-paye', at(30 * DAY), 100),
+    { type: 'settle', id: 'vieux-paye', at: at(30 * DAY), microUsd: 90 }, booking('ouvert', at(6 * DAY + 23 * HOUR), 8),
+    booking('refuse', at(HOUR), 16), { type: 'settle', id: 'refuse', at: at(HOUR), microUsd: 0 },
+    booking('avance', at(-5 * 60_000), 32), // horloge en avance de cinq minutes : compté
+  );
+  const { spent, reserved, total, calls } = readLedger(b.ledger, now);
+  assert.deepEqual([spent, reserved, total], [3, 8 + 32, 1 + 2 + 3 + 90 + 8 + 32]);
+  assert.equal(calls.length, 7);
+});
+
+test('sept jours glissants : la ligne de commande dépense de nouveau et montre les deux totaux', async () => {
+  const b = await bench();
+  b.write(booking('sorti', ago(WEEK + 1000), LIMIT));
+  const r = await b.image();
+  assert.equal(r.code, 0, r.all);
+  const { stdout } = await b.cli(['status']);
+  assert.match(stdout, new RegExp(`Dépensé : ${(REAL / 1e6).toFixed(4)} \\$ .*sur sept jours`));
+  assert.match(stdout, new RegExp(`Depuis le début : ${((LIMIT + REAL) / 1e6).toFixed(4)} \\$`));
+  assert.equal(b.lines().length, 3, 'le registre n’est jamais coupé');
+});
+
+test('refus au plafond : sur sept jours, avec la date où assez de crédit revient', async () => {
+  const b = await bench(), first = Date.now() - 6 * DAY, second = Date.now() - 2 * DAY;
+  const shown = (at) => new Date(Math.ceil((at + WEEK) / 60_000) * 60_000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  const entry = (id, at, micro) => booking(id, new Date(at).toISOString(), micro);
+  // Le plus vieux ne suffit pas : il faut attendre aussi le deuxième. Un appel déjà sorti ne compte pas.
+  b.write(entry('sorti', Date.now() - 8 * DAY, LIMIT), entry('b', second, LIMIT - 20_000), entry('a', first, 20_000));
+  const r = await b.image();
+  assert.equal(r.code, 1);
+  assert(r.stderr.includes('sur sept jours') && r.stderr.includes(`revient le ${shown(second)}.`), r.stderr);
+  // Le plus vieux suffit.
+  b.write(entry('a', first, BOOKED), entry('b', second, LIMIT - BOOKED));
+  assert((await b.image()).stderr.includes(`revient le ${shown(first)}.`));
+  writeFileSync(b.prompt, 'a'.repeat(LIMIT / 5));
+  assert.match((await b.image()).stderr, /dépasse à lui seul le plafond/);
+  assert.equal(b.requests.length, 0);
+});
+
+test('date absente, illisible ou dans le futur : registre abîmé, aucune dépense', async () => {
+  const b = await bench();
+  const good = booking('a', ago(HOUR), 5), settled = { type: 'settle', id: 'a', at: ago(HOUR), microUsd: 5 };
+  const bad = [undefined, null, 0, Date.now(), '', 'hier', '1', '2026', '2026-12-26', '2026-13-40T00:00:00Z', ago(-6 * 60_000), ago(-DAY)];
+  for (const at of bad) {
+    for (const [lines, number] of [[[{ ...good, at }], 1], [[good, { ...settled, at }], 2]]) {
+      b.write(...lines);
+      assert.throws(() => readLedger(b.ledger), new RegExp(`Registre abîmé, ligne ${number} `), String(at));
+    }
+  }
+  b.write({ ...good, at: ago(-DAY) });
+  assert.match((await b.image()).stderr, /Registre abîmé, ligne 1/);
+  assert.match((await b.cli(['status'])).stderr, /Registre abîmé, ligne 1/);
+  assert.equal(b.requests.length, 0);
 });

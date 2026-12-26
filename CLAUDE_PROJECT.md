@@ -77,8 +77,8 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   est refusée, lancer avec `--effort high`, jamais en dessous.
 - **Codex par l'API, audiovisuel seulement (exigence du responsable, 26 décembre
   2026).** Tant que le forfait Codex est fermé, les images et les voix partent
-  par le crédit API d'OpenAI, avec `scripts/media-gen.mjs` : 20 $ au plus en tout
-  (BACKLOG O6.71). Bruitages et musique n'y existent pas et attendent le forfait.
+  par le crédit API d'OpenAI, avec `scripts/media-gen.mjs` : 20 $ au plus sur sept
+  jours glissants (BACKLOG O6.75, O6.77). Bruitages et musique n'y existent pas et attendent le forfait.
   Ni code, ni relecture par cette voie. La clé reste hors du dépôt et aucune
   mission ne la lit.
 - **Lancement de Claude** : Opus 5.6, effort `high`, mode ultracode.
@@ -188,8 +188,23 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   session mène le jeu, une autre l'outillage. Leurs noms sont dans
   `docs/MISSIONS.md`. Un défaut du domaine de l'autre lui est transmis.
 - **Gérer et surveiller.** L'agent principal suit chaque session qu'il lance
-  jusqu'à son résultat, relance ou arrête celle qui bloque, relit la livraison
-  et n'arrête que les sessions qu'il a lancées.
+  jusqu'à son résultat et relit la livraison.
+- **Ne jamais arrêter une mission lancée (exigence du responsable, 26 décembre
+  2026).** Elle est payée, qu'elle finisse ou non. Ni arrêt à la main, ni durée
+  maximale qui la tue : pas de `timeout` dans la commande. Bien la préparer avant
+  de la lancer. Si elle dépasse la durée prévue ou semble bloquée, lire son état
+  et lui écrire. Une mission coupée reprend sa propre session, jamais de zéro.
+- **Employer tout ce qui est disponible, et le planifier à voix haute (exigence du
+  responsable, 26 décembre 2026).** L'objectif permanent du coordinateur est
+  d'occuper toutes les places ouvertes : Claude par le forfait et par l'API, Codex,
+  l'audiovisuel par l'API, DeepSeek, Gemini, Qwen, dans leurs règles d'usage. Au
+  lancement de chaque mission, puis à l'intégration de chaque mission, il écrit
+  dans sa conversation :
+  - le relevé de `node scripts/ventilation.mjs` : forfaits, crédits, mémoire,
+    places prises et libres ;
+  - la charge estimée de la mission : modèle, durée, part du forfait ou coût,
+    essais lourds. À l'intégration, la charge réelle à côté de l'estimation ;
+  - la suite prévue pour chaque place libre, ou la raison qui la laisse vide.
 - **Consommer équitablement.** Relever les deux forfaits au début de la session,
   avant chaque vague de délégation et au compte rendu. Comparer la part
   hebdomadaire restante, confier le plus de travail au forfait qui en a le plus
@@ -208,7 +223,7 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Moins de 5 % sur le forfait de l'autre agent : le coordinateur cesse de
     l'utiliser, pour le garder disponible en cas d'urgence. Claude coordinateur
     n'utilise plus Codex ; Codex coordinateur n'utilise plus Claude.
-- **Cadence Claude (exigence du responsable, 26 décembre 2026).** Au plus six
+- **Cadence Claude (exigence du responsable, 26 décembre 2026).** Au plus quatre
   missions Claude en parallèle, celles déjà en cours comprises, toutes sessions
   confondues. Avant chaque lot, vérifier les livraisons précédentes, les deux
   forfaits, la consommation de la fenêtre Claude de cinq heures et son heure
@@ -227,24 +242,21 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   - Avant chaque lot, lire `free -g`. Moins de 6 Go disponibles : ne rien
     lancer. Une mission OpenCode occupe environ 400 Mo. La mémoire est la seule
     limite de la machine : la charge du processeur n'interdit aucun départ.
-  - Agents en même temps, au plus (exigence du responsable) : six Claude,
-    quatre Codex, quatre OpenCode, donc quatorze en tout. Ce total suppose des
+  - Agents en même temps, au plus (exigence du responsable) : quatre Claude,
+    quatre Codex, quatre OpenCode, donc douze en tout. Ce total suppose des
     conditions propices : travaux adaptés et indépendants, mémoire disponible.
     Sinon, en lancer moins.
     Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus,
     Gemini une au plus tous modèles confondus, et Haiku ou Sonnet pour échapper à la limite des cinq heures, sauf quand
     attendre le renouvellement vaut mieux.
-  - Donner une durée maximale à chaque mission et vérifier, après une coupure,
-    qu'aucune ne tourne encore avant de la relancer.
+  - Vérifier, après une coupure, qu'une mission ne tourne plus avant de la relancer.
 - **Tableau de bord (exigence du responsable, 25 décembre 2026).** Il s'ouvre avec
   chaque agent délégué, sauf s'il tourne déjà (DAT §14.87).
   - Claude et Codex par commande : `scripts/mission <dossier> <commande…>`, qui
     lance la commande dans le dossier de la mission et ferme son entrée.
   - Une mission `claude -p` coupée par la limite du forfait reprend seule, trois
-    fois au plus (DAT §14.94). Mettre la durée maximale dans la commande
-    (`scripts/mission <dossier> timeout 2h claude -p …`), jamais autour. Tenir
+    fois au plus (DAT §14.94). Tenir
     `scripts/mission --follow <dossier>` en arrière-plan jusqu'à « terminée ».
-    Tuer la commande ne l'arrête plus : `scripts/mission --stop <dossier>`.
   - OpenCode : `scripts/opencode-sandbox` l'ouvre lui-même.
   - Sous-agent ou workflow d'une session : lancer d'abord
     `node scripts/dashboard.mjs --ensure`.

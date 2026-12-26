@@ -10520,6 +10520,35 @@ demande, sans texte. La voix a un signal normal (crête −5,4 dB) mais personne
 l’a écoutée. Une planche de référence coûte environ 0,012 $, bien moins que les
 0,10 $ réservés.
 
+### 2026-12-26 · O6.68 · Qwen 3.8 à réflexion réduite : 3.6 reste
+
+| Épreuve | 3.8, réflexion réduite | 3.6 |
+|---|---|---|
+| Libellé | 1/1, 234 s | 1/1, 101 s |
+| Relecture de règles | rien rendu en 600 s | 3/5, 237 s |
+| Écran | 10/10, 103 s | 10/10, 91 s |
+| Dépendances | 5/5, 102 s | 5/5, 96 s |
+| Long document | rien rendu dans le délai | 10/10, 123 s |
+| Défauts | 2/6, non terminée | 5/6, non terminée |
+
+Arrêté avant les deux épreuves d’algorithme : la condition fixée, au moins aussi
+juste en dix minutes, ne pouvait plus être remplie. La machine locale était très
+chargée pendant le long document, ce qui a pu fausser cette seule épreuve ; les
+autres suffisent. Le 3.8 reste réglé dans OpenCode, sans usage pour ce projet.
+
+### 2026-12-26 · O6.62 et O6.64 : les deux reprises vues pour de vrai
+
+- Forfait Claude (O6.62). La fenêtre de cinq heures s’est fermée vers 12:40.
+  `interiors-wiring`, `debris-maps`, `fuel-payment` et `service-staff` ont été
+  coupées, puis sont reparties seules entre 15:01 et 15:04. Les deux dernières ont
+  livré à 15:16 et 15:24. `planet-ledger` a été tuée à 12:38 par sa durée maximale
+  de deux heures : le responsable interdit désormais ces durées.
+- DeepSeek (O6.64). `ds-post-effects`, lancée à 12:10, a été refusée quatre fois à
+  onze minutes d’intervalle, puis le lanceur a abandonné à 12:43 avec le message
+  prévu. Une mission refusée ne passe plus pour finie.
+- Les sessions principales, elles, ne reprennent pas seules : cinq messages du
+  responsable sont restés sans réponse de 13:10 à 15:29.
+
 ## 2026-12-26 · O1.69, les peuples d’une nouvelle colonie dans le journal
 
 **Problème.** Le bulletin de fondation nomme le monde et son fondateur, pas les colons : aucun peuple n’était enregistré avec l’événement.
@@ -10766,3 +10795,16 @@ commande et attend l’ouverture du quai. Aucun prix ne change.
 - Unitaires : `shared` 2 479, serveur 3 492, client 9 948, tous verts. Intégration touchée et voisine : 30 fichiers, 221 essais, verts à TIME_SCALE 1 et 3600. Types et build verts.
 - Partie jouée depuis l’accueil, à la souris, au clavier et au doigt, à 1440, 1152 et sur téléphone, en français et en anglais : les lignes écrites s’additionnent, à l’écran, jusqu’au total et au solde.
 - Parcours voisins rejoués sur l’état final : `game-flow.spec` 12 sur 12 ; parties `lifelines`, `soloWorld` (eau épuisée, puis monde sauvé), `mediumGovernance` (trois tailles, deux langues), `peoples`, `population`, `stock` et `stationWindows`, toutes vertes.
+
+## 2026-12-26 · Onze livraisons réunies et publiées
+
+O1.69, O1.68 (162 portraits), O1.74, O1.75, O1.76, O1.77, O2.41, O3.8, O5.20, O5.23 et deux correctifs
+de Gemini sont sur la branche.
+
+- Essais unitaires : `shared` 2 534 et `server` 3 512, tous verts. `client` 10 125 sur 10 126 ; le dernier
+  attendait « 0.001 » en français alors que O1.74 impose la virgule. Il est accordé à la règle et vert.
+- Essais avec la base : 1 478 sur 1 478 à TIME_SCALE 1, autant à 3600. Types sans erreur.
+- Reste : la campagne de navigateur sur l’arbre réuni (mission `browser-proofs`). Les unités gardent `[~]`.
+- Décision : publier avant elle, car la branche n’est pas la production et les missions suivantes ont
+  besoin de cette base. L’offre d’un monde acheté montre encore les tonnes possibles jusqu’à la
+  livraison de `offer-draw` : aucune vente réelle n’est ouverte.

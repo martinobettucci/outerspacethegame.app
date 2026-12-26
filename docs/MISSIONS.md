@@ -14,24 +14,21 @@ reprise repart des fichiers de son dossier (`STATUS.md`, `PATCH.diff`).
 Scripts : `~/.claude/projects/<projet>/<session>/workflows/scripts/<nom>-<run>.js`,
 session `d6a714f1`. Dossiers : `.tmp/claude/<mission>-u/`.
 
-Sessions principales : `atg coordinateur` (session `e55f4bc6`) mène le jeu,
+Sessions principales : `outerspacethegame-app-1b` (ex `atg coordinateur`, session `e55f4bc6`) mène le jeu,
 `atg tooling` (session `d6a714f1`) l'outillage. Les missions du jeu ci-dessous sont suivies et
 intégrées par la session du jeu. Travail inachevé remis avec elles :
 `.tmp/claude/relais-jeu/RELAIS.md`.
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | en cours, lancée le 26/12 à 10:45 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours, lancée le 26/12 à 10:45 |
-| `scripts/media-gen.mjs image` | `.tmp/claude/interior-images-u/run.sh` | `interior-images` (O1.76, O1.75 : 17 textures et ciels des intérieurs, puis 5 matières de débris ; textes de `image-prompts-u/`, qualité finale ; crédit API d’O6.75, 6,50 $ au plus) | en cours, lancée le 26/12 à 11:50 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | en cours, lancée 26/12 10:15 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | en cours, lancée 26/12 10:15 |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-regulator-u/MISSION.md` | `world-regulator` (O5.20 : régulateur des mondes achetés ; migration 127) | livré le 26/12, code relu ; captures à regarder, puis à assembler |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; à assembler |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | livré le 26/12 ; à relire, puis à assembler |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-six-u/` | `gm-six` (O6.76 : six agents Claude au plus dans `scripts/ventilation.mjs` et ses essais) | en cours, lancée le 26/12 par la session de l’outillage |
-| OpenCode, Qwen 3.8 | banc de O6.53 | `bench-q38low` (O6.68, réflexion réduite) | en cours, lancée 26/12 10:55 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/voice-table-u/MISSION.md` | `voice-table` (O1.79 : table des voix, répliques de chaque peuple, effets ; documents et données, aucun appel payant ; Opus, car c’est de l’écriture et de la conception) | prête, part sur la première place Claude libre (charge prévue : 60 min, 7 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/voice-batch-u/MISSION.md` | `voice-batch` (O6.78 : outil qui génère les voix en série et applique les effets ; Sonnet, car un script de dépense est fermé à Gemini et DeepSeek est à sa limite) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 40 min, 4 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-staff-review-u/MISSION.md` | `ds-staff-review` (seconde lecture de O5.23, code du serveur) | prête, part dès que la limite gratuite est levée (charge prévue : 20 min, gratuit) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/four-each-u/MISSION.md` | `four-each` (O6.77 : relecture de la livraison intégrée ; Sonnet, car DeepSeek a abandonné à sa limite et Gemini n’a pas droit au script de dépense) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 10 min, 1 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -120,8 +117,30 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | relevé `gm-port-services` (O3.10) | DeepSeek, puis Gemini 3.5 Flash Lite | OpenCode | non relevée | gratuit | refusée ; DeepSeek à sa limite, Gemini sans aucune ligne de code et avec des faits inexacts sur le carburant. Relevé trop large pour lui ; il revient à la mission O3.10 |
 | 26/12 | `hk-gemini-day` (O6.70) | Haiku 5.5 | OpenCode, API | moins de 10 min | crédit API | acceptée |
 | 26/12 | `media-gen` (O6.75) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
+| 26/12 | `gm-six` (O6.76) | Gemini 3.5 Flash Lite | OpenCode | 10 min, deux départs | gratuit | acceptée ; premier départ perdu, fichiers écrits hors de son dossier faute d’un chemin complet dans l’ordre |
+| 26/12 | `four-each-2` (O6.77) | Sonnet | forfait | 6 min | forfait | acceptée telle quelle |
+| 26/12 | `bench-q38low` (O6.68) | Qwen 3.8 | OpenCode | 1 h, arrêtée après six épreuves sur huit | gratuit | essai conclu : 3.6 reste |
 | 26/12 | `image-prompts` (O1.76, O1.75, O1.68) | Sonnet | forfait | 40 min environ | forfait | acceptée ; 184 textes, dont six éprouvés |
 | 26/12 | `image-trials` (O1.68) | outil d’images | crédit API | moins de 5 min | 0,38 $ | acceptée ; les textes suffisent, une image modèle fait copier des détails ; avis du responsable attendu avant la série |
+| 26/12 | `interior-images` (O1.76, O1.75) | outil d’images | crédit API | 5 min | 1,09 $ | acceptées, les 22 regardées ; branchées par `interiors-wiring` et `debris-maps` |
+| 26/12 | relevé `gm-post-effects` (O2.51) | Gemini 3.5 Flash Lite | OpenCode | 20 min | gratuit | refusée : ni ligne, ni formule. Les 29 bâtiments faisaient trop de fichiers pour lui. La table des effets de O5.23 (DESIGN_GUIDE §3.4.1) en tient lieu |
+| 26/12 | relecture `gm-french-new` (O1.74) | Gemini 3.5 Flash Lite | OpenCode | 3 min | gratuit | refusée : « rien trouvé », alors qu’un test signalait un chiffre à point dans ses fichiers |
+| 26/12 | `portrait-series` (O1.68) | outil d’images | crédit API | 10 min | 7,1 $ | acceptées, les 162 regardées, aucune refaite |
+| 26/12 | `gm-faces` (O1.68) | Gemini 3.5 Flash Lite | OpenCode | 6 min | gratuit | en partie : images réduites acceptées ; liste des métiers échangée et textes inventés, refaits |
+| 26/12 | `gm-two-edits` (O1.68, O3.8) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | retouchée : ordre des déclarations oublié ; la consigne donnait aussi un carburant fixe, à tort |
+| 26/12 | `portrait-andro` (O1.68) | outil d’images | crédit API | 3 min | 1,15 $ | acceptées, les 25 regardées ; trois essais d’abord |
+| 26/12 | `gm-voice-survey` (O1.79) | Gemini 3.5 Flash Lite | OpenCode | 10 min environ | gratuit | retouchée : répliques et rôles justes, mais total faux (117 au lieu de 111) et table des occasions confondue avec les bruits de machine |
+| 26/12 | `interiors-wiring` (O1.76) | Opus | forfait | 2 h 30, coupure exclue | part du forfait non isolée | acceptée ; entrée trop lente dans une pièce, corrigée par `interior-entry` |
+| 26/12 | `planet-ledger` (O1.77) | Opus | forfait | 2 h 30, coupure exclue | part du forfait non isolée | acceptée ; tuée une fois par sa durée maximale, reprise |
+| 26/12 | `debris-maps` (O1.75) | Sonnet | forfait | 1 h 15, coupure exclue | part du forfait non isolée | acceptée |
+| 26/12 | `accessory-discovery` (O2.41) | Opus | forfait | 2 h 20 | part du forfait non isolée | acceptée |
+| 26/12 | `fuel-payment` (O3.8) | Opus | forfait | 2 h 45, coupure exclue | part du forfait non isolée | retouchée : un essai lisait un carburant fixe, les taux français avaient un point |
+| 26/12 | `service-staff` (O5.23) | Opus | forfait | 2 h 55, coupure exclue | part du forfait non isolée | acceptée ; seconde lecture par DeepSeek en attente |
+| 26/12 | `world-regulator` (O5.20) | Opus | forfait | 1 h 40 avec les correctifs | part du forfait non isolée | retouchée : l’offre montrait encore les tonnes possibles, retirées par `offer-draw` |
+| 26/12 | `colony-news` (O1.69) | Sonnet | forfait | 1 h | part du forfait non isolée | acceptée |
+| 26/12 | `french-figures` (O1.74) | Sonnet | forfait | 1 h 40 | part du forfait non isolée | acceptée |
+| 26/12 | `gm-ally-rights` (registre) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | acceptée |
+| 26/12 | `gm-stale-proofs` (O2.41) | Gemini 3.5 Flash Lite | OpenCode | 6 min | gratuit | acceptée |
 
 ## Preuves du coordinateur
 
