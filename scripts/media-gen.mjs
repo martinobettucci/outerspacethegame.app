@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
 // Images et voix par le crédit API d'OpenAI, sous un plafond de 20 $ sur sept jours glissants.
 // Un appel compte sept jours à partir de sa réservation. Le registre garde tout. Node seul.
 // Usage : node scripts/media-gen.mjs status
@@ -18,7 +18,9 @@ import { pathToFileURL } from 'node:url';
 export const LIMIT = 20_000_000;
 const WEEK = 7 * 24 * 3_600_000; // la fenêtre du plafond, en millisecondes
 const TEXT_IN = 5, IMAGE_IN = 8, IMAGE_OUT = 30; // par jeton
-const PER_REFERENCE = 100_000, PER_CHARACTER = 100, MOST_CHARACTERS = 4096, FIVE_MINUTES = 300_000;
+const PER_REFERENCE = 100_000, MOST_CHARACTERS = 4096, FIVE_MINUTES = 300_000;
+const PER_CHARACTER = 100, PER_INSTRUCTION_BYTE = 1, LEAST_VOICE = 1000;
+export const VOICE_MODEL = 'gpt-4o-mini-tts';
 const SIZES = ['1024x1024', '1536x1024', '1024x1536'];
 /** Jetons de sortie publiés : 1024x1024, puis les deux autres tailles. */
 const OUTPUT_TOKENS = { low: [824, 664], medium: [1449, 1132], high: [1756, 1372], xhigh: [3122, 2459], max: [7024, 5488] };
@@ -136,13 +138,20 @@ function append(home, entry) {
   } finally { closeSync(fd); }
 }
 
+/** Ce que le plafond laisse encore, lu sous le verrou. */
+export function creditLeft(home) {
+  const { spent, reserved } = locked(home, () => readLedger(join(home, 'ledger.jsonl')));
+  return Math.max(0, LIMIT - spent - reserved);
+}
+
 /** Inscrit le coût le plus haut avant l'appel, ou refuse. */
-function reserve(home, call) {
+function reserve(home, call, result) {
   return locked(home, () => {
     const now = Date.now();
     const { spent, reserved, calls } = readLedger(join(home, 'ledger.jsonl'), now);
     const need = spent + reserved + call.microUsd - LIMIT;
     if (need > 0) {
+      result.limit = true;
       const when = call.microUsd > LIMIT ? 'Cet appel dépasse à lui seul le plafond : le réduire.' : `Assez de crédit revient le ${freedAt(calls, need, now)}.`;
       fail(`Plafond de ${dollars(LIMIT)} sur sept jours : dépensé ${dollars(spent)}, réservé ${dollars(reserved)}, cet appel ${dollars(call.microUsd)}. ${when} Aucune requête envoyée.`);
     }
@@ -265,6 +274,10 @@ async function imageJob(given) {
   return { ...job, path: '/v1/images/edits', type: encoded.headers.get('content-type'), body: Buffer.from(await encoded.arrayBuffer()) };
 }
 
+/** Coût d'une réplique : le texte, la consigne et un minimum (DAT §14.130). */
+export const voiceCost = (text, instructions = '') =>
+  Math.max(LEAST_VOICE, text.length * PER_CHARACTER + Buffer.byteLength(instructions) * PER_INSTRUCTION_BYTE);
+
 function voiceJob(given) {
   const voice = given.voice?.[0] ?? 'cedar';
   if (!/^[a-z]+$/.test(voice)) fail('--voice : un nom de voix en minuscules, par exemple cedar.');
@@ -273,10 +286,10 @@ function voiceJob(given) {
   if (input.length > MOST_CHARACTERS) fail(`Texte trop long : ${input.length} caractères pour ${MOST_CHARACTERS} au plus. Le couper.`);
   if (instructions?.length > MOST_CHARACTERS) fail(`Consignes trop longues : ${instructions.length} caractères pour ${MOST_CHARACTERS} au plus.`);
   // Le service ne rend aucune consommation : la réservation est le coût.
-  const microUsd = input.length * PER_CHARACTER;
+  const microUsd = voiceCost(input, instructions);
   return {
     microUsd, path: '/v1/audio/speech', type: 'application/json',
-    body: Buffer.from(JSON.stringify({ model: 'gpt-4o-mini-tts', input, voice, instructions, response_format: 'mp3' })),
+    body: Buffer.from(JSON.stringify({ model: VOICE_MODEL, input, voice, instructions, response_format: 'mp3' })),
     read: (body) => ({ bytes: isMp3(body) ? body : null, microUsd }),
   };
 }
@@ -293,7 +306,7 @@ function post(url, headers, body, timeoutMs) {
     const request = (url.protocol === 'https:' ? https : http).request(url, { method: 'POST', agent: false, signal, headers: { ...headers, 'Content-Length': body.length } }, (response) => {
       answered = true;
       const chunks = [];
-      const end = () => done({ status: response.statusCode, cut: !response.complete, body: Buffer.concat(chunks) });
+      const end = () => done({ status: response.statusCode, headers: response.headers, cut: !response.complete, body: Buffer.concat(chunks) });
       response.on('data', (chunk) => chunks.push(chunk));
       response.on('error', end);
       response.on('end', end);
@@ -313,14 +326,15 @@ function serviceMessage(body, key) {
 
 // ---- Commandes ----
 
-async function generate(command, given, { env, home, root, timeoutMs, log, warn }) {
+async function generate(command, given, { env, home, root, timeoutMs, log, warn, result }) {
   const source = command === 'image' ? 'prompt-file' : 'text-file';
   for (const name of [source, 'out', 'mission']) if (!given[name]) fail(`--${name} manque.\n${USAGE}`);
   const job = command === 'image' ? await imageJob(given) : voiceJob(given);
   const target = checkOutput(given.out[0], root);
   const url = new URL(serviceBase(env) + job.path);
   const key = readKey(home);
-  const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd });
+  const id = reserve(home, { kind: command, mission: redact(oneLine(given.mission[0]), key).slice(0, 200), out: target, microUsd: job.microUsd }, result);
+  result.id = id;
   const kept = `La réservation de ${dollars(job.microUsd)} reste comptée. Voir « status » avant de relancer.`;
 
   let answer;
@@ -329,7 +343,10 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn 
   } catch (error) {
     fail(`Service coupé ou muet (${redact(error.message, key)}). ${kept}`);
   }
-  const { status, cut, body } = answer;
+  const { status, headers, cut, body } = answer;
+  result.status = status;
+  const wait = headers['retry-after'];
+  if (/^\d+$/.test(wait ?? '')) result.retryAfter = Number(wait);
   if (status >= 400 && status < 500) {
     settle(home, id, 0);
     fail(`Refusé par le service (${status}) : ${serviceMessage(body, key)}. Rien n'est compté : corriger puis relancer.`);
@@ -350,6 +367,7 @@ async function generate(command, given, { env, home, root, timeoutMs, log, warn 
     written = `${target}.${id}${extname(target)}`;
     writeFileSync(written, bytes, { flag: 'wx' });
   }
+  result.written = written;
   log(redact(`Écrit : ${written}\nCoût : ${counted}. À regarder ou écouter avant d'entrer dans le jeu.`, key));
 }
 
@@ -363,15 +381,19 @@ function status({ home, log }) {
   }
 }
 
-/** Rend le code de sortie. `timeoutMs` ne sert qu'aux essais : la ligne de commande attend cinq minutes. */
-export async function run(argv, { env = process.env, timeoutMs = FIVE_MINUTES, log = console.log, warn = console.error } = {}) {
+/**
+ * Rend le code de sortie. `timeoutMs` ne sert qu'aux essais : la ligne de commande attend cinq minutes.
+ * `result` est rempli pour un appelant : `id` dès qu'une requête est réservée, puis `status`,
+ * `retryAfter` (secondes demandées), `written`, ou `limit` quand le plafond refuse.
+ */
+export async function run(argv, { env = process.env, timeoutMs = FIVE_MINUTES, log = console.log, warn = console.error, result = {} } = {}) {
   try {
     const [command, ...rest] = argv;
     if (!Object.hasOwn(OPTIONS, command ?? '')) fail(command ? `Commande inconnue : ${command}.\n${USAGE}` : USAGE);
     const given = parseOptions(rest, OPTIONS[command]);
     const home = mediaHome(env);
     mkdirSync(home, { recursive: true, mode: 0o700 });
-    const context = { env, home, root: join(import.meta.dirname, '..'), timeoutMs, log, warn };
+    const context = { env, home, root: join(import.meta.dirname, '..'), timeoutMs, log, warn, result };
     if (command === 'status') status(context);
     else await generate(command, given, context);
     return 0;

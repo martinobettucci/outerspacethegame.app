@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.105
-// @verifies docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130
+// @verifies docs/BACKLOG.md#O6-75 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-78 | docs/DAT.md §14.105, §14.130 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/media-gen/test-media-gen.mjs
 // Aucun service extérieur : un serveur local de remplacement, et ATG_MEDIA_HOME dans un dossier temporaire.
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { imageCost, LIMIT, readLedger, redact, run, serviceBase } from '../../scripts/media-gen.mjs';
+import { creditLeft, imageCost, LIMIT, readLedger, redact, run, serviceBase, voiceCost } from '../../scripts/media-gen.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const SCRIPT = join(ROOT, 'scripts/media-gen.mjs');
@@ -116,14 +116,49 @@ test('table des réservations : chaque qualité, chaque taille', async () => {
   }
 });
 
-test('voix : requête exacte, MP3, coût au caractère', async () => {
+test('voix : requête exacte, MP3, coût du texte et de la consigne', async () => {
   const b = await bench(voice);
   const r = await b.voice('a.mp3', '--instructions-file', b.file('ton.txt', 'Calme.'));
   assert.equal(r.code, 0, r.all);
   assert.deepEqual(readFileSync(join(b.out, 'a.mp3')), MP3);
   assert.equal(b.requests[0].url, '/v1/audio/speech');
   assert.deepEqual(JSON.parse(b.requests[0].body), { model: 'gpt-4o-mini-tts', input: 'Bonjour capitaine.', voice: 'cedar', instructions: 'Calme.', response_format: 'mp3' });
-  assert.deepEqual(await b.totals(), [usd(18 * 100), 0]);
+  assert.equal(b.lines()[0].microUsd, 18 * 100 + 6);
+  assert.deepEqual(await b.totals(), [usd(18 * 100 + 6), 0]);
+});
+
+test('voix très courte : la longue consigne et le minimum sont comptés', async () => {
+  const b = await bench(voice);
+  writeFileSync(b.text, 'Oui.');
+  const long = 'Voix posée, lente. '.repeat(100);
+  const tone = b.file('ton.txt', long);
+  assert.equal((await b.voice('a.mp3', '--instructions-file', tone)).code, 0);
+  assert.equal((await b.voice('b.mp3')).code, 0);
+  const booked = 4 * 100 + Buffer.byteLength(long.trim());
+  // Avant : 4 caractères seulement, soit 0,0004 $.
+  assert.deepEqual(b.lines().filter((l) => l.type === 'reserve').map((l) => l.microUsd), [booked, 1000]);
+  assert(booked > 2000);
+  assert.equal(voiceCost('Oui.'), 1000);
+  assert.equal(voiceCost('a'.repeat(10)), 1000);
+  assert.equal(voiceCost('a'.repeat(11)), 1100);
+  assert.equal(voiceCost('a'.repeat(10), 'é'), 1002);
+  assert.equal(creditLeft(b.home), LIMIT - booked - 1000);
+});
+
+test('résultat rendu à un appelant : statut, attente demandée, plafond', async () => {
+  const b = await bench((res) => { res.writeHead(429, { 'retry-after': '7' }); res.end('{}'); });
+  const call = async (name) => {
+    const result = {};
+    const code = await run(['voice', '--text-file', b.text, '--out', join(b.out, name), '--mission', 'm'], { env: b.env, result, log: () => {}, warn: () => {} });
+    return { code, ...result };
+  };
+  const refused = await call('a.mp3');
+  assert.deepEqual([refused.code, refused.status, refused.retryAfter, typeof refused.id, refused.written], [1, 429, 7, 'string', undefined]);
+  b.answer = voice;
+  const done = await call('b.mp3');
+  assert.deepEqual([done.code, done.status, done.written.endsWith('b.mp3')], [0, 200, true]);
+  b.spend(LIMIT);
+  assert.deepEqual(await call('c.mp3'), { code: 1, limit: true });
 });
 
 test('voix : 4096 caractères au plus', async () => {

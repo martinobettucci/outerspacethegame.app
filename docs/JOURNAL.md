@@ -10832,3 +10832,10 @@ Points tranchés :
 - Constat : `readPlanetFull` relisait le tirage ordinaire et ignorait la richesse d’un monde bonus.
 - Correction : une seule lecture, `drawnTechDna` (`server/src/services/worldDna.ts`), pour le relevé, l’étude et les unités.
 - Preuves : `worldDna.test.ts`, et 52 essais voisins avec la base, verts à TIME_SCALE 1 et 3600. L’écran ne change pas de forme, donc aucune capture.
+
+## 2026-12-26 · O6.78 : l’outil des voix en série
+
+- Besoin : plus de deux mille répliques à générer avant la fermeture du service de voix, sans payer deux fois et sans dépasser 20 $ sur sept jours.
+- Défaut trouvé avant l’écriture : le coût d’une voix ne comptait pas la consigne de jeu. Corrigé pour toutes les voix, avec un minimum de 0,001 $.
+- Points tranchés : une réplique envoyée sans réponse est laissée de côté, car elle a pu être facturée ; chaque série demande un montant maximal, pour garder du crédit aux images ; les filtres d’effets viennent d’une liste fixe dont aucune option n’ouvre un fichier.
+- Preuves : 21 essais de l’outil, 32 du service et 36 de la ventilation, rejoués après l’intégration. Le vrai service n’a pas été appelé.
