@@ -159,8 +159,8 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
     .then((r) => r.json())) as {
     stock: Record<string, { amount: number }>;
   };
-  expect(bobDetail.stock.fuel_cells.amount).toBeCloseTo(75, 1);
-  expect(bobDetail.stock.steel_h.amount).toBeCloseTo(100, 1);
+  expect(bobDetail.stock.fuel_cells!.amount).toBeCloseTo(75, 1);
+  expect(bobDetail.stock.steel_h!.amount).toBeCloseTo(100, 1);
 
   // 5. Activation (~24 s) puis traversée SANS péage (co-payeur).
   await expect

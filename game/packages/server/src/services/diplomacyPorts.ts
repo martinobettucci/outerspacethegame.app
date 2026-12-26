@@ -126,6 +126,15 @@ export async function activePorts(db: Db, bodyId: string): Promise<Port[]> {
   }));
 }
 
+/** A port being built or demolished still counts: its berths come back, or
+ * it goes. A world with none has no berth that a stored hull could wait for.
+ * @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/DAT.md §14.92. */
+export async function hasSpaceport(db: Db, bodyId: string): Promise<boolean> {
+  return !!(await db.query(
+    `SELECT 1 FROM buildings WHERE body_id=$1 AND key='spaceport' LIMIT 1`, [bodyId],
+  )).rowCount;
+}
+
 /** Include a reserved ship in the dock ledger as soon as its launch starts.
  * Authorization never relies on the preflight projection cached by a visitor. */
 export async function dockingBay(db: Db, bodyId: string, playerId: string) {
@@ -217,9 +226,11 @@ export async function checkBerth(
           : notices.portDoesNotGrantLanding);
     }
   }
-  // A hull may still settle on its owner's bare world. It cannot leave a
-  // vault there, because the exit needs a berth.
-  if (occupiesDock(ship.hull_category, ship.hull_size) && (launching || ports.length > 0 || !visitor.owner)) {
+  // A hull may settle on its owner's bare world. A stored hull leaves into a
+  // berth, except on a world with no spaceport at all: it comes out onto the
+  // same bare ground, or it could never be used again.
+  const bareExit = launching && !ports.length && !await hasSpaceport(client, bodyId);
+  if (!bareExit && occupiesDock(ship.hull_category, ship.hull_size) && (launching || ports.length > 0 || !visitor.owner)) {
     const size = ship.hull_size as HullSize;
     const { ok, total } = admission(size);
     if (!ok) {
@@ -275,6 +286,11 @@ export async function selectWarehouse(
   const visitor = await visitorRule(client, bodyId, actor);
   if (!visitor.owner && !visitor.parking) {
     throw new CommandError('forbidden', notices.storageRequiresFriendlyPort);
+  }
+  // A stored hull leaves into a berth: never accept one without a port.
+  // @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/DAT.md §14.92.
+  if (!(await activePorts(client, bodyId)).length) {
+    throw new CommandError('not_available', notices.storageNeedsSpaceport);
   }
   const balances = await groundBalances(client, bodyId);
   const { place } = groundSpace(balances, size, {

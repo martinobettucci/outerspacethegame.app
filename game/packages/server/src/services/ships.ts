@@ -154,6 +154,8 @@ export interface ShipView {
   retrievesAt: string | null;
   /** The redeployment is over but no berth is free yet. */
   waitingForBerth?: boolean;
+  /** Docked on a world without an active spaceport: storage is refused. */
+  withoutPort?: boolean;
   /** Règles d'auto-trade du survol (GB §7). */
   autoTrade: { resource: string; belowT: number; buyT: number }[];
   /** W6c-b1 : items en soute (un conteneur chacun). */
@@ -346,6 +348,8 @@ export async function fleet(
                    THEN trunc((e.payload->>'landedAtMs')::numeric) = extract(epoch FROM s.docked_at)*1000
                    ELSE false END) AS visit_check_at,
       (SELECT name FROM bodies WHERE id=s.docked_body_id AND body_type='planet' AND s.status IN ('warehoused','docked')) AS berth_name,
+      (s.status='docked' AND s.docked_body_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM buildings
+        WHERE body_id=s.docked_body_id AND key='spaceport' AND status='active')) AS berth_without_port,
       (SELECT phase FROM custody_receipts r WHERE r.kind='ship' AND r.subject_id=s.id AND r.owner_id=s.owner_id AND r.phase IN ('packing','sealed')) AS custody,
       (SELECT name FROM bodies WHERE id=s.hover_body_id AND body_type='planet' AND climate='poison' AND (config->>'annihilated') IS DISTINCT FROM 'true') AS nox_name FROM ships s WHERE s.owner_id = $1
      ORDER BY CASE hull_category
@@ -445,6 +449,7 @@ export async function fleet(
       y: pos.y,
       status: r.status,
       ...(r.berth_name?{berthName:r.berth_name}:{}),
+      ...(r.berth_without_port && { withoutPort: true }),
       ...(r.visit_check_at ? { visitCheckAt: new Date(r.visit_check_at).toISOString() } : {}),
       ...(r.custody?{custody:r.custody}:{}),
       dockedBodyId: r.docked_body_id,
@@ -2514,6 +2519,9 @@ export async function setShipFuelForTest(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // World before ship, as player orders do: a world recalculation locks in
+    // that order. @spec docs/BACKLOG.md#O6-44 | docs/DAT.md §14.92.
+    await lockStationedShip(client, playerId, shipId);
     const ship = await lockOwnedShip(client, playerId, shipId);
     let overOwn = false;
     if (ship.status === 'hovering' && ship.hover_body_id) {

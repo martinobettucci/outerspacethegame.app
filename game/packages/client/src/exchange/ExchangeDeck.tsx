@@ -1,3 +1,4 @@
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-54 | docs/DAT.md §14.68 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -60,7 +61,7 @@ export function ExchangeDeck({ page, onPage }: Props) {
   useStationTopic(topic);
   const [displaySlot, setSlot] = useState<Desk['displaySlot']>();
   const [overlay, setOverlay] = useState<Overlay>();
-  const [status, setStatus] = useState<PortLine | null>(null);
+  const [status, setStatus] = useState<{ line: PortLine; standing?: (board: ExchangeBoard) => boolean } | null>(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [nowMs, setNow] = useState(() => Date.now());
@@ -89,6 +90,8 @@ export function ExchangeDeck({ page, onPage }: Props) {
       setNow(Date.parse(next.serverTime));
       setFailed(false);
       setBoard(next);
+      // Only a board read after the order gets here: the earlier ones are superseded.
+      setStatus((held) => held?.standing && !held.standing(next) ? null : held);
     } catch {
       if (order.settle(read)) setFailed(true);
     } finally {
@@ -134,9 +137,10 @@ export function ExchangeDeck({ page, onPage }: Props) {
     setStatus(null);
   };
   const close = () => { setOverlay(undefined); modal.current = false; };
-  const complete = (decision: Decision) => {
+  const complete = (decision: Decision, answer: unknown) => {
     close();
-    setStatus(decision.done);
+    const { done, standing } = decision;
+    setStatus({ line: done, standing: standing && ((next) => standing(next, answer)) });
     void refresh();
     decision.after?.();
     if (decision.worldName || decision.transfer) void refreshMe();
@@ -167,7 +171,7 @@ export function ExchangeDeck({ page, onPage }: Props) {
     <div className="ex-deck" ref={root}>
       {(failed || status) && <div className={failed ? 'ex-status ex-error' : 'ex-status'} role={failed ? 'alert' : 'status'}>
         {failed ? <CircleAlert aria-hidden size={19} /> : <BadgeCheck aria-hidden size={19} />}
-        <span>{failed ? t.stalled : status && t[status]}</span>
+        <span>{failed ? t.stalled : status && t[status.line]}</span>
         {failed && <button type="button" className="ex-action" onClick={() => void refresh()}>{t.retry}</button>}
         {!failed && <button type="button" className="ex-icon" aria-label={t.close} onClick={() => setStatus(null)}>
           <X size={17} aria-hidden />

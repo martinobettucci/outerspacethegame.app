@@ -4,6 +4,7 @@
   "description": "ATG \u2014 tests E2E Playwright + captures de v\u00e9rification visuelle (CLAUDE.md \u00a715/\u00a716)",
   "type": "module",
   "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
     "test": "playwright test",
     "test:headed": "playwright test --headed"
   },

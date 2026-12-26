@@ -27,7 +27,7 @@ const stations = [
 
 export function CombatScreen() {
   const {copy}=useCombatText();
-  const { view, setView, refreshMe } = useAppState();
+  const { view, setView } = useAppState();
   const active = view.kind === 'combat' ? view : { kind: 'combat' as const };
   const tab = active.tab ?? 'contacts';
   const actions = useDefenseOrders();
@@ -41,16 +41,6 @@ export function CombatScreen() {
     return { ...raw, ships, operations: raw.operations.map((operation) => localOperation(operation, ships)),
       harvesting: raw.harvesting.map((site) => ({ ...site, shipName: localHull({ ...site, name: site.shipName }, lang).name })) };
   }, [feed.value, lang]);
-  // @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §4. A title that changes hands
-  // while the captain watches here reaches the world keys of the main rail. The board also lists worlds
-  // where a hull of the captain only stands.
-  const holdings = feed.value?.worlds.filter((world) => world.own).map((world) => world.id).sort().join();
-  const held = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    if (holdings === undefined) return;
-    if (held.current !== undefined && held.current !== holdings) void refreshMe();
-    held.current = holdings;
-  }, [holdings, refreshMe]);
   const pending=board?.battles?.length??0
   const engaged = !!pending || !!board?.ships.some((s) => !!s.engagement);
   useEffect(() => {

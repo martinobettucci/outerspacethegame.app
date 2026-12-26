@@ -45,13 +45,11 @@ test('Carry civilian standing orders through storage, crew release and a return 
     await page.keyboard.type(text);
   };
   await page.goto('/');
-  await button('No account? Awaken a new Sovereign').click();
-  await input(page.getByLabel('E-mail', { exact: true }), 'tavi-' + Date.now() + '@atg.local');
-  await key('Tab');
-  await page.keyboard.type('Starter-' + Date.now());
-  await input(page.getByLabel('Sovereign name', { exact: true }), 'Tavi');
-  await expect(page.getByRole('radio', { name: 'Industrialist' })).toBeChecked();
-  await button('Awaken').click();
+  // Prepared `flight` career: storing needs a world with an active spaceport,
+  // which a new Sovereign does not have yet. Prepare a new database per run.
+  await input(page.getByLabel('E-mail', { exact: true }), 'flight-2628@atg.local');
+  await input(page.getByLabel('Password', { exact: true }), 'OrbitStage-47');
+  await key('Enter');
   await expect(nav).toBeVisible({ timeout: 60000 });
   const index = page.getByRole('combobox', { name: 'Galaxy contact index' });
   await expect(index.getByRole('option', { name: 'First hauler', exact: true })).toHaveCount(1, {

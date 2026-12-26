@@ -26,6 +26,8 @@ afterAll(async () => { await pool.end(); });
 async function port() {
   const s = new CombatSite(pool), owner = await s.player(), observer = await s.player();
   const bodyId = await s.planet(owner);
+  // Storing a hull needs an active spaceport on its world.
+  await s.building(bodyId, 'spaceport');
   const display = await s.building(bodyId, 'warehouse', 2);
   const visibility = (room: string, value: 'public' | 'private') =>
     setBuildingSettings(pool, owner, bodyId, room, { visibility: value }, s.now);
@@ -415,7 +417,6 @@ it('keeps returned hardware, barter deliveries and the first colony kit in the p
     [hull, JSON.stringify([key]), { [key]: id }]);
   await uninstallGear(pool, owner, hull, key, { nowMs: s.now, timeScale: config.TIME_SCALE });
   await s.edge('item_uninstalled', { shipId: hull });
-  await s.building(bodyId, 'spaceport');
   await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'colony_program')", [bodyId]);
   await exchangeTransaction(pool, async c => {
     await c.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);

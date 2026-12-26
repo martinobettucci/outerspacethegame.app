@@ -1995,3 +1995,26 @@ Limit: the picture is taken when the server processes the end of the pulse. Afte
 **Never from the client.** No request carries a figure. A figure is read from `npcs.stat_rolls`, written once at the opening. The governor view of a world now carries `statRolls` for its owner's screen.
 
 **Test endpoint.** `/api/test/grant-npc` accepts an optional `luck` from 0.5 to 1.5. Without it the person has no statistic, as before, so older specs keep their figures. The endpoint exists only when `ATG_TEST_ENDPOINTS=1`.
+
+## 14.92 — Title watch, stored hulls and docked sight
+
+**Account watch.** The client reads the account again every five seconds while
+a captain is signed in (`client/src/state.tsx`). The world keys are drawn from
+that answer, so a conquest, a sale or any other change of title reaches them
+from every station. No station keeps a watch of its own. A refused session
+signs the bridge out at the next reading.
+
+**Stored hulls.** `selectWarehouse` refuses a warehouse on a world without an
+active spaceport (`storageNeedsSpaceport`). A stored hull takes a berth to leave
+while its world has a spaceport in any state. On a world with no spaceport row
+it launches onto the bare ground (`checkBerth`, `vaultBerthFree`). The fleet
+view marks a stored hull of such an active-port-less world with `withoutPort`,
+which only drives the warning; the server decides.
+
+**Docked sight.** A ship docked aboard a carrier (`follow_ship_id` set and
+status `docked`) is excluded from the three readings that give sight: the ship
+circles of `sight`, the presence rows of `bodyIntel` and the probe subjects of a
+chart report.
+
+**Offer notices.** A notice that announces a pending offer is tied to that
+offer and leaves when the server no longer lists it as pending.

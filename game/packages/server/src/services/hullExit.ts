@@ -5,7 +5,7 @@ import {
 import type pg from 'pg';
 import { notices } from '../messages/catalogue.js';
 import { groundBalances, groundSpace } from './combatStorage.js';
-import { dockingBay } from './diplomacyPorts.js';
+import { dockingBay, hasSpaceport } from './diplomacyPorts.js';
 import { CommandError } from './planets.js';
 
 type Hull = { category: string; size: HullSize };
@@ -85,10 +85,12 @@ export async function yardExits(client: pg.PoolClient, bodyId: string, ownerId: 
 }
 
 /** A redeployed hull keeps its reservation, but the port may have shrunk
- * since the order. Only a real berth lets it out. */
+ * since the order. Only a real berth lets it out, unless the world has no
+ * spaceport at all and therefore no berth to wait for. */
 export async function vaultBerthFree(client: pg.PoolClient, bodyId: string, ship: pg.QueryResultRow) {
   if (!occupiesDock(ship.hull_category, ship.hull_size)) return true;
   const { ports } = await dockingBay(client, bodyId, ship.owner_id);
+  if (!ports.length && !await hasSpaceport(client, bodyId)) return true;
   const { rows } = await client.query(
     `SELECT hull_category AS category,hull_size AS size FROM ships s WHERE docked_body_id=$1 AND status='docked'
        AND NOT EXISTS(SELECT 1 FROM combat_operations o WHERE o.actor_id=s.id AND o.kind='occupy' AND NOT o.interrupted)`,

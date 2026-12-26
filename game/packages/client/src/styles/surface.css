@@ -495,6 +495,16 @@
 .planet-scene:has(.surface-sight) :is(.planet-placement-hint,.planet-notice) {
   max-width:min(515px,calc(100% - var(--panel) - clamp(218px,22vw,304px) - 38px));
 }
+
+/* @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§7, 14.108
+   The list of works grows down the left edge. On a short view, a phone first, it
+   reaches the foot of the scene: the notice and the hint then start beside it. */
+.planet-scene:has(.planet-active-works) :is(.planet-placement-hint,.planet-notice) {
+  left:254px;max-width:min(515px,calc(100% - var(--panel) - 254px - 232px));
+}
+.planet-scene:has(.planet-active-works):has(.surface-sight) :is(.planet-placement-hint,.planet-notice) {
+  max-width:min(515px,calc(100% - var(--panel) - 254px - clamp(218px,22vw,304px) - 24px));
+}
 .surface-fallback .surface-incident{
   display:grid;
   gap:2px;

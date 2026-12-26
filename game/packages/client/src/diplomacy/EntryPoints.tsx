@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/BACKLOG.md#O3-5 | docs/DESIGN_SYSTEM_APP.md §14.108 */
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -106,8 +107,9 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
       {data.excluded && <p className="dip-barred">{legends.visitorAccessSuspended}</p>}
       {data.sanctuary && <p>{legends.sanctuaryCombatLandingsRequireExplicit}</p>}
       {data.neutralGround && !data.excluded && <p>{legends.neutralGroundCargoAndCivil}</p>}
-      {free && (
+      {(free || data.combatGrant) && (
         <dl>
+          {free && <>
           <div>
             <dt>Admission</dt>
             <dd>{data.policies.map((mode) => legends.landingModes[mode]).join(' · ') || legends.noActivePort}</dd>
@@ -119,6 +121,8 @@ export function DiplomacyCard({ bodyId }: { bodyId: string }) {
           {data.guestPlaces && <div><dt>{legends.guestParking}</dt><dd>{places
             ? words.alliedSizes(places) : words.noPlace}</dd></div>}
           {data.mayInstall && <div><dt>{legends.alliedGarrison}</dt><dd>{legends.permitted}</dd></div>}
+          </>}
+          {/* The visitor's own right: shown at every level of observation. */}
           {data.combatGrant && <div><dt>{legends.combatClearance}</dt><dd>{legends.granted}</dd></div>}
         </dl>
       )}

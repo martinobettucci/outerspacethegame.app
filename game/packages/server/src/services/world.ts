@@ -43,7 +43,9 @@ export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC 
 
 /** Single sight footprint for planets, nearby hazards, wrecks and gates.
  * The sixth parameter excludes borrowed optics when licensing a report.
- * A direct world share is handled separately, it never projects a radius. */
+ * A direct world share is handled separately, it never projects a radius.
+ * A ship docked aboard a carrier brings no sight, as for its radar.
+ * @spec docs/BACKLOG.md#O1-65 | docs/COMBAT.md §15 | docs/DAT.md §14.92. */
 const sight = (owned: string) => `WITH scopes AS (
       SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) AS radius,
              COALESCE(max(t.level),0) AS telescope_level
@@ -72,6 +74,7 @@ const sight = (owned: string) => `WITH scopes AS (
              END, CASE WHEN s.hull_category='probe' AND s.probe_level>=2 THEN 1 ELSE 0 END
       FROM ships s
       WHERE s.owner_id ${owned} AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
+        AND (s.follow_ship_id IS NULL OR s.status <> 'docked')
       UNION ALL
       -- W4 : la vue de bord est CONTINUE, « où que soit » la sonde —
       -- y compris en transit (position interpolée sur la mission).
@@ -326,6 +329,7 @@ export async function bodyIntel(
     `SELECT hull_category, accessories, probe_level,
             (x - $2::float)^2 + (y - $3::float)^2 <= $4::float^2 AS on_site FROM ships
      WHERE owner_id = $1 AND status IN ('hovering', 'idle', 'docked', 'stranded')
+       AND (follow_ship_id IS NULL OR status <> 'docked')
        AND (x - $2::float)^2 + (y - $3::float)^2 <=
            (CASE WHEN hull_category = 'probe' AND COALESCE(probe_level,1) >= 2 THEN $6::float
                  WHEN hull_category = 'probe' THEN $4::float

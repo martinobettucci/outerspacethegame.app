@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { localRun } from './localRun.ts';
 import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 
 describe('local test workstation', () => {
   for (const [suite, api, client] of [
@@ -82,5 +83,17 @@ describe('local test workstation', () => {
     const setup = localRun('played', { ATG_CHROMIUM: 'my browser;copy' }, () => true);
     assert.equal(setup.executablePath, resolve('my browser;copy'));
     assert.ok(!setup.vite.includes('copy'));
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O6-23 | docs/DAT.md §14.92 */
+/** `pnpm typecheck` runs one script per package: without it this one was skipped in silence. */
+describe('browser campaign types', () => {
+  it('are checked by the workspace type check, campaigns and played proofs included', () => {
+    const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+    assert.equal(JSON.parse(read('./package.json')).scripts.typecheck, 'tsc -p tsconfig.json');
+    const config = JSON.parse(read('./tsconfig.json').replace(/^\/\/.*$/gm, ''));
+    assert.equal(config.compilerOptions.strict, true);
+    assert.deepEqual(config.include, ['*.ts', 'tests/**/*.ts', 'proof/**/*.ts']);
   });
 });

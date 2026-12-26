@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104/§14.108 | docs/MANUAL_PLAN.md §10.87/§10.92 */
 const en = {
   yardExit: 'Leaving the yard',
   exits: {
@@ -32,6 +32,7 @@ const en = {
   missing: 'missing',
   goods: { food: 'Food', water: 'Water', oxygen: 'Oxygen' },
   storeAllied: 'Store at this ally',
+  storeNeedsPort: 'No active spaceport here: a stored hull would have no berth to leave by. Build a spaceport first.',
   alliedPlace: 'A private room open to guests has a free place of this size. The crew returns to your hand. You can retrieve the ship later, even if the alliance ends.',
   alliedFull: 'No room open to guests has a free place of this size.',
   alliedSizes: (sizes: string) => `Free places · ${sizes}`,
@@ -71,6 +72,7 @@ const fr: typeof en = {
   missing: 'manquants',
   goods: { food: 'Nourriture', water: 'Eau', oxygen: 'Oxygène' },
   storeAllied: 'Remiser chez cet allié',
+  storeNeedsPort: 'Aucun spatioport actif ici : une coque remisée n’aurait aucun quai pour ressortir. Construisez d’abord un spatioport.',
   alliedPlace: 'Une salle privée ouverte aux invités a une place libre de cette taille. L’équipage rejoint votre main. Vous pourrez récupérer le vaisseau plus tard, même si l’alliance prend fin.',
   alliedFull: 'Aucune salle ouverte aux invités n’a de place libre de cette taille.',
   alliedSizes: (sizes) => `Places libres · ${sizes}`,

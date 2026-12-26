@@ -1,8 +1,8 @@
-/** @spec docs/BACKLOG.md §O3.6 | docs/EXCHANGE.md §7 | docs/GAME_BOOK.md §§11, 19 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
-/** @verifies docs/BACKLOG.md §O3.6 | docs/EXCHANGE.md §7 | docs/GAME_BOOK.md §§11, 19 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md §O3.6 | docs/BACKLOG.md#O1-73 | docs/EXCHANGE.md §7 | docs/GAME_BOOK.md §§11, 19 | docs/DESIGN_SYSTEM_APP.md §14.13/§14.108 | docs/MANUAL_PLAN.md §5/§10.92 */
+/** @verifies docs/BACKLOG.md §O3.6 | docs/BACKLOG.md#O1-73 | docs/EXCHANGE.md §7 | docs/GAME_BOOK.md §§11, 19 | docs/DESIGN_SYSTEM_APP.md §14.13/§14.108 | docs/MANUAL_PLAN.md §5/§10.92 */
 /** Career: prepareCareer.ts sanctuary, with TIME_SCALE=1. The seller has two
  * settled worlds. The buyer's freighter is docked with two tonnes of ore. */
-import { test, type Locator } from '@playwright/test';
+import { devices, test, type Locator } from '@playwright/test';
 import {
   button, camera, choose, expect, field, inFrench, listen, login, mainMenu, open, screen, seat, told, view,
   wheel, write,
@@ -10,12 +10,16 @@ import {
 
 test.use({ viewport: screen });
 const PRICE = '1.5';
+const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 
 test('Sell a governed world to another player with its governor aboard', async ({ page: host, browser }, info) => {
   test.setTimeout(420_000);
   const shot = camera(info);
   const guest = await seat(browser, info, 'guest');
-  const errors = listen([host, guest]);
+  // The seller's second station: a phone held sideways, in French, left on Fleet.
+  const pocket = await (await browser.newContext({ ...phone, baseURL: info.project.use.baseURL })).newPage();
+  const errors = listen([host, guest, pocket]);
+  const pocketMenu = pocket.getByRole('navigation', { name: 'Navigation principale', exact: true });
   const tabs = (page: typeof host) => page.getByRole('navigation', { name: 'Market', exact: true });
   /** The seated governors, apart from the influence of a parked ship. */
   const governors = (place: Locator, label = 'Installed governors') =>
@@ -23,6 +27,16 @@ test('Sell a governed world to another player with its governor aboard', async (
   const form = (page: typeof host) => page.getByRole('dialog');
   const hold = (page: typeof host) => page.locator('.ex-manifest .ex-line');
   try {
+    await test.step('A second station of the seller stays on Fleet', async () => {
+      await login(pocket, 'haven-27847@atg.local');
+      await button(pocket, 'Bridge settings').click();
+      await pocket.getByRole('radio', { name: 'Français', exact: true }).click();
+      await pocket.keyboard.press('Escape');
+      await button(pocketMenu, 'Flotte').click();
+      await expect(pocketMenu).toContainText('Umliv');
+      await shot(pocket, '00-phone-fr-before');
+    });
+
     await test.step('The seller signs with the world name', async () => {
       await login(host, 'haven-27847@atg.local');
       await open(host, 'Market');
@@ -80,6 +94,33 @@ test('Sell a governed world to another player with its governor aboard', async (
       await shot(guest, '07-governed-world');
     });
 
+    await test.step('The keys of the seller follow the sale without a click', async () => {
+      await host.bringToFront();
+      // Still on the Market station, where the listing was signed.
+      await expect(mainMenu(host)).not.toContainText('Umliv');
+      await expect(mainMenu(host)).toContainText('Karir');
+      await shot(host, '07a-keys-1440');
+      await host.setViewportSize({ width: 1152, height: 720 });
+      await shot(host, '07b-keys-1152');
+      await inFrench(host, async () => {
+        const touches = host.getByRole('navigation', { name: 'Navigation principale', exact: true });
+        await expect(touches).not.toContainText('Umliv');
+        await shot(host, '07b-keys-1152-fr');
+        await host.setViewportSize(screen);
+        await shot(host, '07a-keys-1440-fr');
+      });
+      await host.setViewportSize(screen);
+      await pocket.bringToFront();
+      await expect(pocketMenu).not.toContainText('Umliv');
+      await expect(pocketMenu).toContainText('Karir');
+      await shot(pocket, '07c-phone-fr-after');
+      await button(pocket, 'Réglages de passerelle').click();
+      await pocket.getByRole('radio', { name: 'English', exact: true }).click();
+      await pocket.keyboard.press('Escape');
+      await expect(mainMenu(pocket)).not.toContainText('Umliv');
+      await shot(pocket, '07c-phone-en-after');
+    });
+
     await test.step('The seller collects and keeps the second world', async () => {
       await host.bringToFront();
       await button(host, 'Refresh exchange').click();
@@ -101,5 +142,6 @@ test('Sell a governed world to another player with its governor aboard', async (
     expect(errors).toEqual([]);
   } finally {
     await guest.context().close();
+    await pocket.context().close();
   }
 });

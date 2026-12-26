@@ -1,3 +1,4 @@
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -26,7 +27,7 @@ export function ExchangeDialog({
   overlay: Overlay;
   back: () => void;
   close: () => void;
-  complete: (d: Decision) => void;
+  complete: (action: Decision, answer: unknown) => void;
 }) {
   const {exchangeError, exchangeText: t}=usePortText();
   const panel = useRef<HTMLDialogElement>(null);
@@ -66,8 +67,8 @@ export function ExchangeDialog({
     setPending(true);
     setError(null);
     try {
-      await action.execute();
-      complete(action);
+      const answer = await action.execute();
+      complete(action, answer);
     } catch (reason) {
       submitting.current = false;
       setPending(false);

@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
+/** @spec docs/BACKLOG.md#O4-20 | docs/DESIGN_SYSTEM_APP.md §14.108 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
@@ -86,6 +87,7 @@ import {siteCodes} from './workBeacons';
 import {describeNotice,type SiteNotice} from './siteNotice';
 import { term, localeFor, levelMark } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
+import { GovernanceMask } from '../components/GovernanceMask';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
 import { ALL_RESOURCE_IDS, BUILDINGS, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
@@ -1228,17 +1230,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         <span>
                           → {govPreview.archetypes.map(key => term(lang,key)).join(' + ')} · G ×{String(govPreview.g).replace('.',lang === 'fr' ? ',' : '.')}
                         </span>
-                        <span>
-                          {legends.mask} {govPreview.maskAllowed.length} ·{' '}
-                          <span style={{ color: 'var(--danger-500)' }}>
-                            −{govPreview.maskLost.length} {t.planet.governanceLost}
-                          </span>
-                        </span>
-                        {govPreview.maskLost.length > 0 && (
-                          <span style={{ color: 'var(--danger-500)' }}>
-                            {govPreview.maskLost.map(key => term(lang,key)).join(', ')}
-                          </span>
-                        )}
+                        <GovernanceMask allowed={govPreview.maskAllowed.length} lost={govPreview.maskLost} />
                         <label style={{ display: 'grid', gap: 2 }}>
                           <span style={{ color: 'var(--warning-500, #E8A33D)' }}>
                             {t.planet.governanceConfirmHint}

@@ -27,41 +27,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la valeur de production de `TIME_SCALE` est 4 (O6.54). Deux commentaires disent encore qu’elle vaut toujours 1.
 - Mesure : `game/.env.example`, commentaire de `TIME_SCALE`, et `game/packages/server/src/config.ts:49-55`.
 
-### Deux libellés annoncent des échanges qui existent déjà
-- Status: open
-- Constat : `comingAuctions` et `comingTrading` promettent pour plus tard les enchères et les échanges entre joueurs, qui sont servis. Aucun écran ne les lit. Ils sont à retirer.
-- Mesure : `game/packages/client/src/i18n/en.ts:141-142` et `fr.ts:133-134`, aucun lecteur trouvé par recherche dans le client.
-
-### Colonie vendue encore dans le menu du vendeur
-
-- Status: open
-- Constat : après la vente, le menu principal du vendeur affiche toujours le monde, alors que le comptoir le classe déjà « Visiteur ». `ExchangeDeck` ne relit le joueur que pour l’acheteur. `GalaxyMap` et `RegistryRoom` le relisent déjà.
-- Mesure : toujours présent plus de cinq secondes après « Collection completed. », captures `worldSale-1440-08` et `worldSale-1440-09`. Il disparaît à l’ouverture de la carte.
-
-### Autorisation d’atterrir invisible au premier niveau d’observation
-
-- Status: open
-- Constat : le serveur envoie `combatGrant` au visiteur, mais la fiche du monde (`diplomacy/EntryPoints.tsx`) ne montre « Autorisation de combat · Accordée » qu’à partir d’une meilleure observation. Le visiteur apprend son droit en essayant d’atterrir.
-- Mesure : autorisation enregistrée, monde vu au niveau 1, aucune ligne sur la fiche.
-
-### Avis dépassé après un accord conclu
-
-- Status: open
-- Constat : « Report offered. Awaiting local payment. » reste au-dessus du relevé déjà livré. « Listing published. » reste au-dessus de la vente conclue. L’avis ne part qu’à la main.
-- Mesure : captures `scanSale-1440-06` et `worldSale-1440-08`.
-
-### Place d’un nouveau monde non reproductible
-
-- Status: open
-- Constat : `gen/spawn.ts` (`activeForeignAssets`) lit les mondes voisins sans ordre, puis en tire un par son rang. Avec les mêmes graines et les mêmes mondes, une inscription peut donc aboutir à deux endroits. Les deux places respectent la règle.
-- Mesure : même adresse et mêmes voisins, 151,2 pc dans trois préparations et 195,5 pc dans une quatrième. Le calcul avec les deux ordres donne exactement ces deux distances. Un tri par position suffirait.
-
-### Contrôles E2E sans vérification de types
-
-- Status: open
-- Constat : `pnpm typecheck` passe sur `packages/e2e` sans rien vérifier, faute de script et de configuration dans ce paquet.
-- Mesure : trois paquets sur quatre vérifiés dans la sortie de la commande.
-
 ### En anglais, un refus montre une date brute
 - Status: open
 - Constat : la phrase anglaise d’un refus cite une date ISO. Le français montre une date lisible.
@@ -71,32 +36,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : DESIGN_GUIDE §5.1 demande un atelier de niveau 2 pour les accessoires. Le catalogue n’impose aucun niveau.
 - Mesure : `game/packages/shared/src/items.ts`, aucun niveau minimal sur les accessoires de l’atelier. Trouvé en récrivant les documents (O6.50).
-
-### Sight of a ship docked aboard a carrier
-
-- Status: open. Found during O1.65. Older than that unit.
-- Finding: `services/fleetRadar.ts` gives no radar to a ship docked aboard a carrier (COMBAT §15). The `sight` query in `services/world.ts`, and the similar one in `bodyIntel`, still count that ship.
-- Measure: a freighter with a basic signal mirror, docked aboard a stopped carrier, reveals a planet 50 pc away. The carrier alone sees 20 pc. No circle shows this range.
-- To decide: remove that sight on the server, or grant and draw it. Removing it takes sight away from players who carry a probe or a mirror.
-### L’aperçu d’un gouverneur écrit « -0 perdus »
-- Status: open
-- Constat : dans la gouvernance d’une colonie, l’aperçu écrit « -0 lost » ou « -0 perdus » quand aucune technologie n’est perdue. Vu dans `voices.play.ts`, image `1b-seal`.
-
-### La liste des travaux couvre un avis sur téléphone
-- Status: open
-- Constat : sur téléphone, à partir de trois travaux en cours, leur liste couvre l’avis « Chantier lancé » en bas à gauche. Vu dans `voices.play.ts`, images `3-` à `5-`.
-
-### Interblocage possible dans une route réservée aux essais
-
-- Status: open
-- Constat : `POST /test/ship-fuel` (`setShipFuelForTest`, `services/ships.ts`) verrouille le vaisseau avant son monde. Le recalcul d’un monde verrouille dans l’ordre inverse.
-- Mesure : un interblocage relevé une fois dans le journal de la base pendant `colonization.spec.ts`, le 2026-12-25. L’essai échoue alors à la ligne qui remplit le réservoir. La route n’existe pas hors des essais. Les ordres des joueurs verrouillent d’abord le monde.
-
-### Un vaisseau remisé sans port reste bloqué
-
-- Status: open
-- Constat : la commande de remise reste offerte sur un monde sans spatioport. Depuis O2.37, le vaisseau n’en ressort que vers un quai. Un nouveau joueur peut donc remiser son seul cargo, puis ne plus pouvoir s’en servir avant son premier spatioport. Rien ne le prévient avant l’ordre.
-- Mesure : `stationTabs.play.ts` sur un compte neuf, bouton Retrieve sans effet après Warehouse.
 
 ### L’image d’un champ de débris dans la vérification de la route
 
@@ -110,3 +49,33 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `proof/groundOpener.play.ts` attend un seul `.planet-post` sur la colonie. Depuis O1.57, chaque vaisseau présent porte aussi cette classe, avec `.planet-craft` (`scenes/ColonyBoard.tsx`). Le parcours s’arrête avant le combat. Le défaut existe sans O4.22.
 - Mesure : deux repères au lieu d’un sur Velix, carrière `damage battery`, TIME_SCALE=3.
 - Issue proposée : lire `.planet-post:not(.planet-craft)` à la ligne 38.
+
+### La préparation de la carrière `conquest occupation` échoue
+- Status: open
+- Constat : la préparation s’arrête sur « Ship unavailable (warehoused) » quand le militariste fait le plein de sa coque neuve. Elle échoue de même avec les sources serveur de la base d105199.
+- Mesure : `game/packages/server/src/db/conquestProof.ts:189` (`armBattalion`). Cause probable, non vérifiée : faute de quai libre, la coque neuve rejoint une place privée (O2.37). Le parcours joué `occupation` ne peut donc pas être rejoué.
+
+### La route d’essai des points de coque verrouille le vaisseau avant son monde
+- Status: open
+- Constat : `setShipHullForTest` garde l’ordre que `setShipFuelForTest` avait. Le recalcul d’un monde verrouille dans l’ordre inverse.
+- Mesure : `game/packages/server/src/services/ships.ts`, `lockOwnedShip` sans `lockStationedShip`. Aucun interblocage relevé. La route n’existe pas hors des essais.
+
+### Un libellé annonce des déplacements qui existent déjà
+- Status: open
+- Constat : `comingP3` promet les déplacements et les télescopes, qui sont servis. Aucun écran ne le lit.
+- Mesure : `game/packages/client/src/i18n/en.ts` et `fr.ts`, aucun lecteur trouvé par recherche dans le client.
+
+### La garnison alliée et les places d’invité restent invisibles au premier niveau d’observation
+- Status: open
+- Constat : le serveur envoie `mayInstall` et `guestPlaces` quel que soit le niveau, la fiche du monde ne les montre qu’avec le détail des ports.
+- Mesure : `game/packages/client/src/diplomacy/EntryPoints.tsx`, deux lignes sous la condition `free`. Lecture du code, sans essai joué.
+
+### Un avis de travail en cours reste après la fin du travail
+- Status: open
+- Constat : « Redéploiement en cours. » reste affiché quand le vaisseau est déjà à quai. L’avis ne part qu’à la main. La correction d’« Avis dépassé après un accord conclu » ne traite que les avis d’une offre en attente.
+- Mesure : `game/packages/client/src/scenes/GalaxyMap.tsx` (`retrieveStarted`), captures `entry11-4-out-again-1440` et `-1152`. Les autres avis de travail lancé n’ont pas été relevés.
+
+### Sur téléphone, la liste des vaisseaux de la fiche d’un monde garde la molette
+- Status: open
+- Constat : la molette tournée sur la liste « À quai / En orbite » ne fait pas défiler la fiche du monde, même quand la liste n’a rien à défiler. La suite de la fiche (autorisation de combat) n’est lue qu’en tournant la molette plus bas. Antérieur à cette livraison.
+- Mesure : parcours `landingClearance.play.ts`, vue Pixel 7 paysage. Cause probable, lue dans le code : `.galaxy-panel .world-craft` porte `overscroll-behavior: contain` (`cartography.css`). Le geste tactile n’a pas été essayé.

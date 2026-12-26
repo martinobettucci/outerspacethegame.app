@@ -183,7 +183,7 @@ test('AMM L2 : seed = prix initial, swap à quai, retrait libère', async ({
         .then((r) => r.json())) as {
         stock: Record<string, { amount: number }>;
       };
-      return d.stock.ore.amount - stockBefore.stock.ore.amount;
+      return d.stock.ore!.amount - stockBefore.stock.ore!.amount;
     })
     .toBeGreaterThan(expected.newRIn - 1);
   await shot(page, 'amm-04-withdrawn');

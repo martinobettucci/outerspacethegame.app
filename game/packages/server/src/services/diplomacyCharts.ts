@@ -191,6 +191,7 @@ async function reportSubjects(db: Db, actor: string) {
        UNION ALL
        SELECT x,y,$4::float FROM ships WHERE owner_id=$1 AND hull_category='probe'
          AND status IN ('hovering','idle','docked','stranded')
+         AND (follow_ship_id IS NULL OR status<>'docked')
      )
      SELECT b.id,b.name FROM bodies b WHERE b.body_type='planet' AND (
          b.owner_id=$1 OR EXISTS(SELECT 1 FROM player_body_intel i

@@ -20,7 +20,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | livré le 26/12 01:24, relu par `oc-review-fixes`, intégration commencée ; `.tmp/claude/register-fixes-u/RAPPORT.md` |
 | OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/gm-review-fixes-u/MISSION.md` | `gm-review-fixes` (relecture des correctifs 3, 4, 5, 7, 8, 9 et 11 de `register-fixes`, lecture seule, avec les lignes vérifiées) | en cours, second passage lancé le 26/12 à 02:05 par la session du jeu, quarante minutes au plus |
 | à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
@@ -78,6 +77,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `specialities` (O2.40) | Opus | forfait | 1 h 06 | forfait | acceptée ; à l’intégration, la veille des Forgés exclut leur bonus et le tarif scientifique passe dans le chapitre Gouvernance |
 | 26/12 | relecture `oc-review-fixes` | DeepSeek | OpenCode | 50 min d’attente | gratuit | abandonnée sans résultat : limite gratuite à chaque reprise ; confiée à Gemini |
 | 26/12 | relecture `gm-review-fixes`, premier passage (correctifs 1, 2, 6, 10, 12) | Gemini Flash Lite | OpenCode | 2 min | gratuit | sans valeur de preuve : « rien trouvé, 100 % » pour chacun, sans aucune ligne citée |
+| 26/12 | `register-fixes` (O1.73 et onze entrées du registre) | Sonnet | forfait | 3 h environ, une coupure de cinq heures | forfait | acceptée ; à l’intégration, deux phrases du Codex placées dans les chapitres récents et deux erreurs de types corrigées ; relecture confiée à `gm-review-fixes` |
 
 ## Preuves du coordinateur
 

@@ -98,6 +98,12 @@ beforeAll(async () => {
   other = b.playerId;
   otherStarter = b.spawn.starterPlanetId;
   expect((await npc(pilotId)).bound_host_id).toBe(cargo);
+  // Storing needs an active port. Level 2 has a berth for the medium hull too.
+  await pool.query(
+    `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
+     VALUES ($1, 'spaceport', 2, 4, 'active', 0)`,
+    [ownerStarter],
+  );
 });
 
 afterAll(async () => {
@@ -243,17 +249,15 @@ describe('refus d\'autorisation par requêtes directes (§10)', () => {
 });
 
 describe('redéploiement : 1/3/6 h par taille, dock libre exigé, événement', () => {
-  it('a stored hull stays inside until the world has a port', async () => {
+  it('a stored hull stays inside while the port is being rebuilt', async () => {
+    const port = (status: string) => pool.query(
+      "UPDATE buildings SET status=$2 WHERE body_id=$1 AND key='spaceport'", [ownerStarter, status]);
+    await port('constructing');
     await expect(retrieveShip(pool, owner, cargo)).rejects.toMatchObject({ code: 'not_available' });
     expect((await ship(cargo)).status).toBe('warehoused');
+    await port('active');
     // The hulls left on the ground by the earlier cases would hold its berths.
     await pool.query("DELETE FROM ships WHERE docked_body_id = $1 AND status = 'docked' AND hull_category <> 'personal'", [ownerStarter]);
-    // Level 2 has a berth for the medium hull as well.
-    await pool.query(
-      `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
-       VALUES ($1, 'spaceport', 2, 4, 'active', 0)`,
-      [ownerStarter],
-    );
   });
 
   it('S = 1 h ÷ timeScale ; le double-retrieve est refusé ; l\'événement repose à quai', async () => {

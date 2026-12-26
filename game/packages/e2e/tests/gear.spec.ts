@@ -10,7 +10,7 @@
  * panneau galaxie (12 h-jeu = 6 s) — l'accessoire apparaît sur la coque.
  */
 import { expect, test } from '@playwright/test';
-import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
@@ -97,6 +97,8 @@ test('items : fabriqué au workshop, entreposé, installé sur coque entreposée
     ships: { id: string; name: string }[];
   };
   const haulerId = fleet0.ships.find((s) => s.name === 'First hauler')!.id;
+  // Storing needs an active spaceport.
+  await ensurePort(page, planetId);
   const wh = await page.request.post(`/api/ships/${haulerId}/warehouse`);
   expect(wh.ok()).toBe(true);
   // W9a : arbitrage du slot unique — la métamorphose d'office est

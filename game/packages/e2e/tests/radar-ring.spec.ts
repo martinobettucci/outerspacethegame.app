@@ -97,7 +97,7 @@ for (const [name, use] of [
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       const ids = await scene(page, name);
-      const { ships } = (await (await page.request.get('/api/fleet')).json()) as { ships: Parameters<typeof hullRadar>[0][] & { name: string }[] };
+      const { ships } = (await (await page.request.get('/api/fleet')).json()) as { ships: (Parameters<typeof hullRadar>[0] & { name: string })[] };
       for (const ship of ['Hauler', 'Mirror', 'Scout', 'Optic']) {
         await choose(page, ids[ship]!);
         const reach = hullRadar(ships.find((s) => s.name === ship)!).radiusPc;

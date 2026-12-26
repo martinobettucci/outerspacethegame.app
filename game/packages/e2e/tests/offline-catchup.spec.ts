@@ -122,8 +122,8 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
     stock: Record<string, { amount: number; ratePerDay: number }>;
   };
   expect(before.storageU).toBeLessThan(.67)
-  const oreBefore = before.stock.ore.amount;
-  const oreRate = before.stock.ore.ratePerDay;
+  const oreBefore = before.stock.ore!.amount;
+  const oreRate = before.stock.ore!.ratePerDay;
   expect(oreRate).toBeGreaterThan(0); // la mine extrait réellement
   const tLogout = Date.now();
   await shot(page, 'off-01-works-pending');
@@ -166,12 +166,12 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   // The demographic tick moves the optimal workforce during the session.
   // With fixed staff, bound the integrated output by the observed endpoints.
   expect(after.storageU).toBeLessThan(.7)
-  const rLow=Math.min(oreRate,after.stock.ore.ratePerDay)
-  const rHigh=Math.max(oreRate,after.stock.ore.ratePerDay)
+  const rLow=Math.min(oreRate,after.stock.ore!.ratePerDay)
+  const rHigh=Math.max(oreRate,after.stock.ore!.ratePerDay)
   expect(rLow).toBeGreaterThan(0)
   const minimum=(tReturn-tLogout)*timeScale/86_400_000
   const maximum=(afterReceived-beforeSent)*timeScale/86_400_000
-  const gain=after.stock.ore.amount-oreBefore
+  const gain=after.stock.ore!.amount-oreBefore
   expect(minimum).toBeGreaterThanOrEqual(2)
   expect(gain).toBeGreaterThan(0.005)
   expect(gain).toBeGreaterThanOrEqual((rLow-.005)*minimum-.01)

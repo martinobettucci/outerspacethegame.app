@@ -210,12 +210,15 @@ interface ActiveAsset {
   y: number;
 }
 
-async function activeForeignAssets(
+export async function activeForeignAssets(
   client: pg.PoolClient,
   playerId: string,
 ): Promise<ActiveAsset[]> {
   const { rows } = await client.query<ActiveAsset>(
-    `SELECT x, y FROM bodies WHERE owner_id IS NOT NULL AND owner_id <> $1`,
+    // One of them anchors the pocket by its rank: without an order the same
+    // seeds and the same worlds could give two places.
+    `SELECT x, y FROM bodies WHERE owner_id IS NOT NULL AND owner_id <> $1
+      ORDER BY x, y, id`,
     [playerId],
   );
   return rows;

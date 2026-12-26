@@ -1,3 +1,4 @@
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
@@ -38,8 +39,15 @@ export interface Decision {
   execute: () => Promise<unknown>;
   /** Key of the confirmation. The deck builds the sentence when it is displayed. */
   done: PortLine;
+  /** For a confirmation that announces an offer awaiting another player: false once a
+   * fresh board shows that the offer is over. The confirmation then leaves. */
+  standing?: (board: ExchangeBoard, answer: unknown) => boolean;
   after?: () => void;
 }
+
+/** A proposal still waiting for the reply it announced, at the same revision. */
+export const awaitingReply = (board: ExchangeBoard, id: unknown, revision: number) =>
+  board.proposals.some((p) => p.id === id && p.status === 'open' && p.revision === revision);
 
 export interface Desk {
   account: string;

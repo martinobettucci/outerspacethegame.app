@@ -21,14 +21,13 @@ test('Reassign the original pilot, visit Recruitment and return to the same ship
   const nav = page.getByRole('navigation', { name: 'Main' });
   const manifest = page.getByRole('button', { name: /Crew manifest/ });
   await page.goto('/');
-  await button('No account? Awaken a new Sovereign').click();
+  // Prepared `flight` career: storing needs a world with an active spaceport,
+  // which a new Sovereign does not have yet. Prepare a new database per run.
   await page.getByLabel('E-mail', { exact: true }).click();
-  await page.keyboard.type('watch-' + Date.now() + '@atg.local');
-  await key('Tab');
-  await page.keyboard.type('Watch-bridge-47');
-  await page.getByLabel('Sovereign name').click();
-  await page.keyboard.type('Oren');
-  await button('Awaken').click();
+  await page.keyboard.type('flight-2628@atg.local');
+  await page.getByLabel('Password', { exact: true }).click();
+  await page.keyboard.type('OrbitStage-47');
+  await key('Enter');
   await expect(nav).toBeVisible();
 
   await key('f');

@@ -137,7 +137,9 @@ test('a closed tab shows a lamp and an order that removes its key keeps the keyb
   // A stored hull comes out only into a berth.
   await ensurePort(page, hauler.dockedBodyId!);
   // Storage takes away every order of the berth, with the key that was pressed.
-  await ship.getByRole('button', { name: 'Warehouse', exact: true }).press('Enter');
+  const store = ship.getByRole('button', { name: 'Warehouse', exact: true });
+  await expect(store).toBeEnabled({ timeout: 20_000 });
+  await store.press('Enter');
   await expect(ship.locator('.helm-signal')).toContainText('warehoused');
   await expect
     .poll(() => page.evaluate(() => document.activeElement?.closest('.helm') !== null && document.activeElement !== document.body))

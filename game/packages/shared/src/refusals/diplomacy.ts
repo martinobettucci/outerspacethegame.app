@@ -192,6 +192,9 @@ export const diplomacy = {
     'L’hôte vous a refusé le droit d’atterrir.',
   ),
   noActiveSpaceportHere: pair('No active spaceport here.', 'Aucun spatioport actif ici.'),
+  storageNeedsSpaceport: pair(
+    'This world has no active spaceport, so a stored hull would have no berth to leave by. Build a spaceport here first.',
+    'Ce monde n’a aucun spatioport actif : une coque remisée n’aurait aucun quai pour ressortir. Construisez d’abord un spatioport ici.'),
   portDoesNotGrantLanding: pair(
     'This port does not grant landing rights for that flight.',
     'Ce port n’accorde pas de droit d’atterrissage à ce vol.',

@@ -366,6 +366,8 @@ export async function installRigViaPipeline(
     data: { planetId, itemKey },
   });
   if (!g.ok()) throw new Error(`grant-item: ${await g.text()}`);
+  // A hull is stored, and comes back out, only beside an active spaceport.
+  await ensurePort(page, planetId);
   const wh = await page.request.post(`/api/ships/${shipId}/warehouse`);
   if (!wh.ok()) throw new Error(`warehouse: ${await wh.text()}`);
   // W9a : le cargo_s naît avec la MÉTAMORPHOSE d'office sur son unique
@@ -408,7 +410,6 @@ export async function installRigViaPipeline(
     const boarded=await page.request.post(`/api/ships/${shipId}/crew`,{data:{npcId:npc.id}})
     if(!boarded.ok())throw Error('Refit crew: '+await boarded.text())
   }
-  await ensurePort(page, planetId);
   const ret = await page.request.post(`/api/ships/${shipId}/retrieve`);
   if (!ret.ok()) throw new Error(`retrieve: ${await ret.text()}`);
   await expect

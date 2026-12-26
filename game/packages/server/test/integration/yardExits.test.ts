@@ -161,11 +161,14 @@ describe('a finished hull whose exit closed during the work', () => {
 });
 
 describe('a stored hull redeploys only into a free berth', () => {
-  it('refuses a world without a port and a port without the size', async () => {
+  it('lets a stored hull out of a world with no spaceport, and refuses a port without the size', async () => {
     const { s, owner, world, park } = await yard();
+    const bare = await park('s', 'warehoused');
     const small = await park('s', 'warehoused'), medium = await park('m', 'warehoused');
     const leave = (id: string) => retrieveShip(pool, owner, id, { nowMs: s.now, timeScale: config.TIME_SCALE });
-    await expect(leave(small)).rejects.toMatchObject({ code: 'not_available' });
+    await leave(bare);
+    await s.edge('ship_retrieved', { shipId: bare });
+    expect(await s.row('SELECT status FROM ships WHERE id=$1', [bare])).toEqual({ status: 'docked' });
     await s.building(world, 'spaceport');
     await expect(leave(medium)).rejects.toMatchObject({ code: 'not_available' });
     await leave(small);

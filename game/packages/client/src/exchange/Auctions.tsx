@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -62,6 +63,9 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
     review({
       title: t.reviewSale, rows, dangerous: !!worldName, worldName, confirm: t.list,
       note: <>{custody(messages, lot)} {t.bondHelp} {t.proposalProtection}</>, done: 'listed', after: () => sales('live'),
+      // The offer lasts while this slot still holds our open listing.
+      standing: (board) => !board.selected || board.selected.listings.some((l) =>
+        l.own && l.status === 'open' && l.marketId === slot.marketId && l.slotIndex === slot.slotIndex),
       execute: () => post('list', {
         bodyId: port.id, marketId: slot.marketId, slotIndex: slot.slotIndex, assetId: lot.id, kind: lot.kind,
         resource, reserveT, bond: lot.bond, hours: timed ? hours : undefined, confirmedName: worldName,

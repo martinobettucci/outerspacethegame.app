@@ -134,6 +134,8 @@ inventaires et la file de travail lors d'un retour en arrière.
 
 ## Tâches de vérification post-déploiement
 
+- Remise des vaisseaux (registre, DAT §14.92) : un monde sans spatioport actif refuse la remise, avec une phrase qui nomme le spatioport. Une coque déjà remisée sur un monde sans aucun spatioport peut en ressortir. Déployer le serveur et le client ensemble.
+
 1. `GET /health` → 200 `{status:"ok"}` ; `GET /ready` → 200 `{db:"ok"}`.
 2. `SELECT count(*) FROM schema_migrations` = nombre de fichiers de
    migrations du code déployé.

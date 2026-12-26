@@ -448,6 +448,7 @@ describe('vehicle freight · what the trip must not change', () => {
   it('stops climate wear in the hold and in the store at both ends', async () => {
     const { s, owner, world, carrier, transfer, read, deck } = await site();
     await pool.query("UPDATE bodies SET climate='hot' WHERE id=$1", [world]);
+    await s.building(world, 'spaceport', 2);
     const hull = await s.ship(owner, 'Ember', { dock: world, category: 'civil', size: 's', hp: 30 });
     await pool.query('UPDATE ships SET hull_as_of=$2,hull_wear_hp_per_day=-5 WHERE id=$1', [hull, new Date(s.now)]);
     await warehouseShip(pool, owner, hull, { nowMs: s.now });
@@ -495,6 +496,7 @@ describe('vehicle freight · other commands and other accounts', () => {
   it('cannot be raced by a redeployment, a storage order or a sale', async () => {
     const { s, owner, world, carrier, pack, transfer, read } = await site();
     await s.building(world, 'warehouse', 3);
+    await s.building(world, 'spaceport', 2);
     const opts = { nowMs: s.now, timeScale: config.TIME_SCALE };
     for (let i = 0; i < 6; i++) {
       const hull = await pack();

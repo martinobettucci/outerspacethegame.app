@@ -8,6 +8,13 @@ import { registerSovereign, selectFleetShip, shot } from './lib.js';
 
 const runId = Date.now().toString(36);
 
+/** The hook the client publishes for this campaign (client/src/audio/useAudio.tsx). */
+declare global {
+  interface Window {
+    __atgAudio?: { snapshot(): unknown };
+  }
+}
+
 type Snap = {
   prefs: { master: number; music: number; ambience: number; sfx: number; muted: boolean };
   bgm: string | null;
@@ -15,7 +22,7 @@ type Snap = {
   lastSelection: string | null;
 };
 const snap = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => window.__atgAudio!.snapshot() as unknown as Snap);
+  page.evaluate(() => window.__atgAudio!.snapshot() as Snap);
 
 test('audio layer: mixer, mute, persistence, BGM-per-view, ambience-per-building, ship selection', async ({
   page,

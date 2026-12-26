@@ -70,8 +70,9 @@ async function plot(page: Page) {
 
 async function position(desk: Locator) {
   const text = (await desk.locator('.wing-source').innerText()).split('·').slice(1).join('·');
-  return text.replace(/[^0-9.,/]/g, '').split('/').map((part) =>
+  const [x = NaN, y = NaN] = text.replace(/[^0-9.,/]/g, '').split('/').map((part) =>
     Number(part.includes('.') ? part.replaceAll(',', '') : part.replace(',', '.')));
+  return [x, y] as const;
 }
 
 /** A paragraph may be taller than a phone: bring its first line to the top. */

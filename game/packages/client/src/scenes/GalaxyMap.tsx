@@ -12,7 +12,7 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §17 | docs/ANIMATION.md §16 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
-/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104/§14.108 | docs/DAT.md §14.92 | docs/MANUAL_PLAN.md §10.87/§10.92 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
@@ -389,8 +389,6 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
     };
   }, [selected]);
   const [watchLoss]=useState(createStarfallWatch)
-  const ownedRef=useRef(me?.planets)
-  ownedRef.current=me?.planets
   const chartHoldings=me?.planets.map(p=>p.id+(p.awaitingFounders?'-open':'-settled')).join(',')
   const shipsRef = useRef<ShipView[]>([]);
   shipsRef.current = ships;
@@ -568,9 +566,6 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           }
           setError(false);
           setSelected(prev=>prev?(r.bodies.find(b=>b.id===prev.id)??null):null);
-          const owned=r.bodies.filter(b=>b.owned)
-          const local=ownedRef.current
-          if(local&&(local.length!==owned.length||local.some(p=>!owned.some(b=>b.id===p.id&&!!p.awaitingFounders===!!b.awaitingFounders))))void refreshMe();
           setBodies((current) =>
             current && JSON.stringify(current) === JSON.stringify(r.bodies)
               ? current
@@ -1205,8 +1200,11 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
             bodies.some(
               (b) => b.id === selectedShip.dockedBodyId && b.owned,
             ) && (
+              <>
               <button
                 type="button"
+                disabled={selectedShip.withoutPort}
+                aria-describedby={selectedShip.withoutPort ? 'store-needs-port' : undefined}
                 onClick={() =>
                   api
                     .warehouse(selectedShip.id)
@@ -1228,16 +1226,21 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                   border: '1px solid var(--stroke-subtle)',
                   borderRadius: 'var(--radius-button)',
                   padding: '8px 12px',
-                  cursor: 'pointer',
+                  cursor: selectedShip.withoutPort ? 'not-allowed' : 'pointer',
+                  opacity: selectedShip.withoutPort ? 0.55 : 1,
                 }}
               >
                 <WarehouseIcon size={14} aria-hidden /> {t.galaxy.warehouseAction}
               </button>
+              {selectedShip.withoutPort && <small id="store-needs-port"
+                style={{ color: 'var(--warning-500)', fontSize: 12 }}>{berthLabels[lang].storeNeedsPort}</small>}
+              </>
             )}
           {selectedShip.status === 'docked' && selectedShip.dockedBodyId && selectedShip.hullSize &&
             !['personal', 'probe'].includes(selectedShip.hullCategory) &&
             bodies.some((b) => b.id === selectedShip.dockedBodyId && !b.owned && b.ally) && (
               <AlliedVault bodyId={selectedShip.dockedBodyId} size={selectedShip.hullSize as HullSize}
+                withoutPort={selectedShip.withoutPort}
                 store={() => api.warehouse(selectedShip.id)
                   .then(() => { setNotice(tellChart('line','warehouseDone')); void refreshShips(); })
                   .catch((err: ApiError) => setNotice(tellChart('refused','warehouseRefused',err)))}/>

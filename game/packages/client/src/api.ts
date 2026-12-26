@@ -383,6 +383,8 @@ export interface ShipView {
   /** Redéploiement warehouse→quai en cours (ISO), sinon null. */
   retrievesAt: string | null;
   waitingForBerth?: boolean;
+  /** Docked on a world without an active spaceport: storage is refused. */
+  withoutPort?: boolean;
   autoTrade: import('@atg/shared').AutoTradeRule[];
   probeLevel: number;
   harvestRig: boolean;

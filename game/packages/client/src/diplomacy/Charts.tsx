@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -19,7 +20,7 @@ import {
 } from '@atg/shared';
 import { ResourceIcon } from '../components/InventoryVisuals.js';
 import { useAppState } from '../state.tsx';
-import { quantity, date, useCouncil, useFeed } from './orders.js';
+import { quantity, date, whileOffered, useCouncil, useFeed } from './orders.js';
 import { Delayed, Empty, Heading, Picker, Switch, Waiting } from './Pieces.js';
 import { Report } from './Report.js';
 
@@ -97,7 +98,8 @@ function Share({ data, onSent }: { data: ChartDesk; onSent: (id: string) => void
         ask: paid && port
           ? askCouncil('offerReport', contact.withName, subject.name, { tons: Number(tons), resource }, port.name)
           : askCouncil('deliverReport', contact.withName, subject.name),
-      });
+      }, paid ? whileOffered<ChartDesk>('/diplomacy/charts', (desk, sent) =>
+        desk.reports.some((r) => r.id === sent.id && r.offered)) : undefined);
       if (result?.id) onSent(result.id);
       return;
     }

@@ -12,7 +12,7 @@
  * à chaque pas (fleet + planetDetail).
  */
 import { expect, test } from '@playwright/test';
-import { boardHelpers, pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
 const runId = Date.now().toString(36);
@@ -88,7 +88,15 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   await crew.getByRole('button',{name:'Return to ship'}).click();
 
   await openTab(page, 'Berth');
-  await haulerPanel.getByRole('button', { name: 'Warehouse' }).click();
+  // Storing needs an active spaceport: the button says it before the order,
+  // and the server refuses the order.
+  const store = haulerPanel.getByRole('button', { name: 'Warehouse' });
+  await expect(store).toBeDisabled();
+  await expect(store).toHaveAccessibleDescription(/Build a spaceport first/);
+  const refused = await page.request.post(`/api/ships/${haulerId}/warehouse`);
+  expect(refused.status()).toBe(409);
+  await ensurePort(page, planetId);
+  await store.click();
   await expect(page.getByRole('status')).toContainText(
     'Hull warehoused — crew released to your hand.',
   );
@@ -141,22 +149,6 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   }).toPass({ timeout: 30_000 });
   await openTab(haulerPanel, 'Hold');
   await expect(haulerPanel.getByText(/Zero upkeep in the vehicle warehouse/)).toBeVisible();
-  await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
-  // Ce monde n'a pas encore de port : aucun quai ne peut recevoir la coque.
-  await expect(page.getByRole('status')).toContainText('No free dock for this ship.');
-  const refused = await page.request.post(`/api/ships/${haulerId}/retrieve`);
-  expect(refused.status()).toBe(409);
-  const opened = await page.request.post(`/api/planets/${planetId}/unlock`, { data: { node: 'spaceport' } });
-  if (!opened.ok()) expect((await opened.json()).error).toBe('already_unlocked');
-  const port = await page.request.post(`/api/planets/${planetId}/build`,
-    { data: { building: 'spaceport', tileIndex: 1, recipe: null } });
-  expect(port.ok()).toBe(true);
-  await expect.poll(async () => {
-    const d = (await page.request.get(`/api/planets/${planetId}`).then((r) => r.json())) as {
-      buildings: { key: string; status: string }[];
-    };
-    return d.buildings.find((b) => b.key === 'spaceport')?.status ?? '?';
-  }, { timeout: 90_000 }).toBe('active');
   await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
   await expect(page.getByRole('status')).toContainText('Redeployment under way.');
   await expect

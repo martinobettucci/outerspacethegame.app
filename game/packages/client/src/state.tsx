@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-73 | docs/DESIGN_SYSTEM_APP.md §14.103 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
@@ -54,22 +55,29 @@ interface AppState {
 
 const Ctx = createContext<AppState | null>(null);
 
+/** How often the account is read again while the bridge is on screen. */
+export const ACCOUNT_WATCH_MS = 5_000;
+
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [view, setView] = useState<View>({ kind: 'galaxy' });
 
   const refreshVersion=useRef(0)
+  const reading=useRef(0)
   const refreshMe = useCallback(async () => {
     const version=++refreshVersion.current
+    reading.current++
     try {
       const current=await api.me()
-      if(version===refreshVersion.current)setMe(current)
+      // The same answer keeps the same account: an idle bridge is not drawn again.
+      if(version===refreshVersion.current)setMe(held=>JSON.stringify(held)===JSON.stringify(current)?held:current)
     } catch (reason) {
       // A dropped refresh does not establish that the account signed out.
       // Keep the crew on their current screen unless authentication failed.
       if (version===refreshVersion.current && (reason as {status?:number})?.status===401) setMe(null);
     } finally {
+      reading.current--
       if(version===refreshVersion.current)setAuthChecked(true);
     }
   }, []);
@@ -77,6 +85,23 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refreshMe();
   }, [refreshMe]);
+
+  // A title can change hands on any station: a conquest, a sale, a charter. The
+  // world keys come from the account, so the account watches them for every station.
+  const signedIn=!!me
+  useEffect(() => {
+    if (!signedIn) return;
+    const look = () => {
+      // A reading that someone awaits is never superseded by the watch.
+      if (!document.hidden && !reading.current) void refreshMe();
+    };
+    const timer = window.setInterval(look, ACCOUNT_WATCH_MS);
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, [signedIn, refreshMe]);
 
   const logout = useCallback(async () => {
     await api.logout();

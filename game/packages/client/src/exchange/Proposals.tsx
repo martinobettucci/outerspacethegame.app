@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -12,7 +13,7 @@ import { ALL_RESOURCE_IDS, GEAR, validExchangeQuantity, type ExchangeAsset, type
 import { ItemIcon, ResourceIcon } from '../components/InventoryVisuals';
 import { Balance, Countdown, Empty, Flow, Form, Heading, LotPreview, Parcel, Quantity, ResourceSelect } from './controls';
 import { usePortText } from './portText';
-import {packAfter,payload,post,useDesk,type ReviewRow} from './desk';
+import {packAfter,payload,post,useDesk,type ReviewRow, awaitingReply } from './desk';
 
 
 function tag(value: ExchangeParcel) {
@@ -85,6 +86,8 @@ export function ProposalForm({ item, resource, counter }: Props) {
       ore: counter && !counter.visitor ? oreHandedOver(counter.bodyId, get) : undefined,
       note: <>{delay} {settlementNote(messages, get, !counter)} {t.proposalProtection}</>,
       done: counter ? 'answered' : 'proposed', after: () => trade('proposals'),
+      standing: (board, answer) => counter ? awaitingReply(board, counter.id, counter.revision + 1)
+        : awaitingReply(board, (answer as { id: string }).id, 0),
       execute: () => counter ? post('answer', {
         id: counter.id, revision: counter.revision, action: 'counter', give,
         getTons: get.kind === 'resource' ? get.tons : undefined,

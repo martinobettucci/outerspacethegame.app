@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §4/§6/§15 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
@@ -10,7 +11,7 @@ import { useState, type FormEvent } from 'react';
 import { Anchor, Ban, Flag, KeyRound, Orbit, ShieldCheck, Swords, UsersRound } from 'lucide-react';
 import type { AccessDossier, Hostility } from '@atg/shared';
 import { useAppState } from '../state.tsx';
-import { useCouncil, useFeed } from './orders.js';
+import { useCouncil, useFeed, whileOffered } from './orders.js';
 import { Banner, Delayed, Empty, Heading, Picker, Switch, Waiting } from './Pieces.js';
 import { Facilities, Gates } from './Facilities.js';
 
@@ -156,7 +157,8 @@ function PeaceTerms({ war }: { war: Hostility }) {
           <button type="button" className="dip-button" disabled={busy} onClick={() =>
             void issue({ ...terms, action: 'propose' }, tellCouncil('peaceOffered', war.name), {
               ask: askCouncil('offerPeace', war.name),
-            })}>
+            }, whileOffered<Hostility[]>('/diplomacy/hostilities', (wars) =>
+              wars.some((w) => w.id === war.id && w.proposal === 'mine')))}>
             <Flag size={15} aria-hidden /> {legends.offerPeace}
           </button>
         ) : <>

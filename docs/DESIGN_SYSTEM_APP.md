@@ -1874,8 +1874,7 @@ keep the plain number.
 
 O4.20. Reports, the alarm banner and the reasons that end an operation follow
 the language of the bridge. A hull keeps in a report the name it had that day.
-The world keys of the main rail follow a change of title while the captain
-stays on Defense. In a narrow Operations card, the label and the deadline of
+The world keys follow §14.108. In a narrow Operations card, the label and the deadline of
 the clock wrap. They are never cut. Counts agree in number.
 
 ## 14.104 — Yard exits and founding supplies
@@ -1989,3 +1988,14 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - **The best one counts.** The roster says it once, above the cards, as soon as there are two people. The `?` beside its title opens « Specialities » in the Codex.
 - **Choosing a governor.** Two candidates of one type and rarity differ in the list by the effect written after the people. The chosen one shows the full sentence before the preview, because the office is for ever.
 - **Languages.** Sentences live in `i18n/specialityLabels.ts`, never joined from fragments. Numbers and percent signs follow the language.
+
+## 14.108 — Truthful notices and states
+
+- The world keys of the main rail follow a change of title from every station.
+- A notice that announces an offer leaves when the offer is over.
+- The visitor card shows the combat clearance at every level of observation.
+- Without an active spaceport the Warehouse button is disabled, and a sentence
+  under it says to build one. The sentence is linked with `aria-describedby`.
+- The governor preview writes no loss when nothing is lost, never "-0".
+- On a surface with active works, the placement hint and the notice start to
+  the right of the works list. Neither covers the other.

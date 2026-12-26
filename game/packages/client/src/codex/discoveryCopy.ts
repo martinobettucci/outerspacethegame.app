@@ -26,7 +26,7 @@ export const discoveryCopy = {
     copies: 'A scan report is different: it keeps the day it was taken and never changes. A lent view stays current and ends when it is withdrawn. Both travel through Comms, under Charts. See the Comms & diplomacy chapter for their terms and price.',
     radarTitle: 'Ship radar',
     radar: (ship: number, probe: number) =>
-      `Select a ship to see its radar on the chart: a solid blue circle with a turning beam, usually ${ship} pc around the hull. A simple probe reaches ${probe} pc. Some equipment extends the circle. Under Flight, press the range in parsecs to frame it.`,
+      `Select a ship to see its radar on the chart: a solid blue circle with a turning beam, usually ${ship} pc around the hull. A simple probe reaches ${probe} pc. Some equipment extends the circle. Under Flight, press the range in parsecs to frame it. While a ship is docked aboard a carrier, it has no radar and reveals nothing of its own.`,
     radarWay:
       'The circle travels with the ship. It charts the worlds inside it and shows how close another ship must come to be detected. A ship in flight charts no new world until it stops. Only a probe with a telescope charts on the way. A ship docked aboard a carrier shows no circle: the carrier watches for other ships. Dashed circles are different: they show the limits of fuel and supplies. If you reduce motion, the beam rests and the circle stays.',
     signals: 'The Defense & conquest chapter explains what a ship contact tells you. To hail a world or a ship you can see, turn to Comms & diplomacy.',
@@ -65,7 +65,7 @@ export const discoveryCopy = {
     copies: 'Un rapport de sondage est différent : il garde le jour de sa prise et ne change plus. Une vue prêtée reste à jour et cesse quand elle est retirée. Les deux passent par Communications, onglet Cartes. Voyez le chapitre Salon des ambassades pour leurs conditions et leur prix.',
     radarTitle: 'Radar de bord',
     radar: (ship: number, probe: number) =>
-      `Sélectionnez un vaisseau pour voir son radar sur la carte : un cercle bleu continu où tourne un faisceau, en général à ${ship} pc autour de la coque. Une sonde simple porte à ${probe} pc. Certains équipements agrandissent le cercle. Dans Vol, appuyez sur la portée en parsecs pour la cadrer.`,
+      `Sélectionnez un vaisseau pour voir son radar sur la carte : un cercle bleu continu où tourne un faisceau, en général à ${ship} pc autour de la coque. Une sonde simple porte à ${probe} pc. Certains équipements agrandissent le cercle. Dans Vol, appuyez sur la portée en parsecs pour la cadrer. Tant qu’un vaisseau est à quai à bord d’un transporteur, il n’a pas de radar et ne révèle rien par lui-même.`,
     radarWay:
       'Le cercle suit le vaisseau. Il relève les mondes qu’il contient et montre à quelle distance un autre vaisseau est détecté. Un vaisseau en vol ne découvre aucun nouveau monde avant de s’arrêter. Seule une sonde équipée d’un télescope en découvre en chemin. Un vaisseau amarré à bord d’un porteur n’affiche pas de cercle : le porteur guette les autres vaisseaux. Les cercles en pointillés sont différents : ils montrent les limites du carburant et des vivres. Si vous réduisez les animations, le faisceau s’arrête et le cercle reste.',
     signals: 'Le chapitre Poste de défense explique ce qu’un contact vous apprend d’un vaisseau. Pour appeler un monde ou un appareil visible, voyez le chapitre Salon des ambassades.',

@@ -826,3 +826,16 @@ Codex, chapter Discovery & telescopes, under How knowledge ages: what a dated no
 ## 10.97 — Specialities (O2.40)
 
 The Exchange chapter, where recruitment is explained, gains a titled part, « Specialities », opened by the `?` beside the roster. It says in both languages that two people of one type and rarity do not have the same figure, that the card shows the figure applied, what each of the six types does and at which post, that the best one counts alone and that pilots add up. The spread of the draws, the size of one hail and the base risk of a crossing are read from `@atg/shared`. The Diplomacy chapter says that a diplomat at work adds hails. The Governance chapter gives the best a scientist at work can take off. No world, faction or building not yet met is named.
+
+## 10.92 — Codex: titles, storage, offers and sight
+
+In both languages, on the screens that already carry these subjects:
+
+- conquest and sale of a world: the world keys follow within a few seconds,
+  from every desk;
+- warehouse and crew: storing needs an active spaceport on that world; a stored
+  hull needs a free berth, except where the world has no spaceport left;
+- visit of a world: the combat clearance shows on the card;
+- peace and listings: the notice of a waiting offer leaves once it is answered;
+- governance: the preview writes no loss when there is none;
+- radar: a ship docked aboard a carrier has no radar and reveals nothing.

@@ -97,7 +97,8 @@ test('gouvernance : vaisseau-gouverneur, demi-efficacité, préview et installat
   const preview = gov.getByTestId('governance-preview');
   await expect(preview).toBeVisible();
   await expect(preview).toContainText('mercantile · G ×1.06');
-  await expect(preview).toContainText('lost');
+  await expect(preview).toContainText('mask');
+  await expect(preview).not.toContainText(/[-−]0 lost/);
   await preview.scrollIntoViewIfNeeded();
   await shot(page, 'gov-03-preview');
 

@@ -1,6 +1,6 @@
 /** @verifies docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 import { expect, test } from '@playwright/test';
-import { boardHelpers, pickEmailByDna, registerSovereign } from './lib.js';
+import { boardHelpers, ensurePort, pickEmailByDna, registerSovereign } from './lib.js';
 
 test('Warehouse orders use the visible site and require its own level', async ({ page }, info) => {
   test.setTimeout(300_000);
@@ -67,6 +67,7 @@ test('Warehouse orders use the visible site and require its own level', async ({
   };
   const ship = await hauler();
   const base = ship.containers;
+  await ensurePort(page, id);
   expect((await page.request.post('/api/ships/' + ship.id + '/warehouse')).ok()).toBe(true);
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1152, height: 720 });

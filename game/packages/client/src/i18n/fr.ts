@@ -132,8 +132,6 @@ export const fr = {
     factions: 'Factions',
     comingP3: 'Déplacements et télescopes',
     defense: 'Défense',
-    comingAuctions: 'Enchères sous séquestre',
-    comingTrading: 'Échanges entre joueurs',
     logout: 'Déconnexion',
   },
   audio: {
@@ -205,7 +203,7 @@ export const fr = {
     retrieveRefused: 'Redéploiement refusé',
     retrieving: 'Redéploiement',
     warehousedHint:
-      'Aucun entretien dans le hangar. L’équipage a été libéré à l’entrée. Il faut un quai libre et 1, 3 ou 6 h selon la taille du vaisseau pour le redéployer.',
+      'Aucun entretien dans le hangar. L’équipage a été libéré à l’entrée. Le redéploiement prend 1, 3 ou 6 h selon la taille et demande un quai libre, sauf sur un monde sans spatioport.',
     fuelTitle: 'Carburant',
     fuelPerDay: 'u/j',
     fuelServedByPlanet: 'vol stationnaire à la charge de la planète survolée',
@@ -571,6 +569,7 @@ export const fr = {
     governanceConfirmHint: 'Saisissez le nom de la planète pour confirmer cette décision irréversible.',
     governanceInstalled: 'Gouverneur nommé à vie.',
     governanceLost: 'perdus',
+    governanceLostOne: 'perdu',
     governanceNoCandidates:
       'Aucune recrue libre de rareté suffisante pour gouverner (rare ou supérieure).',
     manualOffersTitle: 'Offres directes',

@@ -58,7 +58,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   for (let round = 0; round < 4 && !wild; round++) {
     if (round) await page.getByRole('button', { name: 'Log out' }).click();
     const email = pickEmailByDna(`e2e-berths-${seed}-${round}`, (av) =>
-      ['spaceport', 'shipyard'].every((key) => av.available.has(key)), 0);
+      (['spaceport', 'shipyard'] as const).every((key) => av.available.has(key)), 0);
     home = await registerSovereign(page, email, 'Harbourmaster' + round);
     wild = (await get<{ bodies: Contact[] }>('/galaxy')).bodies
       .find((b) => b.bodyType === 'planet' && !b.ownerId && b.climate !== 'poison');
@@ -193,7 +193,7 @@ test('the last residents are told what they take before they abandon their world
   test.setTimeout(400_000);
   const errors = failures(page);
   const email = pickEmailByDna('e2e-last-' + Date.now().toString(36), (av) =>
-    ['spaceport', 'shipyard'].every((key) => av.available.has(key)), 0);
+    (['spaceport', 'shipyard'] as const).every((key) => av.available.has(key)), 0);
   const home = await registerSovereign(page, email, 'Lastwatch');
   const { post, world, ships, grant, raise } = commands(page);
   await grant(home, { ore: 500, steel_l: 700, silicon: 60, fuel_cells: 550, food_1: 100, water: 100 });
@@ -265,7 +265,7 @@ test('a guest stores a hull in the room of an ally that accepts guests', async (
   test.setTimeout(400_000);
   const seed = Date.now().toString(36);
   const address = pickEmailByDna('e2e-host-' + seed, (av) =>
-    ['spaceport', 'warehouse'].every((key) => av.available.has(key)), 0);
+    (['spaceport', 'warehouse'] as const).every((key) => av.available.has(key)), 0);
   const world = await registerSovereign(page, address, 'Hostkeeper');
   const host = commands(page);
   await host.grant(world, { ore: 600, steel_l: 400, silicon: 100, carbon: 100, fuel_cells: 100 });

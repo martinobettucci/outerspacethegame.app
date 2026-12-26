@@ -139,8 +139,6 @@ export const t = {
     factions: 'Factions',
     comingP3: 'Arrives with phase P3 (movement & telescopes)',
     defense: 'Defense',
-    comingAuctions: 'Auctions arrive with the escrow chunk (P4)',
-    comingTrading: 'Cross-player trading arrives with phase P4',
     logout: 'Log out',
   },
   audio: {
@@ -212,7 +210,7 @@ export const t = {
     retrieveRefused: 'Redeployment refused',
     retrieving: 'Redeploying',
     warehousedHint:
-      'Zero upkeep in the vehicle warehouse. Crew was released on entry; redeploying takes 1/3/6 h by size and needs a free dock.',
+      'Zero upkeep in the vehicle warehouse. Crew was released on entry; redeploying takes 1/3/6 h by size and needs a free dock, except on a world with no spaceport.',
     fuelTitle: 'Fuel',
     fuelPerDay: 'u/day',
     fuelServedByPlanet: 'loitering paid by the planet below',
@@ -578,6 +576,7 @@ export const t = {
     governanceConfirmHint: 'Type the planet name to confirm — this is irreversible',
     governanceInstalled: 'Governor installed — permanently.',
     governanceLost: 'lost',
+    governanceLostOne: 'lost',
     governanceNoCandidates: 'No unbound governor-grade NPC (rare+) in your roster.',
     manualOffersTitle: 'Manual offers',
     manualOffersEmpty: 'No open offers on this world.',

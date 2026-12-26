@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
+/** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-5 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -15,7 +16,18 @@ import type { CommunicationTab, DiplomaticOrder, SignalDesk } from '@atg/shared'
 import { call, type ApiError } from '../api.js';
 
 /** The answer to the last order, as received. `useOrders` words it in the active language. */
-type Outcome = { success: CouncilNotice } | { refusal: unknown };
+type Outcome = { success: CouncilNotice; standing?: () => Promise<boolean> } | { refusal: unknown };
+
+/** For a confirmation that announces an offer awaiting another player: where to read
+ * it again, and whether it still waits. The confirmation leaves once it does not. */
+export interface Standing<T> {
+  path: string;
+  holds: (state: T, answer: Answer) => boolean;
+}
+export function whileOffered<T>(path: string, holds: Standing<T>['holds']) {
+  return (answer: Answer) => async () => holds(await call<T>('GET', path), answer);
+}
+type Watch = ReturnType<typeof whileOffered>;
 export interface Decision {
   /** The question as a key and raw arguments. The dialog words it in the active language. */
   ask: CouncilQuestion;
@@ -97,6 +109,9 @@ export function useFeed<T>(path: string | null, intervalMs = 5_000) {
   return { data: current?.data, error: current?.fault && explain(current.fault.reason, lang), retry };
 }
 
+/** How often a confirmation reads again the offer it announces. */
+const STANDING_READ_MS = 5_000;
+
 export const post = (order: DiplomaticOrder) =>
   call<Answer>('POST', '/diplomacy/orders', order);
 
@@ -110,7 +125,26 @@ export function useOrders() {
     : { text: explain(outcome.refusal, lang, true), error: true });
   const [decision, setDecision] = useState<(Decision & { finish: (ok: boolean) => void }) | null>(null);
   const clearNotice = useCallback(() => setNotice(null), []);
-  const run = useCallback(async (task: () => Promise<Answer>, success: CouncilNotice | null, confirm?: Decision) => {
+  const offer = outcome && 'success' in outcome ? outcome.standing : undefined;
+  useEffect(() => {
+    if (!offer) return;
+    let closed = false;
+    let timer: number | undefined;
+    async function read() {
+      let waits = true;
+      // A failed or hidden reading says nothing about the offer.
+      if (document.visibilityState !== 'hidden') waits = await offer!().catch(() => true);
+      if (closed) return;
+      if (!waits) setNotice((held) => held && 'success' in held && held.standing === offer ? null : held);
+      else timer = window.setTimeout(() => void read(), STANDING_READ_MS);
+    }
+    void read();
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+    };
+  }, [offer]);
+  const run = useCallback(async (task: () => Promise<Answer>, success: CouncilNotice | null, confirm?: Decision, watch?: Watch) => {
     if (blocked.current) return null;
     blocked.current = true;
     try {
@@ -122,7 +156,7 @@ export function useOrders() {
       setBusy(true);
       clearNotice();
       const result = await task();
-      if (success) setNotice({ success });
+      if (success) setNotice({ success, standing: watch?.(result) });
       requestUpdate();
       return result;
     } catch (error) {
@@ -133,8 +167,8 @@ export function useOrders() {
       blocked.current = false;
     }
   }, [clearNotice]);
-  const issue = useCallback((order: DiplomaticOrder, success: CouncilNotice | null, confirm?: Decision) =>
-    run(() => post(order), success, confirm), [run]);
+  const issue = useCallback((order: DiplomaticOrder, success: CouncilNotice | null, confirm?: Decision, watch?: Watch) =>
+    run(() => post(order), success, confirm, watch), [run]);
   return { issue, run, busy, decision, notice, clearNotice };
 }
 

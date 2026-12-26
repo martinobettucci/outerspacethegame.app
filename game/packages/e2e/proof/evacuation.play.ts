@@ -121,7 +121,7 @@ test('Protect residual residents or review and commit the last sailing from Drax
   await expect(ledger).toContainText('Leave Draxath unclaimed?');
   const receipt = /(\b0|\d[\d,]*k) children · (\b0|\d[\d,]*k) working adults · (\b0|\d[\d,]*k) seniors/;
   await expect(ledger).toContainText(receipt);
-  const [children, adults, seniors] = (await ledger.innerText()).match(receipt)!.slice(1).map(count);
+  const [children = NaN, adults = NaN, seniors = NaN] = (await ledger.innerText()).match(receipt)!.slice(1).map(count);
   expect(children + adults + seniors).toBe(lastCount);
   const manifest = 'C ' + heads(children) + ', A ' + heads(adults) + ', S ' + heads(seniors);
   console.info('Passenger manifest', lastCount, manifest);

@@ -49,8 +49,11 @@ const schema = z.object({
   TICK_MS: z.coerce.number().int().positive().default(60_000),
   /**
    * Accélérateur de temps DEV/TEST uniquement (instrumentation §15 :
-   * observer en E2E des durées de plusieurs heures). 1 en production.
-   * Divise les durées (construction, démolition…) au moment de la commande.
+   * observer en E2E des durées de plusieurs heures). Divise les durées
+   * (construction, démolition…) au moment de la commande.
+   * Décision du responsable : 4 en production, soit six heures réelles par
+   * jour de jeu (DESIGN_GUIDE §1). Le défaut reste 1 pour les essais, et rien
+   * n'impose encore la valeur de production ici (BACKLOG O6.54).
    */
   TIME_SCALE: z.coerce.number().positive().default(1),
   /**
