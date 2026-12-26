@@ -10445,3 +10445,39 @@ plus loin.
 ### 2026-12-26 · Ordre des verrous : une entrée du registre devient O6.74
 
 L'entrée nommait trois chemins. Le relevé complet du serveur en trouve dix-neuf qui prennent une coque avant son monde ou son étoile, et neuf autres hors de l'ordre des identifiants. Vérifié dans la source pour les trois cas les plus dangereux. Aucun blocage reproduit : l'unité commence par là. La correction dépasse une reprise de registre, l'entrée est donc convertie en unité.
+
+## 2026-12-26 · O6.73 : une perte groupée règle chaque case une fois
+
+**Problème.** Chaque coque perdue déposait ses débris puis recalculait toutes les
+coques arrêtées de la case, y compris celles que la même perte allait détruire.
+
+**Décision.** Un seul mécanisme, `sim/lossSettlement.ts` : pendant une perte
+groupée, les cases et les mondes à recalculer sont notés, puis réglés une fois
+après la dernière perte, au même instant. Un dépôt daté d’un autre instant règle
+d’abord ce qui est dû, pour que l’usure reste exacte. Un monde dont les réserves
+sont évacuées est réglé avant le départ de son port. La nova ferme le groupe
+avant de toucher aux portes et à l’étoile. Une volée de combat forme un groupe.
+Écartés : un drapeau passé à chaque appelant, que le prochain oublierait, et un
+recalcul remis au worker, qui changerait l’usure à l’instant.
+
+**Mesures.** Avant, de 10 à 40 coques dans une case : 676 à 6 256 requêtes dans
+l’espace, 888 à 7 593 au port, 1 483 à 17 773 en orbite. Après : 226 à 796, 276 à
+846, 276 à 846. Nova de 300 coques : 137,5 s, 131,0 s et 1 323 s avant ;
+2,1 s, 2,0 s et 1,8 s après (espace, port, orbite). `groupedLosses.test.ts`
+compare aussi une perte groupée à la même perte coque par coque.
+
+**Essai des verrous.** La cause était celle du registre : les deux identifiants
+sont choisis, le délai revient à 30 s. Dix passages à l’échelle 3600 verts.
+
+**Navigateur.** `game-flow` : l’écran était juste (groupe « Population »,
+résidents sur logements), l’attente a été corrigée ; les douze essais du fichier
+passent. `trip-sight` : le nom manquait aussi au joueur, pour une autre raison
+que celle supposée. La console du vaisseau, qui doit se retirer pendant le choix
+d’une destination, restait sur la carte : O1.66 (84fa2d2) avait déplacé la règle
+`[hidden]` sans `!important`, et la mise en page de la console la battait. Elle
+couvrait presque toute la carte à 1440 et toute la carte à 1152 ; les noms
+s’écartent des panneaux et n’étaient plus écrits. Le jeu est corrigé ; l’essai
+demande en plus que la console soit cachée.
+
+**Limites.** Des croiseurs détruits à des instants différents règlent encore une
+fois par instant. Les campagnes complètes restent à passer.

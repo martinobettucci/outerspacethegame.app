@@ -26,6 +26,8 @@ import type pg from 'pg';
 import type { GameEvent } from '../sim/events.js';
 import { witness } from './fleetRadar.js';
 import { damageHull, destroyBuilding, destroyShip, destroyUnit } from './combatDamage.js';
+/** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
+import { groupedLosses } from '../sim/lossSettlement.js';
 import { interruptAnchorTransfer } from './ships.js';
 import { restartImpounds } from './combatGround.js';
 import { atmosphericState, exposed, fighters, hullRows, inReach, type Fighter } from './combatHulls.js';
@@ -288,73 +290,80 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
   }
   const fleet = ships.filter((s) => !s.protected);
   const orders=ground?await surfaceSelection(c,battle,fleet,ground,true):await shots(c,battle,fleet,null);
-  const tactics=battle.mode==='duel'?await resolveShips(c,battle.id,fleet,orders,round,when):null
-  const { hits, impacts, pairs } = tactics??simultaneousVolley(orders);
-  if (!hits.length) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
-  if(round===1 && ground && battle.mode==='raid')await openingSalvo(c,when,battle.id,fleet,ground.units)
   const destroyed = new Set<string>();
   const subjects = new Map<string, SalvoSubject>();
-  for (const ship of fleet) subjects.set(ship.id, {
-    name: ship.name, owner: ship.row.owner_id,
-    shape: { kind:'ship', category:ship.fit.category, size:ship.fit.size },
-  });
-  if (ground) {
-    if (ground.objective) subjects.set(ground.objective.id, {
-      name:ground.objective.name, owner:ground.owner, shape:{ kind:'structure' },
+  // A breach and a destroyed hull, gun or building drop debris: one settlement
+  // of each cell and world for the whole volley (DAT §14.100).
+  const volley = await groupedLosses(c, async () => {
+    const tactics=battle.mode==='duel'?await resolveShips(c,battle.id,fleet,orders,round,when):null
+    const { hits, impacts, pairs } = tactics??simultaneousVolley(orders);
+    if (!hits.length) return null;
+    if(round===1 && ground && battle.mode==='raid')await openingSalvo(c,when,battle.id,fleet,ground.units)
+    for (const ship of fleet) subjects.set(ship.id, {
+      name: ship.name, owner: ship.row.owner_id,
+      shape: { kind:'ship', category:ship.fit.category, size:ship.fit.size },
     });
-    for (const unit of ground.units) subjects.set(unit.id, {
-      name:unit.name, owner:unit.row.owner_id,
-      shape:{ kind:'unit', key:unit.row.unit_key, level:unit.row.level },
-    });
-  }
-  // A reinforcing gun may have opened fire after first contact. The
-  // victim still has its radar until this simultaneous exchange resolves.
-  for(const {sourceId,targetId} of pairs){
-    const aggressor=fleet.find(f=>f.id===sourceId)
-    const victim=subjects.get(targetId)
-    if(aggressor && victim?.owner)
-      await witness(c,victim.owner,battle.id,[aggressor],victim.name,when)
-  }
-  for (const impact of impacts) {
-    const ship = fleet.find((s) => s.id === impact.id);
-    const unit = ground?.units.find((u) => u.id === impact.id);
-    const structure = ground?.objective?.id === impact.id ? ground.objective : null;
-    const object = ship ?? unit ?? structure;
-    if (!object) continue;
-    if(ground && battle.body_id && impact.damage>0 && (structure || (unit && unit.row.owner_id===ground.owner))){
-       await hitWorld(c,battle.body_id,when,impact.damage)
+    if (ground) {
+      if (ground.objective) subjects.set(ground.objective.id, {
+        name:ground.objective.name, owner:ground.owner, shape:{ kind:'structure' },
+      });
+      for (const unit of ground.units) subjects.set(unit.id, {
+        name:unit.name, owner:unit.row.owner_id,
+        shape:{ kind:'unit', key:unit.row.unit_key, level:unit.row.level },
+      });
     }
-    if(structure && impact.damage>0) await hitStore(c,structure.id,when,impact.damage);
-    if (impact.hp > 0) {
-      if (ship) await damageHull(c, ship.id, impact.hp, when);
-      else if (unit) await c.query('UPDATE ground_units SET hp=$2 WHERE id=$1', [impact.id, impact.hp]);
-      else await c.query(
-        `UPDATE buildings SET combat_hp=$2,incident_at=$3,condition_revision=condition_revision+1,
-           repair_due_at=NULL WHERE id=$1`, [impact.id, impact.hp,new Date(when)],
-      );
-      continue;
+    // A reinforcing gun may have opened fire after first contact. The
+    // victim still has its radar until this simultaneous exchange resolves.
+    for(const {sourceId,targetId} of pairs){
+      const aggressor=fleet.find(f=>f.id===sourceId)
+      const victim=subjects.get(targetId)
+      if(aggressor && victim?.owner)
+        await witness(c,victim.owner,battle.id,[aggressor],victim.name,when)
     }
-    destroyed.add(impact.id);
-    if(ship){
-      // Never award a combined kill or the defender's counter-fire to one pirate.
-      const sources=pairs.flatMap((p,i)=>p.targetId===impact.id && (hits[i]?.damage??0)>0?[p.sourceId]:[])
-      const attacker=sources.length===1?fleet.find(f=>f.id===sources[0]&&f.row.side==='attack'):null
-      const aggressor=attacker&&attacker.row.owner_id&&attacker.row.owner_id!==ship.row.owner_id&&ship.row.owner_id&&ship.row.side==='defense'?
-        {ship:attacker.id,owner:attacker.row.owner_id}:undefined
-      // Shots were chosen while attached. Settle each live line at the lethal
-      // round's timestamp, before either tank disappears with its hull.
-      if (ship.fit.anchored) {
-        const { rows: probes } = await c.query(
-          `SELECT * FROM ships WHERE transfer_target_id=$1 OR (id=$1 AND transfer_target_id IS NOT NULL)
-             ORDER BY id FOR UPDATE`, [ship.id],
-        );
-        for (const probe of probes) await interruptAnchorTransfer(c, probe, when);
+    for (const impact of impacts) {
+      const ship = fleet.find((s) => s.id === impact.id);
+      const unit = ground?.units.find((u) => u.id === impact.id);
+      const structure = ground?.objective?.id === impact.id ? ground.objective : null;
+      const object = ship ?? unit ?? structure;
+      if (!object) continue;
+      if(ground && battle.body_id && impact.damage>0 && (structure || (unit && unit.row.owner_id===ground.owner))){
+         await hitWorld(c,battle.body_id,when,impact.damage)
       }
-      await destroyShip(c,ship.row,ship.position,when,'combat',aggressor)
+      if(structure && impact.damage>0) await hitStore(c,structure.id,when,impact.damage);
+      if (impact.hp > 0) {
+        if (ship) await damageHull(c, ship.id, impact.hp, when);
+        else if (unit) await c.query('UPDATE ground_units SET hp=$2 WHERE id=$1', [impact.id, impact.hp]);
+        else await c.query(
+          `UPDATE buildings SET combat_hp=$2,incident_at=$3,condition_revision=condition_revision+1,
+           repair_due_at=NULL WHERE id=$1`, [impact.id, impact.hp,new Date(when)],
+        );
+        continue;
+      }
+      destroyed.add(impact.id);
+      if(ship){
+        // Never award a combined kill or the defender's counter-fire to one pirate.
+        const sources=pairs.flatMap((p,i)=>p.targetId===impact.id && (hits[i]?.damage??0)>0?[p.sourceId]:[])
+        const attacker=sources.length===1?fleet.find(f=>f.id===sources[0]&&f.row.side==='attack'):null
+        const aggressor=attacker&&attacker.row.owner_id&&attacker.row.owner_id!==ship.row.owner_id&&ship.row.owner_id&&ship.row.side==='defense'?
+          {ship:attacker.id,owner:attacker.row.owner_id}:undefined
+        // Shots were chosen while attached. Settle each live line at the lethal
+        // round's timestamp, before either tank disappears with its hull.
+        if (ship.fit.anchored) {
+          const { rows: probes } = await c.query(
+            `SELECT * FROM ships WHERE transfer_target_id=$1 OR (id=$1 AND transfer_target_id IS NOT NULL)
+             ORDER BY id FOR UPDATE`, [ship.id],
+          );
+          for (const probe of probes) await interruptAnchorTransfer(c, probe, when);
+        }
+        await destroyShip(c,ship.row,ship.position,when,'combat',aggressor)
+      }
+      else if (unit && ground) await destroyUnit(c, unit.id, ground.position, when);
+      else if (structure && ground) await destroyBuilding(c, structure.id, ground.position, when);
     }
-    else if (unit && ground) await destroyUnit(c, unit.id, ground.position, when);
-    else if (structure && ground) await destroyBuilding(c, structure.id, ground.position, when);
-  }
+    return { tactics, hits, impacts, pairs };
+  });
+  if (!volley) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
+  const { tactics, hits, impacts, pairs } = volley;
   const total = impacts.reduce((n, hit) => n + hit.damage, 0);
   for (const recipient of owners) {
     const view = projectSalvo(recipient, ground?.owner, subjects, hits, pairs, destroyed);

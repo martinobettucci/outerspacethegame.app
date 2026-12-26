@@ -7,6 +7,8 @@ import type { DamageList } from './stellarReports.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
 import type pg from 'pg';
 import { destroyShip } from './combatDamage.js';
+/** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
+import { settleWorldNow } from '../sim/lossSettlement.js';
 import { deaths } from '../observatory/business.js';
 import { article } from '../observatory/materiel.js';
 import { annihilate } from '../observatory/clocks.js';
@@ -58,6 +60,8 @@ export async function evacuateStores(
     const lost = await destroyShip(c, ship, { x, y }, at, 'nova');
     losses.add(ship.owner_id, 'ships', lost);
   }
+  // Before the port, its staff and its clocks go.
+  await settleWorldNow(c, id);
   const { rows: goods } = await c.query(
     'DELETE FROM planet_items WHERE body_id=$1 RETURNING id,item_key',
     [id],

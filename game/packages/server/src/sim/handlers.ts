@@ -42,6 +42,8 @@ import {DamageList} from '../services/stellarReports.js'
 import {article} from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O2-18 | docs/FLIGHT.md §16 | docs/GAME_BOOK.md §16/§21/§22 | docs/EXCHANGE.md §4–6 | docs/OBSERVATORY.md §4 | docs/MANUAL_PLAN.md §10.12 */
 import {evacuateStores,foundingBoundary} from '../services/stellarLoss.js';
+/** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
+import { groupedLosses } from './lossSettlement.js';
 import {stored} from '../observatory/clocks.js';
 import {observe,transition} from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -1984,91 +1986,96 @@ export const starSupernova: EventHandler = async (client, event) => {
   }
   // Every hull the blast will write is taken at once, in identifier order.
   await lockFleets(client, () => novaHulls(client, star, nowMs));
-  await beforeNova(client, star, nowMs);
   const rNova = Number(star.r_nova ?? 0);
   const losses=new DamageList(bodyId)
   const rim=await foundingBoundary(client,star)
+  // One settlement of each debris cell and each world for the whole blast,
+  // while the star still stands (DAT §14.100).
+  const wiped = await groupedLosses(client, async () => {
+    await beforeNova(client, star, nowMs);
 
-  // A crossing segment may have both endpoints outside the blast.
-  // Choose candidates by its bounding box, then test the interpolated
-  // position at the actual instant. A guest shares its parent's point.
-  const {rows:ships}=await client.query(
-    `WITH exposed AS (
-       SELECT id FROM ships WHERE follow_ship_id IS NULL
-          AND NOT (docked_body_id IS NOT NULL AND status IN ('warehoused','docked'))
-          AND ((abs(x-$1)<$3 AND abs(y-$2)<$3) OR
-           (status='transit' AND least(origin_x,dest_x)<$1+$3 AND greatest(origin_x,dest_x)>$1-$3
-            AND least(origin_y,dest_y)<$2+$3 AND greatest(origin_y,dest_y)>$2-$3))
-     )
-     SELECT s.* FROM ships s JOIN exposed e ON e.id=coalesce(s.follow_ship_id,s.id)
-       WHERE s.status NOT IN ('warehoused','cargo') AND s.hull_category<>'personal'
-       ORDER BY s.follow_ship_id NULLS LAST,s.id FOR UPDATE OF s`,[star.x,star.y,rNova],
-  );
-  const points=new Map(ships.map(s=>[s.id,shipPosition(s,nowMs)]));
-  const exposed = ships.filter((ship) => {
-    const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
-    return !(rim && pos.x === rim.x && pos.y === rim.y) &&
-      Math.hypot(pos.x - star.x, pos.y - star.y) < rNova;
+    // A crossing segment may have both endpoints outside the blast.
+    // Choose candidates by its bounding box, then test the interpolated
+    // position at the actual instant. A guest shares its parent's point.
+    const {rows:ships}=await client.query(
+      `WITH exposed AS (
+         SELECT id FROM ships WHERE follow_ship_id IS NULL
+            AND NOT (docked_body_id IS NOT NULL AND status IN ('warehoused','docked'))
+            AND ((abs(x-$1)<$3 AND abs(y-$2)<$3) OR
+             (status='transit' AND least(origin_x,dest_x)<$1+$3 AND greatest(origin_x,dest_x)>$1-$3
+              AND least(origin_y,dest_y)<$2+$3 AND greatest(origin_y,dest_y)>$2-$3))
+       )
+       SELECT s.* FROM ships s JOIN exposed e ON e.id=coalesce(s.follow_ship_id,s.id)
+         WHERE s.status NOT IN ('warehoused','cargo') AND s.hull_category<>'personal'
+         ORDER BY s.follow_ship_id NULLS LAST,s.id FOR UPDATE OF s`,[star.x,star.y,rNova],
+    );
+    const points=new Map(ships.map(s=>[s.id,shipPosition(s,nowMs)]));
+    const exposed = ships.filter((ship) => {
+      const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
+      return !(rim && pos.x === rim.x && pos.y === rim.y) &&
+        Math.hypot(pos.x - star.x, pos.y - star.y) < rNova;
+    });
+    const { rows: worlds } = await client.query(
+      `SELECT id,x,y,owner_id FROM bodies
+       WHERE body_type = 'planet'
+         AND sqrt(power(x - $1, 2) + power(y - $2, 2)) < $3
+       ORDER BY id FOR UPDATE`,
+      [star.x, star.y, rNova],
+    );
+    const wiped = worlds.filter((w) => w.id !== rim?.id).map((w) => String(w.id));
+    const blast = new Set(wiped);
+    await burnNovaFreight(client, blast, exposed.map((s) => s.id), nowMs);
+    for (const ship of exposed) {
+      const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
+      const lost = await destroyShip(client, ship, pos, nowMs, 'nova');
+      losses.add(ship.owner_id, 'ships', lost);
+    }
+
+    // Remaining vaults and liens can now enter neutral custody in any order.
+    for (const w of worlds) {
+      if(rim?.id===w.id)continue
+      await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true, blast });
+      losses.add(w.owner_id,'worlds')
+      await evacuateStores(client,{id:w.id,x:w.x,y:w.y},nowMs,losses)
+      await abandonGround(client, w.id, nowMs, true);
+      await client.query('DELETE FROM orbital_courses WHERE body_id=$1',[w.id]);
+      await client.query('DELETE FROM orbital_projects WHERE body_id=$1',[w.id]);
+      await client.query('DELETE FROM research_funds WHERE body_id=$1',[w.id]);
+      await client.query(
+        `UPDATE ships SET status='idle', docked_body_id=NULL, hover_body_id=NULL, docked_at=NULL
+          WHERE hull_category='personal' AND (docked_body_id=$1 OR hover_body_id=$1)`, [w.id],
+      );
+      await client.query(`DELETE FROM buildings WHERE body_id = $1`, [w.id]);
+      await client.query(`DELETE FROM planet_stock WHERE body_id = $1`, [w.id]);
+      await client.query(`DELETE FROM deposits WHERE body_id = $1`, [w.id]);
+      await loseOfficers(client,nowMs,'planet',w.id,'nova');
+      await client.query(
+        `DELETE FROM events WHERE processed_at IS NULL AND payload->>'bodyId' = $1`,
+        [w.id],
+      );
+      await client.query(
+        `UPDATE bodies
+            SET owner_id = NULL,
+                account_bound_until = CASE WHEN is_starter THEN account_bound_until ELSE NULL END,
+                colonized_at = NULL,
+                population = 0,
+                workforce_remainder = 0,
+                pop_children = 0,
+                pop_seniors = 0,
+                peoples = '{}'::jsonb,
+                illness = 0,
+                unemp_over_days = 0,
+                clock_deadlines = '{}'::jsonb,
+                pop_as_of = to_timestamp($2 / 1000.0),
+                tiles = 0,
+                config = (coalesce(config, '{}'::jsonb) - 'innateOffers')
+                         || '{"annihilated": true}'::jsonb
+          WHERE id = $1`,
+        [w.id, nowMs],
+      );
+    }
+    return wiped;
   });
-  const { rows: worlds } = await client.query(
-    `SELECT id,x,y,owner_id FROM bodies
-     WHERE body_type = 'planet'
-       AND sqrt(power(x - $1, 2) + power(y - $2, 2)) < $3
-     ORDER BY id FOR UPDATE`,
-    [star.x, star.y, rNova],
-  );
-  const wiped = worlds.filter((w) => w.id !== rim?.id).map((w) => String(w.id));
-  const blast = new Set(wiped);
-  await burnNovaFreight(client, blast, exposed.map((s) => s.id), nowMs);
-  for (const ship of exposed) {
-    const pos = points.get(ship.follow_ship_id) ?? points.get(ship.id)!;
-    const lost = await destroyShip(client, ship, pos, nowMs, 'nova');
-    losses.add(ship.owner_id, 'ships', lost);
-  }
-
-  // Remaining vaults and liens can now enter neutral custody in any order.
-  for (const w of worlds) {
-    if(rim?.id===w.id)continue
-    await voidExchangeAtPlanet(client, w.id, nowMs, { annihilated: true, blast });
-    losses.add(w.owner_id,'worlds')
-    await evacuateStores(client,{id:w.id,x:w.x,y:w.y},nowMs,losses)
-    await abandonGround(client, w.id, nowMs, true);
-    await client.query('DELETE FROM orbital_courses WHERE body_id=$1',[w.id]);
-    await client.query('DELETE FROM orbital_projects WHERE body_id=$1',[w.id]);
-    await client.query('DELETE FROM research_funds WHERE body_id=$1',[w.id]);
-    await client.query(
-      `UPDATE ships SET status='idle', docked_body_id=NULL, hover_body_id=NULL, docked_at=NULL
-        WHERE hull_category='personal' AND (docked_body_id=$1 OR hover_body_id=$1)`, [w.id],
-    );
-    await client.query(`DELETE FROM buildings WHERE body_id = $1`, [w.id]);
-    await client.query(`DELETE FROM planet_stock WHERE body_id = $1`, [w.id]);
-    await client.query(`DELETE FROM deposits WHERE body_id = $1`, [w.id]);
-    await loseOfficers(client,nowMs,'planet',w.id,'nova');
-    await client.query(
-      `DELETE FROM events WHERE processed_at IS NULL AND payload->>'bodyId' = $1`,
-      [w.id],
-    );
-    await client.query(
-      `UPDATE bodies
-          SET owner_id = NULL,
-              account_bound_until = CASE WHEN is_starter THEN account_bound_until ELSE NULL END,
-              colonized_at = NULL,
-              population = 0,
-              workforce_remainder = 0,
-              pop_children = 0,
-              pop_seniors = 0,
-              peoples = '{}'::jsonb,
-              illness = 0,
-              unemp_over_days = 0,
-              clock_deadlines = '{}'::jsonb,
-              pop_as_of = to_timestamp($2 / 1000.0),
-              tiles = 0,
-              config = (coalesce(config, '{}'::jsonb) - 'innateOffers')
-                       || '{"annihilated": true}'::jsonb
-        WHERE id = $1`,
-      [w.id, nowMs],
-    );
-  }
 
   /** @spec docs/BACKLOG.md#O2-24 | docs/GAME_BOOK.md §6 | docs/DESIGN_GUIDE.md §9.3 */
   // A finished gate survives on the remaining world as a one-way exit to

@@ -1,4 +1,5 @@
 /* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.113 */
+/* @spec docs/BACKLOG.md#O6-73 | docs/DESIGN_SYSTEM_APP.md §14.96 */
 /* The panels over the galaxy chart: a painted plate, one glass per subject. */
 .galaxy-scene .galaxy-panel {
   position: absolute;
@@ -19,8 +20,10 @@
   scrollbar-width: thin;
   animation: inspector-enter 260ms var(--ease-command) both;
 }
+/* A hidden panel leaves the chart, whatever layout its own sheet gives it: the
+   ship console steps aside while its captain chooses a destination. */
 .galaxy-scene .galaxy-panel[hidden] {
-  display: none;
+  display: none !important;
 }
 .galaxy-panel header {
   display: flex;

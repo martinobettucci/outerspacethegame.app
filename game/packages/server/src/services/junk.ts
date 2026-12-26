@@ -27,6 +27,8 @@ import { assertShipUnlisted } from './exchange.js';
 import { bodyGrid } from '../sim/hazardGrid.js';
 import { preservePassages } from '../sim/legHazards.js';
 import { refreshCell } from '../sim/stoppedHazards.js';
+/** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
+import { beforeDeposit, settleCell } from '../sim/lossSettlement.js';
 import { registerDebris } from './combatWatch.js';
 import {
   claimTimeMult,
@@ -92,6 +94,7 @@ export async function depositJunkAt(
   source?:{ship:string,owner:string}|null,
 ): Promise<void> {
   if (tons <= 0) return;
+  await beforeDeposit(client, nowMs);
   const cellX = junkCellOf(x);
   const cellY = junkCellOf(y);
   let fieldId: string | undefined;
@@ -144,7 +147,7 @@ export async function depositJunkAt(
       [fieldId, createdBy],
     );
   }
-  await refreshCell(client, x, y, nowMs);
+  await settleCell(client, x, y, nowMs);
 }
 
 /**

@@ -5,6 +5,8 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
+/** @spec docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
+import { settleWorld } from '../sim/lossSettlement.js';
 import { lockFleets } from './hullLocks.js';
 import { refreshTracking } from './pursuitWatch.js';
 import { burnFreight } from '../bourse/deadlines.js';
@@ -28,7 +30,6 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { evalShipHull, rebaseShipDrain, type ShipRow } from '../sim/shipDrain.js';
-import { recomputePlanetRates } from '../sim/rebase.js';
 import { releaseHarvest } from './harvest.js';
 import { depositJunkAt, releaseClaim } from './junk.js';
 import { releaseWreck } from '../sim/claimLinks.js';
@@ -166,7 +167,7 @@ export async function destroyShip(c: pg.PoolClient, ship: ShipRow, point: Vec2, 
   await refreshTracking(c,ship.owner_id,nowMs);
   await depositJunkAt(c, point.x, point.y, debris, nowMs, null, aggressor);
   const supportWorld = ship.docked_body_id ?? ship.hover_body_id;
-  if (supportWorld) await recomputePlanetRates(c, supportWorld, nowMs);
+  if (supportWorld) await settleWorld(c, supportWorld, nowMs);
   return 1 + packed.length;
 }
 
@@ -199,5 +200,5 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   if(building.config?.investedPaid!=null)mass=physicalMass(building.config.investedPaid);
   if(building.status==='demolishing')mass*=1-DEMOLISH_REFUND_RATIO;
   if(mass>0)await depositJunkAt(c,point.x,point.y,mass*COMBAT.salvageFraction,nowMs,null);
-  await recomputePlanetRates(c, building.body_id, nowMs);
+  await settleWorld(c, building.body_id, nowMs);
 }

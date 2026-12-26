@@ -96,6 +96,9 @@ describe('windows over a station', () => {
       expect(read(old), old).not.toMatch(/\.galaxy-panel(\[hidden\]|::before)?\s*[{,]/);
     expect(read('styles/command-deck.css')).not.toContain('cmd-open-hull');
     expect(read('styles/bridgeCascade.ts')).toContain('./galaxy-panel.css');
+    // @verifies docs/BACKLOG.md#O6-73. The helm lays itself out in a later
+    // sheet with the same weight: only this mark keeps a hidden console away.
+    expect(sheet).toMatch(/\.galaxy-panel\[hidden\] \{\s*display: none !important;/);
   });
 
   // One line per converted sheet: a colour of the former interface, written in the

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-73 | docs/DESIGN_SYSTEM_APP.md §14.96 */
 /** @verifies docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/GAME_BOOK.md §4 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/MANUAL_PLAN.md §10.78 */
 /** The destination of a trip: its picture, the view of the chart and the silence about what is not discovered. */
 import { devices, expect, test, type Page } from '@playwright/test';
@@ -40,6 +41,8 @@ async function aim(page: Page) {
   await page.getByLabel('Galaxy contact index').selectOption('ship:' + ships.find((s: { hullCategory: string }) => s.hullCategory === 'cargo').id);
   await page.getByRole('button', { name: 'Send ship' }).click();
   await expect(goals(page)).toBeVisible();
+  // The ship console steps aside: the chart is the player's while they aim.
+  await expect(page.locator('.galaxy-panel--ship')).toBeHidden();
   await settled(page);
 }
 

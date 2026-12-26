@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §6–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -59,18 +60,21 @@ export class CombatSite {
   async ship(ownerId: string, name: string, opts: {
     size?: HullSize; category?: CombatHull; crew?: number; hp?: number; fuel?: number;
     hover?: string; dock?: string; dx?: number; status?: string; cargo?: Record<string, number>;
+    /** For a test which needs one identifier below another. */
+    id?: string;
   } = {}): Promise<string> {
     const category = opts.category ?? 'combat';
     const sized = !['personal','probe'].includes(category);
     const size = sized ? opts.size ?? 'm' : null;
     const status = opts.status ?? (opts.hover ? 'hovering' : opts.dock ? 'docked' : 'idle');
     const row = await this.row(
-      `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,docked_body_id,
+      `INSERT INTO ships(id,owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,docked_body_id,
           fuel,engine_type,hull_hp,survival,cargo)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'{"water":60,"food":60}',$13)
+        VALUES ($14,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'{"water":60,"food":60}',$13)
         RETURNING id`,
       [ownerId, category, size, name, this.x + (opts.dx ?? 0), this.y, status, opts.hover ?? null, opts.dock ?? null,
-        JSON.stringify({ cold: opts.fuel ?? 50 }), sized ? 'cold' : null, opts.hp ?? null, JSON.stringify(opts.cargo ?? {})],
+        JSON.stringify({ cold: opts.fuel ?? 50 }), sized ? 'cold' : null, opts.hp ?? null, JSON.stringify(opts.cargo ?? {}),
+        opts.id ?? randomUUID()],
     );
     const id = String(row!.id);
     const n = opts.crew ?? (category === 'combat' ? (size === 'l' ? 8 : size === 'm' ? 3 : 1) : 0);

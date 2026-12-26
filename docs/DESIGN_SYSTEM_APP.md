@@ -1814,6 +1814,8 @@ A state on the technology chart holds on one line: the letters draw closer by 0.
 
 Galaxy, course review. The sheet opens with the picture of the target in an instrument well, then its name, type, owner and distance. Reuse the portrait of the chart. A contact without a survey is a plain silhouette marked Not surveyed. A free point shows an empty chart, its coordinates and the note that no contact is known there. Use that same note for every free point.
 
+While the captain chooses a destination and reviews the course, the ship console leaves the chart; cancelling the choice brings it back. A chart panel that carries `hidden` is never shown, whatever layout its own sheet gives it (`galaxy-panel.css`).
+
 The chart moves so that ship, course and target stay whole in the part of the glass that the sheet leaves free. The size of a sun and the place of a berthed ship beside its world count. A drag beside the sheet looks around and keeps the sheet open. Adjust course gives back the earlier framing unless the player moved the chart. With reduced motion the view changes at once. The sheet is 795 px wide at most and gives up width on a small desktop. Coordinates and their unit stay on one line. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages, and in English at 1920 × 1080, 1280 × 600, 1024 × 768 and 820 × 1000.
 
 ## 14.97 — Radar of the selected ship

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** A player's order takes a docked hull and its carrier in identifier order. A removal
  * that ends, the loss of the carrier and a nova take the same hulls: in the same order,
@@ -43,12 +44,11 @@ async function post(url: string, payload: object) {
 /** A Crusader and a medium cargo hull moored to its flying docks, with identifiers in the wanted order. */
 async function pair(guestFirst: boolean) {
   const s = new CombatSite(pool);
-  const carrier = await s.ship(captain.id, 'Ark', { size: 'l' });
+  const [low, high] = [randomUUID(), randomUUID()].sort();
+  const carrier = await s.ship(captain.id, 'Ark', { size: 'l', id: guestFirst ? high : low });
   await pool.query(`UPDATE ships SET crusader_infra=$2,crusader_items='{"cargo_netting":5}',crusader_stock='{}',
       crusader_pop='{"children":5,"actives":50,"seniors":5}' WHERE id=$1`, [carrier, CRUSADER.infra]);
-  // Identifiers are random: draw hulls until one falls on the wanted side.
-  let guest = await s.ship(captain.id, 'Barque', { category: 'cargo' });
-  while ((guest < carrier) !== guestFirst) guest = await s.ship(captain.id, 'Barque', { category: 'cargo' });
+  const guest = await s.ship(captain.id, 'Barque', { category: 'cargo', id: guestFirst ? low : high });
   await staffTestHull(pool, guest);
   await pool.query("UPDATE ships SET status='docked',follow_ship_id=$2 WHERE id=$1", [guest, carrier]);
   return { s, carrier, guest };
@@ -151,5 +151,5 @@ describe.each(paths)('%s', (_, prepare) => {
     }
     expect(failures).toEqual([]);
     // Twenty joint rounds are slow on a busy machine; a deadlock fails at once.
-  }, 300_000);
+  }, 30_000);
 });
