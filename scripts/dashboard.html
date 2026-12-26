@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
+<!-- @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/DAT.md §14.87, §14.94 | docs/DESIGN_SYSTEM.md §2, §6.8, §6.13, §6.14, §8, §9 -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -152,10 +152,12 @@ const unread = (label) => el('p', [el('span', label), el('span', 'Relevé imposs
 function showPlans(plans, jobs, now) {
   $('plans-at').textContent = plans ? `Forfaits relevés à ${new Date(plans.now).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : 'Relevé des forfaits en cours…';
   if (!plans) return $('plans').replaceChildren();
-  const { claude, codex, spent, limits, freeLimitAt } = plans, running = (test) => jobs.filter((j) => takesPlace(j) && test(j)).length;
+  const { claude, codex, spent, limits } = plans, running = (test) => jobs.filter((j) => takesPlace(j) && test(j)).length;
   const until = (at) => at ? `Renouvelé le ${day(at)}, dans ${span(at - now)}` : null;
   const card = (tool, label, state, lines) => {
-    const busy = running((j) => j.tool === tool), most = limits.agents[tool], free = Math.max(0, most - busy);
+    const busy = running((j) => j.tool === tool), most = limits.agents[tool];
+    const delivered = jobs.filter((j) => j.tool === tool && j.state === 'livre' && j.note != null).length;
+    const free = Math.max(0, most - busy - delivered);
     return el('article', [
       el('header', [el('h3', label), state ? pill(OPEN[state] ?? OPEN.inconnu) : null]),
       el('p', state === 'ferme' ? `Aucun départ possible, ${busy} en cours sur ${most}` : `${plural(free, 'place libre', 'places libres')} sur ${most}`, { class: 'places' }), ...lines,
@@ -173,9 +175,9 @@ function showPlans(plans, jobs, now) {
     ] : [unread('Forfait')]),
     card('opencode', 'OpenCode', null, [
       el('div', [el('p', [el('span', 'DeepSeek, gratuit'), pill(OPEN[plans.ways.deepseek])], { class: 'line' }),
-        el('small', plans.ways.deepseek === 'pause' ? `Limite atteinte, à réessayer à ${new Date(freeLimitAt + limits.pauseMin * 60000).toLocaleTimeString('fr-FR', { timeStyle: 'short' })}` : ofModel('deepseek'))]),
+        el('small', plans.ways.deepseek === 'pause' ? 'Limite atteinte, passer à la voie suivante' : ofModel('deepseek'))]),
       el('p', [el('span', 'Qwen, gratuit'), el('span', ofModel('qwen'))], { class: 'line' }),
-      el('p', [el('span', 'Gemini, gratuit'), el('span', ofModel('gemini'))], { class: 'line' }),
+      el('p', [el('span', 'Gemini, gratuit'), el('span', plans.ways.gemini === 'pause' ? 'Quota du jour épuisé' : ofModel('gemini'))], { class: 'line' }),
       spent === null ? unread('Crédit API du mois') : measure('Crédit API du mois', 100 * spent / limits.budget, `${number(spent)} $ sur ${limits.budget}`, 'Sonnet et Haiku, sur cette machine'),
     ]),
   );

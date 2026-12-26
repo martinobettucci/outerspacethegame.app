@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -192,12 +192,12 @@ export function readRegister(text) {
   const parts = text.split('\n## '), missions = new Map(), outcomes = {};
   for (const [run = '', script = '', names = '', state = ''] of tableOf(parts[0])) {
     // Une ligne « à lancer » n’est pas encore un travail : elle ne montre rien.
-    if (run.toLowerCase() === 'à lancer') continue;
+    if (run.toLowerCase() === 'à lancer' || /sans agent/i.test(run)) continue;
     for (const [name, units] of namesOf(script, names)) {
       // La colonne « Run » seule : le chemin contient le nom de la mission, qui peut citer un outil.
       const hint = run.toLowerCase();
       missions.set(name, {
-        name, units, state: state.replaceAll('`', ''),
+        name, units, codexApi: /codex/.test(hint) && /\bapi\b/.test(hint), state: state.replaceAll('`', ''),
         tool: /opencode/.test(hint) ? 'opencode' : /codex/.test(hint) ? 'codex' : 'claude',
         kind: /\bwf_/.test(run) ? 'workflow' : 'commande',
         model: /\b(opus|sonnet|haiku|deepseek|qwen|gemini|astra)\b/.exec(hint)?.[1] ?? null,
@@ -218,12 +218,12 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
   for (const m of register.missions.values()) {
     const delivered = /^livré/i.test(m.state);
     add({ id: m.name, name: m.name, tool: m.tool, kind: m.kind, units: m.units, note: m.state, active: activity(m.name, m.tool),
-      way: m.tool === 'opencode' ? (/sonnet|haiku/.test(m.model ?? '') ? 'api' : 'gratuit') : 'forfait', model: m.model,
+      way: m.codexApi ? 'api' : m.tool === 'opencode' ? (/sonnet|haiku/.test(m.model ?? '') ? 'api' : 'gratuit') : 'forfait', model: m.model,
       state: delivered ? 'livre' : 'arrete' });
   }
   for (const p of live) {
     const known = jobs.get(p.name);
-    add({ ...known, id: p.name, name: p.name, tool: p.tool, kind: 'commande', ...wayModel(p.tool, p.model), started: p.started, active: activity(p.name, p.tool), state: p.waiting ? 'quota' : 'cours' });
+    add({ ...known, id: p.name, name: p.name, tool: p.tool, kind: 'commande', ...wayModel(p.tool, p.model), ...(p.tool === 'codex' && known?.way === 'api' ? { way: 'api' } : {}), started: p.started, active: activity(p.name, p.tool), state: p.waiting ? 'quota' : 'cours' });
   }
   // Le plus récent en dernier : il décide de l'état d'une mission relue plusieurs fois.
   for (const a of [...agents].sort((x, y) => x.active - y.active)) {
@@ -290,7 +290,7 @@ export function cached(read, every = 3 * 60_000) {
 
 async function plans() {
   const { LIMITS, readPlans, ways } = await import('./ventilation.mjs'), reading = await readPlans();
-  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, pauseMin: LIMITS.deepseekPauseMin, budget: 100 } };
+  return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, budget: 100 } };
 }
 
 const settings = () => {

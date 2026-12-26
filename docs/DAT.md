@@ -1579,12 +1579,13 @@ the owner on 2026-12-25: 15 requests a minute and 500 a day for 3.5 Flash Lite,
 Proof: `tests/opencode-sandbox/test-sandbox`, with a stand-in for OpenCode and no
 call to a model.
 
-O6.64. DeepSeek ends with code 0 when its free limit is reached. The launcher reads
-that message in the last lines and treats it as a cut: it waits eleven minutes,
-then resumes the same session, three times at most. After the last refusal it ends
-with code 75, never 0. The time limit given by the caller counts these waits, so a
-mission of twenty minutes needs an hour. `ATG_FREE_LIMIT_WAIT`, in seconds, optional,
-default 660, is for the tests only. Without `bwrap`, or when it fails, nothing starts.
+O6.80. On the first free quota refusal at the end of the output, the launcher
+returns 75 even if DeepSeek returned 0. It passes the work to the next option
+immediately, without sleeping or retrying. It records refusals and successes
+under `.tmp/claude/`. Every call runs in the sandbox.
+`node --test tests/opencode-sandbox/test-relais.mjs` checks the response to a
+refusal with a stand-in. `test-sandbox` checks confinement. Gemini retries after
+a per-minute quota error only within the session already running.
 
 O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
 `~/.config/opencode/openrouter.key`, readable by the user only. The key has a
@@ -1594,50 +1595,45 @@ Free models: 20 requests a minute and 50 a day. The launcher does not accept
 
 ## 14.75 — What to launch and where
 
-O6.55. `node scripts/ventilation.mjs` (`--json` for a program) reads and launches
-nothing. Its sources: `claude -p "/usage"`, the end of the last twenty Codex logs,
-`opencode stats` for the Anthropic spending of the month, the load and the free
-memory of the machine, the agents that run now as the dashboard counts them
-(§14.87), and the first table of `docs/MISSIONS.md`. At most four Claude agents,
-four Codex and four OpenCode run at once. Among the four of OpenCode, at most one
-is DeepSeek, one is Qwen and one is Gemini. DeepSeek comes first for every bounded task, in
-addition to the plan, and the script says when it is idle. It prints the
-readings, the ways that are open, what is forbidden now and the pace of the week.
-The limits are in `LIMITS`, and CLAUDE_PROJECT.md gives their meaning. Free memory
-is the only limit of the machine. The load is printed and forbids nothing.
+O6.80. Follow the order in CLAUDE_PROJECT.md, “Deux agents, deux forfaits”.
+`node scripts/ventilation.mjs` reports what can start. It launches nothing.
+Combine `--json`, `--echecs-gemini=N` for failures on this task and
+`--memoire-go=N` for expected memory use as needed. Without an estimate,
+check available memory before starting. CPU load never blocks a start.
+Run only one heavy test campaign at a time.
 
-The images and voices on the API credit (§14.105) are one more way: the script gives
-what is left of the seven days. Each free place must be filled, or the coordinator
-writes why it stays empty: the script lists them way by way, for the plan written
-at each launch and at each integration (O6.77). When the plan of Codex is open, or renewed
-since its last reading, it comes first for images and voices (O6.79): the line of this way
-says so in both cases, and the list of free places leaves this way out.
+- Read Claude usage with `/usage`, Codex usage from the ends of the last
+  twenty logs and monthly Anthropic spending on this machine with
+  `opencode stats`. Read media spending and reservations as in §14.105,
+  memory from `/proc/meminfo` and jobs from §14.87 and the first register
+  table. Never count a missing reading as zero. Check spending elsewhere
+  and jobs still running separately.
+- Each tool has four slots. Integrate each delivery before reusing its slot.
+  The report and refusal messages count slots held by deliveries separately
+  from active jobs. OpenCode shares its slots across models. DeepSeek,
+  Gemini and Qwen each take at most one. Fill the other slots immediately.
+- Give suitable bounded tasks to DeepSeek first, then Gemini. Give Qwen
+  batches of simple work. After a refusal, show the time of the last refusal.
+  Time alone cannot confirm that DeepSeek is back. Try another useful task
+  without delaying ready work. A later success confirms availability.
+  A busy Gemini keeps its simple tasks. Use Haiku on the plan or API only
+  after Google reports the daily quota is spent or Gemini fails twice on
+  this task.
+- Use Sonnet or eligible Haiku on the plan for remaining bounded work.
+  Use the API first at 85% of the five-hour allowance used, below 15% of
+  the week left, with all four Claude slots taken or after a DeepSeek
+  quota refusal. This applies even just before renewal. If the first option
+  is unavailable, take the next open one immediately. Below 8% of the week
+  left or above 90% of the five-hour allowance used, only the affected plan
+  closes. Above 75% of the five hours, avoid long Opus jobs. Compare usage
+  with elapsed time. Existing spending controls allow Sonnet below $80 spent
+  and stop API launches at $95 to protect the $100 cap. They never authorize
+  Haiku on their own.
+- Use the Codex plan first for media when open or renewed. When closed,
+  reserve the cost of images and voices against the API credit. The O6.80
+  exception gives no general permission to pay for code through this API.
 
-The free limit of DeepSeek is read from the end of the OpenCode log. After the
-last refusal the way stays closed for one hour (O6.79): on 2026-12-26 it was refused at
-each try from 17:08 to 18:30. Measured on 2026-12-25: four
-starts together were refused twice, one mission passed again about four minutes
-after a refusal, and two started one minute later were refused.
-
-O6.79. The same order is given when the four Claude places are taken or when DeepSeek is
-at its limit, whatever the plan: a bounded job does not wait for a place. The renewal of
-the five hours does not hold it back then, since it frees no place. The order gives its
-reason.
-
-O6.69. When the plan is tight or closed, the first line is an order to launch by
-the API credit now, with the number of free OpenCode places. It is left out thirty
-minutes or less before the five-hour renewal, at 95 $ spent, or without a free place.
-Four deliveries waiting hold back only the missions that write new code.
-
-O6.70. The quota of the day of Gemini (500 requests) is read in the same log. Spent,
-its way closes until the time that Google gives and Haiku may replace it. Open but
-busy, simple tasks wait for it and Haiku is not proposed.
-
-A reading that fails closes its way and is never estimated. The Codex reading is
-as old as the last Codex session. The API spending covers what OpenCode ran on
-this machine, for every project, and nothing spent elsewhere with the same key.
-Linux only, because of `/proc/meminfo`.
-Proof: `node --test tests/ventilation/test-ventilation.mjs`.
+Tests run with `node --test tests/ventilation/test-ventilation.mjs`.
 
 ## 14.76 — A refusal travels by name
 
@@ -1733,6 +1729,9 @@ go through the services of the game at past instants.
 
 ## 14.87 — Dashboard of the delegated agents
 
+O6.80. The register distinguishes Codex API jobs from plan jobs.
+Commands without an agent take no slot.
+
 O6.56. `node scripts/dashboard.mjs` serves one page and `GET /api/jobs`, without
 any dependency. `scripts/mission <folder> <command…>` starts the dashboard if it
 does not answer, then runs the agent in its mission folder. `node
@@ -1743,7 +1742,7 @@ not a command: sub-agents and workflows of the main session.
 |---|---|---|
 | Claude, by command | processes `claude -p` or `--bg` under `.tmp/claude/` | plan |
 | Claude, sub-agent or workflow | transcripts of the sessions of this project, written in the last thirty minutes | plan |
-| Codex | processes `codex exec` under `.tmp/claude/` | plan |
+| Codex | processes `codex exec` under `.tmp/claude/` | plan or explicit API in register |
 | OpenCode | processes of `scripts/opencode-sandbox` | API credit for Sonnet and Haiku, free for DeepSeek, Gemini and Qwen |
 
 The first table of `docs/MISSIONS.md` gives the units and the state, and its
@@ -1790,8 +1789,7 @@ and in the count of `scripts/ventilation.mjs`.
 O6.57. « Places et forfaits » gives for each tool the places left, the state of
 its plan, what is consumed and the time of renewal. Under OpenCode it also gives
 DeepSeek, Qwen, Gemini and the API credit of the month. The readings and the states come
-from `scripts/ventilation.mjs` (§14.75), kept three minutes in memory. The places
-follow the agents that run at each refresh. A closed plan shows no free place. A
+from `scripts/ventilation.mjs` (§14.75), kept three minutes in memory. A delivery still in the register holds its slot until integration. A closed plan shows no free place. A
 reading that failed is written as such.
 
 The server writes nothing to disk. The page copies each job it sees into the IndexedDB of
@@ -1888,6 +1886,10 @@ The dome adds no field, table or request. `scenes/settlement.ts` derives the loo
 
 ## 14.94 — A cut mission resumes by itself
 
+O6.80. Only the interrupted job waits to resume. Continue other work through
+open options. Never stop a job manually or set a time limit. Legacy options
+for ending commands are not launch instructions.
+
 O6.62. `scripts/mission` keeps the mission until its real end, limits included.
 It starts a runner detached from the session, so that a wait may last longer than
 a background command of the coordinator, then follows it.
@@ -1899,21 +1901,20 @@ a background command of the coordinator, then follows it.
 | Check | Plan open, places left, memory and weekly reserve, by the rules of §14.75 |
 | Resume | Same folder, same command and model. The order to read `STATUS.md` and the state of the clone first goes to the standard input, which `claude -p` adds to the mission. Two resumptions wait for each other: one lock, held for a minute |
 
-Only a command that runs `claude -p` or `--print` is resumed, directly or behind
-`timeout`, `env`, `nice` or `node`. Codex, OpenCode, `claude --bg` and every other
-command run as before. CLAUDE_PROJECT.md forbids any time
-limit on a mission. The runner still reads a `timeout` written inside the command: `scripts/mission <folder> timeout 2h claude -p …`. Each
-resumption gets what is left of it, so waits are not counted. A `timeout` placed
-around `scripts/mission` would only end the follow-up. A `--session-id` is dropped
-from a resumption. Three resumptions at most, then the mission stays stopped and
-says so.
+Only `claude -p` and `claude --print` commands resume automatically.
+The runner checks that the Claude job is still in the register and its state
+does not start with “livré”. If the entry is gone, reassigned or delivered,
+tracking ends without a restart. If the register cannot be read, check again
+later. A retry keeps the files and model and drops `--session-id` because
+the ID is already in use. The runner tracks every plan interruption, even
+after three retries. It refuses to launch a command with a detected time limit.
 
-After a cut, a closed plan is awaited until its renewal plus one minute. An open
+After a cut, a closed plan is awaited until its renewal. An open
 or unreadable plan is read again ten minutes later (`ATG_MISSION_CHECK_S`, in
 seconds, optional, default 600).
 
-The runner is not a child of its caller. Killing the background command no longer
-stops the mission: only `scripts/mission --stop <folder>` does. The caller still
+The runner survives the end of monitoring. The coordinator never uses
+`--stop`. A deliberate stop is final. The caller still
 redirects the output to `run.log` as before. When its output is not a file, the
 runner writes to `run.log` in the folder and the follow-up relays it. The command
 returns the exit code of the last run, 143 after `--stop`.
@@ -1937,15 +1938,12 @@ event is also a dated line of `EVENTS.log` in the mission folder, so nothing
 depends on a session that has stopped. The dashboard shows « En attente du
 forfait » with the time of the resumption, and the number of resumptions.
 
-An OpenCode mission waits in its own launcher (§14.74). As long as that launcher
-lives, the mission reads « En attente du quota » and keeps its place, because it
-restarts without asking. A Claude mission that waits for its plan frees its place:
-the runner checks the places again before it resumes.
+Only Gemini keeps its OpenCode slot while waiting to retry after a per-minute
+quota error (§14.74). DeepSeek releases its slot on refusal. An interrupted
+Claude job also releases its slot and checks availability before resuming.
 
-The register needs no second entry: a mission is written there before its launch
-as « en cours » and stays so until `terminée`, its resumptions included. The
-runner never touches Git nor a tracked file. `scripts/mission --stop <folder>`
-stops a mission on purpose, and it is never resumed.
+The same register entry covers the launch and all retries. The runner
+changes no tracked file.
 
 ## 14.91 — Three battlefields (O4.22)
 
@@ -2286,7 +2284,9 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 
 ## 14.105 — Images and voices on the OpenAI API credit (O6.75)
 
-`scripts/media-gen.mjs` is the only way to spend this credit. It uses Node and nothing else.
+O6.80. Use the Codex plan first, including after renewal. When it is closed,
+only `scripts/media-gen.mjs` may spend the image and voice credit. The 18:46
+approval for code via the API applies only to O6.80, outside this tool.
 
 | Command | Effect |
 |---|---|
@@ -2414,6 +2414,10 @@ The study price takes the level of the research centre times its rate, as a frac
 - **No migration, no new write.** The ledger is computed on reading. Server and client are deployed together: an older server serves no `ledger`, and the new client then says that the detail is not available.
 
 ## 14.130 — A series of voices from a table (O6.78)
+
+O6.80. Only `make` spends the credit described in §14.105. Check the plan
+first, then check the cost with `plan`. For O1.79 the whole series, including
+trials, must cost at most $6.74. Effects applied to originals use no credit.
 
 `scripts/voice-batch.mjs` makes the voices of O1.79. Node and ffmpeg, no new dependency.
 

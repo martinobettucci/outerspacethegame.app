@@ -69,196 +69,81 @@ restreint la méthode, sans jamais réduire la sécurité ni les preuves.
 
 ## Deux agents, deux forfaits (exigence du responsable)
 
-S'applique à l'agent principal, que ce soit Claude Code ou Codex.
+### Ordre de choix (25 et 26 décembre 2026)
 
-- **Lancement de Codex CLI** : Astra 6.3, mode persistance.
-  `codex exec -m gpt-6.3-astra --effort persistent -s workspace-write -C <racine> "<mission>" < /dev/null`.
-  La persistance est un niveau d'effort de Codex, au-dessus de `high`. Si elle
-  est refusée, lancer avec `--effort high`, jamais en dessous.
-- **Codex par l'API, audiovisuel seulement (exigence du responsable, 26 décembre
-  2026).** Tant que le forfait Codex est fermé, les images et les voix partent
-  par le crédit API d'OpenAI, avec `scripts/media-gen.mjs` : 20 $ au plus sur sept
-  jours glissants (BACKLOG O6.75, O6.77). Bruitages et musique n'y existent pas et attendent le forfait.
-  Ni code, ni relecture par cette voie. La clé reste hors du dépôt et aucune
-  mission ne la lit.
-- **Lancement de Claude** : Opus 5.6, effort `high`, mode ultracode.
-  `claude -p --model claude-opus-5-6 --effort high --permission-mode auto --settings '{"ultracode":true}' "<mission>" < /dev/null`.
-  En session de fond, remplacer `-p` par `--bg` et ajouter
-  `"worktree":{"bgIsolation":"none"}` aux réglages.
-- **Forfait d'abord, crédit API ensuite (exigence du responsable, 25 décembre
-  2026).** Une mission va d'abord à un sous-agent du forfait Claude : Opus pour
-  la conception, la 3D, l'architecture et le difficile, Sonnet
-  (`--model claude-sonnet-5-6`) pour les tâches bornées que les modèles gratuits
-  ne peuvent pas prendre, Haiku (`--model claude-haiku-5-5`) en remplacement de
-  Gemini. Sonnet et Haiku par OpenCode,
-  payés par le crédit API, sont le deuxième choix, quand le forfait commence à
-  se serrer : 85 % consommés sur la fenêtre de cinq heures, ou moins de 15 %
-  restants sur la semaine. DeepSeek, gratuit, s'ajoute à la capacité du
-  forfait : il travaille en continu, sans attendre que le forfait se serre.
-  Qwen aussi, dans son usage.
-  Dès que le forfait se serre, le coordinateur lance sans attendre par l'API les
-  tâches bornées que les modèles gratuits ne prennent pas, tant qu'une place
-  d'OpenCode est libre. Attendre le renouvellement n'est permis qu'à trente
-  minutes ou moins.
-  Les quatre places Claude prises, ou DeepSeek à sa limite, valent un forfait
-  serré : la tâche bornée part tout de suite par l'API, elle n'attend pas de
-  place (exigence du responsable, 26 décembre 2026).
-- **Quoi lancer, et par quelle voie (exigence du responsable, 25 décembre
-  2026).** L'efficacité du coût décide d'abord, la vitesse de production ensuite.
-  Lancer `node scripts/ventilation.mjs` avant chaque lot et suivre sa réponse
-  (DAT §14.75). Il applique les seuils de ce chapitre et ceux-ci :
-  - Rythme : comparer la part consommée de la semaine à sa part écoulée. En
-    retard de dix points, utiliser chaque fenêtre de cinq heures. En avance
-    d'autant, préférer les modèles gratuits, puis Sonnet. Ne jamais lancer
-    un travail inutile pour rattraper un retard.
-  - Renouvellement : à trente minutes ou moins de la fenêtre suivante, attendre
-    et intégrer au lieu de payer le crédit API, sauf si un travail est bloqué.
-  - Au-delà de 75 % de la fenêtre de cinq heures, aucune longue mission Opus.
-  - À quatre livraisons en attente, aucune nouvelle mission qui écrit du code à
-    intégrer. Relectures, relevés, essais et correctifs d'une livraison en attente
-    partent quand même.
-  - Une seule campagne de tests lourde à la fois.
-- **Les modèles gratuits d'abord pour une tâche bornée (exigence du responsable,
-  26 décembre 2026).** Avant de donner une tâche bornée à Sonnet, le coordinateur
-  la propose à DeepSeek, puis à Gemini, selon leurs usages ci-dessous. Il découpe
-  le travail pour qu'une telle tâche attende toujours : relevé, relecture d'une
-  livraison, recherche d'un défaut, petite fonction spécifiée. S'il choisit
-  Sonnet, la ligne du registre dit pourquoi.
-  Gemini 3.5 Flash Lite prend aussi toute tâche destinée à Haiku, sous-agents
-  compris. Gemini occupé n'est pas une raison de payer : la tâche attend sa place.
-  Haiku ne sert que si Gemini est à son quota du jour ou a échoué deux fois, ou pour
-  un usage que ce chapitre lui ferme.
-- **Lancement d'OpenCode CLI** (exigence du responsable, 25 décembre 2026),
-  six modèles d'appoint. Aucun n'écrit dans le projet : il rapporte dans son
-  dossier et l'agent principal intègre. Usages fixés sur essais (JOURNAL O6.53
-  et O6.58) :
-  - Haiku 5.5, `anthropic/claude-haiku-5-5` : remplaçant de Gemini 3.5 Flash
-    Lite, dès que le forfait se serre. Mêmes tâches, et lecture d'un long
-    document. Rapide, et environ onze fois moins cher que Sonnet.
-  - DeepSeek Flash v4.1, `opencode/deepseek-v4.1-flash-free` : premier choix de
-    toute tâche bornée : logique, recherche d'un défaut, longue lecture,
-    relecture, résumé, lecture d'un écran. Toujours occupé tant qu'une telle
-    tâche attend. Une seule mission à la fois : deux départs ensemble ont suffi
-    à atteindre sa limite. Jamais de conception ni de 3D.
-  - Sonnet 5.6, `anthropic/claude-sonnet-5-6#medium` : dès que le forfait se
-    serre, seconde lecture d'une
-    livraison délicate, défaut à plusieurs causes, logique lorsque DeepSeek est
-    à sa limite, ou réponse attendue pour continuer.
-  - Gemini 3.5 Flash Lite, `gemini/gemini-3.5-flash-lite`, gratuit :
-    libellé, recherche dans le code, relecture d'un fichier contre sa règle,
-    petite fonction entièrement spécifiée, lecture d'un écran. Très rapide, à
-    employer en même temps que DeepSeek et dès qu'il est en pause. Jamais la
-    lecture d'un long document (7 réponses justes sur 10). Environ 500 requêtes par jour, une par étape de la mission. Le lanceur
-    attend et reprend seul au quota par minute. Le quota du jour repart à 9 h.
-    Jamais un script de sécurité ni de confinement (JOURNAL O6.64). Peu de
-    fichiers à lire par mission.
-  - Gemini 4 Hydrogen, `gemini/gemini-4-hydrogen`, gratuit : réserve, pour une
-    seconde lecture courte et sans urgence. 20 requêtes par jour, soit deux ou
-    trois missions, d'environ cinq minutes.
-  - Qwen 3.6, `lelabs/qwen3.6:35b`, serveur privé du responsable, sans limite :
-    tâche très simple et jamais pressée, sur un ou deux fichiers nommés.
-    Libellé, classe CSS, recherche d'un nom, premier résumé. Une mission à la
-    fois, dix minutes au plus. Lui donner un lot d'au moins cinq petites tâches :
-    une seule rejoint une autre mission. Jamais un défaut à corriger, un relevé exhaustif
-    ni un chiffre lu sur un écran.
-  - NVIDIA NIM est exclu, même pour chercher dans le code (exigence du
-    responsable, 25 décembre 2026, JOURNAL O6.59).
-  - Relais : « Free usage limit reached » veut dire que DeepSeek est à sa
-    limite. Le lanceur réessaie seul toutes les onze minutes, trois fois au plus
-    (DAT §14.74) : lui laisser une heure. S'il abandonne ou si c'est pressé,
-    passer à Gemini 3.5 Flash Lite, puis à Sonnet du forfait. Si le forfait se serre, passer par OpenCode :
-    Haiku pour une tâche simple que Gemini ne peut pas prendre, Sonnet sinon. Une tâche ratée deux fois monte
-    d'un modèle : Qwen, Gemini, Haiku, Sonnet, puis Claude Opus.
-  - Restent à Claude Opus : la conception, la 3D, l'architecture, un changement
-    sur plusieurs paquets et l'intégration.
-  - Budget de Sonnet et Haiku : 100 $ par mois au plus, ensemble. Le relever avant
-    chaque lot par `opencode stats --cost --models --days <jours du mois>`.
-    À partir de 80 $, Haiku seul. À partir de 95 $, ni l'un ni l'autre.
-  - Vérifier un résumé et un relevé dans la source avant de s'y appuyer, quel
-    que soit le modèle. Faire passer les tests du projet à tout code rendu.
-  - Lancement, uniquement confiné au dépôt local :
-    `scripts/opencode-sandbox .tmp/claude/<mission>-u <modèle> "<mission>"`.
-    Le dépôt suivi par Git est lisible, seul le dossier de la mission est
-    modifiable, le reste du compte est absent (DAT §14.74). Le réseau reste
-    ouvert : la mission interdit d'atteindre une base ou un serveur.
-  - Leur livraison est relue comme toute autre. Elles suivent les mêmes règles
-    d'écriture, de registre et de secret. Ni les messages du responsable, ni
-    ses références privées, ni un fichier d'environnement ne leur sont envoyés.
-- **Rôles (exigence du responsable, 26 décembre 2026).** Le coordinateur ne
-  développe jamais rien lui-même. Il délègue, suit, relit et intègre. Tout code,
-  essai ou correctif part en mission, si petit soit-il ; résoudre un conflit
-  d'intégration et tenir les documents et les registres lui reviennent. Une
-  session mène le jeu, une autre l'outillage. Leurs noms sont dans
-  `docs/MISSIONS.md`. Un défaut du domaine de l'autre lui est transmis.
-- **Gérer et surveiller.** L'agent principal suit chaque session qu'il lance
-  jusqu'à son résultat et relit la livraison.
-- **Ne jamais arrêter une mission lancée (exigence du responsable, 26 décembre
-  2026).** Elle est payée, qu'elle finisse ou non. Ni arrêt à la main, ni durée
-  maximale qui la tue : pas de `timeout` dans la commande. Bien la préparer avant
-  de la lancer. Si elle dépasse la durée prévue ou semble bloquée, lire son état
-  et lui écrire. Une mission coupée reprend sa propre session, jamais de zéro.
-- **Employer tout ce qui est disponible, et le planifier à voix haute (exigence du
-  responsable, 26 décembre 2026).** L'objectif permanent du coordinateur est
-  d'occuper toutes les places ouvertes : Claude par le forfait et par l'API, Codex,
-  l'audiovisuel par l'API, DeepSeek, Gemini, Qwen, dans leurs règles d'usage. Au
-  lancement de chaque mission, puis à l'intégration de chaque mission, il écrit
-  dans sa conversation :
-  - le relevé de `node scripts/ventilation.mjs` : forfaits, crédits, mémoire,
-    places prises et libres ;
-  - la charge estimée de la mission : modèle, durée, part du forfait ou coût,
-    essais lourds. À l'intégration, la charge réelle à côté de l'estimation ;
-  - la suite prévue pour chaque place libre, ou la raison qui la laisse vide.
-- **Consommer équitablement.** Relever les deux forfaits au début de la session,
-  avant chaque vague de délégation et au compte rendu. Comparer la part
-  hebdomadaire restante, confier le plus de travail au forfait qui en a le plus
-  et viser une consommation égale. Surveiller aussi la fenêtre courte de Claude.
-  Ne jamais estimer un relevé ni lancer un travail inutile pour équilibrer.
-  - Claude : `claude -p "/usage" < /dev/null`.
-  - Codex : dernier `rate_limits` des journaux `~/.codex/sessions/`,
-    `primary.used_percent`, fenêtre de 10 080 minutes.
-- **Réserve de fin de forfait.** Une tâche ne doit jamais rester tronquée faute
-  de crédits. Les seuils portent sur la part hebdomadaire restante.
-  - Moins de 8 % sur un forfait, y compris celui du coordinateur : ne plus rien
-    lancer ni relancer dessus et laisser finir les missions en cours. Si c'est
-    le forfait du coordinateur, il arrête aussi l'objectif en cours (`/goal`),
-    consigne la suite dans `docs/BACKLOG.md` et l'état de reprise dans
-    `docs/JOURNAL.md`, committe, pousse, puis attend le rechargement.
-  - Moins de 5 % sur le forfait de l'autre agent : le coordinateur cesse de
-    l'utiliser, pour le garder disponible en cas d'urgence. Claude coordinateur
-    n'utilise plus Codex ; Codex coordinateur n'utilise plus Claude.
-- **Cadence Claude (exigence du responsable, 26 décembre 2026).** Au plus quatre
-  missions Claude en parallèle, celles déjà en cours comprises, toutes sessions
-  confondues. Avant chaque lot, vérifier les livraisons précédentes, les deux
-  forfaits, la consommation de la fenêtre Claude de cinq heures et son heure
-  de renouvellement. Au-delà de 90 % consommés sur cette fenêtre, suspendre
-  tout nouveau départ, y compris les relances et les tâches en attente.
-  Laisser finir les missions en cours. Confirmer le renouvellement par un
-  nouveau relevé avant de reprendre. Signaler régulièrement consommation,
-  restant et échéance en distinguant chaque fenêtre et le sens des compteurs.
-  La part restante vaut 100 moins la consommation mesurée, même lorsque
-  l'interface d'un des outils présente directement le restant.
-- **Coût, délai et machine (exigence du responsable, 25 décembre 2026).** Le but
-  est de faire avancer le jeu le plus possible. Prendre le modèle le moins cher
-  qui réussit la tâche, et payer plus seulement si l'attente bloque la suite.
-  - Le forfait est déjà payé : l'employer avant le crédit API, sans dépasser ses
-    seuils.
-  - Avant chaque lot, lire `free -g`. Moins de 6 Go disponibles : ne rien
-    lancer. Une mission OpenCode occupe environ 400 Mo. La mémoire est la seule
-    limite de la machine : la charge du processeur n'interdit aucun départ.
-  - Agents en même temps, au plus (exigence du responsable) : quatre Claude,
-    quatre Codex, quatre OpenCode, donc douze en tout. Ce total suppose des
-    conditions propices : travaux adaptés et indépendants, mémoire disponible.
-    Sinon, en lancer moins.
-    Les quatre places d'OpenCode : Qwen une au plus, DeepSeek une au plus,
-    Gemini une au plus tous modèles confondus, et Haiku ou Sonnet pour échapper à la limite des cinq heures, sauf quand
-    attendre le renouvellement vaut mieux.
-  - Vérifier, après une coupure, qu'une mission ne tourne plus avant de la relancer.
+Le coordinateur du jeu et celui de l'outillage délèguent chacun leur domaine.
+Ils suivent, relisent, vérifient et intègrent. Même le plus petit correctif
+ou essai part en mission. Eux seuls tiennent les documents et les registres,
+règlent les conflits et publient.
+
+1. Dès qu'une livraison arrive, la relire, la tester et la publier avant de
+   reprendre sa place (16 h 12). Préparer des travaux utiles et indépendants.
+   À chaque lancement et intégration, écrire dans la conversation le relevé
+   de `node scripts/ventilation.mjs`, la charge prévue (modèle, temps, coût,
+   mémoire, essais), puis la charge réelle et la suite pour chaque place.
+   Remplir toutes les places utilisables (13 h 28). Un motif écrit ne dispense
+   jamais de chercher un autre travail ou une autre voie.
+2. Une tâche prête part aussitôt par la première voie adaptée et libre.
+   Choisir au moindre coût, puis au plus vite. Tâche bornée : DeepSeek
+   (logique, défaut, lecture), puis Gemini Flash Lite (travail ciblé,
+   écran, petite fonction). Les alimenter en parallèle même à forfaits fermés.
+   Pour une lecture longue ou délicate, tenir compte des erreurs relevées
+   dans le bilan de Gemini. Qwen 3.6 prend des lots très simples. Pour une tâche destinée à Haiku,
+   Gemini Flash passe toujours avant lui, sous-agents compris. Si Gemini
+   est occupé, garder cette tâche pour lui et lancer autre chose. Haiku
+   seulement au quota du jour ou après deux échecs de Gemini sur cette tâche.
+3. Pour le reste borné, Sonnet. Inscrire pourquoi les gratuits ne conviennent
+   pas. Sonnet et Haiku prennent le forfait Claude en premier, sauf dans
+   chacun des cas suivants où ils partent immédiatement par OpenCode sur
+   le crédit API (26 décembre, dont 18 h 38).
+   - Au moins 85 % des cinq heures consommés ou moins de 15 % de semaine libre.
+   - Quatre places Claude prises ou limite gratuite de DeepSeek atteinte.
+   Un refus DeepSeek libère immédiatement la place. Passer le travail au
+   suivant. Vérifier le retour de DeepSeek sur un autre travail indépendant.
+   Ne jamais attendre un renouvellement pour utiliser une voie ouverte.
+   Si la voie prioritaire manque, prendre la suivante autorisée. Un relevé
+   illisible ferme sa seule voie. Vérifier les faits si le conseil est incomplet.
+4. Confier le difficile, la conception, l'architecture et la 3D à Opus.
+   Codex sur forfait peut aussi développer. Pour les images et voix, employer
+   son forfait ouvert ou renouvelé en premier. Forfait fermé, passer par
+   `scripts/media-gen.mjs` (séries de voix via `scripts/voice-batch.mjs`).
+   Les bruitages et la musique exigent encore le forfait. Seule exception
+   au crédit OpenAI réservé aux médias : O6.80, Codex Astra 6.3, effort
+   moyen, code et relecture (18 h 46). Aucune mission ne lit une clé.
+
+### Limites et lancement
+
+- Quatre Claude, quatre Codex, quatre OpenCode, toutes sessions réunies.
+  Dans OpenCode, une place au plus par modèle gratuit (Gemini toutes
+  variantes réunies). Vérifier la mémoire nécessaire, jamais la charge du
+  processeur. Une seule campagne lourde à la fois.
+- Sur chaque forfait, aucun départ ni reprise sous 8 % de semaine restante.
+  Sous 5 %, ne plus solliciter l'autre assistant sur son forfait. Pour Claude,
+  aucune longue mission Opus au-delà de 75 % des cinq heures, aucun départ
+  sur ce forfait au-delà de 90 %. Vérifier la réouverture. Comparer chaque
+  semaine consommée au temps écoulé et accélérer si en retard.
+- Sonnet et Haiku ensemble, 100 $ par mois au plus. Conserver les protections
+  de dépense du relevé (DAT §14.75). Vérifier aussi les engagements en cours
+  et le coût prévu. Images et voix, 20 $ sur sept jours glissants, réservations
+  comprises. Aucun dépassement. Ne jamais estimer un solde manquant.
+- Ne jamais arrêter une mission lancée, à la main ou par une durée maximale.
+  Suivre sa progression, lui écrire si nécessaire. Après coupure, vérifier
+  qu'elle ne tourne plus. Reprendre son travail dans son dossier, sans doublon.
+  Après un plantage, relire d'abord toute la conversation.
+- Commandes usuelles : `codex exec -m gpt-6.3-astra --effort persistent -s workspace-write -C <racine> "<mission>" < /dev/null`
+  ou `claude -p --model claude-opus-5-6 --effort high --permission-mode auto --settings '{"ultracode":true}' "<mission>" < /dev/null`.
+  Adapter le modèle et l'effort à la mission.
+- OpenCode uniquement par `scripts/opencode-sandbox .tmp/claude/<mission>-u <modèle> "<mission>"`.
+  Le lanceur fixe la liste des modèles (DAT §14.74). Garder les réglages NVIDIA et
+  OpenRouter hors du projet, ne pas les utiliser ici. Aucun accès à une base
+  ou à un serveur. Aucun secret, fichier d'environnement, message du responsable
+  ou référence privée transmis. Vérifier les relevés dans la source et tester
+  les livraisons. Le seul dossier modifiable du dépôt est celui de la mission.
 - **Tableau de bord (exigence du responsable, 25 décembre 2026).** Il s'ouvre avec
   chaque agent délégué, sauf s'il tourne déjà (DAT §14.87).
   - Claude et Codex par commande : `scripts/mission <dossier> <commande…>`, qui
     lance la commande dans le dossier de la mission et ferme son entrée.
-  - Une mission `claude -p` coupée par la limite du forfait reprend seule, trois
-    fois au plus (DAT §14.94). Tenir
+  - Une mission `claude -p` coupée par la limite du forfait reprend seule (DAT §14.94). Tenir
     `scripts/mission --follow <dossier>` en arrière-plan jusqu'à « terminée ».
   - OpenCode : `scripts/opencode-sandbox` l'ouvre lui-même.
   - Sous-agent ou workflow d'une session : lancer d'abord
@@ -276,9 +161,7 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   sous `.tmp/claude/` ; l'agent principal intègre, prouve et committe. Plusieurs
   sessions principales peuvent committer sur la branche : chacune prévient les
   autres, n'indexe que ses propres fichiers, nommés un par un, et laisse les
-  modifications des autres. Les
-  bruitages et la musique sont confiés à Codex, les images et les voix aussi,
-  ou à `scripts/media-gen.mjs` tant que son forfait est fermé.
+  modifications des autres.
 
 ## Commandes et worker planifié
 

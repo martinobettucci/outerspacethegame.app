@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# @spec docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
-# @verifies docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
+# @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-58 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/DAT.md §14.74
 # Confinement d'OpenCode, prouvé par un faux moteur. Aucun modèle n'est appelé.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -83,16 +83,15 @@ starts() { val args | wc -l; }
 sessions() { val args | grep -o 'ses_[0-9a-f]*' | sort -u | wc -l; }
 mkdir "$bin/tmp"
 leftovers() { find "$bin/tmp" -mindepth 1 | wc -l; }
-deepseek() { rm -f "$work/result"; TMPDIR="$bin/tmp" ATG_FREE_LIMIT_WAIT=0 PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$model" "$1" >/dev/null 2>&1; }
-deepseek "limite une fois"; check "DeepSeek : refus puis réussite" "$?" 0
-check "DeepSeek : deux départs" "$(starts)" 2
-check "DeepSeek : même session" "$(sessions)" 1
-check "DeepSeek : texte de reprise" "$(named | tail -n 1)" "run --standalone --auto -m $model --session ID La limite gratuite a interrompu la mission. Reprends-la où elle en était et termine-la."
-check "DeepSeek : aucun fichier temporaire après attente" "$(leftovers)" 0
-deepseek "limite sans fin"; check "DeepSeek : refus sans fin" "$?" 75
-check "DeepSeek : quatre départs" "$(starts)" 4
-check "DeepSeek : une seule session" "$(sessions)" 1
-check "DeepSeek : aucun fichier temporaire après abandon" "$(leftovers)" 0
+deepseek() { rm -f "$work/result"; TMPDIR="$bin/tmp" PATH="$bin:$PATH" "$root/scripts/opencode-sandbox" "$work" "$model" "$1" >/dev/null 2>&1; }
+for kind in "limite une fois" "limite sans fin"; do
+  deepseek "$kind"; check "DeepSeek : $kind" "$?" 75
+  check "DeepSeek : un départ sans reprise" "$(starts)" 1
+  check "DeepSeek : une seule session" "$(sessions)" 1
+  check "DeepSeek : aucun texte de reprise" "$(named)" "run --standalone --auto -m $model --session ID $kind"
+  check "DeepSeek : refus signalé" "$([ -f "$root/.tmp/claude/.deepseek-refus" ] && echo oui)" oui
+  check "DeepSeek : aucun fichier temporaire après refus" "$(leftovers)" 0
+done
 deepseek "une mission"; check "DeepSeek : réussite directe" "$?" 0
 check "DeepSeek : un départ" "$(starts)" 1
 deepseek "limite citée"; check "DeepSeek : refus cité plus haut" "$?" 0
@@ -102,16 +101,16 @@ check "DeepSeek : aucune reprise sur une autre erreur" "$(starts)" 1
 
 # Signal pendant l'attente réelle : le groupe entier est arrêté, comme par Ctrl-C.
 rm -f "$work/result"
-env -u ATG_FREE_LIMIT_WAIT TMPDIR="$bin/tmp" PATH="$bin:$PATH" setsid "$root/scripts/opencode-sandbox" "$work" "$model" "limite sans fin" >"$bin/out" 2>&1 &
+env TMPDIR="$bin/tmp" PATH="$bin:$PATH" setsid "$root/scripts/opencode-sandbox" "$work" gemini/gemini-3.5-flash-lite "quota minute" >"$bin/out" 2>&1 &
 pid=$!
 for _ in {1..100}; do
   grep -q 'reprise dans' "$bin/out" && break
   kill -0 "$pid" 2>/dev/null || break
   sleep 0.1
 done
-check "DeepSeek : onze minutes d'attente" "$(grep -o 'reprise dans [0-9]* s' "$bin/out")" "reprise dans 660 s"
+check "Gemini : délai annoncé" "$(grep -o 'reprise dans [0-9]* s' "$bin/out")" "reprise dans 1 s"
 kill -TERM -- "-$pid" 2>/dev/null; wait "$pid" 2>/dev/null
-check "DeepSeek : aucun fichier temporaire après un signal" "$(leftovers)" 0
+check "Gemini : aucun fichier temporaire après un signal" "$(leftovers)" 0
 
 # bwrap absent ou en échec : erreur, et aucun départ d'OpenCode. Le PATH et le
 # compte sont factices : un repli ne pourrait atteindre que le témoin.
