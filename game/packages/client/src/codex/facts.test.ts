@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
@@ -50,6 +51,7 @@ import {
   MIN_CREW,
   COLONY_MIN_SETTLERS,
   COLONY_SEED_STOCK,
+  HOME_RESERVE_WARNING_DAYS,
   SETTLER_TRIP_RISK_BASE,
   CLAIM_HOURS, CLAIM_RADIUS_PC, JUNK_CELL_PC, JUNK_SCOOP_T, JUNK_SCOOP_COOLDOWN_HOURS,
   COLONY_ESTABLISH_HOURS,
@@ -122,6 +124,7 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
       founding: { food: COLONY_SEED_STOCK.food_1, water: COLONY_SEED_STOCK.water, oxygen: COLONY_SEED_STOCK.oxygen },
       crossingRisk: SETTLER_TRIP_RISK_BASE,
       settleHours: COLONY_ESTABLISH_HOURS,
+      homeReserveDays: HOME_RESERVE_WARNING_DAYS,
       grace: COLONY_GRACE_DAYS,
       rescue:{radius:CLAIM_RADIUS_PC,hours:CLAIM_HOURS,cell:JUNK_CELL_PC,tonnes:JUNK_SCOOP_T,cooldown:JUNK_SCOOP_COOLDOWN_HOURS,collectorLevel:ITEMS.junk_collector.producerMinLevel},
       lineDistance: SERVICE_DISTANCE_PC,

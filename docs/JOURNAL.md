@@ -10365,3 +10365,29 @@ Les cinq entrées quittent le registre, chacune corrigée.
 - « Un avis de travail en cours reste après la fin du travail » : tranchée sans changement. L’entrée disait que l’avis ne part qu’à la main. `GalaxyMap.tsx` le retire après 8,5 s. Il ne survit au travail que sur une horloge d’essai très accélérée : à l’échelle de production, le redéploiement le plus court dure cinq minutes réelles.
 - « 1 membres » sur le panneau d’un vaisseau : déjà tranchée plus haut, l’entrée était restée par oubli. Deux autres phrases sans singulier la remplacent au registre.
 - Atelier des Forgés et essais à plusieurs mondes de départ : causes écrites au registre, corrections à faire.
+
+### 2026-12-26 · O6.49 · Une deuxième planète dans sa fenêtre
+
+**Problème.** La cible demandait une deuxième planète entre les jours 30 et 45. Aucune carrière mesurée ne l'atteignait, et plusieurs ne partaient jamais.
+
+**Observations.** Le premier recrutement ouvre au jour 45 de jeu (O6.54, décision du responsable) et un vaisseau civil M demande trois recrues. Avec la traversée et les trois jours d'établissement, aucun prix ne peut descendre sous 49 jours. Le script de mesure avait aussi ses propres fautes : ferme inutile, mine fermée trop tôt, repas des Vess oubliés, ouvriers d'un bâtiment en construction comptés comme libres. Il est réparé, et toutes les séries comparées sont jouées par le même script.
+
+**Décisions.**
+
+- Provisions de fondation : 12 T de nourriture, 12 T d'eau, 8 T d'oxygène, au lieu de 30, 30 et 20. Elles nourrissent 200 colons pendant environ soixante jours, quatre fois le délai de grâce d'une colonie, et tiennent dans le stock de départ : plus besoin d'une ferme avant le premier départ.
+- Premier chantier naval à moitié prix : 75 T de minerai, 40 T d'acier léger, 10 piles. C'est le coût qui empêchait les dernières carrières de payer leurs recrues.
+- Vaisseau civil M : prix gardé. Moins cher, il attend plus longtemps au quai et ne gagne presque rien.
+- La cible devient 45 à 60 jours de jeu. Écarté : avancer le recrutement, qui appartient au responsable ; baisser encore les prix, sans effet sous le jour 49 ; garder une cible impossible.
+- Avertissement avant un départ : sous quatorze jours de réserve au monde quitté, l'examen de la route et celui d'une flotte nomment ce qui manquera et quand, avec la règle de prévision de l'écran du monde. Rien n'est interdit : un capitaine peut choisir de partir quand même. Le bandeau est au-dessus de « Lancer », pas dans la liste qui défile, pour être lu avant l'ordre. Un refus passe avant lui et s'affiche seul. Quatorze jours restent à régler.
+- Le modèle partagé attend désormais le jour du recrutement au lieu de s'arrêter : la coque est prête avant.
+- La route d'essai `/test/grant` accepte un nombre négatif, jamais sous zéro : avec un plein plus petit, deux cargos ne suffisaient plus à créer une pénurie. Elle n'existe pas en production.
+
+**Conséquences.** Une expédition déjà en vol garde les provisions qu'elle a prises. Aucun changement de schéma. Mesures et commandes : BALANCE_LOG Round 43.
+
+**Report sur les trois peuples (O2.39).** La tête a changé pendant la mesure : chaque monde réunit des humains, des Forgés et des Vess.
+
+- La charge 12 / 12 / 8 T est celle d'un groupe d'humains. La fonction partagée donne à chaque peuple ses biens pour la même durée, sans autre règle : rien n'est ajouté.
+- L'avertissement lit les groupes de passagers, comme le prélèvement. Il nomme chaque ligne emportée et compte ceux qui restent par les débits du monde. Un bien que personne ne consomme sur place reste muet. Le passage des Vess à la nourriture ordinaire après les derniers repas n'est pas projeté : la ligne des repas prévient.
+- Le script de mesure gardait 25 piles juste et attendait sans fin quand les Forgés en usaient. La marge de 3 piles se met de côté une fois, à la fermeture de la mine de silicium. Toute carrière attend aussi le prix d'une recrue qu'elle ne peut pas payer, comme le ferait un joueur.
+- 48 carrières sur 48 s'installent. Deux dépassent le jour 60 de moins d'un jour, par le prix des recrues après une ferme tardive : c'est le jeu, elles sont rapportées et non corrigées.
+- Un téléphone montre le bureau de 1280 px réduit : la preuve jouée l'ouvre dans un contexte mobile, car une fenêtre de 390 px ne le reproduit pas.

@@ -161,7 +161,8 @@ try {
     const { seedOpening, policies } = await import('./openingProof.js');
     const policy = policies.find((key) => key === (process.argv[3] ?? 'control'));
     if (!policy) throw Error('Use an opening policy from ' + policies.join(', '));
-    await seedOpening(pool, career === 'returning' ? 'returning-local' : 'fresh', policy);
+    // `launch` keeps the crewed expedition in port, for a played departure (O6.49).
+    await seedOpening(pool, career === 'returning' ? 'returning-local' : 'fresh', policy, process.argv[4] === 'launch');
   } else {
     const { ['seed' + career[0]!.toUpperCase() + career.slice(1)]: seed } = await import(
       './' + career + 'Proof.js'

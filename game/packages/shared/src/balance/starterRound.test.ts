@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/FLIGHT.md §§1–6/12 | docs/DESIGN_GUIDE.md §§1–8/11–12/17/19 | docs/BALANCE_LOG.md Rounds 9–12 */
+/** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §19 | docs/BALANCE_LOG.md Round 43 */
 /** @verifies docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/BALANCE_LOG.md Round 42 */
 import { describe, expect, it } from 'vitest';
 import { cohort } from './campaignRound.js';
@@ -37,16 +38,17 @@ describe('Deterministic starter careers', () => {
     expect(row.milestones.firstFlight.n).toBe(157);
     expect(row.tradeBefore8).toBe(81);
     expect(row.noUnassistedReturn).toBe(157);
-    expect(row.milestones.firstBuild).toMatchObject({ byDay10: 0, n: 256, median: 45.25 });
-    expect(row.milestones.owned).toMatchObject({ byDay10: 0, n: 163 });
-    expect(row.unpaid.map(u => u.index)).toEqual([35, 53, 174]);
+    expect(row.milestones.firstBuild).toMatchObject({ byDay10: 0, n: 256, median: 38.5 });
+    expect(row.milestones.owned).toMatchObject({ byDay10: 0, n: 165 });
+    expect(row.unpaid.map(u => u.index)).toEqual([]);
   }, 60000);
 
   it('counts the registration age in game days, so the clock speed does not move the outcome', () => {
     const fast = opening(6, { scale: 3600, history: 'fresh' });
     expect(fast.blocked).toBeNull();
-    expect(fast.dates.colonyKit).toBe(49.75);
-    expect(fast.dates.crew).toBeGreaterThanOrEqual(45);
+    // The hull and its equipment are ready first, then wait for the first recruitment.
+    expect(fast.dates.colonyKit).toBe(43);
+    expect(fast.dates.crew).toBe(45);
     expect(opening(6, { scale: 1, history: 'fresh' }).dates.owned).toBeDefined();
     expect(opening(6, { scale: 3600, history: 'returning' }).dates.owned).toBeDefined();
     expect(() => cohort(1, { history: 'fresh' }, true)).toThrow();
@@ -55,11 +57,12 @@ describe('Deterministic starter careers', () => {
   it('distinguishes a refused fare, a geological shortfall and a policy-limited target', () => {
     expect(opening(46, { policy: 'control' }).blocked).toBe('voyage fuel');
     expect(opening(46)).toMatchObject({ blocked: null, tank: 72.5 });
-    const limited = opening(53);
+    // Every one of the 256 seeds pays its programme now: a shorter observation stops one before it.
+    expect(opening(53)).toMatchObject({ blocked: null });
+    const limited = opening(53, { horizon: 40 });
     expect(limited.blocked).toBe('horizon: learn colony_program');
     expect(limited.bill).toEqual({ ore: 100, steel_l: 50, fuel_cells: 25 });
-    expect(limited.oreLeft).toBeLessThan(0.1);
-    expect(opening(53, { oreFloor: 1375 }).dates.colonyKit).toBeDefined();
+    expect(limited.oreLeft).toBeGreaterThan(0);
     expect(opening(53).injected).toBe(0);
     const seed = Array.from({ length: 64 }, (_, i) => i).find(i => {
       const w = starterWorld(i);

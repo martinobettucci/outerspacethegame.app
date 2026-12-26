@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import type { ReactNode } from 'react';
@@ -10,10 +11,13 @@ import { LanguageScope } from '../i18n/session';
 import type { Language } from '../i18n/terms';
 import { NextBerths } from '../scenes/PlanetView';
 import { hull } from '../testkit/fixtures';
-import { LastSupplies, SupplyReview, awaitingSupplies, supplyHold } from './FoundingSupplies';
+import { DurationProvider } from '../hooks/durations';
+import { CheckFlight } from '../watch/expeditionReadings';
+import { HomeWarning, LastSupplies, SupplyReview, awaitingSupplies, supplyHold } from './FoundingSupplies';
 import { ProductionRow } from './Machining';
 import { YardReadout, type LaunchWorld } from './YardReadout';
 
+const { food_1: FOOD, water: WATER, oxygen: AIR } = COLONY_SEED_STOCK as Record<'food_1' | 'water' | 'oxygen', number>;
 const read = (node: ReactNode, lang: Language = 'en') =>
   renderToStaticMarkup(<LanguageScope lang={lang}>{node}</LanguageScope>).replace(/\u202f|\u00a0/g, ' ');
 const review = (props: Partial<Parameters<typeof SupplyReview>[0]>, lang?: Language) =>
@@ -21,7 +25,7 @@ const review = (props: Partial<Parameters<typeof SupplyReview>[0]>, lang?: Langu
 
 describe('founding supplies in the course review', () => {
   it('shows the debit, what stays at home and the world that pays', () => {
-    const page = review({ stock: { food_1: 40, water: 41.26, oxygen: 20 } });
+    const page = review({ stock: { food_1: FOOD + 10, water: WATER + 11.26, oxygen: AIR } });
     for (const tons of Object.values(COLONY_SEED_STOCK)) expect(page).toContain(`<td>${tons} T</td>`);
     expect(page).toContain('<td>10 T</td>');
     expect(page).toContain('<td>11.2 T</td>');
@@ -30,15 +34,15 @@ describe('founding supplies in the course review', () => {
   });
 
   it('names each shortage and never rounds one down to nothing', () => {
-    const page = review({ stock: { food_1: 29.97, water: 12.5 } }, 'fr');
+    const page = review({ stock: { food_1: FOOD - 0.03, water: WATER - 7.5 } }, 'fr');
     expect(page).toContain('<strong>0,1 T manquants</strong>');
-    expect(page).toContain('<strong>17,5 T manquants</strong>');
-    expect(page).toContain('<strong>20 T manquants</strong>');
+    expect(page).toContain('<strong>7,5 T manquants</strong>');
+    expect(page).toContain(`<strong>${AIR} T manquants</strong>`);
     expect(page.match(/data-short/g)).toHaveLength(3);
   });
 
   it('asks for one load per expedition', () => {
-    expect(review({ stock: { food_1: 60, water: 60, oxygen: 40 }, expeditions: 2 })).toContain('<td>60 T</td>');
+    expect(review({ stock: { food_1: 2 * FOOD, water: 2 * WATER, oxygen: 2 * AIR }, expeditions: 2 })).toContain(`<td>${2 * FOOD} T</td>`);
   });
 
   it('separates a pending reading, a failed reading and a departure from elsewhere', () => {
@@ -48,11 +52,11 @@ describe('founding supplies in the course review', () => {
   });
 
   it('holds the launch while the stock is unread or short, and leaves a failed reading to the server', () => {
-    const full = { food_1: 30, water: 30, oxygen: 20 };
+    const full = { food_1: FOOD, water: WATER, oxygen: AIR };
     expect(supplyHold('dawn', undefined, 1)).toBe('reading');
     expect(supplyHold('dawn', { id: 'elsewhere', stock: full }, 1)).toBe('reading');
     expect(supplyHold('dawn', { id: 'dawn', stock: null }, 1)).toBeNull();
-    expect(supplyHold('dawn', { id: 'dawn', stock: { ...full, oxygen: 19.9 } }, 1)).toBe('short');
+    expect(supplyHold('dawn', { id: 'dawn', stock: { ...full, oxygen: AIR - 0.1 } }, 1)).toBe('short');
     expect(supplyHold('dawn', { id: 'dawn', stock: full }, 1)).toBeNull();
     expect(supplyHold('dawn', { id: 'dawn', stock: full }, 2)).toBe('short');
     expect(supplyHold(undefined, undefined, 1)).toBeNull();
@@ -61,13 +65,53 @@ describe('founding supplies in the course review', () => {
   it('concerns only expeditions that have not loaded yet', () => {
     const ark = { hullCategory: 'civil', hullSize: 'm', itemCargo: [COLONIZER_ITEM_KEY] as string[], settlers: COLONY_MIN_SETTLERS, foundingSupplies: null };
     const ships = [hull({ ...ark, id: 'a' }), hull({ ...ark, id: 'b', settlers: 10 }), hull({ ...ark, id: 'c', itemCargo: [] }),
-      hull({ ...ark, id: 'd', foundingSupplies: { water: 30 } }), hull({ id: 'e' })];
+      hull({ ...ark, id: 'd', foundingSupplies: { water: WATER } }), hull({ id: 'e' })];
     expect(awaitingSupplies(ships).map((ship) => ship.id)).toEqual(['a']);
   });
 });
 
+describe('what a launch leaves at home', () => {
+  const low = [
+    { key: 'food', left: 3.27, days: 5 }, { key: 'oxygen', left: 0, days: 0 }, { key: 'fuel', fuelType: 'cold', left: 0, days: null },
+  ] as const;
+  const warning = (lang?: Language, lows: Parameters<typeof HomeWarning>[0]['low'] = low) =>
+    read(<DurationProvider value={24}><HomeWarning world="Dawn" low={lows} /></DurationProvider>, lang);
+
+  it('names the world, each low reserve and both durations, and leaves the order open', () => {
+    const page = warning();
+    expect(page).toContain('role="note"');
+    expect(page).toContain('Little stays on Dawn after this launch');
+    // Rounded down: never more than there is.
+    expect(page).toMatch(/Food: 3\.2 T left, empty in 5 d in game · 5 h real time/);
+    expect(page).toContain('Oxygen: empty at launch');
+    expect(page).toContain('Fuel (cold): empty at launch');
+    expect(page).toContain('You can still launch');
+  });
+
+  it('says the same in French', () => {
+    const page = warning('fr');
+    expect(page).toContain('Il reste peu sur Dawn après ce départ');
+    expect(page).toMatch(/Nourriture : 3,2 T, vide dans 5 j en jeu · 5 h en temps réel/);
+    expect(page).toContain('Oxygène : vide dès le départ');
+    expect(page).toContain('Carburant (froid) : vide dès le départ');
+    expect(page).toContain('Le départ reste possible');
+  });
+
+  it('says nothing when enough stays', () => {
+    expect(warning('en', [])).toBe('');
+  });
+
+  it('stands in the departure review of a fleet, from the figures of the server', () => {
+    const plan = { label: 'Dawn wing', from: { x: 0, y: 0 }, to: { x: 4, y: 0 }, distance: 4, speed: 8, delayMs: 1000, arrivals: 1000,
+      charges: [], signature: 's', instant: false, expiresAt: 1e6 };
+    const page = (home?: object) => read(<CheckFlight lang="en" now={0} pursuit={false} plan={{ ...plan, ...home } as never} />);
+    expect(page({ home: { name: 'Dawn', low } })).toContain('Little stays on Dawn after this launch');
+    expect(page()).not.toContain('Little stays');
+  });
+});
+
 describe('founding supplies in the review of an abandonment', () => {
-  const full = { food_1: 31, water: 31, oxygen: 21 };
+  const full = { food_1: FOOD + 1, water: WATER + 1, oxygen: AIR + 1 };
   const last = (props: Partial<Parameters<typeof LastSupplies>[0]>, lang?: Language) => read(
     <LastSupplies stock={full} category="civil" size="m" items={[COLONIZER_ITEM_KEY]} settlers={COLONY_MIN_SETTLERS} {...props} />, lang);
 
@@ -78,9 +122,9 @@ describe('founding supplies in the review of an abandonment', () => {
   });
 
   it('warns before the order that a missing ton leaves the settlers without a colony', () => {
-    expect(last({ stock: { ...full, oxygen: 19 } })).toContain('1 T missing');
-    expect(last({ stock: { ...full, oxygen: 19 } })).toMatch(/data-alert="true">[^<]*without founding supplies[^<]*cannot found a colony/);
-    expect(last({ stock: { ...full, oxygen: 19 } }, 'fr')).toMatch(/data-alert="true">[^<]*sans provisions de fondation[^<]*ne pourra pas fonder/);
+    expect(last({ stock: { ...full, oxygen: AIR - 1 } })).toContain('1 T missing');
+    expect(last({ stock: { ...full, oxygen: AIR - 1 } })).toMatch(/data-alert="true">[^<]*without founding supplies[^<]*cannot found a colony/);
+    expect(last({ stock: { ...full, oxygen: AIR - 1 } }, 'fr')).toMatch(/data-alert="true">[^<]*sans provisions de fondation[^<]*ne pourra pas fonder/);
   });
 
   it('asks for the colonizer and enough settlers before the last boarding', () => {
@@ -128,6 +172,11 @@ describe('the next berths of a colony', () => {
     expect(next(3, 3)).toBe('');
     expect(next(1, 3, 'constructing')).toBe('');
   });
+});
+
+it('explains the home warning in the handbook', () => {
+  expect(bookFor('en').c.flight.homeLeft).toMatch(/leaves too little.*you can still launch/i);
+  expect(bookFor('fr').c.flight.homeLeft).toMatch(/laisse trop peu.*le départ reste possible/i);
 });
 
 it('explains both rules in the handbook without a figure of its own', () => {

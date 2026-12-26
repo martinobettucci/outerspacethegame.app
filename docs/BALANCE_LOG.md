@@ -1982,3 +1982,86 @@ O6.54. `game/packages/server/test/unit/absenceRound.test.ts`, from the shared ru
 | Impoundment (72 h), unemployment (3 d), colony grace (14 d), a full death clock | do not end | do not end |
 
 Reading: a supplied world loses nothing by sleeping. The two losses that grew are a dry world (four times as many dead) and an undefended world under assault outside the shield of a new account. The second protection of an absent defender, no fall before 36 game hours (COMBAT §29.3), is specified and not served: it would cover this night. The shield (14 real days) outlasts the wait before the first recruitment (11 days 6 h). Not measured: played assaults, market orders filled during the night.
+
+## Round 43. A second planet inside its window
+
+O6.49. Published head `c2e03f7`, 26 December 2026, development databases only. The twelve openings of Round 31 (indices 0 to 11), four scripted sequences, 48 careers for each set of costs, observed for 100 game days. A career that never leaves counts as refused and stays in the medians.
+
+```sh
+# one fresh database per career, from game/packages/server
+ATG_OPENING_INDEX=<0…11> TIME_SCALE=1 DATABASE_URL=postgres://…/atg_dev_proof_returning_<n> \
+  node --import tsx src/db/prepareCareer.ts opening <control|reserve|priority|late>
+# the shared model, from game/packages/shared
+node src/balance/runRounds.mjs starter 256 reserve 1 returning
+```
+
+**The script first.** On the published head 19 of 48 careers settled and six stopped on an error of the script. The scripted player opened a farm it did not need, closed a mine too early, gave a Vess no meals, left with less fuel than its target asked and counted workers who were still building. These are faults of the player, not of the economy. The table compares sets of costs played by the same repaired script.
+
+| Costs (one more change on each line) | Settled | Median, refusals counted | Range | First yard | Civil M | Equipment | Launch |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| Before: load 30 / 30 / 20 T, yard 150 / 80 / 20, Civil M 110 / 30 | 32/48 | 89.50 | 59.21 to 95.63 | 35.3 | 71.0 | 74.0 | 81.5 |
+| 1. Founding load 12 / 12 / 8 T | 41/48 | 58.87 | 52.44 to 65.63 | 34.0 | 45.0 | 48.5 | 53.5 |
+| 2. First yard 75 / 40 / 10 (**retained**) | 48/48 | 50.37 | 49.03 to 54.13 | 26.0 | 36.0 | 40.5 | 45.5 |
+| 3. Civil M 70 / 20 (not retained) | 48/48 | 50.00 | 49.03 to 51.63 | 26.0 | 31.0 | 36.0 | 45.5 |
+
+Days are medians. No career of any set settles before day 45.
+
+**By sequence, with the retained costs**
+
+| Sequence | Settled | Median | Range |
+| --- | ---: | ---: | --- |
+| Control | 12/12 | 49.93 | 49.03 to 51.33 |
+| Reserve fuel first | 12/12 | 50.69 | 49.53 to 54.13 |
+| Reserve, prioritise metal | 12/12 | 50.69 | 49.92 to 54.13 |
+| Second furnace after the refinery | 12/12 | 50.92 | 49.42 to 54.13 |
+
+The reserve sequence was played again at `TIME_SCALE=3600`: 12 of 12, the same median of 50.69 and the same range. The clock does not change the result.
+
+**Why the target moves.** The first recruitment opens on game day 45 (O6.54, an owner decision) and a Civil M needs three recruits. The crossing takes about 1.7 days and the establishment three. With the half-price yard the equipment is ready around day 40 and waits for the crew: the cheaper Civil M gains 0.37 day on the median and is not kept. No price can bring the median into the window of days 30 to 45, so DESIGN_GUIDE §19 now asks for **45 to 60 game days**. The industry must be ready before the crew. All 48 careers of this series meet it.
+
+**What is retained.** The founding load is 12 T of food, 12 T of water and 8 T of oxygen instead of 30, 30 and 20. The first yard costs 75 T of ore, 40 T of light steel and 10 fuel cells instead of 150, 80 and 20, and half of that again for the site. The Civil M, the levels of the yard and the colony programme keep their price.
+
+**Careers that never left.** With the former costs, 16 of 48. Six controls (indices 0, 1, 2, 4, 5, 6) could not pay a recruit: hull, yard and founding stock had taken every good that a recruit accepts. Nine reached day 100 before a launch or a landing: reserve 1, 4 and 8, priority 4, 6, 8 and 10, late 4 and 8. They were still producing 30 T of water and food on trace mines, where the smaller load is already in the starting stock. One (priority 2) had no ore left to open a mine. The new load removes the last two causes. Seven controls (indices 1, 2, 4, 6, 8, 9, 10) still could not pay a recruit, short of 3 to 28 T of the good they held most of. That cause is a cost, and the half-price yard removes it: no career stays behind.
+
+**What a launch leaves at home.** With the retained costs the departure world keeps between 57 and 89 game days of food and water, median 69. No scripted launch raises the new warning, and none starts a survival clock. `HOME_RESERVE_WARNING_DAYS` is 14 [TUNE]: long enough to raise a farm and a waterworks, and not measured on players.
+
+**The other targets.** First contact on day 0.25 in every career. First physical trade between days 6.75 and 9.17, on time in 16 careers of 48, before and after: it depends on distance and fuel, not on these prices. In the shared model all 256 seeds now pay their programme (three ran out of ore before), 165 own a second world against 163, and the first ten days (population, deaths, contact, trade) do not move. A warship still needs its hull, its recruits and its equipment: only the yard comes about nine days earlier.
+
+Not measured: a player who trades for the missing goods, two expeditions from one world, a colony founded without a new delivery on a world that cannot make its own air, and the effect of an earlier yard on the first raids between players.
+
+### Measured again on worlds of three peoples
+
+Head `4db6da5`, 26 December 2026. Each starting world now holds humans, Forged and Vess (Round 39). The retained costs do not change. The same 48 careers, `TIME_SCALE=1`, on a private PostgreSQL:
+
+```sh
+# one fresh database per career, from game/packages/server; ten at a time
+ATG_OPENING_INDEX=<0…11> TIME_SCALE=1 DATABASE_URL=postgres://…/atg_dev_proof_returning_<n> \
+  timeout 900 node --import tsx src/db/prepareCareer.ts opening <control|reserve|priority|late>
+```
+
+**The load of each people** comes from `foundingSupplies`, which fits the load of a group of humans to the peoples aboard. For 200 settlers each good lasts 60 game days, and the air 66.
+
+| Group | Load of one expedition |
+| --- | --- |
+| Humans | 12 T food, 12 T water, 8 T oxygen |
+| Forged | 3 T fuel cells, 3.6 T water |
+| Vess | 9.6 T cultured meals, 9.6 T water, 4 T oxygen |
+| Vess without cultured meals | 12 T food, 1.2 T silicon, 9.6 T water, 4 T oxygen |
+
+A mixed party takes each in proportion to its rations.
+
+**The script again.** The first series settled 41 of 48. Six careers of the last sequence set 3 fuel cells aside before closing their silicon mine, then asked for the margin a second time after the yard and stopped, short of ore for a new mine. The margin is now asked once. One control stopped at its first refused recruit, short of 3.4 T of phosphor; every sequence now waits for a price it cannot pay yet, as a player would, and keeps mining.
+
+| Sequence | Settled | Median | Range | First yard | Civil M | Equipment | Launch | Careers that waited for a recruit, half-day shifts |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| Control | 12/12 | 49.50 | 49.03 to 51.02 | 26.0 | 37.9 | 42.3 | 45.0 | 1, 2 |
+| Reserve fuel first | 12/12 | 50.89 | 49.03 to 56.13 | 26.0 | 37.9 | 42.3 | 45.8 | 8, 35 |
+| Reserve, prioritise metal | 12/12 | 56.11 | 49.53 to 60.88 | 24.0 | 47.0 | 47.0 | 51.0 | 12, 78 |
+| Second furnace after the refinery | 12/12 | 56.95 | 53.53 to 60.13 | 31.5 | 48.3 | 48.3 | 52.0 | 12, 93 |
+| All | 48/48 | 52.49 | 49.03 to 60.88 | 26.0 | 42.8 | 43.3 | 47.5 | 33, 208 |
+
+Days are medians, refusals counted: no career ends refused. Twelve careers meet one refusal on their way, a first freight that asks for more fuel than the ship holds.
+
+**Two careers finish after day 60**, late 2 at 60.13 and priority 2 at 60.88. Their farm and waterworks are ready near day 46.5, then each of the three recruits costs about 115 T of ore, three days of mining. The cause is in the game, not in the script, and no price is changed here. 39 careers of 48 now build a farm before their hull: the pantry of a mixed world no longer holds the load and the reserve when the yard is ready. That is why the later sequences launch later than in the series above. In 21 of 48 careers the Civil M is out after day 45: the industry is no longer always ready before the crew, which §19 of the guide asks for.
+
+**What a launch leaves at home.** The departure world keeps between 46 and 104 game days of food and water, median 86. Two careers raise the warning, for cultured meals. None starts a survival clock. Contact stays on day 0.25 and the first physical trade is on time in 16 careers of 48.

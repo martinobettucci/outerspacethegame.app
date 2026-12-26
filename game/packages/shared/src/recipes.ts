@@ -244,15 +244,18 @@ export const CLIMATE_WEAR_RATIO_PER_DAY = 0.05;
 
 export const COLONY_MIN_SETTLERS = 200;
 /**
- * Provisions d'amorçage du colonisateur. [TUNE] Oxygène ajouté au chunk
+ * Provisions d'amorçage du colonisateur. Oxygène ajouté au chunk
  * BA (DG §3.2-v2 b/i) : sur un climat hostile la population respire AU
  * STOCK et l'épuisement est une mort INSTANTANÉE — coloniser hot/cold
- * sans bouteilles serait un suicide immédiat.
+ * sans bouteilles serait un suicide immédiat. Quantités mesurées
+ * (BALANCE_LOG Round 43) : deux mois de vie pour les 200 premiers colons,
+ * et une charge que le stock de départ d'un monde neuf peut payer.
+ * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43
  */
 export const COLONY_SEED_STOCK: ResourceBundle = {
-  food_1: 30,
-  water: 30,
-  oxygen: 20,
+  food_1: 12,
+  water: 12,
+  oxygen: 8,
 };
 export const COLONY_ESTABLISH_HOURS = 72;
 

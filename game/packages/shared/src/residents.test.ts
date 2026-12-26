@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/POP_V2_PLAN.md §BD.1 | docs/DAT.md §14.98 */
+/** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 */
 import { describe, expect, it } from 'vitest';
 import { crewNeeds } from './crewSupplies.js';
 import { foundingSupplies, packProvisions, starterProvisions } from './founding.js';
@@ -120,15 +121,15 @@ describe('cultured meals really eaten', () => {
 describe('stores fitted to the peoples', () => {
   const group = residentsOf({ children: 0, actives: 200, seniors: 0 }, { forged: { actives: 50 }, vess: { actives: 50 } });
   it('keeps the stores of a human group', () => {
-    expect(foundingSupplies({ food_1: 30, water: 30, oxygen: 20 }).draw).toEqual({ food_1: 30, water: 30, oxygen: 20 });
+    expect(foundingSupplies({ food_1: 12, water: 12, oxygen: 8 }).draw).toEqual({ food_1: 12, water: 12, oxygen: 8 });
   });
   it('packs meals and cells for the same number of days', () => {
     const { draw } = foundingSupplies({ food_1: 99, food_3: 99, water: 99, oxygen: 99, fuel_cells: 99 }, [group]);
     const day = residentNeeds(group, true, 0);
-    expect(draw!.food_1! / day.food).toBeCloseTo(150, 6);
-    expect(draw!.food_3! / day.cultured).toBeCloseTo(150, 6);
-    expect(draw!.fuel_cells! / day.cells).toBeCloseTo(150, 6);
-    expect(draw!.water! / (day.water + day.coolant)).toBeCloseTo(150, 6);
+    expect(draw!.food_1! / day.food).toBeCloseTo(60, 6);
+    expect(draw!.food_3! / day.cultured).toBeCloseTo(60, 6);
+    expect(draw!.fuel_cells! / day.cells).toBeCloseTo(60, 6);
+    expect(draw!.water! / (day.water + day.coolant)).toBeCloseTo(60, 6);
   });
   it('replaces missing meals by ordinary food and silicon, and holds the departure without silicon', () => {
     const stock = { food_1: 99, water: 99, oxygen: 99 };
@@ -136,8 +137,8 @@ describe('stores fitted to the peoples', () => {
     expect(draw).toBeNull();
     expect(lines.filter((line) => line.missing && !line.optional).map((line) => line.key)).toEqual(['silicon']);
     const saved = foundingSupplies({ ...stock, silicon: 2 }, [group]).draw!;
-    expect(saved.food_1).toBeCloseTo(15 + 7.5, 9);
-    expect(saved.silicon).toBeCloseTo(0.75, 9);
+    expect(saved.food_1).toBeCloseTo(6 + 3, 9);
+    expect(saved.silicon).toBeCloseTo(0.3, 9);
     expect(saved.fuel_cells).toBeUndefined();
   });
   it('adds the lists of several groups', () => {

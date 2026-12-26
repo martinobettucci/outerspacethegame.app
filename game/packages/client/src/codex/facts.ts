@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
@@ -69,6 +70,7 @@ import {
   MIN_CREW,
   COLONY_MIN_SETTLERS,
   foundingSupplies,
+  HOME_RESERVE_WARNING_DAYS,
   SETTLER_TRIP_RISK_BASE,
   COLONY_ESTABLISH_HOURS,
   COLONY_GRACE_DAYS,
@@ -179,6 +181,7 @@ export const CODEX_FACTS = {
     founding: Object.fromEntries(foundingSupplies({}).lines.map(({ key, tons }) => [key, tons])) as Record<'food' | 'water' | 'oxygen', number>,
     crossingRisk: SETTLER_TRIP_RISK_BASE,
     settleHours: COLONY_ESTABLISH_HOURS,
+    homeReserveDays: HOME_RESERVE_WARNING_DAYS,
     grace: COLONY_GRACE_DAYS,
     prudentParty: minimumEmbarkation(),
   },

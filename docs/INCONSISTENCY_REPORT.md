@@ -156,3 +156,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : le repère des vaisseaux garés prend le clic destiné au spatioport. L’aide attend aussi « plan mine » là où l’écran dit « mine plan ». Les preuves `storage`, `commerce` et `landfall` l’emploient.
 - Mesure : `e2e/proof/printMine.ts`, relevé par la mission `repeat-export`, 26 décembre.
 - Issue retenue : ouvrir le port au clavier, comme `repeatExport.play.ts`, et lire le nom courant.
+
+### `vitest run` sans `DATABASE_URL` atteint la base locale partagée
+
+- Status: open
+- Constat : dans `packages/server`, l'adresse par défaut de la base vise le port local partagé. Lancer `vitest run` sans `DATABASE_URL` y exécute les essais d'intégration, au lieu de les refuser.
+- Mesure : `game/packages/server/src/config.ts`, valeur par défaut de `DATABASE_URL` ; une mission a ainsi atteint le port partagé le 26 décembre.

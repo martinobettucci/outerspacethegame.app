@@ -85,7 +85,7 @@ export function cohort(samples: number, options: OpeningOptions = {}, compareClo
     noUnassistedReturn: voyagers.filter(r => r.returnShort > 0).length,
     missingReturnU: describe(voyagers.map(r => r.returnShort)),
     hiredWith: totals(runs.flatMap(r => r.hires)),
-    ageRefusals: describe(runs.filter(r => r.blocked === 'account age').map(r => r.dates.colonyKit!)),
+    crewWaitDays: describe(runs.filter(r => r.dates.crew != null).map(r => r.dates.crew! - r.dates.colonyKit!)),
     transitLoss: describe(runs.filter(r => r.dates.embark != null).map(r => r.deadInTransit)),
     touched: runs.filter(r => r.injected).length, addedOre: runs.reduce((n, r) => n + r.injected, 0),
     replacement: runs.filter(r => r.missing > 0).length, peakBrake: runs.filter(r => r.brake).length,

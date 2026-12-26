@@ -39,7 +39,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Renewal | No region returns and no deposit refills. New players extend the frontier | 2026-12-24 | [GAME_BOOK §27](GAME_BOOK.md#27-open-questions--unspecified-mechanics) | served | – |
 | Colony programme | The port makes the colonizer. The first is free once per world, the next cost basic goods | 2026-07-24 | [GAME_BOOK §19.3](GAME_BOOK.md#193-the-colony-program--the-anti-soft-lock-reform-canon-owner-decision-2026-07-24) | served | – |
 | Supplies of a founding | Taken from the departure world, nothing created on arrival | 2026-12-25 | [DESIGN_GUIDE §12](DESIGN_GUIDE.md#12-colonization--planet-trading) | served, campaign open | O2.37 |
-| Second planet | Target of 30 to 45 days. Measured above 51 days, 81 to 89 in scripted play since O2.37 | 2026-07-12 | [DESIGN_GUIDE §19](DESIGN_GUIDE.md#19-balance-targets) | target missed | O6.49 |
+| Second planet | Target of 45 to 60 game days: the first recruitment opens on day 45. Founding load of 12 / 12 / 8 T for humans, the same sixty days for each people, first shipyard at half its former price | 2026-12-26 | [DESIGN_GUIDE §19](DESIGN_GUIDE.md#19-balance-targets) | in code, 46 of 48 scripted careers inside the window | O6.49 |
 | Grace of a new world | 14 days without conquest nor loss through unemployment | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 
 ## Population and government

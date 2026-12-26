@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
 import { canSettleWithHull, hullCarriesColonizer } from './colonization.js';
 import { COLONY_MIN_SETTLERS, COLONY_SEED_STOCK, SURVIVAL_FOOD } from './recipes.js';
@@ -24,6 +25,11 @@ export interface SupplyLine {
   optional?: true;
 }
 
+/** The stocks that each line of the supplies is read from. */
+const LINE_SOURCES: Readonly<Record<SupplyLine['key'], readonly string[]>> = {
+  cultured: ['food_3'], food: SURVIVAL_FOOD, silicon: ['silicon'], cells: ['fuel_cells'], water: ['water'], oxygen: ['oxygen'],
+};
+
 /** What each group takes from one stock, fitted to its peoples: the tonnes that
  * last as many days as `base` lasts the same number of humans. Cultured meals go
  * to the Vess. Missing ones are replaced by ordinary food and silicon. Meals of
@@ -46,8 +52,9 @@ export function packProvisions(stock: Readonly<Record<string, number>>, groups: 
   for (const [key, tons] of Object.entries(stock)) left[key] = Math.max(0, tons ?? 0);
   const draw: Record<string, number> = {};
   const lines: SupplyLine[] = [];
-  const take = (key: SupplyLine['key'], tons: number, sources: readonly string[], optional = false) => {
+  const take = (key: SupplyLine['key'], tons: number, optional = false) => {
     if (!(tons > 1e-9)) return 0;
+    const sources = LINE_SOURCES[key];
     const available = sources.reduce((sum, source) => sum + (left[source] ?? 0), 0);
     let due = tons;
     for (const source of sources) {
@@ -62,12 +69,12 @@ export function packProvisions(stock: Readonly<Record<string, number>>, groups: 
     return missing;
   };
   const rationsOfVess = (heads.vess * base.food) / human.food;
-  const unserved = take('cultured', rationsOfVess * PEOPLE_NEEDS.vess.cultured, ['food_3'], true) / PEOPLE_NEEDS.vess.cultured;
-  take('food', heads.human * base.food + unserved * VESS_EMERGENCY.food, SURVIVAL_FOOD);
-  take('silicon', unserved * VESS_EMERGENCY.silicon, ['silicon']);
-  take('cells', ((heads.forged * base.food) / human.food) * PEOPLE_NEEDS.forged.cells, ['fuel_cells'], true);
-  take('water', fitted(base.water, 'water'), ['water']);
-  take('oxygen', fitted(base.oxygen, 'oxygen'), ['oxygen']);
+  const unserved = take('cultured', rationsOfVess * PEOPLE_NEEDS.vess.cultured, true) / PEOPLE_NEEDS.vess.cultured;
+  take('food', heads.human * base.food + unserved * VESS_EMERGENCY.food);
+  take('silicon', unserved * VESS_EMERGENCY.silicon);
+  take('cells', ((heads.forged * base.food) / human.food) * PEOPLE_NEEDS.forged.cells, true);
+  take('water', fitted(base.water, 'water'));
+  take('oxygen', fitted(base.oxygen, 'oxygen'));
   return { lines, draw: draw as ResourceBundle };
 }
 
@@ -142,4 +149,66 @@ export function isExpedition(ship: {
   return canSettleWithHull(ship) &&
     hullCarriesColonizer(ship.items) &&
     ship.settlers >= COLONY_MIN_SETTLERS;
+}
+
+/** Under this many game days of one good, a departure says that too little stays
+ * at home. [TUNE] It covers the flight, the landing work of the colony and the
+ * time to open a farm or a well after it. */
+export const HOME_RESERVE_WARNING_DAYS = 14;
+
+/** Game days before a stock is empty at its current rate, null when it holds. */
+export function stockRunway(amount: number, ratePerDay: number): number | null {
+  return ratePerDay < -1e-9 ? Math.max(0, amount) / -ratePerDay : null;
+}
+
+/** The home world as its own screen reads it. */
+export interface HomeReserves {
+  stock: Readonly<Record<string, { amount: number; ratePerDay: number }>>;
+  /** The residents breathe from the stock, not from the sky. */
+  breathes: boolean;
+}
+/** What one departure takes: the passengers of each expedition, then fuel by
+ * type. A count of expeditions stands for groups of humans. */
+export interface LaunchDraw {
+  expeditions: number | readonly Residents[];
+  fuel?: Readonly<Record<string, number>>;
+}
+export interface HomeShortage {
+  key: SupplyLine['key'] | 'fuel';
+  fuelType?: string;
+  left: number;
+  /** Game days at the current rate, null when the stock does not fall. */
+  days: number | null;
+}
+
+/** The reserves that a departure leaves too low at home. It reads each line
+ * that the travellers take, at the rate of the residents who stay. It informs
+ * and never refuses. A load that the stock cannot give is refused elsewhere. */
+export function homeAfterLaunch({ stock, breathes }: HomeReserves, { expeditions, fuel = {} }: LaunchDraw): HomeShortage[] {
+  const low: HomeShortage[] = [];
+  const amounts = Object.fromEntries(Object.entries(stock).map(([key, line]) => [key, line.amount]));
+  const { lines, draw } = foundingSupplies(amounts, expeditions);
+  if (!draw) return [];
+  const taken = draw as Readonly<Record<string, number>>;
+  for (const { key, available } of lines) {
+    // A line with nothing to take changes nothing at home.
+    if (!(available > 0) || (key === 'oxygen' && !breathes)) continue;
+    let left = 0, rate = 0;
+    for (const source of LINE_SOURCES[key]) {
+      left += Math.max(0, stock[source]?.amount ?? 0) - (taken[source] ?? 0);
+      rate += stock[source]?.ratePerDay ?? 0;
+    }
+    // A reserve drawn to its end reads zero, not the dust of the subtraction.
+    if (left < 1e-9) left = 0;
+    const days = stockRunway(left, rate);
+    if (days !== null && days < HOME_RESERVE_WARNING_DAYS) low.push({ key, left, days });
+  }
+  for (const [fuelType, taken] of Object.entries(fuel)) {
+    if (taken <= 1e-9) continue;
+    const line = stock['fuel_' + fuelType] ?? { amount: 0, ratePerDay: 0 };
+    const left = Math.max(0, line.amount - taken), days = stockRunway(left, line.ratePerDay);
+    // An empty port cannot send the next ship, even when nothing else burns there.
+    if (left < 0.05 || (days !== null && days < HOME_RESERVE_WARNING_DAYS)) low.push({ key: 'fuel', fuelType, left, days });
+  }
+  return low;
 }

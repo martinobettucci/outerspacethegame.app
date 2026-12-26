@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
@@ -542,6 +543,7 @@ function FlightBody() {
       <p>{copy.plan}</p>
       <p>{copy.departure}</p>
       <p>{copy.founding}</p>
+      <p>{copy.homeLeft}</p>
       <p>{copy.establish}</p>
       <ExactRule>
         <ul className="ls-codex-facts">
@@ -557,6 +559,7 @@ function FlightBody() {
           <Fact label={copy.foundingFood} value={count(f.founding.food)} />
           <Fact label={copy.foundingWater} value={count(f.founding.water)} />
           <Fact label={copy.foundingAir} value={count(f.founding.oxygen)} />
+          <Fact label={copy.homeReserve} value={count(f.homeReserveDays)} />
           <Fact label={copy.risk} value={pct(f.crossingRisk)} />
           <Fact label={copy.cautious} value={formatPeople(lang, f.prudentParty)} />
           <Fact label={copy.duration} value={count(f.settleHours)} />

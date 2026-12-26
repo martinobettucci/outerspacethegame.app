@@ -8,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 /** @spec docs/BACKLOG.md#O2-33 | docs/FLIGHT.md §25 | docs/COMBAT.md §§14–15 | docs/SCHEMA.md §092 | docs/DAT.md §14.38 | docs/DESIGN_SYSTEM_APP.md §14.62 | docs/MANUAL_PLAN.md §10.39 */
 import type pg from 'pg';
-import { loadFoundingSupplies, unsupplied } from './foundingSupplies.js';
+import { loadFoundingSupplies, lowAtHome, passengersOf, unsupplied } from './foundingSupplies.js';
 import {
   combatDistance,
   samePosition,
@@ -21,10 +21,12 @@ import {
   totalFuelUnits,
   type Vec2,
   type DeparturePlan,
+  type DepartureCheck,
   type FlightDestination,
   type ExpeditionDraft,
   type CompanyHull,
   type CommandFleet,
+  type Residents,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { stoppedHere } from '../custody/worldAccess.js';
@@ -294,6 +296,8 @@ export async function assessFlight(
       ...(stocking.has(id) && { foundingSupplies: true as const }),
     });
   }
+  const home = await homeReading(c, player, pantry ?? ships[0]?.docked_body_id,
+    ships.filter((h) => stocking.has(h.id)).map(passengersOf), charges, when);
   const fight = rally.fight;
   const skip = fight ? Math.max(0, 1 + Math.floor((arrivals - fight.nextAt) / roundMs())) : 0;
   const plan: DeparturePlan = {
@@ -306,6 +310,7 @@ export async function assessFlight(
     instant,
     charges,
     ...(company.length && { company }),
+    ...(home && { home }),
     arrivals,
     delayMs: arrivals - when,
     signature: '',
@@ -318,6 +323,20 @@ export async function assessFlight(
     }),
   };
   return { draft, fleet, plan, rally, destination, runs, reserve, scale, when, armed };
+}
+
+/** The reserves this wing leaves too low on the captain's world, if any.
+ * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
+async function homeReading(
+  c: pg.PoolClient, player: string, world: string | null | undefined, expeditions: readonly Residents[],
+  charges: readonly Pick<DepartureCheck, 'fuelType' | 'loaded'>[], when: number,
+): Promise<DeparturePlan['home']> {
+  const fuel: Record<string, number> = {};
+  for (const { fuelType, loaded } of charges) if (loaded > 0) fuel[fuelType] = (fuel[fuelType] ?? 0) + loaded;
+  if (!world || (!expeditions.length && !Object.keys(fuel).length)) return undefined;
+  const { rows: [body] } = await c.query('SELECT name FROM bodies WHERE id=$1 AND owner_id=$2', [world, player]);
+  const low = body ? await lowAtHome(c, world, { expeditions, fuel }, when) : [];
+  return low.length ? { name: body.name, low } : undefined;
 }
 
 /** The captain's world that stocks a founding voyage, unless the wing only

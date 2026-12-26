@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104, §14.108 | docs/MANUAL_PLAN.md §10.87, §10.92 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 const en = {
   yardExit: 'Leaving the yard',
   exits: {
@@ -34,6 +35,11 @@ const en = {
   shortfall: 'short, can wait',
   optionalNote: 'Without cultured meals, the Vess eat ordinary food with silicon. Without fuel cells, the Forged wait on standby.',
   goods: { food: 'Food', cultured: 'Cultured meals', silicon: 'Silicon', cells: 'Fuel cells', water: 'Water', oxygen: 'Oxygen' },
+  homeLow: (world: string) => `Little stays on ${world} after this launch`,
+  homeRunway: (good: string, amount: string, time: string) => `${good}: ${amount} left, empty in ${time}`,
+  homeEmpty: (good: string) => `${good}: empty at launch`,
+  homeFuel: (type: string) => `Fuel (${type})`,
+  homeOpen: 'Estimated at the current rates. You can still launch.',
   storeAllied: 'Store at this ally',
   storeNeedsPort: 'No active spaceport here: a stored hull would have no berth to leave by. Build a spaceport first.',
   alliedPlace: 'A private room open to guests has a free place of this size. The crew returns to your hand. You can retrieve the ship later, even if the alliance ends.',
@@ -76,6 +82,11 @@ const fr: typeof en = {
   shortfall: 'en moins, non bloquant',
   optionalNote: 'Sans repas de culture, les Vess mangent de la nourriture ordinaire avec du silicium. Sans piles, les Forgés attendent en veille.',
   goods: { food: 'Nourriture', cultured: 'Repas de culture', silicon: 'Silicium', cells: 'Piles à combustible', water: 'Eau', oxygen: 'Oxygène' },
+  homeLow: (world) => `Il reste peu sur ${world} après ce départ`,
+  homeRunway: (good, amount, time) => `${good}\u00a0: ${amount}, vide dans ${time}`,
+  homeEmpty: (good) => `${good}\u00a0: vide dès le départ`,
+  homeFuel: (type) => `Carburant (${type})`,
+  homeOpen: 'Estimation aux débits actuels. Le départ reste possible.',
   storeAllied: 'Remiser chez cet allié',
   storeNeedsPort: 'Aucun spatioport actif ici : une coque remisée n’aurait aucun quai pour ressortir. Construisez d’abord un spatioport.',
   alliedPlace: 'Une salle privée ouverte aux invités a une place libre de cette taille. L’équipage rejoint votre main. Vous pourrez récupérer le vaisseau plus tard, même si l’alliance prend fin.',

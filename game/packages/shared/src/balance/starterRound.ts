@@ -288,8 +288,13 @@ export function opening(index: number, options: OpeningOptions = {}) {
   }
   function recruit() {
     // The wait is counted in game days, like `day` (O6.54): the clock speed does not move it.
-    const ageDays = (history === 'fresh' ? 0 : POD_MIN_ACCOUNT_AGE_DAYS) + day;
-    if (ageDays < POD_MIN_ACCOUNT_AGE_DAYS) throw new Shortfall('account age');
+    // A hull ready before that date waits for its crew while the mines work (O6.49).
+    const opensOn = history === 'fresh' ? POD_MIN_ACCOUNT_AGE_DAYS : 0;
+    if (day < opensOn) {
+      stage = 'account age';
+      goals = { ore: 150 };
+      while (day < opensOn) advance(6);
+    }
     if (MIN_CREW.m > POD_DAILY_CAP) throw new Shortfall('pod quota');
     if (reserve) refill();
     // Fixed, disclosed outside census plus the home's remaining stock.

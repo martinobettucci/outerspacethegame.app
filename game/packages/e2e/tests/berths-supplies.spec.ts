@@ -1,15 +1,17 @@
-/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
-/** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+/** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { expect, test, type Page } from '@playwright/test';
-import { COLONY_SEED_STOCK, DOCK_DWELL_HOURS_MAX, FREE_GROUND_BUFFER, spaceportDocks } from '@atg/shared';
+import { COLONY_SEED_STOCK, DOCK_DWELL_HOURS_MAX, FREE_GROUND_BUFFER, HOME_RESERVE_WARNING_DAYS, foundingSupplies, spaceportDocks,
+  type Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip, takeColonizer, transportCrew } from './lib';
 import { openTab } from '../proof/shipTabs';
 
 test.use({ actionTimeout: 60_000, contextOptions: { reducedMotion: 'reduce' } });
 
-type Ship = { id: string; name: string; status: string; foundingSupplies: Record<string, number> | null };
+type Ship = { id: string; name: string; status: string; foundingSupplies: Record<string, number> | null;
+  settlerPeoples: Residents };
 type World = {
-  stock: Record<string, { amount: number }>;
+  stock: Record<string, { amount: number; ratePerDay: number }>;
   buildings: { id: string; key: string; status: string; level: number }[];
   tech: { maxLevel: Record<string, number> };
 };
@@ -116,7 +118,8 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await grant(home, { fuel_cold: 60, fuel_hot: 60, fuel_temperate: 60 });
   await post(`/ships/${ark.id}/refuel`);
   await takeColonizer(page, ark.id);
-  await post(`/ships/${ark.id}/settlers`, { children: 40, actives: 140, seniors: 40, direction: 'embark' });
+  // Humans only: their load is the full founding stock of the constants.
+  await post(`/ships/${ark.id}/settlers`, { children: 40, actives: 140, seniors: 40, peoples: {}, direction: 'embark' });
 
   const goods = ['food_1', 'water', 'oxygen'] as const;
   await main(page).getByRole('button', { name: 'Galaxy' }).click();
@@ -126,11 +129,8 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await expect(card.getByRole('region', { name: 'Founding supplies' })).toBeVisible();
 
   // An expedition that cannot pay stays in port with everything it had.
-  const holds = (await ships()).filter((s) => ['First hauler', 'Tender 1'].includes(s.name));
-  const shift = async (direction: 'load' | 'unload') => {
-    for (const ship of holds) await post(`/ships/${ship.id}/cargo`, { resource: 'oxygen', tons: 3, direction });
-  };
-  await shift('load');
+  const air = (await world(home)).stock.oxygen!.amount;
+  await grant(home, { oxygen: 2 - air });
   expect((await world(home)).stock.oxygen!.amount).toBeLessThan(COLONY_SEED_STOCK.oxygen!);
   await card.getByRole('button', { name: 'Send ship' }).click();
   // A slow reading of the stock holds the launch and says so.
@@ -155,9 +155,24 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   expect(stopped.status()).toBe(409);
   expect((await ships()).find((s) => s.id === ark.id)).toMatchObject({ status: 'docked', foundingSupplies: null });
 
-  await shift('unload');
-  await grant(home, { oxygen: 3 });
+  // Enough to leave, too little for those who stay: a warning, never a refusal.
+  const warning = review.getByRole('note').filter({ hasText: 'You can still launch' });
+  await expect(warning).toHaveCount(0);
+  // Cultured and rich meals are food too: the world keeps simple food only,
+  // and its Vess then eat from it.
+  const spare = (await world(home)).stock;
+  await grant(home, Object.fromEntries((['food_2', 'food_3'] as const)
+    .flatMap((key) => (spare[key]?.amount ? [[key, -spare[key].amount]] : []))));
+  const meals = (await world(home)).stock.food_1!;
+  expect(meals.ratePerDay).toBeLessThan(0);
+  const kept = -meals.ratePerDay * (HOME_RESERVE_WARNING_DAYS - 2);
+  await grant(home, { oxygen: air, food_1: COLONY_SEED_STOCK.food_1! + kept - meals.amount });
   await expect(bill.getByRole('row', { name: /Oxygen/ })).not.toContainText('missing', { timeout: 30_000 });
+  await expect(warning).toContainText('Food:', { timeout: 30_000 });
+  await expect(warning).toContainText(/empty in \d+ d/);
+  await expect(warning).not.toContainText('Water');
+  await expect(warning).toBeInViewport({ ratio: 1 });
+  await expect(review.getByRole('button', { name: 'Launch', exact: true })).toHaveAccessibleDescription(/You can still launch/);
   await bill.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('04-debit.png') });
   const stocked = (await world(home)).stock;
@@ -170,6 +185,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
     expect(stocked[key]!.amount - left[key]!.amount).toBeLessThan(COLONY_SEED_STOCK[key]! + 6);
   }
 
+  await grant(home, { food_1: 100 });
   await expect.poll(async () => (await ships()).find((s) => s.id === ark.id)?.status, { timeout: 120_000 }).toBe('hovering');
   await expect(card.getByTestId('supplies-aboard')).toBeVisible();
   await card.getByTestId('supplies-aboard').scrollIntoViewIfNeeded();
@@ -206,14 +222,9 @@ test('the last residents are told what they take before they abandon their world
   const ark = async () => (await ships()).find((s) => s.name === 'Farewell');
   await expect.poll(async () => (await ark())?.status, { timeout: 90_000 }).toBe('docked');
   const { id } = (await ark())!;
-  await post(`/planets/${home}/ships`, { category: 'cargo', size: 's', name: 'Tender' });
-  const holds = async () => (await ships()).filter((s) => ['First hauler', 'Tender'].includes(s.name) && s.status === 'docked');
-  await expect.poll(async () => (await holds()).length, { timeout: 90_000 }).toBe(2);
   await post(`/planets/${home}/unlock`, { node: 'colony_program' });
   await transportCrew(page, id);
-  const oxygen = async () => (await world(home)).stock.oxygen!.amount;
-  for (const ship of await holds()) await post(`/ships/${ship.id}/cargo`, { resource: 'oxygen', tons: 3, direction: 'load' });
-  expect(await oxygen()).toBeLessThan(COLONY_SEED_STOCK.oxygen!);
+  await grant(home, { oxygen: 2 - (await world(home)).stock.oxygen!.amount });
 
   await main(page).getByRole('button', { name: 'Galaxy' }).click();
   await selectFleetShip(page, (s) => s.id === id);
@@ -258,8 +269,13 @@ test('the last residents are told what they take before they abandon their world
   await expect(async () => {
     await review();
     await dialog.getByRole('button', { name: 'Abandon and embark' }).click({ timeout: 2_000 });
-    await expect.poll(async () => (await ark())?.foundingSupplies ?? null, { timeout: 8_000 }).toMatchObject({ oxygen: COLONY_SEED_STOCK.oxygen });
+    await expect.poll(async () => (await ark())?.foundingSupplies ?? null, { timeout: 8_000 }).not.toBeNull();
   }).toPass({ timeout: 150_000 });
+  // The load fits the peoples who left: only those who breathe count for air.
+  const gone = (await ark())!;
+  const air = foundingSupplies({}, [gone.settlerPeoples]).lines.find((line) => line.key === 'oxygen')!.tons;
+  expect(air).toBeGreaterThan(0);
+  expect(gone.foundingSupplies!.oxygen).toBeCloseTo(air, 6);
   await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
 });

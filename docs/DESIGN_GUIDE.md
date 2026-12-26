@@ -804,7 +804,8 @@ turret_light 30 ore+10 steelL; tank_ground 40 ore+20 steelL; tank_antiair
 100 ore+50 steelH+20 cells; cannon 80 ore+40 steelH+15 cells.
 
 **Unlock costs (T2+; placement = 50 % rule; T0-T1 costs in §5) [TUNE]:**
-spaceport L2 120 ore+60 steelL; shipyard 150 ore+80 steelL+20 cells;
+spaceport L2 120 ore+60 steelL; shipyard 75 ore+40 steelL+10
+cells (measured, BALANCE_LOG Round 43; its levels keep their price);
 lab 80 ore+30 silicon+10 lithium; obs_station 60 ore+40 silicon;
 market L2 100 ore+40 carbon+25 cells; fuelcell_plant 120 ore+40 steelL+20
 crystal; shipyard L3 400 steelL+100 steelH+50 cells; military_district
@@ -813,8 +814,8 @@ research_center 300 ore+200 silicon+100 cells; diplomatic_district 250
 ore+100 steelL+100 cells+20 gold; casino 200 ore+100 steelL+150 cells+30
 gold; commerce_district 250 ore+150 steelL+100 cells; faction_hq 300
 ore+150 steelL+100 cells; residential L3 150 ore+150 carbon+50 cells;
-colony_program 100 ore+50 steelL+25 cells (light: never-masked, preserves
-the day-32-43 colony window); stargate_yard 1 000 steelH+500 cells+200
+colony_program 100 ore+50 steelL+25 cells (light: never-masked, keeps
+the second world inside its window, §19); stargate_yard 1 000 steelH+500 cells+200
 crystal; terraformer 2 000 steelH+1 500 cells+500 crystal+5 cores;
 artificial_planet_yard 5 000 steelH+3 000 cells+1 000 crystal.
 
@@ -1328,9 +1329,22 @@ computations (plunder, bonds) but are never enumerated to other players.
    No workshop and no fitting fee: the chain is politics-
    and DNA-free by construction.
 2. Load the **colonizer accessory** + an explicit **C/A/S manifest totalling
-   ≥ 200 settlers** [TUNE] + seed stock (30 T food, 30 T water, 20 T oxygen), taken from the departure world at launch. It is
+   ≥ 200 settlers** [TUNE] + seed stock (12 T food, 12 T water, 8 T oxygen for
+   a group of humans: measured, BALANCE_LOG Round 43), taken from the departure
+   world at launch. It is
    lost with the ship. Nothing is
-   created on arrival (BACKLOG O2.37). Counts are
+   created on arrival (BACKLOG O2.37). Each people takes its own goods for the
+   same number of days (`foundingSupplies`): a Forged group 3 T of fuel cells
+   and 3.6 T of water; a Vess group 9.6 T of cultured meals, 9.6 T of water and
+   4 T of oxygen, or 12 T of ordinary food and 1.2 T of silicon without meals;
+   a mixed group in proportion to its rations. For 200 settlers each load lasts
+   60 game days, its air 66. Before the order, the review names each good the
+   travellers take that the departure world would have for less than 14 game
+   days [TUNE] after the launch: food of any grade, cultured meals, silicon,
+   fuel cells, water, the air of a world that needs it, and an empty tank farm.
+   It counts at the current rates of the world, which hold what those who stay
+   consume; a good nobody at home consumes is not named. It warns and never
+   forbids (BACKLOG O6.49). Counts are
    bounded by the origin cohorts, but there is no moral/workforce guard;
    departing actives reduce assigned jobs pro rata.
 3. Fly to an **uninhabited planet**; land (colony ships land wild — canon);
@@ -1490,9 +1504,13 @@ left.
 
 - Time-to-first-contact (median active): **< 3 days**; first physical trade:
   **< 8 days** [TARGET]
-- Second planet without paying (colonize or trade): **30–45 days** [TARGET,
-  missed: 51.97 to 61.87 days measured, BALANCE_LOG rounds 30 and 31,
-  BACKLOG O6.49]
+- Second planet without paying (colonize or trade): **45–60 game days** [TARGET,
+  46 of 48 scripted careers inside it, the two others within a day:
+  BALANCE_LOG Round 43]. The first recruitment opens on game day 45
+  (owner decision, BACKLOG O6.54) and a founding hull needs three recruits, a
+  crossing and three days of establishment: no price can bring the median
+  under 49 days. The industry must be ready before the crew, never after it
+  (BACKLOG O6.49)
 - Small-planet build-out ~2 weeks; large ~2 months [TARGET]
 - Cells inflation within ±20% of population growth [TARGET]
 - Piracy-vs-hauling ROI at chokepoints: **2–3×** (profession, not dominant

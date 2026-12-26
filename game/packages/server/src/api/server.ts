@@ -1326,7 +1326,8 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         .object({
           planetId: z.string().uuid(),
           resource: z.string().min(1),
-          tons: z.number().positive().max(100_000),
+          // Un nombre négatif retire du stock, jamais sous zéro (O6.49).
+          tons: z.number().min(-100_000).max(100_000).refine((tons) => tons !== 0),
         })
         .safeParse(req.body);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
@@ -1338,9 +1339,9 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if (!rows[0]) return reply.status(403).send({ error: 'forbidden' });
       await deps.pool.query(
         `INSERT INTO planet_stock (body_id, resource, amount_t, as_of)
-         VALUES ($1, $2, $3, now())
+         VALUES ($1, $2, GREATEST(0, $3::numeric), now())
          ON CONFLICT (body_id, resource)
-         DO UPDATE SET amount_t = planet_stock.amount_t + $3, as_of = now()`,
+         DO UPDATE SET amount_t = GREATEST(0, planet_stock.amount_t + $3::numeric), as_of = now()`,
         [planetId, resource, tons],
       );
       return { ok: true };

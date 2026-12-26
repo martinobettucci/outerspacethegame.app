@@ -1853,13 +1853,15 @@ the clock wrap. They are never cut. Counts agree in number.
 
 The yard shows Leaving the yard under the selected hull, before its cost. One sentence says where the hull goes: a berth, a private place, or nowhere. When it says nowhere, the order button is disabled and the server refuses too. A finished hull that waits keeps its line in the work list, with its name and its reason.
 
-The course review of an expedition ends with Founding supplies: one row for food, water and oxygen, with Taken, In stock and Left. A missing amount replaces Left, in the warning colour and in words. Launch stays disabled while the stock is being read or something is missing. A failed reading is said and leaves the decision to the server. The same table stands in the passenger panel as soon as the colonizer and enough settlers are aboard. In flight, one line says that the supplies are aboard, or that this expedition cannot found a colony. The review of an abandonment carries the same table, because that order is final. A shortage does not close it. A sentence in the warning colour says that the settlers will board without supplies and cannot found a colony, or that a colonizer or settlers are missing.
+The course review of an expedition ends with Founding supplies: one row for each good the peoples aboard take, among food, cultured meals, silicon, fuel cells, water and oxygen, with Taken, In stock and Left. A missing amount replaces Left, in the warning colour and in words. Launch stays disabled while the stock is being read or something is missing. A failed reading is said and leaves the decision to the server. The same table stands in the passenger panel as soon as the colonizer and enough settlers are aboard. In flight, one line says that the supplies are aboard, or that this expedition cannot found a colony. The review of an abandonment carries the same table, because that order is final. A shortage does not close it. A sentence in the warning colour says that the settlers will board without supplies and cannot found a colony, or that a colonizer or settlers are missing.
+
+When a launch leaves too little at home, a strip stands above Launch, in the pinned foot of the course review, so it is read before the order at every size. It names the world, then one line per good the travellers take, or fuel, with the time left in game time and in real time, or says that nothing is left. It uses the amber notice of the first mine, with its triangle, and the role of a note: it is a warning, not a refusal, and Launch stays enabled and points to it for a screen reader. The last line says so in words. When something is missing, the refusal alone is shown. A fleet departure shows the same strip in its check (O6.49).
 
 A colony whose own tree allows it shows Next berths with the level, the size and a button to the spaceport.
 
 A ship docked at an allied world shows Store at this ally only where the host lets allies park. The button is disabled, with its reason, when no open room has a place of that size.
 
-Reference captures: `berths-supplies.spec.ts`, `voyage.play.ts` and `alliedVault.play.ts`, at 1440 × 900 and 1152 × 720.
+Reference captures: `berths-supplies.spec.ts`, `voyage.play.ts` and `alliedVault.play.ts`, at 1440 × 900 and 1152 × 720; `homeReserve.play.ts` for the warning, alone and with a fleet, at those sizes and on a phone.
 
 ## 14.109 — French names on every instrument
 

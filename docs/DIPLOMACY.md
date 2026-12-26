@@ -289,7 +289,7 @@ construction. Try the free colonizer and Civil M route, using only
 available crew and settlers. Include the earliest lawful alternative if
 a required condition is absent. Measure readiness, actual service
 refusals and any unattempted steps separately. Record the observed gap
-against the 30–45 game day target, including the account-age rule on pod
+against the 45–60 game day target, including the account-age rule on pod
 recruitment. Continue through useful industrial milestones beyond the
 target if necessary. Track stock, people, survival and job coverage during
 the journey. Any balance change requires a separate proposal, followed by

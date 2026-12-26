@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14/25 | docs/DAT.md §14.84 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
@@ -9,6 +10,7 @@
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
 import type { CombatSide, CombatWatch, ShipContact } from './combat.js';
 import type { CompanyHull } from './company.js';
+import type { HomeShortage } from './founding.js';
 import { samePosition } from './orbitals.js';
 import { pacesAfter, planTrip, type TripPace } from './trip.js';
 import type { Vec2 } from './types.js';
@@ -103,6 +105,8 @@ export interface DeparturePlan {
   charges: DepartureCheck[];
   /** What leaves with a Crusader of the wing, and what stays (O2.43). */
   company?: CompanyHull[];
+  /** What this departure leaves too low on the world it leaves (O6.49). */
+  home?: { name: string; low: HomeShortage[] };
   signature: string;
   instant: boolean;
 }

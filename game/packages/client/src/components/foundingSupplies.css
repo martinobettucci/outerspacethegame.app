@@ -14,3 +14,9 @@
 .next-berths>button{justify-self:start}
 .allied-vault{display:grid;gap:4px;font-size:12px}
 .allied-vault>small{color:var(--text-secondary)}
+/* @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_SYSTEM_APP.md §§14.79, 14.104. Same strip as the first-mine notice. */
+.home-warning{display:flex;flex:1 1 100%;align-items:flex-start;gap:7px;min-width:0;margin:4px 6px 0;padding:7px 9px 7px 11px;border-radius:4px;
+  background:linear-gradient(90deg,#ff9e2926,#221b1599),var(--smoke);box-shadow:var(--well),inset 3px 0 #ffbe60;
+  color:#ffd9a0;font:12px/1.4 var(--font-body);text-align:left;overflow-wrap:anywhere}
+.home-warning>svg{flex:none;margin-top:1px;color:#ffbe60}
+.home-warning ul{margin:2px 0;padding:0;list-style:none}

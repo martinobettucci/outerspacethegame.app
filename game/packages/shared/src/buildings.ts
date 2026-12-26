@@ -339,7 +339,8 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     politics: null,
     politicsFromLevel: { level: 3, archetype: 'industrialist' },
     usesTile: true,
-    unlockCost: { ore: 150, steel_l: 80, fuel_cells: 20 },
+    // @spec docs/BACKLOG.md#O6-49 : prix mesuré, moitié de l'ancien (BALANCE_LOG Round 43).
+    unlockCost: { ore: 75, steel_l: 40, fuel_cells: 10 },
     // shipyard_l3 (T3 Industrialist) : 400 steelL + 100 steelH + 50 cells ;
     // L2 [TUNE-GAP] : règle générique.
     levelUpCost: [

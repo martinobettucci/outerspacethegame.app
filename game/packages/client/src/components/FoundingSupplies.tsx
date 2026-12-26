@@ -1,10 +1,16 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
-import { canSettleWithHull, COLONY_MIN_SETTLERS, emptyResidents, foundingSupplies, isExpedition, type Residents } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+import { TriangleAlert } from 'lucide-react';
+import {
+  canSettleWithHull, COLONY_MIN_SETTLERS, emptyResidents, foundingSupplies, GAME_DAY_SECONDS, isExpedition,
+  type HomeReserves, type HomeShortage, type Residents,
+} from '@atg/shared';
 import type { PlanetDetail, ShipView } from '../api';
+import { durationPair, useTimeBasis } from '../hooks/durations';
 import { berthLabels } from '../i18n/berthLabels';
 import { localeFor } from '../i18n/catalogue';
-import { formatPeople } from '../i18n/displayUnits';
+import { formatPeople, tankLabel } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
 import './foundingSupplies.css';
 
@@ -13,6 +19,11 @@ export type Pantry = Readonly<Record<string, number>>;
 /** A stock reading reduced to the amounts the supplies may use. */
 export function pantryOf(stock: PlanetDetail['stock']): Pantry {
   return Object.fromEntries(Object.entries(stock).map(([key, line]) => [key, line.amount]));
+}
+
+/** The reserves of the departure world, read like its own screen. */
+export function reservesOf(planet: Pick<PlanetDetail, 'stock' | 'survivalForecasts'>): HomeReserves {
+  return { stock: planet.stock, breathes: planet.survivalForecasts.oxygen !== null };
 }
 
 /** Expeditions of this departure that still have to load their supplies. */
@@ -101,5 +112,36 @@ export function LastSupplies({ stock, category, size, items, settlers, group = e
       {loaded ? <p>{words.lastLoad}</p>
         : <p data-alert>{founding ? words.lastShort : words.lastUnready(formatPeople(lang, COLONY_MIN_SETTLERS))}</p>}
     </section>
+  );
+}
+
+/** Said beside the launch key when the departure leaves too little at home.
+ * It informs: the order stays open.
+ * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
+export function HomeWarning({ world, low, id }: { world: string; low: readonly HomeShortage[]; id?: string }) {
+  const lang = useLanguage(), words = berthLabels[lang], basis = useTimeBasis();
+  if (!low.length) return null;
+  return (
+    <div className="home-warning" role="note" id={id}>
+      <TriangleAlert size={16} aria-hidden />
+      <div>
+        <strong>{words.homeLow(world)}</strong>
+        <ul>
+          {low.map(({ key, fuelType, left, days }) => {
+            const good = key === 'fuel' ? words.homeFuel(tankLabel(lang, fuelType ?? '')) : words.goods[key];
+            // Rounded down: the warning never promises more than there is.
+            const shown = Math.floor(left * 10 + 1e-6) / 10;
+            const amount = shown.toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + (key === 'fuel' ? ' u' : ' T');
+            return (
+              <li key={key + (fuelType ?? '')}>
+                {shown <= 0 || days === null ? words.homeEmpty(good)
+                  : words.homeRunway(good, amount, durationPair(days * GAME_DAY_SECONDS * 1000, basis, lang))}
+              </li>
+            );
+          })}
+        </ul>
+        <span>{words.homeOpen}</span>
+      </div>
+    </div>
   );
 }

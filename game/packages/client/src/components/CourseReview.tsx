@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/FLIGHT.md §5 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101, §14.106 | docs/MANUAL_PLAN.md §10.84, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
@@ -12,7 +13,7 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import { SupplyReview, awaitingSupplies, groupsOf, pantryOf, supplyHold, type Pantry } from './FoundingSupplies';
+import { HomeWarning, SupplyReview, awaitingSupplies, groupsOf, pantryOf, reservesOf, supplyHold } from './FoundingSupplies';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
@@ -48,6 +49,7 @@ import { ArrowLeft, ArrowRight, Fuel, Lock, Users, X } from 'lucide-react';
 import {
   containersUsedTotal,
   flightDrive,
+  homeAfterLaunch,
   fuelAndStores,
   returnPassage,
   GAME_DAY_SECONDS,
@@ -63,7 +65,7 @@ import {
 } from '@atg/shared';
 import {PortClearance} from './PortClearance'
 import {dockForecast} from './dockForecast'
-import { api, type GalaxyBody, type ShipView, type PlanetDocks } from '../api';
+import { api, type GalaxyBody, type ShipView, type PlanetDetail, type PlanetDocks } from '../api';
 import { asReal } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
 import { tankLabel } from '../i18n/displayUnits';
@@ -210,9 +212,6 @@ export function CourseReview({
     fleet.some((s) => s.id === ship.followShipId && s.status === 'transit');
   const settlement = loaded && body ? settlementReadout(body,lang) : null;
   const port = bodies.find((b) => b.id === ship.dockedBodyId && b.owned && ship.tankU > 0);
-  const [reservoir, setReservoir] = useState<number | null>(null);
-  const [unknown, setUnknown] = useState(false);
-  const [berths,setBerths]=useState<{id:string,docks:PlanetDocks|null}>()
   const [arrivals,setArrivals]=useState<{id:string,docks:PlanetDocks|null}>()
   const arrival=body?.owned&&body.bodyType==='planet'&&body.climate!=='poison'?body.id:undefined
   useEffect(()=>{
@@ -228,49 +227,38 @@ export function CourseReview({
     const timer=setInterval(refresh,5000)
     return ()=>{live=false;clearInterval(timer)}
   },[arrival])
-  const berth=port&&berths?.id===port.id?dockForecast(ship,berths.docks,'departure'):null
   const targetDock=arrival&&arrivals?.id===arrival?dockForecast(ship,arrivals.docks,'arrival'):null
-  useEffect(() => {
-    if (!port) return;
-    let live = true;
-    const load = () =>
-      api
-        .planet(port.id)
-        .then((p) => {
-          if (!live) return;
-          setBerths({id:p.id,docks:p.docks})
-          setReservoir(p.stock['fuel_' + ship.fuelType]?.amount ?? 0);
-          setUnknown(false);
-        })
-        .catch(() => {
-          if (live){ setUnknown(true); setBerths(undefined) }
-        });
-    void load();
-    const id = setInterval(load, 5000);
-    return () => {
-      live = false;
-      clearInterval(id);
-    };
-  }, [port?.id, ship.fuelType]);
   // A leg towards one of the captain's own worlds founds nothing.
   const founders = body?.bodyType === 'planet' && !body.owned ? awaitingSupplies([ship, ...guests]) : [];
   const homeId = legId ? undefined : ship.dockedBodyId ?? ship.hoverBodyId;
   const home = founders.length ? bodies.find((b) => b.owned && b.id === homeId) : undefined;
-  const [pantry, setPantry] = useState<{ id: string; stock: Pantry | null }>();
+  // One reading of the world that pays: fuel, docks, supplies and what stays there.
+  const payer = port ?? home;
+  const [ground, setGround] = useState<{ id: string; planet: PlanetDetail | null; failed?: true }>();
   useEffect(() => {
-    if (!home) return;
+    if (!payer) return;
     let live = true;
-    const read = () => api.planet(home.id)
-      .then((p) => { if (live) setPantry({ id: p.id, stock: pantryOf(p.stock) }); })
-      .catch(() => { if (live) setPantry({ id: home.id, stock: null }); });
+    const read = () => api.planet(payer.id)
+      .then((planet) => { if (live) setGround({ id: payer.id, planet }); })
+      .catch(() => { if (live) setGround((last) => ({ id: payer.id, planet: last?.id === payer.id ? last.planet : null, failed: true })); });
     void read();
     const timer = setInterval(read, 5000);
     return () => { live = false; clearInterval(timer); };
-  }, [home?.id]);
-  const larder = home && pantry?.id === home.id ? pantry : undefined;
-  const held = supplyHold(home?.id, pantry, groupsOf(founders));
+  }, [payer?.id]);
+  const reading = payer && ground?.id === payer.id ? ground : undefined;
+  const planet = reading?.planet ?? null;
+  // A failed reading keeps the last fuel figure and leaves the rest to the server.
+  const unread = !!reading?.failed;
+  const unknown = !!port && unread;
+  const reservoir = port && planet ? planet.stock['fuel_' + ship.fuelType]?.amount ?? 0 : null;
+  const berth = port && planet && !unread ? dockForecast(ship, planet.docks, 'departure') : null;
+  const larder = home && reading ? { id: home.id, stock: planet && !unread ? pantryOf(planet.stock) : null } : undefined;
+  const held = supplyHold(home?.id, larder, groupsOf(founders));
   const leg = flightReading(ship, bodies, me?.timeScale ?? 1, port ? (reservoir ?? 0) : 0, now);
   if (!leg) return null;
+  const homeLow = planet && !unread ? homeAfterLaunch(reservesOf(planet), {
+    expeditions: home ? groupsOf(founders) : [], fuel: port ? { [ship.fuelType]: leg.topUp } : {},
+  }) : [];
   const { departure } = leg;
   const engine = engineEffect(ship.hullCategory, ship.engineType, lang);
   const pc = Math.hypot(departure.x - target.x, departure.y - target.y);
@@ -565,6 +553,7 @@ export function CourseReview({
               {blocked}
             </p>
           )}
+          {!blocked && payer && <HomeWarning id="course-home" world={payer.name} low={homeLow} />}
           <button type="button" className="chart-key" disabled={busy} onClick={cancel}>
             <X size={16} aria-hidden /> {legends.cancelCourse}
           </button>
@@ -575,7 +564,7 @@ export function CourseReview({
             type="button"
             className={blocked || busy ? 'chart-key' : 'chart-key chart-key--hot'}
             disabled={busy || !!blocked}
-            aria-describedby={blocked ? 'course-blocked' : undefined}
+            aria-describedby={blocked ? 'course-blocked' : homeLow.length ? 'course-home' : undefined}
             onClick={() => {
               if (busy || blocked) return;
               setBusy(true);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §§12, 19 | docs/DAT.md §14.63 | docs/BALANCE_LOG.md Round 43 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/BALANCE_LOG.md Round 33 */
 /** @spec docs/BACKLOG.md#O6-40 | docs/DAT.md §14.63 | docs/DESIGN_GUIDE.md §19 */
@@ -18,9 +19,14 @@ import {
   COLONIZER_ITEM_KEY,
   COLONY_MIN_SETTLERS,
   COLONY_SEED_STOCK,
+  foundingSupplies,
+  headcount,
+  homeAfterLaunch,
+  stockRunway,
   COLONY_ESTABLISH_HOURS,
   SETTLER_TRIP_RISK_BASE,
   MIN_CREW,
+  canColonizeBody,
   engineTravel,
   loadFracPenalty,
   minimumEmbarkation,
@@ -28,6 +34,7 @@ import {
   type CostBundle,
   type ResourceBundle,
   type ResourceId,
+  type SupplyLine,
   type TechNodeKey,
 } from '@atg/shared';
 import { config } from '../config.js';
@@ -61,6 +68,7 @@ import { loadItemCargo } from '../services/gear.js';
 import {
   beginLocalCareer,
   industryShifts,
+  MissingLine,
   LOCAL_CAREER_PASSWORD,
   type IndustryHost,
 } from './proofIndustry.js';
@@ -68,6 +76,9 @@ import {
 const scale = config.TIME_SCALE;
 const dayMs = gameDaysToRealMs(1, scale);
 const endDay = 100;
+/** A crewed expedition kept in port for a played launch. Its captain waited
+ * three weeks while the residents ate: the pantry holds little more than the load. */
+const launchDay = 70;
 const fixed = (n: number) => Number(n.toFixed(5));
 const distance = (world: PlanetDetail, b: VisibleBody) => Math.hypot(world.x - b.x, world.y - b.y);
 type Site = PlanetDetail['buildings'][number];
@@ -90,6 +101,18 @@ const holds = (s: PlanetDetail, r: string) => s.stock[r]?.amount ?? 0;
 const homeReserve = 5;
 /** What the residents eat while the mines and the farm are built. */
 const eatenMeanwhile = 12;
+/** Without a farm, the same wait is only the hull, the program and the crew. */
+const waitWithoutFarm = 20;
+/** Enough silicon for the emergency meals of a Vess crew. */
+const vessSilicon = 1;
+/** The cell line closes with a margin over the bill: the Forged at home keep
+ * using cells until it is paid, and nothing makes new ones. */
+const cellMargin = 3;
+/** What the pantry must hold before the cell line closes for good. The margin
+ * is set aside once: a world that has already lost its silicon mine lives on
+ * it, and owes only the bill. */
+const lastCells = ({ fuel_cells }: ResourceBundle, margin = cellMargin): ResourceBundle =>
+  ({ silicon: vessSilicon, ...(fuel_cells && { fuel_cells: fuel_cells + margin }) });
 /** The crew takes its own air, and the residents keep breathing. */
 const airForTravel = 8;
 /** People keep eating between the order and the last batch. */
@@ -103,6 +126,7 @@ interface Milestones extends OpeningDates {
   firstTradePc?: number;
   firstTradeReturnDeficit?: number;
   replacementShifts?: number;
+  recruitmentWaitDays?: number;
   suppliesReadyDays?: number;
   firstTradeBlocked?: string;
   colonyCrewMissing?: number;
@@ -139,6 +163,7 @@ class Opening {
     private readonly merchant: RegisterResult,
     private readonly index: number,
     private readonly policy: Policy,
+    private readonly atLaunch: boolean,
   ) {}
 
   get opts() {
@@ -203,7 +228,7 @@ class Opening {
   }
 
   private async next(untilMs: number) {
-    const limit = this.owner.registeredAtMs + Math.round(dayMs * endDay);
+    const limit = this.owner.registeredAtMs + Math.round(dayMs * (this.atLaunch ? launchDay : endDay));
     if (untilMs > limit) throw new Shortfall('The observation period ended before the planned launch.');
     while (this.owner.nowMs < untilMs) {
       const checkpoint =
@@ -432,9 +457,34 @@ class Opening {
         await this.staff(world, total, 1);
         return;
       }
-      const days = await this.staff(world, total, 1);
+      let days: number;
+      try {
+        days = await this.staff(world, total, 1);
+      } catch (reason) {
+        if (!(reason instanceof MissingLine)) throw reason;
+        await this.reopen(reason.resource);
+        continue;
+      }
       await this.next(this.owner.nowMs + Math.round(days * dayMs));
     }
+  }
+
+  /** A mine closed too early is opened again, on the tile of a furnace, or
+   * of the yard once the hull is out, when no other is free. A good that no mine gives stops the career. */
+  private async reopen(resource: ResourceId) {
+    const world = await this.owner.detail();
+    if (!['hydrogen', 'oxygen', 'phosphor', 'silicon', 'carbon'].includes(resource))
+      throw new Shortfall(`Nothing here makes ${resource}.`);
+    if (holds(world, 'ore') < BUILDINGS.mine.placementCost.ore!) throw new Shortfall('No ore left to open a mine.');
+    if (world.buildings.filter((b) => b.tileIndex !== null).length >= world.tiles) {
+      const spare = world.buildings.filter((b) => b.recipe === 'steel_l').at(-1) ??
+        world.buildings.find((b) => b.key === 'shipyard' && this.stats.hullBuiltDays !== undefined);
+      if (!spare) throw new Shortfall(`No free tile to mine ${resource}.`);
+      await this.close((b) => b.id === spare.id);
+    }
+    this.line('mine opened again', { resource });
+    await this.queue(['mine', 'extract:' + resource]);
+    await this.delivered();
   }
 
   private async research(key: TechNodeKey) {
@@ -527,25 +577,28 @@ class Opening {
     // second foundry already uses that tile.
     if (dual || late) await this.save(fee('shipyard'), expansion);
     else {
-      const meals = await this.missingMeals();
-      await this.queue(['mine', 'extract:phosphor']);
-      await this.delivered();
-      await this.save(fee('shipyard'), { ...expansion, phosphor: meals + 2 * spareInputs });
-      await this.close((s) => s.recipe === 'extract:phosphor');
+      const meals = (await this.stocked()) ? 0 : await this.missingMeals();
+      if (meals) {
+        await this.queue(['mine', 'extract:phosphor']);
+        await this.delivered();
+      }
+      await this.save(fee('shipyard'), meals ? { ...expansion, phosphor: meals + 2 * spareInputs } : expansion);
+      if (meals) await this.close((s) => s.recipe === 'extract:phosphor');
     }
     if (dual || late) {
       // The second foundry borrows a tile from the yard. Finish the
       // cell order before retiring the silicon mine on a small world.
       const here = await this.owner.detail();
       if (here.buildings.filter((b) => b.tileIndex !== null).length >= here.tiles) {
-        await this.save({ fuel_cells: expansion.fuel_cells }, { ...expansion, fuel_cells: 0 });
+        await this.save(lastCells(expansion), { ...expansion, fuel_cells: 0 });
         await this.close((s) => s.recipe === 'extract:silicon');
       }
     }
     await this.queue(['shipyard']);
     this.stats.shipyardDays = fixed(this.day);
     await this.measure('first shipyard');
-    const supplies = await this.provision(expansion);
+    let farmed = !(await this.stocked());
+    const supplies = farmed ? await this.provision(expansion) : {};
     await this.save(hull.buildCost, add(TECH_NODES.colony_program.unlockCost, supplies));
     const { playerId, bodyId } = this.owner;
     const build = await buildShip(
@@ -562,6 +615,10 @@ class Opening {
     this.line('Civil M completed');
     // The residents may already be eating the part that stays at home.
     const share = { food_1: COLONY_SEED_STOCK.food_1! + 1, water: COLONY_SEED_STOCK.water! + 1 };
+    if (!farmed && !covers(await this.owner.detail(), share)) {
+      await this.provision(TECH_NODES.colony_program.unlockCost);
+      farmed = true;
+    }
     await this.save(share, TECH_NODES.colony_program.unlockCost);
     this.stats.suppliesReadyDays = fixed(this.day);
     await this.measure('founding supplies stocked');
@@ -584,6 +641,15 @@ class Opening {
     throw new Shortfall('A paid site was never finished.');
   }
 
+  /** The pantry already holds the load, what the residents eat until the
+   * launch and two weeks for those who stay. No farm is needed first. */
+  private async stocked() {
+    const world = await this.owner.detail();
+    return (['food_1', 'water'] as const).every((good) =>
+      holds(world, good) >= COLONY_SEED_STOCK[good]! + homeReserve +
+        waitWithoutFarm * Math.max(0, -(world.stock[good]?.ratePerDay ?? 0)));
+  }
+
   private async missingMeals() {
     const world = await this.owner.detail();
     return Math.max(0, COLONY_SEED_STOCK.food_1! + homeReserve + eatenMeanwhile - holds(world, 'food_1'));
@@ -597,7 +663,8 @@ class Opening {
     const before = await this.owner.detail();
     const meals = await this.missingMeals();
     const water = Math.max(0, goal + eatenMeanwhile + meals - holds(before, 'water'));
-    await this.save({ fuel_cells: later.fuel_cells }, { ...later, fuel_cells: 0 });
+    const mining = before.buildings.some((b) => b.recipe === 'extract:silicon');
+    await this.save(lastCells(later, mining ? cellMargin : 0), { ...later, fuel_cells: 0 });
     await this.close((b) => ['extract:silicon', 'extract:crystal_temperate', 'cells_from_temperate'].includes(b.recipe ?? ''));
     const here = await this.owner.detail();
     if (here.tiles - here.buildings.filter((b) => b.tileIndex !== null).length < 3) {
@@ -646,14 +713,16 @@ class Opening {
     });
     await loadItemCargo(this.pool, playerId, ship.id, COLONIZER_ITEM_KEY);
     if (!eligible.eligible && this.stats.colonyCrewMissing > 0) {
-      // Ask the real service rather than inferring a denial from the display.
-      await openPod(
-        this.pool,
-        playerId,
-        { planetId: bodyId, resource: 'ore' },
-        { universeSeed: config.UNIVERSE_SEED, nowMs },
-      );
-      throw new Error('The recruitment age check and the shop disagree.');
+      // Everything else is ready. The mines keep working until the account
+      // is old enough for its first recruit.
+      const opensAt = new Date(eligible.eligibleAt).getTime();
+      this.stats.recruitmentWaitDays = fixed((opensAt - nowMs) / dayMs);
+      this.line('recruitment age', { waitDays: this.stats.recruitmentWaitDays });
+      while (this.owner.nowMs < opensAt) {
+        const world = await this.owner.detail();
+        await this.staff(world, { ore: holds(world, 'ore') + 40 }, 1);
+        await this.next(Math.min(opensAt, this.owner.nowMs + Math.round(dayMs)));
+      }
     }
     const prepaid = this.policy !== 'control';
     if (prepaid) {
@@ -669,7 +738,8 @@ class Opening {
       const resource = (Object.keys(pricing.prices) as ResourceId[])
         .filter((r) => !r.startsWith('food_') && r !== 'water' && r !== 'fuel_cells')
         .sort((a, b) => spare(b) / pricing.prices[b] - spare(a) / pricing.prices[a])[0]!;
-      if (prepaid && spare(resource) < pricing.prices[resource]) {
+      // Every sequence waits for a price it cannot pay yet, as a player would.
+      if (spare(resource) < pricing.prices[resource]) {
         // Spend a real shift on accessible material. The next offer uses
         // the next actual census, including the cost of any prior hire.
         if (detail.storageU >= 1 || Object.keys(detail.clockDeadlines).length)
@@ -704,7 +774,13 @@ class Opening {
       await assignCrew(this.pool, playerId, ship.id, npc.id, this.opts);
     }
     this.stats.colonyCrewMissing = 0;
-    if (!this.destination) throw new Shortfall('There is no observed temperate wild planet.');
+    // The emergency meals of a Vess need silicon.
+    await this.save({ silicon: 0.1 });
+    if (this.atLaunch) {
+      await this.next(this.owner.registeredAtMs + Math.round(dayMs * launchDay));
+      this.line('ready to launch', { ship: colonyHull });
+      return;
+    }
     const { pyramid, population } = await this.owner.detail();
     const travellers = minimumEmbarkation();
     if (population < travellers + 100) {
@@ -730,7 +806,11 @@ class Opening {
     // load the founding supplies and still leave something for the residents.
     const left = 2;
     const air = COLONY_SEED_STOCK.oxygen! + left;
-    if (holds(await this.owner.detail(), 'oxygen') < air + 20) {
+    const pantry = await this.owner.detail();
+    // One ton of water binds one ton of oxygen, and a ton of meals one of water.
+    const bound = ['food_1', 'water'].reduce((sum, good) =>
+      sum + Math.max(0, COLONY_SEED_STOCK[good as 'food_1']! + left - holds(pantry, good)), 0);
+    if (holds(pantry, 'oxygen') < air + bound) {
       // The last batches of water also bind oxygen. The hull is paid, so
       // one furnace makes room for a mine.
       const furnace = (await this.owner.detail()).buildings.filter((b) => b.recipe === 'steel_l').at(-1);
@@ -746,14 +826,32 @@ class Opening {
     }).catch(async (reason: unknown) => {
       // A mine that is already closed can leave the last bite short. Go
       // with less at home as long as the expedition itself is supplied.
-      if (!covers(await this.owner.detail(), COLONY_SEED_STOCK)) throw reason;
+      if (!(reason instanceof Shortfall) || !covers(await this.owner.detail(), COLONY_SEED_STOCK)) throw reason;
       this.line('left with a smaller reserve');
+    });
+    const destination = await this.reachable(ship.id);
+    // The warning a captain reads before this launch (DESIGN_GUIDE §12).
+    const home = await this.owner.detail();
+    const aboard = (await fleet(this.pool, playerId, this.owner.nowMs)).find((v) => v.id === ship.id)!.settlerPeoples;
+    const { lines } = foundingSupplies(
+      Object.fromEntries(Object.entries(home.stock).map(([key, line]) => [key, line.amount])), [aboard]);
+    const taken = (key: SupplyLine['key']) => lines.find((line) => line.key === key)?.tons ?? 0;
+    this.line('left at home', {
+      aboard: Object.fromEntries(Object.entries(aboard).map(([people, ages]) => [people, fixed(headcount(ages))])),
+      load: Object.fromEntries(lines.map((line) => [line.key, fixed(line.tons)])),
+      days: Object.fromEntries((['food', 'water', 'oxygen'] as const).map((key) => {
+        const reading = home.survivalForecasts[key];
+        const runway = reading && stockRunway(reading.amountT - taken(key), reading.ratePerDay);
+        return [key, runway === null ? null : fixed(runway)];
+      })),
+      warned: homeAfterLaunch({ stock: home.stock, breathes: home.survivalForecasts.oxygen !== null },
+        { expeditions: [aboard] }).map((low) => low.key),
     });
     const flight = await moveShip(
       this.pool,
       playerId,
       ship.id,
-      { bodyId: this.destination.id },
+      { bodyId: destination.id },
       this.opts,
     );
     this.stats.colonyLaunchDays = fixed(this.day);
@@ -768,6 +866,27 @@ class Opening {
       throw new Shortfall('The expedition did not establish the colony.');
     this.stats.secondWorldDays = fixed(this.day);
     this.line('second world', { name: acquired.name });
+  }
+
+  /** The nearest temperate world the loaded tank can reach. When there is
+   * none, the nearest habitable one: its settlers breathe from the stock. */
+  private async reachable(shipId: string) {
+    const world = await this.owner.detail();
+    const ship = (await fleet(this.pool, this.owner.playerId, this.owner.nowMs)).find((v) => v.id === shipId)!;
+    const load = loadFracPenalty(1, ship.containers, ship.accessories);
+    const reach = (ship.fuel[ship.fuelType] ?? 0) /
+      (hull.burnUPerPc * load.burnMult * engineTravel('civil', ship.engineType).burn);
+    const wild = (await visibleBodies(this.pool, this.owner.playerId))
+      .filter((b) => canColonizeBody({ bodyType: b.bodyType, ownerId: b.ownerId, climate: b.climate, annihilated: b.annihilated }).ok)
+      .sort((a, b) => distance(world, a) - distance(world, b));
+    const near = wild.filter((b) => distance(world, b) <= reach);
+    const chosen = near.find((b) => b.climate === 'temperate') ?? near[0];
+    this.line('destination', {
+      reachPc: fixed(reach), temperatePc: wild.filter((b) => b.climate === 'temperate').map((b) => fixed(distance(world, b)))[0] ?? null,
+      name: chosen?.name ?? null, climate: chosen?.climate ?? null, pc: chosen ? fixed(distance(world, chosen)) : null,
+    });
+    if (!chosen) throw new Shortfall('No habitable wild world within the reach of the tank.');
+    return chosen;
   }
 
   async run() {
@@ -796,6 +915,7 @@ export async function seedOpening(
   pool: pg.Pool,
   history: 'fresh' | 'returning-local' = 'fresh',
   policy: Policy = 'control',
+  atLaunch = false,
 ) {
   const index = config.ATG_OPENING_INDEX;
   const owner = await beginLocalCareer(
@@ -806,7 +926,7 @@ export async function seedOpening(
       politics: 'civic',
     },
     Date.now(),
-    endDay,
+    atLaunch ? launchDay : endDay,
     history,
   );
   const merchant = await registerPlayer(
@@ -822,5 +942,5 @@ export async function seedOpening(
     owner.registeredAtMs,
     history,
   );
-  await new Opening(pool, owner, merchant, index, policy).run();
+  await new Opening(pool, owner, merchant, index, policy, atLaunch).run();
 }

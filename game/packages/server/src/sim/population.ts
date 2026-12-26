@@ -22,6 +22,7 @@ import {
   NATALITY_BY_RESIDENTIAL,
   PEOPLE_NEEDS,
   VESS_EMERGENCY,
+  stockRunway,
   unemploymentRate,
 } from '@atg/shared';
 import type { ClockFamily, ResourceId } from '@atg/shared';
@@ -242,11 +243,12 @@ export function survivalForecasts(
       };
     }
     const dry = family !== 'oxygen' && isStarving(snap, family);
-    if (ratePerDay < -1e-9 || dry) {
+    const runway = stockRunway(amountT, ratePerDay);
+    if (runway !== null || dry) {
       const dryMs =
         dry || amountT <= 1e-9
           ? nowMs
-          : nowMs + ((amountT / -ratePerDay) * GAME_DAY_MS) / scale;
+          : nowMs + (runway! * GAME_DAY_MS) / scale;
       const deathMs = instantDeath
         ? dryMs
         : dryMs + (CLOCK_DAYS[family as ClockFamily] * GAME_DAY_MS) / scale;

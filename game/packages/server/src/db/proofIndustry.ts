@@ -126,6 +126,14 @@ function outputOf(site: Site): ResourceId | undefined {
   return Object.keys(RECIPES[site.recipe as RecipeId].outputs)[0] as ResourceId;
 }
 
+/** @spec docs/BACKLOG.md#O6-49 | docs/DAT.md §14.63
+ * Nothing on this world makes the missing good. The caller may open a line. */
+export class MissingLine extends Error {
+  constructor(readonly resource: ResourceId, short: number) {
+    super(`No active line for ${resource}, short ${short.toFixed(2)} T.`);
+  }
+}
+
 /** Work backwards from the remaining delivered goods. Food consumes
  * water, so include its demand before scheduling hydrogen and oxygen.
  * Existing inputs count once, including at a continuous-flow boundary. */
@@ -159,7 +167,7 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
     const short = wanted - amount(world, key);
     if (short <= 0) continue;
     const rate = capacities[key];
-    if (!rate) throw new Error(`No active line for ${key}, short ${short.toFixed(2)} T.`);
+    if (!rate) throw new MissingLine(key, short);
     duty[key] = short / rate;
     days = Math.min(maxDays, Math.max(days, Math.ceil(short / rate * 2) / 2));
   }
@@ -177,7 +185,9 @@ export function industryShifts(world: PlanetDetail, goals: ResourceBundle, maxDa
   // Give running lines priority, then staff the other workplaces.
   // Round down before distributing residual seats. No assignment can
   // exceed the real number of employed-age residents.
-  let free = Math.max(0, world.workforceAssignable - 1);
+  // A site under construction may already hold its crew.
+  const elsewhere = world.buildings.reduce((n, b) => n + (b.status === 'active' ? 0 : b.workforce), 0);
+  let free = Math.max(0, world.workforceAssignable - elsewhere - 1);
   for (const producing of [true, false]) {
     const jobs = plan.filter((p) => p.producing === producing);
     const total = jobs.reduce((n, p) => n + p.ideal, 0);

@@ -7,12 +7,14 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** Turn the wheel over the panel until the target is well in view. */
 export async function reveal(page: Page, target: Locator) {
   const { height } = page.viewportSize()!;
-  let before = Number.NaN;
-  for (let turn = 0; turn < 30; turn++) {
+  let before = Number.NaN, still = 0;
+  for (let turn = 0; turn < 60; turn++) {
     const box = (await target.boundingBox())!;
     const offset = box.y + box.height / 2 - height * 0.53;
-    // Stop when it stands in the middle, or when the panel is at its end.
-    if (Math.abs(offset) < height * 0.12 || box.y === before) break;
+    // Stop when it stands in the middle, or when the panel is at its end:
+    // on a busy machine one turn of the wheel may arrive late.
+    still = box.y === before ? still + 1 : 0;
+    if (Math.abs(offset) < height * 0.12 || still === 3) break;
     before = box.y;
     await page.mouse.move(box.x + box.width / 2, height * 0.5);
     await page.mouse.wheel(0, Math.min(260, Math.max(-260, offset)));

@@ -1,11 +1,17 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
-import { foundingSupplies, residentsOf, shareFoundingSupplies, SURVIVAL_FOOD, type Residents, type SupplyLine } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
+import {
+  foundingSupplies, homeAfterLaunch, residentsOf, shareFoundingSupplies, SURVIVAL_FOOD,
+  type HomeShortage, type LaunchDraw, type Residents, type SupplyLine,
+} from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { requireWorldService } from '../custody/worldAccess.js';
 import { notices } from '../messages/catalogue.js';
 import { evalLazy } from '../sim/lazy.js';
+import { survivalForecasts } from '../sim/population.js';
+import { loadProductionSnapshot } from '../sim/rebase.js';
 import { CommandError } from './planets.js';
 import { validExpedition } from './settlement.js';
 
@@ -63,6 +69,18 @@ export async function loadFoundingSupplies(
     ship.founding_supplies = shares[i];
     await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, shares[i]]);
   }
+}
+
+/** What a departure leaves too low on the world it leaves. Same rates and same
+ * air rule as the reserves shown on that world. It never refuses an order. */
+export async function lowAtHome(
+  client: pg.PoolClient, bodyId: string, draw: LaunchDraw, nowMs: number,
+): Promise<HomeShortage[]> {
+  const snap = await loadProductionSnapshot(client, bodyId, nowMs);
+  if (!snap) return [];
+  const stock = Object.fromEntries(Object.entries(snap.stocks).map(([resource, amount]) =>
+    [resource, { amount: amount ?? 0, ratePerDay: snap.rates.stockRates[resource as keyof typeof snap.rates.stockRates] ?? 0 }]));
+  return homeAfterLaunch({ stock, breathes: survivalForecasts(snap, nowMs, config.TIME_SCALE).oxygen !== null }, draw);
 }
 
 /** The last settler ashore brings the supplies back to the stock. Call it

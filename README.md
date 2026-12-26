@@ -291,6 +291,13 @@ visible controls. The latter requires a returning account and can end
 without a qualified candidate. A skip for an unlucky draw provides no
 evidence of an appointment.
 
+To read what a founding launch leaves at home, use a fresh database such as
+`atg_dev_proof_returning_1`, preparation arguments `opening reserve launch`,
+ATG_OPENING_INDEX=0, TIME_SCALE=300 and `proof/homeReserve.play.ts` with the
+same variables. The crewed expedition has waited in port until day 70 and the
+pantry holds little more than the load. Play it within ten minutes: the
+residents go on eating.
+
 For orbital extraction, use a fresh database such as
 `atg_dev_proof_nox_1`, preparation argument `nox`, TIME_SCALE=3100
 and `proof/nox.play.ts`. Preparation uses ordinary industry on Zemi,
