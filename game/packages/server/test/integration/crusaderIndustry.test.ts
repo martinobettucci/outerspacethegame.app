@@ -178,6 +178,23 @@ describe('probes aboard a Crusader', () => {
     expect((await at.s.row('SELECT fuel FROM ships WHERE id=$1', [body.probeId]))!.fuel).toEqual({ cold: 7.5, gas: 10 });
     expect((await at.read()).crusader_stock).toEqual({ ore: 85, silicon: 90, fuel_gas: 30 });
   });
+
+  it('asks for the whole birth load before spending anything', async () => {
+    const load = PROBE.tankU * 0.25;
+    const short = { ore: 100, silicon: 100, fuel_cold: 7.5, fuel_gas: load - 7.5 - 0.1 };
+    const at = await ark(short);
+    expect(await post(captain, `/ships/${at.id}/probes`, { level: 1 }))
+      .toMatchObject(refusal(409, notices.probeNeedsFuelAboard));
+    expect((await at.read()).crusader_stock).toEqual(short);
+    expect((await at.view())!.crusader!.probes.built).toBe(0);
+    expect(await at.s.count('SELECT 1 FROM probe_builds WHERE ship_id=$1', [at.id])).toBe(0);
+
+    const exact = await ark({ ore: 100, silicon: 100, fuel_cold: load });
+    const { status, body } = await post(captain, `/ships/${exact.id}/probes`, { level: 1 });
+    expect(status, JSON.stringify(body)).toBe(200);
+    expect((await exact.s.row('SELECT fuel FROM ships WHERE id=$1', [body.probeId]))!.fuel).toEqual({ cold: load });
+    expect((await exact.read()).crusader_stock).toEqual({ ore: 85, silicon: 90 });
+  });
 });
 
 describe('printed plans aboard a Crusader', () => {
@@ -331,6 +348,43 @@ describe('vehicles between a Crusader and a moored hull', () => {
     const probe = await app.inject({ method: 'GET', url: `/ships/${at.id}/vehicles`, headers: { cookie: stranger.cookie } });
     expect(probe.statusCode).toBe(404);
   });
+
+  it.each([['greater', false], ['less', true]])(
+    'serves two orders sent together when the guest id is %s than the Crusader id', async (_, below) => {
+      const at = await ark({ ...stores, steel_l: 400 });
+      await pool.query(`UPDATE ships SET crusader_items='{"cargo_netting":100}' WHERE id=$1`, [at.id]);
+      const [tank] = await stored(at, 'tank_antiair', 1);
+      // Ids are random: draw hulls until one falls on the wanted side.
+      let drawn = await guest(at);
+      while ((drawn.hull < at.id) !== below) drawn = await guest(at);
+      const { hull, move } = drawn;
+      const item = (direction: 'load' | 'unload') =>
+        post(captain, `/ships/${hull}/item-cargo`, { itemKey: 'cargo_netting', direction });
+      const gear = (order: 'install' | 'uninstall') =>
+        post(captain, `/ships/${hull}/${order}`, { itemKey: 'cargo_netting' });
+      const idle = async (accessories: string[]) => {
+        await pool.query(
+          "DELETE FROM events WHERE kind IN ('item_installed','item_uninstalled') AND payload->>'shipId'=$1", [hull]);
+        await pool.query(
+          'UPDATE ships SET installing_item=NULL,install_started_at=NULL,accessories=$2 WHERE id=$1',
+          [hull, JSON.stringify(accessories)]);
+      };
+      for (let round = 0; round < 20; round++) {
+        for (const direction of ['load', 'unload'] as const) {
+          const answers = await Promise.all([move(tank!, direction), item(direction)]);
+          expect(answers.map(a => a.status), JSON.stringify(answers)).toEqual([200, 200]);
+        }
+        // A refit may refuse the freight which follows it, never break it.
+        for (const [direction, order] of [['load', 'install'], ['unload', 'uninstall']] as const) {
+          await idle(order === 'uninstall' ? ['cargo_netting'] : []);
+          const [freight, refit] = await Promise.all([move(tank!, direction), gear(order)]);
+          expect(refit.status, JSON.stringify(refit.body)).toBe(200);
+          expect([200, 409], JSON.stringify(freight.body)).toContain(freight.status);
+        }
+        await idle([]);
+        await move(tank!, 'unload');
+      }
+    }, 60_000);
 
   it('gives the vehicles to a new captain and loses them with the ship', async () => {
     const at = await ark();

@@ -5,7 +5,8 @@
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
-import { notices } from '../messages/catalogue.js';
+import { notices, type Notice } from '../messages/catalogue.js';
+import { lockWithCarrier } from './hullLocks.js';
 import { requireWorldService } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -38,7 +39,10 @@ interface Port extends SpaceportDockConfig { mode: LandingMode; dwellHours: numb
 
 /** Match the body → ship lock order used by landing, including when
  * the berth belongs to another player. Recheck title under the ship lock. */
-export async function lockStationedShip(client: pg.PoolClient, actor: string, shipId: string) {
+export async function lockStationedShip(
+  client: pg.PoolClient, actor: string, shipId: string,
+  unmoored: Notice = notices.berthChangedCheckFleetRetrying,
+) {
   const { rows: snapshot } = await client.query(
     'SELECT owner_id,docked_body_id,hover_body_id FROM ships WHERE id=$1', [shipId],
   );
@@ -48,8 +52,7 @@ export async function lockStationedShip(client: pg.PoolClient, actor: string, sh
   }
   const bodyId = snapshot[0].docked_body_id ?? snapshot[0].hover_body_id;
   if (bodyId) await client.query('SELECT id FROM bodies WHERE id=$1 FOR UPDATE', [bodyId]);
-  const { rows } = await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [shipId]);
-  const ship = rows[0];
+  const ship = await lockWithCarrier(client, shipId, unmoored);
   if (!ship || ship.owner_id !== actor || (ship.docked_body_id ?? ship.hover_body_id) !== bodyId) {
     throw new CommandError('not_available', notices.berthChangedCheckFleetRetrying);
   }

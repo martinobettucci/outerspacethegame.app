@@ -17,6 +17,7 @@ import { assertOffSiege, assertShipFree, type CombatReader } from './combatRules
 import { requireClearLines, requirePortMovement } from './diplomacyPorts.js';
 import { assertShipUnlisted } from './exchangeInventory.js';
 import { carrierProbeQuotas } from './flightIndustry.js';
+import { lockHulls } from './hullLocks.js';
 import { CommandError } from './planets.js';
 import { createWorkOrder } from './workOrders.js';
 
@@ -43,9 +44,7 @@ export async function lockFlyingBerth(
   c: pg.PoolClient, player: string, shipId: string, carrierId: string, nowMs: number,
 ) {
   // Lock the pair in the same order as docking and escort commands.
-  const { rows } = await c.query(
-    'SELECT * FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE', [[shipId, carrierId]],
-  );
+  const rows = await lockHulls(c, [shipId, carrierId]);
   const ship = rows.find(s => s.id === shipId);
   const carrier = rows.find(s => s.id === carrierId);
   if (!ship || !carrier) throw new CommandError('not_found', notices.berthNoLongerExists);

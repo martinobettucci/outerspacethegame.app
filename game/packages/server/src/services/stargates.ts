@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -14,6 +15,7 @@ import { manualService } from './flightCustody.js';
 import {chronicleGate, chroniclePrice} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import {prepareConvoy, arriveInFormation} from '../sim/convoy.js';
+import { lockCompany } from './orbitCompany.js';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 import { requireFlightStores } from './lifeSupport.js';
@@ -253,6 +255,8 @@ export async function gateOnClient(
       ON b.id IN (g.a_body_id,g.b_body_id) WHERE g.id=$1 ORDER BY b.id FOR UPDATE OF b`,
     [gateId],
   );
+  // Porteur et passagers dans l'ordre des identifiants, comme au départ.
+  await lockCompany(client, playerId, shipId);
   const ship = await lockOwnedShip(client, playerId, shipId);
   if (!['docked', 'hovering'].includes(ship.status)) {
     throw new CommandError('not_available', notices.dockOrHoverGateEndpoint);

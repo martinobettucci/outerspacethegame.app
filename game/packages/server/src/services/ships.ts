@@ -116,6 +116,7 @@ import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
 import { carrierProbeQuotas, natalEngine, probeQuota } from './flightIndustry.js';
 import { atRest, commandWorkshops, lockFlyingBerth, workshopsOf } from './crusaderWorkshops.js';
+import { lockHulls, lockWithCarrier, lockWithCarriers } from './hullLocks.js';
 import { config } from '../config.js';
 import { evalLazy, crossingTime, gameDaysToRealMs } from '../sim/lazy.js';
 import { loadProductionSnapshot, recomputePlanetRates } from '../sim/rebase.js';
@@ -693,11 +694,7 @@ export async function dispatchFlight(
   const source=worlds.find(world=>world.origin)
   const target=worlds.find(world=>world.id===targetId)
   await lockCompany(client, playerId, shipId)
-  const { rows } = await client.query(
-    `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-    [shipId],
-  );
-  const ship = rows[0];
+  const ship = await lockWithCarrier(client, shipId, notices.noMatchingMobileBerthCheck);
   if (!ship) throw new CommandError('not_found', notices.shipNotFound);
   if (ship.owner_id !== playerId) {
     throw new CommandError('forbidden', notices.doNotCommandShip);
@@ -1115,6 +1112,8 @@ interface ProbeSite {
   draw: (resource: string, tons: number, whole: boolean) => Promise<number>;
   /** Birth fuels in order of preference. */
   fuels: readonly string[];
+  /** À bord seulement : tous ces carburants réunis dans les réserves. */
+  fuelAboard?: number;
   at: { x: number; y: number; status: 'hovering' | 'idle'; bodyId: string | null; shipId: string | null };
 }
 
@@ -1134,25 +1133,24 @@ async function assembleProbe(
   if (quota.built >= quota.capacity) {
     throw new CommandError('not_available', notices.dailyProbeSlotsSpent);
   }
+  // Naissance à 25 % de plein (2026-07-20).
+  let needed = PROBE.tankU * BUILD_FUEL_FRACTION;
+  // En espace libre, personne ne porte la sonde : le plein de naissance entier.
+  if (site.fuelAboard !== undefined && site.fuelAboard < needed - 1e-9) {
+    throw new CommandError('insufficient_resources', notices.probeNeedsFuelAboard);
+  }
   for (const [resource, amount] of Object.entries(probeBuildCost(level))) {
     if (await site.draw(resource, amount, true) < amount) {
       throw new CommandError('insufficient_resources', notices.missingFuelResource(resource));
     }
   }
-  // Naissance à 25 % de plein (2026-07-20).
-  let needed = PROBE.tankU * BUILD_FUEL_FRACTION;
   const fuel: Record<string, number> = {};
   for (const type of site.fuels) {
     const drawn = needed > 1e-9 ? await site.draw(`fuel_${type}`, needed, false) : 0;
     if (drawn > 0) fuel[type] = drawn;
     needed -= drawn;
   }
-  if (!Object.keys(fuel).length) {
-    // Its host keeps a hovering probe alive. In open space an empty tank
-    // loses it at once, so the order is refused instead.
-    if (at.shipId) throw new CommandError('insufficient_resources', notices.probeNeedsFuelAboard);
-    fuel[site.fuels[0]!] = 0;
-  }
+  if (!Object.keys(fuel).length) fuel[site.fuels[0]!] = 0;
   const { rows: [hull] } = await client.query(
     `INSERT INTO ships (owner_id, hull_category, name, x, y, status,
                         hover_body_id, probe_level, fuel, created_at)
@@ -1183,6 +1181,8 @@ export async function buildProbeAboard(
     if (carrier.hover_body_id) await assertOffSiege(client, carrier.hover_body_id);
     const stock: Record<string, number> = { ...(carrier.crusader_stock ?? {}) };
     const engine = String(carrier.engine_type ?? 'cold');
+    // A probe burns any fuel. The ship's own comes first, as for a hull.
+    const fuels = [engine, ...FUEL_ORDER_DEFAULT.filter(type => type !== engine)];
     const { probeId, level, hull } = await assembleProbe(client, {
       quota: (await carrierProbeQuotas(client, [crusaderId], nowMs, opts.timeScale)).get(crusaderId)!,
       async draw(resource, tons, whole) {
@@ -1192,8 +1192,8 @@ export async function buildProbeAboard(
         else delete stock[resource];
         return drawn;
       },
-      // A probe burns any fuel. The ship's own comes first, as for a hull.
-      fuels: [engine, ...FUEL_ORDER_DEFAULT.filter(type => type !== engine)],
+      fuels,
+      fuelAboard: fuels.reduce((sum, type) => sum + (stock[`fuel_${type}`] ?? 0), 0),
       at: { x: carrier.x, y: carrier.y, status: 'idle', bodyId: null, shipId: crusaderId },
     }, playerId, opts.level, nowMs);
     await client.query('UPDATE ships SET crusader_stock=$2 WHERE id=$1', [crusaderId, stock]);
@@ -1922,7 +1922,9 @@ export async function undockFromCrusader(
       [opts.orbitBodyId],
     )).rows[0] : null;
     if (opts.crusaderId) {
-      await client.query('SELECT id FROM ships WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE',[[shipId,opts.crusaderId]]);
+      await lockHulls(client, [shipId, opts.crusaderId]);
+    } else {
+      await lockWithCarrier(client, shipId, notices.shipNoCarrier);
     }
     const ship = await lockOwnedShip(client, playerId, shipId);
     if (!ship.follow_ship_id || !['docked', 'hovering'].includes(ship.status)) {
@@ -2253,7 +2255,7 @@ export async function provisionShip(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const ship=await lockStationedShip(client,playerId,shipId);
+    const ship=await lockStationedShip(client,playerId,shipId,notices.noMatchingMobileBerthCheck);
     await requirePortMovement(client,ship,nowMs);
     await requireClearLines(client,[ship]);
     const host=ship.follow_ship_id?await carrierFor(client,ship,nowMs,true):null;
@@ -2391,10 +2393,7 @@ export async function shareFuelOnClient(
   if (!(opts.units > 0)) {
     throw new CommandError('not_available', notices.enterAmountGreaterThanZero);
   }
-  const { rows } = await client.query(
-    `SELECT * FROM ships WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`,
-    [[fromShipId, opts.toShipId]],
-  );
+  const rows = await lockWithCarriers(client, [fromShipId, opts.toShipId], notices.noMatchingMobileBerthCheck);
   const from = rows.find((r) => r.id === fromShipId);
   const to = rows.find((r) => r.id === opts.toShipId);
   if (!from || !to) throw new CommandError('not_found', notices.shipNotFound);
@@ -3333,7 +3332,7 @@ export async function assignCrew(
     const nowMs = opts.nowMs ?? Date.now();
     const ship = opts.escortId
       ? await reliefPair(client, playerId, shipId, opts.escortId, nowMs)
-      : await lockStationedShip(client, playerId, shipId);
+      : await lockStationedShip(client, playerId, shipId, notices.noMatchingMobileBerthCheck);
     if (ship.hull_category === 'probe') {
       throw new CommandError('not_available', notices.probesNoCrew);
     }

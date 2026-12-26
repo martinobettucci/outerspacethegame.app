@@ -1,12 +1,13 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 import { afterEach, describe, expect, it } from 'vitest';
-import { ALL_GEAR_KEYS, ALL_UNIT_KEYS, GEAR, crusaderVehicleCapacity } from '@atg/shared';
+import { ALL_GEAR_KEYS, ALL_UNIT_KEYS, BUILD_FUEL_FRACTION, GEAR, PROBE, crusaderVehicleCapacity } from '@atg/shared';
 import type { ShipView } from '../api';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { CarrierOperations } from './CarrierOperations';
 
 const places = crusaderVehicleCapacity();
+const probeLoad = PROBE.tankU * BUILD_FUEL_FRACTION;
 const plenty = { ore: 300, silicon: 300, steel_l: 300, steel_h: 300, gold: 300, fuel_cold: 40, oxygen: 5, water: 5, food_1: 5 };
 type Colony = NonNullable<ShipView['crusader']>;
 const ark = (patch: Partial<Colony> = {}, ship: Partial<ShipView> = {}) => ({
@@ -75,11 +76,25 @@ describe('What a Crusader can build', () => {
 
   it.each([
     ['in flight', ark({}, { status: 'moving' }), 'Stop the ship to build a probe.'],
-    ['without fuel', ark({ stock: { ore: 300, silicon: 300, fuel_cells: 60 } }), 'No star-fuel in the stores.'],
+    ['without fuel', ark({ stock: { ore: 300, silicon: 300, fuel_cells: 60 } }), 'Not enough star-fuel in the stores for a new probe.'],
   ] as const)('explains why no probe can be built %s', async (_, ship, reason) => {
     screen = await open(ship);
     expect(screen.all('.probe-rack')[0]!.textContent).toContain(reason);
     expect(off('Build probe')).toBe(true);
+  });
+
+  it('stops the probe just under the birth load and says why', async () => {
+    screen = await open(ark({ stock: { ...plenty, fuel_cold: probeLoad - 0.001 } }));
+    expect(screen.all('.probe-rack')[0]!.textContent).toContain('Not enough star-fuel in the stores for a new probe.');
+    expect(off('Build probe')).toBe(true);
+  });
+
+  it('opens the probe with exactly the birth load', async () => {
+    screen = await open(ark({ stock: { ...plenty, fuel_cold: probeLoad } }));
+    const rack = screen.all('.probe-rack')[0]!.textContent;
+    expect(rack).toContain(`The probe leaves with exactly ${probeLoad} T of star-fuel from the stores.`);
+    expect(rack).not.toContain('Not enough star-fuel');
+    expect(off('Build probe')).toBe(false);
   });
 
   it('closes the probe key when the five places of the day are used', async () => {

@@ -10235,3 +10235,10 @@ Points tranchés :
 **Vérifications.** Essais unitaires des trois paquets, quinze fichiers d'intégration aux deux horloges, un essai technique de navigateur et un parcours joué. Résultats exacts dans le rapport de la mission. Campagne complète non jouée.
 
 **Intégration.** Mêmes contrôles après fusion que l’entrée O5.22. Essais de navigateur `crusaderBuild` et `crusader` verts, captures regardées aux trois tailles : plans, véhicules, sondes, soute, Codex. Le parcours joué n’a pas été rejoué après fusion. La relecture du serveur a trouvé deux défauts mineurs, corrigés dans le commit suivant.
+
+### 2026-12-26 · O2.46 · Deux corrections après relecture
+
+- **Verrous.** Un échange de soute prenait le vaisseau amarré et son Crusader par ordre d'identifiant, une pose d'article prenait l'amarré d'abord : deux ordres valides pouvaient s'annuler. Toutes les commandes du joueur passent maintenant par `services/hullLocks.ts`, dans l'ordre des identifiants, et relisent l'amarrage sous les verrous. Le démontage terminé, la nova et la destruction d'un porteur gardent leur ordre : inscrit au registre.
+- **Sonde.** À bord, la charge de naissance entière, un quart du réservoir, doit être en soute. Ceci remplace « au plus un quart » du point 7 ci-dessus : une sonde payée puis perdue aussitôt n'apporte rien au joueur. Sur un monde, rien ne change. Le bouton, le refus et le Codex disent la même règle.
+
+**Vérifications.** Types et build verts. Essais unitaires verts : 2 387 du paquet partagé, 9 857 du client. Intégration complète verte aux horloges 3600 et 1 : 144 fichiers, 1 285 essais, dont vingt tours de deux ordres envoyés ensemble. Essais de navigateur sur ce code : `crusader` et `crusaderBuild` verts, captures regardées aux trois tailles et dans les deux langues. `french-names` vert à 1152 × 720. Deux rouges inscrits au registre : le repère coupé de 1,7 px au téléphone, et à 1440 × 900 un identifiant de vaisseau tiré au hasard, « 00DABB », pris pour un mot anglais.

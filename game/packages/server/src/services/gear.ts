@@ -23,6 +23,7 @@ import { addStoredItem, cargoItemIds, mountAccessory, takeStoredItem } from './e
 import { carrierItemSpace, groundItemDestination, groundItemSpace, storeItem } from './itemStorage.js';
 import { colonyQuote } from './flightIndustry.js';
 import { commandWorkshops } from './crusaderWorkshops.js';
+import { lockWithCarrier } from './hullLocks.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§4 | docs/MASTER_PLAN.md §W6 | docs/BACKLOG.md §P3 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2/§8.8 */
 /**
  * W6 — pipeline accessoires & upgrades-items (MASTER_PLAN W6, JOURNAL
@@ -349,11 +350,9 @@ export async function installGear(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows: ships } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [shipId],
+    const ship: Row | undefined = await lockWithCarrier(
+      client, shipId, notices.storeHullOrDockCrusader,
     );
-    const ship: Row | undefined = ships[0];
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
       throw new CommandError('forbidden', notices.doNotCommandShip);
@@ -544,11 +543,9 @@ export async function loadItemCargo(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [shipId],
+    const ship: Row | undefined = await lockWithCarrier(
+      client, shipId, notices.dockOneWorldsOrCrusader,
     );
-    const ship: Row | undefined = rows[0];
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
       throw new CommandError('forbidden', notices.doNotCommandShip);
@@ -655,11 +652,9 @@ export async function unloadItemCargo(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [shipId],
+    const ship: Row | undefined = await lockWithCarrier(
+      client, shipId, notices.dockOneWorldsOrCrusaderUnload,
     );
-    const ship: Row | undefined = rows[0];
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
       throw new CommandError('forbidden', notices.doNotCommandShip);
@@ -746,11 +741,9 @@ export async function uninstallGear(
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `SELECT * FROM ships WHERE id = $1 FOR UPDATE`,
-      [shipId],
+    const ship: Row | undefined = await lockWithCarrier(
+      client, shipId, notices.storeHullOrDockCrusader,
     );
-    const ship: Row | undefined = rows[0];
     if (!ship) throw new CommandError('not_found', notices.shipNotFound);
     if (ship.owner_id !== playerId) {
       throw new CommandError('forbidden', notices.doNotCommandShip);

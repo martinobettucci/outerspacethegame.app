@@ -59,6 +59,8 @@ const plans = ALL_GEAR_KEYS.filter((k) => GEAR[k]?.design);
 const places = crusaderVehicleCapacity();
 const classes = ['cargo', 'civil', 'combat'] as const;
 const sizes = ['s', 'm', 'l'] as const;
+/** Birth load of a probe: the server refuses a build with less aboard. */
+const probeLoad = PROBE.tankU * BUILD_FUEL_FRACTION;
 
 type Props = {
   ship: ShipView;
@@ -340,8 +342,8 @@ export function CarrierOperations({
           feedback(tellChart('line', 'cruProbeBuilt'));
           return built.probeId;
         }}
-        stop={moving ? legends.stopToBuildProbes : fuelAboard > 0 ? undefined : legends.noProbeFuel}
-        notice={() => <small>{legends.probeFuel(PROBE.tankU * BUILD_FUEL_FRACTION)}</small>}
+        stop={moving ? legends.stopToBuildProbes : fuelAboard < probeLoad - 1e-9 ? legends.noProbeFuel : undefined}
+        notice={() => <small>{legends.probeFuel(probeLoad)}</small>}
         send={sendProbe}
         refresh={refresh}
         feedback={feedback}

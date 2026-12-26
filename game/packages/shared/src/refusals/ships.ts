@@ -378,8 +378,8 @@ export const ships = {
     'Seul un Crusader peut construire des sondes à bord.',
   ),
   probeNeedsFuelAboard: pair(
-    'No star-fuel in the flying colony’s stores. A probe with an empty tank is lost.',
-    'Aucun carburant stellaire dans les réserves de la colonie volante. Une sonde au réservoir vide est perdue.',
+    'Not enough star-fuel in the flying colony’s stores for a new probe.',
+    'Pas assez de carburant stellaire dans les réserves de la colonie volante pour une nouvelle sonde.',
   ),
   crusaderBuildShipsAboard: pair(
     'Only a Crusader can build ships aboard.',
