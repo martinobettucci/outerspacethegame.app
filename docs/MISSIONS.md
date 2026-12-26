@@ -29,6 +29,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/campaign-recipes-u/MISSION.md` | `campaign-recipes` (O6.83 : préparation des 88 parcours sans recette, d’après les fichiers et les commandes déjà jouées ; Sonnet, car 88 fichiers sont à croiser avec les carrières) | lancée le 26/12 (charge prévue : 40 min, 4 $ environ) ; intégrée par la session de l’outillage |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-register-5-u/MISSION.md` | `sn-register-5` (registre : Forgés en veille nommés, alarmes d’eau et de vivres, fiche de route, trois essais instables ; Sonnet par l’API, car DeepSeek est à sa limite et le forfait Claude à 92 %) | lancée le 26/12 (charge prévue : 40 min, 3 $) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-carrier-ledger-u/MISSION.md` | `sn-carrier-ledger` (registre : un Crusader montre d’où vient et où va chaque ressource ; Sonnet par l’API, même raison) | lancée le 26/12 (charge prévue : 40 min, 3 $) |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-workshop-level-u/MISSION.md` | `gm-workshop-level` (registre : les accessoires demandent un atelier de niveau 2) | lancée le 26/12 (charge prévue : 15 min, gratuit) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
