@@ -2318,3 +2318,11 @@ The forecast counts everything the server counts: level, staff, efficiency, rate
 The chart shows everything a world can study, accessories included, as soon as it opens. An accessory is a smaller key attached to the building that makes it, with its icon, its name and its state. It reads as a branch of that building and never as another building. Its states are those of the other keys: studied, can be studied, not yet, absent from this world.
 
 A click, a finger or the keyboard opens its file, with its purpose (§14.139), its price and the unlock key. The counter of the header counts the same keys as the chart. The names stay readable at 1440, 1152 and on a phone, and the window only scrolls down.
+
+### 14.142 · A spending asks first (O1.88)
+
+No action that spends goods, or that cannot be undone, leaves on the first click. The first click opens a review, with the same dialog as the unlock of a technology (§14.94). An action whose own form already ends with a separate key naming the price counts as a review.
+
+The review of a level up shows, in this order: what the building is for (§14.139), a table with the present level beside the next one for everything that changes (output, staff, places, range, bonuses, new abilities such as recipes or sizes), the price with what the store holds and what stays afterwards, the time of the works, and what the building stops doing meanwhile. What does not change is not listed. When the level needs more staff to give more, the review says so.
+
+Missing goods or a refusal are named before the payment. Cancel, the close key and Escape pay nothing. Only the key that names the price pays, once, even after a double click. The focus opens on Cancel, never on the key that pays.

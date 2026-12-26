@@ -314,3 +314,7 @@ with the owner.
 - **23:53 · Nothing says what an item is for before it is paid.** An item, an upgrade or an accessory does not tell its purpose. The owner had to place a mine to see what a mine does, and to pay for the bilge purifier only to guess its use. Decided: the purpose, in plain words and with its figures, stands beside every choice, before any payment. Specified: BACKLOG O1.85, DESIGN_SYSTEM_APP §14.139. To do, before the next interiors.
 - **23:53 · The efficiency setting shows no output.** The panel says « preview » when the staff or the rate is changed, but no quantity follows. The owner wants the output that the previewed settings would give. Specified: BACKLOG O1.86, DESIGN_SYSTEM_APP §14.140. To do, with O1.85.
 - **23:56 · The technology constellation does not show the accessories.** Observed: the chart leaves them out on purpose, and they only appear in the file of the building that makes them. Decided: they are drawn in the chart, attached to that building. Specified: BACKLOG O1.87, DESIGN_SYSTEM_APP §14.141. To do, with O1.85.
+
+## 2026-12-27
+
+- **00:05 · A level up starts on the first click.** No confirmation was asked, which punishes every unwanted click, and nothing says what the new level brings. Decided: no action that spends goods leaves on the first click, and the confirmation shows what the player gains. Specified: BACKLOG O1.88, DESIGN_SYSTEM_APP §14.142. To do, first part of the mission of O1.85.
