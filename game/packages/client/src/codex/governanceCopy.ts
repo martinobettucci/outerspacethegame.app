@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/DESIGN_GUIDE.md §4.1 | docs/MANUAL_PLAN.md §10.100 */
 /** Words of the governance chapter. Every number arrives from the shared rules. */
@@ -66,7 +67,7 @@ export const governanceCopy = {
     appoint:
       'Choisissez un personnage libre Rare, Épique ou Légendaire. Aperçu des autorisations montre les voix des gouverneurs, le nouveau G et les technologies qui se fermeraient. Votre vaisseau posé y compte. Saisissez ensuite le nom de la planète et appuyez sur Nommer à vie.',
     forever:
-      'Une nomination est définitive. Aucun ordre ne retire ni ne déplace un gouverneur. Il reste avec le monde vendu ou conquis. Si le monde perd ses habitants ou si son étoile le détruit, il meurt.',
+      'Une nomination est définitive. Aucun ordre ne retire ni ne déplace la personne nommée. Elle reste avec le monde vendu ou conquis. Si le monde perd ses habitants ou si son étoile le détruit, elle meurt.',
     founding:
       'À la fondation d’une colonie, les membres d’équipage Rares ou mieux du transport prennent aussitôt les sièges libres, les plus gradés d’abord. Là aussi à vie.',
     voicesTitle: 'Ce que change une voix',

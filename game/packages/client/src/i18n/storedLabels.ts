@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
-import { BUILDINGS, GEAR, UNITS } from '@atg/shared';
+import { BUILDINGS, GEAR, UNITS, characterTitle, isGender } from '@atg/shared';
 import { levelMark, term, titleTerm } from './catalogue';
 import type { Language } from './terms';
 
@@ -31,6 +32,12 @@ type HeldKind = 'world' | 'ship' | 'article' | 'card' | 'unit' | 'npc';
 /** Worlds and ships have proper names. Every other holding is a catalogue object. */
 export function heldLabel(kind: HeldKind, label: string, lang: Language): string {
   if (kind === 'world' || kind === 'ship') return label;
-  if (kind === 'npc') return label.split(' · ').map((part) => titleTerm(lang, part)).join(' · ');
+  if (kind === 'npc') {
+    // The gender closes the label to agree the other words. It is never shown.
+    const parts = label.split(' · ');
+    const last = parts.at(-1);
+    const gender = isGender(last) ? last : undefined;
+    return (gender ? parts.slice(0, -1) : parts).map((part) => characterTitle(lang, gender, part)).join(' · ');
+  }
   return machineName(label.charAt(0).toUpperCase() + label.slice(1), lang);
 }

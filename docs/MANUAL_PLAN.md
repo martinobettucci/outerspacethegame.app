@@ -884,3 +884,8 @@ Chapter Flying colony, part Plans, vehicles and probes on board, both languages.
 - Exchange chapter, recruitment facts: the account age is given in game days.
 - Durations passage (cargo chapter): the age asked before the first recruitment is counted in game days; messaging limits and session expiry use real time.
 - Registry chapter: the custody deposit keeps its wait in real days.
+
+## 10.101 — The look of a character (O1.68)
+
+- Exchange chapter, "Specialities", next to the pods: a character is she, he or androgynous and has a face; both are drawn at recruitment, stay for life, also after a sale, and change nothing in what the character can do.
+- Governance chapter, French: the sentence on a lifelong appointment no longer agrees in the masculine.

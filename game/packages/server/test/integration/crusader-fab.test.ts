@@ -225,7 +225,7 @@ describe('W8e — coque construite à bord', () => {
 describe('Mobile berth continuity',()=>{
   let docked:string, overflow:string;
   const recruit=async()=>String((await pool.query(
-    "INSERT INTO npcs(owner_id,people,role,rarity) VALUES($1,'human','pilot','common') RETURNING id",[owner],
+    "INSERT INTO npcs(gender,face,owner_id,people,role,rarity) VALUES('she',1,$1,'human','pilot','common') RETURNING id",[owner],
   )).rows[0].id);
   it('can staff a new hull at either berth; a duplicate vessel name does not select the wrong ship',async()=>{
     const first=(await pool.query("SELECT * FROM ships WHERE follow_ship_id=$1 AND name='Lighter'",[crusaderId])).rows[0];

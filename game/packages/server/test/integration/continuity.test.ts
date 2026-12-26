@@ -238,7 +238,7 @@ describe('Relief and probe production',()=>{
        FROM generate_series(1,2) n RETURNING id`,[owner],
     )).rows.map(r=>r.id as string);
     const recruit=(await one(
-      "INSERT INTO npcs(owner_id,people,role,rarity) VALUES($1,'human','pilot','common') RETURNING id",[owner],
+      "INSERT INTO npcs(gender,face,owner_id,people,role,rarity) VALUES('she',1,$1,'human','pilot','common') RETURNING id",[owner],
     )).id;
     const relief=(escortId:string)=>assignCrew(pool,owner,ship!,recruit,{escortId,nowMs:now});
     await expect(relief(ship!)).rejects.toThrow(/independent/);

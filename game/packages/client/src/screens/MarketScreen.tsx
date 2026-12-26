@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM_APP.md §§14.91, 14.111 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -30,7 +31,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ALL_RESOURCE_IDS, GAME_DAY_SECONDS, RESOURCES, type ResourceTier } from '@atg/shared';
+import { ALL_RESOURCE_IDS, GAME_DAY_SECONDS, RESOURCES, characterTerm, type Gender, type ResourceTier } from '@atg/shared';
 import { api, type ApiError } from '../api.js';
 import { SignalState } from '../components/SignalState';
 import {term, localeFor} from '../i18n/catalogue';
@@ -101,6 +102,8 @@ const legends = bridgeLabels[lang];
         role: string;
         rarity: string;
         people: string;
+        gender: Gender;
+        face: number;
         statRolls: Record<string, number>;
         accountBoundUntil: string;
         paid: { tons: number; resource: string };
@@ -305,6 +308,8 @@ const legends = bridgeLabels[lang];
                             role: r.npc.role,
                             rarity: r.npc.rarity,
                             people: r.npc.people,
+                            gender: r.npc.gender,
+                            face: r.npc.face,
                             statRolls: r.npc.statRolls,
                             accountBoundUntil: r.npc.accountBoundUntil,
                             paid: r.paid,
@@ -325,20 +330,20 @@ const legends = bridgeLabels[lang];
             </div>
 
             {lastOpened && (
-              <article aria-label={term(lang,lastOpened.role)} className="pod-reveal ops-panel">
+              <article aria-label={characterTerm(lang,lastOpened.gender,lastOpened.role)} className="pod-reveal ops-panel">
                 <div className="pod-reveal__portrait" aria-hidden="true">
                   <CrewPortrait {...lastOpened} size={104} />
                 </div>
                 <div className="pod-reveal__body">
                   <div className="pod-reveal__heading">
-                    <strong>{term(lang,lastOpened.role)}</strong>
+                    <strong>{characterTerm(lang,lastOpened.gender,lastOpened.role)}</strong>
                     <span
                       className="rarity-badge"
                       style={{ color: RARITY_COLOR[lastOpened.rarity] }}
                     >
-                      {term(lang,lastOpened.rarity)}
+                      {characterTerm(lang,lastOpened.gender,lastOpened.rarity)}
                     </span>
-                    <span className="pod-reveal__people">{term(lang,lastOpened.people)}</span>
+                    <span className="pod-reveal__people">{characterTerm(lang,lastOpened.gender,lastOpened.people)}</span>
                   </div>
                   <SpecialityLines person={lastOpened} />
                   <span className="pod-reveal__binding">
@@ -364,10 +369,10 @@ const legends = bridgeLabels[lang];
                     <article key={n.id} className="roster-card">
                       <span aria-hidden="true"><CrewPortrait {...n} size={58} /></span>
                       <div className="roster-card__copy">
-                        <strong>{term(lang,n.role)}</strong>
+                        <strong>{characterTerm(lang,n.gender,n.role)}</strong>
                         <span>
-                          <span style={{ color: RARITY_COLOR[n.rarity] }}>{term(lang,n.rarity)}</span> ·{' '}
-                          {term(lang,n.people)}
+                          <span style={{ color: RARITY_COLOR[n.rarity] }}>{characterTerm(lang,n.gender,n.rarity)}</span> ·{' '}
+                          {characterTerm(lang,n.gender,n.people)}
                         </span>
                         <SpecialityLines person={n} />
                         <span>

@@ -183,8 +183,8 @@ describe('montée de niveau (GB §18, DG §5.1)', () => {
     // Gouvernance réelle : un gouverneur ingénieur (⇒ industrialist) —
     // l'intersection « TOUS mercantiles » échoue.
     await pool.query(
-      `INSERT INTO npcs (owner_id, people, role, rarity, bound_host_type, bound_host_id)
-       VALUES ($1, 'human', 'engineer', 'common', 'planet', $2)`,
+      `INSERT INTO npcs (gender,face,owner_id, people, role, rarity, bound_host_type, bound_host_id)
+       VALUES ('she',1,$1, 'human', 'engineer', 'common', 'planet', $2)`,
       [playerId, maskPlanet],
     );
     const { rows: market } = await pool.query<{ id: string }>(

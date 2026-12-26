@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -315,7 +316,8 @@ export async function saleAssets(
         kind: 'npc', key: row.role, id: row.id, name: row.role, bond: 0, relistAt: null,
         ...obstacle(row.account_bound_until && ms(row.account_bound_until) > nowMs
           ? notices.characterStillAccountBound : null),
-        npc: { role: row.role, people: row.people, rarity: row.rarity, rolls: row.stat_rolls },
+        npc: { role: row.role, people: row.people, rarity: row.rarity, rolls: row.stat_rolls,
+          gender: row.gender, face: row.face },
       });
     }
   }

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import pg from 'pg';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
@@ -129,7 +130,7 @@ describe('Relay · authorized editions', () => {
   it('keeps species and occupation internal even when the owner shares a world', async () => {
     const { s, a, b, origin, share } = await sector();
     const officer = await s.row(
-      `INSERT INTO npcs(owner_id,people,role,rarity) VALUES ($1,'forged','scientist','rare') RETURNING id`,
+      `INSERT INTO npcs(gender,face,owner_id,people,role,rarity) VALUES ('she',1,$1,'forged','scientist','rare') RETURNING id`,
       [a],
     );
     await share(origin);
@@ -146,6 +147,8 @@ describe('Relay · authorized editions', () => {
         world: 'Keel',
         people: 'forged',
         role: 'scientist',
+        gender: 'she',
+        face: 1,
       },
     ]);
     expect(await stories(b)).toEqual([]);
@@ -158,7 +161,7 @@ describe('Relay · authorized editions', () => {
     const world = await s.planet(a, { size: 'l', dx: 125 });
     const appoint = async () => {
       const npc = await s.row(
-        "INSERT INTO npcs(owner_id,people,role,rarity) VALUES($1,'forged','scientist','rare') RETURNING id",
+        "INSERT INTO npcs(gender,face,owner_id,people,role,rarity) VALUES('she',1,$1,'forged','scientist','rare') RETURNING id",
         [a],
       );
       await installGovernor(pool, a, world, npc!.id);
@@ -189,7 +192,7 @@ describe('Relay · authorized editions', () => {
     try {
       expect(single.waitingCount).toBe(1);
       const officer = await s.row(
-        "INSERT INTO npcs(owner_id,people,role,rarity) VALUES($1,'human','scientist','rare') RETURNING id",
+        "INSERT INTO npcs(gender,face,owner_id,people,role,rarity) VALUES('she',1,$1,'human','scientist','rare') RETURNING id",
         [a],
       );
       await lease.query('SELECT pg_sleep(0.055)');

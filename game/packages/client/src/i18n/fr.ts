@@ -88,7 +88,7 @@ export const fr = {
     recruitPriceLine: 'Prix actuel',
     recruitRoster: 'Votre personnel',
     recruitRosterEmpty: 'Aucune recrue. Ouvrez une capsule.',
-    recruitBoundUntil: 'lié au compte jusqu’au',
+    recruitBoundUntil: 'lien au compte jusqu’au',
     recruitBoundHost: 'affectation :',
     recruitFree: 'sans affectation',
   },
@@ -574,7 +574,6 @@ export const fr = {
     governancePreview: 'Aperçu des autorisations',
     governanceInstall: 'Nommer à vie',
     governanceConfirmHint: 'Saisissez le nom de la planète pour confirmer cette décision irréversible.',
-    governanceInstalled: 'Gouverneur nommé à vie.',
     governanceLost: 'perdus',
     governanceLostOne: 'perdu',
     governanceNoCandidates:

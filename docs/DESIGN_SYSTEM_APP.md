@@ -2066,3 +2066,13 @@ Reference captures: `crusaderBuild.play.ts` and `crusaderBuild.spec.ts`, at 1440
 
 - The under-governed warning of the governance panel states the rate of the world as a percentage in the captain's language ("75%", "75 %"), never "half".
 - The lock of the recruitment window states the wait as a game duration and its real equivalent (`durationPair`, §14.56), then the date on which the window opens. No factor is shown.
+
+## 14.120 — The look of a character (O1.68)
+
+- One component draws a character everywhere, `CrewPortrait`: recruitment, roster, crew manifest, exchange, personal reserve, governor row, bulletin of the Relay. It receives the gender and the face with the people and the role. No screen picks a picture itself.
+- The gender is never printed as a label. It shows in the picture and in the agreement of the French words.
+- French: `ingénieure · peu commune · Humaine`, `ingénieur · peu commun · Humain`. For an androgynous character: `spécialiste technique · peu ordinaire · Peuple humain`. No point médian, no doubled form, no parenthesis.
+- A line that serves every character agrees with nobody: `lien au compte jusqu’au`, `sans affectation`, `affectation : vaisseau`. Never a participle such as `lié` or `affecté` next to a person.
+- The names of the three peoples keep one form when they name the people and not a person: filters, species line of a pass.
+- A bulletin that names a governor shows the portrait at 40 px to the left of the text. The text keeps at least two thirds of the width.
+- Until a face has its picture, the present portrait of the people and the role stands in. Nothing on the screen says so.

@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState, type ReactNode } from 'react';
 import { ArrowRightLeft, Boxes, Eye, EyeOff, Search, Warehouse } from 'lucide-react';
-import { ALL_RESOURCE_IDS, FREE_GROUND_BUFFER, type ExchangeAsset, type ResourceId } from '@atg/shared';
+import { ALL_RESOURCE_IDS, FREE_GROUND_BUFFER, characterTerm, type ExchangeAsset, type ResourceId } from '@atg/shared';
 import { api } from '../api';
 import { useAppState } from '../state';
 import { Empty, Form, Heading, LotArt, LotLabel, LotPreview, Resource, lotName } from './controls';
@@ -65,13 +66,13 @@ function StoreVisibility({ store }: { store: Store }) {
 export function AssetShelf({ assets, controls, info }: {
   assets: ExchangeAsset[]; controls: (lot: ExchangeAsset) => ReactNode; info: (lot: ExchangeAsset) => ReactNode;
 }) {
-  const messages=usePortText(); const {pretty, exchangeText: t}=messages;
+  const messages=usePortText(); const {pretty, exchangeText: t, lang}=messages;
   const [search, setSearch] = useState('');
   const [kind, setKind] = useState('');
   const kinds = [...new Set(assets.map((a) => a.kind))];
   const query = search.trim().toLowerCase();
   const shown = assets.filter((a) => (!kind || kind === a.kind) &&
-    [lotName(messages, a), pretty(a.key), a.npc?.rarity, a.npc?.people, t.assetTypes[a.kind]]
+    [lotName(messages, a), pretty(a.key), ...(a.npc ? [a.npc.rarity, a.npc.people].flatMap((k) => [k, characterTerm(lang, a.npc!.gender, k)]) : []), t.assetTypes[a.kind]]
       .some((value) => value?.toLowerCase().includes(query)));
   return <div className="ex-shelf">
     {(assets.length > 3 || !!kind || !!search) && <div className="ex-filters">

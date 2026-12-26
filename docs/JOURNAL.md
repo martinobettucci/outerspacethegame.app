@@ -10295,3 +10295,23 @@ Points tranchés :
 - **Commande.** `bodies.chassis_order` passe à `numeric(9,3)` dans la migration 120, qui n’est pas publiée. Le joueur saisit toujours des milliers entiers.
 - **Panneau.** La raison de l’attente (monde plein, matériau) et l’état de l’équipe (aucun atelier, aucune équipe, trop petite, trop nombreuse) sont deux phrases distinctes. La meilleure équipe est 70 % des postes, l’entier voisin de part et d’autre valant autant. Avec plusieurs ateliers, la phrase parle du moins efficace. Les quantités gardent trois décimales, pour redire les chiffres servis.
 - **Équilibrage.** Aucun chiffre du tour 39 ne bouge : ses tirages n’emploient pas d’atelier.
+
+### 2026-12-26 · O1.68 · Des personnages avec leur propre visage
+
+Constat : un personnage n’avait qu’un peuple et un métier, donc dix-huit images en tout, et le français l’accordait toujours au masculin.
+
+Points tranchés :
+1. **Tirage.** Une seule fonction, `drawLook`, pour les quatre insertions. Elle ouvre son propre flux : les peuples, métiers, raretés et chiffres déjà tirés pour une graine ne bougent pas. Trois genres à parts égales : rien dans le canon n’en favorise un.
+2. **Trois visages** par peuple, métier et genre, soit neuf apparences par peuple et métier et 162 images. Un nombre plus grand se décide plus tard sans migration, l’inverse laisserait des personnages sans image.
+3. **Base.** Deux colonnes sans valeur par défaut, pour qu’une insertion oubliée échoue, et un déclencheur qui refuse tout changement. Une règle tenue par le seul code n’aurait pas protégé d’une requête future.
+4. **Personnages existants.** L’empreinte de leur identifiant décide. Un hasard au moment de la migration aurait donné un autre visage à chaque restauration.
+5. **Copies enregistrées.** La fiche d’une annonce et le libellé d’un reçu du dépôt sont complétés par la même règle. Relire le personnage n’était pas possible : il peut être mort ou vendu.
+6. **Sans genre connu**, le texte sans accord sert partout. Le masculin par défaut aurait été faux deux fois sur trois.
+7. **Mots sans accord.** « spécialiste technique », « spécialiste du commerce », « militaire », « peuple humain », « peuple forgé », « peu ordinaire ». Le point médian et les formes doublées sont écartés : illisibles à voix haute et trop longs pour une touche.
+8. **Images.** La liste des visages dessinés est dans le code, vide aujourd’hui. Demander un fichier absent à chaque portrait aurait rempli la console d’erreurs. Un essai compare la liste et le dossier.
+9. **Bulletin d’un gouverneur.** Il lit le genre et le visage sur le personnage en service. Rien n’est ajouté à l’événement : un bulletin dont le gouverneur n’est plus en service n’est déjà plus diffusé.
+10. **« Lié au compte jusqu’au… »** restait au masculin sous « Ingénieure » : vu sur une capture du parcours joué, pas dans le relevé. La ligne devient « lien au compte jusqu’au… », juste pour tout le monde.
+
+Vérifications : essais écrits d’abord et vus rouges (8 partagés, 10 d’intégration, 2 fichiers du client qui ne se chargeaient pas). Ensuite 2 395 essais partagés et 9 870 du client, puis 242 essais d’intégration sur les 24 fichiers touchés, aux vitesses 1 et 3600. Le parcours `character-faces.spec.ts` passe à 1440, 1152 et sur téléphone, dans les deux langues. Le parcours joué `characterFaces.play.ts` passe aux trois tailles à la vitesse 1 : capsule payée, effectif de 162 personnes comparé une à une à la réponse du jeu, Codex, équipage, nomination, gouvernement et bulletin. Le livret du dépôt personnel et la vente d’un personnage ne sont pas joués dans le navigateur : le premier exige la base du port 55432, la seconde un marché que ce monde n’a pas. Les essais d’intégration les couvrent.
+
+Reste : les 162 images (ASSET_PIPELINE §10.14), puis l’ajout de leurs noms dans `DRAWN_FACES`.

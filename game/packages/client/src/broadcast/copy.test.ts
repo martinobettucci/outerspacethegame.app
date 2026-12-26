@@ -18,6 +18,8 @@ describe('Authorized news copy', () => {
       kind: 'governor',
       role: 'merchant',
       people: 'forged',
+      gender: 'he',
+      face: 1,
       world: 'Tamar',
     });
     expect(story.story).toContain('Forged merchant');
@@ -46,7 +48,7 @@ describe('Authorized news copy', () => {
   it('sets the whole bulletin in French, retaining names, prices, roles and uncertainty', () => {
     const reports: [Bulletin, string][] = [
       [
-        { ...head, kind: 'governor', role: 'merchant', people: 'forged', world: 'Tamar' },
+        { ...head, kind: 'governor', role: 'merchant', people: 'forged', gender: 'he', face: 1, world: 'Tamar' },
         'marchand du peuple Forgé',
       ],
       [{ ...head, kind: 'settled', founder: 'Grey', world: 'West' }, 'Grey a fondé une colonie sur West'],

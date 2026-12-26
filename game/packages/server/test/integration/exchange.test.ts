@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -433,8 +434,8 @@ describe('Public sales, sealed custody and title transfer', () => {
 
   it('returns an unbid lot on expiry and keeps bound or occupied characters out of escrow', async () => {
     const person = await row(
-      `INSERT INTO npcs(owner_id,role,people,rarity,account_bound_until)
-       VALUES($1,'scientist','human','rare',now()+interval '1 day') RETURNING id`, [owner.id],
+      `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,account_bound_until)
+       VALUES('she',1,$1,'scientist','human','rare',now()+interval '1 day') RETURNING id`, [owner.id],
     );
     expect((await asset(person.id)).blocked).toBeTruthy();
     await expect(sale(person.id)).rejects.toMatchObject({ code: 'forbidden' });
@@ -448,6 +449,19 @@ describe('Public sales, sealed custody and title transfer', () => {
     expect((await board(owner)).selected?.assets.some((a) => a.id === person.id)).toBe(false);
   });
 
+  it('shows the gender and the face of a character on its card and delivers the same person', async () => {
+    const person = await row(
+      `INSERT INTO npcs(gender,face,owner_id,role,people,rarity)
+       VALUES('androgynous',3,$1,'soldier','forged','epic') RETURNING id`, [owner.id],
+    );
+    const look = { gender: 'androgynous', face: 3 };
+    expect((await asset(person.id)).npc).toMatchObject(look);
+    const listing = await sale(person.id);
+    expect((await board(first)).selected?.listings.find((l) => l.id === listing.id)?.lot.npc).toMatchObject(look);
+    await buy(first, listing.id);
+    expect(await row('SELECT owner_id,gender,face FROM npcs WHERE id=$1', [person.id])).toEqual({ owner_id: first.id, ...look });
+  });
+
   it('releases eligible crew and keeps purchased hulls and units at the actual port', async () => {
     const ship = await row(
       `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,warehouse_id)
@@ -455,8 +469,8 @@ describe('Public sales, sealed custody and title transfer', () => {
       [owner.id, port, store],
     );
     const pilot = await row(
-      `INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id,account_bound_until)
-       VALUES($1,'pilot','human','common','ship',$2,now()+interval '2 days') RETURNING id`, [owner.id, ship.id],
+      `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,bound_host_type,bound_host_id,account_bound_until)
+       VALUES('she',1,$1,'pilot','human','common','ship',$2,now()+interval '2 days') RETURNING id`, [owner.id, ship.id],
     );
     await expect(sale(ship.id)).rejects.toMatchObject({ code: 'forbidden' });
     await pool.query('UPDATE npcs SET account_bound_until=NULL WHERE id=$1', [pilot.id]);
@@ -495,8 +509,8 @@ describe('Public sales, sealed custody and title transfer', () => {
   })
   it('requires the world name, blocks starter sales, discloses the mask and transfers governors with population', async () => {
     const person = await row(
-      `INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id)
-       VALUES($1,'merchant','human','epic','planet',$2) RETURNING id`, [owner.id, port],
+      `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,bound_host_type,bound_host_id)
+       VALUES('she',1,$1,'merchant','human','epic','planet',$2) RETURNING id`, [owner.id, port],
     );
     await pool.query("INSERT INTO deposits(body_id,resource,initial_t,amount_t) VALUES($1,'carbon',200,100)", [port]);
     const peoples = { forged: { children: 0, actives: 20, seniors: 5 }, vess: { children: 0, actives: 30, seniors: 0 } };
@@ -536,8 +550,8 @@ describe('Public sales, sealed custody and title transfer', () => {
     const listing = await sale(port, true);
     await bid(first, listing.id, 1);
     await pool.query(
-      `INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id)
-       VALUES($1,'merchant','human','rare','planet',$2)`, [owner.id, port],
+      `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,bound_host_type,bound_host_id)
+       VALUES('she',1,$1,'merchant','human','rare','planet',$2)`, [owner.id, port],
     );
     await close(listing.id);
     expect((await row('SELECT owner_id FROM bodies WHERE id=$1', [port])).owner_id).toBe(owner.id);
@@ -549,8 +563,8 @@ describe('Public sales, sealed custody and title transfer', () => {
 describe('Orders, volume authority, matching liquidity and recovery', () => {
   it('requires the named hospitality payment and product under the port lock', async () => {
     await pool.query(
-      `INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id)
-       VALUES($1,'merchant','human','rare','planet',$2)`, [owner.id, port],
+      `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,bound_host_type,bound_host_id)
+       VALUES('she',1,$1,'merchant','human','rare','planet',$2)`, [owner.id, port],
     );
     await pool.query(
       `INSERT INTO planet_stock(body_id,resource,amount_t,as_of)
@@ -921,8 +935,8 @@ describe('Physical stores inside a supernova',()=>{
     VALUES($1,'cargo','s','Ice',$2,$3,'warehoused',$4) RETURNING id`,[owner.id,x,y+39,owner.home])
    await pool.query("INSERT INTO planet_permits(body_id,guest_id,ally) VALUES($1,$2,true) ON CONFLICT(body_id,guest_id) DO UPDATE SET ally=true",[port,second.id])
    const avatar=await row("UPDATE ships SET status='docked',docked_body_id=$2,hover_body_id=NULL,x=$3,y=$4 WHERE owner_id=$1 AND hull_category='personal' RETURNING id",[owner.id,port,x,y+39])
-   const people=await pool.query(`INSERT INTO npcs(owner_id,role,people,rarity,bound_host_type,bound_host_id)
-    VALUES($1,'pilot','human','common','ship',$2),($3,'engineer','vess','rare','building',$4) RETURNING id`,[second.id,guest.id,owner.id,store])
+   const people=await pool.query(`INSERT INTO npcs(gender,face,owner_id,role,people,rarity,bound_host_type,bound_host_id)
+    VALUES('she',1,$1,'pilot','human','common','ship',$2),('he',2,$3,'engineer','vess','rare','building',$4) RETURNING id`,[second.id,guest.id,owner.id,store])
    const spare=await item('weapon_l2'),held=await item('claim_rig')
    const settled=await sale(spare)
    await buy(first,settled.id)

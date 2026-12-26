@@ -292,9 +292,9 @@ describe('supernova : annihilation stricte, host-fate, cendre', () => {
     );
     const victim = victimRows[0]!.id;
     const { rows: crew } = await pool.query<{ id: string }>(
-      `INSERT INTO npcs (owner_id, people, role, rarity,
+      `INSERT INTO npcs (gender,face,owner_id, people, role, rarity,
           bound_host_type, bound_host_id)
-       VALUES ($2, 'human', 'pilot', 'common', 'ship', $1)
+       VALUES ('she',1,$2, 'human', 'pilot', 'common', 'ship', $1)
        RETURNING id`,
       [victim, owner],
     );

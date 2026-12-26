@@ -40,8 +40,8 @@ async function settlement(children: number, actives: number, seniors: number) {
     [body],
   );
   await pool.query(
-    `INSERT INTO npcs(owner_id,people,role,rarity,stat_rolls,bound_host_type,bound_host_id)
- VALUES($1,'human','engineer','rare','{}','planet',$2)`,
+    `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,stat_rolls,bound_host_type,bound_host_id)
+ VALUES('she',1,$1,'human','engineer','rare','{}','planet',$2)`,
     [player.playerId, body],
   );
   const c = await pool.connect();

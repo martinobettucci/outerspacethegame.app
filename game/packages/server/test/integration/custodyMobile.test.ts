@@ -126,8 +126,8 @@ async function inventory() {
               yard,
             )
           : await row(
-              `INSERT INTO npcs(owner_id,role,people,rarity,stat_rolls)
-    VALUES($1,'merchant','vess','epic','{"ability":21}') RETURNING id`,
+              `INSERT INTO npcs(gender,face,owner_id,role,people,rarity,stat_rolls)
+    VALUES('she',1,$1,'merchant','vess','epic','{"ability":21}') RETURNING id`,
               p.id,
             );
     return {

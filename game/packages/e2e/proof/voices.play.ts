@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/MANUAL_PLAN.md §10.97 */
@@ -52,7 +53,7 @@ test('Give an industrial colony one to four voices and compare the same building
   const appoint = async (seat: number) => {
     const chooser = council.getByRole('combobox');
     await reach(b, chooser);
-    await b.pick(chooser, t('engineer', 'ingénieur'));
+    await b.pick(chooser, t<string | RegExp>('engineer', /ingénieur|spécialiste technique/));
     await reach(b, b.button(t('Preview mask', 'Aperçu des autorisations'), council));
     await reach(b, council.getByRole('textbox'));
     await page.keyboard.type('Rysh');

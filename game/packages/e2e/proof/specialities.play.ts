@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §§6, 10.97 | docs/DAT.md §14.97 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §§6, 10.97 | docs/DAT.md §14.97 */
 /** Career `conquest council`, TIME_SCALE=1. Every person comes out of a pod.
@@ -123,7 +124,7 @@ test('Read the cards, open a pod, seat an engineer and find the figure in the bu
   const choice = ranked.at(strongest ? -1 : 0)!;
   await b.pick(chooser, construction.exec(choice)![0]);
   const candidate = council.locator('.speciality').last();
-  await expect(candidate).toContainText(t('On the world they govern', 'Sur le monde sous son gouvernement'));
+  await expect(candidate).toContainText(t(/On the world (she|he|they) govern/, /Sur le monde sous son gouvernement/));
   await roll(candidate);
   await b.shot('7-candidate');
   const seats = await seated.count();

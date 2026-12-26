@@ -53,7 +53,7 @@ type Captain = Awaited<ReturnType<typeof captain>>;
 
 async function hire(owner: string, role: NpcRole, roll: number, rarity: Rarity = 'rare'): Promise<string> {
   const { rows: [npc] } = await pool.query(
-    'INSERT INTO npcs(owner_id,people,role,rarity,stat_rolls) VALUES($1,$2,$3,$4,$5) RETURNING id',
+    "INSERT INTO npcs(gender,face,owner_id,people,role,rarity,stat_rolls) VALUES('she',1,$1,$2,$3,$4,$5) RETURNING id",
     [owner, 'human', role, rarity, { [ROLE_STAT[role]]: roll }]);
   return npc.id;
 }

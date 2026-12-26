@@ -149,8 +149,8 @@ beforeAll(async () => {
   expect((await listNpcs(pool, owner)).find(n => n.id === a.spawn.pilotNpcId)?.boundHostId)
     .toBe(a.spawn.cargoShipId);
   const { rows: [recruit] } = await pool.query(
-    `INSERT INTO npcs(owner_id,people,role,rarity,stat_rolls)
-       VALUES ($1,'human','pilot','common','{"settler_risk_reduction": 0.02}') RETURNING id`,
+    `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,stat_rolls)
+       VALUES ('she',1,$1,'human','pilot','common','{"settler_risk_reduction": 0.02}') RETURNING id`,
     [owner],
   );
   pilotId = recruit.id;

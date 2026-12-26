@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import { RESOURCES, type Bulletin, type People } from '@atg/shared';
-import { peopleNames, roleNames, resourceName, type Language } from '../i18n/terms';
+import { governorInOffice } from '../i18n/characterWords';
+import { peopleNames, resourceName, type Language } from '../i18n/terms';
 import { formatWatch } from '../i18n/displayUnits';
 import { television } from './television';
 import { readNews } from './readNews';
@@ -28,7 +30,7 @@ function frenchBulletin(e: Bulletin) {
     case 'governor':
       return item(
         'Prise de fonction',
-        `Un ${roleNames.fr[e.role]} du peuple ${peopleNames.fr[e.people]} vient de prendre les fonctions de gouverneur sur ${e.world}.`,
+        governorInOffice(e),
       );
     case 'charter':
       return item(
@@ -162,11 +164,13 @@ export function eta(due: number, now: number, scale: number, lang: Language = 'e
     t.gameTime
   );
 }
+/** Room for a line beside the portrait of a governor, and without one. */
+const lineWidth = (event: Bulletin) => (event.kind === 'governor' ? 296 : 346);
 export function prepareCopy(event: Bulletin, measure: (s: string) => number, lang: Language = 'en') {
   const { story, title } = bulletinCopy(event, lang);
   const reading = readNews(story, parseInt(event.id.slice(0, 7), 16) || 17);
   const duration = Math.max(8, reading.duration, story.length / 13);
-  const cues = captions(story, duration, 346, measure);
+  const cues = captions(story, duration, lineWidth(event), measure);
   return {
     title,
     story,

@@ -142,9 +142,9 @@ describe('intel par paliers (GB §20)', () => {
 
   it('+1 scientifique (gouverneur) : palier 4 — deep sight, sans sonde', async () => {
     await pool.query(
-      `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls,
+      `INSERT INTO npcs (gender,face,owner_id, people, role, rarity, stat_rolls,
           bound_host_type, bound_host_id)
-       VALUES ($1, 'human', 'scientist', 'common', '{}', 'planet', $2)`,
+       VALUES ('she',1,$1, 'human', 'scientist', 'common', '{}', 'planet', $2)`,
       [observer, obsStarter],
     );
     const intel = await bodyIntel(pool, observer, targetStarter, Date.now());

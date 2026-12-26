@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -7,7 +8,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 import { stageLabel } from '../watch/fleetIndex';
-import { term, titleTerm } from '../i18n/catalogue';
+import { term } from '../i18n/catalogue';
 import { readCrew, tellCrew, type CrewNotice } from './crewNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -15,7 +16,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeftRight, ChevronRight, Radio, UserPlus, Users, X } from 'lucide-react';
 import {
-  CLAIM_RADIUS_PC, MIN_CREW, isGovernorGrade, settlerTripRisk, type HullSize, type Rarity,
+  CLAIM_RADIUS_PC, MIN_CREW, characterTerm, characterTitle, isGovernorGrade, settlerTripRisk, type HullSize, type Rarity,
 } from '@atg/shared';
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
@@ -55,8 +56,8 @@ function Identity({ person, asleep }: { person: Person; asleep?: string }) {
   return <>
     <CrewPortrait {...person} size={67}/>
     <span className="crew-profile">
-      <strong>{titleTerm(lang, person.role)} <small>#{tag(person.id)}</small></strong>
-      <span>{titleTerm(lang, person.people)} · {term(lang, person.rarity)}{asleep && <b className="crew-asleep"> · {asleep}</b>}</span>
+      <strong>{characterTitle(lang, person.gender, person.role)} <small>#{tag(person.id)}</small></strong>
+      <span>{characterTitle(lang, person.gender, person.people)} · {characterTerm(lang, person.gender, person.rarity)}{asleep && <b className="crew-asleep"> · {asleep}</b>}</span>
       <SpecialityLines person={person} />
     </span>
   </>;
@@ -119,7 +120,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
     setError(null); setMessage(null);
     try {
       await api.assignCrew(ship.id,selected.id,escort?.ship.id);
-      setMessage(tellCrew('aboard',selected.role,tag(selected.id),ship.name));
+      setMessage(tellCrew('aboard',selected.role,selected.gender,tag(selected.id),ship.name));
       setRoster(people=>people?.map(p=>p.id===selected.id
         ? {...p,boundHostType:'ship',boundHostId:ship.id} : p)??null);
       setPick('');
@@ -182,7 +183,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           </div>}
           {roster && !full && !free.length && <p>{legends.noUnassignedCrewCheckRecruitment}</p>}
           {selected && !full && !blocked && <p className="crew-confirm">
-            {legends.assign} {term(lang, selected.role)} #{tag(selected.id)} {legends.to} {ship.name}?
+            {legends.assign} {characterTerm(lang, selected.gender, selected.role)} #{tag(selected.id)} {legends.to} {ship.name}?
             {isGovernorGrade(selected.rarity as Rarity) && ` ${legends.thisOfficerAlsoQualifiesTo}`}
             {' '}{legends.theAssignmentLastsUntilStorage}
           </p>}

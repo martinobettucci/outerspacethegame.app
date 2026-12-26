@@ -37,8 +37,8 @@ async function sites() {
   );
   const ids = rows.map((r) => String(r.id));
   await lab.pool.query(
-    `INSERT INTO npcs(owner_id,people,role,rarity,bound_host_type,bound_host_id)
-     SELECT $1,'human','merchant','common','planet',id FROM unnest($2::uuid[]) w(id)`, [owner.id, ids],
+    `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,bound_host_type,bound_host_id)
+     SELECT 'she',1,$1,'human','merchant','common','planet',id FROM unnest($2::uuid[]) w(id)`, [owner.id, ids],
   );
   await lab.pool.query('INSERT INTO bourse_places(body_id,is_open) SELECT unnest($1::uuid[]),true', [ids]);
   await lab.pool.query('INSERT INTO bourse_visits(player_id,body_id) SELECT $1,unnest($2::uuid[])', [visitor.id, ids]);

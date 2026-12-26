@@ -56,7 +56,7 @@ describe('chart notices', () => {
   it('keeps a name written by a player', () => {
     for (const lang of ['en', 'fr'] as const) {
       expect(readChart(lang, tellChart('founded', 'Tank full'))).toContain('Tank full');
-      expect(readCrew(lang, tellCrew('aboard', 'pilot', 'AB12', 'Iron Will'))).toContain('Iron Will');
+      expect(readCrew(lang, tellCrew('aboard', 'pilot', 'he', 'AB12', 'Iron Will'))).toContain('Iron Will');
     }
   });
 });

@@ -388,7 +388,7 @@ describe('protected colony counter', () => {
       })
     ).playerId;
     const person = await pick(
-      "INSERT INTO npcs(owner_id,role,people,rarity,stat_rolls) VALUES ($1,'merchant','vess','epic',$2) RETURNING id",
+      "INSERT INTO npcs(gender,face,owner_id,role,people,rarity,stat_rolls) VALUES ('she',1,$1,'merchant','vess','epic',$2) RETURNING id",
       actor,
       { ability: 21 },
     );

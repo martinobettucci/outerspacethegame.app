@@ -97,6 +97,9 @@ No historical intelligence or paid reports can confer access.
   Sovereign nor that of one passenger describes a population.
 * Permanent governors appointed from a colony ship and by a local
   order are internal to the owner. Name the recorded people and role.
+  The item also carries the gender and the face number of the governor in
+  service, read from the character, and the screen shows the portrait
+  beside the text. French agrees with the gender.
   Omit a governor whose service has ended, and any predecessor's cabinet.
 * Only ratified charters go on air. Admission requires current active
   membership or a currently visible world flying this active banner.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -13,6 +14,7 @@ import type { RefusalDetail } from './refusals/index.js';
 import { podPrices } from './pods.js';
 import type { IssuedName } from './ships.js';
 import { ALL_RESOURCE_IDS, type ResourceBundle, type ResourceId } from './resources.js';
+import type { Look } from './characters.js';
 import type { Archetype, NpcRole, People, Rarity, VehicleSize } from './types.js';
 
 /** Shared by the worker, quote form and Player Codex. Hours are game hours. */
@@ -164,7 +166,7 @@ export interface ExchangeLot {
   crew?: number;
   equipment?: string[];
   hull?: ExchangeHull;
-  npc?: { role: NpcRole; rarity: Rarity; people: People; rolls: Record<string, number> };
+  npc?: { role: NpcRole; rarity: Rarity; people: People; rolls: Record<string, number> } & Look;
   planet?: {
     tiles: number;
     deposits: ResourceId[];

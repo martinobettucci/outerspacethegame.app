@@ -581,7 +581,6 @@ export const t = {
     governancePreview: 'Preview mask',
     governanceInstall: 'Install forever',
     governanceConfirmHint: 'Type the planet name to confirm — this is irreversible',
-    governanceInstalled: 'Governor installed — permanently.',
     governanceLost: 'lost',
     governanceLostOne: 'lost',
     governanceNoCandidates: 'No unbound governor-grade NPC (rare+) in your roster.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -9,7 +10,7 @@ import { heldLabel } from '../i18n/storedLabels';
 import { requestId } from '../hooks/requestId';
 import { problemText } from '../i18n/problems';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { IssuedName } from '@atg/shared';
+import type { Gender, IssuedName } from '@atg/shared';
 import { call, type Me } from '../api';
 import { PackAttempts, type PackOrder } from './packAttempts';
 import type { Holding, Lang, Ticket } from './CustodyCounter';
@@ -104,6 +105,8 @@ export interface MobileCard {
     people: 'human' | 'forged' | 'vess';
     role: string;
     rarity: string;
+    gender: Gender;
+    face: number;
     until: number | null;
     rolls: Record<string, number>;
   };

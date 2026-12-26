@@ -139,8 +139,8 @@ describe('hospitalité : consultation et achat en survol', () => {
   it('si la gouvernance cesse d\'être mercantile, l\'inné se tait', async () => {
     // Un gouverneur soldat (militarist) casse l'intersection.
     await pool.query(
-      `INSERT INTO npcs (owner_id, people, role, rarity, bound_host_type, bound_host_id)
-       VALUES ($1, 'human', 'soldier', 'common', 'planet', $2)`,
+      `INSERT INTO npcs (gender,face,owner_id, people, role, rarity, bound_host_type, bound_host_id)
+       VALUES ('she',1,$1, 'human', 'soldier', 'common', 'planet', $2)`,
       [merchant, merchantStarter],
     );
     expect(await listInnateOffers(pool, visitor, merchantStarter)).toEqual([]);

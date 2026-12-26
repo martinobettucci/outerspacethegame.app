@@ -80,8 +80,8 @@ describe('extinction → monde sauvage → recolonisation (GB §10)', () => {
     );
     const { rows: governor } = await pool.query<{ id: string }>(
       `INSERT INTO npcs
-         (owner_id, people, role, rarity, stat_rolls, bound_host_type, bound_host_id)
-       VALUES ($1, 'human', 'engineer', 'rare', '{}', 'planet', $2)
+         (gender,face,owner_id, people, role, rarity, stat_rolls, bound_host_type, bound_host_id)
+       VALUES ('she',1,$1, 'human', 'engineer', 'rare', '{}', 'planet', $2)
        RETURNING id`,
       [account.playerId, bodyId],
     );

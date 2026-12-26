@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 
@@ -24,7 +25,8 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
-import { nextBerthUpgrade } from '@atg/shared';
+import { characterTerm, nextBerthUpgrade, type Gender } from '@atg/shared';
+import { CrewPortrait } from '../components/CrewPortrait';
 import { berthLabels } from '../i18n/berthLabels';
 import '../components/foundingSupplies.css';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
@@ -248,7 +250,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   useEffect(() => refreshHospitality(), [refreshHospitality]);
   // Gouvernance (GB §11) : candidats = PNJ non liés de grade gouverneur.
   const [govCandidates, setGovCandidates] = useState<
-    { id: string; role: string; rarity: string; people: string; statRolls: Record<string, number> }[]
+    { id: string; role: string; rarity: string; people: string; gender: Gender; face: number; statRolls: Record<string, number> }[]
   >([]);
   const refreshGovCandidates = useCallback(() => {
     api
@@ -1103,8 +1105,9 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
             )}
             {planet.governance.governors.map((g) => (
               <span key={g.id} data-testid="governor" className="insp-governor">
+                <span aria-hidden="true"><CrewPortrait {...g} size={40} /></span>
                 <span className="insp-line">
-                  {term(lang,g.role)} · {term(lang,g.rarity)} · {term(lang,g.people)} → {term(lang,g.archetype)}
+                  {(['role','rarity','people'] as const).map(k => characterTerm(lang,g.gender,g[k])).join(' · ')} → {term(lang,g.archetype)}
                 </span>
                 <SpecialityLines person={{ ...g, boundHostType: 'planet' }} />
               </span>
@@ -1131,7 +1134,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         <option value="">—</option>
                         {govCandidates.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {[term(lang,c.role), term(lang,c.rarity), term(lang,c.people),
+                            {[characterTerm(lang,c.gender,c.role), characterTerm(lang,c.gender,c.rarity), characterTerm(lang,c.gender,c.people),
                               // Two people of one type and rarity differ by this figure only.
                               ...specialityLines(lang, { ...c, boundHostType: 'planet' }).map((l) => l.effect),
                             ].join(' · ')}
@@ -1182,7 +1185,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                             api
                               .installGovernor(planetId, govPick)
                               .then(() => {
-                                setNotice('governanceInstalled');
+                                setNotice({ governor: govCandidates.find((c) => c.id === govPick)?.gender });
                                 setGovPick('');
                                 setGovPreview(null);
                                 setGovConfirm('');

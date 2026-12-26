@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3-2 | O3.2d | docs/BOURSE.md §§1–6, 9 | docs/BROADCAST.md §7 | docs/DESIGN_SYSTEM_APP.md §§8, 14.21 | docs/MANUAL_PLAN.md §§2, 5 */
@@ -52,10 +53,11 @@
 .relay-lines header,.relay-lines footer{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;color:var(--light-blue);text-transform:uppercase;text-shadow:var(--phosphor)}
 .relay-lines header strong{font:700 13px "Inter Variable",sans-serif;letter-spacing:.06em;color:#ffe0a1;text-shadow:var(--phosphor-amber)}
 .relay-lines header time{white-space:nowrap;letter-spacing:.015em}
-.relay-lines footer{border-top:1px solid #4d909365;padding-top:4px;letter-spacing:.06em}
+.relay-lines footer{clear:left;border-top:1px solid #4d909365;padding-top:4px;letter-spacing:.06em}
 .relay-transcript{color:#f0f9f4;text-shadow:var(--phosphor);font:500 14px/19px "JetBrains Mono",monospace;margin:7px 0 6px;min-height:38px;max-height:140px;overflow-wrap:anywhere;overflow:auto;white-space:pre-wrap}
 .relay-transcript span{display:block}
 .relay-lines[data-copy=full] .relay-transcript{padding-right:5px;max-height:105px;scrollbar-color:#86c1ad #05101a}
+.relay-officer{float:left;margin:8px 10px 0 0}
 .relay-a11y{position:absolute;clip-path:inset(50%);white-space:nowrap;overflow:hidden;width:1px;height:1px}
 .relay-preset{display:flex;gap:8px;justify-content:space-between}
 .relay-buttons{position:relative;display:flex;align-items:flex-start;flex:none;height:59px}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
@@ -14,6 +15,7 @@ import {
   WAREHOUSE_LEVEL_MULT,
   type VehicleSize,
   term,
+  type Gender,
 } from '@atg/shared';
 import { evalShipHull, type ShipRow } from '../sim/shipDrain.js';
 import { type Row, unavailable } from '../services/exchangeBase.js';
@@ -51,6 +53,8 @@ type PersonalCard = {
   people: string;
   role: string;
   rarity: string;
+  gender: Gender;
+  face: number;
   until: number | null;
   rolls: Record<string, number>;
 };
@@ -88,7 +92,7 @@ export async function inspectMobile(
   if (!pick || pick.kind === 'npc') {
     const { rows } = await c.query(
       `
-    SELECT id,people,role,rarity,account_bound_until,stat_rolls
+    SELECT id,people,role,rarity,gender,face,account_bound_until,stat_rolls
     FROM npcs WHERE owner_id=$1 AND bound_host_type IS NULL AND bound_host_id IS NULL
       AND ($2::uuid IS NULL OR id=$2)
     ORDER BY role,people,rarity,id`,
@@ -100,9 +104,14 @@ export async function inspectMobile(
         kind: 'npc',
         id: n.id,
         key: n.role,
-        label: [n.role, n.people, n.rarity].join(' · '),
+        // The receipt keeps this label for good. The gender is there to agree
+        // the words when it is read back, and is not printed.
+        label: [n.role, n.people, n.rarity, n.gender].join(' · '),
         warehouseTile: null,
-        person: { people: n.people, role: n.role, rarity: n.rarity, rolls: n.stat_rolls, until },
+        person: {
+          people: n.people, role: n.role, rarity: n.rarity, gender: n.gender, face: n.face,
+          rolls: n.stat_rolls, until,
+        },
         blocked: until !== null && until > at ? 'bound' : null,
       });
     }

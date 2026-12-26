@@ -424,6 +424,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Characters can be human, robot, or humanoid alien**, and are **he / she /
   androgynous**. **Any people can hold any role — including governor.** No
   race gates any capability, rarity or politics.
+- **A look for life.** Gender and face are drawn at creation, at equal odds, and never change: neither a sale, a transfer nor an appointment touches them. They have no effect on ability, rarity or price. English says *they* of an androgynous character; French describes them without agreement.
 - **People decides supplies.** A person has the same needs aboard a ship as in the population of a world. Humans take food, water and oxygen. Forged take coolant water and fuel cells. Vess take cultured food, water and oxygen, or ordinary food with silicon in an emergency (DESIGN_GUIDE §4.2).
 - **A Forged never starves.** Without cells or coolant it goes on standby, gives no bonus and wakes when supplied. A ship cannot leave with too few active hands. A flight under way goes on.
 - **A character's role is flexible** — a **pilot** can serve either as **ship

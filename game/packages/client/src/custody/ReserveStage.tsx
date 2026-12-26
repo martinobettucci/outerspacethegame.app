@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-32 | docs/GAME_BOOK.md §17 | docs/DESIGN_SYSTEM_APP.md §14.44 | docs/MANUAL_PLAN.md §10.23 | docs/OPTIONAL_SERVICES.md §7.4 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -9,7 +10,7 @@ const InspectionTable = lazy(async () => ({
   default: (await import('./InspectionTable')).InspectionTable,
 }));
 import { Box3, Group, Vector3 } from 'three';
-import { HULLS, type NpcRole } from '@atg/shared';
+import { HULLS, characterTitle, type NpcRole } from '@atg/shared';
 import { displayInstrument } from '../scenes/three/panelHardware';
 import { disposeTree } from '../scenes/three/atelier';
 import { filmLoop } from '../components/filmLoop';
@@ -182,12 +183,12 @@ export function ReserveStage({
           <PersonnelPass
             subject={{
               id: unit.id,
-              displayName: text(p.role, lang) + ' · ' + serialCode,
+              displayName: characterTitle(lang, p.gender, p.role) + ' · ' + serialCode,
               owner: true,
               species: p.people,
               level: grade,
-              grade: text(p.rarity, lang),
-              role: text(p.role, lang),
+              grade: characterTitle(lang, p.gender, p.rarity),
+              role: characterTitle(lang, p.gender, p.role),
               location: fr ? 'Réserve personnelle' : 'Personal reserve',
               condition: r?.phase ?? 'free',
               availabilityReason: blocked,

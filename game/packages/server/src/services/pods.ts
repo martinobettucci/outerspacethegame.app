@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -26,6 +27,8 @@ import {
   rollPodNpc,
   SeededStream,
   type ResourceId,
+  drawLook,
+  type Look,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -114,7 +117,7 @@ export async function podPricing(
 }
 
 export interface OpenedPod {
-  npc: {
+  npc: Look & {
     id: string;
     people: string;
     role: string;
@@ -216,16 +219,16 @@ export async function openPod(
       [playerId],
     );
     const podIndex = countRows[0].n + 1;
-    const roll = rollPodNpc(
-      new SeededStream(opts.universeSeed, `pod:${playerId}:${podIndex}`),
-    );
+    const drawKey = `pod:${playerId}:${podIndex}`;
+    const roll = rollPodNpc(new SeededStream(opts.universeSeed, drawKey));
+    const look = drawLook(opts.universeSeed, drawKey);
     const boundUntil = new Date(
       nowMs + POD_NPC_ACCOUNT_BIND_DAYS * GAME_DAY_SECONDS * 1000,
     );
     const { rows: npcRows } = await client.query(
       `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls,
-          account_bound_until)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+          account_bound_until, gender, face)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [
         playerId,
         roll.people,
@@ -233,6 +236,8 @@ export async function openPod(
         roll.rarity,
         JSON.stringify(roll.statRolls),
         boundUntil,
+        look.gender,
+        look.face,
       ],
     );
     await client.query(
@@ -248,6 +253,7 @@ export async function openPod(
         people: roll.people,
         role: roll.role,
         rarity: roll.rarity,
+        ...look,
         statRolls: roll.statRolls,
         accountBoundUntil: boundUntil.toISOString(),
       },

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @verifies docs/BACKLOG.md#O6-42 | docs/OVERHAUL.md §O6.42 | docs/DESIGN_SYSTEM_APP.md §14.84 | docs/MANUAL_PLAN.md §10.65 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -131,7 +132,7 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await key('Escape');
   const fr = page.getByRole('region',{name:'Gouvernance', exact:true});
   await expect(fr).toContainText('tous les postes requis sont couverts sans lui');
-  await expect(fr).toContainText(/(?:rare|épique|légendaire) · (?:Humain|Forgé|Vess)/i);
+  await expect(fr).toContainText(/(?:rare|épique|légendaire) · (?:peuple )?(?:Humain|Forgé|Vess)/i);
   await expect(fr).not.toContainText(/\b(?:scientist|engineer|human|forged|legendary|epic|merchant|militarist)\b/i);
   await controls('Diplomatie de la colonie');
   await shot('08-mandat');

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
@@ -112,6 +113,7 @@ import {
   SHIP_RETRIEVE_HOURS,
   shipBuildCost,
   UNIVERSE_SIZE_PC,
+  type Gender,
 } from '@atg/shared';
 import { apportionPeoples, peopleCounts, residentsOf, type OtherPeoples, type People, type Residents } from '@atg/shared';
 import type pg from 'pg';
@@ -3268,6 +3270,8 @@ export async function listNpcs(
     people: string;
     role: string;
     rarity: string;
+    gender: Gender;
+    face: number;
     statRolls: Record<string, number>;
     boundHostType: string | null;
     boundHostId: string | null;
@@ -3275,7 +3279,7 @@ export async function listNpcs(
   }[]
 > {
   const { rows } = await pool.query(
-    `SELECT id, people, role, rarity, stat_rolls, bound_host_type, bound_host_id,
+    `SELECT id, people, role, rarity, gender, face, stat_rolls, bound_host_type, bound_host_id,
             account_bound_until
      FROM npcs n WHERE owner_id = $1 AND NOT EXISTS (SELECT 1 FROM custody_receipts r
      WHERE r.kind='npc' AND r.subject_id=n.id AND r.phase IN ('packing','sealed')) ORDER BY created_at, id`,
@@ -3286,6 +3290,8 @@ export async function listNpcs(
     people: r.people,
     role: r.role,
     rarity: r.rarity,
+    gender: r.gender,
+    face: r.face,
     statRolls: r.stat_rolls ?? {},
     boundHostType: r.bound_host_type,
     boundHostId: r.bound_host_id,

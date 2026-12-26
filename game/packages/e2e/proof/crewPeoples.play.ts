@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/GAME_BOOK.md §12 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §§5, 10.90 */
 /**
@@ -163,7 +164,7 @@ async function live(page: Page, info: TestInfo, people: People, view: keyof type
       await expect(rule).toBeVisible();
       await wheelFar(rule);
       const list = rule.locator('xpath=following-sibling::ul[1]');
-      await expect(list).toContainText(fr ? 'Forgé' : 'Forged');
+      await expect(list).toContainText(fr ? /forgé/i : 'Forged');
       await wheelTo(list);
       await shot(`${lang}-5-codex`);
       await page.keyboard.press('Escape');

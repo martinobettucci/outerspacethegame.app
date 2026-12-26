@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
+import type { Gender } from '@atg/shared';
 import { term } from '../i18n/catalogue';
+import { governorNamed } from '../i18n/characterWords';
 import { textFor } from '../i18n/language';
 import { problemText } from '../i18n/problems';
 
@@ -12,6 +15,7 @@ export type SiteNotice =
   | 'delivery'
   | 'research'
   | 'needOre'
+  | { governor: Gender | undefined }
   | { disassembled: string }
   | { paidOre: number }
   | { error: unknown; lead?: Field | 'dismantle' };
@@ -32,6 +36,7 @@ export function describeNotice(lang: 'en' | 'fr', entry: SiteNotice): string {
       const reason = problemText(entry.error, lang, true);
       return intro ? intro + ' — ' + reason : reason;
     }
+    if ('governor' in entry) return governorNamed(lang, entry.governor);
     if ('paidOre' in entry) {
       const ore = entry.paidOre.toLocaleString(fr ? 'fr-FR' : 'en-US', { maximumFractionDigits: 6 });
       return fr

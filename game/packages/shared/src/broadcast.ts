@@ -1,4 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+import type { Look } from './characters.js';
 import type { People, NpcRole } from './types.js';
 import type { ResourceId } from './resources.js';
 
@@ -16,7 +18,7 @@ export type GatePrice = { resource: ResourceId; amount: number };
 export type Bulletin = Edition &
   (
     | { kind: 'settled'; world: string; founder: string }
-    | { kind: 'governor'; world: string; role: NpcRole; people: People }
+    | ({ kind: 'governor'; world: string; role: NpcRole; people: People } & Look)
     | { kind: 'charter'; name: string; tag: string }
     | (PublicRoute &
         (

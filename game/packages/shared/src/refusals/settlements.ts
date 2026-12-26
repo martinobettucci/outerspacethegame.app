@@ -211,7 +211,7 @@ export const settlements = {
   candidateNotFound: pair('Candidate not found.', 'Candidat introuvable.'),
   candidateAlreadyAssignedChooseAnother: pair(
     'This candidate is already assigned. Choose another.',
-    'Ce candidat est déjà affecté. Choisissez-en un autre.',
+    'Ce personnage est déjà affecté. Choisissez-en un autre.',
   ),
   livingArtificialWorldRequired: pair(
     'A living artificial world is required.',

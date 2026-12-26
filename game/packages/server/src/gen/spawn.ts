@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §2.2/§3.2-v2 l/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
@@ -53,6 +54,7 @@ import {
   type People,
   type ResourceBundle,
   type StarFuelType,
+  drawLook,
 } from '@atg/shared';
 import type pg from 'pg';
 import {
@@ -643,12 +645,13 @@ export async function spawnStarterSystem(
   );
 
   // 5. Le pilote commun (rolls individuels — canon GB §12) [TUNE §11.4].
+  const look = drawLook(opts.universeSeed, `starter-pilot:${opts.playerKey}`);
   const { rows: npcRows } = await client.query<{ id: string }>(
     `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls,
-        bound_host_type, bound_host_id, created_at)
-     VALUES ($1, $2, 'pilot', 'common', $3, 'ship', $4, $5) RETURNING id`,
+        bound_host_type, bound_host_id, created_at, gender, face)
+     VALUES ($1, $2, 'pilot', 'common', $3, 'ship', $4, $5, $6, $7) RETURNING id`,
     [opts.playerId, people, JSON.stringify({ settler_risk_reduction: statRoll }),
-      csRows[0]!.id, new Date(now)],
+      csRows[0]!.id, new Date(now), look.gender, look.face],
   );
 
   // 6. §2.2b — la frontière latente : 1–3 mondes bonus lointains, hors de

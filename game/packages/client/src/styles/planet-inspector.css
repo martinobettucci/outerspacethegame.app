@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /* @spec docs/BACKLOG.md#O1-66 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.3, 14.91, 14.110 */
 /* The right column of a world: one phosphor strip, each subject on its own plate. */
 .planet-inspector {
@@ -88,11 +89,17 @@
 .insp-note[data-tone='bad'] {
   color: #ffb29c;
 }
-/* A governor and the effects of their speciality, read together (O2.40). */
+/* A governor and the effects of their speciality, read together (O2.40),
+ * beside the portrait (O1.68). */
 .insp-governor {
   display: grid;
-  gap: 4px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-content: start;
+  gap: 4px 10px;
   min-width: 0;
+}
+.insp-governor > [aria-hidden] {
+  grid-row: 1 / span 2;
 }
 .insp-field {
   display: grid;

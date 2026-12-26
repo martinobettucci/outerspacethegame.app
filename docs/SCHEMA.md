@@ -866,3 +866,15 @@ O2.46, DAT §14.100. `probe_builds` names the site that built a probe: `body_id`
 A ground unit may now be `stored` in a ship, without world and without warehouse row. `ground_units_place` replaces the unnamed check of 060. `maintain_vehicle_containers` counts `cargo` only, so a stored vehicle takes no container, and it also runs when only the status changes.
 
 No existing row changes. Rollback is safe only while no receipt, vehicle or order belongs to a Crusader: its steps stand at the head of `121_crusader_industry.sql`. Otherwise restore the backup.
+
+### 122 — The look of a character
+
+O1.68, GAME_BOOK §12, DAT §14.102. `npcs.gender text NOT NULL`, one of `she`, `he`, `androgynous`; `npcs.face smallint NOT NULL`, at least 1. Neither has a default: an insertion that forgets them fails. `npcs_look_kept` refuses any later change of either column, whoever asks.
+
+Existing characters receive theirs from their identifier: the first 32 bits of `md5(id)`, modulo nine, give the gender (remainder of three) and the face (quotient plus one). The same base gives the same result each time, before or after a restore.
+
+Two stored copies are completed with the same rule, also for a character who has died since: `exchange_listings.lot -> npc` gains `gender` and `face`, and a `custody_receipts.label` of kind `npc` gains the gender as a fourth part (`pilot · human · rare · she`). The archive reads that part to agree the words and never prints it.
+
+`face` has no upper bound in the base: `FACES_PER_LOOK` in `@atg/shared` sets how many are drawn, so a later unit can raise it without a migration. Lowering it would leave characters without a picture of their own.
+
+Rollback, with the former server stopped: `DROP TRIGGER npcs_look_kept ON npcs`, `DROP FUNCTION keep_npc_look()`, then drop both columns. The added part of the receipts and of the listings may stay: the former client ignores the listing keys and prints the fourth part of a label as it is.

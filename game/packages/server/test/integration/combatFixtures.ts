@@ -50,8 +50,8 @@ export class CombatSite {
 
   async npc(ownerId: string, host: string, kind = 'planet', role = 'soldier'): Promise<string> {
     const row = await this.row(
-      `INSERT INTO npcs(owner_id,people,role,rarity,bound_host_type,bound_host_id)
-         VALUES ($1,'human',$2,'common',$3,$4) RETURNING id`, [ownerId, role, kind, host],
+      `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,bound_host_type,bound_host_id)
+         VALUES ('she',1,$1,'human',$2,'common',$3,$4) RETURNING id`, [ownerId, role, kind, host],
     );
     return row!.id;
   }

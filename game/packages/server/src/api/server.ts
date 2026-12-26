@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84, §14.90 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
@@ -48,7 +49,7 @@ import { registerExchangeRoutes } from './exchange.js';
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 import { RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE } from '@atg/shared';
 import {
-  AGE_KEYS, otherPeoples, PEOPLES, residentsOf, STABLE_PYRAMID } from '@atg/shared';
+  AGE_KEYS, drawLook, FACES_PER_LOOK, GENDERS, otherPeoples, PEOPLES, residentsOf, STABLE_PYRAMID } from '@atg/shared';
 import { setAutoTrade } from '../services/hoverTrade.js';
 import {
   buildStargate,
@@ -74,6 +75,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import { orderUnitAboard } from '../services/crusaderWorkshops.js';
 import type pg from 'pg';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, MAX_AUTO_TRADE_RULES, SUPPLY_KEYS } from '@atg/shared';
 import type { Archetype, BuildingKey, SupplyKey, TechNodeKey } from '@atg/shared';
@@ -1416,11 +1418,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           /** Luck of the draw, a multiple of the baseline of the rarity.
            * Omitted: a person without a statistic, for the specs that predate O2.40. */
           luck: z.number().min(STAT_ROLL_RANGE[0]).max(STAT_ROLL_RANGE[1]).optional(),
+          /** The look asked for. Omitted: drawn like any other (O1.68). */
+          gender: z.enum(GENDERS).optional(),
+          face: z.number().int().min(1).max(FACES_PER_LOOK).optional(),
         })
         .safeParse(req.body);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
       return wrap(reply, async () => {
         const { role, rarity, luck, people } = parsed.data;
+        const drawn = drawLook(deps.config.UNIVERSE_SEED, `grant:${randomUUID()}`);
+        const { gender = drawn.gender, face = drawn.face } = parsed.data;
         const rolls = luck === undefined ? {} : {
           [ROLE_STAT[role]]: Math.round(RARITY_BASELINE_BONUS * RARITY_TIER_INDEX[rarity] * luck * 1e6) / 1e6,
         };
@@ -1428,9 +1435,9 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
         // (les rolls de pods sont seedés par playerId — non précomputables
         // dans un spec E2E). Champs identiques au vrai flux d'ouverture.
         const { rows } = await deps.pool.query<{ id: string }>(
-          `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls)
-           VALUES ($1, $5, $2, $3, $4) RETURNING id`,
-          [player.id, role, rarity, JSON.stringify(rolls), people],
+          `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls, gender, face)
+           VALUES ($1, $5, $2, $3, $4, $6, $7) RETURNING id`,
+          [player.id, role, rarity, JSON.stringify(rolls), people, gender, face],
         );
         return { npcId: rows[0]!.id };
       });

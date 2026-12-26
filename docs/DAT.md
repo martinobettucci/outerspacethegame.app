@@ -2163,3 +2163,23 @@ Counted in game time, and therefore four times shorter in real time than at spee
 | Sealing of a holding (48 h) | 48 h | 12 h |
 
 **Governance.** `GOVERNANCE_UNDERSTAFFED_G = { s: 1, m: 0.75, l: 0.5 }` (`shared/src/governance.ts`) is the only source of the rate of a world whose required seats are not filled. `rebaseProduction` stores the multiplied rates; the preview, the statistics, the forecast, the sale card and the Codex read the same function. No migration: an existing medium world takes the new rate at its next rebase, at the latest at its daily reading.
+
+## 14.102 — The look of a character (O1.68)
+
+`shared/src/characters.ts` holds the whole rule: the three genders, `FACES_PER_LOOK` (3) and `drawLook(seed, key)`. The four insertions call it and nothing else draws a look: the first pilot (`gen/spawn.ts`), a recruitment (`services/pods.ts`), the test grant (`api/server.ts`) and the sounding demonstration (`db/soundingProof.ts`). It opens its own stream, `look:` followed by the key of the character, so the people, role, rarity and figures drawn before O1.68 keep their values for one seed.
+
+| Reply | Fields |
+| --- | --- |
+| `GET /npcs`, `POST /pods/open` | `gender`, `face` on each character |
+| Governors of a world, owner's view | the same |
+| Lots of the exchange and their stored card | `lot.npc.gender`, `lot.npc.face` |
+| Personal reserve | `person.gender`, `person.face`; the receipt keeps the gender as the fourth part of its label |
+| `GET /news`, governor bulletin | `gender`, `face`, read from the governor in service |
+
+A sale, a capture, a storage or a return changes the owner or the post of the row, never its look, and a trigger of the base refuses it (SCHEMA §122).
+
+**Words.** `characterTerm(lang, gender, key)` in `shared/src/vocabulary/characterTerms.ts` is the only place that agrees a role, a people or a rarity with a person. English has one form. French has a feminine form and a form without agreement; the masculine is the ordinary table. Without a known gender the form without agreement is used.
+
+**Pictures.** `client/src/components/crewPicture.ts` is the only place that chooses a picture. It is asked for people, role, gender and face, looks for the file in `DRAWN_FACES`, and otherwise returns the present cell of the people and the role. A test compares that list with the directory both ways, so no request goes to a file that does not exist.
+
+**Test endpoint.** `/api/test/grant-npc` accepts an optional `gender` and an optional `face`. Without them the look is drawn like any other.

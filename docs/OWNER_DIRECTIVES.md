@@ -20,7 +20,7 @@ with the owner.
 - **Personal ship.** It carries the player's identity, can stand in for a governor and shows a government before it is chosen. It cannot be destroyed. Specified: GAME_BOOK §21. In the game.
 - **Climate and fuel.** The climate decides which advanced resources exist. Basic materials can always be mined. Fuel comes from stars, never from a climate. Specified: GAME_BOOK §§3, 8, 22. In the game.
 - **Remote management.** Every owned world is managed from anywhere. The personal ship helps when parked and is never required. Specified: GAME_BOOK §13. In the game.
-- **Characters.** Human, robot or humanoid alien. He, she or androgynous. Specified: GAME_BOOK §12, GAME_BIBLE §3. Peoples in the game, gender not: BACKLOG O1.68.
+- **Characters.** Human, robot or humanoid alien. He, she or androgynous. Specified: GAME_BOOK §12, GAME_BIBLE §3. Peoples and gender in the game, a picture for each face still to be made: BACKLOG O1.68.
 - **Two careers for a pilot.** A pilot serves aboard or governs. Aboard, a civil pilot lowers the accidents of settlers. As a governor, landing and leaving are safer for everyone. Specified: GAME_BOOK §12. In the game.
 - **Settlers are real people.** A colony needs residents moved from an owned world by a Civil transport, at a risk that a pilot lowers. Specified: GAME_BOOK §19, DESIGN_GUIDE §12. In the game.
 - **Stars, black holes and junk.** Stars hold finite fuel and explode at the end, without a known stock. A black hole takes junk without consequence. Junk in open space damages hulls and can be recovered. Specified: GAME_BOOK §22. In the game, with a flare before the end added by an agent.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/MANUAL_PLAN.md §10.101 | docs/GAME_BOOK.md §12 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/MANUAL_PLAN.md §10.100 */
@@ -31,6 +32,7 @@ export const exchangeEn = {
   census: 'Census publishes global totals, including pools and outstanding escrow. It does not say who holds what.',
   recruit: 'Recruitment prices a pod against the census totals. Choose what to pay and which colony pays it. Newly recruited characters remain bound to your account for a time.',
   specialities: {
+    look: 'Every character is she, he or androgynous, and has a face. Both are drawn at recruitment and last for life, even after a sale. They change neither abilities nor price.',
     lead: 'Each card states what the speciality does and the figure drawn for this person. The figure drawn never changes. Two characters of one speciality and one rarity can be far apart, so compare the cards before you assign anyone.',
     post: 'A character without a post has no effect. Assign the recruit to a ship, or install a governor on a world. A specialist aboard works on your world while the ship is docked there. In orbit or in flight, this work stops.',
     best: 'On one world or one ship, the best specialist of each kind counts alone. Only pilots add up.',

@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 */
 import type pg from 'pg';
-import { MIN_CREW } from '@atg/shared';
+import { MIN_CREW, drawLook } from '@atg/shared';
 import { config } from '../config.js';
 import { registerPlayer } from '../services/players.js';
 
@@ -34,9 +35,11 @@ export async function seedSounding(pool: pg.Pool) {
     [playerId, sounded.x, sounded.y, sounded.id],
   );
   await pool.query(
-    `INSERT INTO npcs (owner_id, people, role, rarity, bound_host_type, bound_host_id, stat_rolls)
-     SELECT $1, 'human', 'engineer', 'common', 'ship', $2, '{}' FROM generate_series(1, $3::int)`,
-    [playerId, hull.id, MIN_CREW.m],
+    `INSERT INTO npcs (owner_id, people, role, rarity, bound_host_type, bound_host_id, stat_rolls, gender, face)
+     SELECT $1, 'human', 'engineer', 'common', 'ship', $2, '{}', gender, face
+       FROM jsonb_to_recordset($3::jsonb) AS look(gender text, face smallint)`,
+    [playerId, hull.id, JSON.stringify(
+      Array.from({ length: MIN_CREW.m }, (_, i) => drawLook(config.UNIVERSE_SEED, `sounding:${playerId}:${i}`)))],
   );
   await pool.query(
     `INSERT INTO player_body_intel (player_id, body_id, tier, granted_at)

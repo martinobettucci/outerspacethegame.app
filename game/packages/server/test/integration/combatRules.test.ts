@@ -149,7 +149,7 @@ describe('O4.18 · a boarding stops when the target can resist', () => {
   it('checks the ordinary crew order and leaves a dry crewed hull defenceless', async () => {
     const { s, a, b, target, interrupted, settle, wait } = await siege(0, 0);
     const { rows: [pilot] } = await pool.query(
-      "INSERT INTO npcs(owner_id,people,role,rarity) VALUES($1,'human','pilot','common') RETURNING id", [b]);
+      "INSERT INTO npcs(gender,face,owner_id,people,role,rarity) VALUES('she',1,$1,'human','pilot','common') RETURNING id", [b]);
     await assignCrew(pool, b, target, pilot.id, { nowMs: wait(1) });
     expect(await interrupted()).toBe(false);
     // Fuel for another engine gives this hull nothing to fly with.

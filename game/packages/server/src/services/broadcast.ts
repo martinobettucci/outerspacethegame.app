@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7.3 | docs/SCHEMA.md §074–075 | docs/DAT.md §14.5–14.6 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21–14.22 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 import type pg from 'pg';
 import { RELAY_CAPACITY, type Bulletin, type Broadcast } from '@atg/shared';
@@ -19,6 +20,8 @@ function toBulletin(r: pg.QueryResultRow): Bulletin {
         world: r.world,
         role: r.official_role,
         people: r.official_people,
+        gender: r.official_gender,
+        face: r.official_face,
       };
     case 'charter':
       return { ...head, kind: 'charter', name: r.name, tag: r.tag };
@@ -67,7 +70,8 @@ export async function visibleNews(
     const { rows } = await c.query(
       `
      SELECT n.id,n.occurred_at,n.kind,w.name AS world,peer.name AS peer,
-       p.display_name AS actor,n.official_people,n.official_role,f.name,f.tag,
+       p.display_name AS actor,n.official_people,n.official_role,
+       officer.gender AS official_gender,officer.face AS official_face,f.name,f.tag,
        g.completes_at AS due,n.previous_amount,n.toll_amount,n.toll_resource,
        (n.kind='toll' AND EXISTS (
          SELECT 1 FROM news_events prior WHERE prior.gate_id=n.gate_id
@@ -80,6 +84,7 @@ export async function visibleNews(
      LEFT JOIN bodies peer ON peer.id=n.peer_body_id
      LEFT JOIN stargates g ON g.id=n.gate_id
      LEFT JOIN factions f ON f.id=n.faction_id
+     LEFT JOIN npcs officer ON officer.id=n.official_id AND n.kind='governor'
      WHERE n.occurred_at<$1::timestamptz+interval '1 millisecond' AND (
        (n.kind='charter' AND n.faction_id=ANY($4::uuid[]) AND f.minted_at IS NOT NULL)
        OR (n.body_id=ANY($3::uuid[]) AND (

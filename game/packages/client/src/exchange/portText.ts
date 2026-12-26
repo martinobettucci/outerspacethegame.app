@@ -114,7 +114,7 @@ function portText(lang: Language, t: PortCopy) {
   };
 }
 
-const texts = { en: portText('en', exchangeText), fr: portText('fr', marketFr) };
+export const portTexts = { en: portText('en', exchangeText), fr: portText('fr', marketFr) };
 export function usePortText() {
-  return texts[useLanguage()];
+  return portTexts[useLanguage()];
 }

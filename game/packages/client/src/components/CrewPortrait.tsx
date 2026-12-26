@@ -1,27 +1,18 @@
+/** @spec docs/BACKLOG.md#O1-68 | docs/ASSET_PIPELINE.md §10.14 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { POD_ROLES, PEOPLES } from '@atg/shared';
-import { titleTerm, term } from '../i18n/catalogue';
+import { characterTerm, characterTitle } from '@atg/shared';
+import { genderOf } from '../i18n/characterWords';
 import { useLanguage } from '../i18n/session';
+import { crewPicture, type CrewLook } from './crewPicture';
 
-export interface CrewIdentity { role: string; people: string; rarity?: string }
+export interface CrewIdentity extends CrewLook { rarity?: string }
 
-export function portraitPosition({role, people}: CrewIdentity) {
-  const pos = POD_ROLES.findIndex(r=>r===role);
-  const family=PEOPLES.find(p=>p===people);
-  if (!family || pos<0) return null;
-  return {
-    backgroundImage:'url(/generated/crew-'+family+'.webp)',
-    backgroundSize:'300% 200%',
-    backgroundPosition:(pos%3)*50+'% '+Math.floor(pos/3)*100+'%',
-  };
-}
-
-/** Atlas coordinates follow the same six roles as the recruitment roll. */
-export function CrewPortrait({ people, role, rarity, size=52 }: CrewIdentity & { size?: number }) {
-  const lang=useLanguage(),style=portraitPosition({role,people});
+/** The picture of a character, named in the words of that person. */
+export function CrewPortrait({ people, role, gender, face, rarity, size=52 }: CrewIdentity & { size?: number }) {
+  const lang=useLanguage(),style=crewPicture({role,people,gender,face}),known=genderOf(gender);
   return <span className="atg-portrait" data-rarity={rarity} role="img"
-    aria-label={[titleTerm(lang,people),term(lang,role),rarity&&term(lang,rarity)].filter(Boolean).join(' · ')}
+    aria-label={[characterTitle(lang,known,people),characterTerm(lang,known,role),rarity&&characterTerm(lang,known,rarity)].filter(Boolean).join(' · ')}
     style={{ display:'inline-grid', placeContent:'center', width:size, height:size,
       flex:'0 0 '+size+'px', borderRadius:'6px', backgroundColor:'#0b141f',
       boxShadow:'inset 0 0 0 1px var(--rank-edge, #53718b)',...style }}>

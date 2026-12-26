@@ -36,8 +36,8 @@ async function newNpc(
   rarity: string,
 ): Promise<string> {
   const { rows } = await pool.query<{ id: string }>(
-    `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls)
-     VALUES ($1, 'human', $2, $3, '{}') RETURNING id`,
+    `INSERT INTO npcs (gender,face,owner_id, people, role, rarity, stat_rolls)
+     VALUES ('she',1,$1, 'human', $2, $3, '{}') RETURNING id`,
     [ownerId, role, rarity],
   );
   return rows[0]!.id;

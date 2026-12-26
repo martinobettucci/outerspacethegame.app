@@ -61,8 +61,8 @@ async function crewed(
 }
 async function npc(owner: string, people: People, ship?: string) {
   const { rows } = await pool.query(
-    `INSERT INTO npcs(owner_id,people,role,rarity,bound_host_type,bound_host_id,stat_rolls)
-       VALUES($1,$2,'pilot','common',$3,$4,'{"settler_risk_reduction":0.04}') RETURNING id`,
+    `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,bound_host_type,bound_host_id,stat_rolls)
+       VALUES('she',1,$1,$2,'pilot','common',$3,$4,'{"settler_risk_reduction":0.04}') RETURNING id`,
     [owner, people, ship ? 'ship' : null, ship ?? null]);
   return rows[0].id as string;
 }

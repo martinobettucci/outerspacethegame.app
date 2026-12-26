@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 | docs/DAT.md §14.97 */
 /** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§6, 11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 | docs/DAT.md §14.97 */
 /**
@@ -106,7 +107,7 @@ for (const [view, use] of Object.entries(VIEWS)) {
       test.setTimeout(300_000);
       const planetId = await registerSovereign(page, pickEmailByStarterSize(`e2e-spec-${view}-${runId}`, 'm'), 'Assessor');
       for (const role of ROLES) for (const luck of LUCK) {
-        const made = await page.request.post('/api/test/grant-npc', { data: { role, rarity: 'rare', luck } });
+        const made = await page.request.post('/api/test/grant-npc', { data: { role, rarity: 'rare', luck, gender: 'androgynous' } });
         expect(made.ok()).toBe(true);
       }
       // A draw outside the published spread is refused, even here.

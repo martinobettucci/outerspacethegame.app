@@ -63,8 +63,8 @@ export async function staffTestHull(pool: pg.Pool, id: string, vacantSeats = 0) 
   }
   const count = MIN_CREW[vessel.hull_size as HullSize] - vacantSeats;
   const { rows } = await pool.query<{ id: string }>(
-    `INSERT INTO npcs(owner_id,people,role,rarity,bound_host_type,bound_host_id,stat_rolls)
-       SELECT $1,'human','engineer','common','ship',$2,'{}'
+    `INSERT INTO npcs(gender,face,owner_id,people,role,rarity,bound_host_type,bound_host_id,stat_rolls)
+       SELECT 'she',1,$1,'human','engineer','common','ship',$2,'{}'
          FROM generate_series(1,$3::int) RETURNING id`, [vessel.owner_id, id, count],
   );
   return rows.map(row => row.id);
