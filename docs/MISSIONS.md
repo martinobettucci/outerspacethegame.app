@@ -24,6 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/mission`, `codex exec`, Astra 6.3 moyen, API OpenAI | `.tmp/claude/codex-arbitration-u/MISSION.md` | `codex-arbitration` (O6.80 : relire et réparer l’arbitrage des modèles ; Codex sur demande du responsable) | lancée le 26/12 ; suivie par la session de l’outillage (charge prévue : 30 min, coût lu à la fin) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-staff-fixes-u/MISSION.md` | `sn-staff-fixes` (cinq défauts de O5.23 au registre ; Sonnet par l’API, car les places du forfait sont prises ; le coordinateur joue les essais de base) | lancée le 26/12 (charge prévue : 25 min, 1,50 $ environ) |
 | `scripts/voice-batch.mjs make`, sans agent | `.tmp/claude/voices-series-u/MISSION.md` | `voices-series` (O1.79 : 1 958 voix restantes, plafond 6,63 $, accord du responsable). Coupée : chercher un `.part` dans `.tmp/voices/`, puis relancer la même commande, qui ne paie pas deux fois | lancée le 26/12 (charge prévue : 2 à 3 h, 6,63 $ au plus) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/forged-robot-u/MISSION.md` | `forged-robot` (O1.79 : trois effets plus robotiques pour les Forgés ; Sonnet, car les places du forfait sont prises) | lancée le 26/12 (charge prévue : 20 min, 1 $ environ) |
