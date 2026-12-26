@@ -20,8 +20,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | inscrite le 26/12, à lancer |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | inscrite le 26/12, à lancer |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | en cours, lancée le 26/12 à 10:45 |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours, lancée le 26/12 à 10:45 |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-3-u/MISSION.md` | `register-fixes-3` (O6.72 : seconde série de corrections du registre ; Sonnet, car le travail écrit du code sur plusieurs paquets et se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, accepté ; assemblé, contrôles complets en cours |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/mass-loss-u/MISSION.md` | `mass-loss` (O6.73 : une perte groupée règle chaque case une fois, et cinq essais du navigateur ; Sonnet, même raison) | livré le 26/12, relu, accepté ; assemblé, contrôles complets avec `register-fixes-3` |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
