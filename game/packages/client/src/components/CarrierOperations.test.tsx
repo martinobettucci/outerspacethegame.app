@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ALL_GEAR_KEYS, ALL_UNIT_KEYS, BUILD_FUEL_FRACTION, GEAR, PROBE, crusaderVehicleCapacity } from '@atg/shared';
 import type { ShipView } from '../api';
 import { titleTerm } from '../i18n/catalogue';
+import { formatPeople } from '../i18n/displayUnits';
 import { ledgerLabels } from '../i18n/ledgerLabels';
 import { peopleLabels } from '../i18n/peopleLabels';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
@@ -106,6 +107,14 @@ describe('What a Crusader can build', () => {
     screen = await open(ark({ probes: { built: 5, capacity: 5, maxLevel: 3, nextAt: '2300-01-01T00:00:00.000Z' } as Colony['probes'] }));
     expect(screen.all('.probe-rack')[0]!.textContent).toContain('0 / 5');
     expect(off('Build probe')).toBe(true);
+  });
+});
+
+describe('The census of a Crusader', () => {
+  it.each([['en', 'seniors'], ['fr', 'aînés']] as const)('names the oldest cohort in its own dictionary (%s)', async (lang, word) => {
+    screen = await open(ark({ pop: { children: 1000, actives: 10000, seniors: 3000 } }), lang);
+    const cohorts = screen.all('.carrier-cohorts span').map((s) => s.textContent);
+    expect(cohorts[2]).toBe(`${formatPeople(lang, 3000)} ${word}`);
   });
 });
 

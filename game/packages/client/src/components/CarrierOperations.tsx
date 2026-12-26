@@ -155,7 +155,7 @@ export function CarrierOperations({
             <div className="carrier-cohorts">
               <span>{formatPeople(lang, pop.children)} {legends.young}</span>
               <span>{formatPeople(lang, pop.actives)} {legends.adults}</span>
-              <span>{formatPeople(lang, pop.seniors)} seniors</span>
+              <span>{formatPeople(lang, pop.seniors)} {legends.seniors}</span>
             </div>
             {c.peoples && <PeopleMix counts={c.peoples} />}
           </>

@@ -89,13 +89,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `game/packages/e2e/proof/crew.play.ts:62`, 26 décembre, lu dans le code.
 - Issue retenue : jouer le verrou d’âge avec un compte neuf, à part, et rendre à ce parcours une seule horloge.
 
-### Quatre petits écarts relevés à l’intégration du 26 décembre
-
-- Status: open
-- Constat : `CarrierOperations.tsx` écrit « seniors » en dur, sans traduction ; GEAR_CATALOG §4.2 ne cite pas la cassette de réparation (`repair_cassette`) ; `e2e/proof/carrier.play.ts` cherche `.carrier-ledger`, une classe qui ne prouve plus rien depuis le nouveau registre du Crusader ; `game/scripts/checkAudio.mjs` décode les fichiers un par un et prend 13 minutes pour 3 972 voix.
-- Mesure : lecture du code et durée relevée le 26 décembre.
-- Issue retenue : corriger les quatre dans un même lot, le contrôle audio en parallèle.
-
 ### L’alarme d’eau d’un monde sans habitant qui boit date encore une perte
 
 - Status: open

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Le Crusader dit « aînés » en français.** Le compte de ses habitants ne laisse plus le mot anglais « seniors » dans la version française. Le contrôle des voix décode plusieurs fichiers à la fois, sans changer ses vérifications.
+
 - **Un monde ne vend plus le déblocage d’un accessoire qu’il ne pourra jamais fabriquer.** Si l’atelier d’un monde est limité au niveau 1, ses accessoires sont marqués absents de l’ADN et rien n’est payé. Un déblocage déjà acquis reste inscrit. Le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.
 
 - **O1.77 · Un Crusader montre où vont ses ressources.** L’onglet Systèmes reprend le registre d’un monde : pour chaque ressource, le stock, ce qui en sortira pendant le jour qui vient et pour qui (habitants, équipages et escortes, commandes à bord). Rien n’est produit à bord. Seul son capitaine le reçoit. Le Codex l’explique en français et en anglais. Aucune migration ; déployer l’API et le client ensemble.

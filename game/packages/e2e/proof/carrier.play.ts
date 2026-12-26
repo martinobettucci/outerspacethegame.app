@@ -225,8 +225,9 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await openTab(helm(host), 'Systems');
   await expect(mobile).toContainText('1/6');
   await expect(mobile).toContainText('First hauler');
-  await expect(mobile.locator('.carrier-ledger')).not.toContainText('Light steel');
-  console.log('Colony supplied', await mobile.locator('.carrier-ledger').innerText());
+  const meals = mobile.getByRole('button', { name: /Cultured meals/ });
+  await expect(meals).toBeVisible();
+  console.log('Colony supplied', await meals.innerText());
   await wait(600);
   await shot('15-berths');
   await button('Send ship', helm(host)).click();

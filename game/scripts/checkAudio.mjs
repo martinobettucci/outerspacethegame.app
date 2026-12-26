@@ -3,14 +3,18 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** Decode both shipped formats and check samples, not only file headers.
- * Run from game/ with node scripts/checkAudio.mjs. Requires ffmpeg. */
+ * Run from game/ with node scripts/checkAudio.mjs [folder]. Requires ffmpeg.
+ * The folder defaults to the shipped audio. Up to eight files decode at once,
+ * as many as the machine has; the report keeps the order of the catalogue. */
 import { readdirSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
-const root = fileURLToPath(new URL('../packages/client/public/audio/', import.meta.url));
+const root = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../packages/client/public/audio/', import.meta.url));
+const width = Math.min(8, availableParallelism());
 const seen = new Map();
 const failures = [];
 const db = x => Math.round(200 * Math.log10(Math.max(1e-10, x))) / 10;
@@ -24,9 +28,58 @@ const lines = {
   radio: table.filter((line) => line.occasion !== 'ident').map((line) => line.id),
   relay: table.filter((line) => line.occasion === 'ident').map((line) => line.id),
 };
-for (const [family,count] of Object.entries(catalogue)) {
+
+/** The figures of decoded samples, never the samples: a voice set keeps no more than its hashes. */
+function measure(pcm) {
+  const hash = createHash('sha256').update(pcm).digest('hex');
+  const data = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.length / 4);
+  let energy = 0, peak = 0, bad = 0;
+  for (const v of data) {
+    energy += v * v;
+    peak = Math.max(peak, Math.abs(v));
+    if (Math.abs(v) >= 1) bad++;
+  }
+  return { hash, seconds: data.length / 96000, rms: Math.sqrt(energy / data.length), peak, bad };
+}
+
+/** Decodes one file; null when ffmpeg refuses it or returns no sample. */
+function decode(file) {
+  return new Promise((done) => {
+    const ffmpeg = spawn('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-i', join(root, file),
+      '-ar', '48000', '-ac', '2', '-f', 'f32le', '-'], { stdio: ['ignore', 'pipe', 'ignore'] });
+    const chunks = [];
+    ffmpeg.stdout.on('data', (chunk) => chunks.push(chunk));
+    ffmpeg.on('error', () => done(null));
+    ffmpeg.on('close', (status) => {
+      const pcm = Buffer.concat(chunks);
+      done(status === 0 && pcm.length ? measure(pcm) : null);
+    });
+  });
+}
+
+/** Decodes the files `width` at a time. Results come back in the order of `files`. */
+async function decodeAll(files) {
+  const results = new Array(files.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(width, files.length) }, async () => {
+    while (next < files.length) {
+      const index = next++;
+      results[index] = await decode(files[index]);
+    }
+  }));
+  return results;
+}
+
+const folders = Object.keys(catalogue).map((family) => {
   const files = readdirSync(join(root, family)).filter(name => /\.(ogg|mp3)$/.test(name));
-  const names = new Set(files.map(x => x.slice(0, -4)));
+  return { family, files, names: new Set(files.map(x => x.slice(0, -4))) };
+});
+const measured = await decodeAll(folders.flatMap(({ family, names }) =>
+  [...names].sort().flatMap((id) => ['ogg', 'mp3'].map((ext) => family + '/' + id + '.' + ext))));
+
+let cursor = 0;
+for (const [family,count] of Object.entries(catalogue)) {
+  const { files, names } = folders.find((folder) => folder.family === family);
   if (names.size !== count || files.length !== count*2) failures.push(family + ' expected ' + count + ' pairs');
   if (lines[family]) {
     const wanted = new Set(lines[family]);
@@ -41,24 +94,14 @@ for (const [family,count] of Object.entries(catalogue)) {
     const versions = [];
     for (const ext of ['ogg', 'mp3']) {
       const file = family + '/' + id + '.' + ext;
-      const decoded = spawnSync('ffmpeg', ['-nostdin', '-v', 'error', '-xerror', '-i', join(root, file),
-        '-ar', '48000', '-ac', '2', '-f', 'f32le', '-'], { maxBuffer: 128 * 1024 * 1024 });
-      if (decoded.status !== 0 || !decoded.stdout.length) {
+      const result = measured[cursor++];
+      if (!result) {
         failures.push(file + ' cannot be decoded');
         continue;
       }
-      const hash = createHash('sha256').update(decoded.stdout).digest('hex');
-      if (seen.has(hash)) failures.push(file + ' duplicates ' + seen.get(hash));
-      seen.set(hash, file);
-      const data = new Float32Array(decoded.stdout.buffer, decoded.stdout.byteOffset, decoded.stdout.length / 4);
-      let energy = 0, peak = 0, bad = 0;
-      for (const v of data) {
-        energy += v * v;
-        peak = Math.max(peak, Math.abs(v));
-        if (Math.abs(v) >= 1) bad++;
-      }
-      const rms = Math.sqrt(energy / data.length);
-      const seconds = data.length / 96000;
+      if (seen.has(result.hash)) failures.push(file + ' duplicates ' + seen.get(result.hash));
+      seen.set(result.hash, file);
+      const { seconds, rms, peak, bad } = result;
       levels.push({ file, seconds, rms: db(rms), peak: db(peak), overs: bad });
       if (!Number.isFinite(peak) || !Number.isFinite(rms) || db(rms) < -58 ||
           seconds < ({ bgm: 25, ambience: 6, select: 0.1, environment: 13.95, program: 23.95, machine: 7.95,

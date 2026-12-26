@@ -197,6 +197,12 @@ unchanged), the metamorphic hull and the harvest rig. Upgrades and printed plans
 are not accessories. A Crusader makes everything it can carry, without study
 (GAME_BOOK §14).
 
+**The repair cassette (`repair_cassette`).** A workshop accessory in the
+accessory slot, of the same tree. The workshop makes it from level 2 for 10 T
+light steel and 2 T silicon, in 12 h. Fitting it costs 1 T light steel and 2 h.
+Its sealed parts make one patch in flight without taking hold space. Figures
+from `shared/src/items.ts`.
+
 **Existing worlds.** The draw comes from the seed, so every world has one at
 once. Migration 124 writes as known each accessory that a world has made or is
 making. A part held in store proves nothing: it may have been bought. Orders

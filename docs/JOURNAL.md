@@ -11098,3 +11098,10 @@ Points tranchés :
 - Décision : le tirage est divisé par six. Un pilote commun laisse 4,7 à 4 % de risque, un légendaire 3,3 à 0 %. Plusieurs pilotes s’ajoutent, comme avant.
 - Écartés : l’ancienne échelle par niveau (0 à 2), car les personnages n’ont plus de niveau mais une rareté et un tirage ; un risque de base plus haut, car il punirait tous les départs.
 - À mesurer avant de livrer : les départs du monde de départ, qui profitaient d’un risque presque nul.
+
+## 2026-12-26 · Registre : quatre petits écarts
+
+- Constat : le Crusader écrivait « seniors » en dur, sans traduction ; GEAR_CATALOG §4.2 ne citait pas la cassette de réparation ; le parcours `carrier.play.ts` cherchait une classe qui ne contenait plus de ligne de registre ; `checkAudio.mjs` décodait les 3 972 fichiers un par un.
+- Décision : le mot vient du dictionnaire des effectifs (`aînés` en français). La cassette figure en §4.2 avec les chiffres de `items.ts`. Le parcours cherche la ligne « Cultured meals » par son rôle et son nom. `checkAudio.mjs` décode huit fichiers au plus à la fois, dans l’ordre du catalogue, et accepte un dossier en argument.
+- Preuve : `CarrierOperations.test.tsx` (rouge sur « seniors » en français), `checkAudio.test.ts` (rouge sur un décodage à la fois, vert ensuite). Sur un petit dossier réel, l’ancien et le nouveau contrôle donnent la même sortie et le même code.
+- Mesure à l’intégration : catalogue entier contrôlé en 2 min 6 s, sans échec. Le parcours `carrier.play.ts` n’est pas rejoué ; il le sera avec les carrières réparées.
