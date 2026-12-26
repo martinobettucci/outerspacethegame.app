@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-75 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
 // Images et voix par le crédit API d'OpenAI, sous un plafond de 20 $ en tout. Node seul.
 // Usage : node scripts/media-gen.mjs status
 //         node scripts/media-gen.mjs image --prompt-file F --out O --mission M [--size S] [--quality Q] [--transparent] [--ref image]…

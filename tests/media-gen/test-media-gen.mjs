@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.105
-// @verifies docs/BACKLOG.md#O6-71 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-75 | docs/DAT.md §14.105
+// @verifies docs/BACKLOG.md#O6-75 | docs/DAT.md §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/media-gen/test-media-gen.mjs
 // Aucun service extérieur : un serveur local de remplacement, et ATG_MEDIA_HOME dans un dossier temporaire.
 import assert from 'node:assert/strict';

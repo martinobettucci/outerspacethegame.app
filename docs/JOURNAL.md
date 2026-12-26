@@ -10509,7 +10509,7 @@ quand trois mondes se serrent. Rejoué cinq fois, il passe cinq fois, car la
 carte est tirée au hasard. Le défaut est réel, il est au registre. La campagne
 complète du navigateur reste à passer.
 
-### 2026-12-26 · O6.71 : images et voix par l’API d’OpenAI
+### 2026-12-26 · O6.75 : images et voix par l’API d’OpenAI
 
 Un appel direct remplace l’agent Codex prévu d’abord : sa réflexion aurait été
 payée sur les mêmes 20 $. Essais de l’outil : 26 sur 26 à leur place définitive.

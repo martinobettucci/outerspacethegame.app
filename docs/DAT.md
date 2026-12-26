@@ -2232,7 +2232,7 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 - **`GET /galaxy/sight`** returns `{ circles }` to the signed-in captain, uncached. Only the navigator of a yard reads it, every eight seconds. It draws the lit areas and warns before the order; the command decides.
 - **Known limit.** A captain who sees the whole disc and still reads the neutral refusal can infer the course of another habitat. A body cannot be found this way: a seen body is on the chart.
 
-## 14.105 — Images and voices on the OpenAI API credit (O6.71)
+## 14.105 — Images and voices on the OpenAI API credit (O6.75)
 
 `scripts/media-gen.mjs` is the only way to spend this credit. It uses Node and nothing else.
 

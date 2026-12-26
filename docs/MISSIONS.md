@@ -22,7 +22,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-wiring-u/MISSION.md` | `interiors-wiring` (O1.76 : corriger les faiblesses de l’étude acceptée, brancher les deux intérieurs, retirer les salles isométriques ; reprend `interiors-look-u/PATCH.diff`) | en cours, lancée le 26/12 à 10:45 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/planet-ledger-u/MISSION.md` | `planet-ledger` (O1.77 : ressources, production et consommation dans le bilan planétaire ; plusieurs paquets, donc Opus) | en cours, lancée le 26/12 à 10:45 |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/image-prompts-u/MISSION.md` | `image-prompts` (O1.76, O1.75, O1.68 : descriptions des 184 images à demander par O6.71, sans appel payant ; Sonnet, car il faut lire beaucoup d’images et de règles de style, fermé à Gemini, et DeepSeek est à sa limite) | en cours, lancée le 26/12 à 11:15 |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/image-prompts-u/MISSION.md` | `image-prompts` (O1.76, O1.75, O1.68 : descriptions des 184 images à demander par O6.75, sans appel payant ; Sonnet, car il faut lire beaucoup d’images et de règles de style, fermé à Gemini, et DeepSeek est à sa limite) | en cours, lancée le 26/12 à 11:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/accessory-discovery-u/MISSION.md` | `accessory-discovery` (O2.41 : découvrir un accessoire avant de le fabriquer ; migration 124) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/fuel-payment-u/MISSION.md` | `fuel-payment` (O3.8 : le carburant accepté partout, premières surfaces ; migration 125) | en cours, lancée 26/12 10:15 |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/service-staff-u/MISSION.md` | `service-staff` (O5.23 : les bâtiments de service suivent leur personnel ; migration 126) | en cours, lancée 26/12 10:15 |
@@ -117,7 +117,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `register-fixes-3` (O6.72) | Sonnet | forfait | 1 h environ | forfait | acceptée |
 | 26/12 | relevé `gm-port-services` (O3.10) | DeepSeek, puis Gemini 3.5 Flash Lite | OpenCode | non relevée | gratuit | refusée ; DeepSeek à sa limite, Gemini sans aucune ligne de code et avec des faits inexacts sur le carburant. Relevé trop large pour lui ; il revient à la mission O3.10 |
 | 26/12 | `hk-gemini-day` (O6.70) | Haiku 5.5 | OpenCode, API | moins de 10 min | crédit API | acceptée |
-| 26/12 | `media-gen` (O6.71) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
+| 26/12 | `media-gen` (O6.75) | Sonnet | forfait | moins de 30 min | forfait | acceptée telle quelle |
 
 ## Preuves du coordinateur
 
