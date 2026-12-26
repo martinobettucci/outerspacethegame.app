@@ -10860,3 +10860,32 @@ Points tranchés :
 **Essai des effets.** 161 fichiers traités à partir des enregistrements existants, tous dans le niveau sonore du catalogue. Un premier réglage des Vess faisait lire « Counting » pour « Cannon » et « Lighter » pour « Liner » : le doublage et l’écho sont allégés, et ces deux mots sont de nouveau reconnus.
 
 **Reste.** Aucune voix n’a été produite. L’accord entre une voix du service et un genre n’a pas été entendu, ni aucun effet en français : l’essai de dix-huit répliques en décide.
+
+## 2026-12-26 · Registre : les secrets d’un environnement déployé
+
+- Constat : un serveur en `staging` ou `production` démarrait avec les secrets écrits dans le code.
+- Correction : `loadConfig` refuse avant d’ouvrir la base, et nomme toutes les variables en faute dans un seul message, sans valeur. Une variable vide, faite d’espaces, trop courte ou égale à la valeur du développement compte comme absente.
+- Point tranché : la migration passe par la même règle que l’API, le worker et le seed, car elle lit la même configuration. Écarté : l’en dispenser, ce qui aurait demandé un second chargement.
+- Preuves : `deployedSecrets.test.ts` (17 essais, dont les quatre programmes lancés pour de vrai), rouge avant la correction ; `productionClock.test.ts` reçoit des secrets propres et garde ses six essais.
+
+## 2026-12-26 · Registre : un quai ouvert reste ouvert
+
+- Constat : l’attente était recalculée depuis l’arrivée à quai avec le service du moment. Un quai ouvert se refermait quand l’équipe partait.
+- Point tranché : noter les quais ouverts sur le monde (`bodies.config.open_quays`) juste avant d’écrire un service plus faible. Seule une baisse peut fermer un quai, le calcul du monde tient déjà sa ligne, et la clé nomme l’instant d’arrivée : rien à effacer au départ. Écarté : une colonne sur les coques, qui demandait une migration et un verrou de coque après le monde, à l’envers de l’ordre établi (DAT, verrous des coques) ; reculer `docked_at`, qui identifie aussi l’expulsion des visiteurs.
+- Le guide disait qu’une coque à quai n’attend plus, l’architecture qu’un ordre automatique attendait de nouveau. Les deux disent maintenant la même règle.
+- Preuves : `quayKept.test.ts` (5 essais aux vitesses 1 et 3600), rouge avant la correction pour les quatre cas de quai ouvert.
+
+## 2026-12-26 · Registre : l’alarme des repas cultivés
+
+- Constat : quand la réserve des repas se vidait et que la ration de secours tenait, la même alarme disait « stable au rythme actuel » et donnait une date de rupture, parfois immédiate.
+- Cause : la prévision des Vess gardait la date de la réserve et remplaçait l’état par « stable ».
+- Point tranché : une date de rupture reste une rupture. L’alarme dit « Épuisement prévu », avec la date et sans date de perte. « Stable » veut dire qu’aucune rupture n’est prévue. Écarté : effacer la date, car le joueur ne verrait plus que sa réserve va se vider.
+- Preuves : `population.test.ts`, cas limites (réserve vide à solde nul, réserve vide à petit solde positif, réserve à solde négatif, miette de réserve, ration non servie), rouge avant la correction.
+
+## 2026-12-26 · Registre : l’essai de l’image d’un scan
+
+- Constat : deux essais de `scanPicture.test.ts` échouaient parfois ensemble. La deuxième et la troisième impulsion ne changeaient pas l’image du monde suivi.
+- Cause : un joueur sur quatre-vingt-dix reçoit deux ou trois planètes de départ. L’essai les posait toutes au même point. Le scan vise la planète la plus proche : à égalité, il prend l’une ou l’autre, et l’ordre change dès que l’essai réécrit l’une des deux. Reproduit avec trois tirages à deux planètes, avec les mêmes deux échecs et les mêmes messages.
+- Le jeu n’est pas en cause : la création d’un joueur sépare toujours ses planètes.
+- Second défaut du même essai, vu en cherchant : il écrit à la main une population qu’aucun monde ne peut porter. Passé 24 s à la vitesse 3600, le jour de jeu suivant vidait le monde, et l’essai lisait 0 habitant.
+- Correction, dans l’essai : une seule planète va au point de rencontre, le tirage est fixé sur un joueur à deux planètes, et le jour de ce monde est retenu. Aucun contrôle retiré, aucune attente ajoutée.

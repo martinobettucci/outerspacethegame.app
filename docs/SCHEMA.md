@@ -937,3 +937,5 @@ O5.23, DESIGN_GUIDE §3.4.1, DAT §14.107.
 The value is derived. Only the computation of the rates of a world writes it, on the row it already holds. Existing worlds start with `{}` and get their first reading at their next computation, one game day later at the latest. No existing row is rewritten by the migration.
 
 Rollback, with the former server stopped: `ALTER TABLE bodies DROP COLUMN service_rates`. Nothing is lost.
+
+`bodies.config.open_quays` keeps the quays that had opened when a port lost hands (DAT §14.107): an object `{ship id: instant in milliseconds at which the hull took its berth}`. Only the computation of the rates writes it, when the rate of the spaceport falls, and drops the hulls that have left. An entry counts while the hull still has that `docked_at`. A hull already at a berth when this is deployed has no entry: its quay is read from the rate of the moment and is recorded at the next fall of that rate if it is open then. No migration; a former server ignores the key.

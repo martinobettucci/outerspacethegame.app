@@ -72,6 +72,7 @@ import {
   type RatesInput,
   type RatesResult,
 } from './production.js';
+import { keepOpenQuays } from '../services/serviceRates.js';
 import { settleDeathClocks } from './survival.js';
 import { evalShipHull, rebaseShipDrain, evalShipFuel, spentProbe, readCrews, shipRation, hoverFuelDue, survivalOverdue } from './shipDrain.js';
 
@@ -128,6 +129,8 @@ export interface ProductionSnapshot {
   storageCapT: number;
   /** Services short of staff, by kind. A kind that is absent runs in full. */
   serviceRates: ServiceRates;
+  /** The port as the world had it written before this computation. */
+  formerPort: { rate: number; openQuays: Record<string, number> | undefined };
   /** The crew behind the service of each active building, by its id. */
   serviceCrews: Record<string, ServiceCrew>;
   stocks: Partial<Record<ResourceId, number>>;
@@ -480,6 +483,7 @@ export async function loadProductionSnapshot(
     popAsOfMs: body.pop_as_of ? toMs(body.pop_as_of) : null,
     storageCapT: crewed.storageCapT,
     serviceRates: crewed.rates,
+    formerPort: { rate: body.service_rates?.spaceport ?? 1, openQuays: body.config?.open_quays },
     serviceCrews: Object.fromEntries(services.flatMap((s) => {
       const crew = SERVICE_EFFECTS[s.key as ServiceKey] === 'clock' ? lineCrew(s, crewed.team) : crewed.crews[s.key as ServiceKey];
       return crew ? [[s.id, crew]] : [];
@@ -543,6 +547,12 @@ export async function recomputePlanetRates(
     );
   }
   // The row of the world is already held: nothing else is locked for this.
+  // A port about to lose hands first keeps the quays it has opened.
+  await keepOpenQuays(client, bodyId, {
+    formerRate: snap.formerPort.rate,
+    nextRate: snap.serviceRates.spaceport ?? 1,
+    record: snap.formerPort.openQuays,
+  }, nowMs);
   await client.query(
     'UPDATE bodies SET service_rates = $2::jsonb WHERE id = $1 AND service_rates <> $2::jsonb',
     [bodyId, JSON.stringify(snap.serviceRates)],

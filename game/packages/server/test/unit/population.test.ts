@@ -224,6 +224,43 @@ describe('survivalForecasts', () => {
   });
 
 
+  it('the alarm of the meals says one thing: stable, or the day the store runs out', () => {
+    const now = Date.UTC(2026, 6, 20), day = 86_400_000;
+    // Silicon is extracted and the ingredients of the farms are in store.
+    const quarry: IndustryState = { buildingId: 'quarry', key: 'ore_mine', level: 1, recipe: 'extract:silicon',
+      baseBatchesPerDay: 1, workforce: 100, runPct: 100 };
+    const stores = { carbon: 1e3, phosphor: 1e3, sulfur: 1e3 };
+    const need = world(['vess'], {}).rates.popNeeds.cultured;
+    const read = (stocks: Record<string, number>, farms: IndustryState[]) =>
+      survivalForecasts(world(['vess'], { ...stores, ...stocks }, [...farms, quarry]), now).cultured!;
+
+    // No meals in store and none grown: the emergency diet covers the Vess.
+    const none = read({}, [farm('food_1', 2)]);
+    expect(none).toMatchObject({ amountT: 0, ratePerDay: 0, state: 'stable', dryAt: null, deathAt: null });
+
+    // No meals in store, a farm that gives a little more than the Vess eat.
+    const little = read({ silicon: 100 }, [farm('food_3', need * 1.01)]);
+    expect(little.ratePerDay).toBeGreaterThan(0);
+    expect(little.ratePerDay).toBeLessThan(need * 0.02);
+    expect(little).toMatchObject({ amountT: 0, state: 'stable', dryAt: null, deathAt: null });
+
+    // Two days of meals, then the emergency diet: a date for the store, none for the death.
+    const eaten = read({ food_3: need * 2 }, [farm('food_1', 2)]);
+    expect(eaten.ratePerDay).toBeLessThan(0);
+    expect(eaten).toMatchObject({ state: 'projected', deathAt: null });
+    expect(Date.parse(eaten.dryAt!)).toBeCloseTo(now + 2 * day, -2);
+
+    // A crumb of meals: it runs out at once, and the alarm does not call it stable.
+    const crumb = read({ food_3: 1e-8 }, [farm('food_1', 2)]);
+    expect(crumb).toMatchObject({ state: 'projected', deathAt: null });
+    expect(Date.parse(crumb.dryAt!)).toBeCloseTo(now, -3);
+
+    // Without the emergency diet, the empty store dates the death as well.
+    const hungry = survivalForecasts(world(['vess'], {}), now).cultured!;
+    expect(hungry).toMatchObject({ amountT: 0, ratePerDay: 0, state: 'projected', dryAt: new Date(now).toISOString() });
+    expect(hungry.deathAt).not.toBeNull();
+  });
+
   it('oxygène : alarme projetée dès maintenant, mort exactement à sec', () => {
     const now = Date.UTC(2026, 6, 20);
     const oxygen = survivalForecasts(snapshot(), now).oxygen!;

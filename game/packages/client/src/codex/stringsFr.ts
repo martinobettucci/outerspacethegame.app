@@ -139,7 +139,7 @@ export const codexFr = {
     unemployment:
       'Un chômage supérieur au seuil de tolérance provoque des décès après un court délai de grâce. Si les habitants manquent de travail, construisez des installations, fondez de nouveaux mondes ou organisez des départs.',
     ledger: (upkeep: string) => [
-      'Bilan planétaire s’ouvre sur Ressources, sous les alarmes vitales. Deux autres onglets montrent Population et Travail. Chaque ligne donne le stock, ce qui est produit et consommé en un jour, et le solde. Les ressources qui baissent le plus viennent en premier. Celles qui n’ont aucun mouvement suivent, avec ce qu’il en reste.',
+      'Bilan planétaire s’ouvre sur Ressources, sous les alarmes vitales. Une alarme ne dit stable que si aucune rupture de sa réserve n’est prévue. Une date de rupture sans date de perte signifie qu’autre chose nourrira encore ces habitants. Deux autres onglets montrent Population et Travail. Chaque ligne donne le stock, ce qui est produit et consommé en un jour, et le solde. Les ressources qui baissent le plus viennent en premier. Celles qui n’ont aucun mouvement suivent, avec ce qu’il en reste.',
       'Ouvrez une ligne pour voir d’où viennent les chiffres\u00a0: chaque bâtiment et sa recette, chaque peuple, vos vaisseaux au-dessus du monde et les réparations au port. La somme des lignes donne le solde. Un bâtiment arrêté reste dans la liste avec son motif. Sélectionnez une ressource dans Réserves pour lire les mêmes lignes.',
       `Certains biens partent en un seul paiement par jour, que le solde ne compte pas. La ligne en donne la quantité. L’atelier paie le travail du jour, et chaque unité terrestre en service prend ${upkeep} de piles à combustible. Gardez-en assez en stock.`,
     ],
@@ -158,7 +158,7 @@ export const codexFr = {
     servicesEffect:
       'Service indique ce que l’équipe permet, puis les valeurs qu’elle change : la portée d’un télescope, les départs de sondes du jour, la place d’un dépôt, l’attente au port, la durée des travaux, les plafonds d’un marché, les naissances ou les soins. Les casinos et les sièges de faction n’en dépendent pas.',
     servicesPort:
-      'Dans un port en sous-effectif, une coque qui se pose attend avant tout transfert de fret ou de personnes. Le vaisseau et sa soute indiquent l’ouverture du quai. Un ordre automatique l’attend et reprend seul. Un quai finit toujours par ouvrir, même sans personne au travail : une livraison de nourriture passe toujours.',
+      'Dans un port en sous-effectif, une coque qui se pose attend avant tout transfert de fret ou de personnes. Le vaisseau et sa soute indiquent l’ouverture du quai. Un ordre automatique l’attend et reprend seul. Un quai finit toujours par ouvrir, même sans personne au travail : une livraison de nourriture passe toujours. Un quai ouvert le reste jusqu’au départ du vaisseau, même si le port perd son équipe.',
     exactService: 'Service sans personne au travail.',
     exactQuay: 'Attente dans un port à la moitié de son service (coque S / M / L).',
     exactHalt: 'Remplissage qui bloque toute production.',

@@ -936,13 +936,14 @@ No new passage. The Codex names the five sources of a field and describes no col
 
 - Efficiency chapter, passage "Services and their crew" / « Les services et leur équipe », opened by the `?` of the reading in a building panel, both languages. Say that a building without a recipe gives its full service with the recommended crew, that more workers add nothing, that it slows down along the curve below that, and that buildings of one kind count their crews together on a world.
 - Say what the panel shows: the service, the crew at work out of the crew needed, then the figures that change.
-- Say that a hull landing at a port short of crew waits before freight and people move, where the opening is shown, that an automatic order waits by itself, and that the quay always opens, so a delivery of food always gets through.
+- Say that a hull landing at a port short of crew waits before freight and people move, where the opening is shown, that an automatic order waits by itself, that the quay always opens, so a delivery of food always gets through, and that an open quay stays open until the ship leaves.
 - Exact rule: the service with nobody at work and the three waits at half service are read from `@atg/shared` (`SERVICE_FLOOR`, `quayWaitHours`). The clinic figures are those of a full crew.
 - No building that the captain has not met is described: the passage names effects, and only the open panel gives figures.
 
 ## 10.111 — Reading the resources of a world (O1.77)
 
 - Population chapter, passage on Planet stats, both languages: the three tabs, alarms above them, Resources first.
+- Same passage: an alarm says stable only when no stock-out is ahead. A stock-out date without a date of loss means that something else still feeds those people. Name no people and no diet.
 - Storage passage, both languages: how to read a row (stock, made, used, balance), how to open it, what the lines are, why a stopped building is still listed, and that lines add up to the balance.
 - Say that workshop and garrison pay once a day, outside the balance, and give the upkeep of one ground unit read live from the shared constant.
 - Say that Supplies opens the same reading. Name no resource or building that the captain has not met.

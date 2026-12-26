@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+- **L’alarme des repas cultivés ne dit plus deux choses à la fois.** Quand leur réserve va se vider alors que la ration de secours tient, l’alarme annonce « Épuisement prévu » avec la date de la rupture, sans date de perte. « Stable au rythme actuel » ne s’affiche plus que sans rupture prévue. Le Codex le dit dans les deux langues.
+
+- **Un quai ouvert reste ouvert.** Quand l’équipe d’un port diminue, les vaisseaux dont le quai était déjà ouvert continuent de charger et décharger jusqu’à leur départ. Un vaisseau qui attend encore suit l’équipe du moment, et un nouvel atterrissage repart pour une nouvelle attente. Le Codex le dit. Aucune migration.
+
+- **Un serveur déployé refuse les secrets du développement.** En préproduction et en production, l’API, le worker, la migration et le seed ne démarrent que si `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` ont des valeurs propres à l’environnement. Un seul message nomme les variables en faute et ce qu’il faut définir, sans aucune valeur. Le développement et les essais ne changent pas. Aucune migration.
+
 - **Vos droits d’allié se voient de loin.** La fiche d’un monde montre la garnison alliée et les places d’invité dès le premier niveau d’observation, comme l’autorisation militaire.
 
 - **O1.75 · Les débris ont leurs propres matières.** Sur la carte, les panneaux solaires montrent leurs cellules fendues, la scorie, les tuyères brûlées, l’acier ondulé des conteneurs et les tôles arrachées ont leur peinture et leur relief. Les champs, leurs cartes d’information et leurs règles ne changent pas. Client seul, sans migration.

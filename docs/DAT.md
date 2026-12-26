@@ -554,6 +554,15 @@ The numbers deliberately have gaps.
 
 Staging/prod Compose files: not yet written (planned with first deploy).
 
+**Deployed configuration.** `NODE_ENV=staging` and `NODE_ENV=production` mark
+a deployment. `loadConfig` (`server/src/config.ts`) then refuses to start when
+`SESSION_SECRET`, `UNIVERSE_SEED` or `LUCK_PEPPER` is missing, empty, too short
+(32 and 16 characters for the first and the last) or equal to the value that
+development takes. One message names every variable at fault and what to set,
+and no value. The API, the tick worker, the migration, the seed and the career
+scripts all read this module before they open the database. Development and
+tests keep their defaults. The clock rule is in §14.101.
+
 <a id="run-claude"></a>
 
 ### 6.1 Remote Control launcher (`runClaude`)
@@ -2136,7 +2145,7 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Dates of the table.** The cultured meals, the food alarm and the spare parts of the Forged take their dates from one walk, `reserveDates` (O6.72). It advances the three foods and silicon phase by phase: a phase ends when one of them empties, silicon first stopping at its floor, and `computeRates` gives the rates of the next one, so the humans who turn to the cultured meals and the Vess who turn to silicon are counted. Every other stock keeps today's figures, as for the other dates. A sealed world is not walked.
 
-**Reserve of the Vess.** Its forecast reads both diets. The death date follows the end of the last one, also when the cultured meals are already gone; the reserve is then dated empty now.
+**Reserve of the Vess.** Its forecast reads both diets. The death date follows the end of the last one, also when the cultured meals are already gone; the reserve is then dated empty now. While the emergency diet has no end, the alarm still dates the day the meal store runs out, with no death date. « Stable » means that the store has no such date: one alarm never says both.
 
 **Expeditions.** What a departure takes from the world is shared between its hulls by `shareFoundingSupplies`: cultured meals to the Vess first, then each resource in proportion to the need of each hull. The parts add up to what was taken.
 
@@ -2359,7 +2368,7 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 | `world.ts`, `fleetRadar.ts`, `diplomacyCharts.ts` | range of a telescope, own or shared |
 | `combatHulls.ts`, `planets.ts`, `diplomacyCore.ts`, `exchangeBase.ts`, `exchangeBook.ts` | repairs, probe starts, study price, diplomatic allowances, daily limits |
 
-**The quay.** The wait runs from `ships.docked_at` with the rate of the moment, so a stronger crew opens the quay at once and nobody has an event to cancel. The refusal is a 409 `not_available` that carries the opening; a flight programme reads it with `quayOpening` and sleeps until then instead of stopping. The rule is that of the port: it holds for every hull in it, visitors included. Landing, take-off, fuel, provisions, founding and trades at the market never ask for the quay.
+**The quay.** The wait runs from `ships.docked_at` with the rate of the moment, so a stronger crew opens the quay at once and nobody has an event to cancel. An opened quay stays open (DESIGN_GUIDE §3.4.1). Only a lower rate can close one: before `recomputePlanetRates` writes it, `keepOpenQuays` records the hulls that the former rate has served by then, by the instant of the computation or by the clock when the worker is late, in `bodies.config.open_quays` (SCHEMA §126). The record names the instant the hull took its berth, so it stops counting at the next landing. It is written on the row of the world, which the computation holds: no hull is locked. `requireOpenQuay`, the fleet and the board of the market read it with the rate. The refusal is a 409 `not_available` that carries the opening; a flight programme reads it with `quayOpening` and sleeps until then instead of stopping. The rule is that of the port: it holds for every hull in it, visitors included. Landing, take-off, fuel, provisions, founding and trades at the market never ask for the quay.
 
 **A telescope that loses its crew** changes what its owner and guests see. `setBuildingSettings` refreshes their pursuits at once. A slow drift of the population refreshes them at the next checkpoint of the pursuit.
 
@@ -2371,7 +2380,7 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 - A district or a foundry takes an order with nobody at work, at the bottom of the curve. It refuses only a production rate of 0 %, and the refusal names that setting.
 - A work keeps the duration of its order, like a district. A captain can therefore staff a yard for the order and release the crew afterwards.
 - Inherited or captured buildings without a crew run at the floor until somebody staffs them.
-- The quay counts the crew of the port at the moment of reading. An automatic order that waits reads it again at the opening it was given: a crew that leaves meanwhile makes it wait again, one that arrives does not wake it earlier.
+- An automatic order that waits reads the quay again at the opening it was given: a crew that arrives meanwhile does not wake it earlier.
 
 ## 14.111 — The parts of a resource rate (O1.77)
 

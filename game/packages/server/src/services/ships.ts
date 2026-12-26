@@ -361,6 +361,7 @@ export async function fleet(
                    ELSE false END) AS visit_check_at,
       (SELECT name FROM bodies WHERE id=s.docked_body_id AND body_type='planet' AND s.status IN ('warehoused','docked')) AS berth_name,
       (SELECT ${rateSql('q','spaceport')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_rate,
+      (SELECT ${openBerthSql('q','s.id')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_berth,
       (s.status='docked' AND s.docked_body_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM buildings
         WHERE body_id=s.docked_body_id AND key='spaceport' AND status='active')) AS berth_without_port,
       (SELECT phase FROM custody_receipts r WHERE r.kind='ship' AND r.subject_id=s.id AND r.owner_id=s.owner_id AND r.phase IN ('packing','sealed')) AS custody,
@@ -2039,7 +2040,7 @@ import {
 } from './diplomacyPorts.js';
 import { privilegesAt as portPrivileges, requireWorld as requireHomePort } from './diplomacyCore.js';
 import { requireOpenQuay } from './quay.js';
-import { quayOpensAt, rateSql, serviceRateOf } from './serviceRates.js';
+import { openBerthSql, quayOpensAt, rateSql, serviceRateOf } from './serviceRates.js';
 
 /** Body → ship lock order serializes competing landings on the last dock.
  * Use current foreign policy, reserves, landing wear and visitor dwell. */

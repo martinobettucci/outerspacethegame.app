@@ -117,34 +117,43 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `trip-sight.spec.ts`, un échec en 1152 sur six passages, carte tirée au hasard, étiquette 13 px trop à droite, 26 décembre.
 - Issue retenue : une fiche ouverte compte comme un panneau pour le placement des étiquettes, et la destination choisie est placée la première.
 
-### L’alarme des repas cultivés peut se contredire
-
-- Status: open
-- Constat : la même alarme peut dire que le stock est stable au débit actuel et annoncer une rupture immédiate.
-- Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`. Vu pendant O1.77, 26 décembre.
-
 ### Un Crusader n’a pas le détail de ses ressources
 
 - Status: open
 - Constat : le bilan d’un monde montre chaque production et chaque consommation (O1.77). Un Crusader, qui a aussi une population et un stock, ne montre que ses quantités.
 - Mesure : `game/packages/client/src/**/CarrierOperations.tsx`, 26 décembre. À traiter avec O1.70.
 
-### Un essai de l’image d’un scan échoue parfois à grande vitesse
+### Le seed peut créer ses comptes sur un environnement déployé
 
 - Status: open
-- Constat : à TIME_SCALE 3600, deux essais de `scanPicture.test.ts` ont échoué une fois : la seconde impulsion n’a pas remplacé l’image. On ne sait pas si le défaut est dans l’essai ou dans le jeu.
-- Mesure : un échec sur neuf passages, machine chargée, 26 décembre. Le même groupe de fichiers, rejoué tel quel, est vert. À chercher dans `pulse()` de l’essai et dans `processDueEvents`.
+- Constat : le seed crée des comptes dont le mot de passe est écrit dans le dépôt, et rien ne le refuse en préproduction ni en production.
+- Mesure : vu en corrigeant les secrets d’un environnement déployé, 26 décembre. Aucune production n’existe encore.
+- Issue retenue : le seed refuse de démarrer quand `NODE_ENV` vaut `staging` ou `production`. À faire avant tout déploiement.
 
-### Un environnement déployé accepte les secrets de développement
-
-- Status: open
-- Constat : `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` ont des valeurs par défaut écrites dans le code. PROD_MIGRATIONS exige des valeurs propres, mais un serveur déployé démarre sans elles. Il signerait alors ses sessions avec un secret connu, et ses capsules seraient tirées d’une graine connue.
-- Mesure : `game/packages/server/src/config.ts:34-51`. Lecture du code, 26 décembre. Aucune production n’existe encore.
-- Issue retenue : en staging et en production, le serveur refuse de démarrer si l’une des trois manque ou garde sa valeur de développement, comme il refuse déjà une autre vitesse. À faire avant tout déploiement.
-
-### Un quai ouvert peut se refermer quand l’équipe du port s’en va
+### La valeur de développement du poivre est écrite deux fois
 
 - Status: open
-- Constat : DESIGN_GUIDE §3.4.1 dit qu’une coque déjà à quai au départ de l’équipe n’attend pas de nouveau. Le code compte l’attente depuis l’arrivée à quai avec le taux du moment. Une petite coque arrivée depuis une heure, quai ouvert, attend donc encore 5,4 h si l’équipe part. Au-delà de l’attente entière (6,4 h, 19 h ou 38 h), rien ne se referme.
-- Mesure : `game/packages/server/src/services/serviceRates.ts`, `quayOpensAt`. Trouvé en relisant O5.23, 26 décembre.
-- Issue retenue : une coque dont le quai a déjà ouvert le garde ouvert. L’essai part d’un port au complet, puis retire l’équipe.
+- Constat : `players.ts` recopie la valeur de développement de `LUCK_PEPPER` (`FALLBACK_LUCK_PEPPER`). Le serveur passe toujours la valeur configurée, mais un appel qui l’oublierait tirerait avec une valeur connue.
+- Mesure : `game/packages/server/src/services/players.ts`, 26 décembre.
+- Issue retenue : retirer la copie et rendre la valeur obligatoire dans l’appel.
+
+### Un bâtiment hors de la grille donne un écran noir
+
+- Status: open
+- Constat : un bâtiment posé hors de la grille de son monde rend toute la vue 3D noire. Obtenu avec des données écrites à la main.
+- Mesure : vu pendant les preuves jouées de l’alarme des repas, 26 décembre.
+- Issue retenue : la vue ignore ce bâtiment et montre le reste de la colonie. Vérifier aussi que le serveur refuse une telle case.
+
+### Au téléphone, une alarme vitale cache son stock et son débit
+
+- Status: open
+- Constat : sur un petit écran, les cartes d’alarme du bilan planétaire montrent les dates, sans la ligne du stock et du débit. Une alarme stable y est vide.
+- Mesure : `1-alarm-phone-fr.jpeg` de la mission `register-fixes`, 26 décembre.
+- Issue retenue : garder la ligne à toutes les tailles : elle dit pourquoi l’alarme existe.
+
+### Trois alarmes vitales n’ont pas été relues
+
+- Status: open
+- Constat : la contradiction corrigée sur les repas cultivés, « stable » avec une date de rupture, n’a pas été cherchée dans les trois autres alarmes.
+- Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`, 26 décembre.
+- Issue retenue : relire les trois autres, avec un essai par cas limite.

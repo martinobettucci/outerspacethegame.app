@@ -612,10 +612,14 @@ rate    = 1                                        if present ≥ needed
 | Casino | nothing: its only effect is the fee of the house, a price. Left to the payment rules of EXCHANGE §11 | unchanged |
 | Faction headquarters | nothing: it opens the right to found and to sit, which has no delay, quantity or range | unchanged |
 
+**An open quay stays open.** Once the quay of a hull has opened, it stays open
+until the hull leaves its berth, whatever the crew becomes. A hull that still
+waits counts the crew of the moment: a stronger crew opens sooner, a weaker one
+later. A new landing is a new wait.
+
 **Food always arrives.** Landing, take-off, refuelling and provisions never
-wait. The longest wait at a quay, 38 h, stays under the 72 h of the water clock,
-and a hull already at the quay when the crew leaves does not wait again. The
-smallest daily limit of a pair without a limit, 125 T, is far above what
+wait. The longest wait at a quay, 38 h, stays under the 72 h of the water clock.
+The smallest daily limit of a pair without a limit, 125 T, is far above what
 the largest starting population eats in a day. The innate trade of a merchant world and
 offers between captains have no crew and do not slow down.
 

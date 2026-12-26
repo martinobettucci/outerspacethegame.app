@@ -19,7 +19,7 @@ import { activeWarehouses, saleAssets, warehouseAssets } from './exchangeInvento
 import { listProposals } from './exchangeManual.js';
 import { exchangeMarkets } from './exchangeBook.js';
 import { listPositions } from './exchangePools.js';
-import { rateSql } from './serviceRates.js';
+import { openBerthSql, rateSql } from './serviceRates.js';
 
 type Selected = NonNullable<ExchangeBoard['selected']>;
 
@@ -40,7 +40,8 @@ async function ports(c: Reader, player: string,nowMs:number): Promise<ExchangePo
   );
   const { rows: fleet } = await c.query(
     `SELECT s.*,ARRAY(SELECT people FROM npcs WHERE bound_host_type='ship' AND bound_host_id=s.id) AS crew_people,
-            (SELECT ${rateSql('q','spaceport')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_rate
+            (SELECT ${rateSql('q','spaceport')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_rate,
+            (SELECT ${openBerthSql('q','s.id')} FROM bodies q WHERE q.id=s.docked_body_id) AS quay_berth
        FROM ships s WHERE owner_id=$1 AND status IN ('docked','hovering')
        ORDER BY status,name,id`, [player],
   );

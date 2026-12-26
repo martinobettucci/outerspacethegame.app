@@ -1,7 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/SCHEMA.md §114 | docs/DAT.md §14.85 */
 /** @verifies docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DESIGN_GUIDE.md §9.2 | docs/SCHEMA.md §114 | docs/DAT.md §14.85 */
 /** A deep scan is a dated picture. Every rule is proven by a direct request. */
-import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import type pg from 'pg';
@@ -14,7 +13,11 @@ import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { createTestPool, readyTestHull } from './helpers.js';
 
-const run = randomUUID().slice(0, 8);
+// The keeper of this tag draws two starter planets, as one captain in ninety does.
+// Only one of them goes to the meeting point: two there are at the same distance,
+// and a pulse then scans either.
+const run = 'twin153';
+const luckPepper = 'scan-picture-luck-pepper';
 const scale = Number(process.env.TIME_SCALE ?? 1);
 let pool: pg.Pool;
 let app: FastifyInstance;
@@ -24,7 +27,8 @@ let scanner = '';
 
 beforeAll(async () => {
   pool = await createTestPool();
-  app = await buildServer({ pool, config: { ...loadConfig(process.env), UNIVERSE_SEED: `scan-${run}` } });
+  app = await buildServer({ pool,
+    config: { ...loadConfig(process.env), UNIVERSE_SEED: `scan-${run}`, LUCK_PEPPER: luckPepper } });
   for (const name of ['observer', 'keeper', 'stranger']) {
     const email = `${name}-${run}@test.local`;
     const res = await app.inject({
@@ -36,13 +40,22 @@ beforeAll(async () => {
     const { rows } = await pool.query('SELECT id FROM players WHERE email=$1', [email]);
     players.push({ cookie: (Array.isArray(set) ? set[0] : set)!.split(';')[0]!, id: rows[0].id });
   }
-  // The keeper's world, carried far from every sight of the two others.
+  // One world of the keeper, carried far from every sight of the two others.
+  const { rows: owned } = await pool.query(
+    `SELECT id FROM bodies WHERE owner_id = $1 AND body_type = 'planet'`, [players[1]!.id],
+  );
+  expect(owned).toHaveLength(2);
   const { rows: [home] } = await pool.query(
-    `UPDATE bodies SET x = 30000, y = 9000
-     WHERE owner_id = $1 AND body_type = 'planet' RETURNING id, x, y`,
-    [players[1]!.id],
+    'UPDATE bodies SET x = 30000, y = 9000 WHERE id = $1 RETURNING id, x, y', [owned[0].id],
   );
   world = { id: home.id, x: Number(home.x), y: Number(home.y) };
+  // The later change writes a population no world holds. The daily tick would rightly
+  // empty it, and a slow run reaches that tick: a game day lasts 24 s at speed 3600.
+  const held = await pool.query(
+    `UPDATE events SET due_at = now() + interval '1 day'
+     WHERE processed_at IS NULL AND kind = 'pop_daily' AND payload->>'bodyId' = $1`, [world.id],
+  );
+  expect(held.rowCount).toBe(1);
   await pool.query(
     `INSERT INTO buildings (body_id, key, level, tile_index, status, workforce)
      VALUES ($1, 'warehouse', 1, 0, 'active', 0)`,

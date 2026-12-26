@@ -348,11 +348,12 @@ export function survivalForecasts(
 
   /** The Vess live until the last of their two diets fails: cultured meals,
    * then ordinary food as long as the silicon lasts. The date of the meals is
-   * the day their store is empty. */
+   * the day their store is empty. While the emergency diet lasts, that date
+   * stands without a death: « stable » is only for a store with no date. */
   const vessForecast = (): SurvivalForecast => {
     const meals = forecast('cultured', ['food_3'], false, dates.meals);
     if (meals.state === 'countdown') return meals;
-    if (dates.vess === null) return { ...meals, deathAt: null, state: 'stable' };
+    if (dates.vess === null) return { ...meals, deathAt: null };
     return { ...meals, state: 'projected', dryAt: new Date(realMs(dates.meals!)).toISOString(),
       deathAt: new Date(realMs(dates.vess + CLOCK_DAYS.cultured)).toISOString() };
   };

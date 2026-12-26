@@ -137,10 +137,16 @@ inventaires et la file de travail lors d'un retour en arrière.
 | `UNIVERSE_SEED` | graine de l'univers de production (fixée UNE fois, ne change jamais) | oui |
 | `LUCK_PEPPER` | secret du tirage de pocket-luck §2.2b (≥ 16 car., dédié) — anti-farming multi-starter ; **rotatable** sans re-générer les poches | oui |
 | `TIME_SCALE` | vitesse de l’horloge du jeu, la même pour l’API et le worker. En préproduction et en production : 4, soit un jour de jeu en six heures réelles. Absente, elle vaut 4 ; toute autre valeur refuse le démarrage (O6.54) | non |
-| `NODE_ENV` | `staging` ou `production` sur les environnements déployés : impose l’horloge ci-dessus. Sans elle, la vitesse retombe à 1 | oui |
+| `NODE_ENV` | `staging` ou `production` sur les environnements déployés : impose l’horloge ci-dessus et des secrets propres. Sans elle, la vitesse retombe à 1 et les secrets du développement sont acceptés | oui |
 | `API_PORT`, `CLIENT_ORIGIN`, `TICK_MS` | voir `game/.env.example` | non (défauts) |
 | `ATG_TEST_ENDPOINTS` | **NE JAMAIS provisionner en production** — instrumentation E2E (§15) | interdit en prod |
 | `CENSUS_PER_DAY` | cadence du census global (entier > 0, défaut 4 [TUNE]) | non (défaut) |
+
+Avec `NODE_ENV` à `staging` ou `production`, le serveur refuse de démarrer si
+`SESSION_SECRET`, `UNIVERSE_SEED` ou `LUCK_PEPPER` manque, est vide, trop court
+ou garde la valeur du développement. Le message nomme chaque variable en faute,
+jamais une valeur. La règle vaut pour l’API, le worker, la migration et le seed :
+définir les trois avant la première migration.
 
 ## Tâches de vérification post-déploiement
 
@@ -158,6 +164,8 @@ inventaires et la file de travail lors d'un retour en arrière.
 - O5.21 : aucune migration. Déployer l’API, le worker et le client ensemble : le worker note l’arrêt d’un trajet, l’API sert `GET /galaxy/sight` et les nouveaux refus. Un retour arrière laisse la clé `orbital_stop` dans `bodies.config`, sans effet.
 - O1.77 : aucune migration, aucune variable. Déployer l’API et le client ensemble : l’API sert `ledger` avec le détail d’un monde. Avec une ancienne API, le nouveau client garde le stock et le solde et dit que le détail n’est pas disponible.
 - O5.22 : aucune migration ; les mondes moyens sans gouverneur prennent le nouveau taux à leur prochain recalcul.
+- Quai ouvert qui le reste : aucune migration, aucune variable. Déployer l’API et le worker ensemble : l’ancien worker baisse le service d’un port sans noter les quais déjà ouverts. Un retour arrière laisse la clé `open_quays` dans `bodies.config`, sans effet.
+- Secrets d’un environnement déployé : aucune migration. Définir `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` propres à l’environnement avant de lancer la migration, l’API et le worker.
 
 ## Risques connus
 

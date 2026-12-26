@@ -561,13 +561,13 @@ dev placeholders — staging/production get their own dedicated values.
 | `DATABASE_URL` | PostgreSQL connection (game source of truth) | Yes | `postgres://atg:atg@localhost:55432/atg` (docker-compose.dev.yml) |
 | `API_PORT` | Fastify HTTP listen port | No | `8080` |
 | `CLIENT_ORIGIN` | Allowed client origin (CORS) | No | `http://localhost:5173` |
-| `SESSION_SECRET` | Session-cookie signing secret (≥ 32 chars) | Yes outside dev | Dev placeholder shipped; replace in staging/prod |
-| `UNIVERSE_SEED` | Deterministic universe generation (hex) | Yes | One value per environment; prod never reuses dev's |
-| `LUCK_PEPPER` | Secret pepper for pocket-luck `HMAC(LUCK_PEPPER, email)` (≥ 16 chars, §2.2b) | Yes outside dev | Anti-abuse; rotatable without regenerating pockets |
+| `SESSION_SECRET` | Session-cookie signing secret (≥ 32 chars) | Yes on a deployed environment | Dev placeholder shipped; `staging` and `production` refuse to start with it |
+| `UNIVERSE_SEED` | Seed of the universe generation, fixed once | Yes on a deployed environment | Dev placeholder shipped; `staging` and `production` refuse to start with it |
+| `LUCK_PEPPER` | Secret pepper for pocket-luck `HMAC(LUCK_PEPPER, email)` (≥ 16 chars, §2.2b) | Yes on a deployed environment | Dev placeholder shipped; `staging` and `production` refuse to start with it. Rotatable without regenerating pockets |
 | `TICK_MS` | Tick-worker cadence in ms (how often due events settle; canon DG §0) | No | `60000`; **`pnpm runDev` lowers to `1000`**; E2E may lower it |
 | `CENSUS_PER_DAY` | Supply-census snapshots per game-day (GB §13) | No | `4` `[TUNE]` |
 | `TIME_SCALE` | Game-clock accelerator (game-seconds per real second) — scales the **whole** simulation: action timers, continuous economy AND daily population sim (social/session timers excluded) | No | `1` in development and tests; **`pnpm runDev` uses `3600`** (1 real s = 1 game-hour); `staging` and `production` run at `4` and refuse another value (O6.54) |
-| `NODE_ENV` | `staging` or `production` marks a deployed environment and fixes the game clock at 4 | Yes on a deployed environment | unset |
+| `NODE_ENV` | `staging` or `production` marks a deployed environment: it fixes the game clock at 4 and requires own values for the three secrets above | Yes on a deployed environment | unset |
 | `ATG_TEST_ENDPOINTS` | Enables E2E-only test instrumentation (`/test/grant`) | Never in production | Set to `1` by the Playwright config only |
 
 ### Tooling / asset generation (root `.env`, preproduction only)

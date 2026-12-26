@@ -193,7 +193,7 @@ export const codexEn = {
     unemployment:
       'Idle citizens are dangerous. Unemployment beyond a small tolerance, once a short grace period has passed, begins to kill people — so expansion (more buildings, more worlds, or letting people leave) is the rational response to a crowded, under-employed colony.',
     ledger: (upkeep: string) => [
-      'Planet stats opens on Resources, with the survival alarms above. Two more tabs show Population and Work. Each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
+      'Planet stats opens on Resources, with the survival alarms above. An alarm says stable only when its reserve has no stock-out ahead. A stock-out date without a date of loss means that something else will still feed those people. Two more tabs show Population and Work. Each row gives what is in store, what is made and used in a day, and the balance. The resources that lose the most come first. Those with no movement follow, with what is left of them.',
       'Open a row to see where the figures come from: each building with its recipe, each people, your ships above the world and the repairs in port. The lines add up to the balance. A building that has stopped stays in the list with the reason. Select a resource under Supplies to read the same lines.',
       `Some goods leave in one payment a day, and the balance does not include them. The row says how much. The workshop pays for the day’s work, and each ground unit on duty takes ${upkeep} of fuel cells. Keep enough in store for them.`,
     ],
@@ -212,7 +212,7 @@ export const codexEn = {
     servicesEffect:
       'Service shows what the crew gives, then the figures it changes: the range of a telescope, the probe starts of a day, the room of a depot, the wait at a port, the time of the works, the limits of a market, the births or the care. Casinos and faction headquarters do not depend on it.',
     servicesPort:
-      'At a port short of crew, a hull that lands waits before freight and people can move. The ship and the hold show when the quay opens. An automatic order waits for it and goes on by itself. A quay always opens, even with nobody at work: a delivery of food always gets through.',
+      'At a port short of crew, a hull that lands waits before freight and people can move. The ship and the hold show when the quay opens. An automatic order waits for it and goes on by itself. A quay always opens, even with nobody at work: a delivery of food always gets through. An open quay stays open until the ship leaves, even if the port loses its crew.',
     exactService: 'Service with nobody at work.',
     exactQuay: 'Wait at a port with half its service (hull S / M / L).',
     exactHalt: 'Fill level at which production stops.',

@@ -8,8 +8,13 @@ import { describe, expect, it } from 'vitest';
 import { GAME_DAY_SECONDS, PRODUCTION_TIME_SCALE } from '@atg/shared';
 import { loadConfig } from '../../src/config.js';
 
+// A deployed configuration needs secrets of its own (deployedSecrets.test.ts):
+// they are given here so that only the clock can refuse.
 const env = (more: Record<string, string>): NodeJS.ProcessEnv => ({
   DATABASE_URL: 'postgres://atg:atg@127.0.0.1:1/never_opened',
+  SESSION_SECRET: 'unit-only-session-value-9f27c1d4a8b3e650',
+  UNIVERSE_SEED: 'unit-only-universe-value-51be',
+  LUCK_PEPPER: 'unit-only-pepper-value-7a04d9',
   ...more,
 });
 

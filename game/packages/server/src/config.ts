@@ -21,6 +21,35 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
+/** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §6 | docs/PROD_MIGRATIONS.md */
+/**
+ * Les trois secrets d'un univers : leur longueur minimale, la valeur que
+ * prennent seuls le développement et les tests, et ce qu'un environnement
+ * déployé doit fixer à la place (voir loadConfig).
+ */
+const SECRETS = {
+  SESSION_SECRET: {
+    min: 32,
+    development: 'dev-only-secret-change-me-0123456789abcdef',
+    expected: '32 caractères au moins',
+  },
+  UNIVERSE_SEED: {
+    min: 1,
+    development: 'atg-dev-universe-0001',
+    expected: 'une graine propre à cet univers, fixée une fois',
+  },
+  LUCK_PEPPER: {
+    min: 16,
+    development: 'dev-only-luck-pepper-change-me-0123456789',
+    expected: '16 caractères au moins',
+  },
+} as const;
+
+/** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §6 */
+function secret({ min, development }: { min: number; development: string }) {
+  return z.string().min(min).default(development);
+}
+
 const schema = z.object({
   ATG_LOCAL_REGISTRY: z.string().optional().transform(value=>value==='1'),
   /** @spec docs/BACKLOG.md#O6 | docs/DIPLOMACY.md §8 */
@@ -31,11 +60,8 @@ const schema = z.object({
     .default('postgres://atg:atg@localhost:55432/atg'),
   API_PORT: z.coerce.number().int().positive().default(8080),
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
-  SESSION_SECRET: z
-    .string()
-    .min(32)
-    .default('dev-only-secret-change-me-0123456789abcdef'),
-  UNIVERSE_SEED: z.string().min(1).default('atg-dev-universe-0001'),
+  SESSION_SECRET: secret(SECRETS.SESSION_SECRET),
+  UNIVERSE_SEED: secret(SECRETS.UNIVERSE_SEED),
   /**
    * Poivre secret du tirage de pocket-luck (§2.2b, Balance Round 10 PATCH
    * 10-5). La chance multi-starter est tirée de HMAC(LUCK_PEPPER, email),
@@ -44,10 +70,7 @@ const schema = z.object({
    * nées ne bougent pas — seule la géométrie reste sur UNIVERSE_SEED). En
    * dev/test : valeur par défaut ; en prod : variable dédiée, jamais commit.
    */
-  LUCK_PEPPER: z
-    .string()
-    .min(16)
-    .default('dev-only-luck-pepper-change-me-0123456789'),
+  LUCK_PEPPER: secret(SECRETS.LUCK_PEPPER),
   TICK_MS: z.coerce.number().int().positive().default(60_000),
   /**
    * Horloge du jeu : secondes de jeu par seconde réelle. Staging et production
@@ -75,11 +98,29 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema>;
 
-/** NODE_ENV values of a deployment. Its universe keeps one clock. */
+/** NODE_ENV values of a deployment. Its universe keeps one clock and its own secrets. */
 const DEPLOYED = new Set(['staging', 'production']);
+
+/**
+ * A deployment never signs or draws with a value that anybody can read in the
+ * repository. One message names every variable at fault and what to set, never
+ * a value.
+ */
+/** @spec docs/BACKLOG.md §P1 “Monorepo/app scaffolding” | docs/DAT.md §6 | docs/PROD_MIGRATIONS.md */
+function refuseDevelopmentSecrets(env: NodeJS.ProcessEnv): void {
+  const faults = Object.entries(SECRETS).filter(([name, { min, development }]) => {
+    const value = env[name]?.trim() ?? '';
+    return value.length < min || value === development;
+  });
+  if (faults.length === 0) return;
+  throw new Error(
+    `Configuration invalide : ${faults.map(([name]) => name).join(', ')} — ${env.NODE_ENV} exige une valeur propre à cet environnement, jamais celle du développement. À définir : ${faults.map(([name, { expected }]) => `${name} (${expected})`).join(' ; ')}.`,
+  );
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const deployed = DEPLOYED.has(env.NODE_ENV ?? '');
+  if (deployed) refuseDevelopmentSecrets(env);
   const parsed = schema.safeParse(deployed && env.TIME_SCALE === undefined
     ? { ...env, TIME_SCALE: String(PRODUCTION_TIME_SCALE) } : env);
   if (!parsed.success) {

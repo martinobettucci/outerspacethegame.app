@@ -159,7 +159,7 @@ export function autoTradeRefusals(ship: Row): AutoTradeRefusals {
     .filter(([resource]) => active.has(resource)));
 }
 
-/** `quay_rate` comes with the board only: the other readers do not show the quay. */
+/** `quay_rate` and `quay_berth` come with the board only: the other readers do not show the quay. */
 export function shipView(ship: Row,nowMs=Date.now()): ExchangeShip {
   const opensAt = quayOpensAt(ship, ship.quay_rate ?? 1, nowMs);
   return {
