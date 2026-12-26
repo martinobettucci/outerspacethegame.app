@@ -10959,3 +10959,9 @@ Points tranchés :
   si les vraies marques changent. L'essai du tableau de bord ne lit plus aucun compte réel.
 - **Limite.** Une vraie mission DeepSeek qui finit pendant ces essais les fait échouer.
 - **Preuves.** Confinement 68, relais 5, tableau de bord 23, et un relevé réel juste après.
+
+## 2026-12-26 · Point tranché : un accessoire hors de portée du bâtiment n’est pas vendu
+
+- Constat : l’ADN d’un monde plafonne chaque bâtiment. Sur 4 000 mondes de départ tirés, 755 (19 %) ont un atelier plafonné au niveau 1. Les accessoires demandent le niveau 2 : ces mondes proposaient encore de payer leur déblocage, sans jamais pouvoir les fabriquer.
+- Décision : un accessoire que son bâtiment ne peut pas atteindre est absent de l’ADN du monde. L’écran et le refus du serveur sont ceux qui existent déjà.
+- Écarté : garantir le niveau 2 à tous les ateliers. Le plafond par monde est voulu par DESIGN_GUIDE §5.1 et fait vivre le commerce. Écarté aussi : un simple avertissement, qui laisserait payer pour rien.
