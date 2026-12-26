@@ -1843,3 +1843,23 @@ workshop. The price is close to the lowest of the catalogue, so it stays.
 
 Not measured: the value of the general slot it occupies, nor the time a ship
 spends in a workshop.
+
+## Round 38. The worst and the best draw of a speciality [TUNE]
+
+O2.40. `specialitySpread`, `strongestStacks` and `drawnPairs` in `game/packages/shared/src/balance/specialityRound.ts`. The study calls the rules of the game, never a copy. The baseline is a world with nobody at work: 102 h to raise a building to level 3, 20,330 T for every unlock, a fee of 2.5 T on a trade of 1,000 T, 20 hails per 24 h, 6 salvoes for a bare medium warship against its twin, 50 settlers lost in 1,000.
+
+| Rarity | Draw, worst / best | Building time (h) | Every unlock (T) | Fee paid (T) | Fee collected (T) | Hails | Salvoes | Settlers lost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Common | 2 / 6 % | 99.96 / 95.88 | 19,923 / 19,110 | 2.45 / 2.35 | 2.55 / 2.65 | 21 / 23 | 6 / 6 | 30 / 0 |
+| Uncommon | 4 / 12 % | 97.92 / 89.76 | 19,517 / 17,890 | 2.40 / 2.20 | 2.60 / 2.80 | 22 / 26 | 6 / 6 | 10 / 0 |
+| Rare | 6 / 18 % | 95.88 / 83.64 | 19,110 / 16,671 | 2.35 / 2.05 | 2.65 / 2.95 | 23 / 29 | 6 / 6 | 0 / 0 |
+| Epic | 8 / 24 % | 93.84 / 77.52 | 18,704 / 15,451 | 2.30 / 1.90 | 2.70 / 3.10 | 24 / 32 | 6 / 5 | 0 / 0 |
+| Legendary | 10 / 30 % | 91.80 / 71.40 | 18,297 / 14,231 | 2.25 / 1.75 | 2.75 / 3.25 | 25 / 35 | 6 / 5 | 0 / 0 |
+
+- **The spread is felt, not decisive.** Inside one rarity the best draw is worth three times the worst. On the whole programme of a building that is 4 h for a common engineer and 20 h for a legendary one. In 9,994 pairs of real pods of one type and rarity the median ratio is 1.35 and the widest 2.98.
+- **Rarity and luck overlap.** The best common (6 %) equals the worst rare (6 %). A pod of low rarity can be worth keeping. This is wanted by GAME_BOOK §12.
+- **Strongest stacks.** Three Industrialist voices with the best legendary engineer: building time × 0.35. Three Scientific voices, a centre of level 3 and the best scientist: × 0.5, the cap of the unlocks holds. Hails + 75 %.
+- **Soldier.** Fire grows with every point, but under 20 % it does not save a whole salvo in a duel of bare medium hulls. It counts in fleets and against armour, where damage adds up.
+- **Pilot.** From a draw of 5 % the risk is already nil: every rare pilot, and the best commons. The rule is older than this unit and stays in the register of inconsistencies.
+
+Kept as they are: scale 1 for every speciality, one hail for two points. Not measured: the price that players will give to a good draw, the ground fire of a whole siege, and trade with several merchants at both ends.

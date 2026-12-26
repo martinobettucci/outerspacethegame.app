@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12 | docs/DESIGN_GUIDE.md §8.1–8.4 | docs/OVERHAUL.md §O6.5 | docs/DAT.md §14 */
@@ -150,6 +151,8 @@ export interface BattleFit {
   cargoUsed?: number;
   cargoCapacity?: number;
   accessories?: readonly string[];
+  /** Statistic of the best soldier aboard, 0.12 for +12 % (O2.40). */
+  fireBonus?: number;
 }
 
 export function engagementRadius(upgrades: InstalledUpgrades): number {
@@ -166,6 +169,7 @@ export function combatStats(fit: BattleFit): Armament {
   const accuracy = UPGRADE_EFFECTS.obs.accuracyMult[(upgrades.obs ?? 1) - 2] ?? 1;
   const multiplier = canFire && hull
     ? hull.slots.weapon * accuracy * (size === 's' && !fit.externalObs ? COMBAT.unsupportedFighter : 1)
+      * (1 + (fit.fireBonus ?? 0))
     : 0;
   const mark = (upgrades.weapon ?? 1) - 1;
   const load = loadFracPenalty(

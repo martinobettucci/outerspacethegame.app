@@ -10029,3 +10029,31 @@ téléphone, en anglais et en français. Campagne complète non jouée.
   mais il a changé des lignes d'essai sans qu'on le demande. Toujours relire son
   diff entier.
 - **Vérifications.** 18 essais de `tests/ventilation/`, 53 des hooks.
+
+### 2026-12-26 · O2.40 · Chaque spécialité applique le chiffre de sa fiche
+
+**Constat.** Six statistiques étaient tirées et affichées. Seule celle du pilote était lue. Le scientifique agissait par sa rareté seule, 5 % par rang, et les −10 % par rang de l'ingénieur (DESIGN_GUIDE §6) n'étaient pas appliqués.
+
+**Points tranchés.**
+
+1. *Le pourcentage tiré est celui qui agit, sans échelle.* Une échelle par métier obligerait la fiche à montrer un second chiffre. Les clés enregistrées ne changent pas : elles sont écrites dans les archives.
+2. *La meilleure personne compte seule.* C'est déjà la règle des scientifiques. Une foule de communs ne remplace pas une bonne recrue. Les pilotes d'un même vaisseau se cumulent toujours, règle antérieure inchangée.
+3. *En poste sur un monde : gouverner ce monde, ou servir sur un vaisseau de son propriétaire à quai.* 86 % des recrues, communes et peu communes, ne peuvent pas gouverner. Réserver l'effet aux gouverneurs aurait laissé leur fiche sans effet. Précédent : le vaisseau personnel à quai compte déjà comme gouverneur.
+4. *Un effet par métier et par poste.* Ingénieur : durée de construction et d'amélioration des bâtiments, fixée à la commande ; ni changement de recette, ni vaisseaux, ni équipements. Scientifique : coût de déblocage. Diplomate : un appel de plus par tranche de 2 points, un au moins, pour toute la maison. Marchand : à bord, moins de frais payés dans les fonds du port ; au gouvernement, plus de frais perçus par le monde. Soldat : à bord, tir des batteries ; au gouvernement, tir des armes au sol de ce propriétaire.
+5. *Aucun effet payé deux fois.* Le tirage remplace les 5 % par rang du scientifique et les 10 % par rang de l'ingénieur au lieu de s'y ajouter. Le plafond de 50 % sur les déblocages reste.
+6. *Un ingénieur au gouvernement est aussi une voix industrielle, et les deux se multiplient.* La voix est une constante de politique (DESIGN_GUIDE §4.1), le tirage appartient à la personne. Les voix scientifiques se multiplient déjà avec le scientifique. Cas extrême mesuré : durée × 0,35.
+7. *Un poste sans effet le dit.* Un pilote au gouvernement affiche « Aucun effet au gouvernement ». Le masquer laisserait croire à un oubli.
+8. *La fiche d'un pilote montre au plus 5 points*, le risque de base entier. Au-delà, le tirage n'apporte rien.
+9. *Les frais de la Bourse sont hors de portée du marchand.* Ils portent le même nom en anglais. La fiche dit donc « dans les fonds ».
+10. *Aucune migration.* Aucune forme de donnée ne change. Le numéro 119 reste libre.
+
+**Conséquences.** Un scientifique rare donnait toujours 15 % ; il donne de 6 à 18 % selon son tirage. Un légendaire donnait 25 %, il donne de 10 à 30 %. Une durée déjà commandée ne change pas. Le registre d'incohérences garde « Le grade d’un pilote ne change presque pas le risque des colons » : la formule du pilote est hors de l'unité, la manche 38 en donne la mesure.
+
+**Intégration.** Deux points sont nés de la rencontre avec les livraisons précédentes.
+
+- Un Forgé en veille n’occupe aucun poste (O2.38). Son chiffre ne compte donc ni à quai, ni aux batteries, ni pour les appels, jusqu’à ce que ses piles soient à bord. Lu à l’instant de l’ordre.
+- Le chapitre Gouvernance (O1.53) porte le tarif des déblocages. Sa ligne « Meilleur scientifique » y a été corrigée. Il ne dit plus qu’un scientifique doit être nommé : servir à quai suffit.
+
+**Vérifications.** 2 343 essais du paquet partagé, 3 418 du serveur et 9 682 du client. Base réelle : 8 essais propres aux deux horloges, 207 essais voisins à l'horloge 1 et 161 à l'horloge 3600 (dont les 8 propres). Navigateur : trois écrans et deux langues. Partie jouée sur une carrière de 900 jours, avec des recrues sorties des capsules : le même dépôt demande 3 h 58 avec un ingénieur à 11,87 %, 3 h 10 après la nomination d'un second ingénieur rare à 6,18 % et 3 h 06 si le second est à 13,98 %.
+
+Après fusion : 2 376 essais du paquet partagé, 3 423 du serveur et 9 776 du client. Base réelle : 12 fichiers voisins, 136 essais, aux deux horloges. Neuf essais de navigateur, dont la fiche dans trois écrans et deux langues. Build et options verts, captures regardées. L’essai du scientifique échouait quand le tirage du monde cachait l’atelier : il prend maintenant une technologie que tout monde possède. La partie jouée n’a pas été rejouée après la fusion.

@@ -643,7 +643,7 @@ is never politics-gated). [TUNE: exact matrix lives in data.]
 
 ### 4.2 NPC roles
 Roles: **pilot**, **engineer**, **merchant**, **diplomat**, **soldier**,
-**scientist** — bonuses per §11.4; governor-grade = rarity Rare+, role maps to
+**scientist** — each statistic does one thing where its holder is at work, per §11.4; governor-grade = rarity Rare+, role maps to
 archetype (pilot→Civic, soldier→Militarist, merchant→Mercantile,
 scientist→Scientific, engineer→Industrialist, diplomat→Diplomatic) [TUNE].
 **People (human / Forged / Vess) is orthogonal to role: any people can hold
@@ -739,7 +739,9 @@ settlers and mints colonizers (§12). Higher spaceport levels stay maskable.
 
 **Seed mask:** branch kept with probability by tier: T1 95%, T2 80%, T3 55%,
 T4 30%, T5 12% [TUNE]; kept branches roll a depth cap. Exempt nodes above.
-Unlock paid in on-planet resources (canon); scientists −5%/rarity tier [TUNE].
+Unlock paid in on-planet resources (canon); the best scientist
+at work takes off the percentage of their own draw (§11.4), inside the
+−50 % cap [TUNE].
 
 ### 5.1 Building catalog (v0 — complete; every effect [TUNE])
 
@@ -830,7 +832,8 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
   - weapon/accessory items (weapon_foundry): e.g. beamLaser = 4 steelH +
     2 Ignis + 1 gold + 20 cells [TUNE] — **per-unit derived items**
 - **Construction workflow:** unlocked card → pay from on-planet stock → tile
-  reserved → build 6 h / 24 h / 72 h by level [TUNE] (engineers −10%/tier) →
+  reserved → build 6 h / 24 h / 72 h by level [TUNE] (less the percentage
+  drawn by the best engineer at work, §11.4) →
   active. Resources may be hauled from other owned planets (canon).
 - **BUILD ≠ INSTALL (canon, GAMEBOOK §9) — the economy's keystone.**
   Ground units, ship upgrades, weapons, accessories and derived items are
@@ -1232,6 +1235,7 @@ Landing rights gate access. Fixed-rate re-pricing ≤ 1/min [TUNE].
   seeding is a pricing decision, not a magic 50/50 (mispricing is the owner's
   tuition).
 - **Fees (basis points, never ambiguous): 25 bp/leg to LPs + 25 bp house cut** to the market owner [TUNE]. Market L3 lowers the **LP leg** to 20 bp.
+  A merchant changes the house cut by the percentage of their draw: less for the trader whose docked ship carries them, more for the world they govern (§11.4).
   Cross-denominated trades route two legs = double fee (canon).
 - **Liquidity provenance:** planetary surplus; visiting players may LP if the
   owner allows. **LP withdrawal is system-guaranteed** — landing-rights
@@ -1275,6 +1279,8 @@ Stop-price buy-now, or sealed max-bid auction (24/48/72 h):
   generation-moment RNG, §1): boost = rarity-tier baseline × **U(0.5, 1.5)**
   per stat [TUNE] — two Rare pilots are never equal; pods gamble on quality
   as well as role/rarity.
+- **What a statistic does [TUNE]** (O2.40). The percentage drawn is applied as it is, by the best holder at work alone:
+  engineer, building time of the world, new or raised; scientist, unlock cost of the world; diplomat, one more hail per 24 h for each 2 points, at least one, for the whole account; merchant, house fee paid in the pools of the port where their ship is docked, or house fee collected by the world they govern; soldier, battery fire of their ship, or fire of the owner's ground weapons on the world they govern; pilot, risk of the settlers aboard, where pilots add up. At work on a world: its governor, or a member of the crew of a ship of its owner docked there. A Forged on standby gives nothing.
 - **Pod-sourced NPCs are account-bound for 60 days** (no trade, auction, or
   NFT mint until aged) [TUNE] — recruitment is a sink, not a mint. **Host
   transfers inherit the strictest account-bind of any bound NPC** (no

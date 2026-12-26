@@ -822,3 +822,7 @@ In the flight chapter, after the watch of the fleet, both languages. Say that ea
 ## 10.85 — Dated scans (O2.42)
 
 Codex, chapter Discovery & telescopes, under How knowledge ages: what a dated note on a survey sheet means, that live sight comes first, how long a pulse runs and the highest step it reaches (both read from `CONVERSIONS.deep_scan_pulse`), that a new pulse replaces the picture and that an older scan says it kept none. It names no accessory, no slot and no way to obtain one.
+
+## 10.97 — Specialities (O2.40)
+
+The Exchange chapter, where recruitment is explained, gains a titled part, « Specialities », opened by the `?` beside the roster. It says in both languages that two people of one type and rarity do not have the same figure, that the card shows the figure applied, what each of the six types does and at which post, that the best one counts alone and that pilots add up. The spread of the draws, the size of one hail and the base risk of a crossing are read from `@atg/shared`. The Diplomacy chapter says that a diplomat at work adds hails. The Governance chapter gives the best a scientist at work can take off. No world, faction or building not yet met is named.

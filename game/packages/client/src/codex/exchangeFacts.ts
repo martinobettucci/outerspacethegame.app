@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 import {
@@ -8,6 +9,7 @@ import {
   MANUAL_OFFER_TTL_HOURS, MARKET_SLOTS_BY_LEVEL, MAX_AUTO_TRADE_RULES,
   POD_DAILY_CAP, POD_MIN_ACCOUNT_AGE_DAYS, POD_NPC_ACCOUNT_BIND_DAYS, POD_PRICE_BASE_T,
   POD_PRICE_EXPONENT, POD_PRICE_FLOOR_T, POD_TRIM_FRACTION, REPRICE_MIN_INTERVAL_MS,
+  RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, SPECIALITY_HAILS_PER_ROLL, STAT_ROLL_RANGE, type Rarity,
 } from '@atg/shared';
 
 export const EXCHANGE_FACTS = {
@@ -43,4 +45,10 @@ export const EXCHANGE_FACTS = {
   podFloorT: POD_PRICE_FLOOR_T,
   podTrim: POD_TRIM_FRACTION,
   priceIntervalMs: REPRICE_MIN_INTERVAL_MS,
+  /** Worst and best figure that a pod can draw, by rarity. */
+  draws: (Object.entries(RARITY_TIER_INDEX) as [Rarity, number][]).map(([rarity, tier]) => ({
+    rarity,
+    range: STAT_ROLL_RANGE.map((luck) => RARITY_BASELINE_BONUS * tier * luck),
+  })),
+  pointsPerHail: 100 / SPECIALITY_HAILS_PER_ROLL,
 } as const;

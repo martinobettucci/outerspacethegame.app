@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-40 | docs/MANUAL_PLAN.md §10.97 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3–§7 | docs/MANUAL_PLAN.md §2/§6 | docs/DESIGN_GUIDE.md §11.1–§11.5 */
@@ -46,7 +47,15 @@ describe('Market Codex', () => {
       [label.trim]: pct(shared.POD_TRIM_FRACTION),
       [label.base]: `${shared.POD_PRICE_BASE_T} / ${shared.POD_PRICE_FLOOR_T} T`,
       [label.exponent]: String(shared.POD_PRICE_EXPONENT),
+      ...Object.fromEntries(Object.entries(shared.RARITY_TIER_INDEX).map(([rarity, tier]) =>
+        [rarity, shared.STAT_ROLL_RANGE.map((luck) => pct(shared.RARITY_BASELINE_BONUS * tier * luck)).join(' – ')])),
     });
+  });
+  it('explains every speciality and where it works', () => {
+    const { lead, post, best, roles } = c.exchange.specialities;
+    for (const line of [lead, post, best, ...Object.values(roles).filter((x) => typeof x === 'string'),
+      roles.diplomat(100 / shared.SPECIALITY_HAILS_PER_ROLL)]) expect(section).toContain(line);
+    expect(section.match(/<dt>/g)).toHaveLength(Object.keys(shared.ROLE_STAT).length);
   });
   it('keeps actionable prose visible and the exact values behind a native disclosure', () => {
     expect(ExchangeCodexSection.id).toBe('exchange');

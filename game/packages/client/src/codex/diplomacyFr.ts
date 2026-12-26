@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -31,7 +32,7 @@ export const diplomacyFr = {
     'Payer un rapport ou un passage constitue un échange. Les deux parties perdent leur protection initiale. Le plafond de réception quotidien des nouveaux comptes reste en vigueur.',
   grantsTitle: 'Gérer ses autorisations',
   grants:
-    'Chaque niveau de district diplomatique et chaque voix diplomatique supplémentaire sur un monde augmentent vos plafonds. Un laissez-passer privé occupe aussi une autorisation permanente. Si votre capacité baisse, les autorisations existantes restent en place. Attendez de libérer une place pour en accorder une nouvelle. Le chapitre Salle du conseil explique qui porte une voix sur un monde.',
+    'Chaque niveau de district diplomatique et chaque voix diplomatique supplémentaire sur un monde augmentent vos plafonds. Un laissez-passer privé occupe aussi une autorisation permanente. Si votre capacité baisse, les autorisations existantes restent en place. Attendez de libérer une place pour en accorder une nouvelle. Un diplomate en poste sur un de vos mondes ajoute des appels, comme l’indique sa fiche. Le chapitre Salle du conseil explique qui porte une voix sur un monde.',
   illustrate: 'Essayer avec un seul monde',
   preview:
     'Modifiez le district et les voix pour mesurer leur apport sur un compte sans autre avantage. Cet essai ne conserve rien.',
@@ -66,6 +67,7 @@ export const diplomacyFr = {
     window: 'Période de décompte des appels',
     baseHails: 'Appels de base par période',
     baseGrants: 'Autorisations permanentes de base',
+    diplomat: 'Meilleur diplomate en poste, appels ajoutés au plus',
     increment: 'Par niveau ou voix supplémentaire',
     tier: 'Niveau de partage d’une planète',
     deep: 'Niveau de copie de rapport',

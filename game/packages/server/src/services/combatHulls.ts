@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/9 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O4-6 | docs/COMBAT.md §16 | docs/SCHEMA.md §093 | docs/DAT.md §14.39 | docs/DESIGN_SYSTEM_APP.md §14.63 | docs/MANUAL_PLAN.md §10.40 */
@@ -17,6 +18,7 @@ import { isPlanetAlly, isPlayerAlly, visitorRules } from './diplomacyAccess.js';
 import { holdBalance } from './combatStorage.js';
 import { config } from '../config.js';
 import { shipPosition } from './ships.js';
+import { bestRoll } from './speciality.js';
 
 export const READY_STATES = ['idle','hovering'];
 export const EXPOSED_HULL = `s.owner_id IS NOT NULL AND s.hull_category <> 'personal'
@@ -31,7 +33,7 @@ export async function hullRows(
   const { rows } = await c.query(
     `SELECT s.*,p.display_name,
        (SELECT count(*)::int FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id) AS crew,
-       ARRAY(SELECT json_build_object('people',n.people,'role',n.role,'own',n.owner_id=s.owner_id)
+       ARRAY(SELECT json_build_object('people',n.people,'role',n.role,'own',n.owner_id=s.owner_id,'rolls',n.stat_rolls)
          FROM npcs n WHERE n.bound_host_type='ship' AND n.bound_host_id=s.id ORDER BY n.role) AS members,
        (s.transfer_target_id IS NOT NULL OR EXISTS (SELECT 1 FROM ships a WHERE a.transfer_target_id=s.id)) AS anchored,
        o.id AS operation_id,o.kind AS operation_kind,
@@ -143,7 +145,7 @@ export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) 
     const position = hullPoint(ship, nowMs);
     // A Forged on standby holds no post, fires no gun and repels no boarding.
     const asleep = forgedAsleep(ship, nowMs);
-    const hands = ((ship.members ?? []) as { people: string; role: string; own: boolean }[])
+    const hands = ((ship.members ?? []) as { people: string; role: string; own: boolean; rolls: Record<string, unknown> | null }[])
       .filter((n) => !(asleep && n.people === 'forged'));
     ship.posts = [...new Set(hands.filter((n) => n.own).map((n) => n.role))];
     const { containers, used } = holdBalance(ship);
@@ -158,6 +160,7 @@ export async function fighters(c: CombatReader, rows: ShipRow[], nowMs: number) 
       occupied: occupied || !['idle','hovering','transit'].includes(ship.status),
       cargoUsed: used, cargoCapacity: containers, accessories: ship.accessories ?? [],
       flightSpeed: recordedSpeed(ship, nowMs),
+      fireBonus: bestRoll('soldier', hands.filter((n) => n.own && n.role === 'soldier').map((n) => n.rolls)),
     };
     const stats = combatStats(fit);
     const { hp, maxHp } = evalShipHull(ship, nowMs);

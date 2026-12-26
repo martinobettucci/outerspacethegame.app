@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -22,6 +23,7 @@ import { CrewPortrait } from './CrewPortrait';
 import { useDialogFocus } from './useDialogFocus';
 import { readyCrew } from '../watch/crewReserves';
 import { Indicator } from './Hardware';
+import { SpecialityLines } from './SpecialityLines';
 
 type Person = Awaited<ReturnType<typeof api.npcs>>['npcs'][number];
 
@@ -49,17 +51,13 @@ const riskRoll = (n: Person) => n.role === 'pilot' ? n.statRolls.settler_risk_re
 const percent = (x:number) => Number((100*x).toFixed(2))+'%';
 
 function Identity({ person, asleep }: { person: Person; asleep?: string }) {
-  const lang = usePanelLanguage(), legends = fleetLabels[lang];
+  const lang = usePanelLanguage();
   return <>
     <CrewPortrait {...person} size={67}/>
     <span className="crew-profile">
       <strong>{titleTerm(lang, person.role)} <small>#{tag(person.id)}</small></strong>
       <span>{titleTerm(lang, person.people)} · {term(lang, person.rarity)}{asleep && <b className="crew-asleep"> · {asleep}</b>}</span>
-      {Object.keys(person.statRolls).length > 0 && <span className="crew-bonus">
-        {Object.entries(person.statRolls).map(([key,v]) =>
-          key === 'settler_risk_reduction' ? legends.tripRisk+' −'+percent(v) :
-            titleTerm(lang, key)+' +'+percent(v)).join(' · ')}
-      </span>}
+      <SpecialityLines person={person} />
     </span>
   </>;
 }

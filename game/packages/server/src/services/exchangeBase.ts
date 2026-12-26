@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -30,6 +31,7 @@ import { groundItemDestination, storeItem } from './itemStorage.js';
 import { cargoItemIds } from './exchangeManifest.js';
 import { canUseTrade } from './diplomacyAccess.js';
 import { CommandError, governingArchetypes } from './planets.js';
+import { dockedRoll, governingRoll } from './speciality.js';
 
 export type Reader = pg.Pool | pg.PoolClient;
 export type Row = pg.QueryResultRow;
@@ -247,7 +249,9 @@ export async function putGear(
   await storeItem(c, bodyId, key, place.id, id);
 }
 
-export async function marketModifiers(c: Reader, bodyId: string, ownerId: string) {
+/** The house fee is the one that this trader pays: a merchant in office raises
+ * it for the world, a merchant aboard at the dock lowers it for the captain. */
+export async function marketModifiers(c: Reader, bodyId: string, ownerId: string, trader: string) {
   const { rows: [districts] } = await c.query(
     `SELECT COALESCE(max(level) FILTER (WHERE key='casino'),0) AS casino,
             COALESCE(max(level) FILTER (WHERE key='commerce_district'),0) AS commerce
@@ -257,7 +261,8 @@ export async function marketModifiers(c: Reader, bodyId: string, ownerId: string
   const powers = governancePrivileges(await governingArchetypes(c, bodyId, ownerId));
   return {
     dailyMultiplier: exchangeDailyMultiplier(powers.mercantileLimit, Number(districts.commerce)),
-    houseBp: exchangeHouseFeeBp(Number(districts.casino)),
+    houseBp: exchangeHouseFeeBp(Number(districts.casino),
+      await governingRoll(c, 'merchant', bodyId), await dockedRoll(c, 'merchant', bodyId, trader)),
   };
 }
 

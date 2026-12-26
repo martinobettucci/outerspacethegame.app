@@ -1980,3 +1980,12 @@ Reference captures: `crewPeoples.play.ts` at 1440 × 900, 1152 × 720 and on a p
 ## 14.102 — The date of a deep scan (O2.42)
 
 On the chart's survey sheet, a note with the `Clock` icon and an accent left rule sits immediately above the first part that comes from a deep scan picture, after the step badge. It gives, in this order: the date and time in UTC, the age in game time and real time, and one sentence saying what the date covers: from here on, the whole reading, or an older scan that kept no picture and what to do about it. It is `role="note"`, never a toast or a tooltip, and its meaning does not rest on colour. The parts above the note are live.
+
+## 14.116 — The sentence of a speciality (O2.40)
+
+- **One component.** `SpecialityLines` prints the same words on the reveal of a pod, on the roster, in the crew manifest and in the government. A raw statistic name never reaches the screen.
+- **Effect, then place.** First line, 13 px, light blue, tabular figures: the effect with its sign and its figure. Second line, 12 px, secondary text: where it applies. The figure is the applied one, at most two decimals. Settler losses read in points, because they are taken off another percentage. Hails read as whole numbers.
+- **According to the post.** A free person shows every post they can still take, a member of a crew only what a ship allows, a governor only what the office gives. An office without effect reads « No effect in office ».
+- **The best one counts.** The roster says it once, above the cards, as soon as there are two people. The `?` beside its title opens « Specialities » in the Codex.
+- **Choosing a governor.** Two candidates of one type and rarity differ in the list by the effect written after the people. The chosen one shows the full sentence before the preview, because the office is for ever.
+- **Languages.** Sentences live in `i18n/specialityLabels.ts`, never joined from fragments. Numbers and percent signs follow the language.

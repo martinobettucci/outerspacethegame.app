@@ -22,7 +22,7 @@ export function GovernanceBody() {
     [labels.short, half],
     [labels.grades, f.grades.map((bonus) => '+' + pct(bonus)).join(' / ')],
     [labels.centre, pct(d.scienceCentreRate)],
-    [labels.scientist, pct(d.scienceTierRate)],
+    [labels.scientist, pct(d.scientistLimit)],
     [labels.cap, pct(d.scienceLimit)],
     [labels.retool, `${d.retoolWindowHours} ${labels.hours}`],
   ];

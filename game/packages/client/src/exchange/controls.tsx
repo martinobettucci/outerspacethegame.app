@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
@@ -14,6 +15,7 @@ import { ItemIcon, ResourceIcon } from '../components/InventoryVisuals';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { VesselStage, hullPortrait } from '../scenes/three/VesselStage';
 import { usePortText } from './portText';
+import { SpecialityLines } from '../components/SpecialityLines';
 import {useDesk,type ReviewRow} from './desk';
 import { HelpMark, type HelpTopic } from '../codex/help';
 
@@ -238,14 +240,12 @@ export function LotPreview({ lot }: { lot: ExchangeLot }) {
   const rows: ReviewRow[] = [];
   if (lot.fuel !== undefined) rows.push([t.fuel, `${number(lot.fuel)} u`]);
   if (lot.equipment) rows.push([t.equipment, lot.equipment.map(pretty).join(', ') || t.none]);
-  if (lot.npc) {
-    for (const [stat, n] of Object.entries(lot.npc.rolls)) rows.push([pretty(stat), `+${number(100 * n)}%`]);
-  }
   return <div className="ex-preview">
     {lot.hull && <div className="ex-turntable">
       <VesselStage compact ship={{ ...lot.hull, name: lot.name }} />
     </div>}
     <div className="ex-line">{!lot.hull && <LotArt lot={lot} size={80} />}<LotLabel lot={lot} /></div>
+    {lot.npc && <SpecialityLines person={{ ...lot.npc, statRolls: lot.npc.rolls }} />}
     {!!rows.length && <Details rows={rows} />}
     {lot.planet && <PlanetDetails planet={lot.planet} />}
   </div>;

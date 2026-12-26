@@ -1,0 +1,32 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM.md §§3, 6 | docs/DESIGN_SYSTEM_APP.md §14.116 */
+.speciality {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+
+.speciality > span {
+  display: grid;
+  gap: 1px;
+}
+
+.speciality b {
+  color: var(--light-blue, var(--primary-200));
+  font: 550 13px/1.35 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.speciality small {
+  color: var(--text-secondary);
+  font: 400 12px/1.4 var(--font-body);
+}
+
+.roster-panel > .speciality-rule {
+  max-width: 76ch;
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}

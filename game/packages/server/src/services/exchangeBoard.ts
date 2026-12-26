@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11.1–§11.5 */
@@ -111,7 +112,7 @@ async function details(
     ...r, sell: r.sell as ResourceId, want: r.want as ResourceId,
     availableT: tradableAboveFloor(stock[r.sell as ResourceId] ?? 0, r.keepFloorT),
   })) : null;
-  const modifiers = canTrade ? await marketModifiers(c, port.id, world.owner_id)
+  const modifiers = canTrade ? await marketModifiers(c, port.id, world.owner_id, player)
     : { dailyMultiplier: 1, houseBp: 0 };
   const assets = port.own ? await saleAssets(c, world, player, nowMs)
     : canBrowse ? await warehouseAssets(c, world, player, nowMs) : [];

@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 */
+/** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @verifies docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_GUIDE.md §3.2/§4.1/§5.1/§6/§8/§15 | docs/MANUAL_PLAN.md §5. */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §1–§6 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6 | docs/MANUAL_PLAN.md §5. */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -49,6 +50,7 @@ describe('O3 · Player Codex', () => {
     expect(rows.get(label.defaultStay)).toBe(`${shared.DOCK_DWELL_HOURS_DEFAULT} game h`);
     expect(rows.get(label.limits)).toBe(`${shared.DOCK_DWELL_HOURS_MIN}–${shared.DOCK_DWELL_HOURS_MAX} game h`);
     expect(rows.get(label.impound)).toBe(`${shared.COMBAT.impoundHours} game h`);
+    expect(rows.get(label.diplomat)).toBe(`+${shared.specialityHails(shared.SPECIALITY_MAX_ROLL)}`);
     expect(rows.get(label.wear)).toBe(pct(shared.LANDING_WEAR_FRACTION));
   });
 

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §3 | docs/DESIGN_GUIDE.md §9.2 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -29,6 +30,7 @@ import { atmosphericState, exposed, fighters, hullRows, inReach, type Fighter } 
 import { resolveShips, ownTacticReceipts } from './fleetTactics.js';
 import { combatMs, type CombatReader, groundGuard, isSanctuary, shieldCovers, shieldsFor } from './combatRules.js';
 import { roundMs, scheduleRound, identifies } from './combatOrders.js';
+import { governingRoll } from './speciality.js';
 import { projectSalvo, reportCombat, type SalvoSubject } from './combatReports.js';
 
 type Row = pg.QueryResultRow;
@@ -39,6 +41,8 @@ interface Battlefield {
   owner: string;
   units: Screen[];
   objective: Combatant | null;
+  /** Extra fire of the owner's own guns under a governor who is a soldier. */
+  fireBonus: number;
 }
 
 async function defendingSite(
@@ -78,7 +82,10 @@ async function defendingSite(
       hp: b.combat_hp ?? COMBAT.buildingHp[b.level - 1], threat: 0, mitigation: 0,
     };
   }
-  return { position: { x: site.x, y: site.y }, owner: site.owner_id, units, objective };
+  return {
+    position: { x: site.x, y: site.y }, owner: site.owner_id, units, objective,
+    fireBonus: await governingRoll(c, 'soldier', site.id),
+  };
 }
 
 function duty(ship: Fighter): boolean {
@@ -154,7 +161,7 @@ async function shots(
           }else if(u.posture!=='all')continue;
         }
         const power=groundFire(u.unit_key,u.level,atmosphericState(target.row,battle.body_id),
-          combatDistance(ground.position,target.position));
+          combatDistance(ground.position,target.position))*(u.owner_id===ground.owner?1+ground.fireBonus:1);
         if(power>0)candidates.push({target,power});
       }
       const manualFire=candidates.some(t=>t.target.id===selected);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -368,7 +369,6 @@ const en = {
   orbitalHold: 'Orbital hold',
   arrivalMark: 'Arrival',
   colonyLink: 'Colony link',
-  tripRisk: 'Trip risk',
   vacant: 'vacant',
   settlement: {
     scorched: 'Scorched world — no settlement possible.',
@@ -758,7 +758,6 @@ const fr: typeof en = {
   orbitalHold: 'Attente en orbite',
   arrivalMark: 'Arrivée',
   colonyLink: 'Liaison coloniale',
-  tripRisk: 'Risque du voyage',
   vacant: 'libre',
   settlement: {
     scorched: 'Monde calciné — aucune colonie possible.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -47,6 +48,20 @@ export const exchangeFr = {
     'Le recensement publie les totaux de l’univers, y compris les fonds et les séquestres. Il ne dit pas qui détient quoi.',
   recruit:
     'Les totaux du recensement fixent le prix d’une capsule de recrutement. Choisissez la ressource et la colonie qui paiera. Les recrues restent temporairement liées à votre compte.',
+  specialities: {
+    lead: 'Chaque fiche dit ce que fait la spécialité, avec le chiffre tiré pour cette personne. Ce chiffre ne change jamais. Deux personnages de même spécialité et de même rareté peuvent être très différents. Comparez les fiches avant toute affectation.',
+    post: 'Un personnage sans poste n’a aucun effet. Affectez la recrue à un vaisseau ou confiez-lui le gouvernement d’un monde. À bord, un spécialiste travaille pour votre monde tant que le vaisseau y est à quai. En orbite ou en vol, ce travail s’arrête.',
+    best: 'Sur un monde ou à bord, seul le meilleur spécialiste de chaque sorte compte. Seuls les pilotes se cumulent.',
+    roles: {
+      pilot: 'Moins de colons perdus à chaque vol du vaisseau. Avec assez de pilotes, la traversée elle-même ne fait plus de victime. Aucun effet au gouvernement.',
+      engineer: 'Construction et améliorations plus courtes sur ce monde. La durée est fixée au moment de l’ordre. Les vaisseaux du chantier gardent la leur.',
+      merchant: 'À bord d’un vaisseau à quai, des frais de marché réduits pour vous dans les fonds de ce port. Au gouvernement, des frais de marché plus élevés au profit du monde, à la charge de quiconque y commerce.',
+      diplomat: (points: number) => `Davantage d’appels par période, depuis n’importe lequel de vos mondes. La fiche donne un appel pour environ ${points} points tirés, et toujours un au moins.`,
+      soldier: 'À bord, un tir plus puissant pour les batteries de ce vaisseau. Au gouvernement, un tir plus puissant pour vos propres armes au sol sur ce monde. Les armes d’un allié y gardent leur puissance habituelle.',
+      scientist: 'Un déblocage moins cher sur ce monde. La réduction maximale du déblocage reste applicable.',
+    },
+    draw: 'Chiffre tiré selon la rareté',
+  },
   exampleTitle: 'Essayer une enchère sous pli fermé',
   exampleLead:
     'Saisissez un prix de réserve et deux offres admissibles. La première offre est prioritaire en cas d’égalité. Cette simulation applique la règle du jeu sans rien dépenser.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -6,7 +7,7 @@
 import { useState } from 'react';
 import { Scale } from 'lucide-react';
 import { clearSealedSale, validExchangeQuantity } from '@atg/shared';
-import { levelMark } from '../i18n/catalogue';
+import { levelMark, term, titleTerm } from '../i18n/catalogue';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts';
@@ -127,6 +128,39 @@ function SealedCalculator() {
   );
 }
 
+/** The six specialities. The words follow the table that the server applies. */
+function Specialities() {
+  const { c, lang, pct } = useBook();
+  const text = c.exchange.specialities;
+  const { diplomat, ...others } = text.roles;
+  const roles = { ...others, diplomat: diplomat(f.pointsPerHail) };
+  return (
+    <>
+      <Passage topic="specialities" />
+      <p>{text.lead}</p>
+      <p>{text.post}</p>
+      <dl className="ls-book-roles">
+        {(Object.keys(text.roles) as (keyof typeof roles)[]).map((role) => (
+          <div key={role}>
+            <dt>{titleTerm(lang, role)}</dt>
+            <dd>{roles[role]}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>{text.best}</p>
+      <ul className="ls-codex-facts" aria-label={text.draw}>
+        <li className="ls-codex-fact"><span>{text.draw}</span></li>
+        {f.draws.map(({ rarity, range }) => (
+          <li className="ls-codex-fact" key={rarity}>
+            <span>{term(lang, rarity)}</span>
+            <strong>{range.map(pct).join(' – ')}</strong>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function ExchangeBody() {
   const book = useBook(),
     { c } = book;
@@ -139,6 +173,7 @@ function ExchangeBody() {
       <p>{text.census}</p>
       <Passage topic="recruit" />
       <p>{text.recruit}</p>
+      <Specialities />
       <Passage topic="pairs" />
       <p>{text.pairs}</p>
       <p>{text.terms}</p>

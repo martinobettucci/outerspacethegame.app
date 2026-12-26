@@ -116,7 +116,7 @@ describe('governance reads its figures from the shared rules', () => {
     expect(table.get(label.mercantile)).toBe(byVoice('mercantile', (v) => `×${v.mercantileLimit}`));
     expect(table.get(label.research)).toBe(byVoice('scientific', (v) => pct(v.scientificDiscount)));
     expect(table.get(label.cap)).toBe(pct(shared.MAX_RESEARCH_DISCOUNT));
-    expect(table.get(label.scientist)).toBe(pct(shared.SCIENTIST_DISCOUNT_PER_TIER));
+    expect(table.get(label.scientist)).toBe(pct(shared.SPECIALITY_MAX_ROLL));
     expect(table.get(label.centre)).toBe(pct(shared.RESEARCH_CENTER_DISCOUNT));
     expect(table.get(label.retool)).toBe(`${shared.INSTANT_RETOOL_WINDOW_HOURS} ${label.hours}`);
   });

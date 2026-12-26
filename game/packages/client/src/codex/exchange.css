@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §3.5, §6, §11, §18 | docs/MANUAL_PLAN.md §1–§6 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7/§9 */
 .ls-book-exchange h4 {
   margin:20px 0 10px;
@@ -28,3 +29,10 @@
 .ls-book-sale input:focus-visible {outline:2px solid var(--signal-gold,var(--accent-400));outline-offset:2px}
 .ls-book-sale output {display:grid;gap:5px;font:460 13px/1.4 var(--font-body);color:var(--text-secondary)}
 .ls-book-sale output strong {color:var(--signal-cyan,var(--text-primary))}
+
+/* The six specialities. */
+.ls-book-roles {display:grid;gap:10px;margin:12px 0 16px}
+.ls-book-roles > div {display:grid;grid-template-columns:minmax(104px,.24fr) 1fr;gap:4px 14px}
+.ls-book-roles dt {color:var(--signal-ivory,var(--text-primary));font-weight:600}
+.ls-book-roles dd {margin:0}
+@media (max-width:560px) {.ls-book-roles > div {grid-template-columns:1fr}}

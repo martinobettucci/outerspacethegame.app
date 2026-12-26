@@ -814,3 +814,7 @@ The reverse is written at the head of `116_crew_supplies.sql`. It keeps the allo
 ### 114 — The deep scan picture
 
 O2.42, DAT §14.85. `114_scan_picture.sql` adds `player_body_intel.picture`, null or a JSON object: the step 3 projection of the body (`PlanetIntel`) taken when the pulse ended. `granted_at` is now the instant of that picture, and `tier` the step it holds; a new pulse replaces all three. Rows written before the migration keep their date with a null picture and grant no step any more until the next pulse. Rollback: `ALTER TABLE player_body_intel DROP COLUMN picture` before restarting the previous code, which raises live readings to the stored step again.
+
+### 119 — Not used by O2.40
+
+No migration. `npcs.stat_rolls` already holds the draw of each person, one key per role, as a share: `{"industry_bonus": 0.1187}`. Since O2.40 the server reads each of the six keys. The keys keep their names because the archives of the bourse and of the custody hold copies of them. A person without a key has no effect and no sentence. Nothing to roll back.

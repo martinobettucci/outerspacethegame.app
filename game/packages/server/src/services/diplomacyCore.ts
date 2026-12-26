@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices } from '../messages/catalogue.js';
@@ -9,6 +10,7 @@ import {
 } from '@atg/shared';
 import type pg from 'pg';
 import { CommandError, governingArchetypes } from './planets.js';
+import { postedHails } from './speciality.js';
 
 export type Db = pg.Pool | pg.PoolClient;
 
@@ -121,7 +123,7 @@ export async function signalBudget(db: Db, playerId: string): Promise<SignalDesk
     [playerId, GOVERNANCE_PRIVILEGE_CAP, HAIL_WINDOW_REAL_HOURS],
   );
   const r = rows[0]!;
-  return { ...diplomaticAllowance(r.levels, r.extras), pings: r.pings, shares: r.shares };
+  return { ...diplomaticAllowance(r.levels, r.extras, await postedHails(db, playerId)), pings: r.pings, shares: r.shares };
 }
 
 export async function privilegesAt(db: Db, bodyId: string, ownerId?: string | null) {

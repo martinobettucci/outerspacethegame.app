@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /* @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P3 “Ship hulls”/“Free flight”; docs/DESIGN_SYSTEM_APP.md §5–§8. */
 /*
  * Shared presentation for the Market and Comms operation surfaces.
@@ -915,14 +916,6 @@
 .pod-reveal__people {
   color: var(--text-secondary);
   font-size: 12px;
-}
-
-.pod-reveal__stats {
-  overflow-wrap: anywhere;
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
 }
 
 .pod-reveal__binding {

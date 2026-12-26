@@ -70,7 +70,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 |---|---|---|---|---|---|
 | Peoples and roles | Human, Forged and Vess. Any people can hold any role | 2026-07-12 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served | – |
 | Look | He, she or androgynous | 2026-07-11 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | partly served, one picture per people and role | O1.68 |
-| Personal statistics | Two characters of one type and rarity differ | 2026-07-12 | [DESIGN_GUIDE §11.4](DESIGN_GUIDE.md#114-recruitment-pods-loot-boxes) | partly served, only the pilot's counts | O2.40 |
+| Personal statistics | Two characters of one type and rarity differ | 2026-07-12 | [DESIGN_GUIDE §11.4](DESIGN_GUIDE.md#114-recruitment-pods-loot-boxes) | served, one effect per speciality | O2.40 |
 | Bond to a ship | A crew leaves a hull only in a warehouse or at a founding | 2026-07-12 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served | – |
 | Recruitment | Paid in goods at a price from the census, with a daily limit and an age of account | 2026-07-13 | [DESIGN_GUIDE §11.4](DESIGN_GUIDE.md#114-recruitment-pods-loot-boxes) | served | – |
 

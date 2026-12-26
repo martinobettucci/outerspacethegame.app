@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
@@ -8,6 +9,7 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
+import { postedRoll } from './speciality.js';
 import type { YardExits } from '@atg/shared';
 import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
@@ -808,21 +810,19 @@ export async function maybeGrantFreeColonizer(
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §4.1/§5.1. */
 import {
   discountedUnlockCost, governancePrivileges, LANDING_MODES, type LandingMode,
-  RARITY_TIER_INDEX, type Rarity, researchCostFactor, SCIENTIST_DISCOUNT_PER_TIER,
+  researchCostFactor,
 } from '@atg/shared';
 
 export async function localResearchPrice(client: pg.PoolClient | pg.Pool, bodyId: string, archetypes: Archetype[]) {
   const { rows } = await client.query(
-    `SELECT (SELECT max(level) FROM buildings
-        WHERE body_id=$1 AND status='active' AND key='research_center') AS centre,
-      ARRAY(SELECT rarity FROM npcs WHERE role='scientist'
-        AND bound_host_type='planet' AND bound_host_id=$1) AS scientists`,
+    `SELECT owner_id, (SELECT max(level) FROM buildings
+        WHERE body_id=$1 AND status='active' AND key='research_center') AS centre
+       FROM bodies WHERE id=$1`,
     [bodyId],
   );
-  const bestTier = Math.max(0,
-    ...rows[0]!.scientists.map((r: Rarity) => RARITY_TIER_INDEX[r] ?? 0));
-  return researchCostFactor(archetypes, Number(rows[0]!.centre ?? 0),
-    bestTier * SCIENTIST_DISCOUNT_PER_TIER);
+  const world = rows[0];
+  const scientist = world?.owner_id ? await postedRoll(client, 'scientist', bodyId, world.owner_id) : 0;
+  return researchCostFactor(archetypes, Number(world?.centre ?? 0), scientist);
 }
 
 /** The bundle this world pays for a study. The same figure is shown in the
@@ -1099,7 +1099,8 @@ export async function placeBuilding(
     if (!partial) {
       await payCost(client, bodyId, planet.climate, def.placementCost, nowMs);
     }
-    const hours = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(archetypes).industrialDuration;
+    const hours = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(archetypes).industrialDuration *
+      (1 - await postedRoll(client, 'engineer', bodyId, playerId));
     const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
     const completesAt = new Date(nowMs + buildMs);
     const { rows: created } = await client.query<{ id: string }>(
@@ -1566,7 +1567,8 @@ export async function levelUpBuilding(
       await payCost(client, bodyId, planet.climate, stepCost, nowMs);
     }
     const hours = BUILD_HOURS_BY_LEVEL[targetLevel - 1]! *
-      governancePrivileges(archetypes).industrialDuration;
+      governancePrivileges(archetypes).industrialDuration *
+      (1 - await postedRoll(client, 'engineer', bodyId, playerId));
     const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
     const completesAt = new Date(nowMs + buildMs);
     // Montée EN PLACE : la production s'interrompt pendant le chantier

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O3-5 | docs/DIPLOMACY.md §4 | docs/DESIGN_GUIDE.md §6 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
@@ -30,7 +31,6 @@ export const LANDING_WEAR_FRACTION = 0.01;
 export const MAX_RESEARCH_DISCOUNT = 0.5;
 export const RESEARCH_CENTER_DISCOUNT = 0.1;
 export const EXTRA_SCIENTIST_DISCOUNT = 0.05;
-export const SCIENTIST_DISCOUNT_PER_TIER = 0.05;
 export const FACTION_CRESTS = ['dawn', 'orbit', 'spire', 'wing', 'comet', 'eclipse'] as const;
 export type FactionCrest = (typeof FACTION_CRESTS)[number];
 export const LANDING_MODES = ['self', 'friends', 'neighbours', 'everyone'] as const;
@@ -91,10 +91,11 @@ export function discountedUnlockCost(cost: CostBundle, factor = 1): CostBundle {
     [id, Math.ceil(tons * payable * 100 - 1e-9) / 100]));
 }
 
-export function diplomaticAllowance(districtLevels: number, extraVoices: number) {
+/** `hails` comes from the statistic of the diplomat at work (O2.40). */
+export function diplomaticAllowance(districtLevels: number, extraVoices: number, hails = 0) {
   const credits = Math.max(0, Math.floor(districtLevels)) + Math.max(0, Math.floor(extraVoices));
   return {
-    maxPings: PINGS_PER_DAY + credits * DIPLOMATIC_BONUS_PINGS,
+    maxPings: PINGS_PER_DAY + credits * DIPLOMATIC_BONUS_PINGS + hails,
     maxShares: BASE_SHARE_SLOTS + credits * DIPLOMATIC_BONUS_SHARES,
   };
 }

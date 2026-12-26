@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -82,7 +83,7 @@ export function listMarkets(
     );
     if (!world?.owner_id) forbidden(notices.dockPortSeeAvailablePairs);
     await assertTradeAccess(c, bodyId, player);
-    const { houseBp, dailyMultiplier } = await marketModifiers(c, bodyId, world.owner_id);
+    const { houseBp, dailyMultiplier } = await marketModifiers(c, bodyId, world.owner_id, player);
     const markets = await exchangeMarkets(c, player, {
       id: bodyId, name: world.name, own: world.owner_id === player, ships: [],
     }, await readStock(c, bodyId, nowMs), houseBp, [], nowMs);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -33,12 +34,6 @@ const french = {
   diplomatic: 'diplomatique',
   ...roleNames.fr,
   ...peopleNames.fr,
-  settler_risk_reduction: 'réduction du risque colonial',
-  industry_bonus: 'industrie',
-  trade_bonus: 'commerce',
-  diplomacy_bonus: 'diplomatie',
-  combat_bonus: 'combat',
-  intel_bonus: 'renseignement',
   planet: 'planète',
   body: 'monde',
   building: 'bâtiment',
@@ -115,12 +110,6 @@ const french = {
 /** The English words of the same states. Only these differ from their key. */
 const english: Record<string, string> = {
   obs: 'OBS',
-  settler_risk_reduction: 'settler risk reduction',
-  industry_bonus: 'industry bonus',
-  trade_bonus: 'trade bonus',
-  diplomacy_bonus: 'diplomacy bonus',
-  combat_bonus: 'combat bonus',
-  intel_bonus: 'intel bonus',
   colony_program: 'colony program',
   in_flight: 'in flight',
   building_up: 'building up',

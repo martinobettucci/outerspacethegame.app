@@ -43,6 +43,8 @@ import { registerCombatRoutes } from './combat.js';
 import { registerDiplomacy } from './diplomacy.js';
 import { registerExchangeRoutes } from './exchange.js';
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
+import { RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE } from '@atg/shared';
 import { STABLE_PYRAMID } from '@atg/shared';
 import { setAutoTrade } from '../services/hoverTrade.js';
 import {
@@ -1354,17 +1356,24 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           ]),
           rarity: z.enum(['common', 'uncommon', 'rare', 'epic', 'legendary']),
           people: z.enum(['human', 'forged', 'vess']).default('human'),
+          /** Luck of the draw, a multiple of the baseline of the rarity.
+           * Omitted: a person without a statistic, for the specs that predate O2.40. */
+          luck: z.number().min(STAT_ROLL_RANGE[0]).max(STAT_ROLL_RANGE[1]).optional(),
         })
         .safeParse(req.body);
       if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
       return wrap(reply, async () => {
+        const { role, rarity, luck, people } = parsed.data;
+        const rolls = luck === undefined ? {} : {
+          [ROLE_STAT[role]]: Math.round(RARITY_BASELINE_BONUS * RARITY_TIER_INDEX[rarity] * luck * 1e6) / 1e6,
+        };
         // Instrumentation §15 : un PNJ non hébergé pour le compte COURANT
         // (les rolls de pods sont seedés par playerId — non précomputables
         // dans un spec E2E). Champs identiques au vrai flux d'ouverture.
         const { rows } = await deps.pool.query<{ id: string }>(
           `INSERT INTO npcs (owner_id, people, role, rarity, stat_rolls)
-           VALUES ($1, $4, $2, $3, '{}') RETURNING id`,
-          [player.id, parsed.data.role, parsed.data.rarity, parsed.data.people],
+           VALUES ($1, $5, $2, $3, $4) RETURNING id`,
+          [player.id, role, rarity, JSON.stringify(rolls), people],
         );
         return { npcId: rows[0]!.id };
       });

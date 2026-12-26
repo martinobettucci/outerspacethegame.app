@@ -1,4 +1,5 @@
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P4 “Recruitment pods”; docs/GAME_BOOK.md §12/§13/§19; docs/DESIGN_GUIDE.md §11.4. */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 /**
  * Pods de recrutement (GB §12/§13, DG §11.4) — règles PURES.
  *
@@ -66,12 +67,13 @@ export const RARITY_TIER_INDEX: Record<Rarity, number> = {
   legendary: 5,
 };
 export const RARITY_BASELINE_BONUS = 0.04; // [TUNE]
+/** Worst and best draw, as a multiple of the baseline of the rarity. [TUNE] */
+export const STAT_ROLL_RANGE = [0.5, 1.5] as const;
 
 /**
  * Stat archétype-pertinente par rôle (EXHAUSTIF — règle de complétude).
- * `settler_risk_reduction` est déjà consommée (péage settlers, chunk N) ;
- * les autres clefs sont posées pour leurs futurs consommateurs
- * (équilibrage, marché, intel, industrie, combat, diplomatie) [TUNE-GAP].
+ * L'effet de chacune est dans `speciality.ts`, seule table lue par le serveur
+ * et par la carte. Les clefs restent : elles sont écrites dans les archives.
  */
 export const ROLE_STAT: Record<NpcRole, string> = {
   pilot: 'settler_risk_reduction',
@@ -141,7 +143,7 @@ export function rollPodNpc(stream: SeededStream): PodRoll {
     POD_PEOPLE_TABLE[stream.weighted(POD_PEOPLE_TABLE.map((p) => p.weight))]!
       .people;
   const baseline = RARITY_BASELINE_BONUS * RARITY_TIER_INDEX[rarity];
-  const roll = baseline * stream.uniform(0.5, 1.5);
+  const roll = baseline * stream.uniform(...STAT_ROLL_RANGE);
   return {
     people,
     role,

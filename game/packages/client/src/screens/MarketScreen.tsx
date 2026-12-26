@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.55, 14.81 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -6,6 +7,8 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/BACKLOG.md §P4 | docs/EXCHANGE.md §1–§6 | docs/GAME_BOOK.md §9/§12/§13 | docs/DESIGN_GUIDE.md §11.1–§11.5 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5/§5.1/§7–§9/§14 | docs/MANUAL_PLAN.md §5–§6 */
 import { problemText } from '../i18n/problems';
+import { specialityLabels } from '../i18n/specialityLabels';
+import { SpecialityLines } from '../components/SpecialityLines';
 import { formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { bridgeLabels } from '../i18n/bridgeLabels';
@@ -332,11 +335,7 @@ const legends = bridgeLabels[lang];
                     </span>
                     <span className="pod-reveal__people">{term(lang,lastOpened.people)}</span>
                   </div>
-                  <span className="pod-reveal__stats">
-                    {Object.entries(lastOpened.statRolls)
-                      .map(([k, v]) => `${term(lang,k)} +${(v * 100).toFixed(2)}%`)
-                      .join(' · ')}
-                  </span>
+                  <SpecialityLines person={lastOpened} />
                   <span className="pod-reveal__binding">
                     {lastOpened.paid.tons.toLocaleString(locale)} T {resourceName(lang,lastOpened.paid.resource)} · {t.market.recruitBoundUntil}{' '}
                     {formatWatch(lang, Date.parse(lastOpened.accountBoundUntil), false)}
@@ -349,7 +348,9 @@ const legends = bridgeLabels[lang];
               <header className="ops-section-heading">
                 <span className="ops-section-icon"><Users size={18} aria-hidden /></span>
                 <strong>{t.market.recruitRoster}</strong>
+                <HelpMark topic="specialities" />
               </header>
+              {roster.length > 1 && <p className="speciality-rule">{specialityLabels[lang].best}</p>}
               {roster.length === 0 ? (
                 <span className="ops-empty-copy">{t.market.recruitRosterEmpty}</span>
               ) : (
@@ -363,11 +364,7 @@ const legends = bridgeLabels[lang];
                           <span style={{ color: RARITY_COLOR[n.rarity] }}>{term(lang,n.rarity)}</span> ·{' '}
                           {term(lang,n.people)}
                         </span>
-                        <span>
-                          {Object.entries(n.statRolls)
-                            .map(([k, v]) => `${term(lang,k)} +${(v * 100).toFixed(1)}%`)
-                            .join(', ') || '—'}
-                        </span>
+                        <SpecialityLines person={n} />
                         <span>
                           {n.boundHostType
                             ? `${t.market.recruitBoundHost} ${term(lang,n.boundHostType)}`

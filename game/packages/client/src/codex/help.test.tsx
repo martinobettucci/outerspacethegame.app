@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @verifies docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §2/§3/§5/§6/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -64,6 +65,7 @@ describe('each topic leads to one titled part of its chapter', () => {
     const tabs = [
       'census',
       'recruit',
+      'specialities',
       ...Object.values(PANEL_TOPICS).flatMap((page) => Object.values(page)),
     ];
     expect(order.filter((topic) => topic !== 'orders')).toEqual([...new Set(tabs)]);

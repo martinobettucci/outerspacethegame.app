@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -103,8 +104,10 @@ export function exchangeDailyMultiplier(mercantileLimit: number, districtLevel: 
   return mercantileLimit * (1 + COMMERCE_DAILY_BONUS * districtLevel);
 }
 
-export function exchangeHouseFeeBp(casinoLevel: number): number {
-  return AMM_FEE_HOUSE_BP * (1 + CASINO_HOUSE_BONUS * casinoLevel);
+/** `governor` and `aboard` are the statistics of two merchants: the one who
+ * governs the market world, and the one aboard the ship of the trader. */
+export function exchangeHouseFeeBp(casinoLevel: number, governor = 0, aboard = 0): number {
+  return AMM_FEE_HOUSE_BP * (1 + CASINO_HOUSE_BONUS * casinoLevel) * (1 + governor) * (1 - aboard);
 }
 
 /** Units measure proportional ownership independently of a planet's current ruler. */

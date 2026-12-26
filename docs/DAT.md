@@ -1975,3 +1975,23 @@ A deep scan is stored, not recomputed. When the pulse ends, `keepScan` (`server/
 Two callers never read the picture: the port notice (`portBrief`, option `liveOnly`), so that an old scan discloses nothing about a dock today, and a report offered for sale (`ownSourcesOnly`), which already needs step 4. The chart still lists only what is seen now; the direct request answers for a scanned world out of sight.
 
 Limit: the picture is taken when the server processes the end of the pulse. After a worker outage its date is that later instant, which matches the data it holds.
+
+## 14.97 — One table for the specialities (O2.40)
+
+`shared/src/speciality.ts` says what each statistic does, at which post and with which figure. The server applies the figure, the card prints it. No other file repeats the rule.
+
+- **Reading a draw.** `specialityRoll(role, statRolls)` reads the only key of the role, refuses what is not a number and stays between 0 and the best draw of the pods (30 %).
+- **Who is at work.** `server/src/services/speciality.ts`. `governingRoll` reads the governors of a world. `dockedRoll` reads the crews of the ships of one player docked there. `postedRoll` keeps the best of both. `postedHails` does it over every world of the player. The best holder counts alone. A Forged on standby (§14.90) holds no post and gives no figure, at the docks or at the guns. Every read happens while the order is handled, never from a stored copy.
+
+| Effect | Applied in | When |
+| --- | --- | --- |
+| Building time | `services/planets.ts`, place and upgrade | set when the order is accepted |
+| Study cost | `services/planets.ts`, one bundle for display, affordability and payment | at the unlock |
+| Hails per 24 h | `services/diplomacyCore.ts` | at each hail |
+| House fee in pools | `services/exchangeBase.ts`, quote and swap, `services/market.ts` | quote and trade use the same fee |
+| Battery fire, ground fire | `services/combatHulls.ts`, `services/combatRound.ts` | at each salvo |
+| Settler risk | `sim/handlers.ts` | at arrival, unchanged |
+
+**Never from the client.** No request carries a figure. A figure is read from `npcs.stat_rolls`, written once at the opening. The governor view of a world now carries `statRolls` for its owner's screen.
+
+**Test endpoint.** `/api/test/grant-npc` accepts an optional `luck` from 0.5 to 1.5. Without it the person has no statistic, as before, so older specs keep their figures. The endpoint exists only when `ATG_TEST_ENDPOINTS=1`.

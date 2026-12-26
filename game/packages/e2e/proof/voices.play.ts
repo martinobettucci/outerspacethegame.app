@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
+/** @verifies docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 6, 11.4 | docs/MANUAL_PLAN.md §10.97 */
 /** Career `conquest council`, TIME_SCALE=1. The colony of an industrialist
  * starts without any governor and with the flagship in orbit. The same depot
  * is ordered with no voice, then with one, two, three and four. */
@@ -21,6 +22,9 @@ test('Give an industrial colony one to four voices and compare the same building
   const deadlines = page.getByRole('timer').locator('time');
   const read = () => deadlines.evaluateAll((all) => all.map((d) => Date.parse(d.getAttribute('datetime')!)));
   const measured: number[] = [];
+  /** The best share that a card in office takes off the building time. */
+  const drawn = async () => Math.max(0, ...(await council.getByTestId('governor').allInnerTexts()).map((row) =>
+    Number(/(?:Construction time|Durée de construction) −([\d.,]+)/.exec(row)![1]!.replace(',', '.')) / 100));
 
   /** Place one more depot, then read the deadline on its own clock, in hours. */
   const depot = async (voices: number) => {
@@ -36,7 +40,7 @@ test('Give an industrial colony one to four voices and compare the same building
     await expect.poll(async () => (await added()).length, { timeout: 20_000 }).toBe(1);
     const due = (await added())[0]!;
     const voiced: Archetype[] = Array.from({ length: voices }, () => 'industrialist');
-    const rule = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(voiced).industrialDuration;
+    const rule = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(voiced).industrialDuration * (1 - await drawn());
     measured.push((due - ordered) / 3_600_000);
     // The server stamps the order within the minute that follows the key.
     expect(measured[voices]!).toBeGreaterThan(rule - 0.005);
@@ -72,7 +76,8 @@ test('Give an industrial colony one to four voices and compare the same building
   await b.press(world);
   await expect(council).toContainText(t('Personal ship docked', 'Vaisseau personnel à quai'), { timeout: 45_000 });
   await depot(4);
-  // Three voices already give the whole privilege. The fourth adds none.
+  // Three voices already give the whole privilege. The fourth adds none,
+  // and the Sovereign brings no figure of their own.
   const [none, one, two, three, four] = measured;
   expect(one!).toBeLessThan(none!);
   expect(two!).toBeLessThan(one!);

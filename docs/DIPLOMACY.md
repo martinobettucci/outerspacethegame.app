@@ -172,8 +172,9 @@ the toll, the enhanced model leaves a quarter of it (GEAR_CATALOG §1).
 Personal craft remain invulnerable. Landing, repair and departure reconcile lazy rates at the
 event boundary.
 
-Research applies the strongest active centre (10% per level) and best
-installed scientist (5% per rarity tier), multiplying their remaining
+Research applies the strongest active centre (10% per level) and the
+best scientist at work, governing or aboard a docked ship of the owner
+(the percentage of their draw), multiplying their remaining
 prices by the extra Scientific governor factor. Cap the total reduction
 at 50% and round the resource cost up once to the stock ledger's 0.01 T.
 Use that same bundle for affordability, preview and payment. Placement

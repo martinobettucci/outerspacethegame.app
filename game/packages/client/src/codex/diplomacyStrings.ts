@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O3-5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/MANUAL_PLAN.md §5, §10.87 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3 | docs/DIPLOMACY.md §2–4/§9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5 */
@@ -21,7 +22,7 @@ export const diplomacyEn = {
   copies: 'A scan report records what you saw with your own deep sight. Sending a copy is permanent. A sale reveals the target, date, location and price first. The buyer needs an eligible ship docked with the requested cargo at the stated port. Only payment releases the report. Either party can close a pending sale.',
   caveat: 'Paying for a report or passage is a trade. It ends starter protection for both parties. The daily receipt limit for young accounts still applies.',
   grantsTitle: 'Managing the allowance',
-  grants: 'Each diplomatic district level and each extra diplomatic voice on a world increase your limits. A private gate pass also uses a standing slot. Losing capacity keeps earlier grants in place and blocks new ones until you have room. The Governance chapter explains who holds a voice on a world.',
+  grants: 'Each diplomatic district level and each extra diplomatic voice on a world increase your limits. A private gate pass also uses a standing slot. Losing capacity keeps earlier grants in place and blocks new ones until you have room. A diplomat at work on one of your worlds adds hails, as stated on the card. The Governance chapter explains who holds a voice on a world.',
   illustrate: 'Try a single world',
   preview: 'Change the district and voices to see the contribution to an otherwise unmodified account. Nothing is saved.',
   district: 'District level',
@@ -49,6 +50,7 @@ export const diplomacyEn = {
     window: 'Hail window',
     baseHails: 'Base hails per window',
     baseGrants: 'Base standing grants',
+    diplomat: 'Best diplomat at work, at most, in hails',
     increment: 'Per level or extra voice',
     tier: 'Planet grant tier',
     deep: 'Scan copy tier',

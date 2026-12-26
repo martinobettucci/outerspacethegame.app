@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
@@ -25,6 +26,8 @@ import { berthLabels } from '../i18n/berthLabels';
 import '../components/foundingSupplies.css';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { colonyLabels } from '../i18n/colonyLabels';
+import { SpecialityLines } from '../components/SpecialityLines';
+import { specialityLines } from '../i18n/specialityLabels';
 import {WinterSurface,HoldWatch} from '../custody/WinterSurface'
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -235,7 +238,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   useEffect(() => refreshHospitality(), [refreshHospitality]);
   // Gouvernance (GB §11) : candidats = PNJ non liés de grade gouverneur.
   const [govCandidates, setGovCandidates] = useState<
-    { id: string; role: string; rarity: string; people: string }[]
+    { id: string; role: string; rarity: string; people: string; statRolls: Record<string, number> }[]
   >([]);
   const refreshGovCandidates = useCallback(() => {
     api
@@ -1138,8 +1141,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
               </span>
             )}
             {planet.governance.governors.map((g) => (
-              <span key={g.id} style={{ fontFamily: 'var(--font-mono)' }}>
-                {term(lang,g.role)} · {term(lang,g.rarity)} · {term(lang,g.people)} → {term(lang,g.archetype)}
+              <span key={g.id} data-testid="governor" style={{ display: 'grid', gap: 4 }}>
+                <span style={{ fontFamily: 'var(--font-mono)' }}>
+                  {term(lang,g.role)} · {term(lang,g.rarity)} · {term(lang,g.people)} → {term(lang,g.archetype)}
+                </span>
+                <SpecialityLines person={{ ...g, boundHostType: 'planet' }} />
               </span>
             ))}
             {planet.governance.governors.length < planet.governance.max && (
@@ -1161,6 +1167,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                           setGovConfirm('');
                         }}
                         style={{
+                          // The longest name never widens the panel.
+                          width: 0,
+                          minWidth: '100%',
+                          textOverflow: 'ellipsis',
                           background: 'var(--bg-overlay)',
                           border: '1px solid var(--stroke-subtle)',
                           borderRadius: 'var(--radius-button)',
@@ -1171,11 +1181,17 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                         <option value="">—</option>
                         {govCandidates.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {term(lang,c.role)} · {term(lang,c.rarity)} · {term(lang,c.people)}
+                            {[term(lang,c.role), term(lang,c.rarity), term(lang,c.people),
+                              // Two people of one type and rarity differ by this figure only.
+                              ...specialityLines(lang, { ...c, boundHostType: 'planet' }).map((l) => l.effect),
+                            ].join(' · ')}
                           </option>
                         ))}
                       </select>
                     </label>
+                    {govCandidates.filter((c) => c.id === govPick).map((c) => (
+                      <SpecialityLines key={c.id} person={{ ...c, boundHostType: 'planet' }} />
+                    ))}
                     <button
                       type="button"
                       disabled={!govPick}

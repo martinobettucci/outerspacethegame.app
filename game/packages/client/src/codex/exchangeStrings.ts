@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.2, 6, 11.4 | docs/MANUAL_PLAN.md §§5, 10.97 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -28,6 +29,20 @@ export const exchangeEn = {
   history: 'Sale history lists your own sales, your purchases and the sales you bid on. Open sales come first, then the latest closed ones.',
   census: 'Census publishes global totals, including pools and outstanding escrow. It does not say who holds what.',
   recruit: 'Recruitment prices a pod against the census totals. Choose what to pay and which colony pays it. Newly recruited characters remain bound to your account for a time.',
+  specialities: {
+    lead: 'Each card states what the speciality does and the figure drawn for this person. The figure drawn never changes. Two characters of one speciality and one rarity can be far apart, so compare the cards before you assign anyone.',
+    post: 'A character without a post has no effect. Assign the recruit to a ship, or install a governor on a world. A specialist aboard works on your world while the ship is docked there. In orbit or in flight, this work stops.',
+    best: 'On one world or one ship, the best specialist of each kind counts alone. Only pilots add up.',
+    roles: {
+      pilot: 'Fewer settlers lost on each flight of the ship. With enough pilots, nobody is lost to the crossing itself. No effect in office.',
+      engineer: 'Shorter construction and upgrades on the world. The duration is set when you give the order. The ships of the yard keep their own.',
+      merchant: 'Aboard a docked ship, a lower house fee for you in the pools of that port. In office, a higher house fee for the world, paid by whoever trades there.',
+      diplomat: (points: number) => `More hails per window, from any of your worlds. The card gives one hail for about ${points} points drawn, and always one at least.`,
+      soldier: 'Aboard, stronger fire from the batteries of that ship. In office, stronger fire from your own ground weapons on that world. The weapons of an ally there keep their usual fire.',
+      scientist: 'A lower price for each unlock on the world. The limit on unlock savings still applies.',
+    },
+    draw: 'Figure drawn by rarity',
+  },
   exampleTitle: 'Try a sealed sale',
   exampleLead: 'Enter a reserve and a pair of qualifying bids. The earlier bidder has priority on a tie. This calculator uses the live pricing rule and spends nothing.',
   reserve: 'Reserve (T)',

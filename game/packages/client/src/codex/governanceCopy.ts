@@ -20,11 +20,11 @@ export const governanceCopy = {
     branches:
       'Construction discounts affect time. Continuous output still depends on workforce and storage. Civic government waives landing wear and reduces settler risk at each end of a flight. Gyro stabilizers aboard also reduce landing wear.',
     science:
-      'Unlock prices multiply the remaining costs after the strongest centre, best installed scientist and extra Scientific voices. Discounts stop at the cap. Charges round up to the stock ledger’s precision. Construction is paid separately.',
+      'Unlock prices multiply the remaining costs after the strongest centre, the best scientist at work and extra Scientific voices. Discounts stop at the cap. Charges round up to the stock ledger’s precision. Construction is paid separately.',
     ship: (seats: number) =>
       `The personal ship carries you, with the politics you chose when you arrived. Land it on one of your own worlds: it adds your voice and covers ${seats} required seat while it stays. Orbit is not enough.`,
     brings:
-      'Your voice counts like a governor’s for every benefit and every service that asks for it. It can also close technologies when it differs from the governors in place. It never stands in where a rule names an appointed governor: sanctuary, explained under Defense & conquest, and the best installed scientist.',
+      'Your voice counts like a governor’s for every benefit and every service that asks for it. It can also close technologies when it differs from the governors in place. It never stands in for the appointed governor that sanctuary requires, explained under Defense & conquest.',
     travel:
       'It goes only to your worlds and those of your allies, so Send ship stays locked until there is another one. It needs no crew and no fuel and takes no berth. At an ally’s world it adds nothing.',
     absence: (half: string) =>
@@ -46,7 +46,7 @@ export const governanceCopy = {
       slots: 'Extra standing slots',
       research: 'Extra scientific reduction',
       centre: 'Research centre per level',
-      scientist: 'Best scientist per rarity tier',
+      scientist: 'Best scientist at work, at most',
       cap: 'Maximum unlock discount',
       retool: 'Instant industrial retool interval',
       hours: 'game h',
@@ -75,7 +75,7 @@ export const governanceCopy = {
     ship: (seats: number) =>
       `Le vaisseau personnel vous transporte, avec la politique choisie à votre arrivée. Posez-le sur un de vos mondes : il y ajoute votre voix et couvre ${seats} siège requis tant qu’il reste. L’orbite ne suffit pas.`,
     brings:
-      'Votre voix compte comme celle d’un gouverneur pour chaque avantage et chaque service qui la demande. Elle peut aussi fermer des technologies quand elle diffère des gouverneurs en place. Elle ne remplace jamais un gouverneur nommé là où une règle en exige un : le sanctuaire, expliqué au chapitre Poste de défense, et le meilleur scientifique en poste.',
+      'Votre voix compte comme celle d’un gouverneur pour chaque avantage et chaque service qui la demande. Elle peut aussi fermer des technologies quand elle diffère des gouverneurs en place. Elle ne remplace jamais le gouverneur nommé qu’exige le sanctuaire, expliqué au chapitre Poste de défense.',
     travel:
       'Il ne visite que vos mondes et ceux de vos alliés. Envoyer le vaisseau reste donc verrouillé tant qu’il n’y en a pas d’autre. Il se passe d’équipage et de carburant et n’occupe aucun quai. Chez un allié, il n’ajoute rien.',
     absence: (half: string) =>
@@ -97,7 +97,7 @@ export const governanceCopy = {
       slots: 'Autorisations permanentes supplémentaires',
       research: 'Réduction scientifique supplémentaire',
       centre: 'Centre de recherche par niveau',
-      scientist: 'Meilleur scientifique par rang de rareté',
+      scientist: 'Meilleur scientifique en poste, au plus',
       cap: 'Réduction maximale du déblocage',
       retool: 'Délai de reconversion industrielle instantanée',
       hours: 'h de jeu',
