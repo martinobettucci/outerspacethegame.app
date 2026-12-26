@@ -30,7 +30,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Codex Astra 6.3 moyen, crédit OpenAI | `.tmp/claude/cx-landing-u/MISSION.md` | `cx-landing` (O4.21 : l’atterrissage sous le feu, étude puis règle servie ; Codex, car le travail est difficile et indépendant) | lancée le 26/12 (charge prévue : 30 min, 7 $ sur les 26,74 $ restants) |
 | `scripts/opencode-sandbox`, Codex Astra 6.3 moyen, crédit OpenAI | `.tmp/claude/cx-cradle-u/MISSION.md` | `cx-cradle` (O2.50 : le berceau de sondes ; Codex, car DeepSeek et Gemini sont fermés et le forfait Claude sera plein) | lancée le 26/12 (charge prévue : 25 min, 6 $) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/order-retry-u/MISSION.md` | `order-retry` (O6.74 : un ordre arrêté par la base repart seul ; Sonnet sur forfait, car il faut une base) | lancée le 26/12 (charge prévue : 1 h 30, 6 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Codex Astra 6.3 moyen, crédit OpenAI | `.tmp/claude/cx-trades-u/MISSION.md` | `cx-trades` (O2.48 : les métiers de la population ; Codex, car le travail est difficile, indépendant, et que les quatre places Claude sont prises) | livré, en cours d’intégration ; lancée le 26/12 (charge prévue : 1 h 30, 8 $ sur les 34,92 $ restants) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -185,6 +184,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-pause` (registre, trois écarts) | Sonnet | API | 23 min pour 40 prévues | environ 2,50 $ | acceptée |
 | 26/12 | `api-week` (O6.86, O6.87) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 6 min pour 25 prévues | non isolé ; 8,18 $ avec `cx-trades` | acceptée telle quelle ; premier passage réel de Codex par OpenCode |
 | 26/12 | `lock-order` (O6.74) | Opus | forfait | 2 h environ pour 3 h prévues | forfait | acceptée telle quelle ; 47 fichiers, aucune retouche du code |
+| 26/12 | `cx-trades` (O2.48) | Codex, Astra 6.3 moyen | OpenCode, crédit OpenAI | 5 min pour 1 h 30 prévues | 8,18 $ avec `api-week` | retouchée : cadre et unité de l’écran, effet de chaque métier, monde sans logement, montage d’un essai |
 
 ## Preuves du coordinateur
 
