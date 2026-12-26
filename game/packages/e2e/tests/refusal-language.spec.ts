@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 import { devices, expect, test, type Page } from '@playwright/test';
+import { decimal } from '@atg/shared';
 import { collectClipping } from './clipping';
 import { registerSovereign, shot } from './lib.js';
 
@@ -24,12 +25,17 @@ for (const view of views) {
     test('a refusal received in either language is rewritten with its quantities', async ({ page }) => {
       await registerSovereign(page, `e2e-refusal-${view.name}-${Date.now().toString(36)}@test.local`, 'Interpreter');
       expect((await page.request.post('/api/test/age-account', { data: { days: 46 } })).ok()).toBe(true);
+      const pricesReply = await page.request.get('/api/pods/prices');
+      expect(pricesReply.ok()).toBe(true);
+      const { prices } = (await pricesReply.json()) as { prices: Record<string, number> };
+      const price = prices.steel_h!;
+
       const replies: { message: string; detail: { key: string; args: unknown[]; en: string } }[] = [];
       page.on('response', async (r) => {
         if (r.url().includes('/pods/open')) replies.push(await r.json());
       });
-      const english = 'Recruitment refused — Not enough stock to open a pod (0/5 T of heavy steel).';
-      const french = /^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \(0\/5\sT d’acier lourd\)\.$/i;
+      const english = `Recruitment refused — Not enough stock to open a pod (0/${price} T of heavy steel).`;
+      const french = new RegExp(`^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \\(0\\/${decimal(price)}\\sT d’acier lourd\\)\\.$`, 'i');
       const refusal = page.locator('.ops-notice');
 
       await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Market' }).click();
@@ -62,7 +68,7 @@ for (const view of views) {
       expect(replies).toHaveLength(2);
       expect(replies[1]!.message).not.toBe(replies[0]!.message);
       expect(replies[1]!.detail).toEqual(replies[0]!.detail);
-      expect(replies[0]!.detail).toMatchObject({ key: 'notices.podStock', args: [0, 5, 'steel_h'] });
+      expect(replies[0]!.detail).toMatchObject({ key: 'notices.podStock', args: [0, price, 'steel_h'] });
     });
   });
 }

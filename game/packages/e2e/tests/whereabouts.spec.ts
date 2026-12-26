@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-57 | docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §14 */
+/** @verifies docs/BACKLOG.md#O1-72 | docs/DESIGN_SYSTEM_APP.md §14.99 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O1-57 | docs/GAME_BOOK.md §§7, 9, 14, 17, 21 | docs/DAT.md §14.77 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §§5, 10.74 */
 /** Every state of a craft against the server's own reading: bare ground, orbit,
  * a full port, a hull without a berth, and the same port under a finger. */
@@ -165,6 +166,22 @@ test('whereabouts: ground, orbit, berths, overflow, and a finger on the port', a
   await expect(sign).toBeVisible({ timeout: 40_000 });
   await hand.waitForTimeout(3000);
   const tile = hand.getByRole('button', { name: /^Tile 1 — spaceport/i });
+  // On a phone held sideways the far parcels can rest above the picture, which
+  // is raised to show the whole dome (§14.99). A finger drags the ground down
+  // until the sign stands below the planet header, then taps it (§14.92).
+  const header = (await hand.locator('.planet-plaque').boundingBox())!;
+  const short = header.y + header.height + 8 - (await sign.boundingBox())!.y;
+  if (short > 0) {
+    const finger = await context.newCDPSession(hand);
+    const ground = (await hand.getByTestId('planet-canvas').boundingBox())!;
+    const x = ground.x + ground.width * 0.7, y = header.y + header.height + 8;
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', down?: number) =>
+      finger.send('Input.dispatchTouchEvent', { type, touchPoints: down === undefined ? [] : [{ x, y: down }] });
+    await touch('touchStart', y);
+    for (let step = 1; step <= 8; step++) await touch('touchMove', y + (short * step) / 8);
+    await touch('touchEnd');
+    await expect.poll(async () => (await sign.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+  }
   const opening = (await tile.boundingBox())!;
   await sign.tap();
   // The berths come into the picture, below the header, beside their list.

@@ -169,7 +169,7 @@
   z-index: 2;
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
-  gap: 9px;
+  gap: 7px;
   align-items: center;
   padding: 4px 6px 4px 12px;
   border: 0;
@@ -222,6 +222,8 @@
   gap: 4px;
   font: 500 11px/1.25 var(--font-mono);
   color: var(--lamp);
+  /* §14.95: the letters draw closer so that « Plan en stock » fits the narrowest key. */
+  letter-spacing: -0.03em;
 }
 .tech-tree-node__copy svg {
   flex: none;
@@ -232,11 +234,14 @@
 }
 .tech-tree-canvas[data-compact] .tech-tree-node {
   grid-template-columns: minmax(0, 1fr);
-  padding: 4px 4px 4px 8px;
+  padding: 4px 3px 4px 7px;
 }
 .tech-tree-canvas[data-compact] .tech-tree-node__copy > span {
   gap: 3px;
-  letter-spacing: -0.03em;
+}
+/* §14.81/§14.95: the longest French name keeps two lines in a 108 px key. */
+.tech-tree-canvas[data-compact] .tech-tree-node__copy strong {
+  font-size: 12px;
 }
 
 /* Dossier ------------------------------------------------------------- */

@@ -1805,6 +1805,8 @@ glyph and a word, so colour is never the only sign. The column gives the tier.
 The dossier scrolls beside the chart and keeps its unlock key below. A chart
 and its dossier are two readings side by side, each with its own scroll.
 
+A state on the technology chart holds on one line: the letters draw closer by 0.03 em and the key padding narrows. The line is never forced (`nowrap` stays refused). In the compact chart the name is set at 12 px, so that the longest French name keeps two lines inside a 108 px key.
+
 ## 14.96 — The target on the course review
 
 Galaxy, course review. The sheet opens with the picture of the target in an instrument well, then its name, type, owner and distance. Reuse the portrait of the chart. A contact without a survey is a plain silhouette marked Not surveyed. A free point shows an empty chart, its coordinates and the note that no contact is known there. Use that same note for every free point.

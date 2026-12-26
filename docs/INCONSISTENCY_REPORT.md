@@ -84,3 +84,29 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : les tables de noms disent « port spatial », d’autres textes du jeu disent « spatioport ».
 - Mesure : `game/packages/client/src/i18n/colonyLabels.ts`, `whereLabels.ts` et `industryLabels.ts`, relevé pendant O1.58. Issue retenue : « spatioport » partout. Le texte français du jeu l’emploie 52 fois contre 9 ; changer la table coûte le moins et laisse une seule phrase à apprendre.
+
+### La preuve jouée `gate` n'atteint plus le chantier naval au clavier
+
+- Status: open
+- Constat : `packages/e2e/proof/gate.play.ts` passe tout le parcours, puis échoue à sa dernière action (ligne 215) : `pressTile` presse 90 fois Tab sans jamais trouver au focus la touche « Tile 2 — shipyard L3 ». La même aide avait atteint la case de la porte quelques lignes plus haut.
+- Mesure : `play.sh` avec la carrière `gate`, `TIME_SCALE=3600`. Au moment de l'échec, le focus est sur « World index » et la page compte 94 commandes actives, dont la touche cherchée.
+- Cause : non établie. Deux pistes non vérifiées : plus de 90 arrêts de tabulation sur cet écran, ou un focus qui tourne dans une partie de l'écran. Prochaine étape : relever `document.activeElement` à chaque Tab. Allonger la boucle sans ce relevé masquerait un éventuel défaut d'accès au clavier.
+
+### Deux noms anglais pour la même unité
+
+- Status: open
+- Constat : la carte des technologies dit « Turret light », « Turret heavy », « Tank ground » (`shared/src/vocabulary/names.ts`), le commandement de surface dit « Light turret », « Ground tank » (`client/src/combat/copy.ts`).
+- Mesure : ouvrir en anglais la carte des technologies puis le commandement de surface.
+- Liée : `packages/e2e/proof/unitPrice.play.ts` (lignes 49 et 62) cherche encore « Turret Light » avec une majuscule. Cette preuve n'a pas été rejouée ; elle échouerait selon toute vraisemblance.
+
+### Au téléphone couché, l'enseigne d'un port peut reposer hors de l'image
+
+- Status: open
+- Constat : sur un écran de 1280 × 534, l'enseigne du port de la case 1 repose à 41 px au-dessus de l'image. Il faut faire glisser le sol pour la toucher. La vue remontée pour montrer tout le dôme (§14.99) y contribue, sans suffire à l'expliquer.
+- Mesure : `tests/whereabouts.spec.ts`, partie au doigt, avant le glissement.
+
+### « 1 membres » et décimales à point sur le panneau d'un vaisseau
+
+- Status: open
+- Constat : sous « Survie de l'équipage », la passerelle française écrit « 1 membres · 2.00 nourriture / 2.00 eau (T) » : pas d'accord au singulier, et un point à la place de la virgule, alors que le reste du panneau emploie la virgule.
+- Mesure : ouvrir « Premier cargo », onglet Vol, en français (`captures/flight-programmes-key-first-opening-fr.jpeg`). Le mot vient de `client/src/i18n/colonyLabels.ts`, ligne 463. Lié à la limite déjà notée sous O1.52 (des décimales à point).

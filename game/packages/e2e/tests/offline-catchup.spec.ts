@@ -56,9 +56,7 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
   // Keep the storage brake inactive during both staggered bills.
   // The mining rate otherwise changes at every installment and cannot
   // be bounded by two point observations.
-  await board.placeCard("depot",board.tilePx(3));
-  await board.placeCard("depot",board.tilePx(4));
-  await board.placeCard("depot",board.tilePx(5));
+  for (const [built, tile] of [3, 4, 5].entries()) await board.placeCard('depot', board.tilePx(tile), built + 1);
   // Mine d'abord (recette ore) — elle doit être ACTIVE avant le départ.
   const hand = page.getByRole('region', { name: 'Construction cards' });
   const mineCard = hand.getByRole('article').filter({ hasText: /^mine/ }).first();
@@ -83,13 +81,15 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
           .then((r) => r.json())) as {
           buildings: { key: string; status: string }[];
         };
+        // The room counts only depots that are open (+200 T each, §3.3b).
         return ['mine', 'shipyard']
           .map((k) => d.buildings.find((b) => b.key === k)?.status ?? '?')
+          .concat(String(d.buildings.filter((b) => b.key === 'depot' && b.status === 'active').length))
           .join(',');
       },
       { timeout: 60_000 },
     )
-    .toBe('active,active');
+    .toBe('active,active,3');
   // La mine emploie du monde (sinon taux nul) — réglage réel via l'UI.
   await board.openPanel(board.tilePx(0), /mine · L1/);
   await board.panel.getByLabel(/Workforce/).fill('35');

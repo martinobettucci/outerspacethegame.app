@@ -56,7 +56,10 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   const seed = Date.now().toString(36);
   let home = '', wild: Contact | undefined;
   for (let round = 0; round < 4 && !wild; round++) {
-    if (round) await page.getByRole('button', { name: 'Log out' }).click();
+    if (round) {
+      await page.getByRole('button', { name: 'Log out' }).click();
+      await expect(page.getByLabel('E-mail')).toBeVisible();
+    }
     const email = pickEmailByDna(`e2e-berths-${seed}-${round}`, (av) =>
       (['spaceport', 'shipyard'] as const).every((key) => av.available.has(key)), 0);
     home = await registerSovereign(page, email, 'Harbourmaster' + round);

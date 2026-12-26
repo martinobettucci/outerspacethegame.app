@@ -193,9 +193,9 @@ export interface BoardHelpers {
   panel: ReturnType<Page['getByRole']>;
   unlockCard: (key: string) => Promise<void>;
   activateTile: (tile:readonly [number,number])=>Promise<void>;
-  placeCard: (key: string, tile: readonly [number, number]) => Promise<void>;
+  placeCard: (key: string, tile: readonly [number, number], count?: number) => Promise<void>;
   openPanel: (tile: readonly [number, number], text: RegExp) => Promise<void>;
-  hasBuilding: (key: string) => Promise<boolean>;
+  hasBuilding: (key: string, count?: number) => Promise<boolean>;
 }
 
 /**
@@ -256,11 +256,11 @@ export async function boardHelpers(
     }).toPass({ timeout: 30_000 });
   };
 
-  const hasBuilding = async (key: string) => {
+  const hasBuilding = async (key: string, count = 1) => {
     const d = (await page.request
       .get(`/api/planets/${planetId}`)
       .then((r) => r.json())) as { buildings: { key: string }[] };
-    return d.buildings.some((b) => b.key === key);
+    return d.buildings.filter((b) => b.key === key).length >= count;
   };
 
   // A building on the near tile may occlude the ground behind it.
@@ -285,9 +285,11 @@ export async function boardHelpers(
   // Pose vérifiée par l'ÉTAT (API), jamais par la notice : le texte
   // « Construction started. » persiste d'une pose à l'autre et un clic
   // tombé pendant la reconstruction du plateau passerait inaperçu.
-  const placeCard = async (key: string, tile: readonly [number, number]) => {
+  // `count` is how many of this kind the world holds once the card is placed.
+  // It keeps a retry from building twice, and lets a second one be ordered.
+  const placeCard = async (key: string, tile: readonly [number, number], count = 1) => {
     await expect(async () => {
-      if (!(await hasBuilding(key))) {
+      if (!(await hasBuilding(key, count))) {
         const card = hand
           .getByRole('article')
           .filter({ hasText: new RegExp(`^${term('en', key)}`) })
@@ -300,7 +302,7 @@ export async function boardHelpers(
         await activateTile(tile);
         await page.waitForTimeout(400);
       }
-      expect(await hasBuilding(key)).toBe(true);
+      expect(await hasBuilding(key, count)).toBe(true);
     }).toPass({ timeout: 40_000 });
   };
 

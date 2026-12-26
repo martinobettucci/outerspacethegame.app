@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §6 */
-/** @verifies docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §6 */
+/** @verifies docs/BACKLOG.md#O4-18 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 | docs/DIPLOMACY.md §5 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §6 */
 import { expect, test, type Page } from '@playwright/test';
 import { discountedUnlockCost, planetTechAvailability, SeededStream, TECH_NODES, type CostBundle } from '@atg/shared';
 import { registerSovereign, shot } from './lib.js';
@@ -65,7 +65,8 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   await rail.getByRole('button', { name: new RegExp(name) }).click();
   await page.getByRole('button', { name: /Technology DNA/i }).click();
   const tree = page.getByRole('dialog');
-  await tree.getByRole('button', { name: /^Turret Light/ }).click();
+  // The chart reads the shared name table, in sentence case (DAT §14.93).
+  await tree.getByRole('button', { name: /^Turret light/ }).click();
   const dossier = tree.getByRole('complementary');
   for (const figure of figures(price)) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toBeVisible();
   await shot(page, 'combat-rules-01-research-price');

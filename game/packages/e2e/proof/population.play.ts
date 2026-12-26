@@ -24,7 +24,7 @@ const WORDS = {
   },
   fr: {
     nav: 'Navigation principale', stats: 'Bilan planétaire', roster: 'Liste des vaisseaux',
-    command: 'Commander le vaisseau', cabin: 'Colons', unit: 'milliers', slider: 'Personnes à embarquer',
+    command: 'Commander le vaisseau', cabin: 'Colons', unit: 'milliers', slider: 'Passagers à embarquer',
     seats: /(0|\d[\d\u202f]*k) (restent|places)/,
     review: 'Vérifier le départ', dialog: 'Vérifier l’abandon', keep: 'Garder la colonie',
     receipt: /(0|\d[\d\u202f]*k) enfants · (0|\d[\d\u202f]*k) adultes actifs · (0|\d[\d\u202f]*k) seniors/,

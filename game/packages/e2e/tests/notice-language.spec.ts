@@ -77,11 +77,13 @@ test('a visible notice of the chart and of recruitment follows the bridge langua
   // The price follows the supply of the whole universe, so another scenario can move it.
   const shortage = /^Recruitment refused — Not enough stock to open a pod \(0\/[\d.]+ T of heavy steel\)\.$/;
   await expect(refusal).toHaveText(shortage);
+  const price = /\(0\/([\d.]+) T/.exec((await refusal.textContent())!)![1]!;
   const sent = orders.length;
   await speak(page, 'fr');
   // The service sent the key and the quantities. The sentence keeps them in French.
+  const sameFigure = price.replace('.', ',');
   await expect(refusal).toHaveText(
-    /^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \(0\/5\sT d’acier lourd\)\.$/i,
+    new RegExp(`^Recrutement refusé — Stock insuffisant pour ouvrir une capsule \\(0/${sameFigure}\\sT d’acier lourd\\)\\.$`, 'i'),
   );
   await shot(page, 'notice-02-recruit-fr');
   expect(await page.locator('body').evaluate(collectClipping)).toEqual([]);

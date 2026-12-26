@@ -62,7 +62,10 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
       galaxy.bodies.find(
         (b) => b.bodyType === 'planet' && !b.ownerId && b.climate !== 'poison',
       ) ?? null;
-    if (!wild) await page.getByRole('button', { name: 'Log out' }).click();
+    if (!wild) {
+      await page.getByRole('button', { name: 'Log out' }).click();
+      await expect(page.getByLabel('E-mail')).toBeVisible();
+    }
   }
   expect(wild, 'aucun monde sauvage non-poison après 3 poches').toBeTruthy();
 

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P4 “Docks”; docs/GAME_BOOK.md §9/§14; docs/DESIGN_GUIDE.md §5.1/§7/§8.6. */
@@ -159,6 +160,8 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   const waiting = (await page.request.get('/api/fleet').then((r) => r.json())) as typeof fleet;
   const waitingId = waiting.ships.find((s) => s.name === `Wedge B ${runId}`)!.id;
   await page.getByLabel('Galaxy contact index').selectOption(`ship:${waitingId}`);
+  // A hull in storage is taken out from its hold family.
+  await openTab(waitingPanel, 'Hold');
   await waitingPanel.getByRole('button', { name: /Retrieve/ }).click();
   await expect
     .poll(async () => {
@@ -173,6 +176,8 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 40_000 });
 
+  // The chosen family follows the captain to the next hull.
+  await openTab(haulerPanel, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Land', exact: true }).click();
   await expect(page.getByRole('status')).toContainText(
     'No free dock for a size S hull. Wait in orbit or try another port.',

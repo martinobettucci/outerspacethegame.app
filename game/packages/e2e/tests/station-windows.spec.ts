@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
+/** @verifies docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @verifies docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** The windows that open over a station share the bridge hardware, in both languages and at three sizes. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
@@ -98,7 +99,8 @@ async function tour(page: Page, size: string) {
 
     await page.getByRole('button', { name: fr ? /ADN technologique/ : /Technology DNA/ }).click();
     const tree = page.getByRole('dialog', { name: fr ? 'Constellation technologique' : 'Technology Constellation' });
-    await tree.getByRole('button', { name: /^Workshop,/ }).click();
+    // The chart names its keys in the bridge language (DAT §14.93).
+    await tree.getByRole('button', { name: fr ? /^Atelier,/ : /^Workshop,/ }).click();
     await look(tree, '3-technology');
     // The six tiers stay in sight together, and no two keys share a place.
     expect

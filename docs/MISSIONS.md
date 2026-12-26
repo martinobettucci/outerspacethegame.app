@@ -21,7 +21,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/gm-spec-fixes-u/MISSION.md` | `gm-spec-fixes` (quatre lignes : prix servi dans `refusal-language`, attente de la déconnexion dans `berths-supplies` et `colonization`, carte de politique au-dessus de son bouton) | en cours, lancée 26/12 02:15 par la session du jeu, vingt minutes au plus |
-| `claude -p`, Sonnet | `.tmp/claude/red-specs-u/MISSION.md` | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | livré le 26/12 02:12 ; `.tmp/claude/red-specs-u/RAPPORT.md` |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-word-u/MISSION.md` | `gm-port-word` (registre : « port spatial » et « spatioport », `comingP3`, molette sur la liste des vaisseaux, repère de `groundOpener`) | en cours, lancée 26/12, trente minutes au plus |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-held-word-u/MISSION.md` | `gm-held-word` (carte des technologies : « Plan en stock » déborde sur un écran portable, nom français dans `unlock-review`) | en cours, part le 26/12 à la fin de `gm-port-word`, trente minutes au plus |
@@ -81,6 +80,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `interiors` (O1.58) | Opus | forfait | 1 h 30 environ | forfait | acceptée |
 | 26/12 | relecture `gm-review-fixes`, second passage (correctifs 3, 4, 5, 7, 8, 9, 11) | Gemini Flash Lite | OpenCode | 5 min | gratuit | acceptée : aucun défaut, cause et essai cités pour chacun, six titres d’essai contrôlés dans la source |
 | 26/12 | `bridge-windows` (O1.66) | Opus | forfait | 1 h 50 environ, plus une première partie coupée à la fenêtre de cinq heures | forfait | acceptée ; à l’intégration, un bouton masqué par l’effet de survol corrigé par `gm-spec-fixes` |
+| 26/12 | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | Sonnet | forfait | 1 h 55 | forfait | retouchée : quatre essais encore fragiles, corrigés par trois missions Gemini |
 
 ## Preuves du coordinateur
 

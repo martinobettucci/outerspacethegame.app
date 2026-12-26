@@ -1,5 +1,5 @@
-/** @verifies docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
-/** @spec docs/BACKLOG.md#O2-17 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
+/** @verifies docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
+/** @spec docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
 import { expect, test, type Locator } from '@playwright/test';
 import { bridgeOrders } from './bridgeOrders';
 import { openTab } from './shipTabs';
@@ -127,6 +127,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await key('Escape');
   await expect(button(/Flight programmes/)).toBeFocused();
   await expect(button(/Crew manifest 3/)).toBeVisible();
-  await expect(helm(shipName)).toContainText('57.0/90');
+  // The gas engine burns 0.988 of the cold one (ENGINE_TRAVEL): two legs leave 57.4 of the 90, not 57.0.
+  await expect(helm(shipName)).toContainText('57.4/90');
   await shot('21-home');
 });
