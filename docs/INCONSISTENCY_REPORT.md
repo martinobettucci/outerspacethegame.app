@@ -124,3 +124,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : relecture d'O2.46. À bord d'un Crusader, l'ordre n'est refusé que si le carburant est exactement nul. Avec un reste de 0,1 U, le minerai, le silicium et une des cinq sondes du jour sont dépensés, puis la sonde disparaît réservoir vide.
 - Mesure : lecture de `assembleProbe`, `services/ships.ts`.
 - Issue retenue : à bord, l'ordre est refusé si la charge de naissance entière (un quart du réservoir) n'est pas en soute, avec le message existant. Sur un monde, la naissance partielle reste permise, car le monde nourrit la sonde. Accepter un petit reste a été écarté : le joueur paierait une sonde perdue. Correction confiée à la mission `oc-crusader-fixes`.
+
+### Au téléphone, l'avis de refus peut montrer un autre prix que la réponse lue
+
+- Status: open
+- Constat : essai `refusal-language` au téléphone, 26 décembre. La réponse gardée porte 37,22 T, l'avis à l'écran 36,8 T. Les deux tailles de bureau passent. Un ordre envoyé deux fois pour un seul toucher n'est pas exclu ; avec assez de stock, il pourrait être payé deux fois.
+- Mesure : `tests/refusal-language.spec.ts`, partie téléphone, ligne 54. Recherche de la cause confiée à la mission `ds-double-order`.
