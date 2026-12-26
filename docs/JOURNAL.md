@@ -10942,3 +10942,10 @@ Points tranchés :
 - La page de crédits s’ouvre depuis la connexion et les réglages. Point tranché : les licences sont montrées mot pour mot, adresses de leurs auteurs comprises, car une licence demande que son avis reste intact. Écarté : retirer les adresses.
 - Les Forgés prennent le niveau B, choisi par le responsable. Sable Nine le prend un cran plus léger.
 - Preuves : partagés 2544, serveur 3537, client vert après retrait de l’affirmation contraire ; 10 essais de base aux vitesses 1 et 3600 ; crédits joués dans quatre formats et regardés. Les voix ne sont pas encore jouées par le jeu.
+
+## 2026-12-26 · Les preuves de navigateur relisent les écrans de l’arbre assemblé
+
+- **Le « 1 » coupé au téléphone** est la touche clavier de la case 1, transparente tant qu’elle n’a pas le focus. Elle suivait le sol jusqu’à sortir à moitié de l’image. Elle reste maintenant entière dans l’image ; le focus ramène toujours le sol. Écarté : ne plus dessiner le chiffre hors focus, qui aurait fait taire le relevé sans rien replacer.
+- **Un défaut du produit, vu par le test des noms** : la liste des travaux en cours de la planète annonçait au lecteur d’écran les clés des ressources (`food_1`). Elle dit maintenant leurs noms, dans la langue de la passerelle, comme le panneau du bâtiment.
+- **Lectures dépassées, sans défaut du produit** : `food_3` s’écrit « cultured meals », les Vess ont leur ligne de survie, la population se lit en milliers, un dépôt donne ses 200 T après le jour d’installation de son équipe, la pose d’une porte consentie se compare au stock lu avant le paiement, et le port s’ouvre au clavier parce que le repère des vaisseaux peut couvrir son centre.
+- **Vérifications.** Les 24 fichiers de navigateur des services et du carburant sont verts sans retouche (45 tests). `soloWorld`, `commerce`, `primer`, `storage` et `landfall` sont jouées ; la préparation `gate supply` ne tient plus et reste au registre.

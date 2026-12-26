@@ -115,7 +115,8 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     await sel.click();
     await page.keyboard.type(item);
     await key('Enter');
-    await expect(sel).toHaveValue(item.replace(' ', '_'));
+    // The hold names each material; `food_3` is written "cultured meals".
+    await expect(sel).toHaveValue(item === 'cultured meals' ? 'food_3' : item);
     await button(dir, hold).click();
     if (dir === 'Load') await expect(hold).toContainText(item + ' · ' + tons.toFixed(1) + ' T');
     else await expect(hold).not.toContainText(item + ' · ' + tons.toFixed(1) + ' T');
@@ -173,13 +174,13 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
       if (direction === 'Load') {
         const items = hold.getByRole('combobox', { name: 'Load item' });
         await items.click();
-        await page.keyboard.type('plan mine');
+        await page.keyboard.type('mine plan');
         await key('Enter');
         await expect(items).toHaveValue('plan_mine');
         await button('Load item', hold).click();
-        await expect(hold).toContainText(/Item hold\s*:\s*plan mine/);
+        await expect(hold).toContainText(/Item hold\s*:\s*mine plan/);
       } else {
-        await expect(hold).toContainText(/Item hold\s*:\s*plan mine/);
+        await expect(hold).toContainText(/Item hold\s*:\s*mine plan/);
         await button('Unload first item', hold).click();
         await expect(hold).not.toContainText('Item hold');
       }
@@ -209,11 +210,11 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
   await openTab(helm, 'Hold');
   await expect(hold).toContainText('Hold empty');
   await move('water', 'Load');
-  await move('food 3', 'Load');
+  await move('cultured meals', 'Load');
   await hold.hover();
   await shot('02-stores');
   await plot(destination, '03-outbound');
-  await move('food 3', 'Unload');
+  await move('cultured meals', 'Unload');
   await move('water', 'Unload');
   await expect(hold).toContainText('Hold empty');
   if (hostile) {
@@ -229,12 +230,12 @@ test('Deliver settlers and stores to a charter and bring the transport home', as
     helm = page.getByRole('complementary', { name: /First hauler/i });
     hold = helm.getByRole('region', { name: 'Cargo hold' });
     await move('oxygen', 'Load');
-    await move('food 3', 'Load');
+    await move('cultured meals', 'Load');
     await move('water', 'Load');
     await plot(destination, '03-freight');
     await move('oxygen', 'Unload');
     await move('water', 'Unload');
-    await move('food 3', 'Unload');
+    await move('cultured meals', 'Unload');
     await expect(hold).toContainText('Hold empty');
     await shot('03-supplied');
     helm = page.getByRole('complementary', { name: /Invitation/i });

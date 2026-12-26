@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **La touche clavier d’une case reste dans l’image.** Sur un petit écran, la case du haut peut garder son repère visible quand le clavier la choisit. La liste des travaux d’une planète dit aussi au lecteur d’écran les noms des ressources, plus leurs codes.
+
 - **Une page de crédits.** Elle s’ouvre depuis l’écran de connexion et depuis les réglages de passerelle. Elle nomme le jeu et son propriétaire, dit que les voix et beaucoup d’images sont produites par une intelligence artificielle, et donne les bibliothèques et les polices libres utilisées avec leur licence. Le chapitre Son du Codex le dit aussi pour les voix.
 
 - **O1.79 · Le serveur dit qui répond.** Pour vos vaisseaux, la flotte et le tableau de combat donnent le peuple et le genre du pilote éveillé, sinon du premier personnage éveillé à bord. Pour vos unités au sol, ils viennent des habitants de leur monde ; une unité transportée en soute n’en a pas. Personne d’autre ne les reçoit. Le jeu ne les fait pas encore entendre. Aucune migration.

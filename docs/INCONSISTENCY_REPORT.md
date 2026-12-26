@@ -51,19 +51,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur un écran de 1280 × 534, l'enseigne du port de la case 1 repose à 41 px au-dessus de l'image. Il faut faire glisser le sol pour la toucher. La vue remontée pour montrer tout le dôme (§14.99) y contribue, sans suffire à l'expliquer.
 - Mesure : `tests/whereabouts.spec.ts`, partie au doigt, avant le glissement.
 
-### Au téléphone couché, un repère « 1 » est coupé de 1,7 px sur la surface d’un monde
-
-- Status: open
-- Constat : le bas du chiffre d’un repère sort de son cadre de 1,7 px. Il reste lisible.
-- Mesure : `tests/french-names.spec.ts`, vue téléphone, poste « planet » et les postes ouverts au-dessus.
-
-### La preuve jouée `printMine` ne peut plus ouvrir le port
-
-- Status: open
-- Constat : le repère des vaisseaux garés prend le clic destiné au spatioport. L’aide attend aussi « plan mine » là où l’écran dit « mine plan ». Les preuves `storage`, `commerce` et `landfall` l’emploient.
-- Mesure : `e2e/proof/printMine.ts`, relevé par la mission `repeat-export`, 26 décembre.
-- Issue retenue : ouvrir le port au clavier, comme `repeatExport.play.ts`, et lire le nom courant.
-
 ### Trois carrières de démonstration laissent un monde sans vivres
 
 - Status: open
@@ -139,3 +126,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : la contradiction corrigée sur les repas cultivés, « stable » avec une date de rupture, n’a pas été cherchée dans les trois autres alarmes.
 - Mesure : `survivalForecasts`, `game/packages/server/src/sim/population.ts`, 26 décembre.
 - Issue retenue : relire les trois autres, avec un essai par cas limite.
+
+### La carrière « porte, ravitaillement » ne tient plus dans sa durée
+
+- Status: open
+- Constat : sur l’arbre assemblé, l’histoire `gate supply` dépasse ses 920 jours avant d’avoir fini le port. Allongée, elle finit avec trop peu d’habitants pour embarquer les colons. Les preuves `storage` et `landfall` en partent. La règle des services qui suivent leur personnel est la cause supposée ; aucun passage sans elle ne l’établit.
+- Mesure : `server/src/db/gateProof.ts`, 26 décembre. À 920 jours, arrêt « preparation window » au jour 919. Allongée à 1 000 jours, un passage s’arrête sur « Reserve residents » (311 milliers d’habitants demandés), un autre dépasse encore la fenêtre avec 179 milliers. La durée consommée change d’un passage à l’autre. `storage` est verte sur cette carrière arrêtée à la main après la construction du cargo, avec 90 T de minerai ; `landfall` est verte sur `gate founders`, mais son parcours de convoi ne peut pas être préparé.
+- Issue retenue : doter les logements pendant l’histoire, puis mesurer la durée à nouveau.

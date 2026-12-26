@@ -8,11 +8,9 @@ export async function printMine(page: Page, info: TestInfo, twins = false) {
   const board = page.getByRole('group', { name: 'Planet surface tiles' });
   const port = board.getByRole('button', { name: /Tile .*spaceport/i }).first();
   await expect(port).toBeAttached({ timeout: 15000 });
-  const camera = page.getByTestId('planet-canvas');
-  await expect(camera).toBeVisible();
-  await page.waitForTimeout(1250);
-  const box = (await port.boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // From the keyboard: the mark of the ships in the warehouse can lie over the middle of the port.
+  await port.focus();
+  await page.keyboard.press('Enter');
   const press = page.locator('.design-press');
   const select = press.getByRole('combobox', { name: 'Building plan' });
   await expect(select).toBeVisible({ timeout: 12000 });
@@ -38,7 +36,7 @@ export async function printMine(page: Page, info: TestInfo, twins = false) {
   await expect(press).toContainText('Order accepted');
   await shot('00-start');
   const stores = page.locator('.ls-building-panel .cmd-fabrication-balance').first();
-  await expect(stores).toContainText('plan mine', { timeout: 35000 });
+  await expect(stores).toContainText('mine plan', { timeout: 35000 });
   await stores.hover();
   await shot('00-made');
   if (twins) {

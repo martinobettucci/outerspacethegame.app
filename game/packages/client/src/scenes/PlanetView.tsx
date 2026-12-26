@@ -106,7 +106,7 @@ import { StorageCurve } from '../components/StorageCurve';
 import { SignalState } from '../components/SignalState';
 import { RecipePicker } from '../components/RecipePicker.tsx';
 import {readWorksite} from './three/worksite/site';
-import { BuildingPanel, routeResources } from '../components/BuildingPanel.tsx';
+import { BuildingPanel, handledResources, routeResources } from '../components/BuildingPanel.tsx';
 import { useInterior } from '../interior/useInterior';
 import { hasInterior } from '../interior/roomPlan';
 import { InteriorView } from '../interior/InteriorView';
@@ -653,7 +653,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   {building.recipe && routeResources(building.recipe).length > 0 && (
                     <span
                       className="planet-active-works__resources"
-                      aria-label={`${legends.resourcesHandled} ${routeResources(building.recipe).join(', ')}`}
+                      aria-label={`${legends.resourcesHandled} ${handledResources(lang, building.recipe)}`}
                     >
                       {routeResources(building.recipe).map((resource) => (
                         <ResourceIcon key={resource} resource={resource} size={18} />

@@ -192,7 +192,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     await key('Escape');
     await expect(stats).toHaveCount(0);
   };
-  const alarm = (family: 'Water' | 'Food') =>
+  const alarm = (family: 'Water' | 'Food' | 'Cultured meals') =>
     stats.locator('.ls-survival-alert').filter({ hasText: family + ' · ' });
   async function reserve(family: 'Water' | 'Food') {
     const text = await alarm(family).innerText();
@@ -208,13 +208,13 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     });
     return { amount: amount!, rate: rate! };
   }
+  // The pyramid writes its bands in thousands, as the whole bridge does (O1.71).
   const people = async () => {
     const rows = await stats
       .getByTestId('population-pyramid')
       .locator('.ls-pyramid__row strong')
       .allInnerTexts();
-    // A head count reads in thousands: 64k.
-    return rows.map((row) => num(row.replace(/k$/, '')));
+    return rows.map((row) => num(row.replace(/k$/, '')) * (row.endsWith('k') ? 1_000 : 1));
   };
   const capacity = async () => {
     const text = await page.locator('.planet-inspector').getByTestId('storage-curve').innerText();
@@ -276,7 +276,9 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(notice).toHaveText('Construction started.');
   await shot('works');
   await idle();
-  await expect.poll(capacity).toBe(before + 200);
+  // Its crew mixes peoples and needs one game day to settle: the depot gives
+  // the last tonne of its 200 after that day (DESIGN_GUIDE §3.4.1).
+  await expect.poll(capacity, { timeout: 60_000 }).toBe(before + 200);
   await shot('depot-online');
 
   // 7. The feed mines come first: an unfed Waterworks drinks the opening stock.
@@ -404,6 +406,9 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     expect(alarm(family)).toContainText('Stable at current flow');
   await settled('Water');
   await settled('Food');
+  // The Vess eat cultured meals, counted on their own line.
+  await expect(alarm('Cultured meals')).toContainText('Stable at current flow');
+  await expect(stats.getByTestId('next-shortage')).toContainText('Next shortage · Fuel cells');
   // Water, natural food and cultured meals: one alarm for each family of reserves.
   await expect(stats.getByTestId('survival-alarms').locator('.ls-survival-alert')).toHaveCount(3);
   const evening = { water: await reserve('Water'), food: await reserve('Food'), people: await people() };

@@ -22,7 +22,7 @@ import { localIndustry } from '../audio/locations';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Home, Minus, Plus, Rocket, Warehouse } from 'lucide-react';
 import type { ColonyCraft } from './colonyCraft';
 import { StationCard } from '../components/StationCard';
@@ -369,7 +369,7 @@ export function ColonyBoard(props: BoardProps) {
                 type="button"
                 className="planet-tile-keyboard-target"
                 data-occupied={!!b}
-                style={{ left: x, top: y }}
+                style={{ '--x': x + 'px', '--y': y + 'px' } as CSSProperties}
                 aria-label={state ? label + ' · ' + state : label}
                 title={state ? label + ' · ' + state : label}
                 onFocus={() => surface.current?.focus(index)}

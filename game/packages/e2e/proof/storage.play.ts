@@ -84,11 +84,11 @@ test('Keep one of two identical plans under seal, embark the other and return fo
   await openTab(helm, 'Hold');
   const items = hold.getByRole('combobox', { name: 'Load item' });
   await items.click();
-  await page.keyboard.type('plan mine');
+  await page.keyboard.type('mine plan');
   await key('Enter');
   await expect(items).toHaveValue('plan_mine');
   await button('Load item', hold).click();
-  await expect(hold).toContainText(/Item hold\s*:\s*plan mine/);
+  await expect(hold).toContainText(/Item hold\s*:\s*mine plan/);
   await expect(items.locator('option[value="plan_mine"]')).toHaveCount(0);
   await shot('05-other');
   await button(/Ormir/, nav).click();

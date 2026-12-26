@@ -149,18 +149,20 @@ test('consentement 50/50 : proposer, accepter, traverser co-payeur', async ({
   await expect(inbox.getByText(/Aliceward proposes a 50\/50 gate from/)).toBeVisible();
   await inbox.scrollIntoViewIfNeeded();
   await shot(page, 'gc-02-inbox-proposal');
+  // Ce que Bob tient juste avant de payer : la moitié se lit sur cet écart.
+  const bobStock = async () =>
+    ((await page.request.get(`/api/planets/${bobPlanet}`).then((r) => r.json())) as {
+      stock: Record<string, { amount: number }>;
+    }).stock;
+  const before = await bobStock();
   await inbox.getByRole('button', { name: 'Accept & pay half' }).click();
   await expect(page.getByRole('status')).toContainText(
     'Gate accepted — both halves paid, construction begins.',
   );
-  // Les moitiés de Bob sont parties (200−125 cells, 300−200 steelH).
-  const bobDetail = (await page.request
-    .get(`/api/planets/${bobPlanet}`)
-    .then((r) => r.json())) as {
-    stock: Record<string, { amount: number }>;
-  };
-  expect(bobDetail.stock.fuel_cells!.amount).toBeCloseTo(75, 1);
-  expect(bobDetail.stock.steel_h!.amount).toBeCloseTo(100, 1);
+  // La moitié de Bob est partie : 125 cells et 200 steelH (DG §9.3).
+  const paid = await bobStock();
+  expect(before.fuel_cells!.amount - paid.fuel_cells!.amount).toBeCloseTo(125, 1);
+  expect(before.steel_h!.amount - paid.steel_h!.amount).toBeCloseTo(200, 1);
 
   // 5. Activation (~24 s) puis traversée SANS péage (co-payeur).
   await expect

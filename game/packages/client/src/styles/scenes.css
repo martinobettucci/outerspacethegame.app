@@ -297,8 +297,13 @@
   pointer-events: none;
 }
 
+/* @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109. The key of a
+   tile whose ground is at the edge of the picture, or beyond it, stays whole
+   inside the picture. Taking the focus brings the ground into view. */
 .planet-tile-keyboard-target {
   position: absolute;
+  left: clamp(27px, var(--x), 100% - 27px);
+  top: clamp(14px, var(--y), 100% - 14px);
   width: 54px;
   min-height: 28px;
   padding: 0;

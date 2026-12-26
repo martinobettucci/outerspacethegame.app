@@ -25,11 +25,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 moyen, API OpenAI | `.tmp/claude/codex-arbitration-u/MISSION.md` | `codex-arbitration` (O6.80, `SUITE2.md` : un essai écrit un faux retour de DeepSeek dans le vrai relevé ; Codex, car c’est un défaut de sa livraison) | reprise le 26/12 ; suivie par la session de l’outillage (charge prévue : 5 min, 1 $) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | lancée le 26/12 (charge prévue : 45 min, 4 $ environ) |
-| `scripts/voice-batch.mjs make`, sans agent | `.tmp/claude/voices-series-u/MISSION.md` | `voices-series` (O1.79 : 1 958 voix restantes, plafond 6,63 $, accord du responsable). Coupée : chercher un `.part` dans `.tmp/voices/`, puis relancer la même commande, qui ne paie pas deux fois | lancée le 26/12 (charge prévue : 2 à 3 h, 6,63 $ au plus) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | livré le 26/12 ; en essai chez le coordinateur |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -161,6 +159,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-voice-holder` (O1.79) | Sonnet | API | environ 5 min pour 25 prévues | coût non isolé | acceptée telle quelle |
 | 26/12 | `sn-credits` (O1.79) | Sonnet | API | environ 6 min pour 25 prévues | coût non isolé | retouchée : textes des licences gardés mot pour mot, mention de l’IA étendue à la musique et aux bruitages |
 | 26/12 | `forged-robot` (O1.79) | Sonnet | API | 8 à 10 min | environ 1 $ | acceptée, niveau B choisi par le responsable |
+| 26/12 | `browser-proofs` (neuf livraisons) | Sonnet | forfait Claude | près de 4 h pour 90 min prévues | non isolé | acceptée ; trois fichiers fondus avec des versions plus récentes, parcours du monde seul rejoué |
+| 26/12 | `voices-series` (O1.79) | script, sans agent | API OpenAI | environ 45 min | 6,63 $ | 1 958 voix sur 1 958, aucun refus ; effets posés ensuite sans frais |
 
 ## Preuves du coordinateur
 

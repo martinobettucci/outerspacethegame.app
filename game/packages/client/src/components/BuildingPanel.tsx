@@ -133,6 +133,11 @@ export function routeResources(recipe: string): string[] {
   ])];
 }
 
+/** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.81. The icons of
+ * a job have one spoken name, in the language of the bridge, everywhere. */
+export const handledResources = (lang: Language, recipe: string) =>
+  routeResources(recipe).map((resource) => term(lang, resource)).join(', ');
+
 export function BuildingPanel({
   site,
   lang: selectedLanguage, bodyId, refresh,
@@ -410,7 +415,7 @@ export function BuildingPanel({
             {building.recipe && (
               <span
                 className="cmd-building-title__resources"
-                aria-label={`${legends.resourcesHandled} ${routeResources(building.recipe).map((r) => term(lang, r)).join(', ')}`}
+                aria-label={`${legends.resourcesHandled} ${handledResources(lang, building.recipe)}`}
               >
                 {routeResources(building.recipe).map((resource) => (
                   <ResourceIcon key={resource} resource={resource} size={19} />
