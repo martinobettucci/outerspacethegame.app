@@ -21,8 +21,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/voice-table-u/MISSION.md` | `voice-table` (O1.79 : table des voix, répliques de chaque peuple, effets ; documents et données, aucun appel payant ; Opus, car c’est de l’écriture et de la conception) | prête, part sur la première place Claude libre (charge prévue : 60 min, 7 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/voice-batch-u/MISSION.md` | `voice-batch` (O6.78 : outil qui génère les voix en série et applique les effets ; Sonnet, car un script de dépense est fermé à Gemini et DeepSeek est à sa limite) | prête, attend une place Claude ; suivie par la session de l’outillage (charge prévue : 40 min, 4 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-voice-survey-u/MISSION.md` | `gm-voice-survey` (O1.79 : relevé de tout ce qui parle dans le jeu, lecture seule, avant la table des voix) | lancée le 26/12 (charge prévue : 10 min, gratuit) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/offer-draw-u/MISSION.md` | `offer-draw` (O5.20, correctif : l’offre d’un monde acheté ne montre plus aucun contenu, le tirage suit le paiement et il est définitif ; Sonnet, car la preuve demande une base et un navigateur, fermés aux modèles gratuits) | lancée le 26/12 (charge prévue : 60 min, 4 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | lancée le 26/12 (charge prévue : 90 min, 6 % de la fenêtre) |
@@ -140,6 +140,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `gm-faces` (O1.68) | Gemini 3.5 Flash Lite | OpenCode | 6 min | gratuit | en partie : images réduites acceptées ; liste des métiers échangée et textes inventés, refaits |
 | 26/12 | `gm-two-edits` (O1.68, O3.8) | Gemini 3.5 Flash Lite | OpenCode | 2 min | gratuit | retouchée : ordre des déclarations oublié ; la consigne donnait aussi un carburant fixe, à tort |
 | 26/12 | `portrait-andro` (O1.68) | outil d’images | crédit API | 3 min | 1,15 $ | acceptées, les 25 regardées ; trois essais d’abord |
+| 26/12 | `gm-voice-survey` (O1.79) | Gemini 3.5 Flash Lite | OpenCode | 10 min environ | gratuit | retouchée : répliques et rôles justes, mais total faux (117 au lieu de 111) et table des occasions confondue avec les bruits de machine |
 
 ## Preuves du coordinateur
 
