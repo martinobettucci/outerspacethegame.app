@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-78 | docs/BACKLOG.md#O6-79 | docs/BACKLOG.md#O6-81 | docs/BACKLOG.md#O1-79 | docs/DAT.md §14.130, §14.105 | docs/AUDIO_PLAN.md §11 | CLAUDE_PROJECT.md
 // Une série de voix d'après une table. Node et ffmpeg. Tout paiement passe par media-gen.mjs, son
 // registre et son plafond. Les originaux, sous .tmp/voices/masters/, ne sont jamais changés ni effacés.
 // Usage : node scripts/voice-batch.mjs check --table T [--effects E]
@@ -110,6 +110,7 @@ const SHAPE = ['f', 't', 'w'], MIXING = ['in_gain', 'out_gain'];
 /** Filtres admis et leurs options. Aucune de ces options ne lit ni n'écrit un fichier. */
 export const FILTERS = {
   anull: [],
+  afftfilt: ['real', 'imag', 'win_size', 'overlap'],
   highpass: [...SHAPE, 'p'], lowpass: [...SHAPE, 'p'], bandpass: SHAPE, bandreject: SHAPE,
   equalizer: [...SHAPE, 'g'], bass: [...SHAPE, 'g'], treble: [...SHAPE, 'g'],
   aecho: [...MIXING, 'delays', 'decays'],
@@ -130,6 +131,11 @@ export const FILTERS = {
 };
 // Un mot, ou des nombres séparés par « | ». Ni « / », ni guillemet, ni « \ », « , », « ; » ou « [ ».
 const VALUE = /^([a-z]+|-?\d+(\.\d+)?(dB)?(\|-?\d+(\.\d+)?(dB)?)*)$/;
+// Seuls real et imag de afftfilt prennent une expression : ces mots entiers, des nombres et « + - * ( ) ».
+// Elle est découpée aux signes, puis chaque morceau est comparé seul : « rebre » ne passe pas.
+const TERM = /^(re|im|b|PI|cos|sqrt|\d+(\.\d+)?)?$/;
+const LONGEST_EXPRESSION = 200;
+const isExpression = (value) => value.length > 0 && value.length <= LONGEST_EXPRESSION && value.split(/[+*()-]/).every((term) => TERM.test(term));
 
 function checkFilter(filter, where) {
   if (typeof filter !== 'string') fail(`${where} : un filtre s'écrit comme un texte.`);
@@ -139,7 +145,8 @@ function checkFilter(filter, where) {
   for (const pair of filter.slice(cut + 1).split(':')) {
     const [key, value, ...rest] = pair.split('=');
     if (value === undefined || rest.length || !FILTERS[name].includes(key)) fail(`${where} : option refusée « ${pair} » pour ${name}. Écrire « nom=valeur » parmi : ${FILTERS[name].join(', ') || 'aucune'}.`);
-    if (!VALUE.test(value)) fail(`${where} : valeur refusée « ${value} » pour ${name}, option ${key}.`);
+    const valid = name === 'afftfilt' && (key === 'real' || key === 'imag') ? isExpression(value) : VALUE.test(value);
+    if (!valid) fail(`${where} : valeur refusée « ${value} » pour ${name}, option ${key}.`);
   }
 }
 
