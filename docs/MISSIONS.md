@@ -22,6 +22,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | livré le 26/12 01:24, relu par `oc-review-fixes`, intégration commencée ; `.tmp/claude/register-fixes-u/RAPPORT.md` |
 | OpenCode, DeepSeek | `.tmp/claude/oc-review-fixes-u/MISSION.md` | `oc-review-fixes` (relecture des douze correctifs de `register-fixes`, lecture seule) | en cours, lancée 26/12 01:40 par la session du jeu, une heure au plus |
+| OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/gm-review-fixes-u/MISSION.md` | `gm-review-fixes` (relecture des correctifs 1, 2, 6, 10 et 12, lecture seule, DeepSeek étant à sa limite) | en cours, lancée 26/12 01:50 par la session du jeu, trente minutes au plus |
 | à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
