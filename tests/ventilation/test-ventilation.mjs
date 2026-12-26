@@ -1,8 +1,9 @@
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.105 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { apiReason, readApi } from '../../scripts/ventilation.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -11,10 +12,60 @@ import { agentLine, decide, parseClaude, parseFreeLimit, parseGeminiDay, parseMi
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
   now, claude: { used5h: 40, reset5h: now + 120 * min, usedWeek: 50, resetWeek: now + 3.5 * day, ...claude },
-  codex: { used: 50, reset: now + day }, spent: 3, media: { used: 3, limit: 20 }, purse: { to: now + day, limit: 100, spent: 0, left: 100 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
+  codex: { used: 50, reset: now + day }, spent: 3, spentWeek: 2, media: { used: 3, limit: 20 }, purse: { to: now + day, limit: 100, spent: 0, left: 100 }, machine: { load: 5, cores: 16, freeGb: 20 }, missions: { waiting: 0, running: 2 }, running: { claude: 2, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 }, ...rest,
 });
 const has = (list, text) => list.some((l) => l.includes(text));
 const ORDER = 'À LANCER MAINTENANT par l\'API (OpenCode)';
+
+test('Claude API : 7 à minuit à Paris, huit dates et retour prudent après le nouvel an', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'api-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'opencode'), `#!/bin/bash
+[[ $1 == stats && $TZ == Europe/Paris ]] || exit 1
+n=\${!#}
+echo "$n" >> "$PATH/calls"
+if (( n > 8 )); then cost=65
+elif (( n >= 6 )); then cost=$WEEK
+else cost=12; fi
+echo '{"range":{"from":0},"models":[{"model":{"providerID":"anthropic"},"cost":'"\$cost"'},{"model":{"providerID":"openai"},"cost":90}]}'
+`, { mode: 0o700 });
+  const read = async (iso, WEEK = '19.99') => {
+    writeFileSync(join(dir, 'calls'), '');
+    return readApi(Date.parse(iso), { PATH: dir, WEEK });
+  };
+  const calls = () => readFileSync(join(dir, 'calls'), 'utf8').trim().split('\n').map(Number).sort((a, b) => a - b);
+  const before = await read('2027-01-06T22:59:59Z');
+  assert.equal(before.monthReturn, Date.parse('2027-01-06T23:00Z'));
+  assert.deepEqual(calls(), [8, 31]);
+  const after = await read('2027-01-06T23:00Z');
+  assert.deepEqual(calls(), [1, 8]);
+  assert.deepEqual([after.spent, after.spentWeek], [12, 19.99]);
+  assert(has(make({ used5h: 91 }, after).allowed, ORDER));
+  const summer = await read('2027-06-06T22:00Z');
+  assert.equal(summer.monthReturn, Date.parse('2027-07-06T22:00Z'));
+  assert.deepEqual(calls(), [1, 8]);
+  const protection = { ...after, spent: 80 };
+  assert.match(apiReason(protection), /Sonnet fermé.*7 février/);
+  assert.equal(ways(protection).api, 'serre');
+  for (const amount of ['20', '20.01']) {
+    const api = await read('2026-12-30T12:00Z', amount);
+    assert.deepEqual(calls(), [5, 6, 7, 8, 24]);
+    assert.equal(api.weekReturn, Date.parse('2027-01-01T23:00Z'));
+    const result = make({ used5h: 91 }, api);
+    assert(!has(result.allowed, ORDER));
+    assert(has(result.refused, 'sept jours atteinte ; retour le 2 janvier au plus tôt'));
+    for (const spent of [95, 95.01, 100, 100.01]) {
+      assert.match(apiReason({ ...api, spent }), /mensuel.*sept jours.*7 janvier/);
+      assert(!has(make({ used5h: 91 }, { ...api, spent }).allowed, ORDER));
+    }
+  }
+  for (const cost of ['null', '-1', '"20"', 'invalide']) {
+    const api = await read('2026-12-30T12:00Z', cost);
+    assert.equal(api.spentWeek, null);
+    assert.equal(ways(api).api, 'inconnu');
+    assert(!has(make({ used5h: 91 }, api).allowed, ORDER));
+  }
+});
 
 test('forfait à l’aise : forfait ouvert, crédit API non proposé', () => {
   const r = make();
@@ -144,7 +195,7 @@ test('Gemini : quota par minute, autre modèle, texte vide ou durée illisible i
   assert.deepEqual([parseGeminiDay(minute), parseGeminiDay(other), parseGeminiDay(''), parseGeminiDay('rien'), parseGeminiDay(unreadable)], [null, null, null, null, null]);
 });
 test('état des voies', () => {
-  const at = (o) => ways({ now, claude: null, codex: null, spent: null, freeLimitAt: null, ...o });
+  const at = (o) => ways({ now, claude: null, codex: null, spent: null, spentWeek: 2, freeLimitAt: null, ...o });
   assert.deepEqual(at({}), { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert', gemini: 'ouvert', codexApi: 'ferme' });
   assert.deepEqual([at({ geminiDayReset: now + min }).gemini, at({ geminiDayReset: now }).gemini], ['pause', 'ouvert']);
   const c = (used5h, usedWeek) => at({ claude: { used5h, usedWeek } }).claude;

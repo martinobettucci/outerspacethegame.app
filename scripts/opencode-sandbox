@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-64 | docs/BACKLOG.md#O6-51 | docs/BACKLOG.md#O6-52 | docs/BACKLOG.md#O6-53 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-58 | docs/AUTOMATION.md | docs/DAT.md §14.74, §14.87
+# @spec docs/BACKLOG.md#O6-87 | docs/DAT.md §14.87
 # Lance OpenCode confiné au dépôt local.
 # Usage : scripts/opencode-sandbox <dossier de mission> <modèle> <mission>
 #
@@ -22,6 +23,51 @@ case "$2" in
   opencode/deepseek-v4.1-flash-free | anthropic/claude-sonnet-5-6#medium | anthropic/claude-haiku-5-5 | lelabs/qwen3.6:35b | gemini/gemini-3.5-flash-lite | gemini/gemini-4-hydrogen | openai/gpt-6.3-astra#medium) ;;
   *) fail "modèle non prévu par CLAUDE_PROJECT.md : $2" ;;
 esac
+# L'issue vient du lanceur, jamais du fichier laissé dans le dossier modifiable.
+began=$EPOCHREALTIME model=$2 outcome='' child='' log=''
+record() {
+  node -e '
+    const fs = require("node:fs");
+    const [dir, model, began, result, outcome] = process.argv.slice(1);
+    const pid = process.ppid;
+    const start = Number(fs.readFileSync(`/proc/${pid}/stat`, "utf8").split(") ").pop().split(" ")[19]);
+    const state = { tool: "opencode", model, runner: { pid, start }, started: Math.floor(began * 1000), state: "cours" };
+    if (result !== undefined) Object.assign(state, { state: "terminee", ended: Date.now(), code: Number(result), outcome });
+    const temp = `${dir}/.mission-${require("node:crypto").randomUUID()}`;
+    fs.writeFileSync(temp, JSON.stringify(state) + "\n", { flag: "wx", mode: 0o600 });
+    fs.renameSync(temp, `${dir}/mission.json`);
+  ' "$work" "$model" "$began" "$@"
+}
+finish() {
+  local rc=$? signal=''
+  trap - EXIT
+  trap '' TERM INT HUP
+  if [[ -n ${log:-} ]]; then rm -f "$log"; fi
+  case $rc in
+    129|130|131|137|141|143) signal=$(kill -l "$rc") ;;
+  esac
+  if [[ -n $signal ]]; then outcome="arrêtée par le signal SIG$signal"
+  elif [[ -z $outcome ]]; then
+    case $rc in
+      0) outcome=réussie ;;
+      75) outcome='limite atteinte' ;;
+      *) outcome="échec, code $rc" ;;
+    esac
+  fi
+  record "$rc" "$outcome"
+  if [[ -n $signal ]]; then trap - "$signal"; kill -s "$signal" "$$"; fi
+  exit "$rc"
+}
+interrupt() {
+  trap '' TERM INT HUP
+  if [[ -n $child ]]; then kill -s "$1" "$child" 2>/dev/null || :; wait "$child" || :; fi
+  exit "$2"
+}
+record
+trap finish EXIT
+trap 'interrupt TERM 143' TERM
+trap 'interrupt INT 130' INT
+trap 'interrupt HUP 129' HUP
 command -v bwrap >/dev/null 2>&1 || fail "bwrap est nécessaire"
 engine="$(readlink -f "$(command -v opencode)")" || fail "opencode introuvable"
 node="$(dirname "$(readlink -f "$(command -v node)")")"
@@ -46,7 +92,8 @@ while IFS= read -r item; do
   args+=(--ro-bind-try "$root/$item" "$root/$item")
 done < <(git -C "$root" ls-files -- docs scripts tests tools game '*.md' \
   | awk -F/ '$1=="game"{print (NF>4)?$1"/"$2"/"$3"/"$4:$0; next} /^(assets|\.)/{next} {print (NF>1)?$1"/"$2:$0}' | sort -u)
-args+=(--ro-bind "$root/.git" "$root/.git" --bind "$work" "$work" --chdir "$work")
+args+=(--ro-bind "$root/.git" "$root/.git" --bind "$work" "$work"
+  --ro-bind "$work/mission.json" "$work/mission.json" --chdir "$work")
 
 # Un tableau de bord en panne ne retient pas une mission.
 node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[opencode-sandbox] départ sans tableau de bord\n' >&2
@@ -54,17 +101,28 @@ node "$root/scripts/dashboard.mjs" --ensure >&2 || printf '[opencode-sandbox] d�
 args+=(--clearenv --setenv HOME "$HOME" --setenv USER "${USER:-dev}" --setenv LANG C.UTF-8
   --setenv PATH "$HOME/.opencode/bin:$node:/usr/bin:/bin")
 run=("$HOME/.opencode/bin/opencode" run --standalone --auto -m "$2")
-case "$2" in opencode/deepseek-* | gemini/*) ;; *) exec bwrap "${args[@]}" "${run[@]}" "$3" </dev/null ;; esac
+case "$2" in
+  opencode/deepseek-* | gemini/*) ;;
+  *) env --default-signal=INT,QUIT bwrap "${args[@]}" "${run[@]}" "$3" </dev/null &
+     child=$!; wait "$child"; exit 0 ;;
+esac
 
 # Modèles gratuits : après une coupure, la même session reprend.
 # Un refus de DeepSeek même avec le code 0 rend la place immédiatement.
 # Gemini s'arrête au quota par minute, et Google dit combien attendre : dix
 # reprises au plus. Le quota du jour arrête la mission.
-log="$(mktemp)"; trap 'rm -f "$log"' EXIT
+log="$(mktemp)"
 session="ses_$(od -An -N12 -tx1 /dev/urandom | tr -d ' \n')" say="$3"
 for turn in {0..10}; do
   code=0
-  bwrap "${args[@]}" "${run[@]}" --session "$session" "$say" </dev/null 2>&1 | tee "$log" || code="${PIPESTATUS[0]}"
+  exec {output}> >(tee "$log")
+  logger=$!
+  bwrap "${args[@]}" "${run[@]}" --session "$session" "$say" </dev/null >&"$output" 2>&1 &
+  child=$!
+  exec {output}>&-
+  wait "$child" || code=$?
+  child=''
+  wait "$logger"
   # La fin seule fait foi : la mission peut citer un refus dans son travail.
   last="$(tail -n 8 "$log")"
   if [[ $2 == opencode/* ]]; then
@@ -77,10 +135,12 @@ for turn in {0..10}; do
     exit "$code"
   fi
   [ "$code" -ne 0 ] || exit 0
-  case "$last" in *'per day'*) printf '[opencode-sandbox] quota du jour atteint pour %s\n' "$2" >&2; exit "$code" ;; esac
+  case "$last" in *'per day'*) outcome='quota du jour atteint'; printf '[opencode-sandbox] quota du jour atteint pour %s\n' "$2" >&2; exit "$code" ;; esac
   wait="$(sed -n 's/.*Please retry in \([0-9]*\)[.0-9]*s\..*/\1/p' <<<"$last" | tail -n 1)"
-  [ -n "$wait" ] && [ "$wait" -le 120 ] && [ "$turn" -lt 10 ] || exit "$code"
+  [ -n "$wait" ] || exit "$code"
+  if ((wait > 120 || turn >= 10)); then outcome='quota par minute atteint'; exit "$code"; fi
   printf '[opencode-sandbox] quota par minute atteint, reprise dans %s s\n' "$((wait + 1))" >&2
-  sleep "$((wait + 1))"
+  sleep "$((wait + 1))" &
+  child=$!; wait "$child"; child=''
   say="Le quota par minute t'a interrompu. Reprends la mission où elle en était et termine-la."
 done

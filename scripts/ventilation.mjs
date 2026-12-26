@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-86 | docs/BACKLOG.md#O6-87 | docs/BACKLOG.md#O6-84 | docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-77 | docs/BACKLOG.md#O6-79 | docs/DAT.md §14.75, §14.94, §14.105 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json] [--memoire-go=N] [--echecs-gemini=N]
 import { execFile } from 'node:child_process';
@@ -8,13 +8,13 @@ import { cpus, homedir, loadavg } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { snapshot, takesPlace } from './dashboard.mjs';
-import { CODEX_MODEL, PURSE, readPurse, until } from './openai-purse.mjs';
+import { CODEX_MODEL, PURSE, monthly, parisDay, providerCost, readPurse, stats, until } from './openai-purse.mjs';
 
 const MIN = 60_000, WEEK = 7 * 24 * 60 * MIN;
 export const LIMITS = {
   stop5h: 90, tight5h: 85, long5h: 75,
   stopWeekLeft: 8, tightWeekLeft: 15, otherWeekLeft: 5,
-  budgetMonth: 100, budgetHaikuOnly: 80, budgetStop: 95,
+  budgetMonth: 100, budgetDay: 7, budgetWeek: 20, budgetHaikuOnly: 80, budgetStop: 95,
   codexApi: 85, geminiFailures: 2,
   agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1,
 };
@@ -65,6 +65,49 @@ export function codexOpenCode({ now, codex, purse, running }) {
   return { state: reason ? 'ferme' : 'ouvert', reason };
 }
 
+/** Huit dates couvrent les sept jours glissants. Les cumuls plus courts ne
+ * servent qu'à trouver le premier jour où le cumul repassera sous la limite. */
+export async function readApi(now, env = process.env) {
+  const { from, to } = monthly(now, LIMITS.budgetDay);
+  const days = Math.round((parisDay(now) - from) / 86400000) + 1;
+  const readings = new Map();
+  const cost = (n) => {
+    if (!readings.has(n)) readings.set(n, stats({ ...env, TZ: PURSE.zone }, n)
+      .then((text) => providerCost(text, parisDay(now, 1 - n), 'anthropic')).catch(() => null));
+    return readings.get(n);
+  };
+  const [spent, spentWeek] = await Promise.all([cost(days), cost(8)]);
+  let weekReturn = null;
+  if (spentWeek >= LIMITS.budgetWeek) {
+    for (let n = 7; n >= 0; n--) {
+      const remaining = n ? await cost(n) : 0;
+      if (remaining === null) break;
+      if (remaining < LIMITS.budgetWeek) {
+        weekReturn = parisDay(now, 8 - n);
+        break;
+      }
+    }
+  }
+  return { spent, spentWeek, monthReturn: to, weekReturn };
+}
+
+const validCost = (n) => Number.isFinite(n) && n >= 0;
+export function apiReason({ spent, spentWeek, monthReturn, weekReturn }) {
+  const L = LIMITS;
+  if (!validCost(spent) || !validCost(spentWeek)) return 'dépense du mois ou des sept jours illisible, ne pas lancer';
+  const month = spent >= L.budgetStop, week = spentWeek >= L.budgetWeek;
+  const reasons = [];
+  if (month) reasons.push(`arrêt mensuel à ${L.budgetStop} $ pour protéger le plafond de ${L.budgetMonth} $`);
+  if (week) reasons.push(`limite de ${L.budgetWeek} $ sur sept jours atteinte`);
+  if (!month && !week) {
+    if (spent < L.budgetHaikuOnly) return null;
+    reasons.push(`Sonnet fermé à partir de ${L.budgetHaikuOnly} $ par mois`);
+  }
+  const back = !week ? monthReturn : !month ? weekReturn : weekReturn && Math.max(monthReturn, weekReturn);
+  const date = back && new Date(back).toLocaleDateString('fr-FR', { timeZone: PURSE.zone, day: 'numeric', month: 'long' });
+  return `${reasons.join(' et ')} ; ${date ? `retour le ${date} au plus tôt` : 'date de retour à vérifier'}`;
+}
+
 /** État de chaque voie. Sert au conseil et au tableau de bord. */
 export function ways(input) {
   const { now, claude, codex, spent, freeLimitAt, freeSuccessAt, geminiDayReset } = input;
@@ -73,7 +116,8 @@ export function ways(input) {
     claude: !claude ? 'inconnu' : left < L.stopWeekLeft || claude.used5h > L.stop5h ? 'ferme'
       : claude.used5h >= L.tight5h || left < L.tightWeekLeft ? 'serre' : 'ouvert',
     codex: !codex ? 'inconnu' : codex.reset <= now ? 'renouvele' : codexLeft < L.stopWeekLeft ? 'ferme' : 'ouvert',
-    api: !Number.isFinite(spent) || spent < 0 ? 'inconnu' : spent >= L.budgetStop ? 'ferme' : spent >= L.budgetHaikuOnly ? 'serre' : 'ouvert',
+    api: !validCost(spent) || !validCost(input.spentWeek) ? 'inconnu'
+      : spent >= L.budgetStop || input.spentWeek >= L.budgetWeek ? 'ferme' : spent >= L.budgetHaikuOnly ? 'serre' : 'ouvert',
     deepseek: freeLimitAt != null && !(freeSuccessAt > freeLimitAt) ? 'pause' : 'ouvert',
     gemini: geminiDayReset > now ? 'pause' : 'ouvert',
     codexApi: codexOpenCode(input).state,
@@ -176,11 +220,9 @@ export function decide(input) {
     simple && 'Haiku pour les tâches simples',
   ].filter(Boolean).join(', ');
 
+  if (state.api !== 'ouvert') refused.push(`Crédit API : ${apiReason(input)}.`);
   if (apiFirst) {
     if (!oc) refused.push(`Crédit API : les places d’OpenCode sont prises (${occupancy(running, 'opencode')}).`);
-    if (state.api === 'inconnu') refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
-    if (state.api === 'ferme') refused.push('Crédit API : arrêt des départs par l’API pour protéger le plafond mensuel.');
-    if (state.api === 'serre') refused.push('Crédit API : Sonnet fermé par la protection de dépense.');
     if (apiOpen && (sonnetApi || haiku)) {
       const order = `À LANCER MAINTENANT par l'API (OpenCode) : ${places(oc)}. ${paid(sonnetApi, haiku)}.`;
       allowed.push([order, ...reasons].join(' '));
@@ -303,12 +345,11 @@ export async function readMedia(env = process.env) {
 /** Relevés des forfaits et du budget. `null` pour ce qui n'a pas pu être lu. */
 export async function readPlans() {
   const now = Date.now();
-  const [claude, media, purse, stats] = await Promise.all([
+  const [claude, media, purse, api] = await Promise.all([
     readClaude(),
     readMedia(),
     readPurse({ now }),
-    // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
-    run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
+    readApi(now),
   ]);
   const log = attempt(() => tail(join(homedir(), '.local/share/opencode/log/opencode.log')));
   const stamp = (name) => attempt(() => statSync(join(import.meta.dirname, '../.tmp/claude', name)).mtimeMs);
@@ -317,7 +358,7 @@ export async function readPlans() {
     freeLimitAt: Math.max(stamp('.deepseek-refus'), attempt(() => parseFreeLimit(log))) || null,
     freeSuccessAt: stamp('.deepseek-succes'),
     geminiDayReset: attempt(() => parseGeminiDay(log)),
-    spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
+    ...api, apiReason: apiReason(api),
   };
 }
 
@@ -336,7 +377,8 @@ async function main() {
   const { claude, codex, spent, media, purse, missions, machine, running } = input;
   console.log(`Claude : ${claude ? `${claude.used5h} % sur 5 h, ${claude.usedWeek} % sur la semaine` : 'illisible'}`);
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
-  console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur ${LIMITS.budgetMonth}`}`);
+  console.log(`Claude API du ${LIMITS.budgetDay} au ${LIMITS.budgetDay} (Paris) : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur ${LIMITS.budgetMonth}`}`);
+  console.log(`Claude API sur sept jours glissants (8 dates) : ${input.spentWeek === null ? 'illisible' : `${input.spentWeek.toFixed(2)} $ sur ${LIMITS.budgetWeek}`}`);
   console.log(media ? `Images et voix par l'API : ${media.used.toFixed(2)} $ sur ${media.limit} sur sept jours` : 'audiovisuel : relevé impossible');
   console.log(purse.closed ? `Crédit OpenAI : bourse fermée, ${purse.closed}`
     : `Crédit OpenAI : ${purse.spent.toFixed(2)} $ sur ${purse.limit}, reste ${Math.max(0, Math.floor(purse.left * 100) / 100).toFixed(2)} $, jusqu'au ${until(purse.to)}`);

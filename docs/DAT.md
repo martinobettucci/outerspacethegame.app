@@ -1645,7 +1645,8 @@ Run only one heavy test campaign at a time.
   Haiku on their own. The $100 run from the 7th of each month to the next
   (Paris). O6.86: $20 over any seven days in a row apply too. At either limit
   the way closes, running missions finish, and the reading says when enough
-  credit is back.
+  credit is back. OpenCode counts whole days, so the reading takes eight dates
+  and can reopen up to one day late, never early.
 - Use the Codex plan first for media when open or renewed. When closed,
   reserve the cost of images and voices against the API credit. Codex agents
   use this credit too, for hard independent work: above 85% of the Codex plan
@@ -1771,8 +1772,12 @@ not a command: sub-agents and workflows of the main session.
 | OpenCode | processes of `scripts/opencode-sandbox` | API credit for Sonnet and Haiku, free for DeepSeek, Gemini and Qwen |
 
 The first table of `docs/MISSIONS.md` gives the units and the state, and its
-« Bilan » the outcome. A mission present in the register without a process is
-shown as delivered, or as stopped when the register still says it is running.
+« Bilan » the outcome. O6.87: `scripts/opencode-sandbox` writes the start, the end and
+the outcome of each mission in its `mission.json`, which the mission can read but not
+change. The page then says « Livré, à intégrer » after a success, « Arrêté » with its
+cause after a failure, a limit or a cut, and « Prête » for an OpenCode row that never
+started. « Prête » and « Arrêté » take no place. A mission run before O6.87 has no
+outcome: it still reads « Arrêté » until the register says « livré ».
 
 O6.82. The page also follows the OpenAI credit. Images and voices come from the
 ledger of `scripts/media-gen.mjs` (§14.105). Codex by the API runs with its own folder,
