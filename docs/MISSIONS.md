@@ -21,8 +21,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `claude -p`, Sonnet | `.tmp/claude/register-fixes-u/MISSION.md` | `register-fixes` (O1.73 et douze entrées du registre d’incohérences) | en cours, reprise 26/12 00:10 après la coupure par la limite de cinq heures, deux heures au plus |
-| `claude -p`, Sonnet | `.tmp/claude/oc-peoples-map-u/MISSION.md` | `oc-peoples-map` (relevé pour O2.39, lecture seule) | livré le 26/12 00:12, contrôlé par `oc-peoples-check` avant usage ; `.tmp/claude/oc-peoples-map-u/RESULT.md` |
-| OpenCode, DeepSeek | `.tmp/claude/oc-peoples-check-u/MISSION.md` | `oc-peoples-check` (contrôle du relevé pour O2.39, lecture seule) | en cours, relancée 26/12 00:45, une heure au plus ; le lanceur reprend seul après un refus de la limite gratuite |
 | à lancer | `.tmp/claude/oc-red-refusal-u/RESULT.md` | correction de l’essai `refusal-language` : lire le prix servi au lieu de 5 T, le prix suit le recensement (`shared/src/pods.ts:104`) | à confier après `red-specs`, qui touche les mêmes essais |
 | `claude -p`, Opus | `.tmp/claude/interiors-u/MISSION.md` | `interiors` (O1.58 ; DAT §14.96 à l’intégration, son texte dit §14.94) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
 | `claude -p`, Opus | `.tmp/claude/bridge-windows-u/MISSION.md` | `bridge-windows` (O1.66, lots 1 à 4 du relais, puis 5 et suivants) | en cours, lancée 26/12 00:15 par la session du jeu, deux heures au plus |
@@ -32,7 +30,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus ; Sonnet car il faut une base et un navigateur, fermés aux modèles gratuits |
-| OpenCode, Qwen 3.6 | `.tmp/claude/oc-supply-words-u/MISSION.md` | `oc-supply-words` (six phrases du Codex sur les provisions d’équipage, suite de O2.38) | en cours, lancée 26/12 01:10 par la session du jeu, dix minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -74,6 +71,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `owner-rules` (O3.7, O2.43, O2.42) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, la règle du scan placée dans le chapitre Découverte à l’intégration |
 | 26/12 | `oc-crew-words` (textes rendus faux par O2.38) | Gemini 3.5 Flash Lite | OpenCode | quelques minutes, attentes de quota comprises | gratuit | retouchée : aucun des quatre textes signalés ne porte sur un équipage, les trois phrases réellement fausses (et leur version française) manquaient et ont été trouvées par recherche |
 | 26/12 | `oc-gemini-first` (O6.67) | Gemini Flash Lite | OpenCode | 2 passages | gratuit | retouchée : essai modifié hors consigne, renvoyé une fois, puis chemin d’import rétabli |
+| 26/12 | relevé `oc-peoples-map` (O2.39) | Sonnet | forfait | non relevé | forfait | remis à `mixed-peoples` comme index ; elle vérifie chaque ligne dans la source |
+| 26/12 | contrôle `oc-peoples-check` (O2.39) | DeepSeek | OpenCode | 55 min d’attente | gratuit | abandonnée sans résultat : limite gratuite à chaque reprise ; non relancée, `mixed-peoples` contrôle le relevé |
+| 26/12 | `oc-supply-words` (six phrases du Codex, O2.38) | Qwen 3.6 | OpenCode | 2 min environ | gratuit | retouchée : les six phrases ont été reprises (vol stationnaire oublié, sens affaibli, apostrophes) ; a tenté d’écrire dans le projet, refusé par le bac à sable |
 
 ## Preuves du coordinateur
 
