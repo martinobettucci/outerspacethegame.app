@@ -2265,3 +2265,22 @@ room left, a selector for free probes and Load. A line replaces the
 missing controls at sea or under way. Single column, native keyboard
 controls and 44 px targets. One guide rail with two collars in both the
 part portrait and the fitted view, paired rails for the enhanced part.
+
+### 14.137 · Motion: the player has the last word (O1.80)
+
+Bridge settings offer three choices. **Follow the device** is the default: a device that asks for less motion gets still pictures. **Full** moves everything, whatever the device asks. **Reduce** holds everything. The choice stays on this device, like the other display settings.
+
+A picture that is held because of the device never looks broken. Beside it, the screen says « Your device asks for less motion » and an active key « Play » chooses Full, for the whole game. A dead key is refused. When the player chose Reduce, the text names that choice and the same key undoes it.
+
+Scenes and style sheets read the same result. A style sheet does not decide alone from `prefers-reduced-motion`. Reason: a player who had chosen nothing saw every building stopped, with no way to start it. The rule of the global design system is kept, because the request of the device remains the default.
+
+### 14.138 · The four stages of the works (O1.81)
+
+| Stage | Share of the works | What is seen |
+|---|---|---|
+| Grounds | 0 to 25 % | The plot is cleared and dug. Foundations, markings, first supplies, a digger. |
+| Structure | 25 to 60 % | The bare frame of this very building: columns, beams, floors, a crane. Its outline can already be recognised. |
+| Semi-finished | 60 to 100 % | Walls and roof partly closed, large equipment in place, scaffolding, no lights in service. |
+| Finished | Works done | The full model, unchanged. |
+
+The shares are `[TUNE]`. The colony and the inspection show the same stage at the same time. A change of level starts from the building that stands, and its stages show only the new parts. A demolition reads the table from the bottom to the top. A retooling keeps the full model, because nothing is built. The stage is also said in words, with the time left. With reduced motion the stages change without a transition.
