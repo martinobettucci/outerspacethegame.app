@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus ; Sonnet car il faut une base et un navigateur, fermés aux modèles gratuits |
+| OpenCode, Qwen 3.8 puis 3.6 | banc de O6.53 | `bench-q38`, `bench-q36` (O6.68, comparaison des deux Qwen) | en cours, lancée 26/12 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
