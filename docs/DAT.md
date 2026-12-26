@@ -1835,7 +1835,9 @@ stays in the « Bilan ».
 | `ATG_DASHBOARD` | `off` starts nothing, for the tests | `off` | unset |
 
 All are optional. By default a phone on the same network can read the page,
-without a password. `127.0.0.1` keeps it on the machine. The page has no control
+without a password. `127.0.0.1` keeps it on the machine. O6.85: a help button
+opens the rules of the missions in plain French. Their numbers come from the
+constants of the tools, and each way says if it is open now. The page has no control
 over a mission. The text given to an agent and its answer are never sent to it.
 Linux only, because of `/proc`.
 Proof: `node --test tests/dashboard/test-dashboard.mjs`.

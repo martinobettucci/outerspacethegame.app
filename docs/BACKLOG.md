@@ -358,6 +358,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-81"></a>
 - [x] O6.81 · A filter for the robotic voice of the Forged. Serves O1.79. DAT §14.130. `finish` of `scripts/voice-batch.mjs` accepts `afftfilt`, with a closed grammar for its expressions. Proof: a test that accepts the two real settings and one that refuses each expression outside the grammar.
 
+<a id="O6-85"></a>
+- [~] O6.85 · The rules of the missions, one button away on the dashboard. Owner request, 2026-12-26, 21:45. DAT §14.87. A help button opens a full summary in plain French: who does what, order of the models, thresholds, places, purses, launch, resumption, register. The numbers come from the constants of the tools, so the page cannot say another rule than the one applied. Each way also says if it is open now. Keyboard, computer and phone. Proof: tests of the content and of the numbers, then the page viewed by mouse and keyboard.
+
 <a id="O6-84"></a>
 - [~] O6.84 · One purse for everything paid to OpenAI. Owner request, 2026-12-26, 21:31. CLAUDE_PROJECT.md, DAT §§14.75, 14.87, 14.105. Images, voices and Codex agents share 35 $ until 6 January 2027, then 100 $ from each 6th to the next. The reading and the dashboard show what is left and open or close the way of the Codex agents; the image and voice tool refuses what would pass the purse. Above 85 % of the Codex plan used, its agents go through OpenCode on this purse (owner, 21:40), and the launcher accepts their model. The end of the period does not depend on the time zone of the machine. Proof: tests of the periods, of the sum and of the refusals, then the page viewed.
 
