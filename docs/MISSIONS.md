@@ -31,7 +31,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/campaign-recipes-u/MISSION.md` | `campaign-recipes` (O6.83 : préparation des 88 parcours sans recette, d’après les fichiers et les commandes déjà jouées ; Sonnet, car 88 fichiers sont à croiser avec les carrières) | lancée le 26/12 (charge prévue : 40 min, 4 $ environ) ; intégrée par la session de l’outillage |
-| `scripts/opencode-sandbox`, Gemini | `.tmp/claude/gm-unit-journeys-u/MISSION.md` | `gm-unit-journeys` (O6.83 : relier chaque unité ouverte aux parcours qui la prouvent ; lecture, gratuite) | lancée le 26/12 (charge prévue : 10 min, gratuit) ; intégrée par la session de l’outillage |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -163,10 +162,11 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-credits` (O1.79) | Sonnet | API | environ 6 min pour 25 prévues | coût non isolé | retouchée : textes des licences gardés mot pour mot, mention de l’IA étendue à la musique et aux bruitages |
 | 26/12 | `forged-robot` (O1.79) | Sonnet | API | 8 à 10 min | environ 1 $ | acceptée, niveau B choisi par le responsable |
 | 26/12 | `browser-campaign` (O6.83) | Sonnet | API | moins de 45 min | coût non isolé, 4 $ prévus | acceptée ; 88 parcours sur 163 sans préparation écrite, signalés et non devinés |
+| 26/12 | `gm-unit-journeys` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | moins de 4 min | gratuit | retouchée : parcours justes, « seulement la campagne » trop souvent dit oui, à relire avant de clore |
 
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
 |---|---|---|
-| Essai réel de la campagne du navigateur, quelques fichiers (`.tmp/browser-campaign-run.sh run --only …`, clone `.tmp/browser-campaign-clone`, base `atg-solo-main-pg`) | O6.83 | lancé le 26/12 ; suivi par la session de l’outillage ; reprend par la même commande |
+| Campagne du navigateur, tous les parcours préparés (`.tmp/browser-campaign-all.sh`, clone `.tmp/browser-campaign-clone`, base `atg-solo-main-pg`, verrou lourd rendu tous les dix passages) | O6.83 | lancée le 26/12 (charge prévue : 8 h, un seul navigateur) ; essai réel réussi, 7 passages sur 7 ; suivie par la session de l’outillage ; reprend par la même commande, qui saute ce qui est déjà joué |
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |
