@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-port-word-u/MISSION.md` | `gm-port-word` (registre : « port spatial » et « spatioport », `comingP3`, molette sur la liste des vaisseaux, repère de `groundOpener`) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-held-word-u/MISSION.md` | `gm-held-word` (carte des technologies : « Plan en stock » déborde sur un écran portable, nom français dans `unlock-review`) | livré le 26/12, dans la campagne d’intégration |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-moving-price-u/MISSION.md` | `gm-moving-price` (essai `refusal-language` : lire le prix dans la réponse) | en cours, lancée 26/12, trente minutes au plus |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-crusader-review-u/MISSION.md` | `oc-crusader-review` (relecture du serveur de O2.46, reprise de `ds-crusader-review`) | en cours, lancée 26/12, une heure au plus ; Sonnet par l’API car le forfait est à 99 % et DeepSeek à sa limite |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-crusader-fixes-u/MISSION.md` | `oc-crusader-fixes` (deux corrections de O2.46 : ordre des verrous, carburant d’une sonde née à bord) | en cours, lancée 26/12, quarante minutes au plus ; Sonnet par l’API car le forfait est à 99 %, DeepSeek et Gemini à leur limite, et un verrou n’est pas une tâche de Haiku |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-review-u/MISSION.md` | `oc-peoples-review` (relecture du serveur et des règles partagées de O2.39) | en cours, lancée 26/12, une heure au plus ; même raison |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-orbital-survey-u/MISSION.md` | `hk-orbital-survey` (relevé pour O5.21 : ce qui limite la position d’un monde artificiel) | en cours, lancée 26/12, trente minutes au plus ; Haiku par l’API car Gemini est occupé, DeepSeek à sa limite et le forfait à 99 % |
 | `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/hk-faces-survey-u/MISSION.md` | `hk-faces-survey` (relevé pour O1.68 : où un personnage est créé, servi, montré et nommé) | en cours, relancée 26/12, trente minutes au plus ; Gemini a atteint son quota du jour jusqu’à 9 h sans rien rendre |
@@ -85,6 +85,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `red-specs` (sept fichiers d’essais rouges, preuves de O1.63) | Sonnet | forfait | 1 h 55 | forfait | retouchée : quatre essais encore fragiles, corrigés par trois missions Gemini |
 | 26/12 | `oc-api-now` (O6.69) | Sonnet | API, OpenCode | moins de 10 min | environ 0,5 $ | acceptée |
 | 26/12 | `gm-clock-review` (O5.22, O6.54) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ | gratuit | acceptée, mais superficielle : aucun défaut trouvé, quelques fichiers seulement au lieu de chacun |
+| 26/12 | `oc-crusader-review` (O2.46) | Sonnet 5.6 | OpenCode, API | 4 min environ | crédit API | acceptée : deux défauts mineurs, chacun avec sa suite de requêtes et ses lignes |
 
 ## Preuves du coordinateur
 

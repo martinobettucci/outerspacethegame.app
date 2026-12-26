@@ -110,3 +110,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : sous « Survie de l'équipage », la passerelle française écrit « 1 membres · 2.00 nourriture / 2.00 eau (T) » : pas d'accord au singulier, et un point à la place de la virgule, alors que le reste du panneau emploie la virgule.
 - Mesure : ouvrir « Premier cargo », onglet Vol, en français (`captures/flight-programmes-key-first-opening-fr.jpeg`). Le mot vient de `client/src/i18n/colonyLabels.ts`, ligne 463. Lié à la limite déjà notée sous O1.52 (des décimales à point).
+
+### Un échange de soute et la pose d'un article peuvent se bloquer l'un l'autre
+
+- Status: open
+- Constat : relecture d'O2.46. `services/crusaderWorkshops.ts` verrouille le vaisseau amarré et son Crusader par ordre d'identifiant ; `services/gear.ts` (pose d'un article, chargement, déchargement) verrouille l'amarré d'abord. Deux ordres valides reçus ensemble peuvent se bloquer : la base en annule un, avec une erreur du serveur. Rien n'est perdu ni payé.
+- Mesure : lecture du code, sans exécution. Le risque existait déjà pour les marchandises ; O2.46 l'étend aux véhicules.
+- Issue retenue : partout l'ordre des identifiants, celui de l'amarrage et de l'escorte. Correction confiée à la mission `oc-crusader-fixes`.
+
+### Une sonde assemblée à bord peut naître presque sans carburant
+
+- Status: open
+- Constat : relecture d'O2.46. À bord d'un Crusader, l'ordre n'est refusé que si le carburant est exactement nul. Avec un reste de 0,1 U, le minerai, le silicium et une des cinq sondes du jour sont dépensés, puis la sonde disparaît réservoir vide.
+- Mesure : lecture de `assembleProbe`, `services/ships.ts`.
+- Issue retenue : à bord, l'ordre est refusé si la charge de naissance entière (un quart du réservoir) n'est pas en soute, avec le message existant. Sur un monde, la naissance partielle reste permise, car le monde nourrit la sonde. Accepter un petit reste a été écarté : le joueur paierait une sonde perdue. Correction confiée à la mission `oc-crusader-fixes`.
