@@ -29,6 +29,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | livré le 26/12 à 02:18, intégration en cours |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | livré le 26/12, intégration en cours |
 | OpenCode, Qwen 3.8 puis 3.6 | banc de O6.53 | `bench-q38`, `bench-q36` (O6.68, comparaison des deux Qwen) | en cours, lancée 26/12 par la session de l’outillage, une tâche à la fois, dix minutes au plus chacune |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-api-now-u/MISSION.md` | `oc-api-now` (O6.69 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 02:55 par la session de l’outillage, quinze minutes au plus ; Sonnet par l’API car le forfait est à 99 %, DeepSeek à sa limite et Gemini occupé |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 

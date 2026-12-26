@@ -332,6 +332,8 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-47"></a>
 - [x] O6.47 · One coherent design state. `docs/OWNER_DIRECTIVES.md` lists every request, rule and accepted proposal of the owner by date. `docs/DESIGN_STATE.md` gives, by subject, the decision in force, its date, its chapter and its state. When two entries disagree, the most recent one wins, and a recent agent entry that reverses an owner decision is listed for the owner. The decisions never put into the game became units here.
 
+<a id="O6-69"></a>
+- [~] O6.69 · The API credit starts as soon as the plan is tight. Owner report, 2026-12-26. DAT §14.75. `scripts/ventilation.mjs` answered « AUCUN DÉPART » because four deliveries waited, which also closed the API credit and the free models, and it called Haiku a mere fallback. The deliveries now hold back only the missions that write new code. When the plan is tight, the tool says to launch through the API now and how many places are free. Proof: `tests/ventilation/`, and one real reading.
 <a id="O6-68"></a>
 - [~] O6.68 · Qwen 3.8 27B in place of Qwen 3.6 35B on the owner's server. Owner proposal, 2026-12-26. DAT §14.74. Both do the tasks of O6.53. If 3.8 is at least as right within ten minutes, it replaces 3.6 in `scripts/opencode-sandbox` and CLAUDE_PROJECT.md, with its uses fixed on the result. Proof: JOURNAL O6.68 and `tests/opencode-sandbox/test-sandbox`.
 <a id="O6-67"></a>
