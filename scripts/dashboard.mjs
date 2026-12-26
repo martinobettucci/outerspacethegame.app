@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/DAT.md §14.87, §14.94 | CLAUDE_PROJECT.md
 // Tableau de bord des agents délégués. Lit seulement, n'agit sur aucune mission.
 // Usage : node scripts/dashboard.mjs [--ensure]
 //   --ensure : le démarre en arrière-plan s'il ne répond pas déjà, puis rend la main.
@@ -19,6 +19,20 @@ const missionName = (folder) => folder.replace(/-u$/, '');
 export function wayOf(tool, model) {
   if (tool !== 'opencode') return 'forfait';
   return /^anthropic\//.test(model ?? '') ? 'api' : 'gratuit';
+}
+
+/** Vrai pour un Codex lancé avec le dossier de l'API. Seule CODEX_HOME est retenue. */
+export function codexByApi(environ, cwd, home) {
+  const value = environ?.split('\0').find((v) => v.startsWith('CODEX_HOME='))?.slice('CODEX_HOME='.length);
+  return Boolean(value) && resolve(cwd ?? sep, value) === join(home, '.config/atg-media/codex-home');
+}
+
+/** Coût calculé d'une mission, d'après le relevé par dossier de travail. `null` sans dossier. */
+export function missionCost(spending, root, name) {
+  const missions = join(root, '.tmp/claude') + sep;
+  const own = Object.entries(spending.folders)
+    .filter(([cwd]) => cwd.startsWith(missions) && missionName(cwd.slice(missions.length).split(sep)[0]) === name).map(([, folder]) => folder);
+  return own.length ? { usd: own.reduce((sum, f) => sum + f.usd, 0), incomplete: spending.orphan || own.some((f) => f.incomplete) } : null;
 }
 
 /** Nom lisible : « claude-opus-5-6 » donne « opus 5.6 ». */
@@ -78,22 +92,24 @@ export function readRuns(root) {
   return runs;
 }
 
-function processes(root) {
+function processes(root, home) {
   const boot = Number(/^btime (\d+)/m.exec(readFileSync('/proc/stat', 'utf8'))[1]);
   const best = new Map();
   for (const pid of readdirSync('/proc')) {
     if (!/^\d+$/.test(pid)) continue;
     const argv = attempt(() => readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0'));
     if (!argv?.[0]) continue;
-    const agent = readProcess({ argv, cwd: attempt(() => readlinkSync(`/proc/${pid}/cwd`)) }, root);
+    const cwd = attempt(() => readlinkSync(`/proc/${pid}/cwd`));
+    const agent = readProcess({ argv, cwd }, root);
     if (!agent) continue;
+    if (agent.tool === 'codex' && codexByApi(attempt(() => readFileSync(`/proc/${pid}/environ`, 'utf8')), cwd, home)) agent.api = true;
     const ticks = startOf(pid);
     if (ticks === null) continue;
     const started = (boot + ticks / 100) * 1000;
     const other = best.get(agent.name);
     if (!other) best.set(agent.name, { ...agent, started });
     // Un seul processus au travail suffit : le lanceur vit aussi pendant la mission.
-    else best.set(agent.name, { ...(agent.waiting ? other : agent), waiting: Boolean(agent.waiting && other.waiting), started: Math.min(started, other.started) });
+    else best.set(agent.name, { ...(agent.waiting ? other : agent), waiting: Boolean(agent.waiting && other.waiting), started: Math.min(started, other.started), ...(agent.api || other.api ? { api: true } : {}) });
   }
   return [...best.values()];
 }
@@ -223,7 +239,7 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
   }
   for (const p of live) {
     const known = jobs.get(p.name);
-    add({ ...known, id: p.name, name: p.name, tool: p.tool, kind: 'commande', ...wayModel(p.tool, p.model), ...(p.tool === 'codex' && known?.way === 'api' ? { way: 'api' } : {}), started: p.started, active: activity(p.name, p.tool), state: p.waiting ? 'quota' : 'cours' });
+    add({ ...known, id: p.name, name: p.name, tool: p.tool, kind: 'commande', ...wayModel(p.tool, p.model), ...(p.api || (p.tool === 'codex' && known?.way === 'api') ? { way: 'api' } : {}), started: p.started, active: activity(p.name, p.tool), state: p.waiting ? 'quota' : 'cours' });
   }
   // Le plus récent en dernier : il décide de l'état d'une mission relue plusieurs fois.
   for (const a of [...agents].sort((x, y) => x.active - y.active)) {
@@ -256,14 +272,18 @@ export function mergeJobs({ live, agents, register, activity, cause = () => null
   return [...jobs.values()].map((j) => ({ ...j, cause: why(j) })).sort((x, y) => x.name.localeCompare(y.name));
 }
 
-export function snapshot({ root = ROOT, home = homedir(), now = Date.now() } = {}) {
+export function snapshot({ root = ROOT, home = homedir(), now = Date.now(), credit = null } = {}) {
   const register = attempt(() => readRegister(readFileSync(join(root, 'docs/MISSIONS.md'), 'utf8')));
   const jobs = mergeJobs({
-    live: processes(root), agents: subagents(root, home, now), runs: readRuns(root),
+    live: processes(root, home), agents: subagents(root, home, now), runs: readRuns(root),
     register: register ?? { missions: new Map() }, activity: (name, tool) => lastActivity(name, tool, root, home), cause: (name) => causeOf(name, root),
   });
+  const spending = credit && attempt(() => credit({ home, now }));
+  if (spending) for (const job of jobs) if (job.tool === 'codex' && job.way === 'api') job.cost = missionCost(spending, root, job.name);
+  // Les chemins des dossiers de travail restent sur le serveur.
+  const codexApi = spending ? (({ week, month, unknown, damaged, incomplete }) => ({ week, month, unknown, damaged, incomplete }))(spending) : null;
   // Sans registre lu, la page ne doit rien archiver : une mission y manquerait à tort.
-  return { at: now, complete: register !== null, jobs, outcomes: register?.outcomes ?? {} };
+  return { at: now, complete: register !== null, jobs, outcomes: register?.outcomes ?? {}, codexApi };
 }
 
 /** Adresse locale, puis celles à ouvrir depuis un téléphone du même réseau. */
@@ -291,6 +311,14 @@ export function cached(read, every = 3 * 60_000) {
 async function plans() {
   const { LIMITS, readPlans, ways } = await import('./ventilation.mjs'), reading = await readPlans();
   return { ...reading, ways: ways(reading), limits: { agents: LIMITS.agents, deepseek: LIMITS.deepseek, qwen: LIMITS.qwen, gemini: LIMITS.gemini, budget: 100 } };
+}
+
+/** Relevé de Codex par l'API, chargé à la demande : lire les places ne doit pas en dépendre. */
+async function codexReader() {
+  try {
+    const { codexCredit, defaultHome } = await import('./codex-credit.mjs');
+    return ({ home, now }) => codexCredit(defaultHome(home), { now });
+  } catch (error) { console.error(error); return null; }
 }
 
 const settings = () => {
@@ -343,6 +371,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     if (process.env.ATG_DASHBOARD === 'off') console.log('Tableau de bord désactivé (ATG_DASHBOARD=off)');
     else if (process.argv.includes('--ensure')) console.log(await ensure(settings()));
-    else { const chosen = settings(), latest = cached(plans); await serve(chosen, () => ({ ...snapshot(), plans: latest() })); console.log(`Tableau de bord : ${addresses(chosen)}`); }
+    else { const chosen = settings(), latest = cached(plans), credit = await codexReader(); await serve(chosen, () => ({ ...snapshot({ credit }), plans: latest() })); console.log(`Tableau de bord : ${addresses(chosen)}`); }
   } catch (error) { console.error(`[dashboard] ${error.message}`); process.exitCode = 1; }
 }

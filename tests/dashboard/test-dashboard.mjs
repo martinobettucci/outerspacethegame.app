@@ -1,14 +1,15 @@
-// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
-// @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @spec docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
+// @verifies docs/BACKLOG.md#O6-80 | docs/BACKLOG.md#O6-82 | docs/BACKLOG.md#O6-56 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-60 | docs/BACKLOG.md#O6-61 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-65 | docs/BACKLOG.md#O6-77 | docs/DAT.md §14.87, §14.94
 // Lancer : node --test tests/dashboard/test-dashboard.mjs
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { addresses, cached, ending, mergeJobs, modelName, readProcess, readRegister, serve, stopCause, takesPlace, wayOf } from '../../scripts/dashboard.mjs';
+import { addresses, cached, codexByApi, ending, mergeJobs, missionCost, modelName, readProcess, readRegister, serve, stopCause, takesPlace, wayOf } from '../../scripts/dashboard.mjs';
 
 const root = resolve(import.meta.dirname, '../..'), run = promisify(execFile);
 const at = (argv, folder = 'essai-u') => readProcess({ argv, cwd: `/r/.tmp/claude/${folder}` }, '/r');
@@ -57,6 +58,43 @@ test('forfait, crédit API et gratuit', () => {
   assert.equal(modelName('anthropic/claude-sonnet-5-6#medium'), 'sonnet 5.6 (medium)');
   assert.equal(modelName('lelabs/qwen3.6:35b'), 'qwen3.6:35b');
   assert.equal(modelName(null), null);
+});
+
+test('un Codex lancé avec le dossier de l’API passe par le crédit API', () => {
+  const env = (value) => `PATH=/bin\0CODEX_HOME=${value}\0X=1\0`;
+  assert.equal(codexByApi(env('/h/.config/atg-media/codex-home'), '/r', '/h'), true);
+  assert.equal(codexByApi(env('/h/.config/atg-media/codex-home/'), '/r', '/h'), true);
+  assert.equal(codexByApi(env('/h/.codex'), '/r', '/h'), false);
+  assert.equal(codexByApi('PATH=/bin\0', '/r', '/h'), false);
+  assert.equal(codexByApi(null, '/r', '/h'), false);
+  const live = { tool: 'codex', name: 'astra', model: 'gpt-6.3-astra', started: 1 };
+  assert.equal(by(merge({ live: [{ ...live, api: true }] }), 'astra').way, 'api');
+  assert.equal(by(merge({ live: [live] }), 'astra').way, 'forfait');
+});
+
+test('une mission Codex finie garde sa voie par la colonne Run et son coût par le relevé', () => {
+  const register = readRegister(REGISTER.replace('| `claude -p`, Sonnet |', '| `codex exec` Astra, API OpenAI |'));
+  const job = by(mergeJobs({ live: [], agents: [], register, activity: () => null }), 'trois');
+  assert.deepEqual([job.tool, job.way, job.model], ['codex', 'api', 'astra']);
+  const spending = { orphan: false, folders: { '/r/.tmp/claude/trois-u': { usd: 1, incomplete: false }, '/r/.tmp/claude/trois-u/essai': { usd: 2, incomplete: true },
+    '/autre/.tmp/claude/trois-u': { usd: 9, incomplete: false }, '/r': { usd: 4, incomplete: false } } };
+  assert.deepEqual(missionCost(spending, '/r', 'trois'), { usd: 3, incomplete: true });
+  assert.equal(missionCost(spending, '/r', 'un'), null);
+});
+
+test('le relevé donne le coût à la mission, sans envoyer les chemins à la page', async () => {
+  const { snapshot } = await import('../../scripts/dashboard.mjs');
+  const work = mkdtempSync(join(tmpdir(), 'dashboard-cost-'));
+  try {
+    mkdirSync(join(work, 'docs'));
+    writeFileSync(join(work, 'docs/MISSIONS.md'), '# M\n| Run | Script | Missions et unités | État |\n|---|---|---|---|\n| Codex, API OpenAI | x | `astra` | livré |\n');
+    const folder = join(work, '.tmp/claude/astra-u');
+    const credit = () => ({ week: 1, month: 2, unknown: [], damaged: false, orphan: false, incomplete: false, folders: { [folder]: { usd: 3, incomplete: false } } });
+    const reading = snapshot({ root: work, home: work, credit });
+    assert.deepEqual(by(reading.jobs, 'astra').cost, { usd: 3, incomplete: false });
+    assert.deepEqual(reading.codexApi, { week: 1, month: 2, unknown: [], damaged: false, incomplete: false });
+    assert.equal(snapshot({ root: work, home: work, credit: () => { throw new Error('illisible'); } }).codexApi, null);
+  } finally { rmSync(work, { recursive: true, force: true }); }
 });
 
 test('le registre donne les unités, l’état et l’issue', () => {
@@ -246,7 +284,11 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
     { tool: 'opencode', name: 'attend-gemini', model: 'gemini/gemini-3.5-flash-lite', started: Date.now() - 120_000, waiting: true },
     { tool: 'claude', name: 'trois', model: 'claude-sonnet-5-6', started: Date.now() - 4_000_000 },
     { tool: 'codex', name: 'une-mission-au-nom-vraiment-tres-long-pour-voir-le-retour-a-la-ligne', model: 'gpt-6.3-astra', started: Date.now() - 60_000 },
+    { tool: 'codex', name: 'astra-api', model: 'gpt-6.3-astra', started: Date.now(), api: true },
     { tool: 'opencode', name: 'gratuite', model: 'opencode/deepseek-v4.1-flash-free', started: Date.now() }] }) };
+  const spending = { week: 4.5, month: 12.25, unknown: [], damaged: false, incomplete: false };
+  Object.assign(by(reading.jobs, 'astra-api'), { cost: { usd: 1.75, incomplete: false } });
+  reading.codexApi = spending;
   const port = await free(), server = await serve({ port, host: '127.0.0.1' }, () => ({ ...reading, at: Date.now() }));
   const browser = await chromium.launch(); t.after(async () => { await browser.close(); server.close(); });
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await context.newPage();
@@ -265,15 +307,29 @@ test('la page classe par type et garde une mission retirée dans le navigateur s
   await page.getByText('Aucune mission archivée dans ce navigateur.').waitFor();
   await page.getByText('Relevé des forfaits en cours…').waitFor();
   const hour = 3_600_000, plans = { now: Date.now(), claude: { used5h: 86, reset5h: Date.now() + 2.5 * hour, usedWeek: 28, resetWeek: Date.now() + 60 * hour },
-    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, freeLimitAt: Date.now(),
+    codex: { at: Date.now() - hour, used: 100, reset: Date.now() + 130 * hour }, spent: 3.21, media: { used: 6.4, limit: 20 }, freeLimitAt: Date.now(),
     ways: { claude: 'serre', codex: 'ferme', api: 'ouvert', deepseek: 'pause' }, limits: { agents: { claude: 4, codex: 4, opencode: 4 }, deepseek: 1, qwen: 1, gemini: 1, budget: 100 } };
   reading = { ...reading, plans };
   const plan = (name) => page.getByRole('article', { name });
   await plan('Claude').getByText('3 places libres sur 4').waitFor({ timeout: 8000 });
   for (const text of ['Se serre', '86 % consommés', '28 % consommés']) await plan('Claude').getByText(text).waitFor();
-  for (const text of ['Aucun départ possible, 1 en cours sur 4', 'Fermé', '100 % consommés']) await plan('Codex').getByText(text).waitFor();
+  for (const text of ['Aucun départ possible, 2 en cours sur 4', 'Fermé', '100 % consommés']) await plan('Codex').getByText(text).waitFor();
   for (const text of ['2 places libres sur 4', 'En pause', /Qwen, gratuit\s*0 en cours sur 1/, /Gemini, gratuit\s*1 en cours sur 1/, /Limite atteinte, passer à la voie suivante/, /3,21 \$ sur 100/]) await plan('OpenCode').getByText(text).waitFor();
+  for (const text of ['Claude par l’API', 'Images et voix par l’API', /6,4 \$ sur 20/]) await plan('OpenCode').getByText(text).waitFor();
+  const byApi = page.getByRole('group', { name: 'Codex par l’API' });
+  await byApi.getByText('4,5 $ sur sept jours').waitFor();
+  await byApi.getByText('Mois en cours : 12,25 $. Coût calculé, sans plafond.').waitFor();
+  assert.equal(await byApi.locator('.bar').count(), 0, 'sans plafond, pas de barre');
+  await region('Codex').getByRole('row', { name: /astra-api.*Crédit API.*1,75 \$, coût calculé/ }).waitFor();
   await shot('tableau');
+  reading = { ...reading, codexApi: { ...spending, incomplete: true, damaged: true, unknown: ['un-modele-inconnu-au-nom-vraiment-tres-tres-long'] } };
+  await byApi.getByText(/Relevé incomplet : fichier illisible ou ligne abîmée, modèle sans prix connu/).waitFor({ timeout: 8000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'pas de défilement, relevé incomplet');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  reading = { ...reading, codexApi: null };
+  await plan('OpenCode').getByText(/Codex par l’API\s*Relevé impossible/).waitFor({ timeout: 8000 });
+  reading = { ...reading, codexApi: spending };
 
   reading = { ...reading, jobs: reading.jobs.filter((j) => j.id !== 'trois'), outcomes: { trois: { date: '25/12', duration: '28 min', cost: 'forfait', issue: 'acceptée' } } };
   await region('Archives').getByRole('row', { name: /trois.*Claude.*Forfait.*acceptée/ }).waitFor({ timeout: 8000 });
