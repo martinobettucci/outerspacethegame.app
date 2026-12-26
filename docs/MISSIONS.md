@@ -32,7 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/colony-news-u/MISSION.md` | `colony-news` (O1.69 : les peuples d’une nouvelle colonie aux informations ; Sonnet, car le travail se prouve en base et au navigateur, fermés aux modèles gratuits) | livré le 26/12, relu, assemblé ; essais communs en attente |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/french-figures-u/MISSION.md` | `french-figures` (O1.74 : chiffres français, et « N » pour les niveaux ; Sonnet, même raison) | livré le 26/12, relu, assemblé ; essais communs en attente |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-ally-rights-u/MISSION.md` | `gm-ally-rights` (registre : garnison alliée et places d’invité visibles à tout niveau d’observation) | livré le 26/12, relu, assemblé ; essais communs en attente |
-| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-stale-proofs-u/MISSION.md` | `gm-stale-proofs` (essais de O2.41 : trois preuves de navigateur attendent un ancien écran) | en cours, lancée 26/12 12:40 |
+| `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-stale-proofs-u/MISSION.md` | `gm-stale-proofs` (essais de O2.41 : trois preuves de navigateur attendent un ancien écran) | livré le 26/12, relu ; à assembler et à jouer |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
