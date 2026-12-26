@@ -272,40 +272,61 @@ describe('preview screen', () => {
   });
 });
 
-describe('what the quoted worlds hold', () => {
+describe('the offer of a purchased world', () => {
   const reduced: Quote = { ...filteredQuote, depositPercent: 80 };
+  const sentence = {
+    en: 'Every deposit of these worlds is lowered to 80% of normal.',
+    fr: 'Chaque gisement de ces mondes est abaissé à 80 % de la normale.',
+  };
+  /** A size of world, its deposits or a range of tonnes, in either language. */
+  const holds =
+    /What each world holds|Ce que contient|Small world|Medium world|Large world|Petit monde|Monde moyen|Grand monde|\d\s*T\b|tonne|deposits per world|gisements par monde/i;
 
-  it.each([false, true])('says before the payment that the deposits are smaller (reserved: %s)', (approved) => {
-    const text = textOf(render({ quote: reduced, approved }));
-    expect(text).toContain('What each world holds');
-    expect(text).toContain('Deposits 80% of normal');
-    expect(text).toContain('3 to 7 deposits per world');
-    expect(text).toContain('more fuel cells per inhabitant than 30 days ago');
-    expect(text).toContain('One deposit This quote Normal Small world 2,112 to 8,960 T 2,640 to 11,200 T');
-    expect(text).toContain('Large world 21,120 to 89,600 T 26,400 to 112,000 T');
+  it.each([
+    ['en', false, reduced],
+    ['en', true, reduced],
+    ['fr', false, reduced],
+    ['fr', true, reduced],
+    ['en', false, openQuote],
+    ['fr', true, openQuote],
+  ] as const)('shows nothing that a world could hold (%s, reserved: %s)', (language, approved, quote) => {
+    const html = render({ language, approved, quote });
+    expect(textOf(html)).not.toMatch(holds);
   });
 
-  it('says it in French, with the figures of that language', () => {
-    const text = textOf(render({ quote: reduced, language: 'fr' }));
-    expect(text).toContain('Ce que contient chaque monde');
-    expect(text).toContain('Gisements 80 % de la normale');
-    expect(text).toContain('plus de piles par habitant qu’il y a 30 jours');
-    expect(text).toContain('Un gisement Ce devis Normale Petit monde 2 112 à 8 960 T 2 640 à 11 200 T');
+  it.each(['en', 'fr'] as const)('says in one sentence that the deposits are lowered (%s)', (language) => {
+    for (const approved of [false, true]) {
+      const text = textOf(render({ quote: reduced, approved, language }));
+      expect(text.split(sentence[language])).toHaveLength(2);
+    }
   });
 
-  it('shows whole deposits once, without a reason or a second column', () => {
-    const text = textOf(render());
-    expect(text).toContain('Deposits 100% of normal');
-    expect(text).toContain('One deposit This quote Small world 1,200 to 11,200 T Medium');
-    expect(text).not.toContain('per inhabitant');
+  it.each(['en', 'fr'] as const)('says nothing of the deposits when nothing is lowered (%s)', (language) => {
+    for (const approved of [false, true])
+      expect(textOf(render({ approved, language }))).not.toMatch(/deposit|gisement/i);
+  });
+
+  it('leaves the sentence to the docket beside its switch when one is shown', () => {
+    const html = render({ quote: reduced, approved: true, guard: <aside>Docket plate</aside> });
+    expect(textOf(html)).toContain('Docket plate');
+    expect(textOf(html)).not.toContain(sentence.en);
+  });
+
+  it.each([false, true])('shows the price, the number, the minimum and each odd (reserved: %s)', (approved) => {
+    const text = textOf(render({ quote: filteredQuote, approved }));
+    expect(text).toContain('5 worlds, C, B or A');
+    expect(text).toContain('€27.50');
+    expect(text).toContain('Odds by grade');
+    for (const row of ['A 5.00% 1.00%', 'B 20.00% 4.00%', 'C 75.00% 15.00%', 'D 0% 30.00%', 'F 0% 20.00%'])
+      expect(text).toContain(row);
   });
 
   it.each([undefined, 0, 49, 101, 80.5, Number.NaN])('refuses to sell with the share %s', (share) => {
     const broken = { ...openQuote, depositPercent: share as number };
-    expect(quoteIssue(broken)).toBe('content');
+    expect(quoteIssue(broken)).toBe('share');
     const html = render({ approved: true, quote: broken });
     expect(buttonTag(html, 'Confirm simulated debit')).toContain('aria-disabled="true"');
-    expect(textOf(html)).toContain('This quote does not say what the worlds hold.');
+    expect(textOf(html)).toContain('The share of the deposits in this quote cannot be read.');
     expect(textOf(html)).not.toContain('NaN');
   });
 });

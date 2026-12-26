@@ -18,7 +18,7 @@ import {
   setLever,
 } from './docketClock';
 import type { DocketReading, GuardLocale, GuardPhase } from './docketClock';
-import { formatShare } from './CharterDesk';
+import { reductionNote } from './CharterDesk';
 import './receipt-guard.css';
 
 export interface ReceiptGuardProps extends DocketReading {
@@ -37,8 +37,6 @@ interface Copy {
   minimum: string;
   minimumClass: string;
   noMinimum: string;
-  deposits: string;
-  ofNormal: string;
   total: string;
   credits: string;
   closes: string;
@@ -62,8 +60,6 @@ const COPY: Record<GuardLocale, Copy> = {
     minimum: 'Minimum',
     minimumClass: 'Classe',
     noMinimum: 'Aucun',
-    deposits: 'Gisements',
-    ofNormal: 'de la normale',
     total: 'Total',
     credits: 'EUR simulés',
     closes: 'Ferme à',
@@ -94,8 +90,6 @@ const COPY: Record<GuardLocale, Copy> = {
     minimum: 'Minimum',
     minimumClass: 'Class',
     noMinimum: 'None',
-    deposits: 'Deposits',
-    ofNormal: 'of normal',
     total: 'Total',
     credits: 'EUR simulated',
     closes: 'Closes at',
@@ -138,6 +132,7 @@ export function ReceiptGuard({
   const fictionId = `${baseId}-fiction`;
   const armId = `${baseId}-arm`;
   const statusId = `${baseId}-status`;
+  const loweredId = `${baseId}-lowered`;
 
   // Reconciled while rendering, not in an effect: changed terms must never be
   // painted, even for one frame, beside a lever raised for the previous ones.
@@ -151,6 +146,7 @@ export function ReceiptGuard({
   const copy = COPY[locale];
   const phase = phaseOf(state, reading);
   const armable = isArmable(phase);
+  const lowered = reductionNote(reading.depositPercent, locale);
   const settled = reading.busy || phase === 'sent';
 
   const { createdMs, expiresMs, docket } = reading;
@@ -218,12 +214,6 @@ export function ReceiptGuard({
               <dt>{copy.minimum}</dt>
               <dd>{minimumText}</dd>
             </div>
-            <div className="deed-guard__line">
-              <dt>{copy.deposits}</dt>
-              <dd>
-                {formatShare(reading.depositPercent, locale)} {copy.ofNormal}
-              </dd>
-            </div>
             <div className="deed-guard__line deed-guard__line--total">
               <dt>{copy.total}</dt>
               <dd>
@@ -269,38 +259,45 @@ export function ReceiptGuard({
 
         {/* aria-disabled rather than disabled: a control that closes while
             focused must not throw keyboard focus back to the document. */}
-        <button
-          type="button"
-          role="switch"
-          className="deed-guard__switch"
-          aria-checked={state.armed}
-          aria-disabled={!armable}
-          aria-labelledby={armId}
-          aria-describedby={statusId}
-          onKeyDown={ignoreHeldEnter}
-          onClick={handleLever}
-        >
-          <span className="deed-guard__toggle" aria-hidden="true">
-            <span className="deed-guard__bushing" />
-            <span className="deed-guard__shadow" />
-            <span className="deed-guard__lever">
-              <span className="deed-guard__tip" />
+        <div className="deed-guard__arming">
+          {lowered === null ? null : (
+            <p className="deed-guard__lowered" id={loweredId}>
+              {lowered}
+            </p>
+          )}
+          <button
+            type="button"
+            role="switch"
+            className="deed-guard__switch"
+            aria-checked={state.armed}
+            aria-disabled={!armable}
+            aria-labelledby={armId}
+            aria-describedby={lowered === null ? statusId : `${loweredId} ${statusId}`}
+            onKeyDown={ignoreHeldEnter}
+            onClick={handleLever}
+          >
+            <span className="deed-guard__toggle" aria-hidden="true">
+              <span className="deed-guard__bushing" />
+              <span className="deed-guard__shadow" />
+              <span className="deed-guard__lever">
+                <span className="deed-guard__tip" />
+              </span>
             </span>
-          </span>
-          <span className="deed-guard__legend">
-            <span className="deed-guard__arm" id={armId}>
-              {copy.arm}
+            <span className="deed-guard__legend">
+              <span className="deed-guard__arm" id={armId}>
+                {copy.arm}
+              </span>
+              <span className="deed-guard__telltale deed-guard__telltale--armed" aria-hidden="true">
+                <span className="deed-guard__lamp" />
+                {copy.armedLamp}
+              </span>
+              <span className="deed-guard__telltale deed-guard__telltale--safe" aria-hidden="true">
+                <span className="deed-guard__lamp" />
+                {copy.safeLamp}
+              </span>
             </span>
-            <span className="deed-guard__telltale deed-guard__telltale--armed" aria-hidden="true">
-              <span className="deed-guard__lamp" />
-              {copy.armedLamp}
-            </span>
-            <span className="deed-guard__telltale deed-guard__telltale--safe" aria-hidden="true">
-              <span className="deed-guard__lamp" />
-              {copy.safeLamp}
-            </span>
-          </span>
-        </button>
+          </button>
+        </div>
 
         <div className="deed-guard__decision">
           <p className="deed-guard__status" id={statusId} role="status">

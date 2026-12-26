@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   CELLS_TOLERANCE_PERCENT,
   DEPOSIT_FLOOR_PERCENT,
-  depositRanges,
   depositShare,
   isDepositPercent,
   shareOf,
@@ -45,18 +44,7 @@ describe('Share of the deposits of a world sold during an inflation', () => {
   });
 });
 
-describe('What the quote says of the worlds', () => {
-  it('gives the smallest and the largest deposit of each size', () => {
-    expect(depositRanges(null, 100)).toEqual([
-      { size: 's', low: 1200, high: 11200 },
-      { size: 'm', low: 3600, high: 33600 },
-      { size: 'l', low: 12000, high: 112000 },
-    ]);
-  });
-  it('raises the smallest deposit with the minimum grade and lowers both with the share', () => {
-    expect(depositRanges('C', 100)[0]).toEqual({ size: 's', low: 2640, high: 11200 });
-    expect(depositRanges('C', 50)[0]).toEqual({ size: 's', low: 1320, high: 5600 });
-  });
+describe('The share that a quote carries', () => {
   it('writes the share in the terms, and reads an older docket as whole', () => {
     const quote = quoteCharter({ worlds: 1, minimumGrade: null }, GRADE_TICKETS, 80);
     if (!quote.ok) throw Error(quote.message);

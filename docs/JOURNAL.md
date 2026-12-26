@@ -10580,7 +10580,7 @@ Points tranchés :
 4. **Une seule formule, 120 / (100 + dérive).** Elle vaut 100 % au seuil : ni saut, ni second seuil, ni nouveau réglage. Des paliers sont écartés : un point de dérive aurait changé le contenu d’un quart.
 5. **Plancher de 50 %** [TUNE]. Un monde vendu avec le minimum C garde alors plus qu’un monde F ordinaire (2,2 × 0,5 contre 1). Sans plancher, une forte dérive vendrait un monde presque vide.
 6. **Tous les gisements, à parts égales.** Ne réduire que les cristaux et le silicium, matières des piles, aurait mieux visé, mais l’acheteur aurait dû connaître les recettes pour comprendre son devis.
-7. **Le tirage exact reste caché avant le paiement.** Le montrer permettrait d’annuler jusqu’à obtenir un A, que le responsable ne vend pas. Le devis montre donc tout ce qui est certain : la part, sa raison, et les tonnes possibles d’un gisement selon la taille.
+7. **Rien du monde avant le paiement.** Le montrer permettrait d’annuler jusqu’à obtenir un A, que le responsable ne vend pas. De ce qu’il contient, l’offre ne dit que la part, et seulement quand elle est abaissée (entrée « un achat est un tirage », plus bas).
 8. **La part vit dans les conditions du dossier** (`terms.depositPercent`), déjà écrites une fois et jamais modifiées. Une colonne aurait doublé la donnée : pas de migration. Un dossier antérieur se lit 100 %.
 9. **La confirmation renvoie la part lue.** Une page ouverte avant ce changement ne l’a pas montrée : son achat est refusé, elle doit relire le registre.
 10. **Le devis figé l’est dans les deux sens.** Si la situation s’améliore, le dossier garde sa part ; l’acheteur l’annule sans frais et en demande un autre.
@@ -10808,3 +10808,21 @@ de Gemini sont sur la branche.
 - Décision : publier avant elle, car la branche n’est pas la production et les missions suivantes ont
   besoin de cette base. L’offre d’un monde acheté montre encore les tonnes possibles jusqu’à la
   livraison de `offer-draw` : aucune vente réelle n’est ouverte.
+
+## 2026-12-26 · O5.20 : un achat est un tirage, jamais un choix
+
+**Demande du responsable.** Le monde est tiré après le paiement. Personne ne le voit avant, ni aucun chiffre de ce qu’il pourrait contenir, et il ne se refuse pas, ne s’échange pas et ne se retire pas au sort une seconde fois (GAME_BOOK §19, DESIGN_GUIDE §16). Le tableau des tonnes possibles par taille de monde, montré avant le paiement, contredisait cette règle : il est retiré de l’offre, du reçu et du code.
+
+**Défaut trouvé en vérifiant la règle.** La graine du tirage était `<identifiant de l’univers>:deed:<numéro du devis>`. Le numéro part à l’acheteur avec le devis, avant le paiement. L’identifiant de l’univers n’est pas un secret : il est le même pour tous et figure dans les reçus de scellés. Qui connaissait le générateur pouvait donc calculer son monde, annuler, rouvrir un devis et recommencer jusqu’au monde voulu. Un essai le montre sur l’ancien code, par la prévision exacte des mondes livrés.
+
+Points tranchés :
+
+1. **La graine reçoit 16 octets tirés par le serveur à la confirmation** (`crypto.randomBytes`), gardés avec chaque monde dans `bodies.seed`, qui n’est envoyé à aucun joueur. Écarté : un secret de serveur mêlé au numéro, car il faudrait le configurer, le garder et le renouveler, et une fuite rendrait tous les devis prévisibles. Écarté : une graine tirée à l’ouverture du devis et cachée, car elle existerait avant le paiement.
+2. **Aucune migration.** Les mondes déjà livrés gardent leur graine, et l’audit des chartes la relit dans `bodies.seed`.
+3. **Une phrase, et seulement quand la part est sous 100 %.** « Chaque gisement de ces mondes est abaissé à 84 % de la normale. » La raison et la règle restent au Codex. Sans réduction, ni ligne ni chiffre.
+4. **Une seule phrase à l’écran.** Quand le reçu est affiché, elle est à côté de l’interrupteur qui l’arme, et l’offre au-dessus ne la répète pas.
+5. **Les probabilités par rang étaient déjà montrées**, lues des poids qui tirent : rien à ajouter.
+
+**Vérifications.** `server/test/integration/worldDraw.test.ts` : aucun monde ni aucun fait d’un monde avant la confirmation, prévision par le numéro impossible, un même devis rejoué donne un autre monde, un seul tirage sous trois confirmations simultanées, devis abandonné sans trace, aucune route de refus ou de nouveau tirage. `e2e/proof/worldRegulator.play.ts` joue l’offre, le reçu, le titre et le Codex, abaissés puis entiers, dans les deux langues à trois tailles d’écran.
+
+**Reste ouvert.** La vente d’un tirage contre de l’argent réel est encadrée ou interdite dans certains pays : à vérifier pays par pays avant toute vente réelle. Aucun paiement réel n’existe aujourd’hui.

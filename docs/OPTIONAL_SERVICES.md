@@ -107,7 +107,11 @@ payment detail enters this interface.
 
 New worlds use the ordinary planet stream once for size, climate,
 drawn quality and tiles and roll the resources at the effective
-grade. Keep the ordinary raw roll even when applying a minimum.
+grade. The stream starts after the confirmation, from a seed that the
+server takes at random then and stores with each world. No request,
+docket number or clock reading known before the payment forecasts
+the world. Every abandoned, cancelled or expired docket writes no world.
+A delivered world cannot be refused, exchanged or drawn again. Keep the ordinary raw roll even when applying a minimum.
 A higher minimum cannot improve the chance of A or B. Do not retry
 a hostile climate, small radius, shortfall or grade. Reject geometry
 outside the universe or closer than five pc to another body, including
@@ -211,27 +215,34 @@ make the ordinary hand usable immediately. The simulation owns the
 cost, warehouse, workforce and clock. Do not create a building or
 change stock to illustrate a presentation.
 
-### 5.5. What the quoted worlds hold
+### 5.5. A draw, and the share of the deposits
 
-O5.20, DESIGN_GUIDE §16. The server reads M1 when it lists the offers
-and when it opens a docket, and writes the share of the deposits,
-`depositPercent`, in the terms of that docket. Confirmation applies the
-written share. It reads no new measure, so a census between the quote
-and the payment changes nothing, up or down. The buyer sends back the
-share that was read, like the price: any other value is refused. A
-docket filed before this rule has no share and reads as 100.
+O5.20, GAME_BOOK §19, DESIGN_GUIDE §16. A purchase is a draw, never a
+choice. The offer and the docket give the price, the number of worlds,
+the minimum grade and the odds of each grade, read from the weights that
+the draw uses. They give no world, size, deposit, tonne or range, on the
+screen or in any answer of the server, before delivery.
 
-Show before the payment, on the quote and again beside the switch that
-arms it: the share, the reason in plain words, and the range of tonnes
-of one deposit for each size, beside the ordinary range. Never show the
-drawn world, its size or its deposits before delivery. Keep the share on
-the receipt. The journal of registrations records the tonnes delivered,
-after reduction, so M1 stays a measure of what entered the universe.
+The server reads M1 when it lists the offers and when it opens a docket,
+and writes the share of the deposits, `depositPercent`, in the terms of
+that docket. Confirmation applies the written share. It reads no new
+measure, so a census between the quote and the payment changes nothing,
+up or down. The buyer sends back the share that was read, like the price:
+any other value is refused. A docket filed before this rule has no share
+and reads as 100.
+
+When the share is under 100, one sentence gives it, on the offer and
+again beside the switch that arms the docket. At 100 there is no
+sentence. The receipt keeps the share. The journal of registrations
+records the tonnes delivered, after reduction, so M1 stays a measure of
+what entered the universe.
 
 TEST. The threshold, the return to normal, a census between quote and
 payment, a delivered world after a later reading, a share altered by a
 direct request, an older docket, a young universe, no sale, two clock
-speeds.
+speeds. No world fact in an answer before delivery, a forecast from the
+docket number, one draw per docket under concurrent confirmations, an
+abandoned docket, and no route that refuses or redraws a world.
 
 ## 6. Transportable building plans
 

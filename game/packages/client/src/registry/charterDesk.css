@@ -366,7 +366,7 @@
 }
 
 .atg-charter__crt[data-stale='true'] .atg-charter__lines,
-.atg-charter__crt[data-stale='true'] .atg-charter__content,
+.atg-charter__crt[data-stale='true'] .atg-charter__lowered,
 .atg-charter__crt[data-stale='true'] .atg-charter__odds {
   opacity: 0.72;
 }
@@ -407,81 +407,13 @@
   color: var(--atg-brass-high);
 }
 
-/* What each world holds ---------------------------------------------------- */
+/* Reduction: one sentence under the total ----------------------------------- */
 
-.atg-charter__content {
-  display: grid;
-  gap: 8px;
+.atg-charter .atg-charter__lowered {
   margin-top: 12px;
-}
-
-.atg-charter .atg-charter__content .atg-charter__legend {
-  margin: 0;
-  padding: 0;
-}
-
-.atg-charter__share {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 12px;
-  padding: 4px 0;
-  border-bottom: 1px solid rgb(134 236 216 / 16%);
-  color: var(--atg-aqua-dim);
-}
-
-.atg-charter__share strong {
-  color: var(--atg-aqua);
-}
-
-.atg-charter__content[data-reduced='true'] .atg-charter__share strong {
-  color: var(--atg-amber);
-}
-
-.atg-charter__reason {
   padding: 8px 12px;
   border-inline-start: 3px solid var(--atg-amber);
   background: rgb(0 0 0 / 35%);
-}
-
-.atg-charter__content table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.atg-charter__content :is(th, td) {
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  font-weight: 400;
-  text-align: end;
-}
-
-.atg-charter__content :is(th, td) + :is(th, td) {
-  padding-inline-start: 8px;
-}
-
-.atg-charter__content tr th:first-child {
-  color: var(--atg-aqua-dim);
-  text-align: start;
-}
-
-.atg-charter__content thead th,
-.atg-charter__content td + td {
-  color: var(--atg-aqua-dim);
-}
-
-.atg-charter__content thead th {
-  font-size: 12px;
-}
-
-.atg-charter__content td {
-  font-weight: 700;
-}
-
-.atg-charter__content td + td {
-  font-weight: 400;
 }
 
 /* Grade strips ------------------------------------------------------------- */

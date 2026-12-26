@@ -910,9 +910,9 @@ Buildings chapter, part Living in orbit, both languages. Say that distance is fr
 
 Bridge chapter, the passage on the reports of Relay, both languages: a founding report names the peoples of the settlers who landed, the largest group first. What happens on the world later does not change that report. No figure and no people beyond those of the report is named.
 
-## 10.108 — What a purchased world holds (O5.20)
+## 10.108 — A purchase is a draw (O5.20)
 
-- Registry chapter, after the minimum grade, both languages. Say that the quote gives the share of the normal deposits and the tonnes of one deposit for each size before payment. Say when worlds hold less, how far it can go, and that price, grade, size and tiles stay the same. Say that a reserved quote keeps its share, that a delivered world never changes, and that a buyer can cancel without charge and ask again. The threshold, the window and the floor are read live. No resource is named.
+- Registry chapter, after the minimum grade, both languages. Say that a purchase is a draw and never a choice: the world is drawn after confirmation, nobody sees it before, no figure of what it could hold is given, and it cannot be refused, exchanged or drawn again. Say what the offer gives. Say when the deposits are lowered, how far it can go, and that the offer and the docket then give the percentage in one sentence. Say that a reserved quote keeps its percentage, that the title shows it, that a delivered world never changes, and that a buyer can cancel without charge and ask again. The threshold, the window and the floor are read live. No resource is named.
 
 ## 10.110 — French figures (O1.74)
 

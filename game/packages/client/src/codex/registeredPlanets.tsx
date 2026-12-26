@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
+/** @spec docs/BACKLOG.md#O5-20 | docs/GAME_BOOK.md §19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/OPTIONAL_SERVICES.md §7.7 | docs/MANUAL_PLAN.md §10.102 */
@@ -55,9 +55,10 @@ function Guidelines() {
         {extra.chanceB} {grades.B}
         {lang === 'fr' ? ' %' : '%'}.
       </p>
+      <p>{extra.draw}</p>
       <p>
         {extra.holds} {percent(CELLS_TOLERANCE_PERCENT)} {extra.holdsWindow} {DEPOSIT_WINDOW_DAYS}{' '}
-        {extra.holdsShare} {percent(DEPOSIT_FLOOR_PERCENT)}. {extra.holdsKept}
+        {extra.holdsShare} {percent(DEPOSIT_FLOOR_PERCENT)} {extra.holdsKept}
       </p>
       <p className="ls-codex-warn">
         {extra.climate}

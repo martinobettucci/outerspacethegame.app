@@ -1,7 +1,8 @@
-/** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
+/** @spec docs/BACKLOG.md#O5-20 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §§5.1/5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { notices } from '../messages/catalogue.js';
+import { randomBytes } from 'node:crypto';
 import type pg from 'pg';
 import {
   CHARTER_MIN_PC,
@@ -119,7 +120,17 @@ export async function grantWorlds(
   if (!owned.rows.length) unavailable(notices.noWorldAvailableAsCentre);
   const origin = charterLocations.compensatedCentroid(owned.rows);
   const obstacles = await c.query<charter.Point>('SELECT x,y FROM bodies');
-  const candidates = planCharter(universe + ':deed:' + docket, order, origin, obstacles.rows, depositPercent);
+  // The draw starts here, after the payment. The buyer read the docket number with the
+  // quote, so nothing known before may seed it, or a docket could be chosen and another
+  // abandoned. The seed is stored with the world, which keeps the roll repeatable.
+  const secret = randomBytes(16).toString('hex');
+  const candidates = planCharter(
+    universe + ':deed:' + docket + ':' + secret,
+    order,
+    origin,
+    obstacles.rows,
+    depositPercent,
+  );
   const worlds: DeedEntry[] = [];
   for (const { seed, entry: e, deposits } of candidates) {
     const {

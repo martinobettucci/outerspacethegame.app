@@ -194,11 +194,12 @@ describe('Local survey counter', () => {
 
   it('rolls back the first planet, all deposits and observations if delivery of the second fails', async () => {
     const { docket } = await requestCharter(pool, b.id, draft(5, 'E'));
-    const { universe } = (await pool.query('SELECT universe FROM observation_origin')).rows[0];
-    const collision = universe + ':deed:' + docket.id + ':planet:1';
+    // The draw of a world cannot be forecast, so the second insertion is refused by the database itself.
+    await pool.query(`CREATE FUNCTION refuse_second_world() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF NEW.charter_id='${docket.id}' AND EXISTS (SELECT 1 FROM bodies WHERE charter_id=NEW.charter_id)
+      THEN RAISE unique_violation; END IF; RETURN NEW; END $$`);
     await pool.query(
-      "INSERT INTO bodies(body_type,name,x,y,seed) VALUES('black_hole','Collision proof',0,0,$1)",
-      [collision],
+      'CREATE TRIGGER refuse_second_world BEFORE INSERT ON bodies FOR EACH ROW EXECUTE FUNCTION refuse_second_world()',
     );
     const counts = async () =>
       (
@@ -216,6 +217,7 @@ describe('Local survey counter', () => {
       phase: 'pending',
       worlds: [],
     });
+    await pool.query('DROP TRIGGER refuse_second_world ON bodies; DROP FUNCTION refuse_second_world()');
     await resolveCharter(pool, b.id, reviewedDocket(docket), 'cancel');
   });
   it('delivers exactly one reviewed pack in a concurrent confirmation and publishes only the owner receipt', async () => {

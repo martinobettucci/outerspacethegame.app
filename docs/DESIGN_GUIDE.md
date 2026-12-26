@@ -1525,10 +1525,6 @@ Per canon §5/§23. Concrete:
     so there is no jump and no second threshold for the return: the share rises
     again with each census, and is whole again once the growth is back under
     20 % or 30 days have passed without a sale. Deflation adds nothing.
-  - **Before payment.** The quote gives the share, why, and the tonnes that one
-    deposit of a small, a medium and a large world can hold, beside the usual
-    ones. The exact draw stays unknown until the delivery, like the grade:
-    showing it would let a buyer cancel until an A came out.
   - **Frozen.** The share is written in the quote and applies to it whatever
     the next census says, up or down. A world already delivered is never read
     again by the rule.

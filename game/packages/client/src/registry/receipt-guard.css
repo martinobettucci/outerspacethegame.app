@@ -249,7 +249,22 @@
   transition: inset-inline-start 240ms ease-out;
 }
 
-/* Switch */
+/* Switch, under the sentence of a reduction when there is one. */
+
+.deed-guard__arming {
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+  min-inline-size: 0;
+}
+
+.deed-guard p.deed-guard__lowered {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid var(--deed-amber);
+  background: rgb(0 0 0 / 35%);
+  color: var(--deed-ivory);
+}
 
 .deed-guard__switch,
 .deed-guard__button {
@@ -601,6 +616,12 @@
   .deed-guard__lamp {
     box-shadow: none;
     forced-color-adjust: none;
+  }
+
+  .deed-guard p.deed-guard__lowered {
+    border-inline-start-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
   }
 
   .deed-guard__ticks {

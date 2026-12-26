@@ -227,8 +227,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
-| Purchased worlds | The only thing sold for money | 2026-07-11 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | partly served, simulated payment | P6 |
-| Regulator of purchased worlds | While cells per resident grow by more than 20 % in thirty game days and worlds are sold, a world sold holds 120 / (100 + growth) of its deposits, never under half. The quote shows it and keeps it | 2026-12-26 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | served, local registry only | O5.20 |
+| Purchased worlds | The only thing sold for money. A draw, never a choice: drawn after the payment, nothing of the world shown before, never refused or drawn again | 2026-12-26 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | partly served, simulated payment | P6 |
+| Regulator of purchased worlds | While cells per resident grow by more than 20 % in thirty game days and worlds are sold, a world sold holds 120 / (100 + growth) of its deposits, never under half. The offer and the docket say the percentage in one sentence, the docket keeps it | 2026-12-26 | [DESIGN_GUIDE §16](DESIGN_GUIDE.md#16-monetization-fiat-only--canon) | served, local registry only | O5.20 |
 | Chain | An optional export. A local registry stands in | 2026-12-23 | [OPTIONAL_SERVICES §5](OPTIONAL_SERVICES.md#5-the-local-charter-counter) | partly served, development only | P6 |
 | Export of an asset | Repeatable. A small share of each resale goes to its maker | 2026-12-25 | [DESIGN_GUIDE §14](DESIGN_GUIDE.md#14-nft-bridge-opt-in-out-of-the-hot-path) | in the code, not deployed | O5.24 |
 | Licence of the repository | Proprietary, all rights reserved. It may be opened later | 2026-12-25 | [LICENSE](../LICENSE) | in force | – |

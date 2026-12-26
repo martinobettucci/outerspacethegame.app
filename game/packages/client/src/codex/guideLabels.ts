@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O5-20 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
+/** @spec docs/BACKLOG.md#O5-20 | docs/GAME_BOOK.md §19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DESIGN_GUIDE.md §16 | docs/DESIGN_SYSTEM.md §§1.5 bis, 6.14 | docs/DESIGN_SYSTEM_APP.md §14.126 | docs/MANUAL_PLAN.md §10.108 */
 /** @spec docs/BACKLOG.md#O5-24 | docs/MANUAL_PLAN.md §10.102 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -73,13 +73,14 @@ const en = {
   quote: 'Review the amount, arm the switch and confirm. A quote lasts',
   poison:
     '%) is orbital only. Use a Nox winch. No landing, settlers or surface industry. Another title may end the last-world protection of a starter.',
+  draw:
+    'A purchase is a draw, never a choice. The world is drawn after you confirm: nobody sees it before, and no figure of what it could hold is given. The offer gives the price, the number of worlds, the minimum grade and the odds of each grade. A drawn world cannot be refused, exchanged or drawn again.',
   holds:
-    'The quote says what each world holds before you pay: how much of the normal deposits, and the tonnes that one deposit can contain for each size of world. Worlds normally come with whole deposits. They hold less while the fuel cells per inhabitant of the whole universe have grown by more than',
+    'Worlds normally come with whole deposits. Every deposit is lowered while the fuel cells per inhabitant of the whole universe have grown by more than',
   holdsWindow: 'over the last',
-  holdsShare:
-    'game days and worlds are being sold. The more cells there are, the smaller the deposits, never below',
+  holdsShare: 'game days and worlds are being sold, never below',
   holdsKept:
-    'Price, grade, size and tiles stay the same. A reserved quote keeps the share that it shows, and a world already delivered never changes. If the deposits recover, cancel the quote without charge and ask for a new one.',
+    'of normal. The offer and the docket then give the percentage in one sentence. A reserved quote keeps its percentage, the title shows it, and a world already delivered never changes. If the deposits recover, cancel the quote without charge and ask for a new one.',
   climate: 'Climate and size stay uncertain. A poison draw (',
   chanceB: '% and B remains',
   chance: '. The chance of A remains',
@@ -184,13 +185,14 @@ const fr: typeof en = {
   climate: 'Le climat et la taille restent incertains. Un monde toxique (',
   chanceB: '% et celle du rang B de',
   chance: '. La probabilité du rang A reste de',
+  draw:
+    'Un achat est un tirage, jamais un choix. Le monde est tiré après votre confirmation : personne ne le voit avant, et aucun chiffre de ce qu’il pourrait contenir n’est donné. L’offre indique le prix, le nombre de mondes, le rang minimal et la probabilité de chaque rang. Un monde tiré ne se refuse pas, ne s’échange pas et ne se retire pas au sort une seconde fois.',
   holds:
-    'Le devis dit ce que contient chaque monde avant le paiement : la part des gisements normaux, et les tonnes que peut contenir un gisement selon la taille du monde. Un monde arrive normalement avec des gisements entiers. Il en contient moins tant que les piles par habitant de tout l’univers ont augmenté de plus de',
+    'Un monde arrive normalement avec des gisements entiers. Chaque gisement est abaissé tant que les piles par habitant de tout l’univers ont augmenté de plus de',
   holdsWindow: 'sur les',
-  holdsShare:
-    'derniers jours de jeu et que des mondes se vendent. Plus il y a de piles, plus les gisements sont petits, jamais sous',
+  holdsShare: 'derniers jours de jeu et que des mondes se vendent, jamais sous',
   holdsKept:
-    'Le prix, le rang, la taille et les tuiles ne changent pas. Un devis réservé garde la part qu’il affiche, et un monde déjà livré ne change jamais. Si les gisements remontent, annulez le devis sans frais et demandez-en un autre.',
+    'de la normale. L’offre et le reçu donnent alors la part en une phrase. Un devis réservé garde sa part, le titre l’affiche, et un monde déjà livré ne change jamais. Si les gisements remontent, annulez le devis sans frais et demandez-en un autre.',
   grade:
     'Un rang minimal relève seulement les résultats inférieurs au rang choisi. Chaque monde a son supplément.',
   range: 'pc. Contrôlez votre rayon d’action à pleine charge.',

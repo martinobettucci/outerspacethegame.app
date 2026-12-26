@@ -2137,15 +2137,15 @@ Reference captures: `farHabitat.play.ts`, at 1440 × 900, 1152 × 720 and the ph
 
 The founding report gains one sentence between the founding and the chart, spoken, captioned and in the full report like the rest: "Its settlers are Vess and Human." In French: "Ses colons appartiennent aux peuples Vess et Humain." One people: "Its settlers are Forged.", "Ses colons appartiennent au peuple Forgé." The order is the only measure of size shown. No figure, share, icon or new control. The headline, the receiver and the presenters do not change. A report without a recorded mix keeps its former text.
 
-## 14.126 — What the quoted worlds hold (O5.20)
+## 14.126 — A draw, and the share of the deposits (O5.20)
 
-- **Place.** In the quote, between the total and the odds by grade: the price, then what it buys, then the luck.
-- **Always there.** "Deposits 100% of normal" also shows when nothing is reduced. A reduced quote is then a changed figure, not a new block.
-- **Reduced.** The share turns amber and a plate with an amber edge gives the reason, what does not change and that the quote keeps its amounts. The words carry the meaning, the colour only points to it. The table gains a "Normal" column, dimmer, like "Standard" in the odds.
-- **Table.** One line for each size of world, the tonnes of one deposit from the poorest to the richest draw. The corner says "One deposit", so nobody reads a total. The number of deposits stands above it.
-- **Never the draw.** Nothing on the quote lets the buyer guess the size or the grade that will come.
-- **Repeated.** The receipt beside the switch has a "Deposits" line. A changed share disarms the switch, like a changed price. The title issued and its later reading say "Deposits at delivery".
-- **Refused.** A quote without a valid share cannot be confirmed and says so.
+- **A draw, never a choice.** The offer and the docket show the price, the number of worlds, the minimum grade and the odds by grade. Nothing on them describes a world to come: no size, no deposit, no tonne, no range, and nothing that lets the buyer guess the grade.
+- **One sentence, only when lowered.** "Every deposit of these worlds is lowered to 84% of normal." No sentence, no figure and no empty block at 100.
+- **On the offer.** Between the total and the odds by grade: the price, then what is taken from the worlds, then the luck. A dark plate with an amber edge marks it. The words carry the meaning, the colour only points to it.
+- **On the docket.** The same sentence stands above the arming switch, in the same column, and describes it for a screen reader. While the docket plate carries it, the offer above does not repeat it: one sentence is on screen.
+- **A changed share** disarms the switch, like a changed price.
+- **After delivery.** The title issued and its later reading say "Deposits at delivery", with the percentage.
+- **Refused.** A quote without a readable share cannot be confirmed and says so.
 
 Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
 
