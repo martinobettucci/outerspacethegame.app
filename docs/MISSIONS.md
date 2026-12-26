@@ -20,8 +20,13 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/anywhere-world-u/MISSION.md` | `anywhere-world` (O5.21 : un monde artificiel placé n’importe où) | en cours, lancée 26/12 05:35, deux heures au plus |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/own-faces-u/MISSION.md` | `own-faces` (O1.68 : genre et visage des personnages, migration 122, sans les images) | en cours, lancée 26/12 05:35, deux heures au plus |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/repeat-export-u/MISSION.md` | `repeat-export` (O5.24 : export répétable et part du fabricant, migration 123) | en cours, lancée 26/12 05:35, deux heures au plus |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/second-planet-u/MISSION.md` | `second-planet` (O6.49 : une deuxième planète en 30 à 45 jours, mesure et équilibrage) | en cours, lancée 26/12 05:35, deux heures au plus |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fair-orders-u/MISSION.md` | `fair-orders` (registre : prix d’une capsule, ordre des verrous, date brute, nom anglais, essai `french-names`) | en cours, lancée 26/12 05:35, deux heures au plus ; Sonnet car les verrous demandent des essais avec la base |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interiors-look-u/MISSION.md` | `interiors-look` (O1.76 : étude de deux intérieurs vus de côté, images et vidéos, sans branchement) | en cours, lancée 26/12 05:06, deux heures au plus |
-| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
+| `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | livré le 26/12, corrections en cours par `chassis-work` |
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/ds-star-digits-u/MISSION.md` | `ds-star-digits` (essai `starThreshold` : une coordonnée prise pour un chiffre caché) | en cours, lancée 26/12 05:15, une heure au plus avec les attentes de quota |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/oc-peoples-fixes-u/MISSION.md` | `oc-peoples-fixes` (six corrections de O2.39 trouvées à la relecture) | livré le 26/12, posé sur la pile d’intégration |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/chassis-work-u/MISSION.md` | `chassis-work` (O2.39 : l’atelier des Forgés travaille en continu, textes et Codex) | en cours, lancée 26/12 05:15, quatre-vingt-dix minutes au plus ; Sonnet car la correction touche trois paquets et demande un parcours joué |
