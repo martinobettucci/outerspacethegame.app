@@ -2339,7 +2339,19 @@ One reading drives the machines, the lights and the sound of a thing: its real a
 
 Service buildings, homes, docks and stores have no output: their activity is their staff and their use. A hull at rest with its systems on hums and keeps its lights. A stored, stranded or abandoned hull is dark and silent. A unit of the garrison on watch scans slowly.
 
-Coming close means zooming on the colony or the chart, or opening the inspection. From far away, one hears the city, not each machine. Close to one building, its loop is clearly heard above the music at the default volumes. This is measured, not only judged by ear. The sound settings have two separate sliders: **Ambience**, for nature and the air of a place, and **Machines**, for buildings, hulls, garrison, works and emergencies. Turning one never changes the other. An earlier setting is kept: its ambience level is given to both. Nature is quieter by default than today and steps back when one comes close to a thing that works, then returns.
+Coming close means zooming on the colony or the chart, or opening the inspection. From far away, one hears the city, not each machine. Close to one building, its loop is clearly heard above the music at the default volumes. This is measured, not only judged by ear. **Each structure is studied before it is animated.** Whoever animates it looks at its pictures from all sides, at each level, part by part, and asks: what does this place do, what goes in, what is transformed, what comes out, and what would a visitor see moving if it were running? The answer covers at least:
+
+- the process itself: liquids that rise and fall in the tanks, molten metal that pours, ore that travels, crops that sway, arcs, presses and ovens that open and close;
+- the handling: cranes, gantries, lifts, trolleys, arms that take a load and put it down, doors that open for it;
+- the flows: smoke, steam, sparks, water, heat, pulses along the pipes;
+- the watch: dishes that track, needles, screens and lamps that follow the work;
+- the people and vehicles that serve the machines.
+
+Each movement has a cause, a path that a real machine could follow, a rhythm and a rest position. Movements follow one another as a process: a crane goes to where a load is, a tank empties when a truck fills. Nothing turns only to fill the picture, nothing crosses another part, and two buildings of the same type are not in step. What would stay still in reality stays still.
+
+The study is written before the code in `docs/MOVEMENTS.md`, one row per thing and per level: part, movement, cause, rhythm, sound, state at rest. This register also tracks what is served and what is pending.
+
+The sound settings have two separate sliders: **Ambience**, for nature and the air of a place, and **Machines**, for buildings, hulls, garrison, works and emergencies. Turning one never changes the other. An earlier setting is kept: its ambience level is given to both. Nature is quieter by default than today and steps back when one comes close to a thing that works, then returns.
 
 A closed device or a muted bus stays silent, and the screen says that the sound is off.
 
