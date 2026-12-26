@@ -133,3 +133,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur l’arbre assemblé, l’histoire `gate supply` dépasse ses 920 jours avant d’avoir fini le port. Allongée, elle finit avec trop peu d’habitants pour embarquer les colons. Les preuves `storage` et `landfall` en partent. La règle des services qui suivent leur personnel est la cause supposée ; aucun passage sans elle ne l’établit.
 - Mesure : `server/src/db/gateProof.ts`, 26 décembre. À 920 jours, arrêt « preparation window » au jour 919. Allongée à 1 000 jours, un passage s’arrête sur « Reserve residents » (311 milliers d’habitants demandés), un autre dépasse encore la fenêtre avec 179 milliers. La durée consommée change d’un passage à l’autre. `storage` est verte sur cette carrière arrêtée à la main après la construction du cargo, avec 90 T de minerai ; `landfall` est verte sur `gate founders`, mais son parcours de convoi ne peut pas être préparé.
 - Issue retenue : doter les logements pendant l’histoire, puis mesurer la durée à nouveau.
+
+### Le parcours de l’équipage attend un verrou que sa carrière n’a plus
+
+- Status: open
+- Constat : `crew.play.ts` attend le verrou d’âge du recrutement, alors que le compte de la carrière `flight` a 345 jours de jeu. La campagne prépare la base à ×3600 et joue à ×1 pour que le compte paraisse jeune.
+- Mesure : `game/packages/e2e/proof/crew.play.ts:62`, 26 décembre, lu dans le code.
+- Issue retenue : jouer le verrou d’âge avec un compte neuf, à part, et rendre à ce parcours une seule horloge.

@@ -28,7 +28,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/campaign-clocks-u/MISSION.md` | `campaign-clocks` (O6.83 : horloge des 36 derniers parcours, déduite de leurs attentes ; Sonnet, car chaque parcours est à lire en entier avec sa carrière) | lancée le 26/12 (charge prévue : 20 min, 3 $ environ) ; intégrée par la session de l’outillage |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-register-5-u/MISSION.md` | `sn-register-5` (registre : Forgés en veille nommés, alarmes d’eau et de vivres, fiche de route, trois essais instables ; Sonnet par l’API, car DeepSeek est à sa limite et le forfait Claude à 92 %) | lancée le 26/12 (charge prévue : 40 min, 3 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-carrier-ledger-u/MISSION.md` | `sn-carrier-ledger` (registre : un Crusader montre d’où vient et où va chaque ressource ; Sonnet par l’API, même raison) | lancée le 26/12 (charge prévue : 40 min, 3 $) |
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/gm-workshop-level-u/MISSION.md` | `gm-workshop-level` (registre : les accessoires demandent un atelier de niveau 2) | lancée le 26/12 (charge prévue : 15 min, gratuit) |
@@ -167,6 +166,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `browser-campaign` (O6.83) | Sonnet | API | moins de 45 min | coût non isolé, 4 $ prévus | acceptée ; 88 parcours sur 163 sans préparation écrite, signalés et non devinés |
 | 26/12 | `gm-unit-journeys` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | moins de 4 min | gratuit | retouchée : parcours justes, « seulement la campagne » trop souvent dit oui, à relire avant de clore |
 | 26/12 | `campaign-recipes` (O6.83) | Sonnet | API | environ 20 min pour 40 prévues | coût non isolé, 4 $ prévus | acceptée : 52 lignes sur 88, preuve et certitude dites ; pour presque toutes les autres, seule l’horloge manque |
+| 26/12 | `campaign-clocks` (O6.83) | Sonnet | API | moins de 15 min pour 20 prévues | coût non isolé, 3 $ prévus | acceptée telle quelle ; les 36 horloges choisies restent à prouver par la campagne |
 
 ## Preuves du coordinateur
 
