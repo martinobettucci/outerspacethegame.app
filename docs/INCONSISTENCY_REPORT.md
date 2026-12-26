@@ -84,3 +84,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : sur l’arbre assemblé, l’histoire `gate supply` dépasse ses 920 jours avant d’avoir fini le port. Allongée, elle finit avec trop peu d’habitants pour embarquer les colons. Les preuves `storage` et `landfall` en partent. La règle des services qui suivent leur personnel est la cause supposée ; aucun passage sans elle ne l’établit.
 - Mesure : `server/src/db/gateProof.ts`, 26 décembre. À 920 jours, arrêt « preparation window » au jour 919. Allongée à 1 000 jours, un passage s’arrête sur « Reserve residents » (311 milliers d’habitants demandés), un autre dépasse encore la fenêtre avec 179 milliers. La durée consommée change d’un passage à l’autre. `storage` est verte sur cette carrière arrêtée à la main après la construction du cargo, avec 90 T de minerai ; `landfall` est verte sur `gate founders`, mais son parcours de convoi ne peut pas être préparé.
 - Issue retenue : doter les logements pendant l’histoire, puis mesurer la durée à nouveau.
+
+### La carte lève une erreur quand la carte graphique lâche pendant une compilation
+
+- Status: open
+- Constat : la carte de secours prend bien le relais, mais une erreur non retenue reste dans la page : « Cannot read properties of null (reading 'trim') ». Three.js lit le compte rendu d’un programme que le navigateur a déjà jeté.
+- Mesure : `trip-sight.spec.ts`, « a lost display », un passage sur deux, machine chargée, 26 décembre.
+- Issue retenue : ne lire ces comptes rendus qu’en développement et jamais après la perte, comme les pièces (`sideview/stage.ts`), pour toutes les scènes, en un seul endroit.

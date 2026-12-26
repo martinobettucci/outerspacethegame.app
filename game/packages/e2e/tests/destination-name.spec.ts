@@ -92,5 +92,7 @@ for (const [size, use] of [
       await settled(page);
       await shot(page, `destination-${size}`);
       await namesClear(page);
+      // The chart reads the galaxy again by itself: its last answer may still be on its way.
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
     });
   });
