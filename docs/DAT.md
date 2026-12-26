@@ -2256,3 +2256,25 @@ A sale, a capture, a storage or a return changes the owner or the post of the ro
 - **Who runs it.** Main sessions, and Claude missions that name it in their order. OpenCode missions cannot: their sandbox does not hold the key.
 - **Not offered.** Sound effects and music. The voice model used, `gpt-4o-mini-tts`, closes on 6 January 2027; after that date voices wait for the plan of Codex.
 - **Tests.** `tests/media-gen/` uses a local stand-in. `ATG_MEDIA_HOME` moves the three files, `ATG_MEDIA_BASE` accepts only an address on 127.0.0.1, so the key cannot be sent elsewhere.
+
+## 14.130 — A series of voices from a table (O6.78)
+
+`scripts/voice-batch.mjs` makes the voices of O1.79. Node and ffmpeg, no new dependency. Specified, not written yet.
+
+| Command | Effect |
+|---|---|
+| `check --table T [--effects E]` | Checks both files. No request, no writing. |
+| `plan --table T [selection]` | Lines to make, already made, changed, uncertain; characters and highest cost; credit left. No request. |
+| `make --table T --max-usd N --mission M [selection]` | Makes the missing or changed originals. Paid. |
+| `finish --table T --effects E --out D [selection]` | Applies effects, level and formats from the originals. Free, never touches the network. |
+
+- **Table.** JSON Lines, one line for each recording: `id`, `speaker`, `people`, `gender`, `language`, `occasion`, `take`, `text`, `voice`, `instructions`. `id` is unique, in lower case letters, digits and hyphens, and names the files. An unknown or missing field is an error that gives the line number.
+- **Selection.** `--id`, `--speaker`, `--people`, `--gender`, `--language`, `--occasion`, `--take`, each repeatable. Two values of one option add up, two options restrict each other. A selection that matches nothing is an error.
+- **Originals.** `.tmp/voices/masters/`, outside Git, never changed nor deleted by the tool. The name holds the `id` and a fingerprint of the text, the voice, the instructions and the service model. So a line whose text, voice or instructions change is made again, any other change costs nothing, and the previous original stays. Returning to a former text uses its former original again.
+- **Payment.** Each call goes through `scripts/media-gen.mjs`, its ledger and its limit, which this tool cannot change. `--max-usd` is required and limits one run, so that a series leaves credit for the images. The run refuses to start when the highest cost of the selection passes `--max-usd` or the credit left. It checks again before each call and stops at the first refusal of the limit. One call at a time.
+- **Cut.** A small journal beside the originals is written before and after each call. A line sent without an answer is **uncertain**: it may have been billed. It is shown and left aside. `--retry-uncertain` makes it again. A line refused by the service is free and is named at the end. A refusal for too many requests waits and tries again, five times at most.
+- **Two runs.** A lock released by the system on the death of its holder forbids a second `make`.
+- **Effects.** JSON, one chain for each people, with an optional replacement by gender or speaker. Each chain is a list of ffmpeg audio filters. Only filters in a fixed list are accepted, none able to read or write a file or to reach the network. A people without a chain is an error: silence would hide it.
+- **Finish.** Mono at 48 kHz, silence cut at both ends, chain of the people, level brought between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP, then Ogg Vorbis quality 6 and MP3 quality 2 without metadata. The level is measured on both encoded files, not only before them. A recording outside the contract fails and is not put in the output folder. The output changes only when both formats are ready. The same originals and the same settings give the same decoded sound.
+- **Not covered.** The ear. The tool cannot tell if a line is well said or still understood under its effect: the trial is heard by the owner (O1.79). The number of recordings expected by `game/scripts/checkAudio.mjs` changes with the table, in O1.79.
+- **After the closing.** The originals cannot be made again after 6 January 2027. They need a second copy off this machine once the series is accepted.

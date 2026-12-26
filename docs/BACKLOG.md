@@ -346,6 +346,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-77"></a>
 - [x] O6.77 · Four of each, 20 $ a week for images and voices, and every open way in use. Owner requests, 2026-12-26. CLAUDE_PROJECT.md, DAT §§14.75, 14.105. `LIMITS.agents.claude` is 4. The limit of `scripts/media-gen.mjs` covers seven days in a row. `scripts/ventilation.mjs` shows what is left of that credit and lists the free places way by way, to fill or to justify. No tool advises a maximum duration any more. Proof on 2026-12-26: `tests/ventilation/` 36, `tests/media-gen/` 30, `tests/mission/` 26 and `tests/dashboard/` 19, all green, and one real reading with 5.42 $ of 20 $ over seven days.
 
+<a id="O6-78"></a>
+- [ ] O6.78 · Make a whole series of voices from a table. Serves O1.79. DAT §14.130, AUDIO_PLAN §11. `scripts/voice-batch.mjs` reads a versioned table, says the cost before any call, stays under the limit of seven days, resumes without paying a line twice, and keeps the originals apart. A second step applies the effects of each people from the originals and costs nothing. Specified. To do, before the voice service closes on 6 January 2027. Proof: `tests/voice-batch/` against a local stand-in and the real ffmpeg, then the trial lines of O1.79.
+
 <a id="O6-76"></a>
 - [x] O6.76 · Six Claude missions at most (four since O6.77), and the whole conversation read again after a crash. Owner requests, 2026-12-26. CLAUDE_PROJECT.md, DAT §14.75. The two rules are written and sent to the coordinator. `LIMITS.agents.claude` is 6 in `scripts/ventilation.mjs`, which every tool reads. Proof on 2026-12-26: `tests/ventilation/` 28, `tests/mission/` 26 and `tests/dashboard/` 19, all green; the real reading says « claude 5 sur 6 ».
 
