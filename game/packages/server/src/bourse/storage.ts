@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O3-11 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
 import { notices } from '../messages/catalogue.js';
-import { bourseRules as rules, exchangeDeadline, isExchangeResource, type ResourceId } from '@atg/shared';
+import { bourseRules as rules, exchangeDeadline, isExchangeResource, residentsOf, type Pyramid, type ResourceId } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { worldMode } from '../custody/worldAccess.js';
@@ -200,7 +201,9 @@ export async function stockAt(c: Reader, world: Row, now: number, lock = false) 
   const children = Number(world.pop_children ?? 0), seniors = Number(world.pop_seniors ?? 0);
   const actives = Math.max(0, Number(world.population ?? 0) - children - seniors);
   const scale = (n: number) => Math.ceil(n * unitsPerHead);
-  const population = { children: scale(children), seniors: scale(seniors), actives: scale(actives) };
+  const { forged, vess } = residentsOf({ children, actives, seniors }, world.peoples);
+  const group = (p: Pyramid) => ({ children: scale(p.children), actives: scale(p.actives), seniors: scale(p.seniors) });
+  const population = { ...group({ children, actives, seniors }), others: { forged: group(forged), vess: group(vess) } };
   function cover(key: ResourceId): rules.BourseWorldStock {
     return { freeMt, population, unitsPerHead, climate: world.climate, lockedMt: held[key] ?? 0,
       sharePct: sharePct[key] ?? rules.BOURSE_DEFAULT_SHARE_PCT };

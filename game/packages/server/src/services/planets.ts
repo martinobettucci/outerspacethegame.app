@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/COMBAT.md §4 | docs/MANUAL_PLAN.md §6 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
+import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
 import { notices, type Notice } from '../messages/catalogue.js';
 import { yardExits } from './hullExit.js';
 import { postedRoll } from './speciality.js';
@@ -190,8 +192,10 @@ export interface PlanetDetail extends StorageReading {
   embarkable: ReturnType<typeof boardingCapacity>;
   /** Pyramide v2 (DG §3.2-v2 a) — population = total. */
   pyramid: { children: number; actives: number; seniors: number };
+  /** The same residents by people, with their needs and orders (O2.39). */
+  peoples: ColonyPeoples;
   /** Horloges de mort en cours (échéance ISO par famille de survie). */
-  clockDeadlines: Partial<Record<'water' | 'food', string>>;
+  clockDeadlines: Partial<Record<'water' | 'food' | 'cultured', string>>;
   popCap: number;
   illness: number;
   /** Facteurs démographiques calculés par le même code que pop_daily. */
@@ -488,6 +492,7 @@ export async function planetDetail(
         actives: Math.round(snap.pyramid.actives),
         seniors: Math.round(snap.pyramid.seniors),
       },
+      peoples: colonyPeoples(snap, survival, cap, nowMs),
       clockDeadlines: snap.clockDeadlines,
       popCap: cap,
       illness: snap.illness,
@@ -1105,8 +1110,8 @@ export async function placeBuilding(
     const completesAt = new Date(nowMs + buildMs);
     const { rows: created } = await client.query<{ id: string }>(
       `INSERT INTO buildings (body_id, key, level, tile_index, status,
-          completes_at, recipe, workforce, config)
-       VALUES ($1, $2, 1, $3, 'constructing', $4, $5, $6, $7::jsonb)
+          completes_at, recipe, workforce, config, staffed_at)
+       VALUES ($1, $2, 1, $3, 'constructing', $4, $5, $6, $7::jsonb, $4)
        RETURNING id`,
       // investedPaid = ce que le propriétaire A RÉELLEMENT payé (PATCH
       // 10-4) : la démolition ne rembourse que là-dessus. Les ruines de
@@ -1403,8 +1408,10 @@ export async function setBuildingSettings(
       );
     }
     await client.query(
-      'UPDATE buildings SET workforce = $2, run_pct = $3 WHERE id = $1',
-      [buildingId, workforce, runPct],
+      `UPDATE buildings SET workforce = $2, run_pct = $3,
+         staffed_at = CASE WHEN workforce = $2 THEN staffed_at ELSE to_timestamp($4 / 1000.0) END
+       WHERE id = $1`,
+      [buildingId, workforce, runPct, nowMs],
     );
     await recomputePlanetRates(client, bodyId, nowMs);
     await client.query('COMMIT');

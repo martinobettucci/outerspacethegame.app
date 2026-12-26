@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 import type { PoolClient } from 'pg';
 import { shiftDeadlines } from './hungerAlarm.js';
@@ -75,6 +76,7 @@ async function shiftWork(c: PoolClient, r: Receipt, elapsed: number, atMs: numbe
   } = await c.query('SELECT clock_deadlines FROM bodies WHERE id=$1 FOR UPDATE', [r.hostId]);
   if (!b) throw new Error('Missing world on restart');
   const deadlines = shiftDeadlines(b.clock_deadlines ?? {}, elapsed);
+  await c.query("UPDATE buildings SET staffed_at=staffed_at+$2::bigint*interval '1 millisecond' WHERE body_id=$1 AND staffed_at IS NOT NULL", params);
   // Keep age and illness within their original daily phase. Colonization
   // grace and physical damage timelines are absolute, even during a pause.
   await c.query(

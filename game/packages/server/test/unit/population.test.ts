@@ -1,5 +1,7 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies This test file verifies: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /** Indicateurs/projections de la page stats — purs, sans base. */
+import { residentsOf } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import type { ProductionSnapshot } from '../../src/sim/rebase.js';
 import {
@@ -18,6 +20,9 @@ function snapshot(
     climate: 'hot',
     population: 1_000,
     pyramid: { children: 180, actives: 550, seniors: 270 },
+    residents: residentsOf({ children: 180, actives: 550, seniors: 270 }, null),
+    workforce: 550,
+    hands: 1,
     clockDeadlines: {},
     demoCounters: {},
     unempOverDays: 0,
@@ -48,8 +53,10 @@ function snapshot(
       stockRates: { food_1: -2, water: -3, oxygen: -1 },
       depositRates: {},
       industries: [],
-      popConsumption: { food: 2, water: 3, medicine: 0, oxygen: 1 },
-      popNeeds: { food: 2, water: 3, medicine: 0, oxygen: 1 },
+      popConsumption: { food: 2, water: 3, medicine: 0, oxygen: 1, cultured: 0, cells: 0, coolant: 0 },
+      popNeeds: { food: 2, water: 3, medicine: 0, oxygen: 1, cultured: 0, cells: 0, coolant: 0 },
+      forgedAwake: 1,
+      vessEmergency: 0,
       hoverConsumption: {},
       hoverSurvivalConsumption: { food: 0, water: 0 },
       repairSteelConsumption: 0,
@@ -67,11 +74,27 @@ describe('populationIndicators', () => {
     expect(indicators.meanEfficiency).toBeCloseTo(1, 9); // u=0,7
     expect(indicators.clinicLevel).toBe(1);
     expect(indicators.effectiveIllness).toBeCloseTo(0.2, 9);
-    expect(indicators.localRhos).toEqual({ food: 0, water: 0, oxygen: 0 });
+    expect(indicators.localRhos).toEqual({ food: 0, cultured: null, water: 0, oxygen: 0 });
   });
 });
 
 describe('survivalForecasts', () => {
+  it('Vess: the death date follows the emergency diet, not the last cultured meal', () => {
+    const now = Date.UTC(2026, 6, 20), day = 86_400_000;
+    const base = snapshot();
+    const forecast = (silicon: number) => survivalForecasts(snapshot({
+      stocks: { food_1: 1000, food_3: 8, silicon },
+      rates: { ...base.rates, stockRates: { food_3: -0.8 }, vessEmergency: 0,
+        popNeeds: { ...base.rates.popNeeds, cultured: 0.8 }, popConsumption: { ...base.rates.popConsumption, cultured: 0.8 } },
+    }), now).cultured!;
+    // 1000 rations: ten days of meals, then 0.1 T of silicon a day, then ten days of hunger.
+    expect(new Date(forecast(0).deathAt!).getTime()).toBe(now + 20 * day);
+    expect(new Date(forecast(2).deathAt!).getTime()).toBe(now + 40 * day);
+    expect(new Date(forecast(2).dryAt!).getTime()).toBe(now + 10 * day);
+    expect(survivalForecasts(base, now).cultured).toBeNull();
+  });
+
+
   it('oxygène : alarme projetée dès maintenant, mort exactement à sec', () => {
     const now = Date.UTC(2026, 6, 20);
     const oxygen = survivalForecasts(snapshot(), now).oxygen!;

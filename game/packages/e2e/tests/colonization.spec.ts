@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §12/§19 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
@@ -206,6 +207,14 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await openTab(arkPanel, 'Cabin');
   await arkPanel.getByRole('button',{name:'Load colonizer',exact:true}).click()
   await expect(arkPanel.getByText('Colonizer aboard')).toBeVisible()
+  // Who travels: every people in proportion, or a single one.
+  const who = arkPanel.getByRole('group', { name: 'Who travels' });
+  await expect(who.getByRole('radio')).toHaveCount(4);
+  await expect(who.getByRole('radio', { name: 'All peoples, in proportion' })).toBeChecked();
+  await who.getByRole('radio', { name: 'Forged only' }).check();
+  await expect(arkPanel.getByRole('spinbutton', { name: 'Settlers — Children' })).toHaveValue('0');
+  await shot(page, 'col-01b-forged-only');
+  await who.getByRole('radio', { name: 'All peoples, in proportion' }).check();
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Children' }).fill('60');
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Actives' }).fill('180');
   await arkPanel.getByRole('spinbutton', { name: 'Settlers — Seniors' }).fill('60');
@@ -217,7 +226,27 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
       name: 'Manifest by age: C 60k, A 180k, S 60k',
     }),
   ).toBeVisible();
+  await expect(arkPanel.getByRole('list', { name: 'Who travels' }).getByRole('listitem')).toHaveCount(3);
   await shot(page, 'col-02-ark-ready');
+  // The same choice in French, then on small screens: nothing leaves the panel.
+  const speak = async (lang: 'Français' | 'English') => {
+    await page.getByRole('button', { name: /^(Bridge settings|Réglages de passerelle)$/ }).click();
+    await page.getByRole('radio', { name: lang, exact: true }).click();
+    await page.keyboard.press('Escape');
+  };
+  const wide = page.viewportSize()!;
+  await speak('Français');
+  const choice = page.getByRole('group', { name: 'Qui voyage' });
+  // A phone held sideways lays the page out on 1280 points (index.html).
+  for (const [view, width, height] of [['wide', wide.width, wide.height], ['small', 1152, 720], ['phone', 1280, 533]] as const) {
+    await page.setViewportSize({ width, height });
+    await choice.getByRole('radio', { name: 'Forgés seulement' }).scrollIntoViewIfNeeded();
+    await shot(page, `col-02b-qui-voyage-${view}`);
+    await expect(choice.getByRole('radio', { name: 'Forgés seulement' })).toBeInViewport();
+    expect(await choice.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize(wide);
+  await speak('English');
 
   // Péage attendu : mêmes fonctions partagées que le serveur, avec le roll
   // RÉEL du pilote lié (déterministe par compte ; un pilote fort peut
@@ -253,14 +282,16 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   // Arrivée : le péage de route a prélevé EXACTEMENT sa part déterministe
   // (base 5 % − réduction du pilote, accumulateur de route à report 0).
   let settlersAfter = 0;
+  let peoplesAfter: unknown;
   await expect
     .poll(
       async () => {
         const f = (await page.request.get('/api/fleet').then((r) => r.json())) as {
-          ships: { name: string; status: string; settlers: number }[];
+          ships: { name: string; status: string; settlers: number; settlerPeoples: unknown }[];
         };
         const ark = f.ships.find((s) => s.name === arkName);
         settlersAfter = ark?.settlers ?? 0;
+        peoplesAfter = ark?.settlerPeoples;
         return ark?.status ?? 'absent';
       },
       { timeout: 60_000 },
@@ -302,6 +333,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
     .get(`/api/planets/${wild!.id}`)
     .then((r) => r.json())) as {
     population: number;
+    peoples: { counts: unknown };
     graceUntil: string | null;
     buildings: { id: string; key: string; status: string }[];
   };
@@ -312,6 +344,8 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await expect(page.getByText(/Colony grace until/)).toBeVisible();
   await expect(page.getByText('Population')).toBeVisible();
   expect(detail.population).toBe(settlersAfter);
+  // The people who landed are the people who left.
+  expect(detail.peoples.counts).toEqual(peoplesAfter);
   expect(detail.graceUntil).toBeTruthy();
   expect(
     detail.buildings

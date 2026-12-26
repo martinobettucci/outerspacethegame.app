@@ -2032,6 +2032,24 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - **Settings and Codex.** Same housing as the rest. A warning is a dark strip with an amber edge. The high contrast profile keeps its own plain colours. The brass tuner of the Codex stays brass: it is one instrument, not a window.
 - **Paper stays paper.** Receipts, passes, signed offers and the printed strip of the archive are documents. Only the case around them is hardware.
 
+## 14.117 — Peoples of a world
+
+The Population panel of a colony shows one line under the total: an icon, a name and a number for each people present. A people with nobody is left out. The same line shows the settlers aboard a ship.
+
+Planet stats opens with the block Peoples of this world, right after the figures of the population. In order: one card per people, the next shortage, the workshop, the silicon order.
+
+- **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Last, the needs of one day. A people that is absent keeps its card with one sentence, so that the player learns it exists.
+- **Icons**, Lucide: `User` for humans, `CircuitBoard` for the Forged, `Sprout` for the Vess. The name always stands beside the icon.
+- **Next shortage.** One shortage, its date and what it will stop. The Codex explains the rest. The tone follows DESIGN_SYSTEM §6 and the words carry the fact alone.
+- **Workshop.** Work each day, Forged still to build, price of one, price of one overhaul. A price breaks between two goods, never inside one. One sentence says what holds the order: no workshop, a full world, or the missing material.
+- **Silicon.** A numbered list of three uses with Move up and Move down. The table compares the current order and the draft. A changed figure takes the warm light. Nothing is sent before Apply this order. The desk is absent on a world of humans.
+
+In the cabin, Who travels is a group of radio buttons: every people in proportion, or a single one. It appears only when the world holds more than one people. The supplies of a founding follow the choice at once.
+
+In this block, masses under one tonne read in kilograms. In the ledger of reserves, a daily flow that would round to 0.0 t reads in kilograms. When a reserve will not kill everyone, the ledger names who dies beside the date. People read in thousands (§14.98).
+
+Reference captures: `peoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. Workshop and cabin: `residentPeoples.spec.ts` and `colonization.spec.ts`.
+
 ## 14.118 — The workshops of a Crusader (O2.46)
 
 The Systems tab of a Crusader keeps one order: workshops and their queue, ground vehicles, survey rack, new hull. The list of articles has two groups, Articles and Building plans, and one bill under it.

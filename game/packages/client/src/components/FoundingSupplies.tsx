@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
-import { canSettleWithHull, COLONY_MIN_SETTLERS, foundingSupplies, isExpedition } from '@atg/shared';
+import { canSettleWithHull, COLONY_MIN_SETTLERS, emptyResidents, foundingSupplies, isExpedition, type Residents } from '@atg/shared';
 import type { PlanetDetail, ShipView } from '../api';
 import { berthLabels } from '../i18n/berthLabels';
 import { localeFor } from '../i18n/catalogue';
@@ -23,21 +24,24 @@ export function awaitingSupplies(ships: readonly ShipView[]) {
 
 /** Why the launch has to wait. A failed reading is left to the server. */
 export function supplyHold(
-  homeId: string | undefined, reading: { id: string; stock: Pantry | null } | undefined, expeditions: number,
+  homeId: string | undefined, reading: { id: string; stock: Pantry | null } | undefined, expeditions: number | readonly Residents[],
 ): 'reading' | 'short' | null {
   if (!homeId) return null;
   if (reading?.id !== homeId) return 'reading';
   return reading.stock && !foundingSupplies(reading.stock, expeditions).draw ? 'short' : null;
 }
 
+/** The peoples of each expedition. The supplies fit them. */
+export const groupsOf = (ships: readonly Pick<ShipView, 'settlerPeoples'>[]) => ships.map((ship) => ship.settlerPeoples);
+
 /** The debit and what is missing, before the order and never from memory.
  * Figures are rounded so that a shortage can never read as zero. */
-export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expeditions?: number }) {
+export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expeditions?: number | readonly Residents[] }) {
   const lang = useLanguage(), words = berthLabels[lang];
   const { lines } = foundingSupplies(stock, expeditions);
   const tons = (value: number, round: (n: number) => number) =>
     (round(value * 10) / 10).toLocaleString(localeFor(lang), { maximumFractionDigits: 1 }) + ' T';
-  return (
+  return (<>
     <table className="founding-supplies">
       <thead>
         <tr>
@@ -49,25 +53,26 @@ export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expedit
       </thead>
       <tbody>
         {lines.map((line) => (
-          <tr key={line.key} data-short={line.missing > 0 || undefined}>
+          <tr key={line.key} data-short={(line.missing > 0 && !line.optional) || undefined}>
             <th scope="row">{words.goods[line.key]}</th>
             <td>{tons(line.tons, Math.round)}</td>
             <td>{tons(line.available, Math.floor)}</td>
             <td>
               {line.missing > 0
-                ? <strong>{tons(line.missing, Math.ceil)} {words.missing}</strong>
+                ? <strong>{tons(line.missing, Math.ceil)} {line.optional ? words.shortfall : words.missing}</strong>
                 : tons(line.available - line.tons, Math.floor)}
             </td>
           </tr>
         ))}
       </tbody>
     </table>
-  );
+    {lines.some((line) => line.optional && line.missing > 0) && <p>{words.optionalNote}</p>}
+  </>);
 }
 
 /** Course review. The stock belongs to the world the expedition leaves. */
 export function SupplyReview({ world, stock, unknown, expeditions }: {
-  world: string | null; stock: Pantry | null; unknown: boolean; expeditions: number;
+  world: string | null; stock: Pantry | null; unknown: boolean; expeditions: number | readonly Residents[];
 }) {
   const words = berthLabels[useLanguage()];
   return (
@@ -82,17 +87,17 @@ export function SupplyReview({ world, stock, unknown, expeditions }: {
 
 /** Review of an abandonment. The last residents board even when a ton is
  * missing, so the consequence is said before an order that is final. */
-export function LastSupplies({ stock, category, size, items, settlers }: {
-  stock: Pantry; category: string; size: string | null; items: readonly string[]; settlers: number;
+export function LastSupplies({ stock, category, size, items, settlers, group = emptyResidents() }: {
+  stock: Pantry; category: string; size: string | null; items: readonly string[]; settlers: number; group?: Residents;
 }) {
   const lang = useLanguage(), words = berthLabels[lang];
   if (!canSettleWithHull({ category, size })) return null;
   const founding = isExpedition({ category, size, items, settlers });
-  const loaded = founding && !!foundingSupplies(stock).draw;
+  const loaded = founding && !!foundingSupplies(stock, [group]).draw;
   return (
     <section className="founding-review" aria-label={words.supplies}>
       <strong>{words.supplies}</strong>
-      {founding && <SupplyTable stock={stock} />}
+      {founding && <SupplyTable stock={stock} expeditions={[group]} />}
       {loaded ? <p>{words.lastLoad}</p>
         : <p data-alert>{founding ? words.lastShort : words.lastUnready(formatPeople(lang, COLONY_MIN_SETTLERS))}</p>}
     </section>

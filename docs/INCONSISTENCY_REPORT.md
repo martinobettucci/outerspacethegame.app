@@ -143,3 +143,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : l'essai `french-names` compare les textes français et anglais. Un identifiant de vaisseau fait surtout de lettres, « 00DABB », passe pour un mot non traduit. L'essai échoue selon le tirage.
 - Mesure : `tests/french-names.spec.ts`, ligne 96, vue 1440 × 900, station « fleet », 26 décembre. Vert à 1152 × 720 dans la même campagne.
 - Issue retenue : l'essai écarte les six signes de l'identifiant, et rien d'autre.
+
+### Le district militaire et la fonderie ignorent les peuples de leur équipe
+
+- Status: open
+- Constat : leur vitesse se calcule sur l’effectif seul. Elle ignore la composition de l’équipe, les Forgés en veille et le premier jour d’une équipe (O2.39).
+- Mesure : `server/src/services/combatIndustry.ts` et `gear.ts`, lecture du code. Issue proposée : lire `teamWork` et l’effectif en service comme `computeRates`.

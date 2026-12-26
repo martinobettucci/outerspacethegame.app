@@ -2072,6 +2072,38 @@ Cost per picture, 1440×900, measured on the draw calls of the browser. « Colon
 
 The first four rows come from the browser spec, which refuses 120 draw calls or 600,000 triangles for the warehouse with 32 articles and for the port. The last two come from a study page with the same code and made-up content, 1095×844. Frame time there, on an integrated Radeon 680M and a shared machine: 17 ms for the full port, 28 ms for the full warehouse. Before the parts were joined: 28 ms and 36 ms.
 
+## 14.98 — Mixed populations (O2.39)
+
+| Shared module | Holds |
+|---|---|
+| `residents.ts` | census by people and age class, whole-person sharing, ageing, needs, service at the table, death clocks, starting mix |
+| `chassis.ts` | wear of the Forged, day of a workshop, costs |
+| `mixedTeams.ts` | output and inputs of a team by its mix and by its days of service |
+| `siliconOrder.ts` | the three uses, the protected floor and the sharing |
+| `founding.ts` | supplies of a founding group and of a starting world, by people |
+
+The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by age for humans and Vess and adds the silicon parts of the Forged. `serveResidents` is the only place that serves a world, in daily flow for `computeRates` and for a mobile world in `crusader_daily`.
+
+**One census.** `residentsOf(totals, peoples)` reads the stored part and gives the rest to the humans. Every write goes through `settleResidents`, which rounds the nine cells once to the thousandth of a person and returns totals equal to their sum. `apportionPeoples` shares whole people by largest remainder. `afterDeparture` removes exactly those who left. The numbers shown come from `wholeCensus`, which rounds to whole people and settles the total of the Forged first: a day of wear moves one from service to worn and never hides one.
+
+**Flows.** Boarding, landing, founding, conquest, sale and evacuation move the census with the totals in the same transaction. No code draws it again. `spawn.ts` draws the mix of a starting world on the stream `starter-peoples:<player>:<n>`, separate from every other draw.
+
+**Day of a world (`pop_daily`).** Ageing and wear, births of humans and Vess, unemployment, illness, then the workshop: overhauls, then the standing order, each unit paid when it is finished. A Forged built today looks for work tomorrow.
+
+**Edges.** A world is recomputed when a reserve ends, and also when a changed team reaches its first and its fourth day. Both use `stock_edge`, so a late worker finds the same result as a punctual one.
+
+**Silicon.** While silicon is above the floor everyone is served. At the floor, the arrivals of the day are shared in the order of the owner, after one day of emergency meals. A world without Forged or Vess keeps the former proportional sharing.
+
+| Request | Body | Refusals |
+|---|---|---|
+| `POST /planets/:id/chassis-order` | `{count}` | another owner, not a whole number from 0 to 10,000, no workshop |
+| `POST /planets/:id/silicon-order` | `{order}` | another owner, a use missing or repeated |
+| `POST /ships/:id/settlers` | adds optional `peoples` | more of a people than there are |
+
+`GET /planets/:id` adds `peoples`, for the owner only: counts, service of the Forged, needs, next shortage, workshop, and the estimate of the six possible silicon orders. The estimate supposes that only the arrivals are left, so a world where no silicon arrives promises 0 % to every order. The reading of another world shows none of it.
+
+Known limits: a military district and a foundry read plain staffing and ignore the mix of the team and the Forged on standby. A mobile world has no workshop, so its worn Forged wait until they land.
+
 ## 14.100 — Industry aboard a Crusader (O2.46)
 
 - `services/crusaderWorkshops.ts` holds what the ship adds to the common industry. `commandWorkshops` locks the ship and checks the owner, the class, that no combat holds it and that it is not on sale. The four orders of the workshops call it: item, hull, vehicle, probe.

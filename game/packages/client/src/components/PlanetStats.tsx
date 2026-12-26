@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
@@ -19,7 +20,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { ALL_RESOURCE_IDS, efficiency, people } from '@atg/shared';
+import { ALL_RESOURCE_IDS, CLOCK_PEOPLES, efficiency, LIVING, people, PEOPLES } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -29,6 +30,8 @@ import { levelMark, recipeName, term } from '../i18n/catalogue';
 import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
 import { ResourceInline } from './InventoryVisuals.tsx';
+import { ColonyPeoples, countsOf, weight } from './ColonyPeoples';
+import { peopleLabels } from '../i18n/peopleLabels';
 import { StorageCurve } from './StorageCurve';
 import { ToneIcon } from './SurfaceNotes';
 import { useDialogFocus } from './useDialogFocus.ts';
@@ -61,10 +64,13 @@ export function PlanetStats({
   planet,
   lang: selectedLanguage,
   onClose,
+  onOrdered,
 }: {
   planet: PlanetDetail;
   lang?: 'en' | 'fr';
   onClose: () => void;
+  /** Read the world again after an order given here. */
+  onOrdered?: () => unknown;
 }) {
   const activeLanguage = useLanguage();
   const lang = selectedLanguage ?? activeLanguage;
@@ -80,8 +86,17 @@ export function PlanetStats({
   }
 
   function signed(value: number): string {
+    // A small world eats kilograms: they must not read as nothing.
+    if (Math.abs(value) >= 0.00005 && Math.abs(value) < 0.05) return `${value > 0 ? '+' : '-'}${weight(lang, Math.abs(value))}`;
     const rounded = Math.abs(value) < 0.05 ? 0 : value;
     return `${rounded > 0 ? '+' : ''}${NUMBER.format(rounded)}`;
+  }
+
+  /** Who dies with this reserve, on a world where not everybody does. */
+  function lostPeoples(family: Forecast['family']): string {
+    const here = PEOPLES.filter((who) => countsOf(planet.peoples.counts)[who] > 0);
+    const lost = here.filter((who) => (family === 'oxygen' ? LIVING : CLOCK_PEOPLES[family]).includes(who));
+    return lost.length < here.length ? ` · ${lost.map((who) => peopleLabels[lang].names[who]).join(', ')}` : '';
   }
 
   function limitingLabel(limiting: string | null): string {
@@ -184,7 +199,7 @@ export function PlanetStats({
                       {forecast.instantDeath
                         ? t.planet.statsInstantDeath
                         : t.planet.statsTotalLoss}{' '}
-                      {dateLabel(forecast.deathAt)}
+                      {dateLabel(forecast.deathAt)}{lostPeoples(forecast.family)}
                     </span>
                   )}
                 </span>
@@ -238,6 +253,8 @@ export function PlanetStats({
 
             <StorageCurve storage={planet} lang={lang} />
           </section>
+
+          <ColonyPeoples planet={planet} onOrdered={onOrdered} />
 
           <section className="ls-demographic-grid">
             <article className="hw-block" data-testid="employment-stats">

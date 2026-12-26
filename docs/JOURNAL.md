@@ -10261,3 +10261,28 @@ Constat : le seuil caché d’un soleil d’essai valait 519 529, au milieu des 
 Décision : le chiffre caché change, la recherche garde la même marge et ne laisse aucun champ de côté. Exclure les coordonnées aurait ouvert un trou. Deux cas neufs : une fuite posée exprès est trouvée sous chaque forme, et aucun chiffre caché ne peut tomber dans le ciel.
 
 **Vérifications.** Le fichier est vert quatre fois de suite sur une vraie base, deux fois à l’horloge 3600 et deux fois à l’horloge 1.
+
+### 2026-12-26 · O2.39 · Trois peuples sur chaque monde
+
+Constat : un monde comptait des habitants sans leur peuple, et tous mangeaient des rations humaines. L’étude O6.19 n’était pas dans le jeu.
+
+Points tranchés :
+
+1. **Stockage.** Seuls les Forgés et les Vess sont écrits, par classe d’âge. Les humains sont le reste des totaux existants. Aucun total n’est écrit deux fois. Une ligne sans donnée se lit humaine, donc la migration ne réécrit aucune ligne. Une table séparée aurait ajouté une seconde vérité à tenir au même instant.
+2. **Migration.** Les mondes, les colons à bord et les Crusaders existants deviennent humains, pour la même raison.
+3. **Embarquement.** Sans choix, chaque peuple part en proportion de sa part du monde, en personnes entières. On peut aussi faire partir un seul peuple : c’est la façon de fonder un monde d’un seul peuple.
+4. **Qui sert d’abord.** Les vivants boivent avant le circuit de refroidissement. Les repas de culture vont aux Vess, les vivres ordinaires aux humains, puis aux Vess en secours.
+5. **Piles et pièces (point 9 de l’unité).** Les deux s’appliquent, parce qu’elles ne paient pas la même chose. Les piles sont l’énergie du jour : sans elles, la veille. Les pièces en silicium sont l’entretien : sans elles, l’usure double et le surcroît de production disparaît, sans arrêt de travail. Un seul besoin aurait rendu l’ordre du silicium sans effet sur les Forgés.
+6. **Un Forgé usé attend, il ne meurt pas.** Il ne travaille plus, ne consomme rien et compte toujours parmi les habitants. Une perte silencieuse serait irréversible.
+7. **Atelier.** La révision est automatique et passe avant la construction. La commande est un nombre permanent, payé Forgé par Forgé le jour où il est terminé. Aucun prépaiement, donc rien à rembourser. Un nouveau Forgé ne compte parmi les sans-emploi que le lendemain.
+8. **Veille et chômage.** Un Forgé en veille garde son poste et n’est pas un sans-emploi.
+9. **Équipes.** Une équipe a la composition des habitants capables de travailler. Il n’y a donc pas de réglage peuple par peuple à chaque poste. Une équipe change quand on modifie son effectif, pas quand la population varie d’elle-même.
+10. **Ordre du silicium.** L’ordre ne s’applique qu’aux arrivages, une fois le stock descendu au plancher de dix jours de repas de secours. L’usage « piles » comprend toutes les autres industries : un monde d’humains seuls partage son silicium exactement comme avant.
+11. **Les ordres appartiennent au propriétaire.** L’ordre du silicium et la commande de l’atelier reviennent à leur valeur de départ quand le monde change de mains.
+12. **Monde natal.** La composition est tirée sur son propre flux du hasard. Rien d’autre du monde ne change. Les âges ne changent pas non plus : chaque joueur ouvre avec les mêmes bras. Les provisions durent autant de jours pour chaque peuple.
+13. **Monde mobile.** Un Crusader nourrit chaque peuple de ses soutes. Ses Forgés s’usent. Il n’a pas d’atelier à bord.
+14. **Prix.** L’étude proposait 12 kg d’acier, 4 kg de silicium et 5 unités d’énergie par Forgé. À ce prix, laisser les Forgés sans pièces coûtait moins de matière que les entretenir. Les prix d’un Forgé et d’une révision sont donc dix fois plus élevés (BALANCE_LOG, tour 39).
+
+**Vérifications.** Sur l’état livré : 2 392 tests partagés, 3 440 du serveur et 9 780 du client, types et build. Intégration complète aux échelles 1 et 3600 : 1 257 tests réussis à chaque échelle. Épreuve jouée depuis l’accueil en trois vues et deux langues, et trois épreuves techniques du navigateur. Non prouvé : une carrière jouée et la migration sur une copie de la production.
+
+**Intégration.** @@P@@

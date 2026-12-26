@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O6-17 | docs/OBSERVATORY.md §1–4 | docs/SCHEMA.md §079 | docs/BALANCE_LOG.md M1–M12 | docs/DESIGN_GUIDE.md §19 | docs/DAT.md §14.15 */
@@ -6,6 +7,7 @@ import { transition } from '../observatory/journal.js';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import type pg from 'pg';
 import {
+  afterDeparture, apportionPeoples, otherPeoples, type Residents,
   HABITAT,
   blankHabitat,
   fullyFunded,
@@ -119,7 +121,7 @@ export async function orbitalDesk(c: Client, s: ProductionSnapshot): Promise<Orb
   const {
     rows: [r],
   } = await c.query('SELECT * FROM orbital_courses WHERE body_id=$1', [s.bodyId]);
-  const { residents, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate);
+  const { residents, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate, s.residents);
   return { hull, course: r ? asCourse(r) : null, cabins: {
     residents, supplies, issue: refusal?.en ?? null, detail: refusal && refusalDetail(refusal),
   } };
@@ -193,13 +195,14 @@ export function deliverHabitat(
   });
 }
 
-async function emigrate(c: Client, s: ProductionSnapshot, crew: Pyramid) {
+async function emigrate(c: Client, s: ProductionSnapshot, crew: Pyramid, travellers: Residents) {
   const ledger = normalizeDemographicCounters(s.demoCounters);
   for (const key of ['children', 'actives', 'seniors'] as const) ledger.exodus[key] += crew[key];
   await c.query(
     `UPDATE bodies SET population=population-$2,pop_children=pop_children-$3,
-     pop_seniors=pop_seniors-$4,demo_counters=$5 WHERE id=$1`,
-    [s.bodyId, HABITAT.population, crew.children, crew.seniors, ledger],
+     pop_seniors=pop_seniors-$4,demo_counters=$5,peoples=$6 WHERE id=$1`,
+    [s.bodyId, HABITAT.population, crew.children, crew.seniors, ledger,
+      otherPeoples(afterDeparture(s.residents, travellers))],
   );
   const { rows: work } = await c.query(
     `SELECT id,workforce FROM buildings WHERE body_id=$1
@@ -239,7 +242,7 @@ export function launchHabitat(
       await assertClear(c, proposal, proposal, null);
       const s = await loadProductionSnapshot(c, world, at, { forUpdate: true });
       if (!s) throw denied(notices.yardNoLongerAvailable);
-      const { residents: r, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate);
+      const { residents: r, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate, s.residents);
       if (refusal) throw denied(refusal);
       if (
         r.actives !== proposal.residents.actives ||
@@ -248,7 +251,8 @@ export function launchHabitat(
       )
         throw denied(notices.populationChangedCheckPassengerList);
       await payCost(c, world, planet.climate, supplies, at);
-      await emigrate(c, s, r);
+      const travellers = apportionPeoples(s.residents, r);
+      await emigrate(c, s, r, travellers);
       const seed = planet.seed + ':orbital:' + hull.id;
       const tiles = new SeededStream(seed, 'living-decks').int(8, 12);
       const {
@@ -256,8 +260,8 @@ export function launchHabitat(
       } = await c.query(
         `INSERT INTO bodies
      (body_type,name,x,y,seed,size,climate,quality,tiles,owner_id,is_starter,colonized_at,
-      population,pop_children,pop_seniors,pop_as_of,created_at,free_colonizer_granted,config)
-      VALUES ('planet',$1,$2,$3,$4,$5,$6,$7,$8,$9,false,$10,$11,$12,$13,$10,$10,true,'{"artificial":true}') RETURNING id`,
+      population,pop_children,pop_seniors,pop_as_of,created_at,free_colonizer_granted,config,peoples)
+      VALUES ('planet',$1,$2,$3,$4,$5,$6,$7,$8,$9,false,$10,$11,$12,$13,$10,$10,true,'{"artificial":true}',$14) RETURNING id`,
         [
           name,
           proposal.x,
@@ -272,6 +276,7 @@ export function launchHabitat(
           HABITAT.population,
           r.children,
           r.seniors,
+          otherPeoples(travellers),
         ],
       );
       const habitatId: string = created.id;

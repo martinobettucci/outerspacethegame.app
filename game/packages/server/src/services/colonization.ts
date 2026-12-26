@@ -1,6 +1,7 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
-import { loadFoundingSupplies, unloadFoundingSupplies } from './foundingSupplies.js';
+import { loadFoundingSupplies, passengersOf, unloadFoundingSupplies } from './foundingSupplies.js';
 import {thinShifts} from '../sim/shifts.js';
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -23,6 +24,8 @@ import { validExpedition, expeditionCrew } from './settlement.js';
  * règlement à l'échéance sont matérialisés par les handlers.
  */
 import {
+  AGE_KEYS, addResidents, afterDeparture, apportionPeoples, otherPeoples, PEOPLES, residentsOf, residentTotals,
+  type OtherPeoples, type Residents,
   canColonizeBody, hasResidents,
   canSettleWithHull,
   COLONY_ESTABLISH_HOURS,
@@ -66,6 +69,20 @@ async function lockDockedOwnedWorld(
   return rows[0];
 }
 
+/** Who travels. The order names the Forged and the Vess, everyone else being
+ * human. Without that choice each people leaves in its own share. */
+function chosenPeoples(source: Residents, manifest: SettlerManifest, chosen: OtherPeoples | undefined): Residents {
+  if (!chosen) return apportionPeoples(source, manifest);
+  const travellers = residentsOf(manifest, chosen);
+  const named = residentTotals(travellers);
+  for (const age of AGE_KEYS) {
+    if (named[age] !== manifest[age] || PEOPLES.some((people) => travellers[people][age] > source[people][age] + 1e-9)) {
+      throw new CommandError('not_available', notices.tooFewOfPeople);
+    }
+  }
+  return travellers;
+}
+
 /**
  * Embarque/débarque explicitement les trois catégories de settlers — la
  * population ne voyage QUE par coque Civil, et sa manutention exige un
@@ -76,7 +93,7 @@ export async function transferSettlers(
   pool: pg.Pool,
   playerId: string,
   shipId: string,
-  input: SettlerManifest & { direction: 'embark' | 'disembark'; abandon?:string },
+  input: SettlerManifest & { direction: 'embark' | 'disembark'; abandon?:string; peoples?: OtherPeoples },
   opts: { nowMs?: number } = {},
 ): Promise<{ settlers: number; manifest: SettlerManifest }> {
   const nowMs = opts.nowMs ?? Date.now();
@@ -155,6 +172,7 @@ export async function transferSettlers(
       };
       const remaining =
         remainingPyramid.children + remainingPyramid.actives + remainingPyramid.seniors;
+      const travellers = chosenPeoples(snap.residents, manifest, input.peoples);
       const leaving=!hasResidents(remaining)
       if(leaving ? input.abandon!==world.id : input.abandon!==undefined)
         throw new CommandError('not_available',notices.reviewPopulationConfirmWhetherAbandon)
@@ -166,7 +184,7 @@ export async function transferSettlers(
       counters.exodus.seniors += manifest.seniors;
       await client.query(
         `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
-             demo_counters = $5, pop_as_of = to_timestamp($6 / 1000.0)
+             demo_counters = $5, pop_as_of = to_timestamp($6 / 1000.0), peoples = $7
          WHERE id = $1`,
         [
           world.id,
@@ -175,6 +193,7 @@ export async function transferSettlers(
           remainingPyramid.seniors,
           JSON.stringify(counters),
           nowMs,
+          otherPeoples(afterDeparture(snap.residents, travellers)),
         ],
       );
       await client.query(
@@ -182,7 +201,8 @@ export async function transferSettlers(
              settlers_children = settlers_children + $3,
              settlers_actives = settlers_actives + $4,
              settlers_seniors = settlers_seniors + $5,
-             settlers_origin_body_id = $6
+             settlers_origin_body_id = $6,
+             settlers_peoples = $7
          WHERE id = $1`,
         [
           shipId,
@@ -191,6 +211,7 @@ export async function transferSettlers(
           manifest.actives,
           manifest.seniors,
           world.id,
+          otherPeoples(addResidents(passengersOf(ship), travellers)),
         ],
       );
 
@@ -221,10 +242,11 @@ export async function transferSettlers(
           notices.tooFewSettlersAboardOne,
         );
       }
+      const travellers = chosenPeoples(passengersOf(ship), manifest, input.peoples);
       // Débordement de popCap permis : la cloche (§3.4) punit, pas nous.
       await client.query(
         `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
-           pop_as_of = to_timestamp($5 / 1000.0)
+           pop_as_of = to_timestamp($5 / 1000.0), peoples = $6
          WHERE id = $1`,
         [
           world.id,
@@ -232,6 +254,7 @@ export async function transferSettlers(
           snap.pyramid.children + manifest.children,
           snap.pyramid.seniors + manifest.seniors,
           nowMs,
+          otherPeoples(addResidents(snap.residents, travellers)),
         ],
       );
       if (count === ship.settlers) await unloadFoundingSupplies(client, world.id, ship, nowMs);
@@ -240,10 +263,12 @@ export async function transferSettlers(
            settlers_children = settlers_children - $3,
            settlers_actives = settlers_actives - $4,
            settlers_seniors = settlers_seniors - $5,
+           settlers_peoples = $6,
            settlers_origin_body_id = CASE WHEN settlers - $2 = 0 THEN NULL
                                           ELSE settlers_origin_body_id END
          WHERE id = $1`,
-        [shipId, count, manifest.children, manifest.actives, manifest.seniors],
+        [shipId, count, manifest.children, manifest.actives, manifest.seniors,
+          otherPeoples(afterDeparture(passengersOf(ship), travellers))],
       );
       await recomputePlanetRates(client, world.id, nowMs);
     }

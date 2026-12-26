@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 /** @verifies docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -498,6 +499,8 @@ describe('Public sales, sealed custody and title transfer', () => {
        VALUES($1,'merchant','human','epic','planet',$2) RETURNING id`, [owner.id, port],
     );
     await pool.query("INSERT INTO deposits(body_id,resource,initial_t,amount_t) VALUES($1,'carbon',200,100)", [port]);
+    const peoples = { forged: { children: 0, actives: 20, seniors: 5 }, vess: { children: 0, actives: 30, seniors: 0 } };
+    await pool.query('UPDATE bodies SET pop_seniors=10,peoples=$2,chassis_order=9 WHERE id=$1', [port, peoples]);
     const lot = await asset(port);
     expect(lot.planet?.deposits).toEqual(['carbon']);
     expect(lot.planet?.governors).toEqual(['mercantile']);
@@ -521,6 +524,8 @@ describe('Public sales, sealed custody and title transfer', () => {
     expect(Number(orbit.fuel_rate_u_per_day)).toBeLessThan(0);
     expect(await row('SELECT owner_id,population,free_colonizer_granted FROM bodies WHERE id=$1', [port]))
       .toEqual({ owner_id: first.id, population: 100, free_colonizer_granted: true });
+    // The residents are the same people. The orders of the seller are gone.
+    expect(await row('SELECT peoples,chassis_order FROM bodies WHERE id=$1', [port])).toEqual({ peoples, chassis_order: 0 });
     expect((await row('SELECT owner_id FROM npcs WHERE id=$1', [person.id])).owner_id).toBe(first.id);
     expect((await board(first)).selected?.markets[0]?.slots[1]).toBeNull();
     expect((await board(first)).selected?.publicWarehouse).toBe(false);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /**
  * Pure rules of the landing berths: which transports may settle, what they add
@@ -6,7 +7,9 @@
 
 export type Pyramid = { children: number; actives: number; seniors: number };
 export type Manifest = { shipId: string; manifest: Pyramid };
-export type Tender = { id: string; name: string; settlerManifest: Pyramid };
+import type { Residents } from '@atg/shared';
+
+export type Tender = { id: string; name: string; settlerManifest: Pyramid; settlerPeoples?: Residents };
 
 export const COHORTS = ['children', 'actives', 'seniors'] as const satisfies readonly (keyof Pyramid)[];
 
@@ -18,7 +21,8 @@ export interface Survey {
   minimum: number;
   /** `null` means the atmosphere is breathable. */
   oxygenKg: number | null;
-  weighted: (people: Pyramid) => number;
+  /** Adult rations of air. The ships tell which peoples they carry. */
+  weighted: (people: Pyramid, aboard: readonly Tender[]) => number;
   dailyOxygenPerHeadKg: number;
 }
 
@@ -122,14 +126,14 @@ export function readRoster(ships: readonly Tender[], main: string): Reading<Rost
   return { ok: true, value: { lead, companions } };
 }
 
-function readAir(survey: Survey, totals: Pyramid): Reading<Air> {
+function readAir(survey: Survey, totals: Pyramid, aboard: readonly Tender[]): Reading<Air> {
   const { oxygenKg, dailyOxygenPerHeadKg, weighted } = survey;
   if (oxygenKg === null) return { ok: true, value: { kind: 'breathable' } };
   if (!isAmount(oxygenKg) || !isAmount(dailyOxygenPerHeadKg)) return reject('oxygen-unreadable');
 
   let load: unknown;
   try {
-    load = weighted({ ...totals });
+    load = weighted({ ...totals }, aboard);
   } catch {
     return reject('oxygen-unreadable');
   }
@@ -175,7 +179,7 @@ function draft(survey: Survey, roster: Roster, selected: readonly string[]): Rea
   const people = headcount(totals);
   if (!Number.isSafeInteger(people)) return reject('roster-unreadable');
 
-  const air = readAir(survey, totals);
+  const air = readAir(survey, totals, aboard);
   if (!air.ok) return air;
 
   const enoughAir = air.value.kind === 'breathable' || air.value.surfaceKg >= air.value.needKg;

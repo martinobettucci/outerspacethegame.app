@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
@@ -94,7 +95,7 @@ export const codexFr = {
       `Un dôme sombre aux vitres brisées marque un monde libre dont les habitants sont partis ou morts. Avec un relevé de niveau ${level} d’un tel monde, Voir les ruines apparaît sous son rapport sur la carte et montre sa surface. La place des bâtiments est estimée et vous ne pouvez y donner aucun ordre. Quand des gens y vivent de nouveau, le dôme est propre et éclairé.`,
     lead: `La population se répartit en trois âges. Les enfants deviennent actifs, les actifs deviennent seniors et les seniors finissent par mourir de vieillesse. Seuls les actifs travaillent. Chaque transition suit un calendrier fixe. Consultez la pyramide des âges dans Bilan planétaire. La population se compte en milliers\u00a0: ${people(1, 'fr')} représente mille habitants.`,
     consumers:
-      'Les enfants et les seniors consomment sans produire. Ils ont besoin de moins d’eau, de vivres et, en climat hostile, d’oxygène que les actifs. En revanche, ils utilisent davantage de médicaments. Prévoyez le ravitaillement de toute la population.',
+      'Les enfants et les seniors consomment sans produire. Chez les humains et les Vess, ils ont besoin de moins d’eau, de repas et, en climat hostile, d’oxygène que les actifs. En revanche, ils utilisent davantage de médicaments. Prévoyez le ravitaillement de toute la population.',
     natality:
       'Les naissances exigent des habitations et une bonne gestion. Un rendement moyen élevé et des excédents locaux d’eau, de vivres et, si nécessaire, d’oxygène les favorisent. Les pénuries les freinent. Sans quartier résidentiel, aucune naissance.',
     lifesupport:
@@ -108,8 +109,8 @@ export const codexFr = {
     extinction:
       `Avant le dernier départ, vérifiez le nombre entier de voyageurs dans chaque classe d’âge. Lorsque les trois groupes d’âge totalisent moins de ${people(1, 'fr')} habitants, le recensement quotidien ou le départ final libère le monde. Vous perdez la colonie et ses gouverneurs meurent. Bâtiments, recherches, provisions et gisements restent sur place pour la prochaine expédition. Une confirmation est demandée avant d’embarquer les derniers habitants.`,
     exactIntro: 'Durées et taux fixes',
-    exactAges: 'Durée de chaque âge en jours de jeu, dans l’ordre enfants, actifs et seniors.',
-    exactRation: 'Part de la ration de survie d’un actif consommée par un enfant ou un senior.',
+    exactAges: 'Durée de chaque âge des humains en jours de jeu, dans l’ordre enfants, actifs et seniors.',
+    exactRation: 'Part de la ration de survie d’un actif consommée par un enfant ou un senior, chez les humains et les Vess.',
     exactOxygen: `Oxygène en climat hostile, pour ${people(1000, 'fr')} habitants et par jour.`,
     exactMedicine: `Consommation de base de médicaments pour ${people(1000, 'fr')} habitants pondérés et par jour.`,
     exactMedicineWeights: 'Pondération des besoins médicaux des enfants, des actifs et des seniors.',
@@ -281,7 +282,7 @@ export const codexFr = {
     provision: (days: number) => `« Avitailler » remplit toutes les réserves de l’équipage depuis l’un de vos mondes ou votre Crusader. Les piles de l’équipage restent à part du réservoir, de la soute et des péages. En orbite ou à quai, votre monde nourrit chaque peuple qu’il peut servir en entier, et les autres vivent sur les réserves du bord. Le pilote de votre premier vaisseau part avec ${days} jours de provisions adaptées à son peuple.`,
     plan: 'Chargez un colonisateur transportable dans la soute d’un vaisseau civil M ou L et embarquez les colons au départ. Le manifeste distingue les enfants, les adultes actifs et les seniors. La commande de planification répartit les voyageurs dans les proportions de la population locale. Ajustez le curseur ou chaque groupe avant l’embarquement. L’estimation de sécurité tient compte du pilote et des fractions de pertes reportées des trajets précédents. Les avantages civiques locaux peuvent améliorer le résultat. Pour ramener tout le monde au port, sélectionnez tous les passagers puis débarquez-les.',
     founding:
-      'Une expédition emporte le premier stock de sa colonie. Quand un transport quitte l’un de vos mondes pour un monde qui n’est pas à vous, avec un colonisateur et assez de colons à bord, la nourriture, l’eau et l’oxygène indiqués plus bas sont prélevés sur le monde de départ. Ils n’occupent pas la soute. Le récapitulatif du trajet montre chaque quantité, ce qui reste sur place et ce qui manque. Le vaisseau ne peut pas partir tant qu’il manque quelque chose. Ces provisions sont perdues avec les colons. Elles retournent au stock quand le dernier colon débarque sur l’un de vos mondes. Si vous abandonnez un monde, les derniers à embarquer les prennent quand le stock suffit. Vérifier le départ vous l’indique avant de confirmer. Chargez d’abord le colonisateur. Vos habitants continuent de manger, gardez-leur une réserve.',
+      'Une expédition emporte le premier stock de sa colonie. Quand un transport quitte l’un de vos mondes pour un monde qui n’est pas à vous, avec un colonisateur et assez de colons à bord, ses premières provisions sont prélevées sur le monde de départ. Elles conviennent aux peuples à bord et durent autant pour chacun : nourriture, eau et oxygène pour les humains, repas de culture pour les Vess, piles à combustible pour les Forgés. Elles n’occupent pas la soute. Le récapitulatif du trajet montre chaque quantité, ce qui reste sur place et ce qui manque. Le vaisseau ne peut pas partir si quelqu’un à bord n’a pas de quoi vivre. Les repas de culture manquants sont remplacés par de la nourriture ordinaire avec du silicium. Des piles manquantes ne retiennent pas le vaisseau, car les Forgés peuvent attendre en veille. Ces provisions sont perdues avec les colons. Elles retournent au stock quand le dernier colon débarque sur l’un de vos mondes. Si vous abandonnez un monde, les derniers à embarquer les prennent quand le stock suffit. Vérifier le départ vous l’indique avant de confirmer. Chargez d’abord le colonisateur. Vos habitants continuent de manger, gardez-leur une réserve.',
     establish:
       'Inspectez d’abord la destination. Le récapitulatif du trajet rappelle si la surface peut accueillir une colonie. Les mondes toxiques ou brûlés sont impropres à la colonisation. Rejoignez un monde habitable et libre avec l’équipage, les colons et le colonisateur nécessaires. Lisez l’ordre de fondation. Garder le vaisseau annule la commande. Confirmez pour commencer les travaux. En cas de succès, le transport est intégré à la colonie avec ses marchandises, ses véhicules et son équipement. Les bâtiments existants conservent leurs parcelles. Les provisions de fondation deviennent le premier stock. Prochains quais indique le niveau de spatioport qui ajoute des quais pour de plus grandes coques, quand ce monde peut le construire. Vérifiez d’abord les vivres, l’eau et les emplois disponibles.',
     pump: 'Pour emporter une réserve, ouvrez la coque au port et chargez les bidons comme du fret. À l’arrêt, ouvrez Soute et la conduite de ravitaillement. Choisissez ce vaisseau ou un autre de vos appareils à l’arrêt et à portée. Le carburant doit correspondre au moteur. Déplacez le curseur, saisissez la quantité ou ajustez-la à la capacité disponible puis pompez. Seule la quantité transférée quitte votre soute.',
@@ -323,9 +324,9 @@ export const codexFr = {
     tankerDistance: 'Distance maximale d’ancrage, en pc',
     flow: 'Unités de carburant par heure de jeu à l’ancrage',
     settlers: 'Colons nécessaires à l’arrivée',
-    foundingFood: 'Nourriture de fondation, tonnes, tout repas',
-    foundingWater: 'Eau de fondation, tonnes',
-    foundingAir: 'Oxygène de fondation, tonnes',
+    foundingFood: 'Nourriture de fondation d’un groupe d’humains, tonnes, tout repas',
+    foundingWater: 'Eau de fondation d’un groupe d’humains, tonnes',
+    foundingAir: 'Oxygène de fondation d’un groupe d’humains, tonnes',
     risk: 'Perte de base par traversée',
     cautious: 'Effectif prudent au départ pour une traversée au risque de base',
     duration: 'Durée de fondation en heures de jeu',
@@ -442,7 +443,7 @@ export const codexFr = {
     title: 'Colonie volante',
     lead: 'Le Crusader est une colonie qui reste toujours en vol. À sa mise en service, il embarque un quart des habitants de son monde natal. Respirer, manger, vieillir, travailler et construire se font désormais à bord, avec les ressources de la soute.',
     breath:
-      'Avant de passer commande, consultez au chantier le nombre d’habitants qui partiront, les adultes disponibles pour travailler et les réserves. Cette estimation évolue avec le recensement. Au lancement, le vaisseau prélève l’oxygène, l’eau et la nourriture sur son monde natal, en commençant par les rations de base. Vérifiez Systèmes avant le départ. Les habitants puisent dans les stocks du bord pour respirer, manger et boire. Ils n’ont aucune atmosphère de secours. Organisez des rotations de cargos. Sans vivres, il reste quelques jours. Sans oxygène, il ne reste aucun délai.',
+      'Avant de passer commande, consultez au chantier le nombre d’habitants qui partiront, les adultes disponibles pour travailler et les réserves. Cette estimation évolue avec le recensement. Au lancement, le vaisseau prélève sur son monde natal les réserves des peuples à bord : oxygène, eau et nourriture, repas de culture pour les Vess et piles à combustible pour les Forgés. Les humains prennent d’abord les rations de base. Vérifiez Systèmes avant le départ. Les habitants puisent dans les stocks du bord pour respirer, manger et boire. Ils n’ont aucune atmosphère de secours. Organisez des rotations de cargos. Sans vivres, il reste quelques jours. Sans oxygène, il ne reste aucun délai.',
     docks:
       'Les quais volants accueillent vos autres appareils. À quai, un vaisseau conserve son carburant et évite les dégâts des champs traversés. Une escorte vole à l’extérieur et partage les dangers. Vérifiez toutes les listes de passagers avant le lancement. Les deux groupes risquent de perdre des colons pendant un vol vers une planète. Gardez ces vaisseaux avec le convoi jusqu’à l’arrivée. Une porte transporte les appareils à quai. Les escortes traversent séparément. Les colons ne passent pas les portes. Quitter le Crusader libère un appareil dans l’espace. À l’arrêt au-dessus de votre planète, le retour en orbite maintient l’appareil au-dessus de ce monde. L’atterrissage se commande ensuite. Chaque sortie exige un équipage et les provisions qui lui conviennent.',
     company: (range: string) =>

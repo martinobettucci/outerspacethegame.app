@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -26,9 +27,19 @@ import {
   efficiency,
   governanceMultiplier,
   crewNeeds,
+  emptyResidents,
   emptyWatch,
+  residentNeeds,
+  residentsOf,
+  type ClockFamily,
+  type Residents,
+  isSiliconOrder,
+  nextTeamDay,
+  SILICON_LANES,
+  siliconFloor,
+  type SiliconLane,
+  teamMix,
   isAmmSlot,
-  medicineWeightedHeads,
   type PlanetSize,
   type Quality,
   type Rarity,
@@ -37,7 +48,6 @@ import {
   repairHpPerDay,
   type ResourceId,
   type Watch,
-  weightedHeads,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -47,6 +57,7 @@ import {
   computeRates,
   storageReading,
   type IndustryState,
+  type RatesInput,
   type RatesResult,
 } from './production.js';
 import { settleDeathClocks } from './survival.js';
@@ -80,8 +91,20 @@ export interface ProductionSnapshot {
   population: number;
   /** Pyramide v2 (actives dérivés : population − enfants − seniors). */
   pyramid: { children: number; actives: number; seniors: number };
+  /** The same residents, people by people. */
+  residents: Residents;
+  /** Actives able to work now: a Forged on standby holds no post. */
+  workforce: number;
+  /** Share of the posts really held: 1, less when Forged are on standby. */
+  hands: number;
+  /** What `rates` was computed from, for the estimates of the owner. */
+  rateInput: RatesInput;
+  /** Use of silicon served first when it is short. */
+  siliconOrder: SiliconLane[];
+  /** Chassis the owner still wants built. */
+  chassisOrder: number;
   /** Échéances FIXES des horloges de mort en cours (ISO), par famille. */
-  clockDeadlines: Partial<Record<'water' | 'food', string>>;
+  clockDeadlines: Partial<Record<ClockFamily, string>>;
   /** Compteurs cumulés morts/exodés par catégorie (intel, BD). */
   demoCounters: unknown;
   /** Jours consécutifs au-dessus de la tolérance de chômage (§g). */
@@ -131,8 +154,8 @@ export async function loadProductionSnapshot(
   const lock = opts.forUpdate ? ' FOR UPDATE' : '';
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, size, quality, climate, tiles, population, awaiting_founders,
-            pop_children, pop_seniors, illness, pop_as_of, clock_deadlines,
-            demo_counters, unemp_over_days, colonized_at, config
+            pop_children, pop_seniors, peoples, illness, pop_as_of, clock_deadlines,
+            demo_counters, unemp_over_days, colonized_at, config, silicon_order, chassis_order
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
   );
@@ -177,7 +200,7 @@ export async function loadProductionSnapshot(
   }
 
   const { rows: buildingRows } = await client.query(
-    `SELECT id, key, level, status, workforce, run_pct, recipe, config
+    `SELECT id, key, level, status, workforce, run_pct, recipe, config, staffed_at
      FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
     [bodyId],
   );
@@ -284,6 +307,7 @@ export async function loadProductionSnapshot(
         baseBatchesPerDay: def.batchesPerDayByLevel[b.level - 1]!,
         workforce: b.workforce,
         runPct: b.run_pct,
+        ...(b.staffed_at && { staffedDays: ((nowMs - toMs(b.staffed_at)) * config.TIME_SCALE) / 86_400_000 }),
       });
     }
   }
@@ -300,6 +324,7 @@ export async function loadProductionSnapshot(
     ),
     seniors: Number(body.pop_seniors ?? 0),
   };
+  const residents = residentsOf(pyramid, body.peoples);
   const climate = body.climate as Climate;
   const artificial = body.config?.artificial===true;
   const storageCapT = BASE_STORAGE_ALLOWANCE_T[size] + depotBonus;
@@ -336,15 +361,16 @@ export async function loadProductionSnapshot(
   // physique ; G ne vaut que pour un monde habité/administré.
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
-  const live = computeRates({
+  const siliconOrder = isSiliconOrder(body.silicon_order) ? body.silicon_order : [...SILICON_LANES];
+  let rateInput: RatesInput = {
+    siliconOrder,
+    team: teamMix(residents, 1),
     artificial,
     planetMultiplier,
     population,
-    // v2 : rations de survie pondérées C/S ×0,6, médecine optionnelle avec
-    // sa pondération propre C 1,25× / A 1× / S 1,5×, oxygène seulement sur
-    // climat hostile (temperate = ambiant).
-    weightedHeadsCount: weightedHeads(pyramid),
-    medicineWeightedHeadsCount: medicineWeightedHeads(pyramid),
+    // Each people draws its own needs. Oxygen is only taken from the stock on
+    // a hostile climate (temperate = ambient).
+    residents,
     breathesOxygen: breathesFromStock(climate),
     storageCapT,
     stocks,
@@ -357,12 +383,32 @@ export async function loadProductionSnapshot(
     hoverFuelNeeds,
     hoverCrews,
     repairSteelNeeds,
-  });
+  };
+  // A Forged on standby keeps its post and works again once supplied, so the
+  // shifts are not rewritten. Fewer hands can mean fewer cells: repeat until
+  // the number of chassis in service stops falling.
+  const assigned = buildingRows.reduce((sum, b) => sum + Number(b.workforce ?? 0), 0);
+  const ableAt = (awake: number) => pyramid.actives - residents.forged.actives * (1 - awake);
+  let live = computeRates(rateInput);
+  let workforce = pyramid.actives, hands = 1, awake = 1, maintained = 1;
+  const posts = rateInput.industries;
+  for (let i = 0; i < 12; i++) {
+    const kept = Math.min(maintained, live.maintained), up = Math.min(awake, live.forgedAwake);
+    if (awake - up < 1e-6 && maintained - kept < 1e-6) break;
+    awake = up;
+    maintained = kept;
+    workforce = Math.min(workforce, ableAt(awake));
+    hands = Math.min(hands, assigned > workforce ? workforce / assigned : 1);
+    rateInput = { ...rateInput, maintained, team: teamMix(residents, awake),
+      industries: posts.map((b) => ({ ...b, workforce: b.workforce * hands })) };
+    live = computeRates(rateInput);
+  }
 
   const rates: RatesResult = !stopped ? live : {
     storageU: live.storageU, stockRates: {}, depositRates: {}, industries: [],
-    popNeeds: { food:0, water:0, oxygen:0, medicine:0 },
-    popConsumption: { food:0, water:0, oxygen:0, medicine:0 },
+    popNeeds: residentNeeds(emptyResidents(), false, 0),
+    popConsumption: residentNeeds(emptyResidents(), false, 0),
+    forgedAwake: 1, maintained: 1, vessEmergency: 0,
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };
@@ -378,9 +424,13 @@ export async function loadProductionSnapshot(
     climate,
     population,
     pyramid,
-    clockDeadlines: (body.clock_deadlines ?? {}) as Partial<
-      Record<'water' | 'food', string>
-    >,
+    residents,
+    workforce,
+    hands,
+    rateInput,
+    siliconOrder,
+    chassisOrder: Number(body.chassis_order ?? 0),
+    clockDeadlines: (body.clock_deadlines ?? {}) as Partial<Record<ClockFamily, string>>,
     demoCounters: body.demo_counters ?? {},
     unempOverDays: Number(body.unemp_over_days ?? 0),
     colonizedAtMs: body.colonized_at ? toMs(body.colonized_at) : null,
@@ -504,9 +554,11 @@ export async function recomputePlanetRates(
   for (const res of resources) {
     const rate = snap.rates.stockRates[res] ?? 0;
     if (rate < -1e-9 && (snap.stocks[res] ?? 0) > 0) {
+      // The last silicon is kept for the meals of the Vess: uses change there.
+      const kept = res === 'silicon' ? siliconFloor(snap.residents) : 0;
       const at = whenReaches(
         { amount: snap.stocks[res] ?? 0, ratePerDay: rate, asOfMs: nowMs },
-        0,
+        (snap.stocks[res] ?? 0) > kept + 1e-9 ? kept : 0,
         config.TIME_SCALE,
       );
       if (at !== null && (earliestStockEdge === null || at < earliestStockEdge)) {
@@ -518,6 +570,15 @@ export async function recomputePlanetRates(
   const storageAt = storageReading(snap, nowMs, config.TIME_SCALE).storageNext?.atMs;
   if (storageAt != null && (earliestStockEdge === null || storageAt < earliestStockEdge)) {
     earliestStockEdge = storageAt;
+  }
+  // A changed team settles, then saves: its rate moves on that day.
+  if ((snap.rateInput.team?.forged ?? 0) + (snap.rateInput.team?.vess ?? 0) > 0) {
+    for (const { staffedDays } of snap.rateInput.industries) {
+      const day = staffedDays === undefined ? null : nextTeamDay(staffedDays);
+      if (day === null) continue;
+      const at = nowMs + gameDaysToRealMs(day - staffedDays!, config.TIME_SCALE);
+      if (earliestStockEdge === null || at < earliestStockEdge) earliestStockEdge = at;
+    }
   }
   if (earliestStockEdge !== null) {
     await enqueue(client, 'stock_edge', crossingTime(earliestStockEdge, nowMs), { bodyId });

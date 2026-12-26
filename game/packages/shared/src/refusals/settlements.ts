@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
@@ -92,6 +93,15 @@ export const settlements = {
   settlersAnotherWorldAreAboard: pair(
     'Settlers from another world are aboard. Have them disembark first.',
     'Des colons d’un autre monde sont à bord. Débarquez-les d’abord.',
+  ),
+  chassisWorkshop: pair(
+    'Forged are built in a workshop. Build one here first.',
+    'Les Forgés sont construits dans un atelier. Construisez-en un ici d’abord.',
+  ),
+  siliconUses: pair('Put each use of silicon in the order once.', 'Classez chaque usage du silicium une seule fois.'),
+  tooFewOfPeople: pair(
+    'Too few people of one of the peoples in an age group. Review who travels.',
+    'Trop peu de personnes de l’un des peuples dans une tranche d’âge. Revoyez qui voyage.',
   ),
   tooFewResidentsLeastOne: pair(
     'Too few residents in at least one age group. Check the manifest.',

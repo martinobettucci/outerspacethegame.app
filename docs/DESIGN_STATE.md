@@ -46,8 +46,8 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
-| Needs of a person | The same aboard as on a world, according to the people | 2026-12-25 | [DESIGN_GUIDE §4.2](DESIGN_GUIDE.md#42-npc-roles) | served aboard, one human ration on worlds until O2.39 | O2.38 |
-| Mixed populations | The population of a world is a mix of the three peoples | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | studied only | O2.39 |
+| Needs of a person | The same aboard as on a world, according to the people | 2026-12-25 | [DESIGN_GUIDE §4.2](DESIGN_GUIDE.md#42-npc-roles) | served | O2.38, O2.39 |
+| Mixed populations | The population of a world is a mix of the three peoples | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served | O2.39 |
 | Population display | One person of the simulation reads as one thousand (178k of 12300k). Display only | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served, campaign open | O1.71 |
 | Settlement dome | Every inhabited world shows a dome, derelict once abandoned, as new when resettled. No effect on the rules | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | implemented | O1.72 |
 | Three ages | Children, adults and seniors. Only adults work | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
@@ -215,7 +215,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Voices | Recorded replies and station idents | 2026-12-24 | [AUDIO_PLAN §11](AUDIO_PLAN.md#11-spoken-replies-station-idents-and-exchange-sounds) | served | O1.37 |
 | Music | Follows building, trade and war | 2026-12-23 | [AUDIO_PLAN §10](AUDIO_PLAN.md#10-procedural-score-and-variation) | served | – |
 | News set | Real events, one presenter per people, three keys | 2026-12-25 | [BROADCAST §7.4](BROADCAST.md#74-the-destination-of-each-preset) | served, proof open | O1.55 |
-| People of a new colony in the news | Named with the bulletin | 2026-12-23 | [BROADCAST §7.1](BROADCAST.md#71-live-read) | specified, after mixed populations | O1.69 |
+| People of a new colony in the news | Named with the bulletin | 2026-12-23 | [BROADCAST §7.1](BROADCAST.md#71-live-read) | specified, not started | O1.69 |
 | Player Codex | Explains every visible behaviour, without spoiler | 2026-07-24 | [MANUAL_PLAN §1](MANUAL_PLAN.md#1-owner-decisions-validated-2026-07-20) | partly served | O1.53 |
 | First hour | A guided first watch | 2026-12-24 | [FIRST_HOUR §1](FIRST_HOUR.md#1-a-route-through-the-first-hour) | served | O1.30 |
 

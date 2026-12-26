@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/DESIGN_SYSTEM_APP.md §14.102 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -68,6 +69,7 @@ import '../watch/fleetWatch.css';
 import '../components/PortWatch.css';
 import '../components/foundingSupplies.css';
 import '../components/specialityLines.css';
+import '../components/colonyPeoples.css';
 import './shell.css';
 import './transmission.css';
 import '../components/durationFace.css';

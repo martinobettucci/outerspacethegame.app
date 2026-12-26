@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.2–§O6.5 | docs/DAT.md §14 | docs/GAME_BOOK.md §15/§22 | docs/DESIGN_GUIDE.md §1/§3.2/§10.4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
@@ -243,9 +244,11 @@ export function overcapDeathsPerDay(pop: number, cap: number): number {
 /* ------------------------------------------------------------------ */
 
 /** Jours jusqu'à la mort TOTALE une fois le stock à zéro. (canon) */
-export const CLOCK_DAYS: Record<'water' | 'food', number> = {
+export const CLOCK_DAYS: Record<'water' | 'food' | 'cultured', number> = {
   water: 3,
   food: 10,
+  /** The Vess without cultured meals nor their emergency diet. */
+  cultured: 10,
 };
 
 /**

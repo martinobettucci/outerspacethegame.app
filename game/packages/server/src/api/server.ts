@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DAT.md §14.100 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DAT.md §14.84, §14.90 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -46,7 +47,8 @@ import { registerExchangeRoutes } from './exchange.js';
 /** @spec All declarations and algorithms in this file implement: docs/DAT.md §2/§4/§5; docs/BACKLOG.md §P1–§P4. */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
 import { RARITY_BASELINE_BONUS, RARITY_TIER_INDEX, ROLE_STAT, STAT_ROLL_RANGE } from '@atg/shared';
-import { STABLE_PYRAMID } from '@atg/shared';
+import {
+  AGE_KEYS, otherPeoples, PEOPLES, residentsOf, STABLE_PYRAMID } from '@atg/shared';
 import { setAutoTrade } from '../services/hoverTrade.js';
 import {
   buildStargate,
@@ -103,6 +105,7 @@ import {
   stopHarvest,
 } from '../services/harvest.js';
 import { disassembleGear, fabricateGear, fabricateGearAboard, installGear, listPlanetGear, loadItemCargo, uninstallGear, unloadItemCargo } from '../services/gear.js';
+import { orderChassis, orderSilicon } from '../services/mixedColony.js';
 import { setConversion } from '../services/conversions.js';
 import {
   assignCrew,
@@ -347,6 +350,9 @@ const buildShipSchema = z.object({
   // W2 : moteur figé au build (défaut serveur = étoile natale).
   engine: z.enum(['cold', 'hot', 'gas']).optional(),
 });
+const ageCounts = z.object({
+  children: z.number().int().min(0), actives: z.number().int().min(0), seniors: z.number().int().min(0),
+}).partial().strict();
 const settlersSchema = z
   .object({
     children: z.number().int().min(0),
@@ -354,6 +360,8 @@ const settlersSchema = z
     seniors: z.number().int().min(0),
     direction: z.enum(['embark', 'disembark']),
     abandon:z.string().uuid().optional(),
+    // Forged and Vess among them. Without it each people leaves in its share.
+    peoples: z.object({ forged: ageCounts, vess: ageCounts }).partial().strict().optional(),
   })
   .refine((value) => value.children + value.actives + value.seniors > 0);
 const crewSchema = z.object({ npcId: z.string().uuid(), escortId: z.string().uuid().optional() });
@@ -685,6 +693,28 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       if(err instanceof CommandError)return reply.status(COMMAND_HTTP[err.code]).send(commandProblem(reply, err));
       throw err;
     }
+  });
+
+  app.post('/planets/:id/chassis-order', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const { id } = req.params as { id: string };
+    const parsed = z.object({ count: z.number().int() }).strict().safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, async () => {
+      await orderChassis(deps.pool, player.id, id, parsed.data.count);
+      return { ok: true };
+    });
+  });
+
+  app.post('/planets/:id/silicon-order', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const { id } = req.params as { id: string };
+    const parsed = z.object({ order: z.array(z.string()).max(8) }).strict().safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, async () => {
+      await orderSilicon(deps.pool, player.id, id, parsed.data.order);
+      return { ok: true };
+    });
   });
 
   app.post('/planets/:id/buildings/:buildingId/levelup', async (req, reply) => {
@@ -1260,10 +1290,17 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
           } else {
             const children = Math.round(total * STABLE_PYRAMID.children);
             const seniors = Math.round(total * STABLE_PYRAMID.seniors);
+            // The mix of the world, class by class.
+            const ages = { children, actives: total - children - seniors, seniors };
+            const shares = residentsOf(ages, null);
+            for (const age of AGE_KEYS) for (const people of PEOPLES) {
+              shares[people][age] = snap.pyramid[age] > 0
+                ? (ages[age] * snap.residents[people][age]) / snap.pyramid[age] : people === 'human' ? ages[age] : 0;
+            }
             await client.query(
               `UPDATE bodies SET population = $2, pop_children = $3,
-                  pop_seniors = $4, pop_as_of = now() WHERE id = $1`,
-              [planetId, total, children, seniors],
+                  pop_seniors = $4, pop_as_of = now(), peoples = $5 WHERE id = $1`,
+              [planetId, total, children, seniors, otherPeoples(shares)],
             );
             await recomputePlanetRates(client, planetId, nowMs);
           }

@@ -1911,6 +1911,35 @@ O2.40. `specialitySpread`, `strongestStacks` and `drawnPairs` in `game/packages/
 
 Kept as they are: scale 1 for every speciality, one hail for two points. Not measured: the price that players will give to a good draw, the ground fire of a whole siege, and trade with several merchants at both ends.
 
+## Round 39. Three peoples on a starting world [TUNE]
+
+Development only, O2.39. `node packages/shared/src/balance/runRounds.mjs peoples 1024`, from `game/`. The careers of Round 9 (policy `reserve`) replayed on the same 1,024 worlds, with humans only, then with the drawn mix. Pure calculation on the shared rules, no player simulated.
+
+**Second colony.** "New teams" supposes that no team ever settles, which is the worst case. All three reach a second world on the same 630 worlds, and the other careers stop for the same reasons.
+
+| World | Shipyard, day | First hull, day | Second colony, day (p10 / median / p90) | Change, median | Births by day 10 |
+|---|---:|---:|---:|---:|---:|
+| Humans only | 33.5 | 45.25 | 53.71 / 54.83 / 55.93 | – | 10.7 |
+| Mixed, settled teams | 33 | 44.75 | 53.50 / 54.59 / 55.67 | −0.25 | 8.7 |
+| Mixed, always new teams | 34.25 | 46.75 | 55.54 / 56.69 / 57.88 | +2 | 7.4 |
+
+The mix neither opens nor closes the window of days 30 to 45, which O6.49 takes further. Fewer births cost about 17 residents out of 411 on the day of departure.
+
+**Supplies.** A starting world holds 41 Forged and 63 Vess in the median. Its fuel cells and cultured meals last 129 days in the median and 115 in the lowest tenth, like its food and water. Its silicon would pay the parts for more than a thousand days if nothing else used it. No career put a Forged on standby.
+
+**Wear.** Without a workshop, 39 % of the Forged are worn out when the first expedition leaves, that is about 16 of 41. They wait and nothing is lost. A staffed level 1 workshop overhauls four a day and keeps 400 Forged in service.
+
+**Price of a Forged, changed.** The study proposed 12 kg of steel, 4 kg of silicon and 5 kg of cells. Over 100 days a maintained Forged then used 46 kg of material and a neglected one 12 kg: neglect was the better choice. The price of a new Forged and of an overhaul is now ten times higher.
+
+| One Forged, 100 days | Silicon | Steel | Total | Overhauls |
+|---|---:|---:|---:|---:|
+| Maintained | 60 kg | 40 kg | 100 kg | 1 |
+| Neglected | 40 kg | 80 kg | 120 kg | 2 |
+
+The upkeep also keeps 4 % of extra output and half of the workshop free.
+
+Not measured: played careers, the price of cultured meals once the opening stock is gone, a blockade of silicon on a large mixed world, and combat.
+
 ## Round 40. What a Crusader builds far from a world [TUNE]
 
 O2.46. No new price. Every bill, attack and hull value is the one of a world.

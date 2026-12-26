@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/BALANCE_LOG.md Round 42 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/FLIGHT.md §§1–6/12 | docs/DESIGN_GUIDE.md §§1–8/11–12/17/19 | docs/BALANCE_LOG.md Rounds 9–12 */
@@ -6,6 +7,7 @@ import { STARTER_PRE_UNLOCKED, TECH_NODES, archetypeAllows, planetTechAvailabili
 import { HULLS, PROBE, BUILD_FUEL_FRACTION, MIN_CREW, SHIP_BUILD_HOURS, shipBuildCost, probeBuildCost,
   buildableSizes, containersUsedTotal } from '../ships.js';
 import { crewNeeds, STARTER_ALLOWANCE_DAYS } from '../crewSupplies.js';
+import { apportionPeoples, residentTotals } from '../residents.js';
 import { flightDrive, returnPassage } from '../flight.js';
 import { jobsOptimal, boardingCapacity, hasResidents } from '../popv2.js';
 import { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL } from '../constants.js';
@@ -47,6 +49,10 @@ export interface OpeningOptions {
   traceShifts?: boolean;
   /** Follow ordinary accounts beyond day ten to observe delayed milestones. */
   horizon?: number;
+  /** A starting world of three peoples instead of humans only. */
+  mixed?: boolean;
+  /** Mixed teams never settle: the lowest output they can have. */
+  newTeams?: boolean;
   observe?: ShiftObserver;
 }
 
@@ -73,7 +79,8 @@ export function opening(index: number, options: OpeningOptions = {}) {
       !Number.isSafeInteger(options.oreFloor ?? 0) || (options.oreFloor ?? 0) < 0 || !Number.isInteger(horizon) || horizon < 10 || horizon > 120 ||
       !Number.isSafeInteger(hullCost.steel_l) || hullCost.steel_l! <= 0)
     throw new RangeError('Invalid opening study');
-  const world = starterWorld(index);
+  const world = starterWorld(index, options.mixed);
+  world.newTeams = options.newTeams ?? false;
   const { seed, fuel, stock } = world;
   const initial = { ...stock };
   const originalOre = world.deposits.ore!;
@@ -323,7 +330,8 @@ export function opening(index: number, options: OpeningOptions = {}) {
     const settlers = minimumEmbarkation();
     const available = boardingCapacity(world.pyramid);
     if (count(available) < settlers + 100 || settlers > ship.pax!) throw new Shortfall('home reserve');
-    const party = apportionResidents(available, settlers);
+    const seats = apportionResidents(available, settlers);
+    const party = world.folk ? residentTotals(apportionPeoples(world.folk, seats)) : seats;
     if (count(party) !== settlers || !canSettleWithHull(ship) || crew.length < MIN_CREW.m)
       throw new Shortfall('embarkation');
     const stores = crewNeeds({ human: crew.length, forged: 0, vess: 0 }, ship.survivalCrewDays);
@@ -376,5 +384,5 @@ export function opening(index: number, options: OpeningOptions = {}) {
     tiles: world.tiles, fuel, distance, dates, blocked, bill, missing, deadInTransit, crew: crew.length,
     burned, returnShort, tank, snapshots, audit, maxStorage, brake: maxStorage > STORAGE_BRAKE_START,
     expeditionClimate, temperate: world.wild.some(w => w.climate === 'temperate'),
-    originalOre, injected, oreLeft: world.deposits.ore!, finalStock: { ...stock }, populationAtDecision: count(world.pyramid) };
+    originalOre, injected, oreLeft: world.deposits.ore!, finalStock: { ...stock }, folk: world.folk, table: world.table, populationAtDecision: count(world.pyramid) };
 }

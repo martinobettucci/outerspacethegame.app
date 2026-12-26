@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -22,13 +23,16 @@
  */
 import {
   efficiency,
-  FOOD_RESOURCES,
+  emptyResidents,
   hostMenus,
   jobsOptimal,
   MEDICINE_RESOURCES,
-  OXYGEN_PER_1000_PER_DAY,
   POP_NEEDS_PER_1000_PER_DAY,
   RECIPES,
+  type ResidentNeeds,
+  type Residents,
+  residentNeeds,
+  serveResidents,
   REPAIR_STEEL_H_T_PER_HP,
   REPAIR_STEEL_T_PER_HP,
   STORAGE_EDGE_FRACTIONS,
@@ -37,6 +41,13 @@ import {
   TRACE_MINING_T_PER_DAY,
   type People,
   type RecipeId,
+  shareSilicon,
+  siliconFloor,
+  type SiliconOrder,
+  SILICON_FLOOR_DAYS,
+  SILICON_LANES,
+  type TeamMix,
+  teamWork,
   type ResourceId,
   type StorageReading,
   type Watch,
@@ -53,6 +64,8 @@ export interface IndustryState {
   baseBatchesPerDay: number;
   workforce: number;
   runPct: number; // 0..100
+  /** Game days since its staff was last changed. Absent, a settled team. */
+  staffedDays?: number;
 }
 
 export type LimitingFactor =
@@ -79,16 +92,14 @@ export interface RatesInput {
   planetMultiplier: number;
   /** Population totale (fallback de compatibilité des charges démographiques). */
   population: number;
-  /**
-   * v2 (DG §3.2-v2 b) : têtes pondérées pour les rations de SURVIE (actifs 1×,
-   * enfants/seniors 0,6×). Absent = population brute (compat v1).
-   */
-  weightedHeadsCount?: number;
-  /**
-   * v2 : têtes pondérées pour la médecine OPTIONNELLE (C 1,25×, A 1×,
-   * S 1,5×). Absent = weightedHeadsCount puis population brute (compat).
-   */
-  medicineWeightedHeadsCount?: number;
+  /** Residents by people and age. Absent, the population counts as human adults. */
+  residents?: Residents;
+  /** Mix of the hands of every team. Absent, all human. */
+  team?: TeamMix;
+  /** Share of the spare parts the Forged receive, for the work of their teams. */
+  maintained?: number;
+  /** Who receives silicon first when the arrivals are short. */
+  siliconOrder?: SiliconOrder;
   /** v2 : la population respire l'oxygène AU STOCK (climat hostile). */
   breathesOxygen?: boolean;
   /** Cap de stockage total (franchise + dépôts). */
@@ -121,9 +132,15 @@ export interface RatesResult {
   depositRates: Partial<Record<ResourceId, number>>;
   industries: IndustryRate[];
   /** Consommation effective ; la médecine reste hors survie/horloges. */
-  popConsumption: { food: number; water: number; medicine: number; oxygen: number };
+  popConsumption: ResidentNeeds;
   /** Besoins théoriques (pour les saturations). */
-  popNeeds: { food: number; water: number; medicine: number; oxygen: number };
+  popNeeds: ResidentNeeds;
+  /** Share of the Forged kept in service. The others are on standby. */
+  forgedAwake: number;
+  /** Share of their spare parts delivered to the Forged in service. */
+  maintained: number;
+  /** Share of the Vess on ordinary food and silicon. */
+  vessEmergency: number;
   /** Drain de loitering SERVI par le stock, par fuel_x (T/jour). */
   hoverConsumption: Partial<Record<ResourceId, number>>;
   /** Survie d'équipage en survol SERVIE par le stock (T/jour). */
@@ -165,6 +182,9 @@ export function computeRates(input: RatesInput): RatesResult {
     const workforceU = optimal > 0 ? ind.workforce / optimal : 0;
     const eWork = efficiency(workforceU);
     const runFrac = Math.min(100, Math.max(0, ind.runPct)) / 100;
+    const team = ind.workforce > 0
+      ? teamWork(input.team ?? { forged: 0, vess: 0 }, ind.staffedDays ?? Infinity, input.maintained ?? 1)
+      : { output: 1, inputs: 1 };
 
     let limiting: LimitingFactor = 'ok';
     if (brake === 0) limiting = 'storage_full';
@@ -191,7 +211,7 @@ export function computeRates(input: RatesInput): RatesResult {
       // jamais d'activité sur un monde sauvage (planetMultiplier = 0).
       const rate = isTrace
         ? TRACE_MINING_T_PER_DAY * runFrac * brake * (input.planetMultiplier > 0 ? 1 : 0)
-        : ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake;
+        : ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake * team.output;
       flows.push({
         buildingId: ind.buildingId,
         inputs: {},
@@ -217,11 +237,11 @@ export function computeRates(input: RatesInput): RatesResult {
       continue;
     }
     const batches =
-      ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake;
+      ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake * team.output;
     const inputs: Partial<Record<ResourceId, number>> = {};
     const outputs: Partial<Record<ResourceId, number>> = {};
     for (const [r, q] of Object.entries(recipe.inputs)) {
-      inputs[r as ResourceId] = (q as number) * batches;
+      inputs[r as ResourceId] = (q as number) * batches * team.inputs;
     }
     for (const [r, q] of Object.entries(recipe.outputs)) {
       outputs[r as ResourceId] = (q as number) * batches;
@@ -236,24 +256,19 @@ export function computeRates(input: RatesInput): RatesResult {
     });
   }
 
-  // 2. Consommation de la population. Survie : têtes pondérées C/S ×0,6.
-  //    Médecine OPTIONNELLE : pondération distincte C 1,25× / A 1× / S 1,5×.
-  //    Les familles se consomment en cascade (food_1→3, med_1→3).
-  const survivalPer1000 =
-    (input.weightedHeadsCount ?? input.population) / 1_000;
-  const medicinePer1000 =
-    (input.medicineWeightedHeadsCount ??
-      input.weightedHeadsCount ??
-      input.population) /
-    1_000;
-  const popNeeds = {
-    food: POP_NEEDS_PER_1000_PER_DAY.food * survivalPer1000,
-    water: POP_NEEDS_PER_1000_PER_DAY.water * survivalPer1000,
-    medicine: POP_NEEDS_PER_1000_PER_DAY.medicine * medicinePer1000,
-    oxygen: input.breathesOxygen
-      ? OXYGEN_PER_1000_PER_DAY * survivalPer1000
-      : 0,
-  };
+  // 2. Needs of the residents, people by people (DG §4.2). Medicine keeps its
+  //    own weights by age. Each family of goods is used in order (food_1→3).
+  const residents = input.residents ?? { ...emptyResidents(), human: { children: 0, actives: input.population, seniors: 0 } };
+  const popNeeds = residentNeeds(
+    residents,
+    input.breathesOxygen ?? false,
+    POP_NEEDS_PER_1000_PER_DAY.medicine / 1_000,
+  );
+
+  // Industry and spare parts leave the last silicon to the meals of the Vess.
+  const floor = siliconFloor(residents);
+  const inStock = (res: ResourceId) => (input.stocks[res] ?? 0) > (res === 'silicon' ? floor : 0) + EMPTY;
+  const makesMeals = (f: Flow) => (f.outputs.food_3 ?? 0) > EMPTY;
 
   // 3. Point fixe : partage des intrants à sec au prorata des demandes.
   const frac = new Map<string, number>(flows.map((f) => [f.buildingId, 1]));
@@ -270,13 +285,25 @@ export function computeRates(input: RatesInput): RatesResult {
         demand[r as ResourceId] = (demand[r as ResourceId] ?? 0) + (q as number);
       }
     }
+    // Silicon goes by the order of the owner, not in equal parts. Before it, one
+    // day of emergency meals for every Vess: they eat it, or it fills their reserve.
+    const farms = flows.reduce((sum, f) => sum + (makesMeals(f) ? f.inputs.silicon ?? 0 : 0), 0);
+    const lanes = { parts: popNeeds.parts, meals: Math.min(farms, popNeeds.cultured), fleet: 0 };
+    lanes.fleet = (demand.silicon ?? 0) - lanes.meals;
+    const silicon = shareSilicon((inflow.silicon ?? 0) - floor / SILICON_FLOOR_DAYS, lanes, input.siliconOrder ?? SILICON_LANES);
+    const industry = lanes.fleet > EMPTY ? silicon.fleet / lanes.fleet : 1;
+    const farmed = farms > EMPTY ? (silicon.meals + (farms - lanes.meals) * industry) / farms : 1;
     let changed = false;
     for (const f of flows) {
       let allowed = 1;
       for (const [r, q] of Object.entries(f.inputs)) {
         const res = r as ResourceId;
         if ((q as number) <= EMPTY) continue;
-        if ((input.stocks[res] ?? 0) > EMPTY) continue; // stock à puiser
+        if (inStock(res)) continue; // stock à puiser
+        if (res === 'silicon') {
+          allowed = Math.min(allowed, makesMeals(f) ? farmed : industry);
+          continue;
+        }
         const totalDemand = demand[res] ?? 0;
         const available = inflow[res] ?? 0;
         allowed = Math.min(
@@ -304,7 +331,7 @@ export function computeRates(input: RatesInput): RatesResult {
     if (k < 1 - 1e-6 && f.potential > EMPTY) {
       const starving = Object.entries(f.inputs).find(
         ([r, q]) =>
-          (q as number) > EMPTY && (input.stocks[r as ResourceId] ?? 0) <= EMPTY,
+          (q as number) > EMPTY && !inStock(r as ResourceId),
       );
       if (starving) limiting = `input:${starving[0]}`;
     }
@@ -351,12 +378,29 @@ export function computeRates(input: RatesInput): RatesResult {
     return served;
   };
 
-  const popConsumption = {
-    food: consumeFamily(FOOD_RESOURCES, popNeeds.food),
-    water: consumeFamily(['water'], popNeeds.water),
+  /** What a family could give now: everything asked while a stock lasts, else the arrivals. */
+  const offer = (family: readonly ResourceId[], perDay: number): number =>
+    family.some((res) => (input.stocks[res] ?? 0) > EMPTY) ? perDay
+      : Math.min(perDay, family.reduce((sum, res) => sum + Math.max(0, stockRates[res] ?? 0), 0));
+  const grown = stockRates.silicon ?? 0;
+  const table = serveResidents(popNeeds, { draw: consumeFamily, offer,
+    parts(perDay) {
+      // Below the reserve, parts only take the arrivals that the meals leave.
+      const eaten = grown - (stockRates.silicon ?? 0);
+      const spare = grown - Math.max(eaten, floor / SILICON_FLOOR_DAYS);
+      const taken = inStock('silicon') ? perDay : Math.min(perDay, Math.max(0, spare));
+      if (taken > 0) stockRates.silicon = (stockRates.silicon ?? 0) - taken;
+      return taken;
+    } });
+  const popConsumption: ResidentNeeds = {
+    food: table.food,
+    cultured: table.cultured,
+    water: table.water,
+    oxygen: table.oxygen,
     medicine: consumeFamily(MEDICINE_RESOURCES, popNeeds.medicine),
-    oxygen:
-      popNeeds.oxygen > EMPTY ? consumeFamily(['oxygen'], popNeeds.oxygen) : 0,
+    cells: popNeeds.cells * table.awake,
+    coolant: popNeeds.coolant * table.awake,
+    parts: popNeeds.parts * table.awake * table.maintained,
   };
 
   // Drain de loitering des coques en survol (GB §7) : après les consommations
@@ -418,6 +462,9 @@ export function computeRates(input: RatesInput): RatesResult {
     industries,
     popConsumption,
     popNeeds,
+    forgedAwake: table.awake,
+    maintained: table.maintained,
+    vessEmergency: table.emergency,
     hoverConsumption,
     hoverSurvivalConsumption,
     hoverFed,

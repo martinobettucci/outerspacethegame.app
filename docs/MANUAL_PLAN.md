@@ -867,6 +867,12 @@ A second paragraph gives the meaning of the keys: amber carries out what the
 captain has prepared, a lit bar marks what is chosen, a red edge destroys or
 gives up.
 
+## 10.98 — Three peoples
+
+In the chapter Population, both languages, every figure read from `@atg/shared` through `facts.ts`. Say, in this order: who the three peoples are and which ones are born; that a starting world holds all three and that settlers keep their people; what happens when each reserve ends; how a workshop builds and overhauls Forged; what a mixed team changes; how to rank the uses of silicon. The needs of a person stay in the flight chapter (§10.90) and are not repeated. Name no world, no place and no recipe.
+
+In the chapters on founding, the supplies are those of the people who travel, and the listed figures are for a group of humans.
+
 ## 10.99 — What a Crusader builds
 
 Chapter Flying colony, part Plans, vehicles and probes on board, both languages. The chapter stays closed to a captain without a Crusader. Say where the plans are in the list and how a finished one leaves. Say that vehicles share the queue and the instalments, how long one takes, that places are separate by size and held from the order on, how a docked hold takes a vehicle out and back, and that stored vehicles follow the fate of the ship. Give the daily probes, the fuel they take, where they wait and why an order without star-fuel is refused, and that fuel cells do not count. Numbers come from `crusaderVehicleCapacity`, `CRUSADER_UNIT_HOURS`, `CRUSADER.infra.probePads` and `PROBE`. Name no plan and no crystal.

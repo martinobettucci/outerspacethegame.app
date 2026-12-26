@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @verifies docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§7 | docs/DESIGN_GUIDE.md §6/§8–§10 | docs/MANUAL_PLAN.md §6 */
 import { randomUUID } from 'node:crypto';
@@ -267,7 +268,8 @@ describe('O4 · siege, boarding and control', () => {
     const s = new CombatSite(pool), a = await s.player(), b = await s.player(), ally = await s.player();
     await military(s, a);
     const bodyId = await s.planet(b);
-    await pool.query('UPDATE bodies SET free_colonizer_granted=true WHERE id=$1', [bodyId]);
+    const peoples = { forged: { children: 0, actives: 600, seniors: 0 }, vess: { children: 0, actives: 900, seniors: 0 } };
+    await pool.query('UPDATE bodies SET free_colonizer_granted=true,peoples=$2 WHERE id=$1', [bodyId, peoples]);
     const governor = await s.npc(b, bodyId, 'planet', 'merchant');
     const market = await s.building(bodyId, 'market');
     const warehouse = await s.building(bodyId, 'warehouse');
@@ -304,7 +306,7 @@ describe('O4 · siege, boarding and control', () => {
     const edge = await s.edge('combat_operation', { id: hold!.id });
     await s.apply(edge);
     expect(await s.row('SELECT * FROM bodies WHERE id=$1', [bodyId])).toMatchObject({
-      owner_id: a, free_colonizer_granted: true, population: 5000,
+      owner_id: a, free_colonizer_granted: true, population: 5000, peoples,
     });
     expect(await s.count('SELECT id FROM npcs WHERE id=ANY($1::uuid[]) AND owner_id=$2', [[governor,merchant],a])).toBe(2);
     expect(await s.count('SELECT id FROM npcs WHERE bound_host_id=$1 AND owner_id=$2', [captured,a])).toBe(2);

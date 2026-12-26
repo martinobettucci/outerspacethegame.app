@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @verifies docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
@@ -230,6 +231,12 @@ describe('One named depot, full cover', () => {
     for (const resource of ['ore', 'heavy_water', 'med_2', 'fuel_cells'] as const) {
       expect(bourseVitalMinimumMt(resource, population, 'hot')).toBe(0);
     }
+    // 1000 adults of each people: 3 T for the humans and the Vess, nothing for a Forged.
+    const group = { children: 0, actives: 1_000, seniors: 0 };
+    const mixed = { children: 0, actives: 3_000, seniors: 0, others: { forged: group, vess: group } };
+    expect(bourseVitalMinimumMt('food_1', mixed, 'cold')).toBe(6_000);
+    expect(bourseVitalMinimumMt('water', mixed, 'cold')).toBe(3_000 + 2_400 + 900);
+    expect(bourseVitalMinimumMt('oxygen', mixed, 'cold')).toBe(1_800 + 900);
     const child = { actives: 0, children: 1, seniors: 0 };
     expect(bourseVitalMinimumMt('oxygen', child, 'hot')).toBe(2);
     expect(bourseVitalMinimumMt('water', child, 'cold', 2)).toBe(1);

@@ -1,0 +1,155 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/**
+ * The peoples of a world, as its owner reads them, and the two orders that
+ * belong to them: chassis to build, and who receives silicon first. The reading
+ * uses the rates of the simulation, so the screen computes nothing by itself.
+ */
+import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, isSiliconOrder, residentTotals, SILICON_ORDERS, siliconFloor,
+  workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane } from '@atg/shared';
+import type pg from 'pg';
+import { config } from '../config.js';
+import { notices } from '../messages/catalogue.js';
+import { gameDaysToRealMs } from '../sim/lazy.js';
+import { computeRates } from '../sim/production.js';
+import type { SurvivalFamily, SurvivalForecast } from '../sim/population.js';
+import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
+import { CommandError, loadOwnedPlanet } from './planets.js';
+
+/** Supplies whose end a resident feels. */
+export type ColonySupply = SurvivalFamily | 'cells' | 'parts';
+export interface SiliconEstimate {
+  order: SiliconLane[];
+  /** Served shares, 0 to 1, once only the arrivals are left. */
+  parts: number; meals: number; emergency: number;
+  /** Fuel cells made each day, in tonnes. */
+  cellsPerDay: number;
+}
+export interface ColonyPeoples {
+  /** Whole people by age class. Their sums are the figures of the pyramid. */
+  counts: Record<People, Pyramid>;
+  /** Whole people of each people who can board now. */
+  boardable: Record<People, Pyramid>;
+  /** Forged in service and on standby. Worn ones are `counts.forged.seniors`. */
+  forged: { awake: number; standby: number; maintained: number };
+  /** Share of the Vess on ordinary food and silicon. */
+  vessEmergency: number;
+  /** Tonnes per day. */
+  needs: ResidentNeeds;
+  next: { supply: ColonySupply; at: string; now: boolean } | null;
+  workshop: { capacity: number; order: number; hold: ChassisHold | null };
+  /** Null when nobody here depends on silicon. */
+  silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean; estimates: SiliconEstimate[] } | null;
+}
+
+/** The census in whole people. Each age class keeps the figure of the pyramid. The
+ * Forged are settled first, on their total: they are built one by one and do not
+ * die of age, so a day of wear must not make one of them disappear from the screen. */
+export function wholeCensus(residents: Residents): Residents {
+  const totals = residentTotals(residents), left: Pyramid = { ...totals };
+  for (const age of AGE_KEYS) left[age] = Math.round(totals[age]);
+  const worn = Math.min(left.seniors, Math.round(residents.forged.seniors));
+  const forged = { children: 0, seniors: worn,
+    actives: Math.min(left.actives, Math.round(residents.forged.actives + residents.forged.seniors) - worn) };
+  for (const age of AGE_KEYS) left[age] -= forged[age];
+  return { ...apportionPeoples({ ...residents, forged: emptyResidents().forged }, left), forged };
+}
+
+export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
+  popCap: number, nowMs: number): ColonyPeoples {
+  const { rates, residents, rateInput } = snap;
+  const needs = rates.popNeeds;
+  const counts = wholeCensus(residents);
+  const floor = siliconFloor(residents);
+  const stock = snap.stocks.silicon ?? 0;
+  const mixed = needs.parts > 1e-12 || needs.cultured > 1e-12;
+
+  const shortages: { supply: ColonySupply; atMs: number }[] = [];
+  for (const family of ['water', 'food', 'cultured', 'oxygen'] as const) {
+    const at = survival[family]?.dryAt;
+    if (at && needs[family] > 1e-12) shortages.push({ supply: family, atMs: Date.parse(at) });
+  }
+  const runsOut = (supply: 'cells' | 'parts', left: number, rate: number, served: number) => {
+    if (!(needs[supply] > 1e-12)) return;
+    if (served < 1 - 1e-6) shortages.push({ supply, atMs: nowMs });
+    else if (rate < -1e-9) shortages.push({ supply, atMs: nowMs + gameDaysToRealMs(Math.max(0, left) / -rate, config.TIME_SCALE) });
+  };
+  if (snap.sealedMs == null) {
+    runsOut('cells', snap.stocks.fuel_cells ?? 0, rates.stockRates.fuel_cells ?? 0, rates.forgedAwake);
+    runsOut('parts', stock - floor, rates.stockRates.silicon ?? 0, rates.maintained);
+  }
+  shortages.sort((a, b) => a.atMs - b.atMs);
+  const first = shortages[0];
+
+  const capacity = chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')
+    .map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })), snap.population);
+  const shop = workshopDay({ worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks, capacity,
+    room: popCap - snap.population, reserve: floor });
+
+  const standby = Math.min(counts.forged.actives, Math.round(counts.forged.actives * (1 - rates.forgedAwake)));
+  const floors = (p: Pyramid): Pyramid => ({ children: Math.floor(p.children + 1e-9), actives: Math.floor(p.actives + 1e-9), seniors: Math.floor(p.seniors + 1e-9) });
+  return {
+    counts,
+    boardable: { human: floors(residents.human), forged: floors(residents.forged), vess: floors(residents.vess) },
+    forged: { awake: counts.forged.actives - standby, standby, maintained: rates.maintained },
+    vessEmergency: rates.vessEmergency,
+    needs,
+    next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
+    workshop: { capacity, order: snap.chassisOrder, hold: shop.hold },
+    silicon: mixed ? {
+      order: snap.siliconOrder, stockT: stock, floorT: floor,
+      short: stock <= floor + 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon')),
+      estimates: SILICON_ORDERS.map((order) => estimate(rateInput, order, floor)),
+    } : null,
+  };
+}
+
+/** What an order would give once the stock is down to the protected reserve and
+ * the meals in store are eaten. The Forged keep their cells here: asleep, they
+ * would ask for no parts and the estimate would promise them everything. */
+function estimate(input: ProductionSnapshot['rateInput'], order: readonly SiliconLane[], floor: number): SiliconEstimate {
+  const dry = computeRates({ ...input, siliconOrder: order,
+    stocks: { ...input.stocks, silicon: Math.min(input.stocks.silicon ?? 0, floor), food_3: 0, fuel_cells: Math.max(1, input.stocks.fuel_cells ?? 0) } });
+  const share = (got: number, need: number) => (need > 1e-12 ? Math.min(1, got / need) : 1);
+  return {
+    order: [...order], parts: dry.maintained, emergency: dry.vessEmergency,
+    meals: share(dry.popConsumption.cultured, dry.popNeeds.cultured) - dry.vessEmergency,
+    cellsPerDay: (dry.stockRates.fuel_cells ?? 0) + dry.popConsumption.cells
+      + (dry.hoverConsumption.fuel_cells ?? 0),
+  };
+}
+
+async function order(pool: pg.Pool, playerId: string, bodyId: string, nowMs: number,
+  write: (client: pg.PoolClient) => Promise<unknown>): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await loadOwnedPlanet(client, playerId, bodyId);
+    await write(client);
+    await recomputePlanetRates(client, bodyId, nowMs);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Chassis still to build. Zero cancels the rest: nothing was paid in advance. */
+export function orderChassis(pool: pg.Pool, playerId: string, bodyId: string, count: number, nowMs = Date.now()) {
+  return order(pool, playerId, bodyId, nowMs, async (client) => {
+    if (!Number.isInteger(count) || count < 0 || count > CHASSIS_ORDER_MAX)
+      throw new CommandError('workforce_invalid', notices.chassisCount(CHASSIS_ORDER_MAX));
+    if (count > 0 && !(await client.query(
+      `SELECT 1 FROM buildings WHERE body_id = $1 AND key = 'workshop' AND status = 'active' LIMIT 1`, [bodyId])).rowCount)
+      throw new CommandError('not_available', notices.chassisWorkshop);
+    await client.query('UPDATE bodies SET chassis_order = $2 WHERE id = $1', [bodyId, count]);
+  });
+}
+
+export function orderSilicon(pool: pg.Pool, playerId: string, bodyId: string, lanes: readonly string[], nowMs = Date.now()) {
+  return order(pool, playerId, bodyId, nowMs, async (client) => {
+    if (!isSiliconOrder(lanes)) throw new CommandError('workforce_invalid', notices.siliconUses);
+    await client.query('UPDATE bodies SET silicon_order = $2 WHERE id = $1', [bodyId, lanes]);
+  });
+}

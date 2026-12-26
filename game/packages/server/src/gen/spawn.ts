@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §2.2/§3.2-v2 l/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §2.1 | docs/SCHEMA.md §118 */
 /** @spec docs/BACKLOG.md#O6-44 | docs/BACKLOG.md#O6-43 | docs/DESIGN_GUIDE.md §2.2 | docs/GAME_BOOK.md §19 */
@@ -39,6 +40,7 @@
  * TUNE-GAP au JOURNAL (bande [R_nova, 40] vide pour M/L).
  */
 import {
+  otherPeoples, starterProvisions, starterResidents,
   GAME_DAY_SECONDS,
   PEOPLES,
   starterStores,
@@ -483,12 +485,21 @@ export async function spawnStarterSystem(
     // v2 (chunk BB, DG §3.2-v2 l — Round 9) : chaque starter naît SOUS sa
     // capacité d'emploi précoce, à la pyramide stationnaire.
     const starterPop = STARTER_POP;
+    const ages = {
+      children: Math.round(starterPop * STABLE_PYRAMID.children),
+      seniors: Math.round(starterPop * STABLE_PYRAMID.seniors),
+      actives: 0,
+    };
+    ages.actives = starterPop - ages.children - ages.seniors;
+    // Its own stream: the mix moves nothing else of the draw of this pocket.
+    const mix = new SeededStream(opts.universeSeed, `starter-peoples:${opts.playerKey}:${starterPlanetIds.length}`);
+    const residents = starterResidents(ages, (min, max) => mix.uniform(min, max));
     const { rows: pRows } = await client.query<{ id: string }>(
       `INSERT INTO bodies (body_type, name, x, y, seed, size, climate, quality,
           tiles, owner_id, is_starter, account_bound_until, colonized_at,
-          population, pop_children, pop_seniors, pop_as_of, created_at)
+          population, pop_children, pop_seniors, pop_as_of, created_at, peoples)
        VALUES ('planet', $1, $2, $3, $4, $5, $6, $7, $8, $9, true, $10,
-          to_timestamp($11 / 1000.0), $12, $13, $14, to_timestamp($11 / 1000.0), to_timestamp($11 / 1000.0))
+          to_timestamp($11 / 1000.0), $12, $13, $14, to_timestamp($11 / 1000.0), to_timestamp($11 / 1000.0), $15)
        RETURNING id`,
       [
         rollName(starterSeed, 'planet'),
@@ -504,8 +515,9 @@ export async function spawnStarterSystem(
         now,
         starterPop,
         // Pyramide stationnaire v2 (DG §3.2-v2 l) — population = TOTAL.
-        Math.round(starterPop * STABLE_PYRAMID.children),
-        Math.round(starterPop * STABLE_PYRAMID.seniors),
+        ages.children,
+        ages.seniors,
+        otherPeoples(residents),
       ],
     );
     const starterId = pRows[0]!.id;
@@ -532,9 +544,14 @@ export async function spawnStarterSystem(
     // Stock de départ ×U(1.0, 1.3) PROPRE à chaque starter (§2.2b) + fuel
     // de l'étoile voisine.
     const grantMult = stream.uniform(1.0, 1.3);
-    const grants: [string, number][] = Object.entries(STARTER_STOCK).map(
-      ([r, t]) => [r, Math.round(t * grantMult)],
-    );
+    const { food_1: food, water, oxygen, ...materials } = STARTER_STOCK;
+    // The provisions fit the peoples who live here. They last as many days
+    // as they would for the same number of humans.
+    const provisions = starterProvisions(residents, {
+      food: Math.round(food! * grantMult), water: Math.round(water! * grantMult), oxygen: Math.round(oxygen! * grantMult),
+    });
+    const grants = [...Object.entries(materials).map(([r, t]): [string, number] => [r, Math.round(t! * grantMult)]),
+      ...Object.entries(provisions)] as [string, number][];
     grants.push([`fuel_${star.fuelType}`, STARTER_FUEL_U]);
     for (const [resource, amount] of grants) {
       await client.query(

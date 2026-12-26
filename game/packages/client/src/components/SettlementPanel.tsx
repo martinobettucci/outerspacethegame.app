@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -14,7 +15,10 @@ import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
 import { fleetLabels } from '../i18n/fleetLabels';
 import {lazy as loadTemplate,Suspense} from 'react'
 import {call} from '../api'
-import {weightedHeads,breathesFromStock,OXYGEN_PER_1000_PER_DAY} from '@atg/shared'
+import { addResidents, apportionPeoples, breathesFromStock, emptyResidents, headcount, OXYGEN_PER_1000_PER_DAY, PEOPLES, peopleCounts, residentsOf, type OtherPeoples, type People } from '@atg/shared'
+import { peopleLabels } from '../i18n/peopleLabels';
+import { partyNeeds } from '../registry/partyNeeds';
+import { PEOPLE_ICONS, PeopleMix } from './ColonyPeoples';
 const LandingBerths=loadTemplate(()=>import('../registry/LandingBerths').then(m=>({default:m.LandingBerths})))
 import { LastDeparture } from './LastDeparture';
 import { hasResidents } from '@atg/shared';
@@ -130,7 +134,7 @@ export function SettlementPanel({
     actives: t.planet.statsActives,
     seniors: t.planet.statsSeniors,
   };
-  const [sailing, approve] = useState<{ world: string; crew: SettlerManifest } | null>(null);
+  const [sailing, approve] = useState<{ world: string; crew: SettlerManifest; peoples?: OtherPeoples } | null>(null);
   const { refreshMe,me } = useAppState();
   const [detail, setDetail] = useState<PlanetDetail | null>();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -144,7 +148,11 @@ export function SettlementPanel({
   const canFound = canSettleWithHull({ category: ship.hullCategory, size: ship.hullSize });
   const loaded = hullCarriesColonizer(ship.itemCargo);
   const freeSeatCount = Math.max(0, ship.settlersPax - ship.settlers);
-  const available = world?.embarkable ?? world?.pyramid;
+  const folk = peopleLabels[language];
+  // Without a choice each people boards in its share of the world.
+  const [who, setWho] = useState<People | null>(null);
+  const living = world && PEOPLES.filter((people) => headcount(world.peoples.counts[people]) > 0 || headcount(ship.settlerPeoples[people]) > 0);
+  const available = who && world ? world.peoples.boardable[who] : world?.embarkable ?? world?.pyramid;
   const whole = available ? groups.reduce((n, k) => n + Math.floor(available[k]), 0) : 0;
   const max = Math.min(freeSeatCount, whole);
   const margin = minimumEmbarkation();
@@ -168,7 +176,12 @@ export function SettlementPanel({
     !ship.mixedOrigin &&
     count <= freeSeatCount &&
     groups.every((k) => values[k] <= available[k]);
-  const canLand = allowed && groups.every((k) => values[k] <= ship.settlerManifest[k]);
+  const canLand = allowed && groups.every((k) => values[k] <= (who ? ship.settlerPeoples[who] : ship.settlerManifest)[k]);
+  const peoples: OtherPeoples | undefined = who === null ? undefined : who === 'human' ? {} : { [who]: values };
+  /** The future colonists: those aboard, then those of this order. */
+  const boarding = !world || !canLoad ? emptyResidents()
+    : peoples ? residentsOf(values, peoples) : apportionPeoples(world.peoples.counts, values);
+  const party = addResidents(ship.settlerPeoples, boarding);
   const remaining = world && canLoad ? leftBehind(world.population, count) : null;
   const leaving = !!world && canLoad && !hasResidents(world.population - count);
   const unchanged =
@@ -202,6 +215,7 @@ export function SettlementPanel({
   useEffect(() => {
     setDraft(null);
     approve(null);
+    setWho(null);
     setConfirm(false);
   }, [berth, ship.id, ship.hoverBodyId]);
   useEffect(() => {
@@ -252,6 +266,7 @@ export function SettlementPanel({
           </b>
         ))}
       </div>
+      {ship.settlers > 0 && <PeopleMix counts={peopleCounts(ship.settlerPeoples)} label={folk.travellers} />}
       {(world?.awaitingFounders||under?.awaitingFounders)?(<small>{lang==='fr'?'Premiers habitants · Aucun module requis':legends.firstResidentsNoColonizerRequired}</small>):canFound ? (
         <div className="passenger-coupling">
           <Indicator on={loaded} />
@@ -268,7 +283,7 @@ export function SettlementPanel({
       ) : canFound && loaded && world && !world.awaitingFounders ? (
         <section className="founding-review" aria-label={words.supplies}>
           <strong>{words.supplies}</strong>
-          <SupplyTable stock={pantryOf(world.stock)} />
+          <SupplyTable stock={pantryOf(world.stock)} expeditions={[party]} />
           <p>{words.suppliesPlan}</p>
         </section>
       ) : canFound && wild && (
@@ -293,7 +308,8 @@ export function SettlementPanel({
                    <LandingBerths lang={lang} stock={world.foundingStock} world={world.name} minimum={COLONY_MIN_SETTLERS} main={ship.id}
                      ships={fleet.filter(s=>s.hullCategory==='civil'&&s.status==='docked'&&s.dockedBodyId===world.id&&!s.followShipId&&s.settlers>0)}
                      oxygenKg={breathesFromStock(world.climate)?Math.max(0,((world.foundingStock?.oxygen??0)-(world.foundingStock?.orbitOxygen??0))*1000):null}
-                     dailyOxygenPerHeadKg={OXYGEN_PER_1000_PER_DAY} weighted={weightedHeads} busy={busy}
+                     dailyOxygenPerHeadKg={OXYGEN_PER_1000_PER_DAY} weighted={(_, aboard) => (partyNeeds(aboard.map((s) => s.settlerPeoples!)).oxygenT * 1000) / OXYGEN_PER_1000_PER_DAY}
+                     daily={(aboard) => partyNeeds(aboard.map((s) => s.settlerPeoples!))} busy={busy}
                      submit={hulls=>void command(async()=>{
                        await call('POST','/registry/landfall',{bodyId:world.id,hulls},me.player.id)
                        await refreshMe()
@@ -304,6 +320,21 @@ export function SettlementPanel({
                   <small data-alert>{legends.activateASpaceportToTransfer}</small>
                 ) : (
                   <>
+                    {living && living.length > 1 && (
+                      <fieldset className="passenger-peoples">
+                        <legend>{folk.travellers}</legend>
+                        {[null, ...living].map((people) => {
+                          const Icon = people ? PEOPLE_ICONS[people] : Users;
+                          return (
+                            <label key={people ?? 'all'} className="chart-key">
+                              <input type="radio" name={`who-${ship.id}`} checked={who === people} disabled={busy}
+                                onChange={() => { setWho(people); setDraft(null); }} />
+                              <Icon size={14} aria-hidden /> {people ? folk.only(folk.names[people]) : folk.everyone}
+                            </label>
+                          );
+                        })}
+                      </fieldset>
+                    )}
                     <div className="passenger-ages">
                       {groups.map((k) => (
                         <label key={k}>
@@ -360,9 +391,9 @@ export function SettlementPanel({
                         disabled={busy || !canLoad}
                         onClick={() =>
                           leaving
-                            ? approve({ world: world.id, crew: values })
+                            ? approve({ world: world.id, crew: values, peoples })
                             : void command(
-                                () => api.transferSettlers(ship.id, { ...values, direction: 'embark' }),
+                                () => api.transferSettlers(ship.id, { ...values, peoples, direction: 'embark' }),
                                 tellChart('line', 'settlersMoved'),
                                 true,
                               )
@@ -378,7 +409,7 @@ export function SettlementPanel({
                           valid={!!unchanged}
                           supplies={!ship.foundingSupplies && (
                             <LastSupplies stock={pantryOf(world.stock)} category={ship.hullCategory} size={ship.hullSize}
-                              items={ship.itemCargo} settlers={ship.settlers + settlerManifestTotal(sailing.crew)} />
+                              items={ship.itemCargo} settlers={ship.settlers + settlerManifestTotal(sailing.crew)} group={party} />
                           )}
                           cancel={() => approve(null)}
                           confirm={() => {
@@ -387,6 +418,7 @@ export function SettlementPanel({
                               async () => {
                                 await api.transferSettlers(ship.id, {
                                   ...sailing.crew,
+                                  peoples: sailing.peoples,
                                   direction: 'embark',
                                   abandon: sailing.world,
                                 });
@@ -407,7 +439,7 @@ export function SettlementPanel({
                         disabled={busy || !canLand}
                         onClick={() =>
                           void command(
-                            () => api.transferSettlers(ship.id, { ...values, direction: 'disembark' }),
+                            () => api.transferSettlers(ship.id, { ...values, peoples, direction: 'disembark' }),
                             tellChart('line', 'settlersMoved'),
                             true,
                           )

@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @spec docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
 import { EXCHANGE_HOUR_MS, EXCHANGE_MAX_T, exchangeDeadline, isExchangeResource } from './exchange.js';
-import { POP_NEEDS_PER_1000_PER_DAY } from './formulas.js';
-import { breathesFromStock, OXYGEN_PER_1000_PER_DAY, RATION_CS, type Pyramid } from './popv2.js';
+import { PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
+import { breathesFromStock, RATION_CS, type Pyramid } from './popv2.js';
 import { FOOD_RESOURCES, PROPULSION_RESOURCES, type PropulsionResource, type ResourceId } from './resources.js';
 import type { Climate } from './types.js';
 
@@ -230,29 +231,41 @@ export function validateBourseOrder(order: unknown): BourseRefusal | null {
   return orderIssue(order as BourseOrder, false);
 }
 
-// Shared simulation rates are decimal constants. Convert before doing any arithmetic.
-function ratio(value: number): [bigint, bigint] {
-  const [whole, fraction = ''] = String(value).split('.');
-  return [BigInt(whole + fraction), 10n ** BigInt(fraction.length)];
+/** Residents by age, in the units of `unitsPerHead`. `others` names the Forged
+ * and the Vess among them. */
+export interface BoursePopulation extends Pyramid {
+  others?: Readonly<Record<'forged' | 'vess', Pyramid>>;
 }
 
-const [CS, CS_SCALE] = ratio(RATION_CS);
+/** Rates of the table are decimal tonnes. Whole grams keep the sum exact. */
+const grams = (tonnes: number) => BigInt(Math.round(tonnes * 1e6));
 
-function vitalMinimum(resource: ResourceId, population: Pyramid, climate: Climate, unitsPerHead: number): bigint {
-  const rate = FOOD_RESOURCES.includes(resource) ? POP_NEEDS_PER_1000_PER_DAY.food
-    : resource === 'water' ? POP_NEEDS_PER_1000_PER_DAY.water
-    : resource === 'oxygen' && breathesFromStock(climate) ? OXYGEN_PER_1000_PER_DAY : 0;
-  if (!rate) return 0n;
+/** The reserve that keeps everyone alive. A Vess can always fall back on one
+ * ordinary ration, so any meal counts for one, as for a human. */
+function vitalMinimum(resource: ResourceId, population: BoursePopulation, climate: Climate, unitsPerHead: number): bigint {
+  const need = FOOD_RESOURCES.includes(resource) ? 'food' : resource === 'water' ? 'water'
+    : resource === 'oxygen' && breathesFromStock(climate) ? 'oxygen' : null;
+  if (!need) return 0n;
   if (!natural(unitsPerHead) || !unitsPerHead) throw new RangeError('invalid_population_scale');
-  const [need, divisor] = ratio(rate);
-  const weighted = amount(population.actives) * CS_SCALE +
-    (amount(population.children) + amount(population.seniors)) * CS;
-  // Tonnes per thousand weighted heads equal mT per weighted head.
-  return up(weighted * need * BigInt(BOURSE_VITAL_DAYS), CS_SCALE * divisor * BigInt(unitsPerHead));
+  const { forged, vess } = population.others ?? {};
+  const rate = (people: 'human' | 'forged' | 'vess') =>
+    grams(people === 'vess' && need === 'food' ? VESS_EMERGENCY.food : PEOPLE_NEEDS[people][need]);
+  // Children and seniors take a part of a ration, in hundredths.
+  const small = BigInt(Math.round(RATION_CS * 100));
+  let total = 0n;
+  const serve = (group: Pyramid, perHead: bigint, share: bigint) => {
+    total += (amount(group.actives) * 100n + (amount(group.children) + amount(group.seniors)) * share) * perHead;
+  };
+  const rest = (age: keyof Pyramid) => Math.max(0, population[age] - (forged?.[age] ?? 0) - (vess?.[age] ?? 0));
+  serve({ children: rest('children'), actives: rest('actives'), seniors: rest('seniors') }, rate('human'), small);
+  if (vess) serve(vess, rate('vess'), small);
+  // A worn chassis draws nothing.
+  if (forged) serve({ children: 0, actives: forged.actives, seniors: 0 }, rate('forged'), 0n);
+  return up(total * BigInt(BOURSE_VITAL_DAYS), 100n * 1000n * BigInt(unitsPerHead));
 }
 
 export function bourseVitalMinimumMt(
-  resource: ResourceId, population: Pyramid, climate: Climate, unitsPerHead = 1,
+  resource: ResourceId, population: BoursePopulation, climate: Climate, unitsPerHead = 1,
 ): number {
   return safe(vitalMinimum(resource, population, climate, unitsPerHead));
 }
@@ -261,7 +274,7 @@ export interface BourseWorldStock {
   freeMt: Readonly<Partial<Record<ResourceId, number>>>;
   lockedMt: number;
   sharePct?: number;
-  population: Pyramid;
+  population: BoursePopulation;
   unitsPerHead?: number;
   climate: Climate;
 }

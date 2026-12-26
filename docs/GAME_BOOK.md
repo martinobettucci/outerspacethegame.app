@@ -309,8 +309,11 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   balance is the craft, and over-expansion leaks everywhere (the "Roman
   Empire" effect).
 - **A world's population is a mix of peoples** (§12), each drawing its own
-  supplies. Specified in DESIGN_GUIDE §4.2 and BACKLOG O2.39, not in the game
-  yet: every resident is counted as human.
+  supplies. The world remembers who lives there: founding, conquest, sale and time never
+  draw the mix again. Settlers keep their people from boarding to landing. A
+  new home holds all three peoples. Humans and Vess are born and grow old.
+  Forged are built in a workshop, wear out in service and are overhauled.
+  Every job is open to everyone.
 - **Population reads in thousands.** One person of the simulation stands for
   one thousand inhabitants, so 178 of 12300 is shown as 178k of 12300k. The
   unit is display only: every rule, cost and rate below uses the plain number.
@@ -341,8 +344,9 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
 - **Over-capacity is allowed** but illness and mortality grow
   **parabolically** past the cap; **clinics** (a dedicated building)
   push illness down.
-- **Survival stocks are death clocks**: water out = everyone dies in
-  3 days; food out = 10 days; oxygen out = instant — and oxygen is only
+- **Survival stocks are death clocks**: water out = every human and Vess dies in 3 days; no meal left for a people =
+  that people dies in 10 days; oxygen out = instant for every human and Vess.
+  The Forged never starve: without cells or coolant they go on standby — and oxygen is only
   breathed from stock on hostile climates (temperate worlds have ambient
   air).
 - **Medicine is optional, never a survival clock.** Its burn follows the

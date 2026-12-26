@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1/§11.4 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -9,6 +10,8 @@ import { peopleUnit } from '../people.js';
 import { pair, decimal, label, moment, equipmentLevel, ofResource, word, type Argument, type Description } from './facts.js';
 
 export const details = {
+  chassisCount: (max: Argument) =>
+    pair(`Order between 0 and ${max} Forged.`, `Commandez entre 0 et ${decimal(max)} Forgés.`),
   notEnoughSeats: (seats: Argument, capacity: Argument) =>
     pair(
       `Too many settlers for the available seats (${peopleUnit(String(seats))}/${peopleUnit(String(capacity))}). Take fewer aboard.`,
@@ -23,6 +26,11 @@ export const details = {
     pair(
       `Founding supplies incomplete. Still missing: ${food} T of food, ${water} T of water, ${oxygen} T of oxygen. Store them on this world, then launch.`,
       `Provisions de fondation incomplètes. Il manque ${decimal(food)} T de nourriture, ${decimal(water)} T d’eau et ${decimal(oxygen)} T d’oxygène. Stockez-les sur ce monde, puis partez.`,
+    ),
+  foundingSiliconShort: (food: Argument, water: Argument, oxygen: Argument, silicon: Argument) =>
+    pair(
+      `Founding supplies incomplete. Still missing: ${food} T of food, ${water} T of water, ${oxygen} T of oxygen, ${silicon} T of silicon. The Vess aboard need cultured meals, or ordinary food with silicon. Store them on this world, then launch.`,
+      `Provisions de fondation incomplètes. Il manque ${decimal(food)} T de nourriture, ${decimal(water)} T d’eau, ${decimal(oxygen)} T d’oxygène et ${decimal(silicon)} T de silicium. Les Vess à bord ont besoin de repas cultivés, ou de nourriture ordinaire avec du silicium. Stockez-les sur ce monde, puis partez.`,
     ),
   combatCrewMissing: (shipName: Argument) =>
     pair(

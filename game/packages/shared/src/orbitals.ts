@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
@@ -5,9 +6,11 @@
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import { refusals, type Notice, type RefusalDetail } from './refusals/index.js';
 import { BASE_SKY_PC, UNIVERSE_SIZE_PC } from './constants.js';
-import { popCap, POP_NEEDS_PER_1000_PER_DAY } from './formulas.js';
-import { breathesFromStock, weightedHeads, OXYGEN_PER_1000_PER_DAY, type Pyramid } from './popv2.js';
-import { FOOD_RESOURCES, type ResourceBundle } from './resources.js';
+import { popCap } from './formulas.js';
+import { breathesFromStock, type Pyramid } from './popv2.js';
+import { packProvisions, type SupplyLine } from './founding.js';
+import { afterDeparture, apportionPeoples, residentNeeds, residentsOf, serveResidents, type Residents } from './residents.js';
+import type { ResourceBundle, ResourceId } from './resources.js';
 import type { Climate, PlanetSize, Quality } from './types.js';
 import type { Project, Contributions } from './civil.js';
 
@@ -99,12 +102,13 @@ export function populationLimit(size: PlanetSize, quality: Quality, artificial: 
     ? Math.floor(popCap(HABITAT.size, HABITAT.grade) * HABITAT.capacityFactor)
     : popCap(size, quality);
 }
-export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate: Climate): CabinPlan {
+export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate: Climate,
+  home: Residents = residentsOf(source, null)): CabinPlan {
   const { children, actives, seniors } = source;
   const total = children + actives + seniors,
     count = HABITAT.population;
   const residents: Pyramid = { children: 0, actives: 0, seniors: 0 };
-  const supplies: ResourceBundle = { fuel_cells: HABITAT.cells, water: HABITAT.water };
+  let supplies: ResourceBundle = { fuel_cells: HABITAT.cells, water: HABITAT.water };
   const stop = (refusal: Notice | null) => ({ residents, supplies, refusal });
   if (
     !Object.values(source).every((x) => Number.isFinite(x) && x >= 0) ||
@@ -122,27 +126,34 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
   residents.seniors += left - add;
   if (residents.seniors > Math.floor(seniors) || residents.actives < 1)
     return stop(refusals.checks.crew);
-  let food = 0,
-    needed: number = HABITAT.food;
-  for (const key of FOOD_RESOURCES) {
-    const current = Math.max(0, stock[key] ?? 0);
-    food += current;
-    const take = Math.min(needed, current);
-    if (take > 0) supplies[key] = take;
-    needed -= take;
-  }
-  const people =
-    weightedHeads({
-      children: children - residents.children,
-      actives: actives - residents.actives,
-      seniors: seniors - residents.seniors,
-    }) / 1000;
-  if (food < HABITAT.food + people * POP_NEEDS_PER_1000_PER_DAY.food)
+  // The stores fit the peoples who leave, and those who stay keep one day.
+  const travellers = apportionPeoples(home, residents);
+  // The drive has its own cells: the Forged only take what is left of them.
+  const spare = { ...stock, fuel_cells: Math.max(0, (stock.fuel_cells ?? 0) - HABITAT.cells) };
+  const packed = packProvisions(spare, [travellers], { food: HABITAT.food, water: HABITAT.water, oxygen: 0 });
+  supplies = { ...packed.draw, fuel_cells: HABITAT.cells + (packed.draw.fuel_cells ?? 0),
+    water: packed.lines.find((line) => line.key === 'water')!.tons };
+  const short = (key: SupplyLine['key']) =>
+    packed.lines.some((line) => line.key === key && line.missing > 0 && !line.optional);
+  const day = residentNeeds(afterDeparture(home, travellers), breathesFromStock(climate), 0);
+  const rest = (key: ResourceId) => Math.max(0, (spare[key as keyof typeof spare] ?? 0) - (packed.draw[key] ?? 0));
+  const table = serveResidents(day, {
+    parts: () => 0, // A day without spare parts stops nobody.
+    offer: (family, want) => Math.min(want, family.reduce((sum, key) => sum + rest(key), 0)),
+    draw(family, want) {
+      let due = want;
+      for (const key of family) {
+        const taken = Math.min(due, rest(key));
+        if (taken > 0) packed.draw[key] = (packed.draw[key] ?? 0) + taken;
+        due -= taken;
+      }
+      return want - due;
+    },
+  });
+  if (short('food') || short('silicon') || table.food < day.food - 1e-9 || table.cultured < day.cultured - 1e-9)
     return stop(refusals.checks.food);
-  if ((stock.water ?? 0) < HABITAT.water + people * POP_NEEDS_PER_1000_PER_DAY.water)
-    return stop(refusals.checks.water);
-  if (breathesFromStock(climate) && (stock.oxygen ?? 0) < people * OXYGEN_PER_1000_PER_DAY)
-    return stop(refusals.checks.air);
+  if (short('water') || table.water < day.water - 1e-9) return stop(refusals.checks.water);
+  if (table.oxygen < day.oxygen - 1e-9) return stop(refusals.checks.air);
   if ((stock.fuel_cells ?? 0) < HABITAT.cells) return stop(refusals.checks.cells(HABITAT.cells));
   return stop(null);
 }

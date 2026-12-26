@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.95 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/DAT.md §14.88 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-39 | docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.62 | docs/SCHEMA.md §096 | docs/DESIGN_SYSTEM_APP.md §14.82 | docs/MANUAL_PLAN.md §10.63 */
 import {thinShifts} from './shifts.js';
+import {countDeaths,losePeoples} from './residents.js';
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-32 | docs/FLIGHT.md §23 | docs/COMBAT.md §14 | docs/SCHEMA.md §090 | docs/DAT.md §14.36 | docs/DESIGN_SYSTEM_APP.md §14.60 | docs/MANUAL_PLAN.md §10.37 */
 /** @spec docs/BACKLOG.md#O4-5 | docs/FLIGHT.md §24 | docs/COMBAT.md §15 | docs/SCHEMA.md §091 | docs/DAT.md §14.37 | docs/DESIGN_SYSTEM_APP.md §14.61 | docs/MANUAL_PLAN.md §10.38 */
@@ -85,8 +87,11 @@ import { onExchangeClose, voidExchangeAtPlanet, voidExchangeBuilding } from '../
  */
 import {
   allocateSettlerDeaths,
-  agingFlows,hasResidents,settlePyramid,
-  applyDeaths,
+  hasResidents,
+  afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,CLOCK_PEOPLES,LIVING,
+  chassisCapacity,serviceChassis,siliconFloor,wearChassis,workshopDay,
+  otherPeoples,peopleCounts,residentNeeds,residentsOf,residentTotals,serveResidents,settleResidents,
+  headcount,packProvisions,type ClockFamily,type OtherPeoples,type People,
   breathesFromStock,
   BUILD_FUEL_FRACTION,
   BUILDINGS,
@@ -103,9 +108,6 @@ import {
   GROWTH_EFF_NEUTRAL,
   growthModulator,
   NATALITY_BY_RESIDENTIAL,
-  OXYGEN_PER_1000_PER_DAY,
-  POP_NEEDS_PER_1000_PER_DAY,
-  weightedHeads,
   survivalDrainMult,
   GEAR,
   afterGearRemoval, containersUsedTotal,
@@ -555,41 +557,49 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   const ship = rows[0];
   if (!ship) return; // coque disparue : plus de bord à simuler
   const popState = ship.crusader_pop as Record<string, unknown>;
-  let pyr: Pyramid = {
+  let residents = residentsOf({
     children: Number(popState.children ?? 0),
     actives: Number(popState.actives ?? 0),
     seniors: Number(popState.seniors ?? 0),
-  };
+  }, popState.peoples as OtherPeoples);
   const counters = normalizeDemographicCounters(popState.demo_counters);
   const clocks = { ...((popState.clock_deadlines ?? {}) as Record<string, number>) };
   const stock = { ...((ship.crusader_stock ?? {}) as Record<string, number>) };
-  const popBefore = pyr.children + pyr.actives + pyr.seniors;
+  const before = residentTotals(residents);
+  const popBefore = headcount(before);
   // Resident clocks run first. A ship with no residents may still carry
   // a staffed guest or an escort. Recheck their own stores every day.
-  const heads = weightedHeads(pyr);
-  const per1000 = heads / 1_000;
-  const needs = {
-    food: POP_NEEDS_PER_1000_PER_DAY.food * per1000,
-    water: POP_NEEDS_PER_1000_PER_DAY.water * per1000,
-    oxygen: OXYGEN_PER_1000_PER_DAY * per1000,
-  };
-  const takeFamily = (resources: readonly string[], want: number): number => {
-    let left = want;
-    for (const res of resources) {
-      const have = Math.max(0, Number(stock[res] ?? 0));
-      const take = Math.min(have, left);
-      if (take > 0) {
-        stock[res] = have - take;
+  // Each people is served as on a world (DG §4.2). A mobile world has no
+  // laboratory: medicine is not a ration aboard.
+  const needs = residentNeeds(residents, true, 0);
+  const held = (resource: string) => Math.max(0, Number(stock[resource] ?? 0));
+  const served = serveResidents(needs, {
+    offer: (family, want) => Math.min(want, family.reduce((sum, r) => sum + held(r), 0)),
+    draw(family, want) {
+      let left = want;
+      for (const resource of family) {
+        const take = Math.min(held(resource), left);
+        if (take > 0) stock[resource] = held(resource) - take;
         left -= take;
+        if (left <= 1e-12) break;
       }
-      if (left <= 1e-12) break;
-    }
-    return want - left; // servi
+      return want - left;
+    },
+    parts(want) {
+      const take = Math.min(want, Math.max(0, held('silicon') - siliconFloor(residents)));
+      if (take > 0) stock.silicon = held('silicon') - take;
+      return take;
+    },
+  });
+  const mourn = (deaths: number, among: readonly People[]) => {
+    const { left, lost } = bury(residents, deaths, among);
+    residents = left;
+    countDeaths(counters, lost);
   };
-  const served = {
-    food: takeFamily(FOOD_RESOURCES as readonly string[], needs.food),
-    water: takeFamily(['water'], needs.water),
-    oxygen: takeFamily(['oxygen'], needs.oxygen),
+  const save = (rest: Record<string, unknown>) => {
+    const { pyramid, residents: kept } = settleResidents(residents);
+    return client.query('UPDATE ships SET crusader_pop=$2, crusader_stock=$3 WHERE id=$1',
+      [shipId, { ...pyramid, peoples: otherPeoples(kept), demo_counters: counters, ...rest }, stock]);
   };
 
   const stillAttached=await serveGuests(client,event,ship,stock);
@@ -600,108 +610,71 @@ export const crusaderDaily: EventHandler = async (client, event) => {
     if(stillAttached)await tomorrow();
     return;
   }
-  // 2. Oxygène à sec : mort INSTANTANÉE de tout le bord (on respire AU
+  // 2. Oxygène à sec : mort INSTANTANÉE de tous ceux qui respirent (AU
   //    STOCK — même canon que les climats hostiles).
   if (needs.oxygen > 1e-9 && served.oxygen < needs.oxygen - 1e-9) {
-    addProportionalDeaths(counters, pyr, popBefore);
-    pyr = { children: 0, actives: 0, seniors: 0 };
-    await client.query(
-      `UPDATE ships SET crusader_pop = $2, crusader_stock = $3 WHERE id = $1`,
-      [
-        shipId,
-        JSON.stringify({
-          ...pyr,
-          demo_counters: counters,
-          clock_deadlines: {},
-        }),
-        JSON.stringify(stock),
-      ],
-    );
-    if(stillAttached)await tomorrow();
+    mourn(Infinity, LIVING);
+    await save({ clock_deadlines: {} });
+    if(stillAttached||headcount(residentTotals(residents))>1e-9)await tomorrow();
     return;
   }
 
-  // 3. Horloges eau/vivres (linéaires à échéance : eau 3 j, vivres 10 j).
-  let starved = 0;
-  for (const family of ['water', 'food'] as const) {
+  // 3. Horloges (linéaires à échéance : eau 3 j, vivres 10 j).
+  const starved: [number, readonly People[]][] = [];
+  for (const family of CLOCK_FAMILIES) {
     const shorted = served[family] < needs[family] - 1e-9;
     if (shorted) {
       if (!clocks[family]) {
         // The ration settles the day that just ended, already spent dry.
         clocks[family] = nowMs + gameDaysToRealMs(CLOCK_DAYS[family] - 1, config.TIME_SCALE);
       }
-      starved += clockDeaths(popBefore, nowMs, Number(clocks[family]), CLOCK_DAYS[family], config.TIME_SCALE);
+      const among = CLOCK_PEOPLES[family], counts = peopleCounts(residents);
+      starved.push([clockDeaths(among.reduce((sum, people) => sum + counts[people], 0), nowMs,
+        Number(clocks[family]), CLOCK_DAYS[family], config.TIME_SCALE), among]);
     } else if (clocks[family]) {
       delete clocks[family]; // ravitaillé : l'horloge se lève
     }
   }
 
   // 4. Chômage vs emplois FIXES (grâce 3 j, γ = 0,02) et surcapacité.
-  const employed = Math.min(pyr.actives, CRUSADER.fixedJobs);
-  const tau = unemploymentRate(employed, pyr.actives);
+  const able = before.actives - residents.forged.actives * (1 - served.awake);
+  const tau = unemploymentRate(Math.min(able, CRUSADER.fixedJobs), able);
+  const livingShare = popBefore > 0 ? 1 - headcount(residents.forged) / popBefore : 0;
   let unempOver = Number(popState.unemp_over_days ?? 0);
-  let unempDeaths = 0;
+  let crowdDeaths = overcapDeathsPerDay(popBefore, CRUSADER.popCap) * livingShare;
   if (tau > UNEMP_TOLERANCE) {
     unempOver += 1;
-    if (unempOver > UNEMP_GRACE_DAYS) {
-      unempDeaths = unemploymentDeathsPerDay(tau, popBefore);
-    }
+    if (unempOver > UNEMP_GRACE_DAYS) crowdDeaths += unemploymentDeathsPerDay(tau, popBefore) * livingShare;
   } else {
     unempOver = 0;
   }
-  const overcapDeaths = overcapDeathsPerDay(popBefore, CRUSADER.popCap);
 
   // 5. Vieillissement + natalité (residential L3 × M_growth ; efficience
   //    v1 neutre 0,7, ρ = couverture du jour).
-  const flows = agingFlows(pyr, 1);
-  const rhos = [
-    needs.food > 1e-9 ? served.food / needs.food : 1,
-    needs.water > 1e-9 ? served.water / needs.water : 1,
-    needs.oxygen > 1e-9 ? served.oxygen / needs.oxygen : 1,
-  ];
-  const mGrowth = growthModulator(GROWTH_EFF_NEUTRAL, rhos);
-  const births =
-    (NATALITY_BY_RESIDENTIAL[CRUSADER.infra.residential] ?? 0) *
-    pyr.actives *
-    mGrowth;
-  pyr = {
-    children: pyr.children + births - flows.toActives,
-    actives: pyr.actives + flows.toActives - flows.toSeniors,
-    seniors: pyr.seniors + flows.toSeniors - flows.seniorDeaths,
-  };
+  const cover = (got: number, need: number) => (need > 1e-9 ? got / need : 1);
+  const shared = [cover(served.water, needs.water), cover(served.oxygen, needs.oxygen)];
+  const natality = NATALITY_BY_RESIDENTIAL[CRUSADER.infra.residential] ?? 0;
+  const born = (people: 'human' | 'vess', meals: number) =>
+    natality * residents[people].actives * growthModulator(GROWTH_EFF_NEUTRAL, [meals, ...shared]);
+  const births = { human: born('human', cover(served.food, needs.food)),
+    vess: born('vess', cover(served.cultured * (1 - served.emergency), needs.cultured)) };
+  const aged = ageResidents(residents);
+  residents = aged.residents;
+  // No workshop aboard: a worn chassis waits for a world that has one.
+  residents = wearChassis(residents, served.awake, served.maintained);
+  residents.human.children += births.human;
+  residents.vess.children += births.vess;
   // (Le schéma DemographicCounters ne trace que morts/exode — les
   // naissances se lisent dans la pyramide, comme au sol.)
-  counters.deaths.seniors += flows.seniorDeaths;
+  counters.deaths.seniors += aged.deaths;
 
-  // 6. Morts (horloges + chômage + surcap) réparties proportionnellement.
-  const deaths = Math.min(
-    pyr.children + pyr.actives + pyr.seniors,
-    starved + unempDeaths + overcapDeaths,
-  );
-  addProportionalDeaths(counters, pyr, deaths);
-  pyr = applyDeaths(pyr, deaths);
-  pyr = {
-    children: Math.max(0, pyr.children),
-    actives: Math.max(0, pyr.actives),
-    seniors: Math.max(0, pyr.seniors),
-  };
+  // 6. Morts : la faim chez qui la subit, la foule chez tous les vivants.
+  for (const [deaths, among] of starved) mourn(deaths, among);
+  mourn(crowdDeaths, LIVING);
 
-  await client.query(
-    `UPDATE ships SET crusader_pop = $2, crusader_stock = $3 WHERE id = $1`,
-    [
-      shipId,
-      JSON.stringify({
-        ...pyr,
-        demo_counters: counters,
-        clock_deadlines: clocks,
-        unemp_over_days: unempOver,
-      }),
-      JSON.stringify(stock),
-    ],
-  );
-  if (stillAttached||pyr.children+pyr.actives+pyr.seniors>1e-9)await tomorrow();
+  await save({ clock_deadlines: clocks, unemp_over_days: unempOver });
+  if (stillAttached||headcount(residentTotals(residents))>1e-9)await tomorrow();
 };
-
 
 /**
  * item_uninstalled { shipId, itemKey, startedAtMs } — fin de démontage
@@ -874,7 +847,7 @@ export const stockEdge: EventHandler = async (client, event) => {
     snap.rates.popConsumption.oxygen < snap.rates.popNeeds.oxygen - 1e-9 &&
     (snap.stocks.oxygen ?? 0) <= 1e-6
   ) {
-    await extinguishPlanet(client, snap, nowMs);
+    await losePeoples(client, snap, LIVING, nowMs);
   }
 };
 
@@ -899,20 +872,6 @@ export const depositDry: EventHandler = async (client, event) => {
 
 type ResourceIdLike = Parameters<typeof String>[0] & string;
 
-/** Impute `deaths` proportionnellement aux catégories dans les compteurs. */
-function addProportionalDeaths(
-  counters: DemographicCounters,
-  pyr: Pyramid,
-  deaths: number,
-): void {
-  const pop = pyr.children + pyr.actives + pyr.seniors;
-  if (deaths <= 0 || pop <= 0) return;
-  const frac = Math.min(1, deaths / pop);
-  counters.deaths.children += pyr.children * frac;
-  counters.deaths.actives += pyr.actives * frac;
-  counters.deaths.seniors += pyr.seniors * frac;
-}
-
 /**
  * pop_daily { bodyId } — matérialisation quotidienne v2 (DG §3.2-v2,
  * chunk BA) : vieillissement 3 âges, natalité (residential × M_growth),
@@ -935,16 +894,17 @@ export const popDaily: EventHandler = async (client, event) => {
   );
   const cap = populationLimit(snap.size, snap.quality, snap.artificial);
 
-  // 1. Vieillissement (jamais modulé — §3.2-v2 a/d).
-  let pyr: Pyramid = { ...snap.pyramid };
-  const flows = agingFlows(pyr, 1);
-  pyr = {
-    children: pyr.children - flows.toActives,
-    actives: pyr.actives + flows.toActives - flows.toSeniors,
-    seniors: pyr.seniors + flows.toSeniors - flows.seniorDeaths,
-  };
+  // 1. Vieillissement (jamais modulé — §3.2-v2 a/d), chacun selon son peuple.
+  const aged = ageResidents(snap.residents);
+  let residents = wearChassis(aged.residents, snap.rates.forgedAwake, snap.rates.maintained);
   const counters = normalizeDemographicCounters(snap.demoCounters);
-  counters.deaths.seniors += flows.seniorDeaths;
+  counters.deaths.seniors += aged.deaths;
+  const living = () => LIVING.reduce((sum, people) => sum + headcount(residents[people]), 0);
+  const mourn = (deaths: number, among = LIVING) => {
+    const { left, lost } = bury(residents, deaths, among);
+    residents = left;
+    countDeaths(counters, lost);
+  };
 
   // 2. Natalité : facteurs calculés dans l'unique projection partagée
   // par le tick et la page stats (imports exclus de la croissance).
@@ -953,38 +913,34 @@ export const popDaily: EventHandler = async (client, event) => {
   const staffSum = indicators.employedActives;
   // Le vieillissement a déjà modifié les actifs depuis le snapshot : on
   // applique son taux de natalité courant à cette cohorte post-flux.
-  const births =
-    indicators.birthsPerDay *
-    (snap.pyramid.actives > 1e-9
-      ? pyr.actives / snap.pyramid.actives
-      : 0);
-  pyr.children += births;
+  for (const people of ['human', 'vess'] as const) {
+    const before = snap.residents[people].actives;
+    if (before > 1e-9) residents[people].children += indicators.births[people] * (residents[people].actives / before);
+  }
 
   // 2b. Le chômage tue (chunk BB, DG §3.2-v2 g) : τ sur les ACTIFS,
   // tolérance 7 %, grâce de 3 jours CONSÉCUTIFS — inerte pendant la
   // grâce de colonie de 14 j (starter compris, colonized_at) ; puis
   // morts γ(τ−7 %)×P frappant toute la pyramide (le staff est décrémenté
   // en fin de journée avec TOUTES les morts — vagues et momentum).
-  const tau = unemploymentRate(staffSum, pyr.actives);
+  // A Forged on standby looks for no work and is not jobless.
+  const tau = unemploymentRate(staffSum,
+    snap.workforce + residentTotals(residents).actives - snap.pyramid.actives);
   const inColonyGrace =
     snap.colonizedAtMs !== null &&
     isInColonyGrace(snap.colonizedAtMs, nowMs, config.TIME_SCALE);
   let unempOverDays = snap.unempOverDays;
-  let unempDeaths = 0;
   if (!inColonyGrace && tau > UNEMP_TOLERANCE) {
     unempOverDays += 1;
     if (unempOverDays >= UNEMP_GRACE_DAYS) {
-      const popHere = pyr.children + pyr.actives + pyr.seniors;
-      unempDeaths = unemploymentDeathsPerDay(tau, popHere);
-      addProportionalDeaths(counters, pyr, unempDeaths);
-      pyr = applyDeaths(pyr, unempDeaths);
+      mourn(unemploymentDeathsPerDay(tau, living()));
     }
   } else if (tau <= UNEMP_TOLERANCE) {
     unempOverDays = 0;
   }
 
   // 3. Maladie v2 (parabole de sur-cap, clinique) + morts.
-  const popNow = pyr.children + pyr.actives + pyr.seniors;
+  const popNow = headcount(residentTotals(residents));
   const over = popNow / cap - 1;
   const { illnessDecay } = await localPrivileges(client, bodyId, snap.ownerId);
   const newIllness = Math.min(
@@ -994,38 +950,50 @@ export const popDaily: EventHandler = async (client, event) => {
       snap.illness + illnessDeltaV2(over, snap.illness, !medicineSupplied, illnessDecay),
     ),
   );
-  const parabDeaths =
-    illnessDeathsPerDay(newIllness, clinicLevel, popNow) +
-    overcapDeathsPerDay(popNow, cap);
-  addProportionalDeaths(counters, pyr, parabDeaths);
-  pyr = applyDeaths(pyr, parabDeaths);
+  // Everyone takes room. Only the living fall ill and die of the crowd.
+  const exposed = popNow > 0 ? living() / popNow : 0;
+  mourn((illnessDeathsPerDay(newIllness, clinicLevel, popNow) + overcapDeathsPerDay(popNow, cap)) * exposed);
 
   // 4. Horloges de mort (eau/vivres) : le rebase ci-dessus pose ou lève
   //    l'échéance (survival.ts) ; ici, les morts linéaires du temps écoulé.
   //    Oxygène : mort INSTANTANÉE totale.
   const clocks = snap.clockDeadlines;
-  for (const family of ['water', 'food'] as const) {
+  for (const family of CLOCK_FAMILIES) {
     const deadline = clocks[family];
     if (!deadline || !isStarving(snap, family)) continue;
-    const d = clockDeaths(pyr.children + pyr.actives + pyr.seniors, nowMs,
-      new Date(deadline).getTime(), CLOCK_DAYS[family], config.TIME_SCALE);
-    addProportionalDeaths(counters, pyr, d);
-    pyr = applyDeaths(pyr, d);
+    const among = CLOCK_PEOPLES[family];
+    mourn(clockDeaths(among.reduce((sum, people) => sum + headcount(residents[people]), 0), nowMs,
+      new Date(deadline).getTime(), CLOCK_DAYS[family], config.TIME_SCALE), among);
   }
   if (
     snap.rates.popNeeds.oxygen > 1e-9 &&
     snap.rates.popConsumption.oxygen < snap.rates.popNeeds.oxygen - 1e-9 &&
     (snap.stocks.oxygen ?? 0) <= 1e-6
-  ) {
-    addProportionalDeaths(counters, pyr, pyr.children + pyr.actives + pyr.seniors);
-    pyr = { children: 0, actives: 0, seniors: 0 };
+  ) mourn(living());
+
+  // 5. The workshop: worn chassis first, then the standing order. The new hands
+  //    look for a post from tomorrow. Everything is paid from the stock of today.
+  const shop = workshopDay({
+    worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks,
+    capacity: chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')
+      .map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })), snap.population),
+    room: cap - headcount(residentTotals(residents)), reserve: siliconFloor(residents),
+  });
+  if (shop.overhauled + shop.built > 0) {
+    residents = serviceChassis(residents, shop);
+    for (const [resource, tons] of Object.entries(shop.bill)) {
+      await client.query(
+        'UPDATE planet_stock SET amount_t = greatest(0, amount_t - $3) WHERE body_id = $1 AND resource = $2',
+        [bodyId, resource, tons]);
+    }
+    await client.query('UPDATE bodies SET chassis_order = chassis_order - $2 WHERE id = $1', [bodyId, shop.built]);
   }
 
-  const census=settlePyramid(pyr)
-  if(!hasResidents(pyr.children+pyr.actives+pyr.seniors)){
+  const census = settleResidents(residents);
+  if (!hasResidents(headcount(residentTotals(residents)))) {
     await extinguishPlanet(
       client,
-      { bodyId, pyramid: pyr, demoCounters: counters },
+      { bodyId, pyramid: residentTotals(residents), demoCounters: counters },
       nowMs,
     );
     return;
@@ -1033,7 +1001,7 @@ export const popDaily: EventHandler = async (client, event) => {
   await client.query(
     `UPDATE bodies SET population = $2, pop_children = $3, pop_seniors = $4,
             illness = $5, clock_deadlines = $6, demo_counters = $7,
-            unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0)
+            unemp_over_days = $8, pop_as_of = to_timestamp($9 / 1000.0), peoples = $10
      WHERE id = $1`,
     [
       bodyId,
@@ -1045,6 +1013,7 @@ export const popDaily: EventHandler = async (client, event) => {
       JSON.stringify(counters),
       unempOverDays,
       nowMs,
+      otherPeoples(census.residents),
     ],
   );
   // Use the saved census, including its millesimal rounding. One loss
@@ -1076,14 +1045,15 @@ export const popDaily: EventHandler = async (client, event) => {
  */
 export const popClock: EventHandler = async (client, event) => {
   const bodyId = String(event.payload.bodyId ?? '');
-  const family = String(event.payload.family ?? '') as 'water' | 'food';
-  if (!bodyId || !['water', 'food'].includes(family)) return;
+  const family = String(event.payload.family ?? '') as ClockFamily;
+  if (!bodyId || !CLOCK_FAMILIES.includes(family)) return;
   const nowMs = event.dueAt.getTime();
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
   if (!snap || !snap.ownerId || snap.population <= 0) return;
   if (snap.sealedMs != null || !isCurrentAlarm(snap.clockDeadlines, family, nowMs)) return;
-  // The rebase above lifts the clock on real relief. Anything less is too late.
-  await extinguishPlanet(client, snap, nowMs);
+  // The rebase above lifts the clock on real relief. Anything less is too late
+  // for the peoples who live on this reserve. The others stay.
+  await losePeoples(client, snap, CLOCK_PEOPLES[family], nowMs);
 };
 
 async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:number){
@@ -1132,14 +1102,18 @@ async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:
         if (settlerManifestTotal(lost) !== deaths) {
           throw new Error('Invariant BD : ventilation du péage settlers incohérente');
         }
+        // The dead keep their people too: the shares aboard, class by class.
+        const aboard = residentsOf(manifest, ship.settlers_peoples);
+        const left = afterDeparture(aboard, apportionPeoples(aboard, lost));
         await client.query(
           `UPDATE ships
               SET settlers = settlers - $2,
                   settlers_children = settlers_children - $3,
                   settlers_actives = settlers_actives - $4,
-                  settlers_seniors = settlers_seniors - $5
+                  settlers_seniors = settlers_seniors - $5,
+                  settlers_peoples = $6
             WHERE id = $1`,
-          [shipId, deaths, lost.children, lost.actives, lost.seniors],
+          [shipId, deaths, lost.children, lost.actives, lost.seniors, otherPeoples(left)],
         );
 
         // Les morts de voyage racontent la responsabilité du monde qui a
@@ -1379,11 +1353,11 @@ export const colonyEstablished: EventHandler = async (client, event) => {
     return;
   }
 
-  // BD : la colonie naît de l'exact manifeste C/A/S livré. L'historique
+  // BD, O2.39 : la colonie naît de l'exact manifeste livré, âges et peuples. L'historique
   // de l'ancien souverain est remis à zéro ; la grâce repart maintenant.
   await client.query(
     `UPDATE bodies SET owner_id = $2, colonized_at = to_timestamp($3 / 1000.0),
-       population = $4, pop_children = $5, pop_seniors = $6, illness = 0,
+       population = $4, pop_children = $5, pop_seniors = $6, peoples = $7, illness = 0,
        unemp_over_days = 0, clock_deadlines = '{}'::jsonb,
        demo_counters = '{}'::jsonb, workforce_remainder = 0, pop_as_of = to_timestamp($3 / 1000.0)
      WHERE id = $1`,
@@ -1394,6 +1368,7 @@ export const colonyEstablished: EventHandler = async (client, event) => {
       ship.settlers,
       ship.settlers_children,
       ship.settlers_seniors,
+      ship.settlers_peoples,
     ],
   );
 
@@ -1564,7 +1539,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
   let crusaderStock: Record<string, number> | null = null;
   if (crusader) {
     const { rows: popRows } = await client.query(
-      `SELECT population, pop_children, pop_seniors FROM bodies
+      `SELECT population, pop_children, pop_seniors, peoples FROM bodies
        WHERE id = $1 FOR UPDATE`,
       [planetId],
     );
@@ -1580,10 +1555,13 @@ export const shipBuilt: EventHandler = async (client, event) => {
       ),
     };
     const m = crusaderMigrants(pyramid);
+    const residents = residentsOf(pyramid, src?.peoples);
+    const migrants = apportionPeoples(residents, m);
     crusaderPop = {
       children: m.children,
       actives: m.actives,
       seniors: m.seniors,
+      peoples: otherPeoples(migrants),
       demo_counters: {},
       clock_deadlines: {},
     };
@@ -1592,9 +1570,10 @@ export const shipBuilt: EventHandler = async (client, event) => {
         `UPDATE bodies
             SET population = population - $2,
                 pop_children = pop_children - $3,
-                pop_seniors = pop_seniors - $4
+                pop_seniors = pop_seniors - $4,
+                peoples = $5
           WHERE id = $1`,
-        [planetId, m.total, m.children, m.seniors],
+        [planetId, m.total, m.children, m.seniors, otherPeoples(afterDeparture(residents, migrants))],
       );
       // Staff source : si les actifs restants ne couvrent plus les
       // postes, on dégarnit les bâtiments (du plus grand effectif au
@@ -1621,28 +1600,22 @@ export const shipBuilt: EventHandler = async (client, event) => {
     // Amorçage du stock de bord (oxygène d'abord — on respire AU STOCK).
     crusaderStock = {};
     const nowMs = event.dueAt.getTime();
-    let unfilledFood = CRUSADER.birthStock.food_1!;
-    for (const resource of ['oxygen','water',...FOOD_RESOURCES]) {
-      const meal = resource!=='oxygen' && resource!=='water';
-      const want = meal ? unfilledFood : CRUSADER.birthStock[resource]!;
-      if (want<=0) continue;
-      const { rows: stockRows } = await client.query(
-        `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-         WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-        [planetId, resource],
+    const { rows: stockRows } = await client.query(
+      `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock
+       WHERE body_id = $1 AND resource = ANY($2::text[]) ORDER BY resource FOR UPDATE`,
+      [planetId, ['oxygen', 'water', 'fuel_cells', 'silicon', ...FOOD_RESOURCES]],
+    );
+    const available = Object.fromEntries(stockRows.map((row) => [row.resource, evalLazyStock(row, nowMs)]));
+    // The first stores fit the peoples aboard. A short world gives what it has.
+    const { food_1: food, water, oxygen } = CRUSADER.birthStock;
+    const { draw } = packProvisions(available, [migrants], { food: food!, water: water!, oxygen: oxygen! });
+    for (const [resource, take] of Object.entries(draw)) {
+      await client.query(
+        `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
+         WHERE body_id = $1 AND resource = $2`,
+        [planetId, resource, available[resource]! - take!, nowMs],
       );
-      if (!stockRows[0]) continue;
-      const available = evalLazyStock(stockRows[0], nowMs);
-      const take = Math.min(want, available);
-      if (take > 0) {
-        await client.query(
-          `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-           WHERE body_id = $1 AND resource = $2`,
-          [planetId, resource, available - take, nowMs],
-        );
-        if (meal) unfilledFood -= take;
-        crusaderStock[resource] = take;
-      }
+      crusaderStock[resource] = take!;
     }
   }
   const {rows:[created]}=await client.query(
@@ -2044,6 +2017,7 @@ export const starSupernova: EventHandler = async (client, event) => {
               workforce_remainder = 0,
               pop_children = 0,
               pop_seniors = 0,
+              peoples = '{}'::jsonb,
               illness = 0,
               unemp_over_days = 0,
               clock_deadlines = '{}'::jsonb,

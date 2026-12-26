@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-6e | docs/OPTIONAL_SERVICES.md §3/4/7.5 | docs/GAME_BOOK.md §7/10/16 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24 */
 /**
  * Planetary famine alarms: pure deadline arithmetic, without I/O or a clock.
@@ -6,7 +7,7 @@
  * 1970-01-01T00:00:00.000Z and 9999-12-31T23:59:59.999Z inclusive.
  */
 
-export type Family = 'water' | 'food';
+export type Family = 'water' | 'food' | 'cultured';
 export type Deadlines = Partial<Record<Family, string>>;
 
 /** Stable reasons, suitable for logs and for choosing a localized message. */
@@ -22,12 +23,12 @@ export class DeadlineError extends Error {
   }
 }
 
-const FAMILIES: readonly Family[] = ['water', 'food'];
+const FAMILIES: readonly Family[] = ['water', 'food', 'cultured'];
 const MAX_EPOCH_MS = 253_402_300_799_999;
 const CANONICAL_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
 function isFamily(key: unknown): key is Family {
-  return key === 'water' || key === 'food';
+  return FAMILIES.some((family) => family === key);
 }
 
 function requirePlainRecord(value: unknown): object {

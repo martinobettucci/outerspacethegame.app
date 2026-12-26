@@ -1,0 +1,59 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+import { formatMetric, formatPeople, type L } from '../i18n/displayUnits';
+import { peopleLabels } from '../i18n/peopleLabels';
+import { CODEX_FACTS } from './facts';
+
+/** The peoples of a world, for the Population chapter. Every figure is read from the live rules. */
+export function peoplesCopy(lang: L) {
+  const f = CODEX_FACTS.peoples, words = peopleLabels[lang], fr = lang === 'fr';
+  const pct = (share: number) => `${formatMetric(lang, Math.round(share * 1000) / 10, '', 0)}${fr ? '\u00a0' : ''}%`;
+  const days = (n: number) => fr ? `${n} jour${n > 1 ? 's' : ''} de jeu` : `${n} game day${n > 1 ? 's' : ''}`;
+  const kg = (tons: number) => formatMetric(lang, tons * 1000, 'kg', Number.isInteger(Math.round(tons * 1e7) / 1e4) ? 0 : 1);
+  const bill = (cost: Readonly<Record<string, number>>) =>
+    Object.entries(cost).map(([key, tons]) => `${words.goods[key as 'silicon']} ${kg(tons)}`).join(' · ');
+  const [forgedLow, forgedHigh, vessLow, vessHigh] = f.shares.map((share) => pct(share));
+  const span = `${forgedLow} – ${forgedHigh} / ${vessLow} – ${vessHigh}`;
+  return fr ? {
+    title: 'Trois peuples',
+    paragraphs: [
+      'Trois peuples partagent vos mondes. Le panneau Population et le Bilan planétaire indiquent combien de personnes de chaque peuple y vivent. Les humains et les Vess naissent, vieillissent, mangent, boivent et respirent. Les Forgés sont construits. Il leur faut des piles à combustible et un peu d’eau de refroidissement, mais ni nourriture ni air. Les Vess grandissent plus lentement et travaillent plus longtemps.',
+      'Un nouveau monde natal réunit les trois peuples, dans des proportions qui varient, avec des provisions adaptées. Les colons gardent leur peuple de l’embarquement au débarquement. Dans Cabine, Qui voyage permet de faire partir un seul peuple et de lui fonder un monde.',
+      'Chaque peuple vit sur ses propres réserves. Sans repas de culture, les Vess mangent de la nourriture ordinaire avec du silicium. Sans piles ou sans eau, les Forgés passent en veille. Ils gardent leur poste sans travailler et reprennent dès le ravitaillement. Le Bilan planétaire nomme la prochaine pénurie et ce qu’elle arrêtera.',
+      'Un atelier doté d’une équipe construit des Forgés et révise ceux qui sont usés. Commandez le nombre voulu dans le Bilan planétaire. Chacun est payé le jour où il est terminé, et une commande sans matériaux attend simplement. Un Forgé en service s’use, deux fois plus vite sans pièces en silicium. Un Forgé usé ne travaille plus et attend sa révision. Il ne meurt pas d’usure.',
+      `Tous les postes sont ouverts à tous. Une équipe reflète les peuples du monde capables de travailler. Ses Forgés ajoutent ${pct(f.forgedOutput)} de production tant qu’ils reçoivent leurs pièces. Ses Vess économisent ${pct(f.vessSaving)} des ingrédients après ${days(f.steadyDays)} sans changement d’effectif. Après un changement, les Forgés et les Vess de l’équipe perdent ${pct(f.newTeamLoss)} de leur production pendant ${days(f.settlingDays)}. Les humains changent de poste sans perte.`,
+      'Quand le silicium est épuisé, il ne reste que les arrivages à partager. Classez alors trois usages dans le Bilan planétaire\u00a0: les pièces des Forgés, les repas des Vess, puis les piles à combustible et les autres industries. Le tableau estime le résultat de chaque ordre avant que vous l’appliquiez. Les repas de secours des Vess passent toujours en premier, et une petite réserve de silicium leur est gardée.',
+    ],
+    facts: [
+      ['Part des Forgés, puis des Vess, dans un monde natal', span],
+      ['Âges des Vess, dans l’ordre enfants, actifs et seniors', f.vessAges.map(days).join(' / ')],
+      ['Délai des Vess sans aucun repas', days(f.mealClock)],
+      ['Un nouveau Forgé', bill(f.chassis)],
+      ['Une révision', bill(f.overhaul)],
+      ['Forgés construits ou révisés par jour, selon le niveau d’un atelier au complet', f.perDay.map((n) => formatPeople(lang, n)).join(' / ')],
+      ['Usure quotidienne des Forgés, avec puis sans pièces', f.wear.map(pct).join(' / ')],
+      [`Pièces en silicium pour ${formatPeople(lang, 100)} Forgés, par jour`, kg(f.parts * 100)],
+      ['Réserve de silicium gardée pour les repas de secours', days(f.floorDays)],
+    ],
+  } : {
+    title: 'Three peoples',
+    paragraphs: [
+      'Three peoples share your worlds. The Population panel and the planet stats page show how many of each live there. Humans and Vess are born, grow old, eat, drink and breathe. The Forged are built. They need fuel cells and a little coolant water, but neither food nor air. The Vess take longer to grow up and work for longer.',
+      'A new starting world holds all three peoples, in shares that vary, with supplies to match. Settlers keep their people from boarding to landing. In the Cabin, Who travels lets one people leave alone, so that you can found a world for it.',
+      'Each people lives on its own reserves. Without cultured meals, the Vess eat ordinary food with silicon. Without fuel cells or water, the Forged go on standby. They keep their posts, do no work, and start again as soon as they are supplied. The stats page names the next shortage and what it will stop.',
+      'A workshop with a crew builds Forged and overhauls the worn ones. Order the number you want on the stats page. Each one is paid for on the day it is finished, and an order without materials simply waits. A Forged in service wears out, twice as fast without silicon parts. A worn Forged stops working and waits for its overhaul. It does not die of wear.',
+      `Every job is open to everyone. A team has the same mix as the people of the world who can work. Its Forged add ${pct(f.forgedOutput)} to output while they receive their parts. Its Vess save ${pct(f.vessSaving)} of the ingredients after ${days(f.steadyDays)} without a change of staff. After a change, the Forged and Vess of the team lose ${pct(f.newTeamLoss)} of their output for ${days(f.settlingDays)}. Humans change posts without loss.`,
+      'When silicon runs out, only the arrivals are left to share. Rank three uses on the stats page: parts for the Forged, meals for the Vess, then fuel cells and other industries. The table estimates what each order gives before you apply it. The emergency meals of the Vess always come first, and a small reserve of silicon is kept for them.',
+    ],
+    facts: [
+      ['Share of the Forged, then of the Vess, on a starting world', span],
+      ['Vess age spans (children / actives / seniors)', f.vessAges.map(days).join(' / ')],
+      ['Time the Vess last with no meals at all', days(f.mealClock)],
+      ['One new Forged', bill(f.chassis)],
+      ['One overhaul', bill(f.overhaul)],
+      ['Forged built or overhauled each day, by level of a fully staffed workshop', f.perDay.map((n) => formatPeople(lang, n)).join(' / ')],
+      ['Forged worn out each day, with parts, then without', f.wear.map(pct).join(' / ')],
+      [`Silicon parts for ${formatPeople(lang, 100)} Forged, each day`, kg(f.parts * 100)],
+      ['Silicon reserve kept for emergency meals', days(f.floorDays)],
+    ],
+  };
+}

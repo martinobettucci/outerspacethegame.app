@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.pop; docs/POP_V2_PLAN.md §BA–§BD; docs/GAME_BOOK.md §10; docs/DESIGN_GUIDE.md §3.2-v2. */
 /**
  * Indicateurs démographiques dérivés d'un snapshot de production.
@@ -18,9 +19,11 @@ import {
   jobsOptimal,
   lifeModulator,
   NATALITY_BY_RESIDENTIAL,
+  PEOPLE_NEEDS,
+  VESS_EMERGENCY,
   unemploymentRate,
 } from '@atg/shared';
-import type { ResourceId } from '@atg/shared';
+import type { ClockFamily, ResourceId } from '@atg/shared';
 import type { ProductionSnapshot } from './rebase.js';
 import { isStarving } from './survival.js';
 
@@ -34,12 +37,20 @@ export interface PopulationIndicators {
   clinicLevel: number;
   clinicReduction: number;
   effectiveIllness: number;
-  localRhos: { food: number; water: number; oxygen: number | null };
+  localRhos: { food: number; cultured: number | null; water: number; oxygen: number | null };
   efficiencyModulator: number;
   lifeModulator: number;
   growthModulator: number;
+  /** Same modulator for the Vess, whose meals have their own balance. */
+  vessGrowthModulator: number;
   birthsPerDay: number;
+  /** Births of each living people. The Forged are built, not born. */
+  births: { human: number; vess: number };
 }
+
+/** One Vess ration of each diet, per day. */
+const crewDiet = (key: 'food' | 'silicon' | 'cultured') =>
+  key === 'cultured' ? PEOPLE_NEEDS.vess.cultured : VESS_EMERGENCY[key];
 
 const satisfaction = (served: number, need: number): number =>
   need > 1e-9 ? served / need : 1;
@@ -62,9 +73,9 @@ export function populationIndicators(
       snap.population,
     );
     if (optimal <= 0) continue;
-    employedActives += building.workforce;
-    weightedEfficiency +=
-      efficiency(building.workforce / optimal) * building.workforce;
+    const staff = building.workforce * snap.hands;
+    employedActives += staff;
+    weightedEfficiency += efficiency(staff / optimal) * staff;
   }
   const meanEfficiency =
     employedActives > 0
@@ -87,6 +98,7 @@ export function populationIndicators(
     gross(
       ['water'],
       snap.rates.popConsumption.water +
+        snap.rates.popConsumption.coolant +
         snap.rates.hoverSurvivalConsumption.water,
     ),
     snap.rates.popNeeds.water,
@@ -98,7 +110,12 @@ export function populationIndicators(
           snap.rates.popNeeds.oxygen,
         )
       : null;
-  const rhos = [foodRho, waterRho, ...(oxygenRho === null ? [] : [oxygenRho])];
+  const { cultured } = snap.rates.popNeeds;
+  // Emergency meals feed a Vess and do not count as a harvest of its own.
+  const culturedRho = cultured > 1e-9
+    ? gross(['food_3'], snap.rates.popConsumption.cultured * (1 - snap.rates.vessEmergency)) / cultured : null;
+  const shared = [waterRho, ...(oxygenRho === null ? [] : [oxygenRho])];
+  const rhos = [foodRho, ...shared];
 
   const residentialLevel = Math.max(
     0,
@@ -120,9 +137,18 @@ export function populationIndicators(
   );
   const mEfficiency =
     GROWTH_EFF_FLOOR + (1 - GROWTH_EFF_FLOOR) * meanEfficiency;
-  const mLife = lifeModulator(rhos);
-  const mGrowth = growthModulator(meanEfficiency, rhos);
-  const actives = snap.pyramid.actives;
+  const { human, vess } = snap.residents;
+  const vessRhos = [culturedRho ?? 1, ...shared];
+  // One figure for the page: the humans', or the Vess's on a world without humans.
+  const shown = human.actives + human.children + human.seniors > 0 || culturedRho === null ? rhos : vessRhos;
+  const mLife = lifeModulator(shown);
+  const mGrowth = growthModulator(meanEfficiency, shown);
+  const natality = NATALITY_BY_RESIDENTIAL[residentialLevel] ?? 0;
+  const births = {
+    human: natality * human.actives * growthModulator(meanEfficiency, rhos),
+    vess: natality * vess.actives * growthModulator(meanEfficiency, vessRhos),
+  };
+  const actives = snap.workforce;
 
   return {
     employedActives,
@@ -138,16 +164,17 @@ export function populationIndicators(
     clinicLevel,
     clinicReduction: CLINIC_REDUCTION[clinicLevel] ?? 0,
     effectiveIllness: effectiveIllness(snap.illness, clinicLevel),
-    localRhos: { food: foodRho, water: waterRho, oxygen: oxygenRho },
+    localRhos: { food: foodRho, cultured: culturedRho, water: waterRho, oxygen: oxygenRho },
     efficiencyModulator: mEfficiency,
     lifeModulator: mLife,
     growthModulator: mGrowth,
-    birthsPerDay:
-      (NATALITY_BY_RESIDENTIAL[residentialLevel] ?? 0) * actives * mGrowth,
+    vessGrowthModulator: growthModulator(meanEfficiency, vessRhos),
+    birthsPerDay: births.human + births.vess,
+    births,
   };
 }
 
-export type SurvivalFamily = 'water' | 'food' | 'oxygen';
+export type SurvivalFamily = ClockFamily | 'oxygen';
 export interface SurvivalForecast {
   family: SurvivalFamily;
   amountT: number;
@@ -193,7 +220,7 @@ export function survivalForecasts(
     if (activeDeadline) {
       const deathMs = new Date(activeDeadline).getTime();
       const dryMs =
-        deathMs - (CLOCK_DAYS[family as 'water' | 'food'] * GAME_DAY_MS) / scale;
+        deathMs - (CLOCK_DAYS[family as ClockFamily] * GAME_DAY_MS) / scale;
       return {
         family,
         amountT,
@@ -212,7 +239,7 @@ export function survivalForecasts(
           : nowMs + ((amountT / -ratePerDay) * GAME_DAY_MS) / scale;
       const deathMs = instantDeath
         ? dryMs
-        : dryMs + (CLOCK_DAYS[family as 'water' | 'food'] * GAME_DAY_MS) / scale;
+        : dryMs + (CLOCK_DAYS[family as ClockFamily] * GAME_DAY_MS) / scale;
       return {
         family,
         amountT,
@@ -234,9 +261,31 @@ export function survivalForecasts(
     };
   };
 
+  /** The Vess live until the last of their two diets fails: cultured meals,
+   * then ordinary food as long as the silicon lasts. */
+  const vessForecast = (): SurvivalForecast => {
+    const meals = forecast('cultured', ['food_3'], false);
+    if (meals.state === 'countdown' || meals.dryAt === null) return meals;
+    const daily = (key: 'food' | 'silicon') => (crewDiet(key) * snap.rates.popNeeds.cultured) / crewDiet('cultured');
+    const mealDays = ((new Date(meals.dryAt).getTime() - nowMs) * scale) / GAME_DAY_MS;
+    // Between now and then the other two reserves keep moving at their own rate.
+    const cover = ([sources, key]: readonly [readonly ResourceId[], 'food' | 'silicon']) => {
+      const drawn = daily(key) * snap.rates.vessEmergency;
+      const others = rateOf(sources) + drawn;
+      const left = Math.max(0, amountOf(sources) + others * mealDays);
+      const net = others - daily(key);
+      return net >= -1e-9 && (left > 1e-9 || others > 1e-9) ? Infinity : left / Math.max(1e-9, -net);
+    };
+    const days = Math.min(cover([['food_1', 'food_2'], 'food']), cover([['silicon'], 'silicon']));
+    if (days === Infinity) return { ...meals, deathAt: null, state: 'stable' };
+    const dryMs = new Date(meals.dryAt).getTime() + (days * GAME_DAY_MS) / scale;
+    return { ...meals, deathAt: new Date(dryMs + (CLOCK_DAYS.cultured * GAME_DAY_MS) / scale).toISOString() };
+  };
+
   return {
     water: forecast('water', ['water'], false),
     food: forecast('food', FOOD_RESOURCES, false),
+    cultured: snap.rates.popNeeds.cultured > 1e-9 ? vessForecast() : null,
     oxygen:
       snap.rates.popNeeds.oxygen > 1e-9
         ? forecast('oxygen', ['oxygen'], true)

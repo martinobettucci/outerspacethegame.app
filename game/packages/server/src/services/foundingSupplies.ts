@@ -1,5 +1,6 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
-import { foundingSupplies, SURVIVAL_FOOD } from '@atg/shared';
+import { foundingSupplies, residentsOf, SURVIVAL_FOOD, type Residents, type SupplyLine } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { requireWorldService } from '../custody/worldAccess.js';
@@ -9,7 +10,13 @@ import { CommandError } from './planets.js';
 import { validExpedition } from './settlement.js';
 
 type Row = pg.QueryResultRow;
-const SOURCES = [...SURVIVAL_FOOD, 'water', 'oxygen'] as string[];
+const SOURCES = [...SURVIVAL_FOOD, 'water', 'oxygen', 'silicon', 'fuel_cells'] as string[];
+
+/** Passengers aboard, people by people. */
+export function passengersOf(ship: Row): Residents {
+  return residentsOf({ children: Number(ship.settlers_children ?? 0), actives: Number(ship.settlers_actives ?? 0),
+    seniors: Number(ship.settlers_seniors ?? 0) }, ship.settlers_peoples);
+}
 
 /** Expeditions about to leave without the supplies of their future world. */
 export function unsupplied(ships: readonly Row[]) {
@@ -35,13 +42,14 @@ export async function loadFoundingSupplies(
     { amount: row.amount_t, ratePerDay: row.rate_t_per_day, asOfMs: new Date(row.as_of).getTime() },
     nowMs, config.TIME_SCALE, { min: 0 },
   )]));
-  const { lines, draw } = foundingSupplies(stock, leaving.length);
+  const { lines, draw } = foundingSupplies(stock, leaving.map(passengersOf));
   if (!draw) {
     if (mode === 'ifStocked') return;
-    const short = (key: 'food' | 'water' | 'oxygen') =>
-      Math.ceil(lines.find((line) => line.key === key)!.missing * 10) / 10;
-    throw new CommandError('insufficient_resources',
-      notices.foundingSuppliesShort(short('food'), short('water'), short('oxygen')));
+    const short = (key: SupplyLine['key']) =>
+      Math.ceil((lines.find((line) => line.key === key)?.missing ?? 0) * 10) / 10;
+    const basics = [short('food'), short('water'), short('oxygen')] as const;
+    throw new CommandError('insufficient_resources', short('silicon') > 0
+      ? notices.foundingSiliconShort(...basics, short('silicon')) : notices.foundingSuppliesShort(...basics));
   }
   if (mode === 'check') return;
   for (const [resource, tons] of Object.entries(draw)) {
@@ -52,7 +60,7 @@ export async function loadFoundingSupplies(
   }
   const left: Record<string, number> = { ...stock };
   for (const ship of leaving) {
-    const { draw: share } = foundingSupplies(left);
+    const { draw: share } = foundingSupplies(left, [passengersOf(ship)]);
     for (const [resource, tons] of Object.entries(share!)) left[resource]! -= tons;
     ship.founding_supplies = share;
     await client.query('UPDATE ships SET founding_supplies=$2 WHERE id=$1', [ship.id, share]);

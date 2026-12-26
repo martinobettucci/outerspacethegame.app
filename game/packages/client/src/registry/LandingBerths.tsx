@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { people, peoplePlural } from '@atg/shared';
@@ -15,7 +16,6 @@ import {
   setAboard,
 } from './pierPlan';
 import type { Desk, Fault, LandingPlan, Manifest, Notice, Pyramid, Tender } from './pierPlan';
-import { POP_NEEDS_PER_1000_PER_DAY } from '@atg/shared';
 import { SustainPanel } from './SustainPanel';
 import './pier.css';
 
@@ -31,7 +31,9 @@ export interface LandingBerthsProps {
   minimum: number;
   oxygenKg: number | null;
   stock?: { water: number; food: number; oxygen: number; orbitOxygen: number };
-  weighted: (p: Pyramid) => number;
+  weighted: (p: Pyramid, aboard: readonly Tender[]) => number;
+  /** Tonnes the landing party takes each day, according to its peoples. */
+  daily: (aboard: readonly Tender[]) => { waterT: number; foodT: number; oxygenT: number };
   dailyOxygenPerHeadKg: number;
   busy: boolean;
   submit: (loaded: Manifest[]) => void;
@@ -301,7 +303,7 @@ function verdictOf(lang: Lang, plan: LandingPlan): string {
   return lines.join(' ');
 }
 
-function BerthConsole({ lang, busy, submit, stock, ...survey }: LandingBerthsProps) {
+function BerthConsole({ lang, busy, submit, stock, daily, ...survey }: LandingBerthsProps) {
   const words = WORDS[lang];
   const uid = useId();
   const [stored, setStored] = useState<Desk>(EMPTY_DESK);
@@ -312,7 +314,6 @@ function BerthConsole({ lang, busy, submit, stock, ...survey }: LandingBerthsPro
   const reviewing = desk.authorized !== null;
   const ready = plan.ok && plan.value.ready;
   const { notice } = desk;
-  const heads = plan.ok ? survey.weighted(plan.value.totals) : 0;
 
   const panelRef = useRef<HTMLDivElement>(null);
   const reviewRef = useRef<HTMLButtonElement>(null);
@@ -419,11 +420,7 @@ function BerthConsole({ lang, busy, submit, stock, ...survey }: LandingBerthsPro
               foodT={stock.food}
               oxygenT={stock.oxygen}
               overheadT={stock.orbitOxygen}
-              day={{
-                waterT: (heads * POP_NEEDS_PER_1000_PER_DAY.water) / 1000,
-                foodT: (heads * POP_NEEDS_PER_1000_PER_DAY.food) / 1000,
-                oxygenT: (heads * survey.dailyOxygenPerHeadKg) / 1000,
-              }}
+              day={daily(plan.value.aboard)}
             />
           )}
           <p

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.84 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -112,6 +113,7 @@ import {
   shipBuildCost,
   UNIVERSE_SIZE_PC,
 } from '@atg/shared';
+import { apportionPeoples, peopleCounts, residentsOf, type OtherPeoples, type People, type Residents } from '@atg/shared';
 import type pg from 'pg';
 import { enqueue, lockTimeline } from '../sim/events.js';
 import { carrierProbeQuotas, natalEngine, probeQuota } from './flightIndustry.js';
@@ -128,6 +130,13 @@ import { type CrusaderWorkshops, type HullTicket, type ProbeLevel, type ProbeQuo
 import { carrierWorkOrders,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
 import { batchProcessRunning } from './conversions.js';
 import { CommandError } from './planets.js';
+
+/** Whole residents of a mobile world by people. */
+function mobileCensus(pop: Record<string, unknown>): Record<People, number> {
+  const ages = { children: Number(pop.children ?? 0), actives: Number(pop.actives ?? 0), seniors: Number(pop.seniors ?? 0) };
+  const whole = { children: Math.round(ages.children), actives: Math.round(ages.actives), seniors: Math.round(ages.seniors) };
+  return peopleCounts(apportionPeoples(residentsOf(ages, pop.peoples as OtherPeoples), whole));
+}
 
 export interface ShipView {
   issuedName?: import('@atg/shared').IssuedName;
@@ -147,6 +156,8 @@ export interface ShipView {
   containers: number;
   settlers: number;
   settlerManifest: { children: number; actives: number; seniors: number };
+  /** The same passengers by people. They keep it until they land. */
+  settlerPeoples: Residents;
   /** Loaded at departure for the future world, aboard with the settlers. */
   foundingSupplies: Record<string, number> | null;
   settlersPax: number;
@@ -174,6 +185,8 @@ export interface ShipView {
     orders: MachiningOrder[];
     items: Record<string, number>;
     pop: { children: number; actives: number; seniors: number } | null;
+    /** Residents of the mobile world by people. */
+    peoples: Record<People, number> | null;
   } & CrusaderWorkshops | null;
   /** Harvest rig monté (GB §22, DG §8.8). */
   probeLevel: number;
@@ -459,6 +472,8 @@ export async function fleet(
         seniors: r.settlers_seniors ?? 0,
       },
       foundingSupplies: r.founding_supplies ?? null,
+      settlerPeoples: residentsOf({ children: r.settlers_children ?? 0, actives: r.settlers_actives ?? r.settlers ?? 0,
+        seniors: r.settlers_seniors ?? 0 }, r.settlers_peoples),
       settlersPax: Math.floor(
         (HULLS[
           `${r.hull_category}_${r.hull_size}` as `${HullCategory}_${HullSize}`
@@ -553,6 +568,7 @@ export async function fleet(
             ...workshops.get(r.id)!,
             stock: (r.crusader_stock ?? {}) as Record<string, number>,
             items: (r.crusader_items ?? {}) as Record<string, number>,
+            peoples: r.crusader_pop ? mobileCensus(r.crusader_pop) : null,
             pop: r.crusader_pop
               ? {
                   children: Number(

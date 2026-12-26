@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89, §10.85 | docs/DESIGN_SYSTEM_APP.md §14.105 | docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
@@ -146,9 +147,9 @@ export const codexEn = {
       'Every inhabited world shows a glass dome beside its plots, even before the first building. Your people live there. It takes no plot, costs nothing and asks for no order. Select the dome or its marker with the mouse, a finger or the Tab key. Its card opens Population, Supplies, Government and Statistics. Escape closes it. While the picture is down, the dome stands at the head of the parcels.',
     ruins: (level: number) =>
       `A dark dome with broken panes marks a free world whose people left or died. With a Level ${level} survey of such a world, Look at the ruins appears under its report on the chart and shows the surface. The places of the buildings are estimated, and you can give no order there. When people live there again, the dome is clean and lit.`,
-    lead: `Your people live in three ages — children, actives and seniors — and only actives work. Everyone ages on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
+    lead: `Your people live in three ages — children, actives and seniors — and only actives work. Humans and Vess age on a fixed schedule: children grow into workers, workers become seniors, seniors eventually die of old age. The pyramid is always visible on the planet stats page. Population is counted in thousands: ${people(1, 'en')} stands for one thousand inhabitants.`,
     consumers:
-      'Children and seniors produce nothing but still consume. Their food, water and hostile-climate oxygen ration is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',
+      'Children and seniors produce nothing but still consume. Among humans and Vess, their ration of meals, water and hostile-climate oxygen is smaller than an active’s, but their medicine burden is higher. Plan every supply family around the whole pyramid, not just the workforce.',
     natality:
       'Births need residential districts and good management. A healthy average efficiency together with a local surplus of water, food and oxygen where it is required fills the cradle; shortages brake it. No residential district means no births at all.',
     lifesupport:
@@ -162,8 +163,8 @@ export const codexEn = {
     extinction:
       `Before a final departure, check the whole passengers in each age group. When the three age groups together fall below ${people(1, 'en')} residents, a daily census or a final departure releases the world. You lose the colony and its governors die. Buildings, research, supplies and deposits stay for a new expedition. The cabin asks for confirmation before you take the last residents away.`,
     exactIntro: 'The fixed schedules and rates:',
-    exactAges: 'Age spans (children / actives / seniors), in game-days.',
-    exactRation: 'Children and seniors each use this share of an active’s survival ration.',
+    exactAges: 'Human age spans (children / actives / seniors), in game-days.',
+    exactRation: 'Human and Vess children and seniors each use this share of an active’s survival ration.',
     exactOxygen: `Hostile-climate oxygen draw, per ${people(1000, 'en')} inhabitants per day.`,
     exactMedicine: `Optional medicine base burn, per ${people(1000, 'en')} weighted inhabitants per day.`,
     exactMedicineWeights: 'Medicine weights (children / actives / seniors).',
@@ -334,7 +335,7 @@ export const codexEn = {
     provision: (days: number) => `Provision fills every reserve of the crew from one of your worlds or from your Crusader. Fuel cells for the crew stay apart from the fuel tank, the hold and gate tolls. In orbit or at a dock, your world supplies each people it can feed in full, and the others live on the reserves of the ship. The pilot of your first ship starts with ${days} days of supplies suited to its people.`,
     plan: 'Load a portable colonizer into the hold of a Civil M or L and embark settlers at the origin. A passenger manifest records children, active adults and seniors separately. Use Plan to split the suggested number of people in the proportions of the home population. You can move the slider or edit each group before you press Embark. The safety estimate includes the pilot and a possible fraction of a loss carried over from earlier crossings. Local Civic benefits may improve the result. Pick All aboard and Disembark to return everyone to a port.',
     founding:
-      'An expedition carries the first stock of its colony. When a transport leaves one of your worlds for a world that is not yours, with a colonizer and enough settlers aboard, the food, water and oxygen listed below are taken from the departure world. They do not use cargo space. The course review shows each amount, what stays at home and what is missing. The ship cannot leave while something is missing. The supplies are lost with the settlers. They return to the stock when the last settler lands on one of your worlds. If you abandon a world, the last people to board take them when the stock is sufficient. Review departure says so before you confirm. Load the colonizer first. Your people keep eating at home, so leave them a reserve.',
+      'An expedition carries the first stock of its colony. When a transport leaves one of your worlds for a world that is not yours, with a colonizer and enough settlers aboard, its first stores are taken from the departure world. They fit the peoples aboard and last each of them as long: food, water and oxygen for the humans, cultured meals for the Vess, fuel cells for the Forged. They do not use cargo space. The course review shows each amount, what stays at home and what is missing. The ship cannot leave while someone aboard has nothing to live on. Missing cultured meals are replaced by ordinary food with silicon. Missing fuel cells do not hold the ship, because the Forged can wait on standby. The supplies are lost with the settlers. They return to the stock when the last settler lands on one of your worlds. If you abandon a world, the last people to board take them when the stock is sufficient. Review departure says so before you confirm. Load the colonizer first. Your people keep eating at home, so leave them a reserve.',
     establish:
       'Inspect the destination first. The course review repeats whether the surface can host a colony. Poisonous and scorched worlds cannot be settled. Reach an unclaimed, habitable world with the required crew, settlers and colonizer. Read the establishment order and choose Keep ship to cancel, or confirm to start work. On success the transport becomes part of the new settlement. Its extra goods, vehicles and equipment pass to the colony. Existing buildings keep their plots. The founding supplies become the first stock. Next berths names the spaceport level that adds berths for larger hulls when this world can build it. Begin with food, water and a check of the remaining jobs.',
     pump: 'To carry a reserve, open the hull at your port and load canisters as freight. When stopped, choose Hold and use Supply line. Select this ship or another stopped ship of yours in reach. Match the fuel to its engine. Move the fader, enter a quantity or choose Fit, then pump. Only the amount transferred leaves your cargo.',
@@ -375,9 +376,9 @@ export const codexEn = {
     tankerDistance: 'Maximum anchor distance in pc',
     flow: 'Fuel units per game hour at anchor',
     settlers: 'Settlers needed at arrival',
-    foundingFood: 'Founding food, tonnes, any meal',
-    foundingWater: 'Founding water, tonnes',
-    foundingAir: 'Founding oxygen, tonnes',
+    foundingFood: 'Founding food for a group of humans, tonnes, any meal',
+    foundingWater: 'Founding water for a group of humans, tonnes',
+    foundingAir: 'Founding oxygen for a group of humans, tonnes',
     risk: 'Base loss per crossing',
     cautious: 'Conservative starting headcount for a single crossing at base risk',
     duration: 'Establishment time in game hours',
@@ -494,7 +495,7 @@ export const codexEn = {
     title: 'Flying colony',
     lead: "A Crusader is a colony that never lands. It is born hovering, carries a quarter of its birth-world's people aboard, and everything a settled world does — breathing, eating, aging, working, building — it does from its own hold. There is no ground under it and there never will be.",
     breath:
-      "Before ordering, check the shipyard estimate for residents leaving, adults available to work and reserves. The estimate changes with the census. At launch the ship draws oxygen, water and food from its birth world, using staple rations first and then richer grades. Check Systems before departure. Your people breathe, eat and drink from the ship's stock — oxygen straight from storage, with no sky to fall back on. Keep the hold fed by cargo runs, because an empty larder aboard is measured in days and an empty oxygen store is measured in nothing at all.",
+      "Before ordering, check the shipyard estimate for residents leaving, adults available to work and reserves. The estimate changes with the census. At launch the ship draws stores from its birth world for the peoples aboard: oxygen, water and food, cultured meals for the Vess and fuel cells for the Forged. Humans take staple rations first, then richer grades. Check Systems before departure. Your people breathe, eat and drink from the ship's stock — oxygen straight from storage, with no sky to fall back on. Keep the hold fed by cargo runs, because an empty larder aboard is measured in days and an empty oxygen store is measured in nothing at all.",
     docks:
       'Its flying docks berth your other hulls. A berthed ship keeps its fuel and avoids field damage. An escort follows outside and shares exposure. Check all passenger lists before launch. Both groups risk losing settlers on a flight to a planet. Keep those ships with the convoy until arrival. A gate can carry berthed hulls with you. Escorts cross separately. No settlers through a gate. Leave Crusader releases a craft into open space. At a stop over a planet you own, Return to orbit keeps that planet under the ship. Land separately. Every release requires a crew and the supplies its people need.',
     company: (range: string) =>

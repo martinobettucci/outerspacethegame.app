@@ -1,11 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 import { BookOpen, Crosshair, Users, Rocket } from 'lucide-react';
 import {
   COLONY_MIN_SETTLERS,
-  POP_NEEDS_PER_1000_PER_DAY,
-  OXYGEN_PER_1000_PER_DAY,
-  weightedHeads,
+  residentsOf,
   stableSplit,
   breathesFromStock,
   settlerManifestTotal,
@@ -14,6 +13,7 @@ import { useAppState } from '../state';
 import type { PlanetDetail, ShipView } from '../api';
 import { LandfallChecklist } from './LandfallChecklist';
 import type { Bank } from '../i18n/banks';
+import { partyNeeds } from './partyNeeds';
 import { WorldLens } from './WorldLens';
 export function SurveyTarget({
   lang,
@@ -55,7 +55,8 @@ export function SurveyTarget({
     { children: 0, actives: 0, seniors: 0 },
   );
   const people = settlerManifestTotal(cohorts);
-  const heads = weightedHeads(people >= COLONY_MIN_SETTLERS ? cohorts : stableSplit(COLONY_MIN_SETTLERS));
+  const day = partyNeeds(people >= COLONY_MIN_SETTLERS ? civic.map((s) => s.settlerPeoples)
+    : [residentsOf(stableSplit(COLONY_MIN_SETTLERS), null)]);
   const supply = p.foundingStock;
   const climate = fr
     ? { temperate: 'tempéré', poison: 'toxique', cold: 'froid', hot: 'chaud' }[p.climate]
@@ -145,13 +146,13 @@ export function SurveyTarget({
             waterKg={(supply?.water ?? 0) * 1000}
             oxygenKg={(supply?.oxygen ?? 0) * 1000}
             foodKg={(supply?.food ?? 0) * 1000}
-            dayWaterKg={heads * POP_NEEDS_PER_1000_PER_DAY.water}
+            dayWaterKg={day.waterT * 1000}
             dayOxygenKg={
               breathesFromStock(p.climate)
-                ? heads * OXYGEN_PER_1000_PER_DAY + (supply?.orbitOxygen ?? 0) * 1000
+                ? day.oxygenT * 1000 + (supply?.orbitOxygen ?? 0) * 1000
                 : 0
             }
-            dayFoodKg={heads * POP_NEEDS_PER_1000_PER_DAY.food}
+            dayFoodKg={day.foodT * 1000}
             hasCivilian={!!civic.length}
             onFleet={() => approach(ship, 'Cabin')}
             onFreight={() => approach(cargo, 'Hold')}

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §§O6.2–O6.5 | docs/DESIGN_GUIDE.md §§1–3/5/6 | docs/FLIGHT.md §5 | docs/BALANCE_LOG.md Rounds 9–12 */
 import { SeededStream } from '../rng.js';
 import { GAME_DAY_SECONDS } from '../constants.js';
@@ -14,6 +15,12 @@ import { STARTER_POP, agingFlows, stableSplit, settlePyramid, weightedHeads, app
   jobsOptimal, NATALITY_BY_RESIDENTIAL, growthModulator, GROWTH_EFF_NEUTRAL, UNEMP_GRACE_DAYS, UNEMP_TOLERANCE,
   unemploymentDeathsPerDay, unemploymentRate, illnessDeltaV2, overcapDeathsPerDay, illnessDeathsPerDay,
   CLOCK_DAYS, clockDeaths, type Pyramid } from '../popv2.js';
+import { wearChassis } from '../chassis.js';
+import { starterProvisions } from '../founding.js';
+import { teamMix, teamWork } from '../mixedTeams.js';
+import { ageResidents, bury, headcount, LIVING, residentNeeds, residentTotals, serveResidents, settleResidents,
+  starterResidents, type Residents, type TableService } from '../residents.js';
+import { siliconFloor } from '../siliconOrder.js';
 
 export const STUDY_SEED = 'balance-round-v1';
 export const DAY_MS = GAME_DAY_SECONDS * 1000;
@@ -26,7 +33,7 @@ export const entries = (s: ResourceBundle) => Object.entries(s) as [ResourceId, 
 /** Reproduce the ordinary, one-anchor, first-accepted pocket stream of gen/spawn.ts.
  * One primary starter and two wild draws by construction. No account data or luck roll.
  * The order of the unused draws matters to the grants and to deposit sizes. */
-export function starterWorld(index: number) {
+export function starterWorld(index: number, mixed = false) {
   if (!Number.isSafeInteger(index) || index < 0) throw new RangeError('Invalid starter index');
   const player = 'captain-' + index;
   const seed = STUDY_SEED + ':starter:' + player;
@@ -67,7 +74,15 @@ export function starterWorld(index: number) {
   const split = stableSplit(STARTER_POP);
   const children = Math.round(split.children), seniors = Math.round(split.seniors);
   const pyramid = { children, actives: STARTER_POP - children - seniors, seniors };
-  return { seed, size, quality, tiles, neighbor, fuel, engine, stock, deposits, pyramid, wild,
+  // Its own stream, as in the game: the mix changes nothing else of the draw.
+  const people = new SeededStream(seed, 'starter-peoples');
+  const folk = mixed ? starterResidents(pyramid, (min, max) => people.uniform(min, max)) : null;
+  if (folk) {
+    const { food_1: food, water, oxygen } = stock;
+    delete stock.food_1;
+    Object.assign(stock, starterProvisions(folk, { food: food!, water: water!, oxygen: oxygen! }));
+  }
+  return { folk: folk as Residents | null, table: null as TableService | null, newTeams: false, seed, size, quality, tiles, neighbor, fuel, engine, stock, deposits, pyramid, wild,
     cap: BASE_STORAGE_ALLOWANCE_T[size], peopleCap: populationLimit(size, quality, false),
     g: governanceMultiplier({ size, installedTiers: [], personalShipParked: true }).g };
 }
@@ -92,8 +107,47 @@ export type ShiftSample = {
 };
 export type ShiftObserver = (sample: ShiftSample) => void;
 
+/** The same day for a world of three peoples: each one ages, is born and dies by
+ * its own rule, and the Forged wear out. No workshop overhauls them here. */
+function settlePeoples(world: Starter, folk: Residents, sites: Line[], rates: ResourceBundle, day: number, scale: number,
+  state: { illness: number; over: number; deadlines: Partial<Record<'water' | 'food', number>> }) {
+  const p = count(world.pyramid), staffed = sites.filter(b => b.active && b.workforce > 0);
+  const workers = staffed.reduce((n, b) => n + b.workforce, 0);
+  const mean = workers ? staffed.reduce((n, b) =>
+    n + efficiency(b.workforce / jobsOptimal(b.key, b.level, p)) * b.workforce, 0) / workers : GROWTH_EFF_NEUTRAL;
+  const home = sites.find(b => b.active && b.key === 'residential');
+  const table = world.table!, needs = residentNeeds(folk, false, 0);
+  const aged = ageResidents(folk);
+  let next = wearChassis(aged.residents, table.awake, table.maintained), births = 0;
+  for (const people of LIVING) {
+    const meals = people === 'human' ? needs.food : needs.cultured;
+    const born = NATALITY_BY_RESIDENTIAL[home?.level ?? 0] * next[people].actives *
+      growthModulator(mean, [(rates.food_3 ?? 0) / meals, (rates.water ?? 0) / (needs.water + needs.coolant)]);
+    next = { ...next, [people]: { ...next[people], children: next[people].children + born } };
+    births += born;
+  }
+  const living = () => headcount(next.human) + headcount(next.vess);
+  const mourn = (deaths: number) => { const gone = Math.min(living(), deaths); next = bury(next, gone, LIVING).left; return gone; };
+  const tau = unemploymentRate(workers, residentTotals(next).actives);
+  if (!isInColonyGrace(0, day * DAY_MS / scale, scale) && tau > UNEMP_TOLERANCE) state.over++;
+  else if (tau <= UNEMP_TOLERANCE) state.over = 0;
+  const unemployment = state.over >= UNEMP_GRACE_DAYS ? mourn(unemploymentDeathsPerDay(tau, living())) : 0;
+  const total = () => count(residentTotals(next));
+  state.illness = Math.min(1, Math.max(0, state.illness +
+    illnessDeltaV2(total() / world.peopleCap - 1, state.illness, true, civic.illnessDecay)));
+  const illness = mourn(illnessDeathsPerDay(state.illness, 0, living()) + overcapDeathsPerDay(total(), world.peopleCap));
+  // Any hunger or thirst ends the career, as for a human world.
+  if (table.water < needs.water - 1e-9) state.deadlines.water = day;
+  if (table.food < needs.food - 1e-9 || table.cultured < needs.cultured - 1e-9) state.deadlines.food = day;
+  const settled = settleResidents(next);
+  world.folk = settled.residents;
+  world.pyramid = settled.pyramid;
+  return { births, natural: aged.deaths, unemployment, illness, famine: 0, tau, workers, mean };
+}
+
 export function settleDay(world: Starter, sites: Line[], rates: ResourceBundle, day: number, scale: number,
   state: { illness: number; over: number; deadlines: Partial<Record<'water' | 'food', number>> }) {
+  if (world.folk) return settlePeoples(world, world.folk, sites, rates, day, scale, state);
   const before = world.pyramid, p = count(before);
   const staffed = sites.filter(b => b.active && b.workforce > 0);
   const workers = staffed.reduce((n, b) => n + b.workforce, 0);
@@ -159,7 +213,13 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
   const running = (b: Line) => !!b.output && (need[b.output] ?? 0) > (stock[b.output] ?? 0) + 1e-8;
   const trace = (b: Line) => b.key === 'mine' && !(b.output! in world.deposits);
   const pop = count(world.pyramid);
-  let labor = Math.floor(world.pyramid.actives) - sites.filter(b => !b.active).reduce((s, b) => s + b.workforce, 0);
+  // The Forged on standby and the worn ones do not work.
+  const { folk } = world, mix = folk && teamMix(folk, world.table?.awake ?? 1);
+  const team = mix ? teamWork(mix, world.newTeams ? 0 : 1, world.table?.maintained ?? 1).output : 1;
+  const table = folk && residentNeeds(folk, false, 0);
+  // Silicon of the table: emergency meals kept in stock, then the parts of the shift.
+  const kept = folk ? siliconFloor(folk) + table!.parts * days : 0;
+  let labor = Math.floor(world.pyramid.actives - (folk ? folk.forged.actives * (1 - (world.table?.awake ?? 1)) : 0)) - sites.filter(b => !b.active).reduce((s, b) => s + b.workforce, 0);
   const employed = (b: Line) => running(b) && !trace(b);
   for (const priority of [true, false]) {
     const group = active.filter(b => employed(b) === priority);
@@ -179,13 +239,13 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
     if (!b.output || !running(b)) continue;
     const batches = BUILDINGS[b.key].batchesPerDayByLevel![b.level - 1]!;
     const rate = brake * (trace(b) ? TRACE_MINING_T_PER_DAY :
-      batches * world.g * efficiency(b.workforce / jobsOptimal(b.key, b.level, pop)));
+      team * batches * world.g * efficiency(b.workforce / jobsOptimal(b.key, b.level, pop)));
     if (rate <= 0) continue;
     const r = b.recipe && RECIPES[b.recipe];
     let pct = 100;
     if (r) for (const [id, n] of entries(r.inputs)) {
       // Ground supply takes precedence over a recipe drawing on the same stock.
-      const ration = id === 'water' ? days * weightedHeads(world.pyramid) * POP_NEEDS_PER_1000_PER_DAY.water / 1000 : 0;
+      const ration = table && id === 'silicon' ? kept : table && id === 'water' ? days * (table.water + table.coolant) : id === 'water' ? days * weightedHeads(world.pyramid) * POP_NEEDS_PER_1000_PER_DAY.water / 1000 : 0;
       pct = Math.min(pct, Math.floor(100 * ((free[id] ?? 0) - ration) / (n * days * rate) + 1e-9));
     }
     if (!r && !trace(b) && (world.deposits[b.output] ?? 0) < rate * days)
@@ -205,6 +265,27 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
     const next = (stock[id] ?? 0) + n * days;
     if (next < -1e-8) throw new Error('Unfunded ' + id);
     stock[id] = Math.max(0, next);
+  }
+  if (folk) {
+    const offer = (family: readonly ResourceId[], tonnes: number) => Math.min(tonnes, family.reduce((n, id) => n + (stock[id] ?? 0), 0));
+    const draw = (family: readonly ResourceId[], tonnes: number) => {
+      let left = offer(family, tonnes);
+      const taken = left;
+      for (const id of family) {
+        const part = Math.min(left, stock[id] ?? 0);
+        if (part > 0) stock[id] = stock[id]! - part;
+        left -= part;
+      }
+      return taken;
+    };
+    // The needs of the shift, read back as tonnes per day.
+    const served = serveResidents(residentNeeds(folk, false, 0), {
+      offer: (family, tonnes) => offer(family, tonnes * days) / days,
+      draw: (family, tonnes) => draw(family, tonnes * days) / days,
+      parts: (tonnes) => draw(['silicon'], Math.min(tonnes * days, Math.max(0, (stock.silicon ?? 0) - siliconFloor(folk)))) / days,
+    });
+    world.table = served;
+    return rates;
   }
   const unit = weightedHeads(world.pyramid) * days / 1000;
   stock.water = Math.max(0, (stock.water ?? 0) - unit * POP_NEEDS_PER_1000_PER_DAY.water);

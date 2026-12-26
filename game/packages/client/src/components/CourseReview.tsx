@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM.md §§6.16/9 | docs/DESIGN_SYSTEM_APP.md §14.101, §14.106 | docs/MANUAL_PLAN.md §10.84, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O1-64 | docs/FLIGHT.md §8/9/21 | docs/DESIGN_SYSTEM_APP.md §14.96 | docs/DAT.md §14.80 | docs/MANUAL_PLAN.md §10.78 */
 /** @spec docs/BACKLOG.md#O1-56 | docs/FLIGHT.md §27.1 | docs/GAME_BOOK.md §21 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §10.49 */
@@ -11,7 +12,7 @@
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-22 | docs/FLIGHT.md §19.1 | docs/GAME_BOOK.md §8/22/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/ANIMATION.md §5.2 | docs/DESIGN_SYSTEM_APP.md §14.37 | docs/MANUAL_PLAN.md §10.16 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import { SupplyReview, awaitingSupplies, pantryOf, supplyHold, type Pantry } from './FoundingSupplies';
+import { SupplyReview, awaitingSupplies, groupsOf, pantryOf, supplyHold, type Pantry } from './FoundingSupplies';
 import { berthLabels } from '../i18n/berthLabels';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { helmLabels } from '../i18n/helmLabels';
@@ -267,7 +268,7 @@ export function CourseReview({
     return () => { live = false; clearInterval(timer); };
   }, [home?.id]);
   const larder = home && pantry?.id === home.id ? pantry : undefined;
-  const held = supplyHold(home?.id, pantry, founders.length);
+  const held = supplyHold(home?.id, pantry, groupsOf(founders));
   const leg = flightReading(ship, bodies, me?.timeScale ?? 1, port ? (reservoir ?? 0) : 0, now);
   if (!leg) return null;
   const { departure } = leg;
@@ -539,7 +540,7 @@ export function CourseReview({
         ))}
         {ship.settlers > 0 && <PassageRisk count={ship.settlers} risk={ship.passengerRisk} />}
         {founders.length > 0 && <SupplyReview world={home?.name ?? null} stock={larder?.stock ?? null}
-          unknown={!!larder && !larder.stock} expeditions={founders.length} />}
+          unknown={!!larder && !larder.stock} expeditions={groupsOf(founders)} />}
         {outlook && crewLines(lang, outlook, ship.survival).map(({ tone, text }) => (
           <p key={text} data-alert={tone !== 'plain' || undefined} className="course-loss">
             {text}{tone === 'plain' && outlook.next ? ' · ' + formatDays(outlook.next.days, lang) : ''}

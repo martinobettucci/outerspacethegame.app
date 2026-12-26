@@ -127,6 +127,9 @@ the initial stock.
    (canon).
 3. Grant starter stock: `{ore 100, carbon 44, silicon 28, hydrogen 24, oxygen
    20, food 32, water 32}` T ×U(1.0, 1.3) [TUNE]
+   Food, cultured meals and fuel cells are fitted to the peoples of the world
+   and last as long as 32 T of food would for humans only
+   (`starterProvisions`).
    + **150 u propulsion fuel matched to the nearest star's type** [TUNE].
    The sum is 280 T before the roll and at most 514 T with the fuel, u ≈ 0.64.
    It must stay clearly below the §3.3b storage brake (0.7 × 800 T on a small
@@ -295,7 +298,7 @@ Only **actives** are employable (≈ 55 % of the population).
 The planet stats page must show the pyramid explicitly.
 
 #### b) Consumption (per 1 000 heads per day)
-- Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration of §4.2, served to every resident until O2.39 applies the table by people.
+- Food/water: actives 1 T each; children and seniors **0.6 ×** [TUNE]. This is the human ration of §4.2. Vess take theirs with the same weights. Forged have no ages: one in service takes a whole ration of cells and coolant, a worn one nothing.
 - **Oxygen**: consumed **only on hostile climates** (hot / cold /
   poison) at 0.6 T/1 000/day [TUNE], same 0.6× ration for C/S.
   **Temperate = ambient oxygen, zero stock draw** — the life-side climate
@@ -405,9 +408,9 @@ by level [TUNE], floor 0; tier 2, politics-free [TUNE]. Illness deaths:
 
 #### i) Planet death clocks (survival stocks)
 When a survival stock hits **zero** and local net flow is negative:
-- **water = 0 → the whole population dies in 3 days**;
-- **food = 0 → dies in 10 days**;
-- **oxygen = 0 (where consumed) → instant total death.**
+- **water = 0 → every human and Vess dies in 3 days**;
+- **no meal left for a people → that people dies in 10 days**: any food for the humans, cultured meals or the emergency diet for the Vess;
+- **oxygen = 0 (where consumed) → every human and Vess dies at once.** The Forged remain.
 Deaths are **linear to a FIXED deadline** set when the stock empties
 (`deaths/day = P / daysLeft`): *everyone* dies. Each
 daily count charges only the time elapsed since the reserve emptied or
@@ -479,6 +482,20 @@ Findings that stay true:
   no-export world drowns by ≈ J+55.
 - A world without residential halves every ≈ 45 days, recoverable by building
   one or importing people.
+
+#### n) Three peoples (O2.39) [TUNE]
+
+| | Human | Vess | Forged |
+|---|---|---|---|
+| Ages, days (C / A / S) | 20 / 60 / 30 | 40 / 100 / 30 | none |
+| Births | yes | yes | built in a workshop |
+| Share of a starting world | the rest | 12 to 24 % | 8 to 16 % |
+
+A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each day 1 % of them wear out, 2 % without parts. On standby nobody wears out. A new Forged costs 120 kg of light steel, 40 kg of silicon and 50 kg of cells, an overhaul 40 kg of steel and 20 kg of silicon. A fully staffed workshop finishes 4, 10 or 20 of either a day.
+
+A team has the mix of the residents able to work. Its Forged add 4 % of output while they receive their parts. Its Vess save 6 % of the inputs from the fourth day without a change. On the first day after a change, its Forged and Vess lose 10 % of output, its humans nothing.
+
+When silicon runs short the owner ranks parts, meals of the Vess, then cells and other industries. Ten days of emergency silicon for the Vess are never used for anything else.
 
 ### 3.3 Deposits & depletion
 Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
@@ -646,7 +663,7 @@ Roles: **pilot**, **engineer**, **merchant**, **diplomat**, **soldier**,
 archetype (pilot→Civic, soldier→Militarist, merchant→Mercantile,
 scientist→Scientific, engineer→Industrialist, diplomat→Diplomatic) [TUNE].
 **People (human / Forged / Vess) is orthogonal to role: any people can hold
-any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides supplies, with the same needs aboard and on a world. One basis for both, that of a resident: 0.001 T of food and of water a day (BALANCE_LOG Round 35). Tonnes per person and per game day [TUNE], served aboard ships by O2.38. Worlds serve human rations to everyone until O2.39.
+any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides supplies, with the same needs aboard and on a world. One basis for both, that of a resident: 0.001 T of food and of water a day (BALANCE_LOG Round 35). Tonnes per person and per game day [TUNE], served aboard ships by O2.38 and on worlds by O2.39.
 
 | People | Water | Oxygen | Food | Other |
 |---|---:|---:|---|---|
@@ -762,7 +779,7 @@ and `market` tech nodes (`spaceport_M`, `shipyard_M/L`, `market_T2`) are the
 | refinery | T1 | — | fuel cells 20/40/80 batches/day |
 | fuelcell_plant | T2 | — | own line: **40/80/160 batches/day × E** (2× same-level refinery); recipe yields unchanged |
 | spaceport | T1 | — | **base node never seed-masked (§5)**; docks cumulative: **L1 = 2 S; L2 = +2 M; L3 = +2 L** [TUNE]; a dock accepts hulls ≤ its size; docks = max simultaneous grounded visitors, reservable; **mints colonizer accessories — first per world free, rest basics-priced (§6/§12)** |
-| workshop | T1 | — | repair 5%/h ×1/2/4; L2+: crafts accessories |
+| workshop | T1 | — | repair 5%/h ×1/2/4; L2+: crafts accessories; builds and overhauls Forged (§3.2-v2 n) |
 | market | T1 | — (L2+: Mercantile) | **trade slots = level (1/2/3)**; L1 fixed-rate; L2 AMM pools + auctions; L3 **LP fee 25→20 bp** |
 | residential | T1 | (L2+: Civic) | births **0.12 / 0.18 / 0.24** per active and day (§3.2-v2 c). Capacity depends on size and quality alone |
 | lab | T2 | — | medicines 10/20/40 batches/day |

@@ -457,10 +457,10 @@ equal days of provisions separately. Do not equate different tonnes to
 economic parity. In the proposed bridge, report the first lost function
 and the next habitable port before boarding or signing an itinerary.
 Needs follow the people, aboard as on a world: BACKLOG O2.38 and O2.39 put
-this into the game. Current behavior stays until they ship. Record evidence in
+this into the game. Record evidence in
 BALANCE_LOG round 17 and keep this calculation off all serving paths.
 
-### O6.19 Mixed colonies · study, principle decided on 2026-12-25 (BACKLOG O2.39)
+### O6.19 Mixed colonies · study, served by O2.39
 
 The same question for the whole population: the way different communities
 work and what they produce.
@@ -494,7 +494,7 @@ No direct access to shipped economics. Publish hypotheses separately
 from observations in BALANCE_LOG round 18. Do not infer a production
 rule from the experiment. Mixed populations enter the game with the table of
 DESIGN_GUIDE §4.2: BACKLOG O2.39.
-The work differences and the silicon priorities remain proposals of this study.
+The work differences, the workshop and the silicon priorities are served with the values of DESIGN_GUIDE §3.2-v2 n.
 
 ### O6.20 Repeatable journeys and clock fixtures
 

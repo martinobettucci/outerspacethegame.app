@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.84 */
@@ -117,6 +118,8 @@ import {
   BUILD_HOURS_BY_LEVEL,
   PROBE_TELESCOPE_LEVEL,
   hullRadar,
+  CHASSIS_COST, CHASSIS_PARTS_T, FORGED_OUTPUT, NEW_TEAM_LOSS, OVERHAUL_COST, SILICON_FLOOR_DAYS, STARTER_SHARES, TEAM_DAYS,
+  VESS_DAYS, VESS_SAVING, WEAR_PER_DAY, WORKSHOP_CHASSIS_PER_DAY,
 } from '@atg/shared';
 
 /** Charge and boost of the jump primer, from its live definition. */
@@ -133,6 +136,16 @@ function deepScan() {
 
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
+  peoples: {
+    /** Lowest and highest share of the Forged, then of the Vess. */
+    shares: [...STARTER_SHARES.forged, ...STARTER_SHARES.vess],
+    vessAges: [VESS_DAYS.children, VESS_DAYS.actives, VESS_DAYS.seniors],
+    mealClock: CLOCK_DAYS.cultured,
+    chassis: CHASSIS_COST, overhaul: OVERHAUL_COST, perDay: WORKSHOP_CHASSIS_PER_DAY,
+    wear: [WEAR_PER_DAY.maintained, WEAR_PER_DAY.neglected], parts: CHASSIS_PARTS_T,
+    forgedOutput: FORGED_OUTPUT, vessSaving: VESS_SAVING, newTeamLoss: NEW_TEAM_LOSS,
+    settlingDays: TEAM_DAYS.settling, steadyDays: TEAM_DAYS.steady, floorDays: SILICON_FLOOR_DAYS,
+  },
   deepScan: deepScan(),
   retoolHours: RETOOL_HOURS,
   instantRetoolHours: INSTANT_RETOOL_WINDOW_HOURS,

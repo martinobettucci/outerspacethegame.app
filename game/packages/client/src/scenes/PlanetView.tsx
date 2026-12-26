@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §§5/6/10.89 | docs/DESIGN_SYSTEM_APP.md §14.105 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 
@@ -105,6 +106,7 @@ import { hasInterior } from '../interior/roomPlan';
 import { InteriorView } from '../interior/InteriorView';
 import { GracePlaque, PlacementHint } from '../components/SurfaceNotes';
 import { WorksList } from '../components/WorksList';
+import { countsOf, PeopleMix } from '../components/ColonyPeoples';
 import { PlanetStats } from '../components/PlanetStats.tsx';
 import { TechTree } from '../components/TechTree.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
@@ -940,6 +942,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 {formatPeople(lang, planet.popCap)}
               </strong>
             </span>
+            <PeopleMix counts={countsOf(planet.peoples.counts)} />
             <EfficiencyCurve record={planet} label={t.planet.efficiency} />
           </div>
 
@@ -1495,7 +1498,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           }}
         />
       )}
-      {statsOpen && <PlanetStats planet={planet} lang={lang} onClose={() => setStatsOpen(false)} />}
+      {statsOpen && <PlanetStats planet={planet} lang={lang} onClose={() => setStatsOpen(false)} onOrdered={refresh} />}
       {techOpen && (
         <TechTree
           planet={planet}

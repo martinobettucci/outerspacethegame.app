@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
 /** @verifies docs/BACKLOG.md#O1-50 | docs/DESIGN_SYSTEM.md §§3, 6–8 | docs/DESIGN_SYSTEM_APP.md §§5, 14.45, 14.51, 14.55, 14.81 | docs/MANUAL_PLAN.md §§5–6 */
@@ -31,6 +32,16 @@ const show = (node: ReactNode, lang: Lang = 'en') =>
 
 const DRY = '2026-12-25T21:07:00.000Z';
 
+/** The peoples block of a world where nobody but humans lives. */
+function humansOnly(human: { children: number; actives: number; seniors: number }) {
+  const nobody = { children: 0, actives: 0, seniors: 0 };
+  return {
+    counts: { human, forged: nobody, vess: nobody }, forged: { awake: 0, standby: 0, maintained: 1 }, vessEmergency: 0,
+    needs: { food: 0.3, cultured: 0, water: 0.3, oxygen: 0, cells: 0, coolant: 0, parts: 0 },
+    next: null, workshop: { capacity: 0, order: 0, hold: null }, silicon: null,
+  };
+}
+
 function world(change: Record<string, unknown> = {}): PlanetDetail {
   const forecast = { amountT: 40, ratePerDay: 1, dryAt: null, deathAt: null, instantDeath: false };
   return {
@@ -46,6 +57,7 @@ function world(change: Record<string, unknown> = {}): PlanetDetail {
       clinicLevel: 0, clinicReduction: 0, effectiveIllness: 0.02, residentialLevel: 0, efficiencyModulator: 1,
       lifeModulator: 1, growthModulator: 1, birthsPerDay: 1.26,
     },
+    peoples: humansOnly({ children: 90, actives: 190, seniors: 64 }), clockDeadlines: {},
     stock: {}, buildings: [],
     storageU: 0.5, storageCapT: 1000, storageUsedT: 500, storagePooledT: 0, storageNext: null,
     ...change,
@@ -75,6 +87,22 @@ describe('planet ledger', () => {
 
   it('keeps the decimals of a rate', () => {
     expect(ledger('en')).toContain('1.3k /day');
+  });
+
+  it('reads kilograms where a tonne would round to nothing', () => {
+    const { food } = world().survivalForecasts;
+    expect(ledger('en', { survivalForecasts: { food: { ...food, ratePerDay: -0.033 } } })).toContain('-33 kg /day');
+  });
+
+  it('names who is lost when a reserve does not feed everyone', () => {
+    const { food } = world().survivalForecasts;
+    const deadly = { survivalForecasts: { food: { ...food, deathAt: DRY } } };
+    expect(ledger('en', deadly)).not.toMatch(/UTC · Humans/);
+    const some = { children: 0, actives: 5, seniors: 0 };
+    const base = humansOnly({ children: 90, actives: 190, seniors: 64 });
+    const peoples = { ...base, counts: { ...base.counts, forged: some, vess: some } };
+    expect(ledger('en', { ...deadly, peoples })).toContain('Dec 25, 2026, 21:07 UTC · Humans<');
+    expect(ledger('fr', { ...deadly, peoples })).toContain('21:07 UTC · Humains<');
   });
 
   it('dates a reserve in UTC and says so', () => {

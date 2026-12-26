@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §3/5/10.99 */
+/** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/MANUAL_PLAN.md §5/§10.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/MANUAL_PLAN.md §10.85 */
 /** @spec docs/BACKLOG.md#O2-49 | docs/GAME_BOOK.md §22 | docs/MANUAL_PLAN.md §10.96 | docs/DESIGN_SYSTEM.md | docs/DESIGN_SYSTEM_APP.md */
 /** @spec docs/BACKLOG.md#O1-58 | docs/MANUAL_PLAN.md §10.94 */
@@ -87,6 +88,7 @@ import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
+import { peoplesCopy } from './peoplesCopy';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
@@ -177,11 +179,14 @@ function DepositsBody() {
 function PopulationBody() {
   const { c, lang, count, days, perDay, pct } = useBook();
   const f = CODEX_FACTS;
+  const folk = peoplesCopy(lang);
   return (
     <>
       <p>{c.population.lead}</p>
       <p>{c.population.consumers}</p>
       <p>{c.population.natality}</p>
+      <h4>{folk.title}</h4>
+      {folk.paragraphs.map((text) => <p key={text}>{text}</p>)}
       <p className="ls-codex-warn">{c.population.lifesupport}</p>
       <p>{c.population.overcap}</p>
       <p>{c.population.health}</p>
@@ -214,6 +219,7 @@ function PopulationBody() {
             value={f.clinicReductionByLevel.slice(1).map(pct).join(' / ')}
           />
           <Fact label={c.population.exactStarter} value={formatPeople(lang, f.starterPop)} />
+          {folk.facts.map(([label, value]) => <Fact key={label} label={label!} value={value!} />)}
         </ul>
       </ExactRule>
     </>

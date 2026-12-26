@@ -29,7 +29,7 @@
 |---|---|---|
 | `players` | account, politics archetype | politics = personal-ship identity (GB §21) |
 | `sessions` | server-side auth sessions | token stored hashed |
-| `bodies` | planets, stars, black holes | planet: size/climate/quality/tiles/owner/total population + pyramid (`pop_children`/`pop_seniors`, actives derived, DG §3.2-v2), illness, `clock_deadlines` (death clocks, fixed dates), `demo_counters` (deaths and departures per age, read by intel); star: class/fuel_type/hidden stock/`r_nova`; spatial index on 64 pc grid (DG §9.2) |
+| `bodies` | planets, stars, black holes | planet: size/climate/quality/tiles/owner/total population + pyramid (`pop_children`/`pop_seniors`, actives derived, DG §3.2-v2), its Forged and Vess by age class (`peoples`, §120), illness, `clock_deadlines` (death clocks, fixed dates), `demo_counters` (deaths and departures per age, read by intel); star: class/fuel_type/hidden stock/`r_nova`; spatial index on 64 pc grid (DG §9.2) |
 | `deposits` | finite per-planet deposits | lazy `(amount_t, rate_t_per_day, as_of)`; dry-forever at 0 (GB §3) |
 | `planet_stock` | ready fungible stock per planet | lazy; capped by base allowance + depots (DG §3.3b) at evaluation |
 | `buildings` | placed instances | `status ∈ constructing/active/demolishing`, `completes_at`; one tile per building (`UNIQUE(body_id, tile_index)`) except tile-free `probe_pad`; `recipe` for industry, `run_pct`, `workforce` |
@@ -833,6 +833,29 @@ events, drop the column, set `star_flare_at` to NULL where it is in the future,
 delete those pending `star_flare` events, then queue one `hazard_rebase` per star
 with a pending `star_supernova`, as migration 101 does. A flare already seen
 above 5 % goes dark, and hull wear already paid stays paid.
+
+### 120 — Residents of each people
+
+O2.39, DESIGN_GUIDE §3.2-v2 n, DAT §14.98. `120_resident_peoples.sql`.
+
+| Column | Holds |
+|---|---|
+| `bodies.peoples` | Forged and Vess of a world by age class: `{forged: {actives, seniors}, vess: {children, actives, seniors}}`. A missing part is zero. Everyone else is human |
+| `ships.settlers_peoples` | the same for the settlers aboard |
+| `ships.crusader_pop.peoples` | the same inside the document of a mobile world |
+| `bodies.silicon_order` | the three uses `parts`, `meals`, `fleet`, first served first. Each appears once |
+| `bodies.chassis_order` | Forged still to build, 0 to 10,000 |
+| `buildings.staffed_at` | last change of the team. Null is a settled team |
+
+For the Forged, `actives` are the Forged in service or on standby and `seniors` the worn ones. They have no children.
+
+`peoples_fit(peoples, children, actives, seniors)` guards the first three rows. It refuses a negative number, a Forged child, and any age class where the two peoples exceed the total. A write that lowers a total must therefore lower the peoples with it.
+
+The trigger `bodies_new_owner_orders` returns `silicon_order` and `chassis_order` to their defaults when `owner_id` changes, whatever the reason.
+
+`clock_deadlines` gains the family `cultured`, the clock of the Vess. The events `pop_daily`, `pop_clock` and `stock_edge` keep their names.
+
+Every existing row reads as human. No row is rewritten. The reverse is written at the head of the file. It counts the Forged and the Vess as human: give the worlds food before restarting the former services.
 
 ### 121 — Industry of a Crusader
 

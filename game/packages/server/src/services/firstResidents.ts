@@ -1,9 +1,10 @@
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 import {manifest} from '../messages/catalogue.js';
-import { unloadFoundingSupplies } from './foundingSupplies.js';
+import { passengersOf, unloadFoundingSupplies } from './foundingSupplies.js';
 import { notices } from '../messages/catalogue.js';
 import type pg from 'pg';
 import {
@@ -13,8 +14,10 @@ import {
   paxMult,
   settlerManifestTotal,
   breathesFromStock,
-  weightedHeads,
-  OXYGEN_PER_1000_PER_DAY,
+  addResidents,
+  emptyResidents,
+  otherPeoples,
+  residentNeeds,
   type FoundingHulls,
   type HullSize,
   type Pyramid,
@@ -72,6 +75,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     if ((await c.query('SELECT 1 FROM ship_programmes WHERE ship_id=ANY($1::uuid[])', [ids])).rowCount)
       unavailable(notices.stopAutomaticInstructionsAboardTransports);
     const group: Pyramid = { children: 0, actives: 0, seniors: 0 };
+    let founders = emptyResidents();
     for (const ship of ships) {
       await requirePortMovement(c, ship, now);
       const manifest = desired.get(ship.id);
@@ -92,6 +96,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
         if (!Number.isSafeInteger(n) || n < 0 || ship['settlers_' + key] !== n) invalid();
         group[key] += n;
       }
+      founders = addResidents(founders, passengersOf(ship));
     }
     const residents = settlerManifestTotal(group);
     if (residents < COLONY_MIN_SETTLERS)
@@ -99,7 +104,7 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     const before = await recomputePlanetRates(c, bodyId, now);
     if (!before?.awaitingFounders) unavailable(notices.foundingSiteChanged);
     if (breathesFromStock(world.climate)) {
-      const day = (weightedHeads(group) * OXYGEN_PER_1000_PER_DAY) / 1000 + (before.hoverOxygenT ?? 0);
+      const day = residentNeeds(founders, true, 0).oxygen + (before.hoverOxygenT ?? 0);
       if ((before.stocks.oxygen ?? 0) + 1e-10 < day)
         insufficient(
           manifest.air(Math.ceil(day * 10000) / 10),
@@ -108,13 +113,13 @@ export async function foundHolding(pool: pg.Pool, owner: string, bodyId: string,
     for (const ship of ships) await unloadFoundingSupplies(c, bodyId, ship, now);
     await c.query(
       `UPDATE ships SET settlers=0,settlers_children=0,settlers_actives=0,
-     settlers_seniors=0,settlers_origin_body_id=NULL WHERE id=ANY($1::uuid[])`,
+     settlers_seniors=0,settlers_peoples='{}',settlers_origin_body_id=NULL WHERE id=ANY($1::uuid[])`,
       [ids],
     );
     await c.query(
       `UPDATE bodies SET awaiting_founders=false,population=$2,pop_children=$3,pop_seniors=$4,
-     colonized_at=$5,pop_as_of=$5 WHERE id=$1`,
-      [bodyId, residents, group.children, group.seniors, new Date(now)],
+     peoples=$6,colonized_at=$5,pop_as_of=$5 WHERE id=$1`,
+      [bodyId, residents, group.children, group.seniors, new Date(now), otherPeoples(founders)],
     );
     await chronicleColony(c, bodyId, owner, now);
     await recomputePlanetRates(c, bodyId, now);
