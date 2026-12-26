@@ -28,11 +28,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/careers-u/MISSION.md` | `careers` (registre : cinq carrières de démonstration à réparer, dont la campagne O6.83 a besoin ; Sonnet sur forfait, car il faut une base et un navigateur) | départ prévu le 26/12 à 20 h 01, au renouvellement de la fenêtre (charge prévue : 2 h 30, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/fuel-rest-u/MISSION.md` | `fuel-rest` (O3.8 : carburant accepté pour les offres manuelles, les enchères scellées, les ordres, primes, exercices et transports de la bourse, puis manche d’équilibrage ; Sonnet sur forfait, car il faut une base et un navigateur) | lancée le 26/12 (charge prévue : 3 h, 10 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/lock-order-u/MISSION.md` | `lock-order` (O6.74 : un seul ordre de verrous sur le serveur ; Opus, car c’est de la concurrence sur 28 chemins) | lancée le 26/12 (charge prévue : 3 h, 20 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-alarms-u/MISSION.md` | `sn-alarms` (registre : alarme d’eau, carte perdue pendant une compilation, gouverneurs montrés avant la fondation ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | livré, en essai ; lancée le 26/12 (charge prévue : 45 min, 3 $) |
-| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-pilot-u/MISSION.md` | `sn-pilot` (registre : le grade d’un pilote compte pour les colons, avec sa manche d’équilibrage ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | lancée le 26/12 (charge prévue : 40 min, 2,50 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-transponder-u/MISSION.md` | `sn-transponder` (O2.50, première moitié : la balise d’identification ; Sonnet par l’API, car le travail touche aux droits de lecture et dépasse les modèles gratuits) | lancée le 26/12 (charge prévue : 1 h 15, 5 $) |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/port-sign-u/MISSION.md` | `port-sign` (registre : enseigne d’un port hors de l’image au téléphone, parcours de l’équipage à une horloge, texte d’un atelier plafonné) | lancée le 26/12 (charge prévue : 30 min, gratuit ; Sonnet par l’API si DeepSeek refuse encore, 2 $) |
-| `scripts/opencode-sandbox`, Haiku par l’API | `.tmp/claude/rooms-facts-u/MISSION.md` | `rooms-facts` (O1.59 : relevé des faits de chaque bâtiment avant de dessiner son intérieur, lecture seule ; Haiku, car le quota du jour de Gemini est atteint) | lancée le 26/12 (charge prévue : 20 min, 2 $) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/port-sign-u/MISSION.md` | `port-sign` (registre : enseigne d’un port hors de l’image au téléphone, parcours de l’équipage à une horloge, texte d’un atelier plafonné) | livré, en essai ; lancée le 26/12 (charge prévue : 30 min, gratuit ; Sonnet par l’API si DeepSeek refuse encore, 2 $) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-pause-u/MISSION.md` | `sn-pause` (registre : bâtiment en pause, alarme d’air, ligne de campagne ; Sonnet par l’API, car DeepSeek est à sa limite et Gemini au bout de son quota) | lancée le 26/12 (charge prévue : 40 min, 2,50 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -177,6 +175,9 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `interior-entry` (O1.76) | Opus | forfait | plusieurs heures pour 90 min prévues | forfait | acceptée : première image d’une pièce en moins d’une seconde |
 | 26/12 | `sn-level-cap` (registre, O2.41) | Sonnet | API | environ 12 min pour 25 prévues | environ 1 $ pour 2 $ prévus | acceptée ; trois essais de base non jouables par elle, corrigés à l’intégration |
 | 26/12 | `hk-small-gaps` (registre, quatre petits écarts) | Haiku | API | 11 min | non relevé seul, 2,60 $ au plus | acceptée |
+| 26/12 | `sn-alarms` (registre, trois écarts) | Sonnet | API | 20 min | environ 3 $ | acceptée, numéro de chapitre changé |
+| 26/12 | `sn-pilot` (O2.40, grade du pilote) | Sonnet | API | 15 min | environ 2,50 $ | acceptée, une valeur attendue d’un essai corrigée ; annonce des gouverneurs remontée à l’intégration |
+| 26/12 | `rooms-facts` (O1.59, relevé des bâtiments) | Haiku | API | 12 min | environ 1,50 $ | acceptée comme relevé, `.tmp/claude/rooms-facts-u/FACTS.md` ; un défaut trouvé |
 
 ## Preuves du coordinateur
 
