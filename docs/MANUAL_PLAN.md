@@ -921,3 +921,7 @@ No new passage. The figures of the Codex, read live from the game rules, follow 
 ## 10.105 — Accessories to discover (O2.41)
 
 Both languages. Ship gear chapter: a world must unlock an accessory once before it makes the first one, from its card or from Technology DNA; one unlock covers the enhanced grade; worlds do not all learn the same ones, and a missing one may be made elsewhere or bought; upgrades, the metamorphic hull and the harvest rig need none; fitting never needs an unlock. The price is read from `ACCESSORY_STUDY_COPIES`. Buildings chapter: the card shows Unlock instead of Fabricate, and what a card absent from the DNA means. Technology passage: the file of a site lists its accessories. Debris chapter: the collector is made once its world has unlocked it. Never list the accessories, never say how likely one is, and never name a world or a kind of world that teaches one.
+
+## 10.112 — Painted debris (O1.75)
+
+No new passage. The Codex names the five sources of a field and describes no colour or material, so every sentence stays true.

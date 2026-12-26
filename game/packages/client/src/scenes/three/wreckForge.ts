@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-75 | docs/DAT.md §14.113 | docs/DESIGN_SYSTEM_APP.md §14.130 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/ASSET_PIPELINE.md §10 */
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -9,6 +10,9 @@ export type Coat = { readonly tint: number; readonly skin: Skin };
 export type Plate = { readonly skin: Skin; readonly geometry: T.BufferGeometry };
 type Warp = (v: T.Vector3) => void;
 type Outline = readonly (readonly [number, number])[];
+/** Lays a painted map on a piece, from the points of the shape before it is
+ * placed or dented, and from the coordinates the shape was made with. */
+export type Chart = (at: T.Vector3, uv: T.Vector2) => readonly [number, number];
 
 const TAU = Math.PI * 2;
 
@@ -48,10 +52,23 @@ export class WreckForge {
     return this;
   }
 
-  put(source: T.BufferGeometry, coat: Coat, at: XYZ = [0, 0, 0], turn: XYZ = [0, 0, 0]) {
+  put(source: T.BufferGeometry, coat: Coat, at: XYZ = [0, 0, 0], turn: XYZ = [0, 0, 0], chart?: Chart) {
     const g = source.index ? source.toNonIndexed() : source;
     if (g !== source) source.dispose();
+    // Third value 1 marks a point whose map is laid out here, not projected.
+    const laid = new Float32Array(g.getAttribute('position').count * 3);
+    if (chart) {
+      const shape = g.getAttribute('position'),
+        own = g.getAttribute('uv'),
+        v = new T.Vector3(),
+        uv = new T.Vector2();
+      for (let i = 0; i < shape.count; i++) {
+        if (own) uv.set(own.getX(i), own.getY(i));
+        laid.set([...chart(v.fromBufferAttribute(shape, i), uv), 1], i * 3);
+      }
+    }
     for (const name of Object.keys(g.attributes)) if (name !== 'position') g.deleteAttribute(name);
+    g.setAttribute('chart', new T.BufferAttribute(laid, 3));
     const local = new T.Matrix4().compose(
       new T.Vector3(...at),
       new T.Quaternion().setFromEuler(new T.Euler(...turn)),
@@ -76,8 +93,8 @@ export class WreckForge {
     else this.batches.set(skin, [g]);
     return this;
   }
-  box(size: XYZ, coat: Coat, at?: XYZ, turn?: XYZ) {
-    return this.put(new T.BoxGeometry(...size), coat, at, turn);
+  box(size: XYZ, coat: Coat, at?: XYZ, turn?: XYZ, chart?: Chart) {
+    return this.put(new T.BoxGeometry(...size), coat, at, turn, chart);
   }
   /** A cylinder or a cone along X. */
   drum(r0: number, r1: number, length: number, coat: Coat, at: XYZ = [0, 0, 0], sides = 12, open = false) {
@@ -112,14 +129,14 @@ export class WreckForge {
   }
   /** A turned body around X, given as [x, radius]. `turn` below a full
    * revolution leaves a broken opening. */
-  lathe(profile: Outline, coat: Coat, sides = 16, turn = TAU, start = 0) {
+  lathe(profile: Outline, coat: Coat, sides = 16, turn = TAU, start = 0, chart?: Chart) {
     const g = new T.LatheGeometry(
       profile.map(([x, r]) => new T.Vector2(r, x)),
       sides,
       start,
       turn,
     );
-    return this.put(g.rotateZ(-Math.PI / 2), coat);
+    return this.put(g.rotateZ(-Math.PI / 2), coat, undefined, undefined, chart);
   }
   /** A thin curved skin with a ragged edge: two faces and a visible rim.
    * `form` places u (around) and v (along), both from 0 to 1, at a depth
@@ -189,8 +206,8 @@ export class WreckForge {
   }
 
   /** One geometry per surface, centred together, with normals, map
-   * coordinates and soot. */
-  finish(density: number): Plate[] {
+   * coordinates and soot. `grain` gives a surface its own map density. */
+  finish(density: number, grain: Partial<Record<Skin, number>> = {}): Plate[] {
     const plates = Array.from(this.batches, ([skin, parts]) => {
       const geometry = mergeGeometries(parts);
       for (const part of parts) part.dispose();
@@ -204,7 +221,7 @@ export class WreckForge {
       box.union(geometry.boundingBox!);
     }
     const centre = box.getCenter(new T.Vector3());
-    for (const { geometry } of plates) {
+    for (const { skin, geometry } of plates) {
       const p = geometry.getAttribute('position'),
         c = geometry.getAttribute('color');
       for (let i = 0; i < p.count; i++) {
@@ -216,7 +233,11 @@ export class WreckForge {
       }
       geometry.translate(-centre.x, -centre.y, -centre.z);
       geometry.computeVertexNormals();
-      projectMetal(geometry, density);
+      projectMetal(geometry, grain[skin] ?? density);
+      const laid = geometry.getAttribute('chart'),
+        uv = geometry.getAttribute('uv');
+      for (let i = 0; i < p.count; i++) if (laid.getZ(i)) uv.setXY(i, laid.getX(i), laid.getY(i));
+      geometry.deleteAttribute('chart');
       geometry.computeBoundingSphere();
     }
     this.burns.length = 0;

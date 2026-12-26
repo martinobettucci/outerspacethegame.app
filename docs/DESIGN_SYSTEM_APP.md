@@ -2162,3 +2162,10 @@ Reference captures: `worldRegulator.play.ts`, at 1440 × 900, 1152 × 720 and th
 - **Same words everywhere.** Unlock, Débloquer, and the states of the chart. The screens never say "study", which is the word of the documents.
 
 Reference captures: `accessoryDiscovery.play.ts`, at 1440 × 900, 1152 × 720 and the phone view, in both languages.
+
+## 14.130 — Painted debris (O1.75)
+
+- **Order of use.** Cracked solar cells on the wings, cooled slag on the lumps, burnt nozzle on bells, casing and petals, scratched corrugated steel on containers, casks, doors and crates, torn plating on hull skins and on the plates of a slag field.
+- **Colour.** Cells, slag and nozzle show their painting: tint white, soot only darkens. The painted cells are slate blue, darker than the plain blue worn before. Steel and plating are pale and take the worn tints of §14.100.
+- **Scale.** One painted cell on each modelled cell, never a part of the sheet across two. One painted rib on each fold of a container wall, and the same rib width on loose steel. Cooling ribs run along a bell, heat bands around it.
+- **Proof.** `debrisMaps.play.ts`: the five families at 1440 × 900, 1152 × 720 and phone, in both languages, at the usual distance and from as close as the chart allows.

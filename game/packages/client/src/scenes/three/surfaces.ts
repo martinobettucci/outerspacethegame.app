@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-75 | docs/DAT.md §14.113 | docs/DESIGN_SYSTEM_APP.md §14.130 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/DAT.md §14.83 | docs/ASSET_PIPELINE.md §10 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
@@ -10,7 +11,7 @@ import * as T from 'three';
  * relief and specular response share texel coordinates and a lifetime.
  * Surface data stays local to the renderer. No remote maps or analytics.
  */
-// These six finishes are already registered. Gain is linear and multiplies
+// Registered finishes. Gain is linear and multiplies
 // the local model tint. Slope is the bake scale for a missing normal.
 const finishes = {
   'freight-steel':   { gain: 2.02, metal: 0.82, rough: 0.52, normal: 0.90, slope: 7.65 },
@@ -19,6 +20,12 @@ const finishes = {
   'pad-concrete':    { gain: 1.48, metal: 0.02, rough: 0.78, normal: 0.98, slope: 2.15 },
   'combat-armour':   { gain: 6.30, metal: 0.86, rough: 0.47, normal: 0.92, slope: 2.80 },
   'road-asphalt':    { gain: 11.6, metal: 0.02, rough: 0.85, normal: 0.71, slope: 1.38 },
+  // Painted for the debris fields. Only a view that draws debris asks for them.
+  'debris/solar-cells':                { gain: 1.50, metal: 0.30, rough: 0.34, normal: 0.80, slope: 2.00 },
+  'debris/cooled-slag':                { gain: 0.90, metal: 0.22, rough: 0.74, normal: 1.00, slope: 3.00 },
+  'debris/burnt-nozzle':               { gain: 1.20, metal: 0.68, rough: 0.46, normal: 0.90, slope: 2.00 },
+  'debris/scratched-corrugated-steel': { gain: 2.60, metal: 0.34, rough: 0.58, normal: 0.95, slope: 3.00 },
+  'debris/torn-plating':               { gain: 2.00, metal: 0.30, rough: 0.55, normal: 0.90, slope: 2.00 },
 } as const;
 export type Finish = keyof typeof finishes;
 export type Skin = 'ceramic' | 'service' | 'alloy' | 'glass' | 'mineral' | 'lamp' | Finish;
@@ -28,6 +35,15 @@ type Pattern = (typeof maps)[number] | 'cliff-basalt' | Finish;
 function isFinish(key: string): key is Finish {
   return Object.hasOwn(finishes, key);
 }
+
+/** A map painted in its own colours is worn under white vertices. This linear
+ * colour, its mean once lit by the gain, stands in until the map arrives, or
+ * for good if it never does. */
+const ownColour: Partial<Record<Finish, readonly [number, number, number]>> = {
+  'debris/solar-cells': [0.065, 0.071, 0.081],
+  'debris/cooled-slag': [0.085, 0.064, 0.050],
+  'debris/burnt-nozzle': [0.176, 0.127, 0.105],
+};
 
 function tiling(tex: T.Texture, srgb = false) {
   tex.wrapS = tex.wrapT = T.RepeatWrapping;
@@ -300,6 +316,8 @@ export function paintSurface(mesh: T.Mesh, skin: Skin) {
   if (isFinish(skin)) {
     m.metalness = finishes[skin].metal;
     m.roughness = finishes[skin].rough;
+    const stand = ownColour[skin];
+    if (stand) m.color.setRGB(...stand);
   } else if (skin === 'glass') {
     m.color.setRGB(0.065, 0.19, 0.28);
     m.metalness = 0.68;
@@ -335,7 +353,7 @@ export class SurfaceLibrary {
     // The portrait baker calls render() synchronously after awaiting ready.
     if (studio) {
       for (const key of Object.keys(finishes))
-        if (isFinish(key) && key !== 'road-asphalt') this.patterns.add(key);
+        if (isFinish(key) && key !== 'road-asphalt' && !key.startsWith('debris/')) this.patterns.add(key);
     }
     scene.environment = this.probe;
     scene.environmentIntensity = 0.62;
@@ -418,7 +436,8 @@ export class SurfaceLibrary {
       if (isFinish(kind)) {
         const finish = finishes[kind];
         mat.normalScale.setScalar(finish.normal);
-        mat.color.multiplyScalar(finish.gain);
+        if (ownColour[kind]) mat.color.setScalar(finish.gain);
+        else mat.color.multiplyScalar(finish.gain);
         mat.roughness = 1;
         if (kind === 'freight-steel' && mat.vertexColors) {
           // The same rolled sheet carries every livery. Reveal the metal

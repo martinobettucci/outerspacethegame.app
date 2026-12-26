@@ -3,6 +3,9 @@
 ## [Non publié]
 
 - **Vos droits d’allié se voient de loin.** La fiche d’un monde montre la garnison alliée et les places d’invité dès le premier niveau d’observation, comme l’autorisation militaire.
+
+- **O1.75 · Les débris ont leurs propres matières.** Sur la carte, les panneaux solaires montrent leurs cellules fendues, la scorie, les tuyères brûlées, l’acier ondulé des conteneurs et les tôles arrachées ont leur peinture et leur relief. Les champs, leurs cartes d’information et leurs règles ne changent pas. Client seul, sans migration.
+
 - **O1.69 · Le journal nomme les peuples d’une nouvelle colonie.** Le bulletin de fondation dit à quel peuple appartiennent les colons débarqués, le plus grand groupe en premier, en anglais et en français. La composition est enregistrée avec l’événement et ne change plus. Les bulletins antérieurs gardent leur texte. Qui reçoit le bulletin ne change pas. Migration 128.
 
 - **O5.20 · Le devis d’un monde acheté dit ce qu’il contient.** Avant le paiement, l’acheteur lit la part des gisements normaux et les tonnes possibles d’un gisement pour chaque taille de monde. Quand les piles par habitant de l’univers augmentent de plus de 20 % en trente jours de jeu et que des mondes se vendent, les mondes vendus ensuite contiennent moins, jamais moins de la moitié. Le prix, le rang, la taille et les tuiles ne changent pas. Un devis réservé garde sa part et un monde déjà livré ne change jamais. Tout reste une simulation locale, sans paiement.

@@ -10660,3 +10660,15 @@ l’épreuve. La campagne complète du navigateur reste à faire.
 14. **Ciel.** Chaque climat a son jour et son soir. L’identité du bâtiment choisit l’un des deux, une fois pour toutes : le jeu ne sert aucune heure locale, et un ciel qui change à chaque visite mentirait. L’exposition du jour est baissée pour que les lampes gardent la lumière acceptée. Écarté : le soir partout, qui laisserait quatre images sans emploi et tous les ports pareils.
 15. **Toile vidée.** Une capture prise en jeu montrait la pièce noire. Tout changement de taille ou de palier vide la toile, et l’image suivante n’arrivait qu’au tour d’après. La pièce est redessinée dans le même tour. Écarté : garder l’ancienne image à l’écran, qui coûte de la mémoire à chaque image pour un cas rare.
 16. **Grain figé.** Sous mouvement réduit, l’horloge de la poussière et du grain s’arrête aussi : deux images de la même vue sont identiques.
+
+## 2026-12-26 · O1.75, les cartes peintes des débris
+
+Points tranchés :
+
+1. **Cartes servies à 512 px.** Une pièce couvre quelques dizaines de pixels sur la carte. Les cinq jeux pèsent 3,0 Mo, environ 0,6 Mo chacun, comme le jeu de coque le plus léger (`freight-steel`).
+2. **Coordonnées posées à la main pour les cellules, les nervures et les cloches** (`Chart`), parce qu’une projection à plat coupe une cellule en deux. Le reste garde la projection.
+3. **Couleur d’attente** pour les trois peintures portées en blanc : sans elle, une carte absente laisserait une épave blanche.
+4. **Panneaux solaires ardoise.** La mission demande une teinte blanche : le bleu vif d’avant disparaît, la peinture est ardoise. Teinter de bleu reste possible en une ligne.
+5. **Mêmes triangles et mêmes appels** : quelques faces intérieures et les cadres d’aile changent de surface plutôt que d’en ajouter une.
+
+Preuves : essai unitaire rouge (9 sur 9) sur le code ancien ; parcours joué avant et après sur les mêmes bases ; banc de dessin du §14.83. Le capitaine ne voit que les champs à portée : les cinq familles viennent de trois carrières `debris`.

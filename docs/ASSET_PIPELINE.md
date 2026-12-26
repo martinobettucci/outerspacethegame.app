@@ -444,3 +444,37 @@ The rooms seen from the side (DESIGN_SYSTEM_APP §14.115) use seventeen painted 
 The height comes from the colour: `node game/scripts/tileMaps.mjs IN OUT_DIR NAME` removes uneven light, makes the edges meet and writes the colour, normal and height maps. The rooms do not use the normal map, so it is not shipped. The concrete is made with `--no-tile --relief 0.8`: its edges already meet, and a cut through the slab would show. Skies and faces are only converted to WebP.
 
 A light grey picture takes its colour from the part. A new picture enters in the same way: its file here, its name and the size of its tile in `recipes`.
+
+### 10.16. The painted debris maps
+
+O1.75, DAT §14.113, DESIGN_SYSTEM_APP §14.130. Origin of the five colour paintings: OpenAI API credit (O6.75), 1024 × 1024, from the texts below, no picture given as input. Each was made to tile, its normal (OpenGL) and height maps were computed from its colour, and the three were served at 512 × 512 in webp under `game/packages/client/public/generated/`.
+
+| Set | Where |
+| --- | --- |
+| `debris/solar-cells` | Solar wings and loose panel pieces |
+| `debris/cooled-slag` | Slag lumps |
+| `debris/burnt-nozzle` | Engine bell, torn casing and petals |
+| `debris/scratched-corrugated-steel` | Containers, casks, doors and crates |
+| `debris/torn-plating` | Hull skins, plates and girder of a slag field |
+
+A missing map leaves the model visible: its worn tint, or one plain colour for cells, slag and nozzle.
+
+`solar-cells`:
+
+> Colour texture of a cracked spacecraft solar panel. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. A regular grid of six by six dark blue-black photovoltaic cells with thin dull silver bus lines and narrow grey gaps, the grid repeating evenly across the edges. Spider-web fractures, dusty micrometeorite pits, a few cells broken away to show pale grey backing mesh, one or two browned by heat. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.
+
+`cooled-slag`:
+
+> Colour texture of cooled metal slag. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. Dark brown-grey vitrified crust with ropy flow ripples, clustered gas pores, blisters, fused droplets of dull metal, rusty and bluish oxide blooms, thin ashy dust in the hollows. No glowing or molten part. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.
+
+`burnt-nozzle`:
+
+> Colour texture of the outer skin of a burnt-out rocket nozzle, unrolled flat. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. Parallel narrow cooling ribs running vertically at equal spacing across the whole width, crossed by soft horizontal bands of heat tint in straw, bronze, dull purple and steel blue that fade into one another and match at top and bottom, black soot, crazed scale, a few split ribs. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.
+
+`scratched-corrugated-steel`:
+
+> Colour texture of a torn-off wall of corrugated steel from a space freight container, badly scratched. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. Vertical ribs of equal width, exactly eight across, running the full height. Matte old paint cut by many long diagonal gouges to bright bare steel, small punctures with raised lips, dents across the ribs, rust in the scratches, scattered scorch freckles. Keep the base a light neutral grey, almost without colour: the game tints it. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.
+
+`torn-plating`:
+
+> Colour texture of torn spacecraft hull plating with burnt paint. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. Pale ivory-grey plates of unequal size with narrow seams and small rivets; paint blistered, peeled and scorched brown to black in irregular patches; a few short ragged tears with curled bright metal edges, showing a dark substructure of ribs and pipes beneath. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.

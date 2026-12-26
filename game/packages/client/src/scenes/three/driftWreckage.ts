@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-75 | docs/DAT.md §14.113 | docs/DESIGN_SYSTEM_APP.md §14.130 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/MANUAL_PLAN.md §10.82 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 import * as T from 'three';
@@ -68,8 +69,6 @@ export function driftWreckage(seed: number, tonnes: number, family: DebrisFamily
     const material = new T.MeshStandardMaterial({ vertexColors: true });
     const mesh = new T.InstancedMesh(geometry, material, count);
     paintSurface(mesh, skin);
-    // The rock map is not part of every view. Ask for it with this model.
-    if (skin === 'mineral') mesh.userData.sampled = true;
     mesh.name = name;
     mesh.visible = count > 0;
     mesh.boundingSphere = new T.Sphere(new T.Vector3(), FIELD_REACH * 1.6); // fixed bound: culling never goes stale

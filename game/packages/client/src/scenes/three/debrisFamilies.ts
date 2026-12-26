@@ -1,10 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-75 | docs/DAT.md §14.113 | docs/DESIGN_SYSTEM_APP.md §14.130 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM_APP.md §14.100 | docs/ANIMATION.md §17 | docs/ASSET_PIPELINE.md §10 */
 /** The five kinds of debris field. Each has one large centrepiece and three
- * small pieces of its own. Every surface is one of the shipped hull maps. */
+ * small pieces of its own. Solar cells, slag and nozzles wear maps painted in
+ * their own colours; corrugated steel and torn plating are painted pale and
+ * take the worn tints; the rest wears the shipped hull maps. */
 import type { XYZ } from './atelier';
 import type { DebrisFamily } from '../debrisField';
 import type { Skin } from './surfaces';
-import { dent, WreckForge, type Coat, type Plate } from './wreckForge';
+import { dent, WreckForge, type Chart, type Coat, type Plate } from './wreckForge';
 
 const PI = Math.PI,
   TAU = PI * 2;
@@ -15,18 +18,36 @@ const lining: Coat = { tint: 0x59636b, skin: 'service' };
 const bone: Coat = { tint: 0x79838b, skin: 'alloy' };
 const dark: Coat = { tint: 0x343b41, skin: 'alloy' };
 const brass: Coat = { tint: 0x9c7c4c, skin: 'alloy' };
-const ochre: Coat = { tint: 0x9a6a36, skin: 'freight-steel' };
-const oxide: Coat = { tint: 0x7f3527, skin: 'freight-steel' };
-const teal: Coat = { tint: 0x39625f, skin: 'freight-steel' };
-const raw: Coat = { tint: 0x7d8489, skin: 'freight-steel' };
-const tile: Coat = { tint: 0x4d4844, skin: 'heat-shield' };
-const scorched: Coat = { tint: 0x7a5a45, skin: 'heat-shield' };
-const cell: Coat = { tint: 0x24509c, skin: 'service' };
+/** Inner faces that would otherwise add a surface, and a draw, to their part. */
+const backing: Coat = { tint: 0x59636b, skin: 'alloy' };
+const steel = 'debris/scratched-corrugated-steel',
+  plate = 'debris/torn-plating';
+const ochre: Coat = { tint: 0x9a6a36, skin: steel };
+const oxide: Coat = { tint: 0x7f3527, skin: steel };
+const teal: Coat = { tint: 0x39625f, skin: steel };
+const raw: Coat = { tint: 0x7d8489, skin: steel };
+const plating: Coat = { tint: 0xe4e2da, skin: plate };
+const armour: Coat = { tint: 0x6d7a74, skin: plate };
+const scraped: Coat = { tint: 0x4a5257, skin: plate };
+const nozzle: Coat = { tint: 0xffffff, skin: 'debris/burnt-nozzle' };
+const cell: Coat = { tint: 0xffffff, skin: 'debris/solar-cells' };
 const foil: Coat = { tint: 0xb08a3e, skin: 'alloy' };
-const armour: Coat = { tint: 0x6d7a74, skin: 'combat-armour' };
-const scraped: Coat = { tint: 0x4a5257, skin: 'combat-armour' };
-const slag: Coat = { tint: 0x5d534c, skin: 'mineral' };
-const ore: Coat = { tint: 0x7d5338, skin: 'mineral' };
+const slag: Coat = { tint: 0xffffff, skin: 'debris/cooled-slag' };
+/** A wing piece is one draw: its frame wears the pale joint between the
+ * painted cells, under tints that give back the dark back and the foil. */
+const wingBack: Coat = { tint: 0x454a4c, skin: 'debris/solar-cells' };
+const wingRail: Coat = { tint: 0xe6a845, skin: 'debris/solar-cells' };
+/** The painted panel holds six cells by six, joints on the sixths. */
+const CELLS = 6;
+const joint: Chart = () => [1 / CELLS, 1 - 1 / CELLS];
+/** The painted sheet holds eight ribs: one for each fold of a wall. `from`
+ * is where the piece stands on the wall, in folds. */
+const RIBS = 8;
+const ribbed =
+  (pitch: number, from: number): Chart =>
+  (p) => [(p.x / pitch + from) / RIBS, 0.5 + p.y / pitch / RIBS];
+/** Cooling ribs run along a bell, heat bands around it. */
+const belled: Chart = (_, uv) => [2 * uv.x, uv.y];
 
 /** Part of a tube around X, `thick` deep, with u around it and v along it. */
 const barrel =
@@ -70,9 +91,9 @@ function hullCentre(k: WreckForge) {
   for (const [x, from, sweep] of frames) rib(k, x, 1.2, from, sweep, bone);
   for (const a of [2.35, 2.9, 3.55, 4.2])
     k.box([3.1 + 0.5 * Math.sin(a * 5), 0.06, 0.09], dark, [-0.65, 1.16 * Math.cos(a), 1.16 * Math.sin(a)], [a, 0, 0]);
-  k.skin(barrel(1.36, 3.35, 1.95, -2.35, 2.75, 0.07), [8, 11], pearl, lining, 11, 0.45);
-  k.skin(barrel(1.36, 1.55, 1.15, -2.2, 1.6, 0.07), [5, 6], pearl, lining, 29, 0.5);
-  k.skin(barrel(1.35, 2.6, 0.75, 0.35, 1.7, 0.07), [4, 7], pearl, lining, 47, 0.6);
+  k.skin(barrel(1.36, 3.35, 1.95, -2.35, 2.75, 0.07), [8, 11], plating, lining, 11, 0.45);
+  k.skin(barrel(1.36, 1.55, 1.15, -2.2, 1.6, 0.07), [5, 6], plating, lining, 29, 0.5);
+  k.skin(barrel(1.35, 2.6, 0.75, 0.35, 1.7, 0.07), [4, 7], plating, lining, 47, 0.6);
   // One deck still hangs across the frames.
   k.skin((u, v, d) => [-2.0 + 2.6 * v, -0.42 - 0.07 * d - 0.25 * v * v, -0.95 + 1.75 * u], [5, 8], lining, dark, 71, 0.5);
   k.bar([-1.4, -1.05, -0.5], [-1.35, -0.45, -0.55], 0.08, bone).bar([-0.2, -1.05, 0.4], [-0.15, -0.5, 0.45], 0.08, bone);
@@ -90,7 +111,7 @@ function hullPlatePiece(k: WreckForge) {
   k.warp = (v) => {
     v.y += 0.22 * v.x * v.x - 0.3 * v.z * v.x;
   };
-  k.skin(leaf(1.35, 1.0, 0.05), [5, 6], pearl, lining, 83, 0.5);
+  k.skin(leaf(1.35, 1.0, 0.05), [5, 6], plating, lining, 83, 0.5);
   for (const z of [-0.22, 0.2]) k.box([0.95, 0.09, 0.05], bone, [-0.05, -0.1, z]);
 }
 function hullBulkheadPiece(k: WreckForge) {
@@ -116,9 +137,10 @@ function container(k: WreckForge, [l, h, w]: XYZ, livery: Coat, walls: string) {
   }
   const folds = Math.round(l / 0.21);
   const wall = (side: number, coat: Coat) => {
-    k.box([l, h, 0.03], coat, [0, 0, side * (z - 0.03)]);
+    const pitch = l / folds;
+    k.box([l, h, 0.03], coat, [0, 0, side * (z - 0.03)], undefined, ribbed(pitch, folds / 2));
     for (let i = 0; i < folds; i++)
-      k.box([0.09, h - 0.12, 0.05], coat, [-x + (l * (i + 0.5)) / folds, 0, side * z]);
+      k.box([0.09, h - 0.12, 0.05], coat, [-x + (l * (i + 0.5)) / folds, 0, side * z], undefined, ribbed(pitch, i + 0.5));
   };
   if (walls.includes('n')) wall(-1, livery);
   if (walls.includes('s')) wall(1, livery);
@@ -172,7 +194,8 @@ function cargoCaskPiece(k: WreckForge) {
 }
 function cargoDoorPiece(k: WreckForge) {
   k.warp = (v) => { v.z += 0.2 * v.x * v.x + 0.12 * v.y; };
-  for (let i = 0; i < 6; i++) k.box([0.13, 1.05, 0.05], ochre, [-0.45 + i * 0.18, 0, i % 2 ? 0.035 : 0]);
+  for (let i = 0; i < 6; i++)
+    k.box([0.13, 1.05, 0.05], ochre, [-0.45 + i * 0.18, 0, i % 2 ? 0.035 : 0], undefined, ribbed(0.18, i + 0.5));
   for (const y of both) k.box([1.12, 0.1, 0.1], raw, [0, y * 0.54, 0.02]);
   for (const x of [-0.25, 0.2]) k.box([0.04, 1.2, 0.05], raw, [x, 0, 0.09]);
 }
@@ -185,14 +208,14 @@ function engineCentre(k: WreckForge) {
   // Bell, cracked open on one side, then throat, turbine casing and torn intake.
   const bell: [number, number][] = [[-2.55, 1.32], [-2.2, 1.22], [-1.8, 1.05], [-1.4, 0.82], [-1.05, 0.56], [-0.85, 0.44]];
   k.warp = (v) => { if (v.x < -1.4) v.y *= 1 - 0.1 * (-1.4 - v.x); };
-  k.lathe(bell, tile, 20, 5.0, 0.4);
-  k.lathe([...bell].reverse().map(([x, r]) => [x, r - 0.07] as const), scorched, 20, 5.0, 0.4);
+  k.lathe(bell, nozzle, 20, 5.0, 0.4, belled);
+  k.lathe([...bell].reverse().map(([x, r]) => [x, r - 0.07] as const), nozzle, 20, 5.0, 0.4, belled);
   for (const [x, r] of [[-2.2, 1.24], [-1.62, 0.97]] as const)
     k.lathe([[x - 0.05, r], [x - 0.05, r + 0.07], [x + 0.05, r + 0.05], [x + 0.05, r]], bone, 20, 4.9, 0.45);
   k.warp = undefined;
   k.lathe([[-0.9, 0.42], [-0.7, 0.5], [-0.55, 0.72], [-0.3, 0.86], [1.05, 0.86], [1.2, 0.8]], bone, 18);
   for (const x of [-0.25, 0.2, 0.65, 1.05]) k.lathe([[x - 0.06, 0.86], [x - 0.06, 0.96], [x + 0.06, 0.96], [x + 0.06, 0.86]], dark, 18);
-  k.skin(barrel(1.12, 0.5, 3.7, -0.35, 1.7, 0.06), [11, 6], tile, dark, 19, 0.55);
+  k.skin(barrel(1.12, 0.5, 3.7, -0.35, 1.7, 0.06), [11, 6], nozzle, dark, 19, 0.55);
   // The compressor stands bare where the casing blew away.
   k.drum(0.3, 0.24, 1.5, dark, [1.7, 0, 0], 10);
   for (const [x, r] of [[1.35, 0.76], [1.75, 0.68], [2.1, 0.58]] as const) {
@@ -220,8 +243,8 @@ function enginePetalPiece(k: WreckForge) {
   k.skin((u, v, d) => {
     const a = 1.35 * (u - 0.5), r = 0.62 + 0.5 * v * v - 0.05 * d;
     return [0.95 * (v - 0.5), r * Math.cos(a) - 0.8, r * Math.sin(a) * (1 + 0.15 * v)];
-  }, [6, 6], tile, scorched, 23, 0.4);
-  for (const x of [-0.24, 0.16]) k.bar([x, 0.0 + x * 0.22, -0.36], [x, 0.0 + x * 0.22, 0.36], 0.06, tile);
+  }, [6, 6], nozzle, nozzle, 23, 0.4);
+  for (const x of [-0.24, 0.16]) k.bar([x, 0.0 + x * 0.22, -0.36], [x, 0.0 + x * 0.22, 0.36], 0.06, nozzle);
 }
 function engineRotorPiece(k: WreckForge) {
   k.warp = (v) => { v.x += 0.1 * v.y * v.z; };
@@ -250,23 +273,39 @@ function mast(k: WreckForge, length: number, half: number, bays: number, coat: C
   }
 }
 /** Solar cells in a frame, with some of them shattered away. */
-function array(k: WreckForge, columns: number, rows: number, size: number, lost: (c: number, r: number) => boolean) {
-  const l = columns * size, w = rows * size;
-  k.box([l, 0.03, w], dark, [0, -0.03, 0]);
-  for (const z of both) k.box([l + 0.08, 0.09, 0.07], foil, [0, 0, (z * w) / 2]);
-  for (let c = 0; c <= columns; c++) k.box([0.035, 0.075, w], foil, [-l / 2 + c * size, 0, 0]);
+function array(
+  k: WreckForge,
+  columns: number,
+  rows: number,
+  size: number,
+  lost: (c: number, r: number) => boolean,
+  { back = dark, rail = foil, chart }: { back?: Coat; rail?: Coat; chart?: Chart } = {},
+) {
+  const l = columns * size, w = rows * size, side = size * 0.88;
+  k.box([l, 0.03, w], back, [0, -0.03, 0], undefined, chart);
+  for (const z of both) k.box([l + 0.08, 0.09, 0.07], rail, [0, 0, (z * w) / 2], undefined, chart);
+  for (let c = 0; c <= columns; c++) k.box([0.035, 0.075, w], rail, [-l / 2 + c * size, 0, 0], undefined, chart);
   for (let c = 0; c < columns; c++)
-    for (let r = 0; r < rows; r++)
-      if (!lost(c, r)) k.box([size * 0.88, 0.03, size * 0.88], cell, [-l / 2 + (c + 0.5) * size, 0.012, -w / 2 + (r + 0.5) * size]);
+    for (let r = 0; r < rows; r++) {
+      if (lost(c, r)) continue;
+      // Each cell takes one of the painted cells, whole, cracked or holed.
+      const picked = (c * 7 + r * 11 + columns) % (CELLS * CELLS),
+        i = picked % CELLS,
+        j = Math.floor(picked / CELLS);
+      k.box([side, 0.03, side], cell, [-l / 2 + (c + 0.5) * size, 0.012, -w / 2 + (r + 0.5) * size], undefined, (p) => [
+        (i + 0.5 + (0.97 * p.x) / side) / CELLS,
+        (j + 0.5 - (0.97 * p.z) / side) / CELLS,
+      ]);
+    }
 }
 function dish(k: WreckForge, radius: number, turn: number, start: number, sides: number) {
   const profile = [0, 0.25, 0.5, 0.75, 1].map((t) => [0.42 * radius * t * t, radius * Math.max(0.02, t)] as const);
   k.lathe(profile, pearl, sides, turn, start);
-  k.lathe([...profile].reverse().map(([x, r]) => [x - 0.05, r] as const), lining, sides, turn, start);
+  k.lathe([...profile].reverse().map(([x, r]) => [x - 0.05, r] as const), backing, sides, turn, start);
 }
 function solarCentre(k: WreckForge) {
   k.box([0.95, 0.95, 0.95], foil, [0, 0, 0]);
-  for (const s of both) k.box([0.72, 0.72, 0.06], lining, [0, 0, s * 0.49]).box([0.72, 0.06, 0.72], lining, [0, s * 0.49, 0]);
+  for (const s of both) k.box([0.72, 0.72, 0.06], backing, [0, 0, s * 0.49]).box([0.72, 0.06, 0.72], backing, [0, s * 0.49, 0]);
   k.drum(0.16, 0.16, 5.0, bone, [0.05, 0, 0], 8);
   // One wing is folded, the other lost its end.
   k.warp = (v) => {
@@ -294,7 +333,7 @@ function solarCentre(k: WreckForge) {
 }
 function solarCellPiece(k: WreckForge) {
   k.warp = (v) => { v.y += 0.3 * v.x * Math.abs(v.x) + 0.1 * v.z; };
-  array(k, 4, 3, 0.31, (c, r) => c + r > 4 || (c === 0 && r === 0));
+  array(k, 4, 3, 0.31, (c, r) => c + r > 4 || (c === 0 && r === 0), { back: wingBack, rail: wingRail, chart: joint });
 }
 function solarMastPiece(k: WreckForge) {
   k.warp = (v) => { v.y += 0.24 * v.x * v.x; v.z += 0.1 * v.x; };
@@ -307,7 +346,7 @@ function solarDishPiece(k: WreckForge) {
 
 function slagCentre(k: WreckForge) {
   k.slag(1.12, slag, [-0.5, -0.25, 0.1], 1.7, 3, [1.35, 0.85, 1.05]);
-  k.slag(0.72, ore, [1.05, -0.45, -0.55], 4.4, 2, [1.2, 0.8, 1]);
+  k.slag(0.72, slag, [1.05, -0.45, -0.55], 4.4, 2, [1.2, 0.8, 1]);
   k.slag(0.5, slag, [-1.55, 0.35, 0.75], 6.1, 2);
   const crumple = (depth: number, phase: number) => { k.warp = dent(depth, 1.7, phase); };
   crumple(0.17, 0.3);
@@ -356,27 +395,27 @@ type Small = readonly [Build, Skin];
 const designs: Record<DebrisFamily, { centre: Build; pieces: readonly [Small, Small, Small]; density: number }> = {
   hull: {
     centre: hullCentre,
-    pieces: [[hullRibPiece, 'alloy'], [hullPlatePiece, 'ceramic'], [hullBulkheadPiece, 'service']],
+    pieces: [[hullRibPiece, 'alloy'], [hullPlatePiece, plate], [hullBulkheadPiece, 'service']],
     density: 0.62,
   },
   cargo: {
     centre: cargoCentre,
-    pieces: [[cargoCaskPiece, 'freight-steel'], [cargoDoorPiece, 'freight-steel'], [cargoCratePiece, 'freight-steel']],
+    pieces: [[cargoCaskPiece, steel], [cargoDoorPiece, steel], [cargoCratePiece, steel]],
     density: 0.9,
   },
   engine: {
     centre: engineCentre,
-    pieces: [[enginePetalPiece, 'heat-shield'], [engineRotorPiece, 'alloy'], [enginePumpPiece, 'alloy']],
+    pieces: [[enginePetalPiece, 'debris/burnt-nozzle'], [engineRotorPiece, 'alloy'], [enginePumpPiece, 'alloy']],
     density: 0.8,
   },
   solar: {
     centre: solarCentre,
-    pieces: [[solarCellPiece, 'service'], [solarMastPiece, 'alloy'], [solarDishPiece, 'ceramic']],
+    pieces: [[solarCellPiece, 'debris/solar-cells'], [solarMastPiece, 'alloy'], [solarDishPiece, 'ceramic']],
     density: 0.85,
   },
   slag: {
     centre: slagCentre,
-    pieces: [[slagLumpPiece, 'mineral'], [slagPlatePiece, 'combat-armour'], [slagGirderPiece, 'combat-armour']],
+    pieces: [[slagLumpPiece, 'debris/cooled-slag'], [slagPlatePiece, plate], [slagGirderPiece, plate]],
     density: 0.6,
   },
 };
@@ -389,14 +428,15 @@ export function wreckage(family: DebrisFamily): Wreckage {
   let models = shelf.get(family);
   if (!models) {
     const { centre, pieces, density } = designs[family];
-    const make = (build: Build, grain: number, only?: Skin) => {
+    const make = (build: Build, scale: number, only?: Skin) => {
       const k = new WreckForge(only);
       build(k);
-      return k.finish(grain);
+      // Loose steel keeps the rib of a wall, about 0.2 units wide.
+      return k.finish(density * scale, { [steel]: 0.6 * scale });
     };
     models = {
-      centre: make(centre, density),
-      pieces: pieces.map(([build, only]) => make(build, density * 1.3, only)[0]!),
+      centre: make(centre, 1),
+      pieces: pieces.map(([build, only]) => make(build, 1.3, only)[0]!),
     };
     shelf.set(family, models);
   }
