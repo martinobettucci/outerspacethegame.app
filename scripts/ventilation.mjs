@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -72,7 +72,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
     if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt.`);
-    allowed.push(spent >= L.budgetHaikuOnly ? 'OpenCode : Haiku seul (budget).' : 'OpenCode : Haiku pour les tâches bornées, Sonnet pour le délicat ou le pressé.');
+    allowed.push(spent >= L.budgetHaikuOnly ? 'OpenCode : Haiku seul (budget).' : 'OpenCode : Gemini en premier, Haiku en secours, Sonnet pour le délicat ou le pressé.');
   };
 
   if (!claude) refused.push('Forfait Claude : relevé impossible, ne rien lancer dessus.');
@@ -85,7 +85,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
     else if (shortOver) refused.push(`Forfait Claude : ${claude.used5h} % de la fenêtre de 5 h, aucun départ.`);
     else if (tight) allowed.push('Forfait Claude : seulement ce qui exige Opus, en mission courte.');
     else if (claude.used5h >= L.long5h) allowed.push('Forfait Claude : missions courtes, aucune longue mission Opus.');
-    else allowed.push('Forfait Claude : Opus pour le difficile, Sonnet pour les tâches bornées, Haiku pour les petites.');
+    else allowed.push('Forfait Claude : Opus pour le difficile, Sonnet pour les tâches bornées que les modèles gratuits ne peuvent pas prendre.');
     if (tight) {
       const weekFine = left >= L.tightWeekLeft;
       if (weekFine && wait !== null && wait <= L.nearResetMin) {
@@ -96,7 +96,7 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
       const gone = Math.round(100 * Math.min(1, Math.max(0, 1 - (claude.resetWeek - now) / WEEK)));
       const gap = claude.usedWeek - gone;
       if (gap <= -L.paceGap) notes.push(`Semaine en retard : ${claude.usedWeek} % consommés pour ${gone} % écoulés. Utiliser chaque fenêtre de 5 h.`);
-      else if (gap >= L.paceGap) notes.push(`Semaine en avance : ${claude.usedWeek} % consommés pour ${gone} % écoulés. Préférer Sonnet, Haiku et les modèles gratuits.`);
+      else if (gap >= L.paceGap) notes.push(`Semaine en avance : ${claude.usedWeek} % consommés pour ${gone} % écoulés. Préférer les modèles gratuits, puis Sonnet.`);
       else notes.push(`Semaine au rythme : ${claude.usedWeek} % consommés pour ${gone} % écoulés.`);
     }
   }
@@ -115,7 +115,8 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
   else if (space('deepseek')) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : toute tâche bornée, sauf conception et 3D, une mission à la fois.`);
   if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
-  if (space('gemini')) allowed.push('Gemini, gratuit : une petite tâche bornée, une mission à la fois. Flash Lite par défaut, Hydrogen deux ou trois fois par jour.');
+  if (space('gemini')) allowed.push('Gemini, gratuit, à la place de Haiku : toute petite tâche bornée, une mission à la fois. Flash Lite par défaut, Hydrogen deux ou trois fois par jour.');
+  if (running && running.gemini === 0) notes.push('Gemini est inactif : lui donner la prochaine petite tâche.');
   if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 
   let launch = true;

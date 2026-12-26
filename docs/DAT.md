@@ -1704,7 +1704,7 @@ not a command: sub-agents and workflows of the main session.
 | Claude, by command | processes `claude -p` or `--bg` under `.tmp/claude/` | plan |
 | Claude, sub-agent or workflow | transcripts of the sessions of this project, written in the last thirty minutes | plan |
 | Codex | processes `codex exec` under `.tmp/claude/` | plan |
-| OpenCode | processes of `scripts/opencode-sandbox` | API credit for Sonnet and Haiku, free for DeepSeek and Qwen |
+| OpenCode | processes of `scripts/opencode-sandbox` | API credit for Sonnet and Haiku, free for DeepSeek, Gemini and Qwen |
 
 The first table of `docs/MISSIONS.md` gives the units and the state, and its
 « Bilan » the outcome. A mission present in the register without a process is

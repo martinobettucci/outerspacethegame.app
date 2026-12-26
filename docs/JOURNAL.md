@@ -10017,3 +10017,15 @@ téléphone, en anglais et en français. Campagne complète non jouée.
     jour), SambaNova (20 requêtes par jour, hors production) : trop petits.
   - Cerebras : 5 $ d'essai valables 30 jours. Cohere : essai seulement. Mistral :
     plus d'API gratuite. GitHub Models : fermé depuis le 30 juillet 2026.
+
+### 2026-12-26 · O6.67 · Gemini avant Haiku
+
+- **Problème.** Deux missions de la nuit étaient allées à Haiku, sur le forfait,
+  alors que Gemini était libre et gratuit. La règle écrite donnait les petites
+  tâches à Haiku.
+- **Décision du responsable.** Gemini prend toute tâche destinée à Haiku, qui
+  devient son remplaçant.
+- **Essai.** La correction de `ventilation` a été confiée à Gemini : code juste,
+  mais il a changé des lignes d'essai sans qu'on le demande. Toujours relire son
+  diff entier.
+- **Vérifications.** 18 essais de `tests/ventilation/`, 53 des hooks.

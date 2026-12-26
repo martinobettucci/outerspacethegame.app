@@ -1,5 +1,5 @@
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -19,6 +19,7 @@ test('forfait à l’aise : forfait ouvert, crédit API non proposé', () => {
   const r = make();
   assert(r.launch && has(r.allowed, 'Opus pour le difficile') && !has(r.allowed, 'OpenCode :'));
   assert(has(r.notes, 'au rythme'));
+  assert(!has(r.allowed, 'OpenCode :'));
 });
 test('à partir de 75 %, plus de longue mission, toujours pas de crédit API', () => {
   const r = make({ used5h: 75 });
@@ -26,7 +27,7 @@ test('à partir de 75 %, plus de longue mission, toujours pas de crédit API', (
 });
 test('à partir de 85 % loin du renouvellement, OpenCode s’ouvre', () => {
   assert(!has(make({ used5h: 84 }).allowed, 'OpenCode :'));
-  assert(has(make({ used5h: 85 }).allowed, 'Haiku pour les tâches bornées'));
+  assert(has(make({ used5h: 85 }).allowed, 'Gemini en premier'));
 });
 test('près du renouvellement, attendre plutôt que payer', () => {
   const r = make({ used5h: 95, reset5h: now + 30 * min });
@@ -81,7 +82,7 @@ test('machine et livraisons en attente', () => {
   const r100 = machineTest(100, 20);
   assert.equal(r100.launch, true);
   assert(!r100.refused.some((ref) => ref.toLowerCase().includes('charge') || ref.toLowerCase().includes('campagne')));
-  assert(has(r100.notes, 'Une seule campagne de tests lourde à la fois.'));
+  assert.equal(r100.notes.at(-1), 'Une seule campagne de tests lourde à la fois.');
 
   assert(make({}, { missions: { waiting: 3, running: 1 } }).launch);
   assert(!make({}, { missions: { waiting: 4, running: 1 } }).launch);
@@ -97,11 +98,11 @@ test('douze Claude, quatre Codex, quatre OpenCode, vingt en tout', () => {
 });
 test('DeepSeek passe d’abord, et se signale quand il ne fait rien', () => {
   const at = (deepseek, opencode = deepseek, more = {}) => make({}, { running: { claude: 0, codex: 0, opencode, deepseek, qwen: 0, gemini: 0 }, ...more });
-  assert(at(0).allowed[0].startsWith('DeepSeek d') && has(at(0).notes, 'inactif'));
-  assert(!has(at(1).allowed, 'DeepSeek d') && !has(at(1).notes, 'inactif'));
+  assert(at(0).allowed[0].startsWith('DeepSeek d') && has(at(0).notes, 'DeepSeek est inactif'));
+  assert(!has(at(1).allowed, 'DeepSeek d') && !has(at(1).notes, 'DeepSeek est inactif'));
   assert(!has(at(0, 4).allowed, 'DeepSeek d'));
   const limited = at(0, 0, { freeLimitAt: now - 9 * min });
-  assert(has(limited.refused, 'réessayer à 17:01') && !has(limited.allowed, 'DeepSeek d') && !has(limited.notes, 'inactif'));
+  assert(has(limited.refused, 'réessayer à 17:01') && !has(limited.allowed, 'DeepSeek d') && !has(limited.notes, 'DeepSeek est inactif'));
   assert(has(at(0, 0, { freeLimitAt: now - 10 * min }).allowed, 'DeepSeek d'));
   assert.equal(parseFreeLimit('timestamp=2026-12-25T10:00:00.000Z Free usage limit reached\ntimestamp=2026-12-25T11:00:00.000Z Free usage limit reached\nautre'), Date.parse('2026-12-25T11:00:00Z'));
   assert.equal(parseFreeLimit('rien'), null);
@@ -110,9 +111,15 @@ test('Qwen : une seule mission, dans les quatre places d’OpenCode', () => {
   const at = (qwen, opencode) => has(make({}, { running: { claude: 0, codex: 0, opencode, deepseek: 0, qwen, gemini: 0 } }).allowed, 'Qwen');
   assert.deepEqual([at(0, 3), at(1, 1), at(0, 4)], [true, false, false]);
 });
-test('Gemini : une seule mission, dans les quatre places d’OpenCode', () => {
+test('Gemini : une seule mission, dans les quatre places d’OpenCode et note d’inactivité', () => {
   const at = (gemini, opencode) => has(make({}, { running: { claude: 0, codex: 0, opencode, deepseek: 0, qwen: 0, gemini } }).allowed, 'Gemini');
   assert.deepEqual([at(0, 3), at(1, 1), at(0, 4)], [true, false, false]);
+
+  const rInact = make({}, { running: { claude: 0, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 0 } });
+  assert(has(rInact.notes, 'Gemini est inactif'));
+
+  const rActive = make({}, { running: { claude: 0, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 1 } });
+  assert(!has(rActive.notes, 'Gemini est inactif'));
 });
 test('état des voies', () => {
   const at = (o) => ways({ now, claude: null, codex: null, spent: null, freeLimitAt: null, ...o });
