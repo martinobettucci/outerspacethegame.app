@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-62 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/DAT.md §14.75, §14.94 | CLAUDE_PROJECT.md
 // Dit quoi lancer et par quelle voie. Lit seulement, ne lance rien.
 // Usage : node scripts/ventilation.mjs [--json]
 import { execFile } from 'node:child_process';
@@ -48,7 +48,7 @@ export function parseMissions(text) {
 }
 
 /** État de chaque voie. Sert au conseil et au tableau de bord. */
-export function ways({ now, claude, codex, spent, freeLimitAt }) {
+export function ways({ now, claude, codex, spent, freeLimitAt, geminiDayReset }) {
   const L = LIMITS, left = claude && 100 - claude.usedWeek, codexLeft = codex && 100 - codex.used;
   return {
     claude: !claude ? 'inconnu' : left < L.stopWeekLeft || claude.used5h > L.stop5h ? 'ferme'
@@ -56,6 +56,7 @@ export function ways({ now, claude, codex, spent, freeLimitAt }) {
     codex: !codex ? 'inconnu' : codex.reset <= now ? 'renouvele' : codexLeft < L.stopWeekLeft ? 'ferme' : 'ouvert',
     api: spent === null ? 'inconnu' : spent >= L.budgetStop ? 'ferme' : spent >= L.budgetHaikuOnly ? 'serre' : 'ouvert',
     deepseek: freeLimitAt && now - freeLimitAt < L.deepseekPauseMin * MIN ? 'pause' : 'ouvert',
+    gemini: geminiDayReset > now ? 'pause' : 'ouvert',
   };
 }
 
@@ -65,17 +66,33 @@ export function parseFreeLimit(text) {
   return Date.parse(/timestamp=(\S+)/.exec(line ?? '')?.[1]) || null;
 }
 
+/** Fin du quota du jour de Gemini Flash Lite, d'après le journal d'OpenCode. `null` si aucune ligne ou durée illisible. */
+export function parseGeminiDay(text) {
+  const lines = text.split('\n');
+  const at = lines.findLastIndex((l) => l.includes('model: gemini-3.5-flash-lite') && l.includes('requests per day limit exceeded'));
+  if (at < 0) return null;
+  const start = Date.parse(/timestamp=(\S+)/.exec(lines[at])?.[1]);
+  const block = lines.slice(at).join('\n').split('\ntimestamp=')[0];
+  const m = /Please retry in (?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?/.exec(block);
+  if (!Number.isFinite(start) || !m || m.slice(1).every((g) => g === undefined)) return null;
+  return start + ((Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60) * 1000) + Math.round(Number(m[3] ?? 0) * 1000);
+}
+
 /** `null` veut dire « relevé impossible » : la voie concernée reste fermée. */
-export function decide({ now, claude, codex, spent, machine, missions, running, freeLimitAt = null }) {
-  const state = ways({ now, claude, codex, spent, freeLimitAt });
+export function decide({ now, claude, codex, spent, machine, missions, running, freeLimitAt = null, geminiDayReset = null }) {
+  const state = ways({ now, claude, codex, spent, freeLimitAt, geminiDayReset });
   const L = LIMITS, allowed = [], refused = [], notes = [];
+  const geminiAgain = geminiDayReset && new Date(geminiDayReset).toLocaleTimeString('fr-FR', { timeStyle: 'short' });
   let order = null;
   const api = () => {
     if (spent === null) return refused.push('Crédit API : dépense du mois illisible, ne pas lancer.');
     if (spent >= L.budgetStop) return refused.push(`Crédit API : ${spent.toFixed(2)} $ dépensés, arrêt.`);
     const free = running ? L.agents.opencode - running.opencode : 0;
     if (free <= 0) return refused.push('Crédit API : les places d’OpenCode sont prises, aucun départ par l’API.');
-    order = `À LANCER MAINTENANT par l'API (OpenCode) : ${free} ${free > 1 ? 'places libres' : 'place libre'}. ${spent >= L.budgetHaikuOnly ? 'Haiku seul (budget).' : 'Sonnet pour les tâches bornées, Haiku pour les simples que Gemini ne prend pas.'}`;
+    const simple = state.gemini === 'pause'
+      ? `Sonnet pour les tâches bornées, Haiku pour les simples, Gemini étant épuisé jusqu'à ${geminiAgain}.`
+      : 'Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.';
+    order = `À LANCER MAINTENANT par l'API (OpenCode) : ${free} ${free > 1 ? 'places libres' : 'place libre'}. ${spent >= L.budgetHaikuOnly ? 'Haiku seul (budget).' : simple}`;
   };
 
   if (!claude) refused.push('Forfait Claude : relevé impossible, ne rien lancer dessus.');
@@ -117,10 +134,11 @@ export function decide({ now, claude, codex, spent, machine, missions, running, 
   const space = (tool) => running ? Math.max(0, Math.min(L[tool] - running[tool], L.agents.opencode - running.opencode)) : 0;
   if (state.deepseek === 'pause') refused.push(`DeepSeek : limite gratuite atteinte, réessayer à ${again}.`);
   else if (space('deepseek')) allowed.unshift(`DeepSeek d'abord, gratuit, en plus du forfait : toute tâche bornée, sauf conception et 3D, une mission à la fois.`);
+  if (state.gemini === 'pause') refused.push(`Gemini : quota du jour épuisé, retour à ${geminiAgain}.`);
   if (order) allowed.unshift(order);
   if (state.deepseek === 'ouvert' && running && !busy) notes.push('DeepSeek est inactif : lui donner la prochaine tâche bornée.');
-  if (space('gemini')) allowed.push('Gemini, gratuit, à la place de Haiku : toute petite tâche bornée, une mission à la fois. Flash Lite par défaut, Hydrogen deux ou trois fois par jour.');
-  if (running && running.gemini === 0) notes.push('Gemini est inactif : lui donner la prochaine petite tâche.');
+  if (space('gemini') && state.gemini === 'ouvert') allowed.push('Gemini, gratuit, à la place de Haiku : toute petite tâche bornée, une mission à la fois. Flash Lite par défaut, Hydrogen deux ou trois fois par jour.');
+  if (running && running.gemini === 0 && state.gemini === 'ouvert') notes.push('Gemini est inactif : lui donner la prochaine petite tâche.');
   if (space('qwen')) allowed.push('Qwen, gratuit : un lot de tâches très simples, sans urgence, une mission à la fois.');
 
   let launch = true;
@@ -198,9 +216,11 @@ export async function readPlans() {
     // « --days 0 » veut dire aujourd'hui : le mois commence donc au jour courant moins un.
     run('opencode', ['stats', '--standalone', '--models', '--cost', '--json', '--days', String(new Date(now).getDate() - 1)]),
   ]);
+  const log = attempt(() => tail(join(homedir(), '.local/share/opencode/log/opencode.log')));
   return {
     now, claude, codex: attempt(readCodex),
-    freeLimitAt: attempt(() => parseFreeLimit(tail(join(homedir(), '.local/share/opencode/log/opencode.log')))),
+    freeLimitAt: attempt(() => parseFreeLimit(log)),
+    geminiDayReset: attempt(() => parseGeminiDay(log)),
     spent: attempt(() => JSON.parse(stats).models.filter((m) => m.model.providerID === 'anthropic').reduce((sum, m) => sum + m.cost, 0)),
   };
 }
@@ -220,6 +240,7 @@ async function main() {
   console.log(`Codex : ${codex ? `${codex.used} % sur la semaine, relevé du ${codex.at}` : 'illisible'}`);
   console.log(`Crédit API du mois : ${spent === null ? 'illisible' : `${spent.toFixed(2)} $ sur 100`}`);
   console.log(`DeepSeek : ${ways(input).deepseek === 'pause' ? 'limite atteinte, en pause' : 'disponible'}`);
+  console.log(`Gemini : ${ways(input).gemini === 'pause' ? 'quota du jour épuisé' : 'disponible'}`);
   console.log(`Machine : charge ${machine.load.toFixed(0)} pour ${machine.cores} cœurs, ${machine.freeGb.toFixed(0)} Go libres`);
   console.log(`Agents en cours : ${running ? Object.entries(LIMITS.agents).map(([tool, most]) => `${tool} ${running[tool]} sur ${most}`).join(', ') : 'illisibles'}`);
   console.log(`Registre : ${missions ? `${missions.running + missions.waiting} missions, dont ${missions.waiting} à intégrer` : 'illisible'}`);

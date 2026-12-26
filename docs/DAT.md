@@ -1607,6 +1607,10 @@ the API credit now, with the number of free OpenCode places. It is left out thir
 minutes or less before the five-hour renewal, at 95 $ spent, or without a free place.
 Four deliveries waiting hold back only the missions that write new code.
 
+O6.70. The quota of the day of Gemini (500 requests) is read in the same log. Spent,
+its way closes until the time that Google gives and Haiku may replace it. Open but
+busy, simple tasks wait for it and Haiku is not proposed.
+
 A reading that fails closes its way and is never estimated. The Codex reading is
 as old as the last Codex session. The API spending covers what OpenCode ran on
 this machine, for every project, and nothing spent elsewhere with the same key.

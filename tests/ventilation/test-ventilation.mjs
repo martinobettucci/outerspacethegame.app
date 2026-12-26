@@ -1,12 +1,12 @@
-// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75
-// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
+// @spec docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75
+// @verifies docs/BACKLOG.md#O6-69 | docs/BACKLOG.md#O6-70 | docs/BACKLOG.md#O6-55 | docs/BACKLOG.md#O6-57 | docs/BACKLOG.md#O6-63 | docs/BACKLOG.md#O6-67 | docs/DAT.md §14.75 | CLAUDE_PROJECT.md
 // Lancer : node --test tests/ventilation/test-ventilation.mjs
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { decide, parseClaude, parseFreeLimit, parseMissions, parseReset, tail, ways } from '../../scripts/ventilation.mjs';
+import { decide, parseClaude, parseFreeLimit, parseGeminiDay, parseMissions, parseReset, tail, ways } from '../../scripts/ventilation.mjs';
 
 const now = new Date(2026, 11, 25, 17, 0).getTime(), min = 60_000, day = 1440 * min;
 const make = (claude = {}, rest = {}) => decide({
@@ -123,9 +123,27 @@ test('Gemini : une seule mission, dans les quatre places d’OpenCode et note d�
   const rActive = make({}, { running: { claude: 0, codex: 0, opencode: 1, deepseek: 0, qwen: 0, gemini: 1 } });
   assert(!has(rActive.notes, 'Gemini est inactif'));
 });
+
+test('Gemini : fin du quota du jour lue dans le journal', () => {
+  const start = Date.parse('2026-12-26T01:56:04.485Z');
+  const line = 'timestamp=2026-12-26T01:56:04.485Z level=ERROR service=llm * Quota exceeded for metric: generativelanguage, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://ai.google.dev/gemini-api/docs/rate-limits \nPlease retry in 6h3m55.587158653s.\n ...';
+  assert.equal(parseGeminiDay(line), start + 21_835_587);
+  assert.equal(parseGeminiDay('timestamp=2026-12-26T02:00:00.000Z level=ERROR model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded.\nPlease retry in 45m.\n'), Date.parse('2026-12-26T02:00:00Z') + 45 * min);
+  assert.equal(parseGeminiDay('timestamp=2026-12-26T02:00:00.000Z level=ERROR model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded. Please retry in 30s.'), Date.parse('2026-12-26T02:00:00Z') + 30_000);
+  const last = 'timestamp=2026-12-26T01:00:00.000Z model: gemini-3.5-flash-lite, description: requests per day limit exceeded. Please retry in 1h.\ntimestamp=2026-12-26T03:00:00.000Z model: gemini-3.5-flash-lite, description: requests per day limit exceeded. Please retry in 2h.\n';
+  assert.equal(parseGeminiDay(last), Date.parse('2026-12-26T05:00:00Z'));
+});
+
+test('Gemini : quota par minute, autre modèle, texte vide ou durée illisible ignorés', () => {
+  const minute = 'timestamp=2026-12-26T01:56:04.485Z model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded. Please retry in 30s.';
+  const other = 'timestamp=2026-12-26T01:56:04.485Z model: gemini-2.5-pro, description: Generate content requests per day limit exceeded. Please retry in 1h.';
+  const unreadable = 'timestamp=2026-12-26T01:56:04.485Z model: gemini-3.5-flash-lite, description: requests per day limit exceeded. Please retry soon.';
+  assert.deepEqual([parseGeminiDay(minute), parseGeminiDay(other), parseGeminiDay(''), parseGeminiDay('rien'), parseGeminiDay(unreadable)], [null, null, null, null, null]);
+});
 test('état des voies', () => {
   const at = (o) => ways({ now, claude: null, codex: null, spent: null, freeLimitAt: null, ...o });
-  assert.deepEqual(at({}), { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert' });
+  assert.deepEqual(at({}), { claude: 'inconnu', codex: 'inconnu', api: 'inconnu', deepseek: 'ouvert', gemini: 'ouvert' });
+  assert.deepEqual([at({ geminiDayReset: now + min }).gemini, at({ geminiDayReset: now }).gemini], ['pause', 'ouvert']);
   const c = (used5h, usedWeek) => at({ claude: { used5h, usedWeek } }).claude;
   assert.deepEqual([c(84, 85), c(85, 0), c(0, 86), c(91, 0), c(0, 93)], ['ouvert', 'serre', 'serre', 'ferme', 'ferme']);
   assert.deepEqual([at({ codex: { used: 100, reset: now + min } }).codex, at({ codex: { used: 100, reset: now } }).codex], ['ferme', 'renouvele']);
@@ -155,7 +173,7 @@ const real = (claude = {}, rest = {}) => make({ used5h: 99, reset5h: now + 130 *
 test('cas réel : quatre livraisons attendent, le crédit API part quand même et passe en premier', () => {
   const r = real();
   assert.equal(r.launch, true);
-  assert.equal(r.allowed[0], `${ORDER} : 3 places libres. Sonnet pour les tâches bornées, Haiku pour les simples que Gemini ne prend pas.`);
+  assert.equal(r.allowed[0], `${ORDER} : 3 places libres. Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.`);
   assert(has(r.allowed.slice(1), 'DeepSeek d'));
   assert(has(r.refused, '4 livraisons attendent'));
 });
@@ -184,4 +202,16 @@ test('ordre API : places prises ou agents illisibles', () => {
 test('mémoire insuffisante ou registre illisible : rien ne part', () => {
   assert.equal(real({}, { machine: { load: 5, cores: 16, freeGb: 5 } }).launch, false);
   assert.equal(real({}, { missions: null }).launch, false);
+});
+test('Gemini épuisé : l’ordre API le dit, sans phrase Gemini ni note d’inactivité', () => {
+  const until = new Date(now + 6 * 60 * min).toLocaleTimeString('fr-FR', { timeStyle: 'short' });
+  const r = real({}, { geminiDayReset: now + 6 * 60 * min });
+  assert.equal(r.allowed[0], `${ORDER} : 3 places libres. Sonnet pour les tâches bornées, Haiku pour les simples, Gemini étant épuisé jusqu'à ${until}.`);
+  assert(!has(r.allowed, 'Gemini, gratuit') && !has(r.notes, 'Gemini est inactif'));
+  assert(has(r.refused, `Gemini : quota du jour épuisé, retour à ${until}.`));
+});
+test('Gemini : quota du jour renouvelé, l’heure passée ne bloque plus', () => {
+  const r = real({}, { geminiDayReset: now - min });
+  assert.equal(r.allowed[0], `${ORDER} : 3 places libres. Sonnet pour les tâches bornées que les modèles gratuits ne prennent pas. Les simples attendent Gemini, jamais Haiku.`);
+  assert(!has(r.refused, 'Gemini : quota') && has(make({}, { geminiDayReset: now - min }).allowed, 'Gemini, gratuit'));
 });
