@@ -24,11 +24,11 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 moyen, API OpenAI | `.tmp/claude/codex-arbitration-u/MISSION.md` | `codex-arbitration` (O6.80, `SUITE2.md` : un essai écrit un faux retour de DeepSeek dans le vrai relevé ; Codex, car c’est un défaut de sa livraison) | reprise le 26/12 ; suivie par la session de l’outillage (charge prévue : 5 min, 1 $) |
 | `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/sn-voice-play-u/MISSION.md` | `sn-voice-play` (O1.79, AUDIO_PLAN §12.8 : le jeu fait entendre les voix ; Sonnet par l’API, places du forfait prises ; copie du projet avec ses dépendances) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/register-fixes-4-u/MISSION.md` | `register-fixes-4` (registre : seed refusé en production, poivre écrit deux fois, trois alarmes à relire, stock des alarmes au téléphone, bâtiment hors grille, nom de la destination, refus d’un district ; Sonnet, car les preuves demandent une base et un navigateur) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/campaign-recipes-u/MISSION.md` | `campaign-recipes` (O6.83 : préparation des 88 parcours sans recette, d’après les fichiers et les commandes déjà jouées ; Sonnet, car 88 fichiers sont à croiser avec les carrières) | lancée le 26/12 (charge prévue : 40 min, 4 $ environ) ; intégrée par la session de l’outillage |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -154,16 +154,19 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `sn-register-small` (trois petits défauts du registre) | Sonnet | API | 12 min environ, pour 25 prévues | 1,50 $ environ | acceptée ; un essai de base ajouté à l’intégration, images regardées sur trois formats |
 | 26/12 | `sn-staff-fixes` (O5.23, cinq défauts) | Sonnet | API | 10 min environ, pour 25 prévues | 1 $ environ | acceptée sans retouche ; essais de base verts au premier passage |
 | 26/12 | `voice-fft` (O6.81) | Sonnet | API | environ 10 min | coût non isolé, 0,50 $ prévu | acceptée telle quelle, une proposition reçue écartée |
-| 26/12 | `codex-arbitration` (O6.80) | Codex, Astra 6.3 moyen | API OpenAI | 8 min, puis 2 min de retouches | 6,86 $ | acceptée après cinq retouches ; un essai en échec hors de son confinement, corrigé par lui |
+| 26/12 | `codex-arbitration` (O6.80) | Codex, Astra 6.3 moyen | API OpenAI | 8 min, puis deux retouches, 5 min environ | 7,76 $ en tout | acceptée après deux retouches : un essai en échec hors de son confinement, puis un essai qui faussait le vrai relevé de DeepSeek |
 | 26/12 | `dash-codex-credit` (O6.82) | Sonnet | API | moins de 15 min | coût non isolé | acceptée ; fondue avec O6.80 à l’intégration, page regardée sur ordinateur et téléphone |
 | 26/12 | `sn-voice-holder` (O1.79) | Sonnet | API | environ 5 min pour 25 prévues | coût non isolé | acceptée telle quelle |
 | 26/12 | `sn-credits` (O1.79) | Sonnet | API | environ 6 min pour 25 prévues | coût non isolé | retouchée : textes des licences gardés mot pour mot, mention de l’IA étendue à la musique et aux bruitages |
 | 26/12 | `forged-robot` (O1.79) | Sonnet | API | 8 à 10 min | environ 1 $ | acceptée, niveau B choisi par le responsable |
 | 26/12 | `browser-proofs` (neuf livraisons) | Sonnet | forfait Claude | près de 4 h pour 90 min prévues | non isolé | acceptée ; trois fichiers fondus avec des versions plus récentes, parcours du monde seul rejoué |
 | 26/12 | `voices-series` (O1.79) | script, sans agent | API OpenAI | environ 45 min | 6,63 $ | 1 958 voix sur 1 958, aucun refus ; effets posés ensuite sans frais |
+| 26/12 | `browser-campaign` (O6.83) | Sonnet | API | moins de 45 min | coût non isolé, 4 $ prévus | acceptée ; 88 parcours sur 163 sans préparation écrite, signalés et non devinés |
+| 26/12 | `gm-unit-journeys` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | moins de 4 min | gratuit | retouchée : parcours justes, « seulement la campagne » trop souvent dit oui, à relire avant de clore |
 
 ## Preuves du coordinateur
 
 | Preuve | Pour | État |
 |---|---|---|
+| Campagne du navigateur, tous les parcours préparés (`.tmp/browser-campaign-all.sh`, clone `.tmp/browser-campaign-clone`, base `atg-solo-main-pg`, verrou lourd rendu tous les dix passages) | O6.83 | lancée le 26/12 (charge prévue : 8 h, un seul navigateur) ; essai réel réussi, 7 passages sur 7 ; suivie par la session de l’outillage ; reprend par la même commande, qui saute ce qui est déjà joué |
 | Jeu ouvert au téléphone sur le réseau local | O6.46 | arrêté 25/12 13:51 par la durée maximale d’une tâche de fond ; à rouvrir par le responsable |

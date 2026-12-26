@@ -234,8 +234,11 @@ const holder = async (port) => Number(/pid=(\d+)/.exec((await run('ss', ['-ltnpH
 test('une mission ouvre le tableau une seule fois, et part même s’il est en panne', async () => {
   mkdirSync(join(root, '.tmp/claude'), { recursive: true });
   const work = mkdtempSync(join(root, '.tmp/claude/dashboard-test-')), port = await free();
-  const env = { ...process.env, ATG_DASHBOARD_PORT: String(port) };
-  delete env.ATG_DASHBOARD; delete env.ATG_DASHBOARD_HOST;
+  // Le tableau demande les forfaits au premier relevé. Aucun compte réel ici.
+  for (const tool of ['claude', 'opencode']) {
+    writeFileSync(join(work, tool), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  }
+  const env = { HOME: work, PATH: `${work}:${process.env.PATH}`, ATG_DASHBOARD_PORT: String(port) };
   const launch = (more = {}, folder = work) => run(join(root, 'scripts/mission'), [folder, 'pwd'], { env: { ...env, ...more } });
   let pid;
   try {

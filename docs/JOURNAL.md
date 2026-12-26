@@ -10949,3 +10949,13 @@ Points tranchés :
 - **Un défaut du produit, vu par le test des noms** : la liste des travaux en cours de la planète annonçait au lecteur d’écran les clés des ressources (`food_1`). Elle dit maintenant leurs noms, dans la langue de la passerelle, comme le panneau du bâtiment.
 - **Lectures dépassées, sans défaut du produit** : `food_3` s’écrit « cultured meals », les Vess ont leur ligne de survie, la population se lit en milliers, un dépôt donne ses 200 T après le jour d’installation de son équipe, la pose d’une porte consentie se compare au stock lu avant le paiement, et le port s’ouvre au clavier parce que le repère des vaisseaux peut couvrir son centre.
 - **Vérifications.** Les 24 fichiers de navigateur des services et du carburant sont verts sans retouche (45 tests). `soloWorld`, `commerce`, `primer`, `storage` et `landfall` sont jouées ; la préparation `gate supply` ne tient plus et reste au registre.
+
+### 2026-12-26 · O6.80 · Un essai annonçait DeepSeek revenu
+
+- **Observation.** Après la suite du confinement, le relevé disait « aucun refus actif »
+  alors que le dernier refus datait de 18 h 30. L'essai lançait le lanceur du dépôt, qui
+  écrivait ses marques dans le vrai `.tmp/claude/`.
+- **Correction.** L'essai travaille dans un dépôt temporaire. Les deux suites échouent
+  si les vraies marques changent. L'essai du tableau de bord ne lit plus aucun compte réel.
+- **Limite.** Une vraie mission DeepSeek qui finit pendant ces essais les fait échouer.
+- **Preuves.** Confinement 68, relais 5, tableau de bord 23, et un relevé réel juste après.

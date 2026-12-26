@@ -1584,7 +1584,10 @@ returns 75 even if DeepSeek returned 0. It passes the work to the next option
 immediately, without sleeping or retrying. It records refusals and successes
 under `.tmp/claude/`. Every call runs in the sandbox.
 `node --test tests/opencode-sandbox/test-relais.mjs` checks the response to a
-refusal with a stand-in. `test-sandbox` checks confinement. Gemini retries after
+refusal with a stand-in. `test-sandbox` checks confinement with an unchanged
+copy of the launcher in a temporary repository. Both tests check that the
+real refusal and success markers keep their timestamps or remain absent.
+Gemini retries after
 a per-minute quota error only within the session already running.
 
 O6.66. OpenRouter is declared there as the provider `openrouter`, with the key in
@@ -2441,3 +2444,32 @@ trials, must cost at most $6.74. Effects applied to originals use no credit.
 - **Table of the game.** `game/content/voices/lines.jsonl`, written by `node scripts/voiceTable.mjs` from `game/` and never by hand. `--check` writes nothing and gives the number of lines, the characters, the cost and whether the table matches its sources. The words, the voices and the effects are specified in AUDIO_PLAN §12. `voiceTable.test.ts` in the client checks the whole set against the speakers, peoples and genders of the game.
 - **Tests.** `node --test tests/voice-batch/test-voice-batch.mjs`, with a local stand-in and the real ffmpeg.
 - **After the closing.** The originals cannot be made again after 6 January 2027. They need a second copy off this machine once the series is accepted.
+
+## 14.131 — The whole browser campaign (O6.83)
+
+`game/scripts/browserCampaign.mjs`, with Node, Playwright and the tools already in the
+project. No new dependency. Local development databases only.
+
+| Command | Effect |
+|---|---|
+| `check` | Compares the table with the files. A played file without a line, or a line without a file, is an error. Starts nothing |
+| `list` | Files, preparation, clock, views, and what is already proved on this commit |
+| `run` | Plays what is left, one browser at a time |
+| `report` | Passed, failed, skipped and never played, with the reason |
+
+- **Table.** `game/packages/e2e/campaign.json`: for each file of `proof/*.play.ts`, the arguments of
+  `prepareCareer.ts` or a plain migrated database, `TIME_SCALE`, the environment variables, the
+  views to play, and whether the database can be shared. The values come from the README, from the head of the
+  file and from the script of the careers, with the source named on each line. A file whose preparation cannot be established is
+  listed as `unknown`, never guessed.
+- **Databases.** The server is given by `ATG_CAMPAIGN_PG`, a local address only. Each career is prepared once, then
+  copied for each file. The command creates and drops only the databases that carry its own
+  prefix and its own run identifier. It refuses `atg_dev` and any name it did not create.
+- **Clock.** A career ages: it is copied only at ×1 or when its source says that the database keeps. Otherwise it is
+  prepared for each file and view.
+- **Place.** Play it from a separate clone, on a commit without changes: the working folder moves while others publish. A
+  result played on a changed tree does not prove the commit.
+- **Resumption.** One result for each file and view, written as soon as it ends, with the commit. After a cut, `run`
+  goes on with the rest. Another commit starts a new campaign unless `--keep` says to continue.
+- **Honesty.** A skipped test is not a passed test. A failure is played again only on request, and both results stay.
+- **One at a time.** A lock keeps two campaigns from running together.
