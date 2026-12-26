@@ -30,6 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/room-polish-u/MISSION.md` | `room-polish` (O1.78 : intérieurs sans intersections, gestes propres, son spatial ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/browser-proofs-u/MISSION.md` | `browser-proofs` (essais de navigateur des neuf livraisons réunies ; Sonnet, même raison) | livré le 26/12 ; en essai chez le coordinateur |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/interior-entry-u/MISSION.md` | `interior-entry` (O1.76, correctif : entrée trop lente dans une pièce, budget de chaque pièce avant O1.59 ; Opus, car c’est de la 3D) | lancée le 26/12 (charge prévue : 90 min, 9 % de la fenêtre) |
+| `scripts/opencode-sandbox`, Sonnet par l’API | `.tmp/claude/campaign-recipes-u/MISSION.md` | `campaign-recipes` (O6.83 : préparation des 88 parcours sans recette, d’après les fichiers et les commandes déjà jouées ; Sonnet, car 88 fichiers sont à croiser avec les carrières) | lancée le 26/12 (charge prévue : 40 min, 4 $ environ) ; intégrée par la session de l’outillage |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
