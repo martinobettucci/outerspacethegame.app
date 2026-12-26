@@ -32,7 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/mixed-peoples-u/MISSION.md` | `mixed-peoples` (O2.39 ; DAT §14.98, migration 120) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/crusader-build-u/MISSION.md` | `crusader-build` (O2.46 ; DAT §14.100, migration 121 si indispensable) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/clock-medium-u/MISSION.md` | `clock-medium` (O5.22 puis O6.54 ; DAT §14.101) | en cours, lancée 26/12 01:00 par la session du jeu, deux heures au plus ; Sonnet car il faut une base et un navigateur, fermés aux modèles gratuits |
-| OpenCode, Gemini 3.5 Flash Lite | `.tmp/claude/oc-crew-words-u/MISSION.md` | `oc-crew-words` (textes du jeu rendus faux par O2.38, lecture seule) | en cours, lancée 26/12 01:05 par la session du jeu, vingt minutes au plus |
+| OpenCode, Qwen 3.6 | `.tmp/claude/oc-supply-words-u/MISSION.md` | `oc-supply-words` (six phrases du Codex sur les provisions d’équipage, suite de O2.38) | en cours, lancée 26/12 01:10 par la session du jeu, dix minutes au plus |
 | OpenCode, Gemini Flash Lite | `.tmp/claude/oc-gemini-first-u/MISSION.md` | `oc-gemini-first` (O6.67 : `scripts/ventilation.mjs` et son essai) | en cours, lancée 26/12 par la session de l’outillage dès que la place Gemini est libre, quinze minutes au plus |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -73,6 +73,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 26/12 | `codex-chapters` (O1.53) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, une phrase d’O2.45 reportée à l’intégration |
 | 26/12 | `crew-peoples` (O2.38) | Opus | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, un appel d’O2.43 corrigé à l’intégration |
 | 26/12 | `owner-rules` (O3.7, O2.43, O2.42) | Sonnet | forfait | non relevée, une coupure de cinq heures | forfait | acceptée, la règle du scan placée dans le chapitre Découverte à l’intégration |
+| 26/12 | `oc-crew-words` (textes rendus faux par O2.38) | Gemini 3.5 Flash Lite | OpenCode | quelques minutes, attentes de quota comprises | gratuit | retouchée : aucun des quatre textes signalés ne porte sur un équipage, les trois phrases réellement fausses (et leur version française) manquaient et ont été trouvées par recherche |
 
 ## Preuves du coordinateur
 
