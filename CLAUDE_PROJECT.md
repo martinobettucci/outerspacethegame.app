@@ -100,6 +100,9 @@ S'applique à l'agent principal, que ce soit Claude Code ou Codex.
   tâches bornées que les modèles gratuits ne prennent pas, tant qu'une place
   d'OpenCode est libre. Attendre le renouvellement n'est permis qu'à trente
   minutes ou moins.
+  Les quatre places Claude prises, ou DeepSeek à sa limite, valent un forfait
+  serré : la tâche bornée part tout de suite par l'API, elle n'attend pas de
+  place (exigence du responsable, 26 décembre 2026).
 - **Quoi lancer, et par quelle voie (exigence du responsable, 25 décembre
   2026).** L'efficacité du coût décide d'abord, la vitesse de production ensuite.
   Lancer `node scripts/ventilation.mjs` avant chaque lot et suivre sa réponse
