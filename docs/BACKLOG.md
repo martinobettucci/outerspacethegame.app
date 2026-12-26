@@ -358,6 +358,9 @@ and W/R rows remain the inventory for individual mechanics.
 <a id="O6-81"></a>
 - [x] O6.81 · A filter for the robotic voice of the Forged. Serves O1.79. DAT §14.130. `finish` of `scripts/voice-batch.mjs` accepts `afftfilt`, with a closed grammar for its expressions. Proof: a test that accepts the two real settings and one that refuses each expression outside the grammar.
 
+<a id="O6-87"></a>
+- [~] O6.87 · An OpenCode mission says how it ended. Question of the owner, 2026-12-26: why are some agents « Arrêté »? DAT §§14.74, 14.87. Measured that day: three OpenCode missions read « Arrêté » and none had failed; two had succeeded, one had never started. The launcher leaves no outcome, so the page falls back on the register until somebody writes « livré ». The launcher writes the start, the end and the outcome in the mission folder. The page reads « Livré, à intégrer » after a success, « Arrêté » with its cause after a failure, a limit or a cut, and « Prête » for a mission of the register that never started. Same count of the places in `ventilation.mjs`. The help of O6.85 explains these words. Proof: tests of each ending with a stand-in, then the real page.
+
 <a id="O6-86"></a>
 - [~] O6.86 · The Claude API follows its real month and a weekly limit. Owner request, 2026-12-26, 21:39. CLAUDE_PROJECT.md, DAT §14.75. 100 $ from the 7th to the next 7th, 20 $ over seven rolling days. The reading counted from the 1st and had no weekly limit. The reading, the dashboard and its help show both, close the way at the first one reached and say when it opens again. Proof: tests around the 7th and at the exact limit, then the real reading.
 
