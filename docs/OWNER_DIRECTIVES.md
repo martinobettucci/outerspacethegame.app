@@ -282,3 +282,4 @@ with the owner.
 - **The assignment to a building is permanent, as for governors.** Accepted proposal: the character cannot be taken back. They are lost if the building is destroyed or demolished, with a warning before a demolition, and pass to the winner of a conquest. Specified: GAME_BOOK §12, BACKLOG O2.51. To do.
 - **Codex for images and sounds on the API credit.** 20 $ at most, with an OpenAI key given by the owner, only for images, sounds and music, so as not to wait for the Codex plan. Everything else of Codex keeps waiting for the plan. Specified: CLAUDE_PROJECT.md, BACKLOG O6.75. In force, being set up.
 - **Show the interiors once they are in the game.** The owner wants a video and pictures, taken inside the game, as soon as the rooms are wired. Specified: BACKLOG O1.76, O1.59. To do.
+- **Show the first portraits as soon as they are ready.** The owner sees the six trial portraits before the series of 162 is made. Specified: BACKLOG O1.68. To do.
