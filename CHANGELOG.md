@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+- **O1.79 · Vos équipages parlent.** Un vaisseau ou une unité répond avec la voix du peuple et du genre de la personne qui tient le poste, dans la langue de l’interface. Un personnage choisi dans un équipage ou pour un poste de gouverneur répond aussi. Sans personne d’éveillé à bord, il ne reste que le bruit de la machine, et les autres joueurs ne parlent jamais. **Réponse aux ordres** coupe toujours la parole. Le Codex l’explique en français et en anglais. Les enregistrements sont en cours de fabrication : tant qu’ils manquent, seuls les bruits des machines s’entendent.
+
+- **O1.79 · Le serveur dit qui répond.** Pour vos vaisseaux, la flotte et le tableau de combat donnent le peuple et le genre du pilote éveillé, sinon du premier personnage éveillé à bord. Pour vos unités au sol, ils viennent des habitants de leur monde ; une unité transportée en soute n’en a pas. Personne d’autre ne les reçoit. Aucune migration.
+
 - **La touche clavier d’une case reste dans l’image.** Sur un petit écran, la case du haut peut garder son repère visible quand le clavier la choisit. La liste des travaux d’une planète dit aussi au lecteur d’écran les noms des ressources, plus leurs codes.
 
 - **Une page de crédits.** Elle s’ouvre depuis l’écran de connexion et depuis les réglages de passerelle. Elle nomme le jeu et son propriétaire, dit que les voix et beaucoup d’images sont produites par une intelligence artificielle, et donne les bibliothèques et les polices libres utilisées avec leur licence. Le chapitre Son du Codex le dit aussi pour les voix.

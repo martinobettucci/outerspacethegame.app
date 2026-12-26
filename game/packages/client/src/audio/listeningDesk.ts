@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import {
   AMBIENCE_MAX_VOICES,
@@ -7,6 +8,7 @@ import {
   type MachineSound,
   type ActorSound,
   type BuildingKey,
+  type Voice,
 } from '@atg/shared';
 import { aimMix, type LocalSound } from './aimMix';
 import { LocalStage } from './localStage';
@@ -17,6 +19,12 @@ export interface Emission extends LocalSound {
   clip: MachineSound;
   rate?: number;
 }
+/** A sound of the player's own, with whoever answers for it. Without a voice
+ * it keeps only its mechanical sound. */
+export interface Actor {
+  actor: ActorSound;
+  voice?: Voice | null;
+}
 type Frame = { points: readonly Emission[]; zoom: number; priority: number };
 /** Scenes submit independent layers. The selected ship or a live action
  * close-up can cover a wide chart. An old cleanup only releases its own view. */
@@ -26,7 +34,7 @@ export class ListeningDesk {
   private currents = new Set<string>();
   private stage?: LocalStage;
   private live = false;
-  private actors = new Map<object, ReadonlyMap<string, ActorSound>>();
+  private actors = new Map<object, ReadonlyMap<string, Actor>>();
   ambience: BuildingKey[] = [];
   constructor(private changed: () => void) {}
   attach(ctx: AudioContext, bus: AudioNode, library: SoundLibrary) {
@@ -42,7 +50,7 @@ export class ListeningDesk {
     this.frames.set(owner, value);
     this.focus();
   }
-  register(owner: object, cast: ReadonlyMap<string, ActorSound>) {
+  register(owner: object, cast: ReadonlyMap<string, Actor>) {
     this.actors.set(owner, cast);
   }
   clear(owner: object) {
@@ -52,13 +60,14 @@ export class ListeningDesk {
   identify(id?: string) {
     const source = this.active?.points.find((p) => p.id === id);
     const pan = source ? Math.max(-1, Math.min(1, source.x)) : 0;
-    if (isActorSound(source?.clip)) return { actor: source.clip, pan };
+    let known: Actor | undefined;
     if (id)
       for (const cast of this.actors.values()) {
-        const actor = cast.get(id);
-        if (actor) return { actor, pan };
+        known = cast.get(id);
+        if (known) break;
       }
-    return { actor: undefined, pan };
+    const actor = isActorSound(source?.clip) ? source.clip : known?.actor;
+    return { actor, pan, voice: known?.voice };
   }
   private focus() {
     let next: Frame | undefined;

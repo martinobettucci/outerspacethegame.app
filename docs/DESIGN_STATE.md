@@ -216,8 +216,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Sounds and replies | One per building and unit, placed in space | 2026-12-23 | [AUDIO_PLAN §9](AUDIO_PLAN.md#9-acoustic-perspective-and-radio-responses) | served | – |
-| Voices | Recorded replies and station idents | 2026-12-24 | [AUDIO_PLAN §11](AUDIO_PLAN.md#11-spoken-replies-station-idents-and-exchange-sounds) | served | O1.37 |
-| Voices of each people | Who speaks, words, voices and effects; 1,986 lines, 7.75 $ at most | 2026-12-26 | [AUDIO_PLAN §12](AUDIO_PLAN.md#12-every-voice-for-every-people) | written, not recorded | O1.79 |
+| Voices of each people | Who speaks, words, voices, effects and playback; replaces the English series of O1.37; 1,986 lines, 7.75 $ at most | 2026-12-26 | [AUDIO_PLAN §12](AUDIO_PLAN.md#12-every-voice-for-every-people) | played by the client, recordings being made | O1.79 |
 | Music | Follows building, trade and war | 2026-12-23 | [AUDIO_PLAN §10](AUDIO_PLAN.md#10-procedural-score-and-variation) | served | – |
 | News set | Real events, one presenter per people, three keys | 2026-12-25 | [BROADCAST §7.4](BROADCAST.md#74-the-destination-of-each-preset) | served, proof open | O1.55 |
 | People of a new colony in the news | The mix of the settlers who landed, written with the event; names only, largest first; older reports unchanged | 2026-12-26 | [BROADCAST §7.1](BROADCAST.md#71-live-read) | served, proof open | O1.69 |

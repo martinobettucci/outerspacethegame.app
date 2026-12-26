@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.49/14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
@@ -46,6 +47,7 @@ import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { hullPortrait, VesselStage } from '../scenes/three/VesselStage';
 import { useAudio } from '../audio/useAudio';
+import { useShipCast } from '../audio/useShipCast';
 import { term, titleTerm } from '../i18n/catalogue';
 
 const title = (ship: ShipView, labels:typeof fleetLabels.en) =>
@@ -72,10 +74,11 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
     if (s.hullCategory === 'personal') manager.playEffect('sovereign');
     else if (s.hullCategory === 'probe') manager.playEffect('survey');
     else if (s.hullSize)
-      manager.playSelection(`${s.hullCategory}_${s.hullSize}` as import('@atg/shared').SelectableKey);
+      manager.playSelection(`${s.hullCategory}_${s.hullSize}` as import('@atg/shared').SelectableKey, s.voice);
   }
   const [rawRoster, setRoster] = useState<ShipView[] | null>(null);
   const roster = useMemo(() => rawRoster && localFleet(rawRoster, lang), [rawRoster, lang]);
+  useShipCast(rawRoster);
   const [picked, setPicked] = useState<string | undefined>(
     view.kind === 'galaxy' ? view.shipId : undefined,
   );

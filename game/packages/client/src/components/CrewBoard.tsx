@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
@@ -22,6 +23,7 @@ import {
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
 import { CrewPortrait } from './CrewPortrait';
+import { useAudio } from '../audio/useAudio';
 import { useDialogFocus } from './useDialogFocus';
 import { readyCrew } from '../watch/crewReserves';
 import { Indicator } from './Hardware';
@@ -70,6 +72,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
   const lang = usePanelLanguage();
   const legends = fleetLabels[lang];
   const {me,setView} = useAppState();
+  const {manager} = useAudio();
   const [roster,setRoster] = useState<Person[] | null>(null);
   const [pick,setPick] = useState('');
   const [escortId,setEscort] = useState('');
@@ -178,7 +181,7 @@ function Roster({ship, fleet, refresh, close}: Team & {close: () => void}) {
           {roster && free.length>0 && <div className="crew-list">
             {free.map(person=><button type="button" key={person.id} aria-pressed={pick===person.id}
               className="crew-ticket" disabled={updating || !!blocked || full} onClick={()=>{
-                setPick(person.id);setError(null);setMessage(null);
+                setPick(person.id);setError(null);setMessage(null);manager.hail(person);
               }}>
               <Identity person={person}/><ChevronRight size={17}/>
             </button>)}

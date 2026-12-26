@@ -1,10 +1,14 @@
+/** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /**
  * @verifies docs/BACKLOG.md §P0.3-audio “A — Audio layer” (completeness contract);
  * docs/AUDIO_PLAN.md §0/§1 (enumerable sets delivered exhaustively — one loop per
  * BuildingKey, one stinger per unit/hull, three BGM contexts) and §4 (bus levels,
  * ambience summing law). Proves the shared manifest cannot silently drop a member.
  */
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { GENDERS } from './characters.js';
+import { NPC_ROLES, PEOPLES } from './types.js';
 import { ALL_BUILDING_KEYS } from './buildings.js';
 import { ALL_UNIT_KEYS } from './units.js';
 import { ALL_HULL_KEYS } from './ships.js';
@@ -21,6 +25,18 @@ import {
   selectionSources,
   bgmSources,
   defaultAudioPrefs,
+  LINK_VOICE,
+  PRESENTER_VOICES,
+  RADIO_ACTORS,
+  RADIO_KINDS,
+  RELAY_IDENTS,
+  VOICE_LANGUAGES,
+  recordingSources,
+  speakerVoice,
+  type NewsChannel,
+  type RecordedCue,
+  type Speaker,
+  type VoiceLanguage,
 } from './audio.js';
 
 describe('audio manifest completeness', () => {
@@ -79,5 +95,79 @@ describe('audio source resolution (dual codec, ogg preferred)', () => {
       '/audio/select/combat_m.ogg',
       '/audio/select/combat_m.mp3',
     ]);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
+describe('the file of a spoken line', () => {
+  interface Line {
+    id: string; speaker: string; people: string; gender: string; language: VoiceLanguage;
+    occasion: string; take: number;
+  }
+  const lines = readFileSync(new URL('../../../content/voices/lines.jsonl', import.meta.url), 'utf8')
+    .trimEnd().split('\n').map((row) => JSON.parse(row) as Line);
+  const channelOf = (name: string) =>
+    Number(Object.entries(RELAY_IDENTS).find(([, ident]) => ident === name)?.[0]) as NewsChannel;
+  const cueOf = (line: Line): RecordedCue => line.occasion === 'ident'
+    ? { family: 'relay', channel: channelOf(line.speaker), language: line.language }
+    : {
+        family: 'radio', speaker: line.speaker.replaceAll('-', '_') as Speaker, language: line.language,
+        occasion: line.occasion as 'select' | 'accept',
+        voice: { people: line.people, gender: line.gender } as never,
+      };
+  const file = (line: Line) => `/audio/${line.occasion === 'ident' ? 'relay' : 'radio'}/${line.id}`;
+
+  it('reaches every line of the table', () => {
+    expect(lines).toHaveLength(1986);
+    for (const line of lines) {
+      expect(recordingSources(cueOf(line), line.take - 1), line.id).toEqual([file(line) + '.ogg', file(line) + '.mp3']);
+    }
+  });
+
+  it('asks for no name that the table does not hold', () => {
+    const known = new Set(lines.map(file));
+    const asked: string[] = [];
+    const ask = (cue: RecordedCue) => {
+      for (let take = 0; take < 3; take++) {
+        try {
+          asked.push(...recordingSources(cue, take).map((path) => path.replace(/\.(ogg|mp3)$/, '')));
+        } catch (error) {
+          expect(error).toBeInstanceOf(RangeError);
+        }
+      }
+    };
+    const holders = [null, ...PEOPLES.flatMap((people) => GENDERS.map((gender) => ({ people, gender })))];
+    for (const language of VOICE_LANGUAGES) {
+      for (const speaker of [...RADIO_ACTORS, ...NPC_ROLES]) {
+        for (const occasion of RADIO_KINDS) {
+          for (const voice of holders) ask({ family: 'radio', speaker, voice, language, occasion });
+        }
+      }
+      for (const channel of [1, 2, 3] as const) ask({ family: 'relay', channel, language });
+    }
+    expect(asked.filter((path) => !known.has(path))).toEqual([]);
+    expect(new Set(asked).size).toBe(1986);
+  });
+
+  it('has a voice of its own for the automatic links and each presenter, and none without a holder', () => {
+    const holder = { people: 'vess', gender: 'she' } as const;
+    expect(speakerVoice('probe', holder)).toEqual(LINK_VOICE);
+    expect(speakerVoice('personal', null)).toEqual(LINK_VOICE);
+    expect(speakerVoice('cargo_s', holder)).toEqual(holder);
+    expect(speakerVoice('cargo_s', null)).toBeNull();
+    expect(speakerVoice('pilot')).toBeNull();
+    expect(Object.keys(PRESENTER_VOICES)).toEqual(Object.values(RELAY_IDENTS));
+  });
+
+  it('refuses a speaker, a voice, a language or an occasion that the table does not have', () => {
+    const good = {
+      family: 'radio', speaker: 'cargo_s', voice: { people: 'human', gender: 'he' }, language: 'fr', occasion: 'select',
+    } as const;
+    expect(recordingSources(good, 0)[0]).toBe('/audio/radio/cargo-s-human-he-fr-select-1.ogg');
+    for (const bad of [
+      { ...good, speaker: 'telescope' }, { ...good, speaker: '../cargo_s' }, { ...good, voice: null },
+      { ...good, voice: { people: 'nox', gender: 'he' } }, { ...good, voice: { people: 'human', gender: 'x' } },
+      { ...good, language: 'de' }, { ...good, occasion: 'ident' }, { ...good, speaker: 'pilot', occasion: 'accept' },
+    ]) expect(() => recordingSources(bad as RecordedCue, 0)).toThrow(RangeError);
   });
 });

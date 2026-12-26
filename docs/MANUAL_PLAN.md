@@ -951,3 +951,4 @@ No new passage. The Codex names the five sources of a field and describes no col
 ## 10.113 — Voices made by AI (O1.79)
 
 - Audio chapter, one sentence in both languages: the voices of the game are made by artificial intelligence, and the Credits in Bridge settings say it too.
+- Audio chapter, the Order reply paragraph, in both languages: the voice is that of the people and gender of whoever holds the post; who speaks for a ship and for a ground unit, and when neither does; the automatic voice of the systems without a crew; the answer of a selected character; the others never speak; the lines follow the bridge language.

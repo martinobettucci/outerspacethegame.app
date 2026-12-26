@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -26,6 +27,7 @@ const RAW_KEY = new RegExp(String.raw`\.(?:replace(?:All)?\(\s*${UNDERSCORE},|sp
 /** Any other source names an exact legitimate use here, with its reason. */
 const ALLOWED: Record<string, string> = {
   'client/src/i18n/timeCopyAudit.ts': 'builds a pattern that recognises identifiers',
+  'shared/src/audio.ts': 'builds the file name of a spoken line, never shown',
 };
 const packages = join(import.meta.dirname, '../../..');
 

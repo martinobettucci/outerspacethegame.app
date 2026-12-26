@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -12,6 +13,9 @@
 import { ALL_BUILDING_KEYS, type BuildingKey } from './buildings.js';
 import { ALL_UNIT_KEYS, type UnitKey } from './units.js';
 import { ALL_HULL_KEYS, HULLS } from './ships.js';
+import { GENDERS } from './characters.js';
+import { NPC_ROLES, PEOPLES, type NpcRole } from './types.js';
+import type { Voice } from './voices.js';
 
 /** A ship hull identity, e.g. `combat_m`. */
 export type HullKey = keyof typeof HULLS;
@@ -209,11 +213,32 @@ export const RADIO_ACTORS = [...ALL_SELECTABLE_KEYS, 'probe', 'personal'] as con
 export type RadioActor = (typeof RADIO_ACTORS)[number];
 export const RADIO_KINDS = ['select', 'accept'] as const;
 export type RadioKind = (typeof RADIO_KINDS)[number];
+/** A post or a hull, an automatic link, or the role of a character (AUDIO_PLAN §12.1). */
+export type Speaker = RadioActor | NpcRole;
+export const VOICE_LANGUAGES = ['en', 'fr'] as const;
+export type VoiceLanguage = (typeof VOICE_LANGUAGES)[number];
+/** The table gives the two automatic links this pair to satisfy its format. */
+export const LINK_VOICE: Readonly<Voice> = { people: 'human', gender: 'androgynous' };
+export const isNpcRole = (s: unknown): s is NpcRole => NPC_ROLES.includes(s as NpcRole);
+export const isVoice = (s: unknown): s is Voice =>
+  typeof s === 'object' && s !== null &&
+  PEOPLES.includes((s as Voice).people) && GENDERS.includes((s as Voice).gender);
 export const isRadioActor = (s: unknown): s is RadioActor => isActorSound(s) && !isSiteSound(s);
 export const RELAY_IDENTS = { 1: 'elias', 2: 'sable', 3: 'iri' } as const;
 export type NewsChannel = keyof typeof RELAY_IDENTS;
 export const isNewsChannel = (channel: number): channel is NewsChannel =>
   Number.isInteger(channel) && Object.hasOwn(RELAY_IDENTS, channel);
+export const PRESENTER_VOICES: Readonly<Record<(typeof RELAY_IDENTS)[NewsChannel], Voice>> = {
+  elias: { people: 'human', gender: 'he' },
+  sable: { people: 'forged', gender: 'androgynous' },
+  iri: { people: 'vess', gender: 'she' },
+};
+
+/** Who is heard for this speaker. Nobody when a post or a hull has no holder. */
+export function speakerVoice(speaker: Speaker, holder?: Voice | null): Voice | null {
+  if (speaker === 'probe' || speaker === 'personal') return LINK_VOICE;
+  return isVoice(holder) ? holder : null;
+}
 
 /** Linear trim before the Effects fader. Gaps follow the audio clock. */
 export const EXCHANGE_CUES = {
@@ -225,21 +250,32 @@ export const EXCHANGE_CUES = {
 } as const;
 export type ExchangeCue = keyof typeof EXCHANGE_CUES;
 export type RecordedCue =
-  | { family: 'radio'; actor: RadioActor; kind: RadioKind }
-  | { family: 'relay'; channel: NewsChannel }
+  | { family: 'radio'; speaker: Speaker; voice: Voice | null; language: VoiceLanguage; occasion: RadioKind }
+  | { family: 'relay'; channel: NewsChannel; language: VoiceLanguage }
   | { family: 'exchange'; effect: ExchangeCue };
+
+/** The identifier of a line in content/voices/lines.jsonl, without its take. */
+const lineId = (speaker: string, voice: Voice, language: VoiceLanguage, occasion: string) =>
+  [speaker, voice.people, voice.gender, language, occasion].join('-').replaceAll('_', '-');
 
 /** No names, stories, order payloads or arbitrary path fragments in a URL. */
 export function recordingBank(cue: RecordedCue) {
   switch (cue.family) {
-    case 'radio':
-      if (isRadioActor(cue.actor) && RADIO_KINDS.includes(cue.kind)) {
-        return { id: cue.actor + '-' + cue.kind, gain: 0.72, gapMs: 120 };
+    case 'radio': {
+      const role = isNpcRole(cue.speaker);
+      if (!role && !isRadioActor(cue.speaker)) break;
+      const voice = speakerVoice(cue.speaker, cue.voice);
+      // A character only answers when selected: an order is answered by the ship.
+      if (voice && VOICE_LANGUAGES.includes(cue.language) &&
+        (role ? cue.occasion === 'select' : RADIO_KINDS.includes(cue.occasion))) {
+        return { id: lineId(cue.speaker, voice, cue.language, cue.occasion), gain: 0.72, gapMs: 120 };
       }
       break;
+    }
     case 'relay':
-      if (isNewsChannel(cue.channel)) {
-        return { id: RELAY_IDENTS[cue.channel], gain: 0.63, gapMs: 120 };
+      if (isNewsChannel(cue.channel) && VOICE_LANGUAGES.includes(cue.language)) {
+        const name = RELAY_IDENTS[cue.channel];
+        return { id: lineId(name, PRESENTER_VOICES[name], cue.language, 'ident'), gain: 0.63, gapMs: 120 };
       }
       break;
     case 'exchange':

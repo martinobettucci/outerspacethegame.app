@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
@@ -489,7 +490,7 @@ export const codexEn = {
     score:
       'The music develops with work in progress, trade and live combat. A quiet passage follows battle. The mixer names the current situation even with the music fader down. Action lights changes the illumination of the console. Switch it off to keep the usual colours.',
     reply:
-      'With Order reply on, a unit or ship can speak when selected and acknowledge an accepted order. Switch it off to keep the mechanical selection sounds alone. Buildings answer with machinery. A reply confirms receipt only. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',
+      'With Order reply on, your units and ships can speak when selected and acknowledge an accepted order. The voice is that of the people and gender of whoever holds the post. A ship speaks for its awake pilot, otherwise for the first awake person in its crew manifest. With nobody awake aboard, it keeps its mechanical sound. A ground unit draws its crew from the residents of its world. It stays silent while carried as freight or on a world you do not own. Systems without a crew, like the helm of your own ship, answer with an automatic voice. A person you select in a crew manifest or among the candidates for governor answers too. Other commanders’ ships and units never speak to you. Spoken lines follow your bridge language. Changing it cuts the line being spoken. Switch Order reply off to keep the mechanical sounds alone. Buildings answer with machinery. A reply confirms receipt only. Check the work timer or the incident report for the outcome. Urgent alerts lower the mix for a moment.',
     analog:
       'Drag the ribbed handle along a slot to set a level. Hold Shift while dragging for fine control. Turn the zoom dial around its centre or click a graduation. For exact steps, focus the control and use the arrow keys. Home and End reach the limits. A lifted switch and a lit lamp indicate an active circuit.',
     bridge:

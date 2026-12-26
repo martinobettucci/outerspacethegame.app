@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -185,7 +186,7 @@ function GroundStationView({ world, ships, controls, latest }: {
   });
   useEffect(()=>{
     const key={}
-    manager.listener.register(key,new Map([...world.units,...freight].map(v=>[v.id,v.key])))
+    manager.listener.register(key,new Map([...world.units,...freight].map(v=>[v.id,{actor:v.key,voice:v.voice}])))
     return ()=>manager.listener.clear(key)
   },[world,ships,manager])
   const units = area === 'carried' ? freight : world.units;
@@ -198,7 +199,7 @@ function GroundStationView({ world, ships, controls, latest }: {
   }
   function select(vehicle: GroundVehicle) {
     setPicked(vehicle.id);
-    manager.playSelection(vehicle.key);
+    manager.playSelection(vehicle.key, vehicle.voice);
   }
   return <>
     <section className="def-lane def-cockpit" aria-label={copy.watchFloor}>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-37 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §9–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/MANUAL_PLAN.md §10/10.1 */
 import { EXCHANGE_CUES, type RecordedCue } from '@atg/shared';
 import type { CueBag } from './cueBag';
@@ -32,7 +33,7 @@ export class Transmissions {
     const at = this.ctx.currentTime;
     if (this.ctx.state !== 'running') return;
     const lane = cue.family === 'exchange' ? this.desk : this.speech;
-    const receipt = cue.family === 'radio' && cue.kind === 'accept';
+    const receipt = cue.family === 'radio' && cue.occasion === 'accept';
     if (cue.family === 'exchange') {
       if (at < (this.next.get(cue.effect) ?? 0)) return;
       this.next.set(cue.effect, at + EXCHANGE_CUES[cue.effect].gapMs / 1000);
@@ -87,10 +88,13 @@ export class Transmissions {
     lane.readyAt = now + 0.065;
   }
 
-  /** A folded receiver must never cancel an order or its pending decode. */
-  stop(owner?: 'radio' | 'set') {
+  /** A folded receiver must never cancel an order or its pending decode.
+   * `speech` is every spoken line, the Exchange mechanisms keep running. */
+  stop(owner?: 'radio' | 'set' | 'speech') {
     const matches = (family?: Family) =>
-      !owner || (owner === 'radio' ? family === 'radio' : family === 'relay' || family === 'exchange');
+      !owner || (owner === 'radio' ? family === 'radio'
+        : owner === 'speech' ? family !== 'exchange'
+        : family === 'relay' || family === 'exchange');
     for (const lane of [this.speech, this.desk]) {
       if (matches(lane.family)) {
         lane.version++;
@@ -103,6 +107,6 @@ export class Transmissions {
       }
     }
     if (owner !== 'set') this.orderUntil = 0;
-    if (owner !== 'radio') this.next.clear();
+    if (!owner || owner === 'set') this.next.clear();
   }
 }

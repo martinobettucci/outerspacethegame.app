@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { combatDistance, type CombatBoard, type CombatShip, type ShipContact } from '@atg/shared';
 import { useAudio } from '../audio/useAudio';
+import type { Actor } from '../audio/listeningDesk';
 import { useAppState } from '../state';
 import { useCombatText } from './copy';
 
@@ -176,10 +178,10 @@ export function FlightDeck({ board, shipId, controls }: {
   },[manager,board.latestSalvo])
   useEffect(()=>{
     const key={}
-    const cast=new Map<string,import('@atg/shared').ActorSound>()
+    const cast=new Map<string,Actor>()
     for(const s of board.ships){
       const actor=hullSound({hullCategory:s.category,hullSize:s.size})
-      if(actor)cast.set(s.id,actor)
+      if(actor)cast.set(s.id,{actor,voice:s.voice})
     }
     manager.listener.register(key,cast)
     return ()=>manager.listener.clear(key)
@@ -196,7 +198,7 @@ export function FlightDeck({ board, shipId, controls }: {
   }
   function choose(candidate: CombatShip) {
     if (candidate.size && candidate.category !== 'personal' && candidate.category !== 'probe') {
-      manager.playSelection(`${candidate.category}_${candidate.size}`);
+      manager.playSelection(`${candidate.category}_${candidate.size}`, candidate.voice);
     }else if(candidate.category==='personal'||candidate.category==='probe')manager.respond(candidate.category,'select')
     if (view.kind === 'combat') setView({ ...view, shipId: candidate.id });
   }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-69 | docs/BROADCAST.md §7.1 | docs/MANUAL_PLAN.md §10.109 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11 | docs/MANUAL_PLAN.md §10.106 */
@@ -437,7 +438,7 @@ export const codexFr = {
     score:
       'La musique évolue avec les travaux, le commerce et les combats. Un passage calme suit la bataille. Le mélangeur affiche la situation même si le volume musical est à zéro. L’éclairage d’action adapte la couleur de la console. Coupez-le pour conserver les couleurs habituelles.',
     reply:
-      'Si les réponses aux ordres sont actives, les unités et vaisseaux peuvent parler à la sélection et accuser réception d’un ordre accepté. Coupez cette option pour conserver seulement les sons mécaniques de sélection. Les bâtiments répondent par leurs machines. Une réponse confirme la réception. Le compteur de travaux ou le rapport d’incident donne le résultat. Les alertes urgentes réduisent brièvement le reste du son.',
+      'Si les réponses aux ordres sont actives, vos unités et vaisseaux peuvent parler à la sélection et accuser réception d’un ordre accepté. La voix est celle du peuple et du genre de la personne qui tient le poste. Un vaisseau parle par son pilote éveillé, sinon par la première personne éveillée de son manifeste d’équipage. Sans personne d’éveillé à bord, il ne fait entendre que son bruit mécanique. L’équipage d’une unité au sol vient des habitants de son monde. Elle reste muette pendant son transport en fret ou sur un monde que vous ne possédez pas. Les systèmes sans équipage, comme la barre de votre propre vaisseau, répondent d’une voix automatique. Une personne choisie dans un manifeste d’équipage ou parmi les candidats au poste de gouverneur répond elle aussi. Les vaisseaux et les unités des autres commandants ne vous parlent jamais. Les répliques suivent la langue de la passerelle. En changer coupe la réplique en cours. Coupez les réponses aux ordres pour conserver seulement les sons mécaniques. Les bâtiments répondent par leurs machines. Une réponse confirme la réception. Le compteur de travaux ou le rapport d’incident donne le résultat. Les alertes urgentes réduisent brièvement le reste du son.',
     analog:
       'Glissez la poignée striée dans sa rainure pour régler un niveau. Maintenez Maj pour un mouvement fin. Tournez le sélecteur de zoom autour de son centre ou cliquez sur une graduation. Pour avancer par pas précis, placez le focus sur la commande et utilisez les flèches. Début et Fin atteignent les limites. Un levier relevé avec un voyant allumé signale un circuit actif.',
     bridge:

@@ -18,8 +18,8 @@ New audio follows Sound and the edit and verification procedure of
 §§10.4–10.5. One Ogg and one MP3 for the same recording count as one sound.
 The catalogue consists of 29 buildings, 3 background contexts, 15 selections,
 18 interface and event cues, 6 environments, 22 machines, 12 musical passages
-and the spoken and Exchange sounds of §11. The voices of each people, still to be
-recorded, are specified in §12. The procedural director chooses
+the Exchange sounds of §11 and the voices of each people, specified in §12
+(1,968 `radio` and 18 `relay` recordings). The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -158,8 +158,8 @@ Accepted. The status is carried by BACKLOG P0.3-audio, O1.37 and O1.45.
 
 ## 7. Later families
 
-Encounter sound is in §8, positional sound in §9, the score in §10, the voices
-in play in §11 and the voices of every people in §12.
+Encounter sound is in §8, positional sound in §9, the score in §10, the rules
+of speech and the Exchange sounds in §11 and the voices of every people in §12.
 
 ## 8. Bridge and encounter sound
 
@@ -558,12 +558,14 @@ instrumentation independent of a device being present.
 
 ## 11. Spoken replies, station idents and Exchange sounds
 
-O1.37. 126 recordings, 252 files, prompts and cuts in AUDIO_TAKES.md. Speech is
-in English only and names no people: §12 replaces it.
+O1.37. The recordings of speech of this unit, 111 English lines without a people,
+are replaced by the voices of §12. The Exchange keeps its 15 recordings, 30
+files, prompts and cuts in AUDIO_TAKES.md.
 
 - Six ground units, nine hulls, the probe link and the Sovereign's helm each
-  have three selection lines and three order lines. Buildings answer with
-  machinery only. A line confirms receipt and never promises a result.
+  have three selection lines and three order lines for each voice (§12.1).
+  Buildings answer with machinery only. A line confirms receipt and never
+  promises a result.
 - One spoken line plays at a time and the latest accepted order wins. The
   machine sound stays when speech is off or missing. **Order reply** turns
   speech off.
@@ -573,13 +575,17 @@ in English only and names no people: §12 replaces it.
   movement, never on a click.
 - New speech sits between −19.6 and −18.5 LUFS with peaks under −4.8 dBTP.
   `scripts/checkAudio.mjs` decodes the whole catalogue and fails on a missing
-  pair, a duplicate, a clipped sample or an incomplete family.
+  pair, a duplicate, a clipped sample, an incomplete family or a voice file
+  whose name is not a line of `lines.jsonl`.
 
 ### 11.1. Listening on the bridge
 
 After the development career has been prepared, use only game controls.
 Run `proof/earMarket.play.ts` with the freight history and
-`proof/relay.play.ts` with the gate history. Music and ambience are each
+`proof/relay.play.ts` with the gate history. The speech windows are compared
+with every English take of that speaker, since the voice heard depends on the
+holder of the post. The cargo selection and order need a crew awake aboard the
+hauler. Music and ambience are each
 set to zero with the mixer. Capture only the receiving Chromium stream
 with the local monitor in `proof/studio.ts`. Preserve the recording
 directory until the offline check has run. From `game/` run
@@ -602,7 +608,7 @@ Use the selected installation's existing spatial voices and its real operational
 
 ## 12. Every voice, for every people
 
-O1.79. This chapter decides who speaks, when, with which words and which voice. The owner accepted the trial on 26 December 2026 and the full series is being recorded. Until the game plays it, the game plays the 111 English lines of §11.
+O1.79. This chapter decides who speaks, when, with which words and which voice. The owner accepted the trial on 26 December 2026 and the full series is being recorded. The game asks for its files (§12.8) and stays on the sound of the machine for a file that is missing.
 
 The series lives in `game/content/voices/`:
 
@@ -674,7 +680,7 @@ One treatment for each people, applied after the recording:
 - **Sovereign's helm**: a wide band and a slow phase movement.
 - **Presenters** keep a studio band. Sable Nine has the treatment of the Forged, one step lighter, at 120 Hz, Iri Vaal the treatment of the Vess.
 
-Measured on 34 recordings of §11, each finished with its treatments within the loudness of §11. A local speech recogniser then read the same words in the original and in the treated file:
+Measured on 34 recordings of the first English series of §11, each finished with its treatments within the loudness of §11. A local speech recogniser then read the same words in the original and in the treated file:
 
 | Treatment | Radio lines, 59 words | Station names, 59 words |
 |---|---:|---:|
@@ -700,15 +706,13 @@ At the present quality, both formats of a line weigh about 25 KB for each second
 
 ### 12.8. Playback
 
-Points 2, 3 and 9 are built. The server says whose voice answers, and the client does not play it yet. The game must do this:
-
-1. **Voice of the holder.** `audioManager.respond` receives the people and the gender with the actor, and `recordingBank` and `recordingSources` of `shared/src/audio.ts` choose the file from the speaker, people, gender, language, occasion and take. The file keeps the identifier of the table, under `radio/`, or `relay/` for the presenters. The 111 recordings of today are then removed.
-2. **Ships.** `GET /fleet` and the combat board serve `voice: {people, gender} | null` for the ships of the player, computed by `shipVoice` (`shared/src/voices.ts`) and read for a whole fleet by `server/src/services/voices.ts`. A contact never carries the field: the crew of another player stays unknown. Callers to wire: `FleetScreen.tsx`, `GalaxyMap.tsx`, `FlightDeck.tsx`.
-3. **Ground units.** The garrison and the combat board serve the same `voice` on the units of the player only, computed by `unitVoice`. It is `null` as freight and on a world that the player does not own, since the residents are served to the owner alone. Caller to wire: `Garrison.tsx`. A card of the production list is a model without a crew and keeps its mechanical sound.
-4. **Characters.** The people, role and gender are already in the client: `components/CrewBoard.tsx` for the crew manifest, `scenes/PlanetView.tsx` for the candidates for governor. Both are silent today.
-5. **Accepted orders.** `audio/orders.ts` gives the subject of the order and `ListeningDesk.identify` finds its actor. The voice travels with the actor in the `cast` that `FlightDeck.tsx` and `Garrison.tsx` register. An actor known without its holder keeps the mechanical sound. The other tab that hears a receipt finds the voice from its own data: the receipt never carries it.
+1. **Voice of the holder.** `audioManager.respond` receives the people and the gender with the actor, and `recordingBank` and `recordingSources` of `shared/src/audio.ts` choose the file from the speaker, people, gender, language, occasion and take. The file keeps the identifier of the table, under `radio/`, or `relay/` for the presenters. The automatic links always use the pair of the table. The 111 recordings of the first series are removed when the new files arrive.
+2. **Ships.** `GET /fleet` and the combat board serve `voice: {people, gender} | null` for the ships of the player, computed by `shipVoice` (`shared/src/voices.ts`) and read for a whole fleet by `server/src/services/voices.ts`. A contact never carries the field: the crew of another player stays unknown. Callers: `FleetScreen.tsx`, `GalaxyMap.tsx`, `FlightDeck.tsx`.
+3. **Ground units.** The garrison and the combat board serve the same `voice` on the units of the player only, computed by `unitVoice`. It is `null` as freight and on a world that the player does not own, since the residents are served to the owner alone. Caller: `Garrison.tsx`. A card of the production list is a model without a crew and keeps its mechanical sound.
+4. **Characters.** `audioManager.hail` answers for a person selected in the crew manifest (`components/CrewBoard.tsx`) or among the candidates for governor (`scenes/PlanetView.tsx`). A person has no machine sound.
+5. **Accepted orders.** `audio/orders.ts` gives the subject of the order and `ListeningDesk.identify` finds its actor. The voice travels with the actor in the `cast` that `FlightDeck.tsx`, `Garrison.tsx` and, through `audio/useShipCast.ts`, the chart and the fleet list register. An actor known without its holder keeps the mechanical sound. The other tab that hears a receipt finds the voice from its own data: the receipt never carries it.
 6. **Language.** The language of the interface (`i18n/session`) chooses the file, presenters included. Changing it stops the line being spoken and applies to the next one.
-7. **Silence.** With **Order reply** off, no unit, ship or character speaks. A missing or unreadable file leaves the sound of the machine, never a voice of another people, gender or language. One line at a time (§11).
-8. **Catalogue.** `game/scripts/checkAudio.mjs` expects 1,968 pairs in `radio` and 18 in `relay`, instead of 102 and 9. It must also compare the names of the files with `lines.jsonl`. `recordings.test.ts` expects 4,002 files with the Exchange, instead of 252.
-9. **Notice.** **Built.** The game says that its voices are made by AI, in the Audio chapter of the Codex (`codex/strings.ts`, `codex/stringsFr.ts`) and in the Credits, opened from the login screen and from Bridge settings (DESIGN_SYSTEM_APP §14.131).
+7. **Silence.** With **Order reply** off, no unit, ship or character speaks. A missing or unreadable file leaves the sound of the machine, never a voice of another people, gender or language. One line at a time (§11). A take is loaded when it is drawn, never in advance.
+8. **Catalogue.** `game/scripts/checkAudio.mjs` expects 1,968 pairs in `radio` and 18 in `relay`, and the names of `lines.jsonl`. `recordings.test.ts` expects 4,002 files with the Exchange. Both fail until the recordings are in the catalogue.
+9. **Notice.** The game says that its voices are made by AI, in the Audio chapter of the Codex (`codex/strings.ts`, `codex/stringsFr.ts`) and in the Credits, opened from the login screen and from Bridge settings (DESIGN_SYSTEM_APP §14.131).
 10. **Codex.** `reply` also explains that the voice is that of the people and gender of the holder, that a ship without an awake crew does not speak, and that a selected character answers.

@@ -1,9 +1,9 @@
-/** @spec docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
 /** @verifies docs/BACKLOG.md#O1-37 | docs/AUDIO_PLAN.md §§10/11 | docs/AUDIO_TAKES.md | docs/BROADCAST.md §7 */
 /** From game/, pass a studio recording directory to
  * packages/server/node_modules/.bin/tsx scripts/measureExchange.ts
  * after earMarket.play.ts or relay.play.ts. No connection to the game. */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { spotOneShot } from '../packages/client/src/audio/lab/spotOneShot';
@@ -48,10 +48,13 @@ function sources(cues: string[]) {
       return [
         { label, name: 'cargo_s', clip: mono(['-i', join(root, 'select', 'cargo_s.ogg'), '-t', '1.8']) },
       ];
-    return [1, 2, 3].map((n) => {
-      const name = label + '-' + n;
-      return { label, name, clip: mono(['-i', join(root, dir, name + '.ogg')]) };
-    });
+    // A spoken label is a speaker, with its occasion: the take heard depends on who holds the post.
+    const [speaker, occasion = 'ident'] = label.replaceAll('_', '-').split(/-(?=select$|accept$)/);
+    const line = new RegExp(
+      dir === 'exchange' ? `^${speaker}-[123]\\.ogg$` : `^${speaker}-[a-z]+-[a-z]+-en-${occasion}-[123]\\.ogg$`,
+    );
+    return readdirSync(join(root, dir)).filter((file) => line.test(file)).map((file) =>
+      ({ label, name: file.slice(0, -4), clip: mono(['-i', join(root, dir, file)]) }));
   });
 }
 function verify(folder: string) {

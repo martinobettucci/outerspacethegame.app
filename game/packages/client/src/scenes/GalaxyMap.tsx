@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -150,6 +151,7 @@ import { resourceName } from '../i18n/terms';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
+import { useShipCast } from '../audio/useShipCast';
 import type { SelectableKey } from '@atg/shared';
 import { FleetOperations } from '../components/FleetOperations.tsx';
 import { OperationTimer } from '../components/OperationTimer.tsx';
@@ -205,6 +207,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
   const [selected, setSelected] = useState<GalaxyBody | null>(null);
   const [rawShips, setShips] = useState<ShipView[]>([]);
   const ships = useMemo(() => localFleet(rawShips, lang), [rawShips, lang]);
+  useShipCast(rawShips);
   const codes=useMemo(()=>callSigns([...ships,...derelicts,...junkFields].map(s=>s.id)),[ships,derelicts,junkFields]);
   const [selection, setSelectedShip] = useState<ShipView | null>(null);
   const selectedShip = selection ? ships.find(ship => ship.id === selection.id) ?? selection : null;
@@ -217,7 +220,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
       ? (`${selectedShip.hullCategory}_${selectedShip.hullSize}` as SelectableKey)
       : null;
   useEffect(() => {
-    if (selectedHullKey) audio.playSelection(selectedHullKey);
+    if (selectedHullKey) audio.playSelection(selectedHullKey, selectedShip?.voice);
     else if (selectedShip) audio.playEffect(selectedShip.hullCategory==='probe'?'survey':'sovereign');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio, selectedShip?.id, selectedHullKey]);

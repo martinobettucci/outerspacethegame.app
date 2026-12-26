@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-55 | docs/BOURSE.md §9 | docs/BROADCAST.md §§7.2/7.4 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §10.32 */
@@ -124,7 +125,7 @@ export function GameShell() {
 }
 
 function CrewedBridge({me}:{me:Me}) {
-  const {snapshot:{mood,prefs}}=useAudio()
+  const {manager:audio,snapshot:{mood,prefs}}=useAudio()
   const { view, setView, logout } = useAppState();
   const openWorld=(p:Me['planets'][number])=>setView(p.awaitingFounders&&me.localRegistry?{kind:'registry',world:p.id}:p.orbital?{kind:'galaxy',bodyId:p.id}:{kind:'planet',planetId:p.id})
   const school=useFlightSchool(me,setView);
@@ -142,6 +143,8 @@ function CrewedBridge({me}:{me:Me}) {
   const allow={hotkeys:device.profile.hotkeys,hasWorld:!!me.planets.length,localRegistry:!!me.localRegistry};
   const lang=school.locale;
   const t=textFor(lang);
+  // Spoken lines follow the interface. A layout effect runs before a station retunes.
+  useLayoutEffect(()=>audio.setLanguage(lang),[audio,lang]);
   // The chart is on screen first. The other stations follow while the bridge is idle.
   useEffect(()=>{
     const {chart,registry,custody,...open}=bridgeStations;

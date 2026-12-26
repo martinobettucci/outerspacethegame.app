@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -29,6 +30,11 @@ import {
   isActorSound,
   isNewsChannel,
   isRadioActor,
+  isNpcRole,
+  isVoice,
+  speakerVoice,
+  type Voice,
+  type VoiceLanguage,
   EXCHANGE_CUES,
   type ExchangeCue,
   type ActorSound,
@@ -81,7 +87,7 @@ function pickSource(sources: string[]): string {
   return fallback;
 }
 
-interface Voice {
+interface Loop {
   el: HTMLAudioElement;
   src: MediaElementAudioSourceNode;
   gain: GainNode;
@@ -99,6 +105,7 @@ export class AudioManager {
   private channel: number | null = null;
   private tuneToken = 0;
   private transmissions?: Transmissions;
+  private language: VoiceLanguage = 'en';
 
   /** Only a deliberate opening or preset change carries a channel number.
    * Close, quiet mode and unmount revoke even an in-flight station decode. */
@@ -130,7 +137,7 @@ export class AudioManager {
     void this.tuning.play(key, 0.16);
     if (channel === 4) this.exchange('ticker');
     else if (channel !== undefined && isNewsChannel(channel)) {
-      void this.transmissions?.play({ family: 'relay', channel });
+      void this.transmissions?.play({ family: 'relay', channel, language: this.language });
     }
   }
 
@@ -146,9 +153,9 @@ export class AudioManager {
   private master: GainNode | null = null;
   private buses: Partial<Record<Exclude<AudioBus, 'master'>, GainNode>> = {};
 
-  private bgmVoice: Voice | null = null;
+  private bgmVoice: Loop | null = null;
   private room: ListeningSpace | null = null;
-  private roomVoice: Voice | null = null;
+  private roomVoice: Loop | null = null;
   private seed = new CueBag(Date.now() + performance.now());
   private bed: GainNode | null = null;
   private score: Score | null = null;
@@ -380,25 +387,40 @@ export class AudioManager {
       this.audible('music') && !!this.bgm && this.bgm !== 'menu' && this.ctx?.state === 'running',
     );
   }
+  /** The language of the interface. A line being spoken stops with it. */
+  setLanguage(language: VoiceLanguage) {
+    if (language === this.language) return;
+    this.language = language;
+    this.transmissions?.stop('speech');
+  }
   acknowledge(receipt: { id?: string; actor?: ActorSound; mood?: CueEvent }) {
     if (receipt.mood) this.action.pulse(receipt.mood);
-    const { actor, pan } = this.listener.identify(receipt.id);
-    const voice = actor ?? receipt.actor;
-    if (voice) this.respond(voice, 'accept', pan);
+    const { actor, pan, voice } = this.listener.identify(receipt.id);
+    const sound = actor ?? receipt.actor;
+    if (sound) this.respond(sound, 'accept', pan, voice);
   }
-  respond(actor: ActorSound, kind: 'select' | 'accept', pan = 0) {
-    if (
-      !isActorSound(actor) ||
-      !this.ctx ||
-      this.ctx.currentTime < this.urgentUntil ||
-      !this.audible('sfx')
-    )
-      return;
+  /** `holder` is whoever holds the post. The automatic links need none. */
+  respond(actor: ActorSound, kind: 'select' | 'accept', pan = 0, holder?: Voice | null) {
+    if (!isActorSound(actor) || !this.hears()) return;
     if (kind === 'accept' && !this.prefs.responses) return;
     void this.responses?.play(actor, kind, pan);
-    if (this.prefs.responses && isRadioActor(actor)) {
-      void this.transmissions?.play({ family: 'radio', actor, kind }, pan);
+    if (!this.prefs.responses || !isRadioActor(actor)) return;
+    const voice = speakerVoice(actor, holder);
+    if (voice) {
+      void this.transmissions?.play(
+        { family: 'radio', speaker: actor, voice, language: this.language, occasion: kind }, pan);
     }
+  }
+  /** A character selected by the player answers. No machine sounds for a person. */
+  hail(person: { role: string; people: string; gender: string }) {
+    const { role } = person;
+    const voice = { people: person.people, gender: person.gender };
+    if (!isNpcRole(role) || !isVoice(voice) || !this.prefs.responses || !this.hears()) return;
+    void this.transmissions?.play(
+      { family: 'radio', speaker: role, voice, language: this.language, occasion: 'select' });
+  }
+  private hears() {
+    return !!this.ctx && this.ctx.currentTime >= this.urgentUntil && this.audible('sfx');
   }
 
   playEffect(key: EffectKey, pan = 0) {
@@ -436,7 +458,7 @@ export class AudioManager {
     this.syncScore();
   }
 
-  private makeVoice(sources: string[], bus: GainNode, loop: boolean, initialGain: number): Voice | null {
+  private makeVoice(sources: string[], bus: GainNode, loop: boolean, initialGain: number): Loop | null {
     if (!this.ctx) return null;
     const el = new Audio();
     el.loop = loop;
@@ -458,7 +480,7 @@ export class AudioManager {
     return { el, src, gain };
   }
 
-  private stopVoice(v: Voice | null): void {
+  private stopVoice(v: Loop | null): void {
     if (!v) return;
     try {
       v.el.onerror = null;
@@ -527,7 +549,7 @@ export class AudioManager {
     this.syncBackground();
   }
 
-  private retire(voice: Voice) {
+  private retire(voice: Loop) {
     this.ramp(voice.gain, 0, AUDIO_CROSSFADE_MS);
     setTimeout(() => this.stopVoice(voice), AUDIO_CROSSFADE_MS + 60);
   }
@@ -555,9 +577,9 @@ export class AudioManager {
     );
   }
 
-  playSelection(key: SelectableKey): void {
+  playSelection(key: SelectableKey, holder?: Voice | null): void {
     this.lastSelection = key;
-    this.respond(key, 'select');
+    this.respond(key, 'select', 0, holder);
     this.emit();
   }
 

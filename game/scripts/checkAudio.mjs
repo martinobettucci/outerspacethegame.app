@@ -1,9 +1,10 @@
 /** @verifies docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** Decode both shipped formats and check samples, not only file headers.
  * Run from game/ with node scripts/checkAudio.mjs. Requires ffmpeg. */
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -15,11 +16,27 @@ const failures = [];
 const db = x => Math.round(200 * Math.log10(Math.max(1e-10, x))) / 10;
 const levels = [];
 const catalogue = {bgm: 3, ambience: 29, select: 15, effects: 18, environment: 6, program: 12, machine: 22,
-  radio: 102, relay: 9, exchange: 15};
+  radio: 1968, relay: 18, exchange: 15};
+// A voice file bears the identifier of its line, the presenters under relay/.
+const table = readFileSync(new URL('../content/voices/lines.jsonl', import.meta.url), 'utf8')
+  .trimEnd().split('\n').map((row) => JSON.parse(row));
+const lines = {
+  radio: table.filter((line) => line.occasion !== 'ident').map((line) => line.id),
+  relay: table.filter((line) => line.occasion === 'ident').map((line) => line.id),
+};
 for (const [family,count] of Object.entries(catalogue)) {
   const files = readdirSync(join(root, family)).filter(name => /\.(ogg|mp3)$/.test(name));
   const names = new Set(files.map(x => x.slice(0, -4)));
   if (names.size !== count || files.length !== count*2) failures.push(family + ' expected ' + count + ' pairs');
+  if (lines[family]) {
+    const wanted = new Set(lines[family]);
+    for (const id of wanted) {
+      for (const ext of ['ogg', 'mp3']) {
+        if (!files.includes(id + '.' + ext)) failures.push(family + '/' + id + '.' + ext + ' missing');
+      }
+    }
+    for (const id of names) if (!wanted.has(id)) failures.push(family + '/' + id + ' is not a line of the table');
+  }
   for (const id of [...names].sort()) {
     const versions = [];
     for (const ext of ['ogg', 'mp3']) {

@@ -1,9 +1,9 @@
-/** @verifies docs/BACKLOG.md#O1-37 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
+/** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/BACKLOG.md#O1-37 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 import { readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  ALL_SELECTABLE_KEYS, AUDIO_TAKE_COUNT, EXCHANGE_CUES, RADIO_ACTORS, RADIO_KINDS,
-  RELAY_IDENTS, isRadioActor, recordingSources, type ExchangeCue, type RecordedCue,
+  ALL_SELECTABLE_KEYS, AUDIO_TAKE_COUNT, EXCHANGE_CUES, GENDERS, NPC_ROLES, PEOPLES, RADIO_ACTORS, RADIO_KINDS,
+  RELAY_IDENTS, VOICE_LANGUAGES, isRadioActor, recordingSources, type ExchangeCue, type RecordedCue,
 } from '@atg/shared';
 import { CueBag } from './cueBag';
 import { SoundLibrary } from './soundLibrary';
@@ -16,42 +16,54 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const spoken = { family: 'radio', actor: 'probe', kind: 'accept' } as const;
-const ident = { family: 'relay', channel: 2 } as const;
+const spoken = {
+  family: 'radio', speaker: 'probe', voice: null, language: 'en', occasion: 'accept',
+} as const;
+const aboard = { people: 'vess', gender: 'she' } as const;
+const hull = { ...spoken, speaker: 'cargo_s', voice: aboard } as const;
+const ident = { family: 'relay', channel: 2, language: 'en' } as const;
 const ticker = { family: 'exchange', effect: 'ticker' } as const;
-const banks: RecordedCue[] = [
-  ...RADIO_ACTORS.flatMap((actor) =>
-    RADIO_KINDS.map((kind) => ({ family: 'radio', actor, kind }) as const),
-  ),
-  ...([1, 2, 3] as const).map((channel) => ({ family: 'relay', channel }) as const),
-  ...(Object.keys(EXCHANGE_CUES) as ExchangeCue[]).map((effect) =>
-    ({ family: 'exchange', effect }) as const),
-];
+const holders = PEOPLES.flatMap((people) => GENDERS.map((gender) => ({ people, gender })));
+/** Every bank of the series: the crewed speakers for each holder, the two links once. */
+const radio: RecordedCue[] = VOICE_LANGUAGES.flatMap((language) => [
+  ...RADIO_ACTORS.flatMap((speaker) =>
+    (speaker === 'probe' || speaker === 'personal' ? [null] : holders).flatMap((voice) =>
+      RADIO_KINDS.map((occasion) => ({ family: 'radio', speaker, voice, language, occasion }) as const))),
+  ...NPC_ROLES.flatMap((speaker) =>
+    holders.map((voice) => ({ family: 'radio', speaker, voice, language, occasion: 'select' }) as const)),
+]);
+const idents: RecordedCue[] = VOICE_LANGUAGES.flatMap((language) =>
+  ([1, 2, 3] as const).map((channel) => ({ family: 'relay', channel, language }) as const));
+const desk: RecordedCue[] = (Object.keys(EXCHANGE_CUES) as ExchangeCue[]).map((effect) =>
+  ({ family: 'exchange', effect }) as const);
+const banks = [...radio, ...idents, ...desk];
+const shipped = (families: string[]) => families.flatMap((family) => {
+  const prefix = '/audio/' + family + '/';
+  return readdirSync(new URL('../../public' + prefix, import.meta.url)).map((f) => prefix + f);
+}).sort();
+const wanted = (cues: RecordedCue[]) =>
+  cues.flatMap((cue) => [0, 1, 2].flatMap((i) => recordingSources(cue, i))).sort();
 
 describe('Recorded sound banks', () => {
-  it('resolves all and only the paired recordings in the three new directories', () => {
+  it('keeps the closed lists of speakers, presenters and desk sounds', () => {
     expect(RADIO_ACTORS).toEqual([...ALL_SELECTABLE_KEYS, 'probe', 'personal']);
     expect(RADIO_KINDS).toEqual(['select', 'accept']);
     expect(RELAY_IDENTS).toEqual({ 1: 'elias', 2: 'sable', 3: 'iri' });
     expect(Object.keys(EXCHANGE_CUES).sort()).toEqual(['bell', 'delivery', 'load', 'teletype', 'ticker']);
     expect(isRadioActor('telescope')).toBe(false);
     expect(AUDIO_TAKE_COUNT).toBe(3);
-    const files = ['radio', 'relay', 'exchange'].flatMap((family) => {
-      const prefix = '/audio/' + family + '/';
-      return readdirSync(new URL('../../public' + prefix, import.meta.url)).map((f) => prefix + f);
-    });
-    const wanted = banks.flatMap((cue) => [0, 1, 2].flatMap((i) => recordingSources(cue, i)));
-    expect(new Set(wanted).size).toBe(252);
-    expect(files.sort()).toEqual(wanted.sort());
-    expect(recordingSources(ident, 1)).toEqual(['/audio/relay/sable-2.ogg', '/audio/relay/sable-2.mp3']);
-    expect(recordingSources(spoken, 2)[0]).toBe('/audio/radio/probe-accept-3.ogg');
-    expect(recordingSources(ticker, 0)[0]).toBe('/audio/exchange/ticker-1.ogg');
+    expect(shipped(['exchange'])).toEqual(wanted(desk));
   });
 
-  it('rejects unknown roles, functions, channels, directory fragments and non-existent takes', () => {
+  it('finds the 4,002 files of the voices and the Exchange, and no other', () => {
+    expect(new Set(wanted(banks)).size).toBe(4002);
+    expect(shipped(['radio', 'relay', 'exchange'])).toEqual(wanted(banks));
+  });
+
+  it('rejects unknown speakers, occasions, channels, directory fragments and non-existent takes', () => {
     for (const bad of [NaN, -1, 0.1, 3]) expect(() => recordingSources(ident, bad)).toThrow(RangeError);
     for (const bad of [
-      { ...spoken, actor: 'mine' }, { ...spoken, kind: 'complete' }, { ...ident, channel: 4 },
+      { ...spoken, speaker: 'mine' }, { ...spoken, occasion: 'complete' }, { ...ident, channel: 4 },
       { ...ticker, effect: '../personal' }, { ...ticker, effect: 'constructor' },
     ]) expect(() => recordingSources(bad as RecordedCue, 0)).toThrow(RangeError);
   });
@@ -61,8 +73,11 @@ describe('Recorded sound banks', () => {
     vi.spyOn(books, 'read').mockResolvedValue(buffer);
     const bag = new CueBag(21);
     const previous = new Map<RecordedCue, number>();
+    // The bag remembers 256 banks: a sample of the series stays inside it.
+    const sample = [...radio.filter((_, i) => i % 9 === 0), ...idents, ...desk];
+    expect(sample.length).toBeLessThan(256);
     for (let round = 0; round < 3; round++) {
-      for (const cue of banks) {
+      for (const cue of sample) {
         const cycle = new Set<number>();
         for (let i = 0; i < AUDIO_TAKE_COUNT; i++) {
           const take = await books.readTake(cue, bag);
@@ -128,13 +143,13 @@ describe('One spoken foreground', () => {
   it('keeps the most recent receipt, blocks tuning and clicks, and clamps pan', async () => {
     const { ctx, books, rack, duck } = device();
     const read = vi.spyOn(books, 'read').mockResolvedValue(buffer);
-    const old = rack.play({ ...spoken, actor: 'cargo_s' });
+    const old = rack.play(hull);
     const latest = rack.play(spoken, -2);
     await rack.play(ident);
-    await rack.play({ ...spoken, kind: 'select' });
+    await rack.play({ ...spoken, occasion: 'select' });
     await Promise.all([old, latest]);
     expect(read).toHaveBeenCalledTimes(2);
-    expect(read.mock.calls[1]![0][0]).toContain('/probe-accept-');
+    expect(read.mock.calls[1]![0][0]).toContain('/probe-human-androgynous-en-accept-');
     expect(ctx.createBufferSource).toHaveBeenCalledOnce();
     expect(ctx.createStereoPanner.mock.results[0]!.value.pan.value).toBe(-0.35);
     expect(ctx.createBufferSource.mock.results[0]!.value.playbackRate.value).toBe(1);
@@ -173,7 +188,7 @@ describe('One spoken foreground', () => {
     await rack.play(spoken);
     ctx.currentTime = 0.1;
     read.mockResolvedValueOnce(null);
-    await rack.play({ ...spoken, actor: 'cannon' });
+    await rack.play({ ...hull, speaker: 'cannon' });
     ctx.currentTime = 0.75;
     await rack.play(ident);
     expect(read).toHaveBeenCalledTimes(2);
@@ -191,7 +206,7 @@ describe('One spoken foreground', () => {
     ctx.currentTime = 0.22;
     rack.stop('set');
     expect(duck).toHaveBeenLastCalledWith(0);
-    await rack.play({ family: 'relay', channel: 3 });
+    await rack.play({ family: 'relay', channel: 3, language: 'en' });
     const [old, next] = ctx.createBufferSource.mock.results.map((r) => r.value);
     expect(next.start.mock.calls[0][0]).toBeGreaterThan(old.stop.mock.calls[0][0]);
     old.onended();
@@ -204,7 +219,7 @@ describe('One spoken foreground', () => {
     const { ctx, books, rack } = device();
     const finish: ((value: AudioBuffer) => void)[] = [];
     vi.spyOn(books, 'read').mockImplementation(() => new Promise((resolve) => finish.push(resolve)));
-    const loads = [rack.play(spoken), rack.play({ ...spoken, actor: 'tank_ground' }), rack.play(spoken)];
+    const loads = [rack.play(spoken), rack.play({ ...hull, speaker: 'tank_ground' }), rack.play(spoken)];
     const latest = { ...buffer, duration: 1.3 } as AudioBuffer;
     finish[2]!(latest);
     finish[1]!(buffer);
@@ -264,7 +279,7 @@ describe('Bridge controls', () => {
     resume();
     await Promise.resolve();
     await Promise.resolve();
-    expect(read.mock.calls[0]![0][0]).toContain('/relay/sable-');
+    expect(read.mock.calls[0]![0][0]).toContain('/relay/sable-forged-androgynous-en-ident-');
     manager.dispose();
   });
 
@@ -289,13 +304,13 @@ describe('Bridge controls', () => {
     manager.playEffect('survey');
     manager.playEffect('sovereign');
     manager.acknowledge({ actor: 'personal' });
-    expect(urls().some((u) => u.includes('probe-select-'))).toBe(true);
-    expect(urls().some((u) => u.includes('personal-accept-'))).toBe(true);
+    expect(urls().some((u) => u.includes('probe-human-androgynous-en-select-'))).toBe(true);
+    expect(urls().some((u) => u.includes('personal-human-androgynous-en-accept-'))).toBe(true);
     manager.exchange('delivery');
     expect(urls().some((u) => u.includes('/exchange/'))).toBe(false);
     ctx.currentTime = 2;
     manager.tune('power', 1);
-    expect(urls().at(-1)).toContain('/relay/elias-');
+    expect(urls().at(-1)).toContain('/relay/elias-human-he-en-ident-');
     manager.tune('detent', 4);
     expect(urls().at(-1)).toContain('/exchange/ticker-');
     manager.exchange('load');
@@ -316,5 +331,97 @@ describe('Bridge controls', () => {
     await Promise.resolve();
     expect(urls()).toHaveLength(count);
     expect(ctx.createBufferSource).not.toHaveBeenCalled();
+  });
+});
+
+describe('The voice of who holds the post', () => {
+  async function bridge() {
+    const host = device();
+    const read = vi.spyOn(SoundLibrary.prototype, 'read').mockResolvedValue(buffer);
+    vi.spyOn(EffectRack.prototype, 'prime').mockResolvedValue();
+    vi.spyOn(EffectRack.prototype, 'play').mockResolvedValue();
+    const manager = new AudioManager({
+      ctxCtor: function () { return host.ctx; } as unknown as typeof AudioContext, storage: null,
+    });
+    await manager.resume();
+    const urls = () => read.mock.calls.map(([pair]) => pair[0]!);
+    const spokenUrls = () => urls().filter((u) => u.includes('/radio/'));
+    const later = () => { host.ctx.currentTime += 5; };
+    const settle = () => new Promise((done) => setTimeout(done));
+    return { ...host, read, manager, urls, spokenUrls, later, settle };
+  }
+
+  it('asks for the take of the holder, and keeps the machine alone without one', async () => {
+    const { manager, urls, spokenUrls, later } = await bridge();
+    manager.playSelection('cargo_s');
+    later();
+    manager.playSelection('cannon', null);
+    expect(spokenUrls()).toEqual([]);
+    expect(urls()).toEqual(['/audio/select/cargo_s.ogg', '/audio/select/cannon.ogg']);
+    later();
+    manager.playSelection('combat_m', { people: 'forged', gender: 'he' });
+    expect(spokenUrls()[0]).toMatch(/^\/audio\/radio\/combat-m-forged-he-en-select-[123]\.ogg$/);
+    manager.dispose();
+  });
+
+  it('keeps the voice with the actor of the cast, and never gives one to a stranger', async () => {
+    const { manager, spokenUrls, later } = await bridge();
+    manager.listener.register({}, new Map([
+      ['mine', { actor: 'cargo_m', voice: { people: 'vess', gender: 'androgynous' } }],
+      ['theirs', { actor: 'cargo_m' }],
+    ]));
+    manager.acknowledge({ id: 'theirs' });
+    later();
+    manager.acknowledge({ actor: 'cargo_m' });
+    expect(spokenUrls()).toEqual([]);
+    later();
+    manager.acknowledge({ id: 'mine' });
+    expect(spokenUrls()[0]).toContain('/cargo-m-vess-androgynous-en-accept-');
+    later();
+    manager.acknowledge({ id: 'a-world', actor: 'probe' });
+    expect(spokenUrls()[1]).toContain('/probe-human-androgynous-en-accept-');
+    manager.dispose();
+  });
+
+  it('lets a selected character answer, unless Order reply is off', async () => {
+    const { manager, urls, spokenUrls, later } = await bridge();
+    const person = { role: 'engineer', people: 'human', gender: 'she' } as const;
+    manager.hail(person);
+    expect(spokenUrls()[0]).toContain('/engineer-human-she-en-select-');
+    expect(urls()).toHaveLength(1);
+    later();
+    manager.setOption('responses', false);
+    manager.hail(person);
+    manager.playSelection('cargo_s', { people: 'human', gender: 'he' });
+    manager.hail({ role: 'stowaway', people: 'human', gender: 'she' });
+    expect(spokenUrls()).toHaveLength(1);
+    manager.dispose();
+  });
+
+  it('follows the language of the interface and cuts the line being spoken', async () => {
+    const { manager, ctx, spokenUrls, urls, later, settle } = await bridge();
+    manager.hail({ role: 'pilot', people: 'vess', gender: 'he' });
+    await settle();
+    const voice = ctx.createBufferSource.mock.results.at(-1)!.value;
+    manager.setLanguage('en');
+    expect(voice.stop).not.toHaveBeenCalled();
+    manager.setLanguage('fr');
+    expect(voice.stop).toHaveBeenCalledOnce();
+    later();
+    manager.hail({ role: 'pilot', people: 'vess', gender: 'he' });
+    expect(spokenUrls().at(-1)).toContain('/pilot-vess-he-fr-select-');
+    manager.tune('power', 3);
+    expect(urls().at(-1)).toContain('/relay/iri-vess-she-fr-ident-');
+    manager.dispose();
+  });
+
+  it('leaves the sound of the machine when the file of a line is missing', async () => {
+    const { manager, ctx, read, settle } = await bridge();
+    read.mockImplementation(async (paths) => (paths[0]!.includes('/radio/') ? null : buffer));
+    manager.playSelection('cargo_s', { people: 'human', gender: 'he' });
+    await settle();
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(ctx.createBufferSource).toHaveBeenCalledOnce();
+    manager.dispose();
   });
 });

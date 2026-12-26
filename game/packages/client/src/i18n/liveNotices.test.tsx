@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /** @verifies docs/BACKLOG.md#O6-71 | docs/DESIGN_SYSTEM_APP.md §5 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 */
@@ -48,7 +49,10 @@ vi.mock('../state.tsx', () => ({
   useAppState: () => ({ me: crew, view: bridge.view as View, setView: () => {}, refreshMe: still }),
 }));
 const quiet = vi.hoisted(() => ({
-  manager: { playEffect: () => {}, playSelection: () => {}, listener: { field: () => {}, clear: () => {} } },
+  manager: {
+    playEffect: () => {}, playSelection: () => {}, hail: vi.fn(),
+    listener: { field: () => {}, clear: () => {}, register: () => {} },
+  },
 }));
 vi.mock('../audio/useAudio.tsx', () => ({ useAudio: () => quiet }));
 vi.mock('../scenes/three/WakeSky', () => ({ WakeSky: () => null }));
@@ -240,6 +244,8 @@ describe('crew board', () => {
   it('repeats an assignment', async () => {
     await open(() => ({ body: { ok: true } }));
     await assign();
+    // The person selected in the manifest answers (docs/AUDIO_PLAN.md §12.8).
+    expect(quiet.manager.hail).toHaveBeenCalledWith(person);
     await follow(place, 'pilot #ABCDEF is aboard Brave Loutre.', 'Pilote nº ABCDEF à bord de Brave Loutre.');
     expect(screen.orders()).toHaveLength(1);
   });
