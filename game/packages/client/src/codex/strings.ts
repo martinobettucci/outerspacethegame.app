@@ -471,6 +471,8 @@ export const codexEn = {
   },
 
   audio: {
+    // @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8
+    voices: 'The voices of the game are made by artificial intelligence, as the Credits in Bridge settings also say.',
     orders: 'A refusal tells you why the order stopped. Correct the cause and review the terms again. If the reply is lost, the order may already have gone through. Check the latest stock, fleet positions or receipts before sending it again.',
     access:
       'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. Goods, equipment, buildings, hulls, technologies, the words engraved on your dials and your combat reports all follow it. So do the two ships you started with. It does not rename commanders, worlds or a ship you named yourself. A level reads L in English and N in French. Order refusals follow your bridge language. When you change it, a refusal on screen is rewritten with the same names and quantities. So is the reason that holds an order or a ship. Older logs can keep their original wording.',

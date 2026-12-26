@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-79 | docs/DESIGN_SYSTEM_APP.md §14.131 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/DESIGN_SYSTEM_APP.md §14.124 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -79,6 +80,7 @@ import '../components/durationFace.css';
 import './bridge.css';
 import './stations.css';
 import './station-windows.css';
+import '../credits/credits.css';
 import './cartography.css';
 import './galaxy-panel.css';
 import './shipInstruments.css';

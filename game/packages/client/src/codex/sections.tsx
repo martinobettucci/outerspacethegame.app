@@ -721,6 +721,8 @@ function AudioBody() {
       <p>{c.audio.escape}</p>
       <p>{c.audio.signal}</p>
       <p>{c.audio.relay}</p>
+      {/* @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/MANUAL_PLAN.md §10.113 */}
+      <p>{c.audio.voices}</p>
       <p>{c.audio.editions}</p>
       <p>{c.audio.analog}</p>
       <p>{c.audio.lead}</p>

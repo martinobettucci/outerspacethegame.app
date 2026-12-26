@@ -419,6 +419,8 @@ export const codexFr = {
   },
 
   audio: {
+    // @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8
+    voices: 'Les voix du jeu sont produites par une intelligence artificielle, comme l’indiquent aussi les crédits des réglages de passerelle.',
     orders: 'Un refus indique ce qui bloque votre ordre. Corrigez la cause et relisez les conditions. Si la réponse se perd, l’ordre peut déjà avoir été exécuté. Vérifiez le stock, la position de la flotte ou les derniers reçus avant de le renvoyer.',
     access:
       'Pour ouvrir les réglages de passerelle, cliquez sur les interrupteurs du bandeau supérieur ou appuyez sur I. Changez de langue ici ou dans Formation. Le choix reste associé à votre commandant sur cet appareil. Il règle aussi les instruments, le stock, le port, la défense, la diplomatie, le téléviseur et le Codex. Les marchandises, les équipements, les bâtiments, les coques, les technologies, les mots gravés sur les cadrans et les rapports de combat suivent la même langue. Vos deux vaisseaux de départ aussi. Les commandants, les mondes et les vaisseaux que vous avez nommés conservent leurs noms. Un niveau se lit L en anglais et N en français. Les refus suivent la langue de la passerelle. Quand vous en changez, le refus affiché est réécrit avec les mêmes noms et les mêmes quantités. Il en va de même pour le motif qui retient un ordre ou un vaisseau. Les anciens journaux peuvent garder leur formulation d’origine.',

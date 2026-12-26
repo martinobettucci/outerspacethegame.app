@@ -25,6 +25,11 @@ import { api, type ApiError } from '../api.js';
 import { t } from '../i18n/en.js';
 import { PictureControl } from '../components/PictureControl';
 import { useAppState } from '../state.tsx';
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/DESIGN_SYSTEM_APP.md §14.131 */
+import { CreditsKey } from '../credits/CreditsKey';
+// Copies, like those of App.tsx: the bridge repeats both sheets in its own order.
+import '../styles/station-windows.css?gate';
+import '../credits/credits.css?gate';
 
 /** The sky is decoration and brings three.js with it. It is fetched after the
  * form is on screen. A Suspense here would hold the form back with it, and a
@@ -57,7 +62,8 @@ const ARCHETYPE_ICONS: Record<Archetype, LucideIcon> = {
 type SignInProblem = 'badCredentials' | 'emailTaken' | 'saturated' | 'invalidInput' | 'genericError';
 
 export function LoginScreen() {
-  const legends = signLabels[usePanelLanguage()];
+  const lang = usePanelLanguage();
+  const legends = signLabels[lang];
   const { refreshMe } = useAppState();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -109,6 +115,7 @@ export function LoginScreen() {
         <span><img src="/atg.svg" width="46" height="46" alt="" /> ATG</span>
         <span aria-hidden="true" className="wake-rule" />
         <PictureControl />
+        <CreditsKey lang={lang} />
       </div>
       <section className="ls-auth__story" aria-label="Across the Galaxies">
         <p className="wake-episode"><i /> {legends.theLuminousSilence}</p>

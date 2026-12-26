@@ -4,6 +4,8 @@ import { BridgeAccess } from './BridgeAccess';
 import { BridgeCommands } from './BridgeCommands';
 import { OpticalBench } from './OpticalBench';
 import { instrument } from './instrument';
+/** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 | docs/DESIGN_SYSTEM_APP.md §14.131 */
+import { CreditsKey } from '../credits/CreditsKey';
 import type { Lang } from './bridgeCopy';
 import type { BridgeRoute, Route } from './bridgeKeys';
 import type { useAccess } from './useAccess';
@@ -49,6 +51,7 @@ export default function OpticalDesk({ lang, language, device, items, active, go,
                 </fieldset>
                 <p>{instrument(lang, 'languageHelp')}</p>
                 <p role="status">{instrument(lang, stored ? 'switches' : 'memory')}</p>
+                <CreditsKey lang={lang} className="ots-credits" />
               </div>
               <BridgeAccess lang={lang} value={profile} onChange={change} onClose={close} />
             </div>

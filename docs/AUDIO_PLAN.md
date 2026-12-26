@@ -700,7 +700,7 @@ At the present quality, both formats of a line weigh about 25 KB for each second
 
 ### 12.8. Playback
 
-Points 2 and 3 are built in the server and the shared types: the server says whose voice answers. The client does not play it yet, and the other points are not built. The game must do this:
+Points 2, 3 and 9 are built. The server says whose voice answers, and the client does not play it yet. The game must do this:
 
 1. **Voice of the holder.** `audioManager.respond` receives the people and the gender with the actor, and `recordingBank` and `recordingSources` of `shared/src/audio.ts` choose the file from the speaker, people, gender, language, occasion and take. The file keeps the identifier of the table, under `radio/`, or `relay/` for the presenters. The 111 recordings of today are then removed.
 2. **Ships.** `GET /fleet` and the combat board serve `voice: {people, gender} | null` for the ships of the player, computed by `shipVoice` (`shared/src/voices.ts`) and read for a whole fleet by `server/src/services/voices.ts`. A contact never carries the field: the crew of another player stays unknown. Callers to wire: `FleetScreen.tsx`, `GalaxyMap.tsx`, `FlightDeck.tsx`.
@@ -710,5 +710,5 @@ Points 2 and 3 are built in the server and the shared types: the server says who
 6. **Language.** The language of the interface (`i18n/session`) chooses the file, presenters included. Changing it stops the line being spoken and applies to the next one.
 7. **Silence.** With **Order reply** off, no unit, ship or character speaks. A missing or unreadable file leaves the sound of the machine, never a voice of another people, gender or language. One line at a time (§11).
 8. **Catalogue.** `game/scripts/checkAudio.mjs` expects 1,968 pairs in `radio` and 18 in `relay`, instead of 102 and 9. It must also compare the names of the files with `lines.jsonl`. `recordings.test.ts` expects 4,002 files with the Exchange, instead of 252.
-9. **Notice.** The game says that its voices are made by AI, in the Audio chapter of the Codex (`codex/strings.ts`, `codex/stringsFr.ts`) and in the credits. No credits page exists in the client: it must be made, reachable from the login screen and from Bridge settings.
+9. **Notice.** **Built.** The game says that its voices are made by AI, in the Audio chapter of the Codex (`codex/strings.ts`, `codex/stringsFr.ts`) and in the Credits, opened from the login screen and from Bridge settings (DESIGN_SYSTEM_APP §14.131).
 10. **Codex.** `reply` also explains that the voice is that of the people and gender of the holder, that a ship without an awake crew does not speak, and that a selected character answers.

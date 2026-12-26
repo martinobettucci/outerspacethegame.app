@@ -570,7 +570,8 @@ and §14. The method to draw a new reference is in ASSET_PIPELINE §7.
 **Never on a screen:**
 1. **No "CREDITS".** There is no currency (GAMEBOOK §13): trading pairs are
    always resource↔resource; HUD balances show per-resource stocks, with
-   **fuel cells** as the featured figure — never a money counter.
+   **fuel cells** as the featured figure — never a money counter. The Credits
+   window of §14.131 names who made the game; it is not a balance.
 2. **No "END TURN".** The game is a real-time tick simulation; the slot
    belongs to mission/alert controls, not turn controls.
 3. **No generic blue.** Anchor panels on `bg.raised #111A30` and keep the
@@ -1731,6 +1732,7 @@ None since 2026-12-26.
 | Option review, signature and receipt (read in the code only) | Exchange > Options | bourse/OptionReview.tsx, Approval.tsx, AgreementReceipt.tsx |
 | First freight manifest (read in the code only) | Planet with an empty hand | components/FirstManifest.tsx |
 | Login and refused login | Site home | screens/LoginScreen.tsx |
+| Credits (§14.131) | Login screen or Bridge settings > Credits | credits/CreditsKey.tsx |
 | Registration, politics cards, refused registration | Login > No account | screens/LoginScreen.tsx |
 | Market: Census, Recruitment, Trading, Auctions, Claims | Rail > Market | screens/MarketScreen.tsx, exchange/* |
 | Fuel rates of a port, and the plate that pays the missing part in fuel | Market > Trading > Fuel rates; a price, gate, charter or report short of the asked good | exchange/FuelRates.tsx, payment/FuelTender.tsx |
@@ -2208,3 +2210,11 @@ Reference captures: `serviceCrew.play.ts`, at 1440 × 900, 1152 × 720 and the p
 - **Once a day.** Workshop and garrison take their goods in one payment. They stand under the lines, in their own block, "Taken once a day, outside the balance", and the closed row says so with the amount.
 - **Order.** Resources that move or pay come first, most negative balance first. The others follow as plain tiles under "No movement", those in store first. Both groups are always open: nothing is hidden behind a key.
 - **Supplies in the colony panel** opens its monitor on the same reading, with the same component and the same words. No other screen writes its own version. The Crusader keeps its own reading: its flows come from another calculation.
+
+## 14.131 — Credits
+
+BACKLOG O1.79, AUDIO_PLAN §12.8. A key named Credits sits beside the CRT key on the login screen and under the language choice of Bridge settings. It opens the window of §14.95 as a native modal dialog, so that it stands above the settings cabinet. Escape, its close key and a press beside it close it, and the focus returns to the Credits key. Escape closes the credits alone: the settings stay open.
+
+The glass scrolls and holds, in order: the name of the game and its owner as in LICENSE; a plain notice that the voices and many pictures are made by artificial intelligence; then the fonts and the libraries of the client, each closed on its name, version and licence, and opening on the text of that licence. The words are in `i18n/creditsLabels.ts`, in English and French. The login screen speaks English, as the rest of its form does.
+
+The list is never typed by hand. `packages/client/thirdParty.ts`, a Vite plugin, reads the package files of every runtime dependency at build time and serves it as `virtual:third-party`. The licence texts are shown word for word, as each licence asks. `thirdParty.test.ts` compares the list with the lock file and fails when a shipped package is missing.
