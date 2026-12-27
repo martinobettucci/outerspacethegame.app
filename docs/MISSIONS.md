@@ -25,9 +25,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 12:03 (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/follow-key-u/MISSION.md` | `follow-key` (O1.98 : la touche qui suit un vaisseau dit ce qu’elle fait ; Sonnet, car il faut un navigateur et les deux vues de la carte) | lancée le 27/12 à 12:04 (charge prévue : 1 h 15, 7 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/follow-key-u/MISSION.md` | `follow-key` (O1.98 : la touche qui suit un vaisseau dit ce qu’elle fait ; Sonnet, car il faut un navigateur et les deux vues de la carte) | livrée le 27/12 à 13:22, intégration en cours |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:41, détachée (charge prévue : 2 h, 0 $) |
-| `scripts/opencode-sandbox`, Gemini Flash Lite | `.tmp/claude/desk-sounds-u/MISSION.md` | `desk-sounds` (O1.55 et O3.2 : la Bourse ouvre et ferme elle-même ses cinq sons ; code dicté) | lancée le 27/12 à 13:20, détachée (charge prévue : 5 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -228,6 +227,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `berth-key` (O1.89) | Qwen 3.6 | OpenCode | 2 h 04 | 0 $ | retouchée : balises en double, apostrophes cassées, un contrôle supprimé, parcours `longwatch` à compléter |
 | 27/12 | `wreck-converter` (O2.52) | Sonnet | forfait | 5 min | forfait | acceptée, documents écrits à l’intégration |
 | 27/12 | `one-pad` (O5.25) | Sonnet | forfait | 54 min | forfait | retouchée : carte trop haute sur petit écran ; migration acceptée telle quelle |
+| 27/12 | `desk-sounds` (O1.55, O3.2) | Gemini Flash Lite | OpenCode, gratuit | 2 min | 0 $ | acceptée : code dicté exact ; une ligne d’essai changée sans demande, rétablie |
 
 ## Preuves du coordinateur
 
