@@ -115,3 +115,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `navigation.play.ts:76` et `backup.play.ts:78` attendent le focus sur « Adjust course ». La feuille de route le prend elle-même, déjà avant O2.52.
 - Mesure : deux échecs sur la version 61de7ee4, 27 décembre (`client/src/components/CourseReview.tsx:161`).
 - Issue retenue : accorder les deux parcours au focus réel, puis les rejouer (O6.83).
+
+### Le parcours `crusaderBuild` manque de gaz avant la sonde
+
+- Status: open
+- Constat : la navette livre l’acier, le minerai et le silicium avant le gaz de la sonde. Chaque départ refait son plein sur Ormir, qui n’en produit pas. À la dernière livraison, il n’en reste plus.
+- Mesure : `crusaderBuild.play.ts:247`, 27 décembre. Gaz d’Ormir 0,00 T, navette 59,9 T, Northlight 83,9 T. Même arrêt et mêmes chiffres sans O2.52, donc le carburant débité en route n’y est pour rien.
+- Issue retenue : le parcours livre tout le gaz en premier, puis les autres matériaux. Si la réserve de la carrière `carrier` ne suffit pas, elle est relevée (O6.83).
