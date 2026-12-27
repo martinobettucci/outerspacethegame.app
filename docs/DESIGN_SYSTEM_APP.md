@@ -2376,3 +2376,29 @@ What the player pays for is visible. A level, an upgrade or an accessory changes
 A part keeps clear of its neighbours: none crosses another, whatever the combination. Far away, on the chart, a simple shape is enough.
 
 `docs/VARIANTS.md` lists every possibility with its state in each view. A variant is « seen » only when its pictures have been compared side by side with those of its neighbours.
+
+### 14.145 · The hour and the weather of a world (O1.95, O1.96)
+
+**One clock, many hours.** The clock of the universe is the same for everybody and a game day lasts the same everywhere. Each world has a fixed shift, drawn from its seed. At one instant one world is at midnight, another at sunset, another in the morning. Two players looking at the same world see the same hour and the same sky.
+
+**One reading.** One pure function in shared gives, for a world and an instant: the local hour, the height of its sun, the weather, its strength, the wind and the next change. Nothing is stored and nothing is drawn at random on the screen. The colony, the battle over it, its globe and its sounds read this function and never disagree.
+
+**Character of a world.** The seed gives each world its own frequencies: some are mostly clear, others windy, others wet. The climate decides what is possible, the character how often. A weather lasts a few game hours and passes into the next without a jump.
+
+| Climate | Weathers [TUNE] |
+|---|---|
+| Temperate | clear, cloudy, overcast, fog, wind, rain, thunderstorm |
+| Cold | clear, cloudy, ice fog, wind, snowfall, blizzard |
+| Hot | clear, heat haze, high cloud, wind, dust, sandstorm, dry thunder |
+| Poison | clear, low mist, spores, wind, acid rain, electric storm |
+| Artificial world | day and night, no weather |
+
+**Light.** The sun crosses the sky once a game day: dawn, noon, dusk, night. The colour and length of the shadows follow. At night the lamps, windows and beacons of what works come on, those of what is stopped stay out (§14.143). Clouds dim the sun and pass their shadow over the ground. Rain wets the ground and moves the sea, snow whitens it, wind bends plants, flags and smoke.
+
+**Readable first.** The darkest night with the worst storm keeps every building, plot and marker readable, with the contrasts of the design system. The interface itself never darkens. Lightning never flashes more than three times a second and has a gentle form. With reduced motion the hour and the weather stay visible, without falling, drifting or flashing things.
+
+**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word.
+
+**No effect on the rules.** The hour and the weather change neither output, nor flight, nor combat. The Codex says so.
+
+**Sound.** The ambience follows the same reading: day and night of each climate, rain, wind, snow, dust and storm by their strength, thunder after the lightning. The passage from one to the next is a slow fade. It stays on the ambience setting, apart from the machines (O1.90), and steps back near a working building.
