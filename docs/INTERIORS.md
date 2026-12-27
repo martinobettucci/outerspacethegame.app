@@ -22,7 +22,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
-| 1 | `waterworks` | Water plant | O1.59 | next |
+| 1 | `waterworks` | Water plant | O1.59 | to do, second |
 | 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
 | 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | to do |
@@ -32,7 +32,7 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | 8 | `refinery` | Refinery | O1.59 | to do |
 | 9 | `crystal_extractor` | Crystal extractor | O1.59 | to do |
 | 10 | `fuelcell_plant` | Fuelcell plant | O1.59 | to do |
-| 11 | `depot` | Depot | O1.59 | to do |
+| 11 | `depot` | Depot | O1.59 | next |
 | 12 | `workshop` | Workshop | O1.59 | to do |
 | 13 | `market` | Market | O1.59 | to do |
 | 14 | `clinic` | Clinic | O1.59 | to do |
