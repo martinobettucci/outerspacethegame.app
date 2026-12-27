@@ -2467,7 +2467,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 ### 14.145 · The hour and the weather of a world (O1.95, O1.96)
 
-**One clock, many hours.** The clock of the universe is the same for everybody and a game day lasts the same everywhere. Each world has a fixed shift, drawn from its seed. At one instant one world is at midnight, another at sunset, another in the morning. Two players looking at the same world see the same hour and the same sky.
+**One clock, many hours.** The clock of the universe is the same for everybody and a game day lasts 24 game hours everywhere. Each world has a fixed shift, drawn from its seed, and its own share of daylight (O1.99, §14.151). At one instant one world is at midnight, another at sunset, another in the morning. Two players looking at the same world see the same hour and the same sky.
 
 **One reading.** One pure function in shared gives, for a world and an instant: the local hour, the height of its sun, the weather, its strength, the wind and the next change. Nothing is stored and nothing is drawn at random on the screen. The colony, the battle over it, its globe and its sounds read this function and never disagree.
 
@@ -2485,7 +2485,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Readable first.** The darkest night with the worst storm keeps every building, plot and marker readable, with the contrasts of the design system. The interface itself never darkens. Lightning never flashes more than three times a second and has a gentle form. With reduced motion the hour and the weather stay visible, without falling, drifting or flashing things.
 
-**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word. The hour goes by steps of ten minutes. The icon of a clear or cloudy sky shows the sun by day and the moon by night. An artificial world reads « No weather ». The reading is a key: it opens the passage of the Codex that explains it. An abandoned world and a world in winter have it too. Up to 1360 px wide, when the end of the grace is also shown, the way back keeps its arrow only and the climate stands under the name of the world.
+**Said in words.** The header of the world gives the local hour and the weather, with an icon and a word. The hour goes by steps of ten minutes. The icon of a clear or cloudy sky shows the sun by day and the moon by night. An artificial world reads « No weather ». The reading is a key: it opens the passage of the Codex that explains it, then the weather bulletin once O1.99 is served (§14.151). An abandoned world and a world in winter have it too. Up to 1360 px wide, when the end of the grace is also shown, the way back keeps its arrow only and the climate stands under the name of the world.
 
 **Artificial world.** No air, so no red dusk, no cloud and no fall. By day a hard white sun, by night the light of the stars and the lamps.
 
@@ -2493,7 +2493,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Battle.** Hover and landing zone show the hour, the weather and the lamps of the colony. In orbit the ships keep the light of the star, and the world under them turns with its hour.
 
-**No effect on the rules.** The hour and the weather change neither output, nor flight, nor combat. The Codex says so.
+**Effect on the rules.** The hour and the weather change neither flight, nor combat, nor the output of a building. Only the length of the day will count, for the solar field (O5.30, DESIGN_GUIDE §6.1).
 
 **Sound.** The ambience follows the same reading: day and night of each climate, rain, wind, snow, dust and storm by their strength, thunder after the lightning. The passage from one to the next is a slow fade. It stays on the ambience setting, apart from the machines (O1.90), and steps back near a working building.
 
@@ -2594,3 +2594,24 @@ A free line is one key, « Add a food », with « Starts at once ». Nothing is 
 On a phone the lines follow each other in one column and scroll with the panel; keys keep the finger size (§14.112).
 
 Reference captures: `farmFoods.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages.
+
+### 14.151 · The length of the day and the weather bulletin (O1.99, O2.53)
+
+Not served. Owner request, 2026-12-27.
+
+**Length of the day.** The seed gives each world its share of daylight, from 10 % to 90 % of the 24-hour game day [TUNE], fixed for ever. Noon stays at 12:00: dawn and sunset stand at the same distance from it. A world of 10 % sees the sun for 2 h 24, a world of 90 % for 21 h 36. The hours, the light of the colony, the lamps, the globe, the battle and the sounds follow it. A world that already exists takes the share of its seed. An artificial world has its share too.
+
+**The key.** The reading of hour and weather in the header of a world opens the bulletin, with mouse, finger or keyboard. The Codex key stands inside the bulletin.
+
+**The bulletin says**, in this order:
+
+1. the local hour, the weather now and the wind, in words;
+2. dawn and sunset, today and tomorrow, in local hours, with the real time left before the next one;
+3. the hours of sun in a day, and what they give a solar field once O5.30 is served;
+4. the weathers of the next 24 game hours, on a strip that also shows night and day.
+
+An artificial world shows its dawn and sunset and the words « No weather ». Every state has words beside its picture. The window fits a phone, and follows the design of the other windows of the bridge.
+
+**Who reads it.** The owner of a world always reads its bulletin. For another world, a telescope of level 2 in service whose range covers it opens the same bulletin from its card on the chart (O2.53). At level 1, or out of range, the card says what is missing: level 2, or range. The shares of a telescope (treaties) count, as for its other readings.
+
+**The server decides.** The coming weathers and the length of the day of another world are served only to who may read them, and a direct request is refused to the others. The series of the weathers therefore cannot be computed on the player's machine from the public identifier of the world: it needs a secret of the server.

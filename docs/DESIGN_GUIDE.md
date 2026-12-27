@@ -1067,6 +1067,16 @@ Every amount follows from the start, the pace and the stops, computed in closed 
 - **Ground units**: no tiles (garrison slots — §10.1), upkeep 0.2 cells/day
   [TUNE]. **Building HP: 1 500/3 000/6 000 by level.**
 
+### 6.1 Solar field (O5.30, not served)
+
+Owner request, 2026-12-27. A building that makes fuel cells from sunlight, without crystal.
+
+- **Efficiency of the sun:** `min(1, hours of sun in a day / 6)`, in game hours. The hours of sun are those of the world (DESIGN_SYSTEM_APP §14.151): 10 % of daylight gives 2.4 h and 40 %; 25 % and more gives 100 %.
+- It multiplies the other factors of a building (crew, condition). The value is that of the whole day, so the output is steady and does not stop each night. The night shows in the scene only.
+- Clouds do not lower it: the sun counts by its hours above the horizon.
+- **Three levels.** Output, price, crew, place in the technology tree: [TUNE], fixed by a round of balance before it is served. Bounds: at 100 % of sun it makes less than a refinery of the same level, and crystals keep their use.
+- Before it is placed, its card gives the hours of sun of this world, the percentage and the cells a day.
+
 ---
 
 ## 7. Resources & carriage
