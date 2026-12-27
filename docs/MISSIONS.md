@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/guard-facts-u/MISSION.md` | `guard-facts` (O1.84 : relevé de ce que le jeu sait de la garnison, des tourelles, du canon et des chars, pour leurs intérieurs ; lecture seule) | à lancer dès que Qwen a fini `played-fixes-8` (outillage, juste après le signe « % ») (charge prévue : 1 h, 0 $) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/guard-facts-u/MISSION.md` | `guard-facts` (O1.84 : relevé de ce que le jeu sait de la garnison, des tourelles, du canon et des chars, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 17:23, détachée (charge prévue : 1 h, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-9-u/MISSION.md` | `played-fixes-9` (O6.83 : `jettison`, `supply` et `tradeMap` accordés au jeu, code dicté) | session de l'outillage ; à lancer après `guard-facts`, ou avant par la première voie gratuite ouverte (charge prévue : 25 min, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -218,7 +218,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `played-fixes-5` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; parcours à rejouer |
 | 27/12 | `played-fixes-6` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; parcours à rejouer |
 | 27/12 | `played-fixes-7` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; trois parcours à rejouer |
-| 27/12 | `played-fixes-8` (O6.83) | Qwen 3.6 | OpenCode | 27 min environ pour 10 prévues | 0 $ | retouchée : un bloc posé trop haut dans `unitPrice`, sept fichiers justes ; huit parcours à rejouer |
+| 27/12 | `played-fixes-8` (O6.83) | Qwen 3.6 | OpenCode | 15 min environ pour 10 prévues | 0 $ | retouchée : un bloc posé trop haut dans `unitPrice`, sept fichiers justes ; huit parcours à rejouer |
 | 27/12 | `cabin-drift` (O5.21) | Qwen 3.6 | OpenCode | 1 h 40 | 0 $ | acceptée, retouchée : un effectif inventé dans un essai, une vérification supprimée, une propriété d’essai dans le jeu |
 | 27/12 | `old-refund` (O5.28) | Gemini 3.5 Flash Lite | OpenCode | 3 min | 0 $ | acceptée, retouchée : une accolade en trop dans un essai, code dicté au mot près |
 | 27/12 | `sheet-key` (O1.85) | Gemini 3.5 Flash Lite | OpenCode | 4 min | 0 $ | retouchée : texte dicté bien appliqué ; ma dictée cachait un avertissement, regroupé avec les touches |
