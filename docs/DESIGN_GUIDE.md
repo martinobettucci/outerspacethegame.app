@@ -1072,7 +1072,7 @@ Every amount follows from the start, the pace and the stops, computed in closed 
 Owner decisions, 2026-12-27. A building that makes a few fuel cells from sunlight, without crystal. It helps out: it is to energy what trace mining (§3.3) is to minerals, never an industry.
 
 - **Output** = level output × sun × sky. Fixed otherwise: no crew, no efficiency curve, no recipe.
-- **Level output** at 100 %: 0.10, 0.20 and 0.30 cells a game day at levels 1, 2 and 3 [TUNE].
+- **Level output** at 100 %: 0.25, 0.35 and 0.45 cells a game day at levels 1, 2 and 3 [TUNE].
 - **Sun:** `min(1, hours of sun in a day / 6)`, in game hours. The hours of sun are those of the world (DESIGN_SYSTEM_APP §14.151): 10 % of daylight gives 2.4 h and 40 %; 25 % and more gives 100 %. The value is that of the whole day, so the output does not stop each night.
 - **Sky,** by the weather of the moment [TUNE]:
 
@@ -1088,7 +1088,7 @@ Owner decisions, 2026-12-27. A building that makes a few fuel cells from sunligh
 
 ### 6.2 Wind turbine (O5.31, not served)
 
-Same role and same level outputs as the solar field: 0.10, 0.20 and 0.30 cells a game day at 100 % [TUNE]. One per world, no crew.
+Same role and same level outputs as the solar field: 0.25, 0.35 and 0.45 cells a game day at 100 % [TUNE]. One per world, no crew.
 
 - **Output** = level output × speed of the wind, from 0 to 1, as `worldSky` gives it for the weather of the moment. A sandstorm or a blizzard gives nearly 100 %, the wind about 70 %, a clear sky about 10 %.
 - The two complete each other: a storm lowers the solar field and drives the turbine.
@@ -1096,8 +1096,9 @@ Same role and same level outputs as the solar field: 0.10, 0.20 and 0.30 cells a
 
 ### 6.3 Bounds of the two
 
-- **Garrison.** A deployed unit uses 0.2 cells a day. The two buildings together, at level 3 with the best sky for both, stay under 0.6: three units always need crystals. On average over the weathers of a world, two units already do.
-- **Crystals.** The two together make less than 2 % of the cells of a level 1 refinery with its crew and its crystals. The balance round checks it.
+- **Garrison.** A deployed unit uses 0.2 cells a day. The two buildings together feed the daily upkeep of two to three units on a level 3 pair, and no more: a larger garrison needs crystals. At level 1 the pair feeds a little more than one, which steadies the start of the game. The bound is on the average output, because the store carries the good hours over to the bad ones.
+- **Measured on `worldSky`**, 300 worlds of each climate over 30 game days, 6 hours of sun or more: sky and wind together give 1.0 time the level output on an ordinary world, 0.7 on a poor one and 1.3 on a good one. The pair so feeds 1.2 units at level 1, 1.7 at level 2 and 2.2 at level 3, from 1.6 to 2.9 by the world. A world with few hours of sun gets less.
+- **Crystals.** The two together make on average about 1 % of the cells of a level 1 refinery with its crew and its crystals. The balance round checks it.
 - **Price.** In minerals only, low, without fuel cells: a world out of cells can always build them [TUNE].
 - **Rate.** The output changes with the weather. The worker brings the world to the instant of each change and computes its rates again, for the worlds that hold one of the two only.
 - **Shown.** Before the placement, the card gives the output now, the average over a day and the number of units it can keep. Once built, the panel says what raises or lowers it now, and the weather bulletin says it for each of the coming weathers.
