@@ -155,7 +155,7 @@ A plan is carried, never fitted: it is a token with the sign of its building in 
 
 ## Combat units: 6 types, two levels for the turrets and the cannon, three for the tanks
 
-| Unit | Placed, L1 to L3 | Large, L1 to L3 |
+| Unit | Placed, every level | Large, every level |
 |---|---|---|
 | light turret | own | own |
 | heavy turret | own | own |
