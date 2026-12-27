@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
 /** @verifies docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 import { randomUUID } from 'node:crypto';
 import { describe, it, beforeAll, afterAll, expect, beforeEach } from 'vitest';
@@ -153,6 +154,27 @@ describe('protected colony counter', () => {
       ),
     ).toMatchObject({ n: 1, resume: new Date(open + 800) });
     expect(await tx((c) => loadOwnedPlanet(c, actor, w))).toHaveProperty('quality', 'C');
+  });
+  it('keeps the lines of a farm, and the days that a refit still needs', async () => {
+    const day = Math.round(D / scale), ready = due + day;
+    const farm = (lines: object[]) => [{ recipe: 'food_1', on: true }, { recipe: 'food_2', on: false }, ...lines];
+    const { id } = await pick(
+      "INSERT INTO buildings(body_id,key,level,status,workforce,tile_index,recipe,lines) VALUES($1,'farm',3,'active',20,1,'food_1',$2) RETURNING id",
+      w, JSON.stringify(farm([{ recipe: 'food_3', on: true, readyAt: new Date(ready).toISOString(), worksMs: day }])));
+    await pick("INSERT INTO events(due_at,kind,payload) VALUES($1,'retool_complete',$2)", new Date(ready), { buildingId: id, line: 'food_3' });
+    const lines = async () => (await pick('SELECT lines FROM buildings WHERE id=$1', id)).lines;
+    const asleep = await prepare();
+    await through(due);
+    // Nothing ends while the world sleeps.
+    const open = due + 70 * D;
+    await through(open);
+    expect((await lines())[2]).toHaveProperty('readyAt');
+    await release(asleep.id, open);
+    expect(await lines()).toEqual(farm([{ recipe: 'food_3', on: true, readyAt: new Date(open + day).toISOString(), worksMs: day }]));
+    expect((await pick("SELECT due_at FROM events WHERE kind='retool_complete' AND processed_at IS NULL AND payload->>'buildingId'=$1", id)).due_at)
+      .toEqual(new Date(open + day));
+    await through(open + day);
+    expect(await lines()).toEqual(farm([{ recipe: 'food_3', on: true }]));
   });
   it('separates admission from damage, receipts, external movement and paid activities', async () => {
     const first = await prepare();

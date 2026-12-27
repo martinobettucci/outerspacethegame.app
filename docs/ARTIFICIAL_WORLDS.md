@@ -69,8 +69,9 @@ Births and birthdays go on while the captain reads the review. The order
 stays valid while no age of the reviewed list has moved by more than two
 residents, and the server boards its own count. Beyond that, the captain
 reviews the list again.
-At the same instant, require and transfer exactly 50 T of food (consume
-and move the actual tier, low first), 50 T of water and 200 T of cells
+At the same instant, require and transfer exactly 50 T of food, counted in
+real meals and drawn in the order of the table (DESIGN_GUIDE §4.2), so 66.7 T
+when only staple rations are there, 50 T of water and 200 T of cells
 [TUNE]. Use stock free of market reservations. Leave at least one day
 of basic provisions at the parent, including air in hostile conditions.
 Present the cohort, aggregate bill and any shortfalls before the order.

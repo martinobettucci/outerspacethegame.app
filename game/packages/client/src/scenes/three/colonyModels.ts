@@ -1,8 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
+import { build as buildFarm } from './architecture/farm';
+import { cropMark, type Crop } from './crops';
 import { architecture, drives } from './architecture';
 import type { BuildingKey, UnitKey, WorksStage } from '@atg/shared';
 import { parkedMachines, planOf, siteOf, type Plan } from './works/stages';
@@ -82,12 +85,13 @@ function shelter(a: Atelier, climate: string) {
 }
 
 /** Lays the plan of a building on a kit, its moving part on another. */
-function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier) {
+function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier, crops?: readonly Crop[]) {
   if (key === 'mine' && recipe?.startsWith('extract:')) {
     const resource = recipe.slice(8);
     if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) buildGasWell(level, a, resource);
     else buildDryMine(level, a, resource);
-  } else architecture[key](level, a);
+  } else if (key === 'farm') buildFarm(level, a, crops);
+  else architecture[key](level, a);
   drives[key]?.(level, rotor);
 }
 
@@ -102,19 +106,19 @@ export interface WorksLook {
 }
 const plans = new Map<string, Plan>();
 /** The sorted pieces of a design. They do not depend on the climate. */
-export function surveyed(key: BuildingKey, level: number, recipe?: string | null) {
-  const id = [key, level, key === 'mine' ? recipe : ''].join('/');
+export function surveyed(key: BuildingKey, level: number, recipe?: string | null, crops?: readonly Crop[]) {
+  const id = [key, level, key === 'mine' ? recipe : cropMark(crops)].join('/');
   let plan = plans.get(id);
   if (!plan) {
     const kit = new Survey(16, 3.55);
-    layPlan(key, level, recipe, kit, kit);
+    layPlan(key, level, recipe, kit, kit, crops);
     plans.set(id, (plan = planOf(kit.pieces)));
   }
   return plan;
 }
-function buildWorks(key: BuildingKey, level: number, climate: string, status: string, recipe: string | null | undefined, look: WorksLook) {
+function buildWorks(key: BuildingKey, level: number, climate: string, status: string, recipe: string | null | undefined, look: WorksLook, crops?: readonly Crop[]) {
   const stage = look.stage as Exclude<WorksStage, 'finished'>, a = new Atelier(16, 3.55, climate);
-  const goal = surveyed(key, look.goal ?? level, recipe), kept = look.goal ? surveyed(key, level, recipe) : null;
+  const goal = surveyed(key, look.goal ?? level, recipe, crops), kept = look.goal ? surveyed(key, level, recipe, crops) : null;
   const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
   if (kept) {
     pad(a, p.amber, level);
@@ -138,9 +142,11 @@ export function buildStructure(
   status = 'active',
   recipe?: string | null,
   look?: WorksLook,
+  /** The foods of a farm. */
+  crops?: readonly Crop[],
 ) {
   const stage = look?.stage ?? (status === 'constructing' || status === 'demolishing' ? 'semi' : 'finished');
-  if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage });
+  if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage }, crops);
   const a = new Atelier(16, 3.55, climate),
     rotor = new Atelier(16, 3.55, climate);
   const accent =
@@ -154,7 +160,7 @@ export function buildStructure(
             ? p.mint
             : p.blue;
   pad(a, accent, level);
-  layPlan(key, level, recipe, a, rotor);
+  layPlan(key, level, recipe, a, rotor, crops);
   const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
   shelter(a, climate);

@@ -2,8 +2,9 @@
 /** Off-line round: what three peoples change to the delay of the second colony, what
  * they take in ninety days, and when a workshop pays. No database, no server. */
 import { CHASSIS_COST, CHASSIS_PARTS_T, OVERHAUL_COST, WEAR_PER_DAY, WORKSHOP_CHASSIS_PER_DAY } from '../chassis.js';
+import { mealDays } from '../meals.js';
 import { FORGED_OUTPUT, NEW_TEAM_LOSS, VESS_SAVING } from '../mixedTeams.js';
-import { headcount, peopleCounts, residentNeeds, residentTotals } from '../residents.js';
+import { headcount, hungryPeoples, peopleCounts, residentNeeds, residentTotals } from '../residents.js';
 import { opening, type OpeningOptions } from './starterRound.js';
 import { starterWorld } from './starterWorld.js';
 
@@ -33,18 +34,18 @@ export function secondColonyRound(samples = 256) {
       worn: spread(runs.filter((r) => r.folk && r.dates.embark != null)
         .map((r) => r.folk!.forged.seniors / headcount(r.folk!.forged))),
       standby: runs.filter((r) => r.table && r.table.awake < 1).length,
-      emergency: runs.filter((r) => r.table && r.table.emergency > 0).length, blocked };
+      hungry: runs.filter((r) => r.table && r.folk && hungryPeoples(residentNeeds(r.folk, false, 0), r.table).length > 0).length, blocked };
   });
 }
 
 /** What the three peoples of a starting world take from its stock each day. */
 export function starterTableRound(samples = 1024) {
   const worlds = Array.from({ length: samples }, (_, i) => starterWorld(i, true));
-  const days = (key: 'cells' | 'cultured' | 'parts', stock: 'fuel_cells' | 'food_3' | 'silicon') =>
+  const days = (key: 'cells' | 'parts', stock: 'fuel_cells' | 'silicon') =>
     spread(worlds.map((w) => (w.stock[stock] ?? 0) / residentNeeds(w.folk!, false, 0)[key]));
   return { forged: spread(worlds.map((w) => peopleCounts(w.folk!).forged)), vess: spread(worlds.map((w) => peopleCounts(w.folk!).vess)),
     actives: spread(worlds.map((w) => residentTotals(w.folk!).actives)), cellsDays: days('cells', 'fuel_cells'),
-    mealsDays: days('cultured', 'food_3'), partsDays: days('parts', 'silicon') };
+    mealsDays: spread(worlds.map((w) => mealDays(w.stock, residentNeeds(w.folk!, false, 0).meals))), partsDays: days('parts', 'silicon') };
 }
 
 /** One Forged over a year of a hundred days: price of standing still or of being kept up. */

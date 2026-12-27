@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { useEffect, useId, useState } from 'react';
@@ -12,11 +13,13 @@ import {
   formatMass,
   formatSourceTonnes,
   markSupply,
+  massOf,
   rationGrams,
 } from './supplyScale.js';
 import type { SupplyAssessment, SupplyLang, SupplyMark, SupplyReading } from './supplyScale.js';
-import { PEOPLES, SUPPLY_KEYS, peopleNames, type Stores, type Watch } from '@atg/shared';
-import { crewLines, supplyName, supplyNoun } from './crewReserves';
+import { NEED_KEYS, PEOPLES, peopleNames, type Stores, type Watch } from '@atg/shared';
+import { crewLines, foodsIn, supplyName, supplyNoun } from './crewReserves';
+import { mealWords } from '../i18n/mealWords';
 import './SupplyStrip.css';
 
 export interface SupplyStripProps {
@@ -42,6 +45,8 @@ interface Copy {
   readonly noDemand: string;
   readonly unpredictable: string;
   readonly perDay: string;
+  /** What the ration of food is counted in. */
+  readonly realMeals: string;
   readonly rations: string;
   readonly scale: (full: string, cell: string) => string;
   readonly caveat: string;
@@ -68,6 +73,7 @@ const COPY: Readonly<Record<SupplyLang, Copy>> = {
     noDemand: 'No crew: no ration demand.',
     unpredictable: 'duration cannot be predicted',
     perDay: 'day',
+    realMeals: 'of real meals',
     rations: 'Rations per person per day',
     scale: (full, cell) => `A full cartridge is ${full} or more; each compartment is ${cell}.`,
     caveat:
@@ -93,6 +99,7 @@ const COPY: Readonly<Record<SupplyLang, Copy>> = {
     noDemand: 'Aucun équipage\u00a0: aucun besoin en rations.',
     unpredictable: 'durée impossible à prévoir',
     perDay: 'jour',
+    realMeals: 'de vrais repas',
     rations: 'Rations par personne et par jour',
     scale: (full, cell) =>
       `Une cartouche pleine représente ${full} ou plus\u00a0; chaque compartiment, ${cell}.`,
@@ -137,7 +144,8 @@ function describeSource(reading: SupplyReading, copy: Copy, lang: SupplyLang): s
   // floating-point tails beyond the gram used by the calculation.
   const source = formatSourceTonnes(reading.grams >= 1 ? Math.floor(reading.grams) / 1e6 : reading.sourceTonnes, lang);
   if (reading.days === null || !reading.daily) return source;
-  return `${source} · ${formatMass(reading.daily, lang)}/${copy.perDay} → ${formatDays(reading.days, lang, 'detail')}`;
+  const need = formatMass(reading.daily, lang) + (reading.key === 'food' ? ` ${copy.realMeals}` : '');
+  return `${source} · ${need}/${copy.perDay} → ${formatDays(reading.days, lang, 'detail')}`;
 }
 
 const SEPARATORS = Array.from(
@@ -241,19 +249,21 @@ function Supply({
 function Details({
   assessment,
   summary,
+  stores,
   copy,
   lang,
 }: {
   readonly assessment: SupplyAssessment;
   readonly summary: string;
+  readonly stores: Stores;
   readonly copy: Copy;
   readonly lang: SupplyLang;
 }): ReactElement {
   const { crew, readings } = assessment;
   const aboard = PEOPLES.filter((people) => crew[people] > 0);
   const rations = aboard.map((people) => {
-    const needs = SUPPLY_KEYS.filter((key) => rationGrams(people, key) > 0)
-      .map((key) => `${supplyNoun(lang, key)} ${formatMass(rationGrams(people, key), lang)}`);
+    const needs = NEED_KEYS.filter((key) => rationGrams(people, key) > 0)
+      .map((key) => `${key === 'food' ? mealWords[lang].realMeals.toLowerCase() : supplyNoun(lang, key)} ${formatMass(rationGrams(people, key), lang)}`);
     return `${peopleNames[lang][people]} × ${formatCount(crew[people], lang)}${copy.colon} ${needs.join(', ')}.`;
   });
 
@@ -267,7 +277,12 @@ function Details({
         {readings.map((reading) => (
           <div key={reading.key} className="supply-strip__source">
             <dt>{supplyName(lang, reading.key)}</dt>
-            <dd>{describeSource(reading, copy, lang)}</dd>
+            <dd>
+              {describeSource(reading, copy, lang)}
+              {reading.key === 'food' && foodsIn(stores).map(([food, tonnes]) => (
+                <span key={food} className="supply-strip__ration">{supplyName(lang, food)} {massOf(tonnes, lang)}</span>
+              ))}
+            </dd>
           </div>
         ))}
       </dl>
@@ -361,7 +376,7 @@ export function SupplyStrip({ lang, stores, crew, saving }: SupplyStripProps): R
         </button>
       </div>
       <div id={detailsId} className="supply-strip__details" hidden={!open}>
-        <Details assessment={assessment} summary={summary} copy={copy} lang={lang} />
+        <Details assessment={assessment} summary={summary} stores={stores} copy={copy} lang={lang} />
       </div>
     </section>
   );

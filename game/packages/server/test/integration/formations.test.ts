@@ -145,10 +145,10 @@ describe('Formation command, signing and physical departures', () => {
       b = await s.ship(me, 'Two');
     const group = await wing([a, b]);
     const order = await plot({ group });
-    await pool.query('UPDATE ships SET survival=$1 WHERE id=$2', [{ food: 0.000001, water: 50 }, b]);
+    await pool.query('UPDATE ships SET survival=$1 WHERE id=$2', [{ food_2: 0.000001, water: 50 }, b]);
     await expect(order.confirm()).rejects.toThrow(/Two/);
     await pool.query('UPDATE ships SET survival=$1,fuel=$2 WHERE id=$3', [
-      { food: 20, water: 20 },
+      { food_2: 20, water: 20 },
       { cold: 0.00001 },
       b,
     ]);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §§14.143, 14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-90 | docs/AUDIO_PLAN.md §14.2 */
@@ -43,6 +44,7 @@ import * as T from 'three';
 import type { PlanetBuilding } from '../../api';
 import { disposeTree, lights, seedOf } from './atelier';
 import { buildStructure, surveyed } from './colonyModels';
+import { cropMark, cropsOf } from './crops';
 import {portResponse} from './portResponse';
 import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
@@ -278,7 +280,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   function raiseDust(i: number, { mesh, stage, building: b }: Placed, age = 0) {
     if (movement.matches || dust.has(i)) return;
     // Only earth is left at the end of a demolition: its cloud stays low.
-    const tall = b.status === 'demolishing' && stage === 'grounds' ? 0.2 : surveyed(b.key, b.upgradeTo ?? b.level, b.recipe).top;
+    const tall = b.status === 'demolishing' && stage === 'grounds' ? 0.2 : surveyed(b.key, b.upgradeTo ?? b.level, b.recipe, cropsOf(b)).top;
     const cloud = dustBurst(seed + i, tall, age);
     cloud.mesh.position.copy(mesh.position);
     dust.set(i, cloud);
@@ -370,6 +372,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       changing ||= !!(b.condition?.repairDueAt || b.condition?.incidentAt);
       const plot = grid.sites[i] ?? piers[i - tiles]!;
       const accessFace = responseHeading(plot.x, plot.z);
+      const crops = cropsOf(b);
       const signature = [
         plot.x, plot.z,
         b.id,
@@ -377,6 +380,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         b.level,
         active,
         b.recipe,
+        cropMark(crops),
         load > 0,
         b.condition?.revision,
         b.condition?.repairDueAt,
@@ -401,7 +405,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         disposeTree(current.mesh);
       }
       const mesh = buildStructure(b.key, b.level, climate, active, b.recipe,
-        works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true });
+        works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true }, crops);
       const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
       placeParcel(mesh,grid,piers,i,!!platform);
       if (reading.ruins) darken(mesh);

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
+/** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3, §5, §10.75, §10.89 | docs/DESIGN_SYSTEM_APP.md §§14.93/14.105, §14.93 | docs/DAT.md §14.78 */
@@ -27,6 +28,8 @@ export const HELP_TOPICS = {
   shift: { section: 'efficiency', en: 'Staff and output', fr: 'Personnel et cadence' },
   service: { section: 'efficiency', en: 'Services and their crew', fr: 'Les services et leur équipe' },
   works: { section: 'buildings', en: 'Goods of the works', fr: 'Matières des travaux' },
+  foods: { section: 'population', en: 'Who eats what', fr: 'Qui mange quoi' },
+  farm: { section: 'buildings', en: 'The foods of a farm', fr: 'Les nourritures d’une ferme' },
   retool: { section: 'buildings', en: 'Change what a building makes', fr: 'Changer la production d’un bâtiment' },
   press: { section: 'buildings', en: 'Print and use building plans', fr: 'Imprimer et utiliser un plan' },
   hull: { section: 'flight', en: 'Order a ship', fr: 'Commander un vaisseau' },

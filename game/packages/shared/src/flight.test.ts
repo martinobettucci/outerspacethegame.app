@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 35 */
 /** @verifies docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 */
@@ -24,7 +25,7 @@ const crew = {
   engineType: 'gas',
   fuel: { hot: 900, gas: 7 },
   crewPeople: { human: 1, forged: 0, vess: 0 },
-  survival: { food: 0.2, water: 0.1 },
+  survival: { food_2: 0.2, water: 0.1 },
 };
 
 describe('Course projection', () => {
@@ -193,7 +194,7 @@ describe('O2.38 · a flight and its Forged', () => {
   const fit = { hullCategory: 'cargo', hullSize: 's', engineType: 'gas', containers: 3, used: 0,
     accessories: [], upgrades: {}, conversions: {} };
   const drive = flightDrive(fit, 0, false, DAY)!;
-  const survival = { food: 0.2, water: 0.1, oxygen: 1, cells: 0.0005 };
+  const survival = { food_2: 0.2, water: 0.1, oxygen: 1, cells: 0.0005 };
   it('stops a lone Forged pilot at the last cell', () => {
     const run = fuelAndStores(fit, drive, { ...crew, crewPeople: { human: 0, forged: 1, vess: 0 }, survival });
     expect(run).toMatchObject({ limiting: 'cells', active: 1, required: 1 });

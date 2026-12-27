@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/COMBAT.md §26 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/DAT.md §14.82 */
@@ -7,6 +8,7 @@ import * as T from 'three';
 import { portResponse } from '../scenes/three/portResponse';
 import type { ColonyStructure, CombatTerrain } from '@atg/shared';
 import { buildStructure } from '../scenes/three/colonyModels';
+import { cropsOf } from '../scenes/three/crops';
 import { dressCondition, responseHeading } from '../scenes/three/dressCondition';
 import { utilitySignals } from '../scenes/three/surfaceSignals';
 import { moorings, placeParcel } from '../scenes/three/parcelLayout';
@@ -87,7 +89,7 @@ export function fieldTown(
   // A survey does not say what works. All its lamps then follow the hour alike.
   const lamps = dome?.root ? [{ light: siteLamps(dome.root), activity: !local || local.staffed ? 1 : 0 }] : [];
   for (const { slot, building: b } of plots) {
-    const mesh = buildStructure(b.key, b.level, terrain?.climate ?? 'temperate', b.status, b.recipe);
+    const mesh = buildStructure(b.key, b.level, terrain?.climate ?? 'temperate', b.status, b.recipe, undefined, cropsOf(b));
     const p = grid.sites[slot] ?? piers[slot - grid.sites.length]!;
     const hit =
       local && b.condition

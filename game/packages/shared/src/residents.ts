@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §9/§12 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/POP_V2_PLAN.md §BD.1 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
@@ -10,9 +11,10 @@
  * `seniors` are worn chassis that wait for an overhaul.
  */
 import { CHASSIS_PARTS_T } from './chassis.js';
-import { hostMenus, PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
+import { PEOPLE_NEEDS } from './crewSupplies.js';
+import { DINERS, mealsOf, serveMeals, type Diner, type Meals, type Plates } from './meals.js';
 import { agingFlows, medicineWeightedHeads, weightedHeads, type Pyramid } from './popv2.js';
-import { FOOD_RESOURCES, type ResourceId } from './resources.js';
+import type { ResourceId } from './resources.js';
 import { PEOPLES, type People } from './types.js';
 
 export const AGE_KEYS = ['children', 'actives', 'seniors'] as const;
@@ -167,8 +169,10 @@ export function ageResidents(r: Residents): { residents: Residents; deaths: numb
 /* Needs ----------------------------------------------------------------- */
 
 export interface ResidentNeeds {
-  /** Tonnes per day. `food` feeds the humans, `cultured` the Vess. */
-  food: number; cultured: number; water: number; oxygen: number; medicine: number;
+  /** Real meals a day, by people. The sum is `food`. */
+  meals: Meals;
+  /** Tonnes per day. `food` is in real meals (`meals.ts`). */
+  food: number; water: number; oxygen: number; medicine: number;
   /** Forged in service: fuel cells and coolant water. */
   cells: number; coolant: number;
   /** Silicon for the spare parts of the Forged in service. */
@@ -192,9 +196,10 @@ export function sharedNeeds(r: Residents, good: 'water' | 'oxygen' | 'medicine')
 export function residentNeeds(r: Residents, breathes: boolean, medicinePerHead: number): ResidentNeeds {
   const { human, forged, vess } = rations(r);
   const n = PEOPLE_NEEDS;
+  const meals: Meals = { human: human * n.human.food, vess: vess * n.vess.food };
   return {
-    food: human * n.human.food,
-    cultured: vess * n.vess.cultured,
+    meals,
+    food: mealsOf(meals),
     water: human * n.human.water + vess * n.vess.water,
     oxygen: breathes ? human * n.human.oxygen + vess * n.vess.oxygen : 0,
     medicine: patientHeads(r) * medicinePerHead,
@@ -205,11 +210,12 @@ export function residentNeeds(r: Residents, breathes: boolean, medicinePerHead: 
 }
 
 export interface TableService {
-  /** Tonnes really eaten or drunk, in the units of `ResidentNeeds`. A Vess
-   * meal replaced by the emergency diet counts as a meal. */
-  food: number; cultured: number; water: number; oxygen: number;
-  /** Share of the Vess on ordinary food and silicon. */
-  emergency: number;
+  /** Real meals eaten, by people. The sum is `food`. */
+  meals: Meals;
+  /** Really eaten or drunk, in the units of `ResidentNeeds`. */
+  food: number; water: number; oxygen: number;
+  /** Tonnes of each food that each people ate. */
+  eaten: Plates;
   /** Share of the chassis kept in service. The others are on standby. */
   awake: number;
   /** What keeps the others on standby. Empty while all are awake. */
@@ -218,67 +224,51 @@ export interface TableService {
   maintained: number;
 }
 export type StandbyLack = 'fuel_cells' | 'water';
-/** The supplies a table can take from. `draw` takes at most `tonnes`, in the
- * order of the family, and returns what it took. `eater` says for whom, `living`
- * being humans and Vess together. `offer` only reads. */
+/** The supplies a table can take from. `draw` takes at most `tonnes` and returns
+ * what it took. `eater` says for whom, `living` being humans and Vess together.
+ * `offer` only reads. */
 export type Eater = People | 'living';
 export interface Larder {
-  draw(family: readonly ResourceId[], tonnes: number, eater: Eater): number;
-  offer(family: readonly ResourceId[], tonnes: number): number;
-  /** Takes silicon for spare parts, above what is kept for meals. */
+  draw(resource: ResourceId, tonnes: number, eater: Eater): number;
+  offer(resource: ResourceId, tonnes: number): number;
+  /** Takes silicon for spare parts. */
   parts(tonnes: number): number;
 }
-/** Serve one day, or one day of flow, to every people. Cultured meals go to the
- * Vess first, ordinary food to the humans first, and water to the living before
- * the coolant of the Forged. */
+/** Serve one day, or one day of flow, to every people: the meals in the order of
+ * the table, and water to the living before the coolant of the Forged. */
 export function serveResidents(needs: ResidentNeeds, larder: Larder): TableService {
-  const ordinary = hostMenus('vess', 1, false)[1]!.find((c) => c.kind === 'food')!.family;
-  const meals = larder.draw(['food_3'], needs.cultured, 'vess');
-  const food = larder.draw(FOOD_RESOURCES, needs.food, 'human');
-  let emergency = 0;
-  if (needs.cultured - meals > DUST) {
-    // Each missing meal asks for its weight in ordinary food, with the silicon.
-    const missing = (needs.cultured - meals) / PEOPLE_NEEDS.vess.cultured;
-    const want = { food: missing * VESS_EMERGENCY.food, silicon: missing * VESS_EMERGENCY.silicon };
-    const part = Math.min(1, larder.offer(ordinary, want.food) / want.food,
-      larder.offer(['silicon'], want.silicon) / want.silicon);
-    if (part > 0) {
-      larder.draw(ordinary, want.food * part, 'vess');
-      larder.draw(['silicon'], want.silicon * part, 'vess');
-      emergency = part * missing;
-    }
-  }
-  const water = larder.draw(['water'], needs.water, 'living');
-  const oxygen = needs.oxygen > DUST ? larder.draw(['oxygen'], needs.oxygen, 'living') : 0;
+  const { served: meals, eaten } = serveMeals(needs.meals, larder);
+  const water = larder.draw('water', needs.water, 'living');
+  const oxygen = needs.oxygen > DUST ? larder.draw('oxygen', needs.oxygen, 'living') : 0;
   let awake = 1;
   const lacks: StandbyLack[] = [];
   if (needs.cells > 0) {
-    const cells = larder.offer(['fuel_cells'], needs.cells) / needs.cells;
-    const coolant = larder.offer(['water'], needs.coolant) / needs.coolant;
+    const cells = larder.offer('fuel_cells', needs.cells) / needs.cells;
+    const coolant = larder.offer('water', needs.coolant) / needs.coolant;
     if (cells < 1 - DUST) lacks.push('fuel_cells');
     if (coolant < 1 - DUST) lacks.push('water');
     awake = Math.max(0, Math.min(1, cells, coolant));
-    larder.draw(['fuel_cells'], needs.cells * awake, 'forged');
-    larder.draw(['water'], needs.coolant * awake, 'forged');
+    larder.draw('fuel_cells', needs.cells * awake, 'forged');
+    larder.draw('water', needs.coolant * awake, 'forged');
   }
   const wanted = needs.parts * awake;
   const maintained = wanted > 0 ? Math.min(1, Math.max(0, larder.parts(wanted) / wanted)) : 1;
-  return { lacks, maintained, food, cultured: meals + emergency * PEOPLE_NEEDS.vess.cultured, water, oxygen, awake,
-    emergency: needs.cultured > 0 ? (emergency * PEOPLE_NEEDS.vess.cultured) / needs.cultured : 0 };
+  return { lacks, maintained, meals, food: mealsOf(meals), eaten, water, oxygen, awake };
 }
 
-/** Cultured meals really eaten, in tonnes: what was served counts the emergency
- * diet as meals, and this leaves it out. */
-export function culturedMeals(served: Pick<TableService, 'cultured' | 'emergency'>, need: number): number {
-  return Math.max(0, served.cultured - served.emergency * need);
+/** The peoples whose ration is not whole. A people fed in full by its own
+ * harvest does not starve beside the other one. */
+export function hungryPeoples(needs: Pick<ResidentNeeds, 'meals'>, served: Pick<TableService, 'meals'>): Diner[] {
+  return DINERS.filter((diner) => served.meals[diner] < needs.meals[diner] - DUST);
 }
 
-/** Reserves whose end kills, and whom. */
-export type ClockFamily = 'water' | 'food' | 'cultured';
-export const CLOCK_FAMILIES: readonly ClockFamily[] = ['water', 'food', 'cultured'];
-export const CLOCK_PEOPLES: Readonly<Record<ClockFamily, readonly People[]>> = {
-  water: LIVING, food: ['human'], cultured: ['vess'],
-};
+/** Reserves whose end kills. One clock counts the food of both peoples. */
+export type ClockFamily = 'water' | 'food';
+export const CLOCK_FAMILIES: readonly ClockFamily[] = ['water', 'food'];
+/** Whom a clock takes: everyone who drinks, or the peoples who go hungry. */
+export function clockPeoples(family: ClockFamily, needs: Pick<ResidentNeeds, 'meals'>, served: Pick<TableService, 'meals'>): readonly People[] {
+  return family === 'water' ? LIVING : hungryPeoples(needs, served);
+}
 
 /* A starting world ------------------------------------------------------- */
 

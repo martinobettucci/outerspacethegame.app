@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { BULK_M_DISCOUNT, type LevelGain, type LevelRowId } from '@atg/shared';
 
@@ -49,7 +50,7 @@ const en = {
     unitHours: 'Hours to train a unit', itemHours: 'Hours to make a weapon', garrison: 'Garrison places',
     unitGrade: 'Highest unit grade', probeLevel: 'Highest probe grade', pings: 'Hails a day',
     shares: 'Shares at once', houseFee: 'Larger house fee', dailyLimit: 'Larger daily trade limit',
-    lines: 'Stargates built at once',
+    lines: 'Stargates built at once', foods: 'Foods side by side',
   } satisfies Record<LevelRowId, string>,
   gain: {
     makes: (names: string) => 'You can make: ' + names + '.',
@@ -125,7 +126,7 @@ const fr: typeof en = {
     itemHours: 'Heures pour fabriquer une arme', garrison: 'Places de garnison', unitGrade: 'Grade d’unité maximal',
     probeLevel: 'Grade de sonde maximal', pings: 'Appels par jour', shares: 'Partages en même temps',
     houseFee: 'Commission en plus', dailyLimit: 'Limite d’échange quotidienne en plus',
-    lines: 'Portes construites en même temps',
+    lines: 'Portes construites en même temps', foods: 'Nourritures côte à côte',
   },
   gain: {
     makes: (names) => 'Vous pouvez fabriquer\u00a0: ' + names + '.',

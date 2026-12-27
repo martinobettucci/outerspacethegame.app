@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-67 | docs/FLIGHT.md §§13, §15, §22 | docs/DESIGN_SYSTEM_APP.md §14.100, §14.106 | docs/MANUAL_PLAN.md §10.82, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @verifies docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
@@ -74,7 +75,7 @@ describe('Reserve instruments', () => {
     hullCategory: 'cargo',
     hullSize: 's',
     accessories: [],
-    survival: { food: 0.2, cultured: 0, water: 0.2, oxygen: 0.2, cells: 0, silicon: 0, watch: null, standby: false },
+    survival: { food_1: 0, food_2: 0.2, food_3: 0, water: 0.2, oxygen: 0.2, cells: 0, watch: null, standby: false },
   };
   const fill = (p: ReturnType<typeof pressure>, key: string) => p!.reserves.find((r) => r.key === key)?.fill;
   it('separates initial supplies from the service ceiling, alert and first loss', () => {
@@ -89,13 +90,13 @@ describe('Reserve instruments', () => {
   it('reads no data only without crew, reads an empty reservoir as zero', () => {
     const survival = manifest.survival;
     expect(pressure({ ...manifest, crewPeople: { human: 0, forged: 0, vess: 0 } })).toBeNull();
-    expect(pressure({ ...manifest, survival: { ...survival, food: 0 } })?.days).toBe(0);
+    expect(pressure({ ...manifest, survival: { ...survival, food_2: 0 } })?.days).toBe(0);
     expect(pressure({ ...manifest, survival: { ...survival, oxygen: PEOPLE_NEEDS.human.oxygen } })?.days).toBeCloseTo(1);
     expect(fill(pressure({ ...manifest, survival: { ...survival, oxygen: null } }), 'oxygen')).toBeNull();
   });
   it('watches the cells of a Forged crew and nothing it does not use', () => {
     const forged = { ...manifest, crewPeople: { human: 0, forged: 1, vess: 0 } };
-    const p = pressure({ ...forged, survival: { ...manifest.survival, food: 0, oxygen: 0, cells: 0.00025 * 3 } })!;
+    const p = pressure({ ...forged, survival: { ...manifest.survival, food_2: 0, oxygen: 0, cells: 0.00025 * 3 } })!;
     expect(p.reserves.map((r) => r.key)).toEqual(['water', 'cells']);
     expect(p.days).toBeCloseTo(3);
     expect(p.days).toBeLessThanOrEqual(p.alarm);

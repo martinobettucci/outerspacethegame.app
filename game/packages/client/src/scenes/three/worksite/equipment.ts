@@ -1,13 +1,17 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import type { Group } from 'three';
+import type { Crop } from '../crops';
 import type { Mechanism } from './site';
 
 export interface Actuator {
   group: Group;
   tick(seconds: number, activity: number, reduced: boolean): void;
+  /** What a farm grows now. Its lines stop and start one by one. */
+  serve?(crops: readonly Crop[]): void;
   dispose(): void;
 }
-type Factory = (seed: number) => Actuator;
+type Factory = (seed: number, crops?: readonly Crop[]) => Actuator;
 
 // Ship only the chosen mechanism to the inspection monitor.
 export const equipment: Record<Mechanism, () => Promise<Factory>> = {

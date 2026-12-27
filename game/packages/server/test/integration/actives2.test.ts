@@ -228,7 +228,7 @@ describe('W9e — cryostase et scan profond', () => {
   it('cryo L1 : stase = survie GELÉE + coque immobilisée ; réveil en 10 min', async () => {
     const pod = await shipAt(`v-cryo-${run}`, ['cryo_stasis_pod'], starX + 420, starY + 40);
     await pool.query(
-      `UPDATE ships SET survival = '{"food": 1, "water": 1}' WHERE id = $1`,
+      `UPDATE ships SET survival = '{"food_2": 1, "water": 1}' WHERE id = $1`,
       [pod],
     );
     await setConversion(

@@ -1,7 +1,11 @@
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { paint, type Atelier as Kit, type XYZ as V } from '../atelier';
+import { PLAIN_FIELD, type Crop } from '../crops';
 
-export function build(level: number, a: Kit): void {
+/** The foods share the four open terraces, in the order of the lines: no roof ever
+ * covers them, so each food in service is seen. The second one also grows in the
+ * nursery wing and the third under the long vault. */
+export function build(level: number, a: Kit, crops: readonly Crop[] = PLAIN_FIELD): void {
   const {
     pearl,
     frost,
@@ -19,10 +23,40 @@ export function build(level: number, a: Kit): void {
     lime,
     ice,
     brass,
+    ochre,
   } = paint;
 
   // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — planted once the beds are finished.
   const plant = (c: number, at: V, scale: V) => a.as('detail', () => a.ball(c, at, scale));
+  const [first, wing = first, bed = first] = crops as readonly [Crop, Crop?, Crop?];
+  /** One plant of a food: ears of grain, a bush with its fruit, or a lit vat.
+   * They differ by shape, not only by colour. */
+  const grow = (crop: Crop, at: V, scale: V, i: number): void => {
+    const [x, y, z] = at, [w, h, d] = scale, foot = y - h;
+    if (crop.food === 'food_1')
+      a.as('detail', () => {
+        for (const [dx, dz, tall] of [[-0.75, 0.3, 2.3], [-0.4, -0.35, 2.8], [0, 0.35, 2.5], [0.4, -0.35, 2.9], [0.75, 0.25, 2.4]] as const) {
+          const top = foot + h * tall;
+          a.beam(brass, [x + w * dx, foot, z + d * dz], [x + w * dx * 1.1, top, z + d * dz], 0.003, 0.002);
+          a.ball(i % 3 === 1 ? amber : ochre, [x + w * dx * 1.1, top, z + d * dz], [0.013, h * 0.7, 0.013]);
+        }
+      });
+    else if (crop.food === 'food_2') {
+      plant(i % 3 === 1 ? lime : mint, at, scale);
+      a.as('detail', () => {
+        for (const [dx, dz] of [[-0.5, 0.75], [0.45, 0.8], [0.05, 0.1]] as const)
+          a.ball(terra, [x + w * dx, y + h * (dz < 0.5 ? 0.95 : 0.35), z + d * dz], [0.0115, 0.0115, 0.0115]);
+      });
+    } else
+      a.as('detail', () => {
+        const r = Math.min(w, d) * 0.62, tall = h * 2.1;
+        a.drum(steel, [x, foot + 0.005, z], r * 1.12, 0.01, r * 1.12, 12);
+        a.drum(crop.works ? lime : glass, [x, foot + tall / 2, z], r, tall, r, 12, undefined, crop.works);
+        a.drum(pearl, [x, foot + tall + 0.004, z], r * 1.12, 0.01, r * 0.7, 12);
+      });
+  };
+  /** The light of a ground is out while its food stands still. */
+  const light = (crop: Crop, c: number, at: V, size: V) => (crop.works ? a.lamp(c, at, size) : a.box(black, at, size));
 
   // Barrel vault along X or Z; angle 0 is the camera-facing side, left open under a raised vent.
   const vault = (
@@ -94,9 +128,10 @@ export function build(level: number, a: Kit): void {
   // LEVEL 1: main podium with armor, windows, louvres and airlock balcony
   a.box(carbon, [-0.11, 0.245, -0.225], [0.67, 0.33, 0.44]);
   a.box(pearl, [-0.105, 0.415, -0.225], [0.7, 0.02, 0.452]);
-  for (const z of [-0.37, -0.225, -0.08]) {
+  // One hatch by food, in the order of the lines, lit while it works.
+  for (const [i, z] of [-0.08, -0.225, -0.37].entries()) {
     a.box(pearl, [0.229, 0.27, z], [0.012, 0.2, 0.12]);
-    a.lamp(amber, [0.2365, 0.31, z], [0.005, 0.03, 0.085]);
+    light(crops[i] ?? { food: 'food_1', works: false }, amber, [0.2365, 0.31, z], [0.005, 0.03, 0.085]);
     a.box(black, [0.236, 0.225, z], [0.006, 0.05, 0.085]);
   }
   a.beam(brass, [0.24, 0.13, -0.43], [0.24, 0.13, -0.03], 0.01);
@@ -106,12 +141,13 @@ export function build(level: number, a: Kit): void {
 
   vault(true, -0.225, 0.425, 0.215, -0.42, 0.2, 8, 4);
   a.box(joint, [-0.11, 0.437, -0.1], [0.56, 0.024, 0.1]);
-  a.lamp(lime, [-0.11, 0.53, -0.1], [0.54, 0.006, 0.016]);
+  light(bed, lime, [-0.11, 0.53, -0.1], [0.54, 0.006, 0.016]);
   for (let i = 0; i < 6; i++)
-    plant(i % 3 === 1 ? lime : mint, [-0.35 + i * 0.096, 0.465, -0.09], [0.044, 0.03, 0.035]);
+    grow(bed, [-0.35 + i * 0.096, 0.465, -0.09], [0.044, 0.022, 0.035], i);
 
   // Cantilevered terraces with planted troughs and cascading irrigation ducts
   for (let i = 0; i < 4; i++) {
+    const row = crops[Math.floor((i * crops.length) / 4)]!;
     const y = 0.345 - i * 0.075,
       z = 0.045 + i * 0.11,
       w = 0.37 + i * 0.04,
@@ -123,14 +159,15 @@ export function build(level: number, a: Kit): void {
     a.box(joint, [x, y + 0.016, z - 0.005], [w - 0.03, 0.018, 0.07]);
     a.beam(brass, [left, y - 0.002, z + 0.055], [right, y - 0.002, z + 0.055], 0.008);
     a.beam(brass, [right - 0.04, y + 0.073, z - 0.055], [right, y - 0.002, z + 0.055], 0.008);
-    a.lamp(amber, [x, y - 0.011, z + 0.04], [w - 0.06, 0.006, 0.012]);
+    light(row, amber, [x, y - 0.011, z + 0.04], [w - 0.06, 0.006, 0.012]);
     for (let k = 0; k < 4; k++)
-      plant(
-        mint,
+      grow(
+        row,
         [left + (w * (k + 0.5)) / 4, y + 0.042, z - 0.008],
-        [w * 0.115, 0.03 + ((i + k) % 3) * 0.005, 0.036],
+        [w * 0.115, 0.024 + ((i + k) % 3) * 0.004, 0.036],
+        i + k,
       );
-    for (let k = 1; k < 4; k++)
+    if (row.food === 'food_2') for (let k = 1; k < 4; k++)
       plant(
         lime,
         [left + (w * k) / 4 + (i % 2 ? 0.014 : -0.014), y + 0.018, z + 0.05],
@@ -141,20 +178,21 @@ export function build(level: number, a: Kit): void {
   // Open nursery wing, glazed over at level 2
   a.box(carbon, [-0.275, 0.16, 0.205], [0.345, 0.16, 0.43]);
   a.box(pearl, [-0.275, 0.245, 0.205], [0.355, 0.02, 0.44]);
-  for (const x of [-0.355, -0.195]) a.lamp(amber, [x, 0.18, 0.422], [0.1, 0.03, 0.005]);
+  for (const x of [-0.355, -0.195]) light(wing, amber, [x, 0.18, 0.422], [0.1, 0.03, 0.005]);
   for (const x of [-0.43, -0.275, -0.12]) a.box(pearl, [x, 0.16, 0.423], [0.03, 0.15, 0.012]);
   a.box(joint, [-0.275, 0.265, 0.21], [0.25, 0.02, 0.34]);
   for (let i = 0; i < 6; i++)
-    plant(
-      i % 3 === 2 ? lime : mint,
+    grow(
+      wing,
       [i % 2 ? -0.255 : -0.205, 0.292, 0.075 + i * 0.054],
-      [0.042, 0.03, 0.036],
+      [0.042, 0.022, 0.036],
+      i,
     );
 
   // LEVEL 2: second vault, grow light and irrigation main
   if (level >= 2) {
     vault(false, -0.275, 0.255, 0.16, 0.02, 0.4, 6, 3);
-    a.lamp(lime, [-0.2, 0.345, 0.21], [0.015, 0.006, 0.34]);
+    light(wing, lime, [-0.2, 0.345, 0.21], [0.015, 0.006, 0.34]);
     a.beam(brass, [-0.44, 0.125, 0.435], [-0.11, 0.125, 0.435], 0.008);
   }
 

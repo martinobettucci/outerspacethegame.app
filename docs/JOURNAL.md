@@ -11620,3 +11620,26 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 - **`farHabitat`.** The career pays the last part of the hull two game days before it opens. At ×60 that is 48 real minutes, and the journey started with 27 minutes left. The campaign now prepares it at ×3600 and waits one minute.
 
 **Checked.** Types, 26 unit tests, 91 of 91 gestures, table of the campaign without error. The `primer` career was prepared to its end on an empty local database, in 33 seconds. Neither journey is replayed yet: the campaign plays them next.
+
+## 2026-12-27 — O5.27: three foods that both peoples eat, and a farm that makes several
+
+**Problem.** Choosing a food meant nothing for Humans, a world without silicon could not feed its Vess, and a farm made one food at every level. The rule was decided by the owner (01:55 to 02:25, DESIGN_GUIDE §4.2); this entry keeps what the work had to settle.
+
+**Decisions.**
+- **One table, one unit.** `FOOD_VALUE` in `shared/src/meals.ts` is the only place with the figures. Needs, reserves and forecasts are counted in real meals, that is tonnes of the eater's fine food. A test reads the sources of the three packages and refuses a second table or another figure.
+- **One food clock.** Only the peoples whose ration is not served die of it. At the deadline the victims are the peoples still hungry when the last crumbs are gone.
+- **Aboard, one reserve named « Food »**, with the tonnes of each kind in the detail, and one count of days. Its room is in days of real meals: the same crew needs more tonnes of a poorer food.
+- **Migration 138.** What a crew ate as ordinary food and as cultured meals becomes its own fine food, shared by the needs of its peoples: mass kept, no day lost. The emergency silicon goes to the port of the captain when the ship is docked there, otherwise to the hold, even above the limit; a foreign port does not keep it. The automatic purchases of silicon that only fed this reserve are removed. A crew already past its deadline would have become immortal by one millisecond of rounding: found by the replay, corrected.
+- **Farm lines** live in `buildings.lines`, empty for a farm that never changed, which reads as one line in service with its present food: no existing farm is rewritten. The first line stays equal to `recipe`. A retool stops its line, not the building. A free line starts without a review: nothing is paid and it can be undone. A fitted one goes through the review of a retool.
+- **A starved line** gives its share within the same calculation. The shares depend on what is there now and never on the past, so a line cannot switch on and off: with a trickle of its resource it makes what the trickle allows and leaves the rest.
+- **Values are written in per cent**, and the panel says whom a food feeds best.
+- **Large model**: the three foods share the fourth conveyor, a stopped line is dark and still.
+- **Small model**: the four open terraces are shared between the foods. A first version gave the side wing to the second food and the long vault to the third one: the played proof showed that their glass roofs hide them from level 2.
+
+**Contradiction found.** DESIGN_GUIDE §2.3 gave each people its fine food at the start, and the owner's later answer keeps the present quantities and accepts a harder start. The later one is applied: Humans start with staple rations, Vess with cultured meals. The sentence is corrected.
+
+**Measured.** Round 56 of BALANCE_LOG: a new world loses about 30 days of food out of 129, every one can still open a farm on its first day, the first colony leaves half a day later, and both peoples can now live on three worlds out of four with ground.
+
+**Found on the way.** The demonstration careers grew cultured meals only, for a population of Humans in majority: their reserves are larger, and the longest histories last up to fifty days more. The expedition that waits in port for `homeReserve.play.ts` waits until day 62 instead of 70, because its residents now empty the pantry sooner. Their military line also held too many hands for its best output. Two older checks were already red and are repaired because this unit needs them: `checkStarterParity.mjs` counted water without the coolant of the Forged, and `soloWorld.play.ts` did not know the review before a payment (O1.88).
+
+**Joined with the paced works (O5.28).** `keptForPeople` keeps, of each food, what feeds everyone for three days if it is the only one left, at its value for each people. The former floor of silicon goes: no Vess eats silicon any more. The migration test now plays 138 on a base that already has 139, the order of the bases that follow the branch. `createTestPool` stops a query after 50 seconds, so a frozen test fails alone. Why the registration of `spawn-full-sky.test.ts` once took more than ten seconds on a busy machine is not known; it did not happen again.

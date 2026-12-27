@@ -85,12 +85,12 @@ it('formats the amounts of a loaded ration again', async () => {
   const ship = hull({ status: 'docked', dockedBodyId: 'home' });
   screen = await mountScreen(
     (lang) => <GalaxyMap lang={lang} />,
-    service([ship], () => ({ body: { loaded: { food: 0.1125, cultured: 0, water: 0.0005, oxygen: 1, cells: 0.0035, silicon: 0 } } }), [world]),
+    service([ship], () => ({ body: { loaded: { food_1: 0.1125, food_2: 0, food_3: 0, water: 0.0005, oxygen: 1, cells: 0.0035 } } }), [world]),
   );
   await screen.press(screen.find('button', /^Provision/));
-  expect(line()).toBe(plain('Loaded · Food 112.5 kg · Water 500 g · Oxygen 1 T · Fuel cells 3.5 kg'));
+  expect(line()).toBe(plain('Loaded · Staple rations 112.5 kg · Water 500 g · Oxygen 1 T · Fuel cells 3.5 kg'));
   await screen.speak('fr');
-  expect(line()).toBe(plain('Chargé · Vivres 112,5 kg · Eau 500 g · Oxygène 1 T · Piles à combustible 3,5 kg'));
+  expect(line()).toBe(plain('Chargé · Rations de base 112,5 kg · Eau 500 g · Oxygène 1 T · Piles à combustible 3,5 kg'));
   expect(screen.orders()).toHaveLength(1);
 });
 

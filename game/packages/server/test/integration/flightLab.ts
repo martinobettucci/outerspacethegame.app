@@ -83,7 +83,7 @@ export class Lane {
     const { id } = await this.row(
       `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,hover_body_id,
        fuel,cargo,survival,flee_armed)
-       VALUES($1,$2,'s',$3,$4,$5,$6,$7,$8,$9,$10,'{"food":3,"water":3,"oxygen":2}',false) RETURNING id`,
+       VALUES($1,$2,'s',$3,$4,$5,$6,$7,$8,$9,$10,'{"food_2":3,"water":3,"oxygen":2}',false) RETURNING id`,
       this.owner,
       hull,
       'Mooring ' + randomUUID().slice(0, 6),

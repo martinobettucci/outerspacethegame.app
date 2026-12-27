@@ -32,6 +32,7 @@ import {
   type BuildingKey,
   BUILDINGS,
   type Climate,
+  type FarmLine,
   efficiency,
   governanceMultiplier,
   crewNeeds,
@@ -45,7 +46,6 @@ import {
   keptForPeople,
   nextTeamDay,
   SILICON_LANES,
-  siliconFloor,
   type SiliconLane,
   teamMix,
   isService,
@@ -161,6 +161,7 @@ export interface ProductionSnapshot {
     workforce: number;
     runPct: number;
     recipe: string | null;
+    lines: FarmLine[] | null;
   }[];
   hoverShips: HoverShip[];
   /** Coques du propriétaire À QUAI en réparation (hp < max, atelier actif). */
@@ -185,7 +186,7 @@ const toMs = (d: Date | string) => new Date(d).getTime();
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140. The team of
  * a new building starts at the end of its works; the others keep their time. */
 function idlePosts(
-  rows: { id: string; key: string; level: number; status: string; recipe: string | null;
+  rows: { id: string; key: string; level: number; status: string; recipe: string | null; lines: FarmLine[] | null;
     workforce: number; run_pct: number; config: Record<string, unknown> | null; staffed_at: Date | null }[],
   trades: Trades, adults: number, teamDays: (staffedAt: Date | null) => number | undefined,
 ): IndustryState[] {
@@ -195,7 +196,7 @@ function idlePosts(
     const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;
     // Its first works still go on: nobody has settled yet.
     const days = b.status === 'constructing' && !b.config?.upgradeTo ? 0 : teamDays(b.staffed_at);
-    return [{ buildingId: b.id, key: b.key, level, recipe: b.recipe,
+    return [{ buildingId: b.id, key: b.key, level, recipe: b.recipe, lines: b.lines,
       baseBatchesPerDay: perDay[level - 1]! * tradeFactor(b.recipe, trades.active, adults),
       workforce: b.workforce, runPct: b.run_pct,
       ...(days !== undefined && { staffedDays: Math.max(0, days) }) }];
@@ -259,7 +260,7 @@ export async function loadProductionSnapshot(
   }
 
   const { rows: buildingRows } = await client.query(
-    `SELECT id, key, level, status, workforce, run_pct, recipe, config, staffed_at
+    `SELECT id, key, level, status, workforce, run_pct, recipe, lines, config, staffed_at
      FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
     [bodyId],
   );
@@ -370,6 +371,7 @@ export async function loadProductionSnapshot(
         key: b.key,
         level: b.level as 1 | 2 | 3,
         recipe: b.recipe,
+        lines: b.lines,
         baseBatchesPerDay: def.batchesPerDayByLevel[b.level - 1]!,
         workforce: b.workforce,
         runPct: b.run_pct,
@@ -404,7 +406,7 @@ export async function loadProductionSnapshot(
   // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works reach this
   // instant first: they have their part in the store that the rates read.
   const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
-  const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0), residents);
+  const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0));
   const sites = bringWorks(await openWorks(client, bodyId, opts.forUpdate), stockLines, stocks, kept, domesticMs);
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
   // gouverneurs, le monde perd la part fixée par sa taille ; le vaisseau
@@ -483,7 +485,7 @@ export async function loadProductionSnapshot(
     storageU: live.storageU, stockRates: {}, flows: [], depositRates: {}, industries: [],
     popNeeds: residentNeeds(emptyResidents(), false, 0),
     popConsumption: residentNeeds(emptyResidents(), false, 0),
-    forgedAwake: 1, forgedLacks: [], maintained: 1, vessEmergency: 0, culturedByOthers: 0,
+    forgedAwake: 1, forgedLacks: [], maintained: 1, eaten: { human: {}, vess: {} },
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };
@@ -536,6 +538,7 @@ export async function loadProductionSnapshot(
       workforce: b.workforce,
       runPct: b.run_pct,
       recipe: b.recipe,
+      lines: b.lines,
     })),
     hoverShips,
     repairShips,
@@ -658,11 +661,9 @@ export async function recomputePlanetRates(
   for (const res of resources) {
     const rate = snap.rates.stockRates[res] ?? 0;
     if (rate < -1e-9 && (snap.stocks[res] ?? 0) > 0) {
-      // The last silicon is kept for the meals of the Vess: uses change there.
-      const kept = res === 'silicon' ? siliconFloor(snap.residents) : 0;
       const at = whenReaches(
         { amount: snap.stocks[res] ?? 0, ratePerDay: rate, asOfMs: nowMs },
-        (snap.stocks[res] ?? 0) > kept + 1e-9 ? kept : 0,
+        0,
         config.TIME_SCALE,
       );
       if (at !== null && (earliestStockEdge === null || at < earliestStockEdge)) {

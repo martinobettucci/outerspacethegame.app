@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
@@ -16,7 +17,7 @@ const record = (code: string, port: string, status = 'docked', drawing = false) 
     crewCount: 1,
     crewPeople: { human: 1, forged: 0, vess: 0 },
     accessories: [],
-    survival: { food: 1, cultured: 0, water: 1, oxygen: 1, cells: 0, silicon: 0, standby: false,
+    survival: { food_1: 0, food_2: 1, food_3: 0, water: 1, oxygen: 1, cells: 0, standby: false,
       watch: drawing ? { human: 1, forged: 0, vess: 0 } : null },
     tankU: 60,
     fuel: { hot: 18 },
@@ -42,8 +43,8 @@ describe('Roster receiving a signed fleet reading', () => {
   it('separates depletion aboard and empty stores at rest', () => {
     const flight = record('F21C90', 'Ornev', 'transit', true);
     const docked = record('CD8920', 'Velix', 'docked');
-    flight.ship.survival.food = 0;
-    docked.ship.survival.food = 0;
+    flight.ship.survival.food_2 = 0;
+    docked.ship.survival.food_2 = 0;
     const result = fleetIndex([docked, flight], '', 'alerts', 12, 'en');
     expect(result.counts).toEqual({ all: 2, away: 1, alerts: 1, stored: 0 });
     expect(result.hits).toEqual([flight.ship]);

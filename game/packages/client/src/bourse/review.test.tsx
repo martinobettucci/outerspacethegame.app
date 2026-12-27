@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/BOURSE.md §9 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 */
@@ -24,7 +25,7 @@ import { confirmedCue, current, initialFields, instruction, oreTaken, type Actio
 
 const date = '2026-12-24T12:00:00Z';
 const place = { bodyId:'o', name:'Ornev', open:true, own:false, suspended:false, canOpen:false, x:1, y:3 };
-const depot = { bodyId:'d', name:'Dawn', stock:{water:20000}, free:{water:15000}, sharePct:{water:40}, keeps:{oxygen:false,silicon:false} };
+const depot = { bodyId:'d', name:'Dawn', stock:{water:20000}, free:{water:15000}, sharePct:{water:40}, keeps:{oxygen:false} };
 const ship = { id:'s', name:'Pilot', bodyId:'d', freeContainers:4 };
 const title: BoursePosition = { maturityAt:null, bodyId:'o', place:place.name, resource:'ore', mT:3000, onSiteMt:2000,
   dueAt:null, depotBodyId:null, lockedMt:0, bondMt:0 };
@@ -169,21 +170,19 @@ describe('Command review', () => {
   });
 
   it.each(['en','fr'] as const)('names the reserves that this world keeps, and no other, in %s', lang => {
-    const note = (oxygen: boolean, silicon: boolean, resource: 'water' | 'oxygen' | 'silicon') => {
-      const item: Action = {kind:'share',depot:{...depot,keeps:{oxygen,silicon}},resource};
+    const note = (oxygen: boolean, resource: 'water' | 'oxygen' | 'silicon') => {
+      const item: Action = {kind:'share',depot:{...depot,keeps:{oxygen}},resource};
       const markup = render(<Edit item={item} fields={initialFields(item,context(desk,lang))} change={() => {}} />,desk,lang);
       return /<small>([^<]*(?:vital reserve|réserve vitale)[^<]*)<\/small>/.exec(markup)?.[1] ?? null;
     };
-    const oxygenWord = lang === 'en' ? /oxygen/i : /oxygène/i, siliconWord = lang === 'en' ? /silicon/i : /silicium/i;
-    expect(note(false,false,'water')).not.toMatch(oxygenWord);
-    expect(note(false,false,'water')).not.toMatch(siliconWord);
-    expect(note(false,false,'oxygen')).toBeNull();
-    expect(note(false,false,'silicon')).toBeNull();
-    expect(note(true,false,'oxygen')).toMatch(oxygenWord);
-    expect(note(false,true,'silicon')).toMatch(siliconWord);
-    expect(note(false,true,'water')).not.toMatch(oxygenWord);
-    expect(note(true,true,'water')).toMatch(oxygenWord);
-    expect(note(true,true,'water')).toMatch(siliconWord);
+    const oxygenWord = lang === 'en' ? /oxygen/i : /oxygène/i;
+    expect(note(false,'water')).not.toMatch(oxygenWord);
+    expect(note(false,'oxygen')).toBeNull();
+    expect(note(true,'oxygen')).toMatch(oxygenWord);
+    expect(note(true,'water')).toMatch(oxygenWord);
+    // Nobody eats silicon: no world keeps any of it back.
+    expect(note(true,'silicon')).toBeNull();
+    expect(note(true,'water')).not.toMatch(/silic/i);
   });
 
   it('takes an explicit reward depot and a ship at the origin for a partial load', () => {

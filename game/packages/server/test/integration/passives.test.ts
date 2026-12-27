@@ -159,7 +159,7 @@ describe('W9d — survie', () => {
   it('bilge_purifier : drain ×0,75 ; cryo_larder : capacité ×1,5 (alarme décalée)', async () => {
     const purified = await shipWith(`p-pure-${run}`, ['bilge_purifier']);
     await pool.query(
-      `UPDATE ships SET survival = '{"food": 0.01, "water": 0.01}' WHERE id = $1`,
+      `UPDATE ships SET survival = '{"food_2": 0.01, "water": 0.01}' WHERE id = $1`,
       [purified],
     );
     await setShipFuelForTest(pool, owner, purified, { units: 20 });

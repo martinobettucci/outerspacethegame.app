@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/POP_V2_PLAN.md §BD.1 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 */
 import { describe, expect, it } from 'vitest';
@@ -5,7 +6,7 @@ import { crewNeeds } from './crewSupplies.js';
 import { foundingSupplies, packProvisions, starterProvisions } from './founding.js';
 import { settlePyramid, stableSplit, STARTER_POP } from './popv2.js';
 import {
-  AGE_KEYS, afterDeparture, ageResidents, apportionPeoples, bury, culturedMeals, headcount, otherPeoples, peopleCounts, residentNeeds,
+  AGE_KEYS, afterDeparture, ageResidents, apportionPeoples, bury, clockPeoples, headcount, otherPeoples, peopleCounts, residentNeeds,
   residentsOf, residentTotals, settleResidents, starterResidents, STARTER_SHARES, type Residents,
 } from './residents.js';
 import { SeededStream } from './rng.js';
@@ -101,7 +102,7 @@ describe('one table aboard and on a world', () => {
       const aboard = crewNeeds({ human: 0, forged: 0, vess: 0, [people]: 1 });
       const here = residentNeeds(alone, true, 0);
       expect(here.food).toBe(aboard.food);
-      expect(here.cultured).toBe(aboard.cultured);
+      expect(here.meals.human + here.meals.vess).toBe(aboard.food);
       expect(here.water + here.coolant).toBe(aboard.water);
       expect(here.oxygen).toBe(aboard.oxygen);
       expect(here.cells).toBe(aboard.cells);
@@ -109,37 +110,35 @@ describe('one table aboard and on a world', () => {
   });
 });
 
-describe('cultured meals really eaten', () => {
-  it('leaves the emergency diet out, and is never negative', () => {
-    expect(culturedMeals({ cultured: 0.4, emergency: 0.5 }, 0.8)).toBe(0);
-    expect(culturedMeals({ cultured: 0.8, emergency: 0.5 }, 0.8)).toBeCloseTo(0.4, 12);
-    expect(culturedMeals({ cultured: 0.3, emergency: 0.5 }, 0.8)).toBe(0);
-    expect(culturedMeals({ cultured: 0, emergency: 0 }, 0)).toBe(0);
+describe('whom the food clock takes', () => {
+  const needs = { meals: { human: 1, vess: 0.8 } };
+  it('takes the peoples whose ration is not whole, and thirst takes everyone', () => {
+    expect(clockPeoples('food', needs, { meals: { human: 1, vess: 0.3 } })).toEqual(['vess']);
+    expect(clockPeoples('food', needs, { meals: { human: 0.9, vess: 0.7 } })).toEqual(['human', 'vess']);
+    expect(clockPeoples('food', needs, needs)).toEqual([]);
+    expect(clockPeoples('water', needs, needs)).toEqual(['human', 'vess']);
   });
 });
 
 describe('stores fitted to the peoples', () => {
   const group = residentsOf({ children: 0, actives: 200, seniors: 0 }, { forged: { actives: 50 }, vess: { actives: 50 } });
   it('keeps the stores of a human group', () => {
-    expect(foundingSupplies({ food_1: 12, water: 12, oxygen: 8 }).draw).toEqual({ food_1: 12, water: 12, oxygen: 8 });
+    expect(foundingSupplies({ food_2: 12, water: 12, oxygen: 8 }).draw).toEqual({ food_2: 12, water: 12, oxygen: 8 });
   });
   it('packs meals and cells for the same number of days', () => {
-    const { draw } = foundingSupplies({ food_1: 99, food_3: 99, water: 99, oxygen: 99, fuel_cells: 99 }, [group]);
+    const { draw } = foundingSupplies({ food_2: 99, food_3: 99, water: 99, oxygen: 99, fuel_cells: 99 }, [group]);
     const day = residentNeeds(group, true, 0);
-    expect(draw!.food_1! / day.food).toBeCloseTo(60, 6);
-    expect(draw!.food_3! / day.cultured).toBeCloseTo(60, 6);
+    expect(draw!.food_2! / day.meals.human).toBeCloseTo(60, 6);
+    expect(draw!.food_3! / day.meals.vess).toBeCloseTo(60, 6);
     expect(draw!.fuel_cells! / day.cells).toBeCloseTo(60, 6);
     expect(draw!.water! / (day.water + day.coolant)).toBeCloseTo(60, 6);
   });
-  it('replaces missing meals by ordinary food and silicon, and holds the departure without silicon', () => {
-    const stock = { food_1: 99, water: 99, oxygen: 99 };
-    const { lines, draw } = foundingSupplies(stock, [group]);
-    expect(draw).toBeNull();
-    expect(lines.filter((line) => line.missing && !line.optional).map((line) => line.key)).toEqual(['silicon']);
-    const saved = foundingSupplies({ ...stock, silicon: 2 }, [group]).draw!;
-    expect(saved.food_1).toBeCloseTo(6 + 3, 9);
-    expect(saved.silicon).toBeCloseTo(0.3, 9);
-    expect(saved.fuel_cells).toBeUndefined();
+  it('replaces the fine foods by staple rations, which weigh more', () => {
+    const { lines, draw } = foundingSupplies({ food_1: 99, water: 99, oxygen: 99 }, [group]);
+    expect(lines.filter((line) => line.missing && !line.optional)).toEqual([]);
+    expect(draw!.food_1).toBeCloseTo((6 + 2.4) / 0.75, 9);
+    expect(draw!.fuel_cells).toBeUndefined();
+    expect(foundingSupplies({ food_1: 11, water: 99, oxygen: 99 }, [group]).draw).toBeNull();
   });
   it('adds the lists of several groups', () => {
     const { lines } = packProvisions({}, [group, residentsOf({ children: 0, actives: 200, seniors: 0 }, null)],
@@ -163,12 +162,12 @@ describe('a starting world', () => {
       expect(Object.values(r.human).every((n) => n > 0)).toBe(true);
     }
   });
-  it('opens with supplies that last as long for each people', () => {
+  it('opens with the same tonnes as before the value of the foods', () => {
     const r = starterResidents(ages, (a, b) => (a + b) / 2), day = residentNeeds(r, false, 0);
     const pack = starterProvisions(r, { food: 32, water: 32, oxygen: 20 });
-    const days = pack.food_1! / day.food;
+    const days = pack.food_1! / day.meals.human;
     expect(days).toBeGreaterThan(100);
-    expect(pack.food_3! / day.cultured).toBeCloseTo(days, 0);
+    expect(pack.food_3! / day.meals.vess).toBeCloseTo(days, 0);
     expect(Math.abs(pack.fuel_cells! / day.cells - days)).toBeLessThan(1);
     expect(pack.water! / (day.water + day.coolant)).toBeGreaterThan(days);
     expect(starterProvisions(residentsOf(stableSplit(350), null), { food: 32, water: 32, oxygen: 20 }))

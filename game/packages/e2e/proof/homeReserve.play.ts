@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/DAT.md §14.88 (the food is counted in real meals) */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { HOME_RESERVE_WARNING_DAYS } from '@atg/shared';
@@ -18,20 +19,20 @@ test.use({ viewport: { width: 1440, height: 900 }, contextOptions: { reducedMoti
 type Lang = 'en' | 'fr';
 const words = {
   en: { send: 'Send ship', command: 'Command ship', flight: 'Flight', low: /^Little stays on .+ after this launch/,
-    food: /Food: [\d.]+ T left, empty in \d+ d/, cultured: 'Cultured meals: ', open: 'You can still launch.',
-    supplies: 'Founding supplies', goods: 'Food', nav: 'Fleet', desk: 'Fleets and expeditions', create: 'New fleet',
+    food: /Real meals: [\d.]+ T left, empty in \d+ d/, open: 'You can still launch.',
+    supplies: 'Founding supplies', goods: 'Real meals', nav: 'Fleet', desk: 'Fleets and expeditions', create: 'New fleet',
     name: 'Fleet name', save: 'Save fleet', saved: 'Fleet saved.', orbit: 'Orbit', body: 'Charted body',
     review: 'Review departure', back: 'Back', dispatch: 'Dispatch fleet', edit: 'Edit fleet', dissolve: 'Dissolve fleet',
     confirm: 'Confirm release', radio: 'English' },
   fr: { send: 'Envoyer le vaisseau', command: 'Commander le vaisseau', flight: 'Flight', low: /^Il reste peu sur .+ après ce départ/,
-    food: /Nourriture\s: [\d,]+ T, vide dans \d+ j/, cultured: 'Repas de culture', open: 'Le départ reste possible.',
-    supplies: 'Provisions de fondation', goods: 'Nourriture', nav: 'Flotte', desk: 'Flottes et expéditions',
+    food: /Vrais repas\s: [\d,]+ T, vide dans \d+ j/, open: 'Le départ reste possible.',
+    supplies: 'Provisions de fondation', goods: 'Vrais repas', nav: 'Flotte', desk: 'Flottes et expéditions',
     create: 'Nouvelle flotte', name: 'Nom de la flotte', save: 'Enregistrer la flotte', saved: 'Flotte enregistrée.',
     orbit: 'Orbite', body: 'Astre répertorié', review: 'Vérifier le départ', back: 'Retour', dispatch: 'Envoyer la flotte',
     edit: 'Modifier la flotte', dissolve: 'Dissoudre la flotte', confirm: 'Confirmer la dissolution', radio: 'Français' },
 };
 
-// `prepareCareer.ts opening reserve launch`: a crewed expedition waited in port for three weeks.
+// `prepareCareer.ts opening reserve launch`: a crewed expedition waited in port for two weeks.
 test('A captain reads what a founding departure leaves at home, alone or with a fleet, in both languages, and still launches', async ({ page, browser }, info) => {
   test.setTimeout(600_000);
   const failures: string[] = [];
@@ -92,7 +93,6 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
     await expect(note).toContainText(w.open);
     await expect(note.locator('strong')).toHaveText(w.low);
     await expect(note).toContainText(w.food);
-    await expect(note).toContainText(w.cultured);
     const go = review.locator('footer button').last();
     for (const [size, width, height] of frames) {
       if (size !== 'phone') await on.setViewportSize({ width, height });
@@ -112,7 +112,8 @@ test('A captain reads what a founding departure leaves at home, alone or with a 
           const cells = row.locator('td');
           const short = cells.nth(2).locator('strong');
           const taken = tonnes(await cells.nth(0).innerText()) - ((await short.count()) ? tonnes(await short.innerText()) : 0);
-          return [(await row.locator('th').innerText()).trim(), taken] as const;
+          // The name of the good, without the foods listed under it.
+          return [await row.locator('th').evaluate((el) => el.firstChild!.textContent!.trim()), taken] as const;
         })));
       console.log(`load course-${lang}-${size}`, JSON.stringify(loads[`course-${lang}-${size}`]));
       await shot(on, `03-supplies-${lang}-${size}`);

@@ -22,7 +22,7 @@ const views = {
 const own: Record<People, { en: string[]; fr: string[]; not: RegExp }> = {
   human: { en: ['Food', 'Water', 'Oxygen'], fr: ['Vivres', 'Eau', 'Oxygène'], not: /Fuel cells|Piles/ },
   forged: { en: ['Water', 'Fuel cells'], fr: ['Eau', 'Piles à combustible'], not: /Food|Vivres|Oxyg/ },
-  vess: { en: ['Cultured meals', 'Water', 'Oxygen'], fr: ['Repas de culture', 'Eau', 'Oxygène'], not: /Fuel cells|Piles/ },
+  vess: { en: ['Food', 'Water', 'Oxygen'], fr: ['Vivres', 'Eau', 'Oxygène'], not: /Fuel cells|Piles/ },
 };
 
 function addressOf(people: People, view: string) {
@@ -116,6 +116,8 @@ async function live(page: Page, info: TestInfo, people: People, view: keyof type
     await openTab(panel, 'Flight', { press: finger ? 'tap' : 'click' });
     await expect(life.getByRole('listitem')).toHaveCount(names.length);
     for (const name of names) await expect(life).toContainText(name);
+    // The reserve names the food aboard: the fine food of this people.
+    if (people !== 'forged') await expect(life).toContainText(people === 'vess' ? (fr ? /Repas de culture/i : 'Cultured meals') : (fr ? /Conserves/i : 'Preserved food'));
     await expect(life).toContainText(people === 'forged'
       ? (fr ? 'les Forgés passent en veille' : 'the Forged go on standby')
       : (fr ? 'l’équipage' : 'the crew'));

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9/14 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -17,7 +18,7 @@ import { openPod, podPricing } from '../services/pods.js';
 import { assignCrew, buildShip, moveShip, provisionShip, refuelShip, undockShip, warehouseShip, fleet, listNpcs } from '../services/ships.js';
 import { combatCommand } from '../services/combatOrders.js';
 import { combatBoard, garrisonWorld } from '../services/combatIntel.js';
-import { beginLocalCareer, Settlement, takeTurns, careers, raised, MEDIUM_BERTH, type IndustryHost, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
+import { beginLocalCareer, bestCrew, Settlement, takeTurns, careers, raised, MEDIUM_BERTH, type IndustryHost, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
 
 export async function dualCareer(pool:pg.Pool,end:number,defended=false,survey=false) {
   const local=await beginLocalCareer(pool,careers.combat,end,345,'returning-local');
@@ -93,6 +94,7 @@ export async function seedDamage(pool:pg.Pool,reserves=false,defended=false,surv
     const card=yard.cards.find(c=>c.key===key);
     const line=yard.lines.find(l=>l.durationMs);
     if(!yard.military||!card?.available||card.missing.length||!line)throw Error('Missing local production for the turret.');
+    await bestCrew(pool,buyer,'military_district');
     if(!card.unlocked)await combatCommand(pool,playerId,{action:'unit_unlock',bodyId,key},local.nowMs);
     await combatCommand(pool,playerId,{action:'unit_build',bodyId,districtId:line.id,key,level:1},local.nowMs);
     const delivered=(await site()).lines.find(l=>l.id===line.id)?.jobs[0]?.readyAt;

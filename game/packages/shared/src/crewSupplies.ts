@@ -1,42 +1,44 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §138 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/BALANCE_LOG.md Round 35 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /**
  * What a person needs each day, according to their people, and how a closed
- * reserve empties under a given watch. Ships read this table now. Worlds will
- * read the same one for their residents (O2.39). Pure functions, no clock.
+ * reserve empties under a given watch. Ships and worlds read the same table.
+ * Food is needed in real meals and kept by kind (`meals.ts`). Pure functions,
+ * no clock.
  */
 import { POP_NEEDS_PER_1000_PER_DAY } from './formulas.js';
+import {
+  flowingPantry, foodOrder, foodRoom, FOODS, isFood, mealsOf, packMeals, serveMeals, type FoodId, type Meals, type Plates,
+} from './meals.js';
 import { OXYGEN_PER_1000_PER_DAY } from './popv2.js';
-import { FOOD_RESOURCES, type ResourceId } from './resources.js';
+import type { ResourceId } from './resources.js';
 import { PEOPLES, type People } from './types.js';
 
-/** Reserves kept aboard for the crew, apart from the drive tank and the hold. */
-export const SUPPLY_KEYS = ['food', 'cultured', 'water', 'oxygen', 'cells', 'silicon'] as const;
-export type SupplyKey = (typeof SUPPLY_KEYS)[number];
-/** Reserves whose end is fatal. The Forged stop, they do not die. */
-export type VitalKey = 'food' | 'cultured' | 'water' | 'oxygen';
+/** Reserves kept aboard for the crew, apart from the drive tank and the hold.
+ * Each food keeps its kind. */
+export const SUPPLY_KEYS = [...FOODS, 'water', 'oxygen', 'cells'] as const;
+export type SupplyKey = FoodId | 'water' | 'oxygen' | 'cells';
 export type Supplies = Record<SupplyKey, number>;
+/** What a person needs, the three foods counted together in real meals. */
+export const NEED_KEYS = ['food', 'water', 'oxygen', 'cells'] as const;
+export type NeedKey = (typeof NEED_KEYS)[number];
+export type Needs = Record<NeedKey, number>;
+/** Reserves whose end is fatal. The Forged stop, they do not die. */
+export type VitalKey = Exclude<NeedKey, 'cells'>;
 
 /** Tonnes aboard. A missing oxygen slot is a hull older than its air reserve:
  * it does not limit the crew. Any other missing slot is empty. */
-export type Stores = { food: number; water: number; oxygen?: number | null }
-  & Partial<Record<'cultured' | 'cells' | 'silicon', number>>;
+export type Stores = Partial<Record<Exclude<SupplyKey, 'oxygen'>, number>> & { oxygen?: number | null };
 
 /** People drawing on one reserve. Fractions carry the saving of a fitting. */
 export type Watch = Record<People, number>;
 
-/** One ration of food or water, the same aboard as on a world. */
-export const RATION_T_PER_DAY = POP_NEEDS_PER_1000_PER_DAY.food / 1000;
-
-/** Tonnes per person and per game day. [TUNE] */
-export const PEOPLE_NEEDS: Readonly<Record<People, Readonly<Supplies>>> = {
-  human: { food: RATION_T_PER_DAY, cultured: 0, water: POP_NEEDS_PER_1000_PER_DAY.water / 1000,
-    oxygen: OXYGEN_PER_1000_PER_DAY / 1000, cells: 0, silicon: 0 },
-  forged: { food: 0, cultured: 0, water: 0.0003, oxygen: 0, cells: 0.00025, silicon: 0 },
-  vess: { food: 0, cultured: 0.0008, water: 0.0008, oxygen: 0.0003, cells: 0, silicon: 0 },
-};
-/** Vess without cultured meals: ordinary food made edible with silicon. [TUNE] */
-export const VESS_EMERGENCY: Readonly<Supplies> = {
-  ...PEOPLE_NEEDS.vess, cultured: 0, food: RATION_T_PER_DAY, silicon: 0.0001,
+/** Per person and per game day: real meals for the food, tonnes for the rest. [TUNE] */
+export const PEOPLE_NEEDS: Readonly<Record<People, Readonly<Needs>>> = {
+  human: { food: POP_NEEDS_PER_1000_PER_DAY.food / 1000, water: POP_NEEDS_PER_1000_PER_DAY.water / 1000,
+    oxygen: OXYGEN_PER_1000_PER_DAY / 1000, cells: 0 },
+  forged: { food: 0, water: 0.0003, oxygen: 0, cells: 0.00025 },
+  vess: { food: 0.0008, water: 0.0008, oxygen: 0.0003, cells: 0 },
 };
 
 /** Days packed for the first pilot, and for every crew at migration 116. [TUNE] */
@@ -60,55 +62,61 @@ export function scaleWatch(watch: Watch, factor: number): Watch {
   return { human: watch.human * factor, forged: watch.forged * factor, vess: watch.vess * factor };
 }
 
-/** Needs of the whole watch on its normal diet, over `days`. */
-export function crewNeeds(watch: Watch, days = 1): Supplies {
-  const need = (key: SupplyKey) =>
+/** Real meals of the watch over `days`, by people. */
+export function crewMeals(watch: Watch, days = 1): Meals {
+  return { human: days * watch.human * PEOPLE_NEEDS.human.food, vess: days * watch.vess * PEOPLE_NEEDS.vess.food };
+}
+/** Needs of the whole watch over `days`. The food is in real meals. */
+export function crewNeeds(watch: Watch, days = 1): Needs {
+  const need = (key: NeedKey) =>
     days * PEOPLES.reduce((sum, people) => sum + watch[people] * PEOPLE_NEEDS[people][key], 0);
-  return { food: need('food'), cultured: need('cultured'), water: need('water'),
-    oxygen: need('oxygen'), cells: need('cells'), silicon: need('silicon') };
+  return { food: need('food'), water: need('water'), oxygen: need('oxygen'), cells: need('cells') };
 }
 
-/** Room of each reserve for `days`. A Vess also has room for the emergency
- * diet, so that ordinary food and silicon can stand in for missing meals. */
-export function supplyRoom(watch: Watch, days: number): Supplies {
-  const room = crewNeeds(watch, days);
-  room.food += watch.vess * VESS_EMERGENCY.food * days;
-  room.silicon += watch.vess * VESS_EMERGENCY.silicon * days;
-  return room;
+/** Tonnes of a good that still fit in a reserve of `days`, beside what is
+ * aboard. The three foods share one room, counted in days of real meals. */
+export function supplyRoom(stores: Stores, watch: Watch, days: number, slot: SupplyKey): number {
+  if (isFood(slot)) return foodRoom(stores, crewMeals(watch), days, slot);
+  return Math.max(0, crewNeeds(watch, days)[slot] - (stores[slot] ?? 0));
 }
 
-/** Reserve of a resource for this watch, or null when nobody aboard uses it.
- * Cultured meals go to the Vess first, and feed humans when no Vess is aboard. */
+/** Reserve of a resource for this watch, or null when nobody aboard uses it. */
 export function supplySlot(resource: ResourceId, watch: Watch): SupplyKey | null {
-  if (resource === 'food_3' && watch.vess > 0) return 'cultured';
-  if ((FOOD_RESOURCES as readonly string[]).includes(resource)) {
-    return watch.human + watch.vess > 0 ? 'food' : null;
-  }
+  const living = watch.human + watch.vess > 0;
+  if (isFood(resource)) return living ? resource : null;
   if (resource === 'water') return crewSize(watch) > 0 ? 'water' : null;
-  if (resource === 'oxygen') return watch.human + watch.vess > 0 ? 'oxygen' : null;
+  if (resource === 'oxygen') return living ? 'oxygen' : null;
   if (resource === 'fuel_cells') return watch.forged > 0 ? 'cells' : null;
-  if (resource === 'silicon') return watch.vess > 0 ? 'silicon' : null;
   return null;
 }
-
-/** What a host lays out each day for one people. Later menus replace the
- * earlier ones: a Vess eats cultured meals, else the emergency diet. */
-export interface Course { family: readonly ResourceId[]; tonnes: number; kind: 'food' | 'water' | 'oxygen' | 'cells' | 'silicon' }
-export function hostMenus(people: People, heads: number, air: boolean): Course[][] {
-  const course = (diet: Readonly<Supplies>, food: readonly ResourceId[]): Course[] => ([
-    { kind: 'food', family: food, tonnes: heads * (diet.food + diet.cultured) },
-    { kind: 'water', family: ['water'], tonnes: heads * diet.water },
-    { kind: 'oxygen', family: ['oxygen'], tonnes: air ? heads * diet.oxygen : 0 },
-    { kind: 'cells', family: ['fuel_cells'], tonnes: heads * diet.cells },
-    { kind: 'silicon', family: ['silicon'], tonnes: heads * diet.silicon },
-  ] as Course[]).filter((c) => c.tonnes > 0);
-  const ordinary = FOOD_RESOURCES.filter((r) => r !== 'food_3');
-  return people === 'vess'
-    ? [course(PEOPLE_NEEDS.vess, ['food_3']), course(VESS_EMERGENCY, ordinary)]
-    : [course(PEOPLE_NEEDS[people], FOOD_RESOURCES)];
+/** The good that fills a reserve. */
+export function supplyResource(slot: SupplyKey): ResourceId {
+  return isFood(slot) ? slot : NEED_RESOURCE[slot];
 }
-/** The Vess choose first: nothing else feeds them as well. */
-export const TABLE_ORDER: readonly People[] = ['vess', 'human', 'forged'];
+
+/** What a host lays out each day for one people. Its food is given in real
+ * meals: `foods` says what may be served, the best first. */
+export interface Course { kind: NeedKey; tonnes: number }
+export interface Menu { foods: readonly FoodId[]; courses: Course[] }
+/** A guest eats its own fine food, else staple rations. The fine food of the
+ * other people is served on the second round, once its own people has eaten. */
+export function hostMenus(people: People, heads: number, air: boolean): Menu[] {
+  const need = PEOPLE_NEEDS[people];
+  const courses = NEED_KEYS.filter((kind) => kind !== 'oxygen' || air)
+    .map((kind): Course => ({ kind, tonnes: heads * need[kind] })).filter((c) => c.tonnes > 0);
+  if (people === 'forged') return [{ foods: [], courses }];
+  const foods = foodOrder(people);
+  return [{ foods: foods.slice(0, 2), courses }, { foods, courses }];
+}
+/** The order of the guests at the table of a host: who, and on which menu. */
+export const TABLE_ORDER: readonly { people: People; menu: 0 | 1 }[] = [
+  { people: 'vess', menu: 0 }, { people: 'human', menu: 0 }, { people: 'vess', menu: 1 }, { people: 'human', menu: 1 },
+  { people: 'forged', menu: 0 },
+];
+/** The good behind each need but the food, which has three. */
+export const NEED_RESOURCE: Readonly<Record<Exclude<NeedKey, 'food'>, ResourceId>> = {
+  water: 'water', oxygen: 'oxygen', cells: 'fuel_cells',
+};
 
 type Shelf = Supplies & { air: boolean };
 function shelve(stores: Stores): Shelf {
@@ -116,9 +124,8 @@ function shelve(stores: Stores): Shelf {
     const tonnes = Number(value ?? 0);
     return tonnes > EMPTY ? tonnes : 0;
   };
-  return { food: amount(stores.food), cultured: amount(stores.cultured), water: amount(stores.water),
-    oxygen: amount(stores.oxygen), cells: amount(stores.cells), silicon: amount(stores.silicon),
-    air: stores.oxygen != null };
+  return { food_1: amount(stores.food_1), food_2: amount(stores.food_2), food_3: amount(stores.food_3),
+    water: amount(stores.water), oxygen: amount(stores.oxygen), cells: amount(stores.cells), air: stores.oxygen != null };
 }
 
 /** What each reserve loses per day as long as no reserve runs out. */
@@ -127,29 +134,21 @@ function phase(shelf: Shelf, watch: Watch) {
   const { human: h, forged: f, vess: v } = PEOPLE_NEEDS;
   const awake = forged > 0 && shelf.cells > 0 && shelf.water > 0;
   const living = human + vess > 0;
+  const needs = crewMeals(watch);
+  const { eaten, served } = serveMeals(needs, flowingPantry(shelf));
+  const plate = (food: FoodId) => (eaten.human[food] ?? 0) + (eaten.vess[food] ?? 0);
   const draw: Supplies = {
-    food: 0, cultured: 0, silicon: 0,
+    food_1: plate('food_1'), food_2: plate('food_2'), food_3: plate('food_3'),
     // An empty reserve gives nothing more. The others still empty at their own rate.
     water: shelf.water > 0 ? human * h.water + vess * v.water + (awake ? forged * f.water : 0) : 0,
     oxygen: shelf.oxygen > 0 ? human * h.oxygen + vess * v.oxygen : 0,
     cells: awake ? forged * f.cells : 0,
   };
   let lost: VitalKey | null = null;
-  if (human > 0) {
-    if (shelf.food > 0) draw.food += human * h.food;
-    else if (shelf.cultured > 0) draw.cultured += human * h.food;
-    else lost = 'food';
-  }
-  if (vess > 0) {
-    if (shelf.cultured > 0) draw.cultured += vess * v.cultured;
-    else if (shelf.food > 0 && shelf.silicon > 0) {
-      draw.food += vess * VESS_EMERGENCY.food;
-      draw.silicon += vess * VESS_EMERGENCY.silicon;
-    } else lost ??= 'cultured';
-  }
+  if (living && mealsOf(served) < mealsOf(needs) * (1 - 1e-9)) lost = 'food';
   if (living && !lost && !shelf.water) lost = 'water';
   if (living && !lost && shelf.air && !shelf.oxygen) lost = 'oxygen';
-  return { draw, lost, awake, emergency: vess > 0 && !shelf.cultured && draw.silicon > 0 };
+  return { draw, lost, awake, eaten };
 }
 
 /** First day on which a drawn reserve reaches zero. */
@@ -167,8 +166,8 @@ function pass(shelf: Shelf, draw: Supplies, days: number) {
 export interface CrewOutlook {
   /** The Forged have stopped: no fuel cells, or no coolant. */
   standby: boolean;
-  /** The Vess are on ordinary food and silicon. */
-  emergency: boolean;
+  /** Tonnes of each food that each people eats per day right now. */
+  eaten: Plates;
   /** Tonnes drawn per day right now. */
   draw: Supplies;
   /** Days before a living member lacks a ration. Null without one. */
@@ -178,7 +177,7 @@ export interface CrewOutlook {
   standbyDays: number | null;
   standbyKey: 'cells' | 'water' | null;
   /** The first function that will be lost. */
-  next: { kind: 'crew' | 'standby'; days: number; key: SupplyKey } | null;
+  next: { kind: 'crew' | 'standby'; days: number; key: NeedKey } | null;
 }
 
 /** Follow a closed reserve to the end. Every phase empties at least one slot. */
@@ -186,7 +185,7 @@ export function crewOutlook(stores: Stores, watch: Watch): CrewOutlook {
   const shelf = shelve(stores);
   const now = phase(shelf, watch);
   const result: CrewOutlook = {
-    standby: watch.forged > 0 && !now.awake, emergency: now.emergency, draw: now.draw,
+    standby: watch.forged > 0 && !now.awake, eaten: now.eaten, draw: now.draw,
     lossDays: null, lossKey: null, standbyDays: null, standbyKey: null, next: null,
   };
   let days = 0;
@@ -264,7 +263,10 @@ export function commandDays(stores: Stores, watch: Watch, needsForged: boolean) 
   return stop && (!loss || stop.days < loss.days) ? stop : loss;
 }
 
-/** Reserve packed for a crew that has not chosen its provisions yet. */
+/** Reserve packed for a crew that has not chosen its provisions yet: the fine
+ * food of each people. */
 export function starterStores(watch: Watch, days = STARTER_ALLOWANCE_DAYS): Supplies {
-  return crewNeeds(watch, days);
+  const { water, oxygen, cells } = crewNeeds(watch, days);
+  const { draw } = packMeals(Object.fromEntries(FOODS.map((food) => [food, Infinity])), crewMeals(watch), days);
+  return { food_1: draw.food_1 ?? 0, food_2: draw.food_2 ?? 0, food_3: draw.food_3 ?? 0, water, oxygen, cells };
 }

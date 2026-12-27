@@ -52,7 +52,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
   farm: {
     role: 'Grows food — the first thing your colonists starve without.',
     instances: 'multiple',
-    note: 'Each farm adds throughput.',
+    note: 'One food per level, side by side. Each farm adds throughput.',
   },
   waterworks: {
     role: 'Synthesises water — the shortest death clock of them all.',

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/BALANCE_LOG.md Round 56 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 | docs/DESIGN_GUIDE.md §3.2/§4.2 */
 import { describe, expect, it } from 'vitest';
 import { count, starterWorld } from './starterWorld.js';
@@ -18,7 +19,7 @@ describe('Round 39', () => {
     }
   });
 
-  it('opens with the same ages, and with the same days of meals and of cells', () => {
+  it('opens with the same ages, and with three months of meals and of cells', () => {
     for (let i = 0; i < 32; i++) {
       const world = starterWorld(i, true);
       expect(residentTotals(world.folk!)).toEqual(starterWorld(i).pyramid);
@@ -26,7 +27,9 @@ describe('Round 39', () => {
     }
     const table = starterTableRound(128);
     expect(table.cellsDays.p10!).toBeGreaterThan(100);
-    expect(table.mealsDays.p10!).toBeGreaterThan(100);
+    // Staple rations are worth 75 %: the same tonnes give fewer days than before (Round 56).
+    expect(table.mealsDays.p10!).toBeGreaterThan(85);
+    expect(table.mealsDays.p10!).toBeLessThan(table.cellsDays.p10!);
   });
 
   it('makes the upkeep of the Forged cheaper than their neglect', () => {

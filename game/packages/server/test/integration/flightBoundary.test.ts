@@ -28,7 +28,7 @@ const ship = async (x: number, food = 0.001, y = 4000) => {
   const { id } = await one(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,survival,flee_armed)
        VALUES($1,'cargo','s','Dawn',$2,$3,'idle','{"cold":60}',$4,false) RETURNING id`,
-    [owner, x, y, { food, water: 1, oxygen: 2 }],
+    [owner, x, y, { food_2: food, water: 1, oxygen: 2 }],
   );
   await staffTestHull(pool, id);
   return id as string;
@@ -82,7 +82,7 @@ it('resolves +/-1 ms and a tie with reversed event insertion, including during d
     const h = await hull(id);
     expect(h).toMatchObject({ status: 'derelict', owner_id: null, arrives_at: null, departed_at: null });
     expect(Number(h.x)).toBeCloseTo(x, 7);
-    expect(h.survival.food).toBeCloseTo(0, 10);
+    expect(h.survival.food_2).toBeCloseTo(0, 10);
     expect(h.survival.water).toBeCloseTo(0.999, 8);
   }
   expect((await hull(past)).status).toBe('idle');
@@ -111,7 +111,7 @@ it('stops a lost ship halfway along its leg and keeps precisely the frozen store
   // Half of the way was flown: the other half of the burn is still aboard.
   expect(wreck.fuel.cold).toBeCloseTo(60 - fuelBurned / 2, 6);
   expect(wreck.survival.water).toBeCloseTo(0.9995, 8);
-  expect(wreck.survival.food).toBeCloseTo(0, 10);
+  expect(wreck.survival.food_2).toBeCloseTo(0, 10);
   expect(wreck.survival.oxygen).toBeCloseTo(2-CREW_OXYGEN_PER_DAY/2,10);
   expect(await one('SELECT 1 FROM npcs WHERE bound_host_id=$1', [id])).toBeUndefined();
   now += day + 1000;

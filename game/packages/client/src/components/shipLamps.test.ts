@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.118 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
@@ -6,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { HULLS } from '@atg/shared';
 import { lowGauge, shipLamps, type LampReading } from './shipLamps';
 
-const full = { food: 1e3, cultured: 0, water: 1e3, oxygen: 1e3, cells: 0, silicon: 0, watch: null, standby: false };
+const full = { food_1: 0, food_2: 1e3, food_3: 0, water: 1e3, oxygen: 1e3, cells: 0, watch: null, standby: false };
 const calm: LampReading = {
   hullCategory: 'cargo', hullSize: 's', status: 'docked', hull: { hp: 100, maxHp: 100, wearPerDay: 0 },
   fuel: { fuel_gas: 60 }, tankU: 60, crewPeople: { human: 1, forged: 0, vess: 0 }, survival: full, accessories: [], anchoredProbeId: null,
@@ -27,7 +28,7 @@ describe('Lamps on the tabs of a ship', () => {
     expect(HULLS.cargo_s).toBeDefined();
     expect(lamps({})).toEqual({});
     expect(lamps({ hullCategory: 'personal', hullSize: null, tankU: 0, fuel: {}, crewPeople: { human: 0, forged: 0, vess: 0 },
-      hull: { hp: 0, maxHp: 0, wearPerDay: 0 }, survival: { ...full, food: 0 } })).toEqual({});
+      hull: { hp: 0, maxHp: 0, wearPerDay: 0 }, survival: { ...full, food_2: 0 } })).toEqual({});
   });
 
   it('turns the gauge and the lamp amber at the same reading', () => {
@@ -37,7 +38,7 @@ describe('Lamps on the tabs of a ship', () => {
     expect(lamps({ hull: { hp: 24, maxHp: 100, wearPerDay: 0 } })).toEqual({ Flight: 'urgent' });
   });
 
-  it.each(['food', 'water', 'oxygen'] as const)('asks for attention when %s runs out', (key) => {
+  it.each(['food_2', 'water', 'oxygen'] as const)('asks for attention when %s runs out', (key) => {
     expect(lamps({ survival: { ...full, [key]: 0 } })).toEqual({ Flight: 'urgent' });
   });
 

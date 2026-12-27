@@ -89,7 +89,7 @@ describe('drain selon statut et équipage', () => {
         [ownerStarter, res],
       );
     }
-    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.2, water: 0.2 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food_2: 0.2, water: 0.2 });
     await relocateShipForTest(pool, owner, cargo, ownerStarter);
     s = await ship(cargo);
     expect(s.survival_watch).toBeNull(); // servi : exempt
@@ -108,7 +108,7 @@ describe('drain selon statut et équipage', () => {
        WHERE id = $1`,
       [cargo, foreign[0].id],
     );
-    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.01, water: 0.01 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food_2: 0.01, water: 0.01 });
     const s = await ship(cargo);
     expect(s.survival_watch).toEqual({ human: 1, forged: 0, vess: 0 });
     const events = await pendingSurvivalEvents(cargo);
@@ -117,7 +117,7 @@ describe('drain selon statut et équipage', () => {
 
   it('§10 : l\'instrumentation et la politique ne touchent pas la coque d\'autrui', async () => {
     await expect(
-      setShipSurvivalForTest(pool, other, cargo, { food: 0.5, water: 0.5 }),
+      setShipSurvivalForTest(pool, other, cargo, { food_2: 0.5, water: 0.5 }),
     ).rejects.toMatchObject({ code: 'forbidden' });
     await expect(setFleePolicy(pool, other, cargo, false)).rejects.toMatchObject({
       code: 'not_found',
@@ -147,7 +147,7 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
     );
     // Provisions au-dessus du seuil (cap Cargo S = 14 j × 0.001 = 0.014 T ;
     // seuil 25 % = 0.0035 T) — l'alarme est planifiée, on la force à MAINTENANT.
-    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.005, water: 0.005 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food_2: 0.005, water: 0.005 });
     // W2 : la coque ne vole que sur le carburant de SON moteur (figé au
     // build, ici l'étoile natale) — le plein de fuite suit le moteur.
     await pool.query(
@@ -186,7 +186,7 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
       [cargo, foreign[0].id],
     );
     await setFleePolicy(pool, owner, cargo, false);
-    await setShipSurvivalForTest(pool, owner, cargo, { food: 0.005, water: 0.005 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food_2: 0.005, water: 0.005 });
     await pool.query(
       `UPDATE events SET due_at = now() - interval '1 second'
        WHERE processed_at IS NULL AND kind = 'survival_low'
@@ -201,7 +201,7 @@ describe('alarme 25 % : auto-flee-home (anti-extorsion DG §3.5)', () => {
 
 describe('survival_out : host-fate + derelict dépouillé', () => {
   it('équipage mort, owner NULL, disparue de la flotte, drains désarmés', async () => {
-    await setShipSurvivalForTest(pool, owner, cargo, { food: 1e-09, water: 1e-09 });
+    await setShipSurvivalForTest(pool, owner, cargo, { food_2: 1e-09, water: 1e-09 });
     // L'échéance réelle est à ~86 ms (1e-9 T à 0.001 T/j) : on la laisse
     // venir — la forcer AVANT as_of ferait remonter l'évaluation
     // au-dessus de la garde d'idempotence du handler.

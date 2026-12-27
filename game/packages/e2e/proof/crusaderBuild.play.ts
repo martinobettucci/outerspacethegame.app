@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/VEHICLE_FREIGHT.md | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /**
@@ -203,7 +204,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await button('Command ship', page).click();
   await openTab(helm(ark), 'Berth');
   await button('Provision', helm(ark)).click();
-  await expect(notice).toContainText('Loaded · Food');
+  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
 
   // --- Two orders before their materials: the desk names what is missing --
   await openTab(helm(ark), 'Systems');

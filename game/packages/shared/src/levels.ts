@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.150 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /**
  * What the next level of a building changes. Each figure is read from the rule
@@ -15,6 +16,7 @@ import { GEAR } from './items.js';
 import { MARKET_SLOTS_BY_LEVEL } from './market.js';
 import { CLINIC_REDUCTION, NATALITY_BY_RESIDENTIAL } from './popv2.js';
 import { telescopeRangePc } from './radar.js';
+import { FARM_KEY, farmLineLimit, lineRuns, type FarmLine } from './farmLines.js';
 import { RECIPES, type RecipeId } from './recipes.js';
 import type { ResourceId } from './resources.js';
 import { crewNeeded, isService, SERVICE_EFFECTS } from './serviceCrew.js';
@@ -45,7 +47,7 @@ export type LevelRowId =
   | 'armour' | 'crew' | 'batches' | 'made' | 'used' | 'range' | 'storage' | 'docks'
   | 'places' | 'repair' | 'chassis' | 'slots' | 'fee' | 'births' | 'epidemic' | 'radius'
   | 'discount' | 'unitHours' | 'itemHours' | 'garrison' | 'unitGrade' | 'probeLevel'
-  | 'pings' | 'shares' | 'houseFee' | 'dailyLimit' | 'lines';
+  | 'pings' | 'shares' | 'houseFee' | 'dailyLimit' | 'lines' | 'foods';
 
 /** Something a level opens and the level before does not have. */
 export type LevelGain =
@@ -66,6 +68,8 @@ export interface LevelContext {
   population: number;
   /** Chosen recipe of an industry, or nothing. */
   recipe?: string | null;
+  /** The foods of a farm. Those at work share its day in equal parts. */
+  lines?: readonly Pick<FarmLine, 'recipe' | 'on' | 'readyAt'>[] | null;
   /** Tiles of the world, for the places of a garrison. */
   tiles: number;
   /** Levels of the other active military districts of the world. */
@@ -83,14 +87,19 @@ const count = (n: number): LevelValue => ({ kind: 'count', n });
 const percent = (share: number): LevelValue => ({ kind: 'percent', p: Math.round(share * 1_000) / 10 });
 
 /** Tonnes of one kind that a day of work takes or gives, at the recommended staff. */
-function flows(key: BuildingKey, level: BuildingLevel, recipe: string | null | undefined, side: 'inputs' | 'outputs') {
+function flows(key: BuildingKey, level: BuildingLevel, { recipe, lines }: LevelContext, side: 'inputs' | 'outputs') {
   // The curve of efficiency peaks at the recommended staff, not at every post.
   const batches = BUILDINGS[key].batchesPerDayByLevel![level - 1]! * efficiency(EFFICIENCY_MU);
   if (!recipe) return null;
   if (recipe.startsWith('extract:'))
     return side === 'outputs' ? { [recipe.slice('extract:'.length)]: batches } : null;
-  const parts = Object.entries(RECIPES[recipe as RecipeId]?.[side] ?? {});
-  return parts.length ? Object.fromEntries(parts.map(([id, q]) => [id, (q as number) * batches])) : null;
+  const running = lines?.filter(lineRuns).map((line) => line.recipe) ?? [];
+  const recipes: readonly string[] = running.length ? running : [recipe];
+  const day: Record<string, number> = {};
+  for (const made of recipes)
+    for (const [id, q] of Object.entries(RECIPES[made as RecipeId]?.[side] ?? {}))
+      day[id] = (day[id] ?? 0) + ((q as number) * batches) / recipes.length;
+  return Object.keys(day).length ? day : null;
 }
 
 /** Every figure of one level. A row that both levels share is dropped later. */
@@ -101,8 +110,9 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
   if (industry) {
     rows.crew = count(crewNeeded(key, level, context.population));
     rows.batches = count(industry[at]!);
-    const made = flows(key, level, context.recipe, 'outputs');
-    const used = flows(key, level, context.recipe, 'inputs');
+    if (key === FARM_KEY) rows.foods = count(farmLineLimit(level));
+    const made = flows(key, level, context, 'outputs');
+    const used = flows(key, level, context, 'inputs');
     if (made) rows.made = { kind: 'flows', flows: made };
     if (used) rows.used = { kind: 'flows', flows: used };
   }

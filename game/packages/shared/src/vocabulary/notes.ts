@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/GEAR_CATALOG.md §4–6 | docs/DESIGN_GUIDE.md §5.1/§8.2/§10.1 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 import { BUILDINGS, type BuildingKey } from '../buildings.js';
@@ -88,7 +89,7 @@ const buildingEffectsFr: Record<BuildingKey, string> = {
   warehouse:
     'réserve de véhicules et d’objets. N1 = 2 L / 4 M / 6 S véhicules + 50 objets. N2 ×2, N3 ×3. Stationnement allié réglable. Le contenu ne consomme rien',
   mine: 'extraction de base 10/20/40 T/jour × E. 1 extracteur au plus par gisement',
-  farm: 'nourriture 10/20/40 lots/jour × E (une recette par ferme)',
+  farm: 'nourriture 10/20/40 lots/jour × E, jusqu’à 1/2/3 nourritures côte à côte',
   waterworks: 'eau 10/20/40 lots/jour × E (une recette par station)',
   smelter: 'acier (léger ou lourd) 10/20/40 lots/jour × E (une recette par fonderie)',
   crystal_extractor: 'cristal du climat 8/16/32 T/jour × E. 1 extracteur au plus par gisement',

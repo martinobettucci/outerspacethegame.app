@@ -72,7 +72,7 @@ export class CombatSite {
     const row = await this.row(
       `INSERT INTO ships(id,owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,docked_body_id,
           fuel,engine_type,hull_hp,survival,cargo)
-        VALUES ($14,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'{"water":60,"food":60}',$13)
+        VALUES ($14,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'{"water":60,"food_2":60}',$13)
         RETURNING id`,
       [ownerId, category, size, name, this.x + (opts.dx ?? 0), this.y, status, opts.hover ?? null, opts.dock ?? null,
         JSON.stringify({ cold: opts.fuel ?? 50 }), sized ? 'cold' : null, opts.hp ?? null, JSON.stringify(opts.cargo ?? {}),

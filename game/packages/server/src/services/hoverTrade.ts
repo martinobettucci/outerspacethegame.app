@@ -13,8 +13,8 @@ import { worldMode } from '../custody/worldAccess.js'
 import {
   acceptsAutoTrade, HULLS, REPRICE_MIN_INTERVAL_MS, autoTradeDestination,
   containersUsedTotal, effectiveTankU, exchangeForOutput, isExchangeResource,
-  podPrices, crewCapacity, daysUntil, validateAutoTradeRules,
-  type AutoTradeRule, type ExchangePath, type HullCategory, type HullSize, type ResourceId, type SupplyKey, type Watch,
+  podPrices, autoTradeDays, autoTradeLevel, ratedDays, supplyRoom, supplySlot, validateAutoTradeRules,
+  type AutoTradeRule, type ExchangePath, type HullCategory, type HullSize, type ResourceId, type Watch,
 } from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -47,24 +47,23 @@ export function setAutoTrade(
   });
 }
 
-const reserveOf = (target: string) => target.replace('survival_', '') as SupplyKey;
-
+/** Where a purchase goes: what the trigger of the order reads, and the tonnes
+ * that still fit. A reserve that nobody aboard lives on takes nothing. */
 function destination(ship: Row, resource: ResourceId, nowMs: number, crew: Watch) {
   const hull = HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`];
   const fuel = evalShipFuel(ship, nowMs);
-  const target = autoTradeDestination(resource, fuel.type, crew);
+  const target = autoTradeDestination(resource, fuel.type);
   if (target === 'tank') {
-    return { target, amount: fuel.units, cap: effectiveTankU(hull?.tankU ?? 0, ship.upgrades),
+    return { target, amount: fuel.units, room: effectiveTankU(hull?.tankU ?? 0, ship.upgrades) - fuel.units,
       ratePerDay: Number(ship.fuel_rate_u_per_day ?? 0) };
   }
-  if(target!=='cargo'){
-    const sv=evalShipSurvival(ship,nowMs);
-    const key=reserveOf(target);
-    const room=crewCapacity({hullCategory:ship.hull_category,hullSize:ship.hull_size,
-      accessories:ship.accessories??[],crewPeople:crew});
-    return {target,amount:sv[key]??0,cap:room?.[key]??0,ratePerDay:0};
+  if (target !== 'cargo') {
+    const stores = evalShipSurvival(ship, nowMs), slot = supplySlot(resource, crew);
+    const days = ratedDays({ hullCategory: ship.hull_category, hullSize: ship.hull_size, accessories: ship.accessories ?? [] });
+    return { target, slot, amount: autoTradeLevel(target, stores, crew), held: slot ? stores[slot] ?? 0 : 0,
+      room: slot && days ? supplyRoom(stores, crew, days, slot) : 0, ratePerDay: 0 };
   }
-  return { target, amount: Number(ship.cargo?.[resource] ?? 0), cap: Infinity, ratePerDay: 0 };
+  return { target, amount: Number(ship.cargo?.[resource] ?? 0), room: Infinity, ratePerDay: 0 };
 }
 
 /** A departing payment can free a box, and an existing partial tonne can take more. */
@@ -98,9 +97,10 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
   let purchases = 0;
   for (const rule of rules) {
     if (!isExchangeResource(rule.resource)) continue;
-    const { amount, cap, target } = destination(ship, rule.resource, nowMs, crew);
+    const into = destination(ship, rule.resource, nowMs, crew);
+    const { amount, target } = into;
     if (amount >= rule.belowT) continue;
-    const buyT = Math.min(rule.buyT, cap - amount);
+    const buyT = Math.min(rule.buyT, into.room);
     if (!(buyT > 1e-9)) continue;
     const at = new Date(nowMs).toISOString();
     if (!admitted) {
@@ -125,8 +125,8 @@ export async function runAutoTrade(c: pg.PoolClient, ship: Row, nowMs: number): 
         await deliverSwap(c, world, { ...ship }, [leg], nowMs, target === 'cargo' ? 'cargo' : 'stores', true, tender);
         if (target === 'tank') {
           await setTankBalance(c,ship,nowMs,amount+leg.gotT);
-        }else if(target!=='cargo'){
-          await rebaseShipSurvival(c, ship, nowMs, { set: { [reserveOf(target)]: amount + leg.gotT } });
+        }else if('slot' in into&&into.slot){
+          await rebaseShipSurvival(c, ship, nowMs, { set: { [into.slot]: into.held + leg.gotT } });
         }
       });
       if (!attempt.ok) refusal = attempt.error.refusal;
@@ -176,9 +176,9 @@ export async function scheduleAutoTradeCheck(
       );
       const next = census?.due ? new Date(census.due).getTime() : nowMs;
       earliest = Math.min(earliest, Math.max(next, nowMs + REPRICE_MIN_INTERVAL_MS));
-    } else if (target.startsWith('survival_')) {
+    } else if (target !== 'tank' && target !== 'cargo') {
       if (!ship.survival_watch || !(rule.belowT > 0)) continue;
-      const days = daysUntil(evalShipSurvival(ship, nowMs), ship.survival_watch, reserveOf(target), rule.belowT);
+      const days = autoTradeDays(target, evalShipSurvival(ship, nowMs), ship.survival_watch, rule.belowT);
       if (days !== null) earliest = Math.min(earliest, nowMs + gameDaysToRealMs(days, config.TIME_SCALE));
     } else if (ratePerDay < 0 && rule.belowT > 0) {
       const at = whenReaches({ amount, ratePerDay, asOfMs: nowMs }, rule.belowT, config.TIME_SCALE);

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.117/14.150 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/DESIGN_SYSTEM_APP.md §14.121 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -37,8 +38,9 @@ const DRY = '2026-12-25T21:07:00.000Z';
 function humansOnly(human: { children: number; actives: number; seniors: number }) {
   const nobody = { children: 0, actives: 0, seniors: 0 };
   return {
-    counts: { human, forged: nobody, vess: nobody }, forged: { awake: 0, standby: 0, maintained: 1 }, vessEmergency: 0,
-    needs: { food: 0.3, cultured: 0, water: 0.3, oxygen: 0, cells: 0, coolant: 0, parts: 0 },
+    counts: { human, forged: nobody, vess: nobody }, forged: { awake: 0, standby: 0, maintained: 1 },
+    table: { served: { human: 0.3, vess: 0 }, eaten: { human: { food_2: 0.3 }, vess: {} } },
+    needs: { food: 0.3, meals: { human: 0.3, vess: 0 }, water: 0.3, oxygen: 0, cells: 0, coolant: 0, parts: 0 },
     next: null, workshop: { capacity: 0, order: 0, overhauls: 0, hold: null, crew: { state: 'none', crew: 0, best: 0 } }, silicon: null,
   };
 }
@@ -101,9 +103,13 @@ describe('planet ledger', () => {
     expect(ledger('en', deadly)).not.toMatch(/UTC · Humans/);
     const some = { children: 0, actives: 5, seniors: 0 };
     const base = humansOnly({ children: 90, actives: 190, seniors: 64 });
-    const peoples = { ...base, counts: { ...base.counts, forged: some, vess: some } };
+    const peoples = { ...base, counts: { ...base.counts, forged: some, vess: some },
+      needs: { ...base.needs, meals: { human: 0.3, vess: 0.004 } }, table: { ...base.table, served: { human: 0.2, vess: 0.004 } } };
     expect(ledger('en', { ...deadly, peoples })).toContain('Dec 25, 2026, 21:07 UTC · Humans<');
     expect(ledger('fr', { ...deadly, peoples })).toContain('21:07 UTC · Humains<');
+    // Both peoples miss meals: both are named.
+    expect(ledger('en', { ...deadly, peoples: { ...peoples, table: { ...peoples.table, served: { human: 0.2, vess: 0.002 } } } }))
+      .toContain('21:07 UTC · Humans, Vess<');
   });
 
   it('dates a reserve in UTC and says so', () => {

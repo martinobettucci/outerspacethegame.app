@@ -3,15 +3,16 @@
  * first departure by people. No database, no server, no serving path. */
 import { ALL_HULL_KEYS, HULLS, MIN_CREW } from '../ships.js';
 import {
-  crewNeeds, crewOutlook, crewSize, starterStores, storesAfter, supplyRoom,
-  RATION_T_PER_DAY, SUPPLY_KEYS, STARTER_ALLOWANCE_DAYS, type Supplies, type Watch,
+  crewNeeds, crewOutlook, crewSize, PEOPLE_NEEDS, starterStores, storesAfter,
+  SUPPLY_KEYS, STARTER_ALLOWANCE_DAYS, type Supplies, type Watch,
 } from '../crewSupplies.js';
+import { FINE_FOOD } from '../meals.js';
 import { flightDrive, fuelAndStores } from '../flight.js';
 import { weightedHeads } from '../popv2.js';
 import { RECIPES } from '../recipes.js';
 import { starterWorld } from './starterWorld.js';
 
-export const CREW_BASES = { resident: RATION_T_PER_DAY, crew: 0.01 } as const;
+export const CREW_BASES = { resident: PEOPLE_NEEDS.human.food, crew: 0.01 } as const;
 export const CREWS: Record<string, Watch> = {
   human: { human: 1, forged: 0, vess: 0 },
   forged: { human: 0, forged: 1, vess: 0 },
@@ -41,7 +42,7 @@ export function enduranceRound() {
     return Object.entries(CREWS).filter(([name]) => name !== 'mixed').map(([people, one]) => {
       const hands = MIN_CREW[size];
       const watch = { human: one.human * hands, forged: one.forged * hands, vess: one.vess * hands };
-      const load = crewNeeds(watch, survivalCrewDays);
+      const load = starterStores(watch, survivalCrewDays);
       const drive = flightDrive({ hullCategory: HULLS[hull].category, hullSize: size, engineType: 'hot',
         containers, used: 0, accessories: [], upgrades: {}, conversions: {} }, 0, false, 86_400_000)!;
       const passage = fuelAndStores({ hullCategory: HULLS[hull].category, hullSize: size, engineType: 'hot',
@@ -56,7 +57,7 @@ export function enduranceRound() {
 
 /** Can the first pilot leave, on the former stores and on the allowance? */
 export function departureRound() {
-  const former = { food: 2, water: 2, oxygen: 2 };
+  const former = { [FINE_FOOD.human]: 2, water: 2, oxygen: 2 };
   const meal = RECIPES.food_3.inputs.silicon! / RECIPES.food_3.outputs.food_3!;
   const cell = RECIPES.cells_from_temperate.inputs.silicon! / RECIPES.cells_from_temperate.outputs.fuel_cells!;
   return Object.entries(CREWS).map(([people, watch]) => {
@@ -65,8 +66,8 @@ export function departureRound() {
     const daily = crewNeeds(watch);
     return { people, heads: crewSize(watch), formerNext: crewOutlook(former, watch).next,
       formerStandby: crewOutlook(former, watch).standby, allowanceDays: end.days, first: end,
-      allowanceKg: total(pack) * 1000, refillKg: total(supplyRoom(watch, HULLS.cargo_s.survivalCrewDays)) * 1000,
-      siliconKgPerDay: 1000 * (daily.cells * cell + daily.cultured * meal),
+      allowanceKg: total(pack) * 1000, refillKg: total(starterStores(watch, HULLS.cargo_s.survivalCrewDays)) * 1000,
+      siliconKgPerDay: 1000 * (daily.cells * cell + watch.vess * PEOPLE_NEEDS.vess.food * meal),
       left: storesAfter(pack, watch, STARTER_ALLOWANCE_DAYS) };
   });
 }

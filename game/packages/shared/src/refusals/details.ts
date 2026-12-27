@@ -25,13 +25,8 @@ export const details = {
     ),
   foundingSuppliesShort: (food: Argument, water: Argument, oxygen: Argument) =>
     pair(
-      `Founding supplies incomplete. Still missing: ${food} T of food, ${water} T of water, ${oxygen} T of oxygen. Store them on this world, then launch.`,
-      `Provisions de fondation incomplètes. Il manque ${decimal(food)} T de nourriture, ${decimal(water)} T d’eau et ${decimal(oxygen)} T d’oxygène. Stockez-les sur ce monde, puis partez.`,
-    ),
-  foundingSiliconShort: (food: Argument, water: Argument, oxygen: Argument, silicon: Argument) =>
-    pair(
-      `Founding supplies incomplete. Still missing: ${food} T of food, ${water} T of water, ${oxygen} T of oxygen, ${silicon} T of silicon. The Vess aboard need cultured meals, or ordinary food with silicon. Store them on this world, then launch.`,
-      `Provisions de fondation incomplètes. Il manque ${decimal(food)} T de nourriture, ${decimal(water)} T d’eau, ${decimal(oxygen)} T d’oxygène et ${decimal(silicon)} T de silicium. Les Vess à bord ont besoin de repas cultivés, ou de nourriture ordinaire avec du silicium. Stockez-les sur ce monde, puis partez.`,
+      `Founding supplies incomplete. Still missing: ${food} T of real meals, ${water} T of water, ${oxygen} T of oxygen. Store them on this world, then launch.`,
+      `Provisions de fondation incomplètes. Il manque ${decimal(food)} T de vrais repas, ${decimal(water)} T d’eau et ${decimal(oxygen)} T d’oxygène. Stockez-les sur ce monde, puis partez.`,
     ),
   combatCrewMissing: (shipName: Argument) =>
     pair(
@@ -182,6 +177,11 @@ export const details = {
     pair(`Unknown technology (${word(technology)}).`, `Technologie inconnue (${label(technology)}).`),
   missingPrerequisite: (technology: Argument) =>
     pair(`Unlock ${word(technology)} first.`, `Débloquez d’abord cette technologie · ${label(technology)}.`),
+  farmLinesFull: (limit: Argument) =>
+    pair(
+      `This farm works ${limit} food${Number(limit) > 1 ? 's' : ''} at most. Raise its level to open a line.`,
+      `Cette ferme produit ${decimal(limit)} nourriture${Number(limit) > 1 ? 's' : ''} au plus. Montez son niveau pour ouvrir une ligne.`,
+    ),
   facilityRecipe: (building: Argument) =>
     pair(`Choose a valid recipe for ${word(building)}.`, `Choisissez une recette valide pour ${label(building)}.`),
   unknownBuilding: (building: Argument) =>

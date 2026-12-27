@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @verifies docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import {
   BoxGeometry,
@@ -364,5 +365,64 @@ describe('createGlassOrchard', () => {
     const last = snapshot(orchard);
     orchard.tick(500, 1, false);
     expect(snapshot(orchard)).toEqual(last);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
+describe('the foods of a farm in the large view', () => {
+  const crop = (food: 'food_1' | 'food_2' | 'food_3', works = true) => ({ food, works });
+  const beds = (orchard: GlassOrchard) =>
+    meshes(orchard.group).filter((mesh): mesh is InstancedMesh => mesh instanceof InstancedMesh && /-trays/.test(mesh.name));
+  const poses = (mesh: InstancedMesh) => Array.from(mesh.instanceMatrix.array.slice(0, mesh.count * 16));
+  const glow = (orchard: GlassOrchard, name: string) => material(part(orchard, name)).emissiveIntensity;
+
+  it('gives each food its own plants and an equal part of the conveyors', () => {
+    const shapes = (['food_1', 'food_2', 'food_3'] as const).map((food) => beds(createGlassOrchard(7, [crop(food)]))[0]!.geometry.getAttribute('position').count);
+    expect(new Set(shapes).size).toBe(3);
+    for (const [foods, counts] of [
+      [[crop('food_3')], [44]],
+      [[crop('food_1'), crop('food_3')], [22, 22]],
+      [[crop('food_1'), crop('food_2'), crop('food_3')], [15, 15, 14]],
+    ] as const) {
+      const orchard = createGlassOrchard(7, foods);
+      orchard.tick(3, 1, false);
+      expect(beds(orchard).map((mesh) => mesh.count)).toEqual(counts);
+      const { min, max } = bounds(orchard);
+      expect(Math.max(-min.x, -min.y, max.x, max.y)).toBeLessThanOrEqual(0.5);
+      expect(min.z).toBeCloseTo(0, 6);
+      const all = meshes(orchard.group);
+      expect(all.length).toBeLessThanOrEqual(15);
+      expect(all.reduce((sum, mesh) => sum + ((mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count) / 3) * (mesh instanceof InstancedMesh ? mesh.count : 1), 0)).toBeLessThanOrEqual(20000);
+      orchard.dispose();
+    }
+  });
+
+  it('holds a stopped line still and dark while the others go on, then starts it again', () => {
+    const orchard = createGlassOrchard(7, [crop('food_1'), crop('food_2')]);
+    run(orchard, 0, 5, 1, 1 / 30);
+    orchard.serve([crop('food_1'), crop('food_2', false)]);
+    run(orchard, 5, 40, 1, 1 / 30);
+    expect(glow(orchard, 'lamps-food_2')).toBeLessThan(0.1);
+    expect(glow(orchard, 'lamps')).toBeGreaterThan(0.8);
+    const [first, second] = beds(orchard).map(poses);
+    run(orchard, 40, 42, 1, 1 / 30);
+    expect(poses(beds(orchard)[0]!)).not.toEqual(first);
+    expect(poses(beds(orchard)[1]!)).toEqual(second);
+    orchard.serve([crop('food_1'), crop('food_2')]);
+    run(orchard, 42, 60, 1, 1 / 30);
+    expect(glow(orchard, 'lamps-food_2')).toBeGreaterThan(0.8);
+    expect(poses(beds(orchard)[1]!)).not.toEqual(second);
+  });
+
+  it('gives the shared conveyor to the foods that work', () => {
+    const orchard = createGlassOrchard(7, [crop('food_1'), crop('food_2'), crop('food_3')]);
+    orchard.serve([crop('food_1'), crop('food_2', false), crop('food_3')]);
+    orchard.tick(4, 1, false);
+    expect(beds(orchard).map((mesh) => mesh.count)).toEqual([17, 11, 16]);
+    // Nothing works: every food keeps its place, and all is still.
+    orchard.serve([crop('food_1', false), crop('food_2', false), crop('food_3', false)]);
+    orchard.tick(5, 0, true);
+    expect(beds(orchard).map((mesh) => mesh.count)).toEqual([15, 15, 14]);
+    expect(glow(orchard, 'lamps-shared')).toBeLessThan(0.1);
   });
 });

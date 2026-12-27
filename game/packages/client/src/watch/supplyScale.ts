@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 /**
@@ -11,15 +12,14 @@
  */
 
 import {
-  crewNeeds, crewOutlook, crewSize, daysUntil, PEOPLE_NEEDS, scaleWatch, SUPPLY_KEYS, VESS_EMERGENCY,
-  type CrewOutlook, type People, type Stores, type SupplyKey, type Watch,
+  crewMeals, crewNeeds, crewOutlook, crewSize, daysUntil, FOODS, mealDays, NEED_KEYS, PEOPLE_NEEDS, scaleWatch,
+  type CrewOutlook, type NeedKey, type People, type Stores, type Watch,
 } from '@atg/shared';
-import { crewSupplyKeys } from './crewReserves';
-export type { SupplyKey } from '@atg/shared';
+import { crewNeedKeys } from './crewReserves';
 export type SupplyLang = 'en' | 'fr';
 
-/** Ration of one person during one day, in grams. */
-export function rationGrams(people: People, key: SupplyKey): number {
+/** Ration of one person during one day, in grams. The food is in real meals. */
+export function rationGrams(people: People, key: NeedKey): number {
   return Math.round(PEOPLE_NEEDS[people][key] * 1e6);
 }
 
@@ -44,14 +44,14 @@ const NARROW_NO_BREAK_SPACE = '\u202f';
 const MINUS = '\u2212';
 
 export interface SupplyReading {
-  readonly key: SupplyKey;
+  readonly key: NeedKey;
   /** The value received, untouched, or null when it is not a usable number. */
   readonly sourceTonnes: number | null;
   /** Usable stock in grams: 0 when depleted, null when unrecorded. */
   readonly grams: number | null;
-  /** What this crew uses in a day, in grams. */
+  /** What this crew needs in a day, in grams. For the food, in real meals. */
   readonly daily: number;
-  /** Unrounded day on which the stock runs out, or null if it never does. */
+  /** Unrounded day on which the ration is short, or null if it never is. */
   readonly days: number | null;
   /** Share of the reference duration from 0 to 1, or null without a duration. */
   readonly fill: number | null;
@@ -65,7 +65,7 @@ export interface SupplyAssessment {
   /** Null without a crew. */
   readonly outlook: CrewOutlook | null;
   /** Reserves without a usable record: any of them may run out sooner. */
-  readonly unrecorded: readonly SupplyKey[];
+  readonly unrecorded: readonly NeedKey[];
 }
 
 /** Removes representation noise (0.07 * 100 = 7.000000000000001), nothing more. */
@@ -91,17 +91,21 @@ export function toGrams(tonnes: number | null | undefined): number | null {
 export function assessSupplies(stores: Stores, crew: Watch, saving = 1): SupplyAssessment {
   const watch = scaleWatch(crew, saving);
   const manned = crewSize(watch) > 0;
-  const stocked = SUPPLY_KEYS.filter((key) => Number(stores[key] ?? 0) > 0);
-  const keys = manned ? crewSupplyKeys(watch, stores)
+  /** The three foods are one reserve. */
+  const aboard = (key: NeedKey): number | null | undefined =>
+    key === 'food' ? FOODS.reduce((sum, food) => sum + Math.max(0, Number(stores[food] ?? 0)), 0) : stores[key];
+  const stocked = NEED_KEYS.filter((key) => Number(aboard(key) ?? 0) > 0);
+  const keys = manned ? crewNeedKeys(watch)
     : stocked.length ? stocked : (['food', 'water', 'oxygen'] as const);
   const needs = crewNeeds(watch);
   const readings = keys.map((key): SupplyReading => {
-    const tonnes = stores[key];
+    const tonnes = aboard(key);
     const grams = key === 'oxygen' && tonnes === null ? null : toGrams(tonnes ?? 0);
-    const relief = needs[key] > 0 ? 0 : watch.vess * VESS_EMERGENCY[key];
-    const daily = needs[key] + relief;
+    const daily = needs[key];
     // Once the Forged stop, nothing empties their water any more: count its days at the ration.
-    const days = grams === null || !manned ? null : daysUntil(stores, watch, key, 0) ?? (daily > 0 ? (tonnes ?? 0) / daily : null);
+    const days = grams === null || !manned ? null
+      : key === 'food' ? mealDays(stores, crewMeals(watch))
+      : daysUntil(stores, watch, key, 0) ?? (daily > 0 ? (tonnes ?? 0) / daily : null);
     return {
       key, grams, days,
       sourceTonnes: grams === null ? null : tonnes ?? 0,

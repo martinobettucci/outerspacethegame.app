@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { it, expect } from 'vitest';
 import {
   HULLS,
-  RATION_T_PER_DAY,
+  PEOPLE_NEEDS,
   CREW_OXYGEN_PER_DAY,
   starterStores,
   watchOf,
@@ -73,11 +73,12 @@ it('retains the founder’s surplus at launch, alerts against the service target
     const report = auditClock({
       ...planned,
       ...granted,
+      food: granted.food_2,
       start,
       scale,
       crew: 1,
-      daily: RATION_T_PER_DAY,
-      airRatio: CREW_OXYGEN_PER_DAY / RATION_T_PER_DAY,
+      daily: PEOPLE_NEEDS.human.food,
+      airRatio: CREW_OXYGEN_PER_DAY / PEOPLE_NEEDS.human.food,
       capacityDays: HULLS.cargo_s.survivalCrewDays,
       alarmFraction: SURVIVAL_ALARM_FRACTION,
     });
@@ -93,7 +94,7 @@ it('retains the founder’s surplus at launch, alerts against the service target
     await drift(rebased.loss);
     const wreck = await state();
     expect(wreck).toMatchObject({ owner_id: null, status: 'derelict' });
-    expect(wreck.survival.food).toBeCloseTo(0);
+    expect(wreck.survival.food_2).toBeCloseTo(0);
     expect(wreck.survival.water).toBeCloseTo(0);
     expect(wreck.survival.oxygen).toBeCloseTo(report.airLeft!, 5);
     await drift(rebased.loss + Math.ceil(GAME_DAY_MS / scale));

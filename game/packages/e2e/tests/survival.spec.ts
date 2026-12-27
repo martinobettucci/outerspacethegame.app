@@ -97,7 +97,7 @@ test('survie : jauge, politique de fuite, expiration → derelict', async ({
   // Expiration : provisions quasi nulles → derelict (équipage mort,
   // épave dépouillée, DISPARUE de la flotte).
   const set = await page.request.post('/api/test/ship-survival', {
-    data: { shipId: haulerId, stores: { food: 1e-09, water: 1e-09 } },
+    data: { shipId: haulerId, stores: { food_2: 1e-09, water: 1e-09 } },
   });
   expect(set.ok()).toBe(true);
   await expect

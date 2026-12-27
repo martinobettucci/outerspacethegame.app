@@ -1,8 +1,9 @@
+-- @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98
 -- @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98
 -- @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/MANUAL_PLAN.md §10.111
 -- State for reserveAlarm.play.ts, on a local atg_dev_proof_ database only, right
 -- after the seed. The home world of the demo captain turns hostile with no air
--- in store. A food farm covers the residents, and the crew of a hull that holds
+-- in store. A farm of staple rations covers both peoples, and the crew of a hull that holds
 -- above the world takes more than the surplus from the food store.
 UPDATE bodies b SET climate = 'hot' FROM players p
  WHERE p.id = b.owner_id AND p.email = 'demo@atg.local' AND current_database() LIKE 'atg\_dev\_proof\_%';
@@ -13,7 +14,7 @@ DELETE FROM planet_stock s USING bodies b, players p
    AND s.resource IN ('oxygen', 'ore', 'hydrogen', 'fuel_cold') AND current_database() LIKE 'atg\_dev\_proof\_%';
 
 INSERT INTO buildings (body_id, key, level, tile_index, status, recipe, workforce, run_pct)
-SELECT b.id, 'farm', 1, 0, 'active', 'food_1', 1, 12
+SELECT b.id, 'farm', 1, 0, 'active', 'food_1', 1, 26
   FROM bodies b JOIN players p ON p.id = b.owner_id
  WHERE p.email = 'demo@atg.local' AND current_database() LIKE 'atg\_dev\_proof\_%';
 

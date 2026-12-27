@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/12 | docs/DAT.md §14.88 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
@@ -12,6 +13,8 @@ import { berthLabels } from '../i18n/berthLabels';
 import { localeFor } from '../i18n/catalogue';
 import { formatPeople, tankLabel } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
+import { resourceName } from '../i18n/terms';
+import { foodsIn } from '../watch/crewReserves';
 import './foundingSupplies.css';
 
 export type Pantry = Readonly<Record<string, number>>;
@@ -22,8 +25,8 @@ export function pantryOf(stock: PlanetDetail['stock']): Pantry {
 }
 
 /** The reserves of the departure world, read like its own screen. */
-export function reservesOf(planet: Pick<PlanetDetail, 'stock' | 'survivalForecasts'>): HomeReserves {
-  return { stock: planet.stock, breathes: planet.survivalForecasts.oxygen !== null };
+export function reservesOf(planet: Pick<PlanetDetail, 'stock' | 'survivalForecasts' | 'table'>): HomeReserves {
+  return { stock: planet.stock, breathes: planet.survivalForecasts.oxygen !== null, table: planet.table };
 }
 
 /** Expeditions of this departure that still have to load their supplies. */
@@ -65,7 +68,9 @@ export function SupplyTable({ stock, expeditions = 1 }: { stock: Pantry; expedit
       <tbody>
         {lines.map((line) => (
           <tr key={line.key} data-short={(line.missing > 0 && !line.optional) || undefined}>
-            <th scope="row">{words.goods[line.key]}</th>
+            <th scope="row">{words.goods[line.key]}
+              {line.foods && foodsIn(line.foods).map(([food, tonnes]) => <small key={food}>{resourceName(lang, food)} {tons(tonnes, Math.round)}</small>)}
+            </th>
             {/* What leaves, as the fleet check writes it: never more than the stock.
               * @spec docs/BACKLOG.md#O6-72 | docs/DESIGN_SYSTEM_APP.md §14.104 */}
             <td>{line.missing > 0 ? tons(line.tons - line.missing, (n) => Math.floor(n + 1e-6)) : tons(line.tons, Math.round)}</td>

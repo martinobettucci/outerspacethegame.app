@@ -45,7 +45,7 @@ export const exchangeText = {
   autoProtection: 'A successful purchase ends initial protection for both Sovereigns. The new-account receipt limit still applies.',
   destinationNames: {
     cargo: 'Cargo hold', survival_food: 'Food stores', survival_water: 'Water stores', survival_oxygen: 'Oxygen stores',
-    survival_cultured: 'Cultured meal stores', survival_cells: 'Fuel cell stores', survival_silicon: 'Silicon stores', tank: 'Fuel tank',
+    survival_cells: 'Fuel cell stores', tank: 'Fuel tank',
   },
   rule: 'Order',
   addOrder: 'Add order',

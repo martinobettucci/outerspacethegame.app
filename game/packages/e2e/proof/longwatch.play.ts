@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
 import { expect, test, type Locator } from '@playwright/test';
@@ -73,7 +74,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await shot('05-helm');
   await openTab(helm(shipName), 'Berth');
   await button('Provision', helm(shipName)).click();
-  await expect(notice).toContainText('Loaded · Food');
+  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
   await button('Refuel', helm(shipName)).click();
   await expect(notice).toContainText('Tank refueled.');
   await shot('09-full');

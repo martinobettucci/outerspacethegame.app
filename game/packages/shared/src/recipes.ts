@@ -249,15 +249,13 @@ export const COLONY_MIN_SETTLERS = 200;
  * STOCK et l'épuisement est une mort INSTANTANÉE — coloniser hot/cold
  * sans bouteilles serait un suicide immédiat. Quantités mesurées
  * (BALANCE_LOG Round 43) : deux mois de vie pour les 200 premiers colons,
- * et une charge que le stock de départ d'un monde neuf peut payer.
+ * et une charge que le stock de départ d'un monde neuf peut payer. The food is
+ * counted in the fine food of the humans: staple rations weigh a third more.
  * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43
  */
 export const COLONY_SEED_STOCK: ResourceBundle = {
-  food_1: 12,
+  food_2: 12,
   water: 12,
   oxygen: 8,
 };
 export const COLONY_ESTABLISH_HOURS = 72;
-
-/** Consommation « survie » générique : quelles ressources comptent. */
-export const SURVIVAL_FOOD: readonly ResourceId[] = ['food_1', 'food_2', 'food_3'];

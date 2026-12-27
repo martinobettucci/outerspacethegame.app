@@ -51,6 +51,19 @@ describe('levelChanges', () => {
       .toEqual({ kind: 'flows', flows: { ore: 40 } });
   });
 
+  /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.142/14.150 */
+  it('says that a farm gains a place for a food, and shares its day between those at work', () => {
+    expect(row('farm', 1, 'foods')).toEqual({ id: 'foods', from: { kind: 'count', n: 1 }, to: { kind: 'count', n: 2 } });
+    expect(row('farm', 2, 'foods')?.to).toEqual({ kind: 'count', n: 3 });
+    expect(row('smelter', 1, 'foods')).toBeUndefined();
+    const farm = (on: boolean): LevelContext => ({ ...world, recipe: 'food_1',
+      lines: [{ recipe: 'food_1', on: true }, { recipe: 'food_3', on }] });
+    expect(row('farm', 2, 'made', farm(true))?.to).toEqual({ kind: 'flows', flows: { food_1: 20, food_3: 20 } });
+    expect(row('farm', 2, 'used', farm(true))?.to).toEqual({ kind: 'flows', flows: { carbon: 40, water: 40, phosphor: 20, silicon: 20 } });
+    // A stopped food gives its share to the other.
+    expect(row('farm', 2, 'made', farm(false))?.to).toEqual({ kind: 'flows', flows: { food_1: 40 } });
+  });
+
   it('gives a service the recommended crew and the reading of its own rule', () => {
     expect(row('telescope', 1, 'crew')?.to).toEqual({ kind: 'count', n: crewNeeded('telescope', 2, 2_000) });
     expect(row('telescope', 1, 'range')).toEqual({

@@ -346,7 +346,7 @@ evidence of an appointment.
 To read what a founding launch leaves at home, use a fresh database such as
 `atg_dev_proof_returning_1`, preparation arguments `opening reserve launch`,
 ATG_OPENING_INDEX=0, TIME_SCALE=300 and `proof/homeReserve.play.ts` with the
-same variables. The crewed expedition has waited in port until day 70 and the
+same variables. The crewed expedition has waited in port until day 62 and the
 pantry holds little more than the load. Play it within ten minutes: the
 residents go on eating.
 

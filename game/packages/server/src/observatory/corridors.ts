@@ -21,6 +21,7 @@ function rates(t: Timeline) {
 }
 
 type Account = Record<string, number>;
+const MEALS = ['food_1', 'food_2', 'food_3', 'food', 'cultured'];
 function post(goods: Goods | null, ledger: Account) {
   if (!goods) return false;
   for (const [key, n] of Object.entries(goods)) {
@@ -33,11 +34,15 @@ function stores(begin: Observation, land: Observation, ledger: Account) {
   const a = asGoods(begin.data, 'stores'),
     b = asGoods(land.data, 'stores');
   if (!a || !b) return false;
-  for (const key of ['food', 'water', 'oxygen']) {
+  // The meals count together, whatever their kind. A flight observed before the
+  // kinds were kept aboard wrote `food` and `cultured`.
+  const read = (from: Goods, key: string) => (key !== 'ration' ? Number(from[key])
+    : MEALS.some((name) => from[name] != null) ? MEALS.reduce((sum, name) => sum + Number(from[name] ?? 0), 0) : NaN);
+  for (const key of ['ration', 'water', 'oxygen']) {
     if (key === 'oxygen' && a[key] == null && b[key] == null) continue;
-    const loss = Number(a[key]) - Number(b[key]);
+    const loss = read(a, key) - read(b, key);
     if (!Number.isFinite(loss) || loss < -1e-8) return false;
-    if (loss > 1e-10) ledger[key === 'food' ? 'ration' : key] = loss;
+    if (loss > 1e-10) ledger[key] = loss;
   }
   return true;
 }

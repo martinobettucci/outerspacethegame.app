@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
@@ -118,6 +119,7 @@ import { RoomKey } from '../interior/RoomKey';
 import { showDesk, type PanelInterior } from '../interior/useInterior';
 import '../styles/planet-panels.css';
 import { About, ListAbout } from './About';
+import { FarmLines, type FarmOrders } from './FarmLines';
 import { ShiftForecast } from './ShiftForecast';
 import { routeValue } from '../i18n/issuedNames';
 
@@ -178,6 +180,7 @@ export function BuildingPanel({
   gearInventory,
   shipBuilds,
   onRetool,
+  farmOrders,
   scale,ore,repairBlocked,onRepair,onLocate,
   onLevelUp,
   onDemolish,
@@ -288,6 +291,8 @@ export function BuildingPanel({
   shipBuilds?:HullTicket[];
   /** Ouvre le sélecteur de recette en mode retool (industries actives). */
   onRetool?: () => void;
+  /** The orders of a farm, line by line. */
+  farmOrders?: FarmOrders;
   scale:number; ore:number; repairBlocked:boolean;
   onLocate:()=>void;
   onRepair:(revision:number,ore:number)=>Promise<void>;
@@ -394,6 +399,8 @@ export function BuildingPanel({
       ? resolveCost(def.levelUpCost[(building.level - 1) as 0 | 1]!,climate)
       : null;
 
+  // A farm names its foods here. What each one takes is written on its line.
+  const handled: string[] = building.lines?.map((line) => line.recipe) ?? routeResources(building.recipe ?? '');
   const well=building.key==='mine'&&building.recipe?.match(/^extract:(oxygen|hydrogen|deuterium)$/);
   const design=well?'well-'+well[1]:'building-'+building.key;
   const limitWords = (limit: string) => limit.startsWith('input:')
@@ -425,9 +432,9 @@ export function BuildingPanel({
             {building.recipe && (
               <span
                 className="cmd-building-title__resources"
-                aria-label={`${legends.resourcesHandled} ${handledResources(lang, building.recipe)}`}
+                aria-label={`${legends.resourcesHandled} ${handled.map((resource) => term(lang, resource)).join(', ')}`}
               >
-                {routeResources(building.recipe).map((resource) => (
+                {handled.map((resource) => (
                   <ResourceIcon key={resource} resource={resource} size={19} />
                 ))}
               </span>
@@ -503,7 +510,8 @@ export function BuildingPanel({
       {(building.key === 'depot' || building.key === 'market') && (
         <StorageCurve storage={storage} lang={lang} />
       )}
-      {building.recipe && (
+      {building.lines && <FarmLines building={building} levelCap={levelCap} lang={lang} orders={farmOrders} />}
+      {building.recipe && !building.lines && (
         <p className="ls-production-route">
           <span>{legends.productionRoute}</span>
           <span className="ls-production-route__icons" aria-hidden="true">
@@ -1448,7 +1456,7 @@ export function BuildingPanel({
           >
             {t.planet.apply}
           </button>
-          {building.status === 'active' && onRetool && !building.condition?.repairDueAt && (
+          {building.status === 'active' && onRetool && !building.lines && !building.condition?.repairDueAt && (
             <div className="ls-help-row">
               <button
                 type="button"

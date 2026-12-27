@@ -58,7 +58,7 @@ const create = async (x: number, units = 20) => {
   const { id } = await one(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,engine_type,harvest_rig,survival,flee_armed)
    VALUES($1,'cargo','s','Quill',$2,5050,'idle',$3,'cold',true,$4,false) RETURNING id`,
-    [owner, x, { cold: units }, { food: 1, water: 1, oxygen: 1 }],
+    [owner, x, { cold: units }, { food_2: 1, water: 1, oxygen: 1 }],
   );
   await staffTestHull(pool, id);
   return id as string;
@@ -150,7 +150,7 @@ it('does not let a late command or rescheduled planetary service erase an oxygen
   for (const delta of [-1, 0, 1]) {
     const id = await create(9100 + delta * 5);
     const due = now + Math.ceil(day / 20);
-    const tank = { food: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY / 20 };
+    const tank = { food_2: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY / 20 };
     await tx(async (c) => {
       const {
         rows: [s],
@@ -202,7 +202,7 @@ it('launches the armed return from the arrival point when the threshold passed i
   await pool.query(`UPDATE ships SET y=$2,survival=$3,flee_armed=true WHERE id=$1`, [
     id,
     y,
-    { water: 1, food: 0.00375, oxygen: 1 },
+    { water: 1, food_2: 0.00375, oxygen: 1 },
   ]);
   const flight = await moveShip(pool, owner, id, { x: x + 12, y }, { nowMs: now, timeScale: clock });
   const due = flight.arrivesAt.getTime();

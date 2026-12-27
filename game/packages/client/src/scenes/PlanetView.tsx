@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13.2 | docs/DESIGN_SYSTEM_APP.md §14.115 */
@@ -195,6 +196,8 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const [retoolFor, setRetoolFor] = useState<{
     buildingId: string;
     key: BuildingKey;
+    /** The line of a farm, and whether a food is on it already. */
+    line?: { at: number; fitted: boolean };
   } | null>(null);
   const [selectedBuildingId, chooseSite] = useState<string | null>(null);
   const room = useInterior(selectedBuildingId);
@@ -388,13 +391,24 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
     await refresh();
   };
 
+  /** An order given to one line of a farm, at once and without a review. */
+  const farmOrder = async (order: () => Promise<unknown>, done: 'farmLineAdded' | 'farmLineOn' | 'farmLineOff') => {
+    try {
+      await order();
+      setNotice(done);
+    } catch (error) {
+      setNotice({ error });
+    }
+    await refresh();
+  };
+
   /** What the screen shows once the server has taken a reviewed order. */
   const accepted = async ({ ask, instant, refunded }: ColonyAccepted) => {
     switch (ask.kind) {
       case 'levelUp': setNotice('levelUpStarted'); break;
       case 'build': setNotice('buildSuccess'); setSelectedCard(null); break;
       case 'retool':
-        setNotice(instant ? 'retoolInstant' : recipeEngine(ask.recipe) ? 'yardRetoolStarted' : 'retoolStarted');
+        setNotice(instant ? 'retoolInstant' : ask.line !== undefined ? 'farmLineRefit' : recipeEngine(ask.recipe) ? 'yardRetoolStarted' : 'retoolStarted');
         break;
       case 'demolish': setNotice({demolished:refunded??{}}); setSelectedBuildingId(null); break;
       case 'abandon': setNotice({abandoned:refunded??{}}); break;
@@ -863,6 +877,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 onDisassemble={(itemKey) => setAsked({ kind: 'disassemble', itemKey })}
                 onBuildShip={(input) => setAsked({ kind: 'hull', input })}
                 onRetool={() => setRetoolFor({ buildingId: b.id, key: b.key })}
+                farmOrders={{
+                  choose: (at, fitted) => setRetoolFor({ buildingId: b.id, key: b.key, line: { at, fitted } }),
+                  switchLine: (at, on) => void farmOrder(() => api.switchFarmLine(planetId, b.id, at, on), on ? 'farmLineOn' : 'farmLineOff'),
+                }}
                 // W2 : rééquipage moteur du chantier naval (patron
                 // industrie, recipe engine_<type>).
                 onRetoolRecipe={(recipe) => setAsked({ kind: 'retool', buildingId: b.id, recipe })}
@@ -1500,10 +1518,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         <RecipePicker
           planet={planet}
           building={retoolFor.key}
-          retool
+          retool={retoolFor.line?.fitted !== false}
+          taken={retoolFor.line && planet.buildings.find((b) => b.id === retoolFor.buildingId)?.lines?.map((line) => line.recipe)}
           onPick={(recipe) => {
-            setAsked({ kind: 'retool', buildingId: retoolFor.buildingId, recipe });
+            const { buildingId, line } = retoolFor;
             setRetoolFor(null);
+            // A free line costs nothing, stops nothing and can be stopped again.
+            if (line && !line.fitted) void farmOrder(() => api.retoolBuilding(planetId, buildingId, recipe, line.at), 'farmLineAdded');
+            else setAsked({ kind: 'retool', buildingId, recipe, ...(line && { line: line.at }) });
           }}
           onCancel={() => setRetoolFor(null)}
         />

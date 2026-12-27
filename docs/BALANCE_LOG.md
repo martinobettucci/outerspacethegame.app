@@ -2380,3 +2380,94 @@ Median works finished on day 10, and mean day of the end (day 10 for a work that
 **People come first.** No work ever took below the three days kept for the residents, no home ran out of food or water, and nobody died, in any of the 2,304 careers of this table. One side effect: raising the only homes early stops births for a day, and leaves 320 residents instead of 348 on day 10.
 
 Kept [TUNE]: one hour to start, one minute to stop, three days for people, half back. Considered and left out: making a younger work wait until the store can finish the older ones. It would remove the trap, but it sets goods aside, which the rule of the owner refuses. Not measured: real players, and worlds that receive goods from elsewhere.
+
+## Round 56. Three foods that both peoples eat [TUNE]
+
+O5.27, 27 December 2026. The table is DESIGN_GUIDE §4.2: staple rations 75 % for
+Humans and Vess, preserved food 100 % for Humans and 50 % for Vess, cultured meals
+the reverse. Before, every food was worth 100 % to Humans, and Vess lived on
+cultured meals, or on ordinary food with silicon. A farm made one food at every
+level. Scripts: `foodWorlds.mjs` for the worlds (1,024 starting worlds, 50,000
+generated ones) and the careers of `openingProof.ts`. The first supplies of a new
+world keep their quantities (owner, 02:25).
+
+### Days of food at the start
+
+350 residents, no farm. Lowest, tenth, median and ninetieth of 1,024 worlds.
+
+| Population | Before | After |
+| --- | --- | --- |
+| Humans only | 111.7 / 115.2 / 129.2 / 143.2 | 83.8 / 86.4 / 96.9 / 107.4 |
+| Vess only | 129.2 median | 129.2 median |
+| Mixed, as a world really starts | 129.2 median | 85.5 / 89.2 / 100.1 / 109.8 |
+| Forged only | eat nothing | eat nothing |
+
+Humans lose 32.3 days and a mixed world 29.1, a quarter each. The staple rations of
+the start do it: the same tonnes are worth 75 %. A world of Vess alone loses nothing,
+its cultured meals are its fine food.
+
+The first farm answers it on every world: 1,024 of 1,024 can pay for it from the
+starting stock, it opens on day 0.25, and every one of them has silicon, so
+cultured meals can always be made. At full staff it feeds all the
+residents, whatever the people. With the starting stock alone and no mine, that farm
+takes Humans to 146 days, Vess to 251.6 and a mixed world to 165.7. No start fails,
+so the supplies stay as they are.
+
+### The first colony
+
+Forty-eight careers of the scripted player at real speed, twelve for each policy.
+Median day of the first colony.
+
+| Policy | Before | After |
+| --- | ---: | ---: |
+| control | 50.44 | 50.45 |
+| reserve | 52.50 | 51.48 |
+| priority | 57.97 | 58.74 |
+| late | 59.15 | 59.44 |
+| all | 53.73 (49.03 to 62.63) | 54.16 (49.03 to 64.12) |
+
+48 of 48 leave before the change, 47 of 48 after. The missing one (reserve, third
+world) sells its sulfur for recruits, then stands at 7.9 T of ore with its ore mines
+off: a deadlock of the script, not hunger. The player of the script had to learn the
+rule. The former one, which grows cultured meals and nothing else, leaves in 34 of 48.
+The new one opens a sulfur trace mine and turns its farm to preserved food, as the
+population desk invites a captain to do.
+
+### Residents fed by one farm
+
+At the best staff, level 1 / 2 / 3, inputs never short.
+
+| Foods in service | Humans | Vess | Half and half |
+| --- | --- | --- | --- |
+| Staple (phosphor) | 7,500 / 15,000 / 30,000 | 9,375 / 18,750 / 37,500 | 8,333 / 16,667 / 33,333 |
+| Preserved (sulfur) | 10,000 / 20,000 / 40,000 | 6,250 / 12,500 / 25,000 | 7,692 / 15,385 / 30,769 |
+| Cultured (silicon) | 5,000 / 10,000 / 20,000 | 12,500 / 25,000 / 50,000 | 7,143 / 14,286 / 28,571 |
+| Preserved and cultured | | | level 2: 21,429, level 3: 42,857 |
+| Staple and preserved | | | level 2: 19,231, level 3: 38,462 |
+| Staple and cultured | | | level 2: 17,857, level 3: 35,714 |
+| All three | | | level 3: 42,857 |
+
+A second food is worth 29 to 50 % more residents to a mixed world than the best or
+the worst single one. A third brings no more mouths when the two fine foods are
+there: it is a safety against a mine that runs dry. A trace mine gives 2 T a day of
+the missing resource, which feeds 2,000 Humans in preserved food or 2,500 Vess in
+cultured meals.
+
+### Worlds of the galaxy
+
+50,000 generated worlds, 45,015 with ground. Phosphor lies under 36.54 %, sulfur
+36.57 %, silicon 36.65 %. None of the three under 24.63 %, one 45.53 %, two 25.29 %,
+all three 4.55 %.
+
+| Best value from local deposits | Humans | Vess |
+| --- | ---: | ---: |
+| 100 % | 36.57 % | 36.65 % |
+| 75 % | 23.53 % | 23.63 % |
+| 50 % | 15.27 % | 15.08 % |
+| no food without imports or traces | 24.63 % | 24.63 % |
+
+Before, Humans were fed at full value on 75.37 % of these worlds and Vess on 36.65 %.
+Both peoples now live on 75.37 %, and the value depends on the ground.
+
+Not measured: a galaxy of real captains who trade the three foods, and the price each
+one finds on the Exchange.

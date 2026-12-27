@@ -14,7 +14,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { CRUSADER } from '@atg/shared';
+import { CRUSADER, FOOD_VALUE } from '@atg/shared';
 import { processDueEvents } from '../../src/sim/events.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { registerPlayer } from '../../src/services/players.js';
@@ -136,20 +136,23 @@ describe('W8a — naissance du Crusader', () => {
     expect(before.seniors - after.seniors).toBeCloseTo(pop.seniors,7);
     // Oxygène d'amorçage puisé au stock (on respire AU STOCK à bord).
     expect(Number(row.crusader_stock.oxygen)).toBeCloseTo(
-      CRUSADER.birthStock.oxygen!,
+      CRUSADER.birthStock.oxygen,
       3,
     );
     const { rows: pantry } = await pool.query(
       "SELECT resource,amount_t FROM planet_stock WHERE body_id=$1 AND resource LIKE 'food_%' ORDER BY resource", [starter],
     );
+    // Humans only: their fine food, the staple rations, then cultured meals for the rest.
     // The order settles the store (O5.28): the residents eat a few kilograms
     // while the hull is built, more on a fast clock. The ship still leaves full.
+    const cultured=(CRUSADER.birthStock.food-17-7.25*FOOD_VALUE.food_1.human)/FOOD_VALUE.food_3.human;
     const { food_1, food_2, food_3 } = row.crusader_stock;
     expect(food_1).toBeCloseTo(7.25,2);
     expect(food_2).toBeCloseTo(17,2);
-    expect(food_1+food_2+food_3).toBeCloseTo(CRUSADER.birthStock.food_1!,3);
+    expect(food_3).toBeCloseTo(cultured,1);
+    expect(food_1*FOOD_VALUE.food_1.human+food_2+food_3*FOOD_VALUE.food_3.human).toBeCloseTo(CRUSADER.birthStock.food,3);
     expect(pantry.slice(0,2).map(r=>Number(r.amount_t))).toEqual([0,0]);
-    expect(Number(pantry[2]!.amount_t)).toBeCloseTo(200-CRUSADER.birthStock.food_1!,2);
+    expect(Number(pantry[2]!.amount_t)).toBeCloseTo(175.75-cultured,1);
     expect(pantry).toHaveLength(3);
     const { rows: oxyAfter } = await pool.query(
       `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'oxygen'`,
@@ -157,7 +160,7 @@ describe('W8a — naissance du Crusader', () => {
     );
     expect(
       Number(oxyBefore[0].amount_t) - Number(oxyAfter[0].amount_t),
-    ).toBeCloseTo(CRUSADER.birthStock.oxygen!, 2);
+    ).toBeCloseTo(CRUSADER.birthStock.oxygen, 2);
     // Infrastructure FIGÉE écrite (descriptive v1).
     expect(row.crusader_infra.residential).toBe(3);
     expect(row.crusader_infra.markets).toBe(false);

@@ -1,43 +1,43 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2/§12 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
 import { canSettleWithHull, hullCarriesColonizer } from './colonization.js';
-import { COLONY_MIN_SETTLERS, COLONY_SEED_STOCK, SURVIVAL_FOOD } from './recipes.js';
-import { PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
+import { closedPantry, FINE_FOOD, FOODS, mealDays, mealsOf, packMeals, serveMeals, STAPLE_FOOD, type FoodStock, type Meals } from './meals.js';
+import { COLONY_MIN_SETTLERS, COLONY_SEED_STOCK } from './recipes.js';
+import { PEOPLE_NEEDS } from './crewSupplies.js';
 import { weightedHeads } from './popv2.js';
 import { emptyResidents, rations, residentTotals, type Residents } from './residents.js';
-import type { ResourceBundle } from './resources.js';
+import type { ResourceBundle, ResourceId } from './resources.js';
 import { PEOPLES } from './types.js';
 
-/** Stores of a founding group, in tonnes for a group of humans. */
+/** Stores of a founding group, in tonnes for a group of humans. The food is in
+ * real meals: what is loaded weighs more when it is not their fine food. */
 export interface Provisions { food: number; water: number; oxygen: number }
 const FOUNDING: Provisions = {
-  food: COLONY_SEED_STOCK.food_1!, water: COLONY_SEED_STOCK.water!, oxygen: COLONY_SEED_STOCK.oxygen!,
+  food: COLONY_SEED_STOCK[FINE_FOOD.human]!, water: COLONY_SEED_STOCK.water!, oxygen: COLONY_SEED_STOCK.oxygen!,
 };
 
 export interface SupplyLine {
-  key: 'food' | 'cultured' | 'silicon' | 'cells' | 'water' | 'oxygen';
+  key: 'food' | 'cells' | 'water' | 'oxygen';
+  /** Tonnes, or real meals for the food. */
   tons: number;
   available: number;
   missing: number;
-  /** Its absence never holds the departure: the Vess fall back on ordinary
-   * food and silicon, and the Forged wait on standby. */
+  /** The tonnes of each food that make these meals. */
+  foods?: FoodStock;
+  /** Its absence never holds the departure: the Forged wait on standby. */
   optional?: true;
 }
 
-/** The stocks that each line of the supplies is read from. */
-const LINE_SOURCES: Readonly<Record<SupplyLine['key'], readonly string[]>> = {
-  cultured: ['food_3'], food: SURVIVAL_FOOD, silicon: ['silicon'], cells: ['fuel_cells'], water: ['water'], oxygen: ['oxygen'],
+/** The stock that a line is read from, the food apart. */
+const LINE_SOURCE: Readonly<Record<Exclude<SupplyLine['key'], 'food'>, ResourceId>> = {
+  cells: 'fuel_cells', water: 'water', oxygen: 'oxygen',
 };
 
-/** What each group takes from one stock, fitted to its peoples: the tonnes that
- * last as many days as `base` lasts the same number of humans. Cultured meals go
- * to the Vess. Missing ones are replaced by ordinary food and silicon. Meals of
- * any grade feed the humans, the simplest grade first. */
-export function packProvisions(stock: Readonly<Record<string, number>>, groups: readonly Residents[], base: Provisions): {
-  lines: SupplyLine[];
-  draw: ResourceBundle;
-} {
+/** The full load of some groups: what lasts as many days as `base` lasts the
+ * same number of humans. */
+function loadOf(groups: readonly Residents[], base: Provisions) {
   const human = PEOPLE_NEEDS.human;
   const heads = { human: 0, forged: 0, vess: 0 };
   for (const group of groups) {
@@ -48,37 +48,43 @@ export function packProvisions(stock: Readonly<Record<string, number>>, groups: 
   }
   const fitted = (tons: number, need: 'water' | 'oxygen') =>
     PEOPLES.reduce((sum, people) => sum + (heads[people] * tons * PEOPLE_NEEDS[people][need]) / human[need], 0);
-  const left: Record<string, number> = {};
-  for (const [key, tons] of Object.entries(stock)) left[key] = Math.max(0, tons ?? 0);
-  const draw: Record<string, number> = {};
-  const lines: SupplyLine[] = [];
-  const take = (key: SupplyLine['key'], tons: number, optional = false) => {
-    if (!(tons > 1e-9)) return 0;
-    const sources = LINE_SOURCES[key];
-    const available = sources.reduce((sum, source) => sum + (left[source] ?? 0), 0);
-    let due = tons;
-    for (const source of sources) {
-      const taken = Math.min(due, left[source] ?? 0);
-      if (taken <= 0) continue;
-      draw[source] = (draw[source] ?? 0) + taken;
-      left[source]! -= taken;
-      due -= taken;
-    }
-    const missing = due > 1e-9 ? due : 0;
-    lines.push({ key, tons, available, missing, ...(optional && { optional: true as const }) });
-    return missing;
-  };
-  const rationsOfVess = (heads.vess * base.food) / human.food;
-  const unserved = take('cultured', rationsOfVess * PEOPLE_NEEDS.vess.cultured, true) / PEOPLE_NEEDS.vess.cultured;
-  take('food', heads.human * base.food + unserved * VESS_EMERGENCY.food);
-  take('silicon', unserved * VESS_EMERGENCY.silicon);
-  take('cells', ((heads.forged * base.food) / human.food) * PEOPLE_NEEDS.forged.cells, true);
-  take('water', fitted(base.water, 'water'));
-  take('oxygen', fitted(base.oxygen, 'oxygen'));
-  return { lines, draw: draw as ResourceBundle };
+  const days = base.food / human.food;
+  const meals: Meals = { human: heads.human * base.food, vess: heads.vess * days * PEOPLE_NEEDS.vess.food };
+  return { meals, cells: heads.forged * days * PEOPLE_NEEDS.forged.cells,
+    water: fitted(base.water, 'water'), oxygen: fitted(base.oxygen, 'oxygen') };
 }
 
-/** Provisions of a starting world, rounded to 10 kg. Water and air are not cut:
+/** What each group takes from one stock, fitted to its peoples. The food follows
+ * the order of the table: the fine food of each people, then staple rations,
+ * then what the other people leaves of its fine food. */
+export function packProvisions(stock: Readonly<Record<string, number>>, groups: readonly Residents[], base: Provisions): {
+  lines: SupplyLine[];
+  draw: ResourceBundle;
+} {
+  const load = loadOf(groups, base);
+  const draw: ResourceBundle = {};
+  const lines: SupplyLine[] = [];
+  const tons = mealsOf(load.meals);
+  if (tons > 1e-9) {
+    const { draw: foods, short } = packMeals(stock, load.meals);
+    // The days of a store whose day is this whole load: how many loads it holds.
+    lines.push({ key: 'food', tons, available: mealDays(stock, load.meals) * tons, missing: short, foods });
+    Object.assign(draw, foods);
+  }
+  for (const key of ['cells', 'water', 'oxygen'] as const) {
+    const wanted = load[key], resource = LINE_SOURCE[key];
+    if (!(wanted > 1e-9)) continue;
+    const available = Math.max(0, stock[resource] ?? 0), taken = Math.min(wanted, available);
+    if (taken > 0) draw[resource] = taken;
+    lines.push({ key, tons: wanted, available, missing: wanted - taken > 1e-9 ? wanted - taken : 0,
+      ...(key === 'cells' && { optional: true as const }) });
+  }
+  return { lines, draw };
+}
+
+/** Provisions of a starting world, rounded to 10 kg: staple rations for the
+ * humans, their fine food for the Vess. The tonnes did not change with the value
+ * of the foods (owner, 2026-12-27), so the humans have fewer days of meals. Water and air are not cut:
  * a mixed world only keeps them longer. The spare parts of the Forged come from
  * the silicon every starting world already has. */
 export function starterProvisions(residents: Residents, human: Provisions): ResourceBundle {
@@ -86,12 +92,12 @@ export function starterProvisions(residents: Residents, human: Provisions): Reso
   const days = human.food / (weightedHeads(residentTotals(residents)) * PEOPLE_NEEDS.human.food);
   const pack = (tonsPerDay: number) => Math.round(tonsPerDay * days * 100) / 100;
   const bundle: ResourceBundle = {
-    food_1: shares.forged + shares.vess > 0 ? pack(shares.human * PEOPLE_NEEDS.human.food) : human.food,
-    food_3: pack(shares.vess * PEOPLE_NEEDS.vess.cultured),
+    [STAPLE_FOOD]: shares.forged + shares.vess > 0 ? pack(shares.human * PEOPLE_NEEDS.human.food) : human.food,
+    [FINE_FOOD.vess]: pack(shares.vess * PEOPLE_NEEDS.vess.food),
     fuel_cells: pack(shares.forged * PEOPLE_NEEDS.forged.cells),
     water: human.water, oxygen: human.oxygen,
   };
-  for (const key of ['food_3', 'fuel_cells'] as const) if (!bundle[key]) delete bundle[key];
+  for (const key of [FINE_FOOD.vess, 'fuel_cells'] as const) if (!bundle[key]) delete bundle[key];
   return bundle;
 }
 
@@ -106,35 +112,27 @@ export function foundingSupplies(stock: Readonly<Record<string, number>>, expedi
   return { lines, draw: lines.some((line) => line.missing && !line.optional) ? null : draw };
 }
 
-/** Hand what was drawn for several expeditions out to each of them, the Vess
- * served first. The parts of a resource add up to what was drawn. */
+/** Hand what was drawn for several expeditions out to each of them: the plates
+ * of each people, shared by the need of each group. The parts of a resource add
+ * up to what was drawn. */
 export function shareFoundingSupplies(draw: ResourceBundle, groups: readonly Residents[]): ResourceBundle[] {
-  // With nothing in stock, each line is the whole need, every meal replaced.
-  const needs = groups.map((group) => new Map(
-    packProvisions({}, [group], FOUNDING).lines.map((line) => [line.key, line.tons] as const)));
-  const of = (key: SupplyLine['key']) => needs.map((need) => need.get(key) ?? 0);
+  const loads = groups.map((group) => loadOf([group], FOUNDING));
   const sum = (values: readonly number[]) => values.reduce((n, value) => n + value, 0);
-  const meals = of('cultured');
-  const eaten = Math.min(draw.food_3 ?? 0, sum(meals));
-  const served = meals.map((tons) => (tons > 0 ? (eaten * tons) / sum(meals) : 0));
-  const ordinary = of('food').map((tons, i) => {
-    const due = tons - (served[i]! * VESS_EMERGENCY.food) / PEOPLE_NEEDS.vess.cultured;
-    return due > 1e-9 ? due : 0;
-  });
-  const rest = (draw.food_3 ?? 0) - eaten;
-  const weights: Partial<Record<keyof ResourceBundle, number[]>> = {
-    food_1: ordinary, food_2: ordinary,
-    food_3: served.map((tons, i) => tons + (rest > 0 ? (rest * ordinary[i]!) / sum(ordinary) : 0)),
-    silicon: meals, fuel_cells: of('cells'), water: of('water'), oxygen: of('oxygen'),
+  const total: Meals = { human: sum(loads.map((load) => load.meals.human)), vess: sum(loads.map((load) => load.meals.vess)) };
+  const { eaten } = serveMeals(total, closedPantry({ ...draw }));
+  const weights: Partial<Record<ResourceId, number[]>> = {
+    fuel_cells: loads.map((load) => load.cells), water: loads.map((load) => load.water), oxygen: loads.map((load) => load.oxygen),
   };
+  for (const food of FOODS) weights[food] = loads.map(({ meals }) => (['human', 'vess'] as const).reduce((tons, diner) =>
+    tons + (total[diner] > 0 ? ((eaten[diner][food] ?? 0) * meals[diner]) / total[diner] : 0), 0));
   const parts: ResourceBundle[] = groups.map(() => ({}));
-  for (const [resource, tons] of Object.entries(draw) as [keyof ResourceBundle, number][]) {
+  for (const [resource, tons] of Object.entries(draw) as [ResourceId, number][]) {
     const weight = weights[resource]!;
     const all = sum(weight);
     let before = 0, reached = 0;
     weight.forEach((value, i) => {
       reached += value;
-      const upTo = tons * (reached / all);
+      const upTo = all > 0 ? tons * (reached / all) : tons;
       if (upTo - before > 1e-12) parts[i]![resource] = upTo - before;
       before = upTo;
     });
@@ -145,9 +143,9 @@ export function shareFoundingSupplies(draw: ResourceBundle, groups: readonly Res
 /** The lines of one expedition, read from its own part of the debit. Nothing
  * is sized again: the part is the stock, and a line is what that stock gives.
  * @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.98 */
-export function takenLines(part: ResourceBundle, group: Residents): Pick<SupplyLine, 'key' | 'tons'>[] {
+export function takenLines(part: ResourceBundle, group: Residents): Pick<SupplyLine, 'key' | 'tons' | 'foods'>[] {
   return packProvisions(part, [group], FOUNDING).lines
-    .map(({ key, tons, missing }) => ({ key, tons: tons - missing }))
+    .map(({ key, tons, missing, foods }) => ({ key, tons: tons - missing, ...(foods && { foods }) }))
     .filter((line) => line.tons > 1e-9);
 }
 
@@ -175,6 +173,8 @@ export interface HomeReserves {
   stock: Readonly<Record<string, { amount: number; ratePerDay: number }>>;
   /** The residents breathe from the stock, not from the sky. */
   breathes: boolean;
+  /** What the residents eat a day and what each food receives (`worldTable`). */
+  table: { needs: Meals; arrivals: FoodStock; guests?: Meals };
 }
 /** What one departure takes: the passengers of each expedition, then fuel by
  * type. A count of expeditions stands for groups of humans. */
@@ -185,6 +185,7 @@ export interface LaunchDraw {
 export interface HomeShortage {
   key: SupplyLine['key'] | 'fuel';
   fuelType?: string;
+  /** Tonnes, or real meals for the food. */
   left: number;
   /** Game days at the current rate, null when the stock does not fall. */
   days: number | null;
@@ -193,7 +194,7 @@ export interface HomeShortage {
 /** The reserves that a departure leaves too low at home. It reads each line
  * that the travellers take, at the rate of the residents who stay. It informs
  * and never refuses. A load that the stock cannot give is refused elsewhere. */
-export function homeAfterLaunch({ stock, breathes }: HomeReserves, { expeditions, fuel = {} }: LaunchDraw): HomeShortage[] {
+export function homeAfterLaunch({ stock, breathes, table }: HomeReserves, { expeditions, fuel = {} }: LaunchDraw): HomeShortage[] {
   const low: HomeShortage[] = [];
   const amounts = Object.fromEntries(Object.entries(stock).map(([key, line]) => [key, line.amount]));
   const { lines, draw } = foundingSupplies(amounts, expeditions);
@@ -202,14 +203,20 @@ export function homeAfterLaunch({ stock, breathes }: HomeReserves, { expeditions
   for (const { key, available } of lines) {
     // A line with nothing to take changes nothing at home.
     if (!(available > 0) || (key === 'oxygen' && !breathes)) continue;
-    let left = 0, rate = 0;
-    for (const source of LINE_SOURCES[key]) {
-      left += Math.max(0, stock[source]?.amount ?? 0) - (taken[source] ?? 0);
-      rate += stock[source]?.ratePerDay ?? 0;
+    const rest = (source: string) => {
+      const left = Math.max(0, stock[source]?.amount ?? 0) - (taken[source] ?? 0);
+      // A reserve drawn to its end reads zero, not the dust of the subtraction.
+      return left < 1e-9 ? 0 : left;
+    };
+    if (key === 'food') {
+      const meals = mealsOf(table.needs);
+      const kept: FoodStock = Object.fromEntries(FOODS.map((food) => [food, rest(food)]));
+      const days = meals > 0 ? mealDays(kept, table.needs, table.arrivals, table.guests) : Infinity;
+      if (days < HOME_RESERVE_WARNING_DAYS) low.push({ key, left: mealDays(kept, table.needs) * meals, days });
+      continue;
     }
-    // A reserve drawn to its end reads zero, not the dust of the subtraction.
-    if (left < 1e-9) left = 0;
-    const days = stockRunway(left, rate);
+    const source = LINE_SOURCE[key];
+    const left = rest(source), days = stockRunway(left, stock[source]?.ratePerDay ?? 0);
     if (days !== null && days < HOME_RESERVE_WARNING_DAYS) low.push({ key, left, days });
   }
   for (const [fuelType, taken] of Object.entries(fuel)) {

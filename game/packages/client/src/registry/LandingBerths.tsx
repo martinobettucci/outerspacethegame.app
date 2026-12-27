@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
-import { people, peoplePlural } from '@atg/shared';
+import { people, peoplePlural, type FoodStock } from '@atg/shared';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import {
@@ -30,10 +30,10 @@ export interface LandingBerthsProps {
   ships: readonly Tender[];
   minimum: number;
   oxygenKg: number | null;
-  stock?: { water: number; food: number; oxygen: number; orbitOxygen: number };
+  stock?: { water: number; foods: FoodStock; oxygen: number; orbitOxygen: number };
   weighted: (p: Pyramid, aboard: readonly Tender[]) => number;
   /** Tonnes the landing party takes each day, according to its peoples. */
-  daily: (aboard: readonly Tender[]) => { waterT: number; foodT: number; oxygenT: number };
+  daily: (aboard: readonly Tender[]) => { waterT: number; foodT: number; oxygenT: number; mealsIn: (foods: FoodStock) => number };
   dailyOxygenPerHeadKg: number;
   busy: boolean;
   submit: (loaded: Manifest[]) => void;
@@ -417,7 +417,7 @@ function BerthConsole({ lang, busy, submit, stock, daily, ...survey }: LandingBe
               residents={plan.value.people}
               hostile={survey.oxygenKg !== null}
               waterT={stock.water}
-              foodT={stock.food}
+              foodT={daily(plan.value.aboard).mealsIn(stock.foods)}
               oxygenT={stock.oxygen}
               overheadT={stock.orbitOxygen}
               day={daily(plan.value.aboard)}

@@ -175,7 +175,7 @@ describe('Delayed settlement',()=>{
           item_cargo,item_cargo_ids,accessories,accessory_ids,survival,fuel,founding_supplies)
          SELECT $1,'civil','l','Archives',x,y,'hovering',id,237,237,
           '["heat_recycler","colonizer","colonizer"]',$3,'["hull_patch_kit"]',$4,
-          '{"food":2,"water":3,"oxygen":4}','{"hot":11,"cold":9}',$5
+          '{"food_2":2,"water":3,"oxygen":4}','{"hot":11,"cold":9}',$5
          FROM bodies WHERE id=$2 RETURNING id`,
       [owner,wild,JSON.stringify([recycler,consumed,spare]),{hull_patch_kit:fitted},COLONY_SEED_STOCK],
     )).id;
@@ -224,7 +224,7 @@ describe('Delayed settlement',()=>{
       'SELECT resource,amount_t FROM planet_stock WHERE body_id=$1',[wild],
     )).rows.map(r=>[r.resource,Number(r.amount_t)]));
     expect(stock.oxygen).toBeCloseTo(COLONY_SEED_STOCK.oxygen!+4,2);
-    expect(stock.food_1).toBeCloseTo(COLONY_SEED_STOCK.food_1!+2,2);
+    expect(stock.food_2).toBeCloseTo(COLONY_SEED_STOCK.food_2!+2,2);
     expect(stock.water).toBeCloseTo(COLONY_SEED_STOCK.water!+3,2);
     expect(stock.fuel_hot).toBeCloseTo(11,2);
     expect(stock.fuel_cold).toBeCloseTo(9,2);
@@ -237,7 +237,7 @@ describe('Relief and probe production',()=>{
   it('only a distinct staffed and stationary ship within the relief radius can bring a new crew member', async()=>{
     const [ship,escort]= (await pool.query(
       `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,survival)
-       SELECT $1,'cargo','s','Recovery',600000+n*2,600000,'idle','{"cold":15}','{"food":0.1,"water":0.1}'
+       SELECT $1,'cargo','s','Recovery',600000+n*2,600000,'idle','{"cold":15}','{"food_2":0.1,"water":0.1}'
        FROM generate_series(1,2) n RETURNING id`,[owner],
     )).rows.map(r=>r.id as string);
     const recruit=(await one(

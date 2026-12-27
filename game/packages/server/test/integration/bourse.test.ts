@@ -215,8 +215,8 @@ describe('Known places, signing and atomic custody', () => {
       await lab.pool.query('UPDATE bodies SET climate=$2, peoples=$3 WHERE id=$1', [bodyId, climate, peoples]);
       return (await s.desk(visitor)).depots.find(d => d.bodyId === bodyId)?.keeps;
     };
-    expect(await keeps('temperate', {})).toEqual({ oxygen: false, silicon: false });
-    expect(await keeps('hot', { vess: { actives: 1 } })).toEqual({ oxygen: true, silicon: true });
+    expect(await keeps('temperate', {})).toEqual({ oxygen: false });
+    expect(await keeps('hot', { vess: { actives: 1 } })).toEqual({ oxygen: true });
     await keeps(before.climate, before.peoples);
     await s.post(visitor, 'share', { bodyId, resource: 'ore', pct: 100 });
     await expect(lab.pool.query(

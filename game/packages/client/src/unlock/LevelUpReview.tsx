@@ -67,6 +67,7 @@ export function LevelUpReview({ world, buildingId, scale, pay, close }: {
   const reading = levelChanges(key, from, {
     population: world.population,
     recipe: building.recipe,
+    lines: building.lines,
     tiles: world.tiles,
     otherDistrictLevels: world.buildings
       .filter((b) => b.key === 'military_district' && b.status === 'active' && b.id !== buildingId)

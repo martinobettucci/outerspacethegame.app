@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/BALANCE_LOG.md Round 35 | docs/DESIGN_GUIDE.md §4.2 */
 import { describe, expect, it } from 'vitest';
 import { STARTER_ALLOWANCE_DAYS } from '../crewSupplies.js';
@@ -21,6 +22,7 @@ describe('Round 35', () => {
     for (const row of departureRound()) expect(row.allowanceDays).toBeCloseTo(STARTER_ALLOWANCE_DAYS, 7);
     const by = Object.fromEntries(departureRound().map((r) => [r.people, r]));
     expect(by.forged!.formerStandby).toBe(true);
-    expect(by.vess!.formerNext!.days).toBe(0);
+    // The former stores fed only humans. Preserved food feeds a Vess at half its worth now.
+    expect(by.vess!.formerNext!.days).toBeCloseTo(1250, 6);
   });
 });

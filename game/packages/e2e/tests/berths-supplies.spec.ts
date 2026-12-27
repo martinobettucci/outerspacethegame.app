@@ -3,7 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2-37 | docs/BACKLOG.md#O6-49 | docs/BACKLOG.md#O3-5 | docs/FLIGHT.md §5 | docs/GAME_BOOK.md §9/14/19 | docs/DIPLOMACY.md §4 | docs/DESIGN_SYSTEM_APP.md §14.104 | docs/MANUAL_PLAN.md §10.87 */
 import { expect, test, type Page } from '@playwright/test';
 import { COLONY_SEED_STOCK, DOCK_DWELL_HOURS_MAX, FREE_GROUND_BUFFER, HOME_RESERVE_WARNING_DAYS, foundingSupplies, spaceportDocks,
-  type Residents } from '@atg/shared';
+  FOOD_VALUE, type Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip, takeColonizer, transportCrew } from './lib';
 import { confirmSpend } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs';
@@ -124,6 +124,8 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   // Humans only: their load is the full founding stock of the constants.
   await post(`/ships/${ark.id}/settlers`, { children: 40, actives: 140, seniors: 40, peoples: {}, direction: 'embark' });
 
+  // The world keeps staple rations only: they weigh more than preserved food for the same meals.
+  const load = { food_1: COLONY_SEED_STOCK.food_2! / FOOD_VALUE.food_1.human, water: COLONY_SEED_STOCK.water!, oxygen: COLONY_SEED_STOCK.oxygen! };
   const goods = ['food_1', 'water', 'oxygen'] as const;
   await main(page).getByRole('button', { name: 'Galaxy' }).click();
   await selectFleetShip(page, (s) => s.id === ark.id);
@@ -164,17 +166,16 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   // Enough to leave, too little for those who stay: a warning, never a refusal.
   const warning = review.getByRole('note').filter({ hasText: 'You can still launch' });
   await expect(warning).toHaveCount(0);
-  // Cultured and rich meals are food too: the world keeps simple food only,
-  // and its Vess then eat from it.
+  // The three foods feed everyone: the world keeps staple rations only.
   const spare = (await world(home)).stock;
   await grant(home, Object.fromEntries((['food_2', 'food_3'] as const)
     .flatMap((key) => (spare[key]?.amount ? [[key, -spare[key].amount]] : []))));
   const meals = (await world(home)).stock.food_1!;
   expect(meals.ratePerDay).toBeLessThan(0);
   const kept = -meals.ratePerDay * (HOME_RESERVE_WARNING_DAYS - 2);
-  await grant(home, { oxygen: air, food_1: COLONY_SEED_STOCK.food_1! + kept - meals.amount });
+  await grant(home, { oxygen: air, food_1: load.food_1 + kept - meals.amount });
   await expect(bill.getByRole('row', { name: /Oxygen/ })).not.toContainText('missing', { timeout: 30_000 });
-  await expect(warning).toContainText('Food:', { timeout: 30_000 });
+  await expect(warning).toContainText('Real meals:', { timeout: 30_000 });
   await expect(warning).toContainText(/empty in \d+ d/);
   await expect(warning).not.toContainText('Water');
   await expect(warning).toBeInViewport({ ratio: 1 });
@@ -187,8 +188,8 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   const left = (await world(home)).stock;
   for (const key of goods) {
     // Residents may eat in between, and never get anything back.
-    expect(stocked[key]!.amount - left[key]!.amount).toBeGreaterThan(COLONY_SEED_STOCK[key]! - 0.01);
-    expect(stocked[key]!.amount - left[key]!.amount).toBeLessThan(COLONY_SEED_STOCK[key]! + 6);
+    expect(stocked[key]!.amount - left[key]!.amount).toBeGreaterThan(load[key] - 0.01);
+    expect(stocked[key]!.amount - left[key]!.amount).toBeLessThan(load[key] + 6);
   }
 
   await grant(home, { food_1: 100 });
@@ -201,7 +202,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await page.getByRole('button', { name: 'Confirm establishment' }).click();
   await expect.poll(async () => (await get<{ planets: unknown[] }>('/me')).planets.length, { timeout: 120_000 }).toBe(held + 1);
   const colony = await world(wild.id);
-  for (const key of goods) expect(colony.stock[key]!.amount).toBeGreaterThan(COLONY_SEED_STOCK[key]! - 6);
+  for (const key of goods) expect(colony.stock[key]!.amount).toBeGreaterThan(load[key] - 6);
   await main(page).getByRole('button', { name: wild.name }).click();
   await expect(page.getByTestId('planet-canvas')).toBeVisible();
   // The line follows the tree of this world and stays silent without a level 2.

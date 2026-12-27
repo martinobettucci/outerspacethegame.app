@@ -1871,7 +1871,7 @@ the clock wrap. They are never cut. Counts agree in number.
 
 The yard shows Leaving the yard under the selected hull, before its cost. One sentence says where the hull goes: a berth, a private place, or nowhere. When it says nowhere, the order button is disabled and the server refuses too. A finished hull that waits keeps its line in the work list, with its name and its reason.
 
-The course review of an expedition ends with Founding supplies: one row for each good the peoples aboard take, among food, cultured meals, silicon, fuel cells, water and oxygen, with Taken, In stock and Left. Taken is what leaves, never more than the stock. A missing amount replaces Left, in the warning colour and in words. Launch stays disabled while the stock is being read or something is missing. A failed reading is said and leaves the decision to the server. The same table stands in the passenger panel as soon as the colonizer and enough settlers are aboard. In flight, one line says that the supplies are aboard, or that this expedition cannot found a colony. The review of an abandonment carries the same table, because that order is final. A shortage does not close it. A sentence in the warning colour says that the settlers will board without supplies and cannot found a colony, or that a colonizer or settlers are missing.
+The course review of an expedition ends with Founding supplies: one row for each good the peoples aboard take, among real meals, fuel cells, water and oxygen, with Taken, In stock and Left. The row of the real meals names under it each food that leaves and its tonnes (§14.150). Taken is what leaves, never more than the stock. A missing amount replaces Left, in the warning colour and in words. Launch stays disabled while the stock is being read or something is missing. A failed reading is said and leaves the decision to the server. The same table stands in the passenger panel as soon as the colonizer and enough settlers are aboard. In flight, one line says that the supplies are aboard, or that this expedition cannot found a colony. The review of an abandonment carries the same table, because that order is final. A shortage does not close it. A sentence in the warning colour says that the settlers will board without supplies and cannot found a colony, or that a colonizer or settlers are missing.
 
 When a launch leaves too little at home, a strip stands above Launch, in the pinned foot of the course review, so it is read before the order at every size. It names the world, then one line per good the travellers take, or fuel, with the time left in game time and in real time, or says that nothing is left. It uses the amber notice of the first mine, with its triangle, and the role of a note: it is a warning, not a refusal, and Launch stays enabled and points to it for a screen reader. The last line says so in words. When something is missing, the refusal alone is shown. A fleet departure shows the same strip in its check (O6.49).
 
@@ -1958,11 +1958,11 @@ Reference captures: `codexChapters.play.ts`, at 1440 × 900, 1152 × 720 and the
 
 ## 14.106 — Reserves of the actual crew
 
-A screen shows the reserves that the people aboard live on, and no other. A Forged pilot has two rows, a Vess three, a mixed crew up to six. The emergency diet of the Vess appears once some of it is aboard. The order is fixed: food, cultured meals, water, oxygen, fuel cells, silicon.
+A screen shows the reserves that the people aboard live on, and no other. A Forged pilot has two rows, a Human or a Vess three, a mixed crew four. The order is fixed: food, water, oxygen, fuel cells. The three foods are one reserve, in days of real meals; the tonnes of each one stand under it (§14.150).
 
 `watch/crewReserves.ts` is the only place that chooses the rows, names them and writes the loss. The ship panel, the fleet, the course review, the recovery board and the alarms read it, so they cannot disagree. Masses use grams and kilograms (`formatMass`).
 
-Under the rows, one line per fact. Red, with the words Crew in danger: a living member has no ration. Amber: the Forged are on standby, or the Vess are on emergency rations. Plain: the first loss to come, its cause and its date. Colour never carries the fact alone.
+Under the rows, one line per fact. Red, with the words Crew in danger: a living member has no ration. Amber: the Forged are on standby. Plain: the first loss to come, its cause and its date. Colour never carries the fact alone.
 
 The course review marks a reserve that ends before arrival. It blocks Launch with the sentence of the server when a member has no ration or too few hands are awake. Forged who stop during the trip give a warning and leave the order open. The crew manifest writes On standby after the name of each sleeping Forged.
 
@@ -1970,7 +1970,7 @@ The instrument above the rows shows three tubes. A larger crew shows the three l
 
 The figure of days on the instrument follows the language of the panel, as the names of the tubes do. In flight on a phone, the panel keeps two rows of the list in view and scrolls to the others.
 
-Reference captures: `crewPeoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. States of standby and emergency: `crew-peoples.spec.ts`.
+Reference captures: `crewPeoples.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages. State of standby: `crew-peoples.spec.ts`.
 
 ## 14.102 — The date of a deep scan (O2.42)
 
@@ -2123,11 +2123,11 @@ The Population panel of a colony shows one line under the total: an icon, a name
 
 The Population tab of Planet stats (§14.129) holds the block Peoples of this world, right after the figures of the population. In order: one card per people, the next shortage, the workshop, the silicon order.
 
-- **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Last, the needs of one day. A people that is absent keeps its card with one sentence, so that the player learns it exists.
+- **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Then the needs of one day, and for the Humans and the Vess what they eat each day (§14.150). A people that is absent keeps its card with one sentence, so that the player learns it exists.
 - **Icons**, Lucide: `User` for humans, `CircuitBoard` for the Forged, `Sprout` for the Vess. The name always stands beside the icon.
 - **Next shortage.** One shortage, its date and what it will stop. The Codex explains the rest. The tone follows DESIGN_SYSTEM §6 and the words carry the fact alone.
 - **Workshop.** Work each day, Forged still to build, price of one, price of one overhaul. A price breaks between two goods, never inside one. The two quantities keep up to three decimals (one inhabitant), so that they are the figures the server served. One sentence says what holds the order: a full world or the missing material. A second one names the crew when it is not the best: no workshop, no crew, a crew too small or too large, with the crew that works best. A third one, with the wrench of the block, gives the share of the day’s work that the overhauls take, the wear of the day included; it is absent under half a percent. Without a workshop or without a crew, the crew sentence stands alone and Order is disabled.
-- **Silicon.** A numbered list of three uses with Move up and Move down. The table compares the current order and the draft. A changed figure takes the warm light. Nothing is sent before Apply this order. The desk is absent on a world of humans.
+- **Silicon.** A numbered list of three uses with Move up and Move down. The table compares the current order and the draft. A changed figure takes the warm light. Nothing is sent before Apply this order. The desk is absent on a world without Forged or Vess, and the silicon of the parts appears only where Forged live.
 
 In the cabin, Who travels is a group of radio buttons: every people in proportion, or a single one. It appears only when the world holds more than one people. The supplies of a founding follow the choice at once.
 
@@ -2560,3 +2560,30 @@ The countdown of the works is shown only while they run. A stopped work has no c
 **Abandon.** While a construction or a level is under way, the key « Abandon the works » replaces « Demolish » and « Level up ». Its review shows the table of §14.142: taken so far, what comes back, the store afterwards. It says what becomes of the plot (free after the time of a demolition) or of the building (back at its former level, at work at once), and that what is lost is lost. The focus opens on the key that keeps the works. The message after the order repeats the goods received.
 
 **Still for the eye.** A stopped work does not blink. A screen reader hears the change of state once, and never the clock.
+
+### 14.150 · The three foods and the lines of a farm (O5.27)
+
+**What a food is worth.** Wherever the player chooses a food or reads what a people eats, the same line says it: whom it feeds best, then each people with its icon, its name and the value in per cent. `components/FoodValue.tsx` is the only place that writes it and the figures come from `FOOD_VALUE`. A value of 100 % takes the green light; the words « Feeds Humans best » carry the fact without the colour.
+
+**The choice of a food.** At the construction, on a new line and at a change, each option of the farm shows, in this order: the food, what goes in, whom it feeds and how well, then « On this world » with one line for each resource: what is in store, what arrives each day, what is in the ground. A resource that the world does not have says « none here, a mine finds traces of it », in amber, or « none here, bring it in » on an orbital platform, where no mine works. A food already on another line of the farm is not offered.
+
+**The lines of a farm.** The panel of a farm opens with « Foods of this farm » and the lines in use out of the lines of its level. Each line is a card with, from top to bottom:
+
+- its number and its food;
+- its state, a lamp and words: working, slowed and by what, standing still and without what, stopped by the player, retooling with its time, or idle with the farm;
+- when it stands still for a resource, one sentence: the others take its share and it resumes by itself;
+- what goes in and what comes out each day, the missing resource in amber;
+- whom it feeds best;
+- Stop or Start, and Change. Change is absent on a farm that already grows the three foods.
+
+A free line is one key, « Add a food », with « Starts at once ». Nothing is paid and it can be undone, so no review opens. Change goes through the review of a retool (§14.142): it costs time, and the review names the line that stops and says that the others keep working. A line that the level does not open yet is a dashed row with the level that opens it, up to the highest level this world knows. The rule of the equal shares is written once, from level 2.
+
+**What each people is eating.** The card of the Humans and of the Vess (§14.117) ends with « Eats each day »: the foods of the day, in the order of the table, with their mass and their value for this people, then the real meals received out of the real meals needed. Under 99.5 % the line takes the danger tone.
+
+**Days of real meals.** A reserve of food is written in days everywhere, and these days are counted once, by `mealDays`: alarms of a world, gauges and rows of a crew, supplies of a settlement, warning before a launch, passengers. Where tonnes stand beside them, the words say « Real meals ». The ledger of resources keeps the tonnes of each food.
+
+**On the model.** Each food has its own crop, at both scales, in `scenes/three/crops.ts`: rows of cereals under amber lamps for staple rations, fruit bushes for preserved food, lit green vats for cultured meals. On the small model the foods share the four open terraces, which no roof covers: two terraces each for two foods, then two, one and one for three. In the inspection, the racks and the conveyors are shared between the foods in service. A line that stands still is dark and motionless, and its neighbours keep moving.
+
+On a phone the lines follow each other in one column and scroll with the panel; keys keep the finger size (§14.112).
+
+Reference captures: `farmFoods.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages.

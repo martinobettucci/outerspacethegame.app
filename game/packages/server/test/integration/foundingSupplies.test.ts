@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/BALANCE_LOG.md Round 43 | docs/DAT.md §14.88 */
@@ -7,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { COLONIZER_ITEM_KEY, COLONY_SEED_STOCK, CRUSADER } from '@atg/shared';
+import { COLONIZER_ITEM_KEY, COLONY_SEED_STOCK, CRUSADER, FOOD_VALUE } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { colonizeShip, transferSettlers } from '../../src/services/colonization.js';
@@ -27,9 +28,9 @@ let pool: pg.Pool;
 beforeAll(async () => { pool = await createTestPool(); });
 afterAll(async () => { await pool.end(); });
 
-const load = { food_1: 12, water: 12, oxygen: 8 };
+const load = { food_2: 12, water: 12, oxygen: 8 };
 
-async function expedition(stock: Record<string, number> = { food_1: 50, water: 50, oxygen: 50 }) {
+async function expedition(stock: Record<string, number> = { food_2: 50, water: 50, oxygen: 50 }) {
   const s = new CombatSite(pool), owner = await s.player('Founder'), home = await s.planet(owner);
   await s.building(home, 'spaceport', 2);
   for (const [good, tons] of Object.entries(stock)) await s.stock(home, good, tons);
@@ -41,7 +42,7 @@ async function expedition(stock: Record<string, number> = { food_1: 50, water: 5
     await staffTestHull(pool, id);
     await pool.query(
       `UPDATE ships SET item_cargo=$2,settlers=$3,settlers_children=0,settlers_actives=$3,settlers_seniors=0,
-         settlers_origin_body_id=$4,survival='{"food":20,"water":20,"oxygen":10}' WHERE id=$1`,
+         settlers_origin_body_id=$4,survival='{"food_2":20,"water":20,"oxygen":10}' WHERE id=$1`,
       [id, JSON.stringify([COLONIZER_ITEM_KEY]), settlers, home],
     );
     return id;
@@ -60,7 +61,7 @@ describe('the founding supplies leave with the settlers', () => {
     const { s, owner, wild, ark, read, held, fly } = await expedition();
     const ship = await ark();
     const flight = await fly(ship);
-    expect(await held()).toMatchObject({ food_1: 38, water: 38, oxygen: 42 });
+    expect(await held()).toMatchObject({ food_2: 38, water: 38, oxygen: 42 });
     expect((await read(ship))!.founding_supplies).toEqual(load);
     expect((await fleet(pool, owner)).find((v) => v.id === ship)?.foundingSupplies).toEqual(load);
     // They fill no container and are not freight.
@@ -70,42 +71,44 @@ describe('the founding supplies leave with the settlers', () => {
     await colonizeShip(pool, owner, ship, { nowMs: +flight.arrivesAt + 1, timeScale: config.TIME_SCALE });
     await s.edge('colony_established', { shipId: ship });
     const first = await held(wild);
-    for (const [good, store] of [['food_1', 'food'], ['water', 'water'], ['oxygen', 'oxygen']] as const) {
+    for (const [good, store] of [['food_2', 'food_2'], ['water', 'water'], ['oxygen', 'oxygen']] as const) {
       expect(first[good]).toBeGreaterThan(COLONY_SEED_STOCK[good]!);
       expect(first[good]).toBeLessThanOrEqual(COLONY_SEED_STOCK[good]! + survival[store] + 0.001);
     }
   });
 
-  it('completes the food with richer meals and refuses a short departure without taking anything', async () => {
-    const { s, home, ark, read, held, fly } = await expedition({ food_1: 4, food_2: 3, water: 50, oxygen: 2 });
+  it('completes the meals with staple rations and refuses a short departure without taking anything', async () => {
+    const { s, home, ark, read, held, fly } = await expedition({ food_1: 4, food_2: 4, water: 50, oxygen: 2 });
     const ship = await ark(), before = await held(), prior = (await read(ship))!;
+    // Four tonnes of preserved food and three meals of staple rations: five are missing.
     await expect(fly(ship)).rejects.toMatchObject({
-      code: 'insufficient_resources', message: expect.stringMatching(/5 T of food, 0 T of water, 6 T of oxygen/),
+      code: 'insufficient_resources', message: expect.stringMatching(/5 T of real meals, 0 T of water, 6 T of oxygen/),
     });
     expect(await held()).toEqual(before);
     expect(await read(ship)).toMatchObject({ status: 'docked', fuel: prior.fuel, founding_supplies: null });
-    await s.stock(home, 'food_2', 40);
+    await s.stock(home, 'food_1', 40);
     await s.stock(home, 'oxygen', 20);
     await fly(ship);
-    expect((await read(ship))!.founding_supplies).toEqual({ food_1: 4, food_2: 8, water: 12, oxygen: 8 });
+    expect((await read(ship))!.founding_supplies).toEqual({
+      food_1: expect.closeTo(8 / FOOD_VALUE.food_1.human, 9), food_2: 4, water: 12, oxygen: 8 });
   });
 
   it('serves the last load to one of two simultaneous departures', async () => {
-    const { ark, fly, held } = await expedition({ food_1: 18, water: 18, oxygen: 12 });
+    const { ark, fly, held } = await expedition({ food_2: 18, water: 18, oxygen: 12 });
     const ships = [await ark('One'), await ark('Two')];
     const results = await Promise.allSettled(ships.map((id) => fly(id)));
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect(await held()).toMatchObject({ food_1: 6, water: 6, oxygen: 4 });
+    expect(await held()).toMatchObject({ food_2: 6, water: 6, oxygen: 4 });
   });
 
   it('asks nothing of a simple passenger flight or of a move between two own worlds', async () => {
-    const { s, owner, ark, read, held, fly } = await expedition({ food_1: 1, water: 1, oxygen: 1 });
+    const { s, owner, ark, read, held, fly } = await expedition({ food_2: 1, water: 1, oxygen: 1 });
     const other = await s.planet(owner, { dx: 9 });
     const few = await ark('Tour', 150), full = await ark('Move');
     await fly(few);
     await fly(full, other);
     for (const id of [few, full]) expect((await read(id))!.founding_supplies).toBeNull();
-    expect(await held()).toMatchObject({ food_1: 1, water: 1, oxygen: 1 });
+    expect(await held()).toMatchObject({ food_2: 1, water: 1, oxygen: 1 });
   });
 });
 
@@ -150,13 +153,13 @@ describe('the supplies share the fate of the settlers', () => {
     await leave(1);
     const after = await held();
     expect((await read(ship))!.founding_supplies).toBeNull();
-    for (const good of ['food_1', 'water', 'oxygen'] as const) expect(after[good]! - before[good]!).toBeCloseTo(load[good], 2);
+    for (const good of ['food_2', 'water', 'oxygen'] as const) expect(after[good]! - before[good]!).toBeCloseTo(load[good], 2);
   });
 });
 
 describe('an expedition without supplies', () => {
   it('leaves with the last residents, who are never held back by a missing ton', async () => {
-    for (const [stock, taken] of [[{ food_1: 13, water: 13, oxygen: 9 }, load], [{ food_1: 13, water: 13, oxygen: 7 }, null]] as const) {
+    for (const [stock, taken] of [[{ food_2: 13, water: 13, oxygen: 9 }, load], [{ food_2: 13, water: 13, oxygen: 7 }, null]] as const) {
       const { s, owner, home, ark, read, held, opts } = await expedition(stock);
       const ship = await ark();
       await pool.query('UPDATE bodies SET population=10,pop_children=0,pop_seniors=0 WHERE id=$1', [home]);
@@ -199,8 +202,8 @@ describe('an expedition without supplies', () => {
 
 describe('a fleet that carries an expedition', () => {
   it('splits one debit between two expeditions, the Vess served first', async () => {
-    // The first hull is short of simple food and there is no silicon for the Vess.
-    const stock = { food_1: 4, food_3: 17.6, water: 100, oxygen: 100 };
+    // The humans complete their meals with what the Vess leave of the cultured ones.
+    const stock = { food_1: 4, food_3: 9.6 + 18, water: 100, oxygen: 100 };
     const { s, owner, home, wild, ark, read } = await expedition(stock);
     const humans = await ark('Humans'), vess = await ark('Vess');
     await pool.query('UPDATE ships SET settlers_peoples=$2 WHERE id=$1', [vess, { vess: { actives: 250 } }]);
@@ -227,7 +230,7 @@ describe('a fleet that carries an expedition', () => {
     const plan = await reviewFlight(pool, owner, draft, s.now);
     expect(plan.charges.map((charge) => [charge.id, !!charge.foundingSupplies]).sort())
       .toEqual([[lead, true], [escort, false]].sort());
-    expect(await held()).toMatchObject({ food_1: 50 });
+    expect(await held()).toMatchObject({ food_2: 50 });
     await s.stock(home, 'oxygen', 4);
     await expect(reviewFlight(pool, owner, draft, s.now)).rejects.toThrow(/4 T of oxygen/);
     await expect(sendExpedition(pool, owner, draft, plan.signature, s.now)).rejects.toThrow(/4 T of oxygen/);
@@ -236,7 +239,7 @@ describe('a fleet that carries an expedition', () => {
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
     expect((await read(lead))!.founding_supplies).toEqual(load);
     expect((await read(escort))!.founding_supplies).toBeNull();
-    expect(await held()).toMatchObject({ food_1: 38, water: 38, oxygen: 42 });
+    expect(await held()).toMatchObject({ food_2: 38, water: 38, oxygen: 42 });
   });
 
   it('names the load of an escort that follows the Crusader, and debits what it named', async () => {
@@ -256,37 +259,37 @@ describe('a fleet that carries an expedition', () => {
     const draft = { wing: { group }, goal: { kind: 'orbit' as const, bodyId: wild } };
     const plan = await reviewFlight(pool, owner, draft, s.now);
     expect(plan.company?.find((entry) => entry.id === escort)?.foundingSupplies)
-      .toEqual([{ key: 'food', tons: 12 }, { key: 'water', tons: 12 }, { key: 'oxygen', tons: 8 }]);
+      .toEqual([{ key: 'food', tons: 12, foods: { food_2: 12 } }, { key: 'water', tons: 12 }, { key: 'oxygen', tons: 8 }]);
     // The route check of the Crusader alone names the same load, and nothing for an escort kept behind.
     const alone = async (keep: string[] = []) => (await readCompany(pool, owner, carrier, {
       planetBound: true, timeScale: config.TIME_SCALE, to: wild, keepBehind: new Set(keep), nowMs: s.now,
     })).hulls.find((entry) => entry.id === escort)?.foundingSupplies;
     expect(await alone()).toEqual(plan.company?.find((entry) => entry.id === escort)?.foundingSupplies);
     expect(await alone([escort])).toBeUndefined();
-    expect(await held()).toMatchObject({ food_1: 50 });
+    expect(await held()).toMatchObject({ food_2: 50 });
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
     expect((await read(escort))!.founding_supplies).toEqual(load);
-    expect(await held()).toMatchObject({ food_1: 38, water: 38, oxygen: 42 });
+    expect(await held()).toMatchObject({ food_2: 38, water: 38, oxygen: 42 });
   });
 
   it('says what would run out at home, with the rates of that world, and leaves the order open', async () => {
-    const { s, owner, home, wild, ark, read } = await expedition({ food_1: 14, water: 90, oxygen: 90 });
+    const { s, owner, home, wild, ark, read } = await expedition({ food_2: 14, water: 90, oxygen: 90 });
     const lead = await ark();
     const group = await organizeFleet(pool, owner, { name: 'Dawn', members: [lead] });
     const draft = { wing: { group }, goal: { kind: 'orbit' as const, bodyId: wild } };
-    const { food } = (await planetDetail(pool, owner, home, s.now)).survivalForecasts;
-    expect(food!.ratePerDay).toBeLessThan(0);
+    const { needs } = (await planetDetail(pool, owner, home, s.now)).table;
+    expect(needs.human).toBeGreaterThan(0);
     const plan = await reviewFlight(pool, owner, draft, s.now);
     const low = plan.home?.low.find((line) => line.key === 'food');
     expect(low?.left).toBeCloseTo(2, 2);
-    expect(low?.days).toBeCloseTo(2 / -food!.ratePerDay, 2);
+    expect(low?.days).toBeCloseTo(2 / needs.human, 2);
     expect(plan.home?.low.some((line) => line.key === 'water')).toBe(false);
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
     expect((await read(lead))!.founding_supplies).toEqual(load);
   });
 
   it('reads at home the goods of the peoples who travel with the fleet', async () => {
-    const { s, owner, home, wild, ark, read } = await expedition({ food_1: 50, food_3: 11, water: 90, oxygen: 90 });
+    const { s, owner, home, wild, ark, read } = await expedition({ food_3: 11, water: 90, oxygen: 90 });
     const vess = await ark('Vess');
     await pool.query('UPDATE ships SET settlers_peoples=$2 WHERE id=$1', [vess, { vess: { actives: 250 } }]);
     const group = await organizeFleet(pool, owner, { name: 'Dawn', members: [vess] });
@@ -300,7 +303,7 @@ describe('a fleet that carries an expedition', () => {
     expect(eaten).toBeGreaterThan(0);
     const plan = await reviewFlight(pool, owner, draft, s.now);
     // They take 9.6 T of cultured meals and leave 1.4 T to those who stay.
-    const low = plan.home?.low.find((line) => line.key === 'cultured');
+    const low = plan.home?.low.find((line) => line.key === 'food');
     expect(low?.left).toBeCloseTo(1.4, 2);
     expect(low?.days).toBeCloseTo(1.4 / eaten, 2);
     await sendExpedition(pool, owner, draft, plan.signature, s.now);
@@ -349,21 +352,21 @@ describe('the departure review of a fleet names what each hull takes', () => {
   }
 
   it('humans only', async () => {
-    const { review, send } = await wing({ food_1: 50, water: 50, oxygen: 50 }, [null]);
+    const { review, send } = await wing({ food_2: 50, water: 50, oxygen: 50 }, [null]);
     const { plan, lines } = await review();
     expect(lines).toEqual([[['food', 12], ['water', 12], ['oxygen', 8]]]);
     const { debit, aboard } = await send(plan.signature);
-    expect(debit).toEqual({ food_1: 12, water: 12, oxygen: 8 });
+    expect(debit).toEqual({ food_2: 12, water: 12, oxygen: 8 });
     expect(aboard).toEqual([debit]);
   });
 
   it('one mixed group', async () => {
-    const { review, send } = await wing({ food_1: 50, food_3: 50, fuel_cells: 10, water: 50, oxygen: 50 },
+    const { review, send } = await wing({ food_2: 50, food_3: 50, fuel_cells: 10, water: 50, oxygen: 50 },
       [{ forged: { actives: 50 }, vess: { actives: 50 } }]);
     const { plan, lines } = await review();
-    expect(lines).toEqual([[['cultured', 2.4], ['food', 6], ['cells', 0.75], ['water', 9.3], ['oxygen', 5]]]);
+    expect(lines).toEqual([[['food', 8.4], ['cells', 0.75], ['water', 9.3], ['oxygen', 5]]]);
     const { debit, aboard } = await send(plan.signature);
-    expect(debit).toEqual({ food_1: 6, food_3: 2.4, fuel_cells: 0.75, water: 9.3, oxygen: 5 });
+    expect(debit).toEqual({ food_2: 6, food_3: 2.4, fuel_cells: 0.75, water: 9.3, oxygen: 5 });
     expect(aboard).toEqual([debit]);
   });
 
@@ -372,24 +375,25 @@ describe('the departure review of a fleet names what each hull takes', () => {
   it('two expeditions where the cultured meals suffice for one only', async () => {
     const { review, send } = await wing({ food_1: 50, food_3: 9.6, silicon: 9, water: 50, oxygen: 50 }, [vess, vess]);
     const { plan, lines } = await review();
-    const half = [['cultured', 4.8], ['food', 6], ['silicon', 0.6], ['water', 9.6], ['oxygen', 4]];
-    expect(lines).toEqual([half, half]);
+    const full = [['food', 9.6], ['water', 9.6], ['oxygen', 4]];
+    expect(lines).toEqual([full, full]);
     const { debit, aboard } = await send(plan.signature);
-    const part = { food_1: 6, food_3: 4.8, silicon: 0.6, water: 9.6, oxygen: 4 };
+    // Half of the meals of each group are staple rations, and no silicon leaves.
+    const part = { food_1: 6.4, food_3: 4.8, water: 9.6, oxygen: 4 };
     expect(aboard).toEqual([part, part]);
-    expect(debit).toEqual({ food_1: 12, food_3: 9.6, silicon: 1.2, water: 19.2, oxygen: 8 });
+    expect(debit).toEqual({ food_1: 12.8, food_3: 9.6, water: 19.2, oxygen: 8 });
   });
 
   it('keeps the signature when a stock drifts between the check and the order', async () => {
-    const { s, home, review, send } = await wing({ food_1: 50, food_3: 19.2, silicon: 9, water: 50, oxygen: 50 }, [vess, vess]);
+    const { s, home, review, send } = await wing({ food_1: 50, food_3: 19.2, water: 50, oxygen: 50 }, [vess, vess]);
     const { plan, lines } = await review();
-    const full = [['cultured', 9.6], ['water', 9.6], ['oxygen', 4]];
+    const full = [['food', 9.6], ['water', 9.6], ['oxygen', 4]];
     expect(lines).toEqual([full, full]);
     // The residents ate half of the meals and drank some water meanwhile.
     await s.stock(home, 'food_3', 9.6);
     await s.stock(home, 'water', 40);
     const { debit, aboard } = await send(plan.signature);
-    expect(debit).toEqual({ food_1: 12, food_3: 9.6, silicon: 1.2, water: 19.2, oxygen: 8 });
+    expect(debit).toEqual({ food_1: 12.8, food_3: 9.6, water: 19.2, oxygen: 8 });
     expect(aboard[0]).toEqual(aboard[1]);
   });
 });

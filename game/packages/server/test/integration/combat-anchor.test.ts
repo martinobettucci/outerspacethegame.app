@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
-  COMBAT, CREW_OXYGEN_PER_DAY, GEAR, HULLS, MIN_CREW, PROBE, RATION_T_PER_DAY,
+  COMBAT, CREW_OXYGEN_PER_DAY, GEAR, HULLS, MIN_CREW, PROBE, PEOPLE_NEEDS,
   GAME_DAY_SECONDS, hoverIdleFuelUPerDay, JUNK_DECAY_KEEP_PER_DAY, junkCellOf, junkHazardHpPerDay, probeBuildCost, probeHoverUPerDay,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
@@ -24,7 +24,7 @@ afterAll(async () => { await pool?.end(); });
 
 const timeScale = config.TIME_SCALE;
 const cargo = { ore: 1.5, silicon: 0.5 };
-const provisions = { food: 4, water: 4, oxygen: 0.24 };
+const provisions = { food_2: 4, water: 4, oxygen: 0.24 };
 const mediumShot = HULLS.combat_m.slots.weapon * COMBAT.batteries.m.air[0];
 const silent = { anchored: true, stats: { canFire: false, air: 0, ground: 0 } };
 const armed = {
@@ -69,12 +69,13 @@ function expectFreight(ship: pg.QueryResultRow | undefined, rig: string, crewDay
   expect(ship?.cargo).toEqual(cargo);
   expect(ship?.item_cargo).toEqual(['claim_rig']);
   expect(ship?.item_cargo_ids).toEqual([rig]);
-  const foodAndWater = crewDays * RATION_T_PER_DAY;
+  const foodAndWater = crewDays * PEOPLE_NEEDS.human.food;
   expect(ship?.survival).toEqual({
-    food: expect.closeTo(provisions.food - foodAndWater, 10),
+    food_1: 0, food_3: 0,
+    food_2: expect.closeTo(provisions.food_2 - foodAndWater, 10),
     water: expect.closeTo(provisions.water - foodAndWater, 10),
     oxygen: expect.closeTo(provisions.oxygen - crewDays * CREW_OXYGEN_PER_DAY, 10),
-    cultured: 0, cells: 0, silicon: 0,
+    cells: 0,
   });
 }
 

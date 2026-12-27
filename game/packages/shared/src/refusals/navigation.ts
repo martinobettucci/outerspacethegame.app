@@ -274,10 +274,6 @@ export const navigation = {
     'The crew has no food aboard. Load provisions before departure.',
     'L’équipage n’a rien à manger à bord. Embarquez des vivres avant le départ.',
   ),
-  crewLacksCultured: pair(
-    'The Vess have no meals aboard. Load cultured meals, or ordinary food with silicon.',
-    'Les Vess n’ont rien à manger à bord. Embarquez des repas de culture, ou des vivres ordinaires avec du silicium.',
-  ),
   crewLacksWater: pair(
     'The crew has no water aboard. Load provisions before departure.',
     'L’équipage n’a plus d’eau à bord. Embarquez des provisions avant le départ.',

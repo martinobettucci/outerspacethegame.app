@@ -9,7 +9,7 @@
 import { resourceName } from '../i18n/terms';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
-import { crewLines, supplyName } from '../watch/crewReserves';
+import { crewLines, foodsIn, supplyName } from '../watch/crewReserves';
 import { assessSupplies, formatDays, formatMass, massOf } from '../watch/supplyScale';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -189,6 +189,9 @@ export function LifeSupport({
             <span>{supplyName(lang, key)}</span>
             <span>{grams === null ? legends.legacyAir : formatMass(grams, lang)}</span>
             <b>{left === null ? '—' : formatDays(left, lang)}</b>
+            {key === 'food' && (grams ?? 0) > 0 && (
+              <small>{foodsIn(ship.survival).map(([food, tonnes]) => `${supplyName(lang, food)} ${massOf(tonnes, lang)}`).join(' · ')}</small>
+            )}
           </li>
         ))}
       </ul>

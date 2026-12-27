@@ -12,9 +12,14 @@ import {
   crewOutlook,
   crewSize,
   emptyWatch,
+  FOOD_VALUE,
   hostMenus,
+  NEED_RESOURCE,
   storesAfter,
   TABLE_ORDER,
+  type Diner,
+  type FoodId,
+  type NeedKey,
   type ResourceId,
   type Watch,
 } from '@atg/shared';
@@ -76,26 +81,30 @@ export async function leaveWreck(
   );
 }
 
-/** One day of meals from a carrier's stock. A people is served whole or not at
- * all, and the peoples left out are returned: they eat from their own hull. */
-export function serveTable(stock: Record<string, number>, ration: Watch, taken?: Taken): Watch {
+/** One day of meals from a carrier's stock, in the order of the table. A people
+ * is served whole or not at all, and the peoples left out are returned: they eat
+ * from their own hull. */
+export function serveTable(stock: Record<string, number>, ration: Watch, note?: Taken): Watch {
   const own = { ...ration };
-  for (const people of TABLE_ORDER) {
+  const held = (key: string) => Math.max(0, stock[key] ?? 0);
+  for (const { people, menu: rank } of TABLE_ORDER) {
     if (!(own[people] > 0)) continue;
-    const held = (family: readonly string[]) => family.reduce((sum, key) => sum + (stock[key] ?? 0), 0);
-    const menu = hostMenus(people, own[people], true)
-      .find((courses) => courses.every((c) => held(c.family) + 1e-9 >= c.tonnes));
-    if (!menu) continue;
-    for (const { family, tonnes } of menu) {
-      let left = tonnes;
-      for (const key of family) {
-        const debit = Math.min(stock[key] ?? 0, left);
-        if (debit > 0) {
-          stock[key] = stock[key]! - debit;
-          taken?.(key as ResourceId, debit, people);
-        }
-        left -= Math.max(0, debit);
-      }
+    const { foods, courses } = hostMenus(people, own[people], true)[rank]!;
+    const worth = (food: FoodId) => FOOD_VALUE[food][people as Diner];
+    const laid = (kind: NeedKey) => (kind === 'food'
+      ? foods.reduce((meals, food) => meals + held(food) * worth(food), 0) : held(NEED_RESOURCE[kind]));
+    if (!courses.every(({ kind, tonnes }) => laid(kind) + 1e-9 >= tonnes)) continue;
+    const debit = (key: ResourceId, tonnes: number) => {
+      const taken = Math.min(held(key), tonnes);
+      if (!(taken > 0)) return 0;
+      stock[key] = held(key) - taken;
+      note?.(key, taken, people);
+      return taken;
+    };
+    for (const { kind, tonnes } of courses) {
+      if (kind !== 'food') { debit(NEED_RESOURCE[kind], tonnes); continue; }
+      let meals = tonnes;
+      for (const food of foods) if (meals > 1e-12) meals -= debit(food, meals / worth(food)) * worth(food);
     }
     own[people] = 0;
   }

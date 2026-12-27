@@ -204,13 +204,12 @@ function reserveResidents(world: Row) {
 }
 
 /** @spec docs/BACKLOG.md#O6-72 | docs/MANUAL_PLAN.md §10.30
- * The reserves that not every world keeps: oxygen where residents breathe the
- * stock, silicon where Vess live. */
+ * The reserve that not every world keeps: oxygen where residents breathe the
+ * stock. */
 export function keptReserves(world: Row) {
   const { population, unitsPerHead } = reserveResidents(world);
   return {
     oxygen: rules.bourseVitalMinimumMt('oxygen', population, world.climate, unitsPerHead) > 0,
-    silicon: Object.values(population.others.vess).some((heads) => heads > 0),
   };
 }
 

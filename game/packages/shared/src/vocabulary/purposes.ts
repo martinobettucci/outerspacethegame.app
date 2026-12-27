@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.150 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.142 | docs/GEAR_CATALOG.md §§1–6 */
 /** What the player gains with each thing: one short sentence, no figure. */
 import type { BuildingKey } from '../buildings.js';
@@ -30,8 +31,8 @@ const buildings: Record<BuildingKey, Sentence> = {
     fr: 'Extrait d’un gisement de ce monde des matières de base, comme le minerai.',
   },
   farm: {
-    en: 'Grows food from carbon, water and one other material, so your people can eat.',
-    fr: 'Produit des vivres pour vos habitants, avec de l’eau, du carbone et une autre matière.',
+    en: 'Makes food for your people from water, carbon and a third resource. Each level allows one more food.',
+    fr: 'Produit des vivres avec de l’eau, du carbone et une autre matière. Chaque niveau permet une nourriture de plus.',
   },
   waterworks: {
     en: 'Makes water for your people, your farms and your crews.',

@@ -83,7 +83,7 @@ describe('a colony founded on a world with ruins', () => {
     await staffTestHull(pool, ship);
     await pool.query(
       `UPDATE ships SET item_cargo=$2,settlers=250,settlers_children=0,settlers_actives=250,settlers_seniors=0,
-         settlers_origin_body_id=$3,survival='{"food":20,"water":20,"oxygen":10}' WHERE id=$1`,
+         settlers_origin_body_id=$3,survival='{"food_2":20,"water":20,"oxygen":10}' WHERE id=$1`,
       [ship, JSON.stringify([COLONIZER_ITEM_KEY]), home]);
     const flight = await moveShip(pool, owner, ship, { bodyId: wild }, { nowMs: s.now, timeScale: config.TIME_SCALE });
     await s.edge('ship_arrival', { shipId: ship });

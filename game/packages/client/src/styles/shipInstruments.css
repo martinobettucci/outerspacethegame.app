@@ -140,6 +140,7 @@
 .helm .helm-stores :is(span+span,b){text-align:right;font-weight:500}
 .helm .helm-stores span:first-child{color:var(--light-blue);overflow-wrap:anywhere}
 .helm .helm-stores li[data-empty=true]>*{color:#ffb779}
+.helm .helm-stores small{grid-column:1/-1}
 .helm .helm-life .helm-loss{color:#dbe5e8;line-height:1.35}
 .helm .helm-life .helm-loss[data-tone=warning]{color:#ffd18b}
 .helm .helm-life .helm-loss[data-tone=danger]{color:#ffb779;font-weight:700}

@@ -3,7 +3,7 @@
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §3.2/4.2/12 | docs/FLIGHT.md §5 | docs/SCHEMA.md §108 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/DAT.md §14.88 */
 import {
-  foundingSupplies, homeAfterLaunch, residentsOf, shareFoundingSupplies, SURVIVAL_FOOD,
+  foundingSupplies, homeAfterLaunch, residentsOf, shareFoundingSupplies, FOODS, worldTable,
   type FlightDestination, type HomeShortage, type LaunchDraw, type Residents, type ResourceBundle, type SupplyLine,
 } from '@atg/shared';
 import type pg from 'pg';
@@ -17,7 +17,7 @@ import { CommandError } from './planets.js';
 import { validExpedition } from './settlement.js';
 
 type Row = pg.QueryResultRow;
-const SOURCES = [...SURVIVAL_FOOD, 'water', 'oxygen', 'silicon', 'fuel_cells'] as string[];
+const SOURCES = [...FOODS, 'water', 'oxygen', 'fuel_cells'] as string[];
 
 /** Passengers aboard, people by people. */
 export function passengersOf(ship: Row): Residents {
@@ -74,9 +74,8 @@ export async function loadFoundingSupplies(
     if (mode === 'ifStocked' || mode === 'preview') return parts;
     const short = (key: SupplyLine['key']) =>
       Math.ceil((lines.find((line) => line.key === key)?.missing ?? 0) * 10) / 10;
-    const basics = [short('food'), short('water'), short('oxygen')] as const;
-    throw new CommandError('insufficient_resources', short('silicon') > 0
-      ? notices.foundingSiliconShort(...basics, short('silicon')) : notices.foundingSuppliesShort(...basics));
+    throw new CommandError('insufficient_resources',
+      notices.foundingSuppliesShort(short('food'), short('water'), short('oxygen')));
   }
   const shares = shareFoundingSupplies(draw, leaving.map(passengersOf));
   for (const [i, ship] of leaving.entries()) parts.set(ship.id, shares[i]!);
@@ -103,7 +102,8 @@ export async function lowAtHome(
   if (!snap) return [];
   const stock = Object.fromEntries(Object.entries(snap.stocks).map(([resource, amount]) =>
     [resource, { amount: amount ?? 0, ratePerDay: snap.rates.stockRates[resource as keyof typeof snap.rates.stockRates] ?? 0 }]));
-  return homeAfterLaunch({ stock, breathes: survivalForecasts(snap, nowMs, config.TIME_SCALE).oxygen !== null }, draw);
+  return homeAfterLaunch({ stock, breathes: survivalForecasts(snap, nowMs, config.TIME_SCALE).oxygen !== null,
+    table: worldTable(snap.rates) }, draw);
 }
 
 /** The last settler ashore brings the supplies back to the stock. Call it

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @verifies docs/BACKLOG.md#O6-72 | docs/GAME_BOOK.md §19 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §11 | docs/FLIGHT.md §7 | docs/DESIGN_SYSTEM_APP.md §14.104 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §12/§19 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -208,7 +209,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await arkPanel.getByRole('button',{name:'Refuel',exact:true}).click()
   await expect(page.locator('.galaxy-notice')).toContainText('Tank refueled.')
   await arkPanel.getByRole('button',{name:'Provision',exact:true}).click()
-  await expect(page.locator('.galaxy-notice')).toContainText('Loaded · Food')
+  await expect(page.locator('.galaxy-notice')).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /)
   await openTab(arkPanel, 'Cabin');
   await arkPanel.getByRole('button',{name:'Load colonizer',exact:true}).click()
   await expect(arkPanel.getByText('Colonizer aboard')).toBeVisible()

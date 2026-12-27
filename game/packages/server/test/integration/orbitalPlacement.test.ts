@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { driftQuote, HABITAT, habitatManifest, type Plot } from '@atg/shared';
+import { driftQuote, FOOD_VALUE, HABITAT, habitatManifest, type Plot } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
 import { config } from '../../src/config.js';
 import { moveHabitat } from '../../src/services/orbitalDrive.js';
@@ -84,7 +84,7 @@ describe('commissioning at any distance', () => {
     expect(far).toMatchObject({ x: s.x + 930, y: s.y, population: HABITAT.population });
     expect(far.stock.fuel_cells?.amount).toBe(HABITAT.cells);
     expect(far.stock.water?.amount).toBeCloseTo(HABITAT.water, 1);
-    expect(far.stock.food_1?.amount).toBeCloseTo(HABITAT.food, 1);
+    expect(far.stock.food_1?.amount).toBeCloseTo(HABITAT.food / FOOD_VALUE.food_1.human, 1);
     expect(await s.row('SELECT a_body_id,b_body_id,status FROM stargates WHERE id=$1', [gateId]))
       .toEqual({ a_body_id: world, b_body_id: habitatId, status: 'active' });
     expect((await planetDetail(pool, owner, world)).stock.fuel_cells?.amount).toBe(900 - HABITAT.cells);

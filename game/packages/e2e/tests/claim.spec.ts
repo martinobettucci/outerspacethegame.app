@@ -162,7 +162,7 @@ test('salvage : le cimetière est un marché — épave réclamée en 2 h', asyn
   });
   expect(victimFuel.ok()).toBe(true);
   const sv = await page.request.post('/api/test/ship-survival', {
-    data: { shipId: victimId, stores: { food: 1e-09, water: 1e-09 } },
+    data: { shipId: victimId, stores: { food_2: 1e-09, water: 1e-09 } },
   });
   expect(sv.ok()).toBe(true);
   // survival_out (~86 ms réels) : l'épave sort de MA flotte…

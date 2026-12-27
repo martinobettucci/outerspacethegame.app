@@ -16,6 +16,7 @@ import type { Pyramid } from '@atg/shared';
 import { useEffect, useRef, useState } from 'react';
 import { HABITAT, CIVIL_LINES, type HabitatProject } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import { foodDays } from '../components/FoodValue';
 import { clearance } from './clearance';
 import { lifePanel } from './lifeline';
 import { drawTelegraph } from './telegraph';
@@ -66,6 +67,7 @@ type Screen =
   | { kind: 'fuel'; available: number; required: number; progress: number | null };
 
 function supply(w: PlanetDetail, key: 'food' | 'water' | 'oxygen') {
+  if (key === 'food') return foodDays(w);
   const line = w.survivalForecasts[key];
   if (!line || line.ratePerDay >= 0) return null;
   return Math.max(0, line.amountT / -line.ratePerDay);

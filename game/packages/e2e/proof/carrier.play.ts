@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -154,7 +155,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await command(host);
   await openTab(helm(host), 'Berth');
   await button('Provision', helm(host)).click();
-  await expect(notice).toContainText('Loaded · Food');
+  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
   await openTab(helm(host), 'Systems');
   await expect(mobile).toContainText('0/6');
   await expect(mobile).toContainText('Cultured meals');

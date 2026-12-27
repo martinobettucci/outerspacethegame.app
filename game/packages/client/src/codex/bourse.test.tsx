@@ -14,8 +14,8 @@ import { localizedPlate } from './handbookPlates';
 import { searchTopics } from './topics';
 
 describe('Galactic Exchange manual', () => {
-  it.each([['en', /Vess.*cultured meals.*silicon/], ['fr', /Vess.*repas de culture.*silicium/]] as const)(
-    'says what the vital reserve keeps where Vess live, in %s', (lang, reserve) => {
+  it.each([['en', /real meals for the peoples/], ['fr', /vrais repas pour les peuples/]] as const)(
+    'says that the vital reserve of food counts real meals, in %s', (lang, reserve) => {
       expect(bourseCopy[lang].depots).toMatch(reserve);
     });
 

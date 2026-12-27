@@ -127,9 +127,12 @@ the initial stock.
    (canon).
 3. Grant starter stock: `{ore 100, carbon 44, silicon 28, hydrogen 24, oxygen
    20, food 32, water 32}` T ×U(1.0, 1.3) [TUNE]
-   Food and fuel cells are fitted to the peoples of the world, each people
-   with its fine food (§4.2), and last as long as 32 T of it would for humans
-   only (`starterProvisions`).
+   Food and fuel cells are fitted to the peoples of the world
+   (`starterProvisions`): staple rations for the Humans, cultured meals for the
+   Vess, cells for the Forged. The tonnes are those of 32 T of rations for
+   humans only. Staple rations are worth 75 % (§4.2), so the Humans eat for a
+   median of 97 days instead of 129 (BALANCE_LOG Round 56), and the first farm
+   is paid from this stock.
    + **150 u propulsion fuel matched to the nearest star's type** [TUNE].
    The sum is 280 T before the roll and at most 514 T with the fuel, u ≈ 0.64.
    It must stay clearly below the §3.3b storage brake (0.7 × 800 T on a small

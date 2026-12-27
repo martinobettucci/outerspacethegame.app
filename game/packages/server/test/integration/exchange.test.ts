@@ -517,6 +517,10 @@ describe('Public sales, sealed custody and title transfer', () => {
     await pool.query("INSERT INTO deposits(body_id,resource,initial_t,amount_t) VALUES($1,'carbon',200,100)", [port]);
     const peoples = { forged: { children: 0, actives: 20, seniors: 5 }, vess: { children: 0, actives: 30, seniors: 0 } };
     await pool.query('UPDATE bodies SET pop_seniors=10,peoples=$2,chassis_order=9 WHERE id=$1', [port, peoples]);
+    // A farm goes with the world, each of its lines as the seller left it.
+    const lines = [{ recipe: 'food_2', on: false }, { recipe: 'food_1', on: true }];
+    const farm = await row(`INSERT INTO buildings(body_id,key,level,status,recipe,lines,tile_index)
+      VALUES($1,'farm',2,'active','food_2',$2,9) RETURNING id`, [port, JSON.stringify(lines)]);
     const lot = await asset(port);
     expect(lot.planet?.deposits).toEqual(['carbon']);
     expect(lot.planet?.governors).toEqual(['mercantile']);
@@ -540,6 +544,7 @@ describe('Public sales, sealed custody and title transfer', () => {
     expect(Number(orbit.fuel_rate_u_per_day)).toBeLessThan(0);
     expect(await row('SELECT owner_id,population,free_colonizer_granted FROM bodies WHERE id=$1', [port]))
       .toEqual({ owner_id: first.id, population: 100, free_colonizer_granted: true });
+    expect(await row('SELECT recipe,lines FROM buildings WHERE id=$1', [farm.id])).toEqual({ recipe: 'food_2', lines });
     // The residents are the same people. The orders of the seller are gone.
     expect(await row('SELECT peoples,chassis_order FROM bodies WHERE id=$1', [port])).toEqual({ peoples, chassis_order: 0 });
     expect((await row('SELECT owner_id FROM npcs WHERE id=$1', [person.id])).owner_id).toBe(first.id);

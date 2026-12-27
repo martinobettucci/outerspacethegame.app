@@ -796,9 +796,9 @@ O3.7. In Depots, the share fader runs from nothing to the whole stock. Under it,
 and again on the review before signature, the screen gives the quantity that can
 at most be put out of a conqueror's reach, then what a conquest takes and what it
 cannot take. A resource that keeps the residents' vital reserve adds one
-sentence naming the reserves of that world: water and food, oxygen where the
-residents breathe it from stock, silicon where Vess live. Oxygen and silicon
-carry it only where they are kept. The Codex
+sentence naming the reserves of that world: water and food, the food in days of
+real meals, and oxygen where the residents breathe it from stock. Oxygen
+carries it only where it is kept. The Codex
 Exchange chapter says the same in English and French, and its exact limits give
 the default share, the highest share and the conqueror's part, read from
 `@atg/shared`.
@@ -828,7 +828,7 @@ Neither chapter names a planet type, a crystal, a faction or a place. A rule wri
 
 ## 10.90 — What each people needs
 
-In the flight chapter, after the watch of the fleet, both languages. Say that each people lives on its own reserves, and list them for one person and one day, read from `PEOPLE_NEEDS`. Give the emergency diet of the Vess. Explain standby: what stops, what goes on, how to wake a Forged. Say that the cells of the crew are apart from the tank and the hold. Give the allowance of the first pilot from `STARTER_ALLOWANCE_DAYS`. Do not say where cultured meals, cells or silicon come from: the reader learns it from the screens that show them.
+In the flight chapter, after the watch of the fleet, both languages. Say that each people lives on its own reserves, and list them for one person and one day, read from `PEOPLE_NEEDS`, the food in real meals (§10.128). Say that the three foods fill one reserve, counted in days. Explain standby: what stops, what goes on, how to wake a Forged. Say that the cells of the crew are apart from the tank and the hold. Give the allowance of the first pilot from `STARTER_ALLOWANCE_DAYS`. Do not say where the foods or the cells come from: the reader learns it from the screens that show them.
 
 ## 10.85 — Dated scans (O2.42)
 
@@ -1046,3 +1046,12 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.148. Flight chapter, both languages, a heading
 ## 10.127 — The goods of the works (O5.28)
 
 Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The first hour is the only thing asked. How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.
+
+## 10.128 — Three foods, and the lines of a farm (O5.27)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.150. Both languages, every figure read from `@atg/shared`.
+
+- **Population chapter, « Who eats what ».** Humans and Vess eat the three foods, but a food is not worth the same for both. The table of the values, read from `FOOD_VALUE`. A real meal is what a tonne of the best food of a people gives; at 75 % a tonne lasts three quarters of the time. The order at the table: its best food first, then staple rations, shared by what each people still lacks, then what the other people leaves. Reserves are counted in days of real meals, all foods together. The Forged do not eat.
+- **Building chapter, under the farm, « The foods of a farm ».** One food by level, side by side. The foods at work share the batches in equal parts and each uses its own resources. A food without its resource stands still, the others take its share, and it resumes by itself. A new line starts at once and costs nothing; a change is a retool that stops that line only. Any line can be stopped and started.
+- The question mark of the panel opens the second passage, that of the cards of the peoples the first.
+- Say the system, not a plan: no advice on the food to choose, and no word on where a resource is found.

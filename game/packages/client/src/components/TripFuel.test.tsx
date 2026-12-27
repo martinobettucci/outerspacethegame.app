@@ -60,7 +60,7 @@ describe('The fuel of a trip under the gauge', () => {
     const now = Date.now();
     const ship = flight({ cold: 0 }, undefined, {
       hull: { hp: 80, maxHp: 80, wearPerDay: 0 }, crewCount: 0, crewPeople: { human: 0, forged: 0, vess: 0 }, accessories: [],
-      survival: { food: 1, cultured: 0, water: 1, oxygen: 1, cells: 0, silicon: 0, standby: false, watch: null },
+      survival: { food_1: 0, food_2: 1, food_3: 0, water: 1, oxygen: 1, cells: 0, standby: false, watch: null },
     });
     const alerts = (share: number) => {
       const start = now - share * END;

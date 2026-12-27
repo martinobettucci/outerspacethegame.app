@@ -45,7 +45,7 @@ describe('vehicle freight · one physical manifest', () => {
     const { s, owner, world, carrier, pack, transfer, read, deck } = await site();
     const destination = await s.planet(owner, { dx: 4 });
     await staffTestHull(pool, carrier);
-    await pool.query(`UPDATE ships SET survival='{"food":2,"water":2,"oxygen":2}' WHERE id=$1`, [carrier]);
+    await pool.query(`UPDATE ships SET survival='{"food_2":2,"water":2,"oxygen":2}' WHERE id=$1`, [carrier]);
     const hull = await pack('l'), unit = await s.unit(owner, world, 'tank_ground', 2);
     await pool.query(`UPDATE ships SET accessories='["ballast_shielding"]',upgrades='{"armor":2}' WHERE id=$1`, [hull]);
     const before = (await read(hull))!;

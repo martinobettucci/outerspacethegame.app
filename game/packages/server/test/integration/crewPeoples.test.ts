@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 | docs/SCHEMA.md §138 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§7/§12 | docs/COMBAT.md §5 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DAT.md §14.90 | CLAUDE.md §15 */
 import { randomUUID } from 'node:crypto';
@@ -68,7 +69,7 @@ async function npc(owner: string, people: People, ship?: string) {
 }
 async function stock(id: string, stores: Partial<Supplies>, now: number) {
   await pool.query('UPDATE ships SET survival=$2 WHERE id=$1',
-    [id, { food: 0, cultured: 0, water: 0, oxygen: 1, cells: 0, silicon: 0, ...stores }]);
+    [id, { food_1: 0, food_2: 0, food_3: 0, water: 0, oxygen: 1, cells: 0, ...stores }]);
   await tx(async (c) => rebaseShipSurvival(c,
     (await c.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [id])).rows[0], now));
 }
@@ -84,7 +85,7 @@ const near = (days: number) => expect.closeTo(days, config.TIME_SCALE === 1 ? 5 
 
 describe('each people alone', () => {
   it('a human eats, drinks and breathes, and dies at the first empty reserve', async () => {
-    const { s, id, run } = await crewed(['human'], { food: 20 * H.food, water: 30 * H.water });
+    const { s, id, run } = await crewed(['human'], { food_2: 20 * H.food, water: 30 * H.water });
     expect(await edges(id, s.now)).toEqual({ survival_low: near(16.5), survival_out: near(20) });
     await run(20);
     expect(await hull(id)).toMatchObject({ status: 'derelict', owner_id: null, survival_watch: null });
@@ -111,18 +112,23 @@ describe('each people alone', () => {
     expect((await hull(id)).survival.cells).toBeCloseTo(6 * F.cells, 9);
   });
 
-  it('a Vess eats cultured meals, then ordinary food made edible with silicon', async () => {
+  it('a Vess eats cultured meals, then staple rations, then preserved food', async () => {
     const { s, id, at } = await crewed(['vess'], {
-      cultured: 10 * V.cultured, food: 0.005, silicon: 0.0003, water: 40 * V.water });
-    expect((await edges(id, s.now)).survival_out).toEqual(near(13));
+      food_3: 10 * V.food, food_1: 4 * V.food / 0.75, food_2: 2 * V.food / 0.5, water: 40 * V.water });
+    expect((await edges(id, s.now)).survival_out).toEqual(near(16));
     expect(evalShipSurvival(await hull(id), at(12))).toMatchObject({
-      cultured: 0, food: expect.closeTo(0.003, 9), silicon: expect.closeTo(0.0001, 9) });
+      food_3: 0, food_1: expect.closeTo(2 * V.food / 0.75, 9), food_2: expect.closeTo(2 * V.food / 0.5, 9) });
   });
 
-  it('ordinary food without silicon does not feed a Vess', async () => {
-    const { id, captain, s } = await crewed(['vess'], { food: 5, water: 5 });
+  it('any food lets a crew leave, and no food keeps it at rest', async () => {
+    for (const [people, food] of [['vess', 'food_1'], ['vess', 'food_2'], ['human', 'food_3']] as const) {
+      const { id, captain, s } = await crewed([people], { [food]: 0.05, water: 0.05 });
+      await moveShip(pool, captain, id, { x: s.x + 5, y: s.y }, { nowMs: s.now, timeScale: config.TIME_SCALE });
+      expect((await hull(id)).status).toBe('transit');
+    }
+    const { id, captain, s } = await crewed(['vess'], { water: 5 });
     await expect(moveShip(pool, captain, id, { x: s.x + 5, y: s.y }, { nowMs: s.now, timeScale: config.TIME_SCALE }))
-      .rejects.toThrow(/The Vess have no meals aboard/);
+      .rejects.toThrow(/no food aboard/);
   });
 });
 
@@ -130,23 +136,23 @@ describe('a mixed crew', () => {
   const crew: People[] = ['human', 'forged', 'vess'];
   it('adds the needs of its members and keeps cultured meals for the Vess', async () => {
     const { s, id, at } = await crewed(crew, {
-      food: 20 * H.food, cultured: 25 * V.cultured, cells: 12 * F.cells, water: 1 }, { size: 'm' });
+      food_2: 20 * H.food, food_3: 25 * V.food, cells: 12 * F.cells, water: 1 }, { size: 'm' });
     expect(await edges(id, s.now)).toEqual({ survival_low: near(12 - HULLS.cargo_m.survivalCrewDays / 4), crew_watch: near(12), survival_out: expect.any(Number) });
     const after = evalShipSurvival(await hull(id), at(10));
-    expect(after.food).toBeCloseTo(10 * H.food, 9);
-    expect(after.cultured).toBeCloseTo(15 * V.cultured, 9);
+    expect(after.food_2).toBeCloseTo(10 * H.food, 9);
+    expect(after.food_3).toBeCloseTo(15 * V.food, 9);
     expect(after.water).toBeCloseTo(1 - 10 * (H.water + F.water + V.water), 9);
     expect(after.oxygen).toBeCloseTo(1 - 10 * (H.oxygen + V.oxygen), 9);
   });
 
   it('gives the same result when the worker wakes after several edges', async () => {
-    const stores = { food: 20 * H.food, cultured: 40 * V.cultured, cells: 5 * F.cells, water: 1 };
+    const stores = { food_2: 20 * H.food, food_3: 40 * V.food, cells: 5 * F.cells, water: 1 };
     const prompt = await crewed(crew, stores, { size: 'm' });
     const late = await crewed(crew, stores, { size: 'm' });
     for (const days of [2, 5, 9, 14]) await prompt.run(days);
     const a = evalShipSurvival(await hull(prompt.id), prompt.at(18));
     const b = evalShipSurvival(await hull(late.id), late.at(18));
-    for (const key of ['food', 'cultured', 'water', 'cells'] as const) expect(a[key]).toBeCloseTo(b[key], 8);
+    for (const key of ['food_1', 'food_2', 'food_3', 'water', 'cells'] as const) expect(a[key]).toBeCloseTo(b[key], 8);
   });
 });
 
@@ -198,7 +204,7 @@ describe('standby and wake', () => {
 });
 
 describe('a host serves each people whole', () => {
-  it('a world without cells still feeds the human, and the Forged keeps its own reserve', async () => {
+  it('a world without cells still feeds the living, and the Forged keeps its own reserve', async () => {
     const s = new CombatSite(pool);
     const captain = await s.player();
     const world = await s.planet(captain, { starter: true });
@@ -206,11 +212,10 @@ describe('a host serves each people whole', () => {
     const id = await s.ship(captain, 'Table', { category: 'cargo', size: 'm', crew: 0, hover: world });
     for (const people of ['human', 'forged', 'vess'] as const) await npc(captain, people, id);
     await pool.query('UPDATE ships SET survival=$2 WHERE id=$1',
-      [id, { food: 0.01, cultured: 0.01, water: 0.05, oxygen: 0.05, cells: 0.01, silicon: 0 }]);
+      [id, { food_2: 0.01, food_3: 0.01, water: 0.05, oxygen: 0.05, cells: 0.01 }]);
     await tx((c) => recomputePlanetRates(c, world, s.now));
-    expect((await hull(id)).survival_watch).toEqual({ human: 0, forged: 1, vess: 1 });
+    expect((await hull(id)).survival_watch).toEqual({ human: 0, forged: 1, vess: 0 });
     await s.stock(world, 'fuel_cells', 5);
-    await s.stock(world, 'food_3', 5);
     await tx((c) => recomputePlanetRates(c, world, s.now));
     expect((await hull(id)).survival_watch).toBeNull();
     const { rows: [cells] } = await pool.query(
@@ -218,19 +223,19 @@ describe('a host serves each people whole', () => {
     expect(Number(cells.rate_t_per_day)).toBeCloseTo(-F.cells, 9);
   });
 
-  it('loads cultured meals first, and fills the missing days with ordinary food and silicon', async () => {
+  it('loads cultured meals first, and fills the missing days with staple rations', async () => {
     const s = new CombatSite(pool);
     const captain = await s.player();
     const world = await s.planet(captain, { starter: true });
-    for (const key of ['food_1', 'water', 'oxygen', 'silicon', 'fuel_cells']) await s.stock(world, key, 500);
-    await s.stock(world, 'food_3', 10 * V.cultured);
+    for (const key of ['food_1', 'water', 'oxygen', 'fuel_cells']) await s.stock(world, key, 500);
+    await s.stock(world, 'food_3', 10 * V.food);
     const id = await s.ship(captain, 'Table', { category: 'cargo', size: 's', crew: 0, dock: world });
     await npc(captain, 'vess', id);
     await pool.query("UPDATE ships SET survival='{}' WHERE id=$1", [id]);
     const { stores } = await provisionShip(pool, captain, id, { nowMs: s.now });
     expect(stores).toMatchObject({
-      cultured: expect.closeTo(10 * V.cultured, 6), food: expect.closeTo(4 * 0.001, 6),
-      silicon: expect.closeTo(4 * 0.0001, 7), water: expect.closeTo(14 * V.water, 9), cells: 0 });
+      food_3: expect.closeTo(10 * V.food, 6), food_1: expect.closeTo(4 * V.food / 0.75, 6), food_2: 0,
+      water: expect.closeTo(14 * V.water, 9), cells: 0 });
     expect(crewOutlook(stores, watchOf(['vess'])).lossDays).toBeCloseTo(14, 2);
   });
 
@@ -240,11 +245,11 @@ describe('a host serves each people whole', () => {
     const { rows: [host] } = await pool.query(
       `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,engine_type,crusader_stock,crusader_pop,crusader_infra,cargo,survival)
        VALUES($1,'combat','l','Carrier',$2,$3,'idle','{"cold":400}','cold','{"fuel_cells":1,"water":5}',
-         '{"children":0,"actives":0,"seniors":0}',$4,'{}','{"food":4,"water":4,"oxygen":1}') RETURNING id`,
+         '{"children":0,"actives":0,"seniors":0}',$4,'{}','{"food_2":4,"water":4,"oxygen":1}') RETURNING id`,
       [captain, s.x, s.y, CRUSADER.infra]);
     for (let i = 0; i < 8; i++) await npc(captain, 'human', host.id);
     const id = await s.ship(captain, 'Guest', { category: 'cargo', size: 's', crew: 0 });
-    await pool.query("UPDATE ships SET survival='{\"cells\":0.002,\"water\":0.004,\"food\":0,\"oxygen\":0}' WHERE id=$1", [id]);
+    await pool.query("UPDATE ships SET survival='{\"cells\":0.002,\"water\":0.004,\"food_2\":0,\"oxygen\":0}' WHERE id=$1", [id]);
     const forged = await npc(captain, 'forged', id);
     await hoverAtCrusader(pool, captain, id, host.id, { nowMs: s.now });
     expect((await hull(id)).survival_watch).toBeNull();
@@ -260,14 +265,14 @@ describe('a host serves each people whole', () => {
 
 it('buys for the reserve that an order names, at the time it will need it', async () => {
   const { s, id, captain } = await crewed(['vess'], {
-    cultured: 10 * V.cultured, food: 0.005, silicon: 0.01, water: 1 });
+    food_3: 10 * V.food, food_1: 4 * V.food / 0.75, water: 1 });
   const owner = await s.player('Host');
   const world = await s.planet(owner, { starter: true });
   await pool.query("UPDATE ships SET status='hovering',hover_body_id=$2 WHERE id=$1", [id, world]);
-  await setAutoTrade(pool, captain, id, [{ resource: 'food_1', belowT: 0.004, buyT: 0.002 }]);
+  await setAutoTrade(pool, captain, id, [{ resource: 'food_1', belowT: 3 * V.food, buyT: 0.002 }]);
   const { rows: [check] } = await pool.query(
     "SELECT due_at FROM events WHERE kind='auto_trade_check' AND processed_at IS NULL AND payload->>'shipId'=$1", [id]);
-  // Ordinary food is only opened on day ten, and passes the threshold a day later.
+  // Fourteen days of real meals aboard, and an order at three of them.
   expect(Math.abs(check.due_at.getTime() - s.now - 11 * day)).toBeLessThan(5_000 + 0.01 * day);
 });
 
@@ -320,6 +325,10 @@ it('migration 116 strands nobody and leaves orders and flights in place', async 
       [human, JSON.stringify([{ resource: 'food_1', belowT: 0.05, buyT: 0.1 }, { resource: 'ore', belowT: 1, buyT: 2 }])]);
     await c.query("INSERT INTO events(due_at,kind,payload) VALUES (now(),'survival_out',$1),(now(),'ship_arrival',$1)", [{ shipId: human }]);
     await c.query(sql);
+    // Migration 138 names each food after it. It has its own proof.
+    await c.query(`UPDATE ships SET survival=(survival-'food'-'cultured'-'silicon')||jsonb_build_object(
+      'food_1',0,'food_2',survival->'food','food_3',coalesce(survival->'cultured','0')) WHERE id=ANY($1::uuid[])`,
+      [[human, forged, vess, mixed, moored, legacy, empty]]);
     const { rows } = await c.query('SELECT * FROM ships WHERE id=ANY($1::uuid[])',
       [[human, forged, vess, mixed, moored, legacy, empty]]);
     const by = (id: string) => rows.find((r) => r.id === id)!;
@@ -341,9 +350,9 @@ it('migration 116 strands nobody and leaves orders and flights in place', async 
     }
     expect(by(mixed).survival_watch).toEqual({ human: 0.75, forged: 0.75, vess: 0.75 });
     // The five days left on the running clock come on top of the allowance.
-    expect(by(human).survival.food).toBeCloseTo(205 * H.food, 9);
+    expect(by(human).survival.food_2).toBeCloseTo(205 * H.food, 9);
     expect(by(legacy).survival.oxygen).toBeUndefined();
-    expect(by(empty)).toMatchObject({ survival: { food: 0.2, water: 0.2, oxygen: 2 }, survival_watch: null });
+    expect(by(empty)).toMatchObject({ survival: { food_2: 0.2, water: 0.2, oxygen: 2 }, survival_watch: null });
     expect(by(human).auto_trade).toEqual([
       { resource: 'food_1', belowT: 0.005, buyT: 0.01 }, { resource: 'ore', belowT: 1, buyT: 2 }]);
   }, false);

@@ -81,11 +81,15 @@ describe('a work takes its goods as it progresses', () => {
   });
 
   it('keeps food, water, air and parts of the people for three days', () => {
-    const none = { food: 0, cultured: 0, water: 0, oxygen: 0, medicine: 0, cells: 0, coolant: 0, parts: 0 };
-    const nobody = { human: { children: 0, actives: 0, seniors: 0 }, forged: { actives: 0, worn: 0 }, vess: { children: 0, actives: 0, seniors: 0 } } as never;
-    expect(keptForPeople(none, nobody)).toEqual({});
-    expect(keptForPeople({ ...none, food: 2, water: 3, oxygen: 1, cells: 0.5 }, nobody))
-      .toMatchObject({ water: 9, oxygen: 3, fuel_cells: 1.5, food_1: 6 });
+    const none = { meals: { human: 0, vess: 0 }, food: 0, water: 0, oxygen: 0, medicine: 0, cells: 0, coolant: 0, parts: 0 };
+    expect(keptForPeople(none)).toEqual({});
+    expect(keptForPeople({ ...none, water: 3, oxygen: 1, cells: 0.5, parts: 0.1 }))
+      .toEqual({ water: 9, oxygen: 3, fuel_cells: 1.5, silicon: expect.closeTo(0.3) });
+  });
+  // @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §6.0
+  it('keeps of each food what feeds both peoples for three days, at its value for each', () => {
+    const none = { meals: { human: 3, vess: 1.5 }, food: 4.5, water: 0, oxygen: 0, medicine: 0, cells: 0, coolant: 0, parts: 0 };
+    expect(keptForPeople(none)).toEqual({ food_1: expect.closeTo(18), food_2: expect.closeTo(18), food_3: expect.closeTo(22.5) });
   });
 });
 

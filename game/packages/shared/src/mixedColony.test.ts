@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-39 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §4.2 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 */
 import { describe, expect, it } from 'vitest';
@@ -5,7 +6,7 @@ import { CHASSIS_COST, chassisCapacity, OVERHAUL_COST, serviceChassis, WEAR_PER_
 import { NEW_TEAM_LOSS, nextTeamDay, teamMix, teamWork } from './mixedTeams.js';
 import { jobsOptimal } from './popv2.js';
 import { emptyResidents, residentTotals, type Residents } from './residents.js';
-import { isSiliconOrder, shareSilicon, SILICON_ORDERS, siliconFloor } from './siliconOrder.js';
+import { isSiliconOrder, shareSilicon, SILICON_ORDERS } from './siliconOrder.js';
 
 const mix = (): Residents => ({
   human: { children: 40, actives: 120, seniors: 60 },
@@ -44,10 +45,9 @@ describe('wear and workshop of the Forged', () => {
     expect(after.forged.seniors).toBeCloseTo(6.1, 12);
   });
 
-  it('names what holds the next chassis and never touches the silicon kept for meals', () => {
+  it('names what holds the next chassis', () => {
     const ask = (extra: object) => workshopDay({ worn: 0, order: 5, capacity: 10, stock: plenty, room: 100, ...extra });
     expect(ask({ stock: { ...plenty, fuel_cells: 2.2 * CHASSIS_COST.fuel_cells } })).toMatchObject({ built: 2.2, hold: 'fuel_cells' });
-    expect(ask({ reserve: 10 })).toMatchObject({ built: 0, hold: 'silicon', bill: {} });
     expect(ask({ room: 1.5 })).toMatchObject({ built: 1.5, hold: 'room' });
     expect(ask({ capacity: 0 })).toMatchObject({ built: 0, hold: 'workshop' });
     expect(ask({ capacity: 0, order: 0 }).hold).toBeNull();
@@ -87,9 +87,5 @@ describe('silicon', () => {
     expect(SILICON_ORDERS.every(isSiliconOrder)).toBe(true);
     for (const bad of [null, [], ['parts', 'parts', 'fleet'], ['parts', 'meals'], ['parts', 'meals', 'fleet', 'fleet'], ['a', 'b', 'c']])
       expect(isSiliconOrder(bad)).toBe(false);
-  });
-  it('keeps ten days of emergency meals for the Vess, and nothing on a world without them', () => {
-    expect(siliconFloor(mix())).toBeCloseTo((80 + 0.6 * 70) * 0.0001 * 10, 12);
-    expect(siliconFloor(emptyResidents())).toBe(0);
   });
 });

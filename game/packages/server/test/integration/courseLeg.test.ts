@@ -66,7 +66,7 @@ async function setup() {
 it('turns from the actual point on a fully prepaid flight, keeps all three stores and replaces each alarm', async () => {
   const { s, id, fly, plot, view, hull, plans } = await setup();
   await pool.query(`UPDATE ships SET fuel=$3, survival=$2 WHERE id=$1`,
-    [id, { food: 1, water: 2, oxygen: CREW_OXYGEN_PER_DAY * 20 }, { cold: 6 * burn, hot: 99 }]);
+    [id, { food_2: 1, water: 2, oxygen: CREW_OXYGEN_PER_DAY * 20 }, { cold: 6 * burn, hot: 99 }]);
   const first = await fly(plot(24));
   const old = await hull(), events = await plans();
   expect(old.fuel).toEqual({ cold: 0, hot: 99 });
@@ -86,7 +86,7 @@ it('turns from the actual point on a fully prepaid flight, keeps all three store
     fuel: { cold: expect.closeTo(1.5 * burn, 9), hot: 99 }, fuel_rate_u_per_day: 0,
   });
   const current = await view(t);
-  expect(current.survival.food).toBeCloseTo(1 - 0.00025, 10);
+  expect(current.survival.food_2).toBeCloseTo(1 - 0.00025, 10);
   expect(current.survival.water).toBeCloseTo(2 - 0.00025, 10);
   expect(current.survival.oxygen).toBeCloseTo(CREW_OXYGEN_PER_DAY * 19.75, 12);
   expect(survivalDeadline(fresh)).toEqual(death);
@@ -188,7 +188,7 @@ it('refuses late, backdated, stale, unaffordable, automated and foreign commands
 
 it('rejects a turn at the life support deadline, then freezes a wreck on the replacement course', async () => {
   const { s, id, plot, fly, hull, snapshot } = await setup();
-  await pool.query('UPDATE ships SET survival=$2 WHERE id=$1', [id, { food: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY / 2 }]);
+  await pool.query('UPDATE ships SET survival=$2 WHERE id=$1', [id, { food_2: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY / 2 }]);
   await fly(plot(24));
   const death = await s.edge('survival_out', { shipId: id }, false);
   await fly(plot(6, 12), s.now + day / 4);
@@ -199,7 +199,7 @@ it('rejects a turn at the life support deadline, then freezes a wreck on the rep
   await s.edge('survival_out', { shipId: id });
   const wreck = await hull();
   expect(wreck).toMatchObject({ status: 'derelict', owner_id: null, flight_leg: null, x: s.x + 6, y: s.y + 6 });
-  expect(wreck.survival.food).toBeCloseTo(0.9995, 10);
+  expect(wreck.survival.food_2).toBeCloseTo(0.9995, 10);
   expect(wreck.survival.oxygen).toBeCloseTo(0, 10);
 });
 
@@ -418,7 +418,7 @@ it('leaves no automatic departure armed after a manual order takes over a runnin
 it('ignores a displaced low alarm after landing but lets the new alarm send the ship home', async () => {
   const { s, captain, id, fly, plot, hull } = await setup();
   const home = await s.planet(captain, { dx: 8 });
-  await pool.query('UPDATE ships SET survival=$2,flee_armed=true WHERE id=$1', [id, { food: 0.0045, water: 1 }]);
+  await pool.query('UPDATE ships SET survival=$2,flee_armed=true WHERE id=$1', [id, { food_2: 0.0045, water: 1 }]);
   await fly(plot(24));
   const alarm = await s.edge('survival_low', { shipId: id }, false);
   await fly(plot(6, 6), s.now + day / 4);
@@ -432,7 +432,7 @@ it('ignores a displaced low alarm after landing but lets the new alarm send the 
 it('resolves an oxygen tie against the replacement arrival even if arrival is delivered first', async () => {
   const { s, id, fly, plot, hull } = await setup();
   await pool.query('UPDATE ships SET survival=$2 WHERE id=$1', [
-    id, { food: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY * 0.75 },
+    id, { food_2: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY * 0.75 },
   ]);
   await fly(plot(24));
   const alarm = await s.edge('survival_out', { shipId: id }, false);

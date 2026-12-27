@@ -102,9 +102,9 @@ import { onExchangeClose, voidExchangeAtPlanet, voidExchangeBuilding } from '../
 import {
   allocateSettlerDeaths,
   hasResidents,
-  afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,CLOCK_PEOPLES,LIVING,
-  chassisCapacity,serviceChassis,siliconFloor,wearChassis,workshopDay,
-  otherPeoples,peopleCounts,residentsOf,residentTotals,culturedMeals,settleResidents,
+  afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,clockPeoples,LIVING,
+  chassisCapacity,serviceChassis,wearChassis,workshopDay,
+  otherPeoples,peopleCounts,residentsOf,residentTotals,settleResidents,
   headcount,packProvisions,type ClockFamily,type OtherPeoples,type People,
   breathesFromStock,
   BUILD_FUEL_FRACTION,
@@ -153,7 +153,8 @@ import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
 import { finishedHullExit, vaultBerthFree } from '../services/hullExit.js';
 import { populationIndicators } from './population.js';
-import { isBreathless, isStarving } from './survival.js';
+import { finishFarmLine } from '../services/farmLines.js';
+import { clockVictims, isBreathless, isStarving } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
 import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
 import { holdsRig, releaseClaim, releaseWreck } from './claimLinks.js';
@@ -210,12 +211,18 @@ export const constructionComplete: EventHandler = async (client, event) => {
 };
 
 /**
- * retool_complete { buildingId } — fin du rééquipage (DG §5.1) : la
- * recette (déjà écrite) s'éveille, la production reprend au rebase.
+ * retool_complete { buildingId, line? } — fin du rééquipage (DG §5.1) : la
+ * recette (déjà écrite) s'éveille, la production reprend au rebase. `line` is
+ * the food of a farm line: it alone was stopped (docs/BACKLOG.md#O5-27).
  */
 export const retoolComplete: EventHandler = async (client, event) => {
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
+  if (event.payload.line) {
+    const bodyId = await finishFarmLine(client, buildingId, String(event.payload.line), event.dueAt);
+    if (bodyId) await recomputePlanetRates(client, bodyId, event.dueAt.getTime());
+    return;
+  }
   const { rows } = await client.query(
     `UPDATE buildings
        SET status = 'active', completes_at = NULL,
@@ -600,7 +607,7 @@ export const crusaderDaily: EventHandler = async (client, event) => {
         // The ration settles the day that just ended, already spent dry.
         clocks[family] = nowMs + gameDaysToRealMs(CLOCK_DAYS[family] - 1, config.TIME_SCALE);
       }
-      const among = CLOCK_PEOPLES[family], counts = peopleCounts(residents);
+      const among = clockPeoples(family, needs, served), counts = peopleCounts(residents);
       starved.push([clockDeaths(among.reduce((sum, people) => sum + counts[people], 0), nowMs,
         Number(clocks[family]), CLOCK_DAYS[family], config.TIME_SCALE), among]);
     } else if (clocks[family]) {
@@ -628,8 +635,8 @@ export const crusaderDaily: EventHandler = async (client, event) => {
   const natality = NATALITY_BY_RESIDENTIAL[CRUSADER.infra.residential] ?? 0;
   const born = (people: 'human' | 'vess', meals: number) =>
     natality * residents[people].actives * growthModulator(GROWTH_EFF_NEUTRAL, [meals, ...shared]);
-  const births = { human: born('human', cover(served.food, needs.food)),
-    vess: born('vess', cover(culturedMeals(served, needs.cultured), needs.cultured)) };
+  const births = { human: born('human', cover(served.meals.human, needs.meals.human)),
+    vess: born('vess', cover(served.meals.vess, needs.meals.vess)) };
   const aged = ageResidents(residents);
   residents = aged.residents;
   // No workshop aboard: a worn chassis waits for a world that has one.
@@ -931,7 +938,7 @@ export const popDaily: EventHandler = async (client, event) => {
   for (const family of CLOCK_FAMILIES) {
     const deadline = clocks[family];
     if (!deadline || !isStarving(snap, family)) continue;
-    const among = CLOCK_PEOPLES[family];
+    const among = clockPeoples(family, snap.rates.popNeeds, snap.rates.popConsumption);
     mourn(clockDeaths(among.reduce((sum, people) => sum + headcount(residents[people]), 0), nowMs,
       new Date(deadline).getTime(), CLOCK_DAYS[family], config.TIME_SCALE), among);
   }
@@ -943,7 +950,7 @@ export const popDaily: EventHandler = async (client, event) => {
     worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks,
     capacity: chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')
       .map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })), snap.population),
-    room: cap - headcount(residentTotals(residents)), reserve: siliconFloor(residents),
+    room: cap - headcount(residentTotals(residents)),
   });
   if (shop.overhauled + shop.built > 0) {
     residents = serviceChassis(residents, shop);
@@ -1026,7 +1033,7 @@ export const popClock: EventHandler = async (client, event) => {
   if (snap.sealedMs != null || !isCurrentAlarm(snap.clockDeadlines, family, nowMs)) return;
   // The rebase above lifts the clock on real relief. Anything less is too late
   // for the peoples who live on this reserve. The others stay.
-  await losePeoples(client, snap, CLOCK_PEOPLES[family], nowMs);
+  await losePeoples(client, snap, clockVictims(snap, family), nowMs);
 };
 
 async function billPassengers(client:pg.PoolClient,ship:pg.QueryResultRow,nowMs:number){
@@ -1422,7 +1429,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
                           follow_ship_id, fuel, cargo, engine_type,
                           accessories, survival)
        VALUES ($1, $2, $3, $4, $5, $6, $7, NULL, NULL, $8, $9, '{}', $10,
-               '["metamorphic_hull"]'::jsonb, '{"food":0,"water":0,"oxygen":0}') RETURNING *`,
+               '["metamorphic_hull"]'::jsonb, '{"water":0,"oxygen":0}') RETURNING *`,
       [
         host.owner_id,
         String(p.category),
@@ -1579,12 +1586,11 @@ export const shipBuilt: EventHandler = async (client, event) => {
     const { rows: stockRows } = await client.query(
       `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock
        WHERE body_id = $1 AND resource = ANY($2::text[]) ORDER BY resource FOR UPDATE`,
-      [planetId, ['oxygen', 'water', 'fuel_cells', 'silicon', ...FOOD_RESOURCES]],
+      [planetId, ['oxygen', 'water', 'fuel_cells', ...FOOD_RESOURCES]],
     );
     const available = Object.fromEntries(stockRows.map((row) => [row.resource, evalLazyStock(row, nowMs)]));
     // The first stores fit the peoples aboard. A short world gives what it has.
-    const { food_1: food, water, oxygen } = CRUSADER.birthStock;
-    const { draw } = packProvisions(available, [migrants], { food: food!, water: water!, oxygen: oxygen! });
+    const { draw } = packProvisions(available, [migrants], CRUSADER.birthStock);
     for (const [resource, take] of Object.entries(draw)) {
       await client.query(
         `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
@@ -1601,7 +1607,7 @@ export const shipBuilt: EventHandler = async (client, event) => {
                         crusader_pop, crusader_stock, crusader_infra, warehouse_id, survival, accessories,
                         created_at, fuel_as_of, survival_as_of, hull_as_of)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, '{}', $12,
-             $13, $14, $15, $17, '{"food":0,"water":0,"oxygen":0}', '["metamorphic_hull"]',$16,$16,$16,$16)
+             $13, $14, $15, $17, '{"water":0,"oxygen":0}', '["metamorphic_hull"]',$16,$16,$16,$16)
      RETURNING id`,
     [
       // Le vaisseau appartient au PROPRIÉTAIRE ACTUEL du monde (une

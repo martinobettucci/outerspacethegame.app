@@ -10,6 +10,7 @@
  * crew » — le stock d'en bas paie (effets backend vérifiés).
  */
 import { expect, test } from '@playwright/test';
+import { FOOD_VALUE } from '@atg/shared';
 import { pickEmailByPilot, registerSovereign, shot } from './lib.js';
 import { openTab } from '../proof/shipTabs.js';
 
@@ -57,7 +58,7 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
 
   // Provisions quasi vides (§15) puis AVITAILLEMENT réel par l'UI.
   const sv = await page.request.post('/api/test/ship-survival', {
-    data: { shipId: haulerId, stores: { food: 0.003, water: 0.003 } },
+    data: { shipId: haulerId, stores: { food_2: 0.003, water: 0.003 } },
   });
   expect(sv.ok()).toBe(true);
   const gauge = haulerPanel.getByRole('region', { name: 'Crew survival' });
@@ -72,19 +73,21 @@ test('avitaillement : Provision remplit la coque, le survol possédé nourrit', 
   await openTab(page, 'Berth');
   await haulerPanel.getByRole('button', { name: 'Provision' }).click();
   await expect(page.getByRole('status')).toContainText(
-    'Loaded · Food 11 kg · Water 11 kg',
+    // 11 kg of real meals are 14.66 kg of staple rations.
+    'Loaded · Staple rations 14.66 kg · Water 11 kg',
   );
   await openTab(haulerPanel, 'Flight');
-  await expect(reserve('Food')).toContainText('14 kg', { timeout: 10_000 });
+  await expect(reserve('Food')).toContainText('14 d', { timeout: 10_000 });
   await expect(reserve('Water')).toContainText('14 kg');
   await shot(page, 'pv-01-provisioned-to-capacity');
   const afterFill = (await page.request
     .get('/api/fleet')
     .then((r) => r.json())) as {
-    ships: { id: string; survival: { food: number; water: number } }[];
+    ships: { id: string; survival: { food_1: number; food_2: number; water: number } }[];
   };
   const filled = afterFill.ships.find((s) => s.id === haulerId)!;
-  expect(filled.survival.food).toBeCloseTo(0.014, 4);
+  // Fourteen days of real meals: the staple rations of the port fill what the preserved food leaves.
+  expect(filled.survival.food_2 + filled.survival.food_1 * FOOD_VALUE.food_1.human).toBeCloseTo(0.014, 4);
   expect(filled.survival.water).toBeCloseTo(0.014, 4);
 
   // Plein : le refus canon remonte en notice (§10 visible).

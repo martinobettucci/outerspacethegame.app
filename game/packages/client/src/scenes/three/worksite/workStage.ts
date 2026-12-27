@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
@@ -11,6 +12,7 @@ import { DUST, dustBurst } from '../works/dust';
 import { siteMachinery } from '../works/machinery';
 import { siteStores } from '../works/stores';
 import { OVERHEAD, type Machines } from '../works/stages';
+import { cropsOf } from '../crops';
 import { dressCondition } from '../dressCondition';
 import { coastline } from '../landscape';
 import { ocean } from '../ocean';
@@ -192,7 +194,7 @@ export async function inspectWorksite(
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
       const idle = now.status === 'active' && reading.load === 0 ? 'idle' : now.status;
       const next = buildStructure(now.key, now.level, climate, idle, now.recipe,
-        stage === 'finished' ? undefined : { stage, goal, live: true });
+        stage === 'finished' ? undefined : { stage, goal, live: true }, cropsOf(now));
       const machines: Machines | undefined = next.userData.machines;
       const tall = new T.Box3().setFromObject(next, true).max.y;
       next.position.set(houseX, 0.061, 0);
@@ -230,7 +232,7 @@ export async function inspectWorksite(
     };
     scene.add(machinery.root);
     const opening = progressOf(site, Date.now());
-    const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, b.recipe).top + OVERHEAD);
+    const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, b.recipe, cropsOf(b)).top + OVERHEAD);
     /** Covers a change with dust, then makes it. */
     const turnPage = (at: number, dt: number, still: boolean) => {
       if (houseSignature(frame.site, at) !== shown) {
@@ -251,7 +253,7 @@ export async function inspectWorksite(
       }
     };
     let cover = 0, elapsed = 0;
-    actor = create(seed);
+    actor = create(seed, cropsOf(b));
     berth = dockMachine(actor);
     actor.tick(0, site.load, initial.reduced);
     berth.visible = equipped(site, Date.now());
@@ -298,6 +300,7 @@ export async function inspectWorksite(
         load = frame.site.load;
       const rig = camera.rig;
       if (!frame.still || first || still) {
+        actor!.serve?.(cropsOf(frame.site.building) ?? []);
         actor!.tick(seconds, load, still);
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;

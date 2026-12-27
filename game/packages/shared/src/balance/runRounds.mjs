@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/BALANCE_LOG.md Round 56 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/BALANCE_LOG.md Round 45 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/BALANCE_LOG.md Round 39 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/BALANCE_LOG.md Round 35 | docs/DESIGN_GUIDE.md §4.2 */
@@ -9,6 +10,7 @@ import { bourseRound } from '../../dist/balance/bourseRound.js';
 import { campaignRound, holdoutRound } from '../../dist/balance/campaignRound.js';
 import { combatRound } from '../../dist/balance/combatRound.js';
 import { crewRound } from '../../dist/balance/crewRound.js';
+import { foodRound } from '../../dist/balance/foodRound.js';
 import { peopleRound } from '../../dist/balance/peopleRound.js';
 import { opening } from '../../dist/balance/starterRound.js';
 
@@ -20,6 +22,7 @@ const scenarios = {
   combat: () => [combatRound(1), combatRound(3600), combatRound(1, 1.1), combatRound(1, 1.2)],
   bourse: () => bourseRound(Number(count ?? 4096)),
   crews: () => crewRound(),
+  foods: () => foodRound(Number(count ?? 1024)),
   peoples: () => peopleRound(Number(count ?? 256)),
   discovery: () => [discoveryRound(Number(count ?? 500)), discoveryRound(Number(count ?? 500), 100, startersOnly)],
 };
@@ -29,7 +32,7 @@ function run() {
   if (mode === 'trace') return opening(Number(count ?? 6), {
     policy, scale: Number(speed ?? 1), history, traceShifts: true,
   });
-  if (!Object.hasOwn(scenarios, mode)) throw new RangeError('Choose all, accessories, starter, holdout, combat, bourse, crews, peoples, discovery or trace');
+  if (!Object.hasOwn(scenarios, mode)) throw new RangeError('Choose all, accessories, starter, holdout, combat, bourse, crews, foods, peoples, discovery or trace');
   return scenarios[mode]();
 }
 console.log(JSON.stringify(run(), null, 2));

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
+/** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
@@ -51,7 +52,8 @@
 /** @spec docs/BACKLOG.md#O1-34 | docs/ANIMATION.md §1–3/5.3 | docs/DESIGN_SYSTEM_APP.md §14.48 | docs/MANUAL_PLAN.md §10.26 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { cradleCapacity } from '@atg/shared';
-import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
+import { DINERS, FOODS, NEED_KEYS, PEOPLES, peopleNames, type Needs } from '@atg/shared';
+import { resourceName } from '../i18n/terms';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
@@ -104,7 +106,10 @@ import { formatPeople } from '../i18n/displayUnits';
 import { useBook } from './language';
 import { Passage } from './help';
 import { CODEX_FACTS } from './facts.ts';
+import { mealsCopy } from './mealsCopy';
 import { peoplesCopy } from './peoplesCopy';
+import { mealWords } from '../i18n/mealWords';
+import { foodShare } from '../components/FoodValue';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { codexEn as c } from './strings.ts';
 import { AgePyramidDiagram, DepositDepletionDiagram } from './diagrams.tsx';
@@ -152,8 +157,29 @@ function ExactRule({ children }: { children: ReactNode }) {
   );
 }
 
-const ration = (lang: 'en' | 'fr', needs: Readonly<Supplies>) => SUPPLY_KEYS.filter((key) => needs[key] > 0)
-  .map((key) => `${supplyName(lang, key)} ${massOf(needs[key], lang)}`).join(' · ');
+const ration = (lang: 'en' | 'fr', needs: Readonly<Needs>) => NEED_KEYS.filter((key) => needs[key] > 0)
+  .map((key) => `${key === 'food' ? mealWords[lang].realMeals : supplyName(lang, key)} ${massOf(needs[key], lang)}`).join(' · ');
+
+/** The one table of what a tonne of each food is worth, read from the rules. */
+function FoodTable() {
+  const { lang } = useBook(), copy = mealsCopy[lang];
+  return (
+    <table className="ls-data-table">
+      <caption>{copy.table}</caption>
+      <thead>
+        <tr><th scope="col">{copy.food}</th>{DINERS.map((diner) => <th key={diner} scope="col">{peopleNames[lang][diner]}</th>)}</tr>
+      </thead>
+      <tbody>
+        {FOODS.map((food) => (
+          <tr key={food}>
+            <th scope="row">{resourceName(lang, food)}</th>
+            {DINERS.map((diner) => <td key={diner}>{foodShare(lang, food, diner)}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
@@ -204,6 +230,9 @@ function PopulationBody() {
       <p>{c.population.natality}</p>
       <h4>{folk.title}</h4>
       {folk.paragraphs.map((text) => <p key={text}>{text}</p>)}
+      <Passage topic="foods" />
+      {mealsCopy[lang].paragraphs.map((text) => <p key={text}>{text}</p>)}
+      <FoodTable />
       <p className="ls-codex-warn">{c.population.lifesupport}</p>
       <p>{c.population.overcap}</p>
       <p>{c.population.health}</p>
@@ -397,6 +426,11 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p className="ls-codex-warn">{c.buildings.retoolBefore}</p>
       <p>{c.buildings.retoolYard}</p>
       <p>{c.buildings.retoolGovernment(CODEX_FACTS.instantRetoolHours)}</p>
+      <Passage topic="farm" />
+      {mealsCopy[lang].farm.map((text) => <p key={text}>{text}</p>)}
+      <ul className="ls-codex-facts">
+        <Fact label={mealsCopy[lang].foodsByLevel} value={CODEX_FACTS.meals.foodsByLevel.join(' / ')} />
+      </ul>
       <Passage topic="press" />
       <p>{c.buildings.press(PLAN_PRINT_HOURS)}</p>
       <p>{c.buildings.reader}</p>
@@ -562,7 +596,6 @@ function FlightBody() {
       <p>{copy.needsList}</p>
       <ul className="ls-codex-facts">
         {PEOPLES.map((people) => <Fact key={people} label={peopleNames[lang][people]} value={ration(lang, f.needs[people])} />)}
-        <Fact label={copy.needsRelief} value={ration(lang, f.reliefDiet)} />
       </ul>
       <p className="ls-codex-warn">{copy.standby}</p>
       <p>{copy.provision(f.firstPilotDays)}</p>

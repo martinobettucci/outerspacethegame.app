@@ -32,6 +32,7 @@
 import type { CrusaderWorkshops, Gender, ProbeLevel, UnitKey } from '@atg/shared';
 import type { ChassisHold, OtherPeoples, People, ResidentNeeds, Residents, SiliconLane, WorkshopCrew } from '@atg/shared';
 import type { FlightDestination, FlightPayment, FlightTurn, StorageReading, Supplies, SupplyKey, Watch } from '@atg/shared';
+import type { Meals, Plates, WorldTable } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -196,6 +197,18 @@ export interface WorkReading extends WorkClock {
   returns: import('@atg/shared').ResourceBundle;
 }
 
+/** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 */
+export interface FarmLineReading {
+  recipe: import('@atg/shared').FoodId;
+  on: boolean;
+  /** Its own refit. Null when the line is fitted. */
+  startedAt: string | null;
+  readyAt: string | null;
+  /** Null while the building itself is under works. */
+  effBatchesPerDay: number | null;
+  limiting: string | null;
+}
+
 export interface PlanetBuilding {
   condition?:import('@atg/shared').StructureCondition;
   upgradeTo?:number|null;
@@ -211,6 +224,8 @@ export interface PlanetBuilding {
   /** The construction or the level under way. `completesAt` is null while it waits. */
   works?: WorkReading | null;
   recipe: string | null;
+  /** The foods of a farm, one by line. Null for every other building. */
+  lines?: FarmLineReading[] | null;
   workforce: number;
   runPct: number;
   effBatchesPerDay: number | null;
@@ -290,7 +305,7 @@ export interface AmmSlotRaw {
 
 export interface PlanetDetail extends StorageReading {
   hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
-  foundingStock?:{water:number;food:number;oxygen:number;orbitOxygen:number};
+  foundingStock?:{water:number;foods:import('@atg/shared').FoodStock;oxygen:number;orbitOxygen:number};
   awaitingFounders?:boolean;
   civil:import('@atg/shared').Engineering;
   orbital?:import('@atg/shared').OrbitalDesk|null;
@@ -318,15 +333,19 @@ export interface PlanetDetail extends StorageReading {
     counts: Residents;
     boardable: Residents;
     forged: { awake: number; standby: number; maintained: number };
-    vessEmergency: number;
+    /** What each people eats: real meals a day, and the tonnes of each food. */
+    table: { served: Meals; eaten: Plates };
     needs: ResidentNeeds;
-    next: { supply: 'water' | 'food' | 'cultured' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
+    next: { supply: 'water' | 'food' | 'oxygen' | 'cells' | 'parts'; at: string; now: boolean } | null;
     trades?: import('@atg/shared').Trades;
     workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
-    silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean;
-      estimates: { order: SiliconLane[]; parts: number; meals: number; emergency: number; cellsPerDay: number }[] } | null;
+    silicon: { order: SiliconLane[]; stockT: number; short: boolean;
+      estimates: { order: SiliconLane[]; parts: number; mealsPerDay: number; cellsPerDay: number }[] } | null;
   };
-  clockDeadlines: Partial<Record<'water' | 'food' | 'cultured', string>>;
+  /** What the residents eat a day and what each food receives, for the days of
+   * real meals of a store (`foodDays`). */
+  table: WorldTable;
+  clockDeadlines: Partial<Record<'water' | 'food', string>>;
   popCap: number;
   illness: number;
   demographics: {
@@ -339,16 +358,16 @@ export interface PlanetDetail extends StorageReading {
     clinicLevel: number;
     clinicReduction: number;
     effectiveIllness: number;
-    localRhos: { food: number; cultured: number | null; water: number; oxygen: number | null };
+    localRhos: { human: number | null; vess: number | null; water: number; oxygen: number | null };
     efficiencyModulator: number;
     lifeModulator: number;
     growthModulator: number;
     birthsPerDay: number;
   };
   survivalForecasts: Record<
-    'water' | 'food' | 'cultured' | 'oxygen',
+    'water' | 'food' | 'oxygen',
     {
-      family: 'water' | 'food' | 'cultured' | 'oxygen';
+      family: 'water' | 'food' | 'oxygen';
       amountT: number;
       ratePerDay: number;
       dryAt: string | null;
@@ -848,12 +867,16 @@ export const api = {
     ),
   setFleePolicy: (shipId: string, armed: boolean) =>
     call<{ ok: true }>('POST', `/ships/${shipId}/flee-policy`, { armed }),
-  retoolBuilding: (planetId: string, buildingId: string, recipe: string) =>
+  /** `line` is a line of a farm, the first when it is absent. */
+  retoolBuilding: (planetId: string, buildingId: string, recipe: string, line?: number) =>
     call<{ instant: boolean; completesAt: string | null }>(
       'POST',
       `/planets/${planetId}/buildings/${buildingId}/retool`,
-      { recipe },
+      { recipe, ...(line !== undefined && { line }) },
     ),
+  /** Stops a line of a farm, or starts it again. */
+  switchFarmLine: (planetId: string, buildingId: string, line: number, on: boolean) =>
+    call<{ ok: true }>('POST', `/planets/${planetId}/buildings/${buildingId}/lines`, { line, on }),
   ammRoute: (
     planetId: string,
     input: { shipId: string; give: string; get: string; giveT: number },

@@ -247,11 +247,9 @@ export function overcapDeathsPerDay(pop: number, cap: number): number {
 /* ------------------------------------------------------------------ */
 
 /** Jours jusqu'à la mort TOTALE une fois le stock à zéro. (canon) */
-export const CLOCK_DAYS: Record<'water' | 'food' | 'cultured', number> = {
+export const CLOCK_DAYS: Record<'water' | 'food', number> = {
   water: 3,
   food: 10,
-  /** The Vess without cultured meals nor their emergency diet. */
-  cultured: 10,
 };
 
 /**

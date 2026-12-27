@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/DAT.md §14.145 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -24,17 +25,19 @@
  *   quotidienne (pas d'intégrale intra-jour).
  */
 import { efficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
-import { hostMenus, TABLE_ORDER, type Watch } from './crewSupplies.js';
+import { hostMenus, NEED_RESOURCE, TABLE_ORDER, type Watch } from './crewSupplies.js';
+import { FARM_KEY, farmLines, lineRuns, shareBatches, type FarmLine } from './farmLines.js';
+import { FOOD_VALUE, FOODS, isFood, type Diner, type FoodId, type FoodStock, type Meals, type Plates } from './meals.js';
 import { teamWork, type TeamMix } from './mixedTeams.js';
 import { jobsOptimal } from './popv2.js';
 import { RECIPES, type RecipeId } from './recipes.js';
 import {
-  culturedMeals, emptyResidents, residentNeeds, serveResidents, sharedNeeds,
+  emptyResidents, residentNeeds, serveResidents, sharedNeeds,
   type ResidentNeeds, type Residents, type StandbyLack,
 } from './residents.js';
 import type { FlowSource, ResourceFlow } from './resourceLedger.js';
 import { MEDICINE_RESOURCES, type ResourceId } from './resources.js';
-import { shareSilicon, SILICON_FLOOR_DAYS, SILICON_LANES, siliconFloor, type SiliconOrder } from './siliconOrder.js';
+import { shareSilicon, SILICON_LANES, type SiliconOrder } from './siliconOrder.js';
 import type { People } from './types.js';
 import { REPAIR_STEEL_H_T_PER_HP, REPAIR_STEEL_T_PER_HP } from './wear.js';
 
@@ -50,6 +53,8 @@ export interface IndustryState {
   runPct: number; // 0..100
   /** Game days since its staff was last changed. Absent, a settled team. */
   staffedDays?: number;
+  /** The foods of a farm. Absent, one line on `recipe`. */
+  lines?: readonly FarmLine[] | null;
 }
 
 export type LimitingFactor =
@@ -59,8 +64,16 @@ export type LimitingFactor =
   | 'storage_brake'
   | 'storage_full'
   | 'deposit_dry'
+  /** A line of a farm: stopped by the owner, or being refitted. */
+  | 'stopped'
+  | 'retooling'
   | `input:${string}`;
 
+export interface LineRate {
+  recipe: FoodId;
+  effBatchesPerDay: number;
+  limiting: LimitingFactor;
+}
 export interface IndustryRate {
   buildingId: string;
   /** Lots/jour effectifs après tous les facteurs. */
@@ -68,6 +81,8 @@ export interface IndustryRate {
   /** Utilisation workforce (pour la courbe UI). */
   workforceU: number;
   limiting: LimitingFactor;
+  /** What each line of a farm makes. `effBatchesPerDay` is their sum. */
+  lines?: LineRate[];
 }
 
 export interface RatesInput {
@@ -130,13 +145,12 @@ export interface RatesResult {
   forgedLacks: StandbyLack[];
   /** Share of their spare parts delivered to the Forged in service. */
   maintained: number;
-  /** Share of the Vess on ordinary food and silicon. */
-  vessEmergency: number;
-  /** Cultured meals eaten by others than the resident Vess (T/day). */
-  culturedByOthers: number;
+  /** Tonnes of each food that each people of the world eats (T/day). */
+  eaten: Plates;
   /** Drain de loitering SERVI par le stock, par fuel_x (T/jour). */
   hoverConsumption: Partial<Record<ResourceId, number>>;
-  /** Survie d'équipage en survol SERVIE par le stock (T/jour). */
+  /** Survie d'équipage en survol SERVIE par le stock (T/jour), la nourriture
+   * en vrais repas. */
   hoverSurvivalConsumption: { food: number; water: number; oxygen:number };
   /** Peuples nourris par le monde, dans l'ordre de `hoverCrews`. */
   hoverFed: People[][];
@@ -156,6 +170,20 @@ interface Flow {
   /** What an exhausted deposit no longer gives. */
   exhausted?: ResourceId;
   potential: number; // lots/jour potentiels (avant partage d'intrants)
+  workforceU: number;
+  limiting: LimitingFactor;
+}
+
+/** A farm at work: its batches are shared between the lines that run. */
+interface Farm {
+  buildingId: string;
+  lines: FarmLine[];
+  /** The rank of each line that runs. */
+  running: number[];
+  /** Batches a day of the whole farm, before the resources are counted. */
+  capacity: number;
+  /** What a batch of each running line takes. */
+  perBatch: Partial<Record<ResourceId, number>>[];
   workforceU: number;
   limiting: LimitingFactor;
 }
@@ -182,6 +210,7 @@ export function computeRates(input: RatesInput): RatesResult {
 
   // 1. Potentiel de chaque industrie.
   const flows: Flow[] = [];
+  const farms: Farm[] = [];
   for (const ind of input.industries) {
     // v2 (chunk BB) : l'optimum dérive avec la population totale
     // (DG §3.2-v2 e — le « point qui shifte »).
@@ -235,6 +264,20 @@ export function computeRates(input: RatesInput): RatesResult {
       continue;
     }
 
+    const batches =
+      ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake * team.output;
+    const lines = ind.key === FARM_KEY ? farmLines({ ...ind, lines: ind.lines ?? null }) : null;
+    if (lines) {
+      const running = lines.flatMap((line, i) => (lineRuns(line) ? [i] : []));
+      farms.push({
+        buildingId: ind.buildingId, lines, running, capacity: batches,
+        perBatch: running.map((i) => Object.fromEntries(Object.entries(RECIPES[lines[i]!.recipe].inputs)
+          .map(([r, q]) => [r, (q as number) * team.inputs]))),
+        workforceU, limiting,
+      });
+      continue;
+    }
+
     const recipe = RECIPES[ind.recipe as RecipeId];
     if (!recipe || recipe.extraction) {
       flows.push({
@@ -247,8 +290,6 @@ export function computeRates(input: RatesInput): RatesResult {
       });
       continue;
     }
-    const batches =
-      ind.baseBatchesPerDay * eWork * runFrac * input.planetMultiplier * brake * team.output;
     const inputs: Partial<Record<ResourceId, number>> = {};
     const outputs: Partial<Record<ResourceId, number>> = {};
     for (const [r, q] of Object.entries(recipe.inputs)) {
@@ -268,7 +309,7 @@ export function computeRates(input: RatesInput): RatesResult {
   }
 
   // 2. Needs of the residents, people by people (DG §4.2). Medicine keeps its
-  //    own weights by age. Each family of goods is used in order (food_1→3).
+  //    own weights by age. The food is served in the order of the table.
   const residents = input.residents ?? { ...emptyResidents(), human: { children: 0, actives: input.population, seniors: 0 } };
   const popNeeds = residentNeeds(
     residents,
@@ -276,60 +317,98 @@ export function computeRates(input: RatesInput): RatesResult {
     POP_NEEDS_PER_1000_PER_DAY.medicine / 1_000,
   );
 
-  // Industry and spare parts leave the last silicon to the meals of the Vess.
-  const floor = siliconFloor(residents);
-  const inStock = (res: ResourceId) => (input.stocks[res] ?? 0) > (res === 'silicon' ? floor : 0) + EMPTY;
-  const makesMeals = (f: Flow) => (f.outputs.food_3 ?? 0) > EMPTY;
+  const inStock = (res: ResourceId) => (input.stocks[res] ?? 0) > EMPTY;
 
-  // 3. Point fixe : partage des intrants à sec au prorata des demandes.
-  const frac = new Map<string, number>(flows.map((f) => [f.buildingId, 1]));
-  for (let iter = 0; iter < 8; iter++) {
-    // Arrivages par ressource au facteur courant.
-    const inflow: Partial<Record<ResourceId, number>> = {};
-    const demand: Partial<Record<ResourceId, number>> = {};
-    for (const f of flows) {
-      const k = frac.get(f.buildingId)!;
-      for (const [r, q] of Object.entries(f.outputs)) {
-        inflow[r as ResourceId] = (inflow[r as ResourceId] ?? 0) + (q as number) * k;
+  // 3. Point fixe : partage des intrants à sec au prorata des demandes. A line
+  //    of a farm first asks for its equal share, then for what the starved
+  //    lines leave it. Nobody makes anything out of food: farms come last.
+  const frac = new Map<string, number>();
+  const claims = farms.map((farm) => farm.running.map(() => farm.capacity / farm.running.length));
+  const asked = (farm: Farm, claim: readonly number[]) => {
+    const sum: Partial<Record<ResourceId, number>> = {}, most: Partial<Record<ResourceId, number>> = {};
+    farm.perBatch.forEach((inputs, i) => {
+      for (const [r, q] of Object.entries(inputs) as [ResourceId, number][]) {
+        sum[r] = (sum[r] ?? 0) + claim[i]! * q;
+        most[r] = Math.max(most[r] ?? 0, farm.capacity * q);
       }
-      for (const [r, q] of Object.entries(f.inputs)) {
-        demand[r as ResourceId] = (demand[r as ResourceId] ?? 0) + (q as number);
-      }
-    }
-    // Silicon goes by the order of the owner, not in equal parts. Before it, one
-    // day of emergency meals for every Vess: they eat it, or it fills their reserve.
-    const farms = flows.reduce((sum, f) => sum + (makesMeals(f) ? f.inputs.silicon ?? 0 : 0), 0);
-    const lanes = { parts: popNeeds.parts, meals: Math.min(farms, popNeeds.cultured), fleet: 0 };
-    lanes.fleet = (demand.silicon ?? 0) - lanes.meals;
-    const silicon = shareSilicon((inflow.silicon ?? 0) - floor / SILICON_FLOOR_DAYS, lanes, input.siliconOrder ?? SILICON_LANES);
-    const industry = lanes.fleet > EMPTY ? silicon.fleet / lanes.fleet : 1;
-    const farmed = farms > EMPTY ? (silicon.meals + (farms - lanes.meals) * industry) / farms : 1;
-    let changed = false;
-    for (const f of flows) {
-      let allowed = 1;
-      for (const [r, q] of Object.entries(f.inputs)) {
-        const res = r as ResourceId;
-        if ((q as number) <= EMPTY) continue;
-        if (inStock(res)) continue; // stock à puiser
-        if (res === 'silicon') {
-          allowed = Math.min(allowed, makesMeals(f) ? farmed : industry);
-          continue;
+    });
+    return Object.fromEntries(Object.entries(sum).map(([r, q]) => [r, Math.min(q, most[r as ResourceId]!)])) as typeof sum;
+  };
+  /** Settle every industry for the present claims of the farms, and return the
+   * share that a farm receives of each resource it asks for. */
+  const settle = (): ((res: ResourceId) => number) => {
+    let given: (res: ResourceId) => number = () => 1;
+    for (const f of flows) frac.set(f.buildingId, 1);
+    const farmed: Partial<Record<ResourceId, number>> = {};
+    farms.forEach((farm, n) => {
+      for (const [r, q] of Object.entries(asked(farm, claims[n]!)) as [ResourceId, number][]) farmed[r] = (farmed[r] ?? 0) + q;
+    });
+    for (let iter = 0; iter < 8; iter++) {
+      // Arrivages par ressource au facteur courant.
+      const inflow: Partial<Record<ResourceId, number>> = {};
+      const demand: Partial<Record<ResourceId, number>> = { ...farmed };
+      for (const f of flows) {
+        const k = frac.get(f.buildingId)!;
+        for (const [r, q] of Object.entries(f.outputs)) {
+          inflow[r as ResourceId] = (inflow[r as ResourceId] ?? 0) + (q as number) * k;
         }
-        const totalDemand = demand[res] ?? 0;
-        const available = inflow[res] ?? 0;
-        allowed = Math.min(
-          allowed,
-          totalDemand > EMPTY ? available / totalDemand : 0,
-        );
+        for (const [r, q] of Object.entries(f.inputs)) {
+          demand[r as ResourceId] = (demand[r as ResourceId] ?? 0) + (q as number);
+        }
       }
-      const current = frac.get(f.buildingId)!;
-      const next = Math.min(1, Math.max(0, allowed));
-      if (Math.abs(next - current) > 1e-6) {
-        frac.set(f.buildingId, Math.min(current, next));
-        changed = true;
+      // Silicon goes by the order of the owner, not in equal parts.
+      const meals = farmed.silicon ?? 0;
+      const lanes = { parts: popNeeds.parts, meals: Math.min(meals, popNeeds.meals.vess), fleet: 0 };
+      lanes.fleet = (demand.silicon ?? 0) - lanes.meals;
+      const silicon = shareSilicon(inflow.silicon ?? 0, lanes, input.siliconOrder ?? SILICON_LANES);
+      const industry = lanes.fleet > EMPTY ? silicon.fleet / lanes.fleet : 1;
+      const cultivated = meals > EMPTY ? (silicon.meals + (meals - lanes.meals) * industry) / meals : 1;
+      const share = (res: ResourceId, farm: boolean) => {
+        if (inStock(res)) return 1; // stock à puiser
+        if (res === 'silicon') return farm ? cultivated : industry;
+        const total = demand[res] ?? 0;
+        return total > EMPTY ? (inflow[res] ?? 0) / total : 0;
+      };
+      given = (res) => Math.min(1, Math.max(0, share(res, true)));
+      let changed = false;
+      for (const f of flows) {
+        let allowed = 1;
+        for (const [r, q] of Object.entries(f.inputs)) {
+          if ((q as number) > EMPTY) allowed = Math.min(allowed, share(r as ResourceId, false));
+        }
+        const current = frac.get(f.buildingId)!;
+        const next = Math.min(1, Math.max(0, allowed));
+        if (Math.abs(next - current) > 1e-6) {
+          frac.set(f.buildingId, Math.min(current, next));
+          changed = true;
+        }
       }
+      if (!changed) break;
     }
-    if (!changed) break;
+    return given;
+  };
+  const planned = (farm: Farm, claim: readonly number[], given: (res: ResourceId) => number, bounded: boolean) => {
+    const budget: Partial<Record<ResourceId, number>> = {};
+    for (const [res, tonnes] of Object.entries(asked(farm, claim)) as [ResourceId, number][])
+      if (!inStock(res) && (bounded || given(res) < 1)) budget[res] = tonnes * given(res);
+    return shareBatches(farm.capacity, farm.perBatch, budget);
+  };
+  let given = settle();
+  let plans = farms.map((farm, n) => planned(farm, claims[n]!, given, false));
+  // Claims only grow, up to the whole farm: the rounds end.
+  for (let round = 0; ; round++) {
+    let raised = false;
+    plans.forEach((plan, n) => plan.batches.forEach((batches, i) => {
+      if (batches <= claims[n]![i]! + 1e-6) return;
+      claims[n]![i] = batches;
+      raised = true;
+    }));
+    if (!raised) break;
+    given = settle();
+    // The last round never takes more than what was asked for.
+    const last = round >= 12;
+    plans = farms.map((farm, n) => planned(farm, claims[n]!, given, last));
+    if (last) break;
   }
 
   // 4. Débits nets.
@@ -378,6 +457,42 @@ export function computeRates(input: RatesInput): RatesResult {
       limiting,
     });
   }
+  farms.forEach((farm, n) => {
+    const site = only({ kind: 'building', id: farm.buildingId });
+    const { batches, lacks } = plans[n]!;
+    /** A paused line asks for nothing: its recipe says what it would lack. */
+    const wouldLack = (recipe: FoodId) => (Object.keys(RECIPES[recipe].inputs) as ResourceId[])
+      .find((r) => !inStock(r) && !flows.some((o) => (o.outputs[r] ?? 0) * frac.get(o.buildingId)! > EMPTY));
+    const rates = farm.lines.map((line, rank): LineRate => {
+      const i = farm.running.indexOf(rank);
+      if (i < 0) return { recipe: line.recipe, effBatchesPerDay: 0, limiting: line.readyAt ? 'retooling' : 'stopped' };
+      const missing = lacks[i] ?? (farm.limiting === 'paused' ? wouldLack(line.recipe) : null);
+      return { recipe: line.recipe, effBatchesPerDay: batches[i]!, limiting: missing ? `input:${missing}` : farm.limiting };
+    });
+    // The foods share water and carbon: the day writes each good of the farm once.
+    const made: Partial<Record<ResourceId, number>> = {}, used: Partial<Record<ResourceId, number>> = {};
+    farm.running.forEach((rank, i) => {
+      const { inputs, outputs } = RECIPES[farm.lines[rank]!.recipe];
+      if (!(batches[i]! > 0)) return;
+      for (const [r, q] of Object.entries(outputs) as [ResourceId, number][]) made[r] = (made[r] ?? 0) + q * batches[i]!;
+      for (const r of Object.keys(inputs) as ResourceId[]) used[r] = (used[r] ?? 0) + farm.perBatch[i]![r]! * batches[i]!;
+    });
+    for (const [r, tonnes] of Object.entries(made) as [ResourceId, number][]) post(r, tonnes, true, site);
+    for (const [r, tonnes] of Object.entries(used) as [ResourceId, number][]) post(r, tonnes, false, site);
+    const total = batches.reduce((sum, b) => sum + b, 0);
+    // The farm is short only when the other lines could not take the share.
+    const held = rates.find((rate) => rate.limiting.startsWith('input:'));
+    industries.push({
+      buildingId: farm.buildingId, effBatchesPerDay: total, workforceU: farm.workforceU, lines: rates,
+      limiting: farm.limiting === 'storage_full' ? farm.limiting
+        : !farm.running.length ? (rates.some((rate) => rate.limiting === 'retooling') ? 'retooling' : 'stopped')
+          : held && total <= farm.capacity * (1 - 1e-6) ? held.limiting
+            : farm.limiting === 'paused' && held ? held.limiting : farm.limiting,
+    });
+  });
+  // The rates keep the order of the buildings that were given.
+  const order = new Map(input.industries.map((ind, i) => [ind.buildingId, i]));
+  industries.sort((a, b) => order.get(a.buildingId)! - order.get(b.buildingId)!);
 
   // Consommations de la population : puise si stock > 0 OU arrivage suffisant.
   const consumeFamily = (
@@ -402,28 +517,18 @@ export function computeRates(input: RatesInput): RatesResult {
     return served;
   };
 
-  /** What a family could give now: everything asked while a stock lasts, else the arrivals. */
-  const offer = (family: readonly ResourceId[], perDay: number): number =>
-    family.some((res) => (input.stocks[res] ?? 0) > EMPTY) ? perDay
-      : Math.min(perDay, family.reduce((sum, res) => sum + Math.max(0, stockRates[res] ?? 0), 0));
-  const grown = stockRates.silicon ?? 0;
-  const cultivated = stockRates.food_3 ?? 0;
+  /** What a good could give now: everything asked while a stock lasts, else the arrivals. */
+  const offer = (res: ResourceId, perDay: number): number =>
+    (input.stocks[res] ?? 0) > EMPTY ? perDay : Math.min(perDay, Math.max(0, stockRates[res] ?? 0));
   const eaters = (good: 'water' | 'oxygen' | 'medicine') =>
     sharedNeeds(residents, good).map(({ people, weight }) => ({ source: { kind: 'people' as const, people }, weight }));
   const table = serveResidents(popNeeds, { offer,
-    draw: (family, tonnes, eater) => consumeFamily(family, tonnes, (res) =>
+    draw: (resource, tonnes, eater) => consumeFamily([resource], tonnes, (res) =>
       (eater === 'living' ? eaters(res === 'oxygen' ? 'oxygen' : 'water') : only({ kind: 'people', people: eater }))),
-    parts(perDay) {
-      // Below the reserve, parts only take the arrivals that the meals leave.
-      const eaten = grown - (stockRates.silicon ?? 0);
-      const spare = grown - Math.max(eaten, floor / SILICON_FLOOR_DAYS);
-      const taken = inStock('silicon') ? perDay : Math.min(perDay, Math.max(0, spare));
-      if (taken > 0) post('silicon', taken, false, only({ kind: 'people', people: 'forged' }));
-      return taken;
-    } });
+    parts: (perDay) => consumeFamily(['silicon'], perDay, () => only({ kind: 'people', people: 'forged' })) });
   const popConsumption: ResidentNeeds = {
+    meals: table.meals,
     food: table.food,
-    cultured: table.cultured,
     water: table.water,
     oxygen: table.oxygen,
     medicine: consumeFamily(MEDICINE_RESOURCES, popNeeds.medicine, () => eaters('medicine')),
@@ -452,21 +557,33 @@ export function computeRates(input: RatesInput): RatesResult {
   const hoverSurvivalConsumption = { food: 0, water: 0, oxygen: 0 };
   const crews = input.hoverCrews ?? [];
   const hoverFed: People[][] = crews.map(() => []);
-  for (const people of TABLE_ORDER) {
+  /** Serve real meals from the foods of a menu, the best first. */
+  const dish = (foods: readonly FoodId[], meals: number, diner: Diner): number => {
+    let left = meals;
+    for (const food of foods) {
+      if (left <= EMPTY) break;
+      left -= consumeFamily([food], left / FOOD_VALUE[food][diner], () => only({ kind: 'hoverCrew', people: diner }))
+        * FOOD_VALUE[food][diner];
+    }
+    return meals - left;
+  };
+  for (const { people, menu: rank } of TABLE_ORDER) {
     crews.forEach(({ watch, air }, i) => {
-      if (!(watch[people] > 0)) return;
-      for (const menu of hostMenus(people, watch[people], air)) {
-        const before = { ...stockRates }, written = lines.length;
-        if (menu.every((c) => consumeFamily(c.family, c.tonnes, () => only({ kind: 'hoverCrew', people })) >= c.tonnes - EMPTY)) {
-          for (const { kind, tonnes } of menu)
-            if (kind in hoverSurvivalConsumption) hoverSurvivalConsumption[kind as 'food'] += tonnes;
-          hoverFed[i]!.push(people);
-          return;
-        }
-        for (const key of Object.keys(stockRates) as ResourceId[]) delete stockRates[key];
-        Object.assign(stockRates, before);
-        lines.length = written;
+      if (!(watch[people] > 0) || hoverFed[i]!.includes(people)) return;
+      const menu = hostMenus(people, watch[people], air)[rank]!;
+      const before = { ...stockRates }, written = lines.length;
+      const serve = ({ kind, tonnes }: (typeof menu.courses)[number]) => (kind === 'food'
+        ? dish(menu.foods, tonnes, people as Diner)
+        : consumeFamily([NEED_RESOURCE[kind]], tonnes, () => only({ kind: 'hoverCrew', people })));
+      if (menu.courses.every((course) => serve(course) >= course.tonnes - EMPTY)) {
+        for (const { kind, tonnes } of menu.courses)
+          if (kind in hoverSurvivalConsumption) hoverSurvivalConsumption[kind as 'food'] += tonnes;
+        hoverFed[i]!.push(people);
+        return;
       }
+      for (const key of Object.keys(stockRates) as ResourceId[]) delete stockRates[key];
+      Object.assign(stockRates, before);
+      lines.length = written;
     });
   }
   // Acier de réparation des coques à quai (DG §8.7) — même règle.
@@ -491,8 +608,6 @@ export function computeRates(input: RatesInput): RatesResult {
     repairLServed +
     repairHServed * (REPAIR_STEEL_T_PER_HP / REPAIR_STEEL_H_T_PER_HP);
 
-  const others = cultivated - (stockRates.food_3 ?? 0) - culturedMeals(table, popNeeds.cultured);
-
   return {
     stockRates,
     flows: lines,
@@ -503,8 +618,7 @@ export function computeRates(input: RatesInput): RatesResult {
     forgedAwake: table.awake,
     forgedLacks: table.lacks,
     maintained: table.maintained,
-    vessEmergency: table.emergency,
-    culturedByOthers: others > EMPTY ? others : 0,
+    eaten: table.eaten,
     hoverConsumption,
     hoverSurvivalConsumption,
     hoverFed,
@@ -517,4 +631,19 @@ export function computeRates(input: RatesInput): RatesResult {
 export function storedTonnes(input: Pick<RatesInput, 'stocks' | 'pooledT'>): number {
   const ready = Object.values(input.stocks).reduce((sum, tonnes) => sum + (tonnes ?? 0), 0);
   return ready + (input.pooledT ?? 0);
+}
+
+/** The table of a world, as `mealDays` reads it: what its residents need, what
+ * each food receives a day before anyone eats, and what the crews in orbit eat. */
+export interface WorldTable { needs: Meals; arrivals: FoodStock; guests: Meals }
+export function worldTable(rates: Pick<RatesResult, 'stockRates' | 'eaten' | 'popNeeds' | 'flows'>): WorldTable {
+  const guests: Meals = { human: 0, vess: 0 };
+  const arrivals: FoodStock = Object.fromEntries(FOODS.map((food) =>
+    [food, (rates.stockRates[food] ?? 0) + (rates.eaten.human[food] ?? 0) + (rates.eaten.vess[food] ?? 0)]));
+  for (const { resource, made, tPerDay, source } of rates.flows) {
+    if (made || source.kind !== 'hoverCrew' || !isFood(resource)) continue;
+    arrivals[resource] = (arrivals[resource] ?? 0) + tPerDay;
+    guests[source.people as Diner] += tPerDay * FOOD_VALUE[resource][source.people as Diner];
+  }
+  return { needs: rates.popNeeds.meals, arrivals, guests };
 }

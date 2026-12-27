@@ -65,12 +65,12 @@ describe('the work of a workshop', () => {
     expect(built.bill.steel_l).toBeCloseTo(2.2 * CHASSIS_COST.steel_l, 12);
   });
 
-  it('never takes more than the stock, nor the silicon kept for the Vess', () => {
+  it('never takes more than the stock', () => {
     for (const silicon of [0, 0.0000001, 0.013, 0.1, 0.1999, 0.5]) for (const steel of [0, 0.00007, 0.05, 0.3333]) {
       const stock = { ...plenty, silicon, steel_l: steel };
-      const day = ask({ worn: 2.7, order: 9, stock, reserve: 0.1 });
+      const day = ask({ worn: 2.7, order: 9, stock });
       expect(day.bill.steel_l ?? 0).toBeLessThanOrEqual(steel);
-      expect(day.bill.silicon ?? 0).toBeLessThanOrEqual(Math.max(0, silicon - 0.1));
+      expect(day.bill.silicon ?? 0).toBeLessThanOrEqual(silicon);
     }
   });
 

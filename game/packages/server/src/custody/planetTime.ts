@@ -4,6 +4,7 @@ import type { PoolClient } from 'pg';
 import { shiftDeadlines } from './hungerAlarm.js';
 import { discardScheduled, freezeScheduled, restartScheduled } from './suspendedEvents.js';
 import { advanceReceipt, type Receipt } from './receiptWrites.js';
+import { shiftFarmRefits } from '../services/farmLines.js';
 import { recomputePlanetRates } from '../sim/rebase.js';
 import { custodyClock } from '@atg/shared';
 
@@ -90,6 +91,7 @@ async function shiftWork(c: PoolClient, r: Receipt, elapsed: number, atMs: numbe
    WHERE body_id=$1 AND (completes_at IS NOT NULL OR repair_due_at IS NOT NULL)`,
     params,
   );
+  await shiftFarmRefits(c, r.hostId, elapsed);
   for (const table of ['terraform_cycles', 'orbital_courses', 'orbital_projects'] as const) {
     const due = table === 'orbital_projects' ? 'ready_at' : 'due_at';
     await c.query(

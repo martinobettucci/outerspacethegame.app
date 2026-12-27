@@ -1,17 +1,18 @@
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/GAME_BOOK.md §10 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10.4 */
-import { CLOCK_DAYS, CLOCK_FAMILIES, FOOD_RESOURCES, type ClockFamily, type ResourceId } from '@atg/shared';
+import {
+  CLOCK_DAYS, CLOCK_FAMILIES, clockPeoples, FOOD_RESOURCES, mealDays, worldTable,
+  type ClockFamily, type People, type ResourceId,
+} from '@atg/shared';
 import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue } from './events.js';
 import { gameDaysToRealMs } from './lazy.js';
+import { computeRates } from './production.js';
 import type { ProductionSnapshot } from './rebase.js';
 
 export type { ClockFamily };
-const RESERVES: Record<ClockFamily, readonly ResourceId[]> =
-  { water: ['water'], food: FOOD_RESOURCES, cultured: ['food_3'] };
-/** What replaces the cultured meals of the Vess, each to be covered for a day. */
-const EMERGENCY: readonly (readonly ResourceId[])[] = [['food_1', 'food_2'], ['silicon']];
+const RESERVES: Record<ClockFamily, readonly ResourceId[]> = { water: ['water'], food: FOOD_RESOURCES };
 type Supplies = Pick<ProductionSnapshot, 'stocks' | 'rates'>;
 
 function supply({ stocks, rates }: Supplies, family: ClockFamily) {
@@ -42,13 +43,19 @@ export function isBreathless({ stocks, rates }: Supplies): boolean {
 /** A crumb does not reset the clock. Relief is a covered ration that lasts a game day. */
 export function isRelieved(snap: Supplies, family: ClockFamily): boolean {
   const { stockT, ratePerDay, unserved } = supply(snap, family);
-  if (unserved || !(ratePerDay >= -1e-9 || stockT >= -ratePerDay)) return false;
-  if (family !== 'cultured' || !(snap.rates.vessEmergency > 1e-9)) return true;
-  return EMERGENCY.every((sources) => {
-    const sum = (values: Partial<Record<ResourceId, number>>) => sources.reduce((n, r) => n + (values[r] ?? 0), 0);
-    const rate = sum(snap.rates.stockRates);
-    return rate >= -1e-9 || sum(snap.stocks) >= -rate;
-  });
+  if (unserved) return false;
+  if (family === 'water') return ratePerDay >= -1e-9 || stockT >= -ratePerDay;
+  const { needs, arrivals, guests } = worldTable(snap.rates);
+  return mealDays(snap.stocks, needs, arrivals, guests) >= 1;
+}
+
+/** Whom a clock takes: the peoples who lack this ration once the last crumbs of
+ * the reserve are gone. A people that the harvest feeds in full stays.
+ * @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/DAT.md §14.98 */
+export function clockVictims(snap: Pick<ProductionSnapshot, 'rateInput'>, family: ClockFamily): readonly People[] {
+  const { stocks } = snap.rateInput;
+  const dry = computeRates({ ...snap.rateInput, stocks: { ...stocks, ...Object.fromEntries(RESERVES[family].map((r) => [r, 0])) } });
+  return clockPeoples(family, dry.popNeeds, dry.popConsumption);
 }
 
 /** Arm a deadline when the reserve empties, lift it on relief. Runs under the rebase lock. */

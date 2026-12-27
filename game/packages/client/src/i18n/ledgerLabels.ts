@@ -27,7 +27,7 @@ const en = {
   repairVisitor: 'Repairs of visiting ships',
   other: 'Not explained',
   plot: (n: number) => `plot ${n}`,
-  parts: 'spare parts', coolant: 'coolant', emergency: 'emergency diet',
+  parts: 'spare parts', coolant: 'coolant',
   missing: 'The detail is not available. Reload the page.',
   aboard: {
     stillHint: 'Nothing takes these from the stores in the coming day.',
@@ -65,7 +65,7 @@ const fr: typeof en = {
   repairVisitor: 'Réparations des vaisseaux en visite',
   other: 'Sans explication',
   plot: (n: number) => `parcelle ${n}`,
-  parts: 'pièces de rechange', coolant: 'refroidissement', emergency: 'régime de secours',
+  parts: 'pièces de rechange', coolant: 'refroidissement',
   missing: 'Le détail n’est pas disponible. Rechargez la page.',
   aboard: {
     stillHint: 'Rien ne prélève ces ressources sur les stocks du bord pendant le jour qui vient.',

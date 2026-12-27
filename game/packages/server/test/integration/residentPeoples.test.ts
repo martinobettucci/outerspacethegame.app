@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/SCHEMA.md §120 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/POP_V2_PLAN.md §BD */
 /** @spec docs/BACKLOG.md#O2-39 */
@@ -5,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import {
-  AGE_KEYS, COLONIZER_ITEM_KEY, headcount, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
+  AGE_KEYS, CLOCK_DAYS, COLONIZER_ITEM_KEY, headcount, mealDays, worldTable, otherPeoples, PEOPLES, peopleCounts, residentsOf, residentTotals,
   type OtherPeoples, type Pyramid, type Residents,
 } from '@atg/shared';
 import { config } from '../../src/config.js';
@@ -77,8 +78,10 @@ describe('starting mix', () => {
     for (const people of PEOPLES) expect(counts[people]).toBeGreaterThan(20);
     expect(residents.forged).toMatchObject({ children: 0, seniors: 0 });
     const snap = (await rebase(home, Date.now()))!;
-    expect(snap.rates).toMatchObject({ forgedAwake: 1, vessEmergency: 0 });
-    expect(snap.stocks.food_3! / snap.rates.popNeeds.cultured).toBeGreaterThan(90);
+    expect(snap.rates.forgedAwake).toBe(1);
+    const { needs, arrivals, guests } = worldTable(snap.rates);
+    // The same tonnes as before: staple rations now weigh more than the meals they give.
+    expect(mealDays(snap.stocks, needs, arrivals, guests)).toBeGreaterThan(70);
     expect(snap.stocks.fuel_cells! / snap.rates.popNeeds.cells).toBeGreaterThan(90);
     expect(await census(home)).toEqual(residents);
   });
@@ -111,19 +114,41 @@ describe('needs, clocks and days', () => {
     expect(after.human.children).toBeCloseTo(76, 3);
   });
 
-  it('kills only the Vess when their meals and their silicon are out', async () => {
+  it('feeds the Vess on any food, and counts one hunger for both peoples', async () => {
     const { home } = await player();
+    // Neither cultured meals nor silicon: the staple rations are for everybody.
     await settle(home, ages, mix, { ...plenty, food_3: 0, silicon: 0 });
     const at = Date.now();
+    const fed = (await rebase(home, at))!;
+    expect(fed.clockDeadlines).toEqual({});
+    expect(fed.rates.popConsumption.meals.vess).toBeCloseTo(fed.rates.popNeeds.meals.vess, 9);
+    await pool.query("DELETE FROM planet_stock WHERE body_id=$1 AND resource LIKE 'food%'", [home]);
     const snap = (await rebase(home, at))!;
-    expect(Object.keys(snap.clockDeadlines)).toEqual(['cultured']);
-    const deadline = new Date(snap.clockDeadlines.cultured!).getTime();
-    expect(deadline).toBeCloseTo(at + 10 * DAY, -1);
-    // A crumb of silicon feeds them for a moment and does not lift the clock.
-    await pool.query("UPDATE planet_stock SET amount_t=0.001,as_of=to_timestamp($2/1000.0) WHERE body_id=$1 AND resource='silicon'", [home, at + 1]);
-    expect((await rebase(home, at + 1))!.clockDeadlines.cultured).toBeTruthy();
-    await run1('pop_clock', { bodyId: home, family: 'cultured' }, deadline);
-    expect(peopleCounts(await census(home))).toMatchObject({ forged: 100, vess: 0 });
+    expect(Object.keys(snap.clockDeadlines)).toEqual(['food']);
+    const deadline = new Date(snap.clockDeadlines.food!).getTime();
+    expect(deadline).toBeCloseTo(at + CLOCK_DAYS.food * DAY, -1);
+    // A crumb feeds them for a moment and does not lift the clock.
+    await pool.query("INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES($1,'food_2',0.001,to_timestamp($2/1000.0))", [home, at + 1]);
+    expect((await rebase(home, at + 1))!.clockDeadlines.food).toBeTruthy();
+  });
+
+  it('takes only the people that is still hungry at the deadline', async () => {
+    const { home } = await player();
+    await settle(home, ages, mix, { water: 60, oxygen: 60, fuel_cells: 60, silicon: 60, sulfur: 60, carbon: 60 });
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    // The farm grows preserved food for the humans, and too little for the Vess.
+    // The deaths take hands from it: what is left still feeds the humans.
+    const at = Date.now(), { rows: [{ id: farm }] } = await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,recipe,config)
+      VALUES($1,'farm',1,0,'active',35,'food_2','{}') RETURNING id`, [home]);
+    const need = (await rebase(home, at))!.rates.popNeeds.meals;
+    const grown = (await rebase(home, at))!.rates.industries[0]!.effBatchesPerDay;
+    await pool.query('UPDATE buildings SET run_pct=$2 WHERE id=$1', [farm, Math.ceil(100 * (need.human * 1.4) / grown)]);
+    const snap = (await rebase(home, at))!;
+    expect(snap.rates.popConsumption.meals.human).toBeCloseTo(need.human, 9);
+    expect(snap.rates.popConsumption.meals.vess).toBeLessThan(need.vess);
+    const deadline = new Date(snap.clockDeadlines.food!).getTime();
+    await run1('pop_clock', { bodyId: home, family: 'food' }, deadline);
+    expect(peopleCounts(await census(home))).toMatchObject({ forged: 100, vess: 0, human: 340 });
     const { rows: [body] } = await pool.query('SELECT owner_id,demo_counters,clock_deadlines FROM bodies WHERE id=$1', [home]);
     expect(body.owner_id).toBeTruthy();
     expect(body.demo_counters.deaths).toMatchObject({ children: 40, actives: 100, seniors: 20 });
@@ -187,7 +212,7 @@ describe('settlers', () => {
        SELECT 'planet','Landfall',x+3,y,$2,'m','temperate','D',10 FROM bodies WHERE id=$1 RETURNING id,x,y`, [home, 'wild-' + run]);
     const at = Date.now();
     await pool.query(`UPDATE ships SET status='transit',docked_body_id=NULL,docked_at=NULL,origin_x=x,origin_y=y,dest_x=$2,dest_y=$3,
-      dest_body_id=$4,departed_at=to_timestamp($5/1000.0),arrives_at=to_timestamp($6/1000.0),founding_supplies='{"food_1":30,"water":30,"oxygen":20}'
+      dest_body_id=$4,departed_at=to_timestamp($5/1000.0),arrives_at=to_timestamp($6/1000.0),founding_supplies='{"food_1":40,"water":30,"oxygen":20}'
       WHERE id=$1`, [ship, wild.x, wild.y, wild.id, at - 1000, at]);
     await run1('ship_arrival', { shipId: ship }, at);
     const { rows: [landed] } = await pool.query('SELECT * FROM ships WHERE id=$1', [ship]);
@@ -221,7 +246,8 @@ describe('mobile world', () => {
     const one = await read();
     expect(one.s.food_3).toBeCloseTo(500 - 0.0008 * (100 + 0.6 * 60), 9);
     expect(one.s.fuel_cells).toBeCloseTo(500 - 0.025, 9);
-    expect(one.s.food_1).toBeCloseTo(500 - 0.001 * (200 + 0.6 * 140), 9);
+    // No preserved food aboard: the humans eat staple rations at their value.
+    expect(one.s.food_1).toBeCloseTo(500 - 0.001 * (200 + 0.6 * 140) / 0.75, 9);
     expect(one.p.peoples.forged).toEqual({ children: 0, actives: 99, seniors: 1 });
     expect(one.s.silicon).toBeCloseTo(500 - 0.04, 9);
     for (const age of AGE_KEYS) expect(one.p[age]).toBeGreaterThanOrEqual(one.p.peoples.vess[age]);
@@ -332,35 +358,34 @@ describe('workshop, teams and silicon', () => {
     expect(view.peoples.silicon).toMatchObject({ order: ['fleet', 'meals', 'parts'], short: true });
     expect(view.peoples.silicon!.estimates).toHaveLength(6);
     // Nothing arrives here: no order can promise parts or meals.
-    for (const e of view.peoples.silicon!.estimates) expect(e).toMatchObject({ parts: 0, meals: 0 });
+    for (const e of view.peoples.silicon!.estimates) expect(e).toMatchObject({ parts: 0, mealsPerDay: 0 });
     expect(view.peoples.next).toMatchObject({ supply: 'parts', now: true });
     await pool.query('UPDATE bodies SET chassis_order=7, owner_id=$2, is_starter=false WHERE id=$1', [home, other.playerId]);
     expect(await orders(home)).toEqual({ chassis_order: 0, silicon_order: ['parts', 'meals', 'fleet'] });
   });
 
-  it('dates the meals and the food with the diet that each people turns to', async () => {
+  it('dates one empty table, whatever the foods in store', async () => {
     const { home, playerId } = await player();
     await settle(home, ages, mix, { ...plenty });
     const at = Date.now();
-    const { needs } = (await planetDetail(pool, playerId, home, at)).peoples;
-    // Ordinary food in tonnes that the Vess eat a day without their meals.
-    const emergency = needs.cultured / 0.8;
-    const dates = async (stock: Record<string, number>) => {
-      await settle(home, ages, mix, { water: 500, oxygen: 500, fuel_cells: 500, silicon: 500, ...stock });
-      return (await planetDetail(pool, playerId, home, at)).survivalForecasts;
+    const { needs: { meals } } = (await planetDetail(pool, playerId, home, at)).peoples;
+    const days = async (stock: Record<string, number>) => {
+      await settle(home, ages, mix, { water: 500, oxygen: 500, fuel_cells: 500, ...stock });
+      return (Date.parse((await planetDetail(pool, playerId, home, at)).survivalForecasts.food!.dryAt!) - at) / DAY;
     };
-    // Two days of ordinary food, then the humans eat the meals with the Vess.
-    const meals = await dates({ food_1: needs.food * 2, food_3: needs.cultured * 2 + (needs.food + needs.cultured) * 2 });
-    expect((Date.parse(meals.cultured!.dryAt!) - at) / DAY).toBeCloseTo(4, 3);
-    // Two days of meals, then the Vess share the ordinary food.
-    const food = await dates({ food_1: needs.food * 4 + emergency * 2, food_3: needs.cultured * 2 });
-    expect((Date.parse(food.food!.dryAt!) - at) / DAY).toBeCloseTo(4, 3);
+    const all = meals.human + meals.vess;
+    expect(await days({ food_1: 4 * all / 0.75 })).toBeCloseTo(4, 3);
+    // Two days of cultured meals for the Vess, and staple rations for everybody.
+    expect(await days({ food_3: 2 * meals.vess, food_1: (4 * all - 2 * meals.vess) / 0.75 })).toBeCloseTo(4, 3);
+    // Each people its own food, then the fine food that one leaves feeds the other.
+    expect(await days({ food_2: 6 * meals.human, food_3: 2 * meals.vess })).toBeCloseTo(
+      2 + (4 * meals.human) / (meals.human + meals.vess / 0.5), 3);
   });
 
   it('shows a world of humans without orders that would change nothing', async () => {
     const { home, playerId } = await player();
     const { peoples } = await planetDetail(pool, playerId, home);
-    expect(peoples).toMatchObject({ silicon: null, vessEmergency: 0, forged: { awake: 0, standby: 0 } });
+    expect(peoples).toMatchObject({ silicon: null, table: { served: { vess: 0 } }, forged: { awake: 0, standby: 0 } });
     expect(peoples.counts.human).toEqual({ children: 64, actives: 191, seniors: 95 });
   });
 });

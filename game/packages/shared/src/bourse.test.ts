@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
 /** @verifies docs/BACKLOG.md#O3-4 | docs/BOURSE.md §§2–5/10/11 | docs/DAT.md §14.31 | docs/SCHEMA.md §087 | docs/BALANCE_LOG.md Round 26 | docs/MANUAL_PLAN.md §10.30 */
@@ -5,7 +6,7 @@
 /** @verifies docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
 import { describe, expect, it } from 'vitest';
 import { EXCHANGE_HOUR_MS, isExchangeResource } from './exchange.js';
-import { ALL_RESOURCE_IDS, FOOD_RESOURCES, type ResourceId } from './resources.js';
+import { ALL_RESOURCE_IDS, type ResourceId } from './resources.js';
 import { SeededStream } from './rng.js';
 import { containersUsed } from './ships.js';
 import {
@@ -231,10 +232,10 @@ describe('One named depot, full cover', () => {
     for (const resource of ['ore', 'heavy_water', 'med_2', 'fuel_cells'] as const) {
       expect(bourseVitalMinimumMt(resource, population, 'hot')).toBe(0);
     }
-    // 1000 adults of each people: 3 T for the humans and the Vess, nothing for a Forged.
+    // 1000 adults of each people, in real meals: 3 T for the humans, 2.4 T for the Vess, nothing for a Forged.
     const group = { children: 0, actives: 1_000, seniors: 0 };
     const mixed = { children: 0, actives: 3_000, seniors: 0, others: { forged: group, vess: group } };
-    expect(bourseVitalMinimumMt('food_1', mixed, 'cold')).toBe(6_000);
+    expect(bourseVitalMinimumMt('food_1', mixed, 'cold')).toBe(5_400);
     expect(bourseVitalMinimumMt('water', mixed, 'cold')).toBe(3_000 + 2_400 + 900);
     expect(bourseVitalMinimumMt('oxygen', mixed, 'cold')).toBe(1_800 + 900);
     const child = { actives: 0, children: 1, seniors: 0 };
@@ -249,42 +250,46 @@ describe('One named depot, full cover', () => {
     expect(checkBourseCover(air, { ...world, climate: 'temperate' })).toBeNull();
   });
 
-  it('keeps three days of a diet the Vess can really eat', () => {
+  it('keeps three days of real meals for both peoples', () => {
     const local: BourseDepot = { kind: 'place' };
-    // 1000 adult Vess: 2.4 T of cultured meals, or 3 T of ordinary food and 0.3 T of silicon.
-    const group = { children: 0, actives: 1_000, seniors: 0 };
-    const population = { ...group, others: { forged: { children: 0, actives: 0, seniors: 0 }, vess: group } };
-    const sell = (base: ResourceId, baseMt: number, freeMt: Partial<Record<ResourceId, number>>) =>
+    // 1000 adult Vess need 2.4 T of real meals.
+    const group = { children: 0, actives: 1_000, seniors: 0 }, nobody = { children: 0, actives: 0, seniors: 0 };
+    const alone = { ...group, others: { forged: nobody, vess: group } };
+    const both = { children: 0, actives: 2_000, seniors: 0, others: { forged: nobody, vess: group } };
+    const sell = (base: ResourceId, baseMt: number, freeMt: Partial<Record<ResourceId, number>>, population = alone) =>
       checkBourseCover(order('v', 'sell', { base, baseMt, depot: local }), { ...stock, population, freeMt, sharePct: 100 });
     const refused = (missingMt: number) => ({ ok: false, code: 'vital_minimum', missingMt });
-    // No silicon: the ordinary food cannot replace a single meal.
-    expect(sell('food_3', 100, { food_3: 2_400, food_1: 9_000 })).toEqual(refused(100));
-    expect(sell('food_3', 100, { food_3: 2_500, food_1: 9_000 })).toBeNull();
-    expect(sell('food_1', 9_000, { food_3: 2_400, food_1: 9_000 })).toBeNull();
-    // Silicon makes the ordinary food stand in.
-    expect(sell('food_3', 2_400, { food_3: 2_400, food_1: 3_000, silicon: 300 })).toBeNull();
-    expect(sell('food_1', 100, { food_1: 3_000, silicon: 300 })).toEqual(refused(100));
-    // Both diets together: half the meals cultured.
-    expect(sell('food_3', 100, { food_3: 1_200, food_1: 1_500, silicon: 150 })).toEqual(refused(100));
-    expect(sell('food_3', 100, { food_3: 1_300, food_1: 1_500, silicon: 150 })).toBeNull();
-    // The silicon follows the same rule.
-    expect(sell('silicon', 101, { food_1: 3_000, silicon: 400 })).toEqual(refused(1));
-    expect(sell('silicon', 100, { food_1: 3_000, silicon: 400 })).toBeNull();
-    expect(sell('silicon', 400, { food_3: 2_400, silicon: 400 })).toBeNull();
-    expect(sell('silicon', 100, { food_3: 100, silicon: 400 })).toEqual(refused(100));
-    // Without Vess nothing holds the silicon, and food is counted as one family.
-    expect(checkBourseCover(order('h', 'sell', { base: 'silicon', baseMt: 400, depot: local }),
-      { ...stock, population: group, freeMt: { silicon: 400 }, sharePct: 100 })).toBeNull();
+    expect(sell('food_3', 100, { food_3: 2_400 })).toEqual(refused(100));
+    expect(sell('food_3', 100, { food_3: 2_500 })).toBeNull();
+    // 3.2 T of staple rations are worth 2.4 T, and 4.8 T of preserved food too.
+    expect(sell('food_3', 2_400, { food_3: 2_400, food_1: 3_200 })).toBeNull();
+    expect(sell('food_3', 2_400, { food_3: 2_400, food_1: 3_100 })).toEqual(refused(75));
+    expect(sell('food_1', 100, { food_1: 3_300 })).toBeNull();
+    expect(sell('food_2', 200, { food_2: 5_000 })).toBeNull();
+    expect(sell('food_2', 201, { food_2: 5_000 })).toEqual(refused(1));
+    // Silicon feeds nobody.
+    expect(sell('silicon', 400, { silicon: 400 })).toBeNull();
+    // Two peoples: 3 T and 2.4 T of real meals, each on its fine food first.
+    expect(sell('food_1', 100, { food_2: 3_000, food_3: 2_400, food_1: 100 }, both)).toBeNull();
+    expect(sell('food_2', 100, { food_2: 3_100, food_3: 2_400 }, both)).toBeNull();
+    // What the humans leave is worth half for the Vess: 1 T for the last 0.5 T.
+    expect(sell('food_2', 100, { food_2: 4_100, food_3: 1_900 }, both)).toBeNull();
+    expect(sell('food_2', 100, { food_2: 4_000, food_3: 1_900 }, both)).toEqual(refused(100));
+    // Both lack: only staple rations are left, 5.4 T of meals from 7.2 T.
+    expect(sell('food_1', 100, { food_1: 7_300 }, both)).toBeNull();
+    expect(sell('food_1', 100, { food_1: 7_200 }, both)).toEqual(refused(100));
   });
 
-  it('protects the full free food family and locks only the selected grade', () => {
-    for (const base of FOOD_RESOURCES) {
+  it('protects every food of the world by its value, and locks only the selected one', () => {
+    // 2.76 T of real meals for these humans. The order asks 1.1 T.
+    for (const [base, other, enough] of [
+      ['food_1', 'food_2', 1_935], ['food_2', 'food_1', 2_214], ['food_3', 'food_1', 2_947],
+    ] as const) {
       const food = order('f', 'sell', { base });
-      const other = base === 'food_1' ? 'food_2' : 'food_1';
       const pantry = (n: number) => ({ ...stock, freeMt: { [base]: 2_200, [other]: n } });
       expect(bourseVitalMinimumMt(base, stock.population, 'temperate')).toBe(2_760);
-      expect(checkBourseCover(food, pantry(1_660))).toBeNull();
-      expect(checkBourseCover(food, pantry(1_659))).toEqual({ ok: false, code: 'vital_minimum', missingMt: 1 });
+      expect(checkBourseCover(food, pantry(enough))).toBeNull();
+      expect(checkBourseCover(food, pantry(enough - 1))).toMatchObject({ ok: false, code: 'vital_minimum' });
       expect(checkBourseCover(food, { ...pantry(9_000), sharePct: 25 }))
         .toEqual({ ok: false, code: 'share_cap', missingMt: 550 });
     }

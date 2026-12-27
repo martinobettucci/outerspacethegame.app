@@ -14,6 +14,7 @@
  * de transit conservaient une ligne `ships` PARTIELLE qui écrasait les
  * provisions à zéro (corrigé chunk AE). Refus §10 par requêtes directes.
  */
+import { FOOD_VALUE, mealDays } from '@atg/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
@@ -114,13 +115,13 @@ afterAll(async () => {
 describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
   it('RÉGRESSION : le recompute planétaire CONSERVE les provisions', async () => {
     await setShipSurvivalForTest(pool, owner, cargo, {
-      food: 0.01,
+      food_2: 0.01,
       water: 0.01,
     });
     await relocateShipForTest(pool, owner, cargo, ownerStarter);
     await recompute(ownerStarter);
     const s = await ship(cargo);
-    expect(Number(s.survival.food)).toBeCloseTo(0.01, 6);
+    expect(Number(s.survival.food_2)).toBeCloseTo(0.01, 6);
     expect(Number(s.survival.water)).toBeCloseTo(0.01, 6);
   });
 
@@ -151,7 +152,7 @@ describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
     const s = await ship(cargo);
     expect(s.survival_watch).not.toBeNull();
     // Les provisions ne sont PAS touchées par la bascule elle-même.
-    expect(Number(s.survival.food)).toBeCloseTo(0.01, 6);
+    expect(Number(s.survival.food_2)).toBeCloseTo(0.01, 6);
   });
 
   it('re-serve : le stock revient, l\'horloge se désarme, bords purgés', async () => {
@@ -191,7 +192,7 @@ describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
     const s = await ship(cargo);
     expect(s.status).toBe('hovering');
     expect(s.hover_body_id).toBe(ownerStarter);
-    expect(Number(s.survival.food)).toBeCloseTo(0.01, 6);
+    expect(Number(s.survival.food_2)).toBeCloseTo(0.01, 6);
     expect(Number(s.survival.water)).toBeCloseTo(0.01, 6);
     expect(s.survival_watch).toBeNull(); // servi à l'arrivée
   });
@@ -199,7 +200,8 @@ describe('survol de SON monde : le stock planétaire nourrit (GB §7)', () => {
 
 describe('avitaillement (provisionShip)', () => {
   it('remplit food ET water à la capacité de coque depuis le stock', async () => {
-    // Cargo S : 14 crew-days × 0.001 × 1 humain = 0.014 T par ressource.
+    // Cargo S : 14 crew-days × 0.001 × 1 humain = 0.014 T de vrais repas. Le
+    // monde n'a que des rations de base : quatre jours y pèsent plus lourd.
     // Compare both entries of the transfer at one simulation instant.
     // The persistent stock row is a lazy snapshot, not its present value.
     const {rows:[store]}=await pool.query(
@@ -208,14 +210,15 @@ describe('avitaillement (provisionShip)', () => {
     const days=(nowMs-new Date(store.as_of).getTime())*config.TIME_SCALE/86_400_000;
     const foodBefore=Number(store.amount_t)+Math.max(days,0)*Number(store.rate_t_per_day);
     const res = await provisionShip(pool, owner, cargo,{nowMs});
-    expect(res.loaded.food).toBeCloseTo(0.004, 6);
+    const staple = 0.004 / FOOD_VALUE.food_1.human;
+    expect(res.loaded).toMatchObject({ food_1: expect.closeTo(staple, 6), food_2: 0, food_3: 0 });
     expect(res.loaded.water).toBeCloseTo(0.004, 6);
-    expect(res.stores.food).toBeCloseTo(0.014, 6);
+    expect(mealDays(res.stores, { human: 0.001, vess: 0 })).toBeCloseTo(14, 4);
     expect(res.stores.water).toBeCloseTo(0.014, 6);
     const s = await ship(cargo);
-    expect(Number(s.survival.food)).toBeCloseTo(0.014, 6);
+    expect(s.survival).toMatchObject({ food_2: expect.closeTo(0.01, 6), food_1: expect.closeTo(staple, 6) });
     expect(await stockOf(ownerStarter, 'food_1')).toBeCloseTo(
-      foodBefore - 0.004,
+      foodBefore - staple,
       6,
     );
   });
@@ -226,14 +229,14 @@ describe('avitaillement (provisionShip)', () => {
     );
   });
 
-  it('stock partiel : charge ce qui existe (famille food dans l\'ordre)', async () => {
-    await setShipSurvivalForTest(pool, owner, cargo, { food: 0, water: 0.014 });
+  it('stock partiel : charge ce qui existe (la nourriture fine d\'abord)', async () => {
+    await setShipSurvivalForTest(pool, owner, cargo, { food_1: 0, food_2: 0, water: 0.014 });
     for (const res of ['food_1', 'food_2', 'food_3']) {
       await setStock(ownerStarter, res, 0);
     }
     await setStock(ownerStarter, 'food_2', 0.005);
     const res = await provisionShip(pool, owner, cargo);
-    expect(res.loaded.food).toBeCloseTo(0.005, 6);
+    expect(res.loaded.food_2).toBeCloseTo(0.005, 6);
     expect(res.loaded.water).toBeCloseTo(0, 6);
     await setStock(ownerStarter, 'food_1', 500); // fixture restaurée
     await recompute(ownerStarter);

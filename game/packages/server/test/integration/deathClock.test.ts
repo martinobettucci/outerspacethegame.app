@@ -1,5 +1,5 @@
 /** @verifies docs/BACKLOG.md#O6-30 | docs/DESIGN_GUIDE.md §3.2-v2 i | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.4 */
-import { CLOCK_DAYS } from '@atg/shared';
+import { CLOCK_DAYS, FOOD_VALUE } from '@atg/shared';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { config } from '../../src/config.js';
@@ -46,10 +46,14 @@ async function colony(name: string, dry: 'water' | 'food', days: number): Promis
     );
   }
   const need = await transact(async (c) => (await recomputePlanetRates(c, id, T))!.rates.popNeeds[dry]);
-  await supply(id, dry, need * days, T);
+  await supply(id, dry, tonnes(dry, need) * days, T);
   await enqueue(pool, 'pop_daily', new Date(T + DAY), { bodyId: id });
   return id;
 }
+
+/** The food of these colonies is the staple ration. */
+const tonnes = (family: 'water' | 'food', ration: number) =>
+  (family === 'food' ? ration / FOOD_VALUE.food_1.human : ration);
 
 async function supply(id: string, family: 'water' | 'food', amount: number, atMs: number) {
   await transact(async (c) => {
@@ -122,7 +126,7 @@ describe('death clocks', () => {
     expect(before.owner_id).toBe(owner);
     const at = T + (CLOCK_DAYS[family] + 0.35) * DAY;
     const need = await transact(async (c) => (await recomputePlanetRates(c, id, at))!.rates.popNeeds[family]);
-    await supply(id, family, need * 0.3, at);
+    await supply(id, family, tonnes(family, need) * 0.3, at);
     const fed = await read(id);
     expect(fed.clock_deadlines).toEqual(before.clock_deadlines);
     await until(CLOCK_DAYS[family] + 0.5);

@@ -86,7 +86,7 @@ async function ark(s: CombatSite, owner: string, world: string) {
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,hover_body_id,settlers,settlers_actives,
         item_cargo,item_cargo_ids,survival,fuel,founding_supplies)
        SELECT $1,'civil','l','Return',x,y,'hovering',id,237,237,'["colonizer"]',$3,
-        '{"food":20,"water":20,"oxygen":20}','{"cold":20}',$4 FROM bodies WHERE id=$2 RETURNING id`,
+        '{"food_2":20,"water":20,"oxygen":20}','{"cold":20}',$4 FROM bodies WHERE id=$2 RETURNING id`,
     [owner, world, JSON.stringify([randomUUID()]), COLONY_SEED_STOCK],
   );
   await staffTestHull(pool, row!.id);

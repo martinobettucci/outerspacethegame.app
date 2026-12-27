@@ -78,7 +78,7 @@ describe('the voice of a ship', () => {
     try {
       await client.query('BEGIN');
       await client.query('UPDATE ships SET survival=$2 WHERE id=$1',
-        [ship, { food: 60, cultured: 0, water: 60, oxygen: 60, cells: 0, silicon: 0 }]);
+        [ship, { food_2: 60, water: 60, oxygen: 60, cells: 0 }]);
       const { rows: [row] } = await client.query('SELECT * FROM ships WHERE id=$1 FOR UPDATE', [ship]);
       await rebaseShipSurvival(client, row, s.now);
       await client.query('COMMIT');

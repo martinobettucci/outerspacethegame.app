@@ -10,21 +10,20 @@
 import {
   CLINIC_REDUCTION,
   CLOCK_DAYS,
-  culturedMeals,
   effectiveIllness,
   efficiency,
   FOOD_RESOURCES,
+  mealOutlook,
   GROWTH_EFF_FLOOR,
   GROWTH_EFF_NEUTRAL,
   growthModulator,
   jobsOptimal,
   lifeModulator,
+  localBalance,
   NATALITY_BY_RESIDENTIAL,
-  PEOPLE_NEEDS,
-  VESS_EMERGENCY,
   stockRunway,
-  siliconFloor,
   unemploymentRate,
+  worldTable,
 } from '@atg/shared';
 import type { ClockFamily, ResourceId } from '@atg/shared';
 import type { ProductionSnapshot } from './rebase.js';
@@ -43,7 +42,9 @@ export interface PopulationIndicators {
   clinicRate: number;
   clinicReduction: number;
   effectiveIllness: number;
-  localRhos: { food: number; cultured: number | null; water: number; oxygen: number | null };
+  /** How well the local harvest covers each ration. The meals are counted by
+   * people, null for a people that has nobody here. */
+  localRhos: { human: number | null; vess: number | null; water: number; oxygen: number | null };
   efficiencyModulator: number;
   lifeModulator: number;
   growthModulator: number;
@@ -53,13 +54,6 @@ export interface PopulationIndicators {
   /** Births of each living people. The Forged are built, not born. */
   births: { human: number; vess: number };
 }
-
-/** One Vess ration of each diet, per day. */
-const crewDiet = (key: 'food' | 'silicon' | 'cultured') =>
-  key === 'cultured' ? PEOPLE_NEEDS.vess.cultured : VESS_EMERGENCY[key];
-/** Tonnes a day of one emergency reserve that stand for these cultured meals. */
-const emergencyDraw = (key: 'food' | 'silicon', culturedT: number): number =>
-  (crewDiet(key) * culturedT) / crewDiet('cultured');
 
 const satisfaction = (served: number, need: number): number =>
   need > 1e-9 ? served / need : 1;
@@ -95,23 +89,9 @@ export function populationIndicators(
   const gross = (family: readonly ResourceId[], consumed: number): number =>
     family.reduce((sum, resource) => sum + (rateOf[resource] ?? 0), 0) +
     consumed;
-  const { cultured } = snap.rates.popNeeds;
-  const meals = culturedMeals(
-    { cultured: snap.rates.popConsumption.cultured, emergency: snap.rates.vessEmergency }, cultured);
-  // The cultured harvest feeds the Vess first, up to their need. Every other
-  // harvest counts for the humans. A ration from a reserve counts against nobody.
-  const culturedHarvest = Math.max(0, gross(['food_3'], meals + snap.rates.culturedByOthers));
-  const foodHarvest = gross(
-    FOOD_RESOURCES,
-    snap.rates.popConsumption.food +
-      snap.rates.hoverSurvivalConsumption.food +
-      meals +
-      emergencyDraw('food', snap.rates.vessEmergency * cultured),
-  );
-  const foodRho = satisfaction(
-    Math.max(0, foodHarvest - Math.min(culturedHarvest, cultured)),
-    snap.rates.popNeeds.food,
-  );
+  // What the land gives, whoever eats it: a ration from a reserve counts for nobody.
+  const { needs: meals, arrivals } = worldTable(snap.rates);
+  const fed = localBalance(arrivals, meals);
   const waterRho = satisfaction(
     gross(
       ['water'],
@@ -128,9 +108,8 @@ export function populationIndicators(
           snap.rates.popNeeds.oxygen,
         )
       : null;
-  const culturedRho = cultured > 1e-9 ? culturedHarvest / cultured : null;
   const shared = [waterRho, ...(oxygenRho === null ? [] : [oxygenRho])];
-  const rhos = [foodRho, ...shared];
+  const rhos = [fed.human, ...shared];
 
   const residentialLevel = Math.max(
     0,
@@ -153,9 +132,9 @@ export function populationIndicators(
   const mEfficiency =
     GROWTH_EFF_FLOOR + (1 - GROWTH_EFF_FLOOR) * meanEfficiency;
   const { human, vess } = snap.residents;
-  const vessRhos = [culturedRho ?? 1, ...shared];
+  const vessRhos = [fed.vess, ...shared];
   // One figure for the page: the humans', or the Vess's on a world without humans.
-  const shown = human.actives + human.children + human.seniors > 0 || culturedRho === null ? rhos : vessRhos;
+  const shown = meals.human > 1e-9 || !(meals.vess > 1e-9) ? rhos : vessRhos;
   const mLife = lifeModulator(shown);
   const mGrowth = growthModulator(meanEfficiency, shown);
   // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. Births and care
@@ -183,7 +162,8 @@ export function populationIndicators(
     clinicRate,
     clinicReduction: (CLINIC_REDUCTION[clinicLevel] ?? 0) * clinicRate,
     effectiveIllness: effectiveIllness(snap.illness, clinicLevel, clinicRate),
-    localRhos: { food: foodRho, cultured: culturedRho, water: waterRho, oxygen: oxygenRho },
+    localRhos: { human: meals.human > 1e-9 ? fed.human : null, vess: meals.vess > 1e-9 ? fed.vess : null,
+      water: waterRho, oxygen: oxygenRho },
     efficiencyModulator: mEfficiency,
     lifeModulator: mLife,
     growthModulator: mGrowth,
@@ -204,70 +184,13 @@ export interface SurvivalForecast {
   instantDeath: boolean;
 }
 
-/** Game days from now at which each supply of the table fails, or null. */
-export interface ReserveDates {
-  /** The store of cultured meals is empty. */
-  meals: number | null;
-  /** Neither diet of the Vess is served in full. */
-  vess: number | null;
-  /** The ordinary ration is no longer served. */
-  food: number | null;
-  /** The food store runs out, whether or not the ration stays served. */
-  foodStore: number | null;
-  /** The Forged no longer get all their spare parts. */
-  parts: number | null;
-}
-
-/** The reserves whose end moves an eater to another one. The other stocks, such
- * as the inputs of the farms, keep today's figures, as for every other date. */
-const TABLE_RESERVES: readonly ResourceId[] = [...FOOD_RESOURCES, 'silicon'];
-
-/** Walks those reserves phase by phase. A phase ends when one of them empties:
- * its eaters then turn to what the server gives them next (humans to the meals,
- * the Vess to ordinary food and silicon), so the rates of the next phase come
- * from the same calculation as the world itself. A sealed world is not walked. */
-export function reserveDates(snap: ProductionSnapshot): ReserveDates {
-  const dates: ReserveDates = { meals: null, vess: null, food: null, foodStore: null, parts: null };
-  if (snap.sealedMs != null) return dates;
-  const floor = siliconFloor(snap.residents);
-  const stocks: ProductionSnapshot['stocks'] = { ...snap.stocks };
-  const short = (got: number, need: number) => need > 1e-9 && got < need - 1e-6;
-  const noFood = () => FOOD_RESOURCES.every((resource) => !(stocks[resource]! > 1e-9));
-  let rates = snap.rates, days = 0, emptied: number | null = null;
-  const unfed = !(stocks.food_3! > 1e-9) && rates.vessEmergency > 1e-9;
-  // Each phase empties a reserve, or takes silicon down to its floor.
-  for (let phase = 0; phase < 16; phase++) {
-    const { popNeeds: need, popConsumption: got } = rates;
-    const bare = noFood();
-    if (dates.vess === null && short(got.cultured, need.cultured)) dates.vess = days;
-    // Without humans, only the emergency diet of the Vess eats ordinary food.
-    if (dates.food === null && bare && (need.food > 1e-9 ? short(got.food, need.food) : short(got.cultured, need.cultured))) {
-      dates.food = days;
-    }
-    if (dates.parts === null && need.parts > 1e-12 && rates.maintained < 1 - 1e-6) dates.parts = days;
-
-    // The silicon stops once at the reserve kept from parts, then at zero.
-    const edge = (resource: string, amount: number) => (resource === 'silicon' && amount > floor + 1e-9 ? floor : 0);
-    const moving = TABLE_RESERVES.map((resource) => [resource, rates.stockRates[resource] ?? 0] as const);
-    let step = Infinity;
-    for (const [resource, rate] of moving) {
-      const amount = stocks[resource] ?? 0;
-      if (rate < -1e-9 && amount > 1e-9) step = Math.min(step, (amount - edge(resource, amount)) / -rate);
-    }
-    if (step === Infinity) break;
-    days += step;
-    for (const [resource, rate] of moving) {
-      const amount = stocks[resource] ?? 0, stop = edge(resource, amount), next = amount + rate * step;
-      stocks[resource] = rate < 0 && next < stop + 1e-9 ? Math.min(amount, stop) : Math.max(0, next);
-      if (resource === 'food_3' && amount > 1e-9 && stocks.food_3 === 0) emptied ??= days;
-    }
-    if (!bare && noFood()) dates.foodStore ??= days;
-    rates = computeRates({ ...snap.rateInput, stocks });
-  }
-  // Meals that never were in store run out when the Vess go short: already now
-  // for those on the emergency diet.
-  dates.meals = emptied ?? (dates.vess === null ? null : unfed ? 0 : dates.vess);
-  return dates;
+/** Game days from now at which the food fails: the ration, then the store. A
+ * sealed world eats nothing. */
+export function foodDates(snap: ProductionSnapshot): { ration: number | null; store: number | null } {
+  if (snap.sealedMs != null) return { ration: null, store: null };
+  const { needs, arrivals, guests } = worldTable(snap.rates);
+  const { days, emptyDays } = mealOutlook(snap.stocks, needs, arrivals, guests);
+  return { ration: Number.isFinite(days) ? days : null, store: Number.isFinite(emptyDays) ? emptyDays : null };
 }
 
 /** Projection inverse du gisement : stock + débit net → date de zéro. */
@@ -293,7 +216,7 @@ export function survivalForecasts(
       0,
     );
 
-  const dates = reserveDates(snap);
+  const dates = foodDates(snap);
   // The residents drink and breathe before the cooling of the Forged and the
   // crews in orbit: the arrivals can still serve their ration once the store is empty.
   const residentsShortWhenDry = (good: 'water' | 'oxygen') =>
@@ -305,7 +228,7 @@ export function survivalForecasts(
     family: SurvivalFamily,
     resources: readonly ResourceId[],
     instantDeath: boolean,
-    /** Game days until it runs out, when the walk through the phases says so. */
+    /** Game days until it runs out, when the count of real meals says so. */
     walked?: number | null,
   ): SurvivalForecast => {
     const amountT = amountOf(resources);
@@ -336,7 +259,7 @@ export function survivalForecasts(
         : dryMs + (CLOCK_DAYS[family as ClockFamily] * GAME_DAY_MS) / scale;
       // Nobody who lives on this reserve, or everyone still served once it is
       // empty: the store runs out and no one is lost. Forged without water stand
-      // by; Vess without humans die of their own meals.
+      // by.
       const mortal = snap.rates.popNeeds[family] > 1e-9
         && ((family !== 'water' && family !== 'oxygen') || dry || residentsShortWhenDry(family));
       return {
@@ -360,30 +283,17 @@ export function survivalForecasts(
     };
   };
 
-  /** The Vess live until the last of their two diets fails: cultured meals,
-   * then ordinary food as long as the silicon lasts. The date of the meals is
-   * the day their store is empty. While the emergency diet lasts, that date
-   * stands without a death: « stable » is only for a store with no date. */
-  const vessForecast = (): SurvivalForecast => {
-    const meals = forecast('cultured', ['food_3'], false, dates.meals);
-    if (meals.state === 'countdown') return meals;
-    if (dates.vess === null) return { ...meals, deathAt: null };
-    return { ...meals, state: 'projected', dryAt: new Date(realMs(dates.meals!)).toISOString(),
-      deathAt: new Date(realMs(dates.vess + CLOCK_DAYS.cultured)).toISOString() };
-  };
-
   /** The ration dates the food alarm. While arrivals still serve it, the day
-   * the store runs out stands without a death, as for the meals. */
+   * the store runs out stands without a death. */
   const foodForecast = (): SurvivalForecast => {
-    const ration = forecast('food', FOOD_RESOURCES, false, dates.food);
-    if (ration.state !== 'stable' || dates.foodStore === null) return ration;
-    return { ...ration, state: 'projected', dryAt: new Date(realMs(dates.foodStore)).toISOString() };
+    const ration = forecast('food', FOOD_RESOURCES, false, dates.ration);
+    if (ration.state !== 'stable' || !dates.store) return ration;
+    return { ...ration, state: 'projected', dryAt: new Date(realMs(dates.store)).toISOString() };
   };
 
   return {
     water: forecast('water', ['water'], false),
     food: foodForecast(),
-    cultured: snap.rates.popNeeds.cultured > 1e-9 ? vessForecast() : null,
     oxygen:
       snap.rates.popNeeds.oxygen > 1e-9
         ? forecast('oxygen', ['oxygen'], true)

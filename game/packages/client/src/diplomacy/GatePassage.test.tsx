@@ -29,7 +29,7 @@ const vessel = {
   settlers: 0,
   crewCount: 0,
   crewPeople: { human: 0, forged: 0, vess: 0 },
-  survival: { food: 0, cultured: 0, water: 0, oxygen: 0, cells: 0, silicon: 0, watch: null, standby: false },
+  survival: { food_1: 0, food_2: 0, food_3: 0, water: 0, oxygen: 0, cells: 0, watch: null, standby: false },
   cargo: {},
   fuel: { cold: 0, hot: 0, gas: 0 },
   fuelType: 'cold',

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
+/** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -118,7 +119,8 @@ import {
   ENGINE_TRAVEL,
   SERVICE_DISTANCE_PC,
   PEOPLE_NEEDS,
-  VESS_EMERGENCY,
+  FOOD_VALUE,
+  farmLineLimit,
   STARTER_ALLOWANCE_DAYS,
   MIN_FLIGHT_PC,
   CRUSADER,
@@ -131,7 +133,7 @@ import {
   WORKS_SHARES,
   PROBE_TELESCOPE_LEVEL,
   hullRadar,
-  CHASSIS_COST, CHASSIS_PARTS_T, FORGED_OUTPUT, NEW_TEAM_LOSS, OVERHAUL_COST, SILICON_FLOOR_DAYS, STARTER_SHARES, TEAM_DAYS,
+  CHASSIS_COST, CHASSIS_PARTS_T, FORGED_OUTPUT, NEW_TEAM_LOSS, OVERHAUL_COST, STARTER_SHARES, TEAM_DAYS,
   VESS_DAYS, VESS_SAVING, WEAR_PER_DAY, WORKSHOP_CHASSIS_PER_DAY,
 } from '@atg/shared';
 
@@ -160,15 +162,15 @@ function deepScan() {
 
 /** Live values, pulled from the shared canon. No literals — see contract above. */
 export const CODEX_FACTS = {
+  meals: { value: FOOD_VALUE, foodsByLevel: [1, 2, 3].map(farmLineLimit) },
   peoples: {
     /** Lowest and highest share of the Forged, then of the Vess. */
     shares: [...STARTER_SHARES.forged, ...STARTER_SHARES.vess],
     vessAges: [VESS_DAYS.children, VESS_DAYS.actives, VESS_DAYS.seniors],
-    mealClock: CLOCK_DAYS.cultured,
     chassis: CHASSIS_COST, overhaul: OVERHAUL_COST, perDay: WORKSHOP_CHASSIS_PER_DAY,
     wear: [WEAR_PER_DAY.maintained, WEAR_PER_DAY.neglected], parts: CHASSIS_PARTS_T,
     forgedOutput: FORGED_OUTPUT, vessSaving: VESS_SAVING, newTeamLoss: NEW_TEAM_LOSS,
-    settlingDays: TEAM_DAYS.settling, steadyDays: TEAM_DAYS.steady, floorDays: SILICON_FLOOR_DAYS,
+    settlingDays: TEAM_DAYS.settling, steadyDays: TEAM_DAYS.steady,
   },
   deepScan: deepScan(),
   retoolHours: RETOOL_HOURS,
@@ -194,7 +196,6 @@ export const CODEX_FACTS = {
     rescue: {radius:CLAIM_RADIUS_PC, hours:CLAIM_HOURS, tonnes:JUNK_SCOOP_T, cell:JUNK_CELL_PC,cooldown:JUNK_SCOOP_COOLDOWN_HOURS,collectorLevel:ITEMS.junk_collector.producerMinLevel},
     lineDistance: SERVICE_DISTANCE_PC,
     needs: PEOPLE_NEEDS,
-    reliefDiet: VESS_EMERGENCY,
     firstPilotDays: STARTER_ALLOWANCE_DAYS,
     scoopDistance: PROBE.scoopRangePc,
     heat:HARVEST_D_SAFE_PC,workRange:HARVEST_D_MAX_PC,

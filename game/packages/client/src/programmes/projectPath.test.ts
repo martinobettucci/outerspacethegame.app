@@ -21,7 +21,7 @@ const ship = {
   accessories: [],
   upgrades: {},
   conversions: {},
-  survival: { food: 0.1, cultured: 0, water: 0.1, oxygen: 0.1, cells: 0, silicon: 0 },
+  survival: { food_1: 0, food_2: 0.1, food_3: 0, water: 0.1, oxygen: 0.1, cells: 0 },
   fleeArmed: true,
   crewCount: 1,
   crewPeople: { human: 1, forged: 0, vess: 0 },
@@ -78,7 +78,7 @@ describe('flight review', () => {
       ...ship,
       hullCategory: 'combat',
       containers: 0,
-      survival: { ...ship.survival, food: 0.002 },
+      survival: { ...ship.survival, food_2: 0.002 },
     } as ShipView;
     const r = projectPath(
       { ...base, kind: 'patrol', points: [away, home], engage: 'hold' },
@@ -101,7 +101,7 @@ describe('flight review', () => {
   });
   it('reads the meals of any diet, and passes a reserve nobody aboard uses', () => {
     const check = (minimumPercent: number) => ({ kind: 'food' as const, minimumPercent });
-    const vess = { ...ship, crewPeople: { human: 0, forged: 0, vess: 1 }, survival: { ...ship.survival, food: 0, cultured: 0.0056 } } as ShipView;
+    const vess = { ...ship, crewPeople: { human: 0, forged: 0, vess: 1 }, survival: { ...ship.survival, food_2: 0, food_3: 0.0056 } } as ShipView;
     expect(measureCheck(check(50), vess, 'en').status).toBe('ok');
     expect(measureCheck(check(51), vess, 'en').status).toBe('blocked');
     const forged = { ...vess, crewPeople: { human: 0, forged: 1, vess: 0 } } as ShipView;

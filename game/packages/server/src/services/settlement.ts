@@ -8,7 +8,7 @@ import {chronicleGovernors} from './chronicle.js';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–7 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §4.1 | docs/SCHEMA.md §071_exchange_manifest */
 import {
-  COLONIZER_ITEM_KEY, COLONY_MIN_SETTLERS, HULLS, MIN_CREW,
+  COLONIZER_ITEM_KEY, COLONY_MIN_SETTLERS, FOODS, HULLS, MIN_CREW,
   STARTER_PRE_UNLOCKED, canSettleWithHull, openingCrews, hullCarriesColonizer,
   foundingGovernors, paxMult, type HullSize, type PlanetSize, type Rarity,
 } from '@atg/shared';
@@ -129,12 +129,10 @@ export async function convertExpedition(client:pg.PoolClient,body:Row,ship:Row,c
   const stock:Record<string,number>={...ship.cargo};
   const add=(resource:string,n:number)=>{ if(n>0) stock[resource]=(stock[resource]??0)+n; };
   const supplies=evalShipSurvival(ship,nowMs);
-  add('food_1',supplies.food);
+  for(const food of FOODS) add(food,supplies[food]);
   add('water',supplies.water);
   add('oxygen',supplies.oxygen??0);
-  add('food_3',supplies.cultured);
   add('fuel_cells',supplies.cells);
-  add('silicon',supplies.silicon);
   // Only what the settlers brought. Nothing is created on arrival.
   for(const [resource,tons] of Object.entries((ship.founding_supplies??{}) as Record<string,number>)) add(resource,tons);
   const tank=evalShipFuel(ship,nowMs);

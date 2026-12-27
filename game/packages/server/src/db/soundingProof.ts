@@ -32,7 +32,7 @@ export async function seedSounding(pool: pg.Pool) {
     `INSERT INTO ships (owner_id, hull_category, hull_size, name, x, y, status,
         hover_body_id, fuel, engine_type, accessories, cargo, survival)
      VALUES ($1, 'combat', 'm', 'Long Ear', $2, $3, 'hovering', $4, '{"cold":90}', 'cold',
-        '["deep_scan_pulse"]', '{}', '{"food":20,"water":20,"oxygen":5}') RETURNING id`,
+        '["deep_scan_pulse"]', '{}', '{"food_2":20,"water":20,"oxygen":5}') RETURNING id`,
     [playerId, sounded.x, sounded.y, sounded.id],
   );
   await pool.query(

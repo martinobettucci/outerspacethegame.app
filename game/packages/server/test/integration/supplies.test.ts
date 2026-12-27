@@ -59,7 +59,7 @@ const create = async (x: number, load: Record<string, number> = {}, fuel = 1) =>
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,engine_type,cargo,
     fuel,fuel_as_of,survival,survival_as_of,survival_watch)
     VALUES($1,'cargo','s','Ribbon',$2,600,'idle','gas',$3,$4,$5,$6,$5,'{"human":1,"forged":0,"vess":0}') RETURNING id`,
-    [pilot, x, load, { gas: fuel }, new Date(now), { food: 0.004, water: 0.01, oxygen: 0.006 }],
+    [pilot, x, load, { gas: fuel }, new Date(now), { food_2: 0.004, water: 0.01, oxygen: 0.006 }],
   );
   await staffTestHull(pool, id);
   return id as string;
@@ -72,7 +72,9 @@ it('draws one food grade from its own hold, revives a stranded neighbor at one p
   const guest = await create(101, {}, 0);
   await pool.query("UPDATE ships SET status='stranded' WHERE id=$1", [guest]);
   const a = await supply(donor, donor, 'food_3', 0.01);
-  expect(a.after).toBeCloseTo(0.014, 9);
+  // The reserve keeps the kind of each food.
+  expect(a.after).toBeCloseTo(0.01, 9);
+  expect((await vessel(donor)).survival).toMatchObject({ food_2: 0.004, food_3: 0.01 });
   expect((await vessel(donor)).cargo.food_3).toBeCloseTo(0.01, 9);
   const charge = await supply(donor, guest, 'fuel_gas', 1, now + day);
   expect(charge).toMatchObject({ slot: 'fuel', remaining: 0, after: 1 });

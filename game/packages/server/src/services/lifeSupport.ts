@@ -36,7 +36,7 @@ export function requireLiveProbe(ship: ShipRow, nowMs: number) {
 
 /** What to load, named after the first reserve that would fail the crew. */
 const CREW_LACKS: Record<VitalKey, Notice> = {
-  food: notices.crewLacksFood, cultured: notices.crewLacksCultured, water: notices.crewLacksWater,
+  food: notices.crewLacksFood, water: notices.crewLacksWater,
   oxygen: notices.crewLacksOxygen,
 };
 

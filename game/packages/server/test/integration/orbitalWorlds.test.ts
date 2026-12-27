@@ -309,7 +309,7 @@ describe('orbital course', () => {
         [host],
       );
       await pool.query(
-        `UPDATE ships SET follow_ship_id=$1,survival='{"food":10,"water":10,"oxygen":10}' WHERE id=$2`,
+        `UPDATE ships SET follow_ship_id=$1,survival='{"food_2":10,"water":10,"oxygen":10}' WHERE id=$2`,
         [host, guest],
       );
       await expect(moveShip(pool, a, guest, { bodyId: id, to: point }, { nowMs: at })).rejects.toThrow(
@@ -388,7 +388,7 @@ describe('orbital course', () => {
     await pool.query(
       `UPDATE ships SET departed_at=$2,arrives_at=$3,dest_body_id=$4,
    origin_x=x,origin_y=y,dest_x=x+20,dest_y=y,settlers=200,settlers_origin_body_id=$5,
-   survival='{"food":2,"water":2,"oxygen":2}',settlers_children=50,settlers_actives=140,settlers_seniors=10 WHERE id=$1`,
+   survival='{"food_2":2,"water":2,"oxygen":2}',settlers_children=50,settlers_actives=140,settlers_seniors=10 WHERE id=$1`,
       [lost, new Date(at), new Date(at + days(0.2)), id, w],
     );
     await move({ x: s.x + 20.1, y: s.y });

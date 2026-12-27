@@ -18,8 +18,8 @@ const views = {
 };
 const WORDS = {
   en: { nav: 'Main', population: 'Population', stats: 'Planet stats', mix: 'Residents by people', people: ['Humans', 'Forged', 'Vess'],
-    hold: 'Build a workshop.', order: 'Order', up: 'Move up · Meals for the Vess', apply: 'Apply this order',
-    first: 'Meals for the Vess', draft: 'New order', chapter: 'Population', heading: 'Three peoples', next: 'Next shortage' },
+    hold: 'Build a workshop.', order: 'Order', up: 'Move up · Farms of cultured meals', apply: 'Apply this order',
+    first: 'Farms of cultured meals', draft: 'New order', chapter: 'Population', heading: 'Three peoples', next: 'Next shortage' },
   fr: { nav: 'Navigation principale', population: 'Population', stats: 'Bilan planétaire', mix: 'Habitants par peuple', people: ['Humains', 'Forgés', 'Vess'],
     hold: 'Construisez un atelier.', order: 'Commander', up: 'Monter · Pièces des Forgés', apply: 'Appliquer cet ordre',
     first: 'Pièces des Forgés', draft: 'Nouvel ordre', chapter: 'Anneau d’habitation', heading: 'Trois peuples', next: 'Prochaine pénurie' },

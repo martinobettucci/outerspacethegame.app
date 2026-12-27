@@ -14,7 +14,7 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code on 2026-12-27. None is « seen » yet. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
+The states below come from reading the code on 2026-12-27. Only the farm is « seen » yet, at the levels and views that its row names. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 29 types, three levels, 87 variants
 
@@ -27,7 +27,7 @@ The large view shows the building at its level behind, and one machine in front.
 | depot | — | own | Reserve tanks | waterworks | shared | to do | to do |
 | warehouse | — | own | Freight apron | spaceport | shared | to do | to do |
 | mine | each mined resource | own | Crushing line (cryogenic traps for the three gases) | crystal extractor | shared | to do | to do |
-| farm | staple rations, preserved food, cultured meals | own | Hydroponic beds | — | own | to do | to do |
+| farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | seen | Hydroponic beds, one crop by food in service | — | seen | to do | to do |
 | waterworks | water, heavy water | own | Reserve tanks | depot | shared | to do | to do |
 | smelter | light steel, heavy steel | own | Pressure vessels | refinery | shared | to do | to do |
 | crystal extractor | each crystal | own | Crushing line | mine | shared | to do | to do |

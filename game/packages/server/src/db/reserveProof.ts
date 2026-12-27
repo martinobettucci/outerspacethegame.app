@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {DOCK_DWELL_HOURS_MAX} from '@atg/shared'
 import {setBuildingSettings} from '../services/planets.js'
@@ -11,7 +12,7 @@ import { garrisonWorld } from '../services/combatIntel.js';
 import { combatCommand } from '../services/combatOrders.js';
 import { assignDisplay } from '../services/exchangeInventory.js';
 import { registerPlayer } from '../services/players.js';
-import { seedIndustry, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
+import { bestCrew, seedIndustry, LOCAL_CAREER_PASSWORD } from './proofIndustry.js';
 
 /** In a fresh loopback career, finance a real private berth and teach
  * a military line to manufacture a weapon. Run exactly one opening. */
@@ -30,6 +31,7 @@ export async function seedReserves(pool: Pool, mature: boolean) {
     warehouseId: port.id,
   });
   if (!closed.crewReleased) throw Error('The pilot was absent.');
+  await bestCrew(pool, host, 'military_district');
   const ground = () => garrisonWorld(pool, playerId, bodyId, host.nowMs);
   const site = await ground(),
     key = 'turret_light';

@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -53,6 +54,20 @@ describe('PlanetSpends', () => {
     expect(screen.orders()).toHaveLength(1);
     expect(screen.orders()[0]!.path).toBe('/planets/home/buildings/b/demolish');
     expect(accepted).toHaveBeenCalledWith({ ask: { kind: 'demolish', buildingId: 'b' }, refunded: { ore: 20, carbon: 3.5 } });
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
+  it('changes one food of a farm and says who keeps working', async () => {
+    const growing = (recipe: string, on = true) => ({ recipe, on, startedAt: null, readyAt: null, effBatchesPerDay: on ? 5 : 0, limiting: null });
+    const farm = (on: boolean) => world({ key: 'farm', level: 2, recipe: 'food_1', lines: [growing('food_1'), growing('food_2', on)] });
+    const ask: ColonyAsk = { kind: 'retool', buildingId: 'b', recipe: 'food_3', line: 0 };
+    await open(ask, farm(false));
+    expect(words('.unlock-review')).toContain('the farm makes nothing');
+    await screen.close();
+    await open(ask, farm(true));
+    expect(words('.unlock-review')).toContain('this food stands still. The other foods of the farm keep working');
+    await screen.press(confirm());
+    expect(screen.orders()).toMatchObject([{ path: '/planets/home/buildings/b/retool', body: { recipe: 'food_3', line: 0 } }]);
   });
 
   it('says that nothing comes back, and why', async () => {

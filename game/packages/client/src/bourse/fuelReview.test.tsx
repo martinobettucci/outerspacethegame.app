@@ -16,7 +16,7 @@ vi.mock('./CargoMonitor', () => ({ CargoMonitor: () => null }));
 const date = '2030-01-01T12:00:00Z';
 const place = { bodyId: 'o', name: 'Ornev', open: true, own: false, suspended: false, canOpen: false, x: 1, y: 3 };
 const depot = { bodyId: 'd', name: 'Dawn', stock: { ore: 6000 }, free: { ore: 4000 }, sharePct: {},
-  keeps: { oxygen: false, silicon: false } };
+  keeps: { oxygen: false } };
 const trip = { id: 't', from: { bodyId: 'd', name: 'Dawn' }, to: { bodyId: 'o', name: 'Ornev' }, resource: 'water',
   mT: 2500, dueAt: date, containers: 3, atDestination: false, status: 'ready' as const, shipId: null, reward: null, mine: true };
 const desk: BourseDesk = {

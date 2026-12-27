@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/DESIGN_GUIDE.md §13 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
@@ -19,12 +20,12 @@ import {
 import { popCap } from './formulas.js';
 import { UNIVERSE_SIZE_PC } from './constants.js';
 import { weightedHeads } from './popv2.js';
-import { PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
+import { PEOPLE_NEEDS } from './crewSupplies.js';
 import { emptyResidents, residentNeeds, residentsOf, residentTotals, type Residents } from './residents.js';
 import type { ResourceBundle } from './resources.js';
 const origin = { x: 100, y: 100 };
 const dest = { x: 106, y: 108 };
-const rations = { food_1: 10.25, food_2: 34.5, food_3: 7, water: 52, fuel_cells: 200 };
+const rations = { food_1: 10.25, food_2: 40.5, food_3: 7, water: 52, fuel_cells: 200 };
 const split = { children: 100, actives: 200, seniors: 100 };
 
 test('independent ledgers, a sealed cap and unchanged planetary grades', () => {
@@ -44,15 +45,15 @@ test('independent ledgers, a sealed cap and unchanged planetary grades', () => {
   expect(populationLimit('l', 'A', false)).toBe(popCap('l', 'A'));
 });
 
-test('cargo is taken in ration order and leaves the parent its own exact weighted daily reserve', () => {
+test('cargo follows the order of the table and leaves the parent its own exact weighted daily reserve', () => {
   const trip = habitatManifest(split, rations, 'temperate');
   expect(trip.refusal).toBeNull();
   expect(trip.residents).toEqual({ children: 50, actives: 100, seniors: 50 });
-  expect(trip.supplies).toEqual({ food_1: 10.25, food_2: 34.5, food_3: 5.25, water: 50, fuel_cells: 200 });
+  expect(trip.supplies).toEqual({ food_1: 10.25, food_2: 40.5, food_3: expect.closeTo((50 - 40.5 - 10.25 * 0.75) / 0.5, 9), water: 50, fuel_cells: 200 });
   const heads = weightedHeads(trip.residents) / 1000;
-  const exact = { food_1: 50 + heads, water: 50 + heads, fuel_cells: 200, oxygen: heads * 0.6 };
+  const exact = { food_2: 50 + heads, water: 50 + heads, fuel_cells: 200, oxygen: heads * 0.6 };
   expect(habitatManifest(split, exact, 'poison').refusal).toBeNull();
-  for (const k of ['food_1', 'water', 'oxygen', 'fuel_cells'] as const) {
+  for (const k of ['food_2', 'water', 'oxygen', 'fuel_cells'] as const) {
     const short = { ...exact, [k]: exact[k] - 0.000001 };
     expect(habitatManifest(split, short, 'cold').refusal).toBeTruthy();
   }
@@ -66,7 +67,7 @@ describe('how long the supplies aboard last, people by people', () => {
   /** A home of 600 actives, all of one people or mixed, with full stores. */
   const home = (forged = 0, vess = 0) => residentsOf({ children: 0, actives: 600, seniors: 0 },
     { forged: { actives: forged }, vess: { actives: vess } });
-  const stores = { food_1: 500, food_3: 100, silicon: 5, water: 500, fuel_cells: 400 };
+  const stores = { food_2: 500, food_3: 100, water: 500, fuel_cells: 400 };
   const sail = (from: Residents, stock: ResourceBundle = stores) => {
     const plan = habitatManifest(residentTotals(from), stock, 'temperate', from);
     return { plan, last: cabinEndurance(plan.peoples, plan.supplies) };
@@ -80,7 +81,7 @@ describe('how long the supplies aboard last, people by people', () => {
     expect(last.peoples.map((line) => line.people)).toEqual(['human']);
     const [crew] = last.peoples;
     expect(crew).toMatchObject({ count: 200, ration: { days }, water: { days } });
-    expect(crew!.ration.takes).toEqual({ food_1: HABITAT.food });
+    expect(crew!.ration.takes).toEqual({ food_2: HABITAT.food });
     expect(crew!.water.tons).toBeCloseTo(plan.supplies.water!, 9);
     expect(last).toMatchObject({ drive: HABITAT.cells, course: HABITAT.cells / HABITAT.cellsPerDay });
   });
@@ -105,7 +106,7 @@ describe('how long the supplies aboard last, people by people', () => {
     const [vess] = last.peoples;
     expect(last.peoples.map((line) => line.people)).toEqual(['vess']);
     expect(Object.keys(vess!.ration.takes)).toEqual(['food_3']);
-    expect(vess!.ration.takes.food_3).toBeCloseTo(HABITAT.population * PEOPLE_NEEDS.vess.cultured * days, 9);
+    expect(vess!.ration.takes.food_3).toBeCloseTo(HABITAT.population * PEOPLE_NEEDS.vess.food * days, 9);
     expect(vess!.ration.days).toBe(days);
     expect(vess!.water.tons).toBeCloseTo(HABITAT.population * PEOPLE_NEEDS.vess.water * days, 9);
     expect(vess!.water.days).toBe(days);
@@ -116,26 +117,25 @@ describe('how long the supplies aboard last, people by people', () => {
     expect(plan.refusal).toBeNull();
     expect(last.peoples.map((line) => [line.people, line.count])).toEqual([['human', 130], ['forged', 40], ['vess', 30]]);
     const [people, chassis, vess] = last.peoples;
-    expect(people!.ration.takes.food_1).toBeCloseTo(130 * human.food * people!.ration.days, 9);
+    expect(people!.ration.takes.food_2).toBeCloseTo(130 * human.food * people!.ration.days, 9);
     expect(chassis!.ration.takes.fuel_cells).toBeCloseTo(40 * PEOPLE_NEEDS.forged.cells * chassis!.ration.days, 9);
-    expect(vess!.ration.takes.food_3).toBeCloseTo(30 * PEOPLE_NEEDS.vess.cultured * vess!.ration.days, 9);
+    expect(vess!.ration.takes.food_3).toBeCloseTo(30 * PEOPLE_NEEDS.vess.food * vess!.ration.days, 9);
     for (const line of last.peoples) {
       expect(line.ration.days).toBeCloseTo(days, 9);
       expect(line.water.days).toBeCloseTo(days, 9);
     }
     const water = last.peoples.reduce((sum, line) => sum + line.water.tons, 0);
     expect(water).toBeCloseTo(plan.supplies.water!, 9);
-    expect((people!.ration.takes.food_1 ?? 0) + (vess!.ration.takes.food_1 ?? 0)).toBeCloseTo(plan.supplies.food_1!, 9);
+    expect((people!.ration.takes.food_2 ?? 0) + (vess!.ration.takes.food_2 ?? 0)).toBeCloseTo(plan.supplies.food_2!, 9);
   });
 
-  test('mixed with few cultured meals: the Vess go on with ordinary food and silicon', () => {
-    const half = 30 * PEOPLE_NEEDS.vess.cultured * days / 2;
-    const { plan, last } = sail(home(120, 90), { ...stores, food_3: half + 1e-9 });
+  test('mixed with few cultured meals: the Vess go on with staple rations', () => {
+    const half = 30 * PEOPLE_NEEDS.vess.food * days / 2;
+    const { plan, last } = sail(home(120, 90), { ...stores, food_1: 50, food_3: half + 1e-9 });
     expect(plan.refusal).toBeNull();
     const [people, , vess] = last.peoples;
     expect(vess!.ration.takes.food_3).toBeCloseTo(half, 6);
-    expect(vess!.ration.takes.food_1).toBeCloseTo(30 * VESS_EMERGENCY.food * days / 2, 6);
-    expect(vess!.ration.takes.silicon).toBeCloseTo(30 * VESS_EMERGENCY.silicon * days / 2, 6);
+    expect(vess!.ration.takes.food_1).toBeCloseTo(half / 0.75, 6);
     expect(vess!.ration.days).toBeCloseTo(days, 6);
     expect(people!.ration.days).toBeCloseTo(days, 6);
   });
@@ -155,7 +155,7 @@ describe('how long the supplies aboard last, people by people', () => {
 
   test('children and seniors eat less, and nobody aboard takes nothing', () => {
     const settlers = residentsOf({ children: 14, actives: 182, seniors: 4 }, null);
-    const last = cabinEndurance(settlers, { food_1: HABITAT.food, water: HABITAT.water, fuel_cells: HABITAT.cells });
+    const last = cabinEndurance(settlers, { food_2: HABITAT.food, water: HABITAT.water, fuel_cells: HABITAT.cells });
     const need = residentNeeds(settlers, false, 0);
     expect(last.peoples[0]!.ration.days).toBeCloseTo(HABITAT.food / need.food, 9);
     expect(last.peoples[0]!.water.days).toBeCloseTo(HABITAT.water / need.water, 9);

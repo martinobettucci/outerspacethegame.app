@@ -90,7 +90,7 @@ const ship = async (x: number, units = 10) => {
   const { id } = await one(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,fuel,engine_type,harvest_rig,survival,flee_armed)
     VALUES($1,'cargo','s','Shepherd',$2,5800,'idle',$3,'cold',true,$4,false) RETURNING id`,
-    [owner, x, { cold: units }, { food: 2, water: 2, oxygen: 2 }],
+    [owner, x, { cold: units }, { food_2: 2, water: 2, oxygen: 2 }],
   );
   await staffTestHull(pool, id);
   return id as string;

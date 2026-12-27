@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -17,15 +18,16 @@ const nobody = { children: 0, actives: 0, seniors: 0 };
 const mixed = { human: { children: 60, actives: 110, seniors: 40 }, forged: { children: 0, actives: 40, seniors: 3 },
   vess: { children: 20, actives: 30, seniors: 10 } };
 const estimates = SILICON_ORDERS.map((order) => ({ order: [...order] as SiliconLane[],
-  parts: order[0] === 'parts' ? 1 : 0.25, meals: order[0] === 'meals' ? 1 : 0.1, emergency: 1, cellsPerDay: order[0] === 'fleet' ? 0.4 : 0 }));
+  parts: order[0] === 'parts' ? 1 : 0.25, meals: order[0] === 'meals' ? 0.05 : 0.005, cellsPerDay: order[0] === 'fleet' ? 0.4 : 0 }));
 
 function peoples(change: Partial<PlanetDetail['peoples']> = {}): PlanetDetail['peoples'] {
   return {
-    counts: mixed, boardable: emptyResidents(), forged: { awake: 30, standby: 10, maintained: 0.5 }, vessEmergency: 0.25,
-    needs: { food: 0.2, cultured: 0.05, water: 0.3, oxygen: 0.2, cells: 0.04, coolant: 0.01, parts: 0.016 },
+    counts: mixed, boardable: emptyResidents(), forged: { awake: 30, standby: 10, maintained: 0.5 },
+    needs: { food: 0.25, meals: { human: 0.2, vess: 0.05 }, water: 0.3, oxygen: 0.2, cells: 0.04, coolant: 0.01, parts: 0.016 },
     next: { supply: 'cells', at: '2026-12-25T21:07:00.000Z', now: false },
     workshop: { capacity: 4, order: 12, overhauls: 0, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 } },
-    silicon: { order: ['parts', 'meals', 'fleet'], stockT: 1, floorT: 0.02, short: true, estimates },
+    silicon: { order: ['parts', 'meals', 'fleet'], stockT: 1, short: true, estimates },
+    table: { served: { human: 0.15, vess: 0.05 }, eaten: { human: { food_1: 0.1, food_2: 0.05, food_3: 0.05 }, vess: { food_3: 0.05 } } },
     ...change,
   } as PlanetDetail['peoples'];
 }
@@ -38,11 +40,27 @@ describe('the peoples of a world', () => {
   it('counts each people and gives it only its own needs', () => {
     const html = panel('en');
     expect(card(html, 'human')).toContain('210k');
-    expect(card(html, 'human')).not.toMatch(/Fuel cells|Silicon parts|Cultured/);
+    expect(card(html, 'human')).not.toMatch(/Fuel cells|Silicon parts/);
     expect(card(html, 'forged')).toMatch(/Fuel cells.*Coolant water.*Silicon parts/);
-    expect(card(html, 'forged')).not.toMatch(/>Food|Oxygen/);
-    expect(card(html, 'vess')).toContain('Cultured meals');
+    expect(card(html, 'forged')).not.toMatch(/meals|Oxygen/);
+    expect(card(html, 'vess')).toContain('Real meals');
     expect(card(html, 'vess')).not.toContain('Fuel cells');
+  });
+
+  /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
+  it('says what each people eats, what each food is worth to it, and how much of its ration is served', () => {
+    const table = (lang: Lang, people: string) => panel(lang).split(`data-testid="table-${people}"`)[1]!.split('</dl>')[0]!
+      .replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    const human = table('en', 'human');
+    expect(human).toMatch(/Preserved food 50 kg .*100%.*Staple rations 100 kg .*75%.*Cultured meals 50 kg .*50%/);
+    // The ration is the one the needs line writes, for a whole number of residents.
+    expect(human).toContain('128 kg / 170 kg');
+    expect(table('en', 'vess')).toMatch(/Cultured meals 50 kg .*100%.*38 kg \/ 38 kg/);
+    expect(table('fr', 'human')).toMatch(/Conserves 50 kg .*100 %.*Rations de base 100 kg .*75 %.*Repas de culture 50 kg .*50 %/);
+    // The Forged eat nothing: no table for them.
+    expect(panel('en')).not.toContain('data-testid="table-forged"');
+    expect(panel('en')).toMatch(/data-tone="danger"><dt>[^<]*<\/dt><dd>128 kg/);
+    expect(panel('en', { table: { served: { human: 0, vess: 0 }, eaten: { human: {}, vess: {} } } })).toContain('people-table__none');
   });
 
   it('shows the Forged by their state and never by an age', () => {
@@ -108,9 +126,9 @@ describe('the peoples of a world', () => {
 
   it('ranks the three uses of silicon, and hides them where only humans live', () => {
     const html = panel('en');
-    const at = ['Parts for the Forged', 'Meals for the Vess', 'Fuel cells and other industries'].map((lane) => html.indexOf(`<strong>${lane}`));
+    const at = ['Parts for the Forged', 'Farms of cultured meals', 'Fuel cells and other industries'].map((lane) => html.indexOf(`<strong>${lane}`));
     expect(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1]!))).toBe(true);
-    expect(html).toContain('The last 20 kg stay reserved');
+    expect(html).not.toMatch(/stay reserved|emergency/i);
     expect(html).toContain('This order applies now.');
     const alone = panel('en', { counts: { ...mixed, forged: nobody, vess: nobody }, silicon: null });
     expect(alone).not.toContain('silicon-order');
@@ -121,7 +139,7 @@ describe('the peoples of a world', () => {
     const keys = (value: unknown): unknown => value && typeof value === 'object'
       ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, keys(inner)])) : typeof value;
     expect(keys(peopleLabels.fr)).toEqual(keys(peopleLabels.en));
-    expect(panel('fr')).toMatch(/aria-label="Monter · Repas des Vess"/);
+    expect(panel('fr')).toMatch(/aria-label="Monter · Fermes de repas de culture"/);
     expect(panel('fr')).toMatch(/aria-label="Forgés à construire \(milliers\)"/);
   });
 

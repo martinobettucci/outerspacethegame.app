@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/ARTIFICIAL_WORLDS.md §3 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.104 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2/§3 | docs/GAME_BOOK.md §25 | docs/DESIGN_GUIDE.md §13 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -10,6 +11,7 @@ import { BASE_SKY_PC, UNIVERSE_SIZE_PC } from './constants.js';
 import { popCap } from './formulas.js';
 import { breathesFromStock, type Pyramid } from './popv2.js';
 import { packProvisions, type SupplyLine } from './founding.js';
+import { DINERS, flowingPantry, FOODS, serveMeals, type FoodId, type FoodStock, type Meals } from './meals.js';
 import { afterDeparture, apportionPeoples, emptyResidents, headcount, residentNeeds, residentsOf, serveResidents,
   type Residents } from './residents.js';
 import type { ResourceBundle, ResourceId } from './resources.js';
@@ -146,18 +148,14 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
   const rest = (key: ResourceId) => Math.max(0, (spare[key as keyof typeof spare] ?? 0) - (packed.draw[key] ?? 0));
   const table = serveResidents(day, {
     parts: () => 0, // A day without spare parts stops nobody.
-    offer: (family, want) => Math.min(want, family.reduce((sum, key) => sum + rest(key), 0)),
-    draw(family, want) {
-      let due = want;
-      for (const key of family) {
-        const taken = Math.min(due, rest(key));
-        if (taken > 0) packed.draw[key] = (packed.draw[key] ?? 0) + taken;
-        due -= taken;
-      }
-      return want - due;
+    offer: (key, want) => Math.min(want, rest(key)),
+    draw(key, want) {
+      const taken = Math.min(want, rest(key));
+      if (taken > 0) packed.draw[key] = (packed.draw[key] ?? 0) + taken;
+      return taken;
     },
   });
-  if (short('food') || short('silicon') || table.food < day.food - 1e-9 || table.cultured < day.cultured - 1e-9)
+  if (short('food') || table.food < day.food - 1e-9)
     return stop(refusals.checks.food);
   if (short('water') || table.water < day.water - 1e-9) return stop(refusals.checks.water);
   if (table.oxygen < day.oxygen - 1e-9) return stop(refusals.checks.air);
@@ -189,8 +187,9 @@ export interface PeopleSupply {
 }
 const DUST_T = 1e-9;
 /** The supplies aboard, served day after day as the new world will serve them:
- * who takes what, and for how long. Also the days under way that the drive pays.
- * The reserve of the drive is not counted as a ration of the Forged. */
+ * who takes what, and for how long. Both peoples sit at one table, in its order.
+ * Also the days under way that the drive pays. The reserve of the drive is not
+ * counted as a ration of the Forged. */
 export function cabinEndurance(residents: Residents, supplies: ResourceBundle) {
   const lines = PEOPLES.filter((people) => headcount(residents[people]) > 0).map((people) => ({
     people,
@@ -202,42 +201,31 @@ export function cabinEndurance(residents: Residents, supplies: ResourceBundle) {
   const thirst = lines.reduce((sum, { need }) => sum + need.water + need.coolant, 0);
   const waterDays = thirst > 0 ? nearInteger((supplies.water ?? 0) / thirst) : Infinity;
   const drive = Math.min(supplies.fuel_cells ?? 0, HABITAT.cells);
-  const left: Record<string, number> = { ...supplies, fuel_cells: (supplies.fuel_cells ?? 0) - drive };
-  const held = (family: readonly ResourceId[]) => family.find((key) => (left[key] ?? 0) > DUST_T);
-  // Rates stay the same until a stock ends: go from one end to the next.
+  const cells = (supplies.fuel_cells ?? 0) - drive;
+  const needs: Meals = { human: 0, vess: 0 };
+  for (const { need } of lines) for (const diner of DINERS) needs[diner] += need.meals[diner];
+  const left: FoodStock = Object.fromEntries(FOODS.map((food) => [food, supplies[food] ?? 0]));
+  // Rates stay the same until a food ends: go from one end to the next.
   for (let day = 0; ; ) {
-    const flows = lines.map((line) => {
-      const flow: Record<string, number> = {};
-      const served = serveResidents(line.need, {
-        parts: () => 0,
-        // Water is counted apart: it never decides who eats.
-        offer: (family, want) => (family[0] === 'water' || held(family) ? want : 0),
-        draw(family, want) {
-          if (family[0] === 'water') return want;
-          const key = held(family);
-          if (!key || !(want > 0)) return 0;
-          flow[key] = (flow[key] ?? 0) + want;
-          return want;
-        },
-      });
-      const short = served.food < line.need.food - DUST_T || served.cultured < line.need.cultured - DUST_T ||
-        served.awake < 1 - DUST_T;
-      if (short && line.days === Infinity) line.days = nearInteger(day);
-      return flow;
-    });
-    const total: Record<string, number> = {};
-    for (const flow of flows)
-      for (const [key, rate] of Object.entries(flow)) total[key] = (total[key] ?? 0) + rate;
-    const span = Math.min(...Object.entries(total).map(([key, rate]) => left[key]! / rate));
+    const { served, eaten } = serveMeals(needs, flowingPantry(left));
+    for (const line of lines)
+      if (line.people !== 'forged' && line.days === Infinity && served[line.people] < needs[line.people] - DUST_T) line.days = nearInteger(day);
+    const rate = (food: FoodId) => (eaten.human[food] ?? 0) + (eaten.vess[food] ?? 0);
+    const span = Math.min(...FOODS.map((food) => (rate(food) > 0 ? left[food]! / rate(food) : Infinity)));
     if (!Number.isFinite(span)) break;
-    flows.forEach((flow, i) => {
-      for (const [key, rate] of Object.entries(flow)) lines[i]!.takes[key] = (lines[i]!.takes[key] ?? 0) + rate * span;
-    });
-    for (const [key, rate] of Object.entries(total)) {
-      const rest = left[key]! - rate * span;
-      left[key] = rest > DUST_T ? rest : 0;
+    for (const line of lines) if (line.people !== 'forged')
+      for (const food of FOODS) line.takes[food] = (line.takes[food] ?? 0) + (eaten[line.people][food] ?? 0) * span;
+    for (const food of FOODS) {
+      const rest = left[food]! - rate(food) * span;
+      left[food] = rest > DUST_T ? rest : 0;
     }
     day += span;
+  }
+  const forged = lines.find((line) => line.people === 'forged');
+  if (forged) {
+    // Water is counted apart: it never decides who is served.
+    if (cells > DUST_T) forged.takes.fuel_cells = cells;
+    forged.days = nearInteger(cells / forged.need.cells);
   }
   return {
     peoples: lines.map(({ people, count, need, takes, days }): PeopleSupply => ({

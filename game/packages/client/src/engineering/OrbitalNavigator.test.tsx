@@ -32,7 +32,7 @@ const mule = {
   id: 'a', name: 'Mule', hullCategory: 'cargo', hullSize: 's', engineType: 'cold', fuelType: 'cold', status: 'docked',
   dockedBodyId: 'yard', hoverBodyId: null, followShipId: null, x: 5000, y: 7000, fuel: { cold: 40 }, tankU: 40, containers: 10,
   cargo: {}, itemCargo: {}, vehicleContainers: 0, upgrades: {}, accessories: [], conversions: {},
-  crewPeople: { human: 1, vess: 0, forged: 0 }, survival: { water: 60, food: 60 },
+  crewPeople: { human: 1, vess: 0, forged: 0 }, survival: { water: 60, food_1: 60 },
 } as unknown as ShipView;
 
 function show(lang: 'en' | 'fr', props: { yard?: string; fleet?: ShipView[]; orbital?: object; x?: number }) {
@@ -56,7 +56,7 @@ describe('preparing a deployment', () => {
   it('reads the distance, the supplies with their days, and the flight of a ship stationed there', () => {
     const en = text(show('en', { yard: 'slip', fleet: [mule] }));
     expect(en).toContain('From Rysh 10 pc');
-    expect(en).toMatch(/Humans 200k Food 50\.0 T Water 50\.0 T Lasts 250 d in game · /);
+    expect(en).toMatch(/Humans 200k Staple rations 66\.7 T Water 50\.0 T Lasts 250 d in game · /);
     expect(en).toMatch(/Drive fuel cells 200 T · 1 d under way/);
     expect(en).toContain('Mule');
     expect(en).toMatch(/Flight time .+ in game · .+ real time/);
@@ -69,12 +69,12 @@ describe('preparing a deployment', () => {
   it('says what each people takes and how long it lasts for that people, in both languages', () => {
     const cabins = passengers(120, 90, 200 + 2);
     const en = text(show('en', { yard: 'slip', orbital: { cabins } }));
-    expect(en).toMatch(/Humans 130k Food 32\.5 T Water 32\.5 T Lasts 250 d in game · /);
+    expect(en).toMatch(/Humans 130k Staple rations 43\.3 T Water 32\.5 T Lasts 250 d in game · /);
     expect(en).toMatch(/Forged 40k Fuel cells 2\.0 T Water 3\.0 T Fuel cells: 200 d in game · .{0,40}Water: 250 d in game · /);
     expect(en).toMatch(/Vess 30k Cultured meals 6\.0 T Water 6\.0 T Lasts 250 d in game · /);
     expect(en).toContain('When their cells run out, the Forged use the cells of the drive.');
     const fr = text(show('fr', { yard: 'slip', orbital: { cabins } }));
-    expect(fr).toMatch(/Humains 130k Nourriture 32,5 T Eau 32,5 T Durée : 250 j en jeu · /);
+    expect(fr).toMatch(/Humains 130k Rations de base 43,3 T Eau 32,5 T Durée : 250 j en jeu · /);
     expect(fr).toMatch(/Forgés 40k Piles à combustible 2,0 T Eau 3,0 T Piles à combustible : 200 j en jeu/);
     expect(fr).toMatch(/Vess 30k Repas de culture 6,0 T Eau 6,0 T/);
     expect(fr).toContain('Une fois leurs piles épuisées, les Forgés puisent dans celles de la propulsion.');

@@ -22,11 +22,10 @@ function ShareReach({ item, pct }: { item: Extract<Action, { kind: 'share' }>; p
   const { f, t } = useMarket();
   const lang = useLanguage();
   const stockMt = item.depot.stock[item.resource] ?? 0;
-  const { oxygen, silicon } = item.depot.keeps;
+  const { oxygen } = item.depot.keeps;
   const vital = item.resource === 'water' || FOOD_RESOURCES.includes(item.resource as ResourceId) ||
-    (item.resource === 'oxygen' && oxygen) || (item.resource === 'silicon' && silicon);
-  const reserve = oxygen && silicon ? t.shareVitalBoth : oxygen ? t.shareVitalOxygen
-    : silicon ? t.shareVitalSilicon : t.shareVital;
+    (item.resource === 'oxygen' && oxygen);
+  const reserve = oxygen ? t.shareVitalOxygen : t.shareVital;
   return <>
     <Facts rows={[[t.shareReach, f.quantity(Math.floor(stockMt * pct / 100))]]} />
     <p className="b4-risk">{t.shareRaid.replace('{plunder}', routeValue(COMBAT.plunderFraction * 100, lang))}</p>

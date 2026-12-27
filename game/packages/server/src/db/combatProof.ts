@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §7/§8 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/DESIGN_GUIDE.md §6/§9.2/§10/§19 */
 import type pg from 'pg';
 import { combatDistance, type GroundWorld } from '@atg/shared';
@@ -7,7 +8,7 @@ import { combatBoard, garrisonWorld } from '../services/combatIntel.js';
 import { combatCommand } from '../services/combatOrders.js';
 import { registerPlayer } from '../services/players.js';
 import { assignCrew, buildShip, moveShip, provisionShip, refuelShip, undockShip, warehouseShip } from '../services/ships.js';
-import { LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
+import { bestCrew, LOCAL_CAREER_PASSWORD, seedIndustry } from './proofIndustry.js';
 
 /** The shared career builder enforces fresh loopback development, the
  * isolated proof prefix, disabled test endpoints and historical time.
@@ -34,6 +35,7 @@ export async function seedCombat(pool: pg.Pool) {
     { category:'combat', size:'s', name:'Watchkeeper of the Eastern Approach' },
     { nowMs: departure, timeScale: scale });
 
+  await bestCrew(pool,host,'military_district');
   const ground = () => garrisonWorld(pool,playerId,bodyId,host.nowMs);
   const key = 'turret_light';
   const site: GroundWorld = await ground();

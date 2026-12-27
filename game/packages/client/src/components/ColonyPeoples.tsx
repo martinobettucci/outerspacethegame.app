@@ -8,20 +8,25 @@ import { SCHOOL, TRADES, tradeCounts, tradeTargets } from '@atg/shared';
  * are read from the shared table, people by people.
  */
 import { useId, useState } from 'react';
-import { ArrowDown, ArrowUp, CircuitBoard, Hourglass, Sprout, User, Users, Wrench, type LucideIcon } from 'lucide-react';
-import { breathesFromStock, CHASSIS_COST, CHASSIS_ORDER_MAX, emptyResidents, headcount, OVERHAUL_COST, PEOPLE_UNIT, PEOPLES,
-  residentNeeds, type Climate, type People, type SiliconLane } from '@atg/shared';
+import { ArrowDown, ArrowUp, CircuitBoard, Hourglass, Users, Wrench } from 'lucide-react';
+import { breathesFromStock, CHASSIS_COST, CHASSIS_ORDER_MAX, emptyResidents, foodOrder, headcount, OVERHAUL_COST, PEOPLE_UNIT, PEOPLES,
+  residentNeeds, type Climate, type Diner, type People, type SiliconLane } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
 import { formatMetric, formatPeople, formatWatch, peopleFieldName, weight } from '../i18n/displayUnits';
 import { TradeMap } from './TradeMap';
+import { mealWords } from '../i18n/mealWords';
 import { peopleLabels } from '../i18n/peopleLabels';
+import { resourceName } from '../i18n/terms';
+import { foodShare } from './FoodValue';
+import { PEOPLE_ICONS } from './peopleIcons';
+import { ResourceIcon } from './InventoryVisuals';
 import { problemText } from '../i18n/problems';
 import { useLanguage } from '../i18n/session';
 import { ToneIcon } from './SurfaceNotes';
 import './colonyPeoples.css';
 
 type Lang = 'en' | 'fr';
-export const PEOPLE_ICONS: Record<People, LucideIcon> = { human: User, forged: CircuitBoard, vess: Sprout };
+export { PEOPLE_ICONS };
 
 export { weight };
 /** A price breaks between two goods, never inside one. */
@@ -100,20 +105,16 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
 }
 
 function PeopleCard({ people, planet, lang }: { people: People; planet: PlanetDetail; lang: Lang }) {
-  const words = peopleLabels[lang], { counts, forged, vessEmergency, needs } = planet.peoples;
+  const words = peopleLabels[lang], { counts, forged } = planet.peoples;
   const census = counts[people], count = headcount(census), Icon = PEOPLE_ICONS[people];
   const daily = residentNeeds({ ...emptyResidents(), [people]: census }, breathesFromStock(planet.climate as Climate), 0);
-  const lines = (['food', 'cultured', 'water', 'oxygen', 'cells', 'coolant', 'parts'] as const).filter((key) => daily[key] > 1e-9);
-  const hungry = people === 'vess' && planet.clockDeadlines.cultured !== undefined;
+  const lines = (['food', 'water', 'oxygen', 'cells', 'coolant', 'parts'] as const).filter((key) => daily[key] > 1e-9);
   const rows: [string, string, 'danger' | 'success' | undefined][] = people === 'forged'
     ? [[words.chassis.awake, formatPeople(lang, forged.awake), undefined],
       [words.chassis.standby, formatPeople(lang, forged.standby), forged.standby > 0 ? 'danger' : undefined],
       [words.chassis.worn, formatPeople(lang, census.seniors), undefined],
       [words.parts, percent(lang, forged.maintained), forged.maintained < 0.995 ? 'danger' : 'success']]
     : (['children', 'actives', 'seniors'] as const).map((age) => [words.ages[age], formatPeople(lang, census[age]), undefined]);
-  if (people === 'vess' && needs.cultured > 0) rows.push([words.diet, hungry ? words.dietNone
-    : vessEmergency > 0.005 ? words.dietEmergency(percent(lang, vessEmergency)) : words.dietMeals,
-  hungry || vessEmergency > 0.005 ? 'danger' : 'success']);
   return (
     <article className="hw-block people-card" data-people={people}>
       <div className="hw-block__title"><Icon size={15} aria-hidden /> {words.names[people]}</div>
@@ -127,11 +128,48 @@ function PeopleCard({ people, planet, lang }: { people: People; planet: PlanetDe
         <div>
           <span className="people-card__daily">{words.daily}</span>
           <ul className="people-card__needs">
-            {lines.map((key) => <li key={key}>{words.goods[key]} <strong>{weight(lang, daily[key])}</strong></li>)}
+            {lines.map((key) => <li key={key}>{key === 'food' ? mealWords[lang].realMeals : words.goods[key]} <strong>{weight(lang, daily[key])}</strong></li>)}
           </ul>
         </div>
+        {people !== 'forged' && <PeopleTable people={people} table={planet.peoples.table} need={planet.peoples.needs.meals[people]} ration={daily.food} lang={lang} />}
       </>}
     </article>
+  );
+}
+
+/** What a people eats now: each food, its tonnes a day and what it is worth for
+ * this people, then the real meals received against its ration.
+ * @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.117 */
+function PeopleTable({ people, table, need, ration, lang }: {
+  people: Diner; table: PlanetDetail['peoples']['table']; need: number;
+  /** The ration written above, for a whole number of residents. */
+  ration: number; lang: Lang;
+}) {
+  const words = mealWords[lang].desk, served = table.served[people];
+  // Under half a percent the line would say that a full ration is short.
+  const share = need > 1e-9 ? Math.min(1, served / need) : 1, short = share < 0.995;
+  const plate = foodOrder(people).filter((food) => (table.eaten[people][food] ?? 0) > 1e-9);
+  return (
+    <div className="people-table" data-testid={'table-' + people}>
+      <span className="people-card__daily">{words.eats}</span>
+      {plate.length === 0 ? <p className="people-table__none">{words.nothing}</p> : (
+        <ul className="people-table__foods">
+          {plate.map((food) => (
+            <li key={food} data-food={food}>
+              <ResourceIcon resource={food} size={18} />
+              <span>{resourceName(lang, food)}</span>
+              <strong>{weight(lang, table.eaten[people][food]!)}</strong>
+              <small>{words.worth(foodShare(lang, food, people))}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+      <dl className="ls-factor-list">
+        <div data-tone={short ? 'danger' : 'success'}>
+          <dt>{words.served}</dt><dd>{weight(lang, ration * share)} / {weight(lang, ration)}</dd>
+        </div>
+      </dl>
+    </div>
   );
 }
 
@@ -196,14 +234,13 @@ function SiliconDesk({ silicon, planetId, lang, busy, send }: {
   };
   const rows: [string, (e: typeof now) => string][] = [
     [words.estimates.parts, (e) => percent(lang, e.parts)],
-    [words.estimates.meals, (e) => percent(lang, e.meals)],
-    [words.estimates.emergency, (e) => percent(lang, e.emergency)],
+    [words.estimates.meals, (e) => weight(lang, Math.max(0, e.mealsPerDay)) + words.perDay],
     [words.estimates.cells, (e) => weight(lang, Math.max(0, e.cellsPerDay)) + words.perDay],
   ];
   return (
     <article className="hw-block" data-testid="silicon-order" aria-labelledby={heading}>
       <div className="hw-block__title" id={heading}><CircuitBoard size={15} aria-hidden /> {words.silicon}</div>
-      <p className="ls-window-note">{words.siliconHint(weight(lang, silicon.floorT))}</p>
+      <p className="ls-window-note">{words.siliconHint}</p>
       <ol className="silicon-lanes">
         {draft.map((lane, i) => (
           <li key={lane}>

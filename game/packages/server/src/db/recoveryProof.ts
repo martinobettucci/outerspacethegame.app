@@ -1,6 +1,7 @@
 /** @spec docs/BACKLOG.md#O6-83 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { plannedEnd } from './finishWorks.js';
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
@@ -41,7 +42,7 @@ const ACCESSORY_STEEL_T = 100;
 export async function seedRecovery(pool: pg.Pool, collector = false, twins = false) {
   const scale = config.TIME_SCALE;
   const end = Date.now();
-  const host = await beginLocalCareer(pool, careers.commerce, end, 340);
+  const host = await beginLocalCareer(pool, careers.commerce, end, 350);
   const build = new Settlement(pool, host, 'commerce', end);
   await build.start();
   const owner = host.playerId;

@@ -230,7 +230,7 @@ unit. Refuse an overfill, a substitution, another commander's fuel,
 or use during a locked operation. Depleted holdings disappear. An
 empty tank starts burning once service resumes. Keep the other clocks
 and local service rights intact. Provide the same physical supply path
-into each reserve that the crew uses, food, water, cells and silicon included. Food uses its actual grade.
+into each reserve that the crew uses, food, water, oxygen and cells included. Food uses its actual grade.
 Settler seed stores are sealed until establishment.
 
 A mercantile world can also transfer hospitality purchases directly to
@@ -394,8 +394,9 @@ landing, free repair, waiver of port checks or release into a foreign
 system. A moving host has no planetary shuttle service. An unready
 guest still needs its life-support stores.
 
-At construction fill the 50 T food allocation from the same three food
-grades the colony and crews actually eat, starting with staple rations.
+At construction fill the food allocation, 50 T of real meals, from the same
+three foods the colony and crews actually eat, in the order of the table
+(DESIGN_GUIDE §4.2).
 Debit the exact grades from the birth world. Take only what is available
 and preserve the existing water and oxygen limits. The interface must
 show shortages and the quantity of each grade. An empty birth-world

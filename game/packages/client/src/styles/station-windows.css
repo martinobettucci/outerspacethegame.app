@@ -497,3 +497,8 @@ dialog.ex-dialog :is(.ex-action, .ex-icon):enabled:active {
     padding-block: 4px;
   }
 }
+
+/* @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.129. The foods of a farm, one by line. */
+.ls-data-table__line {
+  display: block;
+}

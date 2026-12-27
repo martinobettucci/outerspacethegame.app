@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.150 */
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/MANUAL_PLAN.md §10.111 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /**
- * The seeded captain reads the alarm of the cultured meals, then the passage of
+ * The seeded captain reads the one alarm of its three foods, then the passage of
  * the Codex, from the home page, in both languages and on the three screens.
  * On a new atg_dev_proof_ database: migrate, seed, apply `mealsAlarm.sql`, then
  * play this file with TIME_SCALE=1.
@@ -11,10 +13,10 @@ import { LANGUAGES, VIEWS } from './views';
 import { wheelTo } from './wheelTo';
 
 const words = {
-  en: { planets: 'Planets', stats: 'Planet stats', alarms: 'Survival alarms', meals: /Cultured meals ·/,
+  en: { planets: 'Planets', stats: 'Planet stats', alarms: 'Survival alarms', meals: /Food ·/,
     state: 'Projected depletion', dry: 'Stock-out projected', stable: /Stable at current flow/, loss: /Total loss/,
     chapter: 'Efficiency & employment', passage: /An alarm says stable only when its reserve has no stock-out ahead/ },
-  fr: { planets: 'Planètes', stats: 'Bilan planétaire', alarms: 'Alertes de survie', meals: /Repas de culture ·/,
+  fr: { planets: 'Planètes', stats: 'Bilan planétaire', alarms: 'Alertes de survie', meals: /Nourriture ·/,
     state: 'Épuisement prévu', dry: 'Rupture prévue', stable: /Stable au rythme actuel/, loss: /Perte totale/,
     chapter: 'Salle des opérations', passage: /Une alarme ne dit stable que si aucune rupture de sa réserve n’est prévue/ },
 };
@@ -23,7 +25,7 @@ for (const [view, use] of VIEWS) {
   for (const lang of LANGUAGES) {
     test.describe(`${view} ${lang}`, () => {
       test.use(use);
-      test('the alarm of the meals gives the day of the stock-out, and no « stable »', async ({ page }, info) => {
+      test('one alarm counts the three foods and gives the day of the stock-out, and no « stable »', async ({ page }, info) => {
         const w = words[lang];
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
@@ -51,7 +53,8 @@ for (const [view, use] of VIEWS) {
         await expect(meals).toContainText(w.state);
         await expect(meals).toContainText(w.dry);
         await expect(meals).not.toContainText(w.stable);
-        await expect(meals).not.toContainText(w.loss);
+        await expect(meals).toContainText(w.loss);
+        await expect(stats.getByRole('region', { name: w.alarms }).getByRole('article')).toHaveCount(2);
         await expect(meals).toHaveAttribute('data-tone', 'warning');
         await wheelTo(meals);
         await shot('1-alarm');

@@ -30,7 +30,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
   farm: {
     role: 'Produit les vivres dont dépend la survie des colons.',
     instances: 'multiple',
-    note: 'Chaque ferme augmente le débit.',
+    note: 'Une nourriture par niveau, côte à côte. Chaque ferme augmente le débit.',
   },
   waterworks: {
     role: 'Synthétise l’eau. Son épuisement déclenche le compte à rebours le plus court.',

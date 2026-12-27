@@ -63,7 +63,7 @@ async function dockedShip(owner: string, world: string, status = 'docked'): Prom
   const { rows: [ship] } = await pool.query(
     `INSERT INTO ships(owner_id,hull_category,hull_size,name,x,y,status,docked_body_id,hover_body_id,docked_at,fuel,engine_type,survival,cargo)
      SELECT $1,'cargo','l','Post',x,y,$3,CASE WHEN $3='docked' THEN id END,CASE WHEN $3<>'docked' THEN id END,now(),
-       '{"cold":50}','cold','{"water":60,"food":60}','{}' FROM bodies WHERE id=$2 RETURNING id`, [owner, world, status]);
+       '{"cold":50}','cold','{"water":60,"food_2":60}','{}' FROM bodies WHERE id=$2 RETURNING id`, [owner, world, status]);
   return ship.id;
 }
 

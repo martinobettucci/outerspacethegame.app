@@ -333,8 +333,8 @@ function edgeAfter(asOfMs: number, days: number | null): Date | null {
 function rawStores(ship: ShipRow): ShipStores {
   const raw = (ship.survival ?? {}) as Record<string, number>;
   const slot = (key: string) => Math.max(0, Number(raw[key] ?? 0));
-  return { food: slot('food'), cultured: slot('cultured'), water: slot('water'), cells: slot('cells'),
-    silicon: slot('silicon'), oxygen: raw.oxygen == null ? null : slot('oxygen') };
+  return { food_1: slot('food_1'), food_2: slot('food_2'), food_3: slot('food_3'), water: slot('water'),
+    cells: slot('cells'), oxygen: raw.oxygen == null ? null : slot('oxygen') };
 }
 
 export async function transitHullHp(

@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-35 | docs/OVERHAUL.md §O1.35 | docs/GAME_BOOK.md §6/14/17 | docs/FLIGHT.md §11/12/19.2 | docs/ANIMATION.md §5.4 | docs/DESIGN_SYSTEM_APP.md §14.49 | docs/MANUAL_PLAN.md §10.27 */
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
@@ -6,7 +7,7 @@ import { emptyWatch, type Watch } from '@atg/shared';
 import { SupplyStrip } from './SupplyStrip.js';
 import type { SupplyStripProps } from './SupplyStrip.js';
 
-const STORES = { food: 0.123, water: 0.09, oxygen: 0.0126 };
+const STORES = { food_2: 0.123, water: 0.09, oxygen: 0.0126 };
 const crewOf = (crew: Partial<Watch>): Watch => ({ ...emptyWatch(), ...crew });
 const humans = (human: number) => crewOf({ human });
 
@@ -42,11 +43,11 @@ describe('SupplyStrip', () => {
   });
 
   it('gives the source to the gram, the rations and the scale in the details', () => {
-    const text = textOf(markup({ stores: { ...STORES, food: 0.1234567891 } }));
-    expect(text).toContain('0.123456 T · 3 kg/day → 41.15 d');
+    const text = textOf(markup({ stores: { ...STORES, food_2: 0.1234567891 } }));
+    expect(text).toContain('0.123456 T · 3 kg of real meals/day → 41.15 d');
     expect(text).toContain('0.0126 T · 1.8 kg/day → 7 d');
     expect(text).toContain(
-      'Rations per person per day Human × 3: food 1 kg, water 1 kg, oxygen 600 g.',
+      'Rations per person per day Human × 3: real meals 1 kg, water 1 kg, oxygen 600 g.',
     );
     expect(text).toContain('A full cartridge is 30 days or more; each compartment is 5 days.');
   });
@@ -62,25 +63,25 @@ describe('SupplyStrip', () => {
   });
 
   it('names every supply involved in a tie', () => {
-    const html = markup({ stores: { food: 0.04, water: 0.04, oxygen: 0.024 }, crew: humans(4) });
-    expect(textOf(html)).toContain('First loss: the crew · no food, 10 days');
+    const html = markup({ stores: { food_2: 0.04, water: 0.04, oxygen: 0.024 }, crew: humans(4) });
+    expect(textOf(html)).toContain('First loss: the crew · not enough to eat, 10 days');
     expect(count(html, 'data-mark="tie"')).toBe(3);
   });
 
   it('distinguishes a tiny stock from a depleted one', () => {
-    const tiny = markup({ stores: { food: 1e-7, water: 1, oxygen: 1 }, crew: humans(1) });
+    const tiny = markup({ stores: { food_2: 1e-7, water: 1, oxygen: 1 }, crew: humans(1) });
     expect(textOf(tiny)).toContain('Food: <1 g, less than 0.1 day for this crew, Limit.');
     expect(textOf(tiny)).toContain('0.0000001 T');
     expect(count(tiny, 'supply-strip__fluid')).toBe(3);
 
-    const empty = markup({ stores: { food: 0, water: 1, oxygen: 1 }, crew: humans(1) });
-    expect(textOf(empty)).toContain('Crew in danger · no food.');
+    const empty = markup({ stores: { food_2: 0, water: 1, oxygen: 1 }, crew: humans(1) });
+    expect(textOf(empty)).toContain('Crew in danger · not enough to eat.');
     expect(count(empty, 'supply-strip__fluid')).toBe(2);
     expect(count(empty, 'data-state="empty"')).toBe(1);
   });
 
   it('never predicts oxygen for a save that did not record it', () => {
-    const html = markup({ stores: { food: 0.02, water: 0.01, oxygen: null }, crew: humans(1) });
+    const html = markup({ stores: { food_2: 0.02, water: 0.01, oxygen: null }, crew: humans(1) });
     const text = textOf(html);
     expect(text).toContain('Oxygen: No record, duration cannot be predicted.');
     expect(text).toContain('No usable record: oxygen; the real limit may come sooner.');
@@ -99,13 +100,13 @@ describe('SupplyStrip', () => {
   });
 
   it('draws the fluid in proportion to the reference', () => {
-    const html = markup({ stores: { food: 0.015, water: 0.03, oxygen: 1 }, crew: humans(1) });
+    const html = markup({ stores: { food_2: 0.015, water: 0.03, oxygen: 1 }, crew: humans(1) });
     expect(html).toMatch(/supply-strip__fluid" width="50%"/);
     expect(count(html, 'supply-strip__meniscus')).toBe(1);
   });
 
   it('names the function a Forged crew loses, and its own rations', () => {
-    const stores = { food: 0, water: 0.003, oxygen: 0, cells: 0.001 };
+    const stores = { food_2: 0, water: 0.003, oxygen: 0, cells: 0.001 };
     const text = textOf(markup({ stores, crew: crewOf({ forged: 1 }) }));
     expect(text).toContain('First loss: the Forged go on standby · no fuel cells, 4 days.');
     expect(text).toContain('Forged × 1: water 300 g, fuel cells 250 g.');
@@ -115,19 +116,21 @@ describe('SupplyStrip', () => {
   });
 
   it('says that a crew fed by its host is awake, and that its empty reserve holds the ship', () => {
-    const stores = { food: 0, water: 0.003, oxygen: 0, cells: 0, watch: null };
+    const stores = { food_2: 0, water: 0.003, oxygen: 0, cells: 0, watch: null };
     const text = textOf(markup({ stores, crew: crewOf({ forged: 1 }) }));
     expect(text).toContain('Not ready to leave · no fuel cells.');
     expect(text).not.toContain('on standby');
-    const partly = { ...stores, food: 0.01, water: 1, oxygen: 1, watch: crewOf({ human: 1 }) };
+    const partly = { ...stores, food_2: 0.01, water: 1, oxygen: 1, watch: crewOf({ human: 1 }) };
     expect(textOf(markup({ stores: partly, crew: crewOf({ human: 1, forged: 1 }) }))).toContain('Not ready to leave · no fuel cells.');
   });
 
-  it('says when the Vess live on the emergency ration', () => {
-    const stores = { food: 0.01, water: 1, oxygen: 1, silicon: 0.001 };
+  it('names each food aboard when its people eat something else than their own', () => {
+    const stores = { food_1: 0.008, food_3: 0.008, water: 1, oxygen: 1 };
     const text = textOf(markup({ stores, crew: crewOf({ vess: 1 }) }));
-    expect(text).toContain('Vess on emergency rations: food and silicon.');
-    expect(text).toContain('First loss: the crew · no meals for the Vess, 10 days.');
+    expect(text).toContain('First loss: the crew · not enough to eat, 17 days.');
+    expect(text).not.toMatch(/silicon|emergency/i);
+    expect(text).toContain('Staple rations 8 kg');
+    expect(text).toContain('Cultured meals 8 kg');
   });
 
   it('starts closed and ties the button to the details', () => {

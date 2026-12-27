@@ -299,7 +299,7 @@ describe('LandingBerths markup', () => {
       createElement(LandingBerths, {
         lang: 'en',
         busy: false,
-        daily: () => ({ waterT: 1, foodT: 1, oxygenT: 1 }),
+        daily: () => ({ waterT: 1, foodT: 1, oxygenT: 1, mealsIn: () => 1 }),
         submit: () => undefined,
         ...survey(),
         ...changes,

@@ -186,7 +186,7 @@ describe('A trip that does not end as planned', () => {
   it('leaves in the wreck what was not burned, and hands it to the salvor', async () => {
     const { s, captain, id, fly, plot, hull, view } = await setup();
     await pool.query('UPDATE ships SET survival=$2,fuel=$3 WHERE id=$1',
-      [id, { food: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY / 2 }, { cold: 20, hot: 7 }]);
+      [id, { food_2: 1, water: 1, oxygen: CREW_OXYGEN_PER_DAY / 2 }, { cold: 20, hot: 7 }]);
     await fly(plot(24));
     const death = await s.edge('survival_out', { shipId: id });
     const wreck = await hull();

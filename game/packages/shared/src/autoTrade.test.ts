@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 */
 /** @verifies docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -23,7 +24,6 @@ describe('autoTradeDestination — tank / provisions / soute', () => {
     expect(autoTradeDestination('water', 'cold')).toBe('survival_water');
     expect(autoTradeDestination('oxygen','gas')).toBe('survival_oxygen');
     expect(autoTradeDestination('ore', 'cold')).toBe('cargo');
-    expect(autoTradeDestination('food_3', 'cold', { human: 1, forged: 0, vess: 1 })).toBe('survival_cultured');
     // Cells bought in orbit pay tolls. They never join the reserve of a Forged unasked.
     expect(autoTradeDestination('fuel_cells', 'cold', { human: 0, forged: 1, vess: 0 })).toBe('cargo');
   });

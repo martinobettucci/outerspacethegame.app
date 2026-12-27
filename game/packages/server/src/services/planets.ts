@@ -13,7 +13,8 @@
 /** @spec docs/BACKLOG.md#O6-27 | docs/BACKLOG.md §P2 “Fungible storage” and “Efficiency engine” | docs/DESIGN_GUIDE.md §3.3b/§3.4 | docs/DAT.md §14 | docs/DESIGN_SYSTEM_APP.md §5/§8/§14.3 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
-import type { IndustryState, ShiftInput } from '@atg/shared';
+import { FARM_KEY, farmLines, worldTable, type FoodId, type IndustryRate, type IndustryState, type ShiftInput, type WorldTable } from '@atg/shared';
+import { fitFarmLine, switchFarmLine } from './farmLines.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 import { abandonReturns, type PacedWork, type WorkStore } from '@atg/shared';
 import { countdownEnd, dayMs, followWorks, missingFirstHour, startWork, workOf, worksReadings, type WorkReading } from './works.js';
@@ -80,6 +81,8 @@ import {
   DOCK_RESERVED_SELF_MAX,
   effectiveMask,
   FOOD_RESOURCES,
+  FOODS,
+  type FoodStock,
   INSTANT_RETOOL_WINDOW_HOURS,
   isAmmSlot,
   isInColonyGrace,
@@ -186,6 +189,26 @@ export async function governingArchetypes(
 
 const toMs = (d: Date | string) => new Date(d).getTime();
 
+export interface FarmLineReading {
+  recipe: FoodId;
+  on: boolean;
+  /** Its own refit. Null when the line is fitted. */
+  startedAt: string | null;
+  readyAt: string | null;
+  /** Null while the building itself is under works. */
+  effBatchesPerDay: number | null;
+  limiting: string | null;
+}
+function farmReading(building: pg.QueryResultRow, rate: IndustryRate | undefined): FarmLineReading[] | null {
+  const lines = farmLines(building as Parameters<typeof farmLines>[0]);
+  return lines && lines.map((line, i) => ({
+    recipe: line.recipe, on: line.on, readyAt: line.readyAt ?? null,
+    startedAt: line.readyAt && line.worksMs ? new Date(toMs(line.readyAt) - line.worksMs).toISOString() : null,
+    effBatchesPerDay: rate?.lines?.[i] ? Math.round(rate.lines[i]!.effBatchesPerDay * 100) / 100 : null,
+    limiting: rate?.lines?.[i]?.limiting ?? null,
+  }));
+}
+
 export interface PlanetDetail extends StorageReading {
   hibernation?:{mode:'packing'|'sealed';orderedMs:number;dueMs:number;sealedMs:number|null;calendar: {total:number;nextMs:number|null;groups:{key:'people'|'sites'|'factory'|'defence'|'world'|'other';count:number;nextMs:number}[]}};
   civil: Engineering;
@@ -203,7 +226,7 @@ export interface PlanetDetail extends StorageReading {
   tiles: number;
   isStarter: boolean;
   awaitingFounders:boolean;
-  foundingStock?:{water:number;food:number;oxygen:number;orbitOxygen:number};
+  foundingStock?:{water:number;foods:FoodStock;oxygen:number;orbitOxygen:number};
   machining: Awaited<ReturnType<typeof listWorkOrders>>;
   probes: Awaited<ReturnType<typeof probeQuota>>;
   colony: Awaited<ReturnType<typeof colonyQuote>>;
@@ -213,8 +236,10 @@ export interface PlanetDetail extends StorageReading {
   pyramid: { children: number; actives: number; seniors: number };
   /** The same residents by people, with their needs and orders (O2.39). */
   peoples: ColonyPeoples;
+  /** What the count of the food in days reads (`mealDays`). */
+  table: WorldTable;
   /** Horloges de mort en cours (échéance ISO par famille de survie). */
-  clockDeadlines: Partial<Record<'water' | 'food' | 'cultured', string>>;
+  clockDeadlines: Partial<Record<'water' | 'food', string>>;
   popCap: number;
   illness: number;
   /** Facteurs démographiques calculés par le même code que pop_daily. */
@@ -260,6 +285,9 @@ export interface PlanetDetail extends StorageReading {
      * the level under way: what it has taken, awaits and will still take. */
     works: WorkReading | null;
     recipe: string | null;
+    /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1. The foods of a
+     * farm. Null for any other building. */
+    lines: FarmLineReading[] | null;
     workforce: number;
     runPct: number;
     effBatchesPerDay: number | null;
@@ -378,7 +406,7 @@ export async function planetDetail(
     const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE);
 
     const { rows: buildingRows } = await client.query(
-      `SELECT id, key, level, tile_index, status, completes_at, recipe,
+      `SELECT id, key, level, tile_index, status, completes_at, recipe, lines,
               workforce, run_pct, config,combat_hp,incident_at,abandoned_at,repair_due_at,condition_revision
        FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
       [bodyId],
@@ -538,7 +566,7 @@ export async function planetDetail(
       awaitingFounders:body.awaiting_founders,
       foundingStock:body.awaiting_founders?{
         water:snap.stocks.water??0,oxygen:snap.stocks.oxygen??0,orbitOxygen:snap.hoverOxygenT??0,
-        food:FOOD_RESOURCES.reduce((sum,key)=>sum+(snap.stocks[key]??0),0)
+        foods:Object.fromEntries(FOODS.map((food)=>[food,snap.stocks[food]??0]))
       }:undefined,
       population: snap.population,
       embarkable:boardingCapacity(snap.pyramid),
@@ -550,6 +578,7 @@ export async function planetDetail(
         seniors: tradeSeats(snap.pyramid.seniors),
       },
       peoples: colonyPeoples(snap, survival, cap, nowMs),
+      table: worldTable(snap.rates),
       clockDeadlines: snap.clockDeadlines,
       popCap: cap,
       illness: snap.illness,
@@ -652,6 +681,7 @@ export async function planetDetail(
           works: worksOf.get(b.id) ?? null,
           worksFrom: b.status === 'demolishing' ? Number(b.config?.worksFrom ?? 1) : null,
           recipe: b.recipe,
+          lines: farmReading(b, r),
           workforce: b.workforce,
           runPct: b.run_pct,
           effBatchesPerDay: r ? Math.round(r.effBatchesPerDay * 100) / 100 : null,
@@ -1218,7 +1248,8 @@ async function endOfWorks(client: pg.PoolClient, buildingId: string): Promise<Da
  * Industrialist (DG §4.1) : retool INSTANTANÉ, ≤ 1 switch par fenêtre de
  * 24 h — au-delà, le retool standard s'applique [TUNE-v1 interp]. Les
  * réductions de durée du monde-forge (−25/40/50 %) arrivent avec la
- * spécialisation (annoncé).
+ * spécialisation (annoncé). A farm refits one of its lines, and the others keep
+ * working (docs/BACKLOG.md#O5-27, docs/DESIGN_GUIDE.md §5.1).
  */
 export async function retoolBuilding(
   pool: pg.Pool,
@@ -1226,14 +1257,14 @@ export async function retoolBuilding(
   bodyId: string,
   buildingId: string,
   recipe: string,
-  opts: { nowMs?: number; timeScale?: number } = {},
+  opts: { nowMs?: number; timeScale?: number; line?: number } = {},
 ): Promise<{ instant: boolean; completesAt: Date | null }> {
   const timeScale = Math.max(opts.timeScale ?? 1, 1e-9);
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
     await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
-      `SELECT id, key, level, status, recipe, config, repair_due_at FROM buildings
+      `SELECT id, key, level, status, recipe, lines, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
@@ -1254,6 +1285,23 @@ export async function retoolBuilding(
         notices.waitUntilBuildingActiveRetooling,
       );
     }
+    // Chemin instantané : gouvernance TOUTE Industrialist, fenêtre libre.
+    const refit = async () => {
+      const archetypes = await governingArchetypes(client, bodyId, playerId);
+      const { instantRetool, industrialDuration } = governancePrivileges(archetypes);
+      const windowMs = (INSTANT_RETOOL_WINDOW_HOURS * 3_600_000) / timeScale;
+      const instant = instantRetool && nowMs - Number(b.config?.lastInstantRetoolMs ?? 0) >= windowMs;
+      if (instant) await client.query(
+        `UPDATE buildings SET config = config || jsonb_build_object('lastInstantRetoolMs', $2::bigint)
+         WHERE id = $1`, [buildingId, nowMs]);
+      return instant ? 0 : (RETOOL_HOURS * industrialDuration * 3_600_000) / timeScale;
+    };
+    if (b.key === FARM_KEY) {
+      const fitted = await fitFarmLine(client, b, opts.line ?? 0, recipe, nowMs, refit);
+      await recomputePlanetRates(client, bodyId, nowMs);
+      return fitted;
+    }
+    if (opts.line) throw new CommandError('not_available', notices.farmLinesOnly);
     if (b.recipe === recipe) {
       throw new CommandError('recipe_invalid', notices.buildingAlreadyUsesRecipe);
     }
@@ -1270,27 +1318,14 @@ export async function retoolBuilding(
       });
     }
 
-    // Chemin instantané : gouvernance TOUTE Industrialist, fenêtre libre.
-    const archetypes = await governingArchetypes(client, bodyId, playerId);
-    const { instantRetool, industrialDuration } = governancePrivileges(archetypes);
-    const windowMs =
-      (INSTANT_RETOOL_WINDOW_HOURS * 3_600_000) / timeScale;
-    const lastInstantMs = Number(b.config?.lastInstantRetoolMs ?? 0);
-    if (instantRetool && nowMs - lastInstantMs >= windowMs) {
-      await client.query(
-        `UPDATE buildings
-           SET recipe = $2,
-               config = config || jsonb_build_object('lastInstantRetoolMs', $3::bigint)
-         WHERE id = $1`,
-        [buildingId, recipe, nowMs],
-      );
+    const refitMs = await refit();
+    if (!refitMs) {
+      await client.query('UPDATE buildings SET recipe = $2 WHERE id = $1', [buildingId, recipe]);
       await recomputePlanetRates(client, bodyId, nowMs);
       return { instant: true, completesAt: null };
     }
 
-    const completesAt = new Date(
-      nowMs + (RETOOL_HOURS * industrialDuration * 3_600_000) / timeScale,
-    );
+    const completesAt = new Date(nowMs + refitMs);
     await client.query(
       `UPDATE buildings
          SET status = 'retooling', recipe = $2, completes_at = $3,
@@ -1301,6 +1336,21 @@ export async function retoolBuilding(
     await enqueue(client, 'retool_complete', completesAt, { buildingId });
     await recomputePlanetRates(client, bodyId, nowMs);
     return { instant: false, completesAt };
+  }, worlds.pending);
+}
+
+/** Stop one line of a farm, or start it again (GB §9, DG §5.1). */
+export async function setFarmLine(
+  pool: pg.Pool, playerId: string, bodyId: string, buildingId: string,
+  order: { line: number; on: boolean }, nowMs = Date.now(),
+): Promise<void> {
+  return orderTransaction(pool, async (client) => {
+    await loadOwnedPlanet(client, playerId, bodyId);
+    const { rows: [farm] } = await client.query(
+      'SELECT id, key, level, recipe, lines FROM buildings WHERE id = $1 AND body_id = $2 FOR UPDATE', [buildingId, bodyId]);
+    if (!farm) throw new CommandError('not_found', notices.buildingNotFound);
+    await switchFarmLine(client, farm, order.line, order.on);
+    await recomputePlanetRates(client, bodyId, nowMs);
   }, worlds.pending);
 }
 

@@ -80,7 +80,7 @@ it('does not award the wreck when the fuel alarm is second in an exact tie', asy
 
 it('does not recover a wreck when life support expires on the same tick', async () => {
   const { s, id, wreck, free, begin, read } = await fixture();
-  await pool.query(`UPDATE ships SET survival='{"food":2,"water":2}',survival_watch='{"human":24000,"forged":0,"vess":0}',
+  await pool.query(`UPDATE ships SET survival='{"food_2":2,"water":2}',survival_watch='{"human":24000,"forged":0,"vess":0}',
     survival_as_of=$2 WHERE id=$1`, [id, new Date(s.now)]);
   const { claimsAt } = await begin();
   await enqueue(pool, 'survival_out', claimsAt, { shipId: id });

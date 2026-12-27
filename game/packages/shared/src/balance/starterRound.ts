@@ -6,7 +6,8 @@ import { BUILDINGS, BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO,
 import { STARTER_PRE_UNLOCKED, TECH_NODES, archetypeAllows, planetTechAvailability, type TechNodeKey } from '../techtree.js';
 import { HULLS, PROBE, BUILD_FUEL_FRACTION, MIN_CREW, SHIP_BUILD_HOURS, shipBuildCost, probeBuildCost,
   buildableSizes, containersUsedTotal } from '../ships.js';
-import { crewNeeds, STARTER_ALLOWANCE_DAYS } from '../crewSupplies.js';
+import { packMeals } from '../meals.js';
+import { crewMeals, crewNeeds, STARTER_ALLOWANCE_DAYS } from '../crewSupplies.js';
 import { apportionPeoples, residentTotals } from '../residents.js';
 import { flightDrive, returnPassage } from '../flight.js';
 import { jobsOptimal, boardingCapacity, hasResidents } from '../popv2.js';
@@ -342,7 +343,10 @@ export function opening(index: number, options: OpeningOptions = {}) {
     const stores = crewNeeds({ human: crew.length, forged: 0, vess: 0 }, ship.survivalCrewDays);
     stage = 'expedition stores';
     const air = target.climate === 'temperate' ? 0 : 1;
-    pay({ food_1: stores.food, water: stores.water, oxygen: stores.oxygen + air });
+    // Real meals from the foods of the world, the fine one first.
+    const meals = packMeals(world.stock, crewMeals({ human: crew.length, forged: 0, vess: 0 }, ship.survivalCrewDays));
+    if (meals.short) throw new Shortfall('expedition meals');
+    pay({ ...meals.draw, water: stores.water, oxygen: stores.oxygen + air });
     const used = containersUsedTotal({ oxygen: air }, [COLONIZER_ITEM_KEY]);
     if (used > ship.containers) throw new Shortfall('colonizer freight');
     const drive = flightDrive({ hullCategory: ship.category, hullSize: ship.size, engineType: null, used, containers: ship.containers,

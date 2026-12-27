@@ -150,7 +150,7 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
 
   // 3. Provisions basses (§15), plein réservoir, cap sur le monde de Bob.
   const sv = await api.post('/api/test/ship-survival', {
-    data: { shipId: haulerId, stores: { food: 0.002, water: 0.01 } },
+    data: { shipId: haulerId, stores: { food_2: 0.002, water: 0.01 } },
   });
   expect(sv.ok()).toBe(true);
   const sf = await api.post('/api/test/ship-fuel', {
@@ -167,9 +167,10 @@ test('auto-trade : la coque se ravitaille toute seule chez l\'épicier', async (
     .poll(
       async () => {
         const f = (await api.get('/api/fleet').then((r) => r.json())) as {
-          ships: { id: string; survival: { food: number } }[];
+          ships: { id: string; survival: { food_1: number; food_2: number } }[];
         };
-        return f.ships.find((s) => s.id === haulerId)?.survival.food ?? 0;
+        const aboard = f.ships.find((s) => s.id === haulerId)?.survival;
+        return (aboard?.food_1 ?? 0) + (aboard?.food_2 ?? 0);
       },
       { timeout: 30_000 },
     )

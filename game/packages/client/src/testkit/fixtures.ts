@@ -16,7 +16,7 @@ export const hull = (changes: Partial<ShipView> = {}) =>
     junkCollector: false, claimRig: false, claimingTargetId: null, claimsAt: null, fuelOrder: ['cold', 'hot', 'gas'],
     fuel: { cold: 10, hot: 0, gas: 0 }, fuelType: 'cold', engineType: 'cold', transfer: null, anchoredProbeId: null,
     fuelRatePerDay: 0, fuelAsOf: null, tankU: 100, crewCount: 5, crewPeople: { human: 5, forged: 0, vess: 0 },
-    survival: { food: 1, cultured: 0, water: 1, oxygen: 1, cells: 0, silicon: 0, standby: false, watch: { human: 5, forged: 0, vess: 0 } },
+    survival: { food_1: 0, food_2: 1, food_3: 0, water: 1, oxygen: 1, cells: 0, standby: false, watch: { human: 5, forged: 0, vess: 0 } },
     fleeArmed: false, mission: null, ...changes,
   }) as unknown as ShipView;
 

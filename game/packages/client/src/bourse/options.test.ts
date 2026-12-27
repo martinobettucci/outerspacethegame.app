@@ -60,7 +60,7 @@ function desk(own: BourseOptionRow = card): BourseDesk {
     positions: [],
     trips: [],
     carrierOffers: [],
-    depots: [{ bodyId: 'A', name: 'A', stock: {}, free: {}, sharePct: {}, keeps: { oxygen: false, silicon: false } }],
+    depots: [{ bodyId: 'A', name: 'A', stock: {}, free: {}, sharePct: {}, keeps: { oxygen: false } }],
     ships: [],
     serverNow: new Date(now).toISOString(),
     timeScale: 1,

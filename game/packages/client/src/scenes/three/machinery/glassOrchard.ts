@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /**
  * Glass Orchard: an animated hydroponic annex under a ribbed ETFE vault.
@@ -14,6 +15,10 @@
  * - `activity`: 0..1 work rate, clamped; non-finite means 0. At 0 the gantry docks and all parks.
  * - `reduced`: reduced-motion preference. Every moving part holds still, mist is hidden and the
  *   lamps show `activity` as a steady level. Leaving reduced motion resumes from the held pose.
+ *
+ * Foods: `crops` gives one food by line of the farm. Each has its own plants on its own conveyors:
+ * grain, fruit bushes or culture vats. `serve` says which lines work: the conveyor of a stopped
+ * line holds still and its lamps go out, while the others go on.
  *
  * Ownership: every geometry, material and instance buffer is created here once, and released by
  * `dispose`. Lights, environment map, shadows and any object added by the host stay with the host.
@@ -36,10 +41,14 @@ import {
   type MeshStandardMaterialParameters,
   type Object3D,
 } from 'three';
+import type { FoodId } from '@atg/shared';
+import { PLAIN_FIELD, type Crop } from '../crops';
 
 export interface GlassOrchard {
   readonly group: Group;
   tick(seconds: number, activity: number, reduced: boolean): void;
+  /** Which lines work now. The foods are those given at the creation. */
+  serve(crops: readonly Crop[]): void;
   dispose(): void;
 }
 
@@ -92,6 +101,10 @@ const LOOP_LENGTH = 2 * (LOOP_RUN + LOOP_ARC);
 const LOOPS = 4;
 const TRAYS_PER_LOOP = 11;
 const TRAY_SPEED = 0.01;
+/** The conveyors of each food, by number of foods: the two halves of every rack for two foods, one
+ * conveyor each for three. The fourth then carries the foods that work, one tray after the other. */
+const SHARED = -1;
+const OWNERS: readonly (readonly number[])[] = [[0, 0, 0, 0], [0, 1, 0, 1], [0, 1, SHARED, 2]];
 
 // Irrigation: the gantry serves five stations out and back; at each one the head sweeps the tiers.
 const DOCK_X = -0.34;
@@ -485,11 +498,13 @@ function buildMembrane(tint: Tint): Batch {
   return b;
 }
 
-function buildLamps(tint: Tint): Batch {
+/** The lamps above some conveyors: two bars over each of the two tiers of a conveyor. */
+function buildLamps(tint: Tint, loops: readonly number[]): Batch {
   const b = new Batch();
   for (const rack of SIDES) {
     for (const bar of SIDES) {
       for (let tier = 1; tier <= 4; tier++) {
+        if (!loops.includes((rack < 0 ? 0 : 2) + (tier > 2 ? 1 : 0))) continue;
         const y = rack * RACK_Y + bar * 0.035;
         const z = TIER_BASE + tier * TIER_STEP - 0.0185;
         b.rod(vec(-0.24, y, z), vec(0.24, y, z), 0.0035, tint(0x4a3f68));
@@ -499,36 +514,73 @@ function buildLamps(tint: Tint): Batch {
   return b;
 }
 
-/** One seed tray; its origin sits on the conveyor axle. */
-function buildTray(tint: Tint, random: () => number): Batch {
+/** One tray of a food; its origin sits on the conveyor axle. */
+function buildTray(tint: Tint, random: () => number, food: FoodId): Batch {
   const b = new Batch();
   b.box(0, 0, 0.003, 0.1, 0.145, 0.014, tint(0x3a3f3d));
   for (const side of SIDES) b.box(0, side * 0.0725, 0.005, 0.1, 0.005, 0.018, tint(STEEL));
-  b.rod(vec(0, -0.08, 0), vec(0, 0.08, 0), 0.003, tint(STEEL), 4);
+  b.rod(vec(0, -0.08, 0), vec(0, 0.08, 0), 0.003, tint(STEEL), 3);
+  if (food === 'food_3') {
+    // Culture vats: a lit medium between a steel foot and a white lid.
+    for (const row of SIDES) {
+      for (const column of SIDES) {
+        const x = row * 0.025;
+        const y = column * 0.034;
+        b.rod(vec(x, y, 0.01), vec(x, y, 0.046), 0.0205, tint(0x8fe85a, 0.12), 5);
+        b.rod(vec(x, y, 0.046), vec(x, y, 0.054), 0.022, tint(WHITE), 4, 0.013);
+      }
+    }
+    return b;
+  }
+  if (food === 'food_2') {
+    // Low bushes with their fruit.
+    for (const row of SIDES) {
+      for (const column of SIDES) {
+        const x = row * 0.025 + (random() - 0.5) * 0.006;
+        const y = column * 0.036;
+        spindle(b, vec(x, y, 0.01), vec(x, y, 0.046 + random() * 0.006), 0.028, 0.45, tint(0x2f9c55, 0.3));
+        const fruit = row === column ? 3 : 2;
+        for (let i = 0; i < fruit; i++) {
+          const angle = random() * 1.2 + (i * Math.PI * 2) / fruit;
+          const at = vec(x + Math.cos(angle) * 0.02, y + Math.sin(angle) * 0.02, 0.026 + 0.007 * i);
+          const half = AXIS_Z.clone().multiplyScalar(0.0095);
+          spindle(b, at.clone().sub(half), at.add(half), 0.0095, 0.5, tint(0xd8452c, 0.15));
+        }
+      }
+    }
+    return b;
+  }
+  // Ears of grain, close together, each on a blade.
   for (let row = 0; row < 3; row++) {
     for (let column = 0; column < 4; column++) {
-      const x = (row - 1) * 0.032;
-      const y = (column - 1.5) * 0.036;
-      const turn = random() * Math.PI;
-      const crown = vec(x, y, 0.036 + random() * 0.006);
-      const root = vec(x, y, 0.009);
-      const leaves = Array.from({ length: 4 }, (_, i) => {
-        const angle = turn + (i * Math.PI) / 2;
-        const reach = 0.012 + random() * 0.004;
-        return vec(x + Math.cos(angle) * reach, y + Math.sin(angle) * reach, 0.021 + random() * 0.006);
-      });
-      leaves.forEach((leaf, i) => {
-        const next = leaves[(i + 1) % leaves.length];
-        if (!next) return;
-        const outward = vec((leaf.x + next.x) / 2 - x, (leaf.y + next.y) / 2 - y, 0);
-        b.flat([leaf, next, crown], outward, tint(0x35c27c, 0.25));
-        b.flat([leaf, next, root], outward, tint(0x12804f, 0.25));
-      });
+      const x = (row - 1) * 0.032 + (random() - 0.5) * 0.008;
+      const y = (column - 1.5) * 0.036 + (random() - 0.5) * 0.008;
+      const top = 0.05 + random() * 0.012;
+      const lean = vec((random() - 0.5) * 0.01, (random() - 0.5) * 0.01, 0);
+      const neck = vec(x, y, top * 0.55).add(lean);
+      const green = tint(0x7f9a3c, 0.25);
+      const across = row % 2 ? vec(0.007, 0.002, 0) : vec(0.002, 0.007, 0);
+      const base = vec(x, y, 0.01);
+      for (const side of SIDES)
+        b.flat([base.clone().sub(across), base.clone().add(across), neck], vec(across.y, -across.x, 0).multiplyScalar(side), green);
+      spindle(b, neck, vec(x, y, top).addScaledVector(lean, 1.6), 0.0068, 0.4, tint(0xe6ab3c, 0.2));
     }
   }
   return b;
 }
 
+/** A body pointed at both ends, widest at the share `belly` of its length. */
+function spindle(b: Batch, foot: Vector3, tip: Vector3, radius: number, belly: number, tint: Color): void {
+  const waist = foot.clone().lerp(tip, belly);
+  const ring = RING.map(([sx, sy]) => vec(waist.x + (sx * radius) / Math.SQRT2, waist.y + (sy * radius) / Math.SQRT2, waist.z));
+  ring.forEach((corner, i) => {
+    const next = ring[(i + 1) % ring.length];
+    if (!next) return;
+    const outward = vec((corner.x + next.x) / 2 - waist.x, (corner.y + next.y) / 2 - waist.y, 0);
+    b.flat([corner, next, tip], outward, tint);
+    b.flat([corner, next, foot], outward, tint);
+  });
+}
 /** Portal straddling both racks, with a twin-rail mast hanging into the central aisle. */
 function buildGantry(tint: Tint): Batch {
   const b = new Batch();
@@ -564,7 +616,9 @@ function buildHead(tint: Tint): Batch {
   return b;
 }
 
-export function createGlassOrchard(seed: number): GlassOrchard {
+export function createGlassOrchard(seed: number, crops: readonly Crop[] = PLAIN_FIELD): GlassOrchard {
+  const foods = crops.length ? crops.map((crop) => crop.food) : ['food_1' as const];
+  const owners = OWNERS[foods.length - 1] ?? OWNERS[2]!;
   const random = createRandom(seed);
   const tint: Tint = (hex, spread = 0.06) => new Color(hex).multiplyScalar(1 - spread * random());
   const owned: { dispose(): void }[] = [];
@@ -582,7 +636,6 @@ export function createGlassOrchard(seed: number): GlassOrchard {
   const painted = surface(0.35, 0.42);
   const steel = surface(0.8, 0.38);
   const machinery = surface(0.4, 0.5);
-  const lampGlow = surface(0, 0.4, { emissive: 0x7b52ff, emissiveIntensity: LAMP_IDLE });
   // Front faces only: one pass, no self-overlap on a convex vault, and no transmission pre-pass.
   const etfe = surface(0, 0.16, { transparent: true, opacity: 0.2, depthWrite: false });
   const vapour = surface(0, 1, {
@@ -624,25 +677,33 @@ export function createGlassOrchard(seed: number): GlassOrchard {
   place(solid(buildBase(tint), painted), 'base', group, true);
   place(solid(buildSteel(tint), steel), 'steel', group, true);
   place(solid(buildMachinery(tint), machinery), 'machinery', group);
-  place(solid(buildLamps(tint), lampGlow), 'lamps', group);
+  // One set of lamps by food, then the one of the shared conveyor. Each goes out with its line.
+  const lamps = [...foods.keys(), SHARED].flatMap((owner) => {
+    const loops = [...owners.keys()].filter((loop) => owners[loop] === owner);
+    if (!loops.length) return [];
+    const glow = surface(0, 0.4, { emissive: 0x7b52ff, emissiveIntensity: LAMP_IDLE });
+    place(solid(buildLamps(tint, loops), glow), owner > 0 ? `lamps-${foods[owner]}` : owner ? 'lamps-shared' : 'lamps', group);
+    return [{ owner, glow }];
+  });
   place(solid(buildRoof(tint), painted), 'ribs', roof, true);
   place(solid(buildMembrane(tint), etfe), 'membrane', roof).renderOrder = 2;
   const gantry = place(solid(buildGantry(tint), machinery), 'gantry', group);
   const head = place(solid(buildHead(tint), machinery), 'head', gantry);
   const foliage = surface(0.05, 0.62);
-  const trays = place(
-    instanced(buildTray(tint, random).build(), foliage, LOOPS * TRAYS_PER_LOOP),
-    'trays',
-    group,
-    true,
-  );
+  const beds = foods.map((food, i) => {
+    // Its own conveyors, and room for the whole of the shared one.
+    const room = owners.filter((owner) => owner === i || owner === SHARED).length * TRAYS_PER_LOOP;
+    return place(instanced(buildTray(tint, random, food).build(), foliage, room), i ? `trays-${food}` : 'trays', group, true);
+  });
   const mist = place(instanced(new IcosahedronGeometry(1, 1), vapour, PUFFS), 'mist', group);
   mist.renderOrder = 1;
 
   const matrix = new Matrix4();
-  for (let i = 0; i < trays.count; i++) {
-    trays.setMatrixAt(i, matrix.makeScale(1, 1, 0.86 + 0.14 * random()));
-    trays.setColorAt(i, tint(0xffffff, 0.22));
+  for (const trays of beds) {
+    for (let i = 0; i < trays.count; i++) {
+      trays.setMatrixAt(i, matrix.makeScale(1, 1, 0.86 + 0.14 * random()));
+      trays.setColorAt(i, tint(0xffffff, 0.22));
+    }
   }
   const loopOffsets = Float32Array.from({ length: LOOPS }, () => random() * LOOP_LENGTH);
   // Per puff: phase, lateral drift, vertical drift, radius.
@@ -660,18 +721,26 @@ export function createGlassOrchard(seed: number): GlassOrchard {
   let disposed = false;
   let level = 0; // Smoothed activity.
   let docking = 0; // 0 = held at the dock, 1 = following the irrigation cycle.
-  let trayWork = 0; // Work-seconds accumulated by the conveyors.
+  let trayWork = 0; // Work-seconds accumulated by the machines that serve every line.
+  let working = foods.map((_, i) => crops[i]?.works ?? true);
+  let pace = working.map(Number); // Smoothed state of each line.
+  const loopWork = owners.map(() => 0); // Work-seconds accumulated by each conveyor.
+  const paceOf = (owner: number): number => (owner === SHARED ? Math.max(...pace) : (pace[owner] ?? 0));
   let cycleWork = 0; // Work-seconds accumulated by the irrigation cycle.
-  let drawnTrayWork = Number.NaN;
+  let drawn = '';
   const sample: LoopSample = { x: 0, z: 0, nx: 0, nz: 0 };
 
   const poseTrays = (): void => {
-    if (trayWork === drawnTrayWork) return;
-    drawnTrayWork = trayWork;
-    const target = trays.instanceMatrix.array;
+    const mark = loopWork.join() + working.join();
+    if (mark === drawn) return;
+    drawn = mark;
+    const active = foods.map((_, i) => i).filter((i) => working[i]);
+    // Nobody works: the shared conveyor holds the trays of every food.
+    const sharers = active.length ? active : foods.map((_, i) => i);
+    const filled = foods.map(() => 0);
     for (let loop = 0; loop < LOOPS; loop++) {
       const direction = loop % 2 === 0 ? 1 : -1;
-      const start = direction * trayWork * TRAY_SPEED + (loopOffsets[loop] ?? 0);
+      const start = direction * (loopWork[loop] ?? 0) * TRAY_SPEED + (loopOffsets[loop] ?? 0);
       const y = loop < 2 ? -RACK_Y : RACK_Y;
       const z = loop % 2 === 0 ? LOOP_Z[0] : LOOP_Z[1];
       for (let k = 0; k < TRAYS_PER_LOOP; k++) {
@@ -679,13 +748,18 @@ export function createGlassOrchard(seed: number): GlassOrchard {
           MathUtils.euclideanModulo(start + (k / TRAYS_PER_LOOP) * LOOP_LENGTH, LOOP_LENGTH),
           sample,
         );
-        const o = (loop * TRAYS_PER_LOOP + k) * 16;
+        const owner = owners[loop] === SHARED ? sharers[k % sharers.length]! : owners[loop]!;
+        const target = beds[owner]!.instanceMatrix.array;
+        const o = filled[owner]!++ * 16;
         target[o + 12] = sample.x;
         target[o + 13] = y;
         target[o + 14] = z + sample.z;
       }
     }
-    trays.instanceMatrix.needsUpdate = true;
+    beds.forEach((trays, i) => {
+      trays.count = filled[i]!;
+      trays.instanceMatrix.needsUpdate = true;
+    });
   };
 
   const poseMist = (strength: number): void => {
@@ -721,7 +795,7 @@ export function createGlassOrchard(seed: number): GlassOrchard {
     head.position.z = HEAD_LOW + reach * (HEAD_HIGH - HEAD_LOW) * (leg % 2 === 0 ? swept : 1 - swept);
     // Shimmer is 4 % at about 0.3 Hz: far below any flashing threshold.
     const shimmer = reduced ? 1 : 0.96 + 0.04 * Math.sin(trayWork * 1.7);
-    lampGlow.emissiveIntensity = LAMP_IDLE + LAMP_RANGE * level * shimmer;
+    for (const { owner, glow } of lamps) glow.emissiveIntensity = LAMP_IDLE + LAMP_RANGE * level * paceOf(owner) * shimmer;
     const spray = MathUtils.smoothstep(u, 0.05, 0.14) * (1 - MathUtils.smoothstep(u, 0.52, 0.64));
     poseMist(reduced ? 0 : spray * MathUtils.smoothstep(docking, 0.6, 0.95) * (0.6 + 0.4 * level));
     poseTrays();
@@ -735,7 +809,11 @@ export function createGlassOrchard(seed: number): GlassOrchard {
     const dockTarget = target > 0 ? 1 : 0;
     if (reduced || !started) {
       // A first frame adopts the shared clock; reduced motion changes state in one cut, without easing.
-      if (!reduced) trayWork = cycleWork = now * target;
+      pace = working.map(Number);
+      if (!reduced) {
+        trayWork = cycleWork = now * target;
+        for (let loop = 0; loop < LOOPS; loop++) loopWork[loop] = trayWork * paceOf(owners[loop]!);
+      }
       level = target;
       docking = dockTarget;
     } else if (now > clock) {
@@ -745,6 +823,13 @@ export function createGlassOrchard(seed: number): GlassOrchard {
       const work = target * elapsed + (level - target) * LEVEL_SETTLE * (1 - levelDecay);
       trayWork += work;
       cycleWork += work;
+      const before = owners.map(paceOf);
+      pace = pace.map((share, i) => {
+        const goal = Number(working[i]);
+        const next = goal + (share - goal) * levelDecay;
+        return Math.abs(next - goal) < 1e-4 ? goal : next;
+      });
+      for (let loop = 0; loop < LOOPS; loop++) loopWork[loop]! += (work * (before[loop]! + paceOf(owners[loop]!))) / 2;
       level = target + (level - target) * levelDecay;
       docking = dockTarget + (docking - dockTarget) * Math.exp(-elapsed / DOCK_SETTLE);
       if (Math.abs(level - target) < 1e-4) level = target;
@@ -757,6 +842,10 @@ export function createGlassOrchard(seed: number): GlassOrchard {
     pose(reduced);
   };
 
+  const serve = (next: readonly Crop[]): void => {
+    working = foods.map((food) => next.find((crop) => crop.food === food)?.works ?? false);
+  };
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
@@ -766,5 +855,5 @@ export function createGlassOrchard(seed: number): GlassOrchard {
   };
 
   pose(true);
-  return { group, tick, dispose };
+  return { group, tick, serve, dispose };
 }

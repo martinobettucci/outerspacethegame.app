@@ -9,9 +9,9 @@
  * many times somebody looked. A store and its other flows are in tonnes.
  */
 import { floorCents } from './formulas.js';
-import { siliconFloor } from './siliconOrder.js';
-import type { ResidentNeeds, Residents } from './residents.js';
-import { FOOD_RESOURCES, type ResourceBundle, type ResourceId } from './resources.js';
+import type { ResidentNeeds } from './residents.js';
+import { DINERS, FOOD_VALUE, FOODS } from './meals.js';
+import type { ResourceBundle, ResourceId } from './resources.js';
 
 /** Store that a stopped work asks for before it starts again, in game hours.
  * A new work asks for the same. [TUNE] */
@@ -107,15 +107,13 @@ export function startShortfall(
 }
 
 /** Food, water, air, the cells and the parts of the people of a world come
- * before any work. The silicon of the Vess keeps its own floor. */
-export function keptForPeople(needs: ResidentNeeds, residents: Residents): Tonnes {
+ * before any work. Each food keeps what feeds everyone if it is the only one. */
+export function keptForPeople(needs: ResidentNeeds): Tonnes {
   const days = (perDay: number) => perDay * WORK_KEPT_DAYS;
   const kept: Tonnes = {
-    water: days(needs.water), oxygen: days(needs.oxygen), fuel_cells: days(needs.cells),
-    silicon: Math.max(days(needs.parts), siliconFloor(residents)),
+    water: days(needs.water), oxygen: days(needs.oxygen), fuel_cells: days(needs.cells), silicon: days(needs.parts),
   };
-  for (const food of FOOD_RESOURCES) kept[food] = days(needs.food);
-  kept.food_3 = Math.max(kept.food_3 ?? 0, days(needs.cultured));
+  for (const food of FOODS) kept[food] = days(DINERS.reduce((t, diner) => t + needs.meals[diner] / FOOD_VALUE[food][diner], 0));
   return Object.fromEntries(Object.entries(kept).filter(([, t]) => t! > 0));
 }
 

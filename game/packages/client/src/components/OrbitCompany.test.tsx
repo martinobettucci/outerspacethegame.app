@@ -45,8 +45,8 @@ describe('the orbit list of a departing Crusader', () => {
   it('names what an escort takes from the port, only when it leaves', () => {
     const list = [hull('e', 'Follower', { place: 'escort', settlers: 250,
       foundingSupplies: [{ key: 'food', tons: 12 }, { key: 'oxygen', tons: 8.5 }] })];
-    expect(render('en', [], list)).toContain('Founding supplies from port · Food 12\u00a0T · Oxygen 8.5\u00a0T');
-    expect(render('fr', [], list)).toContain('Provisions de fondation depuis le port · Nourriture 12\u00a0T · Oxygène 8,5\u00a0T');
+    expect(render('en', [], list)).toContain('Founding supplies from port · Real meals 12\u00a0T · Oxygen 8.5\u00a0T');
+    expect(render('fr', [], list)).toContain('Provisions de fondation depuis le port · Vrais repas 12\u00a0T · Oxygène 8,5\u00a0T');
     expect(render('en', ['e'], list)).not.toContain('Founding supplies');
   });
 

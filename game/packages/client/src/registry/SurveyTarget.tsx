@@ -147,7 +147,7 @@ export function SurveyTarget({
             aboard={people}
             waterKg={(supply?.water ?? 0) * 1000}
             oxygenKg={(supply?.oxygen ?? 0) * 1000}
-            foodKg={(supply?.food ?? 0) * 1000}
+            foodKg={day.mealsIn(supply?.foods ?? {}) * 1000}
             dayWaterKg={day.waterT * 1000}
             dayOxygenKg={
               breathesFromStock(p.climate)

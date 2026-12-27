@@ -16,13 +16,13 @@ import { STARTER_POP, agingFlows, stableSplit, settlePyramid, weightedHeads, app
   jobsOptimal, NATALITY_BY_RESIDENTIAL, growthModulator, GROWTH_EFF_NEUTRAL, UNEMP_GRACE_DAYS, UNEMP_TOLERANCE,
   unemploymentDeathsPerDay, unemploymentRate, illnessDeltaV2, overcapDeathsPerDay, illnessDeathsPerDay,
   CLOCK_DAYS, clockDeaths, type Pyramid } from '../popv2.js';
+import { closedPantry, FOODS, localBalance, mealDays, serveMeals, type FoodStock } from '../meals.js';
 import { wearChassis } from '../chassis.js';
 import { starterProvisions } from '../founding.js';
 import { teamMix, teamWork } from '../mixedTeams.js';
 import { serviceCrews, type ServiceKey } from '../serviceCrew.js';
 import { ageResidents, bury, headcount, LIVING, residentNeeds, residentTotals, serveResidents, settleResidents,
   starterResidents, type Residents, type TableService } from '../residents.js';
-import { siliconFloor } from '../siliconOrder.js';
 
 export const STUDY_SEED = 'balance-round-v1';
 export const DAY_MS = GAME_DAY_SECONDS * 1000;
@@ -130,10 +130,10 @@ function settlePeoples(world: Starter, folk: Residents, sites: Line[], rates: Re
   const table = world.table!, needs = residentNeeds(folk, false, 0);
   const aged = ageResidents(folk);
   let next = wearChassis(aged.residents, table.awake, table.maintained), births = 0;
-  for (const people of LIVING) {
-    const meals = people === 'human' ? needs.food : needs.cultured;
+  const harvest = localBalance({ food_3: rates.food_3 ?? 0 }, needs.meals);
+  for (const people of ['human', 'vess'] as const) {
     const born = natality * next[people].actives *
-      growthModulator(mean, [(rates.food_3 ?? 0) / meals, (rates.water ?? 0) / (needs.water + needs.coolant)]);
+      growthModulator(mean, [harvest[people], (rates.water ?? 0) / (needs.water + needs.coolant)]);
     next = { ...next, [people]: { ...next[people], children: next[people].children + born } };
     births += born;
   }
@@ -149,7 +149,7 @@ function settlePeoples(world: Starter, folk: Residents, sites: Line[], rates: Re
   const illness = mourn(illnessDeathsPerDay(state.illness, 0, living()) + overcapDeathsPerDay(total(), world.peopleCap));
   // Any hunger or thirst ends the career, as for a human world.
   if (table.water < needs.water - 1e-9) state.deadlines.water = day;
-  if (table.food < needs.food - 1e-9 || table.cultured < needs.cultured - 1e-9) state.deadlines.food = day;
+  if (table.food < needs.food - 1e-9) state.deadlines.food = day;
   const settled = settleResidents(next);
   world.folk = settled.residents;
   world.pyramid = settled.pyramid;
@@ -166,7 +166,8 @@ export function settleDay(world: Starter, sites: Line[], rates: ResourceBundle, 
     n + efficiency(b.workforce / jobsOptimal(b.key, b.level, p)) * b.workforce, 0) / workers : GROWTH_EFF_NEUTRAL;
   const home = sites.find(b => b.active && b.key === 'residential');
   const needs = weightedHeads(before) / 1000;
-  const rho = [(rates.food_3 ?? 0) / (needs * POP_NEEDS_PER_1000_PER_DAY.food),
+  const meals = { human: needs * POP_NEEDS_PER_1000_PER_DAY.food, vess: 0 };
+  const rho = [localBalance({ food_3: rates.food_3 ?? 0 }, meals).human,
     (rates.water ?? 0) / (needs * POP_NEEDS_PER_1000_PER_DAY.water)];
   const flows = agingFlows(before, 1);
   const actives = before.actives + flows.toActives - flows.toSeniors;
@@ -186,10 +187,12 @@ export function settleDay(world: Starter, sites: Line[], rates: ResourceBundle, 
   pyramid = applyDeaths(pyramid, illness);
   let famine = 0;
   for (const id of ['water', 'food'] as const) {
-    const left = id === 'food' ? (world.stock.food_1 ?? 0) + (world.stock.food_3 ?? 0) : (world.stock.water ?? 0);
-    const supply = rates[id === 'food' ? 'food_3' : 'water'] ?? 0;
-    const draw = needs * POP_NEEDS_PER_1000_PER_DAY[id] - supply;
-    if (draw <= 1e-9 || left >= draw) {
+    const draw = needs * POP_NEEDS_PER_1000_PER_DAY.water - (rates.water ?? 0);
+    // One more day of meals or of water, with what is made each day.
+    const fed = id === 'food' ? mealDays(world.stock, meals, { food_3: rates.food_3 ?? 0 }) >= 1
+      : draw <= 1e-9 || (world.stock.water ?? 0) >= draw;
+    const left = id === 'food' ? FOODS.reduce((sum, food) => sum + (world.stock[food] ?? 0), 0) : (world.stock.water ?? 0);
+    if (fed) {
       delete state.deadlines[id];
     } else if (state.deadlines[id] === undefined) {
       if (left <= 1e-6) state.deadlines[id] = now + CLOCK_DAYS[id] * DAY_MS / scale;
@@ -228,8 +231,8 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
   const { folk } = world, mix = folk && teamMix(folk, world.table?.awake ?? 1);
   const team = mix ? teamWork(mix, world.newTeams ? 0 : 1, world.table?.maintained ?? 1).output : 1;
   const table = folk && residentNeeds(folk, false, 0);
-  // Silicon of the table: emergency meals kept in stock, then the parts of the shift.
-  const kept = folk ? siliconFloor(folk) + table!.parts * days : 0;
+  // Silicon of the Forged: the parts of the shift.
+  const kept = folk ? table!.parts * days : 0;
   let labor = Math.floor(world.pyramid.actives - (folk ? folk.forged.actives * (1 - (world.table?.awake ?? 1)) : 0)) - sites.filter(b => !b.active).reduce((s, b) => s + b.workforce, 0);
   const employed = (b: Line) => running(b) && !trace(b);
   // The homes first: births follow their staff. A yard or a port gets its crew
@@ -281,31 +284,26 @@ export function shift(world: Starter, sites: Line[], goals: ResourceBundle, days
     stock[id] = Math.max(0, next);
   }
   if (folk) {
-    const offer = (family: readonly ResourceId[], tonnes: number) => Math.min(tonnes, family.reduce((n, id) => n + (stock[id] ?? 0), 0));
-    const draw = (family: readonly ResourceId[], tonnes: number) => {
-      let left = offer(family, tonnes);
-      const taken = left;
-      for (const id of family) {
-        const part = Math.min(left, stock[id] ?? 0);
-        if (part > 0) stock[id] = stock[id]! - part;
-        left -= part;
-      }
+    const offer = (id: ResourceId, tonnes: number) => Math.min(tonnes, stock[id] ?? 0);
+    const draw = (id: ResourceId, tonnes: number) => {
+      const taken = offer(id, tonnes);
+      if (taken > 0) stock[id] = stock[id]! - taken;
       return taken;
     };
     // The needs of the shift, read back as tonnes per day.
     const served = serveResidents(residentNeeds(folk, false, 0), {
-      offer: (family, tonnes) => offer(family, tonnes * days) / days,
-      draw: (family, tonnes) => draw(family, tonnes * days) / days,
-      parts: (tonnes) => draw(['silicon'], Math.min(tonnes * days, Math.max(0, (stock.silicon ?? 0) - siliconFloor(folk)))) / days,
+      offer: (id, tonnes) => offer(id, tonnes * days) / days,
+      draw: (id, tonnes) => draw(id, tonnes * days) / days,
+      parts: (tonnes) => draw('silicon', tonnes * days) / days,
     });
     world.table = served;
     return rates;
   }
   const unit = weightedHeads(world.pyramid) * days / 1000;
   stock.water = Math.max(0, (stock.water ?? 0) - unit * POP_NEEDS_PER_1000_PER_DAY.water);
-  const food = unit * POP_NEEDS_PER_1000_PER_DAY.food;
-  const served = Math.min(food, stock.food_1 ?? 0);
-  stock.food_1 = (stock.food_1 ?? 0) - served;
-  stock.food_3 = Math.max(0, (stock.food_3 ?? 0) - (food - served));
+  const store: FoodStock = {};
+  for (const food of FOODS) if (stock[food] !== undefined) store[food] = stock[food];
+  serveMeals({ human: unit * POP_NEEDS_PER_1000_PER_DAY.food, vess: 0 }, closedPantry(store));
+  Object.assign(stock, store);
   return rates;
 }

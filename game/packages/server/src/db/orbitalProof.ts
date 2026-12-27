@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
@@ -109,7 +110,7 @@ async function crewArk(parent: Settlement, arkId: string, officersAshore = false
  * still read Draxath after the last departure, then settle it again. */
 export async function seedEvacuation(pool: pg.Pool, watch = false) {
   const end = Date.now();
-  const host = await beginLocalCareer(pool, pilot, end, watch ? 256 : 243, watch ? 'returning-local' : 'fresh');
+  const host = await beginLocalCareer(pool, pilot, end, watch ? 270 : 257, watch ? 'returning-local' : 'fresh');
   const parent = new Settlement(pool, host, 'gate', end, 'Draxath');
   await buildArk(parent);
   if (watch) {
@@ -302,8 +303,9 @@ export async function harvestRysh(s: Settlement) {
   await s.build(['smelter', 1, 'steel_l']);
   await s.build(['residential']);
   await s.upgrade((b) => b.recipe === 'extract:ore');
-  await s.produce({ ore: 20, water: 53 });
-  await s.produce({ water: 35, food_3: 31 });
+  // Cultured meals feed the Humans of the colony by half (DESIGN_GUIDE §4.2).
+  await s.produce({ ore: 20, water: 77 });
+  await s.produce({ water: 35, food_3: 55 });
   await s.produce({ ore: 90, water: 85, steel_l: 35, carbon: 95 });
   await s.close((b) => b.key === 'residential');
   await s.produce({ ore: 160, hydrogen: 110, oxygen: 60, steel_l: 64, carbon: 90, silicon: 63 });

@@ -1,15 +1,13 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/ARTIFICIAL_WORLDS.md §3 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/MANUAL_PLAN.md §10.103 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/BACKLOG.md#O2-39 | docs/ARTIFICIAL_WORLDS.md §3 | docs/DESIGN_SYSTEM.md §6.4/§9 | docs/DESIGN_SYSTEM_APP.md §14.122 | docs/DAT.md §14.104 | docs/MANUAL_PLAN.md §10.103 */
-import type { PeopleSupply, ResourceId } from '@atg/shared';
+import { isFood, type FoodId, type PeopleSupply } from '@atg/shared';
 import { PEOPLE_ICONS, weight } from '../components/ColonyPeoples';
 import { formatPeople } from '../i18n/displayUnits';
 import { industryLabels } from '../i18n/industryLabels';
 import { peopleLabels } from '../i18n/peopleLabels';
+import { resourceName } from '../i18n/terms';
 
-type Good = keyof (typeof peopleLabels)['en']['goods'];
-/** Meals of the first two grades read as food, as in the needs of a world. */
-const GOODS: Partial<Record<ResourceId, Good>> = {
-  food_1: 'food', food_2: 'food', food_3: 'cultured', silicon: 'silicon', fuel_cells: 'cells',
-};
+type Good = FoodId | 'food' | 'cells' | 'water';
 
 /** What each people takes from the yard world, and how long it lasts for them. */
 export function CabinSupplies({ lines, lang, duration }: {
@@ -27,7 +25,7 @@ export function CabinSupplies({ lines, lang, duration }: {
           const kind: Good = people === 'forged' ? 'cells' : 'food';
           const takes = new Map<Good, number>();
           for (const [resource, tons] of Object.entries(ration.takes)) {
-            const good = GOODS[resource as ResourceId] ?? kind;
+            const good = isFood(resource) ? resource : kind;
             takes.set(good, (takes.get(good) ?? 0) + tons);
           }
           if (!takes.size && Number.isFinite(ration.days)) takes.set(kind, 0);
@@ -40,7 +38,7 @@ export function CabinSupplies({ lines, lang, duration }: {
                 <Icon size={14} aria-hidden /> {words.names[people]} <b>{formatPeople(lang, count)}</b>
               </span>
               <span className="orbit-takes">
-                {[...takes].map(([good, tons]) => <span key={good}>{words.goods[good]} <b>{weight(lang, tons)}</b> </span>)}
+                {[...takes].map(([good, tons]) => <span key={good}>{isFood(good) ? resourceName(lang, good) : words.goods[good]} <b>{weight(lang, tons)}</b> </span>)}
               </span>
               {together && Number.isFinite(water.days) && <span className="orbit-lasts">{legends.lasts(duration(water.days))}</span>}
               {!together && Number.isFinite(ration.days) && (

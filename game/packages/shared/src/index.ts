@@ -70,6 +70,9 @@ export * from './radar.js';
 export * from './ships.js';
 export * from './company.js';
 export * from './crewSupplies.js';
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§5.1 | docs/DAT.md §14.98 */
+export * from './meals.js';
+export * from './farmLines.js';
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 export * from './residents.js';
 export * from './chassis.js';

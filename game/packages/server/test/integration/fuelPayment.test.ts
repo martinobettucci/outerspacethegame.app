@@ -63,7 +63,7 @@ class Port extends CombatSite {
   async shipFor(fuel: StarFuel, cargo: Record<string, number>, tank: number, hover = false, owner = visitor.id) {
     const id = await this.berth(cargo, hover, owner);
     await this.pool.query('UPDATE ships SET engine_type=$2,fuel=$3,survival=$4 WHERE id=$1',
-      [id, engine(fuel), JSON.stringify({ [engine(fuel)]: tank }), JSON.stringify({ water: 60, food: 60, oxygen: 60 })]);
+      [id, engine(fuel), JSON.stringify({ [engine(fuel)]: tank }), JSON.stringify({ water: 60, food_2: 60, oxygen: 60 })]);
     return id;
   }
   berth(cargo: Record<string, number>, hover: boolean, owner: string) {

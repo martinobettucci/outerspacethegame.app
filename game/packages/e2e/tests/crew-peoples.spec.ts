@@ -1,10 +1,12 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.150 */
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.90 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /**
  * A crew draws what its people need. The Forged pilot of a first hauler lives
  * on coolant and fuel cells, cannot leave port without them even by a direct
  * request, and goes on standby when they run out in flight.
- * The Vess pilot eats cultured meals, or ordinary food with silicon.
+ * The Vess pilot eats cultured meals first, then any food at its own value.
  */
 import { expect, test, type Page } from '@playwright/test';
 import type { People, SupplyKey } from '@atg/shared';
@@ -32,7 +34,7 @@ async function firstHauler(page: Page, people: People, name: string) {
       await life.getByRole('list').scrollIntoViewIfNeeded();
       await shot(page, name);
     },
-    row: (supply: SupplyKey) => life.locator(`[data-supply="${supply}"]`),
+    row: (supply: 'food' | SupplyKey) => life.locator(`[data-supply="${supply}"]`),
     stock: async (stores: Partial<Record<SupplyKey, number>>) => {
       const answer = await page.request.post('/api/test/ship-survival', { data: { shipId: ship.id, stores } });
       expect(answer.ok()).toBe(true);
@@ -94,28 +96,31 @@ test('a Forged pilot without cells holds the hull in port until its reserve is f
   expect(hull.errors).toEqual([]);
 });
 
-test('a Vess pilot eats cultured meals and falls back on food with silicon', async ({ page }) => {
+test('a Vess pilot eats cultured meals and lives on any other food at its value', async ({ page }) => {
   test.setTimeout(300_000);
   const hull = await firstHauler(page, 'vess', 'Tidal');
   await openTab(hull.panel, 'Flight');
   await expect(hull.life).toContainText('1 crew · Vess × 1');
-  await expect(hull.row('cultured')).toContainText('160 kg');
-  await expect(hull.row('cultured')).toContainText('200 d');
+  await expect(hull.row('food')).toContainText('Cultured meals 160 kg');
+  await expect(hull.row('food')).toContainText('200 d');
   await expect(hull.row('cells')).toHaveCount(0);
   await hull.photo('cp-03-vess-stocked');
 
-  await hull.stock({ cultured: 0, food: 0.01, silicon: 0.001 });
-  await expect(hull.life).toContainText('Vess on emergency rations: food and silicon', { timeout: 15_000 });
-  await expect(hull.row('food')).toContainText('10 kg');
-  await expect(hull.row('silicon')).toContainText('1 kg');
-  await hull.photo('cp-04-vess-emergency');
+  // 8 kg of staple rations are 6 kg of real meals, 8 kg of preserved food are 4: 12.5 days of 0.8 kg.
+  await hull.stock({ food_3: 0, food_1: 0.008, food_2: 0.008 });
+  await expect(hull.row('food')).toContainText('Staple rations 8 kg', { timeout: 15_000 });
+  await expect(hull.row('food')).toContainText('Preserved food 8 kg');
+  await expect(hull.row('food')).toContainText('12 d');
+  await expect(hull.life).not.toContainText(/silicon/i);
+  await hull.photo('cp-04-vess-other-foods');
 
-  // Food alone feeds no Vess. The service says so to a direct request too.
-  await hull.stock({ silicon: 0 });
-  await expect(hull.life).toContainText('Not ready to leave · no meals for the Vess', { timeout: 15_000 });
+  // Nothing left to eat keeps the ship here. The service says so to a direct request too.
+  await hull.stock({ food_1: 0, food_2: 0 });
+  await expect(hull.life).toContainText('Not ready to leave', { timeout: 15_000 });
+  await expect(hull.row('food')).toHaveAttribute('data-empty', 'true');
   const { x, y } = await hull.read();
   const refused = await page.request.post(`/api/ships/${hull.id}/move`, { data: { x: x + 120, y } });
   expect(refused.status()).toBeGreaterThanOrEqual(400);
-  expect(JSON.stringify(await refused.json())).toContain('The Vess have no meals aboard');
+  expect(JSON.stringify(await refused.json())).toContain('The crew has no food aboard');
   expect(hull.errors).toEqual([]);
 });

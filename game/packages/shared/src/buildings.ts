@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2 “Building catalog” and “Card hand”; docs/GAME_BOOK.md §9/§25; docs/DESIGN_GUIDE.md §5.1/§6. */
@@ -192,7 +193,7 @@ export const BUILDINGS: Record<BuildingKey, BuildingDef> = {
     usesTile: true,
     unlockCost: { carbon: 15, hydrogen: 5 },
     batchesPerDayByLevel: [10, 20, 40],
-    effects: 'food 10/20/40 batches/day × E (one recipe per instance)',
+    effects: 'food 10/20/40 batches/day × E, up to 1/2/3 foods side by side',
   }),
   waterworks: def({
     key: 'waterworks',

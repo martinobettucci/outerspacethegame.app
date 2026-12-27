@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { finishWorks } from './finishWorks.js';
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2/§12 | docs/BALANCE_LOG.md Round 56 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §§12, 19 | docs/DAT.md §14.63 | docs/BALANCE_LOG.md Round 43 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -22,6 +23,10 @@ import {
   COLONIZER_ITEM_KEY,
   COLONY_MIN_SETTLERS,
   COLONY_SEED_STOCK,
+  FOOD_VALUE,
+  FOODS,
+  mealDays,
+  mealsOf,
   foundingSupplies,
   headcount,
   homeAfterLaunch,
@@ -81,8 +86,8 @@ const scale = config.TIME_SCALE;
 const dayMs = gameDaysToRealMs(1, scale);
 const endDay = 100;
 /** A crewed expedition kept in port for a played launch. Its captain waited
- * three weeks while the residents ate: the pantry holds little more than the load. */
-const launchDay = 70;
+ * two weeks while the residents ate: the pantry holds little more than the load. */
+const launchDay = 62;
 const fixed = (n: number) => Number(n.toFixed(5));
 const distance = (world: PlanetDetail, b: VisibleBody) => Math.hypot(world.x - b.x, world.y - b.y);
 type Site = PlanetDetail['buildings'][number];
@@ -100,6 +105,16 @@ function add(...invoices: CostBundle[]) {
   return debt;
 }
 const fee = (key: BuildingKey) => add(TECH_NODES[key].unlockCost, BUILDINGS[key].placementCost);
+/** The load of the first expedition, its food in real meals. */
+const colonyLoad = { meals: COLONY_SEED_STOCK.food_2!, water: COLONY_SEED_STOCK.water!, oxygen: COLONY_SEED_STOCK.oxygen! };
+/** The meals of a pantry, all at their value for Humans: the Vess find more in it. */
+const mealsIn = (s: PlanetDetail) => FOODS.reduce((sum, food) => sum + holds(s, food) * FOOD_VALUE[food].human, 0);
+/** The preserved food that brings a pantry to these meals. The residents eat it
+ * first, so what it already holds of the other foods stays. */
+const mealGoal = (s: PlanetDetail, meals: number): ResourceBundle => {
+  const missing = meals - (mealsIn(s) - holds(s, 'food_2'));
+  return missing > 0 ? { food_2: missing } : {};
+};
 const holds = (s: PlanetDetail, r: string) => s.stock[r]?.amount ?? 0;
 /** Food and water kept at home once the expedition has taken its share. */
 const homeReserve = 5;
@@ -107,8 +122,6 @@ const homeReserve = 5;
 const eatenMeanwhile = 12;
 /** Without a farm, the same wait is only the hull, the program and the crew. */
 const waitWithoutFarm = 20;
-/** Enough silicon for the emergency meals of a Vess crew. */
-const vessSilicon = 1;
 /** The cell line closes with a margin over the bill: the Forged at home keep
  * using cells until it is paid, and nothing makes new ones. */
 const cellMargin = 3;
@@ -116,7 +129,7 @@ const cellMargin = 3;
  * is set aside once: a world that has already lost its silicon mine lives on
  * it, and owes only the bill. */
 const lastCells = ({ fuel_cells }: ResourceBundle, margin = cellMargin): ResourceBundle =>
-  ({ silicon: vessSilicon, ...(fuel_cells && { fuel_cells: fuel_cells + margin }) });
+  (fuel_cells ? { fuel_cells: fuel_cells + margin } : {});
 /** The crew takes its own air, and the residents keep breathing. */
 const airForTravel = 8;
 /** People keep eating between the order and the last batch. */
@@ -210,7 +223,8 @@ class Opening {
       'oxygen',
       'hydrogen',
       'water',
-      'food_1',
+      'sulfur',
+      ...FOODS,
     ])
       stock[key] = fixed(holds(world, key));
     this.line(phase, {
@@ -472,9 +486,10 @@ class Opening {
    * of the yard once the hull is out, when no other is free. A good that no mine gives stops the career. */
   private async reopen(resource: ResourceId) {
     const world = await this.owner.detail();
-    if (!['hydrogen', 'oxygen', 'phosphor', 'silicon', 'carbon'].includes(resource))
+    if (!['hydrogen', 'oxygen', 'sulfur', 'silicon', 'carbon'].includes(resource))
       throw new Shortfall(`Nothing here makes ${resource}.`);
-    if (holds(world, 'ore') < BUILDINGS.mine.placementCost.ore!) throw new Shortfall('No ore left to open a mine.');
+    // The ore mines still turn: a few hours pay for the new one.
+    if (holds(world, 'ore') < BUILDINGS.mine.placementCost.ore!) await this.save(BUILDINGS.mine.placementCost as ResourceBundle);
     if (world.buildings.filter((b) => b.tileIndex !== null).length >= world.tiles) {
       const spare = world.buildings.filter((b) => b.recipe === 'steel_l').at(-1) ??
         world.buildings.find((b) => b.key === 'shipyard' && this.stats.hullBuiltDays !== undefined);
@@ -572,17 +587,17 @@ class Opening {
     await this.queue(['spaceport']);
     await this.measure('first spaceport');
     // The yard's tile stays free for two weeks. Trace mining is slow, so
-    // it starts here on the phosphor of the founding meals, unless a
+    // it starts here on the sulfur of the founding meals, unless a
     // second foundry already uses that tile.
     if (dual || late) await this.save(fee('shipyard'), expansion);
     else {
       const meals = (await this.stocked()) ? 0 : await this.missingMeals();
       if (meals) {
-        await this.queue(['mine', 'extract:phosphor']);
+        await this.queue(['mine', 'extract:sulfur']);
         await this.delivered();
       }
-      await this.save(fee('shipyard'), meals ? { ...expansion, phosphor: meals + 2 * spareInputs } : expansion);
-      if (meals) await this.close((s) => s.recipe === 'extract:phosphor');
+      await this.save(fee('shipyard'), meals ? { ...expansion, sulfur: meals + 2 * spareInputs } : expansion);
+      if (meals) await this.close((s) => s.recipe === 'extract:sulfur');
     }
     if (dual || late) {
       // The second foundry borrows a tile from the yard. Finish the
@@ -614,12 +629,13 @@ class Opening {
     this.stats.hullBuiltDays = fixed(this.day);
     this.line('Civil M completed');
     // The residents may already be eating the part that stays at home.
-    const share = { food_1: COLONY_SEED_STOCK.food_1! + 1, water: COLONY_SEED_STOCK.water! + 1 };
-    if (!farmed && !covers(await this.owner.detail(), share)) {
+    const share = (world: PlanetDetail) => ({ ...mealGoal(world, colonyLoad.meals + 1), water: colonyLoad.water + 1 });
+    const pantry = await this.owner.detail();
+    if (!farmed && !covers(pantry, share(pantry))) {
       await this.provision(TECH_NODES.colony_program.unlockCost);
       farmed = true;
     }
-    await this.save(share, TECH_NODES.colony_program.unlockCost);
+    await this.save(share(await this.owner.detail()), TECH_NODES.colony_program.unlockCost);
     this.stats.suppliesReadyDays = fixed(this.day);
     await this.measure('founding supplies stocked');
     await this.save(TECH_NODES.colony_program.unlockCost);
@@ -640,21 +656,20 @@ class Opening {
    * launch and two weeks for those who stay. No farm is needed first. */
   private async stocked() {
     const world = await this.owner.detail();
-    return (['food_1', 'water'] as const).every((good) =>
-      holds(world, good) >= COLONY_SEED_STOCK[good]! + homeReserve +
-        waitWithoutFarm * Math.max(0, -(world.stock[good]?.ratePerDay ?? 0)));
+    return mealsIn(world) >= colonyLoad.meals + homeReserve + waitWithoutFarm * mealsOf(world.table.needs) &&
+      holds(world, 'water') >= colonyLoad.water + homeReserve +
+        waitWithoutFarm * Math.max(0, -(world.stock.water?.ratePerDay ?? 0));
   }
 
   private async missingMeals() {
-    const world = await this.owner.detail();
-    return Math.max(0, COLONY_SEED_STOCK.food_1! + homeReserve + eatenMeanwhile - holds(world, 'food_1'));
+    return Math.max(0, colonyLoad.meals + homeReserve + eatenMeanwhile - mealsIn(await this.owner.detail()));
   }
 
   /** The founding supplies leave with the settlers, and nobody lives on an
    * empty pantry. The cell line has done its work: its tiles raise the
    * inputs, then a farm and a waterworks turn them into meals. */
   private async provision(later: ResourceBundle) {
-    const goal = COLONY_SEED_STOCK.food_1! + homeReserve;
+    const goal = colonyLoad.meals + homeReserve;
     const before = await this.owner.detail();
     const meals = await this.missingMeals();
     const water = Math.max(0, goal + eatenMeanwhile + meals - holds(before, 'water'));
@@ -666,8 +681,8 @@ class Opening {
       const spare = here.buildings.filter((b) => b.recipe === 'steel_l').at(-1);
       await this.close((b) => b.id === spare?.id);
     }
-    const mines = holds(here, 'phosphor') < meals + spareInputs
-      ? ['hydrogen', 'oxygen', 'phosphor'] as const : ['hydrogen', 'oxygen'] as const;
+    const mines = holds(here, 'sulfur') < meals + spareInputs
+      ? ['hydrogen', 'oxygen', 'sulfur'] as const : ['hydrogen', 'oxygen'] as const;
     const works = add(fee('waterworks'), fee('farm'));
     await this.save(add(...mines.map(() => BUILDINGS.mine.placementCost)), add(works, later));
     await this.queue(...mines.map((good) => ['mine', 'extract:' + good] as Ordered));
@@ -675,16 +690,16 @@ class Opening {
     await this.measure('supply mines online');
     // One ton of water binds two tons of hydrogen and one of oxygen.
     const inputs = add(works, {
-      hydrogen: 2 * (water + spareInputs), oxygen: water + spareInputs + COLONY_SEED_STOCK.oxygen! + airForTravel,
-      phosphor: meals + spareInputs, carbon: meals + spareInputs,
+      hydrogen: 2 * (water + spareInputs), oxygen: water + spareInputs + colonyLoad.oxygen + airForTravel,
+      sulfur: meals + spareInputs, carbon: meals + spareInputs,
     });
     await this.save(inputs, later);
     // Hydrogen keeps flowing: the residents drink until the last batch.
     await this.close((b) => mines.some((good) => good !== 'hydrogen' && b.recipe === 'extract:' + good));
-    await this.queue(['waterworks', 'water'], ['farm', 'food_1']);
+    await this.queue(['waterworks', 'water'], ['farm', 'food_2']);
     await this.delivered();
     await this.measure('farm and waterworks online');
-    return { food_1: goal, water: goal } satisfies ResourceBundle;
+    return { ...mealGoal(await this.owner.detail(), goal), water: goal } satisfies ResourceBundle;
   }
 
   private async launch() {
@@ -730,7 +745,7 @@ class Opening {
       const pricing = await podPricing(this.pool);
       const detail = await this.owner.detail();
       // The oxygen of the settlers is not for sale.
-      const spare = (key: ResourceId) => holds(detail, key) - (key === 'oxygen' ? COLONY_SEED_STOCK.oxygen! + airForTravel : 0);
+      const spare = (key: ResourceId) => holds(detail, key) - (key === 'oxygen' ? colonyLoad.oxygen + airForTravel : 0);
       const resource = (Object.keys(pricing.prices) as ResourceId[])
         .filter((r) => !r.startsWith('food_') && r !== 'water' && r !== 'fuel_cells')
         .sort((a, b) => spare(b) / pricing.prices[b] - spare(a) / pricing.prices[a])[0]!;
@@ -802,11 +817,10 @@ class Opening {
     // Crew and settlers took rations of their own. Wait until the port can
     // load the founding supplies and still leave something for the residents.
     const left = 2;
-    const air = COLONY_SEED_STOCK.oxygen! + left;
+    const air = colonyLoad.oxygen + left;
     const pantry = await this.owner.detail();
     // One ton of water binds one ton of oxygen, and a ton of meals one of water.
-    const bound = ['food_1', 'water'].reduce((sum, good) =>
-      sum + Math.max(0, COLONY_SEED_STOCK[good as 'food_1']! + left - holds(pantry, good)), 0);
+    const bound = Math.max(0, colonyLoad.meals + left - mealsIn(pantry)) + Math.max(0, colonyLoad.water + left - holds(pantry, 'water'));
     if (holds(pantry, 'oxygen') < air + bound) {
       // The last batches of water also bind oxygen. The hull is paid, so
       // one furnace makes room for a mine.
@@ -817,13 +831,14 @@ class Opening {
       await this.delivered();
     }
     await this.save({
-      food_1: COLONY_SEED_STOCK.food_1! + left,
-      water: COLONY_SEED_STOCK.water! + left,
+      ...mealGoal(await this.owner.detail(), colonyLoad.meals + left),
+      water: colonyLoad.water + left,
       oxygen: air,
     }).catch(async (reason: unknown) => {
       // A mine that is already closed can leave the last bite short. Go
       // with less at home as long as the expedition itself is supplied.
-      if (!(reason instanceof Shortfall) || !covers(await this.owner.detail(), COLONY_SEED_STOCK)) throw reason;
+      const world = await this.owner.detail();
+      if (!(reason instanceof Shortfall) || !covers(world, { ...mealGoal(world, colonyLoad.meals), water: colonyLoad.water, oxygen: colonyLoad.oxygen })) throw reason;
       this.line('left with a smaller reserve');
     });
     const destination = await this.reachable(ship.id);
@@ -838,10 +853,16 @@ class Opening {
       load: Object.fromEntries(lines.map((line) => [line.key, fixed(line.tons)])),
       days: Object.fromEntries((['food', 'water', 'oxygen'] as const).map((key) => {
         const reading = home.survivalForecasts[key];
+        if (key === 'food') {
+          const loaded = lines.find((line) => line.key === 'food')?.foods ?? {};
+          const kept = Object.fromEntries(FOODS.map((food) => [food, holds(home, food) - (loaded[food] ?? 0)]));
+          const days = mealDays(kept, home.table.needs, home.table.arrivals, home.table.guests);
+          return [key, days === Infinity ? null : fixed(days)];
+        }
         const runway = reading && stockRunway(reading.amountT - taken(key), reading.ratePerDay);
         return [key, runway === null ? null : fixed(runway)];
       })),
-      warned: homeAfterLaunch({ stock: home.stock, breathes: home.survivalForecasts.oxygen !== null },
+      warned: homeAfterLaunch({ stock: home.stock, breathes: home.survivalForecasts.oxygen !== null, table: home.table },
         { expeditions: [aboard] }).map((low) => low.key),
     });
     const flight = await moveShip(

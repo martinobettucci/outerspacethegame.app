@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DESIGN_GUIDE.md §12 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/MANUAL_PLAN.md §5 */
@@ -65,7 +66,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
   // The pods are a draw: the hiring ends up to a month later from one run to the
   // next, which seven hundred days did not always hold.
   const host = await beginLocalCareer(
-    pool, history, end, radio ? 760 : mobile ? 660 : lost ? 960 : 920, lost ? 'fresh' : 'returning-local',
+    pool, history, end, radio ? 760 : mobile ? 660 : lost ? 980 : 970, lost ? 'fresh' : 'returning-local',
   );
   const { playerId, bodyId } = host;
   // The crews breathe part of the bottled oxygen. An expedition that founds a
@@ -151,7 +152,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     // Build the first train of cells. Store silicon for the next growing
     // season before the glassworks and their mines yield the terrain.
     const book = BUILDINGS.stargate_yard;
-    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio ? 303 : 230, fuel_cells: 505, uranium: 150 });
+    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio ? 325 : 252, fuel_cells: 505, uranium: 150 });
     await story.mark('fuel-cell reserve');
     await story.close(
       (b) =>

@@ -88,7 +88,7 @@ test('the peoples of a colony, their workshop and their silicon', async ({ page,
 
   // The order of silicon: an estimate first, then the order.
   const silicon = stats.getByTestId('silicon-order');
-  await silicon.getByRole('button', { name: 'Move up · Meals for the Vess' }).click();
+  await silicon.getByRole('button', { name: 'Move up · Farms of cultured meals' }).click();
   await expect(silicon.getByRole('columnheader', { name: 'New order' })).toBeVisible();
   expect((await read()).peoples.silicon!.order).toEqual(['parts', 'meals', 'fleet']);
   await shot(page, 'peoples-02-silicon-draft');

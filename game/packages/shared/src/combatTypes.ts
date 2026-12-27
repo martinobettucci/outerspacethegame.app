@@ -91,6 +91,8 @@ export type ColonyStructure = KnownStructure & {
   tileIndex:number|null;
   status:string;
   recipe:string|null;
+  /** The foods of a farm, for its model. @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
+  lines?:import('./farmLines.js').FarmLine[];
   condition?:import('./structures.js').StructureCondition;
 };
 export type ColonyPost = {id:string; key:UnitKey; level:number; powered:boolean};

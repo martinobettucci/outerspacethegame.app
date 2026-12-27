@@ -249,7 +249,7 @@ describe('settlers & équipage (DG §3.2, GB §12)', () => {
     await staffTestHull(pool, colonyShip, 1);
     await expect(moveShip(pool, owner, colonyShip, { bodyId: wildId }, FAST)).rejects.toThrow(/no food aboard/);
     const supplied=await provisionShip(pool,owner,colonyShip);
-    expect(supplied.loaded.food).toBeGreaterThan(0);
+    expect(supplied.loaded.food_1 + supplied.loaded.food_2 + supplied.loaded.food_3).toBeGreaterThan(0);
     expect(supplied.loaded.water).toBeGreaterThan(0);
     expect(supplied.loaded.oxygen).toBeGreaterThan(0);
     const npcs = await listNpcs(pool, owner);
@@ -411,9 +411,9 @@ describe('établissement (DG §12.3, GB §19)', () => {
       'spaceport:active:L1',
     ]);
     // Provisions du colonisateur déchargées + reliquat fuel (1 u = 1 T).
-    for(const [key,store] of [['food_1','food'],['water','water'],['oxygen','oxygen']] as const){
-      const inherited=COLONY_SEED_STOCK[key]!+spent.survival[store];
-      expect(Math.abs(detail.stock[key]!.amount-inherited)).toBeLessThan(.011);
+    for(const [key,store] of [['food_1','food_1'],['food_2','food_2'],['water','water'],['oxygen','oxygen']] as const){
+      const inherited=(spent.founding_supplies[key]??0)+(spent.survival[store]??0);
+      expect(Math.abs((detail.stock[key]?.amount??0)-inherited)).toBeLessThan(.011);
     }
     expect(detail.stock.fuel_cold?.amount).toBeGreaterThan(0);
     // « The ship is spent » — le pilote COMMON survit NON hébergé

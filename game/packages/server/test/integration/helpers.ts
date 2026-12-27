@@ -34,10 +34,14 @@ afterAll(async () => {
   release = undefined;
 });
 
+const QUERY_LIMIT_MS = 50_000;
 export async function createTestPool(): Promise<pg.Pool> {
   const config = loadConfig(process.env);
   const lease = await reserveFixtures(config.DATABASE_URL, async (address) => {
     const pool = createPool(address);
+    // A frozen query fails alone, before the limit of its test: it would keep
+    // its locks and stop every file that comes after it.
+    pool.on('connect', (client) => { void client.query(`SET statement_timeout = ${QUERY_LIMIT_MS}`); });
     try {
       const current = await pool.query<{ name: string }>('SELECT current_database() AS name');
       if (current.rows[0]?.name !== 'atg_test') throw new Error('Unexpected fixture database.');
@@ -97,7 +101,7 @@ export async function staffTestHull(pool: pg.Pool, id: string, vacantSeats = 0) 
  * port must use provisionShip instead. */
 export async function readyTestHull(pool: pg.Pool,id:string) {
   const {rowCount}=await pool.query(
-    `UPDATE ships SET survival='{"food":4,"water":4,"oxygen":0.24}'
+    `UPDATE ships SET survival='{"food_2":4,"water":4,"oxygen":0.24}'
        WHERE id=$1 AND survival='{}' AND survival_watch IS NULL`,[id],
   );
   if(!rowCount)throw new Error('Specify an empty synthetic hull or stock it explicitly.');

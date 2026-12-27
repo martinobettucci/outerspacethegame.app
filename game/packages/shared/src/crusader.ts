@@ -23,9 +23,10 @@ export const CRUSADER = {
   /** Fraction de la population source qui migre à la naissance. */
   migrationFraction: 0.25,
   /** Provisions d'amorçage puisées au stock du monde source — l'oxygène
-   *  d'abord : à bord on respire AU STOCK (mort instantanée à sec).
+   *  d'abord : à bord on respire AU STOCK (mort instantanée à sec). `food` se
+   *  compte en vrais repas (O5.27).
    *  [TUNE-v1 interp annoncée] */
-  birthStock: { oxygen: 100, food_1: 50, water: 50 } as Record<string, number>,
+  birthStock: { oxygen: 100, food: 50, water: 50 },
   /** Emplois FIXES à bord (infra figée : ni construire ni upgrader) —
    *  le chômage se mesure contre CE plafond. [TUNE-v1] */
   fixedJobs: 400,

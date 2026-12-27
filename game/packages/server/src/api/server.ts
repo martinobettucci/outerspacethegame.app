@@ -83,7 +83,7 @@ import { orderUnitAboard } from '../services/crusaderWorkshops.js';
 import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, MAX_AUTO_TRADE_RULES, SUPPLY_KEYS } from '@atg/shared';
+import { ARCHETYPES, ALL_BUILDING_KEYS, ALL_TECH_KEYS, FOODS, MAX_AUTO_TRADE_RULES, SUPPLY_KEYS } from '@atg/shared';
 import type { Archetype, BuildingKey, SupplyKey, TechNodeKey } from '@atg/shared';
 import type { Config } from '../config.js';
 import { extinguishPlanet } from '../sim/extinction.js';
@@ -195,6 +195,7 @@ import {
   placeBuilding,
   planetDetail,
   retoolBuilding,
+  setFarmLine,
   setBuildingSettings,
   unlockNode,useBuildingPlan,
 } from '../services/planets.js';
@@ -267,7 +268,9 @@ const manualRespondSchema = z.object({
   action: z.enum(['accept', 'decline']),
 });
 const governorSchema = z.object({ npcId: z.string().uuid() });
-const retoolSchema = z.object({ recipe: z.string().min(1).max(64) });
+const farmLineIndex = z.number().int().min(0).max(FOODS.length - 1);
+const retoolSchema = z.object({ recipe: z.string().min(1).max(64), line: farmLineIndex.optional() });
+const farmLineSchema = z.object({ line: farmLineIndex, on: z.boolean() });
 // W3 : ancrage & transfert d'une sonde L3.
 const anchorTransferSchema = z.object({
   toShipId: z.string().uuid(),
@@ -2132,9 +2135,21 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, () =>
       retoolBuilding(deps.pool, player.id, id, bid, parsed.data.recipe, {
-        timeScale: deps.config.TIME_SCALE,
+        timeScale: deps.config.TIME_SCALE, line: parsed.data.line,
       }),
     );
+  });
+
+  // @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DAT.md §14.98
+  app.post('/planets/:id/buildings/:bid/lines', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const { id, bid } = req.params as { id: string; bid: string };
+    const parsed = farmLineSchema.safeParse(req.body);
+    if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, async () => {
+      await setFarmLine(deps.pool, player.id, id, bid, parsed.data);
+      return { ok: true };
+    });
   });
 
   app.patch('/planets/:id/buildings/:buildingId', async (req, reply) => {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-67 | docs/GAME_BOOK.md §22 | docs/FLIGHT.md §§13, §15, §22 | docs/DAT.md §14.83 | docs/DESIGN_SYSTEM.md §§7, §9 | docs/DESIGN_SYSTEM_APP.md §14.100, §14.106 | docs/MANUAL_PLAN.md §10.82, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
@@ -5,8 +6,10 @@
 import {
   HULLS,
   claimInReach,
+  crewMeals,
+  crewNeeds,
   crewSize,
-  supplyRoom,
+  mealDays,
   survivalCapacityMult,
   survivalDrainMult,
   fleeAlarmFraction,
@@ -15,7 +18,7 @@ import {
   type HullCategory,
   type HullSize,
 } from '@atg/shared';
-import { crewSupplyKeys, firstLossDays, shipOutlook } from '../watch/crewReserves';
+import { crewNeedKeys, firstLossDays, shipOutlook } from '../watch/crewReserves';
 import type { ShipView, DerelictView, JunkFieldView } from '../api';
 
 export type Signal = { kind: 'wreck' | 'junk'; id: string };
@@ -194,8 +197,8 @@ export function recoveryChoices(
 }
 /** Short names engraved on the tubes of the rack. */
 export const tubeNames = {
-  en: { food: 'FOOD', cultured: 'MEAL', water: 'H2O', oxygen: 'O2', cells: 'CELL', silicon: 'SI' },
-  fr: { food: 'VIVRES', cultured: 'REPAS', water: 'H2O', oxygen: 'O2', cells: 'PILES', silicon: 'SI' },
+  en: { food: 'FOOD', water: 'H2O', oxygen: 'O2', cells: 'CELL' },
+  fr: { food: 'VIVRES', water: 'H2O', oxygen: 'O2', cells: 'PILES' },
 } as const;
 /** Reserves against the rated days of the hull, for the people aboard. */
 export function pressure(
@@ -209,11 +212,14 @@ export function pressure(
   const threshold = fleeAlarmFraction(s.accessories, SURVIVAL_ALARM_FRACTION);
   const outlook = shipOutlook(s);
   const days = firstLossDays(outlook, s.crewPeople) ?? 0;
-  const full = supplyRoom(s.crewPeople, rated);
+  const full = crewNeeds(s.crewPeople, rated);
   return {
-    reserves: crewSupplyKeys(s.crewPeople, s.survival).map((key) => ({
-      key, fill: s.survival[key] == null ? null : s.survival[key] / full[key],
-    })),
+    // The three foods are one tube, filled in days of real meals.
+    reserves: crewNeedKeys(s.crewPeople).map((key) => {
+      if (key === 'food') return { key, fill: mealDays(s.survival, crewMeals(s.crewPeople)) / rated };
+      const stock = s.survival[key];
+      return { key, fill: stock == null ? null : stock / full[key] };
+    }),
     outlook,
     days,
     nominal,

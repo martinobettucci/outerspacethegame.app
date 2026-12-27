@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @verifies docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -149,7 +150,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await button('Refuel', ship).click();
   await expect(notice).toContainText('Tank refueled.');
   await button('Provision', ship).click();
-  await expect(notice).toContainText('Loaded · Food');
+  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
   await openTab(ship, 'Cabin');
   await button('Load colonizer', settlers).click();
   await expect(settlers).toContainText('Colonizer aboard');
@@ -188,7 +189,8 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(settlers).toContainText('211k/800k');
   await shot('11-passengers');
   const pantry = ship.getByRole('region', { name: 'Founding supplies' });
-  await expect(pantry.getByRole('row')).toHaveCount(4);
+  // The group has three peoples: meals, fuel cells for the Forged, water and oxygen.
+  await expect(pantry.getByRole('row')).toHaveCount(5);
   await reveal(page, pantry);
   await shot('11-supplies-in-port');
   await button('Send ship', ship).click();
@@ -204,8 +206,20 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(review).toContainText('Required at arrival');
   const bill = review.getByRole('region', { name: 'Founding supplies' });
   await expect(bill).toContainText('They travel with the settlers and are lost with them.');
-  for (const [good, tons] of [['Food', COLONY_SEED_STOCK.food_1], ['Water', COLONY_SEED_STOCK.water], ['Oxygen', COLONY_SEED_STOCK.oxygen]] as const)
-    await expect(bill.getByRole('row', { name: good })).toContainText(tons + ' T');
+  /* What the bill takes, fitted to the peoples of the group. The world grows
+   * cultured meals only: they weigh more than the real meals they give Humans. */
+  const taken = async (good: string, figure: RegExp) => {
+    const text = await bill.getByRole('row', { name: good }).innerText();
+    const [, tons] = text.match(figure) ?? [];
+    expect(tons, text).toBeDefined();
+    return Number(tons);
+  };
+  const food = await taken('Real meals', /Cultured meals\s+([\d.]+) T/);
+  expect(food).toBeGreaterThan(await taken('Real meals', /Cultured meals\s+[\d.]+ T\s+([\d.]+) T/));
+  const loaded = [['Cultured meals', food], ['Water', await taken('Water', /Water\s+([\d.]+) T/)],
+    ['Oxygen', await taken('Oxygen', /Oxygen\s+([\d.]+) T/)]] as const;
+  expect(loaded[1][1]).toBeLessThanOrEqual(COLONY_SEED_STOCK.water!);
+  expect(loaded[2][1]).toBeLessThanOrEqual(COLONY_SEED_STOCK.oxygen!);
   await expect(bill).not.toContainText('missing');
   await expect(button('Launch', review)).toBeEnabled();
   await reveal(page, bill);
@@ -236,10 +250,10 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await expect(button(/Tile .*depot/i, surface)).toBeAttached();
   const ore = page.locator('.cmd-resource-cell').filter({ hasText: /^Ore/ });
   await expect(ore).toContainText('1 T');
-  // The colony starts with what left the home world: its best meals first.
-  for (const [good, tons] of [['Oxygen', COLONY_SEED_STOCK.oxygen], ['Water', COLONY_SEED_STOCK.water], ['Cultured meals', COLONY_SEED_STOCK.food_1]] as const) {
+  // The colony starts with what left the home world, less what was eaten since.
+  for (const [good, tons] of loaded) {
     const held = page.locator('.cmd-resource-cell').filter({ hasText: new RegExp('^' + good) });
-    expect(parseFloat((await held.locator('strong').innerText()).replace(',', ''))).toBeGreaterThan(tons! - 3);
+    expect(parseFloat((await held.locator('strong').innerText()).replace(',', ''))).toBeGreaterThan(tons - 3);
   }
   const berths = page.getByRole('region', { name: 'Next berths' });
   await expect(berths).toContainText('Spaceport level 2');

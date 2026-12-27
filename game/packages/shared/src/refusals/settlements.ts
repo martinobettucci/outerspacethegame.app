@@ -350,6 +350,26 @@ export const settlements = {
     'Wait until this building is active before retooling it.',
     'Attendez que ce bâtiment soit actif avant de changer son outillage.',
   ),
+  farmLinesOnly: pair(
+    'Only a farm works several lines.',
+    'Seule une ferme travaille sur plusieurs lignes.',
+  ),
+  farmLineMissing: pair(
+    'This farm has no such line. Choose one of its lines.',
+    'Cette ferme n’a pas cette ligne. Choisissez une de ses lignes.',
+  ),
+  farmLineRefitting: pair(
+    'This line is being refitted. Wait until it is ready.',
+    'Cette ligne change d’outillage. Attendez qu’elle soit prête.',
+  ),
+  farmLineSame: pair(
+    'This line already makes this food.',
+    'Cette ligne produit déjà cette nourriture.',
+  ),
+  farmLineTwice: pair(
+    'Another line of this farm already makes this food. Choose a different one.',
+    'Une autre ligne de cette ferme produit déjà cette nourriture. Choisissez-en une autre.',
+  ),
   buildingAlreadyUsesRecipe: pair(
     'This building already uses that recipe.',
     'Ce bâtiment utilise déjà cette recette.',

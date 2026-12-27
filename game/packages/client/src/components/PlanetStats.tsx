@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §§14.129, 14.150 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §10.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -23,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { CLOCK_PEOPLES, efficiency, LIVING, people, PEOPLES } from '@atg/shared';
+import { clockPeoples, DINERS, efficiency, LIVING, people, PEOPLES, type People } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -125,10 +126,15 @@ export function PlanetStats({
     return `${rounded > 0 ? '+' : ''}${NUMBER.format(rounded)}`;
   }
 
+  // Those who miss a part of their meals today, or everyone who eats when the
+  // count has not begun: the table decides who goes hungry on that day.
+  const starving = clockPeoples('food', planet.peoples.needs, { meals: planet.peoples.table.served });
+  const hungry: readonly People[] = starving.length ? starving : DINERS;
+
   /** Who dies with this reserve, on a world where not everybody does. */
   function lostPeoples(family: Forecast['family']): string {
     const here = PEOPLES.filter((who) => countsOf(planet.peoples.counts)[who] > 0);
-    const lost = here.filter((who) => (family === 'oxygen' ? LIVING : CLOCK_PEOPLES[family]).includes(who));
+    const lost = here.filter((who) => (family === 'oxygen' ? LIVING : family === 'food' ? hungry : clockPeoples(family, planet.peoples.needs, { meals: planet.peoples.table.served })).includes(who));
     return lost.length < here.length ? ` · ${lost.map((who) => peopleLabels[lang].names[who]).join(', ')}` : '';
   }
 
@@ -331,7 +337,7 @@ export function PlanetStats({
               <tr key={building.id}>
                 <td className="ls-data-table__unit">
                   {term(lang, building.key)}
-                  {building.recipe ? ` · ${recipeName(lang, building.recipe)}` : ''}
+                  {building.recipe ? ` · ${(building.lines?.map((line) => line.recipe) ?? [building.recipe]).map((recipe) => recipeName(lang, recipe)).join(', ')}` : ''}
                 </td>
                 <td>{levelMark(lang, building.level)}</td>
                 <td>
@@ -362,7 +368,11 @@ export function PlanetStats({
                     : t.planet.statsService}
                 </td>
                 <td>
-                  {limitingText(lang, building.limiting)}
+                  {building.lines && building.lines.length > 1 && building.status === 'active'
+                    ? building.lines.map((line) => (
+                      <span key={line.recipe} className="ls-data-table__line">{recipeName(lang, line.recipe)} · {limitingText(lang, line.limiting)}</span>
+                    ))
+                    : limitingText(lang, building.limiting)}
                 </td>
               </tr>
             ))}

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { finishWorks } from './finishWorks.js';
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 (cultured meals feed Humans by half: larger harvests) */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (both buildings that have a room, at level 3) */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories studied before the yard makes them) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
@@ -258,6 +259,15 @@ export async function crewService(pool: pg.Pool, owner: IndustryHost, key: Build
   if (site.workforce < wanted) await set(site.id, wanted - Math.max(0, missing));
 }
 
+/** The best output needs 70 % of the jobs. On a world with many adults a line can
+ * hold too many hands, and its order would come after the opening. */
+export async function bestCrew(pool: pg.Pool, owner: IndustryHost, key: BuildingKey) {
+  const site = (await owner.detail()).buildings.find((b) => b.key === key && b.status === 'active');
+  if (!site) throw new Error(`No active ${key}.`);
+  await setBuildingSettings(pool, owner.playerId, owner.bodyId, site.id,
+    { workforce: Math.min(site.workforce, Math.round(.7 * site.workforceOptimal)) }, owner.nowMs);
+}
+
 /** Wait at the quay until the port has prepared it. */
 export async function awaitQuay(pool: pg.Pool, owner: IndustryHost, shipId: string) {
   const ship = (await fleet(pool, owner.playerId, owner.nowMs)).find((v) => v.id === shipId);
@@ -285,6 +295,11 @@ function supervisedEvents(): Partial<Record<EventKind, EventHandler>> {
   };
   return { ...handlers, stock_edge: count('stock_edge'), deposit_dry: count('deposit_dry') };
 }
+
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2
+ * The reserve of cultured meals before the industrial years. They feed Humans by
+ * half and most residents are Humans, so the longest plans store more of them. */
+const HARVEST_T: Partial<Record<Profile, number>> = { combat: 260, gate: 260 };
 
 export class Settlement {
   constructor(
@@ -482,7 +497,7 @@ export class Settlement {
     const pause = (await this.world).population > 500;
     if (pause) await this.close((b) => b.key === 'residential');
     await this.produce({ water: 150, silicon: 105, carbon: 105 });
-    await this.produce({ water: 15, food_3: 200 });
+    await this.produce({ water: 15, food_3: HARVEST_T[this.career] ?? 200 });
     await this.produce({
       water: 200, ore: 285, steel_l: 80, carbon: 100, silicon: 120,
       // The flight career reopens these works on the finished world.

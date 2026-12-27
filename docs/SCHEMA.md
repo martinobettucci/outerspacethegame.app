@@ -825,7 +825,7 @@ The migration gives the former stock once to expeditions already away from their
 
 ### 116 — Supplies of each people
 
-O2.38, DESIGN_GUIDE §4.2, DAT §14.90. `ships.survival` holds up to six reserves in tonnes: `food`, `cultured`, `water`, `oxygen`, `cells`, `silicon`. A missing `oxygen` is a hull older than its air reserve and does not limit the crew. `ships.survival_watch` names who draws on them: null when nobody does, otherwise `{human, forged, vess}`, each a number of people times the saving of the water purifier. A check requires the three numbers. It replaces `survival_rate_t_per_day`, which is dropped.
+O2.38, DESIGN_GUIDE §4.2, DAT §14.90. `ships.survival` holds up to six reserves in tonnes: `food_1`, `food_2`, `food_3`, `water`, `oxygen`, `cells` (the foods are named since §138). A missing `oxygen` is a hull older than its air reserve and does not limit the crew. `ships.survival_watch` names who draws on them: null when nobody does, otherwise `{human, forged, vess}`, each a number of people times the saving of the water purifier. A check requires the three numbers. It replaces `survival_rate_t_per_day`, which is dropped.
 
 The migration divides food and water by ten, because one ration is now 0.001 T. It then raises every crewed hull to 200 game days of what its own people need, on top of the days left on a running clock. Food and water rules of `auto_trade` are divided by ten. Pending `survival_low` and `survival_out` events are deleted, and one `crew_watch` event per crewed hull that needs it makes the worker compute the new deadlines. Paid flights, orders and contracts are not touched.
 
@@ -876,7 +876,7 @@ For the Forged, `actives` are the Forged in service or on standby and `seniors` 
 
 The trigger `bodies_new_owner_orders` returns `silicon_order` and `chassis_order` to their defaults when `owner_id` changes, whatever the reason.
 
-`clock_deadlines` gains the family `cultured`, the clock of the Vess. The events `pop_daily`, `pop_clock` and `stock_edge` keep their names.
+`clock_deadlines` holds the families `water` and `food`; one clock counts the hunger of the Humans and the Vess (§138). The events `pop_daily`, `pop_clock` and `stock_edge` keep their names.
 
 Every existing row reads as human. No row is rewritten. The reverse is written at the head of the file. It counts the Forged and the Vess as human: give the worlds food before restarting the former services.
 
@@ -996,6 +996,19 @@ it on forced removal, change of owner or abandonment. Deletion loses the
 load; docking, storage and custody keep it under the same owner. For rollback
 unload first, stop writers and use the drops in the migration. If a probe
 cannot be unloaded, restore the pre-deployment backup.
+
+### 138 — Foods aboard and lines of a farm
+
+O5.27, DESIGN_GUIDE §4.2/§5.1, DAT §§14.90, 14.98. `138_farm_foods.sql`.
+
+- `ships.survival` names each food. `food_1`, `food_2` and `food_3` replace `food` and `cultured`, and `silicon` leaves. What the two former reserves held was never written, so their tonnes become the fine food of the peoples aboard, shared by what each eats in a day. The former crew emptied the same tonnes at that pace or faster: no crew loses a day, and the tonnes are the same before and after.
+- A reserve under way is first played with the former diet up to now, so that what is given back is what is really left.
+- The emergency silicon goes to the stock of the port when the hull is docked at a world of its own captain, otherwise to its hold, even above their limits. An automatic purchase of silicon is removed from the hulls that carry Vess, because it only filled that reserve.
+- `clock_deadlines.cultured` joins `food` on worlds awake, asleep and mobile: when both ran, the later date stays. Pending `pop_clock` events follow. A `crew_watch` event per crew and a `stock_edge` event per world make the worker compute the new dates.
+- `buildings.lines jsonb` holds the foods of a farm in order: `{recipe, on, readyAt?, worksMs?}`. NULL means one line at work on `recipe`, as every farm built before. The constraint `buildings_farm_lines` accepts it on a farm only: one line by level at most, different foods, the first one equal to `recipe`. The trigger `buildings_farm_level` removes the last lines when the level falls, whatever the cause.
+- `retool_complete` gains `line` in its payload: the food of the line refitted. The building stays `active`.
+
+The reverse is written at the head of the file, server and worker stopped. The farms keep their first food, the silicon stays where it was put. Give silicon to the Vess who carry staple rations before restarting the former services.
 
 ### 139 — Paced works (O5.28)
 

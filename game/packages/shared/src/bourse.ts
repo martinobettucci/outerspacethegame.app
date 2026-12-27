@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/BOURSE.md §3 | docs/DESIGN_GUIDE.md §4.2 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §4.2 | docs/BOURSE.md §3 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O3-7 | docs/BOURSE.md §§3/11 | docs/BALANCE_LOG.md Round 34 | docs/MANUAL_PLAN.md §10.83 */
@@ -5,11 +6,12 @@
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 /** @spec docs/BACKLOG.md#O3-2 | docs/BOURSE.md §1–6, §8, §10 | docs/GAME_BOOK.md §13 | docs/DESIGN_GUIDE.md §11 */
 import { EXCHANGE_HOUR_MS, EXCHANGE_MAX_T, exchangeDeadline, isExchangeResource } from './exchange.js';
-import { PEOPLE_NEEDS, VESS_EMERGENCY } from './crewSupplies.js';
+import { PEOPLE_NEEDS } from './crewSupplies.js';
+import { DINERS, FINE_FOOD, FOOD_VALUE, isFood, STAPLE_FOOD, type Diner, type FoodId } from './meals.js';
 import { breathesFromStock, RATION_CS, type Pyramid } from './popv2.js';
 import { validFuelRate, type StarFuel } from './fuelPayment.js';
 import type { BourseFuelQuote } from './bourseWire.js';
-import { FOOD_RESOURCES, PROPULSION_RESOURCES, type PropulsionResource, type ResourceId } from './resources.js';
+import { PROPULSION_RESOURCES, type PropulsionResource, type ResourceId } from './resources.js';
 import type { Climate } from './types.js';
 
 export const BOURSE_MT_PER_T = 1_000;
@@ -258,17 +260,16 @@ function humansOf(population: BoursePopulation): Pyramid {
   return { children: rest('children'), actives: rest('actives'), seniors: rest('seniors') };
 }
 
-/** The reserve that keeps everyone alive, taken family by family. For food it
- * counts one ordinary ration for a Vess; `bourseVitalRoomMt` checks that the
- * Vess can really eat what is left. */
+/** The reserve that keeps everyone alive. The food is in real meals, tonnes of
+ * the fine food of each people: `bourseVitalRoomMt` reads what each stock is worth. */
 function vitalMinimum(resource: ResourceId, population: BoursePopulation, climate: Climate, unitsPerHead: number): bigint {
-  const need = FOOD_RESOURCES.includes(resource) ? 'food' : resource === 'water' ? 'water'
+  const need = isFood(resource) ? 'food' : resource === 'water' ? 'water'
     : resource === 'oxygen' && breathesFromStock(climate) ? 'oxygen' : null;
   if (!need) return 0n;
   if (!natural(unitsPerHead) || !unitsPerHead) throw new RangeError('invalid_population_scale');
   const { forged, vess } = population.others ?? {};
   let total = threeDays(humansOf(population), PEOPLE_NEEDS.human[need]);
-  if (vess) total += threeDays(vess, need === 'food' ? VESS_EMERGENCY.food : PEOPLE_NEEDS.vess[need]);
+  if (vess) total += threeDays(vess, PEOPLE_NEEDS.vess[need]);
   // A worn chassis draws nothing.
   if (forged) total += threeDays({ children: 0, actives: forged.actives, seniors: 0 }, PEOPLE_NEEDS.forged[need]);
   return up(total, partsOfMt(unitsPerHead));
@@ -280,37 +281,43 @@ export function bourseVitalMinimumMt(
   return safe(vitalMinimum(resource, population, climate, unitsPerHead));
 }
 
-/** How much of the free stock of a resource may leave the world. Three days must
- * remain of a diet the Vess can really eat: cultured meals, ordinary food with
- * its silicon, or both, and the humans' food beside it. */
+/** The order at the table (`serveMeals`) in whole parts: can these stocks feed
+ * both peoples? The value of a food is read in hundredths. */
+function feeds(needs: Readonly<Record<Diner, bigint>>, stock: (food: FoodId) => bigint): boolean {
+  const worth = (food: FoodId, diner: Diner) => BigInt(Math.round(FOOD_VALUE[food][diner] * 100));
+  const lack = { human: 0n, vess: 0n }, left = { human: 0n, vess: 0n };
+  for (const diner of DINERS) {
+    const fine = stock(FINE_FOOD[diner]);
+    lack[diner] = needs[diner] > fine ? needs[diner] - fine : 0n;
+    left[diner] = fine > needs[diner] ? fine - needs[diner] : 0n;
+  }
+  const staple = stock(STAPLE_FOOD);
+  const human = worth(STAPLE_FOOD, 'human'), vess = worth(STAPLE_FOOD, 'vess');
+  // Both lack: the staple rations are all that is left.
+  if (lack.human && lack.vess) return (lack.human * vess + lack.vess * human) * 100n <= staple * human * vess;
+  const [diner, other] = lack.human ? ['human', 'vess'] as const : ['vess', 'human'] as const;
+  return lack[diner] * 100n <= staple * worth(STAPLE_FOOD, diner) + left[other] * worth(FINE_FOOD[other], diner);
+}
+
+/** How much of the free stock of a resource may leave the world. Three days of
+ * real meals must remain for the humans and the Vess, and three days of water
+ * and of air for everyone. */
 export function bourseVitalRoomMt(
   resource: ResourceId,
   { freeMt, population, climate, unitsPerHead = 1 }:
     Pick<BourseWorldStock, 'freeMt' | 'population' | 'climate' | 'unitsPerHead'>,
 ): number {
   const free = freeMt[resource] ?? 0;
-  const food = FOOD_RESOURCES.includes(resource);
-  const vess = population.others?.vess;
-  const cultured = vess ? threeDays(vess, PEOPLE_NEEDS.vess.cultured) : 0n;
-  if (!cultured && resource === 'silicon') return free;
-  if (!cultured || (!food && resource !== 'silicon')) {
-    const family = food ? FOOD_RESOURCES.reduce((sum, key) => sum + BigInt(freeMt[key] ?? 0), 0n) : BigInt(free);
-    const surplus = family - vitalMinimum(resource, population, climate, unitsPerHead);
+  if (!isFood(resource)) {
+    const surplus = BigInt(free) - vitalMinimum(resource, population, climate, unitsPerHead);
     return surplus <= 0n ? 0 : surplus >= BigInt(free) ? free : safe(surplus);
   }
   if (!natural(unitsPerHead) || !unitsPerHead) throw new RangeError('invalid_population_scale');
-  // The silicon rule is about the diet of the Vess alone.
-  const humans = resource === 'silicon' ? 0n : threeDays(humansOf(population), PEOPLE_NEEDS.human.food);
-  const fed = (taken: bigint) => {
-    const held = (key: ResourceId) =>
-      (BigInt(freeMt[key] ?? 0) - (key === resource ? taken : 0n)) * partsOfMt(unitsPerHead);
-    const meals = held('food_3');
-    const missing = cultured > meals ? cultured - meals : 0n;
-    const replace = (diet: number) => up(missing * grams(diet), grams(PEOPLE_NEEDS.vess.cultured));
-    const ordinary = held('food_1') + held('food_2'), instead = replace(VESS_EMERGENCY.food);
-    return held('silicon') >= replace(VESS_EMERGENCY.silicon) && ordinary >= instead &&
-      ordinary + meals - (cultured - missing) - instead >= humans;
-  };
+  const vess = population.others?.vess;
+  const needs = { human: threeDays(humansOf(population), PEOPLE_NEEDS.human.food),
+    vess: vess ? threeDays(vess, PEOPLE_NEEDS.vess.food) : 0n };
+  const fed = (taken: bigint) =>
+    feeds(needs, (food) => (BigInt(freeMt[food] ?? 0) - (food === resource ? taken : 0n)) * partsOfMt(unitsPerHead));
   if (!fed(0n)) return 0;
   // Every stock helps, so the largest quantity that may leave is found by halves.
   let low = 0n, high = BigInt(free);

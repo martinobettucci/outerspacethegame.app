@@ -7,8 +7,8 @@ import { type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/s
  * belong to them: chassis to build, and who receives silicon first. The reading
  * uses the rates of the simulation, so the screen computes nothing by itself.
  */
-import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, culturedMeals, emptyResidents, isSiliconOrder, residentTotals, SILICON_ORDERS, siliconFloor,
-  wearChassis, workshopCrew, workshopDay, type ChassisHold, type People, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
+import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, FINE_FOOD, isSiliconOrder, residentTotals, SILICON_ORDERS, stockRunway,
+  wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { worldMode } from '../custody/worldAccess.js';
@@ -18,7 +18,7 @@ import { config } from '../config.js';
 import { notices } from '../messages/catalogue.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { computeRates } from '../sim/production.js';
-import { reserveDates, type SurvivalFamily, type SurvivalForecast } from '../sim/population.js';
+import type { SurvivalFamily, SurvivalForecast } from '../sim/population.js';
 import { recomputePlanetRates, type ProductionSnapshot } from '../sim/rebase.js';
 import { CommandError, loadOwnedPlanet } from './planets.js';
 
@@ -26,8 +26,10 @@ import { CommandError, loadOwnedPlanet } from './planets.js';
 export type ColonySupply = SurvivalFamily | 'cells' | 'parts';
 export interface SiliconEstimate {
   order: SiliconLane[];
-  /** Served shares, 0 to 1, once only the arrivals are left. */
-  parts: number; meals: number; emergency: number;
+  /** Served share of the spare parts, 0 to 1, once only the arrivals are left. */
+  parts: number;
+  /** Cultured meals grown each day, in tonnes. */
+  mealsPerDay: number;
   /** Fuel cells made each day, in tonnes. */
   cellsPerDay: number;
 }
@@ -39,15 +41,15 @@ export interface ColonyPeoples {
   boardable: Record<People, Pyramid>;
   /** Forged in service and on standby. Worn ones are `counts.forged.seniors`. */
   forged: { awake: number; standby: number; maintained: number };
-  /** Share of the Vess on ordinary food and silicon. */
-  vessEmergency: number;
+  /** What each people eats: real meals a day, and the tonnes of each food. */
+  table: { served: Meals; eaten: Plates };
   /** Tonnes per day. */
   needs: ResidentNeeds;
   next: { supply: ColonySupply; at: string; now: boolean } | null;
   /** `overhauls` is the work of the day that the worn chassis take, in the unit of `capacity`. */
   workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
   /** Null when nobody here depends on silicon. */
-  silicon: { order: SiliconLane[]; stockT: number; floorT: number; short: boolean; estimates: SiliconEstimate[] } | null;
+  silicon: { order: SiliconLane[]; stockT: number; short: boolean; estimates: SiliconEstimate[] } | null;
 }
 
 /** The census in whole people. Each age class keeps the figure of the pyramid. The
@@ -73,7 +75,7 @@ export function workshopToday(snap: ProductionSnapshot, popCap: number) {
   // The day wears the chassis before the workshop opens (the daily tick).
   const worn = wearChassis(residents, rates.forgedAwake, rates.maintained).forged.seniors;
   return { capacity, ...workshopDay({ worn, order: snap.chassisOrder, stock: snap.stocks, capacity,
-    room: popCap - snap.population, reserve: siliconFloor(residents) }) };
+    room: popCap - snap.population }) };
 }
 
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
@@ -81,12 +83,10 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   const { rates, residents, rateInput } = snap;
   const needs = rates.popNeeds;
   const counts = wholeCensus(residents);
-  const floor = siliconFloor(residents);
   const stock = snap.stocks.silicon ?? 0;
-  const mixed = needs.parts > 1e-12 || needs.cultured > 1e-12;
 
   const shortages: { supply: ColonySupply; atMs: number }[] = [];
-  for (const family of ['water', 'food', 'cultured', 'oxygen'] as const) {
+  for (const family of ['water', 'food', 'oxygen'] as const) {
     const at = survival[family]?.dryAt;
     if (at && needs[family] > 1e-12) shortages.push({ supply: family, atMs: Date.parse(at) });
   }
@@ -97,8 +97,7 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
   };
   if (snap.sealedMs == null) {
     runsOut('cells', snap.stocks.fuel_cells ?? 0, rates.stockRates.fuel_cells ?? 0, rates.forgedAwake);
-    // The Vess take silicon once their meals are gone: the parts end sooner.
-    const parts = needs.parts > 1e-12 ? reserveDates(snap).parts : null;
+    const parts = partsDate(snap);
     if (parts !== null) shortages.push({ supply: 'parts', atMs: nowMs + gameDaysToRealMs(parts, config.TIME_SCALE) });
   }
   shortages.sort((a, b) => a.atMs - b.atMs);
@@ -113,31 +112,39 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     counts,
     boardable: { human: floors(residents.human), forged: floors(residents.forged), vess: floors(residents.vess) },
     forged: { awake: counts.forged.actives - standby, standby, maintained: rates.maintained },
-    vessEmergency: rates.vessEmergency,
+    table: { served: rates.popConsumption.meals, eaten: rates.eaten },
     needs,
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
     workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
       crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands) },
-    silicon: mixed ? {
-      order: snap.siliconOrder, stockT: stock, floorT: floor,
-      short: stock <= floor + 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon'
+    silicon: needs.parts > 1e-12 ? {
+      order: snap.siliconOrder, stockT: stock,
+      short: stock <= 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon'
         && rateInput.industries.some((o) => o.buildingId === i.buildingId && o.runPct > 0))),
-      estimates: SILICON_ORDERS.map((order) => estimate(rateInput, order, floor)),
+      estimates: SILICON_ORDERS.map((order) => estimate(rateInput, order)),
     } : null,
   };
 }
 
-/** What an order would give once the stock is down to the protected reserve and
- * the meals in store are eaten. The Forged keep their cells here: asleep, they
+/** Days before the Forged miss some of their spare parts. Null when they do not:
+ * the arrivals can still serve them once the store is empty. */
+function partsDate(snap: ProductionSnapshot): number | null {
+  const { rates, stocks, rateInput } = snap;
+  if (!(rates.popNeeds.parts > 1e-12)) return null;
+  const missed = (served: number) => served < 1 - 1e-6;
+  if (missed(rates.maintained)) return 0;
+  const days = stockRunway(stocks.silicon ?? 0, rates.stockRates.silicon ?? 0);
+  return days !== null && missed(computeRates({ ...rateInput, stocks: { ...stocks, silicon: 0 } }).maintained) ? days : null;
+}
+
+/** What an order would give once the store of silicon is empty. The Forged keep their cells here: asleep, they
  * would ask for no parts and the estimate would promise them everything. */
-function estimate(input: ProductionSnapshot['rateInput'], order: readonly SiliconLane[], floor: number): SiliconEstimate {
+function estimate(input: ProductionSnapshot['rateInput'], order: readonly SiliconLane[]): SiliconEstimate {
   const dry = computeRates({ ...input, siliconOrder: order,
-    stocks: { ...input.stocks, silicon: Math.min(input.stocks.silicon ?? 0, floor), food_3: 0, fuel_cells: Math.max(1, input.stocks.fuel_cells ?? 0) } });
-  const share = (got: number, need: number) => (need > 1e-12 ? Math.min(1, got / need) : 1);
-  const meals = culturedMeals({ cultured: dry.popConsumption.cultured, emergency: dry.vessEmergency }, dry.popNeeds.cultured);
+    stocks: { ...input.stocks, silicon: 0, fuel_cells: Math.max(1, input.stocks.fuel_cells ?? 0) } });
   return {
-    order: [...order], parts: dry.maintained, emergency: dry.vessEmergency,
-    meals: share(meals, dry.popNeeds.cultured),
+    order: [...order], parts: dry.maintained,
+    mealsPerDay: dry.flows.reduce((sum, f) => sum + (f.made && f.resource === FINE_FOOD.vess ? f.tPerDay : 0), 0),
     cellsPerDay: (dry.stockRates.fuel_cells ?? 0) + dry.popConsumption.cells
       + (dry.hoverConsumption.fuel_cells ?? 0),
   };

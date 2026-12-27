@@ -13,6 +13,7 @@ import { colonyLabels } from '../i18n/colonyLabels';
 import {
   BASIC_RESOURCES,
   CLIMATE_CRYSTAL,
+  isFood,
   recipesForBuilding,
   TRACE_MINING_T_PER_DAY,
   type BuildingKey,
@@ -21,15 +22,45 @@ import { ArrowRight, Factory, Pickaxe, X } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { useText } from '../i18n/language';
+import { weight } from '../i18n/displayUnits';
+import { mealWords } from '../i18n/mealWords';
+import { resourceName, type Language } from '../i18n/terms';
+import { FoodValue } from './FoodValue';
 import { ResourceIcon } from './InventoryVisuals.tsx';
 import { useDialogFocus } from './useDialogFocus.ts';
 import { HelpMark } from '../codex/help';
 import '../styles/station-windows.css';
 
+/** Where this world finds what a food needs: in store, in the ground, or nowhere.
+ * @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
+function InputsHere({ planet, inputs, lang }: { planet: PlanetDetail; inputs: readonly string[]; lang: Language }) {
+  const words = mealWords[lang];
+  return (
+    <span className="food-inputs">
+      <span>{words.here}</span>
+      {inputs.map((good) => {
+        const held = planet.stock[good]?.amount ?? 0, rate = planet.stock[good]?.ratePerDay ?? 0;
+        const deposit = planet.deposits.find((d) => d.resource === good)?.remainingT ?? 0;
+        const found = [
+          ...(held >= 0.05 ? [words.stored(weight(lang, held))] : []),
+          ...(rate >= 0.05 ? [words.arrives('+' + weight(lang, rate))] : []),
+          ...(deposit > 0 ? [words.deposit(weight(lang, deposit))] : []),
+        ];
+        return (
+          <span key={good} className="food-inputs__good" data-absent={!found.length || undefined}>
+            <b>{resourceName(lang, good)}</b> {found.length ? found.join(' · ') : planet.orbital ? words.absent : words.traces}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 export function RecipePicker({
   planet,
   building,
   retool = false,
+  taken = [],
   onPick,
   onCancel,
 }: {
@@ -37,6 +68,8 @@ export function RecipePicker({
   building: BuildingKey;
   /** The building already works and will stop for the change. */
   retool?: boolean;
+  /** Foods that this farm already grows on another line. */
+  taken?: readonly string[];
   onPick: (recipe: string) => void;
   onCancel: () => void;
 }) {
@@ -89,7 +122,7 @@ export function RecipePicker({
     }
   } else {
     for (const r of recipesForBuilding(building)) {
-      if (r.extraction) continue;
+      if (r.extraction || taken.includes(r.id)) continue;
       const ins = Object.entries(r.inputs)
         .map(([res, q]) => `${q} ${term(lang, res)}`)
         .join(' + ');
@@ -153,6 +186,10 @@ export function RecipePicker({
                   ))}
                 </span>
                 <span className="ls-recipe-option__hint">{o.hint}</span>
+                {isFood(o.recipe) && <>
+                  <FoodValue food={o.recipe} lang={lang} />
+                  <InputsHere planet={planet} inputs={o.inputs} lang={lang} />
+                </>}
               </span>
               <ArrowRight size={16} aria-hidden />
             </button>

@@ -95,8 +95,8 @@ import {
   isCrusader,
   paxMult,
   retrieveTimeMult,
-  crewCapacity, crewSize, watchOf, SUPPLY_KEYS, VESS_EMERGENCY, PEOPLE_NEEDS,
-  type Supplies, type SupplyKey, type Watch,
+  crewMeals, crewSize, DINERS, FINE_FOOD, foodRoom, FOODS, mealDays, packMeals, ratedDays, STAPLE_FOOD, supplyResource, supplyRoom,
+  watchOf, SUPPLY_KEYS, type Supplies, type SupplyKey, type Watch,
   crusaderDocks, CRUSADER, type MachiningOrder,
   ENGINE_TYPES,
   FUEL_ORDER_DEFAULT,
@@ -2257,77 +2257,51 @@ export async function provisionShip(
       throw new CommandError('not_available', notices.hullCannotCarryProvisions);
     }
     const crew = await readCrew(client, shipId);
-    const room = crewCapacity({ hullCategory: ship.hull_category, hullSize: ship.hull_size,
-      accessories: Array.isArray(ship.accessories) ? ship.accessories : [], crewPeople: crew });
-    if (!room || crewSize(crew) <= 0) {
+    const days = ratedDays({ hullCategory: ship.hull_category, hullSize: ship.hull_size,
+      accessories: Array.isArray(ship.accessories) ? ship.accessories : [] });
+    if (!days || crewSize(crew) <= 0) {
       throw new CommandError('not_available', notices.noCrewAboardProvision);
     }
     const sv = evalShipSurvival(ship, nowMs);
-    // Prélèvement par FAMILLE (mêmes familles que la survie au sol),
-    // dans l'ordre du catalogue — food_1 d'abord, comme la population.
-    const drawFamily = async (
-      family: readonly string[],
-      want: number,
-    ): Promise<number> => {
-      let drawn = 0;
-      for (const resource of family) {
-        if (drawn >= want - 1e-9) break;
-        if(host){
-          const take=Math.min(want-drawn,Math.max(0,Number(mobileStock[resource]??0)));
-          if(take>0){
-            mobileStock[resource]-=take;
-            drawn+=take;
-          }
-          continue;
-        }
-        const { rows: stockRows } = await client.query(
-          `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
-           WHERE body_id = $1 AND resource = $2 FOR UPDATE`,
-          [sourceBodyId, resource],
-        );
-        if (!stockRows[0]) continue;
-        const available = evalLazy(
-          {
-            amount: stockRows[0].amount_t,
-            ratePerDay: stockRows[0].rate_t_per_day,
-            asOfMs: new Date(stockRows[0].as_of).getTime(),
-          },
-          nowMs,
-          config.TIME_SCALE,
-          { min: 0 },
-        );
-        const take = Math.min(want - drawn, available);
-        if (take <= 1e-9) continue;
-        await client.query(
-          `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
-           WHERE body_id = $1 AND resource = $2`,
-          [sourceBodyId, resource, available - take, nowMs],
-        );
-        drawn += take;
-      }
-      return drawn;
-    };
-    const loaded: Supplies = { food: 0, cultured: 0, water: 0, oxygen: 0, cells: 0, silicon: 0 };
+    const wanted = SUPPLY_KEYS.map(supplyResource);
+    const available: Record<string, number> = {};
+    if (host) for (const resource of wanted) available[resource] = Math.max(0, Number(mobileStock[resource] ?? 0));
+    else {
+      const { rows } = await client.query(
+        `SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock
+         WHERE body_id = $1 AND resource = ANY($2::text[]) ORDER BY resource FOR UPDATE`, [sourceBodyId, wanted]);
+      for (const row of rows) available[row.resource] = evalLazy(
+        { amount: row.amount_t, ratePerDay: row.rate_t_per_day, asOfMs: new Date(row.as_of).getTime() },
+        nowMs, config.TIME_SCALE, { min: 0 });
+    }
+    const loaded: Supplies = { food_1: 0, food_2: 0, food_3: 0, water: 0, oxygen: 0, cells: 0 };
+    const aboard = () => Object.fromEntries(SUPPLY_KEYS.map((key) => [key, (sv[key] ?? 0) + loaded[key]])) as Supplies;
     let short = false;
-    const fill = async (key: SupplyKey, family: readonly ResourceId[], target: number) => {
-      const want = Math.max(0, target - (sv[key] ?? 0));
+    const load = async (key: SupplyKey, want: number) => {
       if (want <= SMALLEST_LOAD_T) return;
       short = true;
-      loaded[key] = await drawFamily(family, want);
+      const resource = supplyResource(key), take = Math.min(want, available[resource] ?? 0);
+      if (take <= SMALLEST_LOAD_T) return;
+      available[resource]! -= take;
+      loaded[key] = take;
+      if (host) mobileStock[resource] = available[resource];
+      else await client.query(
+        `UPDATE planet_stock SET amount_t = $3, as_of = to_timestamp($4 / 1000.0)
+         WHERE body_id = $1 AND resource = $2`, [sourceBodyId, resource, available[resource], nowMs]);
     };
-    // The Vess first, on their own diet.
-    await fill('cultured', ['food_3'], room.cultured);
-    const days = room.water / (crew.human * PEOPLE_NEEDS.human.water +
-      crew.vess * PEOPLE_NEEDS.vess.water + crew.forged * PEOPLE_NEEDS.forged.water);
-    const missing = crew.vess ? Math.max(0, 1 - (sv.cultured + loaded.cultured) / room.cultured) : 0;
-    await fill('silicon', ['silicon'], missing * room.silicon);
-    const relief = crew.vess
-      ? Math.min(missing * days, (sv.silicon + loaded.silicon) / (crew.vess * VESS_EMERGENCY.silicon)) : 0;
-    await fill('food', FOOD_RESOURCES,
-      days * crew.human * PEOPLE_NEEDS.human.food + relief * crew.vess * VESS_EMERGENCY.food);
-    await fill('water', ['water'], room.water);
-    await fill('oxygen', ['oxygen'], room.oxygen);
-    await fill('cells', ['fuel_cells'], room.cells);
+    // The meals of a full reserve, chosen as at the table: the fine food of each
+    // people, then staple rations, then what the other people leaves. What is
+    // already aboard counts first, and the whole never passes the rated days.
+    // @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2
+    const meals = crewMeals(crew);
+    if (mealDays(sv, meals) < days * (1 - 1e-9)) {
+      short = true;
+      const { draw } = packMeals(Object.fromEntries(FOODS.map((food) =>
+        [food, (sv[food] ?? 0) + (available[food] ?? 0)])), meals, days);
+      for (const food of [...DINERS.map((diner) => FINE_FOOD[diner]), STAPLE_FOOD])
+        await load(food, Math.min((draw[food] ?? 0) - (sv[food] ?? 0), foodRoom(aboard(), meals, days, food)));
+    }
+    for (const key of ['water', 'oxygen', 'cells'] as const) await load(key, supplyRoom(sv, crew, days, key));
     if (!short) throw new CommandError('not_available', notices.shipAlreadyFullyProvisioned);
     if (SUPPLY_KEYS.every((key) => loaded[key] <= SMALLEST_LOAD_T))
       throw new CommandError('insufficient_resources', notices.noSuitableProvisionsRemainPort);

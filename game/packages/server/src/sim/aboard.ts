@@ -9,7 +9,6 @@ import {
   residentNeeds,
   residentsOf,
   serveResidents,
-  siliconFloor,
   type Eater,
   type OtherPeoples,
   type ResidentNeeds,
@@ -43,19 +42,14 @@ export function serveAboard(
     taken?.(resource, tonnes, eater);
   };
   const served = serveResidents(needs, {
-    offer: (family, want) => Math.min(want, family.reduce((sum, r) => sum + held(r), 0)),
-    draw(family, want, eater) {
-      let left = want;
-      for (const resource of family) {
-        const take = Math.min(held(resource), left);
-        if (take > 0) debit(resource, take, eater);
-        left -= take;
-        if (left <= 1e-12) break;
-      }
-      return want - left;
+    offer: (resource, want) => Math.min(want, held(resource)),
+    draw(resource, want, eater) {
+      const take = Math.min(held(resource), want);
+      if (take > 0) debit(resource, take, eater);
+      return take;
     },
     parts(want) {
-      const take = Math.min(want, Math.max(0, held('silicon') - siliconFloor(residents)));
+      const take = Math.min(want, held('silicon'));
       if (take > 0) debit('silicon', take, 'forged');
       return take;
     },

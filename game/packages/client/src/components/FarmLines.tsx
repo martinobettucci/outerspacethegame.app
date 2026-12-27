@@ -1,0 +1,107 @@
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
+/**
+ * The foods of a farm, one by line: what goes in, what comes out, what is
+ * missing and whom it feeds best. The rates and the reasons come from the
+ * server. Each order acts on one line and leaves the others alone.
+ */
+import { Pause, Play, Plus, Repeat2, Sprout } from 'lucide-react';
+import { farmLineLimit, FOODS, RECIPES } from '@atg/shared';
+import type { FarmLineReading, PlanetBuilding } from '../api';
+import { HelpMark } from '../codex/help';
+import { weight } from '../i18n/displayUnits';
+import { mealWords } from '../i18n/mealWords';
+import { resourceName, type Language } from '../i18n/terms';
+import { FoodValue } from './FoodValue';
+import { ResourceIcon } from './InventoryVisuals';
+import { OperationTimer } from './OperationTimer';
+import './farmLines.css';
+
+export interface FarmOrders {
+  /** Opens the choice of a food for this line. A free line is the next one. */
+  choose: (line: number, fitted: boolean) => void;
+  switchLine: (line: number, on: boolean) => void;
+}
+
+type Tone = 'success' | 'warning' | 'idle';
+export function lineState(line: FarmLineReading, others: boolean, lang: Language): { tone: Tone; text: string; note?: string } {
+  const words = mealWords[lang].lines;
+  if (line.readyAt) return { tone: 'warning', text: words.refit };
+  if (!line.on) return { tone: 'idle', text: words.stopped };
+  const made = line.effBatchesPerDay ?? 0;
+  if (line.limiting?.startsWith('input:')) {
+    const good = resourceName(lang, line.limiting.slice(6));
+    return made > 1e-6 ? { tone: 'warning', text: words.slowed(good) }
+      : { tone: 'warning', text: words.starved(good), note: others ? words.resumes : words.alone };
+  }
+  return made > 1e-6 ? { tone: 'success', text: words.working } : { tone: 'idle', text: words.idle };
+}
+
+export function FarmLines({ building, levelCap, lang, orders }: {
+  building: PlanetBuilding; levelCap: number; lang: Language; orders?: FarmOrders;
+}) {
+  const words = mealWords[lang].lines, lines = building.lines ?? [], limit = farmLineLimit(building.level);
+  // A line can change while the farm stands: its works stop every line.
+  const open = !!orders && building.status === 'active' && !building.condition?.repairDueAt;
+  const spare = lines.length < FOODS.length;
+  const busy = (line: FarmLineReading) => line.on && !line.readyAt && (line.effBatchesPerDay ?? 0) > 1e-6;
+  return (
+    <section className="ls-section farm-lines" aria-label={words.title} data-testid="farm-lines">
+      <div className="ls-section-heading">
+        <Sprout size={14} aria-hidden /> {words.title} <span>{words.room(String(lines.length), String(limit))}</span>
+        <HelpMark topic="farm" />
+      </div>
+      {limit > 1 && <p className="ls-section-subtitle">{words.rule}</p>}
+      <ol>
+        {lines.map((line, i) => {
+          const food = resourceName(lang, line.recipe), { inputs, outputs } = RECIPES[line.recipe];
+          const state = lineState(line, lines.some((other) => other !== line && busy(other)), lang);
+          const lacks = line.limiting?.startsWith('input:') ? line.limiting.slice(6) : null;
+          const day = line.effBatchesPerDay ?? 0;
+          const flow = (goods: object) => Object.entries(goods).map(([good, tonnes]) => (
+            <span key={good} className="farm-line__good" data-lacks={good === lacks || undefined}>
+              <ResourceIcon resource={good} size={20} />
+              <span>{resourceName(lang, good)}</span>{day > 1e-6 && <> <b>{words.perDay(weight(lang, tonnes * day))}</b></>}
+            </span>
+          ));
+          return (
+            <li key={line.recipe} className="farm-line" data-food={line.recipe} data-line={i} data-tone={state.tone}>
+              <strong className="farm-line__name">{words.line(i + 1, food)}</strong>
+              <p className="farm-line__state"><i className="farm-line__lamp" aria-hidden /> {state.text}</p>
+              {state.note && <p className="farm-line__note">{state.note}</p>}
+              {line.readyAt && <OperationTimer completesAt={line.readyAt} label={`${words.refit} · ${food}`} compact />}
+              <dl className="farm-line__flows">
+                <div><dt>{words.takes}</dt><dd>{flow(inputs)}</dd></div>
+                <div><dt>{words.gives}</dt><dd>{flow(outputs)}</dd></div>
+              </dl>
+              <FoodValue food={line.recipe} lang={lang} />
+              {open && !line.readyAt && (
+                <div className="farm-line__keys">
+                  <button type="button" className="ls-button" aria-label={line.on ? words.stopName(food) : words.startName(food)}
+                    onClick={() => orders.switchLine(i, !line.on)}>
+                    {line.on ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />} {line.on ? words.stop : words.start}
+                  </button>
+                  {spare && (
+                    <button type="button" className="ls-button" aria-label={words.changeName(food)} onClick={() => orders.choose(i, true)}>
+                      <Repeat2 size={14} aria-hidden /> {words.change}
+                    </button>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      {open && lines.length < limit && (
+        <div className="farm-line__add">
+          <button type="button" className="ls-button ls-button--accent ls-button--block" onClick={() => orders.choose(lines.length, false)}>
+            <Plus size={14} aria-hidden /> {words.add}
+          </button>
+          <small>{words.addNote}</small>
+        </div>
+      )}
+      {FOODS.slice(limit, farmLineLimit(levelCap)).map((food, i) => (
+        <p key={food} className="farm-line__locked">{words.opens(String(limit + i + 1))}</p>
+      ))}
+    </section>
+  );
+}

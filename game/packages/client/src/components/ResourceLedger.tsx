@@ -65,8 +65,7 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
       return { icon: Hammer, name: site ? accountLabels[lang].ledger(worksName(site, lang)) : words.other };
     }
     case 'people': {
-      const use = source.people === 'forged' ? { silicon: words.parts, water: words.coolant }[resource as 'silicon']
-        : source.people === 'vess' && ['silicon', 'food_1', 'food_2'].includes(resource) ? words.emergency : undefined;
+      const use = source.people === 'forged' ? { silicon: words.parts, water: words.coolant }[resource as 'silicon'] : undefined;
       return { icon: PEOPLE_ICONS[source.people], name: names[source.people] + (use ? ` · ${use}` : '') };
     }
     case 'hoverFuel': return { icon: Fuel, name: aboard ? words.aboard.hoverFuel : words.hoverFuel };

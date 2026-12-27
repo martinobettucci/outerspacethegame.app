@@ -238,7 +238,7 @@ describe('Mobile berth continuity',()=>{
     const stockAfter=(await ship(crusaderId)).crusader_stock;
     expect(supplies.stores.oxygen).toBeGreaterThan(0);
     expect(stockBefore.oxygen-stockAfter.oxygen).toBeCloseTo(supplies.loaded.oxygen,8);
-    expect(stockBefore.food_1-stockAfter.food_1).toBeCloseTo(supplies.loaded.food,8);
+    expect(stockBefore.food_1-stockAfter.food_1).toBeCloseTo(supplies.loaded.food_1,8);
     expect(stockBefore.water-stockAfter.water).toBeCloseTo(supplies.loaded.water,8);
     await expect(assignCrew(pool,owner,docked,await recruit())).rejects.toThrow(/occupied/);
     const host=await ship(crusaderId);
@@ -257,13 +257,13 @@ describe('Mobile berth continuity',()=>{
     overflow=escort.id;
     expect((await ship(docked)).fuel_as_of.getTime()).toBe(1000);
     await expect(assignCrew(pool,owner,overflow,free)).rejects.toThrow(/character is already assigned/);
-    await pool.query(`UPDATE ships SET survival='{"food":1,"water":1}' WHERE id=$1`,[overflow]);
+    await pool.query(`UPDATE ships SET survival='{"food_2":1,"water":1}' WHERE id=$1`,[overflow]);
     await assignCrew(pool,owner,overflow,await recruit());
     await transferFuel(pool,owner,docked,{toShipId:overflow,units:1});
     const served=await ship(overflow);
     expect(served.survival_watch).toBeNull();
     expect(Number(served.fuel_rate_u_per_day)).toBe(0);
-    expect(served.survival.food).toBe(1);
+    expect(served.survival.food_2).toBe(1);
   });
 
   it('uses the moving host coordinates for detached ships; no cargo transfer or new appointment at the old berth',async()=>{

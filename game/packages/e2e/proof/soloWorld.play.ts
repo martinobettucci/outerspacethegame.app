@@ -195,7 +195,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     await key('Escape');
     await expect(stats).toHaveCount(0);
   };
-  const alarm = (family: 'Water' | 'Food' | 'Cultured meals') =>
+  const alarm = (family: 'Water' | 'Food') =>
     stats.locator('.ls-survival-alert').filter({ hasText: family + ' · ' });
   async function reserve(family: 'Water' | 'Food') {
     const text = await alarm(family).innerText();
@@ -273,6 +273,7 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await expect(tile(6)).toHaveAccessibleName(/build depot/);
   await shot('placement');
   await plot(tile(6));
+  await pay();
   await expect(notice).toHaveText('Construction started.');
   expect(await capacity()).toBe(before);
   await play('probe pad', 'Place');
@@ -411,11 +412,9 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
     expect(alarm(family)).toContainText('Stable at current flow');
   await settled('Water');
   await settled('Food');
-  // The Vess eat cultured meals, counted on their own line.
-  await expect(alarm('Cultured meals')).toContainText('Stable at current flow');
   await expect(stats.getByTestId('next-shortage')).toContainText('Next shortage · Fuel cells');
-  // Water, natural food and cultured meals: one alarm for each family of reserves.
-  await expect(stats.getByTestId('survival-alarms').locator('.ls-survival-alert')).toHaveCount(3);
+  // One alarm for water, one for the three foods together.
+  await expect(stats.getByTestId('survival-alarms').locator('.ls-survival-alert')).toHaveCount(2);
   const evening = { water: await reserve('Water'), food: await reserve('Food'), people: await people() };
   await shot('balance');
   expect(evening.water.rate).toBeGreaterThan(0);
@@ -433,10 +432,15 @@ test('One Sovereign alone feeds a world, lets the water run out, saves it and re
   await closeStats();
   await pick('mine', /Extract ore/i);
   await plot(tile(1));
-  await expect(notice).toBeVisible();
-  const refusal = await notice.innerText();
+  await pay();
+  // The review says why, beside its key, and stays open.
+  const answer = page.getByTestId('spend-review').locator('.unlock-answer');
+  await expect(answer).not.toBeEmpty();
+  const refusal = await answer.innerText();
   await shot('duplicate-refused');
   expect(errors.splice(0).every((e) => e.includes('409'))).toBe(true);
+  await key('Escape');
+  await expect(page.getByTestId('spend-review')).toHaveCount(0);
   await expect(tile(1)).toHaveAttribute('data-occupied', 'false');
   await key('Escape');
   await expect(tile(1)).toHaveCount(0);

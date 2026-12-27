@@ -43,18 +43,21 @@ async function sink(ship: string) {
 }
 
 describe('Sealed convoys', () => {
-  it('refuses a reward that would leave the Vess with food they cannot eat', async () => {
+  it('refuses a reward that would leave the residents under three days of real meals', async () => {
     const { visitor } = s;
     await s.cross();
     const tripId = (await s.shipment(visitor)).id;
-    // 1000 adult Vess eat 2.4 T of cultured meals in three days. No silicon: ordinary food cannot replace one.
+    // 1000 adult Vess need 2.4 T of real meals for three days. The staple rations at home give 1.2.
     await lab.pool.query(
       `UPDATE bodies SET population=1000,pop_children=0,pop_seniors=0,peoples='{"vess":{"actives":1000}}' WHERE id=$1`,
       [visitor.home]);
+    await s.stock(visitor.home, 'food_1', 1.6);
+    await s.stock(visitor.home, 'food_2', 0);
     await s.stock(visitor.home, 'food_3', 3);
     const offer = (mT: number) => ({ tripId, reward: { resource: 'food_3', mT, depotBodyId: visitor.home } });
-    await s.post(visitor, 'offer', offer(601), 409);
-    await s.post(visitor, 'offer', offer(600));
+    await s.post(visitor, 'offer', offer(1801), 409);
+    // The residents eat while the test runs: a little less than the exact 1.8 T.
+    await s.post(visitor, 'offer', offer(1500));
   });
 
   it('shares the hold with ground units, splits a lien, then unloads only at the destination', async () => {

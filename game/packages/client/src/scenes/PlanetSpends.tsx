@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
+/** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /**
@@ -38,7 +39,7 @@ export interface HullOrder {
 export type ColonyAsk =
   | { kind: 'levelUp'; buildingId: string }
   | { kind: 'build'; building: BuildingKey; tile: number | null; recipe: string | null }
-  | { kind: 'retool'; buildingId: string; recipe: string }
+  | { kind: 'retool'; buildingId: string; recipe: string; /** A line of a farm. */ line?: number }
   | { kind: 'demolish'; buildingId: string }
   /** The work is named, so that a second order never gives up another one. */
   | { kind: 'abandon'; buildingId: string; workId: string }
@@ -99,7 +100,7 @@ async function send(planetId: string, ask: ColonyAsk): Promise<ColonyAccepted> {
   switch (ask.kind) {
     case 'levelUp': await api.levelUp(planetId, ask.buildingId); break;
     case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe); break;
-    case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe)).instant };
+    case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe, ask.line)).instant };
     case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId)).refunded };
     case 'abandon': return { ask, refunded: (await api.abandonWork(planetId, ask.workId)).returned };
     case 'fabricate': await api.fabricateItem(planetId, ask.itemKey, ask.hostId); break;
@@ -123,6 +124,8 @@ const copy = {
     retoolTo: (recipe: string) => 'Retool to ' + recipe,
     from: (before: string, after: string) => `It goes from ${before} to ${after}.`,
     retoolStops: 'Until the retool ends, this building does not work. The retool cannot be cancelled.',
+    lineStops: 'Until the retool ends, this food stands still. The other foods of the farm keep working and take its share. The retool cannot be cancelled.',
+    lineStopsAlone: 'Until the retool ends, the farm makes nothing: this is the only food at work. The retool cannot be cancelled.',
     instant: 'Your government may do it at once, if it has not done so recently.',
     demolish: (name: string) => 'Demolish ' + name,
     comesBack: 'What comes back',
@@ -169,6 +172,8 @@ const copy = {
     retoolTo: (recipe: string) => 'Réoutiller vers ' + recipe,
     from: (before: string, after: string) => `La production passe de ${before} à ${after}.`,
     retoolStops: 'Jusqu’à la fin du réoutillage, le bâtiment ne fonctionne pas. Le réoutillage ne s’annule pas.',
+    lineStops: 'Jusqu’à la fin du réoutillage, cette nourriture s’arrête. Les autres nourritures de la ferme continuent et prennent sa part. Le réoutillage ne s’annule pas.',
+    lineStopsAlone: 'Jusqu’à la fin du réoutillage, la ferme ne produit rien\u00a0: c’est la seule nourriture en service. Le réoutillage ne s’annule pas.',
     instant: 'Votre gouvernement peut le faire immédiatement, s’il ne l’a pas fait récemment.',
     demolish: (name: string) => 'Démolir\u00a0: ' + name,
     comesBack: 'Ce qui revient',
@@ -275,6 +280,8 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
     case 'retool': {
       if (!building) return null;
       const engine = recipeEngine(asked.recipe);
+      const line = asked.line === undefined ? undefined : building.lines?.[asked.line];
+      const others = building.lines?.some((other) => other !== line && other.on && !other.readyAt);
       const label = (recipe: string | null) => {
         const type = recipeEngine(recipe);
         return type ? tankLabel(lang, type) : recipe ? recipeName(lang, recipe) : '—';
@@ -283,7 +290,8 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
         <SpendReview {...common}
           title={words.retool(term(lang, building.key) + ' ' + levelMark(lang, building.level))}
           action={words.retoolTo(engine ? tankLabel(lang, engine) : recipeName(lang, asked.recipe))}
-          before={happens([words.from(label(building.recipe), label(asked.recipe)), words.retoolStops])}
+          before={happens([words.from(label(line ? line.recipe : building.recipe), label(asked.recipe)),
+            !line ? words.retoolStops : others ? words.lineStops : words.lineStopsAlone])}
         >
           {time(RETOOL_HOURS * industrial,
             governancePrivileges(planet.tech.governingArchetypes).instantRetool ? words.instant : undefined)}

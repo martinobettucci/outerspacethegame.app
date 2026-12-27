@@ -59,7 +59,7 @@ export function tenDays(index: number, speciality: Archetype, payment: Payment, 
   let hour = 0, lost = 0, invested = 0, stopped = 0, ordered = 0, deaths = 0, breach = 0, atOnce = 0, firstEmpty: number | null = null;
   const working = () => sites.filter((s) => s.work);
   const blind = pace === 'blind' || pace === 'rescued';
-  const kept = () => keptForPeople(residentNeeds(world.folk!, false, 0), world.folk!);
+  const kept = () => keptForPeople(residentNeeds(world.folk!, false, 0));
   const has = (cost: ResourceBundle) => entries(cost).every(([r, n]) => (stock[r] ?? 0) >= n);
   const pay = (cost: ResourceBundle) => { for (const [r, n] of entries(cost)) stock[r] = (stock[r] ?? 0) - n; };
 

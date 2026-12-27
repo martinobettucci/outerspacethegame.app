@@ -100,11 +100,11 @@ const affordable = (cost: Bill, store: Bill, wanted: number) => {
 
 /** One day of a workshop: overhauls first, then the standing order. The work is
  * counted to the inhabitant and each part is paid in exact proportion on the day
- * it is done, never past the stock. `reserve` is silicon that only feeds people. */
+ * it is done, never past the stock. */
 export function workshopDay(day: {
-  worn: number; order: number; capacity: number; stock: Store; room: number; reserve?: number;
+  worn: number; order: number; capacity: number; stock: Store; room: number;
 }): WorkshopDay {
-  const store: Bill = { ...day.stock, silicon: Math.max(0, (day.stock.silicon ?? 0) - (day.reserve ?? 0)) };
+  const store: Bill = { ...day.stock };
   const held: Bill = { ...store };
   const bill: Bill = {};
   const pay = (cost: Bill, count: number) => {
