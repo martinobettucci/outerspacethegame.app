@@ -4,10 +4,11 @@ import type pg from 'pg';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { fitCollector } from './flareProof.js';
+import { primerWorld } from './primerWorld.js';
 import { seedIndustry, Settlement } from './proofIndustry.js';
 
 /** Its home teaches the jump primer. The home of the flight career does not. */
-const captain = { email: 'primer-86@atg.local', displayName: 'Kindler', politics: 'industrialist' } as const;
+const captain = { email: primerWorld().email, displayName: 'Kindler', politics: 'industrialist' } as const;
 
 /** The flight plan on this world mines a little gold, builds a jump primer in its own
  * yard and fits it to the first hauler. Every step is an ordinary order.

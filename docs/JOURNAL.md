@@ -10651,7 +10651,7 @@ identique avant et après, vérifié sur 1 000 graines.
 **Carrières préparées.** Le monde de `commerce` ne peut pas apprendre le treuil
 d’amarrage : son capitaine fabrique et vend un treuil d’ancrage à la place. Le
 monde de `flight` ne peut pas apprendre l’amorce de saut : `primer` a son propre
-capitaine, `primer-86@atg.local`. La partie de `flight cargo` dépense tout son acier
+capitaine, choisi par `primerWorld()` pour un monde qui permet tout le plan. La partie de `flight cargo` dépense tout son acier
 sur sa coque : ses deux études sont payées avant l’ouverture. Écarté : écrire le savoir en base, ce que les
 carrières s’interdisent.
 
@@ -11613,3 +11613,10 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 - **The wheel.** `wheelTo` stopped when a control stood at the middle of the glass and was still cut by its panel. It now makes small turns, down then up. This helper serves many journeys.
 
 **Checked.** Types, 91 of 91 gestures, table of the campaign without error. None of these journeys is replayed yet: the campaign plays them next.
+
+## 2026-12-27 — The worlds of `primer` and `farHabitat` (O6.83)
+
+- **`primer`.** The world of its captain limits the workshop to level 1, and the flight plan needs level 2, so the preparation stopped. `primerWorld()` picks the first address whose world teaches the jump primer and allows every level of the plan. The preparation, the journey and the unit test read the same draw. Raising the limit of the old world was set aside: the limit is a rule of the game.
+- **`farHabitat`.** The career pays the last part of the hull two game days before it opens. At ×60 that is 48 real minutes, and the journey started with 27 minutes left. The campaign now prepares it at ×3600 and waits one minute.
+
+**Checked.** Types, 26 unit tests, 91 of 91 gestures, table of the campaign without error. The `primer` career was prepared to its end on an empty local database, in 33 seconds. Neither journey is replayed yet: the campaign plays them next.

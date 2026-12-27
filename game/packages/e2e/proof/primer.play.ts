@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import { wheelTo } from './wheelTo';
 import { openTab } from './shipTabs';
 import { confirmSpend } from './confirmUnlock';
+import { primerWorld } from '../../server/src/db/primerWorld';
 
 /** Prepared `primer` career. Only the rendered controls, mouse and keyboard. */
 test('Charge the primer, read a two-speed trip, launch, turn on the way and dock', async ({ page }, info) => {
@@ -21,7 +22,7 @@ test('Charge the primer, read a two-speed trip, launch, turn on the way and dock
     await page.keyboard.type(value);
   };
   await page.goto('/');
-  await enter('E-mail', 'primer-86@atg.local');
+  await enter('E-mail', primerWorld().email);
   await enter('Password', 'OrbitStage-47');
   await key('Enter');
   const nav = page.getByRole('navigation', { name: 'Main' });

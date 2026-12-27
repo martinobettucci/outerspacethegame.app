@@ -317,7 +317,7 @@ exercise 1152 × 720 with reduced motion.
 | carrier, separate new career | longwatch.play.ts |
 | sounding | scan.play.ts |
 
-`farHabitat.play.ts` runs three times on the same database, because the yard world loses residents with each game day: `-g near` at TIME_SCALE=60, `-g light` at 3600, then `-g "far (phone|small|wide)"` at 60. Start right after the preparation. The career leaves no human on the yard world, so first give it its three peoples: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f game/packages/e2e/proof/farHabitat.sql`.
+`farHabitat.play.ts` runs three times on the same database, because the yard world loses residents with each game day: `-g near` at TIME_SCALE=60, `-g light` at 3600, then `-g "far (phone|small|wide)"` at 60. Prepare the career at TIME_SCALE=3600 and wait one minute: the hull leaves its yard two game days after the preparation. The career leaves no human on the yard world, so first give it its three peoples: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f game/packages/e2e/proof/farHabitat.sql`.
 
 `prepareCareer.ts sounding` prints two world names. Pass them as `ATG_PROOF_SOUNDED` and `ATG_PROOF_OLDER`, on a fresh database at TIME_SCALE=3600.
 
