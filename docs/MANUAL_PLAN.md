@@ -924,7 +924,7 @@ No new passage. The figures of the Codex, read live from the game rules, follow 
 
 ## 10.105 — Accessories to discover (O2.41)
 
-Both languages. Ship gear chapter: a world must unlock an accessory once before it makes the first one, from its card or from Technology DNA; one unlock covers the enhanced grade; worlds do not all learn the same ones, and a missing one may be made elsewhere or bought; upgrades, the metamorphic hull and the harvest rig need none; fitting never needs an unlock. The price is read from `ACCESSORY_STUDY_COPIES`. Buildings chapter: the card shows Unlock instead of Fabricate, and what a card absent from the DNA means. Technology passage: the file of a site lists its accessories. Debris chapter: the collector is made once its world has unlocked it. Never list the accessories, never say how likely one is, and never name a world or a kind of world that teaches one.
+Both languages. Ship gear chapter: a world must unlock an accessory once before it makes the first one, from its card or from Technology DNA; one unlock covers the enhanced grade; worlds do not all learn the same ones, and a missing one may be made elsewhere or bought; upgrades, the metamorphic hull and the harvest rig need none; fitting never needs an unlock. The price is read from `ACCESSORY_STUDY_COPIES`. Buildings chapter: the card shows Unlock instead of Fabricate, and what a card absent from the DNA means. Technology passage: the chart shows each accessory under its site, and the file of the site lists them. Debris chapter: the collector is made once its world has unlocked it. Never list the accessories, never say how likely one is, and never name a world or a kind of world that teaches one.
 
 The gear chapter and the flight chapter also say, in both languages, what « This world cannot raise it that far » means on a card or a locked hull size: no upgrade on this world meets that level.
 
@@ -1025,3 +1025,10 @@ difference; it follows the two sliders before anything is applied; it says in
 words what holds the building back; a new team gives less until it has trained;
 a paused, empty or unfinished building says why it gives nothing and what it
 would give. It names no resource the screen does not already show.
+
+## 10.124 — Accessories on the technology chart (O1.87)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.141. The technology passage of the Codex says
+that each accessory has a small key on the chart, under the building that makes
+it, with its state, and that the file of that building lists them too. The gear
+chapter says that the key opens the unlock. Never list the accessories.

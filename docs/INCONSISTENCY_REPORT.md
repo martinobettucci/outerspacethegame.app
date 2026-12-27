@@ -80,3 +80,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : quand le monde n’a pas d’acier léger, l’ordre de formation part et personne n’est formé. L’écran annonce le prix sans dire que la réserve est vide.
 - Mesure : rapport de la mission `trade-star`, 27 décembre ; défaut déjà présent avec les anciens champs.
 - Issue retenue : sous la touche, la réserve d’acier léger et la phrase « La formation attend l’acier léger » quand elle est vide (mission `steel-word`).
+
+### Le char combiné tire moins fort que le char antiaérien
+
+- Status: open
+- Constat : `units.ts` décrit `tank_combined` comme le généraliste de prix. Contre toute cible aérienne, il tire moins fort que `tank_antiair`.
+- Mesure : lecture de `groundFire` (`combat.ts`) par la mission `purpose-output`, 27 décembre. Son attaque de base ne reçoit pas la spécialité des chars.
+- Issue retenue : décider dans un tour d’équilibrage si la spécialité lui revient, puis accorder la description.

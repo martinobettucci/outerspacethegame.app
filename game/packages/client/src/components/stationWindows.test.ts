@@ -14,29 +14,45 @@ import { layoutChart } from './TechTree';
 
 const src = fileURLToPath(new URL('..', import.meta.url));
 const read = (path: string) => readFileSync(join(src, path), 'utf8');
-const NODE_HEIGHT = 54;
 
 describe('technology chart', () => {
   // The glass of the phone, of the compact desk and of the wide desk, then a very wide one.
   it.each([780, 830, 1010, 1600])('keeps the six tiers inside a glass %i wide', (glass) => {
     const chart = layoutChart(glass);
     expect(chart.width).toBe(glass);
-    for (const { x } of chart.nodes) {
+    for (const { x, width } of chart.nodes) {
       expect(x).toBeGreaterThanOrEqual(0);
-      expect(x + chart.nodeWidth).toBeLessThanOrEqual(glass);
+      expect(x + width).toBeLessThanOrEqual(glass);
     }
   });
 
-  // Accessories stay in the dossier of the site that makes them (O2.41).
-  const charted = Object.entries(TECH_NODES).filter(([, node]) => node.kind !== 'accessory');
+  const charted = Object.entries(TECH_NODES);
 
-  it('places every technology but the accessories once, and never one over another', () => {
-    const { nodes, nodeWidth } = layoutChart(780);
+  it.each([780, 1010, 1600])('places every technology once on a glass %i wide, and never one over another', (glass) => {
+    const { nodes, height } = layoutChart(glass);
     expect(nodes.map((n) => n.key).sort()).toEqual(charted.map(([key]) => key).sort());
-    const over = nodes.filter((a, i) =>
-      nodes.some((b, j) => i < j && Math.abs(a.x - b.x) < nodeWidth && Math.abs(a.y - b.y) < NODE_HEIGHT),
-    );
+    const over = nodes.filter((a, i) => nodes.some((b, j) => i < j &&
+      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height));
     expect(over).toEqual([]);
+    for (const node of nodes) expect(node.y + node.height).toBeLessThanOrEqual(height);
+  });
+
+  // @verifies docs/BACKLOG.md#O1-87 | docs/DESIGN_SYSTEM_APP.md §14.141
+  it('hangs every accessory, smaller, under the building that makes it', () => {
+    const { nodes, at } = layoutChart(1010);
+    const made = charted.filter(([, node]) => node.kind === 'accessory');
+    expect(made).toHaveLength(46);
+    for (const [key, node] of made) {
+      const piece = at.get(key as TechNodeKey)!;
+      const host = at.get(node.prerequisites[0]!)!;
+      expect(piece.host, key).toBe(node.prerequisites[0]);
+      expect(piece.x, key).toBeGreaterThan(host.x);
+      expect(piece.x + piece.width, key).toBeLessThanOrEqual(host.x + host.width);
+      expect(piece.y, key).toBeGreaterThan(host.y);
+      expect(piece.width, key).toBeLessThan(host.width);
+      // No building stands between an accessory and its own.
+      expect(nodes.filter((n) => !n.host && n.x === host.x && n.y > host.y && n.y < piece.y), key).toEqual([]);
+    }
   });
 
   it('puts a requirement to the left of what it opens, or in the same column', () => {

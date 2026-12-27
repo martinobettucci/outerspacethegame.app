@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/purpose-output-u/MISSION.md` | `purpose-output` (O1.85 à O1.88 : d’abord la confirmation avant dépense, livrée à part ; puis l’utilité avant le prix sur chaque écran, textes compris, la production prévue par les réglages, les accessoires dans la constellation ; Sonnet, car il faut une base et un navigateur) | O1.88, O1.85 et O1.86 publiées le 27/12, O1.87 livrée ensuite, partie le 27/12 à 1 h 02 (charge prévue : 4 h, 24 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/sound-near-u/MISSION.md` | `sound-near` (O1.90 : réglages séparés de la nature et des machines, la nature s’efface de près, niveaux mesurés pour bâtiments, coques et garnison ; Sonnet, car il faut le jeu et un navigateur) | lancée le 27/12 à 2 h, sur la version publiée avec les salles (charge prévue : 1 h 30, 8 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/flow-works-u/MISSION.md` | `flow-works` (O5.28 : les chantiers et les niveaux se paient à mesure qu’ils avancent, s’arrêtent si une ressource manque, s’abandonnent contre la moitié débitée ; inventaire de tout ce qui se paie d’avance ; migration 139, équilibrage Round 57 ; Opus, car la règle traverse la simulation et servira à tout le reste) | prête, prend la place de `purpose-output` après intégration, avant `farm-foods` (charge prévue : 4 h, 35 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/flow-fuel-u/MISSION.md` | `flow-fuel` (O2.52 : le carburant d’un trajet brûle au fil du vol ; migration 140 si besoin ; Opus, car le réservoir est lu par les vols, les poursuites, les épaves et la vente) | prête, prend la première place Claude après `player-hands` (charge prévue : 2 h 30, 20 % de la fenêtre) |
@@ -208,6 +207,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `full-names` (O1.62) | Qwen 3.6 | OpenCode | 5 min pour 15 min prévues | 0 $ | retouchée : colonne bornée pour les noms longs, unité mal citée par la mission |
 | 27/12 | `trade-star` (O1.97) | Sonnet | forfait | 1 h 25 pour 1 h prévue | forfait | acceptée ; confirmation d’O1.88 ajoutée au parcours, acier léger manquant non annoncé inscrit au registre |
 | 27/12 | `two-journeys` (O6.83) | Qwen 3.6 | OpenCode | 34 min pour 10 prévues | gratuit | acceptée telle quelle, trois corrections dictées ligne par ligne ; preuve par la campagne |
+| 27/12 | `purpose-output` (O1.85 à O1.88) | Sonnet | forfait | 3 h 10 pour 4 h prévues | forfait | acceptée ; retouche d’intégration : cartes de construction élargies et deux phrases françaises raccourcies, un parcours ancien accordé |
 
 ## Preuves du coordinateur
 

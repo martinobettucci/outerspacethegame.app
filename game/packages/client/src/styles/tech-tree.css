@@ -250,6 +250,48 @@
   font-size: 12px;
 }
 
+/* @spec docs/BACKLOG.md#O1-87 | docs/DESIGN_SYSTEM_APP.md §14.141
+ * An accessory is a branch of the building above it: a smaller key on a line
+ * that hangs from that building, never a second building. */
+.tech-tree-branch {
+  fill: none;
+  stroke: #7fa6b566;
+  stroke-width: 1;
+}
+.tech-tree-branch.is-energized {
+  stroke: var(--light-blue);
+}
+.tech-tree-branch.is-related {
+  stroke: var(--light-warm);
+  stroke-width: 2;
+}
+.tech-tree-node--accessory {
+  border-radius: 3px 6px 3px 3px;
+}
+.tech-tree-node--accessory .tech-tree-node__copy strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tech-tree-node__piece {
+  display: none;
+}
+.tech-tree-canvas[data-compact] .tech-tree-node--accessory {
+  padding: 3px 2px 3px 6px;
+}
+.tech-tree-canvas[data-compact] .tech-tree-node--accessory .tech-tree-node__copy strong {
+  font-size: 11px;
+  hyphens: auto;
+}
+/* A narrow key says it is an accessory and its state in words and colour. */
+.tech-tree-canvas[data-compact] .tech-tree-node--accessory .tech-tree-node__copy > span svg {
+  display: none;
+}
+.tech-tree-canvas[data-compact] .tech-tree-node--accessory .tech-tree-node__copy > span .tech-tree-node__piece {
+  display: block;
+  flex: none;
+}
+
 /* Dossier ------------------------------------------------------------- */
 .tech-dossier {
   display: flex;

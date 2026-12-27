@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-87 | docs/DESIGN_SYSTEM_APP.md §14.141 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @verifies docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** A world unlocks an accessory once, from its site or from Technology DNA, before it makes one. */
@@ -126,9 +127,7 @@ test('Technology DNA lists the accessories in the file of their site', async ({ 
   await page.setViewportSize({ width: 1152, height: 720 });
   await page.getByRole('button', { name: /Technology DNA/ }).click();
   const tree = page.getByRole('dialog').filter({ has: page.locator('.tech-dossier') });
-  await expect(tree.locator('.tech-tree-node')).toHaveCount(
-    Object.values(TECH_NODES).filter((node) => node.kind !== 'accessory').length,
-  );
+  await expect(tree.locator('.tech-tree-node')).toHaveCount(Object.keys(TECH_NODES).length);
   await tree.getByRole('button', { name: /^workshop, tier/i }).click();
   const list = tree.locator('.tech-dossier__accessories').getByRole('button');
   await expect(list).toHaveCount(SHOP.length);

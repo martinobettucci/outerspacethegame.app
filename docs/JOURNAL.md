@@ -11472,3 +11472,24 @@ the hands move to `shared`; the server and the panel call the same functions.
 - Point tranché : les naissances se lisent en variation en pour cent (« −10 % de naissances »), « inchangées » à la place de zéro. « Ē » disparaît aussi de l’onglet Travail.
 
 La preuve jouée a montré deux défauts de la première carte, corrigés. Au téléphone, toucher le cran de 10 % ne faisait rien : les poignées empilées au centre prenaient le toucher. Un appui à plus de 8 px du milieu d’une poignée vise désormais le cran. À 1152 × 720, la carte dépassait la vitre et une branche ne se tirait pas d’un bout à l’autre ; le rayon est borné à 160 px.
+
+## 2026-12-27 · O1.87: the accessories on the chart
+
+**Problem.** The chart left out the 46 accessories a world can study; they were
+only in the file of the building that makes them.
+
+**Options.**
+
+- A seventh column, or the accessories in the column of their own tier: they
+  would read as buildings, and seven columns do not fit a phone.
+- Keys folded under a building, opened on demand: the chart would not show what
+  a world can study when it opens.
+- Smaller keys that hang under their building, the chart growing downwards.
+
+**Decision.** The third. Every accessory is one tier above its building, so it
+stays in the column of the building and its file says its own tier. The window
+keeps scrolling down only. On a narrow key the state is the word and the colour
+of the lamp, and the puzzle piece replaces the state glyph.
+
+**Consequence.** The column of the first tier is long: eleven accessories hang
+under the workshop alone.

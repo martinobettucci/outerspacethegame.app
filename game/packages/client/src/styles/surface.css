@@ -264,10 +264,11 @@
 /* The recipe key and its help stay beside Apply. */
 .production-tuning>.ls-help-row{grid-column:auto;gap:5px}
 .production-tuning .ls-section-heading span{margin-left:auto;color:var(--light-warm);font:11px var(--font-mono)}
-.production-tuning .ls-efficiency{grid-template-columns:minmax(0,1fr) 77px;gap:5px}
+/* The side column holds « EFFICIENCY » on one line (O1.86). */
+.production-tuning .ls-efficiency{grid-template-columns:minmax(0,1fr) 84px;gap:5px}
 .production-tuning .ls-efficiency__header{grid-column:1/-1}
 .production-tuning .ls-efficiency__readout{grid-template-columns:1fr;gap:4px}
-.production-tuning .ls-efficiency__metric{padding:5px 7px;border-radius:3px}
+.production-tuning .ls-efficiency__metric{padding:5px 6px;border-radius:3px}
 .production-tuning .ls-efficiency__metric span{color:#abc5d4}
 .production-tuning .ls-efficiency__metric strong{color:var(--light-blue);text-shadow:var(--phosphor)}
 .production-tuning .ls-efficiency__plot{align-self:center;min-height:0;border-radius:3px}

@@ -3,7 +3,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  ACCESSORY_NODES, ACCESSORY_STUDY_COPIES, ALL_BUILDING_KEYS, ALL_RESOURCE_IDS, ALL_TECH_KEYS, GEAR, TECH_NODES, technologySubject, titleTerm,
+  ACCESSORY_NODES, ACCESSORY_STUDY_COPIES, ALL_BUILDING_KEYS, ALL_RESOURCE_IDS, ALL_TECH_KEYS, GEAR, purposeOf, TECH_NODES, technologySubject, titleTerm,
   type TechNodeKey,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
@@ -40,10 +40,26 @@ describe('the tree', () => {
   const open = (planet: PlanetDetail, lang: 'en' | 'fr' = 'en', onUnlock = vi.fn(async () => {})) =>
     mountScreen(<LanguageScope lang={lang}><TechTree planet={planet} lang={lang} onUnlock={onUnlock} onClose={() => {}} /></LanguageScope>);
 
-  it('keeps the chart to buildings, units and programmes, and counts every technology', async () => {
-    screen = await open(world(['mine', 'workshop']));
-    expect(screen.all('.tech-tree-node')).toHaveLength(ALL_TECH_KEYS.length - ACCESSORY_NODES.length);
+  // @verifies docs/BACKLOG.md#O1-87 | docs/DESIGN_SYSTEM_APP.md §14.141
+  it('draws every technology, and its header counts the same keys', async () => {
+    screen = await open(world(['mine', 'workshop', 'gear_junk_collector']));
+    expect(screen.all('.tech-tree-node')).toHaveLength(ALL_TECH_KEYS.length);
+    expect(screen.all('.tech-tree-node--accessory')).toHaveLength(ACCESSORY_NODES.length);
+    expect(screen.all('.tech-tree-node[data-state="unlocked"]')).toHaveLength(3);
+    expect(words('.tech-tree-counts')).toContain('3');
     expect(words('.tech-tree-counts')).toContain(String(ALL_TECH_KEYS.length));
+  });
+
+  it.each(['en', 'fr'] as const)('opens the file of an accessory from its key on the chart (%s)', async (lang) => {
+    screen = await open(world(['mine', 'workshop', 'gear_junk_collector']), lang);
+    const name = titleTerm(lang, 'hull_patch_kit');
+    const key = screen.all('.tech-tree-node--accessory').find((n) => n.textContent.includes(name))!;
+    expect(key.getAttribute('aria-label')).toContain(lang === 'en' ? 'accessory, Made at' : 'accessoire, Fabriqué par');
+    expect(key.getAttribute('data-state')).toBe('unlockable');
+    await screen.press(key);
+    expect(words('.tech-dossier__header')).toContain(name);
+    expect(words('.tech-dossier')).toContain(purposeOf('gear', 'hull_patch_kit', lang));
+    expect(screen.all('.tech-dossier__unlock')).toHaveLength(1);
   });
 
   it('lists on a site what it can learn to make, with the state in words', async () => {
