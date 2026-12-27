@@ -29,8 +29,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/day-lengths-u/MISSION.md` | `day-lengths` (O1.99 : durée du jour propre à chaque monde, bulletin météo, météo à venir gardée par le serveur) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-study-u/MISSION.md` | `ground-study` (O4.23, première étape : règles et campagne simulée de la prise d’un monde au sol) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/port-rates-u/MISSION.md` | `port-rates` (O3.12 : à une vente dans le port d’un autre, le taux juste du jeu remplace celui du propriétaire du port) | livrée le 27/12 à 22:10, 30 min pour 25 prévues ; à relire, éprouver et publier |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/movement-study-u/MISSION.md` | `movement-study` (O1.91, première étape : étude pièce par pièce des mouvements des 29 bâtiments) | lancée le 27/12 à 21:47 (charge prévue : 40 min, 3 % de la semaine Codex, 1 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/silicon-share-u/MISSION.md` | `silicon-share` (O5.33 : le silicium qui manque se partage sans rien demander, l’ordre de priorité quitte le jeu) | lancement le 27/12 à 22:15 (charge prévue : 25 min, 2 % de la semaine Codex, 2 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/building-posts-u/MISSION.md` | `building-posts` (O2.51 : un personnage affecté à un bâtiment contre un bonus) | lancement le 27/12 à 22:35 (charge prévue : 60 min, 4 % de la semaine Codex, 3 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -251,7 +251,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `guard-facts` (O1.84) | Qwen 3.6 | OpenCode | 29 min | 0 $ | acceptée avec réserves : chiffres, états et modèles justes ; paiement du carburant pris pour une réparation, unités du modèle prises pour des parsecs |
 | 27/12 | `percent-sign-2` (O1.101) | Qwen 3.6 | OpenCode | 1 h 57 pour 1 h prévue | 0 $ | retouchée : dix « $ » laissés dans le texte des écrans, une fonction existante recopiée, six fichiers sautés, pas de test ni de rapport ; vingt fichiers à la fois, c’est trop pour ce modèle |
 | 27/12 | `population-ages` (O1.100) | Codex, Astra 6.3 élevé | forfait | 15 min pour 2 h prévues | 2 % de la semaine environ | acceptée telle quelle : recensement et prévision sur la même fonction, essais de base et parcours verts au premier passage |
-| 27/12 | `sound-orders` (O1.78, O1.96) | Codex Astra 6.3, élevé | forfait | 25 min pour 2 h prévues | forfait | acceptée, visite jouée des deux salles réussie |
+| 27/12 | `movement-study` (O1.91) | Codex Astra 6.3, élevé | forfait | 35 min pour 40 prévues | forfait | acceptée : 29 fiches, aucune image ni son vérifié |
 
 ## Preuves du coordinateur
 
