@@ -29,6 +29,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/day-lengths-u/MISSION.md` | `day-lengths` (O1.99 : durée du jour propre à chaque monde, bulletin météo, météo à venir gardée par le serveur) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/sound-orders-u/MISSION.md` | `sound-orders` (O1.78, O1.96 : 28 bruitages des salles, puis les ambiances de jour, de nuit et de météo) | lancée le 27/12 à 21:21 (charge prévue : 2 h, 8 % de la semaine Codex, 1 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-study-u/MISSION.md` | `ground-study` (O4.23, première étape : règles et campagne simulée de la prise d’un monde au sol) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/port-rates-u/MISSION.md` | `port-rates` (O3.12 : à une vente dans le port d’un autre, le taux juste du jeu remplace celui du propriétaire du port) | lancée le 27/12 à 21:39 (charge prévue : 25 min, 2 % de la semaine Codex, 2 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/movement-study-u/MISSION.md` | `movement-study` (O1.91, première étape : étude pièce par pièce des mouvements des 29 bâtiments) | à lancer dès qu’une place Codex se libère (charge prévue : 40 min, 3 % de la semaine Codex, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
