@@ -44,7 +44,8 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : `channel.play.ts` attend 30 T de silicium dans le tableau de la télévision, l’écran montre 29,885 T.
 - Mesure : relevé par la mission `motion-choice`, 27 décembre, avec et sans son travail. Cause non cherchée : un stock qui baisse en cours de partie ou un vrai écart.
-- Issue retenue : la campagne O6.83 joue les deux vues ; chercher d’où viennent les 115 kg avant de toucher à l’attente.
+- Piste, non prouvée : sans repas de culture, les Vess mangent de la nourriture ordinaire avec 0,1 kg de silicium par personne et par jour (`VESS_EMERGENCY`). La campagne O6.83 voit le même manque sur ordinateur.
+- Issue retenue : lire le registre du monde pour confirmer la cause. O5.27 supprime ce silicium : si c’est bien lui, l’attente de 30 T redevient juste, donc ne pas la baisser avant.
 
 ### L’essai du cercle radar échoue par moments au téléphone
 
@@ -73,3 +74,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : un bâtiment posé avant l’enregistrement des paiements (`investedPaid`), puis amélioré, ne garde que le prix du niveau payé ensuite. Sa démolition rend la moitié de ce niveau et rien de la construction. DESIGN_GUIDE §6 promet la moitié de tout ce que le propriétaire a payé.
 - Mesure : lecture de `demolitionAccount.ts` et de la montée de niveau par la mission `purpose-output`, 27 décembre. La fenêtre annonce bien le montant réellement rendu.
 - Issue retenue : à la montée de niveau, partir du prix du catalogue quand aucun paiement n’est enregistré, sauf pour une ruine héritée.
+
+### En français, deux listes du panneau d’hospitalité coupent les noms longs
+
+- Status: open
+- Constat : dans la fiche d’un monde, « Vend » et « contre » sont côte à côte dans une colonne étroite. Les noms longs finissent par des points de suspension.
+- Mesure : `frenchNames.play.ts`, campagne O6.83 du 27 décembre. Il manque 77 px à « Carburant stellaire gazeux », 70 px au froid et au chaud, 28 px à « Piles à combustible ».
+- Issue retenue : une liste sous l’autre, chacune sur toute la largeur (mission `full-names`).
+
+### L’essai du son de la cour technique entend le mauvais côté
+
+- Status: open
+- Constat : `workshopEar.play.ts` attend un son plus fort à droite. Il le mesure plus fort à gauche.
+- Mesure : campagne O6.83 du 27 décembre, 4,2 dB de trop à gauche ; déjà rouge avant O1.81.
+- Issue retenue : `sound-near` (O1.90) le rejoue et dit si le défaut vient du jeu ou du réglage de l’essai.
