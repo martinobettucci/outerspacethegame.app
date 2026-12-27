@@ -25,7 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | lancée le 27/12 à 15:33, détachée (charge prévue : 2 h, 0 $) ; refusée par DeepSeek à 14 h 18 |
-| `scripts/opencode-sandbox`, Gemini Flash Lite | `.tmp/claude/percent-sign-u/MISSION.md` | `percent-sign` (O1.101 : une seule fonction écrit le signe « % », textes dictés) | lancée le 27/12 à 15:35, détachée (charge prévue : 5 min, 0 $, 1 Go) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/percent-sign-u/MISSION.md` | `percent-sign` (O1.101 : une seule fonction écrit le signe « % », textes dictés) | relancée le 27/12 à 15:35 sur DeepSeek, détachée (charge prévue : 10 min, 0 $, 1 Go) ; quota du jour de Gemini atteint à 15 h 35, rien d’écrit |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -234,6 +234,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `garrison-ammo` (O4.25, O5.26) | Sonnet | forfait | 2 h 05 | environ 12 % d’une fenêtre de 5 h | acceptée telle quelle, chapitres renumérotés à la fusion ; sept vues rejouées par le lanceur de campagne |
 | 27/12 | `unit-notes` (registre, O1.85) | Gemini 3.5 Flash Lite | OpenCode | 2 min | 0 $ | acceptée telle quelle, textes dictés mot pour mot ; six captures rejouées |
 | 27/12 | `place-facts` (O1.83) | Qwen 3.6 | OpenCode | 1 h 05 | 0 $ | acceptée avec réserves : prix, populations et états justes ; volumes sonores pris pour des positions |
+| 27/12 | `percent-sign` (O1.101) | Gemini Flash Lite | OpenCode | 1 min | 0 $ | refusée : quota du jour atteint, retour le 28/12 vers 9 h ; remise à DeepSeek |
 
 ## Preuves du coordinateur
 
