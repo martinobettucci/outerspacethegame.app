@@ -29,7 +29,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-services-u/MISSION.md` | `port-services` (O3.10 : les services d’un port se vendent, migration 146, Round 61) | lancement le 27/12 à 22:55 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/generic-mine-u/MISSION.md` | `generic-mine` (O5.34 : une mine de niveau 3 devient une mine générique, migration 147, Round 62) | lancement le 27/12 à 22:45 (charge prévue : 75 min, 4 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/flying-radar-u/MISSION.md` | `flying-radar` (O1.102 : le radar d’une coque en vol montre ce qu’il couvre) | livrée le 27/12 à 23:44, intégration en cours |
-| `scripts/opencode-sandbox`, DeepSeek V4.1 Flash | `.tmp/claude/telescope-facts-u/MISSION.md` | `telescope-facts` (O2.53, relevé en lecture : le bulletin d’une autre planète par le télescope) | essai de retour le 27/12 à 23:50, détaché (charge prévue : 15 min, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
