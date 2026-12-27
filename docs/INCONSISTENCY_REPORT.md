@@ -95,12 +95,12 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : parcours `onePad`, vue téléphone, 27 décembre.
 - Issue retenue : le premier cadrage laisse libres les pontons autour de l’île, à toutes les tailles.
 
-### Le signe « % » colle au chiffre dans des pages françaises du Codex
+### Le signe « % » colle au chiffre dans des écrans français
 
 - Status: open
-- Constat : `pct` de `client/src/codex/facts.ts` écrit « 50% » dans les deux langues ; le français demande une espace insécable (DESIGN_SYSTEM_APP §14.155). `percent` de `client/src/components/PlanetStats.tsx` fait de même.
-- Mesure : lecture du code en intégrant O1.101, 27 décembre.
-- Issue retenue : passer ces fonctions par `percentSign`, avec la langue de la page.
+- Constat : une vingtaine de fichiers du client écrivent « 50% » aussi en français, qui demande une espace insécable (DESIGN_SYSTEM_APP §14.155) : tableaux d’efficacité, de trajet, de population, marchés, puissance d’un accessoire, registre. Le livre français du Codex a déjà sa propre écriture juste.
+- Mesure : recherche dans tout `client/src`, 27 décembre.
+- Issue retenue : passer ces textes par `percentSign`, avec la langue de l’écran. Mission `percent-sign-2`.
 
 ### Au téléphone, les munitions d’un combat sont sous le bord de l’écran
 
