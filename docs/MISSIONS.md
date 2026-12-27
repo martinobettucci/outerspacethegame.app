@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/guard-facts-u/MISSION.md` | `guard-facts` (O1.84 : relevé de ce que le jeu sait de la garnison, des tourelles, du canon et des chars, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 17:23, détachée (charge prévue : 1 h, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-9-u/MISSION.md` | `played-fixes-9` (O6.83 : `jettison`, `supply` et `tradeMap` accordés au jeu, code dicté) | session de l'outillage ; lancée le 27/12 à 17:53 (charge prévue : 25 min, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-10-u/MISSION.md` | `played-fixes-10` (O6.83 : `navigation` et `backup` lisent le carburant restant à l’arrivée, code dicté) | session de l'outillage ; à lancer dès que `played-fixes-9` est finie (charge prévue : 10 min, 0 $, 1 Go) |
 
@@ -240,6 +239,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `percent-sign` (O1.101) | DeepSeek | OpenCode | 1 min | 0 $ | refusée : limite gratuite encore atteinte à 15 h 36 ; remise à Qwen |
 | 27/12 | `energy-facts` (O5.30, O5.31) | Qwen 3.6 | OpenCode | 33 min | 0 $ | acceptée avec réserves : 78 lignes citées sur 86 justes ; quelques fichiers manquants et trois erreurs de sens, notés dans O5.30 |
 | 27/12 | `percent-sign` (O1.101) | Qwen 3.6 | OpenCode | 1 h | 0 $ | acceptée avec retouches : texte dicté suivi, un import inutile et une espace perdue ; onze textes anglais oubliés par ma consigne ajoutés à l’intégration |
+| 27/12 | `guard-facts` (O1.84) | Qwen 3.6 | OpenCode | 29 min | 0 $ | acceptée avec réserves : chiffres, états et modèles justes ; paiement du carburant pris pour une réparation, unités du modèle prises pour des parsecs |
 
 ## Preuves du coordinateur
 
