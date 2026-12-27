@@ -1840,7 +1840,7 @@ The review counts as a panel of the chart: names, craft marks and recovery signa
 
 Galaxy. A selected ship shows one solid blue circle at its real range, with a turning beam and a fading wake behind it. The boundary lights up where the beam passes. Range marks stand every 5 pc up to 100 pc and every 25 pc beyond. Line widths are in screen pixels, so 20 pc on a phone reads like 460 pc on a desktop. Dashed circles stay reserved for fuel and supplies.
 
-Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.
+Flight shows the row Ship radar, or Probe telescope, with its range. The button frames the circle around the current position of the ship. The circle follows the hull without a jump. Every working radar shows the worlds it covers, in flight and at rest. The chart keeps its framing and selection as contacts change. When the last instrument loses the selected world, its card closes and a short notice names the contact lost. A world still covered keeps its card at the current level of detail. With reduced motion the beam rests and the circle stays. The backup chart draws the same instrument and takes the place of the lost one. Checked at 1440 × 900, 1152 × 720 and on the phone view, in both languages.
 
 ## 14.98 — Population reads in thousands (O1.71)
 

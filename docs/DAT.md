@@ -1724,7 +1724,7 @@ migration is added.
 
 `components/TripSight.tsx` renders the target from the map data already in the client. `scenes/courseSight.ts` turns the chosen destination into the picture and facts to show. `scenes/three/courseLine.ts` draws the course, and `frameCourse` in the same file computes a view that holds ship and target beside the sheet. `shipReach` and `destinationReach` give it the size drawn at each end. No request is added.
 
-`knownStars()` in `services/ships.ts` is the only source of stars for the gravity sling and the ram scoop. It filters `visibleBodies` for the player. A launch or a turn therefore gives the same reply, the same statements and the same fleet readout beside an undiscovered body as in empty space. A fleet reads this list once in `commitFlights`, before its first hull leaves, because a hull under way no longer sees stars. Do not add a query on `bodies` to the launch path without this filter. `courseSecrecy.test.ts` compares the two cases through the API.
+`knownStars()` in `services/ships.ts` is the only source of stars for the gravity sling and the ram scoop. It filters `visibleBodies` for the player. A launch or a turn therefore gives the same reply, the same statements and the same fleet readout beside an undiscovered body as in empty space. A fleet reads this list once in `commitFlights`, before its first hull leaves, so every hull uses the same snapshot regardless of dispatch order. Do not add a query on `bodies` to the launch path without this filter. `courseSecrecy.test.ts` compares the two cases through the API.
 
 ## 14.81 — One rule for radar ranges
 
@@ -2113,10 +2113,9 @@ it launches onto the bare ground (`checkBerth`, `vaultBerthFree`). The fleet
 view marks a stored hull of such an active-port-less world with `withoutPort`,
 which only drives the warning; the server decides.
 
-**Docked sight.** A ship docked aboard a carrier (`follow_ship_id` set and
-status `docked`) is excluded from the three readings that give sight: the ship
-circles of `sight`, the presence rows of `bodyIntel` and the probe subjects of a
-chart report.
+**Hull sight (O1.102).** The chart, live planet detail and report subjects use the same hull positions and ranges. An escort follows its leader but uses its own equipment. Between departure and arrival, interpolate between the two surrounding time and distance marks of the leg, including changes of speed. Use the same reach and grade as at rest. A probe gives deep sight only within its local scan radius, even with a longer telescope range. Docked passengers, stored hulls, freight and unowned ships give no sight. A paid report or dated scan grants no live circle.
+
+The chart reads the captain’s ships by owner and searches the body grid around each instrument. For world generation, bound the search by the longest possible reach. Use the body grid for worlds and the indexed boxes of stationary positions and routes for ships, including personal ships (SCHEMA §148). Test the exact distance after finding candidates. Never grant sight to the whole route.
 
 **Offer notices.** A notice that announces a pending offer is tied to that
 offer and leaves when the server no longer lists it as pending.

@@ -1081,3 +1081,7 @@ The object in §126 keeps the crew rate under the building key. Its optional
 effect, without names. An absent fraction is zero. Only the relevant
 activity applies the fraction, so its effective rate can exceed one.
 No new durable bonus is stored.
+
+### 148 — Radar positions (O1.102)
+
+`148_radar_routes.sql` indexes each owned hull’s point or swept box (`ships_radar_routes`, GiST) and the hulls using that position (`ships_radar_station`, leader or self). No stored reading or timer. Drop both indexes to roll back.

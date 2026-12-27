@@ -1224,7 +1224,7 @@ their homeworld with 25 % fuel (§8.1-v3 birth rule, natal star type);
 **star scoop** ≤8 pc refills the tank for −10 HP. **Multi-fuel tank**:
 separate stocks per chemistry, per-probe consumption order, burned in that order along the way.
 Three levels, pad-level gated, surcosts stack [TUNE]: **L1** base (60 pc
-arrival sky) · **L2** +20 ore +10 silicon — onboard L1 telescope (260 pc
+continuous radar) · **L2** +20 ore +10 silicon — onboard L1 telescope (260 pc
 continuous, swept even IN TRANSIT) and HALF hover burn · **L3** +40 ore +25 silicon — L2 +
 **tanker**: anchors to one of your hulls, BOTH stopped in openspace, and
 pumps the receiver-engine's fuel at **20 u/game-hour** [TUNE], settled at

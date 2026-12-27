@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
+/** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @verifies This test file verifies: docs/MASTER_PLAN.md §W4; docs/BACKLOG.md §P3 “Sondes v3”; docs/GAME_BOOK.md §4/§14; docs/DESIGN_GUIDE.md §8.1-v3. */
 /**
  * Intégration W4 : vue de bord des sondes L2/L3 (MASTER_PLAN W4, JOURNAL
  * 2026-07-21) sur vraie base — une sonde L2+ embarque un télescope L1 :
  * ciel 260 pc CONTINU autour d'elle (y compris EN TRANSIT, position
- * interpolée) ; une L1 garde son scan d'arrivée 60 pc.
+ * interpolée) ; une L1 garde sa portée de 60 pc en vol.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/DAT.md §14.146 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.104 */
@@ -22,6 +23,7 @@
  */
 import { notices } from '../messages/catalogue.js';
 import {
+  RADAR_STATUSES, PROBE_TELESCOPE_LEVEL, telescopeRangePc,
   intelTierFromSources,
   starFieldRadiusPc,
   surveyIntelCap,
@@ -48,17 +50,84 @@ import { rateSql } from './serviceRates.js';
 
 export { BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC };
 
+/** @spec docs/BACKLOG.md#O1-102 | docs/DAT.md §14.92 | docs/SCHEMA.md §148
+ * Same piecewise linear motion as legProgress. Dates and speed changes
+ * are already on the real millisecond clock. Only moving hulls with bends
+ * need to expand JSON. Keep one fraction for both axes and all readers. */
+const hullPosition = (clock: 'now()' | '$8::timestamptz') => `
+  CROSS JOIN LATERAL (
+    SELECT floor(extract(epoch FROM ${clock}) * 1000)::float8 AS ms,
+           floor(extract(epoch FROM r.departed_at) * 1000)::float8 AS start_ms,
+           floor(extract(epoch FROM r.arrives_at) * 1000)::float8 AS end_ms
+  ) t
+  CROSS JOIN LATERAL (
+    SELECT CASE
+      WHEN r.status <> 'transit' OR r.origin_x IS NULL OR r.dest_x IS NULL
+        OR t.start_ms IS NULL OR t.end_ms IS NULL THEN NULL
+      WHEN t.ms <= t.start_ms THEN 0
+      WHEN t.ms >= t.end_ms THEN 1
+      WHEN jsonb_array_length(r.flight_leg->'bends') > 0 THEN (
+        SELECT lo + (hi-lo) * (t.ms-a) / (b-a)
+        FROM (
+          SELECT COALESCE(max("atMs") FILTER (WHERE "atMs" <= t.ms), t.start_ms) AS a,
+                 COALESCE(min("atMs") FILTER (WHERE "atMs" > t.ms), t.end_ms) AS b,
+                 COALESCE(max(share) FILTER (WHERE "atMs" <= t.ms), 0) AS lo,
+                 COALESCE(min(share) FILTER (WHERE "atMs" > t.ms), 1) AS hi
+          FROM jsonb_to_recordset(r.flight_leg->'bends') AS bend("atMs" float8, share float8)
+        ) span
+      )
+      ELSE (t.ms-t.start_ms) / (t.end_ms-t.start_ms)
+    END AS f OFFSET 0
+  ) leg
+  CROSS JOIN LATERAL (
+    SELECT CASE WHEN leg.f IS NULL THEN r.x ELSE r.origin_x + (r.dest_x-r.origin_x)*leg.f END AS x,
+           CASE WHEN leg.f IS NULL THEN r.y ELSE COALESCE(r.origin_y,0) + (COALESCE(r.dest_y,0)-COALESCE(r.origin_y,0))*leg.f END AS y
+  ) pos`;
+
+/** The four range parameters have the same slots in every sight query.
+ * Probe optics take precedence over accessories, as in hullRadar. */
+const probeTelescope = `s.hull_category='probe' AND s.probe_level >= ${PROBE_TELESCOPE_LEVEL}`;
+const hullReach = `CASE
+    WHEN ${probeTelescope} THEN $2::float + $3::float
+    WHEN s.hull_category='probe' THEN $4::float
+    WHEN s.accessories @> '["signal_mirror_enhanced"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.enhanced}
+    WHEN s.accessories @> '["signal_mirror"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.basic}
+    ELSE $5::float
+  END AS radius, CASE WHEN ${probeTelescope} THEN 1 ELSE 0 END AS telescope_level`;
+
+const maxHullPc = Math.max(PROBE_SCAN_PC, SHIP_SCAN_PC, telescopeRangePc(1), ...Object.values(SIGNAL_MIRROR_SCAN_PC));
+const maxWorldPc = telescopeRangePc(3);
+type OwnerFilter = '= $1' | 'IS NOT NULL';
+
+/** Owner lookup for the chart. Only the all-captain point query needs
+ * a spatial prefilter on the position provider (self or escort leader). */
+export const hullScopes = (owned: OwnerFilter, clock: 'now()' | '$8::timestamptz' = 'now()') => `
+  SELECT pos.x, pos.y, s.hull_category, s.accessories, ${hullReach}
+  FROM ships s JOIN ships r ON r.id=COALESCE(s.follow_ship_id,s.id) AND r.owner_id=s.owner_id
+  ${hullPosition(clock)}
+  WHERE s.owner_id ${owned} AND s.status IN ('${RADAR_STATUSES.join("','")}')
+    AND (s.follow_ship_id IS NULL OR s.status <> 'docked')
+    ${owned === 'IS NOT NULL' ? `AND r.owner_id IS NOT NULL
+      AND (CASE WHEN r.status='transit' AND r.origin_x IS NOT NULL AND r.dest_x IS NOT NULL
+              AND r.departed_at IS NOT NULL AND r.arrives_at IS NOT NULL
+              THEN box(point(r.origin_x,COALESCE(r.origin_y,0)), point(r.dest_x,COALESCE(r.dest_y,0)))
+              ELSE box(point(r.x,r.y),point(r.x,r.y)) END) &&
+          box(point($1::float8-${maxHullPc}, $7::float8-${maxHullPc}),
+              point($1::float8+${maxHullPc}, $7::float8+${maxHullPc}))` : ''}`;
+
 /** Single sight footprint for planets, nearby hazards, wrecks and gates.
  * The sixth parameter excludes borrowed optics when licensing a report.
  * A direct world share is handled separately, it never projects a radius.
  * A ship docked aboard a carrier brings no sight, as for its radar.
  * @spec docs/BACKLOG.md#O1-65 | docs/COMBAT.md §15 | docs/DAT.md §14.92. */
-const sight = (owned: string) => `WITH scopes AS (
+const sight = (owned: OwnerFilter) => `WITH scopes AS (
       SELECT b.x, b.y, $2::float + $3::float * COALESCE(max(t.level),0) * ${rateSql('b','telescope')} AS radius,
              COALESCE(max(t.level),0) AS telescope_level
       FROM bodies b LEFT JOIN buildings t ON t.body_id=b.id
         AND t.key='telescope' AND t.status='active'
       WHERE b.owner_id ${owned}
+      ${owned === 'IS NOT NULL' ? `AND floor(b.x / ${width}) BETWEEN floor(($1::float8-${maxWorldPc})/${width}) AND floor(($1::float8+${maxWorldPc})/${width})
+        AND floor(b.y / ${width}) BETWEEN floor(($7::float8-${maxWorldPc})/${width}) AND floor(($7::float8+${maxWorldPc})/${width})` : ''}
       GROUP BY b.id
       UNION ALL
       SELECT b.x,b.y,$2::float + $3::float * t.level * ${rateSql('b','telescope')},t.level
@@ -66,38 +135,7 @@ const sight = (owned: string) => `WITH scopes AS (
         JOIN buildings t ON t.id=sh.telescope_id
        WHERE NOT $6::boolean AND sh.guest_id ${owned} AND sh.kind='telescope'
       UNION ALL
-      -- Sondes et vaisseaux hors transit : vision locale (GB §4 —
-      -- « on découvre en y allant ou par sonde »). W4 (2026-07-21) :
-      -- une sonde L2+ embarque un télescope L1 — ciel 60 + 200 = 260 pc.
-      SELECT s.x, s.y,
-             CASE
-               WHEN s.hull_category = 'probe' AND COALESCE(s.probe_level, 1) >= 2
-                 THEN $2::float + $3::float
-               WHEN s.hull_category = 'probe' THEN $4::float
-               -- W9d signal_mirror : le miroir étend le scan du vaisseau.
-               WHEN s.accessories @> '["signal_mirror_enhanced"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.enhanced}
-               WHEN s.accessories @> '["signal_mirror"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.basic}
-               ELSE $5::float
-             END, CASE WHEN s.hull_category='probe' AND s.probe_level>=2 THEN 1 ELSE 0 END
-      FROM ships s
-      WHERE s.owner_id ${owned} AND s.status IN ('hovering', 'idle', 'docked', 'stranded')
-        AND (s.follow_ship_id IS NULL OR s.status <> 'docked')
-      UNION ALL
-      -- W4 : la vue de bord est CONTINUE, « où que soit » la sonde —
-      -- y compris en transit (position interpolée sur la mission).
-      SELECT s.origin_x + (s.dest_x - s.origin_x) * frac.f,
-             s.origin_y + (s.dest_y - s.origin_y) * frac.f,
-             $2::float + $3::float, 1
-      FROM ships s
-      CROSS JOIN LATERAL (
-        SELECT GREATEST(0, LEAST(1,
-          EXTRACT(EPOCH FROM (now() - s.departed_at)) /
-          NULLIF(EXTRACT(EPOCH FROM (s.arrives_at - s.departed_at)), 0)
-        ))::float AS f
-      ) frac
-      WHERE s.owner_id ${owned} AND s.status = 'transit'
-        AND s.hull_category = 'probe' AND COALESCE(s.probe_level, 1) >= 2
-        AND s.departed_at IS NOT NULL AND s.arrives_at IS NOT NULL
+      SELECT x,y,radius,telescope_level FROM (${hullScopes(owned)}) watch
     )`;
 export const sightScopes = sight('= $1');
 
@@ -346,17 +384,12 @@ export async function bodyIntel(
   // Présence propre : vaisseau à portée de scan ⇒ visible ; sonde à
   // portée ⇒ deep sight [TUNE-GAP].
   const { rows: presenceRows } = await pool.query(
-    `SELECT hull_category, accessories, probe_level,
-            (x - $2::float)^2 + (y - $3::float)^2 <= $4::float^2 AS on_site FROM ships
-     WHERE owner_id = $1 AND status IN ('hovering', 'idle', 'docked', 'stranded')
-       AND (follow_ship_id IS NULL OR status <> 'docked')
-       AND (x - $2::float)^2 + (y - $3::float)^2 <=
-           (CASE WHEN hull_category = 'probe' AND COALESCE(probe_level,1) >= 2 THEN $6::float
-                 WHEN hull_category = 'probe' THEN $4::float
-                 WHEN accessories @> '["signal_mirror_enhanced"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.enhanced}
-                 WHEN accessories @> '["signal_mirror"]'::jsonb THEN ${SIGNAL_MIRROR_SCAN_PC.basic}
-                 ELSE $5::float END)^2`,
-    [playerId, body.x, body.y, PROBE_SCAN_PC, SHIP_SCAN_PC, BASE_SKY_PC + TELESCOPE_SCOPE_PC_PER_LEVEL],
+    `SELECT hull_category, accessories,
+            (x-$6::float)^2 + (y-$7::float)^2 <= $4::float^2 AS on_site
+     FROM (${hullScopes('= $1', '$8::timestamptz')}) watch
+     WHERE (x-$6::float)^2 + (y-$7::float)^2 <= radius^2`,
+    [playerId, BASE_SKY_PC, TELESCOPE_SCOPE_PC_PER_LEVEL, PROBE_SCAN_PC, SHIP_SCAN_PC,
+      body.x, body.y, new Date(nowMs)],
   );
   const probeOnSite = presenceRows.some((r) => r.hull_category === 'probe' && r.on_site);
   // W9d survey_suite : +1 palier d'intel en présence, plafonné L2/L3.

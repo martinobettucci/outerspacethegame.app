@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
+/** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 | docs/DESIGN_SYSTEM.md §1.5 | docs/DESIGN_SYSTEM_APP.md §14.97 | docs/MANUAL_PLAN.md §10.79 */
 /** @verifies docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §10.9 */
@@ -143,4 +145,56 @@ it('does not take a language switch for a new fleet reading that ends a signed c
   await screen.wait(200);
   await screen.speak('fr');
   expect(line()).toMatch(/^Récupération en cours/);
+});
+
+it('keeps the selected contact through a poll, then explains the loss once in either language', async () => {
+  bridge.view = { kind: 'galaxy' };
+  const contact = sun({ name: 'Ryne', starFieldPc: null });
+  const bodies = [contact];
+  screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, service([], () => undefined, bodies));
+  await screen.type(screen.all('select')[0]!, 'body:' + contact.id);
+  const card = screen.all('.galaxy-panel--body')[0];
+  expect(card?.textContent).toContain('Ryne');
+  bodies.push(sun({ id: 'sun-2' }));
+  await screen.wait(5100);
+  expect(screen.all('.galaxy-panel--body')[0]).toBe(card);
+  expect(line()).toBe('');
+  bodies.shift();
+  await screen.wait(5100);
+  expect(screen.all('.galaxy-panel--body')).toHaveLength(0);
+  expect(line()).toBe('Ryne · No instrument can see this contact now.');
+  await screen.speak('fr');
+  expect(line()).toBe('Ryne · Aucun instrument ne voit plus ce contact.');
+  bodies.push(contact);
+  await screen.wait(9000);
+  expect(line()).toBe('');
+  expect(screen.all('.galaxy-panel--body')).toHaveLength(0);
+});
+
+it('changes the open card as a probe passes a world still in telescope range', async () => {
+  bridge.view = { kind: 'galaxy' };
+  const planet = sun({ bodyType: 'planet', id: 'planet', name: 'Ryne', starFieldPc: null, x: 10 });
+  const scout = (x: number) => hull({ hullCategory: 'probe', hullSize: null, status: 'transit', probeLevel: 1, x });
+  let ships = [scout(100)];
+  let tier = 1;
+  const chart = service([], () => undefined, [planet]);
+  screen = await mountScreen((lang) => <GalaxyMap lang={lang} />, (r) => {
+    if (r.path === '/fleet') return { body: { ships } };
+    if (r.path === '/bodies/planet/intel') return { body: { intel: { ...planet, tier, tiles: 12, tilesUsed: 0 } } };
+    return chart(r);
+  });
+  await screen.type(screen.all('select')[0]!, 'body:planet');
+  const card = screen.all('.galaxy-panel--body')[0]!;
+  expect(card.textContent).toContain('Intel L1');
+  ships = [scout(10)];
+  tier = 4;
+  await screen.wait(5100);
+  expect(screen.all('.gx-reading')[0]?.textContent).toBe('Deep sight');
+  ships = [scout(-80)];
+  tier = 1;
+  await screen.wait(5100);
+  expect(screen.all('.galaxy-panel--body')[0]).toBe(card);
+  expect(card.textContent).toContain('Intel L1');
+  expect(screen.all('.gx-reading')[0]?.textContent).toBe('Intel L1');
+  expect(line()).toBe('');
 });

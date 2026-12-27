@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
+/** @verifies docs/BACKLOG.md#O1-102 | docs/GAME_BOOK.md §4 | docs/DAT.md §14.92 */
 /** @verifies docs/BACKLOG.md#O1-64 | docs/GAME_BOOK.md §4 | docs/FLIGHT.md §8/21 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
@@ -116,15 +118,15 @@ it('turns in flight beside a hidden star without the star answering', async () =
   vi.useFakeTimers({ toFake: ['Date'], now: start });
   for (const [id, site] of [[ids[0], full], [ids[1], empty]] as const)
     expect((await pilot.move(id, site.at(60, 1))).statusCode).toBe(200);
-  // A freighter is blind to new worlds while it flies: 36 pc out, 4 pc from the sun.
+  // Turn 15 pc out. The sun is still beyond the flying freighter’s 20 pc radar.
   const { ships } = await pilot.read('/fleet');
   const trip = ships.find((v: { id: string }) => v.id === ids[0]);
   const legs = await Promise.all(ids.map(async id =>
     (await pilot.read('/fleet')).ships.find((v: { id: string }) => v.id === id).mission.payment.id as string));
-  vi.setSystemTime(start + (Date.parse(trip.mission.arrivesAt) - start) * 0.6);
+  vi.setSystemTime(start + (Date.parse(trip.mission.arrivesAt) - start) * 0.25);
   expect(JSON.stringify((await pilot.read('/galaxy')).bodies)).not.toContain('Hidden');
-  const a = await pilot.move(ids[0], { ...full.at(36, 30), legId: legs[0] });
-  const b = await pilot.move(ids[1], { ...empty.at(36, 30), legId: legs[1] });
+  const a = await pilot.move(ids[0], { ...full.at(15, 30), legId: legs[0] });
+  const b = await pilot.move(ids[1], { ...empty.at(15, 30), legId: legs[1] });
   expect(a.statusCode, a.body).toBe(200);
   const plain = (r: typeof a, s: CombatSite) => {
     const { turn, ...leg } = r.json();

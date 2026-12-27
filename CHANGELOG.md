@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
+
 <!-- @spec docs/BACKLOG.md#O2-51 | docs/GAME_BOOK.md §12 -->
 - Vous pouvez confier un bâtiment à un personnage pour de bon. Vous voyez le gain avant de choisir et son nom avant de le perdre en démolissant le bâtiment (O2.51).
 

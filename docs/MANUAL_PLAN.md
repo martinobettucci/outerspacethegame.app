@@ -756,7 +756,7 @@ Flight & settlement chapter, under its own heading before Known hazards. Say tha
 
 ## 10.79 — Ship radar
 
-Flight & settlement chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Say that the circle travels with the ship, that a ship in flight charts no new world until it stops, and that only a probe with a telescope charts on the way. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.
+Discovery chapter, heading Ship radar. Explain the solid circle, the turning beam and the button that frames it. Read the ordinary range and the range of a simple probe from the shared rule. Every radar shows the worlds inside its circle, at rest and in flight. Explain that a world disappears when the last instrument loses sight of it. A probe gives the same detail at the same distance throughout the flight. Distinguish the dashed circles of fuel and supplies. Mention reduced motion. Say that some equipment extends the circle, without naming it. Say that a ship docked aboard a carrier shows no circle and that the carrier watches for other ships.
 
 ## 10.80 — Population counted in thousands (O1.71)
 
