@@ -299,7 +299,7 @@ Trade, diplomacy, the registry and the sky have seven journeys. Use one fresh da
 |---|---|---|
 | `commerce` | 1440 | `proof/scanSale.play.ts` |
 | `diplomacy court` | 1440 | `proof/factionHail.play.ts` |
-| `diplomacy neighbours` | 4 | `proof/worldSky.play.ts`: three worlds at three hours. It gives no order, so one database serves every size |
+| `diplomacy court` | 4 | `proof/worldSky.play.ts`: three worlds at three hours. It gives no order, so one database serves every size |
 | `weather` | 4 | `proof/weatherBulletin.play.ts` reads the shortest and longest days at 1440 × 900, 1152 × 720 and on a landscape phone in English and French |
 | `regulator` | 3600 | `proof/worldRegulator.play.ts`, one title per fresh database, at once: the sale leaves the window four real minutes later |
 | `sanctuary` (two minutes, up to six on a busy machine) | 1 | `proof/landingClearance.play.ts`, `proof/worldSale.play.ts` |

@@ -2,10 +2,11 @@
 /** @verifies docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/ANIMATION.md §20 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @verifies docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/MANUAL_PLAN.md §10.125 */
-/** Prepared `diplomacy neighbours` career, at the speed of the game. Three sovereigns look at their own world
+/** Prepared `diplomacy court` career, at the speed of the game. Three sovereigns look at their own world
  * within the same minutes: three hours, one clock. Each reads the hour in the header, opens the bulletin and
  * its Codex key, then finds the world on the star chart. ATG_SMALL_VIEW=1 uses the small desktop in French,
- * ATG_PHONE=1 a phone held sideways in French, with a finger. */
+ * ATG_PHONE=1 a phone held sideways in French, with a finger. The north neighbour drew nearly the hour of the
+ * host (5.205 and 5.211), hence the east one. */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { localRun } from '../localRun';
 import { collectClipping } from '../tests/clipping';
@@ -46,7 +47,7 @@ test('Three sovereigns see three hours at the same time', async ({ browser }, pr
   test.setTimeout(290_000);
   const errors: string[] = [], seen: { minutes: number; weather: string }[] = [];
   const started = Date.now();
-  for (const [i, account] of ['embassy-1123', 'embassy-north', 'embassy-south'].entries()) {
+  for (const [i, account] of ['embassy-1123', 'embassy-east', 'embassy-south'].entries()) {
     const page = await browser.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     const nav = await visit(page, account);
