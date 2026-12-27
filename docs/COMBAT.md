@@ -669,3 +669,16 @@ half, between equal forces. A hero moves the result by at most 15 points. An
 absent defender keeps the world for one real night (§29.3).
 Check that cheap buildings raised in haste do not make a world untakable, and
 that a rich player does not empty a world of its people at no cost.
+
+## 30. Ammunition of the garrison
+
+Owner decision, 2026-12-27. To do: BACKLOG O4.25. Table and quantities:
+DESIGN_GUIDE §10.1.1.
+
+The stock is read and charged in the transaction that resolves the shot. A
+unit without ore is not eligible for the turn of §12. The turn passes to the
+next eligible battery, in the forecast as in the resolution. Before the
+battle, the garrison screen shows for each unit its current power (0, 50, 75
+or 100 %), the material that would raise it and the number of shots left in
+stock. During the battle, a battery that runs dry says so and names what is
+missing. The after-action report gives what each side's garrison spent.

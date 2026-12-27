@@ -166,6 +166,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Retreat | After twenty volleys, even when nobody can reach the attacker | 2026-12-25 | [COMBAT §3](COMBAT.md#3-rounds-escape-and-destruction) | served, proof open | O4.18 |
 | Observation | A telescope gives heading, destination, then cargo | 2026-07-11 | [COMBAT §2](COMBAT.md#2-contact-and-fire-control) | served | – |
 | Conquest, boarding, plunder | A held landing takes the world, a boarding takes the hull | 2026-07-12 | [COMBAT §5](COMBAT.md#5-boarding-and-occupation) | served, campaign open | O4.20 |
+| Ammunition of the garrison | Ore to fire, two other materials to fire at 75 or 100 % | 2026-12-27 | [COMBAT §30](COMBAT.md#30-ammunition-of-the-garrison) | to do | O4.25 |
 | Ground of a battle | Both sides see the attacked world and its buildings | 2026-12-24 | [COMBAT §26](COMBAT.md#26-the-colony-on-the-battlefield) | served | – |
 | One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | built, full campaign left | O4.22 |
 | Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | served, Round 51 | O4.21 |

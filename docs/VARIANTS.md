@@ -153,7 +153,7 @@ The shape is the one drawn on the hull. The enhanced grade only adds two brass b
 
 A plan is carried, never fitted: it is a token with the sign of its building in the store and in the hold. telescope, probe pad, depot, warehouse, mine, farm, waterworks, smelter, crystal extractor, refinery, fuel cell plant, spaceport, workshop, market, residential, lab, clinic, OBS station, shipyard, military district, weapon foundry, research center, diplomatic district, casino, commerce district, faction HQ, stargate yard. State: own.
 
-## Combat units: 6 types, three levels
+## Combat units: 6 types, two levels for the turrets and the cannon, three for the tanks
 
 | Unit | Placed, L1 to L3 | Large, L1 to L3 |
 |---|---|---|

@@ -1274,6 +1274,37 @@ gate's planet stock. Factions tolling chokepoints is intended politics.
   on the planet view like buildings** (3D models) but
   occupy **no tile** — placement is visual, the slot cap is the limit.
 
+#### 10.1.1 Ammunition of the garrison
+Owner decision, 2026-12-27. **To do: BACKLOG O4.25.** A garrison unit spends
+materials of its planet each time it fires, and only then. Every unit needs
+ore. With ore alone it fires at **50 %** of its power. One of two other
+materials raises it to **75 %** or **100 %**. The unit takes the best one in
+stock and never pays for both.
+
+| Unit | Needed to fire | 75 % with | 100 % with | Ore per shot, L1 | Other material per shot, L1 |
+|---|---|---|---|---|---|
+| turret_light | ore | carbon | steelL | 0.4 T | 0.1 T |
+| turret_heavy | ore | steelL | steelH | 1.6 T | 0.4 T |
+| cannon (orbital) | ore | steelL | steelH | 1.2 T | 0.3 T |
+| tank_ground | ore | carbon | steelH | 0.4 T | 0.1 T |
+| tank_antiair | ore | silicon | steelL | 0.6 T | 0.15 T |
+| tank_combined | ore | silicon | steelH | 0.7 T | 0.175 T |
+
+All quantities [TUNE]: ore = L1 attack / 100, other material = a quarter of
+the ore, both × 1.4 and × 1.9 at levels 2 and 3 like the attack. The orbital
+cannon follows the owner's example to the letter. The other rows are proposals
+made on the same pattern.
+- **A shot is whole.** Less ore than one shot: the unit does not fire, and the
+  turn goes to the next battery that can. Less of the other material than one
+  shot: the next lower power applies.
+- **The planet pays,** also for the unit of an allied guest, as it already
+  does for its fuel cells.
+- **A battery without ore still stands.** It takes hits, screens the buildings
+  and counts as garrison. Only the daily fuel cells decide that (0.2 a day per
+  installed unit, §10.1), and firing never uses fuel cells.
+- **Every shot is charged the same way,** at hover, during a descent and on a
+  landed ship. Ships still fire without spending anything.
+
 ### 10.2 Resolution (at arrival — canon)
 Simultaneous rounds, 60 game seconds each. One eligible vessel fires per side
 (COMBAT §12):
