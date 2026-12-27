@@ -25,7 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 11:40, sur la version qui porte déjà O5.27 (charge prévue : 1 h 30, 8 % de la fenêtre) |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 12:03 (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hull-ships-u/MISSION.md` | `hull-ships` (O1.82 : relevé de ce que le jeu sait de chacune des onze coques, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 11:41, détachée (charge prévue : 2 h, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
