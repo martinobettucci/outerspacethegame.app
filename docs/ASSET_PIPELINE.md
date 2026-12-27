@@ -484,17 +484,14 @@ A missing map leaves the model visible: its worn tint, or one plain colour for c
 
 > Colour texture of torn spacecraft hull plating with burnt paint. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. Pale ivory-grey plates of unequal size with narrow seams and small rivets; paint blistered, peeled and scorched brown to black in irregular patches; a few short ragged tears with curled bright metal edges, showing a dark substructure of ribs and pipes beneath. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.
 
-### 10.17. Sounds ordered for the rooms
+### 10.17. Sounds of the rooms
 
-O1.78, AUDIO_PLAN §13. The rooms seen from the side show things for which the
-catalogue has no right recording. Until one arrives, its thing is silent. No
-other recording plays in its place.
+O1.78, AUDIO_PLAN §13. All 28 recordings have a Vorbis `.ogg` and an `.mp3`
+in `game/packages/client/public/audio/room/`. The build reads the pairs.
+`node game/scripts/checkAudio.mjs` requires all of them. See the
+[recording log](ROOM_SKY_TAKES.md) for the original prompts and the cuts.
 
-**To deliver.** Two files with the same name, `.ogg` and `.mp3`, in
-`game/packages/client/public/audio/room/`. Nothing else is needed: the build
-reads the list of the files, and `node game/scripts/checkAudio.mjs` checks each
-pair. A name of one take is also accepted alone: with only `step-1`, every step
-uses it. Dry close recordings, almost no room, no music, no voice unless asked, no other
+Dry close recordings, almost no room, no music, no voice unless asked, no other
 machine behind. 48 kHz, stereo with the sound in the middle. The game adds
 place, distance and level.
 

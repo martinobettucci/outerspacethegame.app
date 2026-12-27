@@ -1,4 +1,5 @@
-/** @verifies docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §§4, 12 | docs/ASSET_PIPELINE.md §10.17 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §§8.3, 13 */
+/** @verifies docs/BACKLOG.md#O1-78 | docs/BACKLOG.md#O1-96 | docs/AUDIO_PLAN.md §§8.3, 13 | docs/ASSET_PIPELINE.md §10.17 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { existsSync } from 'node:fs';
 import { ROOM_FILES, ROOM_HIT_VOICES, ROOM_HITS, fileSources } from '@atg/shared';
@@ -63,8 +64,17 @@ describe('short sounds of a room', () => {
     expect(d.sources).toHaveLength(1);
     expect(d.sources[0]!.stop.mock.lastCall![0]).toBeLessThan(d.ctx.currentTime + 0.1);
   });
-  it('counts as present exactly the ordered recordings whose two files are there', () => {
-    for (const file of ROOM_FILES) expect(shipped(file), file).toBe(fileSources(file).every((path) => existsSync(new URL('../../public' + path, import.meta.url))));
+  it('ships both codecs for the rooms and the sky, with every room sound in the build', () => {
+    const sky = [
+      ...['temperate', 'cold', 'hot', 'poison'].flatMap(c => [c + '-day', c + '-night']),
+      'rain', 'acid-rain', 'wind', 'snow-wind', 'sand', 'thunder-1', 'thunder-2', 'thunder-3',
+    ];
+    expect(new Set(ROOM_FILES).size).toBe(28);
+    for (const file of [...ROOM_FILES, ...sky.map(name => 'sky/' + name)]) {
+      for (const path of fileSources(file)) expect(existsSync(new URL('../../public' + path, import.meta.url)), path).toBe(true);
+    }
+    for (const file of ROOM_FILES) expect(shipped(file), file).toBe(true);
+    expect(shipped('room/unknown')).toBe(false);
     expect(shipped('repair')).toBe(true);
     for (const hit of ['hook', 'rest', 'release'] as const) for (const path of fileSources(ROOM_HITS[hit].files[0])) expect(existsSync(new URL('../../public' + path, import.meta.url)), path).toBe(true);
   });

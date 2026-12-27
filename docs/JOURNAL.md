@@ -11711,3 +11711,24 @@ The owner decided the rule (DESIGN_GUIDE §10.1.1). Six points were open and are
 ## 2026-12-27 — Population by age (O1.100)
 
 The displayed birth rate used the adults before ageing. The census counts their children after ageing. Use the census result for both the detail and the first day of proposal C, including the workshop after losses. Repeat that count on a copy under today's supply and staffing conditions. Show fractional thousands so a small movement does not read as zero.
+
+## 2026-12-27 — Room and sky recordings (O1.78, O1.96)
+
+The existing room player discovers pairs at build time. It now has seven
+continuous sounds and 21 contacts. The sky has 13 loops and three thunder
+strikes ready for the weather player. Keeping them separate leaves current
+climate playback unchanged. Both catalogues require exact names and pairs.
+The cuts and prompts are in ROOM_SKY_TAKES.md.
+
+The catalogue check decodes 4,300 files with no missing pair, duplicate or
+full-scale sample. All 88 new encodings reproduce the same decoded samples
+on a second edit. The latest onset of a single sound is 3.05 ms or earlier
+at 1% of its peak. Levels across the joins differ by at most 1.52 dB over
+100 ms per side. These are file measurements. Listening and the recorded
+visits to both rooms remain open.
+
+## 2026-12-27 — What moves when a building works (O1.91)
+
+- [The study](MOVEMENTS.md) covers 29 buildings at three levels. The mine has two plans. The placed models have three separate pivots. The front machines in inspection use 20 mechanisms across the catalogue, including the gas well.
+- The water plant comes first. The study separates the two fans from their casings and describes how the bridge lifts its probe before travel. The proposed drives share the activity reading with lights and sound.
+- O1.91 stays open for review and animation. The figures for 40 sites come from the source. Clearance, sound balance and performance still need proof. This step changes no player behaviour.

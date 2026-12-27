@@ -23,8 +23,8 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
 | 1 | `waterworks` | Water plant | O1.59 | next |
-| 2 | `spaceport` | Spaceport | O1.59 | served, movement and sound served; missing recordings and full campaign |
-| 3 | `warehouse` | Warehouse | O1.59 | served, movement and sound served; missing recordings and full campaign |
+| 2 | `spaceport` | Spaceport | O1.59 | served with all room recordings, listening and full campaign open |
+| 3 | `warehouse` | Warehouse | O1.59 | served with all room recordings, listening and full campaign open |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | to do |
 | 5 | `farm` | Farm | O1.59 | to do |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium | O1.59 | to do |
