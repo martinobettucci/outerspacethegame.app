@@ -30,7 +30,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini 3.5 Flash Lite | `.tmp/claude/changed-files-u/MISSION.md` | `changed-files` (O6.88 : le lanceur OpenCode compte les fichiers modifiés et ne dit plus « réussie » quand il n’y en a aucun) ; suivie par la session de l’outillage | lancée le 27/12 à 09:47, DeepSeek l’ayant refusée à 09:30 (charge prévue : 25 min, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/cabin-drift-u/MISSION.md` | `cabin-drift` (O5.21 : la mise en service d’un habitat ne tombe plus pour un habitant de plus) | livrée le 27/12 à 09:32, relue : deux retouches et les essais de base restent à faire |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | lancée le 27/12 à 09:40, après DeepSeek (refusée) et Gemini (non faite) (charge prévue : 60 min, 0 $) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/hit-name-u/MISSION.md` | `hit-name` (O1.48 : la ligne du dernier tir nomme un vaisseau comme sa fiche) | prête ; elle prend la première place gratuite, après `changed-files` de l’outillage (charge prévue : 30 min, 0 $) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/hit-name-u/MISSION.md` | `hit-name` (O1.48 : la ligne du dernier tir nomme un vaisseau comme sa fiche) | lancée le 27/12 à 09:48 ; si DeepSeek la refuse, elle prend Qwen après `berth-key` (charge prévue : 30 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
