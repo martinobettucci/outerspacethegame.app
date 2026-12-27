@@ -127,9 +127,9 @@ the initial stock.
    (canon).
 3. Grant starter stock: `{ore 100, carbon 44, silicon 28, hydrogen 24, oxygen
    20, food 32, water 32}` T ×U(1.0, 1.3) [TUNE]
-   Food, cultured meals and fuel cells are fitted to the peoples of the world
-   and last as long as 32 T of food would for humans only
-   (`starterProvisions`).
+   Food and fuel cells are fitted to the peoples of the world, each people
+   with its fine food (§4.2), and last as long as 32 T of it would for humans
+   only (`starterProvisions`).
    + **150 u propulsion fuel matched to the nearest star's type** [TUNE].
    The sum is 280 T before the roll and at most 514 T with the fuel, u ≈ 0.64.
    It must stay clearly below the §3.3b storage brake (0.7 × 800 T on a small
@@ -412,7 +412,7 @@ by level [TUNE], floor 0; tier 2, politics-free [TUNE]. Illness deaths:
 #### i) Planet death clocks (survival stocks)
 When a survival stock hits **zero** and local net flow is negative:
 - **water = 0 → every human and Vess dies in 3 days**;
-- **no meal left for a people → that people dies in 10 days**: any food for the humans, cultured meals or the emergency diet for the Vess;
+- **no food left, of any of the three kinds → the Humans and the Vess die in 10 days**: both eat all three (§4.2), so one clock counts for both;
 - **oxygen = 0 (where consumed) → every human and Vess dies at once.** The Forged remain.
 Deaths are **linear to a FIXED deadline** set when the stock empties
 (`deaths/day = P / daysLeft`): *everyone* dies. Each
@@ -498,7 +498,7 @@ A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each 
 
 A team has the mix of the residents able to work. Its Forged add 4 % of output while they receive their parts. Its Vess save 6 % of the inputs from the fourth day without a change. On the first day after a change, its Forged and Vess lose 10 % of output, its humans nothing.
 
-When silicon runs short the owner ranks parts, meals of the Vess, then cells and other industries. Ten days of emergency silicon for the Vess are never used for anything else.
+When silicon runs short the owner ranks parts, meals of the Vess, then cells and other industries. No silicon is kept for meals: a Vess eats every food as it is (§4.2).
 
 ### 3.3 Deposits & depletion
 Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
@@ -734,12 +734,33 @@ any role, any rarity, and govern** (canon, GAMEBOOK §12). People decides suppli
 
 | People | Water | Oxygen | Food | Other |
 |---|---:|---:|---|---|
-| Human | 0.001 | 0.0006 | 0.001, any | — |
+| Human | 0.001 | 0.0006 | 0.001 of fine food | — |
 | Forged | 0.0003 coolant | — | — | 0.00025 fuel cells |
-| Vess | 0.0008 | 0.0003 | 0.0008 cultured | — |
-| Vess, emergency | 0.0008 | 0.0003 | 0.001 ordinary | 0.0001 silicon |
+| Vess | 0.0008 | 0.0003 | 0.0008 of fine food | — |
 
-A mixed crew adds the needs of its members. Cultured food goes to the Vess first. Humans eat it only when ordinary food is out. A Forged without cells or without coolant goes on standby: it draws nothing, gives no bonus and wakes when supplied. The first living member without a ration puts the whole crew in distress (GAME_BOOK §6). A departure needs the minimum crew of the hull, active. A flight under way goes on. The first pilot of any people starts with 200 days of its own needs [TUNE].
+**What a tonne of each food is worth (owner, 2026-12-27; O5.27) [TUNE].**
+
+| Food | Made with carbon, water and | Human | Vess |
+|---|---|---:|---:|
+| Staple rations | phosphor | 75 % | 75 % |
+| Preserved food | sulfur | 100 %, fine food | 50 % |
+| Cultured meals | silicon | 50 % | 100 %, fine food |
+
+A ration weighs the need of the people divided by this value: 0.001 T of
+preserved food, 0.00133 T of staple rations or 0.002 T of cultured meals for a
+Human. The 75 % and the two fine foods come from the owner. The 50 % is a
+decision of the project: the fine food of the other people is the last choice,
+so staple rations stay the reserve of both.
+
+Each people eats its own fine food first, then the staple rations, then what
+the other people leaves of its fine food. When the staple rations do not cover
+both, they are shared in proportion to what each still lacks. The same table
+and the same order hold on a world, aboard a ship, in the first supplies of a
+colony, in the vital minimum of the exchange and in every forecast. Reserves
+are counted in days of real meals, never in plain tonnes. Silicon is no longer
+needed to feed a Vess.
+
+A mixed crew adds the needs of its members. A Forged without cells or without coolant goes on standby: it draws nothing, gives no bonus and wakes when supplied. The first living member without a ration puts the whole crew in distress (GAME_BOOK §6). A departure needs the minimum crew of the hull, active. A flight under way goes on. The first pilot of any people starts with 200 days of its own needs [TUNE].
 
 Civil pilots: settler-risk minus a sixth of their draw (crew, §3.2) or landing-wear waiver (governor).
 
@@ -859,7 +880,7 @@ carry that accessory in its DNA; a study already paid stays listed.
 | depot | T0 | — | +200/400/600 T **fungible** storage (caps = gameplay: see §3.3b) |
 | warehouse | T1 | — | vehicle+item reserve: **L1 = 2 L / 4 M / 6 S vehicles + 50 items**; L2 ×2, L3 ×3 [TUNE]; allied parking configurable per warehouse; contents consume NOTHING |
 | mine | T0 | — | basic extraction 10/20/40 T/day |
-| farm | T1 | — | food 10/20/40 batches/day |
+| farm | T1 | — | food 10/20/40 batches/day, shared by one, two or three foods at levels 1, 2 and 3 |
 | waterworks | T1 | — | water 10/20/40 batches/day |
 | smelter | T1 | — | steel 10/20/40 batches/day |
 | crystal_extractor | T1 | — | climate crystal 8/16/32 T/day |
@@ -918,12 +939,19 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
 - **Demolish:** any building → **50% resource refund**, tile freed, 6 h [TUNE].
 - **Industry mints exactly one output** (canon): one recipe per instance,
   chosen at construction; re-targeting = 24 h retool [TUNE].
+- **The farm makes up to one food per level** (owner, 2026-12-27; O5.27). Its
+  batches are shared equally between the foods in service, and each consumes
+  its own resources. At level 2, two foods run at 10 batches each, or one at
+  20. When a resource is missing, its food stops and the others take its share.
+  A new level opens a free line: the player fits any food in it at once.
+  Replacing a fitted food follows the retool. A line can be stopped and
+  started again at will. The crew is that of the farm, whatever the lines.
 - **Throughput (generic):** **10/20/40 batches/day × E** by level [TUNE];
   refinery: 20 batches/day base [TUNE].
 - **Recipes:**
   - steelL = 2 ore + 1 carbon; steelH = 3 ore + 1 uranium [TUNE]
   - water = 2 hydrogen + 1 oxygen; heavyWater = water + 1 deuterium
-  - food×3 = carbon + water (+phosphor | +sulfur | +silicon variants)
+  - food×3 = carbon + water + phosphor (staple rations), sulfur (preserved food) or silicon (cultured meals)
   - med×3 = lab: water + (lithium | sulfur | phosphor)
   - **fuel cells: 1 crystal + 1 silicon → 2 cells** [TUNE]; **Nox crystals →
     4 cells** [TUNE]
@@ -1454,12 +1482,13 @@ computations (plunder, bonds) but are never enumerated to other players.
    created on arrival (BACKLOG O2.37). Each people takes its own goods for the
    same number of days (`foundingSupplies`): a Forged group 3 T of fuel cells
    and 3.6 T of water; a Vess group 9.6 T of cultured meals, 9.6 T of water and
-   4 T of oxygen, or 12 T of ordinary food and 1.2 T of silicon without meals;
+   4 T of oxygen. The 12 T and the 9.6 T are those of the fine food; another
+   food weighs more (§4.2);
    a mixed group in proportion to its rations. For 200 settlers each load lasts
    60 game days, its air 66. Before the order, the review names each good the
    travellers take that the departure world would have for less than 14 game
-   days [TUNE] after the launch: food of any grade, cultured meals, silicon,
-   fuel cells, water, the air of a world that needs it, and an empty tank farm.
+   days [TUNE] after the launch: food, counted in real meals, fuel cells,
+   water, the air of a world that needs it, and an empty tank farm.
    It counts at the current rates of the world, which hold what those who stay
    consume; a good nobody at home consumes is not named. It warns and never
    forbids (BACKLOG O6.49). Counts are

@@ -69,6 +69,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Peoples and roles | Human, Forged and Vess. Any people can hold any role | 2026-07-12 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served | – |
+| Food | Three foods of unequal value, all eaten by Humans and Vess. A farm makes one, two then three at once | 2026-12-27 | [DESIGN_GUIDE §4.2](DESIGN_GUIDE.md#42-npc-roles) | specified | O5.27 |
 | Look | He, she or androgynous | 2026-07-11 | [GAME_BOOK §12](GAME_BOOK.md#12-npcs--characters) | served, with one picture for each of the 162 looks; campaign open | O1.68 |
 | Personal statistics | Two characters of one type and rarity differ | 2026-07-12 | [DESIGN_GUIDE §11.4](DESIGN_GUIDE.md#114-recruitment-pods-loot-boxes) | served, one effect per speciality | O2.40 |
 | Pilot and settlers | Trip risk 5 % minus a sixth of the draws of the pilots aboard, never below 0 | 2026-12-26 | [DESIGN_GUIDE §3.2](DESIGN_GUIDE.md#32-population-capacity-and-settler-trips) | served, proof open | O2.40 |

@@ -276,6 +276,14 @@ apart from a founding expedition (§12).
   **every time the inputs are available** (throttled by its efficiency %). To
   produce three different outputs you need **three industries** = three tiles —
   another reason large planets matter for diversity (§18).
+- **The farm is the exception: it can make several foods at once** (owner,
+  2026-12-27). One food at level 1, two at level 2, three at level 3, each
+  consuming its own resources. A food whose resources are missing stops alone.
+- **Three foods, not equal, all eaten by Humans and Vess** (owner, 2026-12-27).
+  Staple rations are the reserve of both peoples: they feed less per tonne.
+  Preserved food is the fine food of the Humans, cultured meals that of the
+  Vess. Three different resources lead to food, so almost every world can feed
+  its people, more or less well (DESIGN_GUIDE §4.2).
 
 Per-building configuration includes:
 - **Mining/industry:** the **% of current efficiency level** to run at (you
@@ -435,7 +443,7 @@ The quantified rules are in DESIGN_GUIDE §3.2-v2.
   androgynous**. **Any people can hold any role — including governor.** No
   race gates any capability, rarity or politics.
 - **A look for life.** Gender and face are drawn at creation, at equal odds, and never change: neither a sale, a transfer nor an appointment touches them. They have no effect on ability, rarity or price. English says *they* of an androgynous character; French describes them without agreement.
-- **People decides supplies.** A person has the same needs aboard a ship as in the population of a world. Humans take food, water and oxygen. Forged take coolant water and fuel cells. Vess take cultured food, water and oxygen, or ordinary food with silicon in an emergency (DESIGN_GUIDE §4.2).
+- **People decides supplies.** A person has the same needs aboard a ship as in the population of a world. Humans and Vess take food, water and oxygen. Both eat the three foods: preserved food is the best for Humans, cultured meals for Vess, staple rations serve both less well (DESIGN_GUIDE §4.2). Forged take coolant water and fuel cells.
 - **A Forged never starves.** Without cells or coolant it goes on standby, gives no bonus and wakes when supplied. A ship cannot leave with too few active hands. A flight under way goes on.
 - **A character's role is flexible** — a **pilot** can serve either as **ship
   crew** or as a **governor**. (Roles determine which hosts an NPC can bind to.)

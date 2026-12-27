@@ -74,8 +74,9 @@ Character NPCs — crews, governors, specialists — come from three peoples.
 Any character may be *he*, *she*, or *androgynous*; all three peoples mix
 freely aboard ships, in markets and among the residents of a world. Each
 people lives on its own supplies, the same aboard as on the ground: human
-rations and air, coolant and fuel cells for the Forged, cultured food, water
-and a little air for the Vess.
+rations and air, coolant and fuel cells for the Forged, food, water and a
+little air for the Vess. Humans prefer preserved food, Vess cultured meals.
+Both can live on anything a farm makes, less well.
 
 ### Humans
 The most numerous and the most varied. Humanity scattered early and adapted
