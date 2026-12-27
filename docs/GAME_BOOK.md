@@ -96,12 +96,19 @@ produce.** Scarcity, logistics and diplomacy are the game.
   to map the void. Exploration requires the right equipment/capacity.
 - **The radar of every hull counts as sight** (O1.102). What its circle covers is
   on the chart, whether the hull is stopped or in flight, and leaves the chart
-  once the circle has passed, unless another instrument still sees it.
+  once the circle has passed, unless another instrument still sees it. This holds
+  everywhere, the space of another player included.
 - **A probe explores** (owner, 2026-12-27). Sent to any point of space, it shows
   every world that enters its radar on the way. While a world is visible, its
   finder can send hulls there or hail its owner. Once stopped, the probe keeps
   watch where it stands, so a captain may post several of them as outposts. An
   adversary who finds one can destroy it, and its sight is lost with it.
+- **A probe keeps a journal** (owner, 2026-12-27, O1.103). For each thing that
+  entered its radar, it holds the last reading taken before the sight was lost:
+  position, date and the stats that were visible. Opened from the probe, the
+  journal is a text to read, and the chart draws these memories at 25 % of
+  opacity. They cannot be selected and never follow what happened since. The
+  journal lives with the probe: once the probe is lost, its journal is lost too.
 
 ---
 
