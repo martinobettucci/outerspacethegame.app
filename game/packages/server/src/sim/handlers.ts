@@ -164,7 +164,7 @@ import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/
 import { maybeGrantFreeColonizer } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { toTonnes } from '@atg/shared';
-import { addBundles, readInvestedPaid } from '../services/demolitionAccount.js';
+import { addBundles, paidSoFar, readInvestedPaid } from '../services/demolitionAccount.js';
 import { settleConversion } from '../services/conversions.js';
 import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
 import {refreshOrbit} from '../services/lifeSupport.js';
@@ -192,6 +192,7 @@ export const constructionComplete: EventHandler = async (client, event) => {
   if (!b) return;
   const current = Number(b.level);
   const target = Number(b.config?.upgradeTo) === current + 1 ? current + 1 : current;
+  const before = work.kind === 'build' ? readInvestedPaid(b.config) : paidSoFar(b.key, current, b.config);
   // Keep every HP lost in construction. NULL still means full armour.
   await client.query(
     `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
@@ -200,7 +201,7 @@ export const constructionComplete: EventHandler = async (client, event) => {
        condition_revision=condition_revision+CASE WHEN level=$2 THEN 0 ELSE 1 END
      WHERE id=$1`,
     [buildingId, target, armourAt(target) - armourAt(current),
-      JSON.stringify(addBundles(readInvestedPaid(b.config), toTonnes(work.price))), work.kind === 'build', event.dueAt]);
+      JSON.stringify(addBundles(before, toTonnes(work.price))), work.kind === 'build', event.dueAt]);
   await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
   // Réforme colonisation 2026-07-24 (GB §19.3) : un spaceport qui s'active
   // peut compléter la condition du colonisateur offert (si colony_program est

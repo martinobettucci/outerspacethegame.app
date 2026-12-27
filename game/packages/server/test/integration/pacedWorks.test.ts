@@ -229,6 +229,22 @@ describe.each([1, 3600])('paced works at a time scale of %i', (timeScale) => {
     expect((await s.site(b.id, completesAt!.getTime() + 1))).toMatchObject({ level: 1, status: 'active' });
   });
 
+  it('counts the catalogue price of a building older than the record of payments', async () => {
+    const s = await colony(timeScale);
+    await s.give(PRICE, s.t0);
+    const { buildingId: id, completesAt } = await s.place(0);
+    const built = completesAt!.getTime() + 1;
+    await s.settle(built);
+    await pool.query("UPDATE buildings SET config=config-'investedPaid' WHERE id=$1", [id]);
+    await s.give(RAISE, built);
+    const raise = await levelUpBuilding(pool, s.owner, s.home, id, { nowMs: built, timeScale });
+    await s.settle(raise.completesAt!.getTime() + 1);
+    const done = (await pool.query('SELECT level,config FROM buildings WHERE id=$1', [id])).rows[0];
+    expect(done.level).toBe(2);
+    for (const r of new Set([...Object.keys(PRICE), ...Object.keys(RAISE)]))
+      expect(done.config.investedPaid[r]).toBeCloseTo((PRICE[r] ?? 0) + (RAISE[r] ?? 0), 6);
+  });
+
   it('demolishes a site with the account of its works', async () => {
     const s = await colony(timeScale);
     await s.give(PRICE, s.t0);

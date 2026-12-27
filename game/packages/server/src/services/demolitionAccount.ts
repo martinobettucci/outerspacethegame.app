@@ -39,6 +39,16 @@ function investedCost(key: BuildingKey, level: number): CostBundle {
   return out as CostBundle;
 }
 
+/** What the finished stages have cost. A building older than the record of
+ * payments is taken at its catalogue price; an inherited ruin records an empty
+ * payment and counts for nothing.
+ * @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6 */
+export function paidSoFar(key: BuildingKey, level: number, config: unknown): CostBundle {
+  return (config as { investedPaid?: CostBundle } | null)?.investedPaid
+    ? readInvestedPaid(config)
+    : investedCost(key, level);
+}
+
 /** Tonnes of a bundle that a share of it makes, never above a hundredth. */
 function share(bundle: ResourceBundle, ratio: number): ResourceBundle {
   const out: ResourceBundle = {};
@@ -63,12 +73,7 @@ export const takenBy = (work: PacedWork): ResourceBundle => toTonnes(work.prepai
 export function demolitionAccount(
   climate: Climate, key: BuildingKey, level: number, config: unknown, work?: PacedWork | null,
 ): DemolitionAccount {
-  // A building older than the record of payments is taken at its catalogue
-  // price; an inherited ruin records an empty payment and gives nothing.
-  const bundle = (config as { investedPaid?: CostBundle } | null)?.investedPaid
-    ? readInvestedPaid(config)
-    : investedCost(key, level);
-  const finished = resolveCost(bundle, climate) as ResourceBundle;
+  const finished = resolveCost(paidSoFar(key, level, config), climate) as ResourceBundle;
   const paid = work ? addBundles(finished, takenBy(work)) as ResourceBundle : finished;
   const returns = share(finished, DEMOLISH_REFUND_RATIO);
   return {
