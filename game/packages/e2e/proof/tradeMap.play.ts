@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
 /** @verifies docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §4.4 | docs/MANUAL_PLAN.md §10.117 */
 /**
  * A new captain sets the trades on the radial map of the first world. It has no
@@ -9,6 +10,7 @@
 import { devices, expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
 import { wheelTo } from './wheelTo';
+import { planetTechAvailability } from '@atg/shared';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
 const views = {
@@ -106,9 +108,13 @@ async function live(page: Page, info: TestInfo, view: View) {
   const me = captain(page, view, info);
 
   await page.goto('/');
+  // The address draws the first world, and some worlds never allow housing.
+  let stamp = Date.now();
+  const address = () => `trades-${view}-${stamp}@atg.local`;
+  while (!planetTechAvailability(`atg-dev-universe-0001:starter:${address()}`).available.has('residential')) stamp++;
   await me.press(me.button('No account? Awaken a new Sovereign'));
   for (const [field, text] of [
-    ['E-mail', `trades-${view}-${Date.now()}@atg.local`], ['Password', 'five shares one world'], ['Sovereign name', 'Iwo'],
+    ['E-mail', address()], ['Password', 'five shares one world'], ['Sovereign name', 'Iwo'],
   ] as const) {
     await me.press(page.getByLabel(field, { exact: true }));
     await page.keyboard.type(text);

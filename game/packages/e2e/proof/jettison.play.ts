@@ -177,6 +177,7 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await expect(hold).toContainText('ore · 1.0 T');
   await input(quantity, '0.5');
   await dump.click();
+  await confirmSpend(page);
   await expect(notice).toContainText('Cargo jettisoned — a junk field spreads here.');
   await expect(hold).toContainText('ore · 0.5 T');
   await expect(hold).toContainText('1/3 containers');
@@ -187,7 +188,6 @@ test('Respect the starter exclusion zone and identify the debris left by a parti
   await shot('06-half-aboard');
   await openTab(deck, 'Systems');
   await expect(hazard).toBeInViewport();
-  await confirmSpend(page);
   await shot('07-hazard');
 
   const inspect = async () => {

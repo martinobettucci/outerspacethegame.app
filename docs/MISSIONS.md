@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-9-u/MISSION.md` | `played-fixes-9` (O6.83 : `jettison`, `supply` et `tradeMap` accordés au jeu, code dicté) | session de l'outillage ; lancée le 27/12 à 17:53 (charge prévue : 25 min, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-10-u/MISSION.md` | `played-fixes-10` (O6.83 : `navigation` et `backup` lisent le carburant restant à l’arrivée, code dicté) | session de l'outillage ; lancée le 27/12 à 17:58 (charge prévue : 10 min, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-2-u/MISSION.md` | `percent-sign-2` (O1.101 : le signe « % » des écrans français restants, liste dictée) | à lancer dès que `played-fixes-10` est finie ; DeepSeek a refusé à 17:56 (charge prévue : 1 h, 0 $, 1 Go) |
 
@@ -220,6 +219,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `played-fixes-6` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; parcours à rejouer |
 | 27/12 | `played-fixes-7` (O6.83) | Gemini 3.5 Flash Lite | OpenCode | 1 min environ pour 2 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; trois parcours à rejouer |
 | 27/12 | `played-fixes-8` (O6.83) | Qwen 3.6 | OpenCode | 15 min environ pour 10 prévues | 0 $ | retouchée : un bloc posé trop haut dans `unitPrice`, sept fichiers justes ; huit parcours à rejouer |
+| 27/12 | `played-fixes-9` (O6.83) | Qwen 3.6 | OpenCode | 5 min environ pour 25 prévues | 0 $ | acceptée telle quelle, code dicté au mot près ; trois parcours à rejouer |
 | 27/12 | `cabin-drift` (O5.21) | Qwen 3.6 | OpenCode | 1 h 40 | 0 $ | acceptée, retouchée : un effectif inventé dans un essai, une vérification supprimée, une propriété d’essai dans le jeu |
 | 27/12 | `old-refund` (O5.28) | Gemini 3.5 Flash Lite | OpenCode | 3 min | 0 $ | acceptée, retouchée : une accolade en trop dans un essai, code dicté au mot près |
 | 27/12 | `sheet-key` (O1.85) | Gemini 3.5 Flash Lite | OpenCode | 4 min | 0 $ | retouchée : texte dicté bien appliqué ; ma dictée cachait un avertissement, regroupé avec les touches |

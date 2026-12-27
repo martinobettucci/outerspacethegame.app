@@ -157,7 +157,8 @@ test('Two new Sovereigns fuel a real round trip with a split orbital purchase', 
     const gauge = ship.getByRole('progressbar', { name: 'Fuel', exact: true });
     const fuel = async () => Number(await gauge.getAttribute('aria-valuenow'));
     await plot('Orrur', '05-shortfall');
-    await expect.poll(fuel).toBeLessThan(8);
+    // The tank empties along the way: the panel already says what stays at the arrival.
+    await expect(ship.locator('dt').filter({ hasText: 'Left at the arrival' }).locator('+dd')).toHaveText(/^[0-7]\.\d u$/);
     await wait(1800);
     await shot('06-outbound');
     const lock = button('Track ship', ship);
