@@ -74,13 +74,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : 27 décembre, 1 échec, puis 55 reprises du fichier sans échec, dont 12 en même temps. Cause inconnue.
 - Issue retenue : garder l’essai tel quel. Au prochain échec, relever les entrées et la version de Node, puis chercher la cause.
 
-### Sur la fiche d’un objet, la touche « Install in cargo bay » passe sous le bord
-
-- Status: open
-- Constat : depuis O1.85, dans la coque ouverte, la fiche d’un objet est plus haute que la fenêtre. Le joueur doit faire défiler pour trouver la touche qui installe.
-- Mesure : relevé de la campagne du navigateur, 1440 × 900, 27 décembre.
-- Issue retenue : les touches de la fiche restent visibles en bas, et seul le texte au-dessus défile, comme dans la fenêtre de confirmation (O1.88).
-
 ### Une épave ne solde pas un convertisseur en marche
 
 - Status: open

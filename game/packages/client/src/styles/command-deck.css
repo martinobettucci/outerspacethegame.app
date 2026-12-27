@@ -1275,3 +1275,15 @@ font-family: var(--font-mono);
 .cmd-output-forecast dd { text-transform: none; display: grid; justify-items: end; margin: 0; font-family: var(--font-mono); }
 .cmd-output-forecast p,
 .cmd-modal .cmd-output-forecast p { margin: 0; font-size: 12px; line-height: 1.4; }
+
+/* The sheet of an item scrolls; what the captain can do with it stays in sight.
+ * @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM.md §§6-8 | docs/DESIGN_SYSTEM_APP.md §§14.128, 14.139 */
+.cmd-dossier__keys {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  padding: 8px 0;
+  background: var(--bezel);
+}

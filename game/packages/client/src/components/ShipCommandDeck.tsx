@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §§14.128, 14.139 (the keys of an item stay in sight) */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -712,6 +713,7 @@ export function ShipCommandDeck({
                             {trial ? legends.showFittedHull : legends.previewOnHull}
                           </button>
                         )}
+                        <div className="cmd-dossier__keys">
                         <button
                           disabled={!!blocked}
                           type="button"
@@ -729,6 +731,7 @@ export function ShipCommandDeck({
                             {legends.loadIntoCargoBox}
                           </button>
                         )}
+                        </div>
                       </>
                     )}
 

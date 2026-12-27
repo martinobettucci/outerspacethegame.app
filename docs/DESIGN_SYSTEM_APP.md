@@ -2389,6 +2389,8 @@ One source per thing, shared by every screen. A list shows the short sentence un
 
 In the building bar, a card keeps its height and is 320 px wide, so that its sentence holds in three lines above its price, in both languages. A sentence that takes a fourth line is shortened, never cut.
 
+**The keys of an item stay in sight.** In the open hull, the sheet of an item can be taller than the window. Its text scrolls and the keys that install it or load it stay at the bottom edge (`cmd-dossier__keys`).
+
 ### 14.140 · The forecast of a production setting (O1.86)
 
 As soon as the staff or the rate moves, the panel shows, beside the slider, the present value and the forecast: the goods produced per day, the goods and fuel consumed per day, and the difference. The figures follow the slider without a request to the server and without a delay.

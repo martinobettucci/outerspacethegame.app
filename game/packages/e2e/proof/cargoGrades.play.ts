@@ -104,11 +104,14 @@ test('Order at the warehouse and yard, inspect both extensions, fit and remove t
     const grade = new RegExp('cargo l' + level, 'i');
     await expect(button(grade, reserve)).toBeVisible({ timeout: 120_000 });
     await button(grade, reserve).click();
+    // The sheet is taller than the window: its keys stay in sight without a scroll.
+    // @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139
+    await expect(button('Install in cargo bay', deck)).toBeInViewport({ ratio: 0.95 });
+    await shot('0' + (level * 2 + 1) + '-sheet');
     await button('Preview on hull', deck).click();
     await expect(deck).toContainText(`After fitting · ${boxes - 3} → ${boxes} containers`);
     if (level === 2) await expect(deck).toContainText('consumes');
     await expect(installed.getByText(/\d+\/\d+ HP$/)).toBeInViewport({ ratio: 0.95 });
-    await wheelTo(button('Install in cargo bay', deck));
     await expect(button('Install in cargo bay', deck)).toBeInViewport({ ratio: 0.95 });
     await shot('0' + (level * 2 + 1) + '-preview');
     await button('Show fitted hull', deck).click();
@@ -203,6 +206,6 @@ test('Read the same orders, rules and hull dossier in French', async ({ page }, 
   await button(/extension de soute N2/i, deck.getByRole('region', { name: 'Objets fabriqués disponibles' })).click();
   await button('Aperçu sur la coque', deck).click();
   await expect(deck).toContainText('Après le montage · 3 → 9 conteneurs');
-  await expect(deck).toContainText('conteneurs ×3, cargos seulement');
+  await expect(deck).toContainText('Conteneurs ×3, cargos seulement');
   await shot('11-fr-coque');
 });
