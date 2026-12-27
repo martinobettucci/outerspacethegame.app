@@ -862,9 +862,15 @@ All classes meet in active housing: an existing neighbourhood needs no new indus
 At the daily count, graduate yesterday's class, release excess specialists to civilian
 work and enrol up to 5% of adults (floor, at least one if possible), in table order,
 against whole percentage targets totalling 100. No order means keep existing skills.
-Each seat costs 1 kg light steel up front and leaves one post vacant across the shifts
-for one game day. No credit. Losing the last school at a count cancels the class
-without refund. A revised order applies next count. Numbers [TUNE].
+A pupil leaves one post vacant across the shifts for one game day and lives at the
+training centre: one extra daily ration on top of the ordinary one, 1 kg [TUNE] of what
+their people live on (§4.2), food for Humans and Vess, cells for the Forged (owner,
+2026-12-28; O2.54). Pupils are shared between peoples like the adults. The ration is
+taken along the day (§6.0), never in advance. Residents are served first and the
+death clocks never count the extra ration. When it is missing the course waits, keeps
+its progress and starts again by itself. Until O2.54 is published the game still takes
+1 kg of light steel when the class opens. Losing the last school at a count cancels the
+class without refund. A revised order applies next count. Numbers [TUNE].
 
 | Trade | Effect per share of active adults [TUNE] |
 |---|---|
@@ -882,7 +888,7 @@ effect here (COMBAT §29, O4.23).
   without practising it.
 - A trade is a bonus, never a key: a building always runs with civilians. No
   existing world may stop because of this rule.
-- Training takes time and a job left empty. It costs supplies, no new resource.
+- Training takes time, a job left empty and food. No new resource, never a material.
 - Trades cross peoples (O2.39): every people can learn every trade.
 - Settlers and landing parties leave with their trades and keep them.
 - One reading on the planet screen: numbers per trade, training under way, one
@@ -1033,7 +1039,7 @@ Constructions and levels (O5.28) and trips (O2.52, FLIGHT §20) follow this rule
 A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
 
 - **At the pace of the work.** Half of the works done, half of the price taken. No good is set aside: the store shows what is really there, and the screen shows what the works will still take.
-- **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, never a refusal: the player may plan to bring them from elsewhere (owner, 2026-12-27). An order given on an empty store is accepted; its work waits from the start, takes nothing, names what it lacks and starts by itself when the good arrives. Until O5.32 is published, the server still refuses a store that does not hold the first game hour.
+- **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, never a refusal: the player may plan to bring them from elsewhere (owner, 2026-12-27). An order given on an empty store is accepted; its work waits from the start, takes nothing, names what it lacks and starts by itself when the good arrives.
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **The only source of a good.** A building stops while its level rises or a mine is being restructured. When it alone digs or makes a good that the works take, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).

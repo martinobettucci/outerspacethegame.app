@@ -23,7 +23,7 @@ export interface WorksForecast extends WorkOutlook {
   free: (good: ResourceId) => number;
   /** At least one of its goods is kept for the residents. */
   reserve: boolean;
-  /** Goods whose first hour is missing: the only refusal. */
+  /** Goods whose first hour is missing: the works wait from the start. */
   short: ReturnType<typeof startShortfall>;
 }
 

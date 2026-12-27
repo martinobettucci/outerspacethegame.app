@@ -70,14 +70,14 @@ describe('computeCardStates — probe déverrouillée mais bloquée', () => {
     expect(inHand(card)).toBe(true);
   });
 
-  it('déverrouillée mais trop chère → blocked+unlocked, RESTE dans la main', () => {
+  // @verifies docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0
+  it('déverrouillée sans stock → placeable, reste dans la main', () => {
     const p = planet({ ...meta, stock: { ore: 0, carbon: 0 } });
     const card = computeCardStates(p).find((c) => c.key === KEY)!;
-    expect(card.status).toBe('blocked');
+    expect(card.status).toBe('placeable');
     expect(card.unlocked).toBe(true);
-    // Le cœur de la régression : la carte n'est PAS jetée par la main.
     expect(inHand(card)).toBe(true);
-    expect(card.reason).toBeDefined();
+    expect(card.reason).toBeUndefined();
   });
 
   it('non déverrouillée → blocked+unlocked=false, filtrée hors de la main', () => {
@@ -176,19 +176,15 @@ it('says « one per planet » on the card before the click, on a single building
   }
 });
 
-// @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
-it('asks a card for the first hour of its works only, whatever the industry of the world', () => {
-  const key = 'stargate_yard', price = BUILDINGS[key].placementCost;
+// @verifies docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_SYSTEM_APP.md §14.149
+it('keeps a card open whatever the store holds', () => {
+  const key = 'stargate_yard';
   const world = planet({ available: [key], unlocked: [key], maskAllowed: [key], tiles: 2, buildings: [{ key: 'smelter', tileIndex: 0 }] });
   const ticket = () => computeCardStates(world).find((c) => c.key === key)!;
   const line = world.buildings[0]!;
   line.level = 3;
   line.status = 'active';
-  expect(ticket().status).toBe('blocked');
-  expect(ticket().reason).toContain('first hour');
-  // A sixth of the price: the six hours of the works take it hour by hour.
-  for (const [good, tons] of Object.entries(price)) world.stock[good === 'crystal_any' ? 'crystal_temperate' : good] = { amount: tons! / 6, ratePerDay: 0 };
-  expect(ticket().status).toBe('placeable');
+  expect(ticket()).toMatchObject({ status: 'placeable' });
   world.tiles = 1;
   expect(ticket().status).toBe('blocked');
 });

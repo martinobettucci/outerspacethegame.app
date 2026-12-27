@@ -94,14 +94,14 @@ const old = (table: string, column: string, id: string, days: number) =>
   pool.query(`UPDATE ${table} SET ${column}=now()-$2*interval '1 day' WHERE id=$1`, [id, days]);
 
 describe('refusals sent with their arguments', () => {
-  it('a quantity: what the first hour of the works takes and what the world holds', async () => {
-    await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'spaceport')", [world]);
-    const r = await refusal((l) => send(`/planets/${world}/build`, { building: 'spaceport', tileIndex: 5 }, l), 'notices.missingFirstHour');
+  it('a quantity: what an unlock takes and what the world holds', async () => {
+    await pool.query("INSERT INTO tech_unlocks(body_id,node_key) VALUES($1,'depot') ON CONFLICT DO NOTHING", [world]);
+    const r = await refusal((l) => send(`/planets/${world}/unlock`, { node: 'spaceport' }, l), 'notices.missingStock');
     const [resource, held, needed] = r.detail.args as [string, string, string];
-    expect([resource, held]).toEqual(['ore', '0.00']);
-    expect(Number(needed)).toBeGreaterThan(0);
-    expect(r.en).toBe(`Not enough ore for the first hour of the works (0.00/${needed} T). Bring some, then order again.`);
-    expect(r.fr).toBe(`Pas assez pour la première heure des travaux · Minerai (0,00/${String(needed).replace('.', ',')} T). Apportez-en, puis redonnez l’ordre.`);
+    expect(resource).toBe('ore');
+    expect(Number(needed)).toBeGreaterThan(Number(held));
+    expect(r.en).toContain('Not enough ore in stock');
+    expect(r.fr).toContain('Minerai');
   });
 
   it('a shared rule of the exchange', async () => {

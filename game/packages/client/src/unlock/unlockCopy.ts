@@ -49,7 +49,7 @@ const en = {
     programme: 'To pay for each further colonizer',
     accessory: 'Still to pay for one copy',
   },
-  alongTheWay: 'Taken while it is built. Only the first hour has to be in store at the start.',
+  alongTheWay: 'Taken while it is built. If something is missing, the works wait for it.',
   instalments: 'Your machining line takes this in instalments while it builds. Nothing is due at the start.',
   site: {
     building: 'Where it goes', unit: 'Where it is built', programme: 'Where it arrives', accessory: 'Where it is made',
@@ -125,7 +125,7 @@ const fr: typeof en = {
     programme: 'À payer pour chaque colonisateur suivant',
     accessory: 'Restera à payer pour un exemplaire',
   },
-  alongTheWay: 'Pris pendant les travaux. Seule la première heure doit être en stock au départ.',
+  alongTheWay: 'Pris pendant les travaux. S’il manque quelque chose, les travaux l’attendent.',
   instalments:
     'Votre ligne d’usinage prélève ce montant par étapes pendant la construction. Rien n’est dû au départ.',
   site: { building: 'Où le placer', unit: 'Où la construire', programme: 'Où il arrive', accessory: 'Où le fabriquer' },

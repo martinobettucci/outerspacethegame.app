@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
-/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
+/** @spec docs/BACKLOG.md#O5-28 | docs/BACKLOG.md#O5-32 | docs/DESIGN_GUIDE.md §6.0 | docs/SCHEMA.md §139 | docs/DAT.md §14.143 */
 /**
  * The works of a world on their rows: read, brought to an instant, served from
  * what the world leaves, written back. The rule itself is `@atg/shared`
@@ -7,7 +7,7 @@
  * second half, on a world that it holds.
  */
 import {
-  armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, newWork, outlook, resolveCost, serveWorks, startShortfall, term, toGrams,
+  armourAt, GENERIC_MINE, abandonReturns, advanceWorks, begunGram, GAME_DAY_SECONDS, outlook, resolveCost, serveWorks, term, toGrams,
   toTonnes, usedGrams, workDone, workPerDay,
   type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceFlow, type ResourceId,
 } from '@atg/shared';
@@ -203,13 +203,6 @@ export async function finishSite(client: pg.PoolClient, buildingId: string, at: 
       JSON.stringify(addBundles(before, toTonnes(work.price))), work.kind === 'build', at,
       work.kind === 'generic' ? GENERIC_MINE.recipe : null]);
   return b.key;
-}
-
-/** First good whose first hour is not in the store, once the people are served. */
-export function missingFirstHour(
-  climate: Climate, cost: CostBundle, totalMs: number, store: { stocks: Goods; kept: Goods },
-): { good: ResourceId; have: number; need: number } | null {
-  return startShortfall(newWork(resolveCost(cost, climate), totalMs), { stock: store.stocks, kept: store.kept }, dayMs())[0] ?? null;
 }
 
 /** An order is about to read or move the store. When the worker is behind a

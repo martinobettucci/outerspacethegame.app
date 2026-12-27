@@ -95,8 +95,8 @@ export function firstHour(w: PacedWork, dayMs: number): ResourceBundle {
 export const newWork = (price: ResourceBundle, totalMs: number, id = ''): PacedWork =>
   ({ id, price: toGrams(price), totalMs, doneMs: 0, state: 'waiting', waitingFor: [] });
 
-/** Goods whose first hour is not in the store once the people are served. The
- * only reason to refuse a new work. */
+/** Goods whose first hour is not in the store once the people are served. A new
+ * work then waits from the start: a warning, never a refusal. */
 export function startShortfall(
   work: PacedWork, { stock, kept }: Pick<WorkStore, 'stock' | 'kept'>, dayMs: number,
 ): { good: ResourceId; have: number; need: number }[] {

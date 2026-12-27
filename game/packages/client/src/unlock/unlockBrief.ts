@@ -143,7 +143,7 @@ export function unlockBrief(
   const instalments = kind === 'accessory' && enablesMachining(world);
   const waits: Wait[] = [];
   // The first colonizer is free: the price of a further one is only information.
-  // A building asks for its first hour only (DAT §14.143).
+  // A building is warned for its first hour only, and never refused (DAT §14.143).
   const lacking = kind === 'building'
     ? forecastWorks(world, node as BuildingKey, 1, { spent }).short.length > 0
     : kind !== 'programme' && !instalments && build.some((line) => line.missing);

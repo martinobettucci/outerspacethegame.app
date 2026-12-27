@@ -24,11 +24,9 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/start-anyway-u/MISSION.md` | `start-anyway` (O5.32 : un chantier démarre quel que soit le stock, code dicté) | livrée le 27/12 à 23:33, textes dictés réécrits par le modèle et remis tels quels, intégration en cours |
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/sun-wind-u/MISSION.md` | `sun-wind` (O5.30, O5.31 : champ solaire et éolienne, règles, trois niveaux, modèles, écrans, Round 59) | livrée le 28/12 à 00:08, intégration à suivre |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/probe-journal-u/MISSION.md` | `probe-journal` (O1.103 : le journal vit et meurt avec la sonde, traces à 25 % sur la carte, migration 150) | lancement le 27/12 à 23:53 (charge prévue : 70 min, 4 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/depot-room-u/MISSION.md` | `depot-room` (O1.59 : la pièce du dépôt, première salle visitable) | lancement le 28/12 à 00:00 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/refit-truth-u/MISSION.md` | `refit-truth` (O5.36 : un seul changement de production gratuit par monde et par jour, annonce exacte) | lancement le 28/12 à 00:12 (charge prévue : 40 min, 2 % de la semaine Codex, 3 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/refit-truth-u/MISSION.md` | `refit-truth` (O5.36 : un seul changement de production gratuit par monde et par jour, annonce exacte) | livrée le 28/12 à 00:33, intégration à suivre |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -260,6 +258,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `flying-radar` (O1.102) | Astra 6.3 élevé | `codex exec`, forfait | 25 min | 2 % de la semaine Codex | acceptée, migration renumérotée à la fusion |
 | 27/12 | `generic-mine` (O5.34) | Astra 6.3 persistant | `codex exec`, forfait | 75 min | 4 % de la semaine Codex | acceptée, conflits de fusion repris, un essai voisin corrigé |
 | 28/12 | `port-services` (O3.10) | Astra 6.3 persistant | Codex, forfait | 90 min, comme prévu | forfait | acceptée, deux essais adaptés à la branche et un geste de défilement des essais corrigé |
+| 28/12 | `start-anyway` (O5.32) | Qwen 3.6 | OpenCode | 3 h pour 1 h prévue | 0 $ | retouchée : textes dictés réécrits par le modèle, remis tels quels |
+| 28/12 | `sun-wind` (O5.30, O5.31) | Astra 6.3 persistant | Codex, forfait | 1 h 45 | forfait | retouchée : poste de personnage et assaut au sol corrigés à la fusion, chiffres coupés sur deux lignes |
 
 ## Preuves du coordinateur
 
