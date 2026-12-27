@@ -48,12 +48,12 @@ export function Edit({ item, fields, change }: {
     const cap = item.depot.sharePct[item.resource] ?? BOURSE_DEFAULT_SHARE_PCT;
     return <>
       <Facts rows={[[t.depot, worldName(desk, item.depot.bodyId, t)], [t.resource, <Material id={item.resource} />],
-        [t.stock, f.quantity(item.depot.stock[item.resource] ?? 0)], [t.share, cap + ' %']]} />
+        [t.stock, f.quantity(item.depot.stock[item.resource] ?? 0)], [t.share, f.percent(cap)]]} />
       <label className="b4-field">
-        <span>{t.share} · <strong>{pct} %</strong></span>
+        <span>{t.share} · <strong>{f.percent(pct)}</strong></span>
         <Analog kind="horizontal" name={t.share} min={0} max={BOURSE_MAX_SHARE_PCT}
-          value={pct} step={1} formatted={pct + ' %'} onValue={value => change({ ...fields, pct: value })} />
-        <span className="b4-bounds"><span>0 %</span><span>{BOURSE_MAX_SHARE_PCT} %</span></span>
+          value={pct} step={1} formatted={f.percent(pct)} onValue={value => change({ ...fields, pct: value })} />
+        <span className="b4-bounds"><span>{f.percent(0)}</span><span>{f.percent(BOURSE_MAX_SHARE_PCT)}</span></span>
       </label>
       <ShareReach item={item} pct={pct} />
       <small>{t.remote}</small>
@@ -119,7 +119,7 @@ export function CommandSummary({ item, fields, paid }: {
   if (item.kind === 'share') return <>
     <Facts rows={[
       [t.depot, worldName(desk, item.depot.bodyId, t)], [t.resource, <Material id={item.resource} />],
-      [t.share, (item.depot.sharePct[item.resource] ?? BOURSE_DEFAULT_SHARE_PCT) + ' % → ' + pct + ' %'],
+      [t.share, f.percent(item.depot.sharePct[item.resource] ?? BOURSE_DEFAULT_SHARE_PCT) + ' → ' + f.percent(pct)],
     ]} />
     <ShareReach item={item} pct={pct} />
   </>;

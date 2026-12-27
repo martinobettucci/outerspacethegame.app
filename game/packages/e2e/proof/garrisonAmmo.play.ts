@@ -122,8 +122,8 @@ async function readBattery(browser: Browser, info: TestInfo, view: string,
     const about = page.locator('.def .about-more').last();
     await reveal(page, about.locator('summary'));
     await press(about.locator('summary'));
-    await expect(about).toContainText(say('Ore a shot (50 % fire)', 'Minerai par tir (50 % du feu)'));
-    await expect(about).toContainText(say('Adding carbon (75 % fire)', 'carbone (75 % du feu)'));
+    await expect(about).toContainText(say('Ore a shot (50% fire)', 'Minerai par tir (50 % du feu)'));
+    await expect(about).toContainText(say('Adding carbon (75% fire)', 'carbone (75 % du feu)'));
     await reveal(page, about.locator('dl'));
     await shot('figures-before-paying');
 
@@ -234,7 +234,7 @@ for (const [view, use, lang] of BATTLES) {
       await reveal(page, queue);
       await press(queue);
       const review = page.getByTestId('spend-review');
-      await expect(review).toContainText(say('Ore a shot (50 % fire)', 'Minerai par tir (50 % du feu)'));
+      await expect(review).toContainText(say('Ore a shot (50% fire)', 'Minerai par tir (50 % du feu)'));
       await shot('review-before-paying');
       await page.keyboard.press('Escape');
       await expect(review).toHaveCount(0);

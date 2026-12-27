@@ -47,7 +47,7 @@ describe('The forecast of a team (§14.140)', () => {
 
   it('says why a paused line gives nothing and what it would give', async () => {
     await open({ workforce: 100, runPct: 0 });
-    expect(said()).toContain('Paused at 0 %. At 100 % it would give');
+    expect(said()).toContain('Paused at 0%. At 100% it would give');
     const full = draftShift(shift(), { buildingId: 's', workforce: 100, runPct: 100 });
     expect(rows().find((r) => r[0]!.includes('Light steel'))!.at(-1)).toBe(two(perDay(full, 'steel_l')));
   });

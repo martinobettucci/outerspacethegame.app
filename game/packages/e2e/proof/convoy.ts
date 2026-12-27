@@ -130,7 +130,7 @@ export async function runConvoy(
     await shot(guest, proof, '03-share');
     await button(dialog(guest), 'Review').click();
     await confirm(guest, /^Confirm · Set share/);
-    await expect(tv(guest).getByRole('row').filter({ hasText: 'Silicon' })).toContainText('49 %');
+    await expect(tv(guest).getByRole('row').filter({ hasText: 'Silicon' })).toContainText('49%');
     await key(guest, 'Escape');
     await selectTarget(guest, /Sovereign/, 'Zemi', proof, '04-visit');
     await expect(button(guest, 'Send ship')).toBeEnabled({ timeout: 260_000 });

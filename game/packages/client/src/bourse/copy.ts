@@ -33,7 +33,7 @@ const en = {
   giveTitle: 'Title here', depot: 'Depot', selectDepot: 'Choose a depot', noDepot: 'No depot or title for this resource.',
   available: 'Free', stock: 'Stock', share: 'Share cap', shareEdit: 'Set share', shareSame: 'Select a different cap.',
   shareReach: 'Out of a conqueror’s reach, at most',
-  shareRaid: 'A conqueror takes {plunder} % of the stock left on the world. Nothing is taken from what a concluded trade, an accepted carrier reward or a sold right holds. Open orders and rewards no pilot has accepted return to stock first.',
+  shareRaid: 'A conqueror takes {plunder}% of the stock left on the world. Nothing is taken from what a concluded trade, an accepted carrier reward or a sold right holds. Open orders and rewards no pilot has accepted return to stock first.',
   shareVital: 'Water and food keep the residents’ vital reserve.',
   shareVitalOxygen: 'Water, food and oxygen keep the residents’ vital reserve.',
   noDepots: 'No owned depots. You can still use a title at its place.',

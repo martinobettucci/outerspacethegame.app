@@ -8,7 +8,7 @@ import { wheelTo } from './wheelTo';
 
 const words = {
   en: { rail: /^Exchange/, depots: 'Depots', set: 'Set share · Ore', reach: 'Out of a conqueror’s reach, at most',
-    raid: /A conqueror takes 25 % of the stock left/, review: 'Review', confirm: 'Confirm · Set share',
+    raid: /A conqueror takes 25% of the stock left/, review: 'Review', confirm: 'Confirm · Set share',
     done: 'Confirmed', close: 'Close', guide: 'Codex', book: /A higher cap lets more of a stock/, exact: 'Exact limits' },
   fr: { rail: /^Bourse/, depots: 'Dépôts', set: 'Régler la part · Minerai', reach: 'Hors d’atteinte d’un conquérant, au plus',
     raid: /Le conquérant prend 25 % du stock resté/, review: 'Vérifier', confirm: 'Confirmer · Régler la part',
@@ -50,7 +50,7 @@ for (const [size, view] of VIEWS) {
         const next = dialog.getByRole('button', { name: w.review, exact: true });
         await wheelTo(next);
         await next.click();
-        await expect(dialog).toContainText('50 % → 100 %');
+        await expect(dialog).toContainText(lang === 'fr' ? '50 % → 100 %' : '50% → 100%');
         await wheelTo(dialog.getByText(w.raid));
         await shot('review');
         const confirm = dialog.getByRole('button', { name: w.confirm, exact: true });
@@ -59,7 +59,7 @@ for (const [size, view] of VIEWS) {
         await expect(dialog.getByRole('status')).toHaveText(w.done);
         await dialog.getByRole('button', { name: w.close, exact: true }).last().click();
         await expect(dialog).toHaveCount(0);
-        await expect(page.getByRole('row').filter({ has: open })).toContainText('100 %');
+        await expect(page.getByRole('row').filter({ has: open })).toContainText(lang === 'fr' ? '100 %' : '100%');
         await wheelIn(table, open);
         await shot('signed');
 

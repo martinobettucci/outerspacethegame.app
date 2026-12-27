@@ -105,7 +105,7 @@ it('states the conditional objective and never asserts that a hidden battery exi
     // Includes the attack sequence, the shot of each unit and, in development, the fleet simulator.
     const glossary=doctrineText(false);
     for(const k of FLEET_TACTICS) {
-      expect(html).toContain(glossary[k][0]+' · '+glossary[k][1]+' · '+FLEET_RULES.fireShare[k]*100+' %')
+      expect(html).toContain(glossary[k][0]+' · '+glossary[k][1]+' · '+FLEET_RULES.fireShare[k]*100+'%')
     }
     expect(html).toContain('Keep tactic');
     expect(html).toContain('An unarmed ship can withdraw');

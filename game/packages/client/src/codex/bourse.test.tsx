@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_LATE_DAYS,
   BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MAX_SHARE_PCT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
-  BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
+  BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT, percentSign } from '@atg/shared';
 import { bridgeNav } from '../access/instrument';
 import { bourseCopy } from './bourseCopy';
 import { BourseBody, bourseChapter } from './bourse';
@@ -28,11 +28,11 @@ describe('Galactic Exchange manual', () => {
       [c.max, format.format(BOURSE_MAX_MT / BOURSE_MT_PER_T) + ' T'],
       [c.duration, BOURSE_ORDER_HOURS.join(' / ') + ' ' + c.hours],
       [c.series, BOURSE_TERM_DAYS.join(' / ') + ' ' + c.gameDays],
-      [c.fee, format.format(BOURSE_HOUSE_BP / 100) + ' %'],
-      [c.bond, format.format(BOURSE_BOND_BP / 100) + ' %'],
-      [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + ' %'],
-      [c.shareMax, format.format(BOURSE_MAX_SHARE_PCT) + ' %'],
-      [c.plunder, format.format(COMBAT.plunderFraction * 100) + ' %'],
+      [c.fee, format.format(BOURSE_HOUSE_BP / 100) + percentSign(lang)],
+      [c.bond, format.format(BOURSE_BOND_BP / 100) + percentSign(lang)],
+      [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + percentSign(lang)],
+      [c.shareMax, format.format(BOURSE_MAX_SHARE_PCT) + percentSign(lang)],
+      [c.plunder, format.format(COMBAT.plunderFraction * 100) + percentSign(lang)],
       [c.vital, BOURSE_VITAL_DAYS + ' ' + c.gameDays],
       [c.delivery, BOURSE_DELIVERY_DAYS + ' ' + c.gameDays],
       [c.loading, BOURSE_LOAD_HOURS + ' ' + c.hours],

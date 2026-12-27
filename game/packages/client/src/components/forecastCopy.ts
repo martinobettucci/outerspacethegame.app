@@ -3,7 +3,7 @@ export const forecastCopy = {
   en: {
     title: 'Forecast, T a day', good: 'Good', made: 'made', used: 'used', now: 'Now', after: 'After Apply',
     would: 'Would give', change: 'Change', limit: 'Held back:',
-    paused: 'Paused at 0 %. At 100 % it would give:',
+    paused: 'Paused at 0%. At 100% it would give:',
     empty: (hands: string) => `No team. With ${hands} people it would give:`,
     works: 'Under works. Once they end it will give:',
     training: 'A new team gives less until it has trained. After that:',

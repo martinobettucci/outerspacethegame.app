@@ -108,7 +108,7 @@ export function Depots() {
               <th scope="row"><Material id={resource} /></th>
               <td>{f.quantity(depot.stock[resource] ?? 0)}</td>
               <td>{f.quantity(depot.free[resource] ?? 0)}</td>
-              <td><meter value={pct} min={0} max={100} aria-label={t.share + ' · ' + f.resource(resource)} /> {pct} %</td>
+              <td><meter value={pct} min={0} max={100} aria-label={t.share + ' · ' + f.resource(resource)} /> {f.percent(pct)}</td>
               <td><button type="button" onClick={() => review({ kind: 'share', depot, resource })}
                 aria-label={t.shareEdit + ' · ' + f.resource(resource)}>
                 <Settings2 aria-hidden />{t.shareEdit}

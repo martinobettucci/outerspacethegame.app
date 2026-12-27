@@ -58,7 +58,7 @@ const en = {
     instalments: 'This world can pay its hulls and its equipment in instalments.',
     pools: 'Trade pools open.',
     auctions: 'Auctions and timed sales open.',
-    bulkM: `Medium hulls cost ${bulk} % less here.`,
+    bulkM: `Medium hulls cost ${bulk}% less here.`,
     hullL: 'Builds large hulls.',
     probeSight: 'Builds probes with a telescope, which hover on half the fuel.',
     probeTanker: 'Builds tanker probes, which refuel a ship.',

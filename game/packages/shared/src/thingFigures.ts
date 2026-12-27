@@ -18,7 +18,7 @@ import { SHIP_SCAN_PC } from './radar.js';
 import { ALL_HULL_KEYS, HULLS, MAX_ANCHORED_PROBES, MAX_ANCHORED_PROBES_ADVANCED, SURVIVAL_ALARM_FRACTION, UPGRADE_EFFECTS, PROBE, type HullDef } from './ships.js';
 import { HARVEST_D_SAFE_PC, harvestYieldPerDay } from './stars.js';
 import { UNIT_UPKEEP_CELLS_PER_DAY, unitStats, type UnitKey } from './units.js';
-import { resourceName, type Language } from './vocabulary/terms.js';
+import { percentSign, resourceName, type Language } from './vocabulary/terms.js';
 import { SHIELD_MORPH_HOURS } from './wear.js';
 
 const figure = (n: number, lang: Language) => {
@@ -27,7 +27,7 @@ const figure = (n: number, lang: Language) => {
 };
 /** The change that a multiplier makes, « −25 % ». */
 const percent = (mult: number, lang: Language) =>
-  (mult >= 1 ? '+' : '−') + figure(Math.abs(mult - 1) * 100, lang) + ' %';
+  (mult >= 1 ? '+' : '−') + figure(Math.abs(mult - 1) * 100, lang) + percentSign(lang);
 const good = (key: string, lang: Language) => resourceName(lang, key).toLowerCase();
 
 type Words = Record<Language, string>;
@@ -101,7 +101,7 @@ const PASSIVE: Record<string, (fit: Fit, lang: Language) => string> = {
     const early = figure(passive.fleeAlarmFraction(fit, SURVIVAL_ALARM_FRACTION) * 100, lang);
     const usual = figure(SURVIVAL_ALARM_FRACTION * 100, lang);
     return say(lang, {
-      en: `automatic retreat with ${early} % of the provisions left instead of ${usual} %`,
+      en: `automatic retreat with ${early}% of the provisions left instead of ${usual}%`,
       fr: `repli automatique quand il reste ${early} % des vivres au lieu de ${usual} %`,
     });
   },
@@ -142,7 +142,7 @@ const SPECIAL: Record<string, (lang: Language) => string> = {
     const each = figure(FLEET_RULES.fireShare.spread * 100, lang);
     const pierce = figure(FLEET_RULES.fireShare.pierce * 100, lang);
     return say(lang, {
-      en: `fire on ${FLEET_RULES.spreadTargets} targets at ${each} % each, or through armour at ${pierce} %`,
+      en: `fire on ${FLEET_RULES.spreadTargets} targets at ${each}% each, or through armour at ${pierce}%`,
       fr: `tir sur ${FLEET_RULES.spreadTargets} cibles à ${each} % chacune, ou à travers le blindage à ${pierce} %`,
     });
   },
@@ -156,7 +156,7 @@ const goods = (bundle: Record<string, number | undefined>, lang: Language, rate 
   Object.entries(bundle).map(([key, amount]) => {
     const n = figure(amount! * rate, lang);
     if (key === 'fuel') return n + say(lang, { en: ' u of engine fuel', fr: ' u de carburant moteur' });
-    if (key === 'hp_pct') return n + say(lang, { en: ' % of the hull', fr: ' % de la coque' });
+    if (key === 'hp_pct') return n + say(lang, { en: '% of the hull', fr: ' % de la coque' });
     return lang === 'fr' ? `${good(key, lang)} ${n} T` : `${n} T ${good(key, lang)}`;
   }).join(' + ');
 
@@ -177,7 +177,7 @@ function converting(key: string, lang: Language): string | null {
     if (def.stance === 'gravity_sling') {
       const hp = figure(GRAVITY_SLING.damageHpAt100 * (better ? GRAVITY_SLING.damageMultEnhanced : 1), lang);
       return say(lang, {
-        en: `speed up to +50 % when leaving within ${GRAVITY_SLING.windowPc} pc of a star, for up to ${hp} HP`,
+        en: `speed up to +50% when leaving within ${GRAVITY_SLING.windowPc} pc of a star, for up to ${hp} HP`,
         fr: `vitesse jusqu’à +50 % au départ à moins de ${GRAVITY_SLING.windowPc} pc d’une étoile, contre ${hp} points de coque au plus`,
       });
     }
@@ -227,7 +227,7 @@ function upgrading(slot: GearDef['slot'], level: number, lang: Language): string
     const blocked = percent(1 - COMBAT.armorMitigation * (level - 1), lang);
     const weight = figure(at(e.armor.weightAdd, 0) * 100, lang);
     return say(lang, {
-      en: `hull ${percent(at(e.armor.hpMult, 1), lang)}, damage in a fight ${blocked}, weight of ${weight} % of a full hold`,
+      en: `hull ${percent(at(e.armor.hpMult, 1), lang)}, damage in a fight ${blocked}, weight of ${weight}% of a full hold`,
       fr: `coque ${percent(at(e.armor.hpMult, 1), lang)}, dégâts en combat ${blocked}, poids de ${weight} % d’une soute pleine`,
     });
   }
@@ -308,7 +308,7 @@ const UNIT_LABELS: Record<string, Words> = {
 /** What one shot takes, ore first. The material of a step comes on top of it. */
 function shotLabel(key: UnitKey, id: string, lang: Language): string | undefined {
   const def = AMMUNITION[key];
-  const share = (power: number) => figure(power * 100, lang) + '\u00a0%';
+  const share = (power: number) => figure(power * 100, lang) + percentSign(lang);
   if (id === 'shotOre') return say(lang, { en: `Ore a shot (${share(AMMO_POWER.base)} fire)`,
     fr: `Minerai par tir (${share(AMMO_POWER.base)} du feu)` });
   if (id === 'shotMid') return say(lang, { en: `Adding ${good(def.mid, lang)} (${share(AMMO_POWER.mid)} fire)`,
@@ -326,7 +326,7 @@ function unitValues(key: UnitKey, level: number, lang: Language): [string, strin
   return [
     ['attack', figure(stats.attack, lang)],
     ['health', figure(stats.hp, lang)],
-    ...(stats.mitigation ? [['protection', figure(stats.mitigation * 100, lang) + ' %'] as [string, string]] : []),
+    ...(stats.mitigation ? [['protection', figure(stats.mitigation * 100, lang) + percentSign(lang)] as [string, string]] : []),
     ['places', figure(stats.slots, lang)],
     ['containers', figure(stats.containers, lang)],
     ['upkeep', figure(UNIT_UPKEEP_CELLS_PER_DAY, lang)],

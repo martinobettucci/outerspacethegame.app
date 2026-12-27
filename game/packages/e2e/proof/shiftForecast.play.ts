@@ -53,7 +53,7 @@ test('The output is read before the order is given', async ({ page, browser }, i
   const staffed = Number(await team.inputValue());
   expect(staffed).toBeGreaterThan(1);
   // The smelter of this career stands at 0 %: why, and what it would give.
-  await expect(forecast).toContainText('Paused at 0 %');
+  await expect(forecast).toContainText('Paused at 0%');
   const standing = await lines(forecast);
   expect(standing.length).toBeGreaterThan(0);
   for (const [, now, would] of standing) expect(number(would!)).toBeGreaterThan(number(now!));

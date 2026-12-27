@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeftRight, ChevronRight, Radio, UserPlus, Users, X } from 'lucide-react';
 import {
-  CLAIM_RADIUS_PC, MIN_CREW, characterTerm, characterTitle, isGovernorGrade, settlerTripRisk, type HullSize, type Rarity,
+  CLAIM_RADIUS_PC, MIN_CREW, characterTerm, characterTitle, isGovernorGrade, percentSign, settlerTripRisk, type HullSize, type Rarity,
 } from '@atg/shared';
 import { api, type ShipView } from '../api';
 import { useAppState } from '../state';
@@ -55,7 +55,7 @@ const tag = (id: string) => id.slice(0,6).toUpperCase();
 // A forged pilot asleep counts for nothing, as at the arrival.
 const riskRoll = (ship: ShipView) => (n: Person) => n.role === 'pilot' && !(n.people === 'forged' && ship.survival.standby)
   ? n.statRolls.settler_risk_reduction ?? 0 : 0;
-const percent = (x:number, lang:'en'|'fr') => routeValue(Number((100*x).toFixed(2)), lang)+'%';
+const percent = (x:number, lang:'en'|'fr') => routeValue(Number((100*x).toFixed(2)), lang)+percentSign(lang);
 
 function Identity({ person, asleep }: { person: Person; asleep?: string }) {
   const lang = usePanelLanguage();

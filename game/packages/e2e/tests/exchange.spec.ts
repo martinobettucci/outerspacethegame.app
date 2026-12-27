@@ -68,7 +68,7 @@ test('A captain opens a whole stock and reads what a conquest can still take', a
   await fader.focus();
   await page.keyboard.press('End');
   await expect(dialog).toContainText('Out of a conqueror’s reach, at most');
-  await expect(dialog).toContainText('A conqueror takes 25 % of the stock left');
+  await expect(dialog).toContainText('A conqueror takes 25% of the stock left');
   await dialog.getByRole('button', { name: 'Review', exact: true }).click();
   await dialog.getByRole('button', { name: 'Confirm · Set share', exact: true }).click();
   await expect(dialog.getByRole('status')).toHaveText('Confirmed');

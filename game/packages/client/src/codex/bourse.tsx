@@ -7,7 +7,7 @@
 import { ChartNoAxesCombined } from 'lucide-react';
 import { BOURSE_BOND_BP, BOURSE_DEFAULT_SHARE_PCT, BOURSE_DELIVERY_DAYS, BOURSE_HOUSE_BP, BOURSE_MAX_SHARE_PCT, BOURSE_LATE_DAYS,
   BOURSE_LOAD_HOURS, BOURSE_MAX_MT, BOURSE_MIN_MT, BOURSE_MT_PER_T, BOURSE_ORDER_HOURS,
-  BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT } from '@atg/shared';
+  BOURSE_VITAL_DAYS, BOURSE_TERM_DAYS, COMBAT, percentSign } from '@atg/shared';
 import { bourseCopy } from './bourseCopy';
 import { codexEn } from './strings';
 import { localizedPlate } from './handbookPlates';
@@ -21,12 +21,12 @@ export function BourseBody({ lang = 'en' }: CodexBodyContext) {
     [c.max, format.format(BOURSE_MAX_MT / BOURSE_MT_PER_T) + ' T'],
     [c.duration, BOURSE_ORDER_HOURS.map(h => format.format(h)).join(' / ') + ' ' + c.hours],
     [c.series, BOURSE_TERM_DAYS.map(n => format.format(n)).join(' / ') + ' ' + c.gameDays],
-    [c.fee, format.format(BOURSE_HOUSE_BP / 100) + ' %'],
-    [c.bond, format.format(BOURSE_BOND_BP / 100) + ' %'],
+    [c.fee, format.format(BOURSE_HOUSE_BP / 100) + percentSign(lang)],
+    [c.bond, format.format(BOURSE_BOND_BP / 100) + percentSign(lang)],
     [c.vital, format.format(BOURSE_VITAL_DAYS) + ' ' + c.gameDays],
-    [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + ' %'],
-    [c.shareMax, format.format(BOURSE_MAX_SHARE_PCT) + ' %'],
-    [c.plunder, format.format(COMBAT.plunderFraction * 100) + ' %'],
+    [c.share, format.format(BOURSE_DEFAULT_SHARE_PCT) + percentSign(lang)],
+    [c.shareMax, format.format(BOURSE_MAX_SHARE_PCT) + percentSign(lang)],
+    [c.plunder, format.format(COMBAT.plunderFraction * 100) + percentSign(lang)],
     [c.delivery, format.format(BOURSE_DELIVERY_DAYS) + ' ' + c.gameDays],
     [c.loading, format.format(BOURSE_LOAD_HOURS) + ' ' + c.hours],
     [c.late, format.format(BOURSE_LATE_DAYS) + ' ' + c.gameDays],

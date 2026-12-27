@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-101 | docs/DESIGN_SYSTEM_APP.md §14.155 */
 /** @spec docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
@@ -5,6 +6,9 @@ import { RESOURCES, type ResourceId } from '../resources.js';
 import type { NpcRole, People } from '../types.js';
 
 export type Language = 'en' | 'fr';
+
+/** The percent sign after a figure: « 50% », « 50 % ». */
+export const percentSign = (lang: Language) => (lang === 'fr' ? '\u00a0%' : '%');
 
 const french: Record<ResourceId, string> = {
   oxygen: 'Oxygène',

@@ -32,6 +32,7 @@ import {
 import {
   FLEET_RULES,
   FLEET_TACTICS,
+  percentSign,
   tacticBlock,
   patchSupply,
   type CombatBoard,
@@ -722,7 +723,7 @@ function Panel({
       <div className="fw-description" aria-live="polite">
         <header>
           {text[selected][1]}
-          <b>{num(100 * firing, fr)} %</b>
+          <b>{num(100 * firing, fr)}{percentSign(fr ? 'fr' : 'en')}</b>
         </header>
         <p>{text[selected][2]}</p>
         {cost && <strong>{cost}</strong>}

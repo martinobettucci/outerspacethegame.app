@@ -227,7 +227,7 @@ function OrderPad({ selection: s, set, place, book }: Editor & { place: BoursePl
       </select>
     </label>
     {world && <small>{t.available} · {f.quantity(world.free[s.give] ?? 0)} · {world.bodyId === place.bodyId
-      ? t.here : t.share + ' ' + (world.sharePct[s.give] ?? BOURSE_DEFAULT_SHARE_PCT) + ' %'}</small>}
+      ? t.here : t.share + ' ' + f.percent(world.sharePct[s.give] ?? BOURSE_DEFAULT_SHARE_PCT)}</small>}
     {title && depot?.kind === 'title' && <small>{t.giveTitle} · {f.material(unpledged(title), s.give)}</small>}
     <button type="submit" className="b4-primary" disabled={!canPreview}>{t.review}<ChevronRight aria-hidden /></button>
   </form>;

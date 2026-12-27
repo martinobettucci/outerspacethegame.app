@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_GEAR_KEYS, GEAR } from './items.js';
 import { AMMUNITION, shotCost } from './ammunition.js';
 import { gearEffect, gearHulls, gearPrior, hullFigures, unitFigures } from './thingFigures.js';
-import { resourceName } from './vocabulary/terms.js';
+import { percentSign, resourceName } from './vocabulary/terms.js';
 import { survivalDrainMult } from './passives.js';
 import { HULLS } from './ships.js';
 import { ALL_UNIT_KEYS, unitStats } from './units.js';
@@ -16,8 +16,8 @@ const value = (rows: { id: string; value: string; before?: string }[], id: strin
 describe('the figures of a thing (§14.139)', () => {
   it('gives the figure of the rule, in both languages', () => {
     const share = Math.round((1 - survivalDrainMult(['bilge_purifier'])) * 100);
-    expect(gearEffect('bilge_purifier', 'en')).toBe(`Provisions used by the crew −${share} %`);
-    expect(gearEffect('bilge_purifier', 'fr')).toBe(`Vivres consommés par l’équipage −${share} %`);
+    expect(gearEffect('bilge_purifier', 'en')).toBe(`Provisions used by the crew −${share}%`);
+    expect(gearEffect('bilge_purifier', 'fr')).toBe(`Vivres consommés par l’équipage −${share}\u00a0%`);
     expect(gearEffect('signal_mirror', 'fr')).toContain('pc au lieu de');
   });
 
@@ -43,13 +43,18 @@ describe('the figures of a thing (§14.139)', () => {
     expect(gearEffect('cell_cracker_enhanced', 'en')).toContain('0.15');
   });
 
+  it('writes the percent sign of each language', () => {
+    expect(percentSign('en')).toBe('%');
+    expect(percentSign('fr')).toBe('\u00a0%');
+  });
+
   it('puts the present value beside an enhanced grade or a higher level', () => {
     expect(gearPrior('bilge_purifier', 'en')).toBeNull();
     expect(gearPrior('bilge_purifier_enhanced', 'en')).toEqual({
       grade: 'standard', effect: gearEffect('bilge_purifier', 'en'),
     });
     expect(gearPrior('engine_l3', 'fr')).toEqual({ grade: 'level', level: 2, effect: gearEffect('engine_l2', 'fr') });
-    expect(gearPrior('engine_l2', 'en')).toEqual({ grade: 'level', level: 1, effect: 'Speed +0 %' });
+    expect(gearPrior('engine_l2', 'en')).toEqual({ grade: 'level', level: 1, effect: 'Speed +0%' });
     expect(gearPrior('cargo_l1', 'en')).toBeNull();
     expect(gearPrior('electrolyzer_l2', 'en')).toBeNull();
   });

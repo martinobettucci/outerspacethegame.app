@@ -95,12 +95,12 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : parcours `onePad`, vue téléphone, 27 décembre.
 - Issue retenue : le premier cadrage laisse libres les pontons autour de l’île, à toutes les tailles.
 
-### Le signe « % » s’écrit avec et sans espace en anglais
+### Le signe « % » colle au chiffre dans des pages françaises du Codex
 
 - Status: open
-- Constat : la carte des munitions écrit « 50 % » là où d’autres textes anglais écrivent « 50% ».
-- Mesure : captures anglaises de `garrisonAmmo.play.ts`, 27 décembre.
-- Issue retenue : une seule fonction écrit les pourcentages : sans espace en anglais, avec espace en français.
+- Constat : `pct` de `client/src/codex/facts.ts` écrit « 50% » dans les deux langues ; le français demande une espace insécable (DESIGN_SYSTEM_APP §14.155). `percent` de `client/src/components/PlanetStats.tsx` fait de même.
+- Mesure : lecture du code en intégrant O1.101, 27 décembre.
+- Issue retenue : passer ces fonctions par `percentSign`, avec la langue de la page.
 
 ### Au téléphone, les munitions d’un combat sont sous le bord de l’écran
 

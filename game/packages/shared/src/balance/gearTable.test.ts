@@ -16,12 +16,12 @@ describe('Table of every accessory and upgrade', () => {
 
   it('gives the figures the game applies', () => {
     const row = (key: string) => gearTable().split('\n').find((line) => line.includes('`' + key + '`'))!;
-    expect(row('heat_recycler')).toContain('hover fuel −15 %');
-    expect(row('heat_recycler_enhanced')).toContain('hover fuel −25 %');
+    expect(row('heat_recycler')).toContain('hover fuel −15%');
+    expect(row('heat_recycler_enhanced')).toContain('hover fuel −25%');
     expect(row('hydroponic_run')).toMatch(/10 T oxygen → 22 T .* in 12 h/);
     expect(row('electrolyzer_enhanced')).toContain('30 T water');
     expect(row('jump_primer_enhanced')).toContain('speed ×1.5 for 4.5 times as long');
-    expect(row('fuel_l3')).toContain('tank +100 %');
+    expect(row('fuel_l3')).toContain('tank +100%');
     expect(row('cargo_l2')).toContain('containers ×3');
   });
 
