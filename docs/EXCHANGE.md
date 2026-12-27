@@ -418,6 +418,14 @@ as a proposal. Neither the screen, the Codex, a message nor an answer of the
 server says how it is computed or gives its terms. A buyer sees the asked price
 only.
 
+**Weighed by the balance** (O3.13, owner, 2026-12-28; not served yet). Two
+readings are blended, as a weighted geometric mean: the value of the last
+census, and a reference value of each good drawn from the balance rounds (what
+it costs to extract, refine and carry). The reference weighs more than half, 70 %
+to start [TUNE]. A good made scarce or hoarded by a few worlds moves the
+proposal, and never takes it away from the balance. The same proposal serves
+fuel rates, sales and port services. Its origin stays secret as above.
+
 ### 11.6. Proof
 
 Conservation of every tonne, refusal below the reserve, competing payments,
@@ -645,6 +653,12 @@ visitors. What uses the stock of the host is never given away by default:
 repair, fuel and provisions follow the fair value of what they use (§11.5),
 plus a margin of 10 % for the host [TUNE]. An owner may choose to give a
 service, never by accident.
+
+**In kilograms** (O3.13, owner, 2026-12-28; not served yet). The owner types
+every price of the counter in kilograms, and the visitor chooses provisions in
+kilograms. A reading passes to tonnes from 1 T, like everywhere in the game.
+Provisions are priced for 100 kg, fuel for a unit of the tank, repairs for a
+hull point. The smallest price stays one gram.
 
 **The sale.** The visitor sees the prices before landing, then signs an amount:
 hull points, units of fuel, days. The payment follows §11: the good asked for,
