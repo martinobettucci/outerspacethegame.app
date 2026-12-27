@@ -467,7 +467,7 @@ the strict tier-3 intel whitelist. Colony kits carry 20 T oxygen.
 `BASE_JOBS` covers every building of the catalogue and scales each optimum by
 population and level. A 7 % unemployment clock applies. Owner observability is
 centralized in
-`populationIndicators` / `survivalForecasts`: the same server values feed
+`populationIndicators`, `populationDay` and `survivalForecasts` (§14.98). The same server values feed
 the daily simulation and the planet ledger (C/A/S pyramid, consuming-idle
 share, employment, illness after clinic reduction, natality factors, signed
 net flows and per-building jobs). Water/food forecast their fixed-deadline
@@ -2244,6 +2244,10 @@ The differences go both ways: 0.5 ms at most, about four per cent. On a calmer m
 
 ## 14.98 — Mixed populations (O2.39)
 
+**Ages (O1.100).** Only the owner's read-only planet detail carries the age forecast. The event and the forecast call the same pure daily count. It measures births on the adults after ageing and workshop output after losses, before rounding the census. Only the event pays the bill and writes the result. The forecast holds supply coverage, housing and staffing at today's levels. The age groups, number of parents, illness, unemployment streak, grace, survival deadlines and remaining chassis order advance each day. There are no arrivals or new orders. A sealed world stays still and an extinct world stays empty.
+
+`GET /planets/:id` returns `ageForecast.movements` and `ageForecast.points` with the population and residents of each date. The API keeps one forecast per world for up to 128 worlds. It checks ownership in the read transaction before reuse and compares the census, clock, staffing, health, supply and workshop inputs. Stock beyond a full day of workshop capacity cannot change the forecast under steady supplies.
+
 | Shared module | Holds |
 |---|---|
 | `residents.ts` | census by people and age class, whole-person sharing, ageing, needs, service at the table, death clocks, starting mix |
@@ -2256,7 +2260,7 @@ The differences go both ways: 0.5 ms at most, about four per cent. On a calmer m
 
 The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by age for humans and Vess, gives their food in real meals and adds the silicon parts of the Forged. `serveResidents` is the only place that serves a world, in daily flow for `computeRates` and for a mobile world in `crusader_daily`.
 
-**One census.** `residentsOf(totals, peoples)` reads the stored part and gives the rest to the humans. Every write goes through `settleResidents`, which rounds the nine cells once to the thousandth of a person and returns totals equal to their sum. `apportionPeoples` shares whole people by largest remainder. `afterDeparture` removes exactly those who left. The numbers shown come from `wholeCensus`, which rounds to whole people and settles the total of the Forged first: a day of wear moves one from service to worn and never hides one.
+**One census.** `residentsOf(totals, peoples)` reads the stored part and gives the rest to the humans. Every write goes through `settleResidents`, which rounds the nine cells once to the thousandth of a person and returns totals equal to their sum. `apportionPeoples` shares whole people by largest remainder. `afterDeparture` removes exactly those who left. The people cards use `wholeCensus`, which rounds to whole people and settles the total of the Forged first: a day of wear moves one from service to worn and never hides one.
 
 **Flows.** Boarding, landing, founding, conquest, sale and evacuation move the census with the totals in the same transaction. No code draws it again. `spawn.ts` draws the mix of a starting world on the stream `starter-peoples:<player>:<n>`, separate from every other draw.
 

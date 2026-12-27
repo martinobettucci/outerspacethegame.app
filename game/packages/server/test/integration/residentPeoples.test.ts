@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+/** @verifies docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/SCHEMA.md §120 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/POP_V2_PLAN.md §BD */
@@ -429,4 +431,68 @@ it.each(['packing','sealed'])('refuses a world in custody: %s',async phase=>{
     FROM observation_origin`,[playerId,home,phase,phase==='sealed'?1:null,phase==='sealed'?5184000001:null,phase==='sealed'?1:0]);
   await expect(orderTrades(pool,playerId,home,{civilian:100,engineer:0,medic:0,official:0,soldier:0}))
     .rejects.toMatchObject({code:'not_available'});
+});
+
+describe('the ages in the private planet detail', () => {
+  // Put the census on a whole game-day boundary at both clock speeds. The first
+  // day is in grace. No industry, generous stores and no illness or crowd losses.
+  async function prepare(housing: boolean) {
+    const { home, playerId } = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, mix, { ...plenty, steel_l: 100 });
+    if (housing) {
+      await pool.query(`INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,config) VALUES
+        ($1,'workshop',1,0,'active',28,'{}'), ($1,'residential',1,1,'active',10,'{}')`, [home]);
+      await orderChassis(pool, playerId, home, 1);
+    }
+    const at = Date.now();
+    await pool.query(`UPDATE bodies SET pop_as_of=to_timestamp($2/1000.0), colonized_at=to_timestamp($2/1000.0),
+      unemp_over_days=0 WHERE id=$1`, [home, at]);
+    await rebase(home, at);
+    return { home, playerId, at };
+  }
+
+  it.each([true, false])('reconciles all movements with the next written census, housing %s', async housing => {
+    const { home, playerId, at } = await prepare(housing);
+    const before = await census(home);
+    const { movements: m } = (await planetDetail(pool, playerId, home, at)).ageForecast;
+    expect(await census(home)).toEqual(before);
+    expect(m.forged).toEqual({ worn: 1, overhauled: housing ? 1 : 0, built: housing ? 1 : 0 });
+    await run1('pop_daily', { bodyId: home }, at + DAY);
+    const after = await census(home);
+    for (const who of ['human', 'vess'] as const) {
+      const flow = m[who], old = before[who], next = after[who];
+      if (housing) expect(flow.born).toBeGreaterThan(0);
+      else expect(flow.born).toBe(0);
+      // The census apportions the final thousandth between all the age groups.
+      expect(Math.abs(next.children - (old.children + flow.born - flow.toActives))).toBeLessThan(0.00101);
+      expect(Math.abs(next.actives - (old.actives + flow.toActives - flow.toSeniors))).toBeLessThan(0.00101);
+      expect(Math.abs(next.seniors - (old.seniors + flow.toSeniors - flow.seniorDeaths))).toBeLessThan(0.00101);
+    }
+    expect(after.forged.seniors).toBe(before.forged.seniors + m.forged.worn - m.forged.overhauled);
+    expect(after.forged.actives).toBe(before.forged.actives - m.forged.worn + m.forged.overhauled + m.forged.built);
+    const { rows: [written] } = await pool.query('SELECT demo_counters, chassis_order FROM bodies WHERE id=$1', [home]);
+    expect(written.demo_counters.deaths.seniors).toBeCloseTo(m.human.seniorDeaths + m.vess.seniorDeaths, 8);
+    expect(Number(written.chassis_order)).toBe(0);
+  });
+
+  it('matches thirty real daily events with steady supplies and no housing or crews', async () => {
+    const { home, playerId, at } = await prepare(false);
+    const { points } = (await planetDetail(pool, playerId, home, at)).ageForecast;
+    const projected = points.find(p => p.day === 30)!;
+    for (let day = 1; day <= 30; day++) await run1('pop_daily', { bodyId: home }, at + day * DAY);
+    const actual = await census(home);
+    for (const who of PEOPLES) for (const age of AGE_KEYS)
+      expect(projected.residents[who][age]).toBeCloseTo(actual[who][age], 6);
+    expect(projected.population).toBeCloseTo(headcount(residentTotals(actual)), 6);
+    expect(projected.population).toBeLessThan(points[0]!.population);
+  }, 60_000);
+
+  it('refuses another captain even after the owner has read the forecast', async () => {
+    const { home, playerId } = await player();
+    const stranger = await player();
+    const { ageForecast } = await planetDetail(pool, playerId, home);
+    expect(ageForecast.points.every(p => headcount(p.residents.vess) === 0)).toBe(true);
+    await expect(planetDetail(pool, stranger.playerId, home)).rejects.toMatchObject({ code: 'forbidden' });
+  });
 });

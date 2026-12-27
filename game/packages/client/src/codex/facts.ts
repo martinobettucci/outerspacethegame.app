@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
@@ -134,7 +135,7 @@ import {
   PROBE_TELESCOPE_LEVEL,
   hullRadar,
   CHASSIS_COST, CHASSIS_PARTS_T, FORGED_OUTPUT, NEW_TEAM_LOSS, OVERHAUL_COST, STARTER_SHARES, TEAM_DAYS,
-  VESS_DAYS, VESS_SAVING, WEAR_PER_DAY, WORKSHOP_CHASSIS_PER_DAY,
+  FORECAST_DAYS, VESS_DAYS, VESS_SAVING, WEAR_PER_DAY, WORKSHOP_CHASSIS_PER_DAY,
 } from '@atg/shared';
 
 /** Charge and boost of the jump primer, from its live definition. */
@@ -166,6 +167,7 @@ export const CODEX_FACTS = {
   peoples: {
     /** Lowest and highest share of the Forged, then of the Vess. */
     shares: [...STARTER_SHARES.forged, ...STARTER_SHARES.vess],
+    forecastDays: FORECAST_DAYS,
     vessAges: [VESS_DAYS.children, VESS_DAYS.actives, VESS_DAYS.seniors],
     chassis: CHASSIS_COST, overhaul: OVERHAUL_COST, perDay: WORKSHOP_CHASSIS_PER_DAY,
     wear: [WEAR_PER_DAY.maintained, WEAR_PER_DAY.neglected], parts: CHASSIS_PARTS_T,

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+import { PopulationAges } from './PopulationAges';
 /** @spec docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §§14.129, 14.150 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §10.111 */
@@ -218,6 +220,7 @@ export function PlanetStats({
         </article>
       </section>
 
+      <PopulationAges key={planet.id} forecast={planet.ageForecast} lang={lang} />
       <ColonyPeoples planet={planet} onOrdered={onOrdered} />
 
       <section className="ls-demographic-grid" data-cards="2">

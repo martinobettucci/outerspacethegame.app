@@ -2121,7 +2121,7 @@ A picture comes from `recipes` in `matter.ts`, with the size of its tile. The re
 
 The Population panel of a colony shows one line under the total: an icon, a name and a number for each people present. A people with nobody is left out. The same line shows the settlers aboard a ship.
 
-The Population tab of Planet stats (§14.129) holds the block Peoples of this world, right after the figures of the population. In order: one card per people, the next shortage, the workshop, the silicon order.
+The Population tab of Planet stats (§14.129) holds the block Peoples of this world, after the population summary and the daily changes and forecast (§14.154). In order: one card per people, the next shortage, the workshop, the silicon order.
 
 - **Card.** Icon, name, number and share of the world, then the ages, or for the Forged their state: in service, on standby, worn out. A Forged never has an age. Then the needs of one day, and for the Humans and the Vess what they eat each day (§14.150). A people that is absent keeps its card with one sentence, so that the player learns it exists.
 - **Icons**, Lucide: `User` for humans, `CircuitBoard` for the Forged, `Sprout` for the Vess. The name always stands beside the icon.
@@ -2652,7 +2652,7 @@ Reference captures: `garrisonAmmo.play.ts`, the staff setting of a telescope.
 
 ### 14.154 · How many people pass from one age to the next (O1.100)
 
-Not served. Owner request, 2026-12-27. The rule does not change (DESIGN_GUIDE §3.2-v2 a, §4.2).
+The daily count follows DESIGN_GUIDE §3.2-v2 a and §4.2.
 
 In the population of the planet statistics, each people of the world reads its movements of a game day, with the numbers of people and not the shares alone:
 
@@ -2664,7 +2664,7 @@ In the population of the planet statistics, each people of the world reads its m
 
 - A people with nobody here has no line. Zero is written, never hidden: « 0 born » is the news of a world without housing.
 - The numbers come from the server, from the same functions as the daily census, so that the screen and the next census agree. Deaths from illness, hunger, crowding or unemployment stay where they are and are not mixed with age.
-- Counts follow the display in thousands (§14.5).
+- Counts read in thousands (§14.98). Daily changes and details keep up to three decimals. A positive flow below one inhabitant reads as less than 0.001k.
 - Codex: the passage on births and ages gives the shares, read from `@atg/shared`.
 
 **The graph of the population to come.** Chosen by the owner on 2026-12-27 among three pictures: `docs/design/prototypes/population-forecast/c-ages.png`. It stands under the numbers above.

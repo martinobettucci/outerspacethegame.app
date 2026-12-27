@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+/** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+import { FORECAST_DAYS } from '@atg/shared';
 /** @verifies docs/BACKLOG.md#O1-101 | docs/DESIGN_SYSTEM_APP.md §14.155 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.117/14.150 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
@@ -52,6 +55,15 @@ function world(change: Record<string, unknown> = {}): PlanetDetail {
   return {
     id: 'home', name: 'Kepler', climate: 'temperate', population: 343.7, popCap: 1200, illness: 0.02,
     pyramid: { children: 90, actives: 190, seniors: 64 },
+    ageForecast: {
+      movements: {
+        human: { born: 1.26, toActives: 4.5, toSeniors: 3.16, seniorDeaths: 2.13 },
+        vess: { born: 0, toActives: 0, toSeniors: 0, seniorDeaths: 0 },
+        forged: { built: 0, worn: 0, overhauled: 0 },
+      },
+      points: FORECAST_DAYS.map(day => ({ day, population: 343.7,
+        residents: humansOnly({ children: 90, actives: 189.7, seniors: 64 }).counts })),
+    },
     survivalForecasts: {
       water: { ...forecast, family: 'water', state: 'stable' },
       food: { ...forecast, family: 'food', state: 'projected', ratePerDay: -2, dryAt: DRY },

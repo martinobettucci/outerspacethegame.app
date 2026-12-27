@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_SYSTEM_APP.md §14.148 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.150 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
@@ -80,6 +81,7 @@ import '../components/PortWatch.css';
 import '../components/foundingSupplies.css';
 import '../components/specialityLines.css';
 import '../components/colonyPeoples.css';
+import '../components/populationAges.css';
 import '../components/foodValue.css';
 import '../components/farmLines.css';
 import '../components/tradeMap.css';

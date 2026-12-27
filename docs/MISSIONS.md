@@ -27,7 +27,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/start-anyway-u/MISSION.md` | `start-anyway` (O5.32 : un chantier démarre quel que soit le stock, code dicté) | lancée le 27/12 à 20:31, détachée (charge prévue : 1 h, 0 $, 2 Go) |
 | `scripts/mission`, Codex Astra 6.3, effort élevé | `.tmp/claude/played-fixes-13-u/MISSION.md` | `played-fixes-13` (O6.83 : `harbour` fait glisser la vue depuis un endroit sans repère, `unitPrice` garde un surplus d’acier que la soute peut porter, code dicté ; reçoit aussi les corrections de la tranche 19) | session de l'outillage ; lancée le 27/12 à 21:38 sur la place Codex rendue par le coordinateur (charge prévue : 5 min, 0 $, 1 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/day-lengths-u/MISSION.md` | `day-lengths` (O1.99 : durée du jour propre à chaque monde, bulletin météo, météo à venir gardée par le serveur) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/population-ages-u/MISSION.md` | `population-ages` (O1.100 : passages d’un âge à l’autre et graphe C de la population à venir) | livrée le 27/12 à 21:37, 15 min pour 2 h prévues ; intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/sound-orders-u/MISSION.md` | `sound-orders` (O1.78, O1.96 : 28 bruitages des salles, puis les ambiances de jour, de nuit et de météo) | lancée le 27/12 à 21:21 (charge prévue : 2 h, 8 % de la semaine Codex, 1 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-study-u/MISSION.md` | `ground-study` (O4.23, première étape : règles et campagne simulée de la prise d’un monde au sol) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
 
@@ -249,6 +248,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `percent-sign` (O1.101) | Qwen 3.6 | OpenCode | 1 h | 0 $ | acceptée avec retouches : texte dicté suivi, un import inutile et une espace perdue ; onze textes anglais oubliés par ma consigne ajoutés à l’intégration |
 | 27/12 | `guard-facts` (O1.84) | Qwen 3.6 | OpenCode | 29 min | 0 $ | acceptée avec réserves : chiffres, états et modèles justes ; paiement du carburant pris pour une réparation, unités du modèle prises pour des parsecs |
 | 27/12 | `percent-sign-2` (O1.101) | Qwen 3.6 | OpenCode | 1 h 57 pour 1 h prévue | 0 $ | retouchée : dix « $ » laissés dans le texte des écrans, une fonction existante recopiée, six fichiers sautés, pas de test ni de rapport ; vingt fichiers à la fois, c’est trop pour ce modèle |
+| 27/12 | `population-ages` (O1.100) | Codex, Astra 6.3 élevé | forfait | 15 min pour 2 h prévues | 2 % de la semaine environ | acceptée telle quelle : recensement et prévision sur la même fonction, essais de base et parcours verts au premier passage |
 
 ## Preuves du coordinateur
 

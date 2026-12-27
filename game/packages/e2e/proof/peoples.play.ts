@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+/** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12/§19 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
@@ -90,6 +92,44 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     const page1 = page.getByRole('dialog', { name: words.stats });
     const residents = page1.getByRole('tab', { name: 'Population' });
     await press(residents);
+    const ages = page1.getByTestId('population-ages');
+    await expect(ages.locator('dl')).toHaveCount(3);
+    await expect(ages).toContainText(lang === 'fr' ? 'Décès de vieillesse' : 'Deaths from old age');
+    await expect(ages).toContainText(lang === 'fr' ? 'Révisés' : 'Overhauled');
+    await wheelFar(ages.locator('dl').first());
+    await shot(`${lang}-daily`);
+    const groups = ages.locator('.ages-chart');
+    await expect(groups).toHaveCount(3);
+    if (finger) {
+      const first = (await groups.first().boundingBox())!;
+      expect((await groups.nth(1).boundingBox())!.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+    }
+    const columns = groups.first().getByRole('button');
+    await expect(columns).toHaveCount(5);
+    const column = columns.nth(1);
+    await wheelFar(column);
+    await press(column);
+    await expect(column).toHaveAttribute('aria-expanded', 'true');
+    if (!finger) {
+      await page.keyboard.press('Tab');
+      await expect(columns.nth(2)).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(columns.nth(2)).toHaveAttribute('aria-expanded', 'true');
+      await expect(column).toHaveAttribute('aria-expanded', 'false');
+    }
+    const key = groups.first().locator('.ages-key');
+    await expect(key.locator('b')).toHaveCount(3);
+    await expect(key).toContainText(lang === 'fr' ? 'Adultes' : 'Adults');
+    const rows = groups.first().getByRole('table').locator('tbody tr');
+    await expect(rows).toHaveCount(5);
+    const cells = rows.nth(finger ? 1 : 2).getByRole('cell');
+    await expect(cells).toHaveCount(4);
+    for (let i = 0; i < 3; i++)
+      await expect(key.locator('b').nth(i)).toHaveText(await cells.nth(i).textContent() ?? '');
+    await wheelTo(key);
+    await expect(key).toBeInViewport({ ratio: 0.99 });
+    expect(await ages.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await shot(`${lang}-ages-open`);
     const cards = page1.locator('[data-people]');
     await expect(cards).toHaveCount(3);
     await wheelFar(cards.first());
@@ -129,6 +169,7 @@ async function live(page: Page, info: TestInfo, view: keyof typeof views) {
     const heading = reader.getByRole('heading', { name: words.heading });
     await expect(heading).toBeVisible();
     await wheelFar(heading);
+    await expect(reader).toContainText(lang === 'fr' ? 'Les nouveau-nés' : 'Newborns');
     await shot(`${lang}-6-codex`);
     const exact = reader.getByText(lang === 'en' ? 'Exact rule & formula' : 'Règle et formule exactes').first();
     await wheelFar(exact);

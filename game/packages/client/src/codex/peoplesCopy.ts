@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+import { ageGuide } from '../i18n/ageLabels';
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§10.98, 10.128 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §§14.134, 14.146 | docs/MANUAL_PLAN.md §10.117 */
 import { SCHOOL } from '@atg/shared';
@@ -17,11 +19,14 @@ export function peoplesCopy(lang: L) {
     Object.entries(cost).map(([key, tons]) => `${words.goods[key as 'silicon']} ${kg(tons)}`).join(' · ');
   const [forgedLow, forgedHigh, vessLow, vessHigh] = f.shares.map((share) => pct(share));
   const span = `${forgedLow} – ${forgedHigh} / ${vessLow} – ${vessHigh}`;
+  const ages = ageGuide(lang, [CODEX_FACTS.childDays, CODEX_FACTS.activeDays, CODEX_FACTS.seniorDays],
+    f.vessAges, f.wear, f.forecastDays);
   const bestCrew = pct(CODEX_FACTS.efficiencyPeakU);
   return fr ? {
     title: 'Trois peuples',
     paragraphs: [
       'Trois peuples partagent vos mondes. Le panneau Population et le Bilan planétaire indiquent combien de personnes de chaque peuple y vivent. Les humains et les Vess naissent, vieillissent, mangent, boivent et respirent. Les Forgés sont construits. Il leur faut des piles à combustible et un peu d’eau de refroidissement, mais ni nourriture ni air. Les Vess grandissent plus lentement et travaillent plus longtemps.',
+      ...ages,
       'Un nouveau monde natal réunit les trois peuples, dans des proportions qui varient, avec des provisions adaptées. Les colons gardent leur peuple de l’embarquement au débarquement. Dans Cabine, Qui voyage permet de faire partir un seul peuple et de lui fonder un monde.',
       'Chaque peuple vit sur ses propres réserves. Les Humains et les Vess partagent la nourriture. Sans piles ou sans eau, les Forgés passent en veille. Ils gardent leur poste sans travailler et reprennent dès le ravitaillement. Le Bilan planétaire nomme la prochaine pénurie et ce qu’elle arrêtera.',
       `Un atelier doté d’une équipe construit des Forgés et révise ceux qui sont usés. Il travaille au mieux avec ${bestCrew} de ses postes occupés, et fait moins avec une équipe plus petite ou plus nombreuse. Commandez le nombre voulu dans le Bilan planétaire. Les révisions passent d’abord\u00a0: le panneau dit quelle part du travail du jour elles prennent, et la commande n’avance qu’avec le reste. Le travail avance sans interruption\u00a0: un jour peut terminer une partie d’un millier et paie cette part. Une commande sans matériaux attend simplement. Un Forgé en service s’use, deux fois plus vite sans pièces en silicium. Un Forgé usé ne travaille plus et attend sa révision. Il ne meurt pas d’usure.`,
@@ -44,6 +49,7 @@ export function peoplesCopy(lang: L) {
     title: 'Three peoples',
     paragraphs: [
       'Three peoples share your worlds. The Population panel and the planet stats page show how many of each live there. Humans and Vess are born, grow old, eat, drink and breathe. The Forged are built. They need fuel cells and a little coolant water, but neither food nor air. The Vess take longer to grow up and work for longer.',
+      ...ages,
       'A new starting world holds all three peoples, in shares that vary, with supplies to match. Settlers keep their people from boarding to landing. In the Cabin, Who travels lets one people leave alone, so that you can found a world for it.',
       'Each people lives on its own reserves. Humans and Vess share the food. Without fuel cells or water, the Forged go on standby. They keep their posts, do no work, and start again as soon as they are supplied. The stats page names the next shortage and what it will stop.',
       `A workshop with a crew builds Forged and overhauls the worn ones. It works best with ${bestCrew} of its posts held, and does less with a smaller or a larger crew. Order the number you want on the stats page. Overhauls come first: the panel says what share of the day’s work they take, and the order moves only with the rest. The work goes on without a break: a day can finish part of a thousand, and pays for that part. An order without materials simply waits. A Forged in service wears out, twice as fast without silicon parts. A worn Forged stops working and waits for its overhaul. It does not die of wear.`,

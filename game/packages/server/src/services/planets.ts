@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
+import { readAgeForecast } from '../sim/ageForecast.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
@@ -245,6 +247,7 @@ export interface PlanetDetail extends StorageReading {
   illness: number;
   /** Facteurs démographiques calculés par le même code que pop_daily. */
   demographics: PopulationIndicators;
+  ageForecast: import('@atg/shared').AgeForecast;
   /** Projections serveur des stocks de survie (oxygen null en tempéré). */
   survivalForecasts: Record<SurvivalFamily, SurvivalForecast | null>;
   planetEfficiency: number;
@@ -403,7 +406,7 @@ export async function planetDetail(
       dueMs:Number(seal.due_ms),sealedMs:seal.sealed_ms==null?null:Number(seal.sealed_ms),
       calendar:await worldTimetable(client,seal.id)}:undefined
     const demographics = populationIndicators(snap);
-    if(snap.sealedMs!=null){demographics.birthsPerDay=0;demographics.meanEfficiency=0}
+    if (snap.sealedMs != null) demographics.meanEfficiency = 0;
     const survival = survivalForecasts(snap, nowMs, config.TIME_SCALE);
 
     const { rows: buildingRows } = await client.query(
@@ -551,6 +554,9 @@ export async function planetDetail(
 
     const worksOf = worksReadings(snap.works, snap.stocks, snap.sealedMs ?? nowMs);
     const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
+    const ages = readAgeForecast(snap, nowMs, config.TIME_SCALE, governancePrivileges(archetypes).illnessDecay, demographics);
+    demographics.births = { human: ages.movements.human.born, vess: ages.movements.vess.born };
+    demographics.birthsPerDay = demographics.births.human + demographics.births.vess;
     const detail:PlanetDetail={
       ...(hibernation?{hibernation}:{}),
       civil: await engineering(client, body, researchCostFactor),
@@ -584,6 +590,7 @@ export async function planetDetail(
       popCap: cap,
       illness: snap.illness,
       demographics,
+      ageForecast: ages,
       survivalForecasts: survival,
       // v2 : Ē staff-pondéré des bâtiments actifs (E_planet supprimé).
       planetEfficiency: demographics.meanEfficiency,

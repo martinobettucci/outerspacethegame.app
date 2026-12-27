@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
 
@@ -348,6 +349,7 @@ export interface PlanetDetail extends StorageReading {
   clockDeadlines: Partial<Record<'water' | 'food', string>>;
   popCap: number;
   illness: number;
+  ageForecast: import('@atg/shared').AgeForecast;
   demographics: {
     employedActives: number;
     employmentRate: number;

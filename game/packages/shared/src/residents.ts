@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §9/§12 | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/POP_V2_PLAN.md §BD.1 | docs/BALANCE_LOG.md Round 39 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -156,14 +157,23 @@ export function settleResidents(r: Residents): { residents: Residents; pyramid: 
 export const VESS_DAYS: Readonly<Pyramid> = { children: 40, actives: 100, seniors: 30 };
 
 /** One day of age for the peoples who age. The Forged wear out (`chassis.ts`). */
-export function ageResidents(r: Residents): { residents: Residents; deaths: number } {
+export function ageResidents(r: Residents) {
   const human = agingFlows(r.human, 1);
   const vess = { toActives: r.vess.children / VESS_DAYS.children, toSeniors: r.vess.actives / VESS_DAYS.actives,
     seniorDeaths: r.vess.seniors / VESS_DAYS.seniors };
   const age = (p: Pyramid, f: typeof human): Pyramid => ({ children: p.children - f.toActives,
     actives: p.actives + f.toActives - f.toSeniors, seniors: p.seniors + f.toSeniors - f.seniorDeaths });
   return { residents: { human: age(r.human, human), forged: { ...r.forged }, vess: age(r.vess, vess) },
-    deaths: human.seniorDeaths + vess.seniorDeaths };
+    flows: { human, vess }, deaths: human.seniorDeaths + vess.seniorDeaths };
+}
+
+export const FORECAST_DAYS = [0, 30, 60, 90, 120] as const;
+export type AgeMovements = Record<'human' | 'vess', ReturnType<typeof agingFlows> & { born: number }> & {
+  forged: { built: number; worn: number; overhauled: number };
+};
+export interface AgeForecast {
+  movements: AgeMovements;
+  points: { day: number; residents: Residents; population: number }[];
 }
 
 /* Needs ----------------------------------------------------------------- */

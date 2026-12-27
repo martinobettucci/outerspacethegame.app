@@ -11707,3 +11707,7 @@ The owner decided the rule (DESIGN_GUIDE §10.1.1). Six points were open and are
   person who added nothing.
 - **Point settled**: the count of idle people is left out when one setting cannot
   give it: Forged on standby, or several buildings that share one service.
+
+## 2026-12-27 — Population by age (O1.100)
+
+The displayed birth rate used the adults before ageing. The census counts their children after ageing. Use the census result for both the detail and the first day of proposal C, including the workshop after losses. Repeat that count on a copy under today's supply and staffing conditions. Show fractional thousands so a small movement does not read as zero.

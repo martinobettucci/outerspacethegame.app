@@ -1,3 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 */
+/** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 */
+import { ageForecast, readAgeForecast } from '../../src/sim/ageForecast.js';
+import { populationLimit, residentTotals, stableSplit, starterResidents } from '@atg/shared';
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
@@ -536,4 +540,96 @@ describe('the air alarm against what the simulation does', () => {
       }
     }
   });
+});
+
+describe('population by age', () => {
+  const now = Date.UTC(2026, 11, 27);
+  function mixed(housing: boolean) {
+    const residents = {
+      human: { children: 40, actives: 120, seniors: 60 },
+      vess: { children: 40, actives: 100, seniors: 30 },
+      forged: { children: 0, actives: 100, seniors: 0 },
+    };
+    const stocks = { water: 500, food_1: 500, silicon: 500, fuel_cells: 500, steel_l: 500 };
+    return snapshot({ residents, population: 490, pyramid: residentTotals(residents), workforce: 320,
+      illness: 0, colonizedAtMs: now, chassisOrder: 1, stocks, artificial: false,
+      rates: computeRates({ population: 490, residents, stocks, storageCapT: 10000, planetMultiplier: 1,
+        deposits: {}, industries: [] }),
+      buildings: (housing ? ['residential', 'workshop'] as const : ['workshop'] as const).map(key =>
+        ({ id: key, key, level: 1, status: 'active', workforce: key === 'workshop' ? 28 : 10, runPct: 100, recipe: null })),
+    });
+  }
+
+  it('reports the gross movements, keeps the workshop order finite and leaves the snapshot alone', () => {
+    const snap = mixed(true);
+    snap.residents.human.children += 20;
+    snap.pyramid.children += 20;
+    snap.population += 20;
+    const before = structuredClone(snap);
+    const forecast = ageForecast(snap, now, 1, 1);
+    expect(forecast.movements.human).toMatchObject({ toActives: 3, toSeniors: 2, seniorDeaths: 2 });
+    expect(forecast.movements.human.born).toBeCloseTo(populationIndicators(snap).births.human * 121 / 120, 10);
+    expect(forecast.movements.vess).toMatchObject({ toActives: 1, toSeniors: 1, seniorDeaths: 1 });
+    expect(forecast.movements.forged).toEqual({ built: 1, worn: 1, overhauled: 1 });
+    expect(forecast.points.map(p => p.day)).toEqual([0, 30, 60, 90, 120]);
+    expect(forecast.points[1]!.residents.forged.actives).toBeCloseTo(101, 2);
+    expect(snap).toEqual(before);
+  });
+
+  it('shows no births without housing, continues ageing and respects standby', () => {
+    const snap = mixed(false);
+    snap.rates.forgedAwake = 0;
+    snap.chassisOrder = 0;
+    const { movements, points } = ageForecast(snap, now, 3600, 1);
+    expect(movements.human.born).toBe(0);
+    expect(movements.vess.born).toBe(0);
+    expect(movements.forged.worn).toBe(0);
+    expect(points[4]!.population).toBeLessThan(snap.population);
+    expect(points[4]!.residents.human.children).toBeLessThan(1);
+  });
+
+  it('projects a full large A world with all three peoples', () => {
+    const snap = mixed(true);
+    snap.size = 'l';
+    snap.quality = 'A';
+    snap.population = populationLimit('l', 'A', false);
+    snap.pyramid = stableSplit(snap.population);
+    snap.residents = starterResidents(snap.pyramid, (lo, hi) => (lo + hi) / 2);
+    snap.workforce = snap.pyramid.actives;
+    snap.rates = computeRates({ ...snap.rateInput, population: snap.population, residents: snap.residents, stocks: snap.stocks });
+    const answer = ageForecast(snap, now, 1, 1);
+    expect(answer.points[0]!.population).toBe(240000);
+    expect(answer.points.every(p => p.population > 0 && Number.isFinite(p.population))).toBe(true);
+  });
+});
+
+it('reuses unchanged readings only and keeps a paused world still', () => {
+  const now = Date.UTC(2026, 11, 27);
+  const snap = world(['human'], { food_1: 20 });
+  snap.popAsOfMs = now;
+  snap.chassisOrder = 0;
+  snap.pyramid = residentTotals(snap.residents);
+  snap.workforce = snap.pyramid.actives;
+  const read = () => readAgeForecast(snap, now, 1, 1, populationIndicators(snap));
+  const live = read();
+  expect(read()).toBe(live);
+  expect(live.movements.human.toSeniors).toBeGreaterThan(0);
+  expect(live.points.every(p => p.residents.vess.actives === 0)).toBe(true);
+  const paused = readAgeForecast({ ...snap, sealedMs: now }, now, 1, 1, populationIndicators(snap));
+  expect(paused.movements.human.toSeniors).toBe(0);
+  expect(paused.points.every(p => p.population === snap.population)).toBe(true);
+  expect(read()).toEqual(live);
+});
+
+it('carries extinction through later dates and does not add other losses to deaths of age', () => {
+  const snap = world(['human'], { food_1: 20 });
+  snap.residents = residentsOf({ children: 0, actives: 0, seniors: 1 }, {});
+  snap.population = 1;
+  snap.pyramid = residentTotals(snap.residents);
+  snap.workforce = 0;
+  snap.chassisOrder = 0;
+  const { movements, points } = ageForecast(snap, 0, 3600, 1);
+  expect(movements.human.seniorDeaths).toBeCloseTo(1 / 30, 10);
+  expect(points.map(p => p.population)).toEqual([1, 0, 0, 0, 0]);
+  expect(points[4]!.residents).toEqual(emptyResidents());
 });

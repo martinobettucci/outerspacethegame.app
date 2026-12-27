@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { advanceTrades, censusTrades, splitTrades, type Trades } from '@atg/shared';
@@ -101,9 +102,8 @@ import { onExchangeClose, voidExchangeAtPlanet, voidExchangeBuilding } from '../
  */
 import {
   allocateSettlerDeaths,
-  hasResidents,
   afterDeparture,ageResidents,apportionPeoples,bury,CLOCK_FAMILIES,clockPeoples,LIVING,
-  chassisCapacity,serviceChassis,wearChassis,workshopDay,
+  wearChassis,
   otherPeoples,peopleCounts,residentsOf,residentTotals,settleResidents,
   headcount,packProvisions,type ClockFamily,type OtherPeoples,type People,
   breathesFromStock,
@@ -125,15 +125,11 @@ import {
   survivalDrainMult,
   GEAR,
   afterGearRemoval, containersUsedTotal,
-  hasFullMedicineSupply,
   HULLS,
   type HullSize,
-  illnessDeathsPerDay,
   SHIELD_KINDS,
-  illnessDeltaV2,
   normalizeDemographicCounters,
   overcapDeathsPerDay,
-  populationLimit,
   settlerLosses,
   settlerManifestTotal,
   settlerTripRisk,
@@ -141,7 +137,6 @@ import {
   UNEMP_TOLERANCE,
   unemploymentDeathsPerDay,
   unemploymentRate,
-  isInColonyGrace,
   type DemographicCounters,
   type Pyramid,
   type SettlerManifest,
@@ -152,9 +147,9 @@ import { enqueue, type EventHandler, type GameEvent } from './events.js';
 import { crossingTime,gameDaysToRealMs, whenReaches } from './lazy.js';
 import { recomputePlanetRates } from './rebase.js';
 import { finishedHullExit, vaultBerthFree } from '../services/hullExit.js';
-import { populationIndicators } from './population.js';
+import { populationDay } from './ageForecast.js';
 import { finishFarmLine } from '../services/farmLines.js';
-import { clockVictims, isBreathless, isStarving } from './survival.js';
+import { clockVictims, isBreathless } from './survival.js';
 import { extinguishPlanet } from './extinction.js';
 import { evalStarFuel, releaseHarvest } from '../services/harvest.js';
 import { holdsRig, releaseClaim, releaseWreck } from './claimLinks.js';
@@ -864,96 +859,10 @@ export const popDaily: EventHandler = async (client, event) => {
   const snap = await recomputePlanetRates(client, bodyId, nowMs);
   if (!snap || !snap.ownerId || snap.awaitingFounders || snap.sealedMs != null) return;
 
-  const medicineSupplied = hasFullMedicineSupply(
-    snap.rates.popConsumption.medicine,
-    snap.rates.popNeeds.medicine,
-  );
-  const cap = populationLimit(snap.size, snap.quality, snap.artificial);
-
-  // 1. Vieillissement (jamais modulé — §3.2-v2 a/d), chacun selon son peuple.
-  const aged = ageResidents(snap.residents);
-  let residents = wearChassis(aged.residents, snap.rates.forgedAwake, snap.rates.maintained);
-  const retired = residentTotals(residents).seniors - snap.pyramid.seniors + aged.deaths;
-  const counters = normalizeDemographicCounters(snap.demoCounters);
-  counters.deaths.seniors += aged.deaths;
-  const living = () => LIVING.reduce((sum, people) => sum + headcount(residents[people]), 0);
-  const mourn = (deaths: number, among = LIVING) => {
-    const { left, lost } = bury(residents, deaths, among);
-    residents = left;
-    countDeaths(counters, lost);
-  };
-
-  // 2. Natalité : facteurs calculés dans l'unique projection partagée
-  // par le tick et la page stats (imports exclus de la croissance).
-  const indicators = populationIndicators(snap);
-  const clinicLevel = indicators.clinicLevel;
-  const staffSum = indicators.employedActives;
-  // Le vieillissement a déjà modifié les actifs depuis le snapshot : on
-  // applique son taux de natalité courant à cette cohorte post-flux.
-  for (const people of ['human', 'vess'] as const) {
-    const before = snap.residents[people].actives;
-    if (before > 1e-9) residents[people].children += indicators.births[people] * (residents[people].actives / before);
-  }
-
-  // 2b. Le chômage tue (chunk BB, DG §3.2-v2 g) : τ sur les ACTIFS,
-  // tolérance 7 %, grâce de 3 jours CONSÉCUTIFS — inerte pendant la
-  // grâce de colonie de 14 j (starter compris, colonized_at) ; puis
-  // morts γ(τ−7 %)×P frappant toute la pyramide (le staff est décrémenté
-  // en fin de journée avec TOUTES les morts — vagues et momentum).
-  // A Forged on standby looks for no work and is not jobless.
-  const tau = unemploymentRate(staffSum,
-    snap.workforce + residentTotals(residents).actives - snap.pyramid.actives);
-  const inColonyGrace =
-    snap.colonizedAtMs !== null &&
-    isInColonyGrace(snap.colonizedAtMs, nowMs, config.TIME_SCALE);
-  let unempOverDays = snap.unempOverDays;
-  if (!inColonyGrace && tau > UNEMP_TOLERANCE) {
-    unempOverDays += 1;
-    if (unempOverDays >= UNEMP_GRACE_DAYS) {
-      mourn(unemploymentDeathsPerDay(tau, living()));
-    }
-  } else if (tau <= UNEMP_TOLERANCE) {
-    unempOverDays = 0;
-  }
-
-  // 3. Maladie v2 (parabole de sur-cap, clinique) + morts.
-  const popNow = headcount(residentTotals(residents));
-  const over = popNow / cap - 1;
   const { illnessDecay } = await localPrivileges(client, bodyId, snap.ownerId);
-  const newIllness = Math.min(
-    1,
-    Math.max(
-      0,
-      snap.illness + illnessDeltaV2(over, snap.illness, !medicineSupplied, illnessDecay),
-    ),
-  );
-  // Everyone takes room. Only the living fall ill and die of the crowd.
-  const exposed = popNow > 0 ? living() / popNow : 0;
-  mourn((illnessDeathsPerDay(newIllness, clinicLevel, popNow, indicators.clinicRate) + overcapDeathsPerDay(popNow, cap)) * exposed);
-
-  // 4. Horloges de mort (eau/vivres) : le rebase ci-dessus pose ou lève
-  //    l'échéance (survival.ts) ; ici, les morts linéaires du temps écoulé.
-  //    Oxygène : mort INSTANTANÉE totale.
-  const clocks = snap.clockDeadlines;
-  for (const family of CLOCK_FAMILIES) {
-    const deadline = clocks[family];
-    if (!deadline || !isStarving(snap, family)) continue;
-    const among = clockPeoples(family, snap.rates.popNeeds, snap.rates.popConsumption);
-    mourn(clockDeaths(among.reduce((sum, people) => sum + headcount(residents[people]), 0), nowMs,
-      new Date(deadline).getTime(), CLOCK_DAYS[family], config.TIME_SCALE), among);
-  }
-  if (isBreathless(snap)) mourn(living());
-
-  // 5. The workshop: worn chassis first, then the standing order. The new hands
-  //    look for a post from tomorrow. Everything is paid from the stock of today.
-  const shop = workshopDay({
-    worn: residents.forged.seniors, order: snap.chassisOrder, stock: snap.stocks,
-    capacity: chassisCapacity(snap.buildings.filter((b) => b.key === 'workshop' && b.status === 'active')
-      .map((b) => ({ level: b.level, workforce: b.workforce * snap.hands })), snap.population),
-    room: cap - headcount(residentTotals(residents)),
-  });
+  const { census, counters, retired, shop, newIllness, unempOverDays, extinct, last } =
+    populationDay(snap, nowMs, config.TIME_SCALE, illnessDecay);
   if (shop.overhauled + shop.built > 0) {
-    residents = serviceChassis(residents, shop);
     for (const [resource, tons] of Object.entries(shop.bill)) {
       await client.query(
         'UPDATE planet_stock SET amount_t = greatest(0, amount_t - $3) WHERE body_id = $1 AND resource = $2',
@@ -962,11 +871,10 @@ export const popDaily: EventHandler = async (client, event) => {
     await client.query('UPDATE bodies SET chassis_order = chassis_order - $2 WHERE id = $1', [bodyId, shop.built]);
   }
 
-  const census = settleResidents(residents);
-  if (!hasResidents(headcount(residentTotals(residents)))) {
+  if (extinct) {
     await extinguishPlanet(
       client,
-      { bodyId, pyramid: residentTotals(residents), demoCounters: counters },
+      { bodyId, pyramid: last, demoCounters: counters },
       nowMs,
     );
     return;
@@ -989,7 +897,7 @@ export const popDaily: EventHandler = async (client, event) => {
       census.pyramid.children,
       census.pyramid.seniors,
       newIllness,
-      JSON.stringify(clocks),
+      JSON.stringify(snap.clockDeadlines),
       JSON.stringify(counters),
       unempOverDays,
       nowMs,

@@ -180,6 +180,8 @@ inventaires et la file de travail lors d'un retour en arrière.
 
 ## Services à déployer (au premier déploiement)
 
+Pour les prévisions de population (O1.100), déployer ensemble les trois services ci-dessous. Aucune migration ni variable supplémentaire. Vérifier les colonnes dans le Bilan du propriétaire et le refus du détail à un autre joueur.
+
 - API (`@atg/server`, entrée `dist/api/index.js`).
 - Tick worker (`@atg/server`, entrée `dist/worker/index.js`) — au moins un
   processus ; plusieurs instances sont sûres (SKIP LOCKED).
