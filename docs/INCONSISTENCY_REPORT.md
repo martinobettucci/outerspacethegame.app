@@ -81,13 +81,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
 - Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
 
-### Les parcours `navigation` et `backup` attendent un focus que la feuille de route prend
-
-- Status: open
-- Constat : `navigation.play.ts:76` et `backup.play.ts:78` attendent le focus sur « Adjust course ». La feuille de route le prend elle-même, déjà avant O2.52.
-- Mesure : deux échecs sur la version 61de7ee4, 27 décembre (`client/src/components/CourseReview.tsx:161`).
-- Issue retenue : accorder les deux parcours au focus réel, puis les rejouer (O6.83).
-
 ### Au téléphone, l’en-tête de la colonie couvre le ponton de la rampe
 
 - Status: open

@@ -204,7 +204,7 @@ test('Build a vehicle, a plan and a probe aboard a Crusader, from the keel to th
   await button('Command ship', page).click();
   await openTab(helm(ark), 'Berth');
   await button('Provision', helm(ark)).click();
-  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
+  await expect(notice).toContainText(/Loaded · .*(Staple rations|Preserved food|Cultured meals|Fuel cells) /);
 
   // --- Two orders before their materials: the desk names what is missing --
   await openTab(helm(ark), 'Systems');

@@ -75,7 +75,8 @@ export const careers: Record<Profile, Career> = {
   science: {
     email: 'studies-545@atg.local', displayName: 'Archivist', politics: 'scientific',
     facilities: [['telescope', 2], ['warehouse'], ['workshop'], ['lab', 1, 'med_1'], ['research_center']],
-    reserve: { ore: 60, carbon: 25, silicon: 25, steel_l: 5, fuel_cells: 80 },
+    // The visit studies the spaceport, then must still hold the price of a light turret.
+    reserve: { ore: 60, carbon: 25, silicon: 25, steel_l: 32, fuel_cells: 80 },
   },
   gate:{
     email:'jump-17936@atg.local',displayName:'Signalman',politics:'industrialist',

@@ -68,7 +68,8 @@ test('Launch Warden, staff and provision her, transfer fuel and protect a mercha
   await shot('05-helm');
   await openTab(helm(shipName), 'Berth');
   await button('Provision', helm(shipName)).click();
-  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
+  // The first recruit may be a Forged, who takes cells and water instead of meals.
+  await expect(notice).toContainText(/Loaded · .*(Staple rations|Preserved food|Cultured meals|Fuel cells) /);
   await button('Refuel', helm(shipName)).click();
   await expect(notice).toContainText('Tank refueled.');
   await shot('09-full');
