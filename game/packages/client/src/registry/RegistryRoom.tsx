@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { routeValue, localFleet } from '../i18n/issuedNames';
 import { ArrowLeft, BookOpen, BookKey, Crosshair, RefreshCcw, ScrollText, Telescope } from 'lucide-react';
-import { worldCharter as cp, POISON_CHANCE, CHARTER_QUOTE_MINUTES, type CharterDocket } from '@atg/shared';
+import { worldCharter as cp, POISON_CHANCE, percentSign, CHARTER_QUOTE_MINUTES, type CharterDocket } from '@atg/shared';
 import { api, type ShipView, type PlanetDetail, type GalaxyBody } from '../api';
 import { useAppState } from '../state';
 import { flightReading } from '../components/CourseReview';
@@ -279,7 +279,7 @@ export default function RegistryRoom({ lang, worldId, openHelp }: Props) {
                       : 'You receive an empty world. Fly in your own settlers and stores. A second title may end last-world protection.'}
                   </p>
                   <p className="rg-caution">
-                    {fr ? 'Climat toxique possible' : 'Poison atmosphere risk'} · {routeValue(POISON_CHANCE * 100, lang)}%
+                    {fr ? 'Climat toxique possible' : 'Poison atmosphere risk'} · {routeValue(POISON_CHANCE * 100, lang)}{percentSign(lang)}
                     <br />
                     {fr
                       ? 'Treuil orbital uniquement. Aucun atterrissage.'

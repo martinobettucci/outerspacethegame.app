@@ -15,7 +15,7 @@ import { shiftScope, type Census } from './shiftScope';
  * command-deck scope: sweet spot, overload envelope and current position.
  */
 import { useId } from 'react';
-import { efficiency, EFFICIENCY_MU } from '@atg/shared';
+import { efficiency, EFFICIENCY_MU, percentSign } from '@atg/shared';
 import { formatPeople } from '../i18n/displayUnits';
 import { useText } from '../i18n/language';
 import '../styles/planet-panels.css';
@@ -246,7 +246,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
           { u: 0, label: '0' },
           { u: EFFICIENCY_MU, label: '70' },
           { u: 1, label: '100' },
-          { u: U_MAX, label: '140%' },
+          { u: U_MAX, label: `${Math.round(U_MAX * 100)}${percentSign(lang)}` },
         ].map((tick) => (
           <text
             key={tick.label}
@@ -264,7 +264,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
       <div className="ls-efficiency__readout" aria-hidden="true">
         <span className="ls-efficiency__metric">
           <span>{stats ? legends.assigned : legends.staffing}</span>
-          <strong>{stats ? stats.jobs : 'u = ' + routeValue(u * 100, lang, 0) + '%'}</strong>
+          <strong>{stats ? stats.jobs : 'u = ' + routeValue(u * 100, lang, 0) + percentSign(lang)}</strong>
         </span>
         <span className="ls-efficiency__metric">
           <span>{stats ? legends.weightedMean : legends.efficiency}</span>
@@ -273,7 +273,7 @@ export function EfficiencyCurve({ u, label, record }: { u?: number; record?: Cen
               ? stats.average === null
                 ? '—'
                 : stats.label
-              : 'E = ' + routeValue(liveE * 100, lang, 0) + '%'}
+              : 'E = ' + routeValue(liveE * 100, lang, 0) + percentSign(lang)}
           </strong>
         </span>
       </div>

@@ -264,7 +264,7 @@ const fr: typeof en = {
   closeDelivery: 'Fermer la livraison',
   invested: 'Investi',
   thisDelivery: 'Cette livraison',
-  researchSaving: '% économisés sur la recherche',
+  researchSaving: '\u00a0% économisés sur la recherche',
   standardRate: 'Tarif normal',
   priceFixed: '· Prix fixe',
   agreed: 'Accord',

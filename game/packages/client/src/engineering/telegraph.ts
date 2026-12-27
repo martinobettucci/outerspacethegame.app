@@ -2,6 +2,7 @@
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–4 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 // drawTelegraph.ts
+import { percentSign } from '@atg/shared';
 import { drawnFigure, engravings } from '../i18n/engravings';
 import { localeFor } from '../i18n/catalogue';
 import type { Language } from '../i18n/terms';
@@ -73,7 +74,7 @@ function transitText(progress: number | null, lang: Language): string {
   const p = transitFraction(progress);
   if (p === null) return engravings[lang].drive.standby;
   const nearest = Math.round(p * 1000);
-  return `${drawnFigure(((nearest / 1000 > p ? nearest - 1 : nearest) / 10).toFixed(1), lang)}%`;
+  return `${drawnFigure(((nearest / 1000 > p ? nearest - 1 : nearest) / 10).toFixed(1), lang)}${percentSign(lang)}`;
 }
 
 export const formatTransit = (progress: number | null) => transitText(progress, 'en');

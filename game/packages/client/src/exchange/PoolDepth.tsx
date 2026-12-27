@@ -1,7 +1,8 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { useLanguage } from '../i18n/session';
 import { useId } from 'react';
-import { poolDepth, type ExchangeLeg } from '@atg/shared';
+import { poolDepth, percentSign, type ExchangeLeg } from '@atg/shared';
 import { usePortText } from './portText';
 
 
@@ -10,6 +11,7 @@ import { usePortText } from './portText';
  * passes its own quantity through the same pools as the live quotation. */
 export function PoolDepth({ legs, multiplier }: { legs: ExchangeLeg[]; multiplier: number }) {
   const {exchangeText: t, number, tonnes, resourceName}=usePortText();
+  const lang = useLanguage();
   const name = useId();
   const depth = poolDepth(legs, multiplier);
   const first = legs[0], last = legs.at(-1);
@@ -21,7 +23,7 @@ export function PoolDepth({ legs, multiplier }: { legs: ExchangeLeg[]; multiplie
   return <figure className="ex-depth">
     <figcaption className="ex-between">
       <strong>{t.impact}</strong>
-      <span>{number(impact * 100)}%</span>
+      <span>{number(impact * 100)}{percentSign(lang)}</span>
     </figcaption>
     <div className="ex-depth__scale">
       <svg viewBox="0 0 520 124" aria-hidden="true" focusable="false">

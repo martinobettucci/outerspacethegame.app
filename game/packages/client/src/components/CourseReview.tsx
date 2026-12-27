@@ -34,7 +34,7 @@ import {collectorFix,WORK_DEFAULT} from './solarFix';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 import {pressure} from './recovery'
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §6 | docs/FLIGHT.md §8/§9 | docs/DAT.md §14.11 | docs/DESIGN_SYSTEM_APP.md §14.27 | docs/MANUAL_PLAN.md §10.5 */
-import { MIN_FLIGHT_PC, samePosition } from '@atg/shared';
+import { MIN_FLIGHT_PC, percentSign, samePosition } from '@atg/shared';
 import { courseDeparture, currentCourse, gradeList } from './courseTurn';
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
@@ -366,7 +366,7 @@ export function CourseReview({
             )}
             <dt>{legends.speedHold}</dt>
             <dd>
-              {routeValue(leg.speed, lang, 2)} {legends.pcDay} {Math.round(leg.hold * 100)}%
+              {routeValue(leg.speed, lang, 2)} {legends.pcDay} {Math.round(leg.hold * 100)}{percentSign(lang)}
             </dd>
             {boost && (
               <>
@@ -384,7 +384,7 @@ export function CourseReview({
               <>
                 <dt>{legends.armourTotalLoad}</dt>
                 <dd>
-                  +{Math.round(leg.armorWeight * 100)}% · {Math.round(leg.load * 100)}%
+                  +{Math.round(leg.armorWeight * 100)}{percentSign(lang)} · {Math.round(leg.load * 100)}{percentSign(lang)}
                 </dd>
               </>
             )}
@@ -417,7 +417,7 @@ export function CourseReview({
                 </Fragment>)}
                 {stores&&<><dt>{legends.normalRefill}</dt><dd>{routeValue(+stores.nominal.toFixed(2), lang)} {legends.dayShort}{stores.extra>.005?' · +'+(routeValue(+stores.extra.toFixed(2), lang))+` ${legends.dExtra}`:''}</dd></>}
                 <dt>{legends.emergencyReturn}</dt>
-                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + '%'+(stores?' · '+(routeValue(+stores.alarm.toFixed(2), lang))+' '+legends.dayShort:'') : legends.disarmed}</dd>
+                <dd>{ship.fleeArmed ? `${legends.armedAt} ` + Math.round(alarm * 100) + percentSign(lang)+(stores?' · '+(routeValue(+stores.alarm.toFixed(2), lang))+' '+legends.dayShort:'') : legends.disarmed}</dd>
               </>
             )}
           </dl>

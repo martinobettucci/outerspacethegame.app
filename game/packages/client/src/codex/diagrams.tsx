@@ -5,7 +5,7 @@
  * the drawing IS the rule and cannot drift (docs/MANUAL_PLAN.md §4). The
  * efficiency chapter reuses the live `EfficiencyCurve` instrument directly.
  */
-import { stableSplit } from '@atg/shared';
+import { percentSign, stableSplit } from '@atg/shared';
 import { useBook } from './language';
 import { CODEX_FACTS } from './facts.ts';
 
@@ -155,7 +155,7 @@ export function AgePyramidDiagram() {
                 fontFamily="var(--font-mono)"
                 fontSize="8"
               >
-                {Math.round((r.value / 1000) * 100)}%
+                {Math.round((r.value / 1000) * 100)}{percentSign(lang)}
               </text>
             </g>
           );

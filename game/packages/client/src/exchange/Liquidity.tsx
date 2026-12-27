@@ -3,11 +3,12 @@
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
 import { useState } from 'react';
-import { liquidityDeposit, liquidityWithdrawal, validExchangeQuantity, type ExchangePair,
+import { liquidityDeposit, liquidityWithdrawal, validExchangeQuantity, percentSign, type ExchangePair,
   type ExchangePosition } from '@atg/shared';
 import { Details, Form, Quantity, Resource } from './controls';
 import { usePortText } from './portText';
 import {post,useDesk,type ReviewRow} from './desk';
+import { useLanguage } from '../i18n/session';
 
 
 function preview<T>(calculate: () => T) {
@@ -29,6 +30,7 @@ export function Reserves({ pair }: { pair: Pick<ExchangePosition, 'x' | 'y' | 'r
 export function AddLiquidity({ marketId, pair }: {
   marketId: string; pair: Extract<ExchangePair, { mode: 'amm' }>;
 }) {
+  const lang = useLanguage();
   const {exchangeText: t, number, resourceName, tonnes}=usePortText();
   const { port, ship, local, board, review } = useDesk();
   const [amount, setAmount] = useState('1');
@@ -42,7 +44,7 @@ export function AddLiquidity({ marketId, pair }: {
       : deposit.x > availableX || deposit.y > availableY ? t.lowStock : '';
   const rows: ReviewRow[] = deposit ? [
     [t.deposit, <Resource id={x} amount={deposit.x} />], [t.matching, <Resource id={y} amount={deposit.y} />],
-    [t.share, `${number(100 * held)}% → ${number(100 * (held + deposit.units) / (1 + deposit.units))}%`],
+    [t.share, `${number(100 * held)}${percentSign(lang)} → ${number(100 * (held + deposit.units) / (1 + deposit.units))}${percentSign(lang)}`],
   ] : [];
   const submit = () => {
     if (!deposit) return;
@@ -68,6 +70,7 @@ export function AddLiquidity({ marketId, pair }: {
 }
 
 export function Withdrawal({ position }: { position: ExchangePosition }) {
+  const lang = useLanguage();
   const {exchangeText: t, number}=usePortText();
   const { board, review, claims } = useDesk();
   const { bodyId, marketId, slotIndex, x, y, rx, ry, share } = position;
@@ -83,7 +86,7 @@ export function Withdrawal({ position }: { position: ExchangePosition }) {
     if (!output) return;
     review({
       title: t.remove,
-      rows: [[t.port, position.port], [t.slot, slotIndex + 1], [t.portion, `${number(Number(pct))}%`], ...rows],
+      rows: [[t.port, position.port], [t.slot, slotIndex + 1], [t.portion, `${number(Number(pct))}${percentSign(lang)}`], ...rows],
       confirm: t.remove, note: output.closes ? t.poolCloses : t.shareHelp,
       dangerous: output.closes, done: 'withdrawnShare', after: owner ? undefined : () => claims('collect'),
       execute: () => post('liquidity', {
@@ -97,7 +100,7 @@ export function Withdrawal({ position }: { position: ExchangePosition }) {
     <span className="ex-kicker">{position.port} · {t.reserves}</span>
     <Reserves pair={position} />
     <Quantity label={t.portion} value={pct} onChange={setPct} max={100} fill={100}
-      hint={`${t.share} · ${number(100 * share)}%`} />
+      hint={`${t.share} · ${number(100 * share)}${percentSign(lang)}`} />
     {output && <Details rows={rows} />}
   </Form>;
 }

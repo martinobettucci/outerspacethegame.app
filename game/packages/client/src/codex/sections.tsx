@@ -614,7 +614,7 @@ function FlightBody() {
           {copy.noxLimit} · {routeValue(f.nox.tonnes, lang)} T / {f.nox.hours} h
         </li>
         <li>
-          {copy.noxWear} · {routeValue(f.nox.wear * 100, lang)}%
+          {copy.noxWear} · {pct(f.nox.wear)}
         </li>
         <li>
           {copy.noxCells} · {f.nox.recipe.inputs.crystal_nox} T Nox + {f.nox.recipe.inputs.silicon}{' '}

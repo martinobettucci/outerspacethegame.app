@@ -42,6 +42,7 @@ import {
   conversionOf,
   containersUsedTotal,
   fittedContainers,
+  percentSign,
   totalFuelUnits,
   GEAR,
   engineTravel,
@@ -556,13 +557,13 @@ export function ShipCommandDeck({
                             {conversion.mode === 'continuous' ? (
                               <>
                                 <label>
-                                  <span>{legends.outputThrottle} {pct}%</span>
+                                  <span>{legends.outputThrottle} {pct}{percentSign(lang)}</span>
                                   <Analog
                                     kind="horizontal"
                                     name={legends.throttleControl}
                                     value={pct}
                                     step={5}
-                                    formatted={pct + '%'}
+                                    formatted={pct + percentSign(lang)}
                                     onValue={(v) =>
                                       setRunPct((current) => ({
                                         ...current,

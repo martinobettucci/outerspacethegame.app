@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { clockPeoples, DINERS, efficiency, LIVING, people, PEOPLES, type People } from '@atg/shared';
+import { clockPeoples, DINERS, efficiency, LIVING, people, PEOPLES, percentSign, type People } from '@atg/shared';
 import { createPortal } from 'react-dom';
 import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
@@ -112,7 +112,7 @@ export function PlanetStats({
   const NUMBER = new Intl.NumberFormat(lang==='fr'?'fr-FR':'en-US', { maximumFractionDigits: 1 });
 
   function percent(value: number, digits = 0): string {
-    return `${routeValue(value * 100, lang, digits)}%`;
+    return `${routeValue(value * 100, lang, digits)}${percentSign(lang)}`;
   }
 
   function dateLabel(value: string | null): string {

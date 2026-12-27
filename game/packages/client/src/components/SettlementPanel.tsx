@@ -20,7 +20,7 @@ import { formatPeople, peopleFieldName } from '../i18n/displayUnits';
 import { fleetLabels } from '../i18n/fleetLabels';
 import {lazy as loadTemplate,Suspense} from 'react'
 import {call} from '../api'
-import { addResidents, apportionPeoples, breathesFromStock, emptyResidents, headcount, OXYGEN_PER_1000_PER_DAY, PEOPLES, peopleCounts, residentsOf, type OtherPeoples, type People } from '@atg/shared'
+import { addResidents, apportionPeoples, breathesFromStock, emptyResidents, headcount, OXYGEN_PER_1000_PER_DAY, percentSign, PEOPLES, peopleCounts, residentsOf, type OtherPeoples, type People } from '@atg/shared'
 import { peopleLabels } from '../i18n/peopleLabels';
 import { partyNeeds } from '../registry/partyNeeds';
 import { PEOPLE_ICONS, PeopleMix } from './ColonyPeoples';
@@ -64,7 +64,7 @@ const display = (p: SettlerManifest): Draft => ({
   actives: String(p.actives),
   seniors: String(p.seniors),
 });
-const riskPercent = (r: number, lang: 'en' | 'fr') => routeValue(Number((r * 100).toFixed(2)), lang) + '%';
+const riskPercent = (r: number, lang: 'en' | 'fr') => routeValue(Number((r * 100).toFixed(2)), lang) + percentSign(lang);
 
 export function settlementReadout(body: GalaxyBody,lang:'en'|'fr'='en') {
   const t=textFor(lang);

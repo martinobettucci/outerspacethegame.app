@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-101 | docs/DESIGN_SYSTEM_APP.md §14.155 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.117/14.150 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @verifies docs/BACKLOG.md#O5-24 | docs/DESIGN_SYSTEM_APP.md §14.121 */
@@ -13,6 +14,7 @@ import { CustodyArchive } from '../custody/CustodyArchive';
 import { Observation } from '../diplomacy/Report';
 import { Atmosphere } from '../engineering/Atmosphere';
 import { LanguageScope } from '../i18n/session';
+import { EfficiencyCurve } from './EfficiencyCurve';
 import { OperationTimer } from './OperationTimer';
 import { PlanetStats } from './PlanetStats';
 import { followEntry } from './refusal';
@@ -264,5 +266,14 @@ describe('dates away from the colony', () => {
       ));
     expect(archive('en')).toContain('All dates are real dates, in UTC.');
     expect(archive('fr')).toContain('Toutes les dates sont réelles, en UTC.');
+  });
+});
+
+describe('the percent sign on a screen', () => {
+  const raw = (lang: Lang) => renderToStaticMarkup(<LanguageScope lang={lang}><EfficiencyCurve u={0.7} label="Staff" /></LanguageScope>);
+  it('follows the language, and no stray mark stands before it', () => {
+    expect(raw('en')).toContain('u = 70%');
+    expect(raw('fr')).toContain('u = 70\u00a0%');
+    for (const lang of ['en', 'fr'] as const) expect(raw(lang)).not.toMatch(/\$\s?%/);
   });
 });

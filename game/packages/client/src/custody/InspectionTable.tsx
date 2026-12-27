@@ -7,6 +7,7 @@ import { sound } from '../audio/effects';
 import type { Lang } from './CustodyCounter';
 import { type MobileCard } from './useCustody';
 import { armProjector, type Optics } from './inspectionOptics';
+import { percentSign } from '@atg/shared';
 import { standardView, adjustView, inspectorKey, orbitBy, type Adjustment } from './inspectionOrbit';
 import { InspectionReticle } from './InspectionReticle';
 import './inspectionTable.css';
@@ -189,11 +190,11 @@ export function InspectionTable({ unit, name, lang, still, now, close, selected 
                 max={300}
                 step={1}
                 value={scale}
-                formatted={scale + '%'}
+                formatted={scale + percentSign(lang)}
                 onValue={(value) => setView((prev) => ({ ...prev, magnification: value / 100 }))}
               />
               <output aria-live="off">
-                {Math.round(azimuth) % 360}° / {Math.round(elevation)}° · {scale}%
+                {Math.round(azimuth) % 360}° / {Math.round(elevation)}° · {scale}{percentSign(lang)}
               </output>
             </div>
           )}

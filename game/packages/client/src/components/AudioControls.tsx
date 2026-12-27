@@ -14,12 +14,13 @@ import { Analog, Indicator } from './Hardware';
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
-import type { AudioBus } from '@atg/shared';
-import { useText } from '../i18n/language';
+import { percentSign, type AudioBus } from '@atg/shared';
+import { useText, useLanguage } from '../i18n/language';
 import { useAudio } from '../audio/useAudio.js';
 
 export function AudioControls() {
   const t = useText();
+  const lang = useLanguage();
   const BUSES: { bus: AudioBus; label: string }[] = [
     { bus: 'master', label: t.audio.master },
     { bus: 'music', label: t.audio.music },
@@ -103,7 +104,7 @@ export function AudioControls() {
                 kind="vertical"
                 name={label}
                 testId={`audio-slider-${bus}`}
-                formatted={Math.round(snapshot.prefs[bus] * 100) + '%'}
+                formatted={Math.round(snapshot.prefs[bus] * 100) + percentSign(lang)}
                 value={Math.round(snapshot.prefs[bus] * 100)}
                 onValue={(v) => manager.setBusVolume(bus, v / 100)}
               />

@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { CircleDollarSign, Coins, PackageCheck, ReceiptText } from 'lucide-react';
 import type { ExchangeClaim, ExchangeParcel, ExchangePort, ExchangePosition, ExchangeShip } from '@atg/shared';
 import { Balance, ChoiceBar, Details, Empty, Form, Heading, Parcel, Quantity } from './controls';
+import { percentSign } from '@atg/shared';
+import { useLanguage } from '../i18n/session';
 import { usePortText } from './portText';
 import type { HelpTopic } from '../codex/help';
 import { QuayWait } from '../components/QuayWait';
@@ -111,6 +113,7 @@ function ClaimCard({ claim }: { claim: ExchangeClaim }) {
 }
 
 function ProviderCard({ position: p }: { position: ExchangePosition }) {
+  const lang = useLanguage();
   const {exchangeText: t, number}=usePortText();
   const { open } = useDesk();
   return <article className="ex-card">
@@ -121,7 +124,7 @@ function ProviderCard({ position: p }: { position: ExchangePosition }) {
     <Balance label={t.share} used={p.share * 100} max={100} />
     <div className="ex-between">
       <small>{t.receive}</small>
-      <strong>{number(100 * p.share)}%</strong>
+      <strong>{number(100 * p.share)}{percentSign(lang)}</strong>
     </div>
     <Reserves pair={{ ...p, rx: p.rx * p.share, ry: p.ry * p.share }} />
     <div className="ex-actions">

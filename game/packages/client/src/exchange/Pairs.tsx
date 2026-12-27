@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { ArrowLeftRight, ArrowRight, BadgeDollarSign, CirclePlus, Landmark, Route,
   Settings2, Warehouse } from 'lucide-react';
 import {
-  bestExchangeRoute, quoteExchangeLeg, remainingInputs, validExchangeQuantity, type ExchangeLeg,
+  bestExchangeRoute, quoteExchangeLeg, remainingInputs, validExchangeQuantity, percentSign, type ExchangeLeg,
   type ExchangePair, type ExchangeParcel, type ExchangePath, type ResourceId,
 } from '@atg/shared';
 import { useAppState } from '../state';
@@ -15,6 +15,7 @@ import { FuelTender, useFuelReceipt } from '../payment/FuelTender';
 import { purseOf, useFuelTender } from '../payment/tender';
 import { Balance, Details, Empty, Flow, Form, Heading, Quantity, Resource, ResourceSelect } from './controls';
 import { usePortText } from './portText';
+import { useLanguage } from '../i18n/session';
 import {packAfter,post,useDesk,type Market,type ReviewRow} from './desk';
 
 import { AddLiquidity, Reserves, Withdrawal } from './Liquidity';
@@ -110,6 +111,7 @@ function SwapForm({ path, pools = [] }: { path?: ExchangePath; pools?: ExchangeP
 
 function PairCard({ market, pair }: { market: Market; pair: ExchangePair }) {
   const messages=usePortText(); const {exchangeText: t, number}=messages;
+  const lang = useLanguage();
   const { port, ship, board, local, open } = useDesk();
   const { index } = pair;
   const { daily, lifetime } = remainingInputs(pair, local.dailyMultiplier);
@@ -118,8 +120,8 @@ function PairCard({ market, pair }: { market: Market; pair: ExchangePair }) {
     [t.dailyRoom, room(messages, daily)], [t.totalRoom, room(messages, lifetime)],
   ];
   if (pair.mode === 'amm') {
-    terms.unshift([t.lpFee, `${number(pair.lpBp / 100)}%`], [t.houseFee, `${number(pair.houseBp / 100)}%`]);
-    if (position) terms.push([t.share, `${number(position.share * 100)}%`]);
+    terms.unshift([t.lpFee, `${number(pair.lpBp / 100)}${percentSign(lang)}`], [t.houseFee, `${number(pair.houseBp / 100)}${percentSign(lang)}`]);
+    if (position) terms.push([t.share, `${number(position.share * 100)}${percentSign(lang)}`]);
   } else if (pair.stockT !== null) terms.unshift([t.available, <Resource id={pair.get} amount={pair.stockT} />]);
   const reason = !pair.available ? t.askOwner : !ship?.docked || !ship.capacity ? t.chooseShip : '';
   return <div className="ex-pair">

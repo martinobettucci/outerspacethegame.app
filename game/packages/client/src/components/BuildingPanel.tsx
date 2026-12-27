@@ -73,6 +73,7 @@ import {
 } from 'lucide-react';
 import {
   accessoryNode,
+  percentSign,
   technologySubject,
   type TechNodeKey,
   UPGRADE_EFFECTS,
@@ -1447,10 +1448,10 @@ export function BuildingPanel({
           {illegalShift&&<small id={noticeId} className="shift-limit" role="alert">{legends.chooseUpTo} {formatPeople(lang, crewLimit)} {legends.wholeWorkers}</small>}
           <label className="ls-field">
             <span>
-              {t.planet.runPct} {runPct}%
+              {t.planet.runPct} {runPct}{percentSign(lang)}
             </span>
             <Analog kind="horizontal" name={t.planet.runPct} value={runPct}
-              step={5} formatted={runPct+'%'} onValue={setRunPct}/>
+              step={5} formatted={runPct + percentSign(lang)} onValue={setRunPct}/>
           </label>
           {!illegalShift && world && (
             <ShiftForecast shift={world.shift ?? null} idle={world.idle ?? []} buildingId={building.id}

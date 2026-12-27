@@ -70,7 +70,7 @@ import {CassetteTape as TapeIcon} from 'lucide-react';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §12/§13 | docs/GAME_BOOK.md §6/22 | docs/DESIGN_GUIDE.md §3.5/8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.13/14.28–14.29 | docs/MANUAL_PLAN.md §10.7 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import {RecoveryWatch} from '../components/RecoveryWatch'
-import { hullRadar, radarRunning, junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
+import { hullRadar, percentSign, radarRunning, junkDamageMult, JUNK_HAZARD_HP_PER_T_PER_DAY,claimTimeMult,CLAIM_HOURS } from '@atg/shared'
 import {observeClaims,signClaim,withdrawClaim,type ClaimWatch,recoveryMark,recoveryChoices,sameCell,type Signal} from '../components/recovery'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
 /** @spec docs/BACKLOG.md#O6-14 | docs/POP_V2_PLAN.md §BD.1 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.2-v2 k | docs/BALANCE_LOG.md Round 14 | docs/DESIGN_SYSTEM_APP.md §14.26 | docs/MANUAL_PLAN.md §10.4 */
@@ -2214,7 +2214,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                                 ? formatWatch(lang, state.processEndsAtMs, true, false)
                                 : '…'
                             }${state.waking ? ` · ${t.galaxy.convWaking}` : ''}`
-                        : `${state.runPct}%${state.runPct === 0 ? ` · ${t.galaxy.convStarved}` : ''}`}
+                        : `${state.runPct}${percentSign(lang)}${state.runPct === 0 ? ` · ${t.galaxy.convStarved}` : ''}`}
                     </span>
                   )}
                   {/* W9e : durée requise — charge du jump_primer, stase cryo L2. */}
@@ -2276,7 +2276,7 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
 >
                       {Array.from({ length: 21 }, (_, i) => i * 5).map((p) => (
                         <option key={p} value={p}>
-                          {p}%
+                          {p}{percentSign(lang)}
                         </option>
                       ))}
                     </select>

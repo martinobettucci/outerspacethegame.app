@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-2-u/MISSION.md` | `percent-sign-2` (O1.101 : le signe « % » des écrans français restants, liste dictée) | lancée le 27/12 à 18:22, détachée ; DeepSeek a refusé à 17:56 (charge prévue : 1 h, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-11-u/MISSION.md` | `played-fixes-11` (O6.83 : `unitPrice` confirme son achat, la carrière `science` garde assez d’acier, `wing` accepte un pilote forgé, code dicté) | session de l'outillage ; lancée le 27/12 à 20:20 (charge prévue : 10 min, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 ou Gemini Flash Lite | `.tmp/claude/start-anyway-u/MISSION.md` | `start-anyway` (O5.32 : un chantier démarre quel que soit le stock, code dicté) | à lancer par la première voie libre : Qwen après `played-fixes-11`, sinon Gemini le 28/12 à 9:00 (charge prévue : 1 h sur Qwen, 10 min sur Gemini, 0 $, 2 Go) |
 
@@ -243,6 +242,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `energy-facts` (O5.30, O5.31) | Qwen 3.6 | OpenCode | 33 min | 0 $ | acceptée avec réserves : 78 lignes citées sur 86 justes ; quelques fichiers manquants et trois erreurs de sens, notés dans O5.30 |
 | 27/12 | `percent-sign` (O1.101) | Qwen 3.6 | OpenCode | 1 h | 0 $ | acceptée avec retouches : texte dicté suivi, un import inutile et une espace perdue ; onze textes anglais oubliés par ma consigne ajoutés à l’intégration |
 | 27/12 | `guard-facts` (O1.84) | Qwen 3.6 | OpenCode | 29 min | 0 $ | acceptée avec réserves : chiffres, états et modèles justes ; paiement du carburant pris pour une réparation, unités du modèle prises pour des parsecs |
+| 27/12 | `percent-sign-2` (O1.101) | Qwen 3.6 | OpenCode | 1 h 57 pour 1 h prévue | 0 $ | retouchée : dix « $ » laissés dans le texte des écrans, une fonction existante recopiée, six fichiers sautés, pas de test ni de rapport ; vingt fichiers à la fois, c’est trop pour ce modèle |
 
 ## Preuves du coordinateur
 

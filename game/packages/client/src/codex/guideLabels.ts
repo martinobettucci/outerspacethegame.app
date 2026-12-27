@@ -181,9 +181,9 @@ const fr: typeof en = {
     'minutes réelles. Annulez-le pour le modifier. Après une coupure, rouvrez le registre pour retrouver une demande en attente ou un reçu archivé.',
   quote: 'Vérifiez le montant, armez l’interrupteur et confirmez. Un devis reste valable',
   poison:
-    '%) autorise uniquement les opérations orbitales. Utilisez le treuil de Nox. Aucun atterrissage, colon ni chantier de surface. Un autre titre peut lever la protection du dernier monde natal.',
+    '\u00a0%) autorise uniquement les opérations orbitales. Utilisez le treuil de Nox. Aucun atterrissage, colon ni chantier de surface. Un autre titre peut lever la protection du dernier monde natal.',
   climate: 'Le climat et la taille restent incertains. Un monde toxique (',
-  chanceB: '% et celle du rang B de',
+  chanceB: '\u00a0% et celle du rang B de',
   chance: '. La probabilité du rang A reste de',
   draw:
     'Un achat est un tirage, jamais un choix. Le monde est tiré après votre confirmation : personne ne le voit avant, et aucun chiffre de ce qu’il pourrait contenir n’est donné. L’offre indique le prix, le nombre de mondes, le rang minimal et la probabilité de chaque rang. Un monde tiré ne se refuse pas, ne s’échange pas et ne se retire pas au sort une seconde fois.',

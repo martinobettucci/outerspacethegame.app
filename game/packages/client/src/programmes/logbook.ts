@@ -19,6 +19,7 @@ import {
   type safetyChecks,
 } from '@atg/shared';
 import { resourceName } from '../i18n/terms';
+import { percentSign } from '@atg/shared';
 import { routeValue } from '../i18n/issuedNames';
 import type { GalaxyBody, ShipView, StargateView, PlanetDetail } from '../api';
 import { passages, type Via, type Anchorage } from './Pilotage';
@@ -138,7 +139,7 @@ export function routeTicket(
           ' ≤ ' +
           routeValue(p.back.maximum, lang) +
           (fr ? ' piles/T' : ' cells/T');
-      if (s.kind === 'refill') description = '< ' + p.refillBelow + '%';
+      if (s.kind === 'refill') description = '< ' + p.refillBelow + percentSign(lang);
     } else if (p.kind === 'support' && s.kind === 'transfer')
       description = resourceName(lang, p.resource) + ' ≤ ' + routeValue(p.limit, lang) + ' u';
     return { name, description };

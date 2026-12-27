@@ -720,7 +720,7 @@ const fr: typeof en = {
   hostFeedsTheRest: 'l’hôte ravitaille les autres',
   onStandby: 'En veille',
   autoFleeHomeArmed: 'Retour automatique armé (',
-  alarm: '% d’alerte)',
+  alarm: '\u00a0% d’alerte)',
   recipientOutOfRange: 'Destinataire hors de portée.',
   checkNearbyShips: 'Vérifier les vaisseaux proches',
   supplyLine: 'Ligne de ravitaillement',

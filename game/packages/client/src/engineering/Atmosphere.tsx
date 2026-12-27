@@ -9,6 +9,7 @@ import { readProject, tellProject, type ProjectNotice } from './projectNotice';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { industryLabels } from '../i18n/industryLabels';
+import { percentSign } from '@atg/shared';
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Crosshair, Wind } from 'lucide-react';
@@ -156,7 +157,7 @@ export function Atmosphere(props: Controls) {
       {cycle ? (
         <div>
           <OperationTimer label={legends.atmosphericCycle} completesAt={cycle.dueAt} compact />
-          <strong>{Math.floor(progress * 100)}%</strong>
+          <strong>{Math.floor(progress * 100)}{percentSign(lang)}</strong>
         </div>
       ) : reason ? (
         <p role="status">{readProject(lang, reason)}</p>
