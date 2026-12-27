@@ -516,6 +516,18 @@ Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):
 - Deposit hits 0 ⇒ **dry forever** (canon). UI must show projected dry date.
 - **Trace mining** (no deposit): flat **2 T/day** [TUNE], exempt from
   efficiency — a bootstrap floor, never an industry.
+- **Generic mine** (O5.34, specified, not served yet). Owner decision,
+  2026-12-27. A level 3 mine can be restructured into a generic mine, for good.
+  It then gives the trace rate of **each of the 12 basic materials at the same
+  time**: 2 T/day × 12 = 24 T/day [TUNE]. A material counts whether its deposit
+  exists, is worked by another mine or is exhausted, and no deposit is drawn.
+  Crystals never. **One per planet**, the works of a second one count. Crew of
+  a level 3 mine. Like every trace rate it is exempt from efficiency, follows
+  the run setting and the storage brake, and gives nothing on an artificial
+  world. The works follow §6.0: paid as they progress, mine stopped, an
+  abandoned work gives half back and leaves the level 3 mine as it was. The
+  former deposit is free for another mine when the works end. Price and duration
+  come from the balance round of the unit.
 
 ### 3.3b Fungible storage caps (depots)
 The planet's **ready** fungible stock is capped by **base allowance +
