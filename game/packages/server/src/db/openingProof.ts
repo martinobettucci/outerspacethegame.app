@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { finishWorks } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §§12, 19 | docs/DAT.md §14.63 | docs/BALANCE_LOG.md Round 43 */
 /** @spec docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 25 | docs/MANUAL_PLAN.md §5 */
@@ -255,7 +257,6 @@ class Opening {
     );
     const { playerId, bodyId, nowMs } = this.owner;
     const known = new Set(world.tech.unlocked);
-    let at = nowMs;
     for (const [key, recipe] of orders) {
       if (!known.has(key)) {
         await unlockNode(this.pool, playerId, bodyId, key, nowMs);
@@ -263,13 +264,9 @@ class Opening {
       }
       const tile = free.shift();
       if (tile === undefined) throw new Shortfall(`No free tile for ${key}.`);
-      const { completesAt } = await placeBuilding(this.pool, playerId, bodyId, key, tile, {
-        ...this.opts,
-        recipe,
-      });
-      at = Math.max(at, completesAt.getTime());
+      await placeBuilding(this.pool, playerId, bodyId, key, tile, { ...this.opts, recipe });
     }
-    await this.next(at);
+    await this.delivered();
   }
   private async close(matches: (s: Site) => boolean) {
     const world = await this.owner.detail();
@@ -284,8 +281,8 @@ class Opening {
   private async expandOre() {
     const world = await this.owner.detail();
     const ore = world.buildings.find((b) => b.recipe === 'extract:ore')!;
-    const op = await levelUpBuilding(this.pool, this.owner.playerId, this.owner.bodyId, ore.id, this.opts);
-    await this.next(op.completesAt.getTime());
+    await levelUpBuilding(this.pool, this.owner.playerId, this.owner.bodyId, ore.id, this.opts);
+    await this.delivered();
   }
 
   private async hail() {
@@ -634,14 +631,9 @@ class Opening {
     await this.measure('free colonizer issued');
   }
 
-  /** Machined sites are finished one after the other. */
-  private async delivered() {
-    for (let i = 0; i < 40; i++) {
-      const world = await this.owner.detail();
-      if (!world.machining.length && world.buildings.every((b) => b.status !== 'constructing')) return;
-      await this.next(this.owner.nowMs + Math.round(0.25 * dayMs));
-    }
-    throw new Shortfall('A paid site was never finished.');
+  /** Every site is finished, late when a good was short. */
+  private delivered() {
+    return finishWorks(() => this.owner.detail(), (at) => this.next(at));
   }
 
   /** The pantry already holds the load, what the residents eat until the

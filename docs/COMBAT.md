@@ -383,8 +383,8 @@ and accelerated speed. Keep gameplay evidence separate from SQL fixtures.
 ### 10.1 Armour at handover
 
 During an in-place upgrade keep the existing level and armour until the
-completion event. Display the target grade separately. A stopped line
-with zero paid instalments cannot add a single HP. Resolve damage at
+completion event. Display the target grade separately. Works that
+wait for a good cannot add a single HP. Resolve damage at
 the old rating through construction, then add only the difference in
 armour after the full bill and assembly. Never chain a second promotion
 while constructing. Keep pre-existing jobs without a target marker at

@@ -1,6 +1,6 @@
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/DESIGN_GUIDE.md §6 */
 /**
- * Direct requests against the real database: a level up is paid once even
+ * Direct requests against the real database: a level up opens one work even
  * when asked twice, only the owner reads what a demolition gives back, and the
  * goods announced are the goods credited.
  */
@@ -10,7 +10,7 @@ import type pg from 'pg';
 import { randomUUID } from 'node:crypto';
 import { BUILDINGS, disassemblyRefund, GEAR, resolveCost, type Climate } from '@atg/shared';
 import { buildServer } from '../../src/api/server.js';
-import { loadConfig } from '../../src/config.js';
+import { config as clock, loadConfig } from '../../src/config.js';
 import { demolishBuilding } from '../../src/services/planets.js';
 import { disassembleGear } from '../../src/services/gear.js';
 import { createTestPool } from './helpers.js';
@@ -18,7 +18,6 @@ import { createTestPool } from './helpers.js';
 const run = randomUUID().slice(0, 8);
 let pool: pg.Pool;
 let app: FastifyInstance;
-// Rates drift by nothing measurable at the real clock.
 const config = { ...loadConfig(process.env), UNIVERSE_SEED: `spend-${run}`, TIME_SCALE: 1 };
 let owner = '', stranger = '', ownerId = '', world = '';
 let climate: Climate;
@@ -46,7 +45,7 @@ async function building(key: string, level: number, investedPaid: object | null,
 async function stock(nowMs = Date.now()) {
   const { rows } = await pool.query('SELECT resource, amount_t, rate_t_per_day, as_of FROM planet_stock WHERE body_id=$1', [world]);
   return Object.fromEntries(rows.map((r) => [r.resource as string,
-    Math.max(0, Number(r.amount_t) + Number(r.rate_t_per_day) * (nowMs - new Date(r.as_of).getTime()) / 86_400_000)]));
+    Math.max(0, Number(r.amount_t) + Number(r.rate_t_per_day) * ((nowMs - new Date(r.as_of).getTime()) * clock.TIME_SCALE) / 86_400_000)]));
 }
 
 beforeAll(async () => {
@@ -69,17 +68,20 @@ afterAll(async () => {
 });
 
 describe('a level up asked twice', () => {
-  it('is accepted once and paid once', async () => {
+  it('is accepted once, and one work takes the price', async () => {
     const id = await building('depot', 1, {}, 90);
     const price = resolveCost(BUILDINGS.depot.levelUpCost[0]!, climate) as Record<string, number>;
-    const before = await stock();
     const ask = () => app.inject({ method: 'POST', url: `/planets/${world}/buildings/${id}/levelup`,
       headers: { cookie: owner } });
     const answers = await Promise.all([ask(), ask()]);
     expect(answers.map((r) => r.statusCode).sort()).toEqual([200, 409]);
     expect(answers.find((r) => r.statusCode === 409)!.json().error).toBe('not_available');
-    const after = await stock();
-    for (const [good, tons] of Object.entries(price)) expect(before[good]! - after[good]!, good).toBeCloseTo(tons, 1);
+    const { rows } = await pool.query('SELECT price FROM works WHERE building_id=$1', [id]);
+    expect(rows).toHaveLength(1);
+    for (const [good, tons] of Object.entries(price)) expect(rows[0].price[good], good).toBe(Math.round(tons * 1e6));
+    // Nothing is taken beforehand.
+    const { works } = (await read(owner)).json().buildings.find((b: { id: string }) => b.id === id);
+    for (const [good, tons] of Object.entries(price)) expect(works.taken[good] ?? 0, good).toBeLessThan(tons / 100);
     // Another player cannot order it at all.
     const other = await app.inject({ method: 'POST', url: `/planets/${world}/buildings/${id}/levelup`,
       headers: { cookie: stranger } });
@@ -107,7 +109,8 @@ describe('what a demolition gives back', () => {
     expect(done.refunded).toEqual(announced.returns);
     const after = await stock(nowMs);
     for (const [good, tons] of Object.entries(announced.returns as Record<string, number>)) {
-      expect(after[good]! - before[good]!, good).toBeCloseTo(tons, 6);
+      // The level under way beside it takes its goods by whole grams.
+      expect(after[good]! - before[good]!, good).toBeCloseTo(tons, 5);
     }
   });
 
@@ -129,7 +132,7 @@ describe('what recycling an accessory gives back', () => {
     expect(refunded).toEqual(disassemblyRefund(GEAR.cargo_netting!));
     const after = await stock(nowMs);
     for (const [good, tons] of Object.entries(refunded)) {
-      expect(after[good]! - (before[good] ?? 0), good).toBeCloseTo(tons, 6);
+      expect(after[good]! - (before[good] ?? 0), good).toBeCloseTo(tons, 5);
     }
   });
 });

@@ -191,7 +191,7 @@ export function UnlockOutcome({
           <Hammer size={15} aria-hidden /> {copy.build[brief.kind]}
         </h3>
         <Materials lines={brief.build} lang={lang} held={delivery ? 'delivered' : brief.price.length ? 'afterwards' : 'inStore'} />
-        {brief.instalments && <p>{copy.instalments}</p>}
+        {brief.kind === 'building' ? <p>{copy.alongTheWay}</p> : brief.instalments && <p>{copy.instalments}</p>}
       </section>
       <section className="unlock-block" data-part="site">
         <h3>

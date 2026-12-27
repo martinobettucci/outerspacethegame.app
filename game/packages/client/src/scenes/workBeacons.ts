@@ -21,7 +21,7 @@ type Plate = {
   priority: number;
 };
 type Bounds = { width: number; height: number };
-type ActiveSite = Pick<PlanetBuilding, 'id' | 'status' | 'condition' | 'completesAt'>;
+type ActiveSite = Pick<PlanetBuilding, 'id' | 'status' | 'condition' | 'completesAt' | 'works'>;
 export function placeBeacons(
   positions: readonly Projected[],
   buildings: ReadonlyMap<number, ActiveSite>,
@@ -36,7 +36,7 @@ export function placeBeacons(
     const site = buildings.get(index);
     if (!site) continue;
     const repairing = site.condition?.repairDueAt != null;
-    if (!site.completesAt && !repairing) continue;
+    if (!site.completesAt && !site.works && !repairing) continue;
     const code = codes.get(site.id);
     if (!code) continue;
     const kind = repairing ? 'repair' : site.status === 'demolishing' ? 'remove' : 'build';

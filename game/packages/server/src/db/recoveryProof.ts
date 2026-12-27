@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-83 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
@@ -65,7 +67,7 @@ export async function seedRecovery(pool: pg.Pool, collector = false, twins = fal
     0,
     now(),
   );
-  await host.tick(glass.completesAt.getTime());
+  await host.tick(plannedEnd(glass));
   const sky = await visibleBodies(pool, guest.playerId);
   const from = sky.find((b) => b.id === guest.spawn.starterPlanetId);
   const to = sky.find((b) => b.id === host.bodyId);

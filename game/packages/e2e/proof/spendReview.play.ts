@@ -1,9 +1,10 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /**
  * A new Sovereign reads what an order costs before anything is paid: placement,
- * level up from the colony list and from the panel, demolition. Cancel pays
- * nothing, a double click pays once. Then the same reviews on a phone, with the
+ * level up from the colony list and from the panel, demolition. Cancel orders
+ * nothing, a double click orders once, and the works take their goods as they go. Then the same reviews on a phone, with the
  * finger, in French.
  */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
@@ -57,12 +58,13 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   const stock = page.locator('.cmd-resource-cell').filter({ has: page.getByText('Ore', { exact: true }) });
   const ore = async () => Number((await stock.locator('strong, b').first().innerText()).replace(/[^\d.]/g, ''));
 
-  // 1. Placement: the card is chosen, the review says the price, Cancel pays nothing.
+  // 1. Placement: the card is chosen, the review says the price, Cancel orders nothing.
   const pad = card(/^probe pad/);
   const before = await ore();
   await reveal(pad);
   await pad.getByRole('button', { name: 'Place', exact: true }).click();
-  await expect(review).toContainText('Paid now');
+  await expect(review).toContainText('Taken while it is built');
+  await expect(review).toContainText('Nothing is paid now.');
   await expect(cancel).toBeFocused();
   await shot(page, `${tag}-en-1-place`);
   await cancel.click();
@@ -86,10 +88,15 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   await expect(row).toBeVisible();
   expect(await ore()).toBe(beforeLevel);
   await row.click();
-  const price = Number((await pay.innerText()).match(/([\d.]+)\s*T\s*Ore/)![1]);
+  const line = review.locator('.unlock-bill li').filter({ hasText: 'Ore' });
+  const price = Number((await line.locator('strong').innerText()).match(/([\d.]+)\s*T/)![1]);
   await pay.dblclick();
   await expect(review).toHaveCount(0);
-  await expect.poll(ore).toBeCloseTo(beforeLevel - price, 0);
+  // The ore leaves along the way. At the end, the price has been taken once.
+  await expect(page.getByRole('region', { name: 'Active works' })).toBeVisible();
+  await expect.poll(ore, { timeout: 90_000 }).toBeCloseTo(beforeLevel - price, 0);
+  await expect(page.getByRole('region', { name: 'Active works' })).toHaveCount(0, { timeout: 60_000 });
+  expect(await ore()).toBeCloseTo(beforeLevel - price, 0);
 
   // 3. A depot, then its level up from the panel: the missing steel is named first.
   const depot = card(/^depot/);

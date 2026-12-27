@@ -5,19 +5,20 @@ import { act, useState } from 'react';
 import { ALL_RESOURCE_IDS, ALL_TECH_KEYS, purposeOf, TECH_NODES, type TechNodeKey } from '@atg/shared';
 import { buildingEffect } from '../i18n/catalogue';
 import type { PlanetDetail } from '../api';
+import { withStore } from '../testkit/fixtures';
 import { mountScreen } from '../testkit/liveScreen';
 import { TechTree } from '../components/TechTree';
 import { UnlockReview } from './UnlockReview';
 
 const world = (over: object = {}, tech: object = {}) =>
-  ({
+  withStore({
     id: 'home', name: 'Aube', climate: 'temperate', tiles: 4, buildings: [], deposits: [], hibernation: null,
     civil: { projects: {}, cycle: null },
     colony: { issued: false, stored: 0, port: false, researched: false, cost: { ore: 5 } },
     stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount: 1000, ratePerDay: 0 }])),
     tech: { available: ALL_TECH_KEYS, maskAllowed: ALL_TECH_KEYS, unlocked: ['mine', 'depot'], maxLevel: {}, ...tech },
     ...over,
-  }) as unknown as PlanetDetail;
+  } as unknown as PlanetDetail);
 
 let screen: Awaited<ReturnType<typeof mountScreen>>;
 afterEach(() => screen?.close());

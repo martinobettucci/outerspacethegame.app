@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @verifies docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
@@ -33,6 +34,10 @@ async function topUp(page: Page, planetId: string, target: number) {
   const r = await page.request.post('/api/test/grant', { data: { planetId, resource: 'ore', tons } });
   expect(r.ok(), await r.text()).toBe(true);
 }
+
+/** Works take their ore as they go: the bill is whole once they are finished. */
+const settled = (page: Page, planetId: string, left: number) =>
+  expect.poll(() => ore(page, planetId), { timeout: 60_000 }).toBeCloseTo(left, 3);
 
 const RECIPES = /Choose what this industry will mint/;
 
@@ -111,7 +116,7 @@ test('spending the ore of the first mine is announced and stays possible', async
   await confirmSpend(page);
   await expect.poll(() => board.hasBuilding('probe_pad')).toBe(true);
   for (let i = 1; i <= depots; i++) await placeDepot(i);
-  await expect.poll(() => ore(page, planetId)).toBeCloseTo(left, 3);
+  await settled(page, planetId, left);
 
   // 3. The next order would leave less than the mine costs.
   const depot = card(/^depot/);
@@ -172,7 +177,7 @@ test('spending the ore of the first mine is announced and stays possible', async
   // 5. The same click still orders. No dialog, no refusal.
   await placeDepot(depots + 1);
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect.poll(() => ore(page, planetId)).toBeCloseTo(leaves, 3);
+  await settled(page, planetId, leaves);
 });
 
 test('an ore mine under way leaves the notice nothing to say', async ({ page }) => {
@@ -208,7 +213,10 @@ test('an ore mine under way leaves the notice nothing to say', async ({ page }) 
   await page.getByRole('dialog', { name: RECIPES }).getByRole('button', { name: /Extract ore/ }).click();
   await pressTile(page, depots);
   await confirmSpend(page);
-  await expect.poll(() => ore(page, planetId)).toBeCloseTo(left - MINE_T, 3);
+  await expect.poll(async () => {
+    const world = (await page.request.get('/api/planets/' + planetId).then((r) => r.json())) as { buildings: { recipe: string | null }[] };
+    return world.buildings.some((b) => b.recipe === 'extract:ore');
+  }).toBe(true);
   // The next depot leaves 2 T. Without the mine under way, it would be announced.
   const depot = hand.getByRole('article').filter({ hasText: /^depot/ }).first();
   await openCard(depot);
@@ -244,7 +252,7 @@ test('panels away from the surface name the world, and a cargo bound for it lift
   for (const node of studies) await post(url + '/unlock', { node });
   for (let tileIndex = 0; tileIndex < depots; tileIndex++)
     await post(url + '/build', { building: 'depot', tileIndex, recipe: null });
-  expect(await ore(page, planetId)).toBeCloseTo(left, 3);
+  await settled(page, planetId, left);
 
   // 1. The exchange, before it loads the hauler.
   await rail(page).getByRole('button', { name: 'Market', exact: true }).click();
@@ -355,7 +363,7 @@ test('the building panel, the infrastructure row and the probe rack say the same
       return d.buildings.every((b) => b.status === 'active');
     }, { timeout: 60_000 })
     .toBe(true);
-  expect(await ore(page, planetId)).toBeCloseTo(left, 3);
+  await settled(page, planetId, left);
 
   // 1. Infrastructure without a tile.
   await landOnStarter(page);
@@ -379,7 +387,7 @@ test('the building panel, the infrastructure row and the probe rack say the same
   await page.setViewportSize({ width: 1440, height: 900 });
   await upgradeButton.click();
   await confirmSpend(page);
-  await expect.poll(() => ore(page, planetId)).toBeCloseTo(left - upgrade.ore!, 3);
+  await settled(page, planetId, left - upgrade.ore!);
 
   // 3. The probe rack, from the galaxy chart.
   const probeT = probeBuildCost(1).ore!;

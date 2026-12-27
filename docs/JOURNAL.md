@@ -11574,3 +11574,33 @@ An inspection takes its proximity from the focus of its camera to the power 0.6:
 - **`civil`.** This world has no free adult. The journey applies the shift only when it changes something, then waits for the time that the screen announces.
 
 **Checked.** Gestures 91 of 91, types, 3,652 server unit tests, three preparations of `salvage` in a row, and the played journeys on copies of the prepared bases. `gateLost` passed two times out of three: the first run read the Defense page while a busy machine was still loading it.
+
+## 2026-12-27 — O5.28: constructions and levels are paid as they progress
+
+**Problem.** The server took the whole price at the order, so a store that could feed the works for their whole length still refused them, and goods left the store long before they were used.
+
+**Decisions.**
+- **The take of a work is a flow of the world.** It enters the rates computed by `sim/rebase.ts`, after everything else. The store, the brake, the forecasts and the ledger then follow without a second reading. Refused: a separate purse, or a debit at each look.
+- **Whole milliseconds and whole grams.** Taken = floor(price × progress ÷ length). Conservation does not depend on the number of readings.
+- **One minute to stop, one hour to start again.** With a single threshold, a store fed slower than the work would stop and start at every gram and fill the event queue. The hour is also what a new work asks for, as §6.0 says.
+- **An elder that waits keeps its place.** Neither the good it lacks nor the first hour of its other goods goes to a younger work. Otherwise a small younger work would keep it waiting for ever.
+- **Three days of the residents’ needs stay out of reach.** It is the vital minimum of the Exchange, already known to the player. The industries are not protected: with them, a work would never start on a busy world.
+- **The works belong to the place.** A conqueror inherits them, as before. Without an owner, before its founders or asleep, a world holds its works.
+- **The instalments of a level 3 factory end for buildings.** The rule gives every world what they gave to a few. Ships, items and units keep them until O5.29.
+- **Abandon names the work, not the building.** The same order sent twice, even after the plot was used again, finds the receipt and credits nothing.
+- **Half of what was taken, cut to the hundredth of a tonne**, like a demolition: the review and the credit show the same figure.
+- **Works already paid** are recognised at the migration and take nothing more.
+
+**On the screens.**
+- **The forecast of a level leaves out the raised building.** It stops while its level rises. Counting its output promised ore that nobody would dig.
+- **The warning is said twice in the review**, in the price block and beside the key that orders. Seen on a phone: the price block is under the fold and the order could go without the warning being read.
+- **The note of the first ore mine counts the open works.** The store no longer drops at the order, so the note stayed silent until the ore was gone. It also speaks for a mine that is still being built.
+- **The ledger lists what the works still take**, good by good, even when the works wait and no flow shows them.
+
+**Balance (Round 57).** The opening keeps its speed for a captain who reads the review. Ten works ordered at once without reading can all stop on ore, the ore mine included. Kept as it is: the rule of the owner sets no good aside and refuses no order. Option left to the owner: a younger work would start only when the store covers the older ones.
+
+**Limit known.** Two different ways to cut the same time can move an instant by one millisecond: the flows of the world are floating-point numbers. The goods stay exact.
+
+**The demonstrations wait like a player** (`db/finishWorks.ts`). A site that misses a good ends later than announced, so they read its end again instead of trusting the one given at the order. The probe pad of `evacuation watch` was used before its end, and the gate store missed 0.58 T of silicon at the second harvest: its reserve goes from 220 to 230 T.
+
+**Integration.** Merged after O2.52. Units: shared 2802, server 3658, client 10695. Database: the whole suite was played at ×3600, 1 671 cases. Four tests did not know the new rule at that speed and were corrected: the residents eat while a hull is built (`crusader`), a reading of the store ignored the speed (`spendReview`), and the smelter of a yard turns ore into steel while a ship waits (`machining`). One file froze once on its 100 000 worlds (`spawn-full-sky`) and held the 18 files after it; the 19 files then passed together, and this one passed six more times. Browser 10 of 10, played proof 6 of 6 on a computer and a phone, in English and French.

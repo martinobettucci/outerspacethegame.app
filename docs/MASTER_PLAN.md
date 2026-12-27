@@ -42,10 +42,9 @@
 - [~] **Métiers (O2.48).** Deux registres par âge, formation quotidienne dans les logements, transmission aux colons et objectifs dans le bilan. Tour 50, essais sur base et parcours au navigateur verts ; campagne entière à jouer.
 - [x] **W7 — Usinage partiel (usines L3).** Commandes en 20 paliers de 5 %,
   rien d'avance, FIFO strict par usine, arrêt faute d'intrant et reprise
-  automatique. Vaut aussi pour le placement et la montée de niveau sur un
-  monde à industrie L3. Démolir pendant la commande l'annule et rend 50 % du
-  déjà payé. Preuves : work-orders.test, building-partial.test,
-  work-orders.spec.
+  automatique. Vaut pour les coques, les objets et les unités. Un bâtiment et
+  son niveau se paient à mesure sur tous les mondes (BACKLOG O5.28). Preuves :
+  work-orders.test, machining.test, work-orders.spec.
 - [x] **W8 — Le Crusader.** Il ne se pose jamais (GB §14, FLIGHT §14). Preuves :
   crusader.test, crusader-fab.test, crusader.spec.
   - Naissance en survol avec 25 % de la population source, en proportions

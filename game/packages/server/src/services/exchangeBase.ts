@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93, §14.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/GAME_BOOK.md §6, §12 | docs/SCHEMA.md §116 */
@@ -247,6 +249,7 @@ export async function readStock(c: Reader, bodyId: string, nowMs: number, lock =
 export async function moveStock(
   c: pg.PoolClient, bodyId: string, delta: ResourceBundle, nowMs: number,
 ): Promise<void> {
+  await followWorks(c, bodyId, nowMs);
   const stock = await readStock(c, bodyId, nowMs, true);
   for (const [resource, tonnes] of Object.entries(delta)) {
     if (!isExchangeResource(resource) || !Number.isFinite(tonnes)) unavailable(notices.invalidAmount);

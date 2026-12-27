@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (both rooms at level 3) */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-6c | docs/OPTIONAL_SERVICES.md §3/4/6/7 | docs/GAME_BOOK.md §9/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082/083 | docs/DAT.md §14.21/14.22 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.42 | docs/MANUAL_PLAN.md §10.21 */
@@ -76,7 +78,7 @@ export async function seedCommerce(pool: pg.Pool, sealed=false, rooms=false) {
   const guestHome = guest.spawn.starterPlanetId;
   const shipId = guest.spawn.cargoShipId;
   const telescope = await placeBuilding(pool, guest.playerId, guestHome, 'telescope', 0, options());
-  await host.tick(telescope.completesAt.getTime());
+  await host.tick(plannedEnd(telescope));
   const sky = await visibleBodies(pool, guest.playerId);
   const destination = sky.find((b) => b.id === host.bodyId && b.ownerName === 'Portmaster');
   if (!destination) throw new Error('The freighter cannot see the host from its own telescope.');

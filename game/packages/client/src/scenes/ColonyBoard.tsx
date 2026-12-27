@@ -41,7 +41,7 @@ import { useGameClock } from '../hooks/useGameClock';
 import { ParcelStatus, readSite, SightPlate } from '../components/SiteSight';
 import { BearingControls } from '../components/BearingControls';
 import { Analog } from '../components/Hardware';
-import { ProgressLine } from '../components/Machining';
+import { StillWorks } from '../components/WorksAccount';
 import { OperationTimer } from '../components/OperationTimer';
 import { StageWord } from '../components/SiteStage';
 import {useCombatText} from '../combat/copy';
@@ -255,7 +255,6 @@ export function ColonyBoard(props: BoardProps) {
   const orphan=!!sign&&!opened;
   useEffect(()=>{if(orphan)openSign(null)},[orphan]);
   useEffect(()=>{if(!sign)surface.current?.leaveSite()},[sign]);
-  const atWork=tip&&planet.machining?.find(o=>o.targetId===tip.id);
   const targetName =
     target < planet.tiles
       ? 'Site ' + String(target + 1).padStart(2, '0')
@@ -553,7 +552,8 @@ export function ColonyBoard(props: BoardProps) {
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}
           {tip&&<StageWord building={tip} world={planet} lang={lang}/>}
-          {tip?.completesAt&&(atWork?<ProgressLine order={atWork}/>:<OperationTimer label={human(tip.status)} completesAt={tip.completesAt} compact tone={tip.status==='demolishing'?'danger':'warning'}/>)}
+          {tip?.completesAt?<OperationTimer label={human(tip.status)} completesAt={tip.completesAt} compact tone={tip.status==='demolishing'?'danger':'warning'}/>
+            :tip?.works&&<StillWorks works={tip.works} label={human(tip.status)} lang={lang}/>}
         </div>
       )}
     </>

@@ -53,7 +53,7 @@ const en = {
   } satisfies Record<LevelRowId, string>,
   gain: {
     makes: (names: string) => 'You can make: ' + names + '.',
-    instalments: 'This world can pay its constructions in instalments.',
+    instalments: 'This world can pay its hulls and its equipment in instalments.',
     pools: 'Trade pools open.',
     auctions: 'Auctions and timed sales open.',
     bulkM: `Medium hulls cost ${bulk} % less here.`,
@@ -129,7 +129,7 @@ const fr: typeof en = {
   },
   gain: {
     makes: (names) => 'Vous pouvez fabriquer\u00a0: ' + names + '.',
-    instalments: 'Ce monde peut payer ses constructions par étapes.',
+    instalments: 'Ce monde peut payer ses coques et son équipement par étapes.',
     pools: 'Les réserves d’échange ouvrent.',
     auctions: 'Les enchères et les ventes à durée ouvrent.',
     bulkM: `Les coques moyennes coûtent ${bulk} % de moins ici.`,

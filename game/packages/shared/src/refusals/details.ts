@@ -110,6 +110,12 @@ export const details = {
       `Not enough ${word(resource)} in stock (${available}/${required} T).`,
       `Stock insuffisant pour cette ressource · ${label(resource)} (${decimal(available)}/${decimal(required)} T).`,
     ),
+  /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 */
+  missingFirstHour: (resource: Argument, available: Argument, required: Argument) =>
+    pair(
+      `Not enough ${word(resource)} for the first hour of the works (${available}/${required} T). Bring some, then order again.`,
+      `Pas assez pour la première heure des travaux · ${label(resource)} (${decimal(available)}/${decimal(required)} T). Apportez-en, puis redonnez l’ordre.`,
+    ),
   fabricationSite: (facility: Argument, level: Argument) =>
     pair(
       `Fabrication requires an active ${word(facility)}${level}.`,

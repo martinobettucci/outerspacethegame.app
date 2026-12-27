@@ -55,7 +55,9 @@ import { PEOPLES, peopleNames, SUPPLY_KEYS, type Supplies } from '@atg/shared';
 import { supplyName } from '../watch/crewReserves';
 import { massOf } from '../watch/supplyScale';
 import { asGame, durationPair, useTimeBasis } from '../hooks/durations';
-import { DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, GOVERNORS_MAX, PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT } from '@atg/shared';
+import {
+  ABANDON_RETURN, DEMOLISH_HOURS, DEMOLISH_REFUND_RATIO, GOVERNORS_MAX, PLAN_PRINT_HOURS, WAREHOUSE_LEVEL_MULT, WORK_KEPT_DAYS, WORK_START_HOURS,
+} from '@atg/shared';
 import { MAX_CREW } from '../interior/roomPlan';
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
@@ -383,6 +385,10 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.purpose}</p>
       <p>{c.buildings.review}</p>
       <p>{c.buildings.levelReview}</p>
+      <Passage topic="works" />
+      <p>{c.buildings.worksGoods(WORK_START_HOURS, WORK_KEPT_DAYS)}</p>
+      <p>{c.buildings.worksStop}</p>
+      <p>{c.buildings.worksAbandon(ABANDON_RETURN * 100, DEMOLISH_HOURS)}</p>
       <p>{c.buildings.demolishReview(DEMOLISH_REFUND_RATIO * 100, DEMOLISH_HOURS)}</p>
       <p>{c.buildings.localOrders}</p>
       <Passage topic="retool" />

@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O3-6 | docs/DIPLOMACY.md §§1/3 | docs/EXCHANGE.md §7 | docs/COMBAT.md §1 | docs/GAME_BOOK.md §§11/12/19/23 | docs/DAT.md §14.9 */
 /**
  * A neutral harbour with a seated Diplomat, its owner's second world and
@@ -151,7 +153,7 @@ async function receive(pool: pg.Pool, plan: Settlement) {
   }, host.nowMs);
   const freighter = guest.spawn.cargoShipId;
   const telescope = await placeBuilding(pool, guest.playerId, guest.spawn.starterPlanetId, 'telescope', 0, options());
-  await host.tick(telescope.completesAt.getTime());
+  await host.tick(plannedEnd(telescope));
   const seen = (await visibleBodies(pool, guest.playerId)).find((b) => b.id === bodyId);
   if (!seen) throw new Error('The visitor cannot see the harbour.');
   await refuelShip(pool, guest.playerId, freighter, options());

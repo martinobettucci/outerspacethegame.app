@@ -142,10 +142,15 @@ describe('W8a — naissance du Crusader', () => {
     const { rows: pantry } = await pool.query(
       "SELECT resource,amount_t FROM planet_stock WHERE body_id=$1 AND resource LIKE 'food_%' ORDER BY resource", [starter],
     );
-    expect(row.crusader_stock.food_1).toBeCloseTo(7.25,3);
-    expect(row.crusader_stock.food_2).toBeCloseTo(17,3);
-    expect(row.crusader_stock.food_3).toBeCloseTo(CRUSADER.birthStock.food_1!-24.25,3);
-    expect(pantry.map(r=>Number(r.amount_t))).toEqual([0,0,200-CRUSADER.birthStock.food_1!]);
+    // The order settles the store (O5.28): the residents eat a few kilograms
+    // while the hull is built, more on a fast clock. The ship still leaves full.
+    const { food_1, food_2, food_3 } = row.crusader_stock;
+    expect(food_1).toBeCloseTo(7.25,2);
+    expect(food_2).toBeCloseTo(17,2);
+    expect(food_1+food_2+food_3).toBeCloseTo(CRUSADER.birthStock.food_1!,3);
+    expect(pantry.slice(0,2).map(r=>Number(r.amount_t))).toEqual([0,0]);
+    expect(Number(pantry[2]!.amount_t)).toBeCloseTo(200-CRUSADER.birthStock.food_1!,2);
+    expect(pantry).toHaveLength(3);
     const { rows: oxyAfter } = await pool.query(
       `SELECT amount_t FROM planet_stock WHERE body_id = $1 AND resource = 'oxygen'`,
       [starter],

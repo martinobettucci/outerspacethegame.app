@@ -11,10 +11,12 @@ import type { PlanetBuilding, PlanetDetail } from '../api';
 import { combatText } from '../combat/copy';
 import { levelMark, recipeName, term, titleTerm } from '../i18n/catalogue';
 import { textFor } from '../i18n/language';
+import { accountLabels } from '../i18n/accountLabels';
 import { ledgerLabels } from '../i18n/ledgerLabels';
 import { peopleLabels } from '../i18n/peopleLabels';
 import { useLanguage } from '../i18n/session';
 import { resourceName } from '../i18n/terms';
+import { WorksTakes, awaitedGoods, worksName } from './WorksAccount';
 import { PEOPLE_ICONS, weight } from './ColonyPeoples';
 import { ResourceIcon } from './InventoryVisuals';
 import { orderResources, printBalance, printGrains, printLine, type LineSource, type PrintedLine, type ResourceReading } from './resourceReading';
@@ -56,6 +58,11 @@ function describe(lang: Lang, resource: ResourceId, line: PrintedLine, buildings
       return { icon: Factory,
         name: `${term(lang, site.key)} ${levelMark(lang, site.level)}${recipe}${twin && site.tileIndex !== null ? ` · ${words.plot(site.tileIndex + 1)}` : ''}`,
         note: site.limiting && site.limiting !== 'ok' ? limitingText(lang, site.limiting) : undefined };
+    }
+    // @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+    case 'works': {
+      const site = buildings.find((b) => b.id === source.id);
+      return { icon: Hammer, name: site ? accountLabels[lang].ledger(worksName(site, lang)) : words.other };
     }
     case 'people': {
       const use = source.people === 'forged' ? { silicon: words.parts, water: words.coolant }[resource as 'silicon']
@@ -107,6 +114,7 @@ export function ResourceBreakdown({ resource, reading, buildings, aboard, lang }
     <div className="ledger-breakdown" data-testid="resource-breakdown">
       <Lines title={words.sources} empty={words.noSource} lines={reading.made} total={reading.madeGrains} {...side} />
       <Lines title={words.uses} empty={words.noUse} lines={reading.used} total={reading.usedGrains} {...side} />
+      <WorksTakes good={resource} buildings={buildings} lang={lang} />
       {reading.daily.length > 0 && (
         <section className="ledger-side ledger-side--daily" aria-labelledby={heading}>
           <h5 id={heading}>{words.daily}</h5>
@@ -131,7 +139,8 @@ export function ResourceBreakdown({ resource, reading, buildings, aboard, lang }
 export function ResourceLedger({ world, lang }: { world: LedgerWorld; lang: Lang }) {
   const words = ledgerLabels[lang], id = useId(), { perDay } = textFor(lang).planet;
   const [open, setOpen] = useState<ReadonlySet<ResourceId>>(new Set());
-  const { moving, still } = useMemo(() => orderResources(world.ledger, world.stock), [world.ledger, world.stock]);
+  const { moving, still } = useMemo(
+    () => orderResources(world.ledger, world.stock, awaitedGoods(world.buildings)), [world.ledger, world.stock, world.buildings]);
   const toggle = (resource: ResourceId) => setOpen((now) => {
     const next = new Set(now);
     if (!next.delete(resource)) next.add(resource);

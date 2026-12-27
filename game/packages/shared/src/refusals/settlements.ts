@@ -391,6 +391,9 @@ export const settlements = {
     'This building is already at the maximum level (3).',
     'Ce bâtiment est déjà au niveau maximal (3).',
   ),
+  /** @spec docs/BACKLOG.md#O5-28 */
+  worksNotFound: pair('These works no longer exist here.', 'Ces travaux n’existent plus ici.'),
+  worksAlreadyFinished: pair('These works are finished.', 'Ces travaux sont terminés.'),
   demolitionAlreadyProgress: pair('Demolition is already in progress.', 'La démolition est déjà en cours.'),
   finishAssemblyRefittingOrDeployment: pair(
     'Finish assembly, refitting or deployment here before demolition.',

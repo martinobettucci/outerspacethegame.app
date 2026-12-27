@@ -69,7 +69,8 @@ import { DamageAlarm, useSiteSound } from '../components/DamageAlarm';
 import { ColonyGrant } from '../components/ColonyGrant';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P0.3 “Icon-first command deck”, §P2 “Isometric planet view”/“Building catalog”/“Industry” and §P2.pop; docs/GAME_BOOK.md §9/§10/§17/§18/§26; docs/DESIGN_GUIDE.md §3/§5/§6; docs/ASSET_PIPELINE.md §1–§3; docs/DESIGN_SYSTEM_APP.md §5/§5.1. */
-import { enablesMachining, ProgressLine, ProductionRow } from '../components/Machining';
+import { enablesMachining, ProductionRow } from '../components/Machining';
+import { StillWorks } from '../components/WorksAccount';
 import {ShiftReadings} from '../school/shipLog.ts';
 import {usePendingOrder,useRecord} from '../school/schoolBridge.tsx';
 import { lazy,Suspense,useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -396,6 +397,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
         setNotice(instant ? 'retoolInstant' : recipeEngine(ask.recipe) ? 'yardRetoolStarted' : 'retoolStarted');
         break;
       case 'demolish': setNotice({demolished:refunded??{}}); setSelectedBuildingId(null); break;
+      case 'abandon': setNotice({abandoned:refunded??{}}); break;
       case 'fabricate': setNotice('gearStarted'); refreshGear(); break;
       case 'disassemble': setNotice({disassembled:ask.itemKey, back:refunded}); refreshGear(); break;
       case 'hull': setNotice('yardStarted'); refreshShipBuilds(); break;
@@ -539,10 +541,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   };
   const usedTiles = occupiedLots(planet.buildings, planet.tiles).size;
   const sites=siteCodes(planet.buildings);
-  const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null);
-  const machining = new Map(
-    (planet.machining ?? []).filter((o) => o.targetId).map((o) => [o.targetId, o]),
-  );
+  const activeBuildingWorks = planet.buildings.filter((building) => building.completesAt !== null || !!building.works);
   const partial = enablesMachining(planet);
   const production = [
     ...shipBuilds.map((ticket) => ({
@@ -684,15 +683,14 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       ))}
                     </span>
                   )}
-                  {machining.has(building.id) ? (
-                    <ProgressLine
-                      order={machining.get(building.id)!}
-                      label={sites.get(building.id)+' · '+term(lang,building.key) + ' · ' + levelMark(lang, building.level)}
+                  {building.works && !building.completesAt ? (
+                    <StillWorks works={building.works} lang={lang}
+                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
                     />
                   ) : (
                     <OperationTimer
                       completesAt={building.completesAt!}
-                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · ${levelMark(lang, building.level)}`}
+                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
                       tone={building.status === 'demolishing' ? 'danger' : 'warning'}
                       compact
                     />
@@ -768,7 +766,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 launchWorld={b.key === 'shipyard' ? planet : undefined}
                 climate={planet.climate}
                 partial={partial}
-                machining={machining.get(b.id)}
                 probes={planet.probes}
                 colony={planet.colony}
                 printDesk={b.key==='spaceport'&&<Suspense fallback={<p role="status">…</p>}>
@@ -889,6 +886,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 }}
                 onLevelUp={() => setAsked({ kind: 'levelUp', buildingId: b.id })}
                 onDemolish={() => setAsked({ kind: 'demolish', buildingId: b.id })}
+                onAbandon={(workId) => setAsked({ kind: 'abandon', buildingId: b.id, workId })}
               />
             );
           })()}
@@ -991,7 +989,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                       <FirstMineNotice
                         id={b.id + '-first-mine'}
                         world={planet}
-                        instalments={partial}
+                        instalments
                         oreT={BUILDINGS[b.key].levelUpCost[(b.level - 1) as 0 | 1]?.ore ?? 0}
                       />
                     )}

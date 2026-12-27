@@ -756,8 +756,9 @@ touches the cancel key.
 
 ### 14.6. Works and material controls
 
-On planets with L3 machining, distinguish immediate research and placement
-or upgrades in instalments. A funded unlock stays usable when a placement
+On planets with L3 machining, distinguish immediate research and hulls or
+equipment in instalments. A construction and a level take their goods as they
+go, on every planet (§14.149). A funded unlock stays usable when a placement
 would require more than the stock on hand. Show the real local crystal.
 Name the next payment, paid steps, total steps, waiting reason and place
 in line. Use the actual target and host in the active works list, shipyard
@@ -1592,8 +1593,12 @@ text, Lucide pickaxe, `role="note"`, tied to the button with
 `aria-describedby`. The button keeps its label, its colour and its single
 click. No dialog, no confirmation, no sound, no motion.
 
+The remaining ore is what the store holds once the order and the works already
+open have taken theirs (O5.28). While the only ore mine is being built or raised,
+the notice names what that mine still has to take, and says that it would stop.
+
 Show nothing when the order is refused anyway, when the world has an ore
-mine built or under way, when one of the player's ships carries ore to it,
+mine at work or already paid, when one of the player's ships carries ore to it,
 or when the world cannot take an ore mine. A mine card waits for its
 recipe, because an ore mine is not a warning. A new panel that takes ore
 from a world adds the notice and joins the list in
@@ -2368,7 +2373,7 @@ The shares are `[TUNE]` (`WORKS_SHARES` in shared). The colony and the inspectio
 
 **In the inspection.** The yard beside a new building holds steel, pipes, panels and the crated machine. The machine is in place from the semi-finished stage on. It leaves at the same stage of a demolition, and it stays during a change of level. Two people work in front. The lens keeps the crane in the picture. A change of stage, a new level and the end of the works never open the connection again and never move the camera. Before the picture comes, a bare site or a demolition shows a barrier icon and the name of its stage. The photograph is kept for a building that stands.
 
-**In words.** The panel of the building shows four bars without a label, then one line, « Stage 2 of 4 · Structure », and the next stage with its real time. The countdown of the works is above it and is not repeated for the eye. A screen reader gets the time left in words, and one announcement per stage. A demolition says what still stands. The name of the stage follows the state in the inspection and in the plate of the plot. Works paid by instalments give no date for the next stage, because a payment decides it.
+**In words.** The panel of the building shows four bars without a label, then one line, « Stage 2 of 4 · Structure », and the next stage with its real time. The countdown of the works is above it and is not repeated for the eye. A screen reader gets the time left in words, and one announcement per stage. A demolition says what still stands. The name of the stage follows the state in the inspection and in the plate of the plot. The stages follow what is really built. Works that wait for a good stand still, crane and people included, and give no date for the next stage (§14.149).
 
 **For others.** Another captain sees an open site, always semi-finished. Nothing more is served to them.
 
@@ -2404,7 +2409,7 @@ The review of a level up shows, in this order: what the building is for (§14.13
 
 An order paid in instalments never asks for its goods first. Its review says « Paid while the work runs », shows the price beside the stock without marking a shortage, and its key stays open. Aboard a Crusader the sentence names the ship, not a world, and says that the work waits for what is missing: items, plans, vehicles and hulls are paid this way (DAT §14.100), a probe is paid at once.
 
-Missing goods or a refusal are named before the payment. Cancel, the close key and Escape pay nothing. Only the key that names the price pays, once, even after a double click. The focus opens on Cancel, never on the key that pays.
+Missing goods or a refusal are named before the payment. Goods that a construction takes along the way do not refuse it: they are announced as a warning (§14.149). Cancel, the close key and Escape pay nothing. Only the key that names the price pays, once, even after a double click. The focus opens on Cancel, never on the key that pays.
 
 **Dismantling a building.** The key opens the same review instead of « Click again to confirm ». It shows a table of goods: what was really paid for this building since the start (placement and every level paid), what comes back, which is half of it, and what the store holds afterwards. It says that the goods come back at once, that the unlock of the technology is not part of it, that the plot is free after 6 hours and that the building stops at once. It also names what is lost with the building: its governor, works in progress. A building that nobody paid for (ruin, colony kit) says « nothing comes back » and why. The amounts are those of the server, computed by the function that pays them, never a second calculation in the screen. The message after the order repeats the goods received.
 
@@ -2527,3 +2532,31 @@ DESIGN_GUIDE §6.0, FLIGHT §20. The fuel gauge of a ship in flight falls with t
 - **The review of a course** keeps its figures and its order. Their names say when the fuel goes: « Fuel at launch », « Trip burn », « At the arrival ». On a new course in flight, « Not burned yet » replaces « Fuel returned »: that fuel never left the tank.
 - **The « Fuel empty » alert** of the roster reads the tank of the moment, so a ship that will land dry is not called empty while it still has fuel.
 - Component `TripFuel.tsx`, style `TripFuel.css`. Nothing moves except the figures and the bar.
+
+### 14.149 · Works that take their goods as they go (O5.28)
+
+A construction and a level take their goods while they are built (DESIGN_GUIDE §6.0). The screens answer four questions with the same words: how much was taken, how much is still to take, what is waited for, when it ends. Every amount and every instant is computed by the shared rule or served; the screen never makes its own sum.
+
+**The review.** The price block is titled « Taken while it is built ». Each good has its total, what goes each day (each hour for works shorter than a day, whose daily take would pass the total), and what the store holds above the reserve of the residents. One sentence under it says what the store covers at the present flows: the whole work, or how long before it runs short and of what. Running short is an amber strip with an icon, read as a note, never a refusal: « The store runs short of ore in 14 hours. The works will stop, then start again by themselves when it comes back. » When the end is later than the plain duration, the same strip gives the expected end; when a good never comes, it says that no end can be foreseen. The same warning stands in short beside the key that orders, « Runs short in 14 hours: Ore », because a phone hides the price block under the fold. The line above the title says « Before you confirm », since nothing is paid yet. Only the first hour of goods refuses, and the answer names the good and the amount. The forecast counts the works already open, because the oldest is served first.
+
+**The panel of the building.** Under the state and the stage, one plate « Goods of the works »: a line per good with its icon, « 12 T of 30 T », the daily take, and a bar. Above the lines, one state:
+
+| State | Icon and colour | Words |
+|---|---|---|
+| At work | Hammer, blue of the instruments | « Under way », and the expected end |
+| Will run short | Triangle, amber | « Runs short of ore in 14 hours » |
+| Waiting | Hourglass, amber | « Waits for ore », and « Starts again by itself » |
+| Paid before | Check, green | « Everything is already paid » |
+| Held | Pause, grey | « Stands still with the world » |
+
+The countdown of the works is shown only while they run. A stopped work has no countdown, because no end is certain; the expected end is given when the flows bring the good back.
+
+**The works list** keeps a stopped work in its place, with « Waits for ore » in amber instead of the countdown, and the share already built. The beacon over the plot stays.
+
+**The ledger** has a line per work under « Used by » (« Works · Mine L2 · plot 4 »). The open row of a good also lists « Still to take by the works »: each work with what it took of this good, what is left to take, and what it waits for. A good that only a waiting work needs keeps its row.
+
+**One alert** goes to the reports of the world when a work stops, at most one a game day for the same work.
+
+**Abandon.** While a construction or a level is under way, the key « Abandon the works » replaces « Demolish » and « Level up ». Its review shows the table of §14.142: taken so far, what comes back, the store afterwards. It says what becomes of the plot (free after the time of a demolition) or of the building (back at its former level, at work at once), and that what is lost is lost. The focus opens on the key that keeps the works. The message after the order repeats the goods received.
+
+**Still for the eye.** A stopped work does not blink. A screen reader hears the change of state once, and never the clock.

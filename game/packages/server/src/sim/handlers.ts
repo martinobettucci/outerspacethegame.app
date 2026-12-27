@@ -162,6 +162,9 @@ import { runAutoTrade, scheduleAutoTradeCheck } from '../services/hoverTrade.js'
 import { CommandError } from '../services/planets.js';
 import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/ships.js';
 import { maybeGrantFreeColonizer } from '../services/planets.js';
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { toTonnes } from '@atg/shared';
+import { addBundles, readInvestedPaid } from '../services/demolitionAccount.js';
 import { settleConversion } from '../services/conversions.js';
 import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
 import {refreshOrbit} from '../services/lifeSupport.js';
@@ -175,35 +178,34 @@ import { evalShipFuel, evalShipSurvival, forgedAsleep, survivalDeadline, transit
 export const constructionComplete: EventHandler = async (client, event) => {
   const buildingId = String(event.payload.buildingId ?? '');
   if (!buildingId) return;
-  // W7-bâtiments : marge d'1 s — l'échéance d'un ordre partiel cumule
-  // 20 arrondis de palier et peut différer de quelques ms de
-  // l'indicatif completes_at.
-  const { rows } = await client.query(
-    `SELECT body_id,key,level,config->>'upgradeTo' AS next_level FROM buildings
-     WHERE id=$1 AND status='constructing'
-       AND completes_at <= $2::timestamptz + interval '1 second'
-       AND NOT EXISTS (SELECT 1 FROM work_orders w WHERE w.kind='building'
-                       AND w.payload->>'buildingId'=$1::uuid::text)
-     FOR UPDATE`,
-    [buildingId,event.dueAt],
-  );
-  if (rows[0]) {
-    const current=Number(rows[0].level);
-    const target=Number(rows[0].next_level)===current+1?current+1:current;
-    // Keep every HP lost in construction. NULL still means full armour.
-    await client.query(
-      `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
-         config=coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs',
-         condition_revision=condition_revision+CASE WHEN level=$2 THEN 0 ELSE 1 END
-       WHERE id=$1`,[buildingId,target,armourAt(target)-armourAt(current)]);
-    await recomputePlanetRates(client, rows[0].body_id, event.dueAt.getTime());
-    // Réforme colonisation 2026-07-24 (GB §19.3) : un spaceport qui s'active
-    // peut compléter la condition du colonisateur offert (si colony_program est
-    // déjà déverrouillé). Idempotent, ne concerne que le spaceport.
-    if (rows[0].key === 'spaceport') {
-      await maybeGrantFreeColonizer(client, rows[0].body_id);
-    }
-  }
+  const { rows: [site] } = await client.query(
+    `SELECT body_id FROM buildings WHERE id=$1 AND status='constructing'`, [buildingId]);
+  if (!site) return;
+  // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works say whether
+  // they are over, not the clock of the event: they may have stopped since.
+  await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
+  const { rows: [work] } = await client.query(
+    'DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL AND done_ms>=total_ms RETURNING price,kind', [buildingId]);
+  if (!work) return;
+  const { rows: [b] } = await client.query(
+    `SELECT key,level,config FROM buildings WHERE id=$1 AND status='constructing' FOR UPDATE`, [buildingId]);
+  if (!b) return;
+  const current = Number(b.level);
+  const target = Number(b.config?.upgradeTo) === current + 1 ? current + 1 : current;
+  // Keep every HP lost in construction. NULL still means full armour.
+  await client.query(
+    `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
+       config=coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs'||jsonb_build_object('investedPaid',$4::jsonb),
+       staffed_at=CASE WHEN $5 THEN $6 ELSE staffed_at END,
+       condition_revision=condition_revision+CASE WHEN level=$2 THEN 0 ELSE 1 END
+     WHERE id=$1`,
+    [buildingId, target, armourAt(target) - armourAt(current),
+      JSON.stringify(addBundles(readInvestedPaid(b.config), toTonnes(work.price))), work.kind === 'build', event.dueAt]);
+  await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
+  // Réforme colonisation 2026-07-24 (GB §19.3) : un spaceport qui s'active
+  // peut compléter la condition du colonisateur offert (si colony_program est
+  // déjà déverrouillé). Idempotent, ne concerne que le spaceport.
+  if (b.key === 'spaceport') await maybeGrantFreeColonizer(client, site.body_id);
 };
 
 /**
@@ -502,39 +504,6 @@ export const workStep: EventHandler = async (client, event) => {
     });
     return;
   }
-  // W7-bâtiments : chaque palier payé s'ajoute à investedPaid — la
-  // démolition ne rembourse QUE le réellement-payé (PATCH 10-4), un
-  // ordre en cours ne gonfle jamais le remboursable.
-  if (order.kind === 'building') {
-    const buildingId = String(
-      (order.payload as Record<string, unknown>).buildingId ?? '',
-    );
-    if (buildingId) {
-      const { rows: bRows } = await client.query(
-        `SELECT config FROM buildings WHERE id = $1 FOR UPDATE`,
-        [buildingId],
-      );
-      if (!bRows[0]) {
-        // Bâtiment démoli pendant l'ordre : l'ordre meurt avec lui.
-        await client.query(`DELETE FROM work_orders WHERE id = $1`, [orderId]);
-        return;
-      }
-      const config = { ...((bRows[0].config ?? {}) as Record<string, unknown>) };
-      const invested = {
-        ...((config.investedPaid ?? {}) as Record<string, number>),
-      };
-      for (const [resource, total] of Object.entries(
-        order.cost as Record<string, number>,
-      )) {
-        invested[resource] = (invested[resource] ?? 0) + (total as number) / Number(order.steps_total);
-      }
-      config.investedPaid = invested;
-      await client.query(`UPDATE buildings SET config = $2 WHERE id = $1`, [
-        buildingId,
-        JSON.stringify(config),
-      ]);
-    }
-  }
   const done = Number(order.steps_done) + 1;
   if (done >= Number(order.steps_total)) {
     await client.query(`DELETE FROM work_orders WHERE id = $1`, [orderId]);
@@ -542,9 +511,7 @@ export const workStep: EventHandler = async (client, event) => {
     const kind =
       order.kind === 'ship'
         ? 'ship_built'
-        : order.kind === 'building'
-          ? 'construction_complete'
-          : order.kind === 'unit' ? 'unit_built' : 'item_fabricated';
+        : order.kind === 'unit' ? 'unit_built' : 'item_fabricated';
     await enqueue(client, kind, event.dueAt, order.payload);
     return;
   }

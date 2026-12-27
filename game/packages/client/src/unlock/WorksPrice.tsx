@@ -1,0 +1,78 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §§14.142, 14.149 | docs/MANUAL_PLAN.md §10.127 */
+import { CircleCheck, Coins, TriangleAlert } from 'lucide-react';
+import type { ResourceId } from '@atg/shared';
+import { ResourceIcon } from '../components/InventoryVisuals';
+import { remainingPair, useTimeBasis } from '../hooks/durations';
+import { accountLabels } from '../i18n/accountLabels';
+import { resourceName, type Language } from '../i18n/terms';
+import type { MaterialLine } from './unlockBrief';
+import { tonnes } from './unlockCopy';
+import { paceOf, type WorksForecast } from './worksForecast';
+import '../styles/works-account.css';
+
+export const goodsList = (goods: readonly ResourceId[], lang: Language) =>
+  goods.map((good) => resourceName(lang, good)).join(', ');
+
+/** Why a new work is refused, or null. Only its first hour can refuse it. */
+export function firstHourText({ short }: Pick<WorksForecast, 'short'>, lang: Language): string | null {
+  const words = accountLabels[lang];
+  if (!short.length) return null;
+  return words.firstHour(short.map(({ good, need, have }) =>
+    words.lacks(resourceName(lang, good), tonnes(Math.ceil(need * 100) / 100, lang), tonnes(have, lang, 'stock'))).join(', '));
+}
+
+/** The warning again, beside the key that orders: a short screen hides the price block. */
+export function ShortSoon({ works: { stop }, lang }: { works: WorksForecast; lang: Language }) {
+  const words = accountLabels[lang], scale = useTimeBasis();
+  if (!stop) return null;
+  const goods = goodsList(stop.goods, lang);
+  return (
+    <p className="works-short-soon" data-testid="works-short-soon">
+      <TriangleAlert size={15} aria-hidden />
+      <span>{stop.atMs > 0 ? words.runsShort(goods, remainingPair(stop.atMs, scale, lang)) : words.shortSoon(goods)}</span>
+    </p>
+  );
+}
+
+/** The price of a construction or a level: whole, by day or hour, and against
+ * what the store can give. Running short warns and never refuses. */
+export function WorksPrice({ works, lines, lang, id }: {
+  works: WorksForecast; lines: readonly MaterialLine[]; lang: Language; id: string;
+}) {
+  const words = accountLabels[lang], scale = useTimeBasis();
+  const time = (ms: number) => remainingPair(ms, scale, lang);
+  const { stop, endMs, short } = works;
+  return (
+    <section className="unlock-block" data-wide data-part="spend" id={id}>
+      <h3><Coins size={15} aria-hidden /> {words.price}</h3>
+      <ul className="unlock-bill">
+        {lines.map((line) => {
+          const { unit, amount } = paceOf(works.perDay[line.key] ?? 0, works.totalMs, works.dayMs);
+          return (
+            <li key={line.key}>
+              <ResourceIcon resource={line.key} size={26} decorative />
+              <span>{resourceName(lang, line.key)}</span>
+              <strong>{tonnes(line.need, lang)}</strong>
+              <small>
+                {words.pace[unit](tonnes(Math.round(amount * 100) / 100, lang))} · {words.free(tonnes(works.free(line.key), lang, 'stock'))}
+              </small>
+            </li>
+          );
+        })}
+      </ul>
+      {short.length === 0 && (stop ? (
+        <p role="note" className="unlock-warning" data-testid="works-short">
+          <TriangleAlert size={16} aria-hidden />
+          <span>
+            {stop.atMs > 0 ? words.short(goodsList(stop.goods, lang), time(stop.atMs)) : words.shortNow(goodsList(stop.goods, lang))}{' '}
+            {endMs === null ? words.noEnd : words.end(time(endMs))}
+          </span>
+        </p>
+      ) : (
+        <p className="works-covered" data-testid="works-covered"><CircleCheck size={15} aria-hidden /> {words.covers}</p>
+      ))}
+      {works.reserve && <p>{words.reserve}</p>}
+      <p className="unlock-final">{words.rule}</p>
+    </section>
+  );
+}

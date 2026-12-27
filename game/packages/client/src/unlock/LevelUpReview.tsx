@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §§14.139, 14.142 | docs/MANUAL_PLAN.md §10.121 */
 import { ChevronsUp, Clock, Info, PauseCircle, Sparkles, Table2 } from 'lucide-react';
 import {
-  BUILD_HOURS_BY_LEVEL, BUILDINGS, levelChanges, purposeOf, resolveCost,
+  BUILDINGS, levelChanges, purposeOf,
   type BuildingKey, type LevelGain, type LevelValue,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
@@ -14,6 +15,7 @@ import { resourceName, type Language } from '../i18n/terms';
 import { spendCopy } from './spendCopy';
 import { ReviewBlock, SpendReview } from './SpendReview';
 import { tonnes } from './unlockCopy';
+import { forecastWorks, worksHours } from './worksForecast';
 
 export function levelFigure(value: LevelValue, row: string, lang: Language): string {
   const units = spendCopy[lang].units;
@@ -45,11 +47,9 @@ const gainText = (gain: LevelGain, lang: Language) =>
     ? spendCopy[lang].gain.makes(gain.items.map((key) => term(lang, key)).join(', '))
     : spendCopy[lang].gain[gain.id];
 
-export function LevelUpReview({ world, buildingId, instalments, scale, pay, close }: {
+export function LevelUpReview({ world, buildingId, scale, pay, close }: {
   world: PlanetDetail;
   buildingId: string;
-  /** The world has a line that pays constructions in steps. */
-  instalments?: boolean;
   scale: number;
   pay: () => Promise<void>;
   close: () => void;
@@ -72,7 +72,7 @@ export function LevelUpReview({ world, buildingId, instalments, scale, pay, clos
       .filter((b) => b.key === 'military_district' && b.status === 'active' && b.id !== buildingId)
       .reduce((sum, b) => sum + b.level, 0),
   });
-  const cost = resolveCost(def.levelUpCost[from - 1]!, world.climate);
+  const works = forecastWorks(world, key, to, { raised: buildingId });
   const rule = def.politicsFromLevel;
   const governors = world.tech.governingArchetypes;
   const refusal = building.status !== 'active'
@@ -82,7 +82,7 @@ export function LevelUpReview({ world, buildingId, instalments, scale, pay, clos
       : rule && to >= rule.level && !(governors.length && governors.every((a) => a === rule.archetype))
       ? copy.level.government(term(lang, rule.archetype).toLocaleLowerCase(lang), mark)
       : null;
-  const hours = BUILD_HOURS_BY_LEVEL[to - 1]! * (world.tech.worksFactor ?? 1);
+  const hours = worksHours(world.tech, to);
 
   return (
     <SpendReview
@@ -90,9 +90,7 @@ export function LevelUpReview({ world, buildingId, instalments, scale, pay, clos
       title={copy.level.title(name, mark)}
       action={copy.level.action(mark)}
       icon={<ChevronsUp size={22} aria-hidden />}
-      cost={cost}
-      held={(resource) => world.stock[resource]?.amount ?? 0}
-      instalments={instalments}
+      works={works}
       refusal={refusal}
       pay={pay}
       close={close}
@@ -139,7 +137,7 @@ export function LevelUpReview({ world, buildingId, instalments, scale, pay, clos
           {key === 'depot' ? copy.level.stopDepot : ''}
         </p>
       </ReviewBlock>
-      <FirstMineNotice world={world} instalments={instalments} oreT={cost.ore ?? 0} />
+      <FirstMineNotice world={world} instalments oreT={works.cost.ore ?? 0} />
     </SpendReview>
   );
 }

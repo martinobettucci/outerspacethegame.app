@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
@@ -3085,6 +3087,7 @@ export async function buildShip(
       });
       return { completesAt: r.completesAt, cost: cost as Record<string, number>, engine };
     }
+    await followWorks(client, planetId, nowMs);
     for (const [resource, amount] of Object.entries(cost)) {
       const { rows: stockRows } = await client.query(
         `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
@@ -3115,6 +3118,8 @@ export async function buildShip(
         [planetId, resource, available - (amount as number), nowMs],
       );
     }
+    // The takes of the works go on after this payment: their next stop moves.
+    await recomputePlanetRates(client, planetId, nowMs);
     const completesAt = new Date(
       nowMs + (buildHours * 3600 * 1000) / timeScale,
     );

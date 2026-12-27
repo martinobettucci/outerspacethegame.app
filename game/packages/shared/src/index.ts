@@ -153,3 +153,5 @@ export * from './probeCradle.js';
 export * from './transponder.js';
 export * from './trades.js';
 export * from './worldSky.js';
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+export * from './pacedWorks.js';

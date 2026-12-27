@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §9 | docs/DAT.md §14 */
 /**
  * The ore a colony keeps for its first ore mine. This rule only informs: an
@@ -6,6 +7,7 @@
  */
 import { BUILDINGS } from './buildings.js';
 import { discountedUnlockCost } from './diplomacy.js';
+import { unusedGrams, workDone, type PacedWork } from './pacedWorks.js';
 import { TECH_NODES } from './techtree.js';
 
 export const ORE_MINE_RECIPE = 'extract:ore';
@@ -15,7 +17,9 @@ export interface FirstMineWorld {
   id: string;
   tiles: number;
   stock: Readonly<Record<string, { amount: number } | undefined>>;
-  buildings: readonly { status: string; recipe: string | null }[];
+  buildings: readonly { status: string; recipe: string | null; works?: { id: string } | null }[];
+  /** Works under way, which still take their ore from the store. */
+  worksStore?: { queue: readonly PacedWork[] };
   deposits: readonly { resource: string; remainingT: number }[];
   tech: { unlocked: readonly string[]; researchCostFactor?: number };
   civil?: { artificial?: boolean };
@@ -33,7 +37,7 @@ export interface OreCarrier {
 export interface OreOrder {
   /** Ore this order takes from the world, in tonnes. */
   oreT: number;
-  /** Paid in instalments: accepted even when the stock cannot cover it yet. */
+  /** Taken along the way: accepted even when the stock cannot cover it yet. */
   instalments?: boolean;
   /** Recipe of the site being placed, when the order places one. */
   recipe?: string | null;
@@ -42,12 +46,14 @@ export interface OreOrder {
 }
 
 export interface FirstMineShortfall {
-  /** Ore left on the world once the order is paid. */
+  /** Ore left on the world once the order and the open works have taken theirs. */
   leavesT: number;
   /** Ore the first mine still needs there. */
   needsT: number;
   /** The mine must be researched first, and needsT includes that research. */
   research: boolean;
+  /** The mine is being built: without its ore, it stops. */
+  underWay?: true;
 }
 
 /** Any ore mine that is built, being built or being retooled to ore. */
@@ -88,15 +94,22 @@ export function firstMineShortfall(
   cargoBound: boolean,
 ): FirstMineShortfall | null {
   if (!(order.oreT > 0) || order.recipe === ORE_MINE_RECIPE) return null;
-  if (cargoBound || hasOreIncome(world) || !canMineOre(world)) return null;
-  const left = (world.stock.ore?.amount ?? 0) - order.oreT;
-  if (left < -1e-9 && !order.instalments) return null;
-  const research = order.node !== 'mine' && !world.tech.unlocked.includes('mine');
-  const needsT =
+  if (cargoBound || !canMineOre(world)) return null;
+  const held = (world.stock.ore?.amount ?? 0) - order.oreT;
+  if (held < -1e-9 && !order.instalments) return null;
+  const open = (world.worksStore?.queue ?? []).filter((w) => !w.prepaid && !workDone(w));
+  const toTake = (w: PacedWork) => (unusedGrams(w).ore ?? 0) / 1e6;
+  // A mine under way gives ore once its own ore is taken. Any other mine does already.
+  const mines = world.buildings.filter((b) => b.recipe === ORE_MINE_RECIPE && b.status !== 'demolishing');
+  const rising = mines.map((b) => b.status === 'constructing' ? open.find((w) => w.id === b.works?.id) : undefined);
+  if (rising.some((w) => !w)) return null;
+  const left = held - open.reduce((sum, w) => sum + (w === rising[0] ? 0 : toTake(w)), 0);
+  const research = !rising[0] && order.node !== 'mine' && !world.tech.unlocked.includes('mine');
+  const needsT = rising[0] ? toTake(rising[0]) :
     (BUILDINGS.mine.placementCost.ore ?? 0) +
     (research
       ? (discountedUnlockCost(TECH_NODES.mine.unlockCost, world.tech.researchCostFactor).ore ?? 0)
       : 0);
   const leavesT = Math.max(0, left);
-  return leavesT + 1e-9 < needsT ? { leavesT, needsT, research } : null;
+  return leavesT + 1e-9 < needsT ? { leavesT, needsT, research, ...(rising[0] && { underWay: true as const }) } : null;
 }

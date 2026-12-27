@@ -181,6 +181,21 @@ export interface GalaxyBody {
   owned: boolean;
 }
 
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. Amounts are tonnes. */
+type WorkClock = import('@atg/shared').WorkClock;
+export interface WorkReading extends WorkClock {
+  id: string;
+  kind: 'build' | 'level';
+  prepaid: boolean;
+  price: import('@atg/shared').ResourceBundle;
+  taken: import('@atg/shared').ResourceBundle;
+  perDay: import('@atg/shared').ResourceBundle;
+  waitingFor: import('@atg/shared').ResourceId[];
+  stop: { at: string; goods: import('@atg/shared').ResourceId[] } | null;
+  endsAt: string | null;
+  returns: import('@atg/shared').ResourceBundle;
+}
+
 export interface PlanetBuilding {
   condition?:import('@atg/shared').StructureCondition;
   upgradeTo?:number|null;
@@ -193,6 +208,8 @@ export interface PlanetBuilding {
   startedAt?: string | null;
   completesAt: string | null;
   worksFrom?: number | null;
+  /** The construction or the level under way. `completesAt` is null while it waits. */
+  works?: WorkReading | null;
   recipe: string | null;
   workforce: number;
   runPct: number;
@@ -360,6 +377,8 @@ export interface PlanetDetail extends StorageReading {
   }[];
   buildings: PlanetBuilding[];
   machining?:MachiningOrder[];
+  /** @spec docs/BACKLOG.md#O5-28. What the forecast of a new work reads. */
+  worksStore: import('@atg/shared').WorkStore & { queue: import('@atg/shared').PacedWork[]; dayMs: number };
   docks: PlanetDocks | null;
   yardExits: import('@atg/shared').YardExits;
   /** Entrepôt de véhicules (GB §9) : balances par taille, séparées. */
@@ -573,7 +592,7 @@ export const api = {
     tileIndex: number | null,
     recipe: string | null,
   ) =>
-    call<{ buildingId: string; completesAt: string }>(
+    call<{ buildingId: string; completesAt: string | null }>(
       'POST',
       `/planets/${planetId}/build`,
       { building, tileIndex, recipe },
@@ -590,10 +609,14 @@ export const api = {
   orderSilicon: (planetId: string, order: SiliconLane[]) =>
     call<{ ok: true }>('POST', `/planets/${planetId}/silicon-order`, { order }),
   levelUp: (planetId: string, buildingId: string) =>
-    call<{ newLevel: number; completesAt: string }>(
+    call<{ newLevel: number; completesAt: string | null }>(
       'POST',
       `/planets/${planetId}/buildings/${buildingId}/levelup`,
     ),
+  /** @spec docs/BACKLOG.md#O5-28 */
+  abandonWork: (planetId: string, workId: string) =>
+    call<{ buildingId: string; kind: 'build' | 'level'; returned: import('@atg/shared').ResourceBundle; clearedAt: string | null }>(
+      'POST', `/planets/${planetId}/works/${workId}/abandon`),
   demolish: (planetId: string, buildingId: string) =>
     call<{ refunded: Record<string, number>; completesAt: string }>(
       'POST',

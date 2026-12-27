@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O3-2 | docs/BACKLOG.md#O6-32 | docs/BOURSE.md §§1–6/9/10 | docs/BROADCAST.md §7 | docs/AUDIO_PLAN.md §11 | docs/DESIGN_SYSTEM_APP.md §14.21 | docs/MANUAL_PLAN.md §5 | docs/OVERHAUL.md §O6.32 */
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -31,7 +33,7 @@ export async function seedFreight(pool: pg.Pool) {
     [guest.playerId, away, guest.spawn.cargoShipId],
   ] as const) {
     const site = await placeBuilding(pool,pilot,body,'telescope',0,opts());
-    ready=Math.max(ready,+site.completesAt);
+    ready=Math.max(ready,plannedEnd(site));
     await refuelShip(pool,pilot,vessel,opts());
   }
   await captain.tick(ready);

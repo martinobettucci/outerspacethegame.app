@@ -28,3 +28,14 @@ export const sun = (changes: Partial<GalaxyBody> = {}) =>
 
 export const pilot = { timeScale: 1, player: { id: 'pilot-1', displayName: 'Loutre', politics: 'industrialist' }, planets: [] } as
   unknown as Me;
+
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The store that the works of
+ * a test world read: its own stock, one real day for a game day. */
+export const withStore = <W extends { stock: Readonly<Record<string, { amount: number; ratePerDay: number }>> }>(world: W, over: object = {}): W =>
+  Object.defineProperty(world, 'worksStore', {
+    enumerable: true, configurable: true,
+    get(this: W) {
+      const read = (key: 'amount' | 'ratePerDay') => Object.fromEntries(Object.entries(this.stock).map(([good, line]) => [good, line[key]]));
+      return { stock: read('amount'), base: read('ratePerDay'), kept: {}, queue: [], dayMs: 86_400_000, ...over };
+    },
+  });

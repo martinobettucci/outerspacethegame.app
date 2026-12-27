@@ -37,6 +37,11 @@ describe('Visible work codes', () => {
       ['D', '22'],
     ]);
   });
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('keeps the light of works that wait without a date', () => {
+    const waiting = new Map([[0, { ...site('A'), completesAt: null, works: { state: 'waiting' } as never }], [1, { ...site('B'), completesAt: null }]]);
+    expect(placeBeacons([point(300, 200), point(500, 200)], waiting, codes, null, -1, [], viewport).map((p) => p.code)).toEqual(['01']);
+  });
   it('preserves active picking, then selection, with no displacement of the chosen masts', () => {
     const col = [point(421, 230), point(422, 235), point(421, 255)];
     expect(placeBeacons(col, map, codes, 'B', 2, [], viewport)).toMatchObject([
@@ -111,6 +116,8 @@ describe('Live language of work messages', () => {
     expect(describeNotice('en', 'buildSuccess')).toBe('Construction started.');
     expect(describeNotice('fr', { paidOre: 20.5 })).toContain('20,5 T de minerai');
     expect(describeNotice('fr', { disassembled: 'depot' })).toContain('dépôt');
+    expect(describeNotice('fr', { abandoned: { ore: 4 } })).toBe('Travaux abandonnés. Rendu au stock\u00a0: 4\u00a0T Minerai.');
+    expect(describeNotice('en', { abandoned: {} })).toBe('Works abandoned. Nothing came back.');
   });
   it('retains the detailed reason in the original language and falls back by code in the other', () => {
     const error = {

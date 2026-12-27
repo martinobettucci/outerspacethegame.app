@@ -19,9 +19,9 @@ export function siteActivity(b: PlanetBuilding, planet: Telemetry): Pick<Site, '
   const labour = b.workforceU ?? (b.workforceOptimal > 0 ? b.workforce / b.workforceOptimal : 1);
   const staffing = planet.population > 0 ? unit(labour) : 0;
   if (b.status !== 'active') {
-    const bill = work.find((o) => o.kind === 'building' && o.targetId === b.id);
-    const paid = bill ? running(bill) : b.completesAt !== null;
-    return { use: 'works', load: paid && planet.population > 0 ? 1 : 0 };
+    // Works that wait for a good stand still, crane and people included.
+    const moving = b.works ? b.works.state === 'running' : b.completesAt !== null;
+    return { use: 'works', load: moving && planet.population > 0 ? 1 : 0 };
   }
   if (b.key === 'residential')
     return {

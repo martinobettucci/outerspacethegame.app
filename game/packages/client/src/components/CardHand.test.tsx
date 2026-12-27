@@ -15,6 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, type BuildingKey } from '@atg/shared';
 import type { PlanetDetail } from '../api.js';
+import { withStore } from '../testkit/fixtures';
 import { computeCardStates, firstFreight } from './CardHand.tsx';
 
 /** Planète minimale : on ne renseigne que ce que lit computeCardStates. */
@@ -30,7 +31,7 @@ function planet(over: {
   for (const [k, amount] of Object.entries(over.stock ?? {})) {
     stock[k] = { amount, ratePerDay: 0 };
   }
-  return {
+  return withStore({
     climate: 'temperate',
     tiles: over.tiles ?? 12,
     stock,
@@ -45,7 +46,7 @@ function planet(over: {
       maxLevel: {},
       governingArchetypes: [],
     },
-  } as unknown as PlanetDetail;
+  } as unknown as PlanetDetail);
 }
 
 /** Le filtre de la main, tel qu'appliqué par le composant CardHand. */
@@ -147,30 +148,20 @@ describe('computeCardStates — blocages POST-unlock à tuile', () => {
   });
 });
 
-it('lets the operator start a paid unlock on credit only with an active L3 line and an open tile', () => {
-  const key = 'stargate_yard';
-  const world = planet({
-    available: [key],
-    unlocked: [key],
-    maskAllowed: [key],
-    tiles: 2,
-    buildings: [{ key: 'smelter', tileIndex: 0 }],
-  });
+// @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+it('asks a card for the first hour of its works only, whatever the industry of the world', () => {
+  const key = 'stargate_yard', price = BUILDINGS[key].placementCost;
+  const world = planet({ available: [key], unlocked: [key], maskAllowed: [key], tiles: 2, buildings: [{ key: 'smelter', tileIndex: 0 }] });
   const ticket = () => computeCardStates(world).find((c) => c.key === key)!;
   const line = world.buildings[0]!;
   line.level = 3;
   line.status = 'active';
+  expect(ticket().status).toBe('blocked');
+  expect(ticket().reason).toContain('first hour');
+  // A sixth of the price: the six hours of the works take it hour by hour.
+  for (const [good, tons] of Object.entries(price)) world.stock[good === 'crystal_any' ? 'crystal_temperate' : good] = { amount: tons! / 6, ratePerDay: 0 };
   expect(ticket().status).toBe('placeable');
   world.tiles = 1;
-  expect(ticket().status).toBe('blocked');
-  world.tiles = 2;
-  line.status = 'retooling';
-  expect(ticket().status).toBe('blocked');
-  line.status = 'active';
-  line.level = 2;
-  expect(ticket().status).toBe('blocked');
-  world.tech.unlocked = [];
-  line.level = 3;
   expect(ticket().status).toBe('blocked');
 });
 

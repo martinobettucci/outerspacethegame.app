@@ -996,3 +996,28 @@ it on forced removal, change of owner or abandonment. Deletion loses the
 load; docking, storage and custody keep it under the same owner. For rollback
 unload first, stop writers and use the drops in the migration. If a probe
 cannot be unloaded, restore the pre-deployment backup.
+
+### 139 — Paced works (O5.28)
+
+`139_works.sql`. Table `works`: what a work costs and how far it is (DESIGN_GUIDE §6.0, DAT §14.143).
+
+| Column | Meaning |
+|---|---|
+| `id` | Identifier of the work, the one that the abandon order names |
+| `seq` | Order of the starts: the oldest is served first |
+| `body_id`, `building_id` | World that pays and building under works. `building_id` has no foreign key on a closed row |
+| `kind` | `build` or `level`; O5.29 adds its own |
+| `price` | Whole price, whole grams by resource |
+| `total_ms`, `done_ms`, `as_of` | Length and progress in whole real milliseconds, true at `as_of` |
+| `state` | `running`, `waiting` or `held` |
+| `waiting_for` | Goods that the store is short of, empty unless `waiting` |
+| `turn_at` | Next change foreseen for the works of the world, NULL when none |
+| `prepaid` | Paid whole before this migration: takes nothing more |
+| `started_at`, `told_at` | Order, and last alert of a stop |
+| `closed_at`, `receipt` | Instant and answer of an abandon: the same order sent again reads it. NULL while the work is open |
+
+`works_open` allows one open row per building. The deletion of a world deletes its works; that of a building deletes its open row (trigger `works_lost`), and so does the end of the work. Only an abandoned work keeps its row, for its receipt.
+
+The migration opens a row for each building under construction. A building paid by instalments (`work_orders` of kind `building`) keeps the share of its paid steps, its order and its `work_step` events are deleted, and `investedPaid` loses what those steps had added. The others are `prepaid`, at the progress that their clock shows, and `investedPaid` loses the price of the stage under way: the row holds it now. The kind `building` leaves `work_orders`.
+
+Rollback, API and simulation stopped: see the end of the migration. A work under way becomes paid in full, so no player loses by it.

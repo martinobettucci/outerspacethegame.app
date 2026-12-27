@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { bringWorks, openWorks, serveSites, writeWorks, type ServedWorks } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeFactor, tradeTotal, type Trades } from '@atg/shared';
@@ -40,6 +42,7 @@ import {
   type ClockFamily,
   type Residents,
   isSiliconOrder,
+  keptForPeople,
   nextTeamDay,
   SILICON_LANES,
   siliconFloor,
@@ -71,7 +74,7 @@ import {
 import type pg from 'pg';
 import { config } from '../config.js';
 import { enqueue } from './events.js';
-import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
+import { crossingTime, evalLazy, gameDaysToRealMs, type LazyQuantity, whenReaches } from './lazy.js';
 import {
   computeRates,
   storageReading,
@@ -172,6 +175,9 @@ export interface ProductionSnapshot {
   shift: ShiftInput | null;
   /** Industries under works, as they will run once the works end. */
   idle: IndustryState[];
+  /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works of the world.
+   * Their takes are already in `rates`. */
+  works: ServedWorks;
 }
 
 const toMs = (d: Date | string) => new Date(d).getTime();
@@ -187,7 +193,8 @@ function idlePosts(
     const perDay = BUILDINGS[b.key as BuildingKey]?.batchesPerDayByLevel;
     if ((b.status !== 'constructing' && b.status !== 'retooling') || !perDay || !b.recipe) return [];
     const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;
-    const days = teamDays(b.staffed_at);
+    // Its first works still go on: nobody has settled yet.
+    const days = b.status === 'constructing' && !b.config?.upgradeTo ? 0 : teamDays(b.staffed_at);
     return [{ buildingId: b.id, key: b.key, level, recipe: b.recipe,
       baseBatchesPerDay: perDay[level - 1]! * tradeFactor(b.recipe, trades.active, adults),
       workforce: b.workforce, runPct: b.run_pct,
@@ -227,13 +234,11 @@ export async function loadProductionSnapshot(
     [bodyId],
   );
   const stocks: Partial<Record<ResourceId, number>> = {};
+  const stockLines: Partial<Record<ResourceId, LazyQuantity>> = {};
   for (const r of stockRows) {
-    stocks[r.resource as ResourceId] = evalLazy(
-      { amount: r.amount_t, ratePerDay: r.rate_t_per_day, asOfMs: toMs(r.as_of) },
-      nowMs,
-      config.TIME_SCALE,
-      { min: 0 },
-    );
+    const line = { amount: r.amount_t, ratePerDay: r.rate_t_per_day, asOfMs: toMs(r.as_of) };
+    stockLines[r.resource as ResourceId] = line;
+    stocks[r.resource as ResourceId] = evalLazy(line, nowMs, config.TIME_SCALE, { min: 0 });
   }
 
   const { rows: depositRows } = await client.query(
@@ -396,6 +401,11 @@ export async function loadProductionSnapshot(
   const services: (ServicePost & { id: string })[] = buildingRows
     .filter((b) => b.status === 'active' && isService(b.key))
     .map((b) => ({ id: b.id, key: b.key, level: b.level, workforce: Number(b.workforce ?? 0), staffedDays: teamDays(b.staffed_at) }));
+  // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works reach this
+  // instant first: they have their part in the store that the rates read.
+  const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
+  const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0), residents);
+  const sites = bringWorks(await openWorks(client, bodyId, opts.forUpdate), stockLines, stocks, kept, domesticMs);
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
   // gouverneurs, le monde perd la part fixée par sa taille ; le vaisseau
   // personnel du propriétaire À QUAI compte comme un gouverneur temporaire.
@@ -477,7 +487,9 @@ export async function loadProductionSnapshot(
     hoverConsumption: {}, hoverSurvivalConsumption: { food:0, water:0, oxygen:0 },
     hoverFed: [], repairSteelConsumption: 0,
   };
+  const works = serveSites(sites, stocks, kept, rates, !stopped && !!body.owner_id && !body.awaiting_founders);
   return {
+    works,
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
@@ -591,6 +603,8 @@ export async function recomputePlanetRates(
     );
   }
 
+  await writeWorks(client, { bodyId, ownerId: snap.ownerId, sealed: snap.sealedMs != null }, snap.works, domesticMs);
+
   // Drains de loitering (GB §7) : chaque coque en survol du propriétaire
   // est rebasée — servie par le stock ⇒ réservoir figé ; non servie
   // (fuel_x à sec sans arrivage) ⇒ le réservoir paie. Tout-ou-rien par
@@ -660,6 +674,11 @@ export async function recomputePlanetRates(
   const storageAt = storageReading(snap, nowMs, config.TIME_SCALE).storageNext?.atMs;
   if (storageAt != null && (earliestStockEdge === null || storageAt < earliestStockEdge)) {
     earliestStockEdge = storageAt;
+  }
+  // The works: an end, a good that runs short, a good that is back.
+  if (snap.works.nextMs !== null) {
+    const at = nowMs + snap.works.nextMs;
+    if (earliestStockEdge === null || at < earliestStockEdge) earliestStockEdge = at;
   }
   // A changed team settles, then saves: its rate moves on that day.
   if ((snap.rateInput.team?.forged ?? 0) + (snap.rateInput.team?.vess ?? 0) > 0) {

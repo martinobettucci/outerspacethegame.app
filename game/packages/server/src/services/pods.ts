@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §13 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM_APP.md §5 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O6-54 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DAT.md §14.101 */
@@ -188,6 +190,7 @@ export async function openPod(
       throw new CommandError('forbidden', notices.payPodSettledWorldOwn);
     }
     await requireWorldService(client,input.planetId,'staff',true);
+    await followWorks(client, input.planetId, nowMs);
     const { rows: stockRows } = await client.query(
       `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock
        WHERE body_id = $1 AND resource = $2 FOR UPDATE`,

@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_TECH_KEYS, BUILDINGS, CLIMATE_CRYSTAL, TECH_NODES, type BuildingKey, type TechNodeKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import { withStore } from '../testkit/fixtures';
 import { termsOf, unlockBrief, type BriefWorld } from './unlockBrief';
 import { bill, refusalReason, unlockCopy } from './unlockCopy';
 
@@ -11,7 +12,7 @@ const site = (key: BuildingKey, tileIndex: number | null = 0, over = {}) =>
 
 function world(stock: Record<string, number>, over: Omit<Partial<BriefWorld>, 'tech'> & { tech?: object } = {}): BriefWorld {
   const { tech, ...rest } = over;
-  return {
+  return withStore({
     climate: 'temperate',
     stock: Object.fromEntries(Object.entries(stock).map(([k, amount]) => [k, { amount, ratePerDay: 0 }])),
     tiles: 3,
@@ -26,7 +27,7 @@ function world(stock: Record<string, number>, over: Omit<Partial<BriefWorld>, 't
       ...tech,
     },
     ...rest,
-  } as unknown as BriefWorld;
+  } as unknown as BriefWorld);
 }
 const unlock = TECH_NODES.workshop.unlockCost;
 const place = BUILDINGS.workshop.placementCost;
@@ -46,11 +47,13 @@ describe('unlockBrief', () => {
     expect(brief).toMatchObject({ payable: true, waits: [], site: { kind: 'plot', free: 3, total: 3 } });
   });
 
-  it('warns when the payment itself takes what the construction needs, without blocking it', () => {
-    const brief = unlockBrief(world({ ...both, ore: both.ore - 1 }), 'workshop');
+  it('warns when the payment itself takes the first hour of the construction, without blocking it', () => {
+    const near = unlockBrief(world({ ...both, ore: both.ore - 1 }), 'workshop');
+    expect(near.waits).toEqual([]);
+    expect(near.build[0]!.missing).toBeCloseTo(1);
+    const brief = unlockBrief(world({ ...both, ore: unlock.ore! }), 'workshop');
     expect(brief.payable).toBe(true);
     expect(brief.waits).toEqual(['materials']);
-    expect(brief.build[0]!.missing).toBeCloseTo(1);
     expect(refusalReason(brief, 'en')).toBeNull();
   });
 
@@ -106,18 +109,19 @@ describe('unlockBrief', () => {
     expect(unlockBrief(made, 'mine').waits).toEqual(['surface']);
   });
 
-  it('says that a machining line pays by instalments', () => {
+  it('says that a machining line pays a copy by instalments, and never a building', () => {
     const line = site('smelter', 0, { level: 3 });
-    const brief = unlockBrief(world({ ...unlock } as never, { buildings: [line] }), 'workshop');
-    expect(brief).toMatchObject({ instalments: true, waits: [] });
+    expect(unlockBrief(world({ ...unlock } as never, { buildings: [line] }), 'workshop')).toMatchObject({ instalments: false, waits: ['materials'] });
+    const kit = (Object.keys(TECH_NODES) as TechNodeKey[]).find((key) => TECH_NODES[key].kind === 'accessory')!;
+    expect(unlockBrief(world({ ore: 1 }, { buildings: [line] }), kit).instalments).toBe(true);
   });
 
   it('takes a programme delivery out of the stock left for the construction', () => {
     const [steel] = [BUILDINGS.terraformer.placementCost.steel_h!];
-    const held = world({ steel_h: steel + 100, fuel_cells: 9999, [CLIMATE_CRYSTAL.temperate]: 9999 });
+    const held = world({ steel_h: steel, fuel_cells: 9999, [CLIMATE_CRYSTAL.temperate]: 9999 });
     expect(unlockBrief(held, 'terraformer', 'instalments').waits).toEqual([]);
-    const brief = unlockBrief(held, 'terraformer', 'instalments', { steel_h: 101 });
-    expect(brief.build.find((l) => l.key === 'steel_h')).toMatchObject({ need: steel, held: steel - 1, missing: 1 });
+    const brief = unlockBrief(held, 'terraformer', 'instalments', { steel_h: steel - 1 });
+    expect(brief.build.find((l) => l.key === 'steel_h')).toMatchObject({ need: steel, held: 1, missing: steel - 1 });
     expect(brief.waits).toEqual(['materials']);
   });
 

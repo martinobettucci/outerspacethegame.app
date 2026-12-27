@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138, §14.56 | docs/MANUAL_PLAN.md §10.120 | docs/DAT.md §14.142 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -43,12 +44,13 @@ describe('the stage of the works in words', () => {
     expect(show('en', site('demolishing', 0.5, { worksFrom: 1 }))).toContain('Still standing · Structure');
     expect(show('fr', site('demolishing', 0.9, { worksFrom: 1 }))).toContain('Encore debout · Terrassement');
   });
-  it('promises no time for instalments or a sealed world, and says nothing of a retooling', () => {
-    const order = { id: 'o', kind: 'building', targetId: 'a', stepsDone: 8, stepsTotal: 20, status: 'running' };
-    const paid = show('en', site('constructing', 0.9, {}, { machining: [order] as never }));
-    expect(paid).toContain('Stage 2 of 4');
-    expect(paid).not.toContain('Time left');
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('promises no time for stopped works or a sealed world, and says nothing of a retooling', () => {
     const now = Date.now();
+    const works = { state: 'waiting', totalMs: 10 * HOUR, doneMs: 4 * HOUR, asOf: new Date(now - 6 * HOUR).toISOString() };
+    const still = show('en', site('constructing', 0.9, { completesAt: null, works: works as never }));
+    expect(still).toContain('Stage 2 of 4');
+    expect(still).not.toMatch(/Time left|Semi-finished in/);
     const sealed = show('en', site('constructing', 0.9, {}, { hibernation: { mode: 'sealed', orderedMs: 0, dueMs: now, sealedMs: now - 6 * HOUR, calendar: { total: 0, nextMs: null, groups: [] } } }));
     expect(sealed).toContain('Stage 2 of 4');
     expect(sealed).not.toContain('Time left');

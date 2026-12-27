@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import type { BuildingKey, MachiningOrder } from '@atg/shared';
+import type { BuildingKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
 import { siteActivity } from '../siteActivity';
 import { siteProgress } from '../works/progress';
@@ -74,8 +74,6 @@ export interface SiteReading {
   building: PlanetBuilding;
   load: number;
   works?: number;
-  /** The payments of a building machined by instalments. */
-  order?: MachiningOrder;
   staffed: boolean;
   frozenAt: number | null;
   scale: number;
@@ -104,7 +102,6 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     building: b,
     load: productionMotion(b, activity.load),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
-    order: world.machining?.find((o) => o.kind === 'building' && o.targetId === b.id),
     staffed: world.population > 0 && frozenAt === null,
     frozenAt,
     scale,
@@ -112,9 +109,8 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
 }
 
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
-export function progressOf({ building, order, frozenAt }: SiteReading, nowMs: number) {
+export function progressOf({ building, frozenAt }: SiteReading, nowMs: number) {
   return siteProgress(building, {
-    machining: order ? [order] : [],
     hibernation: frozenAt === null ? undefined : { mode: 'sealed', orderedMs: 0, dueMs: frozenAt, sealedMs: frozenAt, calendar: { total: 0, nextMs: null, groups: [] } },
   }, nowMs);
 }

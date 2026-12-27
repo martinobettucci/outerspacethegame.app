@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 */
 /** @verifies docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
@@ -75,7 +76,8 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     await openCard(pad);
     await pad.getByRole('button', { name: 'Place', exact: true }).click();
     await confirmSpend(page);
-    await expect(stock).not.toHaveText(reading, { timeout: 15_000 });
+    // The pad takes its ore along the way: its site opens, the stock hardly moves.
+    await expect(page.locator('[data-work-site]')).toHaveCount(1, { timeout: 15_000 });
   }
   let placed = 0;
   for (; placed < 8; placed++) {
@@ -176,7 +178,7 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
   await button('Réinitialiser la vue').click();
   await language('Réglages de passerelle', 'English');
 
-  // The mine itself carries no notice. Once it is under way, neither does the depot.
+  // The mine itself carries no notice. Once it is under way, the depot speaks for the ore it still takes.
   await openCard(mine);
   await expect(mine.getByRole('note')).toHaveCount(0);
   await mine.getByRole('button', { name: 'Place', exact: true }).click();
@@ -186,7 +188,9 @@ test('A new Sovereign keeps enough ore for the first mine', async ({ page }, inf
     .click();
   await settle(/mine/i);
   await openCard(depot);
-  await expect(notice).toHaveCount(0);
+  await expect(notice).toHaveText(
+    /^Leaves [\d.]+ T of ore\. The ore mine under way still has [\d.]+ T to take and would stop\.$/,
+  );
   await shot('04-mine-under-way');
   expect(errors).toEqual([]);
 });

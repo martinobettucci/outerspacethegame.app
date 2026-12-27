@@ -1,4 +1,6 @@
 /** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §§9, 11, 22 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
@@ -263,7 +265,7 @@ async function seedRaider(pool: pg.Pool) {
     universeSeed: config.UNIVERSE_SEED, luckPepper: config.LUCK_PEPPER,
   }, host.nowMs, 'returning-local');
   const glass = await placeBuilding(pool, guest.playerId, guest.spawn.starterPlanetId, 'telescope', 0, at(host));
-  await host.tick(+glass.completesAt);
+  await host.tick(plannedEnd(glass));
   const sky = await visibleBodies(pool, guest.playerId);
   const port = sky.find((b) => b.id === bodyId);
   const origin = sky.find((b) => b.id === guest.spawn.starterPlanetId);

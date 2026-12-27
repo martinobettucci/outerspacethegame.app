@@ -35,6 +35,7 @@ import { useDefenseOrders } from '../combat/useDefense';
 import { useOrders } from '../diplomacy/orders';
 import { useCustody } from '../custody/useCustody';
 import { useRegistry } from '../registry/useRegistry';
+import { withStore } from '../testkit/fixtures';
 import { mountScreen, type Found, type LiveScreen, type Request, type Service } from '../testkit/liveScreen';
 import { hull } from '../testkit/fixtures';
 
@@ -256,12 +257,12 @@ describe('crew board', () => {
 });
 
 it('research: repeats an accepted unlock and a refusal', async () => {
-  const world = {
+  const world = withStore({
     id: 'home', name: 'Aube', stock: { ore: { amount: 1e6 }, carbon: { amount: 1e6 }, steel_l: { amount: 1e6 } }, buildings: [], hibernation: null, deposits: [], tiles: 0,
     civil: { projects: {}, cycle: null },
     tech: { available: ['mine'], unlocked: [], maskAllowed: ['mine'], researchCostFactor: 0, maxLevel: {} },
     climate: 'temperate',
-  } as unknown as PlanetDetail;
+  } as unknown as PlanetDetail);
   let answer: () => Promise<void> = async () => {};
   const unlock = vi.fn(() => answer());
   screen = await mountScreen((lang) => <TechTree planet={world} lang={lang} onUnlock={unlock} onClose={() => {}} />);

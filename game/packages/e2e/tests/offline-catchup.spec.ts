@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
@@ -123,10 +124,14 @@ test('hors-ligne : les travaux avancent, le stock lazy suit sans dérive', async
     .then((r) => r.json())) as {
     storageU:number;
     stock: Record<string, { amount: number; ratePerDay: number }>;
+    buildings: { key: string; works: { price: Record<string, number>; taken: Record<string, number>; perDay: Record<string, number> } | null }[];
   };
   expect(before.storageU).toBeLessThan(.67)
-  const oreBefore = before.stock.ore!.amount;
-  const oreRate = before.stock.ore!.ratePerDay;
+  // The spaceport takes its ore while it is built: the mine is read without it.
+  const port = before.buildings.find((b) => b.key === 'spaceport')!.works!;
+  const stillToTake = port.price.ore! - port.taken.ore!;
+  const oreBefore = before.stock.ore!.amount - stillToTake;
+  const oreRate = before.stock.ore!.ratePerDay + port.perDay.ore!;
   expect(oreRate).toBeGreaterThan(0); // la mine extrait réellement
   const tLogout = Date.now();
   await shot(page, 'off-01-works-pending');

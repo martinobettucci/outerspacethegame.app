@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/BALANCE_LOG.md Round 26 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /**
  * The one warning shown by every order that takes ore from a world. It states
@@ -40,17 +41,14 @@ export function firstMineText(
 ): string {
   const left = tonnes(gap.leavesT, lang);
   const mine = cost(gap.needsT, lang);
-  if (lang === 'fr')
-    return (
-      `${loading ? 'Charger laisse' : 'Laisse'} ${left} de minerai${place ? ' sur ' + place : ''}. La première mine de minerai ` +
-      (gap.research ? `demande ${mine} avec sa recherche` : `coûte ${mine}`) +
-      ' et devrait attendre.'
-    );
-  return (
-    `${loading ? 'Loading leaves' : 'Leaves'} ${left} of ore${place ? ' on ' + place : ''}. The first ore mine ` +
-    (gap.research ? `takes ${mine} with its research` : `costs ${mine}`) +
-    ' and would have to wait.'
-  );
+  if (lang === 'fr') {
+    const start = `${loading ? 'Charger laisse' : 'Laisse'} ${left} de minerai${place ? ' sur ' + place : ''}. `;
+    if (gap.underWay) return start + `La mine de minerai en chantier doit encore en prendre ${mine} et s’arrêterait.`;
+    return start + 'La première mine de minerai ' + (gap.research ? `demande ${mine} avec sa recherche` : `coûte ${mine}`) + ' et devrait attendre.';
+  }
+  const start = `${loading ? 'Loading leaves' : 'Leaves'} ${left} of ore${place ? ' on ' + place : ''}. `;
+  if (gap.underWay) return start + `The ore mine under way still has ${mine} to take and would stop.`;
+  return start + 'The first ore mine ' + (gap.research ? `takes ${mine} with its research` : `costs ${mine}`) + ' and would have to wait.';
 }
 
 type Props = OreOrder & {

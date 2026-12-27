@@ -937,7 +937,7 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
 
 ### 6.0 Everything is paid as it is used (owner, 2026-12-27; O5.28, O5.29, O2.52)
 
-The trip is served (O2.52, FLIGHT §20). The works are not yet: until O5.28 is published, the construction workflow below takes the whole price at the placement.
+Constructions and levels (O5.28) and trips (O2.52, FLIGHT §20) follow this rule. Until O5.29 is published, the other works still take their goods as DAT §14.143 lists them.
 
 A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
 
@@ -945,6 +945,7 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **Starting asks for no full store.** The review names the total, the daily take, what the store covers and when it runs short. Missing goods are a warning, no longer a refusal. A new work still needs what its first game hour takes.
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
+- **The only source of a good.** A building works no longer while its level rises. When it alone digs or makes a good that this level takes, the works can stop for good. The review says it before the order: no end can be foreseen. Bringing the good or abandoning gets out of it. The same happens when works started together ask more than the store holds (Round 57).
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
 - **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
 - **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
@@ -981,10 +982,15 @@ Every amount follows from the start, the pace and the stops, computed in closed 
     price is soft-lock-proof.
   - weapon/accessory items (weapon_foundry): e.g. beamLaser = 4 steelH +
     2 Ignis + 1 gold + 20 cells [TUNE] — **per-unit derived items**
-- **Construction workflow:** unlocked card → pay from on-planet stock → tile
-  reserved → build 6 h / 24 h / 72 h by level [TUNE] (less the percentage
-  drawn by the best engineer at work, §11.4) →
-  active. Resources may be hauled from other owned planets (canon).
+- **Construction workflow:** unlocked card → tile reserved → build
+  6 h / 24 h / 72 h by level [TUNE] (less the percentage drawn by the best
+  engineer at work, §11.4), its goods taken from the on-planet stock at the
+  pace of the works (§6.0) → active. Resources may be hauled from other owned
+  planets (canon), also while the works go on.
+- **Paced works, numbers [TUNE]:** a stopped or new work starts with one game
+  hour of its goods in the store, and stops when less than one game minute is
+  left. Three days of what the residents eat, drink, breathe and wear out stay
+  out of its reach. Half comes back on abandon.
 - **BUILD ≠ INSTALL (canon, GAMEBOOK §9) — the economy's keystone.**
   Ground units, ship upgrades, weapons, accessories and derived items are
   **manufactured as portable items** where tech/politics/industry allow, then
@@ -1642,7 +1648,8 @@ hauler to fill; a pilot on the roster) → telescope (+600 pc when maxed — the
 visible) → probe the ≤60 pc uninhabited worlds → mine/farm → the efficiency
 lesson (UI: "mine at 34% — assign workforce"). Session-one takeaways: tilted
 bell + finite deposits + *someone is out there*. Until ore comes in, an order
-that leaves less ore than the first ore mine costs says so before the click.
+that leaves less ore than the first ore mine costs, or still has to take while
+it is built, says so before the click.
 It stays possible.
 
 **First contact (< 3 days; first physical trade ~7–8 days median):** scope

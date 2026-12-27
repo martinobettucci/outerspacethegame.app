@@ -118,6 +118,7 @@ describe('O2.40 · engineer', () => {
       expectHours(await build(), BUILD_HOURS_BY_LEVEL[0] * (1 - roll));
       const { rows: [mine] } = await pool.query(
         "UPDATE buildings SET status='active',completes_at=NULL WHERE body_id=$1 RETURNING id", [c.world]);
+      await pool.query('DELETE FROM works WHERE body_id=$1', [c.world]);
       await supply(c.world, { ore: 200, carbon: 60, steel_l: 60, steel_h: 20, silicon: 40 });
       expectHours(await promised(() => c.ok('POST', `/planets/${c.world}/buildings/${mine.id}/levelup`, {})),
         BUILD_HOURS_BY_LEVEL[1] * (1 - roll));

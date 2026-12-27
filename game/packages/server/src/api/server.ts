@@ -189,6 +189,7 @@ import {
 } from '../services/comms.js';
 import {
   CommandError,
+  abandonWork,
   demolishBuilding,
   levelUpBuilding,
   placeBuilding,
@@ -690,7 +691,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       );
       return {
         buildingId: result.buildingId,
-        completesAt: result.completesAt.toISOString(),
+        completesAt: result.completesAt?.toISOString() ?? null,
       };
     } catch (err) {
       if (err instanceof CommandError) {
@@ -757,7 +758,7 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       const r = await levelUpBuilding(deps.pool, player.id, id, buildingId, {
         timeScale: deps.config.TIME_SCALE,
       });
-      return { newLevel: r.newLevel, completesAt: r.completesAt.toISOString() };
+      return { newLevel: r.newLevel, completesAt: r.completesAt?.toISOString() ?? null };
     } catch (err) {
       if (err instanceof CommandError) {
         return reply
@@ -766,6 +767,16 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
       }
       throw err;
     }
+  });
+
+  /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+  app.post('/planets/:id/works/:workId/abandon', async (req, reply) => {
+    const player = await requirePlayer(req);
+    const target = z.object({ id: z.string().uuid(), workId: z.string().uuid() }).safeParse(req.params);
+    if (!target.success) return reply.status(400).send({ error: 'invalid_input' });
+    return wrap(reply, () => abandonWork(deps.pool, player.id, target.data.id, target.data.workId, {
+      timeScale: deps.config.TIME_SCALE,
+    }));
   });
 
   app.post('/planets/:id/buildings/:buildingId/demolish', async (req, reply) => {

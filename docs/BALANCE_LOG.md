@@ -2353,3 +2353,30 @@ reserve allowance in these ceilings.
 The working pad can still build five per game day at full rate and launch
 them directly. The cradle makes none, restores no fuel and must return to
 a pad to reload. Not measured: actual routes and losses in hostile space.
+
+## Round 57. Ten days with constructions paid as they progress [TUNE]
+
+O5.28, DESIGN_GUIDE §6.0. Question: what do the first ten days of a new world become when a construction takes its goods along the way instead of at the order? `shared/src/balance/worksRound.ts`, the shared rules only, hour by hour, 64 starting worlds of three peoples for each speciality (seeds `balance-round-v1`, the first ones whose plans allow the list). Each speciality follows one list of ten or eleven works on its way to its own buildings, which ten days cannot reach. Unlocks are paid at once in both cases. The initial supply is the one of the game.
+
+Four captains: **many** gives each order as soon as the world accepts it, and leaves out an order whose review sees no end. **One** waits for the end of a work. **Blind** gives every order without reading. **Rescued** is blind, then looks twice a day and abandons the youngest work when nothing brings the end.
+
+Median works finished on day 10, and mean day of the end (day 10 for a work that is not finished):
+
+| Speciality | Many, at the order | Many, as it goes | One, at the order | One, as it goes | Blind | Rescued | Lost by the rescue |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Militarist | 11/11 · 0.73 | 11/11 · 0.70 | 11/11 · 1.91 | 11/11 · 1.89 | 11/11 · 0.70 | 11/11 · 0.70 | 0 T |
+| Industrialist | 11/11 · 0.84 | 11/11 · 0.80 | 11/11 · 1.94 | 11/11 · 1.91 | **8/11 · 2.88** | 11/11 · 0.91 | 8.7 T |
+| Mercantile | 11/11 · 0.73 | 11/11 · 0.71 | 11/11 · 1.65 | 11/11 · 1.65 | **1/11 · 9.11** | 11/11 · 1.05 | 4.3 T |
+| Scientific | 10/11 · 1.23 | 10/11 · 1.23 | 10/11 · 2.23 | 10/11 · 2.23 | 10/11 · 1.23 | 10/11 · 1.23 | 0 T |
+| Civic | 9/10 · 2.07 | 9/10 · 2.05 | 9/10 · 2.20 | 9/10 · 2.20 | **8/10 · 2.80** | 9/10 · 2.11 | 8.6 T |
+| Diplomatic | 10/11 · 1.20 | 10/11 · 1.18 | 10/11 · 2.16 | 10/11 · 2.16 | **1/11 · 9.11** | 10/11 · 1.44 | 4.7 T |
+
+**The opening keeps its speed.** A captain who reads the review finishes the same works, up to an hour earlier on average. Starting many works at once still beats one at a time by 0.2 to 1.2 days: they share the days, not the goods.
+
+**Starting everything blindly can stop everything.** The ore of a new world feeds about nine works. When ten start together, each takes a part and none ends, not even the ore mine. The same happens when the only mine of a good goes up a level that needs this good: it digs nothing until the end. The old rule refused the tenth order, so this trap is new. Four things answer it: the review says that no end can be foreseen, the note of the first mine now counts what open works still take and speaks while that mine is being built, one alert says which good is missing, and the key « Abandon » starts the others again. One or two works given up are enough, for 4 to 9 T.
+
+**A loop of starts and abandons never pays.** Over 8,700 cases, every building, level and hundredth of a work, at most half of each good comes back. The plot stays busy during the demolition.
+
+**People come first.** No work ever took below the three days kept for the residents, no home ran out of food or water, and nobody died, in any of the 2,304 careers of this table. One side effect: raising the only homes early stops births for a day, and leaves 320 residents instead of 348 on day 10.
+
+Kept [TUNE]: one hour to start, one minute to stop, three days for people, half back. Considered and left out: making a younger work wait until the store can finish the older ones. It would remove the trap, but it sets goods aside, which the rule of the owner refuses. Not measured: real players, and worlds that receive goods from elsewhere.

@@ -59,6 +59,7 @@ import {useSavedDraft,shiftCommand} from './useSavedDraft';
 import {
   AlertTriangle,
   Anchor,
+  Ban,
   Orbit,
   ChevronsUp,
   Gauge,
@@ -73,7 +74,7 @@ import {
   type TechNodeKey,
   UPGRADE_EFFECTS,
   ALL_RESOURCE_IDS,STARGATE_COST,STARGATE_SPLIT_COST,resolveCost,
-  type ItemTicket,type HullTicket,type MachiningOrder,
+  type ItemTicket,type HullTicket,
   ammLpFeeBp,
   buildableSizes,
   BUILDINGS,
@@ -108,8 +109,10 @@ import {
   ResourceIcon,
   ResourceInline,
 } from './InventoryVisuals.tsx';
-import {Installments,ProgressLine,ProductionRow,TicketFooter} from './Machining';
+import {Installments,ProductionRow,TicketFooter} from './Machining';
 import { OperationTimer } from './OperationTimer.tsx';
+import { WorksAccount } from './WorksAccount';
+import { accountLabels } from '../i18n/accountLabels';
 import { WarehouseModal } from './WarehouseModal.tsx';
 import { RoomKey } from '../interior/RoomKey';
 import { showDesk, type PanelInterior } from '../interior/useInterior';
@@ -150,7 +153,7 @@ export function BuildingPanel({
   lang: selectedLanguage, bodyId, refresh,
   storage,
   world,
-  building,climate='temperate',machining,partial=false,launchWorld,civilTools,
+  building,climate='temperate',partial=false,launchWorld,civilTools,
   colony,
   printDesk,
   probes,
@@ -178,6 +181,8 @@ export function BuildingPanel({
   scale,ore,repairBlocked,onRepair,onLocate,
   onLevelUp,
   onDemolish,
+  /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
+  onAbandon,
   onClose,
   interior,
 }: {
@@ -190,7 +195,6 @@ export function BuildingPanel({
   /** The world whose stock pays the orders of this panel. */
   world?: PlanetDetail;
   climate?:PlanetDetail['climate'];
-  machining?:MachiningOrder;
   partial?:boolean;
   civilTools?:import('react').ReactNode;
   launchWorld?:LaunchWorld;
@@ -289,6 +293,7 @@ export function BuildingPanel({
   onRepair:(revision:number,ore:number)=>Promise<void>;
   onLevelUp: () => void;
   onDemolish: () => void;
+  onAbandon?: (workId: string) => void;
   onClose: () => void;
   /** The inside of this building, when it has one. */
   interior?: PanelInterior;
@@ -471,7 +476,7 @@ export function BuildingPanel({
         {openChart?<button className="ls-button" type="button" onClick={openChart}>{legends.openOrbitalChart}</button>:<span/>}
         <HelpMark topic="telescope" />
       </div>}
-      {machining?<ProgressLine order={machining} details/>:building.completesAt && building.status !== 'active' && (
+      {building.completesAt && building.status !== 'active' && (
         <OperationTimer
           completesAt={building.completesAt}
           label={
@@ -486,6 +491,7 @@ export function BuildingPanel({
       )}
 
       {(building.status === 'constructing' || building.status === 'demolishing') && <SiteStage site={site} lang={lang} />}
+      {building.works && <WorksAccount works={building.works} lang={lang} />}
 
       {building.status === 'retooling' && (
         <p className="ls-help-row ls-retool-pause">
@@ -1460,13 +1466,19 @@ export function BuildingPanel({
       {canLevelUp && levelUpCost && (
         <div className="cmd-level-cost">
           <span>{legends.levelUpMatter}</span>
-          {partial&&<Installments/>}
           <ResourceCost cost={levelUpCost} size={22} />
-          <FirstMineNotice id="level-first-mine" world={world} instalments={partial} oreT={levelUpCost.ore ?? 0} />
+          <FirstMineNotice id="level-first-mine" world={world} instalments oreT={levelUpCost.ore ?? 0} />
         </div>
       )}
 
-      <div className="ls-building-actions">
+      {building.works && onAbandon && (
+        <div className="ls-building-actions ls-building-actions--works">
+          <button type="button" className="ls-button ls-button--danger" onClick={() => onAbandon(building.works!.id)}>
+            <Ban size={13} aria-hidden /> {accountLabels[lang].abandon}
+          </button>
+        </div>
+      )}
+      {!building.works && <div className="ls-building-actions">
         <button
           type="button"
           className="ls-button ls-button--violet"
@@ -1497,7 +1509,7 @@ export function BuildingPanel({
           <Trash2 size={13} aria-hidden />
           {t.planet.demolish}
         </button>
-      </div>
+      </div>}
     </section>
   );
 }

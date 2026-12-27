@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 /**
@@ -25,10 +26,11 @@ import type { PlanetDetail } from '../api';
 import { enablesMachining } from '../components/Machining';
 import { occupiedLots } from '../scenes/lots';
 import { acceptsSurface } from '../plans/designs';
+import { forecastWorks } from './worksForecast';
 
 export type BriefWorld = Pick<
   PlanetDetail,
-  'climate' | 'stock' | 'tiles' | 'buildings' | 'deposits' | 'tech' | 'colony' | 'civil'
+  'climate' | 'worksStore' | 'ledger' | 'stock' | 'tiles' | 'buildings' | 'deposits' | 'tech' | 'colony' | 'civil'
 >;
 
 export interface MaterialLine {
@@ -63,7 +65,7 @@ export interface UnlockBrief {
   payable: boolean;
   /** Paid later, for one building, one unit, one further colonizer or one copy. */
   build: MaterialLine[];
-  /** The construction is paid step by step by the machining line. */
+  /** One copy is paid step by step by the machining line. */
   instalments: boolean;
   site: Site;
   waits: Wait[];
@@ -138,10 +140,14 @@ export function unlockBrief(
             ? { kind: 'plot', free, total: world.tiles }
             : { kind: 'none' };
 
-  const instalments = (kind === 'building' || kind === 'accessory') && enablesMachining(world);
+  const instalments = kind === 'accessory' && enablesMachining(world);
   const waits: Wait[] = [];
   // The first colonizer is free: the price of a further one is only information.
-  if (kind !== 'programme' && !instalments && build.some((line) => line.missing)) waits.push(recipe ? 'copy' : 'materials');
+  // A building asks for its first hour only (DAT §14.143).
+  const lacking = kind === 'building'
+    ? forecastWorks(world, node as BuildingKey, 1, { spent }).short.length > 0
+    : kind !== 'programme' && !instalments && build.some((line) => line.missing);
+  if (lacking) waits.push(recipe ? 'copy' : 'materials');
   if (site.kind === 'plot' && !site.free) waits.push('plot');
   if (site.kind === 'district' && !site.open) waits.push('district');
   if (site.kind === 'port' && !site.open) waits.push('port');

@@ -1,15 +1,16 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/DESIGN_GUIDE.md §6 */
 /**
  * What was paid for a building and what its demolition gives back. The review
  * shown to the owner and the credit of the demolition both read it here.
  */
 import {
-  BUILDINGS, DEMOLISH_REFUND_RATIO, floorCents, resolveCost, type BuildingKey, type Climate, type CostBundle,
-  type ResourceBundle, type ResourceId,
+  abandonReturns, BUILDINGS, DEMOLISH_REFUND_RATIO, floorCents, resolveCost, toTonnes, usedGrams, type BuildingKey,
+  type Climate, type CostBundle, type PacedWork, type ResourceBundle, type ResourceId,
 } from '@atg/shared';
 
 export interface DemolitionAccount {
-  /** Really paid: placement and every level, or every instalment taken. */
+  /** Really paid: placement, every level, and what the works under way have taken. */
   paid: ResourceBundle;
   /** Credited to the store when the demolition is ordered. */
   returns: ResourceBundle;
@@ -48,19 +49,32 @@ function share(bundle: ResourceBundle, ratio: number): ResourceBundle {
   return out;
 }
 
+/** Sum of two bundles. */
+export function addBundles(a: CostBundle, b: CostBundle): CostBundle {
+  const out: Record<string, number> = { ...(a as Record<string, number>) };
+  for (const [res, tons] of Object.entries(b)) out[res] = (out[res] ?? 0) + (tons as number);
+  return out as CostBundle;
+}
+
+/** What a work has cost its owner so far. */
+export const takenBy = (work: PacedWork): ResourceBundle => toTonnes(work.prepaid ? work.price : usedGrams(work));
+
+/** `work`: the construction or the level under way. */
 export function demolitionAccount(
-  climate: Climate, key: BuildingKey, level: number, config: unknown,
+  climate: Climate, key: BuildingKey, level: number, config: unknown, work?: PacedWork | null,
 ): DemolitionAccount {
   // A building older than the record of payments is taken at its catalogue
   // price; an inherited ruin records an empty payment and gives nothing.
   const bundle = (config as { investedPaid?: CostBundle } | null)?.investedPaid
     ? readInvestedPaid(config)
     : investedCost(key, level);
-  const paid = resolveCost(bundle, climate) as ResourceBundle;
+  const finished = resolveCost(bundle, climate) as ResourceBundle;
+  const paid = work ? addBundles(finished, takenBy(work)) as ResourceBundle : finished;
+  const returns = share(finished, DEMOLISH_REFUND_RATIO);
   return {
-    // Instalments add up in floating point: the display rounds, it does not cut.
+    // The display rounds, it does not cut.
     paid: Object.fromEntries(Object.entries(paid)
       .flatMap(([resource, tons]) => (tons! > 0 ? [[resource, Math.round(tons! * 100) / 100]] : []))),
-    returns: share(paid, DEMOLISH_REFUND_RATIO),
+    returns: work ? addBundles(returns, abandonReturns(work)) as ResourceBundle : returns,
   };
 }

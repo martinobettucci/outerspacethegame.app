@@ -92,8 +92,8 @@ describe('boucle colonie', () => {
       { nowMs: t0, timeScale: 3600 * 6, recipe: 'extract:ore' }, // 6 h → 1 s
     );
 
-    // Avant activation : aucun débit.
-    expect((await stockRow(planetId, 'ore')).rate_t_per_day).toBe(0);
+    // Avant activation, rien n'est produit : le chantier prend son minerai (O5.28).
+    expect((await stockRow(planetId, 'ore')).rate_t_per_day).toBeLessThan(0);
 
     // L'événement d'activation est traité à son échéance.
     await new Promise((r) => setTimeout(r, 1_100));
@@ -172,13 +172,11 @@ describe('boucle colonie', () => {
       timeScale: 100_000,
       recipe: 'extract:ore',
     });
-    const purse = async () =>
-      (
-        await pool.query(
-          `SELECT resource, amount_t, rate_t_per_day FROM planet_stock WHERE body_id = $1 ORDER BY 1`,
-          [planetId],
-        )
-      ).rows;
+    /** Le stock et ce que les chantiers doivent encore y prendre (O5.28). */
+    const purse = async () => [
+      (await pool.query(`SELECT resource, amount_t, rate_t_per_day FROM planet_stock WHERE body_id = $1 ORDER BY 1`, [planetId])).rows,
+      (await pool.query('SELECT kind, price FROM works WHERE body_id = $1 ORDER BY started_at, id', [planetId])).rows,
+    ];
     const before = await purse();
     await expect(
       placeBuilding(pool, playerId, planetId, 'mine', 1, {

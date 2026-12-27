@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { finishWorks } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (both buildings that have a room, at level 3) */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 (accessories studied before the yard makes them) */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
@@ -335,6 +337,11 @@ export class Settlement {
     throw Error('A pending delivery failed to clear.');
   }
 
+  /** Waits for the open sites, as a player does before using them. */
+  finished() {
+    return finishWorks(() => this.world, (at) => this.pass(at - this.host.nowMs));
+  }
+
   /** Queue free tiles at the same instant, settle the longest build. */
   async build(...facilities: Facility[]) {
     const world = await this.world;
@@ -342,7 +349,6 @@ export class Settlement {
     const free = Array.from({ length: world.tiles }, (_v, i) => i)
       .filter((slot) => !world.buildings.some((site) => site.tileIndex === slot));
     const { playerId, bodyId, nowMs } = this.host;
-    let last = nowMs;
     for (const [key, , recipe] of facilities) {
       if (!known.has(key)) {
         await unlockNode(this.pool, playerId, bodyId, key, nowMs);
@@ -350,10 +356,9 @@ export class Settlement {
       }
       const tile = free.shift();
       if (tile === undefined) throw new Error(`No free tile to build ${key}.`);
-      const result = await placeBuilding(this.pool, playerId, bodyId, key, tile, { ...this.opts, recipe });
-      last = Math.max(last, result.completesAt.getTime());
+      await placeBuilding(this.pool, playerId, bodyId, key, tile, { ...this.opts, recipe });
     }
-    if (last > nowMs) await this.pass(last - nowMs);
+    await this.finished();
     await this.settleLine();
     for (let grade = 2; grade <= 3; grade++) {
       const keys = facilities.filter(([, target]) => (target ?? 1) >= grade).map(([key]) => key);
@@ -362,13 +367,11 @@ export class Settlement {
   }
 
   async upgrade(match: (site: Site) => boolean) {
-    const { playerId, bodyId, nowMs } = this.host;
-    let done = nowMs;
+    const { playerId, bodyId } = this.host;
     for (const s of (await this.world).buildings.filter(match)) {
-      const op = await levelUpBuilding(this.pool, playerId, bodyId, s.id, this.opts);
-      done = Math.max(done, op.completesAt.getTime());
+      await levelUpBuilding(this.pool, playerId, bodyId, s.id, this.opts);
     }
-    if (done > nowMs) await this.pass(done - nowMs);
+    await this.finished();
     await this.settleLine();
   }
 

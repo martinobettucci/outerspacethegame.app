@@ -67,14 +67,15 @@ export const printLine = (lang: L, line: PrintedLine, scale: Scale): string =>
   line.grains === 0 && line.tPerDay > 1e-9 ? `< ${printGrains(lang, 1, scale)}` : printGrains(lang, line.grains, scale);
 
 /** Resources that move first, the most negative balance ahead; then those that
- * are only in store, then the empty ones. */
+ * are only in store, then the empty ones. What an open work still has to take
+ * counts as moving, even while the work is stopped (O5.28). */
 export function orderResources(ledger: Partial<Record<ResourceId, ResourceLedgerEntry>> | undefined,
-  stock: Record<string, Flow | undefined>) {
+  stock: Record<string, Flow | undefined>, awaited: ReadonlySet<ResourceId> = new Set()) {
   const all = ALL_RESOURCE_IDS.map((resource) => ({ resource, amount: stock[resource]?.amount ?? 0,
     reading: readResource(ledger?.[resource], stock[resource]) }));
   const net = ({ reading }: (typeof all)[number]) => reading.balance * reading.scale.grain;
   return {
-    moving: all.filter((row) => row.reading.moves).sort((a, b) => net(a) - net(b)),
-    still: all.filter((row) => !row.reading.moves).sort((a, b) => Number(b.amount > 0) - Number(a.amount > 0)),
+    moving: all.filter((row) => row.reading.moves || awaited.has(row.resource)).sort((a, b) => net(a) - net(b)),
+    still: all.filter((row) => !row.reading.moves && !awaited.has(row.resource)).sort((a, b) => Number(b.amount > 0) - Number(a.amount > 0)),
   };
 }

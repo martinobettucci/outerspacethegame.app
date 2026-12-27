@@ -8,7 +8,7 @@ export const MACHINING_STEPS = 20;
 
 export interface MachiningOrder {
   id: string;
-  kind: 'ship' | 'building' | 'item' | 'unit';
+  kind: 'ship' | 'item' | 'unit';
   /** Charged worksite, producing yard or bench and allocated production line. */
   targetId: string | null;
   hostId: string | null;

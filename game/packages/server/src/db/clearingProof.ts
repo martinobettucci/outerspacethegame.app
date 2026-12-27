@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { plannedEnd } from './finishWorks.js';
 /** @spec docs/BACKLOG.md#O3-2e | docs/BOURSE.md §§1–13 | docs/SCHEMA.md §088 | docs/DAT.md §14.32 | docs/DESIGN_SYSTEM_APP.md §14.53 | docs/MANUAL_PLAN.md §10.31 */
 import type pg from 'pg';
 import { config } from '../config.js';
@@ -39,7 +41,7 @@ export async function seedClearing(pool: pg.Pool) {
       0,
       opts(),
     );
-    due = Math.max(due, +build.completesAt);
+    due = Math.max(due, plannedEnd(build));
   }
   await host.tick(due);
   const sky = await visibleBodies(pool, host.playerId);

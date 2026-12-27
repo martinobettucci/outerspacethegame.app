@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** One review stands before every unlock, on the four screens that sell one. */
@@ -116,10 +117,9 @@ test('the review follows the stock while it is open', async ({ page }) => {
     0,
   );
   const id = await registerSovereign(page, email, 'Notary');
-  // A new colony holds no uranium: enough for the unlock, one tonne short for the building.
-  const need = TECH_NODES.smelter.unlockCost.uranium! + BUILDINGS.smelter.placementCost.uranium!;
+  // A new colony holds no uranium: enough for the unlock, nothing for the first hour of the works.
   expect((await read(page, id)).stock.uranium?.amount ?? 0).toBe(0);
-  await grant(page, id, { ore: 100, uranium: need - 1 });
+  await grant(page, id, { ore: 100, uranium: TECH_NODES.smelter.unlockCost.uranium! });
   await land(page);
   const { hand } = await boardHelpers(page, id);
   const card = hand.locator('article[data-plan=smelter]');
@@ -129,7 +129,7 @@ test('the review follows the stock while it is open', async ({ page }) => {
   await expect(short).toBeVisible();
   await expect(pay(page)).toHaveAttribute('aria-disabled', 'false');
   // A cargo arrives while the review is open: the warning leaves by itself.
-  await grant(page, id, { uranium: 2 });
+  await grant(page, id, { uranium: BUILDINGS.smelter.placementCost.uranium! });
   await expect(short).toHaveCount(0, { timeout: 15_000 });
   // The same player unlocks it from another window.
   const other = await page.request.post(`/api/planets/${id}/unlock`, { data: { node: 'smelter' } });
@@ -317,7 +317,8 @@ test.describe('phone', () => {
     await shot(page, 'unlock-review-phone');
     for (const name of ['Cancel', 'Close unlock review']) {
       const box = (await review(page).getByRole('button', { name }).boundingBox())!;
-      expect(Math.min(box.width, box.height), name).toBeGreaterThanOrEqual(44);
+      // The browser places the key on a fraction of a pixel: 43.99997 is 44.
+      expect(Math.round(Math.min(box.width, box.height) * 100) / 100, name).toBeGreaterThanOrEqual(44);
     }
     await review(page).getByRole('button', { name: 'Cancel' }).tap();
     await expect(review(page)).toHaveCount(0);

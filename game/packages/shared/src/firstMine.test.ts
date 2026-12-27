@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §§6.0, 17 | docs/DESIGN_SYSTEM_APP.md §14.79 */
 /** @verifies docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/BALANCE_LOG.md Round 26 */
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from './buildings.js';
@@ -7,6 +8,7 @@ import {
   firstMineShortfall, hasOreIncome, oreCargoBound, ORE_MINE_RECIPE,
   type FirstMineWorld, type OreCarrier,
 } from './firstMine.js';
+import { newWork } from './pacedWorks.js';
 
 const mineOre = BUILDINGS.mine.placementCost.ore!;
 
@@ -58,6 +60,29 @@ describe('the ore of the first mine', () => {
     for (const status of ['active', 'constructing', 'retooling'])
       expect(firstMineShortfall(world(9, { buildings: [site(ORE_MINE_RECIPE, status)] }), { oreT: 5 }, false)).toBeNull();
     expect(hasOreIncome({ buildings: [site(ORE_MINE_RECIPE, 'demolishing')] })).toBe(false);
+  });
+
+  // Works take their ore as they go (O5.28): the store still shows it.
+  describe('while works are open', () => {
+    const work = (id: string, ore: number, done = 0) => ({ ...newWork({ ore }, 1000, id), doneMs: done * 1000 });
+    const yard = (ore: number, queue: ReturnType<typeof work>[], mineWork?: string) => world(ore, {
+      buildings: [site('extract:carbon', 'constructing'), ...(mineWork ? [{ ...site(ORE_MINE_RECIPE, 'constructing'), works: { id: mineWork } }] : [])],
+      worksStore: { queue },
+    });
+
+    it('takes away what the other works will still take', () => {
+      expect(firstMineShortfall(yard(30, [work('a', 20, 0.5)]), { oreT: 10 }, false)).toBeNull();
+      expect(firstMineShortfall(yard(30, [work('a', 20)]), { oreT: 10 }, false)?.leavesT).toBe(0);
+    });
+
+    it('speaks for a mine under way until its ore is taken', () => {
+      const site = (done: number) => yard(12, [work('mine', mineOre, done)], 'mine');
+      expect(firstMineShortfall(site(0), { oreT: 10, instalments: true }, false))
+        .toEqual({ leavesT: 2, needsT: mineOre, research: false, underWay: true });
+      expect(firstMineShortfall(site(0), { oreT: 12 - mineOre }, false)).toBeNull();
+      expect(firstMineShortfall(site(0.75), { oreT: 10 }, false)).toBeNull();
+      expect(firstMineShortfall(yard(12, [{ ...work('mine', mineOre), prepaid: true }], 'mine'), { oreT: 12 }, false)).toBeNull();
+    });
   });
 
   it('does not take a mine on another resource for ore income', () => {

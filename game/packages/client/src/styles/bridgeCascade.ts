@@ -60,6 +60,7 @@ import '../components/firstManifest.css';
 import './planet-panels.css';
 import '../components/StorageCurve.css';
 import './first-mine.css';
+import './works-account.css';
 import '../plans/planReader.css';
 import './tech-tree.css';
 import '../unlock/unlock.css';

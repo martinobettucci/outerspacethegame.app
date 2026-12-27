@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { followWorks } from './works.js';
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DAT.md §14.112 */
@@ -142,6 +144,7 @@ async function payStock(
   cost: Record<string, number>,
   nowMs: number,
 ): Promise<void> {
+  await followWorks(client, bodyId, nowMs);
   for (const [resource, amount] of Object.entries(cost)) {
     const { rows } = await client.query(
       `SELECT amount_t, rate_t_per_day, as_of FROM planet_stock

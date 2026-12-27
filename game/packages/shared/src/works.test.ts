@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 import { describe, expect, it } from 'vitest';
 import { BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, RETOOL_HOURS } from './buildings.js';
@@ -31,11 +32,18 @@ describe('The stage of the works', () => {
     expect(worksStage(site('demolishing', { worksFrom: 0.3 }), start + 200)).toBe('grounds');
     expect(worksStage(site('demolishing', { worksFrom: 0.1 }), start)).toBe('grounds');
   });
-  it('follows the instalments paid and not the clock', () => {
-    const order = { stepsDone: 5, stepsTotal: 20 };
-    expect(builtShare(site('constructing'), start + 900, order)).toBe(0.25);
-    expect(worksStage(site('constructing'), start + 900, { ...order, stepsDone: 4 })).toBe('grounds');
-    expect(worksStage(site('constructing'), start, { ...order, stepsDone: 12 })).toBe('semi');
+  it('follows the work done and not the clock of the building', () => {
+    const works = (state: 'running' | 'waiting' | 'held', doneMs: number, more = {}) =>
+      site('constructing', { works: { state, totalMs: 1000, doneMs, asOf: new Date(start + 500).toISOString(), ...more } });
+    expect(builtShare(works('running', 100), start + 650)).toBe(0.25);
+    expect(builtShare(works('waiting', 100), start + 9_000)).toBe(0.1);
+    expect(worksStage(works('held', 600), start)).toBe('semi');
+    expect(nextStageAt(works('running', 100), start + 500)).toBe(start + 650);
+    expect(nextStageAt(works('waiting', 100), start + 500)).toBeNull();
+    // It stops before the next stage: nothing is promised, and nothing is built after.
+    const short = works('running', 100, { stop: { at: new Date(start + 600).toISOString() } });
+    expect(nextStageAt(short, start + 500)).toBeNull();
+    expect(builtShare(short, start + 9_000)).toBe(0.2);
   });
   it('has no opinion without a start', () => {
     for (const patch of [{ startedAt: null }, { startedAt: undefined }, { startedAt: 'x' }, { completesAt: null }]) {
@@ -50,7 +58,6 @@ describe('The stage of the works', () => {
     expect(nextStageAt(site('demolishing'), start)).toBe(start + 400);
     expect(nextStageAt(site('demolishing'), start + 400)).toBe(start + 750);
     expect(nextStageAt(site('demolishing', { worksFrom: 0.5 }), start)).toBe(start + 500);
-    expect(nextStageAt(site('constructing'), start, { stepsDone: 1, stepsTotal: 20 })).toBeNull();
     expect(nextStageAt(site('retooling'), start)).toBeNull();
   });
   it('gives works without a start the duration of the rule', () => {

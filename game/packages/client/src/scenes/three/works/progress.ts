@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 import { builtShare, nextStageAt, worksStage, type WorksStage } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
@@ -7,11 +8,11 @@ export interface SiteProgress {
   /** Level under construction over a standing one. */
   goal: number | null;
   share: number | null;
-  /** Instant of the next change of stage on the site. Null when a payment decides
-   * it, when time stands still, or when only the server can end the works. */
+  /** Instant of the next change of stage on the site. Null when the works
+   * wait for a good, when time stands still, or when only the server can end the works. */
   turnsAt: number | null;
 }
-type World = Pick<PlanetDetail, 'machining' | 'hibernation'>;
+type World = Pick<PlanetDetail, 'hibernation'>;
 
 /** Time as the works of a world count it. A sealed world stands still. */
 export function worksNow({ hibernation: lock }: World, nowMs: number) {
@@ -19,12 +20,12 @@ export function worksNow({ hibernation: lock }: World, nowMs: number) {
 }
 /** The one reading of the works, for the planet, the inspection and the words. */
 export function siteProgress(b: PlanetBuilding, world: World, nowMs: number): SiteProgress {
-  const now = worksNow(world, nowMs), order = world.machining?.find((o) => o.kind === 'building' && o.targetId === b.id);
-  const next = now === nowMs ? nextStageAt(b, now, order) : null;
+  const now = worksNow(world, nowMs);
+  const next = now === nowMs ? nextStageAt(b, now) : null;
   return {
-    stage: worksStage(b, now, order),
+    stage: worksStage(b, now),
     goal: b.status === 'constructing' ? (b.upgradeTo ?? null) : null,
-    share: b.status === 'constructing' || b.status === 'demolishing' ? builtShare(b, now, order) : null,
-    turnsAt: next !== null && next < Date.parse(b.completesAt!) ? next : null,
+    share: b.status === 'constructing' || b.status === 'demolishing' ? builtShare(b, now) : null,
+    turnsAt: next !== null && b.completesAt && next < Date.parse(b.completesAt) ? next : null,
   };
 }

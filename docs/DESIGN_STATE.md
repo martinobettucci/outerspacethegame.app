@@ -87,11 +87,11 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Purpose before the price | Each thing says in one sentence what it is for, then its figures, on every screen where it is chosen | 2026-12-27 | [DESIGN_SYSTEM_APP §14.139](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.85 |
 | Forecast of the settings | The panel gives the output and the use of the previewed team and rate, by the rule of the server | 2026-12-27 | [DESIGN_SYSTEM_APP §14.140](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.86 |
 | Accessories in the constellation | Each accessory a world can study is a small key under the building that makes it, unlocked from there | 2026-12-27 | [DESIGN_SYSTEM_APP §14.141](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.87 |
-| Payment over time | Whatever lasts takes its goods as it progresses, a missing good stops it, abandoning gives back half of what was taken | 2026-12-27 | [DESIGN_GUIDE §6.0](DESIGN_GUIDE.md) | trip served, works decided | O5.28, O5.29, O2.52 |
+| Payment over time | Whatever lasts takes its goods as it progresses, a missing good stops it, abandoning gives back half of what was taken | 2026-12-27 | [DESIGN_GUIDE §6.0](DESIGN_GUIDE.md) | constructions, levels and trips built, played, full campaign left; the other works decided | O5.28, O5.29, O2.52 |
 | Buildings that stack | Fifteen can be repeated, fourteen are single | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Telescope | One per world, on a plot, range by level | 2026-07-20 | [DESIGN_GUIDE §5.1](DESIGN_GUIDE.md#51-building-catalog-v0--complete-every-effect-tune) | served | – |
 | Building and installing | Made where allowed, installed anywhere | 2026-07-12 | [GAME_BOOK §9](GAME_BOOK.md#9-buildings-autonomous-policy-agents) | served | – |
-| Partial machining | With a factory of level 3, paid in twenty steps | 2026-07-21 | [MASTER_PLAN W7](MASTER_PLAN.md) | served | – |
+| Partial machining | Hulls, items and units, with a factory of level 3, paid in twenty steps | 2026-07-21 | [MASTER_PLAN W7](MASTER_PLAN.md) | served | – |
 | Warehouses | Separate room by size, no upkeep, factories wait when full | 2026-07-12 | [DESIGN_GUIDE §6](DESIGN_GUIDE.md#6-buildings--industry) | served | – |
 | Allies in a warehouse | Chosen per planet and per warehouse | 2026-07-12 | [DIPLOMACY §4](DIPLOMACY.md#4-gates-landing-and-allied-facilities) | served, campaign open | O3.5 |
 | Berths for new hulls | A hull appears only in a free berth | 2026-12-25 | [DAT §14.88](DAT.md#1488--berths-and-founding-supplies) | served, campaign open | O2.37 |

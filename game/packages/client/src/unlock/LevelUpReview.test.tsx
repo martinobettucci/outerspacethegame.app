@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
@@ -6,17 +7,18 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { durationPair } from '../hooks/durations';
+import { withStore } from '../testkit/fixtures';
 import { mountScreen } from '../testkit/liveScreen';
 import { LevelUpReview } from './LevelUpReview';
 
-const world = (key: BuildingKey, level: 1 | 2, over: object = {}, stock = 1_000_000) =>
-  ({
+const world = (key: BuildingKey, level: 1 | 2, over: object = {}, stock = 1_000_000, store: object = {}) =>
+  withStore({
     id: 'home', name: 'Aube', climate: 'temperate', tiles: 6, population: 2_000, deposits: [], colony: {},
     buildings: [{ id: 'b', key, level, status: 'active', recipe: null }],
     stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount: stock, ratePerDay: 0 }])),
     tech: { governingArchetypes: ['industrialist', 'mercantile', 'civic'], worksFactor: 1, maxLevel: {}, unlocked: [] },
     ...over,
-  }) as unknown as PlanetDetail;
+  } as unknown as PlanetDetail, store);
 
 let screen: Awaited<ReturnType<typeof mountScreen>>;
 let mounted = false;
@@ -26,11 +28,11 @@ const unmount = async () => {
 };
 afterEach(unmount);
 
-async function open(planet: PlanetDetail, extra: { instalments?: boolean; pay?: () => Promise<void> } = {}) {
+async function open(planet: PlanetDetail, extra: { pay?: () => Promise<void> } = {}) {
   const pay = vi.fn(extra.pay ?? (async () => {}));
   const close = vi.fn();
   screen = await mountScreen(
-    <LevelUpReview world={planet} buildingId="b" instalments={extra.instalments} scale={1} pay={pay} close={close} />,
+    <LevelUpReview world={planet} buildingId="b" scale={1} pay={pay} close={close} />,
   );
   mounted = true;
   return { pay, close };
@@ -76,19 +78,41 @@ describe('LevelUpReview', () => {
     expect(words('.unlock-confirm')).toContain('Améliorer');
   });
 
-  it('names the missing goods before the payment and does not send it', async () => {
-    const { pay } = await open(world('mine', 1, {}, 1));
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('refuses a store without the first hour only, and names what it lacks', async () => {
+    const { pay } = await open(world('mine', 1, {}, 0));
     expect(confirm().getAttribute('aria-disabled')).toBe('true');
-    expect(words('.unlock-answer')).toContain('short');
+    expect(words('.unlock-answer')).toMatch(/Not enough for the first hour of the works: .* needed, 0 T available/);
     await screen.press(confirm());
     expect(pay).not.toHaveBeenCalled();
   });
 
-  it('asks nothing now from a world that pays in instalments', async () => {
-    const { pay } = await open(world('mine', 1, {}, 0), { instalments: true });
-    expect(words('.unlock-review')).toContain('instalments');
+  it('warns that the store runs short, and still sends the order', async () => {
+    const price = resolveCost(BUILDINGS.mine.levelUpCost[0]!, 'temperate');
+    const goods = Object.entries(price) as [string, number][];
+    // Half of one good, all of the others: a whole day of works stops at its middle.
+    const store = { stock: Object.fromEntries(goods.map(([k, t], i) => [k, i ? t : t / 2])) };
+    const { pay } = await open(world('mine', 1, {}, 0, store));
+    expect(words('[data-testid=works-short]')).toMatch(/runs short in 11 h 59 min real time.*no end can be foreseen/);
+    expect(words('.unlock-answer')).toMatch(/^Runs short in 11 h 59 min real time: /);
+    expect(words('.unlock-review')).toContain('Before you confirm');
+    await screen.speak('fr');
+    expect(words('[data-testid=works-short]')).toMatch(/Le stock manque dans 11 h 59 min en temps réel/);
     await screen.press(confirm());
     expect(pay).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the end when the flows bring the good back, and keeps the reserve of the residents apart', async () => {
+    const price = resolveCost(BUILDINGS.mine.levelUpCost[0]!, 'temperate');
+    const [first] = Object.keys(price) as [keyof typeof price];
+    const full = Object.fromEntries(Object.entries(price).map(([k, t]) => [k, t! * 2]));
+    await open(world('mine', 1, {}, 0, { stock: { ...full, [first]: price[first]! / 2 }, base: { [first]: price[first]! / 4 } }));
+    expect(words('[data-testid=works-short]')).toContain('Expected end in');
+    await unmount();
+    await open(world('mine', 1, {}, 0, { stock: full, kept: { [first]: price[first]! } }));
+    expect(words('.unlock-review')).toContain('What the residents use in three days');
+    expect(words('.unlock-bill')).toContain(price[first]!.toLocaleString('en-US') + ' T available');
+    expect(screen.all('[data-testid=works-covered]')).toHaveLength(1);
   });
 
   it('names the government that the level asks for', async () => {

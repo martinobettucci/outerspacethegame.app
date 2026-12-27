@@ -14,7 +14,9 @@ export type FlowSource =
   | { kind: 'repair' }
   | { kind: 'repairVisitor' }
   /** An order aboard a Crusader, paid by instalments (DAT §14.132). */
-  | { kind: 'order'; id: string };
+  | { kind: 'order'; id: string }
+  /** @spec docs/BACKLOG.md#O5-28. A building under works, by its id. */
+  | { kind: 'works'; id: string };
 
 /** One part of a net rate. The amount is never negative: `made` says its side,
  * which a building that is stopped keeps while it moves nothing. */

@@ -623,8 +623,8 @@ Explain how to read the one-way marker, inspect scatter, prepare for the lack of
 ## 10.59 — Keeping ore for the first mine
 
 In Deposits & mining explain the amber note beside an order: when it
-appears, the ore worth keeping and the two ways it leaves, a placed mine or
-a cargo on its way. State that the order still goes through. Read the cost
+appears, the ore worth keeping and the two ways it leaves, an ore mine that
+has taken its ore or a cargo on its way. State that the order still goes through. Read the cost
 from the shared catalogue. Do not list the orders or the technologies that
 can cause it.
 
@@ -996,7 +996,7 @@ both languages. No list of hulls, sites or destinations to discover.
 
 ## 10.120 — A building being built (O1.81)
 
-Buildings chapter, after the inspection, both languages. The four stages and the share of the works at which each begins, read from `WORKS_SHARES`. A new level rises on the building that stands, a demolition goes backwards, a change of recipe shows no works, works paid by instalments advance with the payments, a sealed world stands still. Where to read the stage. Nothing about buildings that the world cannot build yet.
+Buildings chapter, after the inspection, both languages. The four stages and the share of the works at which each begins, read from `WORKS_SHARES`. A new level rises on the building that stands, a demolition goes backwards, a change of recipe shows no works, works that wait for a good stand still, and so does a sealed world. Where to read the stage. Nothing about buildings that the world cannot build yet.
 
 ## 10.121 — The review before a spending (O1.88)
 
@@ -1042,3 +1042,7 @@ Population chapter, both languages, a heading « Hour and weather of a world » 
 ## 10.126 — Fuel during a flight (O2.52)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.148. Flight chapter, both languages, a heading « Fuel during a flight » / « Le carburant pendant un vol », before « Change course in flight ». The gauge falls with the distance. The two lines under it say what the trip will still burn and what will be left. The launch still needs enough for the whole trip. A ship in flight gives no fuel, a system aboard burns only what is free, and a wreck keeps what was not burned. One example, a small cargo ship over 24 pc, computed by the rule of the game (`CODEX_FACTS.flight.trip`). The passage on a new course no longer speaks of fuel paid in advance or returned.
+
+## 10.127 — The goods of the works (O5.28)
+
+Buildings chapter, both languages, a heading « Goods of the works » / « Matières des travaux », opened by the help mark of the plate in the panel of a building. Nothing is paid at the start and the goods go at the pace of the works. The first hour is the only thing asked. How to read the total, the pace, what is available and the amber line. The people come first. A missing good stops the works, which start again by themselves, oldest first. Where the state, the expected end and the report are. What abandoning gives back, and what becomes of the plot or of the level. Figures read from `WORK_START_HOURS`, `WORK_KEPT_DAYS`, `ABANDON_RETURN` and `DEMOLISH_HOURS`. The passage on instalments speaks of hulls and equipment only. No good is named that the captain has not met.

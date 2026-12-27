@@ -1,13 +1,15 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, GEAR, disassemblyRefund, efficiency, purposeOf } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import { withStore } from '../testkit/fixtures';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { PlanetSpends, type ColonyAsk } from './PlanetSpends';
 
-const world = (building: object = {}) =>
-  ({
+const world = (building: object = {}, store: object = {}) =>
+  withStore({
     id: 'home', name: 'Aube', climate: 'temperate', tiles: 6, population: 2_000, deposits: [], colony: null,
     buildings: [{
       id: 'b', key: 'clinic', level: 1, status: 'active', recipe: null, tileIndex: 2, upgradeTo: null,
@@ -16,7 +18,7 @@ const world = (building: object = {}) =>
     }],
     stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount: 100, ratePerDay: 0 }])),
     tech: { governingArchetypes: ['civic'], worksFactor: 1, maxLevel: {}, unlocked: [] },
-  }) as unknown as PlanetDetail;
+  } as unknown as PlanetDetail, store);
 
 let screen: LiveScreen;
 afterEach(async () => screen?.close());
@@ -60,10 +62,42 @@ describe('PlanetSpends', () => {
     expect(words('.unlock-review')).toContain('Nobody paid for this building');
   });
 
-  it('says that no instalment is paid yet for works', async () => {
-    await open({ kind: 'demolish', buildingId: 'b' },
-      world({ status: 'constructing', demolition: { paid: {}, returns: {} } }));
-    expect(words('.unlock-review')).toContain('No instalment has been paid for it yet.');
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  describe('giving works up', () => {
+    const works = {
+      id: 'w1', kind: 'build', state: 'running', prepaid: false, totalMs: 1000, doneMs: 500, asOf: new Date().toISOString(),
+      price: { ore: 40, carbon: 7 }, taken: { ore: 20, carbon: 3.5 }, perDay: { ore: 160, carbon: 28 }, waitingFor: [], stop: null,
+      endsAt: null, returns: { ore: 10, carbon: 1.75 },
+    };
+    const asked = { kind: 'abandon', buildingId: 'b', workId: 'w1' } as const;
+
+    it('shows what was taken and what comes back, and gives up the named work once', async () => {
+      const { close, accepted } = await open(asked, world({ status: 'constructing', works }));
+      expect(rows()[0]).toMatch(/20.*10.*110/);
+      expect(words('.unlock-review')).toContain('Half of what the works took comes back');
+      expect(words('.unlock-review')).toContain('The plot is free after 6 h in game');
+      expect(screen.focused()!.textContent).toBe('Keep the works');
+      await screen.press(screen.all('.unlock-cancel')[0]!);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(screen.orders()).toEqual([]);
+      await screen.press(confirm());
+      await screen.press(confirm());
+      expect(screen.orders().map((o) => o.path)).toEqual(['/planets/home/works/w1/abandon']);
+      expect(accepted).toHaveBeenCalledTimes(1);
+    });
+    it('gives a level back at once, and says what was paid in advance', async () => {
+      await open(asked, world({ status: 'constructing', level: 1, upgradeTo: 2, works: { ...works, kind: 'level', prepaid: true } }));
+      expect(words('.unlock-review')).toContain('goes back to work at once, at level L1');
+      expect(words('.unlock-review')).toContain('paid in advance');
+    });
+    it('says it when nothing was taken, and closes on another work', async () => {
+      await open(asked, world({ status: 'constructing', works: { ...works, taken: { ore: 0, carbon: 0 }, returns: {} } }));
+      expect(rows()).toEqual([]);
+      expect(words('.unlock-review')).toContain('the works have taken nothing yet');
+      await screen.close();
+      await open(asked, world({ status: 'constructing', works: { ...works, id: 'other' } }));
+      expect(screen.all('.unlock-review')).toHaveLength(0);
+    });
   });
 
   it('shows the purpose and the price before a placement, and orders only from the key', async () => {
@@ -73,6 +107,17 @@ describe('PlanetSpends', () => {
     expect(screen.orders()).toEqual([]);
     await screen.press(confirm());
     expect(screen.orders()).toHaveLength(1);
+  });
+
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('counts the older works before it says when the store runs short', async () => {
+    const queue = [{ id: 'old', price: { ore: 96_000_000 }, totalMs: 86_400_000, doneMs: 0, state: 'running', waitingFor: [] }];
+    await open({ kind: 'build', building: 'mine', tile: 1, recipe: null }, world());
+    expect(screen.all('[data-testid=works-covered]')).toHaveLength(1);
+    await screen.close();
+    await open({ kind: 'build', building: 'mine', tile: 1, recipe: null }, world({}, { queue, stock: { ore: 8 } }));
+    expect(words('[data-testid=works-short]')).toMatch(/runs short in .*Ore/);
+    expect(confirm().getAttribute('aria-disabled')).not.toBe('true');
   });
 
   // @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139

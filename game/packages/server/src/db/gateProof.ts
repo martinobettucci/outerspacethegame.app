@@ -151,7 +151,7 @@ export async function seedGate(pool: pg.Pool, mobile = false, radio = false, sta
     // Build the first train of cells. Store silicon for the next growing
     // season before the glassworks and their mines yield the terrain.
     const book = BUILDINGS.stargate_yard;
-    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio?303:220, fuel_cells: 505, uranium: 150 });
+    await story.produce({ ore: 120, crystal_temperate: 210, silicon: radio ? 303 : 230, fuel_cells: 505, uranium: 150 });
     await story.mark('fuel-cell reserve');
     await story.close(
       (b) =>

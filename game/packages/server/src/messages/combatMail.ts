@@ -2,7 +2,7 @@
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
-import { ALL_UNIT_KEYS, decimal, equipmentLevel, factLabel as label, term, type CombatHit } from '@atg/shared';
+import { ALL_UNIT_KEYS, BUILDINGS, decimal, equipmentLevel, factLabel as label, ALL_RESOURCE_IDS, term, type CombatHit } from '@atg/shared';
 import { guards } from './catalogue.js';
 
 /** The mailbox stores one English wording, also for reports written long ago.
@@ -16,6 +16,9 @@ const plural = (n: string, one: string, many: string) => `${decimal(n)} ${n === 
 /** A stored unit name: the present one, or the key spelled out, as older reports wrote it. */
 const units = new Map<string, string>(ALL_UNIT_KEYS.map((key) => [term('en', key), key]));
 const system = (words: string) => label(units.get(words) ?? words.replaceAll(' ', '_'));
+/** Buildings and resources by their English name. */
+const names = new Map([...Object.keys(BUILDINGS), ...ALL_RESOURCE_IDS].map((key) => [term('en', key), term('fr', key)]));
+const catalogue = (name: string) => names.get(name) ?? name;
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const model = (words: string, level: string) => system(words) + equipmentLevel(' L' + level);
 const named = (en: string, fr: string): Reading => [new RegExp(`^${en} · (.+)$`, 'u'), (name) => `${fr} · ${name}`];
@@ -44,6 +47,8 @@ const titles: readonly Reading[] = [
   named('Reserve ready', 'Réserve prête'),
   [/^(.+) · screen online$/u, (world) => world + ' · défense alimentée'],
   [/^(.+) · cells depleted$/u, (world) => world + ' · cellules épuisées'],
+  // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143
+  [/^(.+) · works stopped$/u, (world) => world + ' · travaux arrêtés'],
   named('Guest reserve impounded', 'Réserve invitée saisie'),
   named('Withdrawal', 'Retrait'),
   named('Deployment canceled', 'Déploiement annulé'),
@@ -52,6 +57,9 @@ const titles: readonly Reading[] = [
 ];
 
 const details: readonly Reading[] = [
+  // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143
+  [/^(.+) waits for (.+)\.$/u, (site, goods) =>
+    `${capital(catalogue(site!.charAt(0).toLowerCase() + site!.slice(1)))} attend : ${goods!.split(', ').map(catalogue).join(', ')}.`],
   exact('The occupation continues.', 'L’occupation continue.'),
   [/^(.+) opened fire at (\d+\.\d+) pc\.$/u, (team, pc) => `Tir ouvert par ${team} à ${decimal(pc)} pc.`],
   [/^(.+) committed to ground fire\.$/u, (team) => `Tir sur la surface engagé par ${team}.`],

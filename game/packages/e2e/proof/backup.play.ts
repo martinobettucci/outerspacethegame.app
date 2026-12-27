@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import {localRun} from '../localRun';
@@ -63,7 +64,7 @@ test('With GPU disabled retain manual flight, surface commands and re-entry', as
   await confirmSpend(page);
   await expect(button(/^Tile 1 · telescope/i)).toBeVisible();
   await button(/^Tile 1 · telescope/i).click();
-  await expect(button('Demolish')).toBeVisible();
+  await expect(button('Abandon the works')).toBeVisible();
   await shot('02-planet');
   await key('Escape');
   await key('f');

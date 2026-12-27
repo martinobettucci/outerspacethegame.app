@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138, §14.56, §14.112 | docs/MANUAL_PLAN.md §10.120 | docs/DAT.md §14.142 */
 import { WORKS_STAGES } from '@atg/shared';
 import { useTimeBasis } from '../hooks/durations';
@@ -17,7 +18,7 @@ export function SiteStage({ site, lang }: { site: SiteReading; lang: Language })
   const b = site.building, { stage, turnsAt } = progressOf(site, now);
   if (b.status !== 'constructing' && b.status !== 'demolishing') return null;
   const down = b.status === 'demolishing', n = WORKS_STAGES.indexOf(stage), of = WORKS_STAGES.length;
-  const name = words.stage[stage], left = !site.order && site.frozenAt === null && b.completesAt ? Date.parse(b.completesAt) - now : null;
+  const name = words.stage[stage], left = site.frozenAt === null && b.completesAt ? Date.parse(b.completesAt) - now : null;
   const time = (ms: number) => formatDuration(lang, ms / 1000, 'long');
   const following = !down && turnsAt !== null ? WORKS_STAGES[n + 1] : undefined;
   return (
@@ -45,7 +46,7 @@ export function SiteStage({ site, lang }: { site: SiteReading; lang: Language })
 }
 
 /** The stage beside the name of a plot. */
-export function StageWord({ building: b, world, lang }: { building: PlanetBuilding; world: Pick<PlanetDetail, 'machining' | 'hibernation'>; lang: Language }) {
+export function StageWord({ building: b, world, lang }: { building: PlanetBuilding; world: Pick<PlanetDetail, 'hibernation'>; lang: Language }) {
   const { stage } = siteProgress(b, world, useGameClock());
   return stage === 'finished' ? null : <span>{worksLabels[lang].stage[stage]}</span>;
 }

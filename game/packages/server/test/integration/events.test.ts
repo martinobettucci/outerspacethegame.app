@@ -30,11 +30,15 @@ async function makePlanetWithConstruction(): Promise<{
   buildingId: string;
 }> {
   const seed = `test-${randomUUID()}`;
+  const { rows: owner } = await pool.query<{ id: string }>(
+    `INSERT INTO players (email, password_hash, display_name, politics) VALUES ($1, 'x', 'Builder', 'industrialist') RETURNING id`,
+    [seed + '@test.local'],
+  );
   const { rows: bodyRows } = await pool.query<{ id: string }>(
-    `INSERT INTO bodies (body_type, name, x, y, seed, size, climate, quality, tiles)
-     VALUES ('planet', 'Testworld', 100, 100, $1, 's', 'temperate', 'E', 8)
+    `INSERT INTO bodies (body_type, name, x, y, seed, size, climate, quality, tiles, owner_id)
+     VALUES ('planet', 'Testworld', 100, 100, $1, 's', 'temperate', 'E', 8, $2)
      RETURNING id`,
-    [seed],
+    [seed, owner[0]!.id],
   );
   const bodyId = bodyRows[0]!.id;
   const { rows: bRows } = await pool.query<{ id: string }>(
@@ -42,6 +46,12 @@ async function makePlanetWithConstruction(): Promise<{
      VALUES ($1, 'mine', 0, 'constructing', now() - interval '1 minute')
      RETURNING id`,
     [bodyId],
+  );
+  // @spec docs/BACKLOG.md#O5-28. A free work, finished ten seconds ago.
+  await pool.query(
+    `INSERT INTO works (body_id, building_id, kind, price, total_ms, state, as_of, started_at)
+     VALUES ($1, $2, 'build', '{}', 50000, 'running', now() - interval '1 minute', now() - interval '1 minute')`,
+    [bodyId, bRows[0]!.id],
   );
   return { bodyId, buildingId: bRows[0]!.id };
 }

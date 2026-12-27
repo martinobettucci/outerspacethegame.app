@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
+import { takenBy } from './demolitionAccount.js';
+import { workOf } from './works.js';
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -191,6 +194,9 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   const watchers=building.key==='telescope'?(await c.query(`
     SELECT guest_id AS player FROM planet_shares WHERE telescope_id=$1
     UNION SELECT owner_id FROM bodies WHERE id=$2`,[id,building.body_id])).rows:[]
+  // Its works are read at the instant of the loss.
+  if (building.status === 'constructing') await settleWorld(c, building.body_id, nowMs);
+  const work = await workOf(c, id);
   await c.query('DELETE FROM buildings WHERE id=$1', [id]);
   for(const w of watchers)await refreshTracking(c,w.player,nowMs)
   if(building.key==='warehouse'){await display(c,building.body_id,nowMs);await stored(c,nowMs,{world:building.body_id})}
@@ -198,6 +204,8 @@ export async function destroyBuilding(c: pg.PoolClient, id: string, point: Vec2,
   let mass = physicalMass(definition?.placementCost);
   for (let level = 2; level <= building.level; level++) mass += physicalMass(definition?.levelUpCost[level - 2]);
   if(building.config?.investedPaid!=null)mass=physicalMass(building.config.investedPaid);
+  // @spec docs/BACKLOG.md#O5-28. The unfinished works leave what they had used.
+  if(work)mass+=physicalMass(takenBy(work));
   if(building.status==='demolishing')mass*=1-DEMOLISH_REFUND_RATIO;
   if(mass>0)await depositJunkAt(c,point.x,point.y,mass*COMBAT.salvageFraction,nowMs,null);
   await settleWorld(c, building.body_id, nowMs);

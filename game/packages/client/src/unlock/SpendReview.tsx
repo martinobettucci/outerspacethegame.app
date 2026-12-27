@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { useId, type ReactNode } from 'react';
 import { CircleCheck, Clock, Coins, Info, TriangleAlert } from 'lucide-react';
@@ -11,6 +12,8 @@ import { spendCopy } from './spendCopy';
 import { bill, tonnes } from './unlockCopy';
 import type { MaterialLine } from './unlockBrief';
 import { ReviewDialog, useOrderOnce } from './UnlockReview';
+import type { WorksForecast } from './worksForecast';
+import { firstHourText, ShortSoon, WorksPrice } from './WorksPrice';
 
 /** The lines of a price against the store that pays it. */
 export function spendLines(cost: CostBundle, held: (key: ResourceId) => number): MaterialLine[] {
@@ -96,6 +99,8 @@ export interface SpendReviewProps {
   /** Taken in steps while the work runs, so nothing is due now.
    * 'ship' when the stores of a hull pay, and not a world. */
   instalments?: boolean | 'ship';
+  /** A construction or a level: it takes its goods along the way. */
+  works?: WorksForecast;
   /** Why the order would be refused, known before the payment. */
   refusal?: string | null;
   icon?: ReactNode;
@@ -111,16 +116,17 @@ export interface SpendReviewProps {
 
 /** The review of any spending, or of any step that cannot be undone. */
 export function SpendReview({
-  where, title, action, cost, held, instalments, refusal: blocked, icon, cancelLabel, before, children, pay, close,
+  where, title, action, cost: price, held, instalments, works, refusal: blocked, icon, cancelLabel, before, children, pay, close,
 }: SpendReviewProps) {
   const lang = useLanguage();
   const copy = spendCopy[lang];
   const id = useId();
   const order = useOrderOnce(pay, close);
   const { busy, refusal } = order;
+  const cost = works?.cost ?? price;
   const lines = cost ? spendLines(cost, held ?? (() => 0)) : [];
-  const short = instalments ? [] : lines.filter((line) => line.missing > 0);
-  const reason = busy ? null : blocked
+  const short = instalments || works ? [] : lines.filter((line) => line.missing > 0);
+  const reason = busy ? null : blocked ?? (works && firstHourText(works, lang))
     ?? (short.length
       ? copy.missing(short.map((line) => tonnes(line.missing, lang) + ' ' + resourceName(lang, line.key)).join(', '))
       : null);
@@ -130,21 +136,23 @@ export function SpendReview({
     <ReviewDialog
       testId="spend-review"
       order={order}
-      eyebrow={(cost ? copy.eyebrow : copy.confirmEyebrow) + (where ? ' · ' + where : '')}
+      eyebrow={(cost && !works ? copy.eyebrow : copy.confirmEyebrow) + (where ? ' · ' + where : '')}
       title={title}
       icon={icon ?? (cost ? <Coins size={22} aria-hidden /> : <TriangleAlert size={22} aria-hidden />)}
       closeLabel={copy.close}
       cancelLabel={cancelLabel ?? copy.cancel}
       describedBy={cost ? id + '-paid' : undefined}
       ready={ready}
-      answer={refusal ? <p role="alert">{problemText(refusal.error, lang, true)}</p> : reason ? <p>{reason}</p> : null}
+      answer={refusal ? <p role="alert">{problemText(refusal.error, lang, true)}</p> : reason ? <p>{reason}</p> : works && !busy ? <ShortSoon works={works} lang={lang} /> : null}
       action={<>
         {cost ? <Coins size={16} aria-hidden /> : <CircleCheck size={16} aria-hidden />}
         <span>{busy ? copy.busy : lines.length ? action + ' · ' + bill(lines, lang) : action}</span>
       </>}
     >
       {before}
-      {lines.length > 0 && <Price lines={lines} lang={lang} instalments={instalments} id={id + '-paid'} />}
+      {lines.length > 0 && (works
+        ? <WorksPrice works={works} lines={lines} lang={lang} id={id + '-paid'} />
+        : <Price lines={lines} lang={lang} instalments={instalments} id={id + '-paid'} />)}
       {children}
     </ReviewDialog>
   );

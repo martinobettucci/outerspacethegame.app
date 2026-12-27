@@ -1,0 +1,66 @@
+/** @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 | docs/MANUAL_PLAN.md §10.127 */
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import type { WorkReading } from '../api';
+import { DurationProvider } from '../hooks/durations';
+import { StillWorks, WorksAccount } from './WorksAccount';
+
+// One instant for the shared clock and for the readings.
+vi.hoisted(() => vi.useFakeTimers({ now: 1_800_000_000_000, toFake: ['Date'] }));
+const HOUR = 3_600_000, NOW = 1_800_000_000_000;
+const at = (hours: number) => new Date(NOW + hours * HOUR).toISOString();
+/** Twelve game hours of works in three real hours, a third of them done. */
+const work = (over: Partial<WorkReading> = {}): WorkReading => ({
+  id: 'w', kind: 'build', state: 'running', prepaid: false, totalMs: 3 * HOUR, doneMs: HOUR, asOf: at(0),
+  price: { ore: 30, silicon: 6 }, taken: { ore: 10, silicon: 2 }, perDay: { ore: 60, silicon: 12 },
+  waitingFor: [], stop: null, endsAt: at(2), returns: { ore: 5, silicon: 1 }, ...over,
+});
+const show = (reading: WorkReading, lang: 'en' | 'fr' = 'en') =>
+  renderToStaticMarkup(<DurationProvider value={4}><WorksAccount works={reading} lang={lang} /></DurationProvider>)
+    .replace(/\s/gu, ' ');
+
+describe('the goods of a work under way', () => {
+  it('gives what was taken, what is left and the pace', () => {
+    const html = show(work());
+    expect(html).toContain('Under way');
+    expect(html).toContain('10 T taken of 30 T');
+    // Shorter than a day: a take by the day would pass the whole price.
+    expect(html).toContain('20 T still to take · 2.5 T an hour');
+    expect(show(work(), 'fr')).toContain('20 T encore à prendre · 2,5 T par heure');
+  });
+  it('follows the clock between two readings, and stops with the work', () => {
+    expect(show(work({ asOf: at(-1) }))).toContain('20 T taken of 30 T');
+    expect(show(work({ asOf: at(-1), state: 'waiting', waitingFor: ['ore'] }))).toContain('10 T taken of 30 T');
+    expect(show(work({ asOf: at(-1), stop: { at: at(-0.5), goods: ['ore'] } }))).toContain('15 T taken of 30 T');
+  });
+  it('announces a shortage with its time and the end that follows', () => {
+    const html = show(work({ stop: { at: at(1), goods: ['ore'] }, endsAt: at(5) }));
+    expect(html).toContain('Runs short in 4 h in game · 1 h real time: Ore');
+    expect(html).toContain('Expected end in 20 h in game · 5 h real time.');
+    // The clock is on the screen and never in the announcement.
+    expect(html.split('aria-atomic="true">')[1]!.split('<')[0]).toBe('Will run short: Ore');
+  });
+  it('names every good waited for, and never invents an end', () => {
+    const html = show(work({ state: 'waiting', waitingFor: ['ore', 'silicon'], stop: { at: at(0), goods: ['ore', 'silicon'] }, endsAt: null }));
+    expect(html).toContain('Waits for: Ore, Silicon');
+    expect(html).toContain('no end can be foreseen');
+    expect(html.match(/data-short="true"/g)).toHaveLength(2);
+    expect(show(work({ state: 'waiting', waitingFor: ['ore'], endsAt: at(3) }), 'fr')).toContain('Attend : Minerai');
+  });
+  it('says when all is paid, and when the world stands still', () => {
+    const paid = show(work({ prepaid: true, taken: { ore: 30, silicon: 6 }, perDay: {} }));
+    expect(paid).toContain('Everything is already paid');
+    expect(paid).toContain('30 T taken of 30 T');
+    expect(paid).not.toContain('still to take');
+    expect(show(work({ state: 'held', stop: null, endsAt: null }))).toContain('Stands still with the world');
+  });
+  it('keeps a stopped work in the list with its share, without a countdown', () => {
+    const line = (reading: WorkReading, lang: 'en' | 'fr') =>
+      renderToStaticMarkup(<StillWorks works={reading} label="03 · Mine · L1" lang={lang} />).replace(/\s/gu, ' ');
+    const html = line(work({ state: 'waiting', waitingFor: ['ore'] }), 'en');
+    expect(html).toContain('Waits for: Ore');
+    expect(html).toContain('33% built');
+    expect(html).not.toContain('role="timer"');
+    expect(line(work({ state: 'held' }), 'fr')).toContain('À l’arrêt avec ce monde');
+  });
+});

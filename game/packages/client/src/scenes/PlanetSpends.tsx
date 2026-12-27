@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /**
@@ -6,15 +7,17 @@
  */
 import { Coins } from 'lucide-react';
 import {
-  BUILD_HOURS_BY_LEVEL, BUILDINGS, COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
+  COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
   GEAR, governancePrivileges, HULLS, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL, placedFigures, recipeEngine,
   resolveCost, RETOOL_HOURS, SHIP_BUILD_HOURS, shipBuildCost, STARGATE_BUILD_HOURS, STARGATE_COST,
   STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
   type ResourceId,
 } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
+import { accountLabels } from '../i18n/accountLabels';
 import { levelMark, recipeName, term } from '../i18n/catalogue';
 import { tankLabel } from '../i18n/displayUnits';
+import { durationPair } from '../hooks/durations';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { About, AboutSection } from '../components/About';
@@ -22,6 +25,7 @@ import { levelFigure, LevelUpReview } from '../unlock/LevelUpReview';
 import { spendCopy } from '../unlock/spendCopy';
 import { AboutBlock, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { tonnes } from '../unlock/unlockCopy';
+import { forecastWorks, worksHours } from '../unlock/worksForecast';
 
 export interface HullOrder {
   yardId: string;
@@ -36,6 +40,8 @@ export type ColonyAsk =
   | { kind: 'build'; building: BuildingKey; tile: number | null; recipe: string | null }
   | { kind: 'retool'; buildingId: string; recipe: string }
   | { kind: 'demolish'; buildingId: string }
+  /** The work is named, so that a second order never gives up another one. */
+  | { kind: 'abandon'; buildingId: string; workId: string }
   | { kind: 'fabricate'; hostId: string; itemKey: string }
   | { kind: 'disassemble'; itemKey: string }
   | { kind: 'hull'; input: HullOrder }
@@ -95,6 +101,7 @@ async function send(planetId: string, ask: ColonyAsk): Promise<ColonyAccepted> {
     case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe); break;
     case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe)).instant };
     case 'demolish': return { ask, refunded: (await api.demolish(planetId, ask.buildingId)).refunded };
+    case 'abandon': return { ask, refunded: (await api.abandonWork(planetId, ask.workId)).returned };
     case 'fabricate': await api.fabricateItem(planetId, ask.itemKey, ask.hostId); break;
     case 'disassemble': return { ask, refunded: (await api.disassembleItem(planetId, ask.itemKey)).refunded };
     case 'hull': await api.buildShip(planetId, ask.input); break;
@@ -131,7 +138,6 @@ const copy = {
     notUnlock: 'The unlock of its technology is not part of it.',
     nothing: 'Nothing comes back.',
     nobodyPaid: 'Nobody paid for this building: it was found in place or came with the colony kit.',
-    noStepPaid: 'No instalment has been paid for it yet.',
     lostTitle: 'Lost with the building',
     worksLost: 'Work under way in it, with what was already paid for that work.',
     closes: 'Its stored places and open trades are closed.',
@@ -178,7 +184,6 @@ const copy = {
     notUnlock: 'Le déblocage de sa technologie n’en fait pas partie.',
     nothing: 'Rien ne revient.',
     nobodyPaid: 'Personne n’a payé ce bâtiment\u00a0: il était déjà là ou venait du kit de colonie.',
-    noStepPaid: 'Aucun acompte n’a encore été payé pour lui.',
     lostTitle: 'Perdu avec le bâtiment',
     worksLost: 'Les travaux en cours dedans, avec ce qui était déjà payé pour eux.',
     closes: 'Ses places de garde et ses échanges ouverts sont fermés.',
@@ -210,7 +215,7 @@ const list = (bundle: Partial<Record<ResourceId, number>>, lang: Language) =>
 export function PlanetSpends({ planet, asked, instalments, scale, close, accepted }: {
   planet: PlanetDetail;
   asked: ColonyAsk;
-  /** The world has a line that pays constructions in steps. */
+  /** The world has a line that pays hulls and equipment in steps. */
   instalments?: boolean;
   scale: number;
   close: () => void;
@@ -231,13 +236,12 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
 
   switch (asked.kind) {
     case 'levelUp':
-      return <LevelUpReview world={planet} buildingId={asked.buildingId} instalments={instalments} scale={scale}
+      return <LevelUpReview world={planet} buildingId={asked.buildingId} scale={scale}
         pay={pay} close={close} />;
     case 'build': {
-      const def = BUILDINGS[asked.building];
       const name = term(lang, asked.building);
       return (
-        <SpendReview {...common} {...spend(resolveCost(def.placementCost, planet.climate))}
+        <SpendReview {...common} works={forecastWorks(planet, asked.building, 1)}
           title={words.build(name)} action={words.buildHere}
           before={<AboutSection kind="building" itemKey={asked.building}>
             {asked.recipe && <p>{words.makes(recipeName(lang, asked.recipe))}</p>}
@@ -264,7 +268,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
             </table>
           </AboutSection>}
         >
-          {time(BUILD_HOURS_BY_LEVEL[0] * (planet.tech.worksFactor ?? industrial))}
+          {time(worksHours(planet.tech, 1))}
         </SpendReview>
       );
     }
@@ -291,7 +295,6 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       const account = building.demolition ?? { paid: {}, returns: {} };
       const name = term(lang, building.key);
       const nothing = Object.keys(account.paid).length === 0;
-      const steps = building.status === 'constructing' || building.upgradeTo != null;
       return (
         <SpendReview {...common} title={words.demolish(name)} action={words.demolish(name)}
           before={happens([
@@ -300,7 +303,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
         >
           <ReviewBlock title={words.comesBack} icon={<Coins size={15} aria-hidden />} wide part="refund">
             {nothing
-              ? <p><b>{words.nothing}</b> {steps ? words.noStepPaid : words.nobodyPaid}</p>
+              ? <p><b>{words.nothing}</b> {words.nobodyPaid}</p>
               : <RefundTable paid={account.paid} back={account.returns} held={held} lang={lang} />}
             {!nothing && <p>{words.atOnce} {words.notUnlock}</p>}
           </ReviewBlock>
@@ -309,6 +312,26 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
             ...(building.key === 'warehouse' || building.key === 'market' ? [words.closes] : []),
           ], words.lostTitle)}
           {time(DEMOLISH_HOURS)}
+        </SpendReview>
+      );
+    }
+    case 'abandon': {
+      const works = building?.works;
+      if (!building || works?.id !== asked.workId) return null;
+      const account = accountLabels[lang].giveUp;
+      const name = term(lang, building.key) + ' ' + levelMark(lang, building.upgradeTo ?? building.level);
+      const nothing = Object.keys(works.returns).length === 0;
+      const freed = durationPair(DEMOLISH_HOURS * 3_600_000, scale, lang);
+      return (
+        <SpendReview {...common} title={account.title(name)} action={accountLabels[lang].abandon} cancelLabel={account.keep}
+          before={happens([works.kind === 'level' ? account.level(levelMark(lang, building.level))
+            : building.tileIndex === null ? account.pier(freed) : account.plot(freed)])}
+        >
+          <ReviewBlock title={words.comesBack} icon={<Coins size={15} aria-hidden />} wide part="refund">
+            {nothing ? <p><b>{account.nothing}</b></p>
+              : <RefundTable paid={works.taken} paidTitle={account.taken} back={works.returns} held={held} lang={lang} />}
+            {!nothing && <p>{works.prepaid ? account.paidBefore : account.rule}</p>}
+          </ReviewBlock>
         </SpendReview>
       );
     }

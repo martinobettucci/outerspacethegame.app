@@ -105,8 +105,8 @@ describe('montée de niveau (GB §18, DG §5.1)', () => {
 
     const { newLevel } = await levelUpBuilding(pool, playerId, planetId, mineId, FAST);
     expect(newLevel).toBe(2);
-    // Pendant le chantier : plus de production.
-    expect(await oreRate()).toBe(0);
+    // No more digging during the works, which take their own ore.
+    expect(await oreRate()).toBeLessThan(0);
     expect((await building(mineId)).status).toBe('constructing');
 
     await activateAll();

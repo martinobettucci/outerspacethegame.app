@@ -1,5 +1,7 @@
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §10.111 */
+import { WorksTakes } from './WorksAccount';
+import type { WorkReading } from '../api';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { ResourceId, ResourceLedgerEntry } from '@atg/shared';
@@ -65,6 +67,31 @@ describe.each(['en', 'fr'] as const)('resource ledger in %s', (lang) => {
     expect(html).toContain(words.noUse);
     expect(html.indexOf(words.daily)).toBeLessThan(html.indexOf(words.garrison(2)));
     expect(html).toContain(words.workshop);
+  });
+
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('gives a line to each work, with its plot', () => {
+    const entry: ResourceLedgerEntry = { made: [], used: [{ source: { kind: 'works', id: 'b' }, tPerDay: 4 }], daily: [] };
+    const html = text(open('water', entry, -4, lang));
+    expect(html).toContain(lang === 'fr' ? 'Travaux · mine N1 · ' : 'Works · mine L1 · ');
+    expect(html).toContain(words.plot(8));
+    expect(html).not.toContain(words.other);
+  });
+
+  // @verifies docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149
+  it('says what a stopped work still has to take, in a row of its own', () => {
+    const works: WorkReading = {
+      id: 'w', kind: 'level', prepaid: false, state: 'waiting', waitingFor: ['silicon'], stop: null, endsAt: null, asOf: '2026-01-01T00:00:00Z',
+      totalMs: 1000, doneMs: 400, price: { silicon: 15, ore: 30 }, taken: { silicon: 6, ore: 12 }, returns: {}, perDay: { silicon: 15, ore: 30 },
+    } as WorkReading;
+    const site = { ...world.buildings[0]!, id: 'raised', key: 'telescope', level: 1, upgradeTo: 2, tileIndex: 6, status: 'constructing', works } as (typeof world.buildings)[number];
+    const html = show(<ResourceLedger world={{ ...world, ledger: {}, buildings: [site] }} lang={lang} />, lang);
+    for (const good of ['silicon', 'ore']) expect(html).toMatch(new RegExp(`data-resource="${good}"><button`));
+    const line = text(show(<WorksTakes good="silicon" buildings={[site]} lang={lang} />, lang));
+    expect(line).toContain(lang === 'fr' ? 'télescope N2' : 'telescope L2');
+    expect(line).toContain('9 T');
+    expect(line).toMatch(lang === 'fr' ? /Attend\s: Silicium/ : /Waits for: Silicon/);
+    expect(show(<WorksTakes good="water" buildings={[site]} lang={lang} />, lang)).not.toContain('works-takes');
   });
 
   it('names what the server did not explain, and says when it sent nothing', () => {

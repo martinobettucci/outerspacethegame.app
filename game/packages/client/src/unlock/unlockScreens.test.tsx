@@ -10,6 +10,7 @@ import type { PlanetDetail } from '../api';
 import { AudioProvider } from '../audio/useAudio';
 import { ProductionOrder } from '../combat/Production';
 import { ResearchDelivery } from '../engineering/ResearchDelivery';
+import { withStore } from '../testkit/fixtures';
 import { mountScreen } from '../testkit/liveScreen';
 
 vi.mock('../components/Hardware', () => ({ Analog: () => null }));
@@ -17,7 +18,7 @@ vi.mock('../engineering/Gauges', () => ({ ConsentKey: () => null, PaymentMeter: 
 vi.mock('../combat/Instruments', async (base) => ({ ...(await base<object>()), UnitArt: () => null }));
 
 const surface = (stock: Record<string, number>, unlocked: string[], over: object = {}) =>
-  ({
+  withStore({
     id: 'home', name: 'Aube', climate: 'temperate', size: 'm', quality: 'D', tiles: 4, buildings: [], deposits: [], hibernation: null,
     civil: {
       artificial: false, cycle: null, completedAt: null,
@@ -27,7 +28,7 @@ const surface = (stock: Record<string, number>, unlocked: string[], over: object
     stock: Object.fromEntries(ALL_RESOURCE_IDS.map((k) => [k, { amount: stock[k] ?? 0, ratePerDay: 0 }])),
     tech: { available: ALL_TECH_KEYS, maskAllowed: ALL_TECH_KEYS, unlocked, maxLevel: {} },
     ...over,
-  }) as unknown as PlanetDetail;
+  } as unknown as PlanetDetail);
 
 let screen: Awaited<ReturnType<typeof mountScreen>>;
 afterEach(() => screen?.close());

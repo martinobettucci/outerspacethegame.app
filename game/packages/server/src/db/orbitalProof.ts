@@ -114,6 +114,7 @@ export async function seedEvacuation(pool: pg.Pool, watch = false) {
   await buildArk(parent);
   if (watch) {
     await placeBuilding(pool, host.playerId, host.bodyId, 'probe_pad', null, parent.opts);
+    await parent.finished();
     await parent.settleLine();
     await buildProbe(pool, host.playerId, host.bodyId, { ...parent.opts, level: 1 });
     const ark = (await fleet(pool, host.playerId, host.nowMs)).find((v) => v.name === 'Steel Dawn')!;

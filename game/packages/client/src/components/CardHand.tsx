@@ -27,13 +27,14 @@ import {projectData} from '../engineering/projects'
  * états désactivés AVEC raison (jamais un simple grisé muet).
  * L'UI n'est qu'une aide : chaque commande est re-vérifiée serveur.
  */
-import { enablesMachining } from './Machining';
+import { forecastWorks } from '../unlock/worksForecast';
+import { firstHourText } from '../unlock/WorksPrice';
 import { FirstMineNotice } from './FirstMineNotice';
 import { occupiedLots } from '../scenes/lots';
 import { useId, useMemo, useRef, useState } from 'react';
 import { Hammer, FlaskConical, TriangleAlert } from 'lucide-react';
 import {
-  BUILDINGS,MACHINING_STEPS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
+  BUILDINGS,resolveCost,CLIMATE_CRYSTAL,type ResourceId,
   discountedUnlockCost,
   TECH_NODES,
   type BuildingKey,
@@ -137,8 +138,9 @@ export function computeCardStates(planet: PlanetDetail,t = textFor('en'), lang: 
     if (def.usesTile && freeTiles <= 0) {
       return { key, status: 'blocked', unlocked: true, reason: t.planet.noFreeTile, cost: def.placementCost };
     }
-    if (!enablesMachining(planet)&&!enough(def.placementCost)) {
-      return { key, status: 'blocked', unlocked: true, reason: t.planet.tooExpensive, cost: def.placementCost };
+    const hour = firstHourText(forecastWorks(planet, key, 1), lang);
+    if (hour) {
+      return { key, status: 'blocked', unlocked: true, reason: hour, cost: def.placementCost };
     }
     return { key, status: 'placeable', unlocked: true, cost: def.placementCost };
   });
@@ -195,7 +197,6 @@ export function CardHand({
   const [unfolded,spread]=useState<BuildingKey|null>(null);
   const pressing=useRef(false);
   const noticeId=useId();
-  const partial=enablesMachining(planet);
   const cards = useMemo(() => computeCardStates(planet,t,lang), [planet,t,lang]);
   // AO (directive responsable 2026-07-19) : la main est FILTRÉE — le
   // catalogue PRÉ-unlock (hors-ADN, masque, prérequis, unlock trop cher)
@@ -304,7 +305,7 @@ export function CardHand({
                 height={400}
               />
               <span className="ls-card-tier">
-                {legends.tierMark}{def.tier} · {partial&&card.status==='placeable'?MACHINING_STEPS+` ${legends.payments}`:term(lang,card.status)}
+                {legends.tierMark}{def.tier} · {term(lang,card.status)}
               </span>
             </div>
 
@@ -316,7 +317,7 @@ export function CardHand({
                   id={noticeId + card.key}
                   world={planet}
                   oreT={card.cost.ore ?? 0}
-                  instalments={partial && card.unlocked}
+                  instalments={card.unlocked}
                   recipe={isSelected ? selectedRecipe : null}
                   node={card.unlocked ? undefined : card.key}
                 />

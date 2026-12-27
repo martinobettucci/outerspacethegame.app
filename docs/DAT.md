@@ -2762,9 +2762,9 @@ The entry screen reads no refusal: after a refused registration it prints its ow
 
 **Rule.** `shared/src/works.ts` is the only place that reads the progress of a building: `builtShare` from the start and the end of the works, `worksStage` from `WORKS_SHARES`, `nextStageAt` for the next change. The planet, the inspection and the words all ask it. The full model waits for the word of the server: between the end of the clock and that word the site stays semi-finished.
 
-**Start of the works.** `buildings.config.worksMs` holds the real length of the works. Placement, change of recipe, new level and demolition write it, their end removes it. The served start is the end minus this length, so it follows an end that a sealed world pushes back. Works already under way without it take the length of the rule (`ruleWorksMs`, level and time scale), never later than now. No migration (SCHEMA §004).
+**Start of the works.** `buildings.config.worksMs` holds the real length of the works. Placement, change of recipe, new level and demolition write it, their end removes it. For a change of recipe and a demolition the served start is the end minus this length, so it follows an end that a sealed world pushes back. A construction and a level serve their share done with its instant. Works already under way without it take the length of the rule (`ruleWorksMs`, level and time scale), never later than now. No migration (SCHEMA §004).
 
-- Works paid by instalments follow the paid steps, not the clock.
+- A construction or a level follows its row of `works` (§14.143): the share done, and nothing more while a good is missing.
 - The demolition of a building at its first works starts from what stood: `config.worksFrom`. A building being raised was whole, so it starts from 1.
 - `GET /planets/:id` adds `startedAt` and `worksFrom` to each building, for the owner only. The public view of a world does not change.
 
@@ -2791,7 +2791,66 @@ Written by hand, 29 types at 3 levels and 3 stages would be 261 models to keep i
 
 The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer draws: the standing building and its site are there together. The frame is the median of 15 rounds on an integrated graphics chip, without the limit of the screen. The rounds of one state spread from 13 to 40 ms because the machine was shared, so the differences between the lines are noise: no stage is measurably slower than the finished colony. Every finish on a plot costs one draw for the picture and one for the shadow, so the small plant (`works/plant.ts`) wears the painted and the service finishes that a site has anyway, and bracing thinner than a pixel has three faces.
 
-**Tests.** `works.test.ts` (rule), `buildStages.test.ts` (served start at time scales 1 and 3600, instalments, unfinished demolition, outsider), `works/stages.test.ts` (29 types and the three gas wells at three levels: nothing hangs, nothing leaves the plot, each stage holds more than the one before, the last stage equals the full model byte for byte, a colony under works asks for no more draws than the finished one), `works/machinery.test.ts`, `siteStage.test.tsx`, `worksite/equipment.test.ts`. Played: `buildStages.play.ts` at time scale 360, where the first works last one minute.
+**Tests.** `works.test.ts` (rule), `buildStages.test.ts` (served start at time scales 1 and 3600, a stop, unfinished demolition, outsider), `works/stages.test.ts` (29 types and the three gas wells at three levels: nothing hangs, nothing leaves the plot, each stage holds more than the one before, the last stage equals the full model byte for byte, a colony under works asks for no more draws than the finished one), `works/machinery.test.ts`, `siteStage.test.tsx`, `worksite/equipment.test.ts`. Played: `buildStages.play.ts` at time scale 360, where the first works last one minute.
+
+## 14.143 — Works are paid as they progress (O5.28)
+
+**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions and levels use it; O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
+
+- Progress is a whole number of real milliseconds, a price a whole number of grams. What is taken is `floor(price × done ÷ length)`, so it depends on the progress alone and never on how often somebody looked.
+- `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
+- A good that a work waits for goes to nobody younger. The start it already holds of its other goods is kept for it too, or a younger work would eat it and the elder would never start again. A younger work that needs neither goes on.
+- `advanceWorks` lets time pass from change to change. One long step equals many short ones: the goods to the gram, the instants to the millisecond.
+- `outlook` runs the same rule forward and names the first stop, its goods and the end. `abandonReturns` gives half of what was used, and all that a work paid before the rule had not used.
+- `keptForPeople`: three days [TUNE] of what the residents draw of food, water, air, cells and parts are not in the store of the works. The silicon of the Vess keeps its own floor if it is higher.
+
+Refused: a price cut in instalments (it takes in advance, and the store jumps); a purse set aside at the start (the store would show goods that nobody can use, or hide goods that are there); a tick every second.
+
+**State.** Table `works` (SCHEMA §139), one open row at most per building. It holds the price, the length, the progress at an instant, the state and the goods waited for. `buildings.config.investedPaid` holds the finished stages only; the end of a work adds its price. A row that is closed keeps its receipt.
+
+**One flow.** `sim/rebase.ts` adds the take of the running works to the rates of the world, after every other line. So the store, the storage brake, the forecasts and the ledger of resources see the works without knowing them, and a purchase at any instant reads the right amount. Each computation of the rates of a world:
+
+1. brings the works to the instant (`advanceWorks`) and corrects the store by the fraction of a gram that is begun and not taken;
+2. computes the rates of the people, the industries and the hulls, as before;
+3. serves the works with what is left, adds their takes, writes their rows, and moves `completes_at` and the event `construction_complete` of those whose end changed;
+4. adds the next change of the works to the edges of the world: the single event `stock_edge` wakes the world for it.
+
+The end is confirmed by the row, not by the clock of the event: a `construction_complete` older than the last stop does nothing. An order that arrives while the worker is late first brings the works up to date (`followWorks`), when a change was due.
+
+- **Stopped**: `completes_at` is NULL. The player gets one alert with every good waited for, and at most one a game day for the same work, by `told_at`: a store that hangs on a thread would send one an hour. The alert goes to the reports of the world, as `<world> · works stopped`.
+- **Held**: a world without an owner, or waiting for its founders, or sealed. Nothing is taken and the progress stands still. A sealed world keeps its instants, moved at the wake as those of the other orders (§14.24).
+- **Conquest**: the works stay with the world and take from its store, whoever holds it.
+- **Engineers and factories**: the length is fixed at the order, as before. A level 3 factory no longer changes how a building is paid.
+
+**Orders.** `placeBuilding` and `levelUpBuilding` refuse only a store that does not cover the first hour. `POST /planets/:id/works/:workId/abandon` gives a work up. The identifier is that of the work, so asking twice answers the same receipt and credits nothing more. A construction then takes the time of a demolition from what stood; a level leaves the building at its former level, at work. A demolition ordered during works closes them with the same account. The order is refused to another player and during a siege, like a demolition.
+
+**Works already paid.** Migration 139 opens a row for each. Those paid whole are `prepaid`: they take nothing more. Those paid by instalments keep the share of the steps paid and take the rest at their pace.
+
+**Inventory.** Every payment made in advance by something that lasts, in the whole server. `test/unit/paymentInventory.ts` holds the same list with everything else that takes goods, and its test fails when a new one is not named. O5.29 is closed when no line carries it.
+
+| File | Function | Takes in advance | Lasts | Unit |
+|---|---|---|---|---|
+| `services/ships.ts` | `buildShip` | The whole hull, or 20 instalments with a level 3 factory | `SHIP_BUILD_HOURS` | O5.29 |
+| `services/ships.ts` | `buildShipAboard` | 20 instalments from the stores of a Crusader | `SHIP_BUILD_HOURS` | O5.29 |
+| `services/orbitalWorlds.ts` | `deliverHabitat` | All of the habitat hull before its clock starts | `HABITAT.buildingDays` | O5.29 |
+| `services/gear.ts` | `fabricateGear` | The whole item, accessory or printed plan, or 20 instalments | `fabricationHours` | O5.29 |
+| `services/gear.ts` | `fabricateGearAboard` | 20 instalments from the stores of a Crusader | `fabricationHours` | O5.29 |
+| `services/gear.ts` | `installGear` | The whole refit, on a world or aboard | `installHours` | O5.29 |
+| `services/combatIndustry.ts` | `orderUnit` | The whole unit, even while it waits in line | Clock of the district | O5.29 |
+| `services/crusaderWorkshops.ts` | `orderUnitAboard` | 20 instalments from the stores of a Crusader | Clock of the deck | O5.29 |
+| `services/structureRepair.ts` | `orderSiteRepair` | All of the ore | `EMERGENCY_HOURS` | O5.29 |
+| `services/stargates.ts` | `buildStargate` | The whole gate | `STARGATE_BUILD_HOURS` | O5.29 |
+| `services/stargates.ts` | `respondStargateProposal` | Half of the gate from each world | `STARGATE_BUILD_HOURS` | O5.29 |
+| `services/conversions.ts` | `setConversion` | The inputs of a batch, from the hold | `processHours` | O5.29 |
+| `services/orbitalDrive.ts` | `moveHabitat` | The cells of the whole course of an artificial world | The course | O5.29 |
+
+Under §6.0 each of them takes at the pace of its work, stops on a missing good, and gives back half when it is given up. The fuel of a trip follows the distance and never stops halfway.
+
+Already in order: a retool and the removal of a gear take nothing; trades, chassis, garrison, hull repairs and continuous processes take day by day or at a rate; a probe is ready at once; a technology, a pod, a toll and a purchase have no duration; first supplies only change place.
+
+**What the screens read.** The detail of a world serves the open works in order (`worksStore.queue`) with the store they can use, and each building serves the reading of its own work: price, taken, daily take, goods waited for, next stop, expected end, what an abandon gives back. `completesAt` of a building under works comes from that same reading, so the countdown stops with the works even when the worker is late. The client forecasts a new order with the same `outlook`, in `client/src/unlock/worksForecast.ts`: the open works first, then the new one. For a level, it leaves out what the raised building makes and uses, since it stops. The note of the first ore mine (`shared/src/firstMine.ts`) subtracts what the open works still take.
+
+**Tests.** `pacedWorks.test.ts` (rule), `paymentInventory.test.ts` (inventory), `pacedWorks.test.ts` of the integration suite (time scales 1 and 3600), `worksForecast.test.ts` and `WorksAccount.test.tsx` (screens), `worksRound.test.ts` (Round 57), `e2e/tests/paced-works.spec.ts` (browser, with the orders of another Sovereign refused), `e2e/proof/worksFlow.play.ts` (played from the home page, three screens, two languages).
 
 ## 14.144 — Purposes and figures of things (O1.85)
 

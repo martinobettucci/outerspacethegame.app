@@ -93,12 +93,11 @@ describe('The heard scene follows the public view', () => {
     const job = (status: string) =>
       locate(
         world(
-          { status: 'constructing', completesAt: 1500 },
-          { machining: [{ kind: 'building', targetId: 'one', status }] },
+          { status: 'constructing', completesAt: status === 'running' ? 1500 : null, works: { state: status } },
         ),
       );
-    expect(job('starved').working).toBe(false);
-    expect(job('starved').sources.some((s) => s.power > 0)).toBe(false);
+    expect(job('waiting').working).toBe(false);
+    expect(job('waiting').sources.some((s) => s.power > 0)).toBe(false);
     expect(job('running').sources.map((s) => s.clip)).toEqual(['telescope', 'building']);
   });
   // @verifies docs/BACKLOG.md#O1-90 | docs/DESIGN_SYSTEM_APP.md §14.143

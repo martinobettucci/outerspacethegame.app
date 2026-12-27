@@ -14,6 +14,9 @@
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 import type { IndustryState, ShiftInput } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143 */
+import { abandonReturns, type PacedWork, type WorkStore } from '@atg/shared';
+import { countdownEnd, dayMs, followWorks, missingFirstHour, startWork, workOf, worksReadings, type WorkReading } from './works.js';
 import { resourceLedger } from './resourceLedger.js';
 import { orderTransaction } from './orderTransaction.js';
 import { worlds } from '../messages/catalogue.js';
@@ -23,7 +26,7 @@ import { yardExits } from './hullExit.js';
 import { postedRoll } from './speciality.js';
 import type { ResourceLedger, YardExits } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
-import { demolitionAccount, readInvestedPaid, type DemolitionAccount } from './demolitionAccount.js';
+import { demolitionAccount, type DemolitionAccount } from './demolitionAccount.js';
 import { requireWorldService,worldTimetable } from '../custody/worldAccess.js'
 /** @spec docs/BACKLOG.md#O5-6d | docs/OPTIONAL_SERVICES.md §3/4/7.4 | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6/14 | docs/SCHEMA.md §082 | docs/DAT.md §14.23 | docs/EXCHANGE.md §3–5 | docs/DESIGN_SYSTEM_APP.md §14.43 | docs/MANUAL_PLAN.md §10.22 */
 import {assertUnreservedStore} from '../custody/mobileGuard.js';
@@ -98,7 +101,6 @@ import {
   type ResourceId,
   type StorageReading,
   RETOOL_HOURS,
-  builtShare,
   ruleWorksMs,
   ROLE_TO_ARCHETYPE,
   spaceportDocks,
@@ -114,7 +116,7 @@ import { config } from '../config.js';
 import { evalLazy, whenReaches } from '../sim/lazy.js';
 import { storageReading } from '../sim/production.js';
 import { enqueue } from '../sim/events.js';
-import { closeProductionAt,listWorkOrders,createWorkOrder, hasL3Factory, pickL3Factory } from './workOrders.js';
+import { closeProductionAt,listWorkOrders } from './workOrders.js';
 // Cycle planets↔governance assumé : governance n'emprunte que
 // CommandError (liaison vive, usage différé) — sûr en ESM.
 import { governanceOf } from './governance.js';
@@ -231,6 +233,9 @@ export interface PlanetDetail extends StorageReading {
    * forecasts with the same rule. Owner only, like the whole of this view. */
   shift: ShiftInput | null;
   idle: IndustryState[];
+  /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. What the review of a new
+   * work needs to forecast it with the rule of the server. */
+  worksStore: WorkStore & { queue: PacedWork[]; dayMs: number };
   deposits: {
     resource: string;
     remainingT: number;
@@ -251,6 +256,9 @@ export interface PlanetDetail extends StorageReading {
     completesAt: string | null;
     /** Built share when a demolition began, 0 to 1. Null outside a demolition. */
     worksFrom: number | null;
+    /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The construction or
+     * the level under way: what it has taken, awaits and will still take. */
+    works: WorkReading | null;
     recipe: string | null;
     workforce: number;
     runPct: number;
@@ -512,6 +520,7 @@ export async function planetDetail(
       };
     }
 
+    const worksOf = worksReadings(snap.works, snap.stocks, snap.sealedMs ?? nowMs);
     const researchCostFactor = await localResearchPrice(client, bodyId, archetypes);
     const detail:PlanetDetail={
       ...(hibernation?{hibernation}:{}),
@@ -558,6 +567,11 @@ export async function planetDetail(
       workforceAssignable: Math.floor(snap.pyramid.actives),
       shift: snap.shift,
       idle: snap.idle,
+      worksStore: {
+        stock: snap.stocks, base: snap.works.base, kept: snap.works.kept, dayMs: dayMs(),
+        queue: snap.works.works.map(({ id, price, totalMs, doneMs, state, waitingFor, prepaid }) =>
+          ({ id, price, totalMs, doneMs, state, waitingFor, prepaid })),
+      },
       colonizedAt: body.colonized_at
         ? new Date(body.colonized_at).toISOString()
         : null,
@@ -632,9 +646,10 @@ export async function planetDetail(
           tileIndex: b.tile_index,
           status: b.status,
           startedAt: worksStart(b, snap.sealedMs ?? nowMs),
-          completesAt: b.completes_at
-            ? new Date(b.completes_at).toISOString()
-            : null,
+          completesAt: worksOf.has(b.id)
+            ? countdownEnd(worksOf.get(b.id)!)
+            : b.completes_at ? new Date(b.completes_at).toISOString() : null,
+          works: worksOf.get(b.id) ?? null,
           worksFrom: b.status === 'demolishing' ? Number(b.config?.worksFrom ?? 1) : null,
           recipe: b.recipe,
           workforce: b.workforce,
@@ -642,7 +657,8 @@ export async function planetDetail(
           effBatchesPerDay: r ? Math.round(r.effBatchesPerDay * 100) / 100 : null,
           workforceOptimal: Math.round(optimal * 10) / 10,
           // The owner reads what was paid and what would come back (§14.142).
-          demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config),
+          demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config,
+            snap.works.works.find((w) => w.buildingId === b.id)),
           workforceU:
             workforceU === null
               ? null
@@ -716,6 +732,7 @@ export async function payCost(
   nowMs: number,
 ): Promise<void> {
   const resolved: ResourceBundle = resolveCost(cost, climate);
+  await followWorks(client, bodyId, nowMs);
   for (const [resource, amount] of Object.entries(resolved)) {
     if (!amount) continue;
     const { rows } = await client.query(
@@ -1071,7 +1088,7 @@ export async function placeBuilding(
   buildingKey: BuildingKey,
   tileIndex: number | null,
   opts: { nowMs?: number; timeScale?: number; recipe?: string | null } = {},
-): Promise<{ buildingId: string; completesAt: Date }> {
+): Promise<{ buildingId: string; completesAt: Date | null }> {
   const timeScale = opts.timeScale ?? 1;
   const def = BUILDINGS[buildingKey];
   if (!def) throw new CommandError('not_found', notices.unknownBuilding(buildingKey));
@@ -1154,50 +1171,43 @@ export async function placeBuilding(
       ),
     );
 
-    // W7-bâtiments : sur un monde à industrie L3 ACTIVE, le placement
-    // bascule en USINAGE PARTIEL — rien d'avance, 20 paliers de 5 %
-    // payés au stock, investedPaid n'enregistre QUE le déjà-payé
-    // (PATCH 10-4). Sinon : chemin historique (paiement à la commande).
-    const partial = await hasL3Factory(client, bodyId);
-    if (!partial) {
-      await payCost(client, bodyId, planet.climate, def.placementCost, nowMs);
-    }
     const hours = BUILD_HOURS_BY_LEVEL[0] * governancePrivileges(archetypes).industrialDuration *
       (1 - await postedRoll(client, 'engineer', bodyId, playerId));
     const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
-    const completesAt = new Date(nowMs + buildMs);
+    const totalMs = Math.max(1, Math.round(buildMs));
+    await demandFirstHour(client, bodyId, planet.climate, def.placementCost, totalMs, nowMs);
     const { rows: created } = await client.query<{ id: string }>(
-      `INSERT INTO buildings (body_id, key, level, tile_index, status,
-          completes_at, recipe, workforce, config, staffed_at)
-       VALUES ($1, $2, 1, $3, 'constructing', $4, $5, $6, $7::jsonb, $4)
+      `INSERT INTO buildings (body_id, key, level, tile_index, status, recipe, workforce, config)
+       VALUES ($1, $2, 1, $3, 'constructing', $4, $5, $6::jsonb)
        RETURNING id`,
-      // investedPaid = ce que le propriétaire A RÉELLEMENT payé (PATCH
-      // 10-4) : la démolition ne rembourse que là-dessus. Les ruines de
-      // spawn et les bâtiments du kit de colonisation enregistrent {}.
-      [bodyId, buildingKey, tileIndex, completesAt, recipe, workforce,
-       JSON.stringify({ worksMs: completesAt.getTime() - nowMs,
-         investedPaid: partial ? {} : resolveCost(def.placementCost,planet.climate) })],
+      // investedPaid: the finished stages. What this work takes is on its row,
+      // and joins them at its end. Ruins and founding buildings record {}.
+      [bodyId, buildingKey, tileIndex, recipe, workforce, JSON.stringify({ worksMs: totalMs, investedPaid: {} })],
     );
-    if (partial) {
-      const factoryId = await pickL3Factory(client, bodyId);
-      await createWorkOrder(client, {
-        bodyId,
-        factoryBuildingId: factoryId,
-        kind: 'building',
-        payload: { buildingId: created[0]!.id },
-        cost: def.placementCost as Record<string, number>,
-        totalHours: hours,
-        nowMs,
-        timeScale,
-      });
-    } else {
-      await enqueue(client, 'construction_complete', completesAt, {
-        buildingId: created[0]!.id,
-      });
-    }
+    const buildingId = created[0]!.id;
+    await startWork(client, {
+      bodyId, buildingId, kind: 'build', climate: planet.climate, cost: def.placementCost, totalMs, nowMs,
+    });
     await recomputePlanetRates(client, bodyId, nowMs);
-    return { buildingId: created[0]!.id, completesAt };
+    return { buildingId, completesAt: await endOfWorks(client, buildingId) };
   }, worlds.pending);
+}
+
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0. The only refusal of
+ * a store: it does not cover the first game hour of the work. */
+async function demandFirstHour(
+  client: pg.PoolClient, bodyId: string, climate: Climate, cost: CostBundle, totalMs: number, nowMs: number,
+) {
+  const snap = await loadProductionSnapshot(client, bodyId, nowMs, { forUpdate: true });
+  const missing = snap && missingFirstHour(climate, cost, totalMs, { stocks: snap.stocks, kept: snap.works.kept });
+  if (missing) throw new CommandError('insufficient_resources', notices.missingFirstHour(
+    missing.good, (Math.floor(missing.have * 100) / 100).toFixed(2), (Math.ceil(missing.need * 100) / 100).toFixed(2)));
+}
+
+/** End announced to the player. Null while the works wait for a good. */
+async function endOfWorks(client: pg.PoolClient, buildingId: string): Promise<Date | null> {
+  const { rows } = await client.query<{ completes_at: Date | null }>('SELECT completes_at FROM buildings WHERE id=$1', [buildingId]);
+  return rows[0]?.completes_at ?? null;
 }
 
 /**
@@ -1504,16 +1514,6 @@ async function creditBundle(
   return credited;
 }
 
-/** Somme de deux paniers de coûts (immuable). */
-function addBundles(a: CostBundle, b: CostBundle): CostBundle {
-  const out: CostBundle = { ...a };
-  for (const [res, qty] of Object.entries(b)) {
-    out[res as keyof CostBundle] =
-      ((out[res as keyof CostBundle] as number | undefined) ?? 0) + (qty as number);
-  }
-  return out;
-}
-
 /**
  * Montée de niveau sur place (GB §18, DG §5.1) : coût du palier, plafond
  * de profondeur de l'ADN du seed, politique de niveau (intersection),
@@ -1525,7 +1525,7 @@ export async function levelUpBuilding(
   bodyId: string,
   buildingId: string,
   opts: { nowMs?: number; timeScale?: number } = {},
-): Promise<{ completesAt: Date; newLevel: number }> {
+): Promise<{ completesAt: Date | null; newLevel: number }> {
   const timeScale = opts.timeScale ?? 1;
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
@@ -1576,63 +1576,33 @@ export async function levelUpBuilding(
       }
     }
     const stepCost = def.levelUpCost[targetLevel - 2]!;
-    // W7-bâtiments : industrie L3 active → montée en USINAGE PARTIEL
-    // (les paliers alimentent investedPaid au fil de l'eau — le handler
-    // work_step cumule) ; sinon paiement à la commande + cumul immédiat.
-    const partial = await hasL3Factory(client, bodyId);
-    if (!partial) {
-      await payCost(client, bodyId, planet.climate, stepCost, nowMs);
-    }
     const hours = BUILD_HOURS_BY_LEVEL[targetLevel - 1]! *
       governancePrivileges(archetypes).industrialDuration *
       (1 - await postedRoll(client, 'engineer', bodyId, playerId));
     const buildMs = (hours * 3_600_000) / Math.max(timeScale, 1e-9);
-    const completesAt = new Date(nowMs + buildMs);
+    const totalMs = Math.max(1, Math.round(buildMs));
+    await demandFirstHour(client, bodyId, planet.climate, stepCost, totalMs, nowMs);
     // Montée EN PLACE : la production s'interrompt pendant le chantier
-    // [TUNE interp — JOURNAL session 30]. On CUMULE le palier payé dans
-    // config.investedPaid (PATCH 10-4) : la démolition rembourse ce cumul.
-    const prevPaid = readInvestedPaid(rows[0].config);
-    const newPaid = partial ? prevPaid : addBundles(prevPaid, resolveCost(stepCost,planet.climate));
+    // [TUNE interp — JOURNAL session 30].
     await client.query(
-      `UPDATE buildings SET status = 'constructing', completes_at = $3,
+      `UPDATE buildings SET status = 'constructing', completes_at = NULL,
          condition_revision = condition_revision + 1,
-         config = coalesce(config, '{}'::jsonb) ||
-                 jsonb_build_object('upgradeTo',$2::int,'investedPaid',$4::jsonb,'worksMs',$5::bigint)
+         config = coalesce(config, '{}'::jsonb) || jsonb_build_object('upgradeTo',$2::int,'worksMs',$3::bigint)
        WHERE id = $1`,
-      [buildingId, targetLevel, completesAt, JSON.stringify(newPaid), completesAt.getTime() - nowMs],
+      [buildingId, targetLevel, totalMs],
     );
-    if (partial) {
-      const factoryId = await pickL3Factory(client, bodyId);
-      await createWorkOrder(client, {
-        bodyId,
-        factoryBuildingId: factoryId,
-        kind: 'building',
-        payload: { buildingId },
-        cost: stepCost as Record<string, number>,
-        totalHours: hours,
-        nowMs,
-        timeScale,
-      });
-    } else {
-      await enqueue(client, 'construction_complete', completesAt, { buildingId });
-    }
+    await startWork(client, { bodyId, buildingId, kind: 'level', climate: planet.climate, cost: stepCost, totalMs, nowMs });
     await recomputePlanetRates(client, bodyId, nowMs);
-    return { completesAt, newLevel: targetLevel };
+    return { completesAt: await endOfWorks(client, buildingId), newLevel: targetLevel };
   }, worlds.pending);
 }
 
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142
  * What stands of a building about to come down, 0 to 1. A building raised a
  * level is whole: only its new parts were under works. */
-async function standingShare(client: pg.PoolClient, b: pg.QueryResultRow, nowMs: number): Promise<number> {
-  if (b.status !== 'constructing' || b.config?.upgradeTo) return 1;
-  const { rows: [order] } = await client.query<{ steps_done: number; steps_total: number }>(
-    `SELECT steps_done, steps_total FROM work_orders
-      WHERE kind='building' AND payload->>'buildingId'=$1::uuid::text`, [b.id]);
-  const share = builtShare({ status: b.status, startedAt: worksStart(b, nowMs),
-    completesAt: b.completes_at && new Date(b.completes_at).toISOString() }, nowMs,
-  order && { stepsDone: Number(order.steps_done), stepsTotal: Number(order.steps_total) });
-  return Math.round((share ?? 1) * 1000) / 1000;
+function standingShare(work: { kind: string; doneMs: number; totalMs: number } | null): number {
+  if (work?.kind !== 'build') return 1;
+  return Math.round((work.doneMs / work.totalMs) * 1000) / 1000;
 }
 
 /**
@@ -1678,37 +1648,89 @@ export async function demolishBuilding(
       );
       if (pending.length) throw new CommandError('not_available', notices.finishAssemblyRefittingOrDeployment);
     }
-    // PATCH 10-4 : rembourse 50 % de l'investi RÉELLEMENT PAYÉ (config), pas
-    // du coût théorique. Ruines héritées / kit de colonisation (investedPaid
-    // = {}) → 0. Repli sur le coût théorique UNIQUEMENT pour les bâtiments
-    // d'avant le patch (config sans investedPaid), pour ne pas léser un
-    // propriétaire légitime — un bâtiment posé via placeBuilding porte
-    // toujours investedPaid, donc ce repli ne touche pas les ruines.
+    // The works under way reach this instant before their account is read.
+    await recomputePlanetRates(client, bodyId, nowMs);
+    const work = await workOf(client, buildingId);
+    // Half of what was REALLY paid, never of the catalogue price. An inherited
+    // ruin or a founding building records {} and gives nothing.
     const refunded = await creditBundle(
       client,
       bodyId,
-      demolitionAccount(planet.climate, def.key, rows[0].level, rows[0].config).returns,
+      demolitionAccount(planet.climate, def.key, rows[0].level, rows[0].config, work).returns,
       nowMs,
     );
-    const completesAt = new Date(
-      nowMs + (DEMOLISH_HOURS * 3_600_000) / Math.max(timeScale, 1e-9),
-    );
-    // Read before the end of the machining order, whose payments say what stands.
-    const worksFrom = await standingShare(client, rows[0], nowMs);
-    await client.query(
-      `UPDATE buildings SET status = 'demolishing', completes_at = $2,
-         config = coalesce(config,'{}'::jsonb) ||
-                  jsonb_build_object('worksMs',$3::bigint,'worksFrom',$4::numeric)
-       WHERE id = $1`,
-      [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
-    );
-    // W7-bâtiments : un ordre d'usinage en cours meurt avec le chantier
-    // (les paliers DÉJÀ payés sont dans investedPaid → remboursés à 50 %
-    // ci-dessus ; les paliers non payés ne le seront jamais).
-    await closeProductionAt(client,buildingId);
-    await enqueue(client, 'demolition_complete', completesAt, { buildingId });
+    const completesAt = await bringDown(client, buildingId, standingShare(work), nowMs, timeScale);
+    await client.query('DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL', [buildingId]);
     await recomputePlanetRates(client, bodyId, nowMs);
     return { completesAt, refunded };
+  }, worlds.pending);
+}
+
+/** Takes a building down from the share of it that stands. Every order that it
+ * carried ends here. */
+async function bringDown(
+  client: pg.PoolClient, buildingId: string, worksFrom: number, nowMs: number, timeScale: number,
+): Promise<Date> {
+  const completesAt = new Date(nowMs + (DEMOLISH_HOURS * 3_600_000) / Math.max(timeScale, 1e-9));
+  await client.query(
+    `UPDATE buildings SET status = 'demolishing', completes_at = $2,
+       config = coalesce(config,'{}'::jsonb) ||
+                jsonb_build_object('worksMs',$3::bigint,'worksFrom',$4::numeric)
+     WHERE id = $1`,
+    [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
+  );
+  await closeProductionAt(client, buildingId);
+  await enqueue(client, 'demolition_complete', completesAt, { buildingId });
+  return completesAt;
+}
+
+export interface AbandonReceipt {
+  buildingId: string;
+  kind: 'build' | 'level';
+  /** Credited to the store, in tonnes. */
+  returned: ResourceBundle;
+  /** The plot is free then. Null for a level: the building is at work again. */
+  clearedAt: string | null;
+}
+
+/** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DAT.md §14.143
+ * Gives a work up. The same order again answers the same receipt and credits
+ * nothing: it names the work, which ends once. */
+export async function abandonWork(
+  pool: pg.Pool,
+  playerId: string,
+  bodyId: string,
+  workId: string,
+  opts: { nowMs?: number; timeScale?: number } = {},
+): Promise<AbandonReceipt> {
+  return orderTransaction(pool, async (client) => {
+    const nowMs = opts.nowMs ?? Date.now();
+    await loadOwnedPlanet(client, playerId, bodyId);
+    const { rows: [row] } = await client.query(
+      'SELECT building_id,receipt FROM works WHERE id=$1 AND body_id=$2 FOR UPDATE', [workId, bodyId]);
+    if (!row) throw new CommandError('not_found', notices.worksNotFound);
+    if (row.receipt) return row.receipt as AbandonReceipt;
+    await assertOffSiege(client, bodyId);
+    await recomputePlanetRates(client, bodyId, nowMs);
+    const work = (await workOf(client, row.building_id))!;
+    if (work.doneMs >= work.totalMs) throw new CommandError('not_available', notices.worksAlreadyFinished);
+    const returned = await creditBundle(client, bodyId, abandonReturns(work), nowMs);
+    let clearedAt: string | null = null;
+    if (work.kind === 'build') {
+      clearedAt = (await bringDown(client, row.building_id, standingShare(work), nowMs, opts.timeScale ?? 1)).toISOString();
+    } else {
+      await client.query(
+        `UPDATE buildings SET status='active', completes_at=NULL, config=config-'upgradeTo'-'worksMs',
+           condition_revision=condition_revision+1 WHERE id=$1`, [row.building_id]);
+      await client.query(
+        `DELETE FROM events WHERE processed_at IS NULL AND kind='construction_complete' AND payload->>'buildingId'=$1`,
+        [row.building_id]);
+    }
+    const receipt: AbandonReceipt = { buildingId: row.building_id, kind: work.kind, returned, clearedAt };
+    await client.query('UPDATE works SET closed_at=$2, receipt=$3, turn_at=NULL WHERE id=$1',
+      [workId, new Date(nowMs), JSON.stringify(receipt)]);
+    await recomputePlanetRates(client, bodyId, nowMs);
+    return receipt;
   }, worlds.pending);
 }
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */

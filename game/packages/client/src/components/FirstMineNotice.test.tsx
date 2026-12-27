@@ -8,12 +8,13 @@ import {
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { ReviewPanel, createOrder } from '../plans/DesignPress';
+import { withStore } from '../testkit/fixtures';
 import { CardHand } from './CardHand';
 import { FirstMineNotice, firstMineText } from './FirstMineNotice';
 import { LanguageScope } from '../i18n/session';
 
 const need = BUILDINGS.mine.placementCost.ore!;
-const world = (ore: number, buildings: { recipe: string | null; status: string }[] = []) => ({
+const world = (ore: number, buildings: { recipe: string | null; status: string }[] = []) => withStore({
   id: 'home', name: 'Kepler', tiles: 8, climate: 'temperate',
   stock: { ore: { amount: ore, ratePerDay: 0 }, silicon: { amount: 90, ratePerDay: 0 } },
   deposits: [], buildings: buildings.map((b) => ({ key: 'mine', level: 1, tileIndex: null, ...b })),
@@ -21,7 +22,7 @@ const world = (ore: number, buildings: { recipe: string | null; status: string }
     available: Object.keys(BUILDINGS), maskAllowed: Object.keys(BUILDINGS),
     unlocked: ['mine', 'telescope'], maxLevel: {}, governingArchetypes: [],
   },
-}) as unknown as PlanetDetail;
+} as unknown as PlanetDetail);
 const hauler: OreCarrier = {
   id: 'hauler', cargo: { ore: 3 }, dockedBodyId: null, hoverBodyId: null, mission: { destBodyId: 'home' },
 };
@@ -68,6 +69,12 @@ describe('first mine wording', () => {
   it('rounds the remaining ore down so it never reads as enough', () => {
     expect(firstMineText(gap)).toContain('Leaves 7.9 T');
     expect(firstMineText(gap, { lang: 'fr' })).toContain('Laisse 7,9 T');
+  });
+  it('says that a mine under way would stop', () => {
+    const rising = { leavesT: 2, needsT: 6.5, research: false, underWay: true as const };
+    expect(firstMineText(rising)).toBe('Leaves 2 T of ore. The ore mine under way still has 6.5 T to take and would stop.');
+    expect(firstMineText(rising, { lang: 'fr' })).toBe(
+      'Laisse 2 T de minerai. La mine de minerai en chantier doit encore en prendre 6,5 T et s’arrêterait.');
   });
   it('names a distant world and the research in both languages', () => {
     const research = { ...gap, needsT: 23, research: true };
