@@ -5,6 +5,7 @@ import { TECH_NODES } from '@atg/shared';
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { openTab } from './shipTabs';
+import { confirmUnlock } from './confirmUnlock';
 
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({ viewport: compact ? { width: 1280, height: 800 } : { width: 1440, height: 900 } });
@@ -61,6 +62,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   const before = await reserve();
   await button(tree, /^Spaceport/).click();
   await dossier.locator('.tech-dossier__commit').getByRole('button').first().click();
+  await confirmUnlock(page);
   await expect(button(tree, /^Spaceport.*Unlocked/i)).toBeVisible();
   await button(tree, /^Light turret/).click();
   await expect.poll(reserve).toBeCloseTo(before - TECH_NODES.spaceport.unlockCost.steel_l! * saving, 1);

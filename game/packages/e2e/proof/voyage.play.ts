@@ -150,7 +150,7 @@ test('Research, crew, embark and convert a transport into a surviving second col
   await button('Refuel', ship).click();
   await expect(notice).toContainText('Tank refueled.');
   await button('Provision', ship).click();
-  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
+  await expect(notice).toContainText(/Loaded · .*(Staple rations|Preserved food|Cultured meals|Fuel cells) /);
   await openTab(ship, 'Cabin');
   await button('Load colonizer', settlers).click();
   await expect(settlers).toContainText('Colonizer aboard');

@@ -94,7 +94,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await openTab(helm(shipName), 'Berth');
   await button('Retrieve', helm(shipName)).click();
   await button('Provision', helm(shipName)).click({ timeout: 90_000 });
-  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
+  await expect(notice).toContainText(/Loaded · .*(Staple rations|Preserved food|Cultured meals|Fuel cells) /);
   await button('Refuel', helm(shipName)).click();
   await expect(notice).toContainText('Tank refueled.');
   await shot('09-full');

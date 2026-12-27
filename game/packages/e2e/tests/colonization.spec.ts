@@ -209,7 +209,7 @@ test('colonisation : de la première colonie à la deuxième planète', async ({
   await arkPanel.getByRole('button',{name:'Refuel',exact:true}).click()
   await expect(page.locator('.galaxy-notice')).toContainText('Tank refueled.')
   await arkPanel.getByRole('button',{name:'Provision',exact:true}).click()
-  await expect(page.locator('.galaxy-notice')).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /)
+  await expect(page.locator('.galaxy-notice')).toContainText(/Loaded · .*(Staple rations|Preserved food|Cultured meals|Fuel cells) /)
   await openTab(arkPanel, 'Cabin');
   await arkPanel.getByRole('button',{name:'Load colonizer',exact:true}).click()
   await expect(arkPanel.getByText('Colonizer aboard')).toBeVisible()

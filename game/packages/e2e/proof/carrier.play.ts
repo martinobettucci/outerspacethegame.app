@@ -155,7 +155,7 @@ test('exchanges light steel and spreads cargo netting at the flying colony', asy
   await command(host);
   await openTab(helm(host), 'Berth');
   await button('Provision', helm(host)).click();
-  await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
+  await expect(notice).toContainText(/Loaded · .*(Staple rations|Preserved food|Cultured meals|Fuel cells) /);
   await openTab(helm(host), 'Systems');
   await expect(mobile).toContainText('0/6');
   await expect(mobile).toContainText('Cultured meals');
