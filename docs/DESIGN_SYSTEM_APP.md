@@ -2493,7 +2493,7 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 
 **Battle.** Hover and landing zone show the hour, the weather and the lamps of the colony. In orbit the ships keep the light of the star, and the world under them turns with its hour.
 
-**Effect on the rules.** The hour and the weather change neither flight, nor combat, nor the output of a building. Only the length of the day will count, for the solar field (O5.30, DESIGN_GUIDE §6.1).
+**Effect on the rules.** The hour and the weather change neither flight, nor combat, nor the output of a building. Two will follow them once served: the solar field (O5.30, hours of sun and sky) and the wind turbine (O5.31, wind), DESIGN_GUIDE §§6.1–6.3.
 
 **Sound.** The ambience follows the same reading: day and night of each climate, rain, wind, snow, dust and storm by their strength, thunder after the lightning. The passage from one to the next is a slow fade. It stays on the ambience setting, apart from the machines (O1.90), and steps back near a working building.
 
@@ -2607,7 +2607,7 @@ Not served. Owner request, 2026-12-27.
 
 1. the local hour, the weather now and the wind, in words;
 2. dawn and sunset, today and tomorrow, in local hours, with the real time left before the next one;
-3. the hours of sun in a day, and what they give a solar field once O5.30 is served;
+3. the hours of sun in a day, and what sun, sky and wind give a solar field and a wind turbine once O5.30 and O5.31 are served;
 4. the weathers of the next 24 game hours, on a strip that also shows night and day.
 
 An artificial world shows its dawn and sunset and the words « No weather ». Every state has words beside its picture. The window fits a phone, and follows the design of the other windows of the bridge.
