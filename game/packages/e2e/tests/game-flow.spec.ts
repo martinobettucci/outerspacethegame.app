@@ -241,7 +241,7 @@ test('boucle colonie : mine + recette → production réelle → réglages du b�
   const panel = page.getByRole('region', { name: 'Building settings' });
   await expect(panel).toBeVisible();
   await expect(panel.getByText(/Extracting ore/)).toBeVisible();
-  await expect(panel.getByText('Running clean')).toBeVisible();
+  await expect(panel.getByText('Running clean', { exact: true })).toBeVisible();
   await shot(page, '11-building-panel');
 
   // Réglage : cadence 50 % → le débit affiché baisse.
@@ -294,7 +294,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
   const panel = page.getByRole('region', { name: 'Building settings' });
   await expect(async () => {
     await page.mouse.click(tileX, tileY);
-    await expect(panel.getByText('Running clean')).toBeVisible({ timeout: 2_000 });
+    await expect(panel.getByText('Running clean', { exact: true })).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 25_000 });
 
   // Montée de niveau L1 → L2.
@@ -311,7 +311,7 @@ test('niveaux & démolition : mine L1→L2, page stats, démolition remboursée'
     await page.mouse.click(tileX, tileY);
     await expect(panel.getByText(/mine · L2/)).toBeVisible({ timeout: 2_000 });
     await expect(
-      panel.getByText('Understaffed — assign workforce'),
+      panel.getByText('Understaffed — assign workforce', { exact: true }),
     ).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 40_000 });
   await shot(page, '13-mine-level2');
