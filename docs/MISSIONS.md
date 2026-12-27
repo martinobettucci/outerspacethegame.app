@@ -28,7 +28,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, Codex Astra 6.3, effort élevé | `.tmp/claude/played-fixes-13-u/MISSION.md` | `played-fixes-13` (O6.83 : `harbour` fait glisser la vue depuis un endroit sans repère, `unitPrice` garde un surplus d’acier que la soute peut porter, code dicté ; reçoit aussi les corrections de la tranche 19) | livré, à intégrer par le coordinateur du jeu : `.tmp/claude/played-fixes-13-u/livraison.patch`, relu et conforme au texte dicté, contrôles non terminés |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/day-lengths-u/MISSION.md` | `day-lengths` (O1.99 : durée du jour propre à chaque monde, bulletin météo, météo à venir gardée par le serveur) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/ground-study-u/MISSION.md` | `ground-study` (O4.23, première étape : règles et campagne simulée de la prise d’un monde au sol) | lancée le 27/12 à 21:21 (charge prévue : 3 h, 10 % de la semaine Codex, 3 Go) |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/port-rates-u/MISSION.md` | `port-rates` (O3.12 : à une vente dans le port d’un autre, le taux juste du jeu remplace celui du propriétaire du port) | livrée le 27/12 à 22:10, 30 min pour 25 prévues ; à relire, éprouver et publier |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/movement-study-u/MISSION.md` | `movement-study` (O1.91, première étape : étude pièce par pièce des mouvements des 29 bâtiments) | lancée le 27/12 à 21:47 (charge prévue : 40 min, 3 % de la semaine Codex, 1 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/silicon-share-u/MISSION.md` | `silicon-share` (O5.33 : le silicium qui manque se partage sans rien demander, l’ordre de priorité quitte le jeu) | lancement le 27/12 à 22:15 (charge prévue : 25 min, 2 % de la semaine Codex, 2 Go) |
 
@@ -252,6 +251,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `percent-sign-2` (O1.101) | Qwen 3.6 | OpenCode | 1 h 57 pour 1 h prévue | 0 $ | retouchée : dix « $ » laissés dans le texte des écrans, une fonction existante recopiée, six fichiers sautés, pas de test ni de rapport ; vingt fichiers à la fois, c’est trop pour ce modèle |
 | 27/12 | `population-ages` (O1.100) | Codex, Astra 6.3 élevé | forfait | 15 min pour 2 h prévues | 2 % de la semaine environ | acceptée telle quelle : recensement et prévision sur la même fonction, essais de base et parcours verts au premier passage |
 | 27/12 | `sound-orders` (O1.78, O1.96) | Codex Astra 6.3, élevé | forfait | 25 min pour 2 h prévues | forfait | acceptée, visite jouée des deux salles réussie |
+| 27/12 | `port-rates` (O3.12) | Astra 6.3 élevé | forfait Codex | 30 min pour 25 prévues | forfait | acceptée |
 
 ## Preuves du coordinateur
 

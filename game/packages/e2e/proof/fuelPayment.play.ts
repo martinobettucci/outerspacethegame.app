@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** prepareCareer.ts commerce fuel. The owner sets a rate, then a captain with
@@ -127,6 +129,13 @@ test('An owner sets a fuel rate and a captain pays four prices with the tank', a
   await wheelTo(plate(d).locator('dl'));
   await read(guest, '10-sale-in-fuel');
   await button(d, say('Review purchase', 'Vérifier l’achat')).click();
+  const saleTerms = d.locator('.ex-receipt').getByText(
+    say('The seller owns this port', 'Le vendeur possède ce port'), { exact: false });
+  await wheelTo(saleTerms);
+  await expect(saleTerms).toBeVisible();
+  await expect(d.locator('.ex-receipt')).toContainText(
+    say('The rate at purchase applies', 'Le taux du moment de l’achat'));
+  await read(guest, '10-sale-port-rate');
   await button(d, say('Buy now', 'Acheter')).click();
   await expect(d).toBeHidden({ timeout: 15_000 });
 

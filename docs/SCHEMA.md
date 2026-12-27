@@ -1059,3 +1059,7 @@ Rollback, API and simulation stopped: see the end of the migration. A work under
 ### 140 — Reports of a world (O5.25, O5.28)
 
 `140_world_reports.sql`. `combat_reports.kind` accepts `world`, a report about a world without any fight: stopped works, removed probe pads. The reports of those two events already written as `ground` take it. Rollback: put them back to `ground`, then the former constraint; see the end of the migration.
+
+### 142 — Owner of a sale port (O3.12)
+
+`142_sale_port.sql`. `exchange_listings.port_owner_id` identifies the host at opening. Only the owner could open a sale through the listing order, so an older row without this field uses its seller. This also keeps an old stale listing from becoming a consignment. No rate, deposit or closed record is rewritten. A different owner invalidates the sale even if the market still exists.

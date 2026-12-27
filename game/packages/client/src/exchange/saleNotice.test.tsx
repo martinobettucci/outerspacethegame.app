@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2 | docs/DESIGN_SYSTEM_APP.md §14.108 */
 /** @verifies docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2 | docs/DESIGN_SYSTEM_APP.md §14.108 | docs/MANUAL_PLAN.md §10.92 | CLAUDE.md §18 */
 /** A confirmation that announces an offer leaves when the offer is over. */
@@ -25,6 +27,7 @@ it('keeps “Listing published.” while the lot is offered and drops it once it
     ports: [{ id: 'home', name: 'Velix', own: true, ships: [] }],
     selected: {
       bodyId: 'home', canTrade: true, publicWarehouse: true, hospitality: null, canBrowse: true, dailyMultiplier: 1,
+      listingTerms: { rateSource: 'port', fuelRates: { ore: { fuel_cold: 1, fuel_hot: 2, fuel_gas: 3 } } },
       warehouses: [], stock: { fuel_cells: 10 }, assets: listed ? [] : [lot],
       markets: [{ id: 'm1', name: 'Market', level: 1, slots: [listed && !sold ? { mode: 'listing', index: 0 } : null] }],
       listings: listed && !sold ? [listing] : [],

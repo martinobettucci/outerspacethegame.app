@@ -70,7 +70,8 @@ remains, gear waits in the seller’s Claims. A vehicle already on the ground
 stays there in private overflow and counts against further arrivals. When
 a world changes hands or is lost, its physical goods stay on site for the
 usual transfer, plunder or destruction rules (§5). Withdrawing an unbid
-listing by hand restores the seller’s chosen display.
+listing at the seller’s own port restores the chosen display. Gear held for
+another seller goes back to that seller’s Claims (§4).
 
 ## 3. Market terms and liquidity
 
@@ -135,6 +136,7 @@ uses its tiles, buildings and local stocks. These valuation conventions are
 A quoted bond must still match when submitted. Relisting the same asset
 requires 72 game hours after closure, including a withdrawal.
 
+Only the owner can post through a market and pay the bond from its stock.
 A listing can cover one gear item, stored hull, stored ground unit, unassigned
 character or owned planet. Listing a hull requires empty cargo and passenger
 spaces, no pending installation or departure, and releases its crew before
@@ -156,6 +158,8 @@ bidder pays the reserve. Otherwise payment is the larger of reserve and
 can never debit an uncommitted quantity. The remaining escrow automatically
 becomes each bidder's personal refund at that port. Funds, refunds and any
 undelivered gear appear under Claims. An unfilled sale returns the parcel.
+Gear held for a different seller returns to that seller’s Claims, including
+on withdrawal or loss of the port. It never joins the host’s inventory.
 A stale or prohibited settlement voids the sale and releases every deposit.
 Repeated settlement events are harmless.
 
@@ -373,14 +377,15 @@ Every payment in goods that the game asks of a player:
 Services of a port join this list with their prices (§12). Refuelling and
 provisioning at one's own world are not purchases. Construction, research and fuel burnt are costs, not
 purchases: they keep their goods. A bid funded in fuel is converted at the rate
-of the world on the day the auction opened, and bids are compared by their
+of the sale on the day it opened, and bids are compared by their
 maximum in the asked good (§11.7). A pool keeps its two goods: the fuel
 goes to the stock of the world, which delivers the asked good at the pool's
 price, impact and fees included, or refuses if its free stock is short. What
 is not for sale does not become so.
 
-The fuel leaves the hold first, then the tank, and enters the stock of the
-world in the same transaction. A full depot never refuses it. The surplus
+The fuel leaves the hold first, then the tank. At a sale it goes to the
+seller’s Claims after settlement. For a payment to the world it enters the
+world’s stock in the same transaction. A full depot never refuses it. The surplus
 counts in the stock and slows production like any other.
 
 ### 11.3. Buying fuel
@@ -428,7 +433,7 @@ Every surface calls the same function and the same screen part. These points
 are settled on 2026-12-26.
 
 **The split.** The hold gives what it has of the asked good. Only the missing
-part is converted into fuel, at the rate of the world. One payment uses one
+part is converted into fuel, at the applicable rate below. One payment uses one
 type of fuel. It leaves the hold first, then the tank, whose units count as
 tonnes one for one. The tank gives its own type only. A price already asked in
 a star-fuel and paid in the same type costs one for one, so the tank can pay
@@ -485,7 +490,7 @@ whatever way it was paid.
 **Initial protection.** The tonnes that really change hands count: the good
 given plus the fuel given.
 
-**Sale at a fixed price.** The rates are those of the port that sells. The
+**Sale at a fixed price.** The rates apply at purchase, within the signed maximum. The
 seller finds the good and the fuel as two parcels in Claims.
 
 **Rates of the owner.** Tonnes of fuel for one tonne of the good, between
@@ -532,7 +537,7 @@ after the signature and let the proposal fail without a word; showing the
 owner the most that was signed, which gives away the hold of the visitor.
 
 **Sealed bids.** A bid is a maximum in the asked good. Fuel only funds it. The
-sale keeps the rates of its port at its opening (§11.2), and every bidder reads
+sale keeps its rates at opening (§11.2), and every bidder reads
 them. The value of a bid is the maximum that its author signs, fixed at that
 moment: two bids compare without any conversion, and equal bids go to the
 earlier one as before. A first deposit and a raise are each one payment, the
@@ -549,12 +554,23 @@ bid would change value; a bid typed in fuel, which puts two units in one
 auction; refunding the value in the asked good, which the port would have to
 exchange.
 
-**A sale by somebody else than the owner of the port.** Decided on 2026-12-26,
-to do (O3.12): the fair value applies, at a fixed price and in a sealed sale,
-where it is kept from the opening. The owner of the port sets the rates of his
-own goods only. Otherwise he could set 0.001 and buy the goods of another
-captain for a thousandth of their price (BALANCE_LOG Round 47). When the owner
-sells his own goods, the rate of his world stays.
+**A sale by somebody else than the owner of the port (O3.12).** Only a
+seller who owns the port uses its rates. For any other seller the game applies
+its fair value, as for the bond. Otherwise a host could buy another captain’s
+goods at a rate of 0.001 (BALANCE_LOG Round 47). Before signing, both parties
+read the source, the reason and the rates per tonne. A fixed price uses the
+current rates. A sealed sale keeps the opening rates through every raise and
+settlement. No buyer can supply a rate.
+
+The port owner at opening is recorded separately from the seller. A transfer
+of the port voids its open sales and returns deposits in kind (§5), so a new
+owner cannot change a signed deal. Existing listings opened through the
+owner’s own market keep that owner and every signed deposit. Fixed sales use
+the rule immediately. Sealed sales keep their snapshot or, if absent, take
+the first rate needed for a fuel deposit. Repricing a deposit could make it
+too small to cover a signed bid. The right to post a listing and spend the
+port’s stock remains with its owner. A seller named in custody has no right
+to spend the host’s stock or take another slot.
 
 **The Exchange.** A deal by correspondence between two Sovereigns has no owner
 who sets its rate, so the fair value applies (§11.2, last line). It is the same

@@ -108,6 +108,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Markets | One to three automatic channels by level. Fixed rate, pools and auctions | 2026-07-12 | [EXCHANGE §3](EXCHANGE.md#3-market-terms-and-liquidity) | served | – |
+| Sale rates | The port sets rates for its own goods. Other sellers receive fair value. Sealed sales keep the opening rates. | 2026-12-26 | [EXCHANGE §11.7](EXCHANGE.md#117-how-a-payment-is-settled) | integration and played proof open | O3.12 |
 | Manual offers | Any price, answered by the other side, items included | 2026-07-25 | [EXCHANGE §2](EXCHANGE.md#2-a-public-warehouse-is-a-choice) | served | – |
 | Merchant world | Sells survival goods and fuel without a market, above a reserve | 2026-07-12 | [DESIGN_GUIDE §11.2](DESIGN_GUIDE.md#112-amm--liquidity-the-no-currency-answer) | served | – |
 | Automatic purchases | Limited to three times the last census conversion | 2026-12-25 | [DESIGN_GUIDE §3.5](DESIGN_GUIDE.md#35-hovering) | served | – |

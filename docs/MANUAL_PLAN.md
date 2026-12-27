@@ -971,6 +971,7 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 ## 10.115 — Fuel on proposals, sealed bids and the Exchange (O3.8)
 
 - Trading chapter, both languages, after "Paying in star-fuel": the list of places gains manual offers. One paragraph on a proposal: the type and the most taken are chosen at sending, the rate of that moment is kept, the tank keeps enough to reach the captain's nearest world or to hover one day, the acceptance is refused if the ship can no longer pay as signed, and other terms are signed again.
+- Same place, both languages (O3.12): how to read the rates on a listing and a purchase before signing, why only the seller’s own port can set them, the fair value elsewhere, the signed ceiling and the return of deposits when a port changes hands.
 - Same place, one paragraph on a sealed sale: it keeps the fuel rates of its opening, the maximum stays in the asked good, and what is not spent comes back as it was handed over.
 - Exchange chapter, "Paying in fuel": immediate orders, option premiums, exercises and haulage pay. One depot pays, the good first within its limits, then one fuel under the same limits. Bond, fee, deadline and delivery apply to the fuel. An order that waits stays in goods.
 - No rule of the rates' computation is given. The margin on a world stock is not stated as a number: the screen shows the most taken.

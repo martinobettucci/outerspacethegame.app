@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.134, 14.140 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.134, 14.140 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 | docs/DAT.md §14.100 */
 /** Worlds and stars by identifier, then hulls by identifier, then the other rows. Each pair below
@@ -8,6 +10,11 @@ import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { enqueue, processDueEvents, type EventKind } from '../../src/sim/events.js';
+import { buyOrBid, createSale } from '../../src/services/exchange.js';
+import { exchangeBoard } from '../../src/services/exchangeBoard.js';
+import { exchangeTransaction } from '../../src/services/exchangeBase.js';
+import { answerProposal, postProposal } from '../../src/services/exchangeManual.js';
+import { lockHulls } from '../../src/services/hullLocks.js';
 import { disassembleGear, loadItemCargo } from '../../src/services/gear.js';
 import { hoverAtCrusader } from '../../src/services/ships.js';
 import { CRUSADER } from '@atg/shared';
@@ -95,6 +102,37 @@ describe('an order of a captain', () => {
     await staffTestHull(pool, hull);
     expect(await meet(order, () => hoverAtCrusader(pool, captain, hull, carrier))).toEqual(['done', 'done']);
     expect((await s.row('SELECT follow_ship_id FROM ships WHERE id=$1', [hull]))!.follow_ship_id).toBe(carrier);
+  });
+});
+
+describe('a stored ship and the ship paying for it', () => {
+  it.each(['sale', 'proposal'])('takes both hulls in one order during a %s', async (kind) => {
+    const buyer = await s.player('Buyer');
+    const market = await s.building(world, 'market');
+    await s.stock(world, 'fuel_cells', 1000);
+    const store = await s.row(`UPDATE buildings SET config=config||'{"visibility":"public"}'
+      WHERE body_id=$1 AND key='warehouse' RETURNING id`, [world]);
+    const [low, high] = [randomUUID(), randomUUID()].sort();
+    const sold = await s.ship(captain, 'Skiff', { id: low, status: 'warehoused', dock: world, category: 'cargo', size: 's' });
+    await pool.query('UPDATE ships SET warehouse_id=$2 WHERE id=$1', [sold, store!.id]);
+    const payer = await s.ship(buyer, 'Barge', { id: high, dock: world, category: 'cargo', crew: 3, cargo: { ore: 1 } });
+    const asset = (await exchangeBoard(pool, captain, world)).selected!.assets.find((a) => a.id === sold)!;
+    let pay: () => Promise<unknown>;
+    if (kind === 'sale') {
+      const listing = await createSale(pool, captain, { bodyId: world, marketId: market, slotIndex: 0,
+        assetId: sold, kind: 'ship', resource: 'ore', reserveT: 1, bond: asset.bond });
+      pay = () => buyOrBid(pool, buyer, { listingId: listing.id, shipId: payer, action: 'buy', amountT: 1 });
+    } else {
+      const offer = await postProposal(pool, buyer, { bodyId: world, shipId: payer,
+        get: { kind: 'ship', key: asset.key, id: sold }, give: { kind: 'resource', key: 'ore', tons: 1 } });
+      pay = () => answerProposal(pool, captain, { id: offer.id, action: 'accept', revision: 0 });
+    }
+    // Hold the lower id and queue the ordered pair first. Taking the payer
+    // alone before waiting for the lot would now produce a circular wait.
+    const pair = () => exchangeTransaction(pool, (c) => lockHulls(c, [sold, payer]));
+    expect(await meet(pair, pay, sold, 'ships')).toEqual(['done', 'done']);
+    expect((await s.row('SELECT owner_id FROM ships WHERE id=$1', [sold]))!.owner_id).toBe(buyer);
+    expect((await s.row('SELECT cargo FROM ships WHERE id=$1', [payer]))!.cargo).toEqual({});
   });
 });
 

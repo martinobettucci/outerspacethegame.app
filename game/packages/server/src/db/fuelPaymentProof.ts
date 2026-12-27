@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.3, 11.7 | docs/DAT.md §14.106 | docs/MANUAL_PLAN.md §10.106 */
 /** The port of the commerce career, opened for the proof of payment in fuel.
  * Prices, hospitality, the public warehouse and the sale go through the ordinary
@@ -12,7 +13,10 @@ import { factionOrder, proposeFaction } from '../services/diplomacyFactions.js';
 import { offerReport } from '../services/diplomacyCharts.js';
 import { exchangeBoard } from '../services/exchangeBoard.js';
 import { amendMarket } from '../services/exchangePools.js';
-import { createSale } from '../services/exchange.js';
+import { randomUUID } from 'node:crypto';
+import { createSale, recordSale } from '../services/exchange.js';
+import { exchangeTransaction } from '../services/exchangeBase.js';
+import { setFuelRates } from '../services/fuelRates.js';
 import { setInnateOffers, setMarketSlot } from '../services/market.js';
 import { setBuildingSettings } from '../services/planets.js';
 import { registerPlayer } from '../services/players.js';
@@ -53,7 +57,8 @@ export async function openFuelPort(pool: pg.Pool) {
  * The same port on the Exchange, for the last payments of O3.8: a sealed sale
  * in place of the pair, a resting order and two rights written by the owner,
  * and the captain already owing one delivery and holding one right. Ordinary
- * orders write all of them. The captain's home stock and tank are set: a little
+ * orders write the financial contracts. The sealed lot is already in custody
+ * for the owner of the far gate. The captain's home stock and tank are set: a little
  * carbon, the fuel of two stars and a filled tank, which have their own careers.
  * @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.133 | docs/MANUAL_PLAN.md §10.115
  */
@@ -67,10 +72,13 @@ export async function openFuelExchange(pool: pg.Pool) {
   const market = site.markets.find((m) => m.slots.length > 1)!;
   const winch = site.assets.find((a) => a.key === 'kedge_winch')!;
   await amendMarket(pool, host.id, { bodyId: host.body, marketId: market.id, slotIndex: 0, action: 'close' });
-  await createSale(pool, host.id, {
-    bodyId: host.body, marketId: market.id, slotIndex: 0, assetId: winch.id, kind: 'item',
-    resource: 'ore', reserveT: 4, bond: winch.bond, hours: 72,
-  });
+  // A separate winch in custody for the third captain. The host can set
+  // a low rate for its own kit but cannot price the winch with that rate.
+  const { rows: [seller] } = await pool.query("SELECT id FROM players WHERE email='gate-41@atg.local'");
+  await setFuelRates(pool, host.id, host.body, { resource: 'ore', rates: { fuel_hot: 0.001 } });
+  await exchangeTransaction(pool, (c) => recordSale(c, { id: host.body, owner_id: host.id }, seller.id,
+    { kind: 'item', id: randomUUID(), key: winch.key, name: winch.name, warehouseId: winch.warehouseId },
+    { marketId: market.id, slotIndex: 0, resource: 'ore', reserveT: 4, bond: winch.bond, hours: 72 }, Date.now()));
   // The hauler spent its tank on the way in. A captain about to buy has filled it.
   await pool.query(
     `UPDATE ships SET fuel=jsonb_build_object('hot',$2::numeric)

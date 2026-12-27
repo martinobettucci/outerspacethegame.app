@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -18,6 +19,7 @@ import {
 } from './exchangeBase.js';
 import { activeWarehouses, saleAssets, warehouseAssets } from './exchangeInventory.js';
 import { listProposals } from './exchangeManual.js';
+import { saleRates } from './fuelRates.js';
 import { exchangeMarkets } from './exchangeBook.js';
 import { listPositions } from './exchangePools.js';
 import { openBerthSql, rateSql } from './serviceRates.js';
@@ -67,8 +69,8 @@ async function claims(c: Reader, player: string): Promise<ExchangeClaim[]> {
 }
 
 /** Project only the caller's maximum. Even a seller cannot query the book. */
-async function listings(c: Reader, player: string, nowMs: number, portId?: string): Promise<ExchangeListing[]> {
-  const projection = `SELECT l.*,b.name AS port,p.display_name AS seller,
+async function listings(c: Reader, quote: ReturnType<typeof saleRates>, player: string, nowMs: number, portId?: string): Promise<ExchangeListing[]> {
+  const projection = `SELECT l.*,b.name AS port,b.owner_id AS current_owner,p.display_name AS seller,
       mine.max_t AS my_bid,mine.deposit AS my_deposit,
       (l.seller_id=$1 AND l.status='open' AND NOT EXISTS
         (SELECT FROM exchange_bids eb WHERE eb.listing_id=l.id)) AS withdrawable
@@ -87,21 +89,27 @@ async function listings(c: Reader, player: string, nowMs: number, portId?: strin
       ) SELECT * FROM (SELECT * FROM mine WHERE status='open' UNION ALL SELECT * FROM recent) ordered
         ORDER BY (status='open') DESC,closed_at DESC,ends_at,id`, [player, EXCHANGE_MAX_RECENT],
   );
-  return rows.map((row) => ({
+  return Promise.all(rows.map(async (row) => ({
     id: row.id, bodyId: row.body_id, port: row.port, marketId: row.market_id ?? '',
     slotIndex: row.slot_index, seller: row.seller, own: row.seller_id === player, lot: row.lot,
     resource: row.resource, reserveT: Number(row.reserve_t), endsAt: row.ends_at ? iso(row.ends_at) : null,
     myBidT: row.my_bid === null ? null : Number(row.my_bid),
-    ...(row.ends_at && row.fuel_rates && { fuelRates: row.fuel_rates }),
+    // Never publish fresh port rates to a remote bidder through their history.
+    ...(row.ends_at && !row.fuel_rates && row.status === 'open' && { ratePending: true }),
+    ...((row.status === 'open' && (portId || row.seller_id === player) &&
+      row.current_owner === (row.port_owner_id ?? row.seller_id)) || (row.ends_at && row.fuel_rates)
+      ? await quote({ id: row.body_id, owner_id: row.port_owner_id ?? row.seller_id },
+        row.seller_id, row.resource, row.ends_at && row.fuel_rates)
+      : {}),
     ...(row.my_deposit && { myDeposit: row.my_deposit }),
     canCancel: row.withdrawable && (!row.ends_at || ms(row.ends_at) > nowMs), status: row.status,
     closedAt: row.closed_at ? iso(row.closed_at) : null, paidT: row.paid_t === null ? null : Number(row.paid_t),
     won: row.winner_id === player, reason: row.reason,
-  }));
+  })));
 }
 
 async function details(
-  c: pg.PoolClient, port: ExchangePort, player: string, nowMs: number,
+  c: pg.PoolClient, quote: ReturnType<typeof saleRates>, port: ExchangePort, player: string, nowMs: number,
 ): Promise<Selected> {
   const { rows: [world] } = await c.query('SELECT * FROM bodies WHERE id=$1', [port.id]);
   const canTrade = port.own || (port.ships.some((s) => s.docked) && await canUseTrade(c, port.id, player));
@@ -123,12 +131,13 @@ async function details(
     : { dailyMultiplier: 1, houseBp: 0 };
   const assets = port.own ? await saleAssets(c, world, player, nowMs)
     : canBrowse ? await warehouseAssets(c, world, player, nowMs) : [];
-  const lots = canTrade ? await listings(c, player, nowMs, port.id) : [];
+  const lots = canTrade ? await listings(c, quote, player, nowMs, port.id) : [];
   return {
     bodyId: port.id, canTrade, publicWarehouse, canBrowse, hospitality, dailyMultiplier: modifiers.dailyMultiplier,
     warehouses: stores.filter((room) => port.own || room.public).map(({ id, name, tileIndex, level, public: open }) =>
       ({ id, name, tileIndex, level, public: open })),
     stock: canBrowse ? stock : {}, assets, listings: lots,
+    ...(port.own && { listingTerms: await quote({ id: port.id, owner_id: world.owner_id }, player) }),
     markets: canTrade ? await exchangeMarkets(c, player, port, stock, modifiers.houseBp, lots, nowMs) : [],
   };
 }
@@ -146,14 +155,15 @@ export function exchangeBoard(
   pool: pg.Pool, player: string, bodyId?: string, nowMs = Date.now(),
 ): Promise<ExchangeBoard> {
   return exchangeTransaction(pool, async (c) => {
+    const quote = saleRates(c);
     const places = await ports(c, player,nowMs);
     const active = bodyId ? places.find((p) => p.id === bodyId) : places[0];
     return {
       serverTime: iso(nowMs), ports: places,
-      selected: active ? await details(c, active, player, nowMs) : null,
+      selected: active ? await details(c, quote, active, player, nowMs) : null,
       contacts: await knownSovereigns(c, player),
       proposals: await listProposals(c, player, nowMs),
-      history: await listings(c, player, nowMs),
+      history: await listings(c, quote, player, nowMs),
       claims: await claims(c, player),
       positions: await listPositions(c, player),
     };

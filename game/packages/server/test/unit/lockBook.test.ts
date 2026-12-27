@@ -1,7 +1,9 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 import { describe, expect, it } from 'vitest';
-import { LockBook, readStatement, toleratedPath, type Lock } from '../setup/lockBook.js';
+import { LockBook, readStatement, type Lock } from '../setup/lockBook.js';
 
 const world = (id: string): Lock => ({ kind: 'body', id });
 const hull = (id: string): Lock => ({ kind: 'hull', id });
@@ -102,8 +104,11 @@ describe('what a statement locks', () => {
   });
 });
 
-it('tolerates the named paths of the Exchange payments, and nothing else', () => {
-  const fault = (from: string[]) => ({ rule: 'hull-order' as const, id: 'a', held: 'b', statement: '', from });
-  expect(toleratedPath(fault(['settle services/fuelPayment.ts:1:1']))).toBe(true);
-  expect(toleratedPath(fault(['dispatchFlight services/ships.ts:1:1']))).toBe(false);
+it('requires the paying and sold hull together, whichever identifier comes first', () => {
+  for (const [paying, sold] of [['a', 'b'], ['b', 'a']] as const) {
+    const held = book();
+    held.take([world('port')], true);
+    held.take([hull(paying)], true);
+    expect(rules(held.take([hull(sold)], true))).toEqual(['hull-order']);
+  }
 });

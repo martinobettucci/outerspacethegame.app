@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.2, 11.7 | docs/SCHEMA.md §131 | docs/DAT.md §§14.106, 14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -35,13 +36,13 @@ import {
 } from './exchangeBase.js';
 import { worldLevelCap } from './planets.js';
 import {
-  activeWarehouses, releaseSaleCrew, saleAssets, transferStoredVehicle, worldLot,
+  activeWarehouses, lockExchangeGround, releaseSaleCrew, saleAssets, transferStoredVehicle, worldLot,
 } from './exchangeInventory.js';
 import {
   assertSlotUnlisted, lockSlot, releaseExchangePool, slotsOf, writeSlots,
 } from './exchangePools.js';
 import { settleFromStock, settlePayment, type Payment } from './fuelPayment.js';
-import { forgetFuelRates, worldFuelRates } from './fuelRates.js';
+import { forgetFuelRates, saleRates } from './fuelRates.js';
 
 // Narrow integration surface for the worker, storage, diplomacy and combat services.
 export { exchangeEscrowBundles, grantExchangeClaim } from './exchangeBase.js';
@@ -80,6 +81,10 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
     }
     const timed = input.hours !== undefined;
     if (timed && !AUCTION_HOURS.includes(input.hours!)) unavailable(notices.chooseAuctionDuration);
+    await lockExchangeGround(c, {
+      bodyId: input.bodyId, accounts: true, display: ['item', 'ship', 'unit'].includes(input.kind),
+      soldWorld: input.kind === 'planet' ? input.assetId : undefined,
+    });
     const worlds = await lockWorlds(c, input.kind === 'planet'
       ? [input.bodyId, input.assetId] : [input.bodyId]);
     const port = worlds.get(input.bodyId)!;
@@ -119,30 +124,47 @@ export function createSale(pool: pg.Pool, seller: string, input: CreateSale, now
       );
       if (!rowCount) unavailable(notices.characterAlreadyTakenPost);
     }
-    const ends = timed ? new Date(exchangeDeadline(nowMs, input.hours!, config.TIME_SCALE)) : null;
-    // A sealed bid funded in fuel keeps the rates of the opening day.
-    const rates = ends ? (await worldFuelRates(c, port.id))[input.resource as ResourceId] : null;
-    const { rows: [listing] } = await c.query(
-      `INSERT INTO exchange_listings(body_id,market_id,slot_index,seller_id,warehouse_id,asset_kind,
-        asset_id,lot,resource,reserve_t,bond_cells,created_at,ends_at,fuel_rates)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
-      [port.id, market.id, input.slotIndex, seller, lot.warehouseId ?? null, lot.kind, lot.id,
-        JSON.stringify(lot), input.resource, input.reserveT, bond, new Date(nowMs), ends, rates],
-    );
-    await transition(c,'escrow',listing.id,nowMs,{active:true,kind:lot.kind,asset:lot.id})
-    if(lot.kind==='item')await display(c,port.id,nowMs)
-    if (ends) await enqueue(c, 'exchange_close', ends, { listingId: listing.id });
-    return { id: String(listing.id), bond, endsAt: ends ? iso(ends) : null };
+    return recordSale(c, { id: port.id, owner_id: port.owner_id }, seller, lot,
+      { marketId: market.id, slotIndex: input.slotIndex, resource: input.resource,
+        reserveT: input.reserveT, hours: input.hours, bond }, nowMs);
   });
 }
 
-/** Read the immutable location first, then acquire locks in world, market, listing order. */
-async function lockSale(c: pg.PoolClient, id: string): Promise<Sale | undefined> {
+/** Storage for a lot already in custody, after checking the slot, title and
+ * bond. The listing order takes its seller from the authenticated captain.
+ * No request supplies the identity of either party or the rate. */
+export async function recordSale(
+  c: pg.PoolClient, port: { id: string; owner_id: string }, seller: string, lot: ExchangeLot,
+  terms: { marketId: string; slotIndex: number; resource: ResourceId; reserveT: number;
+    hours?: ExchangeDuration; bond: number }, nowMs: number,
+) {
+  const { marketId, slotIndex, resource, reserveT, hours, bond } = terms;
+  const ends = hours ? new Date(exchangeDeadline(nowMs, hours, config.TIME_SCALE)) : null;
+  const rates = ends ? (await saleRates(c)(port, seller, resource)).fuelRates : null;
+  const { rows: [listing] } = await c.query(
+    `INSERT INTO exchange_listings(body_id,market_id,slot_index,seller_id,warehouse_id,asset_kind,
+      asset_id,lot,resource,reserve_t,bond_cells,created_at,ends_at,fuel_rates,port_owner_id)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id`,
+    [port.id, marketId, slotIndex, seller, lot.warehouseId ?? null, lot.kind, lot.id,
+      JSON.stringify(lot), resource, reserveT, bond, new Date(nowMs), ends, rates, port.owner_id],
+  );
+  await transition(c, 'escrow', listing.id, nowMs, { active: true, kind: lot.kind, asset: lot.id });
+  if (lot.kind === 'item') await display(c, port.id, nowMs);
+  if (ends) await enqueue(c, 'exchange_close', ends, { listingId: listing.id });
+  return { id: String(listing.id), bond, endsAt: ends ? iso(ends) : null };
+}
+
+/** Read the immutable location first, then lock worlds, hulls, market and listing. */
+async function lockSale(c: pg.PoolClient, id: string, payer?: string): Promise<Sale | undefined> {
   const { rows: [where] } = await c.query(
     "SELECT * FROM exchange_listings WHERE id=$1 AND status='open'", [id],
   );
   if (!where) return;
   const planet = where.asset_kind === 'planet';
+  await lockExchangeGround(c, {
+    bodyId: where.body_id, payer, soldWorld: planet ? where.asset_id : undefined,
+    soldHull: where.asset_kind === 'ship' ? where.asset_id : undefined,
+  });
   const worlds = await lockWorlds(c, planet ? [where.body_id, where.asset_id] : [where.body_id]);
   const { rows: [market] } = await c.query(
     "SELECT * FROM buildings WHERE body_id=$1 AND id=$2 AND key='market' FOR UPDATE",
@@ -155,9 +177,14 @@ async function lockSale(c: pg.PoolClient, id: string): Promise<Sale | undefined>
   return { listing, market, port: worlds.get(where.body_id)!, world: planet ? worlds.get(where.asset_id) : undefined };
 }
 
+function listingRates(c: pg.PoolClient, { listing }: Sale) {
+  return saleRates(c)({ id: listing.body_id, owner_id: listing.port_owner_id ?? listing.seller_id },
+    listing.seller_id, listing.resource, listing.ends_at && listing.fuel_rates);
+}
+
 async function liveSale(c: pg.PoolClient, sale: Sale) {
   const { listing, port, market } = sale;
-  if (port.owner_id !== listing.seller_id || !market || market.status !== 'active' ||
+  if (!port.owner_id || port.owner_id !== (listing.port_owner_id ?? listing.seller_id) || !market || market.status !== 'active' ||
       market.level <= listing.slot_index || slotsOf(market)[listing.slot_index]) {
     unavailable(notices.marketNoLongerSettleListing);
   }
@@ -220,7 +247,11 @@ async function returnListing(
   );
   if (!rowCount) return;
   const lot: ExchangeLot = listing.lot;
-  if (lot.kind === 'item') {
+  if (lot.kind === 'item' && listing.port_owner_id && listing.port_owner_id !== listing.seller_id) {
+    // Returning another seller's gear to the host's warehouse would give it away.
+    await grantExchangeClaim(c, listing.body_id, listing.seller_id,
+      { itemKey: lot.key, itemId: lot.id }, status, nowMs);
+  } else if (lot.kind === 'item') {
     // Withdrawing a listing by hand restores the seller's chosen display.
     // Local physical property must stay on site for plunder, transfer
     // or destruction even if the private reserve has since filled up.
@@ -407,7 +438,7 @@ export function buyOrBid(
 ) {
   return exchangeTransaction(pool, async (c) => {
     if (!validExchangeQuantity(input.amountT)) unavailable(notices.chooseValidPrice);
-    const sale = await lockSale(c, input.listingId);
+    const sale = await lockSale(c, input.listingId, input.shipId);
     if (!sale) missing(notices.saleAlreadyClosedHere);
     const { listing } = sale;
     if (listing.seller_id === buyer) forbidden(notices.cannotBuyOwnProperty);
@@ -429,8 +460,7 @@ export function buyOrBid(
     if (extra <= 0) unavailable(notices.newMaximumExceedCurrentBid);
     // A sealed sale keeps the rates of its opening. One that opened before they
     // were kept takes those of the first deposit that needs them.
-    const rates = !auction || !input.fuel ? undefined : listing.fuel_rates
-      ?? (await worldFuelRates(c, listing.body_id))[listing.resource as ResourceId];
+    const rates = input.fuel ? (await listingRates(c, sale)).fuelRates : undefined;
     const paid = await settlePayment(c, {
       ship, bodyId: listing.body_id, resource: listing.resource, dueT: extra, nowMs, rates,
       tender: { fuel: input.fuel }, channel: auction ? 'bid' : 'sale',
@@ -470,7 +500,7 @@ export const onExchangeClose: EventHandler = async (c, event) => {
     return;
   }
   const winner = bids.find((b) => b.playerId === winnerId)!;
-  const { taken, left } = takeFromDeposit(winner.deposit, priceT, listing.resource, listing.fuel_rates ?? {});
+  const { taken, left } = takeFromDeposit(winner.deposit, priceT, listing.resource, (await listingRates(c, sale)).fuelRates);
   const receivedT = Object.values(taken).reduce((sum, tons) => sum + tons, 0);
   // Stale title, siege and a new-account cap can all invalidate a delayed delivery.
   const result = await tryExchange(c, () => settle(c, sale, winnerId, priceT, nowMs,
