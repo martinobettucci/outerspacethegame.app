@@ -2255,7 +2255,6 @@ The differences go both ways: 0.5 ms at most, about four per cent. On a calmer m
 | `mixedTeams.ts` | output and inputs of a team by its mix and by its days of service |
 | `meals.ts` | value of each food for each people, order at the table, days of real meals |
 | `farmLines.ts` | lines of a farm and the sharing of its batches |
-| `siliconOrder.ts` | the three uses of silicon and their sharing |
 | `founding.ts` | supplies of a founding group and of a starting world, by people, and their sharing between expeditions |
 
 The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by age for humans and Vess, gives their food in real meals and adds the silicon parts of the Forged. `serveResidents` is the only place that serves a world, in daily flow for `computeRates` and for a mobile world in `crusader_daily`.
@@ -2276,7 +2275,7 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Lines of a farm.** `farmLines` reads the lines of a building, `farmLineLimit` allows one by level, and `shareBatches` raises the lines at work together. A line stops at the end of one of its resources, and the batches it leaves go to the others in equal parts. The result depends on what is there now, never on the past, so it cannot swing. `computeRates` runs the farms after every other industry and returns the rate and the missing resource of each line. The mean of the world and the crew are those of the farm.
 
-**Dates of the table.** The food alarm and the spare parts of the Forged take their dates from one walk, `reserveDates` (O6.72). It advances the three foods and silicon phase by phase: a phase ends when one of them empties, and `computeRates` gives the rates of the next one, so a people who turns to another food is counted. Every other stock keeps today's figures, as for the other dates. A sealed world is not walked.
+**Dates of the table.** `foodDates` reads the dates of the ration and the store from `mealOutlook`. The parts have their own date. If the Forged already lack parts, it is now. Otherwise `partsDate` projects the end of the silicon store at today's net rate and checks the share delivered with that store empty. If arrivals still cover the parts, there is no parts alarm. Neither forecast runs on a sealed world.
 
 **What « stable » means.** It holds for the three alarms. A death date needs someone who lives on the reserve (`popNeeds` of the family above zero): without humans or Vess to water, the water alarm dates the stock-out alone, and so does the food alarm on a world of Forged alone. The water alarm also dates the stock-out alone when the ration of the residents is still served with the store empty: they drink before the cooling of the Forged and the crews in orbit, so arrivals can cover them while the store still falls. The food alarm takes its death date from the day the ration goes short; when the walk empties the food store while arrivals still serve the ration (`foodStore`), it dates the store, with no death date. The oxygen alarm does the same for the crews in orbit, who take their air after the residents: a store that only they empty gets a stock-out date and no death date. Air has no clock: with the store empty and less arriving than the residents breathe (`isBreathless`, the rule that `stock_edge` and `pop_daily` kill by), the oxygen alarm dates the stock-out and the loss now.
 
@@ -2288,17 +2287,16 @@ The needs come from `PEOPLE_NEEDS` alone (O2.38). `residentNeeds` weighs them by
 
 **Edges.** A world is recomputed when a reserve ends, and also when a changed team reaches its first and its fourth day. Both use `stock_edge`, so a late worker finds the same result as a punctual one.
 
-**Silicon.** While the store holds silicon everyone is served. Once it is empty, the arrivals of the day are shared in the order of the owner between the parts of the Forged, the cultured meals that the farms grow and every other industry. No silicon is kept for a meal. A world without Forged or Vess keeps the former proportional sharing.
+**Silicon (O5.33).** While the store holds silicon everyone is served. At an empty store, `computeRates` sets aside the day’s parts for the Forged, up to what arrives. Farms and other industries receive the same fraction of their requests from the remainder. With no Forged the whole inflow is shared. Only `serveResidents` charges the parts, for chassis in service. Its `maintained` is the share actually delivered. If standby leaves silicon unused at an empty store, the calculation releases the parts of the idle chassis. When that silicon makes cells and wakes more chassis, bisection reconciles the share in service with the parts set aside for it. A line short of silicon reports `input:silicon`.
 
 | Request | Body | Refusals |
 |---|---|---|
 | `POST /planets/:id/chassis-order` | `{count}` | another owner, not a whole number from 0 to 10,000, no workshop |
-| `POST /planets/:id/silicon-order` | `{order}` | another owner, a use missing or repeated |
 | `POST /ships/:id/settlers` | adds optional `peoples` | more of a people than there are |
 | `POST /planets/:id/buildings/:bid/retool` | `{recipe, line?}` | on a farm, `line` counts from 0. A line above the level, a line that does not follow the last one, a recipe that is not a food, a food already on another line: 400 `recipe_invalid`. A line under retool: 409 `not_available`. Another owner: 404 |
 | `POST /planets/:id/buildings/:bid/lines` | `{line, on}` | a line that does not exist: 400. A building without lines: 409. Another owner: 404 |
 
-`GET /planets/:id` adds `peoples`, for the owner only: what each people eats and receives (`table`), counts, service of the Forged, needs, next shortage, workshop, and the estimate of the six possible silicon orders. The estimate supposes that only the arrivals are left, so a world where no silicon arrives promises 0 % to every order. The reading of another world shows none of it.
+`GET /planets/:id` adds `peoples`, for the owner only: what each people eats and receives (`table`), counts, service of the Forged, needs, next shortage with its date, and workshop. The reading of another world shows none of it.
 
 **District and foundry.** `districtTeam` reads the team of the world as the industries do: hands in service, mix of the peoples, spare parts of the Forged. `districtClock` applies them when an order is given, and slows the part of the work that falls within the settling days of a team just changed. An order in the queue keeps the duration it was given.
 

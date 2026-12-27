@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
 import { bringWorks, openWorks, serveSites, writeWorks, type ServedWorks } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -42,11 +43,8 @@ import {
   residentsOf,
   type ClockFamily,
   type Residents,
-  isSiliconOrder,
   keptForPeople,
   nextTeamDay,
-  SILICON_LANES,
-  type SiliconLane,
   teamMix,
   isService,
   lineCrew,
@@ -122,8 +120,6 @@ export interface ProductionSnapshot {
   hands: number;
   /** What `rates` was computed from, for the estimates of the owner. */
   rateInput: RatesInput;
-  /** Use of silicon served first when it is short. */
-  siliconOrder: SiliconLane[];
   /** Chassis the owner still wants built. */
   trades: Trades;
   chassisOrder: number;
@@ -217,7 +213,7 @@ export async function loadProductionSnapshot(
   const { rows: bodyRows } = await client.query(
     `SELECT id, owner_id, size, quality, climate, tiles, population, awaiting_founders,
             pop_children, pop_seniors, peoples, trades, illness, pop_as_of, clock_deadlines,
-            demo_counters, unemp_over_days, colonized_at, config, silicon_order, chassis_order, service_rates
+            demo_counters, unemp_over_days, colonized_at, config, chassis_order, service_rates
      FROM bodies WHERE id = $1 AND body_type = 'planet'${lock}`,
     [bodyId],
   );
@@ -440,7 +436,6 @@ export async function loadProductionSnapshot(
   // physique ; G ne vaut que pour un monde habité/administré.
   const planetMultiplier = body.owner_id && !body.awaiting_founders ? governance.g : 0;
 
-  const siliconOrder = isSiliconOrder(body.silicon_order) ? body.silicon_order : [...SILICON_LANES];
   const trades: Trades = body.trades ?? {};
   const assignedHands = buildingRows.reduce((sum,b)=>sum+Number(b.workforce??0),0);
   const skilled = industries.map(b=>({...b, baseBatchesPerDay:b.baseBatchesPerDay *
@@ -450,7 +445,6 @@ export async function loadProductionSnapshot(
   const assigned = buildingRows.reduce((sum, b) => sum + Number(b.workforce ?? 0), 0);
   const shift: ShiftInput = {
     world: {
-      siliconOrder,
       artificial,
       planetMultiplier,
       population,
@@ -507,7 +501,6 @@ export async function loadProductionSnapshot(
     workforce,
     hands,
     rateInput,
-    siliconOrder,
     trades,
     chassisOrder: Number(body.chassis_order ?? 0),
     clockDeadlines: (body.clock_deadlines ?? {}) as Partial<Record<ClockFamily, string>>,

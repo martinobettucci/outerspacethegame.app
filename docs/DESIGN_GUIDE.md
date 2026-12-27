@@ -501,7 +501,7 @@ A Forged in service takes 0.4 kg of silicon parts a day besides its cells. Each 
 
 A team has the mix of the residents able to work. Its Forged add 4 % of output while they receive their parts. Its Vess save 6 % of the inputs from the fourth day without a change. On the first day after a change, its Forged and Vess lose 10 % of output, its humans nothing.
 
-When silicon runs short, the parts of the Forged are served first. The rest is shared between the farms and the industries in proportion to what they ask, as for every other resource. Nothing is asked of the player: a Vess eats every food as it is (§4.2), so cultured meals keep nobody alive on their own. Until O5.33 is published, the game still asks the owner for an order of three uses.
+When silicon runs short, the parts of the Forged are served first. The rest is shared between the farms and the industries in proportion to what they ask, as for every other resource. Nothing is asked of the player: a Vess eats every food as it is (§4.2), so cultured meals keep nobody alive on their own.
 
 ### 3.3 Deposits & depletion
 Each planet rolls 3–7 deposits [TUNE] from its seed (starter minimums: §2.2):

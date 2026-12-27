@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §138 */
@@ -14,7 +16,9 @@ import {
 import { config } from '../../src/config.js';
 import { registerPlayer } from '../../src/services/players.js';
 import { transferSettlers } from '../../src/services/colonization.js';
-import { orderChassis, orderSilicon } from '../../src/services/mixedColony.js';
+import { buildServer } from '../../src/api/server.js';
+import { createSession } from '../../src/services/sessions.js';
+import { orderChassis } from '../../src/services/mixedColony.js';
 import { planetDetail, setBuildingSettings } from '../../src/services/planets.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
 import { recomputePlanetRates } from '../../src/sim/rebase.js';
@@ -264,7 +268,7 @@ describe('workshop, teams and silicon', () => {
     `INSERT INTO buildings(body_id,key,level,tile_index,status,workforce,recipe,config)
      VALUES($1,$2,1,$3,'active',$4,$5,'{}') RETURNING id`, [body, key, tile, workforce, recipe])).rows[0].id as string;
   const orders = async (body: string) =>
-    (await pool.query('SELECT chassis_order,silicon_order FROM bodies WHERE id=$1', [body])).rows[0];
+    (await pool.query('SELECT chassis_order FROM bodies WHERE id=$1', [body])).rows[0];
   const tons = async (body: string, resource: string) => Number((await pool.query(
     'SELECT amount_t FROM planet_stock WHERE body_id=$1 AND resource=$2', [body, resource])).rows[0]?.amount_t ?? 0);
 
@@ -346,24 +350,48 @@ describe('workshop, teams and silicon', () => {
     expect(await rate(since + DAY + 2)).toBeCloseTo(settled, 6);
   });
 
-  it('keeps silicon in the order of the owner, for the owner only, and forgets it with the world', async () => {
+  it('dates the next shortage of parts and resets the workshop only on a change of owner', async () => {
     const { home, playerId } = await player();
     const other = await player();
+    await pool.query('DELETE FROM buildings WHERE body_id=$1', [home]);
+    await settle(home, ages, mix, { ...plenty, silicon: 0.08 });
+    const at = Date.now();
+    await rebase(home, at);
+    const { peoples } = await planetDetail(pool, playerId, home, at);
+    expect(peoples).not.toHaveProperty('silicon');
+    expect(peoples.next).toMatchObject({ supply: 'parts', now: false });
+    expect((Date.parse(peoples.next!.at) - at) / DAY).toBeCloseTo(2, 4);
     await settle(home, ages, mix, { ...plenty, silicon: 0 });
-    expect((await orders(home)).silicon_order).toEqual(['parts', 'meals', 'fleet']);
-    await expect(orderSilicon(pool, other.playerId, home, ['fleet', 'meals', 'parts'])).rejects.toThrow(/own this planet/);
+    const dryAt = Date.now();
+    await rebase(home, dryAt);
+    const dry = await planetDetail(pool, playerId, home, dryAt);
+    expect(dry.peoples.next).toEqual({ supply: 'parts', now: true, at: new Date(dryAt).toISOString() });
+    expect(dry.peoples.forged.maintained).toBe(0);
     await expect(orderChassis(pool, other.playerId, home, 3)).rejects.toThrow(/own this planet/);
-    await expect(orderSilicon(pool, playerId, home, ['fleet', 'fleet', 'parts'])).rejects.toThrow(/once/);
-    await expect(pool.query("UPDATE bodies SET silicon_order='{fleet,fleet,parts}' WHERE id=$1", [home])).rejects.toThrow(/silicon_order_check/);
-    await orderSilicon(pool, playerId, home, ['fleet', 'meals', 'parts']);
-    const view = await planetDetail(pool, playerId, home);
-    expect(view.peoples.silicon).toMatchObject({ order: ['fleet', 'meals', 'parts'], short: true });
-    expect(view.peoples.silicon!.estimates).toHaveLength(6);
-    // Nothing arrives here: no order can promise parts or meals.
-    for (const e of view.peoples.silicon!.estimates) expect(e).toMatchObject({ parts: 0, mealsPerDay: 0 });
-    expect(view.peoples.next).toMatchObject({ supply: 'parts', now: true });
-    await pool.query('UPDATE bodies SET chassis_order=7, owner_id=$2, is_starter=false WHERE id=$1', [home, other.playerId]);
-    expect(await orders(home)).toEqual({ chassis_order: 0, silicon_order: ['parts', 'meals', 'fleet'] });
+    const columns = await pool.query(`SELECT 1 FROM pg_attribute WHERE attrelid='bodies'::regclass
+      AND attname='silicon_order' AND NOT attisdropped`);
+    expect(columns.rowCount).toBe(0);
+    await pool.query('UPDATE bodies SET chassis_order=7, owner_id=owner_id WHERE id=$1', [home]);
+    expect(await orders(home)).toEqual({ chassis_order: 7 });
+    await pool.query('UPDATE bodies SET owner_id=$2, is_starter=false WHERE id=$1', [home, other.playerId]);
+    expect(await orders(home)).toEqual({ chassis_order: 0 });
+  });
+
+  it('returns 404 for the retired silicon command even for the owner', async () => {
+    const { home, playerId } = await player();
+    const app = await buildServer({ pool, config });
+    try {
+      const headers = { cookie: 'atg_session=' + (await createSession(pool, playerId)).token };
+      const url = `/planets/${home}`;
+      const detail = await app.inject({ method: 'GET', url, headers });
+      expect(detail.statusCode).toBe(200);
+      expect(detail.json().peoples).not.toHaveProperty('silicon');
+      const response = await app.inject({ method: 'POST', url: url + '/silicon-order', headers,
+        payload: { order: ['fleet', 'meals', 'parts'] } });
+      expect(response.statusCode).toBe(404);
+    } finally {
+      await app.close();
+    }
   });
 
   it('dates one empty table, whatever the foods in store', async () => {
@@ -384,10 +412,10 @@ describe('workshop, teams and silicon', () => {
       2 + (4 * meals.human) / (meals.human + meals.vess / 0.5), 3);
   });
 
-  it('shows a world of humans without orders that would change nothing', async () => {
+  it('shows the table and service of a world of humans', async () => {
     const { home, playerId } = await player();
     const { peoples } = await planetDetail(pool, playerId, home);
-    expect(peoples).toMatchObject({ silicon: null, table: { served: { vess: 0 } }, forged: { awake: 0, standby: 0 } });
+    expect(peoples).toMatchObject({ table: { served: { vess: 0 } }, forged: { awake: 0, standby: 0 } });
     expect(peoples.counts.human).toEqual({ children: 64, actives: 191, seniors: 95 });
   });
 });

@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §2.3 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CHASSIS_PARTS_T, emptyResidents, PEOPLE_NEEDS, SILICON_ORDERS, type SiliconLane, type Trade, type Trades } from '@atg/shared';
+import { CHASSIS_PARTS_T, emptyResidents, PEOPLE_NEEDS, type Trade, type Trades } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { CODEX_FACTS } from '../codex/facts';
 import { peoplesCopy } from '../codex/peoplesCopy';
@@ -17,8 +19,6 @@ const plain = (html: string) => html.replace(/[\s\u00a0\u202f]+/g, ' ');
 const nobody = { children: 0, actives: 0, seniors: 0 };
 const mixed = { human: { children: 60, actives: 110, seniors: 40 }, forged: { children: 0, actives: 40, seniors: 3 },
   vess: { children: 20, actives: 30, seniors: 10 } };
-const estimates = SILICON_ORDERS.map((order) => ({ order: [...order] as SiliconLane[],
-  parts: order[0] === 'parts' ? 1 : 0.25, meals: order[0] === 'meals' ? 0.05 : 0.005, cellsPerDay: order[0] === 'fleet' ? 0.4 : 0 }));
 
 function peoples(change: Partial<PlanetDetail['peoples']> = {}): PlanetDetail['peoples'] {
   return {
@@ -26,7 +26,6 @@ function peoples(change: Partial<PlanetDetail['peoples']> = {}): PlanetDetail['p
     needs: { food: 0.25, meals: { human: 0.2, vess: 0.05 }, water: 0.3, oxygen: 0.2, cells: 0.04, coolant: 0.01, parts: 0.016 },
     next: { supply: 'cells', at: '2026-12-25T21:07:00.000Z', now: false },
     workshop: { capacity: 4, order: 12, overhauls: 0, hold: 'steel_l', crew: { state: 'best', crew: 28, best: 28 } },
-    silicon: { order: ['parts', 'meals', 'fleet'], stockT: 1, short: true, estimates },
     table: { served: { human: 0.15, vess: 0.05 }, eaten: { human: { food_1: 0.1, food_2: 0.05, food_3: 0.05 }, vess: { food_3: 0.05 } } },
     ...change,
   } as PlanetDetail['peoples'];
@@ -124,14 +123,14 @@ describe('the peoples of a world', () => {
     expect(desk('fr', { capacity: 0.541, order: 9.459 })).toMatch(/Travail par jour<\/dt><dd>0,541k<.*Restent à construire<\/dt><dd>9,459k</);
   });
 
-  it('ranks the three uses of silicon, and hides them where only humans live', () => {
-    const html = panel('en');
-    const at = ['Parts for the Forged', 'Farms of cultured meals', 'Fuel cells and other industries'].map((lane) => html.indexOf(`<strong>${lane}`));
-    expect(at.every((x, i) => x > 0 && (i === 0 || x > at[i - 1]!))).toBe(true);
-    expect(html).not.toMatch(/stay reserved|emergency/i);
-    expect(html).toContain('This order applies now.');
-    const alone = panel('en', { counts: { ...mixed, forged: nobody, vess: nobody }, silicon: null });
-    expect(alone).not.toContain('silicon-order');
+  it('leaves the workshop alone after the next shortage in both languages', () => {
+    for (const lang of ['en', 'fr'] as const) {
+      const html = panel(lang, { next: { supply: 'parts', at: '2026-12-25T21:07:00.000Z', now: false } });
+      expect(html).toContain(peopleLabels[lang].goods.parts);
+      expect(html).toMatch(/data-testid="next-shortage".*21:07 UTC.*<\/article><article [^>]*data-testid="forged-workshop"/);
+      expect(html).not.toContain('silicon-order');
+    }
+    const alone = panel('en', { counts: { ...mixed, forged: nobody, vess: nobody } });
     expect(alone.match(/None here/g)).toHaveLength(2);
   });
 
@@ -139,7 +138,6 @@ describe('the peoples of a world', () => {
     const keys = (value: unknown): unknown => value && typeof value === 'object'
       ? Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, keys(inner)])) : typeof value;
     expect(keys(peopleLabels.fr)).toEqual(keys(peopleLabels.en));
-    expect(panel('fr')).toMatch(/aria-label="Monter · Fermes de repas de culture"/);
     expect(panel('fr')).toMatch(/aria-label="Forgés à construire \(milliers\)"/);
   });
 
@@ -165,6 +163,11 @@ describe('a landing party by people', () => {
 });
 
 describe('the peoples in the Codex', () => {
+  it('explains who gets silicon first and how the rest is shared', () => {
+    expect(peoplesCopy('en').paragraphs.join(' ')).toMatch(/parts for the Forged first.*in proportion to their needs/);
+    expect(peoplesCopy('fr').paragraphs.join(' ')).toMatch(/d’abord aux pièces des Forgés.*en proportion de leurs besoins/);
+  });
+
   it('reads every figure from the live rules', () => {
     for (const lang of ['en', 'fr'] as const) {
       const text = plain(JSON.stringify(peoplesCopy(lang)));

@@ -11877,3 +11877,9 @@ across the five trades and three peoples after imposed losses. These are
 offline checks.
 Orders, storage, private reports and proof in a running career remain
 with the delivery described in DAT §14.141.
+
+## 2026-12-27 — Sharing silicon (O5.33)
+
+Both peoples can eat every food and a farm can move work to another line. A choice between parts and cells would ask the player to manage a small daily need. Give the parts first call on arrivals, then use the common proportional share for farms and other industries. Keep the parts date and the missing input visible. The workshop occupies the row alone. Migration 144 removes the preference and keeps the owner change trigger for workshop orders.
+
+Two limits matter. A shortage below the convergence tolerance can take silicon from parts. A chassis on standby takes none, and releasing its share can make cells that wake it. Use the exact silicon debit for maintenance and reconcile service with the share kept for parts when standby leaves silicon unused. The tests cover these limits, a farm with three foods and conservation over 256 seeded worlds. An extra check on 1,000 worlds with varying water and cell supplies found a maximum balance error below 10⁻¹⁵ tonnes per day.

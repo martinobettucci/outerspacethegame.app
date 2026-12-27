@@ -866,7 +866,6 @@ O2.39, DESIGN_GUIDE §3.2-v2 n, DAT §14.98. `120_resident_peoples.sql`.
 | `bodies.peoples` | Forged and Vess of a world by age class: `{forged: {actives, seniors}, vess: {children, actives, seniors}}`. A missing part is zero. Everyone else is human |
 | `ships.settlers_peoples` | the same for the settlers aboard |
 | `ships.crusader_pop.peoples` | the same inside the document of a mobile world |
-| `bodies.silicon_order` | the three uses `parts`, `meals`, `fleet`, first served first. Each appears once |
 | `bodies.chassis_order` | Forged still to build, 0 to 10,000, to the inhabitant (`numeric(9,3)`): a day of a workshop can build a part of a unit. An order is placed in whole units |
 | `buildings.staffed_at` | last change of the team. Null is a settled team |
 
@@ -874,7 +873,7 @@ For the Forged, `actives` are the Forged in service or on standby and `seniors` 
 
 `peoples_fit(peoples, children, actives, seniors)` guards the first three rows. It refuses a negative number, a Forged child, and any age class where the two peoples exceed the total. A write that lowers a total must therefore lower the peoples with it.
 
-The trigger `bodies_new_owner_orders` returns `silicon_order` and `chassis_order` to their defaults when `owner_id` changes, whatever the reason.
+The trigger `bodies_new_owner_orders` calls `forget_colony_orders()` to reset `chassis_order` to zero only when `owner_id` changes. Silicon sharing needs no stored preference (O5.33, `144_silicon_share.sql`).
 
 `clock_deadlines` holds the families `water` and `food`; one clock counts the hunger of the Humans and the Vess (§138). The events `pop_daily`, `pop_clock` and `stock_edge` keep their names.
 

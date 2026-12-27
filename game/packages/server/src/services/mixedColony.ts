@@ -1,14 +1,14 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { type TradeTargets, type Trades, tradeTargets, tradeSeats } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/OVERHAUL.md §O6.19 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /**
- * The peoples of a world, as its owner reads them, and the two orders that
- * belong to them: chassis to build, and who receives silicon first. The reading
- * uses the rates of the simulation, so the screen computes nothing by itself.
+ * The peoples of a world and the orders for its workshop and trades.
+ * The view reads the same rates as the simulation.
  */
-import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, FINE_FOOD, isSiliconOrder, residentTotals, SILICON_ORDERS, stockRunway,
-  wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents, type SiliconLane,
+import { AGE_KEYS, apportionPeoples, chassisCapacity, CHASSIS_ORDER_MAX, emptyResidents, residentTotals, stockRunway,
+  wearChassis, workshopCrew, workshopDay, type ChassisHold, type Meals, type People, type Plates, type Pyramid, type ResidentNeeds, type Residents,
   type WorkshopCrew } from '@atg/shared';
 import type pg from 'pg';
 import { worldMode } from '../custody/worldAccess.js';
@@ -24,15 +24,6 @@ import { CommandError, loadOwnedPlanet } from './planets.js';
 
 /** Supplies whose end a resident feels. */
 export type ColonySupply = SurvivalFamily | 'cells' | 'parts';
-export interface SiliconEstimate {
-  order: SiliconLane[];
-  /** Served share of the spare parts, 0 to 1, once only the arrivals are left. */
-  parts: number;
-  /** Cultured meals grown each day, in tonnes. */
-  mealsPerDay: number;
-  /** Fuel cells made each day, in tonnes. */
-  cellsPerDay: number;
-}
 export interface ColonyPeoples {
   trades: Trades;
   /** Whole people by age class. Their sums are the figures of the pyramid. */
@@ -48,8 +39,6 @@ export interface ColonyPeoples {
   next: { supply: ColonySupply; at: string; now: boolean } | null;
   /** `overhauls` is the work of the day that the worn chassis take, in the unit of `capacity`. */
   workshop: { capacity: number; order: number; overhauls: number; hold: ChassisHold | null; crew: WorkshopCrew };
-  /** Null when nobody here depends on silicon. */
-  silicon: { order: SiliconLane[]; stockT: number; short: boolean; estimates: SiliconEstimate[] } | null;
 }
 
 /** The census in whole people. Each age class keeps the figure of the pyramid. The
@@ -80,10 +69,9 @@ export function workshopToday(snap: ProductionSnapshot, popCap: number) {
 
 export function colonyPeoples(snap: ProductionSnapshot, survival: Record<SurvivalFamily, SurvivalForecast | null>,
   popCap: number, nowMs: number): ColonyPeoples {
-  const { rates, residents, rateInput } = snap;
+  const { rates, residents } = snap;
   const needs = rates.popNeeds;
   const counts = wholeCensus(residents);
-  const stock = snap.stocks.silicon ?? 0;
 
   const shortages: { supply: ColonySupply; atMs: number }[] = [];
   for (const family of ['water', 'food', 'oxygen'] as const) {
@@ -117,12 +105,6 @@ export function colonyPeoples(snap: ProductionSnapshot, survival: Record<Surviva
     next: first ? { supply: first.supply, at: new Date(first.atMs).toISOString(), now: first.atMs <= nowMs } : null,
     workshop: { capacity: shop.capacity, order: snap.chassisOrder, overhauls: shop.overhauled, hold: shop.hold,
       crew: workshopCrew(workshopsOf(snap), snap.population, snap.hands) },
-    silicon: needs.parts > 1e-12 ? {
-      order: snap.siliconOrder, stockT: stock,
-      short: stock <= 1e-6 && (rates.maintained < 1 - 1e-6 || rates.industries.some((i) => i.limiting === 'input:silicon'
-        && rateInput.industries.some((o) => o.buildingId === i.buildingId && o.runPct > 0))),
-      estimates: SILICON_ORDERS.map((order) => estimate(rateInput, order)),
-    } : null,
   };
 }
 
@@ -135,19 +117,6 @@ function partsDate(snap: ProductionSnapshot): number | null {
   if (missed(rates.maintained)) return 0;
   const days = stockRunway(stocks.silicon ?? 0, rates.stockRates.silicon ?? 0);
   return days !== null && missed(computeRates({ ...rateInput, stocks: { ...stocks, silicon: 0 } }).maintained) ? days : null;
-}
-
-/** What an order would give once the store of silicon is empty. The Forged keep their cells here: asleep, they
- * would ask for no parts and the estimate would promise them everything. */
-function estimate(input: ProductionSnapshot['rateInput'], order: readonly SiliconLane[]): SiliconEstimate {
-  const dry = computeRates({ ...input, siliconOrder: order,
-    stocks: { ...input.stocks, silicon: 0, fuel_cells: Math.max(1, input.stocks.fuel_cells ?? 0) } });
-  return {
-    order: [...order], parts: dry.maintained,
-    mealsPerDay: dry.flows.reduce((sum, f) => sum + (f.made && f.resource === FINE_FOOD.vess ? f.tPerDay : 0), 0),
-    cellsPerDay: (dry.stockRates.fuel_cells ?? 0) + dry.popConsumption.cells
-      + (dry.hoverConsumption.fuel_cells ?? 0),
-  };
 }
 
 async function order(pool: pg.Pool, playerId: string, bodyId: string, nowMs: number,
@@ -168,13 +137,6 @@ export function orderChassis(pool: pg.Pool, playerId: string, bodyId: string, co
       `SELECT 1 FROM buildings WHERE body_id = $1 AND key = 'workshop' AND status = 'active' LIMIT 1`, [bodyId])).rowCount)
       throw new CommandError('not_available', notices.chassisWorkshop);
     await client.query('UPDATE bodies SET chassis_order = $2 WHERE id = $1', [bodyId, count]);
-  });
-}
-
-export function orderSilicon(pool: pg.Pool, playerId: string, bodyId: string, lanes: readonly string[], nowMs = Date.now()) {
-  return order(pool, playerId, bodyId, nowMs, async (client) => {
-    if (!isSiliconOrder(lanes)) throw new CommandError('workforce_invalid', notices.siliconUses);
-    await client.query('UPDATE bodies SET silicon_order = $2 WHERE id = $1', [bodyId, lanes]);
   });
 }
 

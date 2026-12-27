@@ -1,5 +1,9 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
+/** @verifies docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 */
 /** @verifies docs/BACKLOG.md#O1-100 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 */
+import { config } from '../../src/config.js';
+import { colonyPeoples } from '../../src/services/mixedColony.js';
 import { ageForecast, readAgeForecast } from '../../src/sim/ageForecast.js';
 import { populationLimit, residentTotals, stableSplit, starterResidents } from '@atg/shared';
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 */
@@ -119,6 +123,30 @@ function farm(recipe: 'food_1' | 'food_2' | 'food_3', tPerDay: number): Industry
   const output = world([], ingredients, [state]).rates.stockRates[recipe]!;
   return { ...state, baseBatchesPerDay: tPerDay / output };
 }
+
+describe('the next shortage of parts', () => {
+  const now = Date.UTC(2026, 11, 27);
+  const read = (silicon: number, industries: IndustryState[] = []) => {
+    const snap = world(['forged'], { silicon, fuel_cells: 100, carbon: 100 }, industries);
+    return colonyPeoples({ ...snap, chassisOrder: 0 }, { food: null, water: null, oxygen: null }, 2000, now);
+  };
+
+  it('dates the first missed parts in game days, including an empty store', () => {
+    const need = read(0).needs.parts;
+    const future = read(2 * need);
+    expect(future).not.toHaveProperty('silicon');
+    expect(future.next).toEqual({ supply: 'parts', at: new Date(now + 2 * 86_400_000 / config.TIME_SCALE).toISOString(), now: false });
+    expect(read(0).next).toEqual({ supply: 'parts', at: new Date(now).toISOString(), now: true });
+  });
+
+  it('does not announce a parts shortage if the mine covers them after the store empties', () => {
+    const mine: IndustryState = { buildingId: 'mine', key: 'mine', level: 1, recipe: 'extract:silicon',
+      baseBatchesPerDay: 1, workforce: 0, runPct: 100 };
+    const uses = [mine, farm('food_3', 10)];
+    expect(read(1, uses).next?.supply).not.toBe('parts');
+    expect(read(0, uses).forged.maintained).toBeCloseTo(1, 10);
+  });
+});
 
 describe('food balance of a mixed world', () => {
   const need = world(['human', 'vess'], {}).rates.popNeeds.meals;

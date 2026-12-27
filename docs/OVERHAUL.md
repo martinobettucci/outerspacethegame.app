@@ -494,7 +494,7 @@ No direct access to shipped economics. Publish hypotheses separately
 from observations in BALANCE_LOG round 18. Do not infer a production
 rule from the experiment. Mixed populations enter the game with the table of
 DESIGN_GUIDE §4.2: BACKLOG O2.39.
-The work differences, the workshop and the silicon priorities are served with the values of DESIGN_GUIDE §3.2-v2 n.
+The work differences, the workshop and the sharing of silicon are served with the values of DESIGN_GUIDE §3.2-v2 n.
 
 ### O6.20 Repeatable journeys and clock fixtures
 

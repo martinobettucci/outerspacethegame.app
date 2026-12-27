@@ -47,6 +47,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Needs of a person | The same aboard as on a world, according to the people | 2026-12-25 | [DESIGN_GUIDE §4.2](DESIGN_GUIDE.md#42-npc-roles) | served | O2.38, O2.39 |
+| Silicon shortages | The parts of the Forged come first. Farms and other industries share the rest in proportion to demand | 2026-12-27 | [DESIGN_GUIDE §3.2-v2 n](DESIGN_GUIDE.md#n-three-peoples-o239-tune) | served, campaign open | O5.33 |
 | Mixed populations | The population of a world is a mix of the three peoples | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served | O2.39 |
 | Population display | One person of the simulation reads as one thousand (178k of 12300k). Display only | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | served, campaign open | O1.71 |
 | Settlement dome | Every inhabited world shows a dome, derelict once abandoned, as new when resettled. No effect on the rules | 2026-12-25 | [GAME_BOOK §10](GAME_BOOK.md#10-efficiency-population--employment) | implemented | O1.72 |

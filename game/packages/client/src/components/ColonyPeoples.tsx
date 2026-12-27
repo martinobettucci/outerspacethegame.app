@@ -1,16 +1,16 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.117, 14.129 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
 import { SCHOOL, TRADES, tradeCounts, tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
 /**
  * The peoples of a world: who lives here, what each people takes every day, what
- * runs out first, the workshop of the Forged and the order in which silicon is
- * served. Every figure of the world comes from the server. Only the daily needs
- * are read from the shared table, people by people.
+ * runs out first and the workshop of the Forged. The world figures come from
+ * the server and the daily needs from the shared table, people by people.
  */
-import { useId, useState } from 'react';
-import { ArrowDown, ArrowUp, CircuitBoard, Hourglass, Users, Wrench } from 'lucide-react';
+import { useState } from 'react';
+import { Hourglass, Users, Wrench } from 'lucide-react';
 import { breathesFromStock, CHASSIS_COST, CHASSIS_ORDER_MAX, emptyResidents, foodOrder, headcount, OVERHAUL_COST, PEOPLE_UNIT, PEOPLES,
-  residentNeeds, type Climate, type Diner, type People, type SiliconLane } from '@atg/shared';
+  residentNeeds, type Climate, type Diner, type People } from '@atg/shared';
 import { api, type PlanetDetail } from '../api';
 import { formatMetric, formatPeople, formatWatch, peopleFieldName, weight } from '../i18n/displayUnits';
 import { TradeMap } from './TradeMap';
@@ -94,10 +94,7 @@ export function ColonyPeoples({ planet, onOrdered }: { planet: PlanetDetail; onO
           </> : <span>{words.none}</span>}
         </span>
       </article>
-      <div className="colony-peoples__orders">
-        <WorkshopDesk planet={planet} lang={lang} busy={busy} send={send} />
-        {peoples.silicon && <SiliconDesk key={peoples.silicon.order.join()} silicon={peoples.silicon} planetId={planet.id} lang={lang} busy={busy} send={send} />}
-      </div>
+      <WorkshopDesk planet={planet} lang={lang} busy={busy} send={send} />
       {peoples.trades && <TradeMap key={planet.id} planet={planet} busy={busy} send={send} />}
       {problem !== null && <p role="alert" className="colony-peoples__problem">{problemText(problem, lang)}</p>}
     </section>
@@ -214,60 +211,6 @@ function WorkshopDesk({ planet, lang, busy, send }: { planet: PlanetDetail; lang
           onClick={() => send(() => api.orderChassis(planet.id, count))}>{words.order}</button>
         {order > 0 && <button type="button" className="hw-key" disabled={busy}
           onClick={() => send(() => api.orderChassis(planet.id, 0))}>{words.stopOrder}</button>}
-      </div>
-    </article>
-  );
-}
-
-function SiliconDesk({ silicon, planetId, lang, busy, send }: {
-  silicon: NonNullable<PlanetDetail['peoples']['silicon']>; planetId: string; lang: Lang; busy: boolean; send: Send;
-}) {
-  const words = peopleLabels[lang], heading = useId();
-  const [draft, setDraft] = useState<SiliconLane[]>(silicon.order);
-  const changed = draft.some((lane, i) => lane !== silicon.order[i]);
-  const reading = (order: readonly SiliconLane[]) => silicon.estimates.find((e) => e.order.every((lane, i) => lane === order[i]))!;
-  const now = reading(silicon.order), then = reading(draft);
-  const move = (from: number, to: number) => {
-    const next = [...draft];
-    [next[from], next[to]] = [next[to]!, next[from]!];
-    setDraft(next);
-  };
-  const rows: [string, (e: typeof now) => string][] = [
-    [words.estimates.parts, (e) => percent(lang, e.parts)],
-    [words.estimates.meals, (e) => weight(lang, Math.max(0, e.mealsPerDay)) + words.perDay],
-    [words.estimates.cells, (e) => weight(lang, Math.max(0, e.cellsPerDay)) + words.perDay],
-  ];
-  return (
-    <article className="hw-block" data-testid="silicon-order" aria-labelledby={heading}>
-      <div className="hw-block__title" id={heading}><CircuitBoard size={15} aria-hidden /> {words.silicon}</div>
-      <p className="ls-window-note">{words.siliconHint}</p>
-      <ol className="silicon-lanes">
-        {draft.map((lane, i) => (
-          <li key={lane}>
-            <span>{i + 1}</span>
-            <strong>{words.lanes[lane]}</strong>
-            <button type="button" className="hw-key" disabled={busy || i === 0} aria-label={words.raise(words.lanes[lane])}
-              title={words.raise(words.lanes[lane])} onClick={() => move(i, i - 1)}><ArrowUp size={16} aria-hidden /></button>
-            <button type="button" className="hw-key" disabled={busy || i === draft.length - 1} aria-label={words.lower(words.lanes[lane])}
-              title={words.lower(words.lanes[lane])} onClick={() => move(i, i + 1)}><ArrowDown size={16} aria-hidden /></button>
-          </li>
-        ))}
-      </ol>
-      <table className="silicon-estimate">
-        <caption>{words.estimate}</caption>
-        <thead><tr><td /><th scope="col">{words.current}</th>{changed && <th scope="col">{words.changed}</th>}</tr></thead>
-        <tbody>
-          {rows.map(([label, read]) => (
-            <tr key={label}><th scope="row">{label}</th><td>{read(now)}</td>
-              {changed && <td data-moved={read(now) !== read(then) || undefined}>{read(then)}</td>}</tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="ls-window-note" role="status">{silicon.short ? words.siliconShort : words.siliconOk}</p>
-      <div className="people-order">
-        <button type="button" className="hw-key" disabled={busy || !changed}
-          onClick={() => send(() => api.orderSilicon(planetId, draft))}>{words.apply}</button>
-        {changed && <button type="button" className="hw-key" disabled={busy} onClick={() => setDraft(silicon.order)}>{words.reset}</button>}
       </div>
     </article>
   );

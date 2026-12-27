@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeTargets } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DAT.md §14.106 */
@@ -114,7 +115,7 @@ import {
   stopHarvest,
 } from '../services/harvest.js';
 import { disassembleGear, fabricateGear, fabricateGearAboard, installGear, listPlanetGear, loadItemCargo, uninstallGear, unloadItemCargo } from '../services/gear.js';
-import { orderTrades, orderChassis, orderSilicon } from '../services/mixedColony.js';
+import { orderTrades, orderChassis } from '../services/mixedColony.js';
 import { setConversion } from '../services/conversions.js';
 import {
   assignCrew,
@@ -739,17 +740,6 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance> {
     if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
     return wrap(reply, async () => {
       await orderChassis(deps.pool, player.id, id, parsed.data.count);
-      return { ok: true };
-    });
-  });
-
-  app.post('/planets/:id/silicon-order', async (req, reply) => {
-    const player = await requirePlayer(req);
-    const { id } = req.params as { id: string };
-    const parsed = z.object({ order: z.array(z.string()).max(8) }).strict().safeParse(req.body);
-    if (!parsed.success) return reply.status(400).send({ error: 'invalid_input' });
-    return wrap(reply, async () => {
-      await orderSilicon(deps.pool, player.id, id, parsed.data.order);
       return { ok: true };
     });
   });
