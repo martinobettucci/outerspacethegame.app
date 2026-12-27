@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { useLanguage } from '../i18n/session';
+import { motionSignal } from '../access/motionSignal';
 
 interface Extent {
   readonly top: number;
@@ -66,7 +67,8 @@ export function WorksList({ children }: { children: ReactNode }) {
   const turn = () => {
     const box = list.current;
     if (!box) return;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+    const still = motionSignal().matches;
     box.scrollTo({
       // Keep the last readable row in sight as a landmark.
       top: unseen.below ? box.scrollTop + box.clientHeight * 0.8 : 0,

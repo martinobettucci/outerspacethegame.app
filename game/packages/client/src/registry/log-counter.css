@@ -509,7 +509,8 @@
 }
 
 /* Motion is opt-in: without this block the strip simply appears. */
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .log-counter-feed {
     animation: log-counter-feed 360ms steps(12, end);
   }

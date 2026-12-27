@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** Minimal `MediaQueryList`: live `matches`, set-like listeners, manual events. */
@@ -131,6 +132,8 @@ describe('effective value', () => {
     { system: false, local: 'reduce', expected: true },
     { system: true, local: 'system', expected: true },
     { system: true, local: 'reduce', expected: true },
+    { system: false, local: 'full', expected: false },
+    { system: true, local: 'full', expected: false },
   ] as const)(
     'is $expected when the OS reduction is $system and the preference is $local',
     async ({ system, local, expected }) => {
@@ -154,6 +157,59 @@ describe('effective value', () => {
     query.matches = false;
     expect(signal.matches).toBe(false);
     expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('why a picture is held', () => {
+  it.each([
+    { system: false, local: 'system', held: null },
+    { system: true, local: 'system', held: 'device' },
+    { system: false, local: 'reduce', held: 'choice' },
+    { system: true, local: 'reduce', held: 'choice' },
+    { system: false, local: 'full', held: null },
+    { system: true, local: 'full', held: null },
+  ] as const)('is $held with device $system and choice $local', async ({ system, local, held }) => {
+    installSystem(system);
+    const { motionHold, motionPreference, deviceAsksLessMotion, setMotion } = await loadModule();
+    setMotion(local);
+    expect(motionHold()).toBe(held);
+    expect(motionPreference()).toBe(local);
+    expect(deviceAsksLessMotion()).toBe(system);
+  });
+
+  it('tells a watcher every change of device or choice, even when the picture stays held', async () => {
+    const { query } = installSystem(true);
+    const { motionSignal, motionHold, setMotion, subscribeMotion } = await loadModule();
+    const edges = vi.fn();
+    const seen: (string | null)[] = [];
+    motionSignal().addEventListener('change', edges);
+    const stop = subscribeMotion(() => seen.push(motionHold()));
+
+    setMotion('reduce');
+    setMotion('reduce');
+    setMotion('system');
+    expect(seen).toEqual(['choice', 'device']);
+    expect(edges).not.toHaveBeenCalled();
+
+    query.change(false);
+    expect(seen).toEqual(['choice', 'device', null]);
+    stop();
+    query.change(true);
+    expect(seen).toHaveLength(3);
+    expect(edges).toHaveBeenCalledTimes(2);
+  });
+
+  it('holds one system listener for watchers and listeners together', async () => {
+    const { query } = installSystem(false);
+    const { motionSignal, subscribeMotion } = await loadModule();
+    const listener = vi.fn();
+    const stop = subscribeMotion(vi.fn());
+    motionSignal().addEventListener('change', listener);
+    expect(query.listenerCount).toBe(1);
+    stop();
+    expect(query.listenerCount).toBe(1);
+    motionSignal().removeEventListener('change', listener);
+    expect(query.listenerCount).toBe(0);
   });
 });
 

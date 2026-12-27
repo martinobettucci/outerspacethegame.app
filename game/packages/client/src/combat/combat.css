@@ -465,6 +465,9 @@
 }
 .def-camera-tools .def-btn { color: var(--d-cold); background: #0e2230; }
 .def-camera-tools .def-expand { display: flex; }
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+.def-camera-tools .motion-hold { flex: 1 1 100%; }
+.def-camera-tools .motion-hold p { flex: 0 1 auto; }
 .def small.def-camera-help { text-align: center; padding: 2px 6px 7px; }
 .def-camera-help strong { color: var(--d-warm); }
 .def-camera-a11y {
@@ -508,6 +511,7 @@
   .def { --d-rim:#9bbfcb; --d-dim:#d5ecf2; }
   .def .def-btn { border-color: currentColor; }
 }
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .def *, .def *::before, .def *::after { animation: none !important; transition: none !important; }
 }

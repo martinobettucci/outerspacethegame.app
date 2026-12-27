@@ -291,6 +291,18 @@
   padding: 4px 9px;
   gap: 12px;
 }
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+/* The plate of a held picture stands under the monitor, never on the picture. */
+.fw-log:has(.motion-hold) {
+  flex-wrap: wrap;
+}
+/* The report line takes a row of its own rather than be cut beside the plate. */
+.fw-log:has(.motion-hold) > span {
+  flex-basis: auto;
+}
+.fw-monitor-foot .motion-hold {
+  padding-block: 0;
+}
 .fw-log > span {
   display: block;
   min-width: 0;

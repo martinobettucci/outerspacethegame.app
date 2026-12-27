@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -38,7 +39,7 @@ const FIELDS = ['contrast', 'motion', 'hotkeys', 'focus', 'text'] as const;
 
 const INVALID: { [K in keyof AccessProfile]: readonly unknown[] } = {
   contrast: ['HIGH', ' high', 'low', '', null, true, 1, ['high'], {}],
-  motion: ['full', 'Reduce', 'none', '', null, false, 0, ['reduce'], {}],
+  motion: ['Full', 'Reduce', 'none', '', null, false, 0, ['reduce'], {}],
   hotkeys: ['true', 'false', '', null, 0, 1, [true], {}],
   focus: ['STRONG', 'none', '', null, true, 1, ['strong'], {}],
   text: ['110', '120%', 0, -100, 99, 110.5, 130, 1e308, null, true, [110], {}],
@@ -47,7 +48,7 @@ const INVALID: { [K in keyof AccessProfile]: readonly unknown[] } = {
 function allProfiles(): AccessProfile[] {
   const profiles: AccessProfile[] = [];
   for (const contrast of ['standard', 'high'] as const) {
-    for (const motion of ['system', 'reduce'] as const) {
+    for (const motion of ['system', 'full', 'reduce'] as const) {
       for (const hotkeys of [true, false]) {
         for (const focus of ['normal', 'strong'] as const) {
           for (const text of [100, 110, 120] as const) {
@@ -65,7 +66,7 @@ function isValidProfile(profile: AccessProfile): boolean {
   return (
     Object.keys(profile).sort().join() === 'contrast,focus,hotkeys,motion,text' &&
     /^(standard|high)$/.test(profile.contrast) &&
-    /^(system|reduce)$/.test(profile.motion) &&
+    /^(system|full|reduce)$/.test(profile.motion) &&
     typeof profile.hotkeys === 'boolean' &&
     /^(normal|strong)$/.test(profile.focus) &&
     typeof profile.text === 'number' &&
@@ -148,9 +149,9 @@ describe('encodeProfile', () => {
     expect(encodeProfile(CUSTOM)).toBe(CUSTOM_RAW);
   });
 
-  it('round-trips each of the 48 profiles', () => {
+  it('round-trips each of the 72 profiles', () => {
     const profiles = allProfiles();
-    expect(profiles).toHaveLength(48);
+    expect(profiles).toHaveLength(72);
     for (const profile of profiles) {
       expect(decodeProfile(encodeProfile(profile))).toStrictEqual(profile);
     }
@@ -343,22 +344,25 @@ describe('effectiveMotion', () => {
   it.each([
     ['system', false, false],
     ['system', true, true],
+    ['full', false, false],
+    ['full', true, false],
     ['reduce', false, true],
     ['reduce', true, true],
   ] as const)('%s with system reduction %s gives %s', (motion, prefers, expected) => {
     expect(effectiveMotion({ ...DEFAULTS, motion }, prefers)).toBe(expected);
   });
 
-  it('never overrides a system request for less motion', () => {
+  it('follows the device only when the player has not chosen', () => {
     for (const profile of allProfiles()) {
-      expect(effectiveMotion(profile, true)).toBe(true);
+      expect(effectiveMotion(profile, true)).toBe(profile.motion !== 'full');
+      expect(effectiveMotion(profile, false)).toBe(profile.motion === 'reduce');
     }
   });
 
-  it('depends on no other preference', () => {
-    for (const profile of allProfiles()) {
-      expect(effectiveMotion(profile, false)).toBe(profile.motion === 'reduce');
-    }
+  it('keeps a profile written before the third choice', () => {
+    expect(decodeProfile('{"v":1,"profile":{"motion":"system"}}').motion).toBe('system');
+    expect(decodeProfile('{"v":1,"profile":{"motion":"reduce"}}').motion).toBe('reduce');
+    expect(decodeProfile('{"v":1,"profile":{"motion":"full"}}').motion).toBe('full');
   });
 });
 
@@ -366,7 +370,6 @@ describe('accessAttributes', () => {
   it('describes the defaults', () => {
     expect(accessAttributes(DEFAULT_ACCESS_PROFILE)).toStrictEqual({
       'data-contrast': 'standard',
-      'data-motion': 'system',
       'data-access-hotkeys': 'on',
       'data-focus': 'normal',
       'data-access-text': '100',
@@ -376,7 +379,6 @@ describe('accessAttributes', () => {
   it('describes a customized profile', () => {
     expect(accessAttributes(CUSTOM)).toStrictEqual({
       'data-contrast': 'high',
-      'data-motion': 'reduce',
       'data-access-hotkeys': 'off',
       'data-focus': 'strong',
       'data-access-text': '120',
@@ -391,7 +393,8 @@ describe('accessAttributes', () => {
       expect(Object.keys(attributes)).toStrictEqual(names);
       seen.add(JSON.stringify(attributes));
     }
-    expect(seen.size).toBe(48);
+    // Motion is written by the motion signal, which knows the device.
+    expect(seen.size).toBe(24);
   });
 
   it('leaves no stale value when profiles are applied in turn', () => {

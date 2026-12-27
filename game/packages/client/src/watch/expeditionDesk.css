@@ -334,6 +334,10 @@
   border-left: 2px solid var(--cold);
   font-size: 10px;
 }
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+.wing-hud .motion-hold p {
+  max-width: 24ch;
+}
 .wing-hud button {
   pointer-events: auto;
   font-size: 11px;
@@ -496,7 +500,8 @@
     transform: rotate(360deg);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .wing-bearing[data-still='false'] .wing-beam {
     animation: wing-radar-pass 4.5s linear infinite;
     transform-origin: 50% 50%;
@@ -668,7 +673,8 @@
     grid-template-columns: 200px minmax(315px, 1fr) 302px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .wing-link:before,
   .wing-hud > span:before,
   .wing-source:before {

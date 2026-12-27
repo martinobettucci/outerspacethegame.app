@@ -88,9 +88,9 @@ describe('panelHealth', () => {
   it('animates only during repair, and only when motion is welcome', () => {
     expect(decode(0.4)).not.toMatch(/animation|@keyframes/);
     const svg = decode(0.4, true);
-    const media = /@media \(prefers-reduced-motion:no-preference\)\{(?:[^{}]*\{[^{}]*\})*\}/;
-    expect(svg.match(media)?.[0].match(/animation:/g)).toHaveLength(2);
-    expect(svg.replace(media, '')).not.toContain('animation:');
+    expect(svg.match(/animation:/g)).toHaveLength(2);
+    // The caller decides: a held picture carries no animation at all.
+    expect(decodeURIComponent(panelHealth(0.4, true, true))).not.toMatch(/animation|@keyframes/);
   });
 
   it('is deterministic with a bounded 202-frame atlas', () => {

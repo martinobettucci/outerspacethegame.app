@@ -812,7 +812,8 @@ button.cmd-item-tile:hover, .cmd-item-tile[data-selected='true'] {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .cmd-item-icon[data-state='fabricating']::after {
     box-shadow: none;
   }
@@ -1249,7 +1250,7 @@ font-family: var(--font-mono);
   .sample-view .stock-turntable .atg-turn button {min-width:0;flex:0 1 43px}
 }
 @media (max-width:385px) {.sample-index{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (prefers-reduced-motion: reduce) {.sample-head i {animation:none}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 :root[data-motion='reduce'] .sample-head i {animation:none}
 
 .specimen-loading {position:absolute;inset:30% 0 auto;z-index:2;text-align:center;color:#8ee4d7;font:12px var(--font-mono);pointer-events:none}

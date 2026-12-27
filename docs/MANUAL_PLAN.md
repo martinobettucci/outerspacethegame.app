@@ -440,6 +440,10 @@ List bridge routes with the same labels and effective shortcuts as
 the bridge. Explain how to keep playing with letter keys disabled.
 Do not treat adjustments as orders or changes to the game clock.
 
+O1.80. Give the three motion choices: follow the device, full and reduce.
+Say that a still picture may carry a line with its reason and a Play key,
+which chooses full for the whole game. Name no screen.
+
 ### 10.26. Reading harbour activity
 
 O1.34. Explain that small shuttles, launches, crew rigs and work

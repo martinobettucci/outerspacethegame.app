@@ -80,9 +80,11 @@ const DEFS =
   `baseFrequency=".04 .9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 .5 0 0 0 -.1"/>` +
   `<feComposite in2="SourceGraphic" operator="in"/></filter></defs>`;
 
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+// A picture drawn as a file cannot read the page: the caller says `still`.
 const MOTION =
-  `<style>@media (prefers-reduced-motion:no-preference){.p{animation:p 2.4s ease-in-out infinite}` +
-  `.s{animation:s 4.8s linear infinite}}@keyframes p{50%{opacity:.66}}` +
+  `<style>.p{animation:p 2.4s ease-in-out infinite}` +
+  `.s{animation:s 4.8s linear infinite}@keyframes p{50%{opacity:.66}}` +
   `@keyframes s{from{opacity:.8;transform:translateX(-40px)}to{opacity:.8;transform:translateX(204px)}}</style>`;
 
 /** Renders the 248x32 structural annunciator as an SVG data URL for an img src. */

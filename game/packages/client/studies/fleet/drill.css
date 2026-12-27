@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 * {
   box-sizing: border-box;
 }
@@ -674,6 +675,20 @@ select {
     padding: 6px 10px;
   }
 }
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+/* On a narrow console the plate of a held picture takes a row of its own. */
+@media (max-width: 980px) {
+  .fd-body:has(.motion-hold) {
+    grid-template-rows: 48px auto minmax(285px, 1fr) 193px 32px;
+  }
+  .fd-upper:has(.motion-hold) {
+    flex-wrap: wrap;
+  }
+  .fd-upper .motion-hold {
+    flex: 1 1 100%;
+    order: -1;
+  }
+}
 /* Keep the complete five-contact fan in view at the compact console size. */
 .fd-flank > div:has(> .fd-card:nth-child(5)) {
   display: grid;
@@ -731,7 +746,7 @@ select {
 .fd-body[data-still='true'] .fd-lamp {
   animation: none;
 }
-@media (prefers-reduced-motion: reduce) {
+:where(:root[data-motion='reduce']) {
   .fd-lamp {
     animation: none;
   }

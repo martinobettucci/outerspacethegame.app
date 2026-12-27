@@ -293,7 +293,8 @@
 
 /* Motion and contrast preferences ----------------------------------------- */
 
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .agreement-receipt[data-pending='true'] .agreement-receipt__status::after {
     animation: agreement-receipt-feed 0.8s steps(8) infinite;
   }

@@ -431,7 +431,11 @@
     font-size: 10px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+.work-console .motion-hold p {
+  max-width: 26ch;
+}
+:where(:root[data-motion='reduce']) {
   .work-monitor[data-motion='live'] .work-signal i {
     animation: none;
   }

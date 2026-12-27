@@ -1,5 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O5-5 | docs/OPTIONAL_SERVICES.md §1–2/4–5 | docs/GAME_BOOK.md §3/10/19 | docs/DESIGN_GUIDE.md §2/16/19 | docs/DAT.md §14.13/14.19 | docs/SCHEMA.md §081 | docs/OBSERVATORY.md §2 | docs/DESIGN_SYSTEM_APP.md §14.32/14.38 | docs/MANUAL_PLAN.md §10.17 */
-import { memo, useId, useMemo, useState } from 'react';
+import { memo, useId, useMemo, useRef, useState } from 'react';
+import { MotionHold } from '../access/MotionHold';
+import { useReducedMotion } from '../access/useReducedMotion';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import {
   MARK_SIZE,
@@ -648,6 +651,8 @@ export function CharterPlot({ lang, origin, existing, issued, onOpen, activeId }
   const [probe, setProbe] = useState<Offset | null>(null);
   const [zoom, setZoom] = useState(0);
   const [sweeping, setSweeping] = useState(true);
+  const held = useReducedMotion();
+  const sweepKey = useRef<HTMLButtonElement>(null);
 
   // The reading follows the host whenever it opens another contact.
   const [seenActiveId, setSeenActiveId] = useState(activeId);
@@ -816,16 +821,21 @@ export function CharterPlot({ lang, origin, existing, issued, onOpen, activeId }
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className="cht-sweep-switch"
-                disabled={!enabled}
-                aria-pressed={sweeping}
-                onClick={() => setSweeping((value) => !value)}
-              >
-                {copy.sweep}
-              </button>
+              {/* The sweep stands still with the pictures: its switch leaves with it. */}
+              {!held && (
+                <button
+                  ref={sweepKey}
+                  type="button"
+                  className="cht-sweep-switch"
+                  disabled={!enabled}
+                  aria-pressed={sweeping}
+                  onClick={() => setSweeping((value) => !value)}
+                >
+                  {copy.sweep}
+                </button>
+              )}
             </div>
+            {enabled && <MotionHold lang={lang} className="cht-hold" focusTo={sweepKey} />}
           </div>
 
           <Readout reading={reading} prompt={prompt} copy={copy} lang={lang} />

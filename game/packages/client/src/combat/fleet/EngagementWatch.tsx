@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
 /** @spec docs/BACKLOG.md#O4-16 | docs/COMBAT.md §27 | docs/DESIGN_SYSTEM_APP.md §14.76 | docs/MANUAL_PLAN.md §10.55 | docs/DAT.md §14.56 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -41,6 +42,7 @@ import { useDialogFocus } from '../../components/useDialogFocus';
 import { useLanguage } from '../../i18n/session';
 import { useGameClock } from '../../hooks/useGameClock';
 import { useReducedMotion } from '../../access/useReducedMotion';
+import { MotionHold } from '../../access/MotionHold';
 import { sound } from '../../audio/effects';
 import { useAppState } from '../../state';
 import { useCombatText } from '../copy';
@@ -198,6 +200,7 @@ function Theater({
   const [aim, point] = useState<{ round: number; id: string | null }>();
   const [review, watch] = useState<{ id: string; start: number } | null>(null);
   const [still, hold] = useState(false);
+  const stillKey = useRef<HTMLButtonElement>(null);
   const [raised, enlarge] = useState(false);
   const monitor = useDialogFocus(() => enlarge(false), raised);
   const expandLabel = raised
@@ -476,14 +479,11 @@ function Theater({
               <i />
               {movie ? t('Replay', 'Relecture') + ' · ' + report?.round : t('Live', 'Direct')}
             </small>
-            <button
-              type="button"
-              onClick={() => hold(!still)}
-              aria-pressed={still || reduced}
-              disabled={reduced}
-            >
-              {t('Still', 'Fixe')}
-            </button>
+            {!reduced && (
+              <button type="button" ref={stillKey} onClick={() => hold(!still)} aria-pressed={still}>
+                {t('Still', 'Fixe')}
+              </button>
+            )}
             <button
               type="button"
               className="fw-enlarge"
@@ -502,6 +502,7 @@ function Theater({
           </div>
           {raised && (
             <div className="fw-monitor-foot">
+              <MotionHold lang={fr ? 'fr' : 'en'} focusTo={stillKey} />
               <span>
                 {t(
                   'Drag to rotate · Arrows to pan · 0 to center',
@@ -524,6 +525,7 @@ function Theater({
         </div>
       )}
       <div className="fw-log">
+        {!raised && <MotionHold lang={fr ? 'fr' : 'en'} focusTo={stillKey} />}
         <button
           className="def-btn"
           disabled={!report}

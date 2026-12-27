@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-3 | docs/COMBAT.md §12 | docs/BACKLOG.md#O4-2 | docs/COMBAT.md §§2–3,8–9,11 | docs/OVERHAUL.md §O4.2 | docs/DESIGN_SYSTEM_APP.md §14.57 */
-import { useEffect, useState, type CSSProperties } from 'react';
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Antenna,
@@ -22,6 +23,8 @@ import { FLEET_RULES, FLEET_TACTICS, tacticBlock, type FleetTactic } from '@atg/
 import { FleetScope } from '../../src/combat/fleet/FleetScope';
 import { doctrineText, reasonText } from '../../src/combat/fleet/tacticsCopy';
 import { useReducedMotion } from '../../src/access/useReducedMotion';
+import { startMotion } from '../../src/access/motionChoice';
+import { MotionHold } from '../../src/access/MotionHold';
 import {
   available,
   remainingLock,
@@ -46,6 +49,7 @@ function Bridge() {
   const [fr, locale] = useState(() => new URLSearchParams(location.search).get('lang') === 'fr');
   const [s, set] = useState(() => makeDrill('convoy', performance.now()));
   const [staticView, freeze] = useState(false);
+  const pauseKey = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
   const still = staticView || reduced;
   const say = (en: string, frText: string) => (fr ? frText : en);
@@ -204,15 +208,17 @@ function Bridge() {
           ))}
         </div>
         <div className="fd-misc">
-          <button
-            title={say('Reduced motion', 'Mouvement réduit')}
-            aria-label={say('Reduced motion', 'Mouvement réduit')}
-            disabled={reduced}
-            onClick={() => freeze((x) => !x)}
-            aria-pressed={still}
-          >
-            <Pause size={15} />
-          </button>
+          {!reduced && (
+            <button
+              ref={pauseKey}
+              title={say('Reduced motion', 'Mouvement réduit')}
+              aria-label={say('Reduced motion', 'Mouvement réduit')}
+              onClick={() => freeze((x) => !x)}
+              aria-pressed={still}
+            >
+              <Pause size={15} />
+            </button>
+          )}
           <button lang={fr ? 'en' : 'fr'} onClick={() => locale((v) => !v)}>
             {fr ? 'EN' : 'FR'}
           </button>
@@ -228,6 +234,8 @@ function Bridge() {
             <strong>{note}</strong>
           </div>
         </div>
+        {/* The page is a grid of fixed rows: the plate stands inside this one. */}
+        <MotionHold lang={fr ? 'fr' : 'en'} focusTo={pauseKey} />
         <div className="fd-clock">
           <Timer size={17} />
           <div>
@@ -439,4 +447,6 @@ function Bridge() {
     </main>
   );
 }
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+startMotion(document.documentElement, window);
 createRoot(document.getElementById('fleet')!).render(<Bridge />);

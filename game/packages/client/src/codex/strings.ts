@@ -489,8 +489,9 @@ export const codexEn = {
     orders: 'A refusal tells you why the order stopped. Correct the cause and review the terms again. If the reply is lost, the order may already have gone through. Check the latest stock, fleet positions or receipts before sending it again.',
     access:
       'Open Bridge settings with the switches icon in the top bar or press I. Change the bridge language here or in First watch. The choice follows your commander on this device. The same setting changes your instruments, including the stock list, port, defense console, diplomacy controls, television and Codex. Goods, equipment, buildings, hulls, technologies, the words engraved on your dials and your combat reports all follow it. So do the two ships you started with. It does not rename commanders, worlds or a ship you named yourself. A level reads L in English and N in French. Order refusals follow your bridge language. When you change it, a refusal on screen is rewritten with the same names and quantities. So is the reason that holds an order or a ship. Older logs can keep their original wording.',
+    // @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 | docs/MANUAL_PLAN.md §10.25
     visibility:
-      'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Choose Reduce to stop decorative animation. Follow system honours your device’s reduced motion setting. Time, stores and orders keep advancing.',
+      'Use Display to try higher contrast, a stronger focus outline or larger text on the instruments. The pressure gauge is a sample. Motion has three choices. Follow the device keeps pictures still when your device asks for less motion. Full moves them, whatever the device asks. Reduce holds them all. Some still pictures carry a short line that says why, with a Play key that chooses Full for the whole game. The choice stays on this device. Time, stores and orders keep advancing.',
     escape:
       'Switch off Keyboard shortcuts to ignore bridge letters and the TV key. You can still open each station from its button. In Commands, type a destination or its key, use the arrows and press Enter. Escape clears a search, then closes the panel. Restore defaults resets the display and shortcuts on this device, including for other commanders. Your language stays the same.',
     relay:
@@ -512,7 +513,7 @@ export const codexEn = {
     receiver:
       'While a screen waits for its reading, a receiver shows a moving blue wave. A broken amber line means that no answer came. Press the key under it to call again. If a world does not answer, a second key takes you back to the chart. A flat line means that there is nothing to show yet.',
     signal:
-      'The CRT key switches the glass displays between phosphor and direct picture. Both keep the controls sharp. With reduced motion enabled, ambient movement and interference stop. The signal choice stays on this device.',
+      'The CRT key switches the glass displays between phosphor and direct picture. Both keep the controls sharp. While motion is reduced, ambient movement and interference stop. The signal choice stays on this device.',
     title: 'Audio',
     lead: 'The mixer lives in the top bar. Click the speaker to mute or unmute everything at once; open the panel beside it to balance four independent channels, each keyboard-reachable.',
     sounds:

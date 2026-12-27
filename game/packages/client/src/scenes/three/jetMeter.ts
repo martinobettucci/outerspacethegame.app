@@ -78,10 +78,12 @@ const gradient = (id: string, stops: string): string =>
 const stop = (offset: number, color: string, opacity = 1): string =>
   `<stop offset="${offset}" stop-color="${color}" stop-opacity="${opacity}"/>`;
 
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+// A picture drawn as a file cannot read the page: the caller says `still`.
 const STYLE =
-  `<style>.a,.b{transform-origin:60px 92px}@media (prefers-reduced-motion:no-preference){` +
+  `<style>.a,.b{transform-origin:60px 92px}` +
   `.a{animation:q 1.3s ease-in-out infinite alternate}.b{animation:q .9s ease-in-out infinite alternate}` +
-  `.p{animation:p .9s ease-in-out infinite alternate}}` +
+  `.p{animation:p .9s ease-in-out infinite alternate}` +
   `@keyframes q{to{transform:rotate(-.5deg)}}@keyframes p{to{opacity:.45}}</style>`;
 const DEFS =
   `<defs>` +

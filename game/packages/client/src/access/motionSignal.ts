@@ -1,15 +1,19 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /**
- * Reduced-motion signal: the player's local preference combined with the
- * operating system's `prefers-reduced-motion` setting.
+ * The one reading of the motion decision: the player's choice, and the request
+ * of the device (`prefers-reduced-motion`) while the player has not chosen.
  *
- * The local preference can only add a reduction. It can never cancel one that
- * the operating system asks for.
+ * Scripts read this signal. Style sheets read the root attribute that
+ * `motionChoice` writes from it. Nothing else asks the device.
  *
  * Importing this module touches no global. See useReducedMotion for the React subscription.
  */
 
-type MotionPreference = 'system' | 'reduce';
+export type MotionPreference = 'system' | 'full' | 'reduce';
+
+/** Why pictures are held: the device asks for it, or the player chose it. */
+export type MotionHoldReason = 'device' | 'choice';
 
 /** The subset of `MediaQueryList` that motion-aware code needs. */
 export interface MotionSignal {
@@ -42,6 +46,9 @@ let draining = false;
 
 const registrations = new Map<() => void, Registration>();
 
+/** Told of every change of the device or the choice, even without an edge. */
+const watchers = new Set<() => void>();
+
 /** Edges awaiting delivery, each with the registrations present when it occurred. */
 const pendingEdges: (readonly Registration[])[] = [];
 
@@ -61,8 +68,24 @@ function getSystemQuery(): MediaQueryList | null {
   return systemQuery;
 }
 
+/** The request of the device alone, whatever the player chose. */
+export function deviceAsksLessMotion(): boolean {
+  return getSystemQuery()?.matches ?? false;
+}
+
+/** The player's choice, `'system'` while nothing was chosen. */
+export function motionPreference(): MotionPreference {
+  return preference;
+}
+
+/** Why pictures are held now, or `null` when they move. */
+export function motionHold(): MotionHoldReason | null {
+  if (preference === 'reduce') return 'choice';
+  return preference === 'system' && deviceAsksLessMotion() ? 'device' : null;
+}
+
 function isMotionReduced(): boolean {
-  return preference === 'reduce' || (getSystemQuery()?.matches ?? false);
+  return motionHold() !== null;
 }
 
 function reportListenerError(error: unknown): void {
@@ -112,9 +135,26 @@ function publishChange(): void {
   }
 }
 
+function tellWatchers(): void {
+  for (const notify of [...watchers]) {
+    try {
+      notify();
+    } catch (error) {
+      reportListenerError(error);
+    }
+  }
+}
+
+function systemChanged(): void {
+  publishChange();
+  tellWatchers();
+}
+
+const listening = () => registrations.size > 0 || watchers.size > 0;
+
 function attachToSystem(): void {
   try {
-    getSystemQuery()?.addEventListener('change', publishChange);
+    getSystemQuery()?.addEventListener('change', systemChanged);
   } catch {
     // Without system events, `matches` stays live and local changes still notify.
   }
@@ -122,7 +162,7 @@ function attachToSystem(): void {
 
 function detachFromSystem(): void {
   try {
-    systemQuery?.removeEventListener('change', publishChange);
+    systemQuery?.removeEventListener('change', systemChanged);
   } catch {
     // Harmless: publishChange does nothing while there are no registrations.
   }
@@ -137,7 +177,7 @@ const signal: MotionSignal = Object.freeze({
     if (type !== 'change' || registrations.has(fn)) return;
 
     if (registrations.size === 0) {
-      attachToSystem();
+      if (!listening()) attachToSystem();
       // Changes that nobody was listening to are not edges for this listener.
       announced = isMotionReduced();
     }
@@ -152,20 +192,31 @@ const signal: MotionSignal = Object.freeze({
 
     registration.active = false;
     registrations.delete(fn);
-    if (registrations.size === 0) detachFromSystem();
+    if (!listening()) detachFromSystem();
   },
 });
 
 /**
- * Sets the player's local preference. `'system'` follows the operating system;
- * `'reduce'` always reduces motion.
+ * Sets the player's choice. `'system'` follows the device; `'full'` and
+ * `'reduce'` win over it.
  *
  * Listeners run synchronously, before this returns, if the effective value
  * changed. When called from a listener, they run after the current cycle.
  */
 export function setMotion(value: MotionPreference): void {
+  const changed = value !== preference;
   preference = value;
   publishChange();
+  if (changed) tellWatchers();
+}
+
+/** Calls back on each change of the choice or of the device. Returns the release. */
+export function subscribeMotion(notify: () => void): () => void {
+  if (!listening()) attachToSystem();
+  watchers.add(notify);
+  return () => {
+    if (watchers.delete(notify) && !listening()) detachFromSystem();
+  };
 }
 
 /** Returns the shared signal. The same object is returned on every call. */

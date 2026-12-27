@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O2-43 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.101 | docs/MANUAL_PLAN.md §10.84 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -44,6 +45,7 @@ import { HunterScope } from './HunterScope';
 import { useAppState } from '../state';
 import { useGameClock } from '../hooks/useGameClock';
 import { useReducedMotion } from '../access/useReducedMotion';
+import { MotionHold } from '../access/MotionHold';
 import { problemText } from '../i18n/problems';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { FleetScope, type ScopeActor } from '../combat/fleet/FleetScope';
@@ -527,11 +529,11 @@ export function ExpeditionDesk({ lang, ships, initial, battle, sighting, error, 
                 <span>
                   {t('Formation view', 'Vue de formation')} · {actors.length}/{members.length}
                 </span>
-                {!reduced && (
+                <MotionHold lang={fr ? 'fr' : 'en'}>
                   <button type="button" aria-pressed={still} onClick={() => hold(!still)}>
                     {t('Still', 'Fixe')}
                   </button>
-                )}
+                </MotionHold>
               </div>
             )}
           </div>

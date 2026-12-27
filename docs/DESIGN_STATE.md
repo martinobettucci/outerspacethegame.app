@@ -213,6 +213,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Units of measure | UTC, tonnes, whole people | 2026-12-25 | [DESIGN_SYSTEM_APP §14.81](DESIGN_SYSTEM_APP.md#1481--site-beacons-and-work-list) | served, proof open | O1.50 |
 | Figures | Decimal comma on every French screen, one formatter; a level or tier is N in French | 2026-12-26 | [DESIGN_SYSTEM_APP §14.128](DESIGN_SYSTEM_APP.md#14128--figures-and-the-letter-of-a-level-o174) | served, campaign open | O1.74 |
 | Keyboard and access | One cabinet for shortcuts, motion and picture | 2026-12-24 | [DESIGN_SYSTEM_APP §14.47](DESIGN_SYSTEM_APP.md#1447-bridge-accessibility-controls) | served | O1.33 |
+| Motion | The player has the last word: follow the device, full or reduce. A held picture says why and has a live key | 2026-12-26 | [DESIGN_SYSTEM_APP §14.137](DESIGN_SYSTEM_APP.md#14137--motion-the-player-has-the-last-word-o180) | served, proof open | O1.80 |
 
 ## Sound, news and manual
 

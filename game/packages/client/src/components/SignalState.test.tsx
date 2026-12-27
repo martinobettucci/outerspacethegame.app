@@ -46,7 +46,8 @@ describe('the receiver of a wait or a failure', () => {
     for (const file of files) expect(read(file), file).not.toMatch(/ls-bootstrap__|scene-state|ops-loader|comms-loading/);
   });
 
-  it('keeps its trace still for a reader who asked for less motion', () => {
-    expect(read('components/signalState.css')).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation: none/);
+  // @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+  it('keeps its trace still while motion is reduced', () => {
+    expect(read('components/signalState.css')).toMatch(/:root\[data-motion='reduce'\][\s\S]*animation: none/);
   });
 });

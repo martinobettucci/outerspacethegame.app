@@ -1,10 +1,14 @@
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O4-11 | docs/COMBAT.md §22 | docs/ANIMATION.md §10 | docs/ASSET_PIPELINE.md §10.5 | docs/DESIGN_SYSTEM_APP.md §14.71 | docs/DAT.md §14.50 | docs/MANUAL_PLAN.md §10.50 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import {Globe2} from 'lucide-react'
 import { useAudio } from '../audio/useAudio'
+import { MotionHold } from '../access/MotionHold'
+import { useReducedMotion } from '../access/useReducedMotion'
+import { useLanguage } from '../i18n/session'
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2/§3/§4/§7/§8 | docs/OVERHAUL.md §O1 | docs/DESIGN_SYSTEM.md §6/§9 | docs/DESIGN_SYSTEM_APP.md §5/§6/§14 | docs/MANUAL_PLAN.md §6 */
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { BadgeAlert, Building2, Camera, Maximize, Minimize, Pause, Play, RotateCcw, Scan, ZoomIn, ZoomOut, type LucideIcon } from 'lucide-react';
 import { hullPortrait } from '../scenes/three/VesselStage';
 import { useCombatText } from './copy';
@@ -21,8 +25,8 @@ function Still({ actor }: { actor: Actor }) {
   return shape.kind==='screen' ? <BadgeAlert size={54} aria-hidden /> : <Building2 size={54} aria-hidden />;
 }
 
-function CameraControl({ label, icon:Icon, act }: { label:string; icon:LucideIcon; act:()=>void }) {
-  return <button type="button" className="def-btn def-icon" title={label} aria-label={label} onClick={act}>
+function CameraControl({ label, icon:Icon, act, keyRef }: { label:string; icon:LucideIcon; act:()=>void; keyRef?:RefObject<HTMLButtonElement> }) {
+  return <button ref={keyRef} type="button" className="def-btn def-icon" title={label} aria-label={label} onClick={act}>
     <Icon aria-hidden size={18} />
   </button>;
 }
@@ -39,11 +43,14 @@ function Caption({ actor, damage, lost }: { actor:Actor; damage?:number; lost?:b
  * target. Incoming reports may update the figures without reopening it. */
 export function EncounterStage({ shot, compact=false }: { shot:Encounter; compact?:boolean }) {
   const {copy, format}=useCombatText();
+  const lang=useLanguage();
   const {manager}=useAudio()
   const canvas=useRef<HTMLCanvasElement>(null);
   const runtime=useRef<ReturnType<typeof createEncounterStage>|null>(null);
   const [unavailable,fail]=useState(false);
   const [paused,pause]=useState(false);
+  const held=useReducedMotion();
+  const pauseKey=useRef<HTMLButtonElement>(null);
   const [expanded,enlarge]=useState(false);
   const captions=useId(), description=useId();
   useEffect(()=>{
@@ -100,10 +107,12 @@ export function EncounterStage({ shot, compact=false }: { shot:Encounter; compac
       <CameraControl label={copy.zoomOut} icon={ZoomOut} act={()=>runtime.current?.key('-')} />
       <CameraControl label={copy.zoomIn} icon={ZoomIn} act={()=>runtime.current?.key('+')} />
       <CameraControl label={copy.reset} icon={Scan} act={()=>runtime.current?.key('Home')} />
-      <CameraControl label={paused?copy.play:copy.pause} icon={paused?Play:Pause} act={()=>runtime.current?.pause(!paused)} />
+      {(!held || !paused) && <CameraControl keyRef={pauseKey} label={paused?copy.play:copy.pause} icon={paused?Play:Pause} act={()=>runtime.current?.pause(!paused)} />}
       {flash && <CameraControl label={copy.replay} icon={RotateCcw} act={()=>runtime.current?.replay()} />}
       <span className="def-expand"><CameraControl label={expanded?copy.collapse:copy.expand}
         icon={expanded?Minimize:Maximize} act={()=>enlarge(!expanded)} /></span>
+      {/* A held picture says why on its own line, under the camera keys. */}
+      <MotionHold lang={lang} label={copy.play} playing={!paused} focusTo={pauseKey} />
     </div>}
     <small className="def-camera-help" id={description}>
       {unavailable ? copy.noCamera : <>

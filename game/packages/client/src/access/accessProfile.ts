@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /**
  * Display and input preferences, kept on the player's device.
  *
@@ -6,10 +7,11 @@
  * Callers pass in the storage and the system motion preference, and apply the
  * returned attributes themselves. The fields and storage version below are the device contract.
  */
+import type { MotionPreference } from './motionSignal';
 
 export type AccessProfile = {
   contrast: 'standard' | 'high';
-  motion: 'system' | 'reduce';
+  motion: MotionPreference;
   hotkeys: boolean;
   focus: 'normal' | 'strong';
   text: 100 | 110 | 120;
@@ -30,7 +32,7 @@ export const DEFAULT_ACCESS_PROFILE: Readonly<AccessProfile> = Object.freeze({
 });
 
 const CONTRASTS = ['standard', 'high'] as const;
-const MOTIONS = ['system', 'reduce'] as const;
+const MOTIONS = ['system', 'full', 'reduce'] as const;
 const HOTKEYS = [true, false] as const;
 const FOCUSES = ['normal', 'strong'] as const;
 const TEXTS = [100, 110, 120] as const;
@@ -117,26 +119,25 @@ export function encodeProfile(value: AccessProfile): string {
 }
 
 /**
- * Whether motion should be reduced. The game can ask for less motion than the
- * system does, never for more.
+ * Whether motion should be reduced. The device decides only while the player
+ * has not chosen.
  */
 export function effectiveMotion(profile: AccessProfile, prefersReduced: boolean): boolean {
-  return prefersReduced || profile.motion === 'reduce';
+  return profile.motion === 'reduce' || (profile.motion === 'system' && prefersReduced);
 }
 
 /**
- * Attributes to set on the document element. All five are always present, so
+ * Attributes to set on the document element. All four are always present, so
  * applying a new profile replaces every value from the previous one. Values
  * come from a closed set, even if the input is invalid at runtime.
  *
- * `data-motion` is the preference itself, not the effective result:
- * style sheets must also honour `prefers-reduced-motion`.
+ * `data-motion` is not one of them: it holds the effective result, which needs
+ * the device too. `motionChoice` writes it.
  */
 export function accessAttributes(profile: AccessProfile): Record<string, string> {
   const safe = withDefaults(profile);
   return {
     'data-contrast': safe.contrast,
-    'data-motion': safe.motion,
     'data-access-hotkeys': safe.hotkeys ? 'on' : 'off',
     'data-focus': safe.focus,
     'data-access-text': String(safe.text),

@@ -31,3 +31,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : « Commission world » répond « The population has changed. Check the passenger list again. » quand la répartition des 200 000 passagers bouge entre la revue et la confirmation, même d’une unité que l’écran arrondi ne montre pas.
 - Mesure : `server/src/services/orbitalWorlds.ts`, `launchHabitat`, égalité exacte des trois effectifs calculés par `habitatManifest` (`shared/src/orbitals.ts`). Vu une fois sur trois passages de `orbital.play.ts` à TIME_SCALE=3600, 26 décembre. Fréquence à vitesse réelle non mesurée.
 - Issue retenue : laisser le serveur embarquer son propre décompte quand l’écart ne change pas les effectifs affichés.
+
+### Au téléphone, Flotte et Défense débordent en largeur
+
+- Status: open
+- Constat : à 390 px de large, les écrans Flotte et Défense glissent de côté et une partie du titre ou des touches sort de l’image.
+- Mesure : vu pendant O1.80 le 27 décembre, avec et sans la plaque des animations ; capture `ship-held` au téléphone en français.
+- Issue retenue : chaque bande de l’écran tient dans la largeur, seules les tables longues défilent dans leur cadre.

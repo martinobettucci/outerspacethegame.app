@@ -294,7 +294,8 @@
 .watch-fleet small svg{display:inline;vertical-align:-1px;margin-right:3px;color:inherit}
 .watch-fleet [data-held] img{opacity:.55}
 .watch-fleet .watch-state{color:#ffd18b}
-@media(prefers-reduced-motion:reduce){.watch-send svg:last-child{transition:none}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']){.watch-send svg:last-child{transition:none}}
 
 /** @spec docs/BACKLOG.md#O1-57 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.92 | docs/MANUAL_PLAN.md §10.74 */
 .craft-mark{

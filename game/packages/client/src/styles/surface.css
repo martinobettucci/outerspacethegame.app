@@ -444,7 +444,8 @@
 .planet-active-works__list button.site-alarm[data-state=Repair] {color:var(--light-blue)}
 .planet-active-works__list button.site-alarm:hover {box-shadow:inset 0 0 0 1px currentColor}
 .building-condition .site-zoom {background:var(--cap);color:var(--light-blue)}
-@media(prefers-reduced-motion:no-preference){
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']){
  .planet-active-works__list button.site-alarm[data-state=Fire]>svg:first-child{
   animation:fire-caution 2.1s ease-in-out infinite alternate
  }
@@ -594,7 +595,8 @@
 .planet-scene .planet-active-works__list .site-alarm .ls-operation-timer{margin:1px 0 0;max-width:100%;min-width:0}
 .planet-scene .planet-active-works__list .site-alarm .ls-operation-timer__label{display:none}
 @keyframes construction-lamp {0%,19%,100% {opacity:1} 61%,76% {opacity:.48}}
-@media(prefers-reduced-motion:no-preference){
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']){
  .planet-scene .work-beacon:not([data-highlight]) i{animation:construction-lamp 2.4s ease-in-out infinite}
 }
 @media(forced-colors:active){

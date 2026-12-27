@@ -166,10 +166,8 @@ describe('scope', () => {
     // Bad:  .ls-shell button                    (active with every switch off)
     const switched =
       /^html(?:\[data-(?:contrast='high'|focus='strong'|motion='reduce')\]|:is\(\[data-contrast='high'\], \[data-focus='strong'\]\)) \.ls-shell(?=$|[\s:])/;
-    const systemMotion = /^html \.ls-shell(?=$|[\s:])/;
     for (const rule of styleRules) {
-      const gate = inMedia(rule, 'prefers-reduced-motion') ? systemMotion : switched;
-      for (const selector of rule.selectors) expect(selector).toMatch(gate);
+      for (const selector of rule.selectors) expect(selector).toMatch(switched);
     }
   });
 
@@ -244,7 +242,7 @@ describe('paint only', () => {
 
   it('reserves !important for reduced motion', () => {
     for (const rule of styleRules) {
-      const isMotion = isGatedBy(rule, MOTION) || inMedia(rule, 'prefers-reduced-motion');
+      const isMotion = isGatedBy(rule, MOTION);
       for (const [property, value] of rule.declarations) {
         expect(value.includes('!important'), `${property} in ${describeRule(rule)}`).toBe(isMotion);
       }
@@ -375,14 +373,11 @@ describe('strong focus', () => {
 
 describe('reduced motion', () => {
   const manual = styleRules.filter((rule) => isGatedBy(rule, MOTION));
-  const system = styleRules.filter((rule) => inMedia(rule, 'prefers-reduced-motion'));
 
-  it('treats the game switch and the system preference alike', () => {
+  // @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+  it('answers to the root reading alone, which already counts the device', () => {
     expect(manual).toHaveLength(1);
-    expect(system).toHaveLength(1);
-    const ungated = manual[0]?.selectors.map((selector) => selector.replace("[data-motion='reduce']", ''));
-    expect(system[0]?.selectors).toEqual(ungated);
-    expect([...(system[0]?.declarations ?? [])]).toEqual([...(manual[0]?.declarations ?? [])]);
+    expect(styleRules.filter((rule) => inMedia(rule, 'prefers-reduced-motion'))).toEqual([]);
   });
 
   it('exempts essential motion on every descendant selector', () => {

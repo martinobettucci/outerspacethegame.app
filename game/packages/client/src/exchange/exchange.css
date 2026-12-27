@@ -435,11 +435,13 @@ html[data-picture="crt"] .ex-port__vessel::before {
 .ex-spin {animation:exchange-refresh 1s linear infinite}
 @keyframes exchange-refresh {to {transform:rotate(360deg)}}
 @keyframes exchange-arrival {from {transform:translateY(6px);opacity:0}to {transform:none;opacity:1}}
-@media (prefers-reduced-motion:no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .ex-dialog[open] {animation:exchange-arrival .16s ease-out}
   .ex-status {animation:exchange-arrival .17s ease-out}
 }
-@media (prefers-reduced-motion:reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .market-screen .ex-deck,.market-screen .ex-deck * {
     animation:none!important;transition:none!important;scroll-behavior:auto!important;
   }

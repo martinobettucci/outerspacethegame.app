@@ -487,7 +487,8 @@
   .dip-screen .dip-first-contact { padding: 20px; }
   .dip-screen .message-composer { padding-block: 8px; }
 }
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .dip-screen *, .dip-screen *::before, .dip-screen *::after {
     animation: none !important;
     transition: none !important;

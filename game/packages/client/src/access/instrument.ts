@@ -22,8 +22,6 @@ export const instrument = defineCopy({
   },
   frame: { en: 'Optical test', fr: 'Mire optique' },
   moving: { en: 'Motion on', fr: 'Animation active' },
-  stationary: { en: 'Motion reduced', fr: 'Animation réduite' },
-  system: { en: 'Your device limits motion', fr: 'Animation limitée par l’appareil' },
   switches: {
     en: 'Display controls stay on this device.',
     fr: 'Les réglages d’affichage restent sur cet appareil.',

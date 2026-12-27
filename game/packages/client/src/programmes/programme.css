@@ -547,7 +547,8 @@
 }
 
 /* The tape feeds briefly when the reader starts or changes leg, then rests. */
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .tape-pilot[data-state='active'] .tape-pilot__sprockets {
     animation: tape-pilot-feed 0.6s linear 4;
   }

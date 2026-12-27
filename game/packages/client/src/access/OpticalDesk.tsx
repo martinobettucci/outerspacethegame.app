@@ -34,7 +34,7 @@ export default function OpticalDesk({ lang, language, device, items, active, go,
           content: (
             <div className="ots-grid">
               <div className="ots-channel">
-                <OpticalBench lang={lang} manual={profile.motion === 'reduce'} />
+                <OpticalBench lang={lang} />
                 <fieldset className="ots-language">
                   <legend>{instrument(lang, 'language')}</legend>
                   {(['en', 'fr'] as const).map((value) => (

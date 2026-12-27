@@ -88,6 +88,7 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template-rows: minmax(0, 1fr);
   align-items: start;
   gap: 12px;
   font-size: 0.9rem;
@@ -108,6 +109,10 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
   align-content: start;
   gap: 12px;
   min-width: 0;
+  /* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+  /* The motion plate can make this column taller than the desk: it scrolls, the settings stay. */
+  max-height: 100%;
+  overflow: hidden auto;
 }
 .ots-glass {
   margin: 0;
@@ -116,7 +121,8 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
   background: var(--smoke);
   overflow: hidden;
 }
-.ots-glass :is(canvas, svg) {
+/* The picture only: an icon of the motion plate in the caption keeps its own size. */
+.ots-glass > :is(canvas, svg) {
   display: block;
   width: 100%;
   height: auto;
@@ -137,6 +143,12 @@ html[data-contrast='high'] .ls-shell :is(.ls-rail-button.is-active, .ls-button--
 }
 .ots-glass figcaption strong {
   color: #7df6d4;
+}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+.ots-glass figcaption .motion-hold {
+  flex: 1 1 100%;
+  justify-content: space-between;
+  text-transform: none;
 }
 .ots-language {
   display: flex;

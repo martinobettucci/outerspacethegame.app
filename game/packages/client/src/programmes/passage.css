@@ -348,7 +348,8 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .passage-desk .pd-button {
     transition:
       transform 80ms ease-out,
@@ -360,7 +361,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .passage-desk .pd-button:active {
     transform: none;
   }

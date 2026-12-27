@@ -404,7 +404,8 @@
 
 /* Motion: opt-in only, and the lamp stops after three blinks. -------------- */
 
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .sust-band,
   .sust-gap {
     transition:

@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @verifies docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+/** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { test, expect } from '@playwright/test';
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
@@ -65,7 +66,11 @@ test('Inspect an occupied spaceport without losing an unsaved crew setting', asy
   await expect(desk.locator('.work-index')).toHaveText('Freight apron');
   await record('machine');
   if (!reduced) await button(desk, 'Still frame').click();
-  else await expect(button(desk, 'Reduced motion')).toBeDisabled();
+  else {
+    // Held by the device: the console says why, and its key is there to start the picture.
+    await expect(desk.locator('.motion-hold p')).toHaveText('Your device asks for less motion.');
+    await expect(button(desk, 'Play')).toBeEnabled();
+  }
   await expect(desk).toHaveAttribute('data-motion', 'hold');
   await page.mouse.move(4, 4);
   await wait(1350);

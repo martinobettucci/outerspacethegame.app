@@ -1,4 +1,5 @@
 /** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { AccessProfile } from './accessProfile';
@@ -59,7 +60,8 @@ describe('BridgeAccess markup', () => {
         'High contrast',
         'Keyboard shortcuts',
         'Motion',
-        'Follow system',
+        'Follow the device',
+        'Full',
         'Focus outline',
         'Text size',
         '110%',
@@ -75,7 +77,8 @@ describe('BridgeAccess markup', () => {
         'Contraste élevé',
         'Raccourcis clavier',
         'Animations',
-        'Selon le système',
+        'Selon l’appareil',
+        'Complètes',
         'Contour de focus',
         'Taille du texte',
         '110\u00a0%',
@@ -115,6 +118,7 @@ describe('BridgeAccess markup', () => {
 
     expect(radios.map((radio) => radio.get('value'))).toEqual([
       'system',
+      'full',
       'reduce',
       'normal',
       'strong',

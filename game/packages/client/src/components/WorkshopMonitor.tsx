@@ -3,6 +3,7 @@
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,6 +25,7 @@ import {
 import type { Language } from '../i18n/terms';
 import { levelMark, term } from '../i18n/catalogue';
 import { formatPeople } from '../i18n/displayUnits';
+import { MotionHold } from '../access/MotionHold';
 import { useReducedMotion } from '../access/useReducedMotion';
 import { useDialogFocus } from './useDialogFocus';
 import {
@@ -305,20 +307,18 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
             {lens('+', 'Zoom in', 'Rapprocher', <Plus size={17} />)}
             {lens('Home', 'Reset camera', 'Recentrer', <LocateFixed size={17} />)}
           </div>
-          <button
-            className="work-shutter"
-            type="button"
-            disabled={reduced || !online}
-            aria-pressed={paused}
-            onClick={() => hold(!still)}
-          >
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-            {reduced
-              ? word('Reduced motion', 'Mouvements réduits')
-              : still
-                ? word('Resume', 'Reprendre')
-                : word('Still frame', 'Arrêt sur image')}
-          </button>
+          <MotionHold lang={fr ? 'fr' : 'en'} className="work-hold">
+            <button
+              className="work-shutter"
+              type="button"
+              disabled={!online}
+              aria-pressed={still}
+              onClick={() => hold(!still)}
+            >
+              {still ? <Play size={16} /> : <Pause size={16} />}
+              {still ? word('Resume', 'Reprendre') : word('Still frame', 'Arrêt sur image')}
+            </button>
+          </MotionHold>
         </div>
         <footer id={hint}>
           <span>{description}</span>

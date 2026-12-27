@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §7/§8 | docs/OVERHAUL.md §O6.1/§O6.2 | docs/MANUAL_PLAN.md §6 */
+/** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { expect, test } from '@playwright/test';
 
 const compact=process.env.ATG_SMALL_VIEW==='1';
@@ -63,6 +64,13 @@ test('Battalion takes command at Velix and follows a real engagement', async ({ 
   await button('Play animation').click();
   await page.keyboard.press('Escape');
   await expect(button('Expand encounter')).toBeFocused();
+  if(compact){
+    // The key chose full motion for the whole game: the rest of the journey goes back to the device.
+    await button('Bridge settings').click();
+    await page.getByRole('radio',{name:'Follow the device',exact:true}).check();
+    await button('Close').click();
+    await expect(page.locator('html')).toHaveAttribute('data-motion','reduce');
+  }
 
   await button('Orders').click();
   const hold = button('Hold fire');

@@ -2,6 +2,7 @@
 /** @verifies docs/BACKLOG.md#O6-34 | docs/DESIGN_GUIDE.md §1 | docs/OVERHAUL.md §O6.34 | docs/DESIGN_SYSTEM_APP.md §14.56 | docs/MANUAL_PLAN.md §10.34 | docs/DAT.md §2.7 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
+/** @verifies docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import {localRun} from '../localRun';
 /** @verifies docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
@@ -78,7 +79,7 @@ test('Tune the bridge, preserve the pilot language and fly without letter shortc
   const glass = desk.locator('.ots-glass canvas');
   const compare = async (name: string, frozen: boolean) => {
     if (backup) {
-      await expect(desk.locator('.ots-glass svg')).toBeVisible();
+      await expect(desk.locator('.ots-glass > svg')).toBeVisible();
       return;
     }
     await expect(glass).toHaveAttribute('data-painted', 'yes');
@@ -111,7 +112,8 @@ test('Tune the bridge, preserve the pilot language and fly without letter shortc
   await expect(desk).toBeVisible();
   await dip('High contrast').press('Space');
   await expect(dip('High contrast')).toBeChecked();
-  await fader('Follow system').press('ArrowRight');
+  await fader('Follow the device').press('ArrowRight');
+  await fader('Full').press('ArrowRight');
   await expect(fader('Reduce')).toBeChecked();
   await compare('quiet', true);
   await fader('Normal').press('ArrowRight');

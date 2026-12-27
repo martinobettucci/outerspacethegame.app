@@ -5,7 +5,7 @@
  * Three independent switches on <html>, all limited to .ls-shell:
  *   data-contrast='high'   sections 1 to 5
  *   data-focus='strong'    section 6
- *   data-motion='reduce'   section 7 (also follows prefers-reduced-motion)
+ *   data-motion='reduce'   section 7 (the effective reading, device included)
  * Section 8 restates the essentials for forced-colors and must stay last.
  *
  * Rules of the house (guarded by accessMask.test.ts, explained in Mask.md):
@@ -476,6 +476,7 @@ html[data-focus='strong'] .ls-shell :where(canvas, img, video, iframe):focus-vis
  * data-ls-motion='essential', otherwise it would jump to its end.
  * !important is needed against component shorthands and inline styles.
  */
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 html[data-motion='reduce'] .ls-shell,
 html[data-motion='reduce'] .ls-shell::before,
 html[data-motion='reduce'] .ls-shell::after,
@@ -487,22 +488,6 @@ html[data-motion='reduce'] .ls-shell :where(:not([data-ls-motion='essential'], [
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
-}
-
-/* Same declarations for the system preference; a test keeps the two in step. */
-@media (prefers-reduced-motion: reduce) {
-  html .ls-shell,
-  html .ls-shell::before,
-  html .ls-shell::after,
-  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *)),
-  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::before,
-  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::after,
-  html .ls-shell :where(:not([data-ls-motion='essential'], [data-ls-motion='essential'] *))::backdrop {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 /* --------------------------------------------------------- 8. Forced colors */

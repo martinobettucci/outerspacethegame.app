@@ -205,7 +205,8 @@ html[data-picture="crt"] .ls-auth__ambience::before {
   .ls-auth-form--register .ls-auth-form__fields{grid-template-columns:1fr}
   .ls-archetypes__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(prefers-reduced-motion:reduce){
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']){
   .ls-auth *, .wake-frequency i {animation:none!important;transition:none!important}
 }
 
@@ -312,6 +313,12 @@ html[data-picture="crt"] .ls-auth__ambience::before {
   background:#07121ded;backdrop-filter:blur(8px);border:1px solid #95c7d44f;border-radius:6px;
   box-shadow:0 4px 25px #0005
 }
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+.atg-vessel-stage .atg-hold,.atg-vessel-stage .motion-hold-done{
+  position:absolute;bottom:72px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);z-index:4;
+}
+.atg-vessel-stage.compact .atg-hold{bottom:auto;top:6px}
+.atg-vessel-stage.compact .atg-hold p{font-size:11px;max-width:22ch}
 .atg-turn button{
   display:grid;place-items:center;min-height:37px;min-width:40px;padding:0;
   border:1px solid transparent;background:transparent;color:#c0d2df;border-radius:4px;cursor:pointer;
@@ -351,7 +358,6 @@ html[data-picture="crt"] .ls-auth__ambience::before {
   .ls-command-rail .ls-rail-button{display:flex;justify-content:center}
   .ls-ribbon{gap:7px}
 }
-@media (prefers-reduced-motion:reduce){.atg-turn .atg-auto-spin{display:none}}
 
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 .sim-clock {

@@ -6,6 +6,8 @@
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+import { MotionHold } from '../access/MotionHold';
 import { CrewPortrait } from '../components/CrewPortrait';
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
@@ -473,6 +475,8 @@ function Receiver({
       <div className="relay-glass">
         <Glass lang={lang} program={p} dial={dial} key={dial.channel} />
       </div>
+      {/* The bulletin keeps its own pause key: this plate is about the pictures. */}
+      <MotionHold lang={lang} />
       <Script lang={lang} program={p} />
       <div className="relay-preset">
         <Presets dial={dial} lang={lang} tune={channel} bank={bank} />

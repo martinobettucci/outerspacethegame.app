@@ -21,7 +21,7 @@
  *   clearance  Height of the keel above the pavement, in local units. Values
  *              under 0.08 are read as 0.08; the wash fades out by 5 and is
  *              absent above it. A non-finite value means no wash.
- *   reduced    True for prefers-reduced-motion: a fixed composition that still
+ *   reduced    True when motion is reduced: a fixed composition that still
  *              follows throttle and clearance.
  *   The picture depends only on these inputs, never on the frame rate or on the
  *   path taken to reach them. Ease throttle and clearance on the caller's side.

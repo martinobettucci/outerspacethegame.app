@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-17 | docs/COMBAT.md §28 | docs/ANIMATION.md §14 | docs/DESIGN_SYSTEM_APP.md §14.77 | docs/MANUAL_PLAN.md §10.57 | docs/DAT.md §14.58 */
-import { useEffect, useMemo, useState } from 'react';
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { COMBAT } from '@atg/shared';
 import { createRoot } from 'react-dom/client';
 import {
@@ -17,6 +18,8 @@ import { ApproachSelector, type ApproachPhase as Phase } from './ApproachSelecto
 import { SquadDirective } from './SquadDirective';
 import { ThreatBands } from './ThreatBands';
 import { useReducedMotion } from '../../src/access/useReducedMotion';
+import { startMotion } from '../../src/access/motionChoice';
+import { MotionHold } from '../../src/access/MotionHold';
 import { opening, sortie, stopAt, carrierHP, exposure, type Order } from './landing';
 import { Monitor } from './monitor';
 import { labels } from './dispatch';
@@ -35,9 +38,8 @@ function Bridge() {
   const [tab, open] = useState<'range' | 'crew' | 'record'>('range');
   const reduced = useReducedMotion();
   const [fixed, freeze] = useState(reduced);
-  useEffect(() => {
-    if (reduced) freeze(true);
-  }, [reduced]);
+  useEffect(() => freeze(reduced), [reduced]);
+  const stillKey = useRef<HTMLButtonElement>(null);
   const lang = fr ? 'fr' : 'en',
     copy = labels(fr);
   const title = fr ? 'Exercice de débarquement' : 'Landing exercise';
@@ -173,10 +175,12 @@ function Bridge() {
             >
               <SkipForward aria-hidden size={16} />
             </button>
-            <button type="button" className="ds-still" aria-pressed={fixed} onClick={() => freeze(!fixed)}>
+            <button type="button" ref={stillKey} className="ds-still" aria-pressed={fixed} onClick={() => freeze(!fixed)}>
               {fr ? 'Fixe' : 'Still'}
             </button>
           </div>
+          {/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */}
+          <MotionHold lang={lang} playing={!fixed} focusTo={stillKey} />
           <ApproachSelector
             lang={lang}
             phase={phase}
@@ -332,4 +336,6 @@ function Bridge() {
     </main>
   );
 }
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+startMotion(document.documentElement, window);
 if (import.meta.env.DEV) createRoot(document.getElementById('descent')!).render(<Bridge />);

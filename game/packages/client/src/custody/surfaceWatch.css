@@ -287,7 +287,8 @@
 }
 
 /* Motion is opt-in. The seconds dial changes without any animation. */
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .world-hold-indicator__dial:not(.world-hold-indicator__dial--still)
     .world-hold-indicator__glyph {
     animation: world-hold-indicator-flap 160ms ease-out;

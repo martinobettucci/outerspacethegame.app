@@ -11336,3 +11336,15 @@ Première préparation des 66 variantes à l’état de départ : sept s’arrê
 - Picture times, before and after, over a whole round: equal within 0.15 ms in the four rooms on a calm machine, within 0.5 ms in either direction on a busier one (DAT §14.96). Pictures timed one by one gave up to one millisecond either way, because the graphics card changes its speed between them. The same room compared with itself showed it.
 - Not proved: the first picture under one second and no hold over 100 ms. The finished rooms were only opened on a loaded machine, where the version without them does not reach the target either (DAT §14.96).
 - Not heard: the 28 recordings of ASSET_PIPELINE §10.17, which are not made.
+
+## 2026-12-26 · O1.80 : le joueur décide si les images bougent
+
+- Constat : le jeu suit la demande de l’appareil, le réglage ne sait qu’ajouter une réduction, et la touche du moniteur est morte dans ce cas. Quatre-vingt-un blocs, dans 72 fichiers, lisent `prefers-reduced-motion` eux-mêmes.
+- Décision : une seule lecture, `access/motionSignal.ts`. Elle écrit `data-motion="full"` ou `"reduce"` sur la racine avant le premier affichage (démarrage dans `main.tsx`), et les feuilles se rangent sous `:where(:root[data-motion=…])`, sans poids ajouté. Écarté : réécrire les requêtes média à l’exécution (CSSOM), fragile et invisible à la lecture ; un préprocesseur au build, une dépendance de plus pour le même résultat ; des variables CSS, qui ne commandent ni les blocs ni les règles d’animation.
+- Décision : profil `motion` = `system` (défaut), `full` ou `reduce`, même clé et même version de stockage. Un profil ancien reste lu. Écarté : une version 2, qui remettrait à zéro les autres réglages.
+- Décision : le choix s’applique aussi à l’écran de connexion, et ne revient plus à « suivre » quand on quitte le pont.
+- Point tranché : la touche des écrans dit « Play » / « Animer » et choisit « Full ». Elle n’apparaît que là où un écran tient une image et lui offrait une commande (liste dans §14.137). Écarté : une touche à côté de chaque icône qui cesse de clignoter.
+- Point tranché : les pauses demandées sur place (arrêt sur image, Fixe, mise en attente) restent des commandes de leur écran.
+- Point tranché : appuyer sur « Animer » écrit la préférence sur l’appareil. C’est le geste explicite que demande une préférence gardée sur l’appareil.
+- Point tranché : au suivi d’engagement, la plaque se tient sous le moniteur, et dans le pied du moniteur agrandi. Posée sur l’image, elle décalait le cadrage et couvrait une coque et les touches de caméra au téléphone (`tests/battlefields.spec.ts`).
+- Constat : les trois pages d’exercice dessinent avec les feuilles du jeu sans passer par `main.tsx`. Sans `startMotion`, leur racine ne portait aucune réponse et plus rien n’y retenait une image. Chacune l’appelle, leurs quatre feuilles lisent la racine, et la flotte et le débarquement portent la plaque. La touche morte « Mouvement réduit » de la flotte disparaît sous la plaque ; quand les images bougent, elle reste la pause locale.

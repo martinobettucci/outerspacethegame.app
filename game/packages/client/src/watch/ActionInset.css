@@ -146,7 +146,8 @@
 }
 
 /* Motion is opt-in: running work, and no reduced-motion request. */
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   /* 18s : 12s matches the 12 : 8 tooth ratio. Change both together. */
   .action-inset[data-state='running'] .action-inset__gear--drive {
     animation: action-inset-turn 18s linear infinite;

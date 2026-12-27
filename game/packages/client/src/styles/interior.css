@@ -10,7 +10,8 @@
 .room-view[data-wait=true]::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,#060b12 var(--rack),transparent calc(var(--rack) + 9rem))}
 .room-view[data-wait=true][data-folded=true]::before{background:linear-gradient(to top,#060b12 var(--rack),transparent calc(var(--rack) + 5rem)),linear-gradient(to left,#060b12 var(--panel),transparent calc(var(--panel) + 9rem))}
 .room-view[data-wait=true] .room-canvas{opacity:0}
-@media (prefers-reduced-motion:no-preference){.room-view[data-wait=true]{animation:room-dusk .3s ease-out}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {.room-view[data-wait=true]{animation:room-dusk .3s ease-out}}
 @keyframes room-dusk{from{background:rgb(6 11 18/0)}}
 .planet-scene .planet-stage[data-inside]>.planet-notice{z-index:15}
 .planet-stage[data-inside=folded]>.ls-building-panel{display:none}

@@ -195,7 +195,8 @@
 }
 
 /* Three passes in 4.8s, then rest: under the 5s limit of WCAG 2.2.2. */
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .scb:not([data-phase='ruins']) .scb__beacon::after {
     animation: scb-scan 1.6s ease-in-out 3;
   }

@@ -231,7 +231,8 @@
   .ls-ribbon__pilot{margin-right:auto}
 }
 @media(max-height:710px){.bridge-vents{display:none}}
-@media(prefers-reduced-motion:reduce){
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']){
   .ls-command-rail .ls-rail-button:active:not(:disabled),
   .ls-ribbon button:active {transform:none}
 }
@@ -413,7 +414,8 @@
 .ls-audio__hint {grid-column:1 / -1;color:#c5d5da;font-size:12px;padding:0 3px}
 .hw-mixer-head {display:flex;align-items:center;gap:10px;justify-content:space-between;grid-column:1 / -1;color:var(--light-warm);font:600 13px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;padding:4px}
 .hw-mixer-head span {font:400 12px var(--font-body);letter-spacing:normal;text-transform:none;color:#b1ccdb}
-@media (prefers-reduced-motion:reduce) {.hw-led{transition:none}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {.hw-led{transition:none}}
 
 .ls-shell .galaxy-zoom {display:flex;align-items:center;gap:8px;box-shadow:var(--raised);background:var(--bezel);padding:4px 9px;border-radius:6px;border:0}
 .galaxy-zoom .galaxy-zoom__btn {width:44px;height:44px;background:var(--cap);box-shadow:var(--raised);border:0}
@@ -460,7 +462,8 @@ a.ls-ribbon__brand:hover strong{color:#fff7d9;text-shadow:var(--phosphor-amber)}
  font:500 11px/19px var(--font-mono);text-transform:uppercase;letter-spacing:.13em
 }
 .atg-station strong{font:650 13px/18px var(--font-mono);color:var(--dial-light);text-shadow:var(--phosphor)}
-@media(prefers-reduced-motion:reduce){.ls-shell{transition:none}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']){.ls-shell{transition:none}}
 
 /** @spec docs/BACKLOG.md#O1-52 | docs/DESIGN_SYSTEM_APP.md §14.109 */
 /* On a phone the painted lamp gives its room to the name of the station. */

@@ -114,4 +114,5 @@
  .relay-lines{padding:5px 13px 4px;width:384px;box-sizing:border-box}
  .relay-lines[data-copy=full] .relay-transcript{max-height:57px}
 }
-@media(prefers-reduced-motion:reduce){.relay-set{animation:none}.relay-unit button:not([disabled]):active{transform:none}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']){.relay-set{animation:none}.relay-unit button:not([disabled]):active{transform:none}}

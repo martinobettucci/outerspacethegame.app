@@ -561,7 +561,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .deed-guard *,
   .deed-guard *::before,
   .deed-guard *::after {

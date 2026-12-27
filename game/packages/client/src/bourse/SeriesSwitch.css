@@ -239,7 +239,8 @@
 }
 
 /* Motion is opt-in; without it, keys change position at once. */
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .series-switch .series-switch__face {
     transition:
       transform 90ms ease-out,

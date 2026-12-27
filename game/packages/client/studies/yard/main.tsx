@@ -1,11 +1,13 @@
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { createRoot } from 'react-dom/client';
 import { useState } from 'react';
 import { Aperture, ChevronLeft } from 'lucide-react';
 import { term, resourceName, type BuildingKey } from '@atg/shared';
 import { mechanisms, mechanismFor, mechanismLabels } from '../../src/scenes/three/worksite/site';
 import { WorkshopMonitor } from '../../src/components/WorkshopMonitor';
+import { startMotion } from '../../src/access/motionChoice';
 import { specimen, type Ground } from './specimen';
 import './yard.css';
 
@@ -111,5 +113,6 @@ function Yard() {
 if (import.meta.env.DEV) {
   document.documentElement.lang = lang;
   document.title = word('ATG · Site camera training', 'ATG · École de prise de vue');
+  startMotion(document.documentElement, window);
   createRoot(document.querySelector('#yard')!).render(<Yard />);
 }

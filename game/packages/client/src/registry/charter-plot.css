@@ -102,6 +102,11 @@
   gap: 6px;
 }
 
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+.cht-sounding .cht-hold {
+  grid-column: 1 / -1;
+}
+
 .cht-sounding .cht-dial {
   display: block;
   width: 100%;
@@ -569,15 +574,11 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .cht-sounding .cht-sweep {
     display: none;
     animation: none;
-  }
-
-  /* The switch would have nothing to control. */
-  .cht-sounding .cht-sweep-switch {
-    display: none;
   }
 }
 

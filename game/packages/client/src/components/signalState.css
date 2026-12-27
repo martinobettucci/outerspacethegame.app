@@ -113,7 +113,8 @@
   from { stroke-dashoffset: 100; }
   to { stroke-dashoffset: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .signal-state[data-kind='wait'] .signal-state__glass > svg path {
     stroke-dasharray: none;
     animation: none;

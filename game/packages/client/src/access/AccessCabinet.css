@@ -295,7 +295,8 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .cab-opt[open] {
     animation: cab-opt-rise 180ms ease-out;
   }

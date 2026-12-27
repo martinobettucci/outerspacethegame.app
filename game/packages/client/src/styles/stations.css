@@ -101,7 +101,8 @@
   pointer-events:none;position:absolute;inset:4.5%;border-radius:50%;
   background:conic-gradient(transparent 280deg,#35daa819 324deg,#63f8d942 358deg,#8ff7cebf 359deg,transparent);
 }
-@media (prefers-reduced-motion:no-preference) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
   .def-dial::before {animation:atg-scanner-turn 4.8s linear infinite}
 }
 @keyframes atg-scanner-turn {to{transform:rotate(360deg)}}

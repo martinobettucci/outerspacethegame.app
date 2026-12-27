@@ -63,5 +63,5 @@
 .ledger-aboard .ledger-breakdown{grid-template-columns:minmax(0,1fr);padding:8px 10px}
 .ledger-aboard .ledger-still{grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:2px 12px}
 .ledger-aboard .ledger-still li>span{min-width:0;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:reduce){.ledger-row>svg{transition:none}}
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 :root[data-motion='reduce'] .ledger-row>svg{transition:none}

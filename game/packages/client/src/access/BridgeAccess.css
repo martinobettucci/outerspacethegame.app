@@ -381,6 +381,12 @@
   gap: 0.6em;
 }
 
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+/* Each choice takes the whole row, so that the three motion names stay on one line. */
+.iris-choice-grid > .iris-choices {
+  grid-column: 1 / -1;
+}
+
 .iris-choices {
   min-inline-size: 0;
   margin: 0;
@@ -510,14 +516,15 @@
   }
 }
 
-/* Movement exists only when both the device and the profile allow it. */
-@media (prefers-reduced-motion: no-preference) {
-  .iris-access[data-iris-motion='system'] .iris-toggle-bat {
+/* Movement exists when the motion reading of the page is full. */
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='full']) {
+  .iris-access[data-iris-motion] .iris-toggle-bat {
     transition: transform 130ms ease-out;
   }
 
-  .iris-access[data-iris-motion='system'] .iris-button,
-  .iris-access[data-iris-motion='system'] .iris-option-face {
+  .iris-access[data-iris-motion] .iris-button,
+  .iris-access[data-iris-motion] .iris-option-face {
     transition:
       color 120ms ease-out,
       background-color 120ms ease-out,

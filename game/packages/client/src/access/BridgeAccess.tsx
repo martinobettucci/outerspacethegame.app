@@ -1,6 +1,8 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
-import type { AccessProfile } from './accessProfile';
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+import { effectiveMotion, type AccessProfile } from './accessProfile';
+import { deviceAsksLessMotion, subscribeMotion } from './motionSignal';
 import './BridgeAccess.css';
 
 export type BridgeAccessLang = 'en' | 'fr';
@@ -98,7 +100,8 @@ const COPY: Readonly<Record<BridgeAccessLang, AccessCopy>> = {
     motion: {
       legend: 'Motion',
       options: [
-        { value: 'system', label: 'Follow system' },
+        { value: 'system', label: 'Follow the device' },
+        { value: 'full', label: 'Full' },
         { value: 'reduce', label: 'Reduce' },
       ],
     },
@@ -138,7 +141,7 @@ const COPY: Readonly<Record<BridgeAccessLang, AccessCopy>> = {
       },
       {
         term: 'Motion',
-        text: 'Follow system uses your device setting. Reduce always limits animation and holds the example reading still.',
+        text: 'Follow the device keeps pictures still when your device asks for less motion. Full moves everything. Reduce holds everything, and the example reading stands still.',
       },
       {
         term: 'Focus outline',
@@ -166,7 +169,8 @@ const COPY: Readonly<Record<BridgeAccessLang, AccessCopy>> = {
     motion: {
       legend: 'Animations',
       options: [
-        { value: 'system', label: 'Selon le système' },
+        { value: 'system', label: 'Selon l’appareil' },
+        { value: 'full', label: 'Complètes' },
         { value: 'reduce', label: 'Réduire' },
       ],
     },
@@ -206,7 +210,7 @@ const COPY: Readonly<Record<BridgeAccessLang, AccessCopy>> = {
       },
       {
         term: 'Animations',
-        text: '«\u00a0Selon le système\u00a0» suit le réglage de votre appareil. «\u00a0Réduire\u00a0» limite toujours les animations et fige la mesure de l’exemple.',
+        text: '«\u00a0Selon l’appareil\u00a0» fige les images quand votre appareil demande moins d’animations. «\u00a0Complètes\u00a0» anime tout. «\u00a0Réduire\u00a0» fige tout, et la mesure de l’exemple s’arrête.',
       },
       {
         term: 'Contour de focus',
@@ -228,31 +232,18 @@ const READING_FORMAT: Readonly<Record<BridgeAccessLang, Intl.NumberFormat>> = {
   fr: new Intl.NumberFormat('fr', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 };
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
-function subscribeToReducedMotion(notify: () => void): () => void {
-  if (typeof window.matchMedia !== 'function') return () => undefined;
-  const query = window.matchMedia(REDUCED_MOTION_QUERY);
-  query.addEventListener('change', notify);
-  return () => query.removeEventListener('change', notify);
-}
-
-function systemReducesMotion(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
-}
-
 /** The server cannot know the device setting, so it renders a still example. */
 function serverReducesMotion(): boolean {
   return true;
 }
 
-function useSampleReading(motion: AccessProfile['motion']): number {
-  const systemReduced = useSyncExternalStore(
-    subscribeToReducedMotion,
-    systemReducesMotion,
+function useSampleReading(profile: AccessProfile): number {
+  const deviceReduced = useSyncExternalStore(
+    subscribeMotion,
+    deviceAsksLessMotion,
     serverReducesMotion,
   );
-  const running = motion === 'system' && !systemReduced;
+  const running = !effectiveMotion(profile, deviceReduced);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -268,7 +259,7 @@ function useSampleReading(motion: AccessProfile['motion']): number {
 
 interface AccessPreviewProps {
   readonly lang: BridgeAccessLang;
-  readonly motion: AccessProfile['motion'];
+  readonly profile: AccessProfile;
   readonly copy: AccessCopy['preview'];
 }
 
@@ -276,9 +267,9 @@ interface AccessPreviewProps {
  * Deliberately has no alert role or live region: a fictional warning must not
  * interrupt a screen reader, and neither must its changing number.
  */
-function AccessPreview({ lang, motion, copy }: AccessPreviewProps) {
+function AccessPreview({ lang, profile, copy }: AccessPreviewProps) {
   const captionId = useId();
-  const reading = useSampleReading(motion);
+  const reading = useSampleReading(profile);
 
   return (
     <figure className="iris-preview" aria-labelledby={captionId}>
@@ -429,7 +420,7 @@ export function BridgeAccess({ lang, value, onChange, onClose }: BridgeAccessPro
       </header>
 
       <div className="iris-body">
-        <AccessPreview lang={lang} motion={value.motion} copy={copy.preview} />
+        <AccessPreview lang={lang} profile={value} copy={copy.preview} />
 
         <div className="iris-switches">
           <AccessSwitch

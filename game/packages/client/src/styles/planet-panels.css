@@ -724,7 +724,8 @@ cursor: not-allowed;
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .ls-card-dock[data-fan='true'] .ls-construction-card,
   .ls-card-dock[data-fan='true'] .ls-card-spine {
     transition: none;
@@ -1097,7 +1098,8 @@ cursor: not-allowed;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .ls-construction-card,
   .ls-card-art,
   .ls-button {

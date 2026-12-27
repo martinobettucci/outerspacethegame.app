@@ -733,7 +733,8 @@
     min-height: 44px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
+/* @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
+:where(:root[data-motion='reduce']) {
   .operations-page *,
   .operations-page *::before,
   .operations-page *::after {

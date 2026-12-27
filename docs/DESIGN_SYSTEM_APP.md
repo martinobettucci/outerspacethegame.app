@@ -192,8 +192,8 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   (`data-testid="triad-nudge"`) whenever no food pair exists within
   telescope range — it disappears the moment one is seeded.
 - **Planet board terrain** — 3D ground, §14. Tile slots stay discreet: hover
-  reveals a slot, arming a card makes free tiles PULSE (static under
-  prefers-reduced-motion) and an occupied tile leaves the scene to its
+  reveals a slot, arming a card makes free tiles PULSE (static while
+  motion is reduced, §14.137) and an occupied tile leaves the scene to its
   building.
 - **Governance** — planet sidebar section
   (Landmark icon): right-aligned mono badge `n/required seats · G ×x`
@@ -1362,7 +1362,7 @@ O1.33. Put an accessible optical control on the bridge rather than
 hiding it inside a tutorial. Keep its label short in the ribbon.
 Give it a keyboard equivalent, Escape and focus return. Provide a
 high contrast instrument face, a wider focus mark, user scaling
-of text, a local reduced motion override and a way to suspend
+of text, a local motion choice (§14.137) and a way to suspend
 letter shortcuts. Keep visible equivalents for every bridge
 destination when these shortcuts are off. Keep the dialog controls
 available through ordinary tab navigation and arrow keys. Escape,
@@ -1375,8 +1375,8 @@ their purpose legible with color removed and in forced colors.
 Leave the current game view intact under the controls. Stop
 decorative motion on the effective reduced setting, including 3D
 inspection and the news screen. Maintain updated state, e.g.
-deadlines, stocks and crew. Selecting system motion never cancels
-a reduced setting required by the device.
+deadlines, stocks and crew. Following the device never cancels the
+reduction it asks for; only the explicit choice Full does (§14.137).
 
 Use the same language preference for the bridge and First watch.
 English is the default. Keep the names of worlds and people
@@ -2304,11 +2304,49 @@ part portrait and the fitted view, paired rails for the enhanced part.
 
 ### 14.137 · Motion: the player has the last word (O1.80)
 
-Bridge settings offer three choices. **Follow the device** is the default: a device that asks for less motion gets still pictures. **Full** moves everything, whatever the device asks. **Reduce** holds everything. The choice stays on this device, like the other display settings.
+Bridge settings, Display, Motion offers three choices. **Follow the device**
+is the default: a device that asks for less motion gets still pictures.
+**Full** moves everything, whatever the device asks. **Reduce** holds
+everything. The choice stays on this device, like the other display settings,
+and holds before the sign-in and after it.
 
-A picture that is held because of the device never looks broken. Beside it, the screen says « Your device asks for less motion » and an active key « Play » chooses Full, for the whole game. A dead key is refused. When the player chose Reduce, the text names that choice and the same key undoes it.
+**One reading.** `access/motionSignal.ts` alone joins the choice and the
+request of the device. It writes the result on the root of the page,
+`data-motion="full"` or `"reduce"`, before the first picture, and again as soon
+as the device or the choice changes, in this tab or another. Scripts read the
+signal, style sheets read the attribute, inside `:where(:root[data-motion=…])`
+so that no rule gains weight. A picture drawn as a file takes the answer from
+the code that asks for it. A style sheet or a script does not decide alone from
+`prefers-reduced-motion`; a unit test refuses it.
 
-Scenes and style sheets read the same result. A style sheet does not decide alone from `prefers-reduced-motion`. Reason: a player who had chosen nothing saw every building stopped, with no way to start it. The rule of the global design system is kept, because the request of the device remains the default.
+**A held picture** never looks broken. Beside it, one plate (`MotionHold`) says
+why and carries an active key. « Your device asks for less motion. » or
+« Motion is set to Reduce. », then **Play**, which chooses Full for the whole
+game. The same component serves every screen. A dead key is refused. When the
+picture moves again, the focus goes to the control that takes the place of the
+key.
+
+It stands where a screen holds a picture that moves and offers or had offered a
+control over it: the monitor of a building, the camera of a combat report, the
+engagement watch, the expedition desk, the television, the charter chart, the
+3D view of a ship and the optical bench of the settings. Elsewhere the still
+picture is complete by itself, and the settings are the way back.
+
+On the engagement watch the plate stands under the monitor, at the head of the
+report bar, and in the foot of the enlarged monitor. It never lies on that
+picture: the camera frames the units around whatever lies on it, and a plate
+there hides hulls and camera keys on a phone.
+
+The study pages (landing, fleet and site camera exercises) draw with the sheets
+of the game. Each calls `startMotion` before its first picture, and a held
+picture there carries the same plate. A unit test refuses a page without it.
+
+**Kept by the screen.** A pause asked on the spot (Still frame, Still, Hold)
+stays a control of that screen and changes no setting.
+
+Reason: a player who had chosen nothing saw every building stopped, with no way
+to start it. The rule of the global design system is kept, because the request
+of the device remains the default.
 
 ### 14.138 · The four stages of the works (O1.81)
 

@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-33 | docs/OVERHAUL.md §O1.33 | docs/DESIGN_SYSTEM_APP.md §8/14.47 | docs/MANUAL_PLAN.md §10.25 | CLAUDE.md §22/23 */
+/** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 import { useEffect, useRef, useState } from 'react';
 import {
   OrthographicCamera,
@@ -14,15 +15,14 @@ import { ownViewport } from '../scenes/three/viewport';
 import { filmLoop } from '../components/filmLoop';
 import { calibrationGlass } from './calibrationGlass';
 import { SignalPlate } from './SignalPlate';
-import { useReducedMotion } from './useReducedMotion';
+import { MotionHold } from './MotionHold';
 import { instrument } from './instrument';
 import type { Lang } from './bridgeCopy';
 import { createRenderer } from '../scenes/three/renderer';
 
-export function OpticalBench({ lang, manual }: { lang: Lang; manual: boolean }) {
+export function OpticalBench({ lang }: { lang: Lang }) {
   const screen = useRef<HTMLCanvasElement>(null);
   const [failed, lose] = useState(false);
-  const still = useReducedMotion();
   useEffect(() => {
     const canvas = screen.current;
     if (!canvas || failed) return;
@@ -86,9 +86,12 @@ export function OpticalBench({ lang, manual }: { lang: Lang; manual: boolean }) 
       )}
       <figcaption>
         <span>{instrument(lang, 'frame')}</span>
-        <strong role="status">
-          {instrument(lang, still ? (manual ? 'stationary' : 'system') : 'moving')}
-        </strong>
+        {/* A still test picture says why, with the same plate as every screen. */}
+        <MotionHold lang={lang}>
+          <strong role="status" tabIndex={-1}>
+            {instrument(lang, 'moving')}
+          </strong>
+        </MotionHold>
       </figcaption>
     </figure>
   );

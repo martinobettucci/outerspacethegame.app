@@ -11,12 +11,16 @@ import '@fontsource/jetbrains-mono/500.css';
 import './theme.css';
 import './styles/french-case.css';
 
+// @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137
+import { startMotion } from './access/motionChoice';
 import { directSignal } from './scenes/three/pictureSignal';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
 
 document.documentElement.dataset.picture=directSignal()?'direct':'crt';
+// Before the first picture: style sheets read the root, they do not ask the device.
+startMotion(document.documentElement, window);
 const rootEl = document.getElementById('root');
 if (!rootEl) {
   throw new Error('Élément #root introuvable');
