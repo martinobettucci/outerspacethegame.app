@@ -1630,7 +1630,9 @@ Run only one heavy test campaign at a time.
   twenty logs and monthly Anthropic spending on this machine with
   `opencode stats`. Read media spending and reservations as in §14.105,
   memory from `/proc/meminfo` and jobs from §14.87 and the first register
-  table. Never count a missing reading as zero. Check spending elsewhere
+  table. From a clone under `.tmp/`, read the register, the jobs and the
+  refusal marks of the project that holds the clone (O6.89). Never count a
+  missing reading as zero. Check spending elsewhere
   and jobs still running separately.
 - Each tool has four slots. Integrate each delivery before reusing its slot.
   The report and refusal messages count slots held by deliveries separately
