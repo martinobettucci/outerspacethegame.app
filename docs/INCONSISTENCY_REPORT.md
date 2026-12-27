@@ -44,7 +44,7 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : `channel.play.ts` attend 30 T de silicium dans le tableau de la télévision, l’écran montre 29,885 T.
 - Mesure : relevé par la mission `motion-choice`, 27 décembre, avec et sans son travail. Cause non cherchée : un stock qui baisse en cours de partie ou un vrai écart.
-- Piste, non prouvée : sans repas de culture, les Vess mangent de la nourriture ordinaire avec 0,1 kg de silicium par personne et par jour (`VESS_EMERGENCY`). La campagne O6.83 voit le même manque sur ordinateur.
+- Piste, non prouvée : sans repas de culture, les Vess mangent de la nourriture ordinaire avec 0,1 kg de silicium par personne et par jour (`VESS_EMERGENCY`). La campagne O6.83 voit le même manque sur ordinateur. Dans sa base, le monde visiteur Drarim abrite environ 47 Vess et perd 10,85 kg de silicium par jour, plus que les 4,7 kg que ces Vess mangeraient ; il lui reste 4,3 T de repas de culture.
 - Issue retenue : lire le registre du monde pour confirmer la cause. O5.27 supprime ce silicium : si c’est bien lui, l’attente de 30 T redevient juste, donc ne pas la baisser avant.
 
 ### L’essai du cercle radar échoue par moments au téléphone
