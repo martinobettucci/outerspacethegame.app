@@ -482,3 +482,48 @@ A missing map leaves the model visible: its worn tint, or one plain colour for c
 `torn-plating`:
 
 > Colour texture of torn spacecraft hull plating with burnt paint. For the wreckage of spacecraft drifting in a debris field, in an original space strategy game. Colours are worn and muted, never a pure hue. Pale ivory-grey plates of unequal size with narrow seams and small rivets; paint blistered, peeled and scorched brown to black in irregular patches; a few short ragged tears with curled bright metal edges, showing a dark substructure of ribs and pipes beneath. Flat orthographic scan of the surface only, filling the whole square edge to edge. Perfectly even diffuse light: no cast shadow, no directional light, no highlight, no reflection, no gradient, no vignette, no perspective. Seamless tile: left continues into right and top into bottom. Relief is told by tone alone: raised parts a little lighter, grooves and recesses darker. Detail spread evenly, no single large or eye-catching feature that would show when repeated. Photographic realism, worn and used, fine grain. No text, letters, numbers, logo, symbol, frame, border or watermark.
+
+### 10.17. Sounds ordered for the rooms
+
+O1.78, AUDIO_PLAN §13. The rooms seen from the side show things for which the
+catalogue has no right recording. Until one arrives, its thing is silent. No
+other recording plays in its place.
+
+**To deliver.** Two files with the same name, `.ogg` and `.mp3`, in
+`game/packages/client/public/audio/room/`. Nothing else is needed: the build
+reads the list of the files, and `node game/scripts/checkAudio.mjs` checks each
+pair. A name of one take is also accepted alone: with only `step-1`, every step
+uses it. Dry close recordings, almost no room, no music, no voice unless asked, no other
+machine behind. 48 kHz, stereo with the sound in the middle. The game adds
+place, distance and level.
+
+**Loops**, 10 to 12 seconds each, even from end to end, with no event that the
+ear would recognise when it comes back. The game welds the join, starts and stops
+them softly, and changes their speed by up to a fifth.
+
+| File | Object and matter | What happens | Distance | Level |
+|---|---|---|---|---|
+| `room/crane` | Bridge crane of 20 t: four steel wheels on steel rails 8 m up, electric motors | The bridge travels at a steady walking pace: low rolling of steel on steel, a motor hum, joints of the rail barely felt | 6 m | −24 LUFS |
+| `room/hoist` | Electric winch on the trolley of this crane, wire rope on a grooved drum | The rope winds under load at an even speed: tight geared whine, light creak of the rope | 4 m | −24 LUFS |
+| `room/forklift` | Electric forklift of 2.5 t, solid rubber tyres on smooth concrete | It rolls at 1.5 m/s: soft motor whine, tyres, a little chain. No warning beep | 3 m | −23 LUFS |
+| `room/forks` | Mast of this forklift: hydraulic pump, two chains, steel rollers | The forks rise under load without a stop: pump hum, oil, chain | 2 m | −24 LUFS |
+| `room/cart` | Small electric tow cart with one flat trailer, rubber tyres on smooth concrete | It rolls at 1.5 m/s: thin motor whine, light rattle of the coupling. Clearly smaller than the forklift | 3 m | −25 LUFS |
+| `room/keys` | Flat control desk: short mechanical keys in a steel plate | One person types without haste, in short groups with small pauses, no single louder key | 1.5 m | −30 LUFS |
+| `room/talk` | One calm adult voice at work, neither high nor low | They talk quietly to somebody close, turned away from the microphone. No word can be understood in any language, no laugh | 4 m | −30 LUFS |
+
+**Single sounds**, in several takes that differ in detail and not in level. The
+sound starts within 5 ms of the start of the file and its tail is complete.
+
+| File | Takes | Object and matter | What happens | Length | Distance | Level |
+|---|---|---|---|---|---|---|
+| `room/step-1` to `-6` | 6 | Work boot, rubber sole, on cast concrete | One foot lands, heel then sole, at a calm walking pace. No scrape | 0.15 to 0.3 s | 2 m | −18 dB at the peak |
+| `room/tread-1` to `-6` | 6 | The same boot on an open steel stair tread | One foot lands: dull knock, short ring of the steel, damped | 0.2 to 0.5 s | 2 m | −18 dB at the peak |
+| `room/lift-1` to `-3` | 3 | Hard case of 15 kg, metal corners, on a steel stand | Two hands take the grips and the case leaves the stand: light rub and one click | 0.3 to 0.6 s | 1.5 m | −20 dB at the peak |
+| `room/case-1` to `-3` | 3 | The same case and stand | The case is set down with care: soft low knock, one click of the grips | 0.3 to 0.6 s | 1.5 m | −16 dB at the peak |
+| `room/pallet-1` to `-3` | 3 | Wooden pallet with 400 kg of crates, on concrete | The forks lower it: flat wooden thud, short creak, no bounce | 0.5 to 1 s | 3 m | −12 dB at the peak |
+
+The crane uses recordings that the game already has, right for the object: the
+latch, the heavy stop and the clamp that lets go of `exchange/load-1`,
+`exchange/load-3` and `exchange/delivery-1`. Somebody who welds uses
+`machine/repair`, a repair drone heard close with its spot welds. An arc held
+by hand would be more exact, but this is not an order.

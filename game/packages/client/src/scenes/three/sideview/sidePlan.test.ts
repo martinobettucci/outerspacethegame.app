@@ -1,5 +1,5 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
-/** @verifies docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
+/** @verifies docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/ANIMATION.md §18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { WAREHOUSE_L1_CAPACITY, type HullSize } from '@atg/shared';
 import { describe, expect, it } from 'vitest';
 import { portBerths } from '../../berthPlan';
@@ -81,5 +81,12 @@ describe('rounds of the crew', () => {
       expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThanOrEqual(0.1 + 1e-6);
     }
     expect(new Round(path, 1).at(3).x).toBeCloseTo(new Round(path, 1).at(3 + 14).x);
+  });
+  it('tells how far the next place to stand still is', () => {
+    const way = new Round(path, 1);
+    expect(way.at(1).ends).toBe(0);
+    // A corner on the way is not a stop.
+    expect(way.at(3).ends).toBeGreaterThan(5);
+    expect(way.at(12).ends).toBeCloseTo(2);
   });
 });

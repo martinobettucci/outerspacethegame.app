@@ -1988,7 +1988,7 @@ On the chart's survey sheet, a note with the `Clock` icon and an accent left rul
 - On a surface with active works, the placement hint and the notice start to
   the right of the works list. Neither covers the other.
 
-## 14.115 — Inside a building, seen from the side (O1.58, O1.76)
+## 14.115 — Inside a building, seen from the side (O1.58, O1.76, O1.78)
 
 The inside of a building is a room cut open and seen from the side. This is the exception to the semi-isometric camera of the worlds. The look was accepted by the owner on 2026-12-26 and serves every interior.
 
@@ -2012,6 +2012,24 @@ The inside of a building is a room cut open and seen from the side. This is the 
 
 **Rules of machines.** A machine has a driver taken from the crew; at least half of the crew stays on foot. It follows a closed way with stops, turns more slowly than its way, and stops for whoever is already in front of it. A crane never sets its load down on somebody. A room with nothing to carry has no load in motion.
 
+**Rules of contact (O1.78).** Nothing goes through anything, still or moving. Each part of a room gives its real volume to one check: limbs, tools, loads, machines and their moving parts, doors, hoses, shelves and goods, hulls, stairs, floor and walls. A contact that is wanted has a name, a pair of parts and a depth in centimetres: a hand on a handle, a foot on the ground, a case on its shelf. There is no exception by zone, by room or by moment. A part that has no name in that list may touch nothing.
+
+**Rules of gesture (O1.78).**
+
+- A foot that is on the ground does not move until it is lifted. The step is as long as the way done by the body. On stairs a foot lands on a tread.
+- A hand that works, carries, drives or holds is on the real thing: the handle, the edge of the case, the rim of the wheel. The arm follows the hand, never the opposite.
+- A load is one object that always exists. It stands on its place, in two hands, on the forks or under the crane. It changes from one to the other while both touch it. It never appears, disappears or jumps.
+- Walking, driving, turning and lifting start and stop with weight. A machine follows its fixed axle, steers with the other one, and stops before it changes direction.
+- The round of a load is closed: what is carried to a place is carried back later. The end of a round is its beginning.
+
+**Rules of sound (O1.78).**
+
+- Every sound has a thing in the room for source. Its movement starts it and stops it. Its place gives left or right, near or far. The slide and the zoom move the listener.
+- Outside the picture and behind the cut frame, a sound is softer and duller. Far enough, it is silent.
+- The tone of the building stays low under the rest and plays once. A building out of service has no tone of work.
+- The room uses the mixer of the game: same buses, volumes, mute, limit of voices, rest in the background. Reduced motion does not mute it. Leaving gives the colony its sound back without a cut.
+- A sound without a right recording stays silent and has its order in ASSET_PIPELINE. A wrong recording never replaces it.
+
 **Budget of a room.** Every room respects these figures, full, at its highest level. `budget` in `sideview/rooms.ts` holds the weights and `rooms.test.ts` fails when a room of the list exceeds one. ASSET_PIPELINE §10.15 gives the same figures.
 
 | What | At most |
@@ -2026,14 +2044,18 @@ The inside of a building is a room cut open and seen from the side. This is the 
 
 The times are those of the built client on the machine of DAT §14.96, median of five openings.
 
+<a id="to-add-a-room"></a>
 **To add a room.** `scenes/three/sideview/rooms.ts` is the only list to extend.
 
 1. `interior/roomPlan.ts`: the key in `RoomKey`, its desks, its reading, that is the list of real objects and what selecting each one opens. The names go in `i18n/interiorLabels.ts`, in both languages.
 2. A plan file without 3D, like `sidePlan.ts`: the length, height and depth of the room, and the place in metres of each object. Test that no two places meet and that a level moves nothing.
-3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds.
-4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds.
-5. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
-6. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
+3. A shift file without 3D, like `storeCrew.ts`: drivers, walkers and their tasks, the most useful first, and the blocks on the floor. Run `traffic.test.ts` on it: twelve minutes without contact, no wait over 45 seconds. Every load that leaves a place comes back to it before the round ends.
+4. A builder in small steps, a generator that ends with a `Scene`: `hall` and `cutFrame` for the shell, `Kit` for the parts, `Matter` for the surfaces, `crewOf` for the life, and one `mark` for each object of the plan: its boxes for the pointer, its points for the sign. Its first step hangs the lamps, those that people and machines carry included: their number never changes afterwards. It says `yield 'walls'` when the empty shell is complete, and `yield` after each part that takes more than a few milliseconds. Each part that has a meaning is named with `Kit.part`, because the check reads that name. Call `settle` once the building, the goods and the hulls are in place, and add whatever moves after it (DAT §14.96).
+5. The volumes: a `roomCheck.<room>.test.ts` that calls `checkRooms`. It must find nothing at every level, empty, half full and full. Then play ten minutes of each case with `ROOM_SECONDS=600`. A contact that is wanted is added to `contacts.ts` with its pair, its depth and its reason. Everything else is corrected in the room, never in the list.
+6. The gestures: ANIMATION §18. People come from `crewOf`, wheels from `drive.ts`. Follow each person and each machine from close by over one round, at the speed of the game, and look at the pictures one by one.
+7. The sounds: the builder makes one `Chorus`, gives it to `crewOf` and returns it as `heard`. Each vehicle names its `motor`. What the room moves by itself gives its own voice or its own strike, from the state that also moves the picture. A new sound is a line in `roomSounds.ts` and, when no recording is right, an order in ASSET_PIPELINE. The building must have its tone in the catalogue of AUDIO_PLAN.
+8. The mood of the room in `rooms.ts`: strength and colour of the lights, haze, dust, exposure.
+9. Add its fullest reading to `rooms.test.ts` and keep it within the budget. Measure the opening on the built client, with an empty and a warm cache, then the pictures along the whole room, empty and full, at levels 1 and 3. Look at it at 1440×900, 1152×720 and on a phone.
 
 A picture comes from `recipes` in `matter.ts`, with the size of its tile. The register of the painted pictures is ASSET_PIPELINE §10.15. A picture that a part must tint is light grey. The sky follows the climate of the world and the name of the building: half of them look out on the day, half on the evening, always the same ones. The four painted faces of each people lie on the modelled head: the picture gives the skin, the shape gives the light.
 

@@ -1,15 +1,17 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §14 | docs/ANIMATION.md §8 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §14 | docs/ANIMATION.md §8 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { crewShown, type RoomPlan } from '../../../interior/roomPlan';
 import { bake } from './bake';
 import { buildVessel } from '../vessels';
 import { cutFrame, hall, highBay, markings, Plates, type Gap } from './frame';
-import { Kit, type V3 } from './kit';
+import { Kit, settle, type V3 } from './kit';
 import type { Shaft } from './lens';
-import { crane, hue, lamp, screen, sparks, tug } from './machines';
-import { crewOf } from './crew';
-import { portShift, SLING, TOWER, type Door } from './portCrew';
-import { BELLY, berthsOf, doorOf, HULL_METRES, levelOf, portRoom, type Berth } from './sidePlan';
+import { crane, hue, lamp, screen, shadeless, sparks, stand, tug } from './machines';
+import { hullSound } from '../../../audio/locations';
+import { Chorus, type Voice } from './chorus';
+import { crewOf, TORCH } from './crew';
+import { bearings, moor, PLATFORM, portShift, SLING, STAND_TOP, TOWER, TREAD, type Door, type Reach } from './portCrew';
+import { BELLY, berthsOf, HULL_METRES, levelOf, PORT, portRoom, type Berth } from './sidePlan';
 import type { Building, Mark, Place, Scene, Stage } from './stage';
 
 interface Standing { length: number; width: number; height: number; belly: number }
@@ -24,6 +26,8 @@ function legs(k: Kit, { length: l, width: w, height: h, belly }: Standing) {
     for (const s of [-1, 1]) k.box('paint', hue.hazard, [x + s * (r * 4 + 0.32), 0.14, z], [0.34, 0.22, r * 5], { bevel: 0.05 });
   }
 }
+/** A cover narrows towards the nose of its hull: `u` goes from −0.5 to 0.5 along it. */
+const taper = (u: number) => 1 - 0.62 * T.MathUtils.smoothstep(u, 0, 0.5);
 /** A visiting hull under its cover: size and place are known, nothing else. */
 function covered({ length: l, width: w, height: h, belly }: Standing) {
   const nx = 72, nz = 44, g = new T.PlaneGeometry(l * 1.04, w * 1.08, nx, nz).rotateX(-Math.PI / 2), p = g.getAttribute('position');
@@ -34,31 +38,60 @@ function covered({ length: l, width: w, height: h, belly }: Standing) {
     const edge = Math.max(Math.abs(u), Math.abs(v)), drop = T.MathUtils.smoothstep(edge, 0.84, 1);
     const q = Math.atan2(v, u), fold = Math.sin(q * 34 + Math.sin(q * 9) * 2) * 0.16 * drop + Math.sin(u * 13 + v * 7) * 0.05 + Math.sin(u * 5 - v * 17) * 0.045;
     p.setY(i, Math.max(0.35 + fold, (belly * 0.75 + (top - belly * 0.75) * body * wing) * (1 - drop) + 0.55 * drop + fold));
-    p.setX(i, p.getX(i) * (1 + fold * 0.12)); p.setZ(i, p.getZ(i) * (1 + fold * 0.18));
+    p.setX(i, p.getX(i) * (1 + fold * 0.12)); p.setZ(i, p.getZ(i) * taper(p.getX(i) / l) * (1 + fold * 0.18));
   }
   g.computeVertexNormals();
   return g;
 }
-/** Stairs on wheels, up to the door of the hull. */
-function gangway(k: Kit, height: number) {
-  const n = Math.round(height / 0.21), run = n * 0.27;
+/** Stairs on wheels, up to the door of the hull. The first step is low, the last one is the
+ * platform, which carries a stand for what is handed over at the door. The platform is open on the side of the `hull`. */
+function gangway(k: Kit, height: number, n: number, hull: -1 | 0 | 1 = 0) {
+  const run = n * TREAD, end = -PLATFORM, rise = height / n;
   for (const s of [-1, 1]) {
-    k.rod('paint', 0xc9c4b2, [s * 0.55, 0.3, run], [s * 0.55, height, 0], 0.06, 0.06, 8);
-    k.rod('paint', hue.hazard, [s * 0.58, 1.3, run], [s * 0.58, height + 1.05, 0], 0.028, 0.028, 7);
-    k.rod('paint', hue.hazard, [s * 0.58, height + 1.05, 0], [s * 0.58, height + 1.05, -1.3], 0.028, 0.028, 7);
-    for (let i = 0; i <= 4; i++) { const t = i / 4; k.rod('paint', hue.hazard, [s * 0.58, height * (1 - t) + 0.3 * t, run * t], [s * 0.58, height * (1 - t) + 0.3 * t + 1, run * t], 0.02, 0.02, 6); }
-    k.rod('paint', 0x6a7278, [s * 0.5, 0.3, -1.1], [s * 0.5, height, -1.1], 0.06, 0.06, 8);
-    k.rod('paint', 0x6a7278, [s * 0.5, 0.35, run * 0.86], [s * 0.5, height * 0.96, -1.0], 0.04, 0.04, 7);
-    for (const z of [-0.9, run * 0.85]) k.rod('rubber', 0x18191a, [s * 0.6 - 0.07, 0.18, z], [s * 0.6 + 0.07, 0.18, z], 0.18, 0.18, 14);
+    k.rod('paint', 0xc9c4b2, [s * 0.57, 0.1, run - 0.06], [s * 0.57, height - 0.08, 0], 0.045, 0.045, 8);
+    k.rod('paint', hue.hazard, [s * 0.6, rise + 1, run], [s * 0.6, height + 1.05, 0], 0.028, 0.028, 7);
+    if (s !== hull) k.rod('paint', hue.hazard, [s * 0.6, height + 1.05, 0], [s * 0.6, height + 1.05, end], 0.028, 0.028, 7);
+    for (let i = 0; i <= 4; i++) { const t = i / 4; k.rod('paint', hue.hazard, [s * 0.6, height * (1 - t) + 0.1 * t, run * t], [s * 0.6, height * (1 - t) + rise * t + 1, run * t], 0.02, 0.02, 6); }
+    k.rod('paint', hue.hazard, [s * 0.6, height - 0.04, end + 0.03], [s * 0.6, height + 1.05, end + 0.03], 0.02, 0.02, 6);
+    k.rod('paint', 0x6a7278, [s * 0.5, 0.3, -1.1], [s * 0.5, height - 0.06, -1.1], 0.05, 0.05, 8);
+    k.rod('paint', 0x6a7278, [s * 0.5, 0.35, run * 0.5], [s * 0.5, height * 0.92, -1.0], 0.035, 0.035, 7);
+    for (const z of [-0.9, run * 0.45]) k.rod('rubber', 0x18191a, [s * 0.66 - 0.06, 0.18, z], [s * 0.66 + 0.06, 0.18, z], 0.18, 0.18, 14);
   }
-  k.box('machine', 0x4d565d, [0, 0.36, run * 0.4], [1.2, 0.16, run + 1.0]);
-  for (let i = 0; i < n; i++) k.box('steel', 0x8a9196, [0, 0.35 + (i * (height - 0.3)) / n, run - i * 0.27 - 0.1], [1.05, 0.04, 0.27], { bevel: 0.008 });
-  k.box('steel', 0x8a9196, [0, height, -0.65], [1.15, 0.06, 1.35]);
+  for (const h of [0.55, 1.05]) k.rod('paint', hue.hazard, [-0.6, height + h, end + 0.03], [0.6, height + h, end + 0.03], 0.024, 0.024, 6);
+  k.box('machine', 0x4d565d, [0, 0.34, run * 0.26 - 0.6], [1.08, 0.14, run * 0.52 + 1.2]);
+  for (let i = 0; i < n; i++) k.box('steel', 0x8a9196, [0, (i + 1) * rise - 0.02, run - (i + 0.5) * TREAD], [1.06, 0.04, TREAD], { bevel: 0.008 });
+  k.box('steel', 0x8a9196, [0, height - 0.03, end / 2], [1.16, 0.06, -end]);
+}
+const plain = (o: T.Object3D) => { const all: T.Mesh[] = []; o.traverse((x) => { if (x instanceof T.Mesh) all.push(x); }); return all; };
+/** Outline of a hull, read once on its real surfaces, up to the height of a head on the platform. */
+export function outline(holder: T.Object3D, y: number): Reach {
+  const meshes = plain(holder), p = [0, 1, 2].map(() => new T.Vector3()), m = new T.Matrix4(), cell = 0.15, half = 120;
+  const [a, b, c] = p as [T.Vector3, T.Vector3, T.Vector3], { x: ox, z: oz } = holder.position;
+  return (out, way) => {
+    const far = new Float32Array(half * 2), bin = (v: number) => Math.min(half * 2 - 1, Math.max(0, Math.floor(v / cell) + half));
+    // The first axis becomes the way along the stairs, the third one the way out.
+    const turn = new T.Matrix4().set(way[0], 0, way[1], -way[0] * ox - way[1] * oz, 0, 1, 0, 0, out[0], 0, out[1], -out[0] * ox - out[1] * oz, 0, 0, 0, 1);
+    for (const mesh of meshes) {
+      const at = mesh.geometry.getAttribute('position'), index = mesh.geometry.index, n = index ? index.count : at.count;
+      m.multiplyMatrices(turn, mesh.matrixWorld);
+      for (let i = 0; i < n; i += 3) {
+        for (let j = 0; j < 3; j++) p[j]!.fromBufferAttribute(at, index ? index.getX(i + j) : i + j).applyMatrix4(m);
+        const e = Math.max(a.z, b.z, c.z);
+        if (e <= 0 || Math.min(a.y, b.y, c.y) > y + 2.1 || Math.max(a.y, b.y, c.y) < 0.2) continue;
+        for (let q = bin(Math.min(a.x, b.x, c.x)), end = bin(Math.max(a.x, b.x, c.x)); q <= end; q++) if (far[q]! < e) far[q] = e;
+      }
+    }
+    return (v) => far[bin(v)]!;
+  };
 }
 
 /** A spare engine in its sling: what the crane of a hangar is there for. */
 function engineKit() {
-  const k = new Kit(), y = 0.95;
+  // The ring of the sling is under the hook.
+  return new Kit().at([0.3, 0, 0], 0, spare);
+}
+function spare(k: Kit) {
+  const y = 0.95;
   k.rod('steel', 0x8b9298, [-1.5, y, 0], [0.7, y, 0], 0.62, 0.72, 28);
   k.rod('paint', 0xb0541c, [-0.5, y, 0], [0.1, y, 0], 0.76, 0.76, 28);
   k.rod('steel', 0x3b4147, [0.7, y, 0], [1.75, y, 0], 0.5, 0.86, 28, false);
@@ -74,7 +107,8 @@ function engineKit() {
 function rib(k: Kit, plates: Plates, x: number, H: number, on: number, name: string) {
   for (const z of [-9.5, -20, -30.5]) {
     k.girder('paint', 0x3f4a52, [x, 0, z], [x, H - 1.6, z], 0.95, 0.7);
-    for (const s of [-1, 1]) k.rod('paint', 0x3f4a52, [x, H - 4.4, z], [x + s * 3.4, H - 0.9, z], 0.16, 0.16, 8);
+    // The control gallery stands where one of the braces would be.
+    for (const s of [-1, 1]) if (s > 0 || x > PORT.lead + 1 || z < -16) k.rod('paint', 0x3f4a52, [x, H - 4.4, z], [x + s * 3.4, H - 0.9, z], 0.16, 0.16, 8);
     k.box('steel', hue.dark, [x, 0.14, z], [1.5, 0.28, 1.2], { bevel: 0.04 });
     for (let i = 0; i < 6; i++) k.box('paint', i % 2 ? 0x17191b : hue.hazard, [x, 0.42 + i * 0.27, z + 0.37], [0.96, 0.27, 0.02], { bevel: 0 });
     lamp(k, hue.warm, 6 * on, [x, 4.3, z + 0.42], [0.16, 0.9, 0.07]);
@@ -101,7 +135,7 @@ function gallery(k: Kit, plates: Plates, on: number, H: number) {
   k.ribs('paint', 0x566874, [x, y / 2 + 0.4, z - 0.38], w, y - 0.8, 0.9, 0.07);
   k.box('concrete', 0x575f64, [x, 0.42, z - 0.34], [w + 0.1, 0.84, 0.2], { bevel: 0.03 });
   for (const s of [-1, 1]) k.box('paint', 0x4a5862, [x + s * w / 2, y / 2, z - 3], [0.24, y, 5.4]);
-  k.box('machine', 0x46505a, [x, y + 0.12, z - 1.9], [w + 0.9, 0.34, 8]);
+  k.box('machine', 0x46505a, [x, y + 0.108, z - 1.9], [w + 0.9, 0.34, 8]);
   k.girder('paint', 0x39434b, [x - w / 2 - 0.4, y - 0.05, z + 2.0], [x + w / 2 + 0.4, y - 0.05, z + 2.0], 0.4, 0.24);
   for (const u of [-w / 2 + 0.3, 0, w / 2 - 0.3]) k.girder('paint', 0x39434b, [x + u, 0, z + 1.9], [x + u, y - 0.2, z + 1.9], 0.34, 0.3);
   // The room itself: deep, lit, with its desks and wall screens.
@@ -188,45 +222,47 @@ export function* buildPort(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   yield 'walls';
 
   const k = new Kit(), shafts: Shaft[] = [], pools: T.Vector3[] = [], glows: Scene['glows'] = [];
-  borders.forEach((x, i) => rib(k, plates, x, H, on, i < spots.length ? 'B' + (i + 1) : 'F1'));
-  gallery(k, plates, on, H);
+  borders.forEach((x, i) => k.part('rib', () => rib(k, plates, x, H, on, i < spots.length ? 'B' + (i + 1) : 'F1')));
+  k.part('tower', () => gallery(k, plates, on, H));
   yield;
   spots.forEach((b, i) => {
     const g = gaps[i]!, w = g.width / 2;
     // The leaves of the great door, slid open, and its sill of lamps.
-    for (const s of [-1, 1]) {
+    k.part('great door', () => { for (const s of [-1, 1]) {
       k.box('machine', 0x4b555d, [b.x + s * (w + 0.55), g.height / 2, -D + 0.75], [1.3, g.height, 0.4]);
       for (let j = 0; j < 7; j++) k.box('paint', j % 2 ? 0x17191b : hue.hazard, [b.x + s * (w + 0.1), 0.5 + j * 0.7, -D + 0.97], [0.36, 0.7, 0.02], { bevel: 0 });
     }
     k.girder('paint', 0x3b454d, [b.x - w - 1, g.height + 0.3, -D + 0.7], [b.x + w + 1, g.height + 0.3, -D + 0.7], 0.9, 0.6);
-    for (let u = -w; u <= w; u += 1.6) lamp(k, lit ? hue.warm : 0xff3a20, lit ? 5 : 0.6, [b.x + u, 0.05, -D + 0.5], [0.3, 0.05, 0.12]);
+    for (let u = -w; u <= w; u += 1.6) lamp(k, lit ? hue.warm : 0xff3a20, lit ? 5 : 0.6, [b.x + u, 0.05, -D + 0.5], [0.3, 0.05, 0.12]); });
     // Fuel pit, its reel and its post. The hose is only run to a hull.
-    const px = b.x + b.width * 0.36, pz = b.z + b.width * 0.24;
+    const px = b.x + (i % 2 ? 1 : -1) * b.width * 0.36, pz = b.z + b.width * 0.24;
+    k.part('fuel post', () => {
     k.box('steel', 0x3c444a, [px, 0.02, pz], [1.5, 0.05, 1.1]);
     k.box('paint', 0xa8a493, [px + 0.4, 0.62, pz - 0.2], [0.7, 1.15, 0.6], { bevel: 0.06 });
     k.rod('paint', hue.hazard, [px + 0.02, 0.85, pz - 0.2], [px - 0.2, 0.85, pz - 0.2], 0.42, 0.42, 18);
     lamp(k, held.has(i) ? 0x5fb8ff : 0x74ffc0, 4 * on, [px + 0.4, 1.12, pz + 0.11], [0.4, 0.14, 0.02]);
+    });
     for (const u of [-0.27, 0.27]) {
-      const x = b.x + u * b.width, y = H - 2.1;
-      highBay(k, x, y, -5, H - 0.2, hue.warm, 11 * on);
-      highBay(k, x, y, b.z - 2, H - 0.2, hue.white, 11 * on);
-      pools.push(new T.Vector3(x, y - 0.3, -5));
-      shafts.push({ at: new T.Vector3(x, y, -5), color: new T.Color(hue.warm), power: lit ? 0.8 : 0, spread: 0.3 }, { at: new T.Vector3(x, y, b.z - 2), color: new T.Color(hue.cool), power: lit ? 0.8 : 0, spread: 0.32 });
+      // A lamp never hangs through a main beam.
+      const wish = b.x + u * b.width, off = ((wish + 2.8) % 5.6) - 2.8, x = Math.abs(off) < 0.4 ? wish + 0.45 - off : wish, y = H - 1.97;
+      k.part('hanging lamp', () => { highBay(k, x, y, -4.5, H - 0.25, hue.warm, 11 * on); highBay(k, x, y, b.z - 2, H - 0.25, hue.white, 11 * on); });
+      pools.push(new T.Vector3(x, y - 0.3, -4.5));
+      shafts.push({ at: new T.Vector3(x, y, -4.5), color: new T.Color(hue.warm), power: lit ? 0.8 : 0, spread: 0.3 }, { at: new T.Vector3(x, y, b.z - 2), color: new T.Color(hue.cool), power: lit ? 0.8 : 0, spread: 0.32 });
       glows.push({ at: new T.Vector3(b.x + u * b.width * 1.5, 2.2, b.z + b.width * 0.42), color: u < 0 ? 0xffc98a : 0xa8d8ff, power: b.size === 's' ? 60 : 130 });
     }
   });
   glows.push({ at: new T.Vector3(TOWER.x, TOWER.y + 2.2, TOWER.z - 2), color: 0xffc98a, power: 40 }, { at: new T.Vector3(TOWER.x, 3.4, TOWER.z + 1.6), color: 0xffb765, power: 26 });
   // Propellant on the far side: bottles as high as two people.
-  for (let i = 0; i < 1 + level; i++) {
-    const x = L - 5 + (i % 2) * 2.3, z = -12 - Math.floor(i / 2) * 3;
+  k.part('bottles', () => { for (let i = 0; i < 1 + level; i++) {
+    const x = L - 4.15 + (i % 2) * 2.3, z = -12 - Math.floor(i / 2) * 3;
     k.rod('panel', 0xb9b6aa, [x, 0.7, z], [x, 5.2, z], 0.95, 0.95, 28);
     k.add('panel', 0xb9b6aa, new T.SphereGeometry(0.95, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1).translate(x, 5.2, z));
     for (const y of [1.4, 4.6]) k.rod('paint', hue.hazard, [x, y, z], [x, y + 0.12, z], 0.97, 0.97, 28);
     for (const q of [0, 2.1, 4.2]) k.rod('steel', 0x4a5055, [x + Math.cos(q) * 0.75, 0, z + Math.sin(q) * 0.75], [x + Math.cos(q) * 0.75, 0.9, z + Math.sin(q) * 0.75], 0.07, 0.07, 8);
     k.hose('steel', 0x7a8288, [[x, 5.7, z], [x, 6.4, z], [x - 0.8, 6.7, z], [L - 6.4, 6.7, z]], 0.07);
-  }
+  } });
 
-  const hulls = new T.Group(), dress = new Kit(), doors = new Map<number, Door>(), places = new Map<string, Mark>();
+  const hulls = Object.assign(new T.Group(), { name: 'Hulls' }), dress = new Kit(), doors = new Map<number, Door>(), places = new Map<string, Mark>();
   const spot = (id: string, min: V3, max: V3, pin: V3, behind = 0) => places.set(id, { boxes: [new T.Box3(new T.Vector3(...min), new T.Vector3(...max))], pins: [new T.Vector3(...pin)], behind });
   spot('desk-landing', [TOWER.x - 5.6, TOWER.y - 0.2, TOWER.z - 5.6], [TOWER.x + 5.6, Math.min(H - 2.3, 9.4), TOWER.z + 0.7], [TOWER.x - 2, TOWER.y + 1.9, TOWER.z + 0.7]);
   spot('desk-press', [TOWER.x + 1.8, 0, TOWER.z - 0.25], [TOWER.x + 2.7, 2.05, TOWER.z + 0.4], [TOWER.x + 2.24, 2.3, TOWER.z + 0.4]);
@@ -238,14 +274,16 @@ export function* buildPort(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
       const r = b.width * 0.36;
       spot('berth-' + i, [b.x - r, 0, b.z - r], [b.x + r, 0.35, b.z + r], [b.x, 1.6, b.z], 3);
       // A free berth keeps its chocks, its folded stairs and its coiled hose.
-      for (const s of [-1, 1]) dress.box('paint', hue.hazard, [b.x + s * 1.1, 0.12, b.z + 1], [0.36, 0.24, 1], { bevel: 0.06 });
-      dress.at([b.x - b.width * 0.36, 0, b.z - 2], 0.5, (n) => gangway(n, BELLY[b.size] + 0.7));
-      for (let j = 0; j < 3; j++) dress.add('rubber', 0x1d1e20, new T.TorusGeometry(0.52 - j * 0.1, 0.06, 7, 26).rotateX(Math.PI / 2).translate(b.x + b.width * 0.3, 0.07 + j * 0.09, b.z + b.width * 0.24));
+      dress.part('chocks', () => { for (const s of [-1, 1]) dress.box('paint', hue.hazard, [b.x + s * 1.1, 0.12, b.z + 1], [0.36, 0.24, 1], { bevel: 0.06 }); });
+      dress.part('stairs', () => dress.at([b.x - b.width * 0.36, 0, b.z - 2], 0.5, (n) => gangway(n, BELLY[b.size] + 0.7, Math.round((BELLY[b.size] + 0.7) / 0.21))));
+      dress.part('hose', () => { for (let j = 0; j < 3; j++) dress.add('rubber', 0x1d1e20, new T.TorusGeometry(0.52 - j * 0.1, 0.06, 7, 26).rotateX(Math.PI / 2).translate(b.x - (i % 2 ? -1 : 1) * b.width * 0.24, 0.07 + j * 0.09, b.z + b.width * 0.24)); });
       continue;
     }
     const metres = HULL_METRES[size], holder = new T.Group(), frame: Standing = { length: metres, width: 0, height: 0, belly: BELLY[size] };
     if (hull.ship) {
-      const model = buildVessel(hull.ship, true), box = new T.Box3().setFromObject(model), s = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3()), scale = metres / s.x;
+      const model = buildVessel(hull.ship, true);
+      yield;
+      const box = new T.Box3().setFromObject(model), s = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3()), scale = metres / s.x;
       model.scale.setScalar(scale);
       model.position.set(-c.x * scale, frame.belly - box.min.y * scale, -c.z * scale);
       frame.width = s.z * scale; frame.height = s.y * scale;
@@ -257,24 +295,38 @@ export function* buildPort(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
       const lines: V3[] = [];
       for (const u of [-0.3, -0.05, 0.2]) {
         lines.length = 0;
-        for (let j = 0; j <= 14; j++) { const v = j / 7 - 1; lines.push([u * metres, frame.belly * 0.4 + (frame.belly * 0.62 + frame.height * 0.96) * Math.max(0, 1 - Math.abs(v) ** 5) * (0.86 + 0.14 * (1 - v * v)) , v * frame.width * 0.52]); }
+        for (let j = 0; j <= 14; j++) { const v = j / 7 - 1; lines.push([u * metres, frame.belly * 0.4 + (frame.belly * 0.62 + frame.height * 0.96) * Math.max(0, 1 - Math.abs(v) ** 5) * (0.86 + 0.14 * (1 - v * v)), v * frame.width * 0.52 * taper(u)]); }
         cover.hose('rubber', 0xb4702a, lines, 0.035, 40, 5);
       }
-      for (const s of [-1, 1]) for (const u of [-0.38, -0.12, 0.14, 0.38]) cover.box('concrete', 0x8b867a, [u * metres, 0.25, s * frame.width * 0.56], [0.6, 0.5, 0.5], { bevel: 0.05 });
+      for (const s of [-1, 1]) for (const u of [-0.38, -0.12, 0.14, 0.38]) cover.box('concrete', 0x8b867a, [u * metres, 0.25, s * (frame.width * 0.54 * taper(u) + 0.3)], [0.6, 0.5, 0.5], { bevel: 0.05 });
       holder.add(m.mesh(cover, 'Covered hull'));
     }
     holder.position.set(b.x, 0, b.z); holder.rotation.y = b.yaw;
     hulls.add(holder);
+    yield;
     const { min, max } = new T.Box3().setFromObject(holder);
     spot('berth-' + i, [min.x, 0, min.z], [max.x, max.y, max.z], [b.x, Math.min(max.y + 0.4, H - 1.6), b.z], 3);
-    dress.at([b.x, 0, b.z], b.yaw, (n) => legs(n, frame));
-    // Hoses from the pit to the belly, stairs to the side of the bow.
-    const px = b.x + b.width * 0.36 - 0.2, pz = b.z + b.width * 0.24;
+    dress.part('landing gear', () => dress.at([b.x, 0, b.z], b.yaw, (n) => legs(n, frame)));
+    // Hoses from the pit to the belly, stairs to the other flank.
+    const side = i % 2 ? -1 : 1, near = -side, px = b.x + near * b.width * 0.36, pz = b.z + b.width * 0.24;
     if (hull.ship) {
-      for (const [j, c] of [0x1d1e20, 0x7a3a18, 0x2a3f4c].entries()) dress.hose('rubber', c, [[px, 0.8, pz - 0.2 + j * 0.1], [px - 0.9, 0.12, pz + 0.5 + j * 0.3], [b.x + b.width * 0.16, 0.1, b.z + b.width * 0.16 + j * 0.35], [b.x + 0.8 + j * 0.3, frame.belly * 0.55, b.z + 0.6], [b.x + 0.4 + j * 0.3, frame.belly + frame.height * 0.25, b.z]], 0.075, 30, 8);
-      const at = doorOf(b, i, frame);
-      dress.at([at.x, 0, at.z], at.yaw, (n) => gangway(n, at.y));
-      doors.set(i, at);
+      holder.updateMatrixWorld(true);
+      const under = new T.Raycaster(), upward = new T.Vector3(0, 1, 0);
+      dress.part('hose', () => { for (const [j, c] of [0x1d1e20, 0x7a3a18, 0x2a3f4c].entries()) {
+        const x = b.x + near * (0.5 + j * 0.34), z = b.z - 0.3 + j * 0.12;
+        under.set(new T.Vector3(x, 0.2, z), upward);
+        const belly = 0.2 + (under.intersectObjects(plain(holder), false)[0]?.distance ?? frame.belly);
+        dress.hose('rubber', c, [[px - near * 0.1, 0.44, pz - 0.2 + (j - 1) * 0.12], [px - near * 0.32, 0.27, pz - 0.21 - j * 0.14], [px - near * 0.6, 0.12, pz - 0.25 - j * 0.3], [px - near * 1, 0.1, pz - 0.4 - j * 0.34], [b.x + near * b.width * 0.24, 0.1, b.z + b.width * 0.03 + (2 - j) * 0.28], [x + near * 0.85, 0.1, z + 0.07], [x + near * 0.4, 0.17, z + 0.04], [x + near * 0.08, 0.5, z], [x, belly * 0.6, z], [x, belly - 0.02, z]], 0.075, 56, 8);
+        dress.rod('steel', 0x9aa0a4, [x, belly - 0.16, z], [x, belly + 0.01, z], 0.11, 0.11, 12);
+      } });
+      yield;
+      const at = moor(b, i, frame, outline(holder, Math.min(5.6, frame.belly + frame.height * 0.3))), { floor, high } = bearings(at, side), r = 0.055 * Math.sqrt(metres);
+      yield;
+      dress.part('stairs', () => dress.at([at.x, 0, at.z], at.yaw, (n) => gangway(n, at.y, at.count, side > 0 ? -1 : 1)));
+      dress.part('stand', () => { dress.at([high.x, at.y, high.z], at.yaw, (n) => stand(n, STAND_TOP)); dress.at([floor.x, 0, floor.z], at.yaw, (n) => stand(n, STAND_TOP)); });
+      // Somebody welds the edge of the front pad, on the side that has no stairs.
+      const lx = Math.sin(b.yaw) * -side, lz = Math.cos(b.yaw) * -side, reach = r * 3 + TORCH.tip[2];
+      doors.set(i, { ...at, weld: { x: b.x + Math.cos(b.yaw) * metres * 0.3 + lx * reach, z: b.z - Math.sin(b.yaw) * metres * 0.3 + lz * reach, yaw: Math.atan2(-lx, -lz) } });
     }
     yield;
   }
@@ -293,34 +345,44 @@ export function* buildPort(stage: Stage, plan: RoomPlan, root: T.Group): Buildin
   root.add(field, vista(m, L, D, stage));
   yield;
 
-  const board = crane(m, H - 1.55, -1.3, -7.0);
+  // Up to here nothing moves: the building, the goods, the hulls and the sky.
+  settle(root);
+  const board = crane(m, H - 3.1, -1.3, -7.0, 'hook');
   root.add(board.root);
   let tick: Scene['tick'] = () => undefined;
+  // Own hulls idle on their berths while the port is lit. The engine of a covered visitor is nobody's business.
+  const heard = new Chorus(lit ? [...held].flatMap(([i, { ship }]): Voice[] => {
+    const clip = ship ? hullSound(ship) : undefined, b = spots[i]!;
+    return ship && clip ? [{ id: ship.id, clip, at: [b.x, 2, b.z], power: 0.3, rate: 0.9, steady: true }] : [];
+  }) : []);
   if (!plan.crew) {
     const cart = tug(m);
-    board.pose(L - 12, -4.2, H - 4.2);
+    board.pose(L - 12, -4.2, H - 4.6);
     cart.root.position.set(L - 9, 0, -5.4); cart.root.rotation.y = -1.45;
     root.add(cart.root);
   } else {
-    const crew = yield* crewOf(stage, root, portShift(level, doors, plan.id), crewShown(plan.crew, level), plan.folk, () => ({ machine: tug(m) }));
-    const freight = m.mesh(engineKit(), 'Engine'), first = spots.findIndex((_, i) => doors.has(i));
-    crew.haul(board, freight, SLING, Math.min(H - 3.6, 8.4));
+    const crew = yield* crewOf(stage, root, portShift(level, doors, plan.id), crewShown(plan.crew, level), plan.folk, () => ({ machine: tug(m), motor: 'room/cart' }), heard);
+    const freight = shadeless(m.mesh(engineKit(), 'Engine'), m.of('steel')), first = spots.findIndex((_, i) => doors.has(i));
+    crew.haul(board, freight, SLING, Math.min(H - 4.5, 8.4), 2.66);
     root.add(freight);
     if (first >= 0 && crew.welds) {
-      const arc = sparks(), b = spots[first]!;
-      arc.mesh.position.set(b.x + b.width * 0.1 - 0.3, 0.85, b.z + b.width * 0.2 - 0.85);
+      const arc = sparks(), torch = doors.get(first)!.weld!;
+      const [tx, ty, tz] = TORCH.tip, sin = Math.sin(torch.yaw), cos = Math.cos(torch.yaw);
+      arc.mesh.position.set(torch.x + tx * cos + tz * sin, ty + 0.02, torch.z - tx * sin + tz * cos);
       flash.position.copy(arc.mesh.position);
+      flash.updateMatrix();
       root.add(arc.mesh);
       crew.every((t, dt) => {
         const burn = dt > 0 && Math.sin(t * 0.9) > -0.55 && Math.sin(t * 2.3 + 1) > -0.8 ? 1 : 0, flick = burn * (0.6 + 0.4 * Math.sin(t * 61) * Math.sin(t * 37));
         arc.tick(t, burn);
+        if (burn) heard.voice({ id: 'arc', clip: 'repair', at: arc.mesh.position.toArray(), power: 0.7 });
         flash.intensity = 85 * flick;
       });
     }
     tick = crew.tick;
   }
   return {
-    shafts, pools, glows, tick, marks: places,
+    shafts, pools, glows, tick, heard, marks: places,
     openings: lit ? spots.map((b, i) => ({ at: new T.Vector3(b.x, gaps[i]!.height / 2, -D), half: new T.Vector2(gaps[i]!.width / 2, gaps[i]!.height / 2), way: new T.Vector3(0.05, -0.2, 1), color: new T.Color(0x9cc4e6), power: 0.5 })) : [],
   };
 }

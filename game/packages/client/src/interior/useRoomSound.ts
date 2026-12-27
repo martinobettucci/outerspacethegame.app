@@ -1,0 +1,39 @@
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+import { useEffect, useRef } from 'react';
+import { siteVoices } from '../audio/locations';
+import { useAudio } from '../audio/useAudio';
+import { roomMicrophone, type RoomMicrophone, type Tone } from '../scenes/three/sideview/microphone';
+import type { SiteReading } from '../scenes/three/worksite/site';
+
+/** The building under its own work. With the nearness of the room it is about as loud as from the middle of the colony. */
+export const LOW = 0.8;
+/** The voice that the colony already plays for this building, by the same name: it goes on, and never plays twice.
+ * A room where nobody serves is silent. */
+export function roomTone({ building, staffed, frozenAt, load, works, scale }: SiteReading, served: boolean, ms: number): Tone {
+  const at = { x: 0, y: 0, selected: false };
+  const { id, clip, power, rate } = siteVoices(building, served && staffed && frozenAt === null, works ?? load, building.status !== 'active', at, at, ms, scale).sources[0]!;
+  return { id, clip, power: power * LOW, rate };
+}
+
+/** The room is heard as long as this view is open. The stage tells what sounds. */
+export function useRoomSound(site: SiteReading, served: boolean) {
+  const { manager } = useAudio(), latest = useRef({ site, served }), live = useRef<RoomMicrophone | null>(null);
+  latest.current = { site, served };
+  useEffect(() => {
+    const mic = roomMicrophone(
+      { desk: manager.listener, strike: (hit, how) => manager.roomHit(hit, how), silence: () => manager.silenceRoom() },
+      () => roomTone(latest.current.site, latest.current.served, Date.now()),
+    );
+    live.current = mic;
+    const hidden = () => { if (document.hidden) mic.rest(); };
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      document.removeEventListener('visibilitychange', hidden);
+      mic.leave();
+      live.current = null;
+    };
+  }, [manager, site.building.id]);
+  const { load, works, staffed, building } = site;
+  useEffect(() => live.current?.refresh(), [load, works, staffed, served, building.status, building.condition?.revision]);
+  return live;
+}

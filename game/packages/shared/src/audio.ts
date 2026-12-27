@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §4–8 | docs/DESIGN_SYSTEM_APP.md §13/14.4 | docs/ASSET_PIPELINE.md §10.4 | docs/DAT.md §14.2 */
@@ -16,6 +17,7 @@ import { ALL_HULL_KEYS, HULLS } from './ships.js';
 import { GENDERS } from './characters.js';
 import { NPC_ROLES, PEOPLES, type NpcRole } from './types.js';
 import type { Voice } from './voices.js';
+import { isRoomLoop, type RoomLoop } from './roomSounds.js';
 
 /** A ship hull identity, e.g. `combat_m`. */
 export type HullKey = keyof typeof HULLS;
@@ -118,6 +120,8 @@ function sources(
 ): string[] {
   return AUDIO_EXTENSIONS.map((ext) => `${AUDIO_BASE_PATH}/${family}/${id}.${ext}`);
 }
+/** A recording named with its family. */
+export const fileSources = (file: string) => AUDIO_EXTENSIONS.map((ext) => `${AUDIO_BASE_PATH}/${file}.${ext}`);
 /** Per-recording trim and minimum retrigger interval. Values are applied
  * before the SFX fader. The clock used here is always real time. */
 export const AUDIO_EFFECTS = {
@@ -172,7 +176,7 @@ export function ambienceVoiceGain(distinctCount: number): number {
 /** A recorded point source belongs to one installation or actor. */
 export type ActorSound = BuildingKey | SelectableKey | 'personal' | 'probe';
 export type DriveSound = 'fire' | 'repair' | 'building' | 'coast' | 'hot';
-export type MachineSound = ActorSound | DriveSound;
+export type MachineSound = ActorSound | DriveSound | RoomLoop;
 export const MACHINE_LOOPS: readonly (SelectableKey | 'personal' | 'probe' | DriveSound)[] = [
   ...ALL_SELECTABLE_KEYS,
   'personal',
@@ -193,7 +197,7 @@ export const isActorSound = (s: unknown): s is ActorSound =>
   typeof s === 'string' && ALL_ACTOR_SOUNDS.has(s);
 export const isSiteSound = (s: MachineSound): s is BuildingKey => Object.hasOwn(AUDIO_AMBIENCE, s);
 export const machineSources = (id: MachineSound) =>
-  isSiteSound(id) ? ambienceSources(id) : sources('machine', id);
+  isSiteSound(id) ? ambienceSources(id) : isRoomLoop(id) ? fileSources(id) : sources('machine', id);
 export const PROGRAM_REELS = {
   work: 'foundry',
   trade: 'exchange',

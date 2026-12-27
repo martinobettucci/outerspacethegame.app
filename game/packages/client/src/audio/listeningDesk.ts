@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
 import {
   AMBIENCE_MAX_VOICES,
   isActorSound,
@@ -12,12 +13,15 @@ import {
 } from '@atg/shared';
 import { aimMix, type LocalSound } from './aimMix';
 import { LocalStage } from './localStage';
+import { shipped } from './roomRack';
 import type { SoundLibrary } from './soundLibrary';
 import { CueDirector, type Cue, type Visible, type CueEvent } from './cueDirector';
 
 export interface Emission extends LocalSound {
   clip: MachineSound;
   rate?: number;
+  /** Highest frequency that reaches the listener, for a source behind something. */
+  ceiling?: number;
 }
 /** A sound of the player's own, with whoever answers for it. Without a voice
  * it keeps only its mechanical sound. */
@@ -41,7 +45,8 @@ export class ListeningDesk {
     this.stage = new LocalStage(
       ctx,
       bus,
-      (clip) => library.read(machineSources(clip as MachineSound)),
+      // A recording that is still ordered is never asked for: its thing is silent.
+      (clip) => shipped(clip) ? library.read(machineSources(clip as MachineSound)) : Promise.resolve(null),
       () => this.render(),
     );
   }
@@ -49,6 +54,10 @@ export class ListeningDesk {
     const value = { points, zoom, priority };
     this.frames.set(owner, value);
     this.focus();
+  }
+  /** This view is the one that the player listens to. */
+  hears(owner: object) {
+    return !!this.active && this.frames.get(owner) === this.active;
   }
   register(owner: object, cast: ReadonlyMap<string, Actor>) {
     this.actors.set(owner, cast);
@@ -100,7 +109,7 @@ export class ListeningDesk {
     this.stage.update(
       voices.map((v) => {
         const point = index.get(v.id)!;
-        return { ...v, clip: point.clip, rate: point.rate ?? 1 };
+        return { ...v, cutoff: Math.min(v.cutoff, point.ceiling ?? Infinity), clip: point.clip, rate: point.rate ?? 1 };
       }),
     );
   }

@@ -1,7 +1,7 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
-/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §§14.77, 14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
 /** Both rooms, seen from the side, against the server's own reading: empty, then full, the same hull
- * in the same berth, one picture at a time, another player's direct requests,
+ * in the same berth, one picture and the sound of one place at a time, another player's direct requests,
  * and the list that replaces the picture. */
 import { GEAR } from '@atg/shared';
 import { expect, test, type Page } from '@playwright/test';
@@ -87,6 +87,14 @@ async function measure(page: Page, name: string) {
   return reading;
 }
 
+/** What the player listens to now: the voices of the view that has the sound, with their side. */
+const voices = (page: Page) => page.evaluate(() => {
+  const { manager } = (window as unknown as { __atgAudio: { manager: { listener: unknown } } }).__atgAudio;
+  const { active } = manager.listener as { active?: { points: { id: string; clip: string; x: number; power: number }[] } };
+  return (active?.points ?? []).filter((p) => p.power > 0).map(({ id, clip, x }) => ({ id, clip, x }));
+});
+const clips = async (page: Page) => (await voices(page)).map((v) => v.clip);
+
 /** The code of the scene: a file of its own, in the served game as in the built one. */
 const scene = /sideview\/stage|\/stage-[\w-]+\.js/;
 async function world(page: Page, email: string) {
@@ -125,6 +133,8 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   await page.addInitScript(meter);
   const loaded: string[] = [];
   page.on('request', (r) => { if (scene.test(r.url())) loaded.push(r.url()); });
+  const sounds: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/audio/')) sounds.push(new URL(r.url()).pathname); });
   const { planetId, colony, enter, panel } = await world(page, account('a'));
 
   // On the surface, the hauler left the ground for the first berth.
@@ -164,6 +174,8 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   await expect(store.getByRole('status')).toHaveCount(0);
   await expect(ground).toBeHidden();
   await measure(page, 'warehouse empty');
+  // The room has the sound: its building once, and nothing of the colony around it.
+  expect(await clips(page)).toEqual(['warehouse']);
   await shot(page, 'room-01-warehouse-empty');
   // The panel comes and goes, the room keeps its picture.
   await page.evaluate(() => { (window as unknown as Meter).roomMeter.emptied = 0; });
@@ -185,6 +197,8 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   await button(page, 'Back to the colony').first().click();
   await expect(store).toHaveCount(0);
   await expect.poll(() => living(page)).toBe(before);
+  // The colony is heard again, with both of its buildings.
+  await expect.poll(async () => (await clips(page)).filter((c) => c === 'warehouse' || c === 'spaceport').sort()).toEqual(['spaceport', 'warehouse']);
   await page.keyboard.press('Escape');
 
   // The port shows the same hull in the same berth, and the other one free.
@@ -195,6 +209,18 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   await expect(button(page, 'Berth 2 · S · free, see the landing rules')).toBeVisible();
   const hall = await measure(page, 'spaceport');
   await shot(page, 'room-03-port');
+  // The hull on its berth sounds where the picture shows it. The room slides, and the sound crosses over.
+  const engine = async () => (await voices(page)).find((v) => v.clip === 'cargo_s')?.x;
+  await expect.poll(async () => (await clips(page)).slice(0, 2)).toEqual(['spaceport', 'cargo_s']);
+  const side = (await engine())!;
+  await button(page, 'Slide right').click();
+  await expect.poll(engine).toBeLessThan(side - 0.1);
+  await button(page, 'First view').click();
+  await expect.poll(async () => Math.abs((await engine())! - side)).toBeLessThan(0.02);
+  // Sound off is sound off here too, and comes back without a second copy.
+  await page.getByTestId('audio-mute').click();
+  await page.getByTestId('audio-mute').click();
+  expect((await clips(page)).filter((c) => c === 'spaceport')).toHaveLength(1);
   // The colony waits behind the room without drawing: one picture at a time.
   for (const inside of [racks, hall]) {
     expect(inside.canvases).toBe(1);
@@ -223,6 +249,8 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   await colony();
   await enter('spaceport');
   await expect(button(page, 'Berth 1 · S · free, see the landing rules')).toBeVisible({ timeout: 30_000 });
+  // Nothing sounds for a hull that is no longer there.
+  expect(await clips(page)).not.toContain('cargo_s');
   await page.keyboard.press('Escape');
   await expect(port).toHaveCount(0);
   await page.keyboard.press('Escape');
@@ -249,6 +277,9 @@ test('interiors: empty and full rooms, the same hull, one picture, and a closed 
   // The stored hull leads to its command post as well.
   await page.keyboard.press('Enter');
   await expect(hauler).toBeVisible();
+  // A recording that is still ordered is never asked for.
+  expect(sounds).toContain('/audio/ambience/spaceport.ogg');
+  expect(sounds.filter((s) => s.startsWith('/audio/room/'))).toEqual([]);
   expect(errors).toEqual([]);
 });
 

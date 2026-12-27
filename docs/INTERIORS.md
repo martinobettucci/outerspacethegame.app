@@ -14,6 +14,8 @@ Owner rule, 2026-12-26: **everything can be visited**: every building, hull, dom
 6. **Private.** An interior shows only what its captain may already read. A visitor learns nothing more.
 7. **The same way in everywhere.** The key « Go inside » at the top of the panel of the thing.
 
+How to build one, step by step: [« To add a room »](DESIGN_SYSTEM_APP.md#to-add-a-room) in DESIGN_SYSTEM_APP §14.115. The first two rooms, `spaceport` and `warehouse`, were made that way.
+
 States: to do, next, in progress, served (in the game), finished (movement, sound, both languages, phone and full campaign proved).
 
 ## Buildings (29, three levels each)
@@ -21,8 +23,8 @@ States: to do, next, in progress, served (in the game), finished (movement, soun
 | # | Key in the code | What is inside | Unit | State |
 |---|---|---|---|---|
 | 1 | `waterworks` | Water plant | O1.59 | next |
-| 2 | `spaceport` | Spaceport | O1.59 | served, finish and sound in O1.78 |
-| 3 | `warehouse` | Warehouse | O1.59 | served, finish and sound in O1.78 |
+| 2 | `spaceport` | Spaceport | O1.59 | served, movement and sound served; missing recordings and full campaign |
+| 3 | `warehouse` | Warehouse | O1.59 | served, movement and sound served; missing recordings and full campaign |
 | 4 | `residential` | Residential: homes and shared floors, by age group | O1.59 | to do |
 | 5 | `farm` | Farm | O1.59 | to do |
 | 6 | `mine` | Mine: five looks: ore, dry extraction, and the wells of hydrogen, oxygen and deuterium | O1.59 | to do |

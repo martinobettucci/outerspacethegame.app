@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.1 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/ASSET_PIPELINE.md §10.1 */
 import * as T from 'three';
 import { Kit, type V3 } from './kit';
 import { hue, lamp } from './machines';
@@ -236,9 +236,10 @@ export function* cutFrame(home: T.Group, m: Matter, { length: L, height: H, dept
   yield;
 }
 
-/** Floor, walls and roof of a hall. `gaps` are the openings of the back wall. */
+/** Floor, walls and roof of a hall. `gaps` are the openings of the back wall. Behind `over`,
+ * what stands on the floor carries the roof itself: nothing hangs from it there. */
 export interface Gap { x: number; width: number; height: number }
-export function* hall(home: T.Group, m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnType<typeof markings>, tone = { wall: hue.wall, low: hue.wallLow }) {
+export function* hall(home: T.Group, m: Matter, room: Room, gaps: readonly Gap[], marks: ReturnType<typeof markings>, tone = { wall: hue.wall, low: hue.wallLow }, over = -Infinity) {
   const { length: L, height: H, depth: D } = room, k = new Kit();
   k.box('floor', 0x5a5b58, [L / 2, -0.06, -D / 2 - 6], [L, 0.12, D + 12], { bevel: 0 });
   // Only what stands up throws a shadow. The roof does not: the key light comes through it.
@@ -271,19 +272,21 @@ export function* hall(home: T.Group, m: Matter, room: Room, gaps: readonly Gap[]
   // Roof: main beams across the depth, purlins, ducts and trays.
   const up = new Kit();
   for (let p = 0; p <= L; p += 5.6) {
-    up.girder('paint', 0x36424b, [p, H - 0.55, -0.6], [p, H - 0.55, z], 0.75, 0.34);
-    for (let q = -3; q > z; q -= 5) { up.rod('paint', 0x36424b, [p, H - 0.95, q], [p + 1.3, H - 0.15, q], 0.05, 0.05, 6); up.rod('paint', 0x36424b, [p, H - 0.95, q], [p - 1.3, H - 0.15, q], 0.05, 0.05, 6); }
+    up.girder('paint', 0x36424b, [p, H - 0.55, -0.6], [p, H - 0.55, Math.max(z, over)], 0.75, 0.34);
+    for (let q = -3; q > Math.max(z, over); q -= 5) { up.rod('paint', 0x36424b, [p, H - 0.95, q], [p + 1.3, H - 0.15, q], 0.05, 0.05, 6); up.rod('paint', 0x36424b, [p, H - 0.95, q], [p - 1.3, H - 0.15, q], 0.05, 0.05, 6); }
   }
   for (let q = -2.4; q > z; q -= 3.4) up.girder('paint', 0x2f3a42, [0, H - 0.12, q], [L, H - 0.12, q], 0.22, 0.16);
   up.rod('steel', 0x747c82, [0, H - 1.35, z + 2.4], [L, H - 1.35, z + 2.4], 0.42, 0.42, 18);
   for (let p = 1.4; p < L; p += 2.8) up.rod('steel', 0x555c61, [p, H - 1.35, z + 2.4], [p + 0.08, H - 1.35, z + 2.4], 0.46, 0.46, 18);
   for (const [dz, r, c] of [[1.2, 0.09, 0x8d3a1c], [1.45, 0.07, 0x57626a], [1.7, 0.07, 0x9a7a22]] as const) up.rod('paint', c, [0, H - 1.1, z + dz], [L, H - 1.1, z + dz], r, r, 9);
   for (const [q, r] of [[-5.2, 0.34], [-11.5, 0.46]] as const) {
+    if (q < over) continue;
     up.rod('steel', 0x6a7278, [0, H - 1.25, q], [L, H - 1.25, q], r, r, 18);
     for (let p = 0.9; p < L; p += 1.9) up.rod('steel', 0x4f575d, [p, H - 1.25, q], [p + 0.07, H - 1.25, q], r * 1.07, r * 1.07, 18);
     for (let p = 2.8; p < L; p += 5.6) { up.rod('steel', 0x2b3035, [p, H - 1.25 + r, q], [p, H - 0.2, q], 0.025, 0.025, 5); up.box('paint', 0x59636a, [p, H - 1.25 - r - 0.12, q], [0.9, 0.3, 0.5]); }
   }
   for (const [q, c] of [[-3.4, 0x4a3a16], [-8.2, 0x39434b]] as const) {
+    if (q < over) continue;
     up.box('paint', c, [L / 2, H - 1.0, q], [L, 0.05, 0.5], { bevel: 0 });
     for (const s of [-1, 1]) up.box('paint', c, [L / 2, H - 0.94, q + s * 0.25], [L, 0.14, 0.03], { bevel: 0 });
     for (let i = 0; i < 4; i++) up.rod('rubber', [0x1a1b1d, 0x6a2a14, 0x1a1b1d, 0x23475c][i]!, [0, H - 0.93, q - 0.17 + i * 0.11], [L, H - 0.93, q - 0.17 + i * 0.11], 0.04, 0.04, 6);

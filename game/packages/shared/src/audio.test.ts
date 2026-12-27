@@ -37,7 +37,9 @@ import {
   type RecordedCue,
   type Speaker,
   type VoiceLanguage,
+  machineSources,
 } from './audio.js';
+import { ROOM_FILES, ROOM_HITS, ROOM_LOOPS } from './roomSounds.js';
 
 describe('audio manifest completeness', () => {
   it('has one ambience loop for every building (29, no gaps)', () => {
@@ -169,5 +171,19 @@ describe('the file of a spoken line', () => {
       { ...good, voice: { people: 'nox', gender: 'he' } }, { ...good, voice: { people: 'human', gender: 'x' } },
       { ...good, language: 'de' }, { ...good, occasion: 'ident' }, { ...good, speaker: 'pilot', occasion: 'accept' },
     ]) expect(() => recordingSources(bad as RecordedCue, 0)).toThrow(RangeError);
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/ASSET_PIPELINE.md §10.17 */
+describe('sounds of the rooms', () => {
+  it('names each recording once, in the family of the rooms, and the crane uses what exists', () => {
+    expect(new Set(ROOM_FILES).size).toBe(ROOM_FILES.length);
+    expect(ROOM_FILES).toHaveLength(ROOM_LOOPS.length + 21);
+    expect(ROOM_FILES.every((f) => /^room\/[a-z]+(-\d)?$/.test(f))).toBe(true);
+    for (const hit of ['hook', 'rest', 'release'] as const) expect(ROOM_HITS[hit].files[0]).toMatch(/^exchange\//);
+  });
+  it('gives a loop of a room its own folder', () => {
+    expect(machineSources('room/crane')).toEqual(['/audio/room/crane.ogg', '/audio/room/crane.mp3']);
+    expect(machineSources('repair')).toEqual(['/audio/machine/repair.ogg', '/audio/machine/repair.mp3']);
   });
 });

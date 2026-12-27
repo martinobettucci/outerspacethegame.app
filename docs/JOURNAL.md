@@ -11309,3 +11309,30 @@ Première préparation des 66 variantes à l’état de départ : sept s’arrê
 - **Nox radio** (hors registre). Le recrutement du grand équipage dure jusqu’à un mois de plus selon le tirage : 760 jours au lieu de 700.
 - **Preuve `gate`.** Le focus n’est pas piégé : il avance à travers toute la page, qui compte plus de 90 arrêts avant les cases. La preuve prend l’aide partagée `tabTo`. La porte s’assemble aussi plus lentement que ses attentes : le chantier partage l’équipe d’un chantier naval de niveau 3 que ce petit monde ne peut pas doter ; les attentes suivent.
 - **Preuve `civil`.** Trois attentes suivent l’unité « k » que l’écran donne désormais aux populations.
+
+## 2026-12-26 — O1.78: rooms finished cleanly, and heard
+
+**Problem.** The owner accepts the two rooms and refuses their finish: bodies and things go through each other, and nothing is heard. The check of O1.76 follows points on the ground. It cannot see an arm, a fork, a hose or a stair.
+
+**Decisions.**
+- **The check reads the real scene.** The room is built by its own builder and played by its own clock, without a picture. `Kit` can give the box, the bar and the hose behind each part, so the volumes cannot drift from what is drawn. A separate list of boxes written by hand was refused: it would be true on the first day only.
+- **Wanted contacts are named pairs with a depth.** A general tolerance was refused, because it hides the defects of the thin things: hoses, forks, rails.
+- **Feet are planted, not drawn from a cycle.** Each foot keeps its place in the room until it is lifted, then lands where the body will be. A longer cycle was refused: it slides at every start, turn and stop.
+- **Hands are solved on the handle.** The two bones of an arm are computed from the hand.
+- **A load is one object.** Its errand goes there and comes back, so nothing has to appear or disappear.
+- **The forklift backs out and turns once.** It reverses along the aisle, swings into the lane, then goes forward to its place, and does the same way back. A half-turn in an aisle of 5.6 m was refused: the load would sweep the racks.
+- **The listener is the camera.** One microphone for a room, on the desk that already serves the colony and the work site, and single sounds on the effects bus with the same limit of voices.
+- **Wheels are one drawing.** The wheels of a machine are drawn as one set, and the small parts that nobody can see a shadow of cast none. The first version cost about one millisecond more per picture; this gives it back.
+- **Every long step is cut.** A room opens in slices of 12 ms (O1.76). Two steps of this unit held the page longer, measured without a picture: the thirty seconds that the crew lives before the first picture, up to 133 ms in the full warehouse, and the mooring of a hull, 104 ms. Both are made in pieces. The longest step left, 68 ms, is the making of a large hull, which this unit does not touch.
+- **What does not move is placed once.** Feet, hands and right of way cost calculation for each picture. Instead of making the movement poorer, the building keeps its place, and nobody out of the picture is posed. In the full warehouse this saves more than the new movement costs.
+
+**Observations.**
+- The close film of the spaceport showed what the check did not measure: at about half of the stops the feet landed half a metre ahead and the body leaned away from them for a second. The walk now knows how far the next stop is, so the last step ends under the body. The check has a new finding for it, somebody who stands still more than 0.24 m away from their feet. It fails without the correction in the four rooms tried, and passes with it.
+- The first recording of a visit heard one strike of the crane too softly to tell its side, because of the low hum of the building. The side is now measured on what the strike adds to the hum.
+
+**Checks.**
+- Seventeen rooms played for ten minutes each, and thirteen more with the other hulls: nothing found. The unit test plays 22 cases in about 35 seconds.
+- A visit recorded with its sound, colony then warehouse, colony, spaceport, colony: −30, −37, −30, −41 and −30 dB on average. The crane strikes left, right, right, left in both rooms, 10.1 to 12.8 dB apart, as on the picture.
+- Picture times, before and after, over a whole round: equal within 0.15 ms in the four rooms on a calm machine, within 0.5 ms in either direction on a busier one (DAT §14.96). Pictures timed one by one gave up to one millisecond either way, because the graphics card changes its speed between them. The same room compared with itself showed it.
+- Not proved: the first picture under one second and no hold over 100 ms. The finished rooms were only opened on a loaded machine, where the version without them does not reach the target either (DAT §14.96).
+- Not heard: the 28 recordings of ASSET_PIPELINE §10.17, which are not made.

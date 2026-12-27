@@ -1,12 +1,15 @@
-/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
-/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
+/** @verifies docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §§5, 10.94 */
 /** Prepared `commerce` career, from the home page: a port with a visiting hull
  * and a warehouse with five articles. A wide desk with the mouse, a small desk
  * with the keyboard alone, and a phone held sideways, in both languages.
  * Nothing is changed, so the same database serves every visit. The visitor
  * leaves after 720 game hours: at 600 times the real pace, 25 minutes after the preparation.
- * `ATG_PROOF_ROOMS=1` visits the captain of `commerce rooms`, whose two buildings are at level 3. */
+ * `ATG_PROOF_ROOMS=1` visits the captain of `commerce rooms`, whose two buildings are at level 3.
+ * One more visit is filmed with its sound: each blow of the crane is on the side where the picture shows it. */
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { studio } from './studio';
 import { wheelTo } from './wheelTo';
 
 const great = process.env.ATG_PROOF_ROOMS === '1', captain = great ? 'exchange-428@atg.local' : 'exchange-176@atg.local', level = great ? 3 : 1;
@@ -33,7 +36,8 @@ const reachable = (control: Locator) =>
   });
 
 async function aboard(page: Page, fr: boolean) {
-  await page.goto('/');
+  // The recorder brings its own page, which is already there.
+  if (page.url() === 'about:blank') await page.goto('/');
   await page.getByLabel('E-mail').click();
   await page.keyboard.type(captain);
   await page.getByLabel('Password', { exact: true }).click();
@@ -220,4 +224,94 @@ test.describe('phone', () => {
 });
 test('Walk into both buildings from a wide desk', async ({ page }, info) => {
   await visit(page, 'en', false, (n) => info.outputPath(n));
+});
+
+/** What is heard more on one side: the time, and how much further right than left it is, in dB. The tone of the
+ * building is in the middle, so that only the things of the room are found. */
+function sided(stream: Buffer, from: number, seconds: number) {
+  const block = 2400, db = (n: number) => 10 * Math.log10(Math.max(1e-12, n)), level: { at: number; l: number; r: number }[] = [];
+  for (let f = Math.round(from * 48_000); f + block < (from + seconds) * 48_000 && (f + block) * 8 <= stream.length; f += block) {
+    let l = 0, r = 0;
+    // The difference between two samples leaves the low hum out: what remains is the short, clear sounds.
+    for (let i = Math.max(1, f); i < f + block; i++) { l += (stream.readFloatLE(i * 8) - stream.readFloatLE(i * 8 - 8)) ** 2; r += (stream.readFloatLE(i * 8 + 4) - stream.readFloatLE(i * 8 - 4)) ** 2; }
+    level.push({ at: f / 48_000, l, r });
+  }
+  const calm = level.map(({ l, r }) => l + r).sort((a, b) => a - b)[Math.floor(level.length / 2)]!, found: { at: number; side: number; over: number }[] = [];
+  let until = -Infinity;
+  for (const { at, l, r } of level) {
+    const side = +(db(r) - db(l)).toFixed(1), over = +(db(l + r) - db(calm)).toFixed(1), last = found.at(-1);
+    if (Math.abs(side) < 3 || over < 6) continue;
+    // One gesture of the crane rings for a second or two.
+    if (last && at < until) { if (over > last.over) Object.assign(last, { side, over }); } else found.push({ at: +at.toFixed(2), side, over });
+    until = at + 2;
+  }
+  return found;
+}
+
+test('Hear both rooms, from the colony and back', async ({}, info) => {
+  test.setTimeout(500_000);
+  const folder = info.outputPath('signal'), w = words.en, asked: string[] = [];
+  const cycles: { room: string; from: number; seconds: number }[] = [];
+  await studio(folder, async (page, capture) => {
+    page.on('request', (r) => { if (r.url().includes('/audio/')) asked.push(new URL(r.url()).pathname); });
+    const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true });
+    const nav = await aboard(page, false);
+    await button('Audio mixer').click();
+    // The room alone: no music. The two other faders stay where the game puts them.
+    await page.getByTestId('audio-slider-music').click();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Escape');
+    await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
+    await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(5000);
+    const sample = await capture();
+    const colony = await sample('colony', 3000);
+    const enter = async (site: RegExp, name: string) => {
+      const box = (await page.locator('.planet-tile-keyboard-target').and(page.getByRole('button', { name: site })).boundingBox())!;
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+      await button(w.enter).click();
+      await expect(page.getByRole('region', { name, exact: true }).locator('.room-sign').first()).toBeAttached({ timeout: 30_000 });
+      await button(w.fold).click();
+    };
+    const camera = (name: string) => page.locator('.room-console').getByRole('button', { name, exact: true }).click();
+    const ambience = () => page.evaluate(() => (window.__atgAudio!.snapshot() as { ambience: string[] }).ambience);
+
+    await enter(w.store, w.inStore);
+    await sample('warehouse, opening', 3000);
+    expect(await ambience()).toEqual(['warehouse']);
+    // The crane goes from one end of this picture to the other, and back: one whole cycle.
+    await camera(w.left);
+    await page.waitForTimeout(1500);
+    const whole = await sample('warehouse, one cycle of the crane', 78_000);
+    cycles.push({ room: 'warehouse', ...whole });
+    await camera(w.closer);
+    await camera(w.closer);
+    await sample('warehouse, closer', 12_000);
+    await button(w.leave).click();
+    await page.waitForTimeout(1200);
+    const back = await sample('colony again', 3000);
+    expect(await ambience()).not.toEqual(['warehouse']);
+    // The colony is itself again, neither doubled nor cut.
+    expect(Math.abs(back.rms - colony.rms)).toBeLessThan(3);
+    await page.keyboard.press('Escape');
+
+    await enter(w.port, w.inPort);
+    await sample('spaceport, opening', 3000);
+    expect(await ambience()).toEqual(['spaceport']);
+    cycles.push({ room: 'spaceport', ...(await sample('spaceport, one cycle of the crane', 78_000)) });
+    for (const name of [w.closer, w.closer, w.right]) await camera(name);
+    await sample('spaceport, closer', 12_000);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(1200);
+    await sample('colony, last', 3000);
+  }, true);
+  const stream = readFileSync(folder + '/stream.f32le');
+  for (const { room, from, seconds } of cycles) {
+    const heard = sided(stream, from, seconds);
+    console.log('ATG sides', room, JSON.stringify(heard));
+    // The crane takes its load on the left, sets it down on the right, takes it again there and brings it back.
+    expect(heard.slice(0, 4).map((b) => (b.side > 6 ? 'right' : b.side < -6 ? 'left' : 'middle')), room).toEqual(['left', 'right', 'right', 'left']);
+  }
+  // A recording that is still ordered is never asked for.
+  expect(asked.filter((a) => a.startsWith('/audio/room/'))).toEqual([]);
 });

@@ -1,10 +1,10 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 */
-/** @verifies docs/BACKLOG.md#O1-76 | docs/ANIMATION.md §8 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/DAT.md §14.96 */
+/** @verifies docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { describe, expect, it } from 'vitest';
 import { crewShown } from '../../../interior/roomPlan';
-import { portShift, type Door } from './portCrew';
+import { moor, portShift, type Door, type Reach } from './portCrew';
 import { dice, Round, tasks, type Stop } from './rounds';
-import { BELLY, berthsOf, doorOf, HULL_METRES } from './sidePlan';
+import { BELLY, berthsOf, HULL_METRES } from './sidePlan';
 import { storeShift } from './storeCrew';
 import { Traffic, type Shift } from './traffic';
 
@@ -32,6 +32,8 @@ function watch(shift: Shift, hands: number, minutes: number) {
         const s = Math.sin(m.yaw), c = Math.cos(m.yaw), dx = p.x - m.x, dz = p.z - m.z, across = dx * c - dz * s, along = dx * s + dz * c;
         if (Math.abs(across) < m.body.half + 0.2 && along > -m.body.back - 0.2 && along < m.body.front + 0.2) contacts.push(`person ${i} and machine ${k} at ${t.toFixed(1)} s, ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
       }
+      // Whoever climbs stairs or takes a case has the thing in front of them.
+      if (p.y > 0 || p.beat.strict || p.beat.left === 0) return;
       for (const b of [...(shift.blocks ?? []), ...(load ? [load] : [])])
         if (Math.abs(p.x - b.x) < b.hx + 0.1 && Math.abs(p.z - b.z) < b.hz + 0.1) contacts.push(`person ${i} and a load at ${t.toFixed(1)} s, ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
     });
@@ -40,7 +42,13 @@ function watch(shift: Shift, hands: number, minutes: number) {
 }
 const doors = (level: number, taken: readonly number[]) => new Map<number, Door>(berthsOf(level).flatMap((b, i) => {
   const length = HULL_METRES[b.size];
-  return taken.includes(i) ? [[i, doorOf(b, i, { length, width: length * 0.56, height: length * 0.27, belly: BELLY[b.size] })] as const] : [];
+  // A hull as wide as a box: how far it reaches along one way, seen from the middle of its berth.
+  const s = Math.sin(b.yaw), c = Math.cos(b.yaw), reach: Reach = (out, way) => (at) => {
+    let most = 0;
+    for (let u = -0.5; u <= 0.5; u += 0.02) for (const v of [-0.28, 0.28]) { const x = (u * s + v * c) * length, z = (u * c - v * s) * length; if (Math.abs(x * way[0] + z * way[1] - at) < 0.4) most = Math.max(most, x * out[0] + z * out[1]); }
+    return most;
+  };
+  return taken.includes(i) ? [[i, moor(b, i, { length, height: length * 0.27, belly: BELLY[b.size] }, reach)] as const] : [];
 }));
 
 describe('people of a room give way', () => {
@@ -69,6 +77,13 @@ describe('people of a room give way', () => {
     expect([few.machines.length, few.people.length]).toEqual([1, 1]);
     expect(new Traffic(shift, 24).people.length + new Traffic(shift, 24).machines.length).toBe(24);
   });
+  it('starts a room in small pieces, and it is the same room', () => {
+    const shift = storeShift(3, true, 'a'), opening = Traffic.open(shift, 24), at = (t: Traffic) => [...t.people, ...t.machines].map((o) => [o.x, o.z, o.yaw, o.clock]);
+    let pieces = 0, step = opening.next();
+    for (; !step.done; step = opening.next()) pieces++;
+    expect(pieces).toBeGreaterThanOrEqual(30);
+    expect(at(step.value)).toEqual(at(new Traffic(shift, 24)));
+  });
 });
 
 describe('rounds', () => {
@@ -82,6 +97,15 @@ describe('rounds', () => {
       if (w.stops.length === 1) continue;
       expect(new Round(w.stops, w.pace ?? 1.25).lap).toBeGreaterThan(50);
       expect(w.stops.length, JSON.stringify(w.stops)).toBeGreaterThan(4);
+    }
+  });
+  it('close: a case is taken where it was last set down, all round the day', () => {
+    const carriers = [...storeShift(3, true, 'a').walkers, ...portShift(3, doors(3, [0, 2]), 'a').walkers].filter((w) => w.stops.some((s) => s.carry));
+    expect(carriers.length).toBeGreaterThan(3);
+    for (const { stops } of carriers) {
+      const held = stops.filter((s) => s.load);
+      expect(held.length % 2).toBe(0);
+      held.forEach((s, i) => { if (s.deed === 'lift') expect(s.load).toEqual(held.at(i - 1)!.load); });
     }
   });
   it('never give the same task twice in a row', () => {

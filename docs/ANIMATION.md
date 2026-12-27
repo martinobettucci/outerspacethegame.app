@@ -199,3 +199,21 @@ O1.57. An orbit takes 90 seconds around the disc, outside it, and widens smoothl
 ## 17. Debris fields
 
 Each fragment tumbles on its own axis at its own slow rate. The centrepiece turns much more slowly, so that it reads as a heavy hull part. In deep space the whole cloud drifts around its centre. On an orbit each fragment sways by a few pixels around its own place, so the arc never enters the ring of the ships. With reduced motion everything stands still in the same place. The seed is the field id, so the pose survives a reload.
+
+## 18. People and machines of a room
+
+O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.115). They are measured on the real volumes by `roomCheck`, not judged by eye alone.
+
+**Steps.** A foot that is down keeps its place in the room. It lifts when the body has gone far enough, crosses in the air and lands where the body will be. The stride grows with the speed, and a slow turn is made of small steps. A foot goes round the other one, never through it. The heel leaves first and the toes come last. On stairs a foot lands on a tread, and the body rises with the foot that carries it. Somebody who stops puts both feet side by side.
+
+**Hands.** The hand is placed first, on the handle, the rim, the edge or the rail. The two bones of the arm follow. Before it takes a thing a hand comes over its edge or round its side. Fingers close when the thing is reached and open before the hand goes.
+
+**Loads.** A small case is one object. It lies on a stand, is lifted with bent knees, travels against the body, goes up above a rail or a knee when it must, and is set down. The forks slide under a pallet, take its weight, rise, and carry it low. The crane comes down on its load, locks, takes the rope tight, then rises. Every load comes back by the same way before the round ends.
+
+**Weight.** A machine gains and loses its speed over half a metre, and stops before it changes direction. It turns around its fixed axle and its other wheels steer. A walker slows before a stop and turns before leaving in a new direction. In a sharp corner they stop and turn on the spot. The crane swings its load a little when it starts and when it stops.
+
+**Meetings.** People keep out of the way that a machine is about to take, and step aside at a walking pace. Who has no place to step aside waits. Nobody is pushed through a thing.
+
+**A round closes.** The pose, the load and the place at the end of a round are those of its beginning. Nothing appears, disappears or jumps while it can be seen.
+
+**Reduced motion.** Everybody stands still in a natural pose at their work. The building and the hulls are still heard (AUDIO_PLAN §13.3).

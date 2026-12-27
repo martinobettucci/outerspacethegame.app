@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O5-20 | docs/DESIGN_GUIDE.md §§16, 19 | docs/OPTIONAL_SERVICES.md §5.5 | docs/DAT.md §14.108 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DAT.md §14.97 */
@@ -102,6 +103,7 @@ export * from './privateStorage.js';
 export * from './reserves.js';
 export * from './popv2.js';
 export * from './audio.js';
+export * from './roomSounds.js';
 export * from './diplomacy.js';
 export * from './exchange.js';
 export * from './bourse.js';

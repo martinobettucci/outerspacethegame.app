@@ -1,5 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
-/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
+/** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.115 | docs/MANUAL_PLAN.md §10.94 */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Anchor, ArrowLeft, Boxes, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileText, Focus, Minus, PackageOpen, PanelRightClose, PanelRightOpen, Plus, Rocket, Tractor,
@@ -17,7 +17,9 @@ import type { Pin, RoomStage, StagePose } from '../scenes/three/sideview/stage';
 import { roomPlan, type Desk, type RoomKey, type RoomObject, type RoomState } from './roomPlan';
 import { loadScene } from './scene';
 import { objectName, roomLine, settleSigns, signText } from './signs';
+import type { SiteReading } from '../scenes/three/worksite/site';
 import type { useInterior } from './useInterior';
+import { useRoomSound } from './useRoomSound';
 import '../styles/interior.css';
 import { routeValue } from '../i18n/issuedNames';
 
@@ -34,12 +36,14 @@ const moves = [['left', 'ArrowLeft', ChevronLeft], ['up', 'ArrowUp', ChevronUp],
 const SIGN = { height: 24, top: 74 };
 const signWidth = (text: string) => (text ? 32 + text.length * 7.4 : 30);
 
-export function InteriorView({ building, planet, craft, gear, room, command }: {
+export function InteriorView({ building, planet, craft, gear, room, site, command }: {
   building: PlanetBuilding;
   planet: Pick<PlanetDetail, 'id' | 'name' | 'buildings' | 'vehicles' | 'climate' | 'peoples'>;
   craft: ColonyCraft | null;
   gear: RoomState['gear'];
   room: ReturnType<typeof useInterior>;
+  /** How the building works now, for its sound. */
+  site: SiteReading;
   /** Opens the command post of one hull. */
   command: (ship: ShipView) => void;
 }) {
@@ -53,6 +57,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
     () => roomPlan({ building, planet, craft, gear, vehicles, unread }),
     [building, planet, craft, gear, vehicles, unread],
   );
+  const ear = useRoomSound(site, plan.crew > 0);
   const mount = useRef<HTMLDivElement>(null), back = useRef<HTMLButtonElement>(null);
   const live = useRef<RoomStage | null>(null);
   const [view, setView] = useState<{ pins: Pin[]; pose: StagePose } | null>(null);
@@ -92,6 +97,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
         walls: () => setWalls(true),
         view: (pins, pose) => setView({ pins, pose }),
         corner: () => (latest.current.folded ? keys.current?.offsetWidth ?? 0 : 0),
+        hear: (heard, shot, size, dt) => ear.current?.hear(heard, shot, size, dt),
         lost: () => fail(new Error('Graphics context lost')),
       });
       live.current = stage;
@@ -101,6 +107,7 @@ export function InteriorView({ building, planet, craft, gear, room, command }: {
       left = true;
       live.current?.dispose();
       live.current = null;
+      ear.current?.rest();
     };
   }, [cycle, building.id, plan.level, plan.active]);
   useEffect(() => live.current?.reconcile(plan), [plan]);

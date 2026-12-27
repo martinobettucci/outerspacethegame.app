@@ -1,10 +1,11 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM.md §7 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { motionSignal } from '../../../access/motionSignal';
 import type { RoomPlan } from '../../../interior/roomPlan';
 import { Atelier, coat, halo, paint } from '../atelier';
 import { SurfaceLibrary } from '../surfaces';
 import { hullSignature } from '../vessels';
+import type { Heard } from './chorus';
 import type { Room } from './frame';
 import { Lens, SHAFTS, type Opening, type Shaft } from './lens';
 import { Matter } from './matter';
@@ -12,7 +13,7 @@ import { Pace, whole } from './pace';
 import { Wardrobe } from './people';
 import { deviceOf, firstGrade, Governor, grades, type Grade } from './quality';
 import { rooms } from './rooms';
-import { FOV, SideView } from './view';
+import { FOV, SideView, type Shot } from './view';
 import { createRenderer } from '../renderer';
 
 export interface Stage { matter: Matter; library: SurfaceLibrary; wardrobe: Wardrobe; climate: RoomPlan['climate']; /** Half of the buildings look out on the evening, always the same ones. */ evening: boolean }
@@ -25,6 +26,8 @@ export interface Place { room: Room; start: number; narrow?: number }
 export interface Scene {
   marks: Map<string, Mark>;
   shafts: Shaft[]; pools: T.Vector3[]; glows: { at: T.Vector3; color: number; power: number }[]; openings: Opening[];
+  /** What sounds in the room, renewed by each `tick`. */
+  heard?: Heard;
   /** `dt` is zero while nothing may move. `seen` tells which part of the room is in the picture. */
   tick(dt: number, seen: (x: number) => boolean): void;
 }
@@ -44,6 +47,8 @@ export interface StageEvents {
   view: (pins: Pin[], pose: StagePose) => void;
   /** Width taken by the camera keys over the bottom right corner. */
   corner: () => number;
+  /** After each picture: what sounds, where the camera is, and the time since the last one. */
+  hear?: (heard: Heard, shot: Shot, room: Room, dt: number) => void;
   /** The card stopped drawing: the list takes over. */
   lost: () => void;
 }
@@ -290,6 +295,7 @@ export function openStage(mount: HTMLElement, first: RoomPlan, events: StageEven
     const s = frame(), edge = s.half + 3.2;
     lights(eye.x, s.half);
     made.tick(dt, (x) => Math.abs(x - eye.x) < edge * (1 + 8 / s.distance));
+    if (made.heard) events.hear?.(made.heard, s, room, dt);
     renderer.shadowMap.needsUpdate = count++ % q.shadowEvery === 0 || dt <= 0;
     renderer.info.reset();
     lens.draw(scene, camera, seconds);

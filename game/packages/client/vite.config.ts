@@ -1,11 +1,20 @@
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P1 “Monorepo/app scaffolding”; docs/DAT.md §2/§6. */
 import react from '@vitejs/plugin-react';
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'vite';
 // @spec docs/BACKLOG.md#O1-79 | docs/DESIGN_SYSTEM_APP.md §14.131
 import { thirdPartyNotices } from './thirdParty';
 
+/** @spec docs/BACKLOG.md#O1-78 | docs/ASSET_PIPELINE.md §10.17
+ * Recordings of the rooms that exist, both codecs present. An ordered one is heard as soon as its files are there. */
+const recorded = new URL('./public/audio/room/', import.meta.url);
+const roomSounds = existsSync(recorded)
+  ? readdirSync(recorded).flatMap((f, _, all) => (f.endsWith('.ogg') && all.includes(f.slice(0, -4) + '.mp3') ? ['room/' + f.slice(0, -4)] : []))
+  : [];
+
 export default defineConfig({
   plugins: [react(), thirdPartyNotices()],
+  define: { __ROOM_SOUNDS__: JSON.stringify(roomSounds) },
   server: {
     // @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1
     // A recorded career must not reset when a source file changes.

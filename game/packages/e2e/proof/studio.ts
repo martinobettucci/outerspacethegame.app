@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1/§O6.13 | docs/DAT.md §14.7 | CLAUDE.md §15/§16 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13.4 */
 /** A local Linux proof, opt in only. A single browser is routed into its
  * own null sink and read with --monitor-stream. No system mix or mic. */
 import {localRun} from '../localRun';
@@ -57,6 +58,8 @@ export function analyse(label: string, data: Buffer, start: number): Reading {
 export async function studio(
   path: string,
   run: (page: Page, capture: () => Promise<Recording>) => Promise<void>,
+  /** Also films the page. `film.json` says how long the film was running when the sound began. */
+  film = false,
 ) {
   const local=localRun('played')
   mkdirSync(path, { recursive: true });
@@ -85,7 +88,8 @@ export async function studio(
       ignoreDefaultArgs: ['--mute-audio'],
       args: ['--enable-unsafe-swiftshader'],
     });
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    const size = { width: 1440, height: 900 }, opened = Date.now();
+    const page = await browser.newPage({ viewport: size, ...(film ? { recordVideo: { dir: path, size } } : {}) });
     page.setDefaultTimeout(18000);
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('response', (r) => {
@@ -122,6 +126,7 @@ export async function studio(
         offset += d.length;
       });
       await once(recorder.stdout!, 'data');
+      if (film) writeFileSync(path + '/film.json', JSON.stringify({ film: await page.video()!.path(), soundAfterMs: Date.now() - opened }));
       return async (label, ms, action) => {
         const start = offset - (offset % 8);
         if (action) await action();

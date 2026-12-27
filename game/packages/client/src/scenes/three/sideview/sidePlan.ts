@@ -1,4 +1,4 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/GAME_BOOK.md §§9, 14 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import { WAREHOUSE_L1_CAPACITY, type HullSize } from '@atg/shared';
 import type { RoomObject, RoomPlan } from '../../../interior/roomPlan';
 import { portBerths } from '../../berthPlan';
@@ -23,7 +23,7 @@ export const storeRoom = (level: number): Room => ({ length: STORE.stretch * lev
 export function bayOf(size: HullSize, index: number): Spot & { width: number; height: number; tier: number } {
   const per = WAREHOUSE_L1_CAPACITY[size], b = STORE[size], k = Math.floor(index / per), i = index % per;
   const col = i % b.cols, tier = Math.floor(i / b.cols);
-  return { x: k * STORE.stretch + b.x + (col + 0.5) * b.width, y: tier * b.tier + 0.14, z: STORE.front, yaw: 0, width: b.width, height: b.tier, tier };
+  return { x: k * STORE.stretch + b.x + (col + 0.5) * b.width, y: tier * b.tier + 0.19, z: STORE.front, yaw: 0, width: b.width, height: b.tier, tier };
 }
 /** Fifty places per stretch: twenty face the viewer, thirty line the aisle. */
 export function shelfOf(index: number): Spot & { facing: boolean; tier: number } {
@@ -77,9 +77,3 @@ export function portRoom(level: number): Room {
   return { length: (last ? last.x + last.width / 2 : PORT.lead) + 6, height: PORT.heights[levelOf(level) - 1]!, depth: PORT.depth };
 }
 export const vehicles = (plan: RoomPlan) => plan.objects.flatMap((o) => (o.kind === 'vehicle' ? [o] : []));
-
-/** Stairs to the door of a hull, beside its bow. */
-export function doorOf(b: Berth, index: number, hull: { length: number; width: number; height: number; belly: number }) {
-  const side = index % 2 ? -1 : 1, y = Math.min(5.6, hull.belly + hull.height * 0.3);
-  return { x: b.x - side * (hull.width * 0.32 + 1.2), z: b.z + hull.length * 0.24, y, yaw: side * 0.25, run: Math.round(y / 0.21) * 0.27 };
-}

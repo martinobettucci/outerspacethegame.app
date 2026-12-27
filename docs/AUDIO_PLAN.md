@@ -8,7 +8,7 @@
 >
 > This document is the single spec for that layer: contract, generation
 > source, mix policy and acceptance criteria. Backlog units: P0.3-audio,
-> O1.37 and O1.45.
+> O1.37, O1.45 and O1.78.
 
 ## Catalogue in play
 
@@ -19,7 +19,8 @@ New audio follows Sound and the edit and verification procedure of
 The catalogue consists of 29 buildings, 3 background contexts, 15 selections,
 18 interface and event cues, 6 environments, 22 machines, 12 musical passages
 the Exchange sounds of §11 and the voices of each people, specified in §12
-(1,968 `radio` and 18 `relay` recordings). The procedural director chooses
+(1,968 `radio` and 18 `relay` recordings). The rooms play from it and wait for
+28 recordings (§13). The procedural director chooses
 passages and adjusts their transitions according to play (§10). The files in
 `assets/tunes` stay outside the game: no input, playback, build or
 regeneration step uses them.
@@ -716,3 +717,70 @@ At the present quality, both formats of a line weigh about 25 KB for each second
 8. **Catalogue.** `game/scripts/checkAudio.mjs` expects 1,968 pairs in `radio` and 18 in `relay`, and the names of `lines.jsonl`. `recordings.test.ts` expects 4,002 files with the Exchange. Both fail until the recordings are in the catalogue.
 9. **Notice.** The game says that its voices are made by AI, in the Audio chapter of the Codex (`codex/strings.ts`, `codex/stringsFr.ts`) and in the Credits, opened from the login screen and from Bridge settings (DESIGN_SYSTEM_APP §14.131).
 10. **Codex.** `reply` also explains that the voice is that of the people and gender of the holder, that a ship without an awake crew does not speak, and that a selected character answers.
+
+## 13. The rooms seen from the side
+
+O1.78. Every sound of a room comes from a thing on the screen. Its movement
+starts it and stops it, and its place gives left and right, near and far. The
+room uses the engine of §§8–9: the same buses, volumes, mute and voice limit.
+`sideview/chorus.ts` names what sounds and where, `sideview/microphone.ts` turns
+it into what the player hears.
+
+### 13.1. What sounds
+
+| Thing | When | Recording |
+|---|---|---|
+| The building | While it is served. Low, under everything, at the same level at every zoom | `ambience/warehouse`, `ambience/spaceport` |
+| A hull on its berth | While the port is lit. A visitor under its cover is silent: nobody knows its engine | `machine/<hull>` |
+| Somebody who welds | While the arc burns | `machine/repair` |
+| Crane | The hook takes its load, the load comes down, the hook lets go | `exchange/load-1`, `load-3`, `delivery-1` |
+| Crane | The bridge travels, the winch turns | ordered: `room/crane`, `room/hoist` |
+| Forklift, cart | They roll. Faster is louder and higher | ordered: `room/forklift`, `room/cart` |
+| Forks | They rise or come down with their load, and the pallet meets the floor | ordered: `room/forks`, `room/pallet` |
+| Somebody who walks | Each time a foot lands, on concrete or on steel | ordered: `room/step`, `room/tread` |
+| Somebody who carries | The case leaves its stand, the case is set down | ordered: `room/lift`, `room/case` |
+| Desk, two people who talk | While the hands type, while one of them speaks | ordered: `room/keys`, `room/talk` |
+
+An ordered recording does not exist yet. ASSET_PIPELINE §10.17 says what it must
+be. Nothing else plays in its place. The build reads the list of the files, so
+that a pair added under `public/audio/room/` is heard without a change of code,
+and a missing one is never asked for.
+
+### 13.2. Who listens
+
+The camera is the listener. The middle of the picture is in front of it, a slide
+moves everything across, a zoom comes nearer. What is deeper in the room is
+softer. What is outside the picture, or hidden by the cut frame of the building,
+is softer and duller, and fades with the distance to the edge. It never stops
+at once.
+
+The tone of the building is the voice that the colony already plays, with the
+same name: it goes on when the player enters and when they leave, and it never
+plays twice. The wind of the world stays outside. When the room closes, the
+colony is heard again from its own camera. A monitor that the player opens over
+the room takes the sound, as it does over the colony.
+
+### 13.3. Silence
+
+- A building without staff or out of service has no tone, and nobody moves in it.
+- A short team makes fewer sounds: only the people and the machines that the
+  picture shows.
+- A damaged building is softer, as on the colony.
+- Reduced motion stops the picture, not the sound. The building and the hulls go
+  on. Nothing else moves, so nothing else is heard.
+- In a tab that is hidden the room stands still: only the building and the hulls
+  go on.
+- Eight steady voices at most, as everywhere, and six short ones, which never
+  take the place of a key of the console.
+
+### 13.4. Evidence
+
+`microphone.test.ts` and `chorus.test.ts` prove the place, the level, the step
+at the landing, the absent thing, the limits and the silence on leaving.
+`interiors.play.ts` records the sound of a visit with the picture, takes the low
+hum out, and compares left and right with the place of the crane: left when it
+takes its load, right when it sets it down and takes it again, left when it
+brings it back, about 12 dB apart, in both rooms.
+
+Measured on the output, RMS: colony −30 dB, warehouse −37 dB, spaceport −41 dB,
+colony again −30 dB. The crane reaches −14 dB at the peak.

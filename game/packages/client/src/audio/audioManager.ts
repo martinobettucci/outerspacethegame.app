@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3-2 | docs/AUDIO_PLAN.md §3/8–10 | docs/BROADCAST.md §5/7 | docs/BOURSE.md §5/9 | docs/ASSET_PIPELINE.md §10.4/10.7 | docs/MANUAL_PLAN.md §10/10.1 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O3 | docs/BROADCAST.md §1–§7 | docs/SCHEMA.md §074 | docs/DAT.md §14.5 | docs/DESIGN_SYSTEM_APP.md §14.15/§14.21 | docs/MANUAL_PLAN.md §5/§10.1 | docs/OVERHAUL.md §O6.9 */
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
@@ -51,8 +52,9 @@ import {
   environmentSources,
 } from '@atg/shared';
 
-import type { EffectKey } from '@atg/shared';
+import type { EffectKey, RoomHit } from '@atg/shared';
 import { EffectRack } from './effects';
+import { RoomRack, type Struck } from './roomRack';
 
 type AudioContextCtor = typeof AudioContext;
 type TuningCue = 'power' | 'detent' | 'latch' | 'hail';
@@ -102,6 +104,7 @@ export class AudioManager {
   private ctx: AudioContext | null = null;
   private rack: EffectRack | null = null;
   private tuning?: EffectRack;
+  private things?: RoomRack;
   private channel: number | null = null;
   private tuneToken = 0;
   private transmissions?: Transmissions;
@@ -327,6 +330,20 @@ export class AudioManager {
     void this.rack.prime();
   }
 
+  /** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13
+   * A short sound of a thing in the room that the player looks at. */
+  roomHit(hit: RoomHit, how: Struck) {
+    if (!this.ctx || !this.library || !this.responseBus || !this.audible('sfx') || this.ctx.currentTime < this.urgentUntil) return;
+    if (!this.things) {
+      this.things = new RoomRack(this.ctx, this.responseBus, this.library, this.seed);
+      this.things.prime();
+    }
+    void this.things.play(hit, how);
+  }
+  silenceRoom() {
+    this.things?.stop();
+  }
+
   /** Keep original mechanical levels until a spoken take actually starts.
    * Closing the set releases its attenuation even before a long ident ends. */
   private speaking(seconds: number) {
@@ -443,6 +460,7 @@ export class AudioManager {
       this.rack?.stop();
       this.tuneToken++;
       this.tuning?.stop();
+      this.things?.stop();
       this.transmissions?.stop();
       this.responses?.stop();
     }
@@ -617,6 +635,7 @@ export class AudioManager {
     this.transmissions?.stop();
     this.responseBus?.disconnect();
     this.tuning?.dispose();
+    this.things?.stop();
     this.rack?.dispose();
     this.rack = null;
     this.stopBgm();

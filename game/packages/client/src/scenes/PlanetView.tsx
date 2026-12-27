@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §13.2 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -159,9 +160,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   useSiteSound(planet, me?.timeScale ?? 1);
   const [closeUp, locate] = useState<{ id: string } | null>(null);
 
-  useEffect(() => {
-    audio.setSpace(planet?.climate ?? null);
-  }, [audio, planet?.climate]);
   useEffect(
     () => () => {
       audio.setSpace(null);
@@ -195,6 +193,10 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   } | null>(null);
   const [selectedBuildingId, chooseSite] = useState<string | null>(null);
   const room = useInterior(selectedBuildingId);
+  const inside = room.open ? planet?.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
+  // The wind of the world stays outside a room (AUDIO_PLAN §13.2).
+  const outdoors = inside ? null : planet?.climate ?? null;
+  useEffect(() => audio.setSpace(outdoors), [audio, outdoors]);
   function setSelectedBuildingId(id: string | null) {
     const site = planet?.buildings.find((b) => b.id === id);
     if (site) audio.respond(site.key, 'select', audio.listener.identify(site.id).pan);
@@ -540,7 +542,6 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   const alerts = planet.buildings.filter((b) => !!b.condition?.repairOre);
   const activeWorkCount = activeBuildingWorks.length + production.length;
 
-  const inside = room.open ? planet.buildings.find((b) => b.id === selectedBuildingId && hasInterior(b)) : undefined;
   return (
     <div className="planet-scene" data-climate={planet.climate}>
       <div className="planet-stage" data-inside={inside && (room.folded ? 'folded' : 'open')}>
@@ -936,7 +937,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
           })()}
 
         {inside && (
-          <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room}
+          <InteriorView key={'inside-' + inside.id} building={inside} planet={planet} craft={craft} gear={gearInventory} room={room} site={readWorksite(planet, inside, me?.timeScale ?? 1)}
             command={(ship) => setView({ kind: 'galaxy', shipId: ship.id })} />
         )}
 

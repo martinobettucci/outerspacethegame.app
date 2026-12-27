@@ -1,0 +1,76 @@
+/** @verifies docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §§4, 12 | docs/ASSET_PIPELINE.md §10.17 */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
+import { ROOM_FILES, ROOM_HIT_VOICES, ROOM_HITS, fileSources } from '@atg/shared';
+import { AudioManager } from './audioManager';
+import { CueBag } from './cueBag';
+import { RoomRack, shipped } from './roomRack';
+
+const full = { pan: 0, level: 1, ceiling: 20_000 };
+function device(ready: (f: string) => boolean = () => true) {
+  const param = () => ({ value: 0, setTargetAtTime: vi.fn() });
+  const node = () => ({ connect: (to: AudioNode) => to, disconnect: vi.fn(), gain: param(), pan: param(), frequency: param(), Q: param() });
+  const sources: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; onended?: () => void }[] = [], sides: ReturnType<typeof node>[] = [], veils: ReturnType<typeof node>[] = [], trims: ReturnType<typeof node>[] = [];
+  const keep = <X>(list: X[], x: X) => { list.push(x); return x; };
+  const ctx = {
+    currentTime: 1, state: 'running', sampleRate: 48_000,
+    createGain: () => keep(trims, node()), createBiquadFilter: () => keep(veils, node()), createStereoPanner: () => keep(sides, node()),
+    createBufferSource: () => keep(sources, { ...node(), buffer: null, playbackRate: param(), start: vi.fn(), stop: vi.fn() } as never),
+  };
+  const read = vi.fn(async (_: string[]) => ({ duration: 0.3 }) as AudioBuffer | null);
+  return { ctx, read, sources, sides, veils, trims, rack: new RoomRack(ctx as unknown as AudioContext, node() as unknown as AudioNode, { read }, new CueBag(3), ready) };
+}
+afterEach(() => vi.restoreAllMocks());
+
+describe('short sounds of a room', () => {
+  it('plays a take on its side, at its level, behind its veil', async () => {
+    const d = device();
+    await d.rack.play('step', { pan: -0.6, level: 0.5, ceiling: 1500 });
+    expect(d.read.mock.calls[0]![0][0]).toMatch(/^\/audio\/room\/step-\d\.ogg$/);
+    expect(d.sources[0]!.start).toHaveBeenCalledOnce();
+    expect(d.sides[0]!.pan.value).toBe(-0.6);
+    expect(d.veils[0]!.frequency.value).toBe(1500);
+    expect(d.trims[0]!.gain.value).toBeLessThanOrEqual(ROOM_HITS.step.gain * 0.5);
+    expect(d.trims[0]!.gain.value).toBeGreaterThan(ROOM_HITS.step.gain * 0.3);
+  });
+  it('holds its limit of voices and the least time between two', async () => {
+    const d = device();
+    for (let i = 0; i < 20; i++) { await d.rack.play('step', full); d.ctx.currentTime += 0.1; }
+    expect(d.sources).toHaveLength(ROOM_HIT_VOICES);
+    d.sources[0]!.onended!();
+    await d.rack.play('step', full);
+    await d.rack.play('step', full);
+    expect(d.sources).toHaveLength(ROOM_HIT_VOICES + 1);
+  });
+  it('uses the takes that exist, and asks for no file that does not', async () => {
+    const d = device((f) => f === 'room/step-2');
+    d.rack.prime();
+    for (let i = 0; i < 4; i++) { await d.rack.play('step', full); await d.rack.play('tread', full); d.ctx.currentTime += 1; }
+    expect(new Set(d.read.mock.calls.map(([p]) => p[0]))).toEqual(new Set(['/audio/room/step-2.ogg']));
+    expect(d.sources).toHaveLength(4);
+  });
+  it('drops a sound that is read too late or after leaving, and fades the others', async () => {
+    const d = device();
+    let give: (b: AudioBuffer) => void = () => {};
+    await d.rack.play('case', full);
+    d.read.mockImplementationOnce(() => new Promise((ok) => { give = ok; }));
+    const late = d.rack.play('pallet', full);
+    d.ctx.currentTime += 0.5; give({} as AudioBuffer); await late;
+    expect(d.sources).toHaveLength(1);
+    d.read.mockImplementationOnce(() => new Promise((ok) => { give = ok; }));
+    const left = d.rack.play('lift', full);
+    d.rack.stop(); give({} as AudioBuffer); await left;
+    expect(d.sources).toHaveLength(1);
+    expect(d.sources[0]!.stop.mock.lastCall![0]).toBeLessThan(d.ctx.currentTime + 0.1);
+  });
+  it('counts as present exactly the ordered recordings whose two files are there', () => {
+    for (const file of ROOM_FILES) expect(shipped(file), file).toBe(fileSources(file).every((path) => existsSync(new URL('../../public' + path, import.meta.url))));
+    expect(shipped('repair')).toBe(true);
+    for (const hit of ['hook', 'rest', 'release'] as const) for (const path of fileSources(ROOM_HITS[hit].files[0])) expect(existsSync(new URL('../../public' + path, import.meta.url)), path).toBe(true);
+  });
+  it('stays silent when the sound is off', () => {
+    const manager = new AudioManager({ ctxCtor: null, storage: null });
+    expect(() => { manager.roomHit('step', full); manager.silenceRoom(); }).not.toThrow();
+    manager.dispose();
+  });
+});

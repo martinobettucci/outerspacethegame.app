@@ -1,39 +1,48 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/ANIMATION.md §8 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 
 /** What somebody does. `hold` waits on the way with both hands full. */
-export type Deed = 'walk' | 'stand' | 'carry' | 'hold' | 'push' | 'work' | 'talk' | 'listen' | 'read' | 'weld' | 'drive' | 'signal' | 'lift';
-export const WALK = 1.25;
+export type Deed = 'walk' | 'stand' | 'carry' | 'hold' | 'work' | 'talk' | 'listen' | 'read' | 'weld' | 'drive' | 'signal' | 'lift' | 'drop';
+export const WALK = 1.15;
 
-/** One place of a round, in metres. `carry` and `reverse` belong to the way that leaves it. */
-export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; reverse?: boolean }
-export interface Beat { x: number; y: number; z: number; yaw: number; deed: Deed; since: number; stop: number; moving: boolean }
+/** What both hands touch at a post, in the frame of the person: a table when `flat`, a post otherwise. */
+export interface Touch { y: number; z: number; wide: number; flat?: boolean }
+/** One place of a round, in metres. `carry` and `pace` belong to the way that leaves it.
+ * A gesture on a thing is `exact`: its place never changes. `load` is where a case lies. */
+export interface Stop { x: number; z: number; y?: number; deed?: Deed; face?: number; rest?: number; carry?: boolean; pace?: number; exact?: boolean; touch?: Touch; load?: readonly [number, number, number]; /** Whoever leaves does not turn first: they step back. */ keep?: boolean }
+export interface Beat { x: number; y: number; z: number; yaw: number; deed: Deed; since: number; stop: number; moving: boolean; /** Metres left to a place that must be reached exactly. */ left: number; /** Metres left to the next place where somebody stands still, 0 when they do. */ ends: number; /** Between two such places nobody steps aside. */ strict?: boolean }
 
+/** Somebody comes to a thing from the front, does what they have to do, then steps back before
+ * they turn: no arm sweeps over it. */
+export function facing(stop: Stop, full = false, step = 0.42): Stop[] {
+  const face = stop.face ?? 0, x = stop.x - Math.sin(face) * step, z = stop.z - Math.cos(face) * step, by = { x, z, y: stop.y, exact: true, pace: 0.7 };
+  return [{ ...by, carry: full }, { ...stop, pace: 0.6, keep: true }, { ...by, pace: undefined, carry: stop.carry }];
+}
 export const angle = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
 /** A closed round. Where somebody is follows from the time alone. */
 export class Round {
-  private legs: { a: Stop; b: Stop; rest: number; go: number; yaw: number }[];
+  private legs: { a: Stop; b: Stop; rest: number; go: number; l: number; yaw: number }[];
   readonly lap: number;
   constructor(readonly stops: readonly Stop[], pace: number) {
     this.legs = stops.map((a, i) => {
       const b = stops[(i + 1) % stops.length]!, l = Math.hypot(b.x - a.x, b.z - a.z, (b.y ?? 0) - (a.y ?? 0));
-      return { a, b, rest: a.rest ?? 0, go: l / pace, yaw: Math.hypot(b.x - a.x, b.z - a.z) > 0.01 ? Math.atan2(b.x - a.x, b.z - a.z) + (a.reverse ? Math.PI : 0) : a.face ?? 0 };
+      return { a, b, rest: a.rest ?? 0, go: l / (a.pace ?? pace), l, yaw: !a.keep && Math.hypot(b.x - a.x, b.z - a.z) > 0.01 ? Math.atan2(b.x - a.x, b.z - a.z) : a.face ?? 0 };
     });
     this.lap = this.legs.reduce((n, l) => n + l.rest + l.go, 0);
   }
   at(seconds: number): Beat {
     let t = ((seconds % this.lap) + this.lap) % this.lap;
-    for (const [i, { a, b, rest, go, yaw }] of this.legs.entries()) {
-      if (t < rest) return { x: a.x, y: a.y ?? 0, z: a.z, yaw: a.face ?? yaw, deed: a.deed ?? 'stand', since: t, stop: i, moving: false };
+    for (const [i, { a, b, rest, go, l, yaw }] of this.legs.entries()) {
+      if (t < rest) return { x: a.x, y: a.y ?? 0, z: a.z, yaw: a.face ?? yaw, deed: a.deed ?? 'stand', since: t, stop: i, moving: false, left: a.exact ? 0 : 9, ends: 0 };
       t -= rest;
       if (t < go) {
         const k = t / go;
-        return { x: a.x + (b.x - a.x) * k, y: (a.y ?? 0) + ((b.y ?? 0) - (a.y ?? 0)) * k, z: a.z + (b.z - a.z) * k, yaw, deed: a.carry ? 'carry' : 'walk', since: t, stop: i, moving: true };
+        return { x: a.x + (b.x - a.x) * k, y: (a.y ?? 0) + ((b.y ?? 0) - (a.y ?? 0)) * k, z: a.z + (b.z - a.z) * k, yaw, deed: a.carry ? 'carry' : 'walk', since: t, stop: i, moving: true, strict: !!a.exact && !!b.exact, left: b.exact ? l * (1 - k) : a.exact ? Math.max(l * k, 0.6) : 9, ends: b.rest ? l * (1 - k) : 9 };
       }
       t -= go;
     }
     const { x, y = 0, z, face = 0, deed = 'stand' } = this.stops[0]!;
-    return { x, y, z, yaw: face, deed, since: 0, stop: 0, moving: false };
+    return { x, y, z, yaw: face, deed, since: 0, stop: 0, moving: false, left: 9, ends: 0 };
   }
 }
 
@@ -61,9 +70,9 @@ export function tasks(all: readonly (readonly Stop[])[], roll: () => number, cou
     last = n;
     const drift = (roll() - 0.5) * 0.7;
     for (const s of all[n]!) {
-      // A lift lasts what the gesture takes, and a stair stays where it is.
-      const own = s.deed === 'lift' || !s.rest;
-      out.push({ ...s, x: s.y || own ? s.x : s.x + drift, ...(own ? {} : { rest: s.rest! * (0.65 + 0.8 * roll()) }) });
+      // A lift lasts what the gesture takes, and what the hands touch stays where it is.
+      const own = !!s.load || !s.rest;
+      out.push({ ...s, x: s.y || s.exact || own ? s.x : s.x + drift, ...(own ? {} : { rest: s.rest! * (0.65 + 0.8 * roll()) }) });
     }
   }
   return out;

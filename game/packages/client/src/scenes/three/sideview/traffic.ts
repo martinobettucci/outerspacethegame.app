@@ -1,11 +1,15 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/ANIMATION.md §8 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+import type { Way, Wheels } from './drive';
+import type { Stairs } from './gait';
+import { whole } from './pace';
 import { angle, Round, WALK, type Beat, type Deed, type Stop } from './rounds';
 
 /** Somebody of the crew. `talk` takes turns with the person who has the other side. */
-export interface Walker { stops: Stop[]; pace?: number; late?: number; slate?: boolean; talk?: { seed: number; side: 0 | 1 } }
+export interface Walker { stops: Stop[]; pace?: number; late?: number; slate?: boolean; /** Stairs on the way. */ stairs?: Stairs; talk?: { seed: number; side: 0 | 1 } }
 /** Half width, then what stands in front of and behind the middle, in metres. */
 export interface Hold { half: number; front: number; back: number }
-export interface Driver { id: string; stops: Stop[]; pace: number; late?: number; body: Hold; lean?: number }
+/** `body` is measured from the fixed axle, which the way follows. */
+export interface Driver { id: string; way: Way; late?: number; body: Hold }
 /** A box on the floor, along the room and across it. */
 export interface Block { x: number; z: number; hx: number; hz: number }
 /** Everybody who may work in a room, the most useful first, and what stands in the way. */
@@ -19,18 +23,34 @@ export interface Shift {
 export interface Somebody { x: number; y: number; z: number; yaw: number; deed: Deed; since: number; stop: number; gone: number }
 
 /** Two people pass with this between their middles. */
-export const PERSONAL = 0.62;
-const EASE = 0.92, SIDE = 2.4, LOOK = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4], STEP = 1 / 15;
+export const PERSONAL = 0.84;
+/** Room between somebody and a machine, and the same for somebody with a case in front. */
+const GAP = 0.42, LADEN = 0.68;
+/** How fast somebody turns on the spot, in radians per second. */
+const TURN = 1.9;
+/** How far the body turns before its feet follow, in radians. */
+const TWIST = 0.75;
+const EASE = 0.92, SIDE = 2.4, LOOK = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6, 4, 4.4, 4.8], SOON = 7, STEP = 1 / 15;
 interface Pose { x: number; z: number; yaw: number }
-interface Mind extends Somebody { round: Round; clock: number; ox: number; oz: number; waited: number; beat: Beat }
-interface Wheel extends Somebody { round: Round; clock: number; beat: Beat; body: Hold; lean: number; speed: number; path: Pose[] }
+interface Mind extends Somebody { round: Round; clock: number; ox: number; oz: number; waited: number; beat: Beat; /** They turn on the spot, and walk on when they are done. */ turns: boolean; /** Seconds the feet take to follow, after a turn. */ settle: number; /** They stepped out of the way of a machine, and wait until it has gone by. */ wary: boolean; /** Where they step aside, for a machine or for somebody (`of`), who goes by for `left` seconds. */ refuge?: { x: number; z: number; of?: Mind; left?: number }; slate: boolean }
+interface Wheel extends Wheels { way: Way; clock: number; body: Hold; speed: number; path: Pose[]; /** Every place of its round. */ lap: Pose[] }
 
 /** How far a point is inside the room that a machine keeps around itself, 0 outside. */
 const bite = (m: Pose, body: Hold, x: number, z: number, gap: number) => {
-  const s = Math.sin(m.yaw), c = Math.cos(m.yaw), dx = x - m.x, dz = z - m.z, across = Math.abs(dx * c - dz * s), along = dx * s + dz * c;
+  const dx = x - m.x, dz = z - m.z, reach = Math.max(body.front, body.back) + body.half + gap * 2;
+  // Most people are far from most machines.
+  if (dx > reach || dx < -reach || dz > reach || dz < -reach) return 0;
+  const s = Math.sin(m.yaw), c = Math.cos(m.yaw), across = Math.abs(dx * c - dz * s), along = dx * s + dz * c;
   return Math.max(0, Math.min(body.half + gap - across, along + body.back + gap, body.front + gap - along));
 };
 const under = (m: Pose, body: Hold, x: number, z: number, gap: number) => bite(m, body, x, z, gap) > 0;
+const full = (q: Somebody) => q.deed === 'carry' || q.deed === 'hold' || q.deed === 'lift' || q.deed === 'drop';
+/** What two people leave between their middles: more in front of whoever holds something. */
+const apart = (p: Mind, q: Mind, x: number, z: number) => {
+  const d = Math.hypot(q.x - x, q.z - z) || 1, reach = (o: Mind) => (full(o) ? 0.32 : o.slate ? 0.22 : 0);
+  const ahead = (o: Mind, s: number) => Math.max(0, ((q.x - x) * Math.sin(o.yaw) + (q.z - z) * Math.cos(o.yaw)) * s) / d;
+  return PERSONAL + reach(p) * ahead(p, 1) + reach(q) * ahead(q, -1);
+};
 const inside = (b: Block, x: number, z: number, gap: number) => Math.abs(x - b.x) < b.hx + gap && Math.abs(z - b.z) < b.hz + gap;
 
 /** Who gives way to whom. People keep to their right, step round whoever stands
@@ -42,19 +62,29 @@ export class Traffic {
   private time = -30;
   /** Clock of the room, from its first picture. */
   get seconds() { return this.time; }
-  constructor(private shift: Shift, hands: number) {
+  constructor(private shift: Shift, hands: number, ready = true) {
     // A small crew never sits on machines only.
     const drivers = shift.drivers.slice(0, Math.ceil(hands / 2));
     this.machines = drivers.map((d) => {
-      const round = new Round(d.stops, d.pace), clock = d.late ?? 0, beat = round.at(clock);
-      return { ...beat, round, clock, beat, body: d.body, lean: d.lean ?? 2.4, speed: 1, path: [], gone: 0 };
+      const clock = d.late ?? 0;
+      return { ...d.way.at(clock), way: d.way, clock, body: d.body, speed: 1, path: [], lap: Array.from({ length: Math.ceil(d.way.lap / 0.4) }, (_, i) => d.way.at(i * 0.4)) };
     });
     this.people = shift.walkers.slice(0, hands - drivers.length).map((w) => {
       const round = new Round(w.stops, w.pace ?? WALK), clock = w.late ?? 0, beat = round.at(clock);
-      return { ...beat, round, clock, beat, ox: 0, oz: 0, waited: 0, gone: 0 };
+      return { ...beat, round, clock, beat, ox: 0, oz: 0, waited: 0, gone: 0, turns: false, settle: 0, wary: false, slate: !!w.slate };
     });
-    // Whoever starts in the way of another has walked out of it before the first picture.
-    for (let i = 0; i < 30 / STEP; i++) this.step(STEP);
+    if (ready) whole(this.warm());
+  }
+  /** Whoever starts in the way of another has walked out of it before the first picture. */
+  private *warm(): Generator<void> {
+    for (let i = 1; i <= 30 / STEP; i++) { this.step(STEP); if (i % 5 === 0) yield; }
+  }
+  /** The same start in small pieces, for a page that must not be held. */
+  static *open(shift: Shift, hands: number): Generator<void, Traffic> {
+    const traffic = new Traffic(shift, hands, false);
+    yield;
+    yield* traffic.warm();
+    return traffic;
   }
   /** Moves on by `dt` seconds of the room, in steps short enough for the rules. */
   tick(dt: number) {
@@ -64,48 +94,77 @@ export class Traffic {
     this.time += dt;
     const load = [0, 1, 2, 3, 4, 5].map((s) => this.shift.falling?.(this.time + s)).find((b) => b) ?? undefined;
     for (const m of this.machines) {
-      // A machine turns more slowly than its way: its body follows behind.
-      let yaw = m.yaw;
-      m.path = LOOK.map((s) => {
-        if (!s) return { x: m.x, z: m.z, yaw };
-        const q = m.round.at(m.clock + s);
-        return { x: q.x, z: q.z, yaw: (yaw += angle(yaw, q.yaw) * (1 - Math.exp(-0.4 * m.lean))) };
-      });
+      m.path = LOOK.map((s) => (s ? m.way.at(m.clock + s) : m));
     }
-    const hot = (x: number, z: number, gap: number) =>
-      this.machines.some((m) => m.path.some((p) => under(p, m.body, x, z, gap))) || (!!load && inside(load, x, z, gap));
+    // `far` looks further ahead: nobody walks into a place that a machine is about to cross.
+    const hot = (x: number, z: number, gap: number, far = false) =>
+      this.machines.some((m) => m.path.some((p, i) => (far || i < SOON) && under(p, m.body, x, z, gap))) || (!!load && inside(load, x, z, gap));
+    const swept = (x: number, z: number, gap: number) => hot(x, z, gap, true) || this.machines.some((m) => m.lap.some((p) => under(p, m.body, x, z, gap)));
     const parked = (x: number, z: number, gap: number) => this.machines.some((m) => under(m, m.body, x, z, gap));
     const deep = (x: number, z: number) => Math.max(0, ...this.machines.map((m) => bite(m, m.body, x, z, 0.3)));
     const solid = (x: number, z: number, gap: number) => (this.shift.blocks ?? []).some((b) => inside(b, x, z, gap));
 
     this.people.forEach((p, i) => {
-      const was = { x: p.x, z: p.z }, next = p.round.at(p.clock + dt), stands = p.round.at(p.clock), floor = next.y < 0.3;
-      const caught = floor && p.y < 0.3 && hot(p.x, p.z, 0.4), aside = Math.hypot(p.ox, p.oz);
+      const was = { x: p.x, z: p.z }, next = p.round.at(p.clock + dt), stands = p.round.at(p.clock), floor = next.y < 0.05, laden = full(p), gap = laden ? LADEN : GAP;
+      const caught = floor && p.y < 0.05 && hot(p.x, p.z, gap), aside = Math.hypot(p.ox, p.oz);
+      // Nobody walks off before they look where they go.
+      const away = next.moving ? Math.abs(angle(p.yaw, next.yaw)) : 0;
+      const off = away > (p.turns || !stands.moving ? 0.22 : next.strict ? 0.4 : 0.95);
+      p.settle = off ? 0.35 : Math.max(0, p.settle - dt);
+      p.turns = !caught && next.moving && p.settle > 0;
+      if (p.turns) { this.show(p, stands, p.x, p.z, dt, next.yaw); return; }
       if (!caught && !next.moving && !stands.moving && aside < 0.01) {
         p.clock += dt; p.waited = 0;
         this.show(p, next, next.x, next.z, dt);
         return;
       }
-      const others = floor ? this.people.filter((q, k) => k !== i && q.y < 0.3) : [];
-      const open = (x: number, z: number) => z < -0.5 && (next.z < -6.9 || z > -6.75) && !solid(x, z, 0.3);
+      const others = floor ? this.people.filter((q, k) => k !== i && q.y < 0.05) : [];
+      const open = (x: number, z: number) => z < -1.0 && (next.z < -6.9 || z > -6.45) && !solid(x, z, laden ? 0.6 : 0.42);
+      const near = (q: Mind, x = p.x, z = p.z) => apart(p, q, x, z);
       let wx = 0, wz = 0, flees = false;
-      if (caught) {
-        // Already in the way of a machine: walk on if that leads out of it, or else step out by the shortest way.
-        const ahead = [dt, 0.2, 0.4, 0.8, 1.2, 1.6, 2, 2.4].map((s) => { const q = p.round.at(p.clock + s); return [q.x + p.ox, q.z + p.oz] as const; });
-        const out = ahead.findIndex(([x, z]) => !hot(x, z, 0.4));
-        flees = p.waited > 0 || out < 0 || ahead.slice(0, out + 1).some(([x, z]) => deep(x, z) > deep(p.x, p.z) + 1e-6);
-        if (flees) {
-          let best = Infinity;
-          for (let r = 0.3; r < 3 && best === Infinity; r += 0.3) for (let q = 0; q < 16; q++) {
-            const x = p.x + Math.sin(q * 0.3927) * r, z = p.z + Math.cos(q * 0.3927) * r;
-            if (hot(x, z, 0.42) || !open(x, z) || others.some((o) => Math.hypot(o.x - x, o.z - z) < PERSONAL)) continue;
-            const cost = Math.hypot(x - stands.x, z - stands.z);
-            if (cost < best) { best = cost; wx = x - stands.x; wz = z - stands.z; }
-          }
-          if (best === Infinity) { wx = p.ox; wz = p.oz; }
+      const from = stands, seek = (reach: number, fits: (x: number, z: number) => boolean, cost: (x: number, z: number) => number) => {
+        let best = Infinity, at: { x: number; z: number } | undefined;
+        for (let r = 0.3; r < reach; r += 0.3) for (let q = 0; q < 16; q++) {
+          const x = p.x + Math.sin(q * 0.3927) * r, z = p.z + Math.cos(q * 0.3927) * r, c = cost(x, z);
+          if (c < best && open(x, z) && fits(x, z)) { best = c; at = { x, z }; }
         }
+        return at;
+      };
+      const alone = (x: number, z: number, room = 0) => others.every((o) => Math.hypot(o.x - x, o.z - z) >= Math.max(room, near(o, x, z)));
+      // The straight way there passes nobody closer than they already are.
+      const clear = (x: number, z: number) => others.every((o) => {
+        const dx = x - p.x, dz = z - p.z, k = Math.min(1, Math.max(0, ((o.x - p.x) * dx + (o.z - p.z) * dz) / (dx * dx + dz * dz || 1)));
+        return Math.hypot(p.x + dx * k - o.x, p.z + dz * k - o.z) >= Math.min(PERSONAL, Math.hypot(p.x - o.x, p.z - o.z)) - 1e-3;
+      });
+      if (caught) {
+        // Already in the way of a machine: walk on if that leads out of it, or else step out of it.
+        const ahead = [dt, 0.2, 0.4, 0.8, 1.2, 1.6, 2, 2.4].map((s) => { const q = p.round.at(p.clock + s); return [q.x + p.ox, q.z + p.oz] as const; });
+        const out = ahead.findIndex(([x, z]) => !hot(x, z, gap));
+        if (p.waited > 0 || out < 0 || ahead.slice(0, out + 1).some(([x, z]) => deep(x, z) > deep(p.x, p.z) + 1e-6)) p.wary = true;
+        // Best is a place that no machine ever crosses, then one that is free for a while.
+        if (p.wary && (!p.refuge || p.refuge.of || hot(p.refuge.x, p.refuge.z, gap) || !alone(p.refuge.x, p.refuge.z))) {
+          const cost = (x: number, z: number) => Math.hypot(x - p.x, z - p.z) + 0.3 * Math.hypot(x - from.x, z - from.z);
+          p.refuge = seek(5, (x, z) => !swept(x, z, gap + 0.02) && alone(x, z), cost) ?? seek(5, (x, z) => !hot(x, z, gap + 0.02, true) && alone(x, z), cost) ?? seek(5, (x, z) => !hot(x, z, gap + 0.02) && alone(x, z), cost);
+        }
+      } else if (p.wary) {
+        // They come back when their way is free for a while.
+        p.wary = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8].some((s) => { const q = p.round.at(p.clock + s); return hot(q.x, q.z, gap, true); });
+        if (!p.wary) p.refuge = undefined;
+      } else if (!p.refuge && floor && p.y < 0.05 && p.waited > 2) {
+        // Two people who wait for each other: the one with free hands lets the other by, and whoever flees a machine goes first.
+        const q = others.find((o) => o.waited > 1 && Math.hypot(o.x - p.x, o.z - p.z) < 2 && !(o.refuge?.of === p) && (o.wary || (full(o) !== laden ? !laden : this.people.indexOf(o) < i)));
+        if (q) {
+          const way = [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4].map((s) => { const b = q.round.at(q.clock + s); return { x: b.x + q.ox, z: b.z + q.oz }; });
+          const at = seek(2.8, (x, z) => !hot(x, z, gap, true) && alone(x, z, 1.25) && clear(x, z) && way.every((w) => Math.hypot(w.x - x, w.z - z) > 1.25), (x, z) => Math.hypot(x - p.x, z - p.z) + 0.2 * Math.hypot(x - from.x, z - from.z) + Math.max(0, 1.8 - Math.hypot(x - q.x, z - q.z)) * 3);
+          if (at) p.refuge = { ...at, of: q, left: 3 };
+        }
+      } else if (p.refuge?.of) {
+        // They wait as long as the other one does, half a minute at most.
+        p.refuge.left! -= p.refuge.of.waited > 0 ? dt / 10 : dt;
+        if (p.refuge.left! <= 0 || !floor) { p.refuge = undefined; p.waited = 0; }
       }
-      if (!flees && next.moving && floor) {
+      if (p.refuge || p.wary) { flees = true; wx = p.refuge ? p.refuge.x - stands.x : p.ox; wz = p.refuge ? p.refuge.z - stands.z : p.oz; }
+      if (!flees && next.moving && floor && !next.strict) {
         const hx = Math.sin(next.yaw), hz = Math.cos(next.yaw), rx = -hz, rz = hx, now = p.ox * rx + p.oz * rz;
         // Every person near the way closes a strip of it. The free strip nearest to one's right is taken.
         const shut: [number, number][] = [];
@@ -113,24 +172,37 @@ export class Traffic {
           const dx = q.x - next.x, dz = q.z - next.z, ahead = dx * hx + dz * hz, side = dx * rx + dz * rz;
           if (ahead > -0.75 && ahead < 2.6 && Math.abs(side) < SIDE + EASE) shut.push([side - EASE, side + EASE]);
         }
-        let best = Infinity, lat = 0.16;
+        let best = Infinity, lat = now;
         for (let l = -SIDE; l <= SIDE; l += 0.08) {
           const cost = Math.abs(l - 0.16) + 0.35 * Math.abs(l - now) + (l < 0 ? 0.12 : 0), x = next.x + rx * l, z = next.z + rz * l;
-          if (cost < best && open(x, z) && !parked(x + hx * 0.4, z + hz * 0.4, 0.34) && shut.every(([a, b]) => l <= a || l >= b)) { best = cost; lat = l; }
+          if (cost < best && open(x, z) && [0.5, 1, 1.5].every((u) => u > next.left - 0.9 || !solid(x + hx * u, z + hz * u, 0.42)) && !parked(x + hx * 0.4, z + hz * 0.4, 0.34) && shut.every(([a, b]) => l <= a || l >= b)) { best = cost; lat = l; }
         }
+        // A thing for the hands, or a stair, is reached in line with it.
+        lat *= Math.min(1, next.left / 1.4);
         wx = rx * lat; wz = rz * lat;
       }
-      const far = Math.hypot(wx - p.ox, wz - p.oz), step = far > 1e-6 ? Math.min(1, ((flees ? 1.3 : 0.85) * dt) / far) : 0;
-      const ox = floor ? p.ox + (wx - p.ox) * step : 0, oz = floor ? p.oz + (wz - p.oz) * step : 0;
+      const far = Math.hypot(wx - p.ox, wz - p.oz), step = far > 1e-6 ? Math.min(1, ((flees ? 0.8 : 0.55) * dt) / far) : 0;
+      let wide = [0, 0];
+      let ox = p.ox + (wx - p.ox) * step, oz = p.oz + (wz - p.oz) * step;
+      if (next.moving && !flees) {
+        // Along the way it is caught up slowly: nobody runs.
+        const hx = Math.sin(next.yaw), hz = Math.cos(next.yaw), along = (ox - p.ox) * hx + (oz - p.oz) * hz, spare = along - Math.min(0.2 * dt, Math.max(-0.2 * dt, along));
+        ox -= hx * spare; oz -= hz * spare;
+        // Or they only step aside, square to the way.
+        const kept = along - spare;
+        wide = [ox - p.ox - hx * kept, oz - p.oz - hz * kept];
+      }
+      // Stairs are taken in line with them, and a thing for the hands from its front.
       const free = (x: number, z: number) => {
+        if (floor && !next.strict && solid(x, z, 0.3) && !solid(was.x, was.z, 0.3)) return false;
         // A machine about to come has the way, unless one already stands in it.
-        if (floor && ((hot(x, z, 0.4) && !caught) || deep(x, z) > deep(was.x, was.z) + 1e-6)) return false;
+        if (floor && ((!caught && (hot(x, z, gap) || (hot(x, z, gap, true) && !hot(was.x, was.z, gap, true)))) || deep(x, z) > deep(was.x, was.z) + 1e-6)) return false;
         return others.every((q) => {
           const d = Math.hypot(q.x - x, q.z - z);
-          return d >= PERSONAL || d >= Math.hypot(q.x - was.x, q.z - was.z) - 1e-6;
+          return d >= near(q, x, z) || d >= Math.hypot(q.x - was.x, q.z - was.z) - 1e-6;
         });
       };
-      const on: [Beat, number, number, boolean] = [next, ox, oz, true], ways: [Beat, number, number, boolean][] = flees ? [[stands, ox, oz, false]] : [on, [stands, ox, oz, false], [next, p.ox, p.oz, true]];
+      const on: [Beat, number, number, boolean] = [next, ox, oz, true], ways: [Beat, number, number, boolean][] = flees || (next.strict && Math.hypot(ox, oz) > 0.03) ? [[stands, ox, oz, false], [stands, p.ox, oz, false], [stands, ox, p.oz, false]] : [on, [stands, ox, oz, false], [next, p.ox, p.oz, true], [stands, p.ox + wide[0]!, p.oz + wide[1]!, false]];
       const go = ways.find(([b, x, z]) => free(b.x + x, b.z + z));
       if (!go) { p.waited += dt; this.show(p, stands, p.x, p.z, dt); return; }
       const [b, x, z, goes] = go;
@@ -140,24 +212,51 @@ export class Traffic {
     });
 
     for (const m of this.machines) {
-      const blocked = m.path.slice(0, 5).some((q) => this.people.some((p) => p.y < 0.3 && under(q, m.body, p.x, p.z, 0.3)));
-      m.speed = blocked ? Math.max(0, m.speed - dt * 6) : Math.min(1, m.speed + dt * 1.6);
-      if (blocked && this.people.some((p) => p.y < 0.3 && under(m, m.body, p.x, p.z, 0.5))) m.speed = 0;
+      const blocked = m.path.slice(0, 5).some((q) => this.people.some((p) => p.y < 0.05 && under(q, m.body, p.x, p.z, 0.3)));
+      m.speed = blocked ? Math.max(0, m.speed - dt * 3) : Math.min(1, m.speed + dt * 1.2);
+      if (blocked && this.people.some((p) => p.y < 0.05 && under(m, m.body, p.x, p.z, 0.5))) m.speed = Math.max(0, m.speed - dt * 9);
       m.clock += dt * m.speed;
-      const b = m.round.at(m.clock), before = { x: m.x, z: m.z };
-      m.beat = b;
-      Object.assign(m, { x: b.x, z: b.z, deed: b.deed, since: b.since, stop: b.stop, yaw: m.yaw + angle(m.yaw, b.yaw) * (1 - Math.exp(-dt * m.lean)) });
-      const way = m.round.stops[b.stop]!;
-      m.gone += Math.hypot(m.x - before.x, m.z - before.z) * (way.reverse && b.moving ? -1 : 1);
+      Object.assign(m, m.way.at(m.clock));
     }
   }
-  private show(p: Mind, b: Beat, x: number, z: number, dt: number) {
+  /** Where they turn while they walk: a little ahead. With a case, a sharp corner is a stop and a turn on the spot. */
+  private glance(p: Mind, b: Beat) {
+    const ahead = b.strict ? b.yaw : p.round.at(p.clock + 0.4).yaw;
+    return b.moving && full(p) && Math.abs(angle(b.yaw, ahead)) > 1.1 ? b.yaw : ahead;
+  }
+  private show(p: Mind, b: Beat, x: number, z: number, dt: number, to = this.glance(p, b)) {
     const moved = Math.hypot(x - p.x, z - p.z) > dt * 0.15;
     p.gone += Math.hypot(x - p.x, z - p.z);
     p.beat = b;
     p.x = x; p.y = b.y; p.z = z;
-    p.deed = moved || b.y > 0.3 ? b.deed : b.deed === 'walk' ? 'stand' : b.deed === 'carry' ? 'hold' : b.deed;
+    p.deed = moved || b.y > 0.05 ? b.deed : b.deed === 'walk' ? 'stand' : b.deed === 'carry' ? 'hold' : b.deed;
     p.since = b.since; p.stop = b.stop;
-    p.yaw += angle(p.yaw, b.yaw) * (1 - Math.exp(-dt * 6));
+    // The turn starts a little before the way does, and the feet follow it.
+    const turn = angle(p.yaw, to) * (1 - Math.exp(-dt * 6));
+    p.yaw += Math.min(TURN * dt, Math.max(-TURN * dt, turn));
+  }
+}
+
+/** What the picture shows of somebody: the same way, with weight. A start, a stop and a turn
+ * grow and fade, as those of a body do. Critically damped: it never goes past its place. */
+export class Weight {
+  private v = [0, 0, 0, 0];
+  private p: [number, number, number, number];
+  constructor(s: Pick<Somebody, 'x' | 'y' | 'z' | 'yaw'>) { this.p = [s.x, s.y, s.z, s.yaw]; }
+  get at() { const [x, y, z, yaw] = this.p; return { x, y, z, yaw }; }
+  /** For somebody nobody sees, or a still picture. */
+  put(s: Pick<Somebody, 'x' | 'y' | 'z' | 'yaw'>) { this.p = [s.x, s.y, s.z, s.yaw]; this.v.fill(0); }
+  /** `feet` is where both feet point: the body never turns further than they allow. */
+  step(s: Pick<Somebody, 'x' | 'y' | 'z' | 'yaw'>, dt: number, feet = s.yaw) {
+    const speed = Math.hypot(this.v[0]!, this.v[2]!), way = Math.atan2(this.v[0]!, this.v[2]!), off = angle(s.yaw, way);
+    // Whoever steps aside looks where they go.
+    const yaw = s.yaw + (speed > 0.3 && Math.abs(off) < 1.3 ? off * 0.65 * Math.min(1, speed) : 0), to = [s.x, s.y, s.z, this.p[3] + angle(this.p[3], yaw)];
+    for (let left = Math.min(dt, 1); left > 1e-6; left -= 1 / 60) {
+      const h = Math.min(1 / 60, left);
+      for (let i = 0; i < 4; i++) { const w = i === 3 ? 7 : 9; this.v[i]! += (w * w * (to[i]! - this.p[i]!) - 2 * w * this.v[i]!) * h; this.p[i]! += this.v[i]! * h; }
+    }
+    const ahead = angle(feet, this.p[3]), over = Math.abs(ahead) - TWIST;
+    if (over > 0 && feet !== s.yaw) { this.p[3] -= Math.sign(ahead) * over; this.v[3] = Math.sign(ahead) * Math.min(Math.abs(this.v[3]!), 1); }
+    return this.at;
   }
 }

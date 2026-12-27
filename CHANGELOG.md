@@ -84,6 +84,8 @@
 
 - **Un serveur déployé refuse les secrets du développement.** En préproduction et en production, l’API, le worker, la migration et le seed ne démarrent que si `SESSION_SECRET`, `UNIVERSE_SEED` et `LUCK_PEPPER` ont des valeurs propres à l’environnement. Un seul message nomme les variables en faute et ce qu’il faut définir, sans aucune valeur. Le développement et les essais ne changent pas. Aucune migration.
 
+- **O1.78 · Les salles se finissent proprement et s’entendent.** Dans le spatioport et l’entrepôt, plus rien ne traverse rien : les pieds tiennent le sol, les mains tiennent ce qu’elles portent, les escaliers se montent marche par marche et chaque charge change de place sans saut. La salle s’entend aussi. Le bâtiment ronronne, plus bas quand il est endommagé, et se tait sans équipe. Les vaisseaux et la grue s’entendent de leur place, à gauche ou à droite, de près ou de loin, selon la caméra. En sortant, la colonie reprend son propre son sans coupure. Les pas, les chariots et les caisses resteront muets jusqu’à la livraison de leurs enregistrements. Le Codex le dit dans les deux langues. Client seul, sans migration.
+
 - **Vos droits d’allié se voient de loin.** La fiche d’un monde montre la garnison alliée et les places d’invité dès le premier niveau d’observation, comme l’autorisation militaire.
 
 - **O1.75 · Les débris ont leurs propres matières.** Sur la carte, les panneaux solaires montrent leurs cellules fendues, la scorie, les tuyères brûlées, l’acier ondulé des conteneurs et les tôles arrachées ont leur peinture et leur relief. Les champs, leurs cartes d’information et leurs règles ne changent pas. Client seul, sans migration.

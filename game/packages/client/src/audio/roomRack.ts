@@ -1,0 +1,67 @@
+/** @spec docs/BACKLOG.md#O1-78 | docs/AUDIO_PLAN.md §§4, 12 | docs/ASSET_PIPELINE.md §10.17 | docs/DAT.md §14.96 */
+import { ALL_ROOM_HITS, fileSources, ROOM_HIT_VOICES, ROOM_HITS, type RoomHit } from '@atg/shared';
+import type { CueBag } from './cueBag';
+import type { SoundLibrary } from './soundLibrary';
+
+/** Recordings of the rooms that the build found, both codecs present. A sound that is only ordered is not in it. */
+declare const __ROOM_SOUNDS__: readonly string[] | undefined;
+const found: ReadonlySet<string> = new Set(typeof __ROOM_SOUNDS__ === 'undefined' ? [] : __ROOM_SOUNDS__);
+/** Every other family of the catalogue is complete. */
+export const shipped = (file: string) => !file.startsWith('room/') || found.has(file);
+
+/** Side, level and dullness of a short sound where it happens. */
+export interface Struck { pan: number; level: number; ceiling: number }
+
+/** Short sounds of the things in a room, on the Effects fader. They have their own
+ * limit, so that a crowd never takes the place of a key of the console. */
+export class RoomRack {
+  private last = new Map<RoomHit, number>();
+  private voices = new Map<AudioBufferSourceNode, GainNode>();
+  private visit = 0;
+  constructor(
+    private ctx: AudioContext,
+    private bus: AudioNode,
+    private library: Pick<SoundLibrary, 'read'>,
+    private bag: CueBag,
+    private ready: (file: string) => boolean = shipped,
+  ) {}
+  /** Reads the recordings before the first of them is due. */
+  prime() {
+    for (const hit of ALL_ROOM_HITS) for (const file of ROOM_HITS[hit].files) if (this.ready(file)) void this.library.read(fileSources(file));
+  }
+  async play(hit: RoomHit, { pan, level, ceiling }: Struck) {
+    const { files, gain, gapMs } = ROOM_HITS[hit], takes = files.filter(this.ready), due = this.ctx.currentTime;
+    if (!takes.length || !(level > 0.01) || this.ctx.state !== 'running') return;
+    if (due - (this.last.get(hit) ?? -Infinity) < gapMs / 1000 || this.voices.size >= ROOM_HIT_VOICES) return;
+    this.last.set(hit, due);
+    const visit = this.visit, take = this.bag.pick('room/' + hit, takes.length, 'machine', 1);
+    const buffer = await this.library.read(fileSources(takes[take.index]!));
+    // A sound that comes after its picture is worse than none.
+    if (!buffer || visit !== this.visit || this.ctx.state !== 'running' || this.ctx.currentTime - due > 0.12 || this.voices.size >= ROOM_HIT_VOICES) return;
+    const source = this.ctx.createBufferSource(), trim = this.ctx.createGain(), veil = this.ctx.createBiquadFilter(), side = this.ctx.createStereoPanner();
+    source.buffer = buffer;
+    source.playbackRate.value = take.rate;
+    trim.gain.value = gain * Math.min(1, level) * take.level;
+    veil.type = 'lowpass';
+    veil.Q.value = -3.0103;
+    veil.frequency.value = Math.min(ceiling, this.ctx.sampleRate * 0.49);
+    side.pan.value = Math.min(1, Math.max(-1, pan));
+    source.connect(trim).connect(veil).connect(side).connect(this.bus);
+    this.voices.set(source, trim);
+    source.onended = () => {
+      this.voices.delete(source);
+      for (const n of [source, trim, veil, side]) n.disconnect();
+    };
+    source.start();
+  }
+  /** Everything fades within a few hundredths of a second, and nothing on its way is played. */
+  stop() {
+    this.visit++;
+    this.last.clear();
+    const now = this.ctx.currentTime;
+    for (const [source, trim] of this.voices) {
+      trim.gain.setTargetAtTime(0, now, 0.012);
+      source.stop(now + 0.07);
+    }
+  }
+}

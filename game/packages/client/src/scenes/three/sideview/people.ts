@@ -1,8 +1,10 @@
-/** @spec docs/BACKLOG.md#O1-76 | docs/ANIMATION.md §8 | docs/GAME_BIBLE.md §4 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
+/** @spec docs/BACKLOG.md#O1-76 | docs/BACKLOG.md#O1-78 | docs/ANIMATION.md §§8, 18 | docs/GAME_BIBLE.md §4 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { ankleOf, Gait, STAND, type Body, type Feet, type Stairs } from './gait';
+import { CARRY, frameOf, Limb, type Hands, type P3 } from './limbs';
 import type { Matter } from './matter';
-import type { Deed } from './rounds';
+import { angle, type Deed } from './rounds';
 
 /** One unit is one metre. A person stands 1.78 m tall and looks along +z. */
 export const PERSON = 1.78;
@@ -18,6 +20,26 @@ const joints: [number, number, number, number][] = [
   [0, 0.095, HIP, 0], [10, 0.1, HIP - THIGH, 0.005], [11, 0.1, ANKLE, -0.01],
   [0, -0.095, HIP, 0], [13, -0.1, HIP - THIGH, 0.005], [14, -0.1, ANKLE, -0.01],
 ];
+/** The volume of a body, in the standing pose: bars with round ends between two points of a
+ * bone, a little thinner than the clothes. The check of the volumes reads it. */
+export interface Flesh { part: string; bone: number; a: [number, number, number]; b: [number, number, number]; r: number }
+const pair = (part: string, l: number, r: number, a: [number, number, number], b: [number, number, number], w: number): Flesh[] =>
+  [{ part: part + ' L', bone: l, a, b, r: w }, { part: part + ' R', bone: r, a: [-a[0], a[1], a[2]], b: [-b[0], b[1], b[2]], r: w }];
+export const FLESH: readonly Flesh[] = [
+  { part: 'pelvis', bone: B.hips, a: [-0.06, 0.92, -0.005], b: [0.06, 0.92, -0.005], r: 0.108 },
+  { part: 'belly', bone: B.spine, a: [-0.055, 1.09, 0], b: [0.055, 1.09, 0], r: 0.108 },
+  { part: 'chest', bone: B.chest, a: [-0.065, 1.31, 0], b: [0.065, 1.31, 0], r: 0.12 },
+  { part: 'shoulders', bone: B.chest, a: [-0.12, 1.42, -0.004], b: [0.12, 1.42, -0.004], r: 0.075 },
+  { part: 'head', bone: B.head, a: [0, 1.655, 0.004], b: [0, 1.71, 0], r: 0.088 },
+  { part: 'pack', bone: B.chest, a: [-0.06, 1.32, -0.16], b: [0.06, 1.32, -0.16], r: 0.045 },
+  ...pair('upper arm', B.armL, B.armR, [0.205, 1.4, 0], [0.225, 1.18, 0], 0.055),
+  ...pair('forearm', B.foreL, B.foreR, [0.228, 1.15, 0], [0.242, 0.96, 0.005], 0.045),
+  ...pair('hand', B.handL, B.handR, [0.244, 0.9, 0.012], [0.232, 0.8, 0.025], 0.028),
+  ...pair('thigh', B.thighL, B.thighR, [0.092, 0.83, -0.002], [0.099, 0.53, 0.004], 0.076),
+  ...pair('shin', B.shinL, B.shinR, [0.1, 0.46, 0], [0.1, 0.18, -0.012], 0.062),
+  ...pair('foot', B.footL, B.footR, [0.102, 0.05, -0.05], [0.105, 0.043, 0.14], 0.04),
+];
+export const boneAt = (i: number) => joints[i]!;
 type Ring = { c: [number, number, number]; r: [number, number]; w: [number, number, number]; flat?: boolean };
 type Tint = (x: number, y: number, z: number, t: number) => number;
 
@@ -301,93 +323,84 @@ export function peopleMatter(who: People, matter: Matter) {
 }
 
 type Pose = Float32Array;
-/** hipsY, hipsZ, hipsPitch, hipsRoll, spineX, spineY, spineZ, headX, headY, then arms (x, z, elbow, twist) and feet (forward, lift, pitch). */
-const N = 9 + 8 + 6;
-const P = { y: 0, z: 1, pitch: 2, roll: 3, sx: 4, sy: 5, sz: 6, hx: 7, hy: 8, la: 9, ra: 13, lf: 17, rf: 20 } as const;
-const STEP = 1.38, STANCE = 0.62;
+/** hipsX, hipsY, hipsZ, hipsPitch, hipsYaw, hipsRoll, spineX, spineY, spineZ, headX, headY, then arms (x, z, elbow, twist). */
+const N = 11 + 8;
+/** How fast a pose follows what is wished, per second. */
+const PACE = 11;
+const P = { x: 0, y: 1, z: 2, pitch: 3, yaw: 4, roll: 5, sx: 6, sy: 7, sz: 8, hx: 9, hy: 10, la: 11, ra: 15 } as const;
+/** `swing` is the way of the feet from −1 to 1, `pace` how fast the body goes, `low` how far the hands must go down. */
+interface Way { swing: number; pace: number; low: number; side: number }
 
-function stride(p: number) {
-  const u = p - Math.floor(p), half = (STEP * STANCE) / 2;
-  if (u < STANCE) {
-    const k = u / STANCE;
-    return [half * (1 - 2 * k), 0.05 * Math.max(0, (k - 0.72) / 0.28) ** 1.5, k < 0.12 ? 0.3 * (1 - k / 0.12) : -0.55 * Math.max(0, (k - 0.7) / 0.3)] as const;
-  }
-  const k = (u - STANCE) / (1 - STANCE), e = k * k * (3 - 2 * k);
-  return [half * (2 * e - 1), 0.05 * (1 - k) + 0.085 * Math.sin(Math.PI * k), -0.55 * (1 - k) ** 1.6 + 0.3 * k ** 2] as const;
-}
-function strike(deed: Deed, t: number, gone: number, seed: number): Pose {
-  const a = new Float32Array(N), s = Math.sin, cyc = gone / STEP, w = seed * 1.7;
-  const set = (i: number, ...v: number[]) => v.forEach((x, k) => { a[i + k] = x; });
-  const breath = s(t * 1.5 + w) * 0.012;
-  set(P.y, HIP - 0.012); set(P.sx, 0.02 + breath);
-  set(P.lf, 0.02, 0, 0); set(P.rf, -0.03, 0, 0);
-  set(P.la, 0.06, 0.1, 0.22, 0); set(P.ra, 0.06, 0.1, 0.22, 0);
-  if (deed === 'stand') { set(P.hx, 0.02 + s(t * 0.31 + w) * 0.06, s(t * 0.43 + w * 2) * 0.42); set(P.y, HIP - 0.018, 0, 0, s(t * 0.27 + w) * 0.03); }
-  if (deed === 'walk' || deed === 'carry' || deed === 'push') {
-    const [f0, l0, p0] = stride(cyc), [f1, l1, p1] = stride(cyc + 0.5), sw = Math.cos(cyc * Math.PI * 2);
-    set(P.lf, f0, l0, p0); set(P.rf, f1, l1, p1);
-    set(P.y, HIP - 0.035 + 0.017 * -Math.cos(cyc * Math.PI * 4 + 0.35), 0, 0.04, s(cyc * Math.PI * 2) * 0.03);
-    set(P.sx, 0.035, sw * 0.09, 0);
-    set(P.hx, -0.03, -sw * 0.05);
-    set(P.la, -sw * 0.42 + 0.02, 0.09, 0.32 + Math.max(0, -sw) * 0.0 + Math.max(0, sw) * 0.12, 0);
-    set(P.ra, sw * 0.42 + 0.02, 0.09, 0.32 + Math.max(0, -sw) * 0.12, 0);
-    if (deed === 'carry') { set(P.la, 0.38, 0.05, 1.12, 0.12); set(P.ra, 0.38, 0.05, 1.12, 0.12); set(P.sx, -0.07, sw * 0.03, 0); }
-    if (deed === 'push') { set(P.la, 0.78, 0.02, 0.6, 0.05); set(P.ra, 0.78, 0.02, 0.6, 0.05); set(P.sx, 0.2, sw * 0.03, 0); set(P.hx, -0.2, 0); }
-  } else if (deed === 'hold') {
-    // Both hands full, waiting: the weight goes from one foot to the other.
-    const lean = s(t * 0.6 + w);
-    set(P.y, HIP - 0.02, 0, 0, lean * 0.03); set(P.sx, -0.06 + breath, lean * 0.04, -lean * 0.02); set(P.hx, 0, s(t * 0.45 + w) * 0.4);
-    set(P.la, 0.38, 0.05, 1.12, 0.12); set(P.ra, 0.38, 0.05, 1.12, 0.12);
-    set(P.lf, 0.04, 0, 0); set(P.rf, -0.05, 0, 0);
+function strike(deed: Deed, t: number, seed: number, { swing: sw, pace, low, side }: Way): Pose {
+  const a = new Float32Array(N), s = Math.sin, w = seed * 1.7;
+  const set = (i: number, x: number, y?: number, z?: number, u?: number, v?: number, r?: number) => {
+    a[i] = x;
+    if (y !== undefined) a[i + 1] = y;
+    if (z !== undefined) a[i + 2] = z;
+    if (u !== undefined) a[i + 3] = u;
+    if (v !== undefined) a[i + 4] = v;
+    if (r !== undefined) a[i + 5] = r;
+  };
+  const breath = s(t * 1.5 + w) * 0.012, going = Math.min(1, pace / 0.9);
+  // The weight goes to the foot that carries, the hips and the shoulders turn against each other.
+  set(P.x, side * 0.018 * going, HIP - 0.016 - 0.02 * going, 0, 0.03 * going, sw * 0.09 * going, side * 0.03 * going);
+  set(P.sx, 0.02 + breath + 0.02 * going, -sw * 0.17 * going, -side * 0.03 * going);
+  set(P.hx, 0, sw * 0.07 * going);
+  set(P.la, 0.05 - sw * 0.44 * going, 0.12, 0.24 + (0.1 + Math.max(0, -sw) * 0.16) * going, 0);
+  set(P.ra, 0.05 + sw * 0.44 * going, 0.12, 0.24 + (0.1 + Math.max(0, sw) * 0.16) * going, 0);
+  if (deed === 'stand') { set(P.hx, 0.02 + s(t * 0.31 + w) * 0.06, s(t * 0.43 + w * 2) * 0.42); if (!going) { set(P.x, s(t * 0.27 + w) * 0.02); set(P.roll, s(t * 0.27 + w) * 0.02); } }
+  if (deed === 'carry' || deed === 'hold' || deed === 'lift' || deed === 'drop') {
+    // The back leans away from the load, and goes down to it with the knees.
+    set(P.sx, -0.06 + low * 1.15 + breath, -sw * 0.05 * going); set(P.y, HIP - 0.018 - 0.02 * going - low * 0.42, -low * 0.24, low * 0.35);
+    if (deed === 'hold') set(P.hx, 0, s(t * 0.45 + w) * 0.4); else set(P.hx, low * 0.3, sw * 0.04);
   } else if (deed === 'work') {
-    const reach = s(t * 0.61 + w), tap = s(t * 9 + w) * 0.03 * (s(t * 1.3 + w) > -0.2 ? 1 : 0);
-    set(P.sx, 0.16, reach * 0.12, 0); set(P.hx, 0.16 + s(t * 0.4 + w) * 0.08, -reach * 0.2);
-    set(P.la, 0.72 + tap + reach * 0.13, 0.08, 0.78 - reach * 0.2, 0.1); set(P.ra, 0.7 - tap - reach * 0.14, 0.08, 0.8 + reach * 0.22, 0.1);
-    set(P.lf, 0.1, 0, 0); set(P.rf, -0.12, 0, 0);
+    set(P.sx, 0.1 + breath, s(t * 0.61 + w) * 0.07); set(P.hx, 0.2 + s(t * 0.4 + w) * 0.08, -s(t * 0.61 + w) * 0.12);
   } else if (deed === 'talk' || deed === 'listen') {
     const g = s(t * 1.9 + w) * 0.5 + s(t * 3.1 + w * 2) * 0.3, on = deed === 'talk' ? 1 : 0;
-    set(P.y, HIP - 0.018, 0, 0, s(t * 0.33 + w) * 0.035);
-    set(P.sx, 0.02 + breath, s(t * 0.5 + w) * 0.12, -s(t * 0.33 + w) * 0.03); set(P.hx, 0.03 + s(t * 2.3 + w) * 0.05 * on, s(t * 0.7 + w) * 0.18);
-    if (on) { set(P.la, 0.42 + g * 0.22, 0.16, 1.25 - g * 0.35, -0.25); set(P.ra, 0.2 + s(t * 1.3) * 0.12, 0.14, 1.0 + g * 0.3, -0.15); }
-    else { set(P.la, 0.32, 0.02, 1.5, 0.85); set(P.ra, 0.3, 0.02, 1.62, 0.8); }
-    set(P.lf, 0.03, 0, 0); set(P.rf, -0.05, 0, 0);
+    set(P.x, s(t * 0.33 + w) * 0.022); set(P.roll, s(t * 0.33 + w) * 0.02);
+    set(P.sx, 0.02 + breath, s(t * 0.5 + w) * 0.08, -s(t * 0.33 + w) * 0.02); set(P.hx, 0.03 + s(t * 2.3 + w) * 0.05 * on, s(t * 0.7 + w) * 0.18);
+    if (on) { set(P.la, 0.24 + g * 0.12, 0.2, 1.3 - g * 0.25, -0.1); set(P.ra, 0.1 + s(t * 1.3) * 0.08, 0.2, 1.0 + g * 0.2, -0.1); }
+    else { set(P.la, 0.1, 0.12, 0.35, 0); set(P.ra, 0.08, 0.12, 0.3, 0); }
   } else if (deed === 'read') {
     const up = Math.max(0, s(t * 0.55 + w)) ** 2;
-    set(P.sx, 0.03 + breath, up * 0.12, 0); set(P.hx, 0.38 - up * 0.72, up * 0.18);
-    set(P.la, 0.36, 0.04, 1.42, 0.35); set(P.ra, 0.42 + s(t * 6 + w) * 0.03 * (1 - up), 0.05, 1.35, 0.3);
+    set(P.sx, 0.03 + breath, up * 0.1, 0); set(P.hx, 0.34 - up * 0.66, up * 0.18);
   } else if (deed === 'weld') {
-    set(P.y, 0.52, 0, 0.1, 0); set(P.sx, 0.42 + breath, 0.1, 0); set(P.hx, 0.12 + s(t * 0.7) * 0.05, 0);
-    set(P.la, 0.95 + s(t * 0.9 + w) * 0.05, 0.02, 0.62, 0.2); set(P.ra, 0.9 + s(t * 0.9 + w) * 0.06, 0.02, 0.7, 0.2);
-    set(P.lf, 0.34, 0, 0); set(P.rf, -0.34, 0.03, -1.2);
+    set(P.x, 0.02, 0.5, 0.02, 0.3); set(P.sx, 0.72 + breath, 0.04, 0); set(P.hx, 0.05 + s(t * 0.7) * 0.03, 0);
   } else if (deed === 'drive') {
-    set(P.y, HIP, 0, -0.06, 0); set(P.sx, 0.02, s(t * 0.5 + w) * 0.1, 0); set(P.hx, 0, s(t * 0.62 + w) * 0.4);
-    set(P.la, 0.75, 0.04, 0.72, 0.12); set(P.ra, 0.62 + s(t * 1.7) * 0.05, 0.1, 0.85, 0);
-    set(P.lf, 0.5, 0.42, 0.2); set(P.rf, 0.46, 0.42, 0.1);
+    set(P.x, 0, HIP, 0, -0.06, 0, 0); set(P.sx, 0.02, s(t * 0.5 + w) * 0.04, 0); set(P.hx, 0.04, s(t * 0.62 + w) * 0.3 + side);
   } else if (deed === 'signal') {
     const k = s(t * 2.4);
-    set(P.la, 1.9 + k * 0.35, 0.5, 0.65 + k * 0.45, 0); set(P.ra, 1.9 + k * 0.35, 0.5, 0.65 + k * 0.45, 0); set(P.hx, -0.18, 0);
-  } else if (deed === 'lift') {
-    const k = (1 - Math.cos(Math.min(1, t / 1.5) * Math.PI)) / 2;
-    set(P.y, HIP - 0.3 * (1 - k), -0.12 * (1 - k), 0.2 * (1 - k), 0); set(P.sx, 0.75 * (1 - k) - 0.05, 0, 0);
-    set(P.la, 0.85 - 0.47 * k, 0.05, 0.25 + 0.87 * k, 0.12); set(P.ra, 0.85 - 0.47 * k, 0.05, 0.25 + 0.87 * k, 0.12);
-    set(P.lf, 0.1, 0, 0); set(P.rf, -0.05, 0, 0);
+    set(P.la, 2.1 + k * 0.25, -0.35 + k * 0.1, 0.35 + k * 0.2, 0); set(P.ra, 2.1 + k * 0.25, -0.35 + k * 0.1, 0.35 + k * 0.2, 0); set(P.hx, -0.18, 0);
   }
   return a;
 }
+const jointAt = (i: number) => { const [parent, x, y, z] = joints[i]!, up = parent < 0 ? undefined : joints[parent]!; return new T.Vector3(x - (up?.[1] ?? 0), y - (up?.[2] ?? 0), z - (up?.[3] ?? 0)); };
+const rest = joints.map((_, i) => jointAt(i)), FORE = new T.Vector3(0, 0, 1), BACK = new T.Vector3(0, 0, -1);
+const arms = [[1, B.armL, B.foreL, B.handL, P.la], [-1, B.armR, B.foreR, B.handR, P.ra]] as const, legs = [[B.thighL, B.shinL, B.footL], [B.thighR, B.shinR, B.footR]] as const;
+const armOf = arms.map(([, , f, h]) => new Limb(rest[f]!, rest[h]!, BACK)), legOf = legs.map(([, s, f]) => new Limb(rest[s]!, rest[f]!, FORE));
+/** A hand at rest hangs with its fingers down, its palm to the body. */
+const handRest = [1, -1].map((s) => frameOf(new T.Vector3(0, -1, 0), new T.Vector3(-s, 0, 0)).invert());
+/** Where somebody sits: hips and ankles in the frame of the machine, and the wheel under the hands. */
+export interface Cab { hips: P3; feet: readonly [P3, P3]; hands: Hands; /** Turn of the head, over the shoulder when the machine backs. */ look?: number }
+export interface Doing { hands?: Hands; feet?: Feet; stairs?: Stairs; cab?: Cab; /** Way left to an exact place, in metres. */ room?: number }
 
 export class Person {
   readonly root = new T.Group();
   private bones: T.Bone[] = [];
   private now?: Pose;
+  private going = new Float32Array(N);
+  private twist = 0;
+  private held = 0;
+  private grips: Hands = { hold: 0 };
   readonly mesh: T.SkinnedMesh;
-  /** Things held in both hands follow this point. */
-  readonly grip = new T.Group();
-  constructor(geometry: T.BufferGeometry, matter: T.Material, private seed: number, tall = 1) {
+  /** Both feet on the ground of the room. The sounds listen to it. */
+  readonly gait: Gait;
+  constructor(geometry: T.BufferGeometry, matter: T.Material, private seed: number, readonly tall = 1) {
     this.root.name = 'Person';
-    joints.forEach(([parent, x, y, z], i) => {
-      const b = new T.Bone(), up = parent < 0 ? undefined : joints[parent]!;
-      b.position.set(x - (up?.[1] ?? 0), y - (up?.[2] ?? 0), z - (up?.[3] ?? 0));
-      if (up) this.bones[parent]!.add(b);
+    joints.forEach(([parent], i) => {
+      const b = new T.Bone();
+      b.position.copy(rest[i]!);
+      if (parent >= 0) this.bones[parent]!.add(b);
       this.bones[i] = b;
     });
     this.mesh = new T.SkinnedMesh(geometry, matter);
@@ -397,35 +410,88 @@ export class Person {
     this.mesh.frustumCulled = false;
     // Known in advance: working it out would move every point of the body once.
     this.mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 1.2);
-    this.grip.position.set(0, -0.12, 0.36);
-    this.bones[B.chest]!.add(this.grip);
     this.root.add(this.mesh);
     this.root.scale.setScalar(tall);
+    this.gait = new Gait({ x: 0, y: 0, z: 0, yaw: 0 }, STAND, tall);
   }
-  hand(left: boolean) { return this.bones[left ? B.handL : B.handR]!; }
-  /** `gone` is the distance walked: a foot on the ground never slides. */
-  pose(deed: Deed, t: number, gone: number, dt: number) {
-    const aim = strike(deed, t, gone / this.root.scale.x, this.seed);
-    const k = !this.now || dt <= 0 || dt > 0.5 ? 1 : 1 - Math.exp(-dt * (deed === 'walk' || deed === 'carry' || deed === 'push' ? 14 : 7));
-    const p = (this.now ??= aim.slice());
-    for (let i = 0; i < N; i++) p[i]! += (aim[i]! - p[i]!) * k;
-    const b = this.bones, g = (i: number) => p[i]!;
-    b[0]!.position.set(0, g(P.y), g(P.z));
-    b[0]!.rotation.set(g(P.pitch), 0, g(P.roll));
-    b[1]!.rotation.set(g(P.sx) * 0.5, g(P.sy) * 0.5, g(P.sz));
-    b[2]!.rotation.set(g(P.sx) * 0.5, g(P.sy) * 0.5, 0);
-    b[3]!.rotation.set(g(P.hx), g(P.hy), 0);
-    for (const [side, arm, fore, at] of [[1, B.armL, B.foreL, P.la], [-1, B.armR, B.foreR, P.ra]] as const) {
-      b[arm]!.rotation.set(-g(at), 0, side * g(at + 1), 'ZXY');
-      b[fore]!.rotation.set(-g(at + 2), 0, -side * g(at + 3), 'ZXY');
+  /** Out of the picture nobody is drawn, and their limbs are not placed. */
+  get seen() { return this.mesh.visible; }
+  set seen(on: boolean) {
+    if (on === this.mesh.visible) return;
+    this.mesh.visible = this.root.matrixAutoUpdate = this.mesh.matrixAutoUpdate = on;
+    for (const b of this.bones) b.matrixAutoUpdate = on;
+  }
+  /** Somebody comes back into the picture: nothing of the last pose is kept. */
+  wake(at: Body, feet: Feet = STAND) { this.now = undefined; this.gait.reset(at, feet); }
+  /** The body follows its feet, and the hands the thing they hold. `at` is the place in the
+   * room, or the frame of the machine for somebody who drives. */
+  pose(deed: Deed, t: number, dt: number, at: Body, { hands, feet = STAND, stairs, cab, room }: Doing = {}) {
+    const size = this.tall, fresh = !this.now, g = this.gait;
+    this.root.position.set(at.x, at.y, at.z);
+    this.root.rotation.y = at.yaw;
+    if (!cab) { if (fresh) g.reset(at, feet); g.step(at, dt, feet, stairs, room); }
+    // Two feet and two knees never cross: the body leans to the foot that is down.
+    const down = g.feet[0].from ? -1 : g.feet[1].from ? 1 : 0, low = hands?.left && (deed === 'lift' || deed === 'drop' || deed === 'carry' || deed === 'hold') ? Math.max(0, CARRY[1] - hands.left.at[1] - 0.04) * hands.hold : 0;
+    const aim = strike(deed, t, this.seed, { swing: g.swing, pace: cab ? 0 : g.speed, low, side: cab ? cab.look ?? 0 : down });
+    const p = (this.now ??= aim.slice()), v0 = this.going;
+    // One pose grows into the next: a limb starts and stops with its own weight.
+    if (fresh || dt > 0.5) { p.set(aim); v0.fill(0); }
+    else for (let left = dt; left > 1e-6; left -= 1 / 60) { const h = Math.min(1 / 60, left); for (let i = 0; i < N; i++) { v0[i]! += (PACE * PACE * (aim[i]! - p[i]!) - 2 * PACE * v0[i]!) * h; p[i]! += v0[i]! * h; } }
+    // On a turn the hips stay with the feet, the chest looks the new way first.
+    const lag = cab ? 0 : T.MathUtils.clamp((angle(at.yaw, g.feet[0].yaw) + angle(at.yaw, g.feet[1].yaw)) * 0.4, -0.6, 0.6);
+    this.twist = fresh ? lag : this.twist + (lag - this.twist) * (1 - Math.exp(-dt * 12));
+    const b = this.bones, v = (i: number) => p[i]!;
+    const ankles = cab ? cab.feet.map((f) => new T.Vector3(...f).divideScalar(size)) : g.feet.map((f) => {
+      const q = ankleOf(f, size), dx = q.x - at.x, dz = q.z - at.z, s = Math.sin(at.yaw), c = Math.cos(at.yaw);
+      return new T.Vector3((dx * c - dz * s) / size, (q.y - at.y) / size, (dx * s + dz * c) / size);
+    });
+    const hips = new T.Vector3(v(P.x), v(P.y), v(P.z)), q0 = new T.Quaternion().setFromEuler(new T.Euler(v(P.pitch), v(P.yaw) + this.twist, v(P.roll), 'YXZ'));
+    if (cab) hips.set(...cab.hips).divideScalar(size);
+    else {
+      // No leg is longer than it is: the hips come down to the foot that is farthest.
+      if (stairs) { const mid = (ankles[0]!.z + ankles[1]!.z) / 2; hips.z += T.MathUtils.clamp(mid, -0.06, 0.06); }
+      for (const [i, [thigh]] of legs.entries()) {
+        const j = rest[thigh]!.clone().applyQuaternion(q0).add(hips), f = ankles[i]!, flat = Math.hypot(f.x - j.x, f.z - j.z), top = f.y + Math.sqrt(Math.max(0.01, (legOf[i]!.reach - 0.004) ** 2 - flat * flat));
+        if (j.y > top) hips.y -= j.y - top;
+      }
     }
-    for (const [thigh, shin, foot, at] of [[B.thighL, B.shinL, B.footL, P.lf], [B.thighR, B.shinR, B.footR, P.rf]] as const) {
-      const f = g(at) - g(P.z), d = g(P.y) - ANKLE - g(at + 1), D = Math.min(THIGH + SHIN - 0.004, Math.max(0.2, Math.hypot(f, d)));
-      const knee = Math.PI - Math.acos((THIGH ** 2 + SHIN ** 2 - D * D) / (2 * THIGH * SHIN));
-      const lead = Math.atan2(f, d) + Math.acos(Math.min(1, (THIGH ** 2 + D * D - SHIN ** 2) / (2 * THIGH * D)));
-      b[thigh]!.rotation.set(-lead - g(P.pitch), 0, -g(P.roll));
-      b[shin]!.rotation.set(knee, 0, 0);
-      b[foot]!.rotation.set(lead - knee - g(at + 2), 0, 0);
+    b[0]!.position.copy(hips); b[0]!.quaternion.copy(q0);
+    b[1]!.rotation.set(v(P.sx) * 0.5, v(P.sy) * 0.5 - this.twist * 0.5, v(P.sz));
+    b[2]!.rotation.set(v(P.sx) * 0.5, v(P.sy) * 0.5 - this.twist * 0.5, 0);
+    b[3]!.rotation.set(v(P.hx), v(P.hy), 0);
+    const q1 = q0.clone().multiply(b[1]!.quaternion), q2 = q1.clone().multiply(b[2]!.quaternion);
+    const chest = rest[2]!.clone().applyQuaternion(q1).add(rest[1]!.clone().applyQuaternion(q0)).add(hips);
+    const u = new T.Quaternion(), l = new T.Quaternion(), into = q0.clone().invert();
+    // Knees open when the feet come close to each other.
+    const gap = ankles[0]!.clone().sub(ankles[1]!).applyQuaternion(into).x, open = 0.12 + 0.5 * T.MathUtils.clamp((0.17 - gap) / 0.17, 0, 1);
+    for (const [i, [thigh, shin, foot]] of legs.entries()) {
+      const from = rest[thigh]!.clone().applyQuaternion(q0).add(hips), f = g.feet[i]!, turn = cab ? 0 : angle(at.yaw, f.yaw), side = i ? -1 : 1;
+      legOf[i]!.solve(from, ankles[i]!, new T.Vector3(Math.sin(turn * 0.6) + side * open, 0, Math.cos(turn * 0.6)), u, l);
+      b[thigh]!.quaternion.copy(into).multiply(u);
+      b[shin]!.quaternion.copy(u).invert().multiply(l);
+      b[foot]!.quaternion.copy(l).invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(cab ? -0.12 : f.tip, turn, 0, 'YXZ')));
+    }
+    // Hands: free, they follow the arms of the pose; on a thing, the arms follow them.
+    const full = hands?.hold ?? 0;
+    this.held = fresh ? full : this.held + T.MathUtils.clamp(full - this.held, -dt * 2.1, dt * 2.1);
+    if (hands) this.grips = hands;
+    into.copy(q2).invert();
+    for (const [i, [side, arm, fore, hand, a]] of arms.entries()) {
+      const from = rest[arm]!.clone().applyQuaternion(q2).add(chest);
+      const s1 = new T.Quaternion().setFromEuler(new T.Euler(-v(a), 0, side * v(a + 1), 'ZXY')), s2 = s1.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(-v(a + 2), 0, -side * v(a + 3), 'ZXY')));
+      const elbow = rest[fore]!.clone().applyQuaternion(s1), to = rest[hand]!.clone().applyQuaternion(s2).add(elbow).applyQuaternion(q2).add(from), pole = elbow.applyQuaternion(q2).normalize();
+      const grip = side > 0 ? this.grips.left : this.grips.right, e = grip ? T.MathUtils.smoothstep(this.held, 0, 1) * (grip.share ?? 1) : 0;
+      if (grip && e > 0) {
+        to.lerp(new T.Vector3(...grip.at), e);
+        const arc = Math.sin(Math.PI * e), by = this.grips.by;
+        if (by === 'round') { const over = grip.share !== undefined; to.x += side * (over ? 0.08 : 0.2) * arc; if (over) to.y += 0.16 * arc; } else if (by === 'over') { to.y += 0.18 * arc; to.z -= 0.1 * arc; }
+        pole.sub(to.clone().sub(from).normalize().multiplyScalar(pole.dot(to.clone().sub(from).normalize()))).normalize().lerp(new T.Vector3(side * (this.grips.by === 'round' ? 1.3 : 0.62), -0.62, -0.48), e);
+      }
+      armOf[i]!.solve(from, to, pole, u, l);
+      b[arm]!.quaternion.copy(into).multiply(u);
+      b[fore]!.quaternion.copy(u).invert().multiply(l);
+      if (grip && e > 0) b[hand]!.quaternion.copy(l).invert().multiply(frameOf(new T.Vector3(...grip.fingers).normalize(), new T.Vector3(...grip.palm)).multiply(handRest[i]!)).slerp(new T.Quaternion(), 1 - e);
+      else b[hand]!.quaternion.identity();
     }
   }
 }
