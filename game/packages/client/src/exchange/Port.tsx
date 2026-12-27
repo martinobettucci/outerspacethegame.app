@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { GearAbout } from '../components/About';
 import { useState } from 'react';
 import { ArrowDownUp, Boxes, ListChecks, ChevronRight, CircleDot, Crosshair, Orbit, RefreshCw, Ship, Warehouse } from 'lucide-react';
 import { GEAR, ALL_RESOURCE_IDS, validExchangeQuantity, type ExchangeParcel, type ExchangeShip,
@@ -93,6 +95,7 @@ export function HoldTransfer({ ship }: { ship: ExchangeShip }) {
         fill={Math.min(available, unload ? available : Math.max(0,
           ship.capacity - ship.occupied + Math.ceil(ship.cargo[key as ResourceId] ?? 0) - (ship.cargo[key as ResourceId] ?? 0)))} />}
     </div>}
+    {gear && <GearAbout itemKey={key} />}
     <Balance label={t.capacity} used={after} max={ship.capacity} />
   </Form>;
 }

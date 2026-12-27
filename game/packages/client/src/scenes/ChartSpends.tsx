@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /**
  * Every order given from a ship of the chart that spends goods or cannot be
  * undone. The chart records what was asked; only the key of the review sends it.
  */
 import {
-  ammQuote, conversionOf, ENHANCED_SUFFIX, GEAR, gearNote, type AmmQuote, type ResourceId,
+  ammQuote, conversionOf, ENHANCED_SUFFIX, GEAR, type AmmQuote, type ResourceId,
 } from '@atg/shared';
 import { api, type ShipView } from '../api';
 import { useWorldReading } from '../hooks/useOreOutlook';
@@ -13,7 +14,8 @@ import { term } from '../i18n/catalogue';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { InstallReview, RemovalReview } from '../unlock/FittingReview';
-import { AboutBlock, HappensBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { AboutSection } from '../components/About';
+import { HappensBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { tonnes } from '../unlock/unlockCopy';
 
 export type ProcessInput = Parameters<typeof api.setConversion>[1];
@@ -152,7 +154,7 @@ export function ChartSpends({ asked, ships, world, scale, close, done }: ChartSp
         <SpendReview {...common} title={words.start(name)} action={words.startKey}
           cost={inputs.length ? def.input : undefined} held={hold}
           before={<>
-            <AboutBlock text={gearNote(lang, key)} />
+            <AboutSection kind="gear" itemKey={key} />
             <HappensBlock lines={[inputs.length ? words.taken : words.takenNone]} />
           </>}
         >

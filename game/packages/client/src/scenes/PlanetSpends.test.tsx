@@ -1,6 +1,7 @@
 /** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
+/** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ALL_RESOURCE_IDS, BUILDINGS, GEAR, disassemblyRefund, purposeOf } from '@atg/shared';
+import { ALL_RESOURCE_IDS, BUILDINGS, EFFICIENCY_MU, GEAR, disassemblyRefund, efficiency, purposeOf } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
 import { PlanetSpends, type ColonyAsk } from './PlanetSpends';
@@ -72,6 +73,14 @@ describe('PlanetSpends', () => {
     expect(screen.orders()).toEqual([]);
     await screen.press(confirm());
     expect(screen.orders()).toHaveLength(1);
+  });
+
+  // @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139
+  it('gives the figures of level 1 before a placement', async () => {
+    await open({ kind: 'build', building: 'mine', tile: 1, recipe: 'extract:ore' });
+    const made = BUILDINGS.mine.batchesPerDayByLevel![0]! * efficiency(EFFICIENCY_MU);
+    expect(rows()).toContain('Made a day, full staff' + `${made} T Ore`);
+    expect(rows().some((row) => row.startsWith('Armour'))).toBe(true);
   });
 
   it('shows half of the fabrication cost before an accessory is recycled', async () => {

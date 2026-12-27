@@ -272,7 +272,7 @@ Check the output, the lesson record and the food balance separately.
   uses, read the per-site table under *Work*, then return
   to the tile buttons and adjust the sliders with the arrows.
 - **Rule** — GB §§3, 8–10 and DG §§1, 3.2-v2 f, 3.3–3.4, 6.
-  [`computeRates`](../game/packages/server/src/sim/production.ts) scales
+  [`computeRates`](../game/packages/shared/src/production.ts) scales
   `BUILDINGS[key].batchesPerDayByLevel` by efficiency, throttle, governance
   and `storageBrake`. Scarce inputs limit actual batches. Storage starts
   slowing work at `STORAGE_BRAKE_START` and stops it at capacity.

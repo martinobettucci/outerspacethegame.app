@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -10,7 +11,8 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
-import { AboutBlock, SpendReview } from '../unlock/SpendReview';
+import { SpendReview } from '../unlock/SpendReview';
+import { AboutSection, ListAbout } from './About';
 import { spendCopy } from '../unlock/spendCopy';
 import { resourceName } from '../i18n/terms';
 import { levelMark } from '../i18n/catalogue';
@@ -234,6 +236,7 @@ export function ProbeBench({
         )}
         <HelpMark topic={help} />
       </header>
+      <ListAbout kind="hull" itemKey="probe" />
       {unready ?? (quota && (
         <>
           <div className="probe-grade" role="group" aria-label={legends.buildLevel}>
@@ -279,7 +282,7 @@ export function ProbeBench({
           {reviewing && (
             <SpendReview title={words.probe(levelMark(lang, reviewing))} action={words.probeKey}
               cost={probeBuildCost(reviewing)} held={stock} pay={() => build(reviewing)}
-              close={() => setReviewing(null)} before={<AboutBlock text={gradeNote(reviewing)} />} />
+              close={() => setReviewing(null)} before={<AboutSection kind="hull" itemKey="probe"><p>{gradeNote(reviewing)}</p></AboutSection>} />
           )}
           {!priceOk && <small>{legends.restockTheHighlightedMaterialsFirst}</small>}
         </>

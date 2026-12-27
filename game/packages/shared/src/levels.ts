@@ -173,6 +173,12 @@ function figures(key: BuildingKey, level: BuildingLevel, context: LevelContext):
   return rows;
 }
 
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139
+ * The figures of the level a placement builds. */
+export function placedFigures(key: BuildingKey, context: LevelContext): { id: LevelRowId; value: LevelValue }[] {
+  return Object.entries(figures(key, 1, context)).map(([id, value]) => ({ id: id as LevelRowId, value }));
+}
+
 function gains(key: BuildingKey, to: 2 | 3): LevelGain[] {
   const found: LevelGain[] = [];
   const items = Object.values(GEAR)

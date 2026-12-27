@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.94 | docs/MANUAL_PLAN.md §§5, 10.76 */
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Hammer, KeyRound, LockOpen, MapPin, TriangleAlert, Wallet, X } from 'lucide-react';
-import type { TechNodeKey } from '@atg/shared';
+import { technologySubject, type PurposeKind, type TechNodeKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
+import { AboutSection } from '../components/About';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { ResourceIcon } from '../components/InventoryVisuals';
 import { useDialogFocus } from '../components/useDialogFocus';
@@ -18,6 +20,11 @@ import { termsOf, unlockBrief, type MaterialLine, type UnlockBrief } from './unl
 import './unlock.css';
 
 type Held = 'inStore' | 'afterwards' | 'delivered';
+
+/** A programme is not a thing of the catalogues: its review says what it grants. */
+const PURPOSE_KINDS: Partial<Record<UnlockBrief['kind'], PurposeKind>> = {
+  building: 'building', unit: 'unit', accessory: 'gear',
+};
 
 /** One order, sent once: a second press, a second click or a late close does nothing. */
 export function useOrderOnce(pay: () => Promise<void>, close: () => void) {
@@ -279,6 +286,9 @@ export function UnlockReview({ world, node, title, withPlan = false, pay, close 
     >
       {brief ? (
         <>
+          {PURPOSE_KINDS[brief.kind] && (
+            <AboutSection kind={PURPOSE_KINDS[brief.kind]!} itemKey={technologySubject(node)} />
+          )}
           <section className="unlock-block" data-part="price" id={id + '-paid'}>
             <h3>
               <Wallet size={15} aria-hidden /> {copy.paid}

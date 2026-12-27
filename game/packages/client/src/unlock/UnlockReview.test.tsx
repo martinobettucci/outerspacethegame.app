@@ -1,7 +1,9 @@
+/** @verifies docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @verifies docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §§9, 18 | docs/DESIGN_GUIDE.md §5 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/MANUAL_PLAN.md §10.76 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, useState } from 'react';
-import { ALL_RESOURCE_IDS, ALL_TECH_KEYS, TECH_NODES, type TechNodeKey } from '@atg/shared';
+import { ALL_RESOURCE_IDS, ALL_TECH_KEYS, purposeOf, TECH_NODES, type TechNodeKey } from '@atg/shared';
+import { buildingEffect } from '../i18n/catalogue';
 import type { PlanetDetail } from '../api';
 import { mountScreen } from '../testkit/liveScreen';
 import { TechTree } from '../components/TechTree';
@@ -36,6 +38,15 @@ const confirm = () => screen.all('.unlock-confirm')[0]!;
 const words = (selector: string) => (screen.all(selector)[0]?.textContent ?? '').replace(/\s/gu, ' ');
 
 describe('UnlockReview', () => {
+  it('says what the thing is for and what it changes before its price (§14.139)', async () => {
+    await open();
+    const [about, price] = screen.all('[data-part="about"], [data-part="price"]');
+    expect(about!.getAttribute('data-part')).toBe('about');
+    expect(price!.getAttribute('data-part')).toBe('price');
+    expect(about!.textContent).toContain(purposeOf('building', 'workshop', 'en'));
+    expect(about!.textContent).toContain(buildingEffect('en', 'workshop'));
+  });
+
   it('states the price on the button and pays nothing before it is pressed', async () => {
     const { pay, close } = await open();
     expect(words('.unlock-confirm')).toBe('Unlock Workshop · 30 T Ore, 10 T Silicon');

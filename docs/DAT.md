@@ -2528,7 +2528,7 @@ The study price takes the level of the research centre times its rate, as a frac
 
 ## 14.111 — The parts of a resource rate (O1.77)
 
-- **One operation, two results.** `computeRates` (`server/src/sim/production.ts`) is the only calculation of the net rate of a resource. Every change of a rate goes through one function, `post`, which moves the rate and writes the line that explains it. The lines are therefore the parts of the rate, not a second formula. A test walks both for every resource.
+- **One operation, two results.** `computeRates` (`shared/src/production.ts`) is the only calculation of the net rate of a resource. Every change of a rate goes through one function, `post`, which moves the rate and writes the line that explains it. The lines are therefore the parts of the rate, not a second formula. A test walks both for every resource.
 - **`RatesResult.flows`** is the list of lines: `{ resource, made, tPerDay, source }`. The amount is never negative; `made` gives its side, which a stopped building keeps. The sources are `building` (its identifier), `people` (human, forged or vess), `hoverFuel` and `hoverCrew` (ships of the owner above the world), `repair` and `repairVisitor` (hulls in port, those of the owner and those of visitors). A line of a stopped building stays, at zero, so that the screen can say why.
 - **Refused meals and fuel.** Ships above a world are served in full or not at all. When a menu fails, the rate returns to its value and the lines written for it leave with it.
 - **Shared draws.** Water, oxygen and medicine are taken once for humans and Vess together. `serveResidents` and `computeRates` tell the function who asked, with the weight of each need, and the amount really taken is split by those weights. The last one receives the exact rest.
@@ -2789,3 +2789,30 @@ Written by hand, 29 types at 3 levels and 3 stages would be 261 models to keep i
 The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer draws: the standing building and its site are there together. The frame is the median of 15 rounds on an integrated graphics chip, without the limit of the screen. The rounds of one state spread from 13 to 40 ms because the machine was shared, so the differences between the lines are noise: no stage is measurably slower than the finished colony. Every finish on a plot costs one draw for the picture and one for the shadow, so the small plant (`works/plant.ts`) wears the painted and the service finishes that a site has anyway, and bracing thinner than a pixel has three faces.
 
 **Tests.** `works.test.ts` (rule), `buildStages.test.ts` (served start at time scales 1 and 3600, instalments, unfinished demolition, outsider), `works/stages.test.ts` (29 types and the three gas wells at three levels: nothing hangs, nothing leaves the plot, each stage holds more than the one before, the last stage equals the full model byte for byte, a colony under works asks for no more draws than the finished one), `works/machinery.test.ts`, `siteStage.test.tsx`, `worksite/equipment.test.ts`. Played: `buildStages.play.ts` at time scale 360, where the first works last one minute.
+
+## 14.144 — Purposes and figures of things (O1.85)
+
+`shared/src/vocabulary/purposes.ts` holds the sentence of every building, gear,
+unit, hull and probe in both languages (`purposeOf`). `shared/src/thingFigures.ts`
+reads the rules to give their figures (`gearEffect`, `gearPrior`, `gearHulls`,
+`unitFigures`, `hullFigures`); `balance/gearTable.ts` uses the same gear phrases.
+The client shows both through `components/About.tsx`. Nothing is served for it:
+both are part of the shared package.
+
+## 14.145 — The forecast of a team (O1.86)
+
+- **One rule in the shared package.** `computeRates` (`shared/src/production.ts`)
+  and `settleShift` (`shared/src/shiftRule.ts`: who really holds each post, the
+  service crews, the workshop, the storage cap, the Forged on standby) are pure.
+  The server settles a world with them (`sim/rebase.ts`) and the panel forecasts
+  with them. There is no second formula.
+- **What the owner receives.** `GET /planets/:id` adds `shift`, the inputs of
+  the rule, and `idle`, the industries under works at the level they are heading
+  for. `shift` is `null` while the world is sealed. Only the owner reaches that
+  route (403 for another player, 401 unsigned).
+- **In the panel.** `draftShift` applies the order shown (team and rate) to
+  those inputs; `settleShift` gives the figures. No request is sent while a
+  slider moves. A new strength sets `staffedDays` to 0, as the server does on
+  Apply; the figures of the trained team are shown below.
+- **No migration, no new write.** An older server serves no `shift`, and the
+  new client then shows no forecast.

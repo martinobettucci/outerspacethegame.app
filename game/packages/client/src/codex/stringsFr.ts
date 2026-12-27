@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/MANUAL_PLAN.md §10.116 */
@@ -74,6 +76,8 @@ export const codexFr = {
   exactRuleToggle: 'Règle et formule exactes',
   close: 'Fermer le Codex',
   open: 'Codex',
+  purpose:
+    'Avant d’étudier, poser, fabriquer, installer, commander ou acheter quelque chose, l’écran dit à quoi cela sert, puis ses chiffres tirés des règles. Un grade ou un niveau montre les chiffres de celui d’en dessous à côté des siens. Dans une liste, la phrase figure sous le nom, et « Ce que ça change » ouvre les chiffres au clic, au doigt ou au clavier.',
 
   deposits: {
     title: 'Gisements et extraction',
@@ -137,6 +141,8 @@ export const codexFr = {
     title: 'Rendement et emploi',
     controls:
       'Ouvrez une installation industrielle pour régler son équipe. Le curseur Personnel déplace le repère sur la courbe. La cadence règle la vitesse de consommation des ingrédients et de livraison des lots. À 0 %, l’installation s’immobilise et affiche Production suspendue. Un gisement épuisé, un stockage plein ou un ingrédient absent est annoncé à la place s’il devait encore arrêter l’équipe après la reprise. Si Appliquer reste orange, vous consultez encore un aperçu. Une fois les réglages appliqués, vérifiez dans Réserves que le solde de chaque ressource couvre la demande.',
+    prediction:
+      'Sous les deux réglages, Prévision met ce que le bâtiment produit et consomme par jour à côté de ce que donnera Appliquer, avec l’écart. Elle suit les réglages et n’envoie rien. Quand une nouvelle équipe donne moins au début, la prévision dit ce qu’elle donne une fois formée. Un bâtiment à l’arrêt, vide ou en travaux dit pourquoi et ce qu’il donnerait. Si quelque chose freine l’ordre, la raison est nommée.',
     example:
       'Une station de pompage trop rapide peut épuiser l’hydrogène d’un jeune monde. Ralentissez-la le temps de lancer l’extraction des gaz. Une ferme peut aussi vider vos réserves d’eau et de minéraux. À chaque changement de recette, contrôlez le débit de chaque ingrédient.',
     lead: 'Le premier compteur compare la population et la capacité d’accueil. Sur la courbe, chaque point représente une installation dotée de personnel. Les rapports identiques se superposent. Le compteur des affectations inclut les équipes de construction. La moyenne pondère les équipes en service par leur effectif. Sans personne au travail, aucune moyenne n’est affichée. Regardez la circulation entre les parcelles. Les déplacements augmentent avec la population et l’activité. Les portiques suivent les chaînes actives et les grues travaillent sur les chantiers financés. Sélectionnez le bâtiment pour connaître les valeurs exactes. Dans un bâtiment de service, ouvrez le réglage de l’équipe, déplacez le curseur ou saisissez un effectif puis appliquez le changement. En cas de refus, le motif et le bouton apparaissent ensemble à l’écran. Les autres équipes incluent le personnel des chantiers. Les décès et les départs de colons peuvent réduire plusieurs équipes. Les pertes sont réparties sur la planète selon la taille de chaque équipe. Si votre saisie dépasse la limite indiquée, libérez du personnel ailleurs ou réduisez ce nombre. En cas de pénurie d’eau, vérifiez les réserves d’hydrogène et d’oxygène de la station de pompage puis ajustez sa cadence avant l’échéance. Le réglage de la cadence conserve l’effectif actualisé tant que vous ne le modifiez pas. En usine, la courbe indique la perte de production liée au manque ou à l’excès de personnel.',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { tradeFactor, tradeTotal, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -47,8 +48,8 @@ import {
   isService,
   lineCrew,
   SERVICE_EFFECTS,
-  serviceCrews,
-  shortRates,
+  settleShift,
+  type ShiftInput,
   settlingDays,
   type ServiceKey,
   type ServicePost,
@@ -167,9 +168,32 @@ export interface ProductionSnapshot {
   /** Game days before a short service gains from a team that has settled. */
   serviceSettles: number | null;
   rates: RatesResult;
+  /** What the rates were settled from. Absent for a sealed world. */
+  shift: ShiftInput | null;
+  /** Industries under works, as they will run once the works end. */
+  idle: IndustryState[];
 }
 
 const toMs = (d: Date | string) => new Date(d).getTime();
+
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140. The team of
+ * a new building starts at the end of its works; the others keep their time. */
+function idlePosts(
+  rows: { id: string; key: string; level: number; status: string; recipe: string | null;
+    workforce: number; run_pct: number; config: Record<string, unknown> | null; staffed_at: Date | null }[],
+  trades: Trades, adults: number, teamDays: (staffedAt: Date | null) => number | undefined,
+): IndustryState[] {
+  return rows.flatMap((b) => {
+    const perDay = BUILDINGS[b.key as BuildingKey]?.batchesPerDayByLevel;
+    if ((b.status !== 'constructing' && b.status !== 'retooling') || !perDay || !b.recipe) return [];
+    const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;
+    const days = teamDays(b.staffed_at);
+    return [{ buildingId: b.id, key: b.key, level, recipe: b.recipe,
+      baseBatchesPerDay: perDay[level - 1]! * tradeFactor(b.recipe, trades.active, adults),
+      workforce: b.workforce, runPct: b.run_pct,
+      ...(days !== undefined && { staffedDays: Math.max(0, days) }) }];
+  });
+}
 
 /**
  * Charge et matérialise l'état de production d'une planète à `nowMs`.
@@ -372,22 +396,6 @@ export async function loadProductionSnapshot(
   const services: (ServicePost & { id: string })[] = buildingRows
     .filter((b) => b.status === 'active' && isService(b.key))
     .map((b) => ({ id: b.id, key: b.key, level: b.level, workforce: Number(b.workforce ?? 0), staffedDays: teamDays(b.staffed_at) }));
-  const steelFor = (ships: ProductionSnapshot['repairShips']) =>
-    ships.reduce((sum, s) => sum + s.repairHpPerDay * REPAIR_STEEL_T_PER_HP, 0);
-  const underCrew = (hands: number, maintained: number, mix: TeamMix) => {
-    const team = { hands, maintained, mix, population };
-    const crews = serviceCrews(services, team);
-    const rates = shortRates(crews);
-    const repairShips: ProductionSnapshot['repairShips'] = repairs.map(({ ship, full, wear, top }) => {
-      const reach = top * (rates.workshop ?? 1);
-      return { ...ship, repairHpPerDay: full ? Math.min(reach, wear) : reach };
-    });
-    return { team, crews, rates, repairShips,
-      storageCapT: BASE_STORAGE_ALLOWANCE_T[size] + depotBonus * (rates.depot ?? 1),
-      repairSteelNeeds: steelFor(repairShips),
-      repairSteelVisitors: steelFor(repairShips.filter((s) => s.owner_id !== body.owner_id)) };
-  };
-
   // G — gouvernance (GB §11, DG §4.1, chunk W) : sous l'exigence de
   // gouverneurs, le monde perd la part fixée par sa taille ; le vaisseau
   // personnel du propriétaire À QUAI compte comme un gouverneur temporaire.
@@ -423,58 +431,43 @@ export async function loadProductionSnapshot(
   const siliconOrder = isSiliconOrder(body.silicon_order) ? body.silicon_order : [...SILICON_LANES];
   const trades: Trades = body.trades ?? {};
   const assignedHands = buildingRows.reduce((sum,b)=>sum+Number(b.workforce??0),0);
-  const attending = tradeTotal(trades.training);
-  const present = assignedHands ? Math.max(0,1-attending/assignedHands) : 1;
   const skilled = industries.map(b=>({...b, baseBatchesPerDay:b.baseBatchesPerDay *
     tradeFactor(b.recipe,trades.active,pyramid.actives)}));
-  let crewed = underCrew(present, 1, teamMix(residents, 1));
-  let rateInput: RatesInput = {
-    siliconOrder,
-    team: teamMix(residents, 1),
-    artificial,
-    planetMultiplier,
-    population,
-    // Each people draws its own needs. Oxygen is only taken from the stock on
-    // a hostile climate (temperate = ambient).
-    residents,
-    breathesOxygen: breathesFromStock(climate),
-    storageCapT: crewed.storageCapT,
-    stocks,
-    pooledT,
-    deposits,
+  // What the rule reads. The owner is served it too: the panel of a team
+  // forecasts with the same function (`shared/src/shiftRule.ts`).
+  const assigned = buildingRows.reduce((sum, b) => sum + Number(b.workforce ?? 0), 0);
+  const shift: ShiftInput = {
+    world: {
+      siliconOrder,
+      artificial,
+      planetMultiplier,
+      population,
+      // Each people draws its own needs. Oxygen is only taken from the stock on
+      // a hostile climate (temperate = ambient).
+      residents,
+      breathesOxygen: breathesFromStock(climate),
+      stocks,
+      pooledT,
+      deposits,
+      hoverFuelNeeds,
+      hoverCrews,
+    },
     // Les ruines conservent leurs bâtiments mais n'exécutent AUCUNE
     // industrie. C'est nécessaire aussi pour le minage de trace, exempté
     // d'efficacité et qui contournerait donc un simple multiplicateur G=0.
-    industries: body.owner_id ? skilled.map(b=>({...b,workforce:b.workforce*present})) : [],
-    hoverFuelNeeds,
-    hoverCrews,
-    repairSteelNeeds: crewed.repairSteelNeeds,
-    repairSteelVisitors: crewed.repairSteelVisitors,
+    posts: body.owner_id ? skilled : [],
+    services,
+    repairs: repairs.map(({ ship, full, wear, top }) =>
+      ({ full, wear, top, guest: ship.owner_id !== body.owner_id })),
+    storageBaseT: BASE_STORAGE_ALLOWANCE_T[size],
+    depotBonusT: depotBonus,
+    actives: pyramid.actives,
+    assigned,
+    attending: tradeTotal(trades.training),
   };
-  // A Forged on standby keeps its post and works again once supplied, so the
-  // shifts are not rewritten. Fewer hands can mean fewer cells: repeat until
-  // the number of chassis in service stops falling.
-  const assigned = buildingRows.reduce((sum, b) => sum + Number(b.workforce ?? 0), 0);
-  const ableAt = (awake: number) => pyramid.actives - residents.forged.actives * (1 - awake);
-  let live = computeRates(rateInput);
-  let workforce = pyramid.actives, hands = present, awake = 1, maintained = 1;
-  const posts = body.owner_id ? skilled : [];
-  let lacks = live.forgedLacks;
-  for (let i = 0; i < 12; i++) {
-    const kept = Math.min(maintained, live.maintained), up = Math.min(awake, live.forgedAwake);
-    if (awake - up < 1e-6 && maintained - kept < 1e-6) break;
-    awake = up;
-    maintained = kept;
-    workforce = Math.min(workforce, ableAt(awake));
-    hands = Math.min(hands, assigned > workforce ? workforce / assigned : 1);
-    crewed = underCrew(hands, maintained, teamMix(residents, awake));
-    rateInput = { ...rateInput, maintained, team: teamMix(residents, awake),
-      storageCapT: crewed.storageCapT, repairSteelNeeds: crewed.repairSteelNeeds,
-      repairSteelVisitors: crewed.repairSteelVisitors,
-      industries: posts.map((b) => ({ ...b, workforce: b.workforce * hands })) };
-    live = computeRates(rateInput);
-    if (live.forgedLacks.length) lacks = live.forgedLacks;
-  }
+  const { rates: live, rateInput, crewed, workforce, hands, awake, lacks } = settleShift(shift);
+  const repairShips: ProductionSnapshot['repairShips'] = repairs.map(({ ship }, i) =>
+    ({ ...ship, repairHpPerDay: crewed.repairHp[i]! }));
 
   const rates: RatesResult = !stopped ? live : {
     storageU: live.storageU, stockRates: {}, flows: [], depositRates: {}, industries: [],
@@ -533,12 +526,14 @@ export async function loadProductionSnapshot(
       recipe: b.recipe,
     })),
     hoverShips,
-    repairShips: crewed.repairShips,
+    repairShips,
     serviceSettles: services.reduce<number | null>((first, s) => {
       const left = crewed.rates[s.key as ServiceKey] === undefined ? null : settlingDays(s.staffedDays);
       return left === null ? first : Math.min(first ?? Infinity, left);
     }, null),
     rates,
+    shift: stopped ? null : shift,
+    idle: idlePosts(buildingRows, trades, pyramid.actives, teamDays),
   };
 }
 

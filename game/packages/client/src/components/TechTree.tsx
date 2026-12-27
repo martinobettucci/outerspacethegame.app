@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-61 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §§8, 14.95 */
 /** @spec docs/BACKLOG.md#O1-60 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM_APP.md §14.94 | docs/DAT.md §14.79 | docs/MANUAL_PLAN.md §10.76 */
 /** @spec docs/BACKLOG.md#O1-49 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/DAT.md §14.65 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { About } from './About';
 import { levelMark, titleTerm } from '../i18n/catalogue';
 import { technologyLabels, technologyName, technologyNote, type TechState } from '../i18n/technologyLabels';
 import { resourceName } from '../i18n/terms';
@@ -501,7 +503,10 @@ export function TechTree({
 
             <section className="hw-block">
               <span className="hw-block__title">{legends.capability}</span>
-              <p className="tech-dossier__description">{technologyNote(noticeLang, selectedKey)}</p>
+              {isProgramme(selectedKey)
+                ? <p className="tech-dossier__description">{technologyNote(noticeLang, selectedKey)}</p>
+                : <About kind={selectedNode.kind === 'building' ? 'building' : selectedNode.kind === 'unit_card' ? 'unit' : 'gear'}
+                    itemKey={technologySubject(selectedKey)} />}
               <dl className="tech-dossier__facts">
                 <div>
                   <dt>{legends.protocolTitle}</dt>

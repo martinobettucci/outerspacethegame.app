@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.114 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -11,7 +12,8 @@
 /** @spec docs/BACKLOG.md#O2-28 | docs/GEAR_CATALOG.md §4.1 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.2 | docs/FLIGHT.md §12 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
-import { AboutBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { SpendReview, TimeBlock } from '../unlock/SpendReview';
+import { About, AboutSection } from './About';
 import { spendCopy } from '../unlock/spendCopy';
 import { PeopleMix } from './ColonyPeoples';
 import { levelMark, slotName, term } from '../i18n/catalogue';
@@ -40,7 +42,6 @@ import {
   type EngineType,
   FOOD_RESOURCES,
   ALL_GEAR_KEYS,
-  gearNote,
   type ResourceId,
   GEAR,
   CRUSADER,
@@ -278,6 +279,7 @@ export function CarrierOperations({
           ))}
         </select>
       </label>
+      <About kind="gear" itemKey={item} />
       <div className="carrier-bill">
         <ItemIcon itemKey={item} size={46} />
         <span>
@@ -330,6 +332,7 @@ export function CarrierOperations({
           </select>
         </label>
       </div>
+      <About kind="unit" itemKey={unit} level={level} />
       <div className="carrier-bill">
         <UnitArt kind={unit} level={level} size={56} />
         <span>
@@ -406,6 +409,7 @@ export function CarrierOperations({
           </select>
         </label>
       </div>
+      <About kind="hull" itemKey={`${category}_${size}`} />
       <EngineComparison category={category} size={size} engine={engine as EngineType} choosing />
       <div className="carrier-bill">
         <img
@@ -437,19 +441,19 @@ export function CarrierOperations({
       </button>
       {review && asked === 'item' && (
         <SpendReview {...review} title={order.make(term(lang, item))} action={order.makeKey}
-          cost={resolveCost(def.fabricationCost, CRUSADER.climate)} before={<AboutBlock text={gearNote(lang, item)} />}>
+          cost={resolveCost(def.fabricationCost, CRUSADER.climate)} before={<AboutSection kind="gear" itemKey={item} />}>
           <TimeBlock hours={def.fabricationHours} scale={scale} />
         </SpendReview>
       )}
       {review && asked === 'unit' && (
         <SpendReview {...review} title={order.unit(vehicle.format.variant(unit, level))} action={order.unitKey}
-          cost={unitBuildCost(unit, level)}>
+          cost={unitBuildCost(unit, level)} before={<AboutSection kind="unit" itemKey={unit} level={level} />}>
           <TimeBlock hours={CRUSADER_UNIT_HOURS} scale={scale} />
         </SpendReview>
       )}
       {review && asked === 'hull' && (
         <SpendReview {...review} title={order.hull(name.trim())} action={order.hullKey}
-          cost={shipBuildCost(hull, 3)}>
+          cost={shipBuildCost(hull, 3)} before={<AboutSection kind="hull" itemKey={`${category}_${size}`} />}>
           <TimeBlock hours={SHIP_BUILD_HOURS[size]} scale={scale} />
         </SpendReview>
       )}

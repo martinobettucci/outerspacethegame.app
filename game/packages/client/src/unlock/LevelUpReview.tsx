@@ -15,7 +15,7 @@ import { spendCopy } from './spendCopy';
 import { ReviewBlock, SpendReview } from './SpendReview';
 import { tonnes } from './unlockCopy';
 
-function figure(value: LevelValue, row: string, lang: Language): string {
+export function levelFigure(value: LevelValue, row: string, lang: Language): string {
   const units = spendCopy[lang].units;
   const number = (n: number) => n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { maximumFractionDigits: 2 });
   switch (value.kind) {
@@ -113,8 +113,8 @@ export function LevelUpReview({ world, buildingId, instalments, scale, pay, clos
               {reading.rows.map((row) => (
                 <tr key={row.id}>
                   <th scope="row">{copy.rows[row.id]}</th>
-                  <td>{figure(row.from, row.id, lang)}</td>
-                  <td>{figure(row.to, row.id, lang)}</td>
+                  <td>{levelFigure(row.from, row.id, lang)}</td>
+                  <td>{levelFigure(row.to, row.id, lang)}</td>
                 </tr>
               ))}
             </tbody>

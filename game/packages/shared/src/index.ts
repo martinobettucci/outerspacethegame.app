@@ -76,6 +76,8 @@ export * from './chassis.js';
 export * from './mixedTeams.js';
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 export * from './serviceCrew.js';
+export * from './production.js';
+export * from './shiftRule.js';
 export * from './siliconOrder.js';
 export * from './flight.js';
 export * from './courseLeg.js';
@@ -140,6 +142,10 @@ export { characterTerm, characterTitle } from './vocabulary/characterTerms.js';
 export { frenchOf, knownTerm, levelMark, localeFor, recipeName, slotName, term, titleTerm } from './vocabulary/catalogue.js';
 export { buildingEffect, gearNote, unitNote } from './vocabulary/notes.js';
 export { purposeOf, type PurposeKind } from './vocabulary/purposes.js';
+export {
+  gearEffect, gearHulls, gearPrior, hullFigures, unitFigures,
+  type Figure, type GearPrior,
+} from './thingFigures.js';
 export * from './holdOutput.js';
 export * from './people.js';
 export * from './resourceLedger.js';

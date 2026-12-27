@@ -1,0 +1,117 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
+/** What a team makes and uses now, beside what Apply will give. The figures are
+ * the rule of the server (`shared/src/shiftRule.ts`), run on the order shown. */
+import {
+  draftShift, settleShift,
+  type IndustryState, type RatesResult, type ResourceId, type ShiftInput,
+} from '@atg/shared';
+import { routeValue } from '../i18n/issuedNames';
+import { useLanguage } from '../i18n/session';
+import { resourceName, type Language } from '../i18n/terms';
+import { formatPeople } from '../i18n/displayUnits';
+import { forecastCopy } from './forecastCopy';
+import './shiftForecast.css';
+
+interface Order { workforce: number; runPct: number }
+
+export interface ShiftForecastProps {
+  shift: ShiftInput | null;
+  /** Industries under works. */
+  idle: IndustryState[];
+  buildingId: string;
+  /** What the panel shows, applied or not. */
+  order: Order;
+  /** The best team of this building, and how many people can be posted to it. */
+  optimal?: number;
+  limit?: number;
+  limitWords?: (key: string) => string;
+}
+
+interface Line { made: boolean; resource: ResourceId; tPerDay: number }
+
+const hundredths = (n: number) => Math.round(n * 100) / 100;
+const figure = (n: number, lang: Language) => routeValue(hundredths(n), lang);
+const signed = (n: number, lang: Language) => {
+  const value = hundredths(n);
+  return value > 0 ? `+${figure(value, lang)}` : value < 0 ? `−${figure(-value, lang)}` : '0';
+};
+
+/** The goods of one building, made first. */
+function goods(rates: RatesResult, id: string): Map<string, Line> {
+  const lines = rates.flows.filter((f) => f.source.kind === 'building' && f.source.id === id);
+  return new Map(lines.sort((a, b) => Number(b.made) - Number(a.made))
+    .map((f) => [`${f.made}:${f.resource}`, { made: f.made, resource: f.resource, tPerDay: f.tPerDay }]));
+}
+
+export function ShiftForecast({ shift, idle, buildingId, order, optimal, limit, limitWords }: ShiftForecastProps) {
+  const lang = useLanguage();
+  const copy = forecastCopy[lang];
+  const post = shift?.posts.find((p) => p.buildingId === buildingId);
+  const line = post ?? idle.find((p) => p.buildingId === buildingId);
+  if (!shift || !line) return null;
+
+  const run = (given: Order, trained = false) => {
+    const input = draftShift(shift, { buildingId, ...given }, line);
+    return settleShift(!trained ? input : { ...input,
+      posts: input.posts.map((p) => (p.buildingId === buildingId ? { ...p, staffedDays: Infinity } : p)) }).rates;
+  };
+  const paused = order.runPct === 0;
+  const empty = order.workforce === 0;
+  const standing = !post || paused || empty;
+  const best = Math.min(optimal ?? line.workforce, limit ?? Infinity);
+  const shown = { workforce: empty ? best : order.workforce, runPct: paused ? 100 : order.runPct };
+
+  const now = goods(settleShift(shift).rates, buildingId);
+  const rates = run(shown);
+  const next = goods(rates, buildingId);
+  const later = goods(run(shown, true), buildingId);
+  const keys = [...new Set([...now.keys(), ...next.keys()])];
+  const of = (map: Map<string, Line>, key: string) => map.get(key)?.tPerDay ?? 0;
+  const good = (key: string) => (next.get(key) ?? now.get(key))!;
+  const limiting = run(order.runPct === 0 || empty ? shown : order).industries
+    .find((i) => i.buildingId === buildingId)?.limiting;
+  const grows = keys.filter((key) => Math.abs(of(later, key) - of(next, key)) >= 0.005);
+  const why = !post ? copy.works
+    : empty ? copy.empty(formatPeople(lang, best))
+    : paused ? copy.paused : null;
+
+  return (
+    <div className="shift-forecast" role="group" aria-label={copy.title}>
+      <strong className="shift-forecast__title">{copy.title}</strong>
+      {why && <p className="shift-forecast__why">{why}</p>}
+      {keys.length === 0 ? <p>{copy.nothing}</p> : (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{copy.good}</th>
+              <th scope="col">{copy.now}</th>
+              <th scope="col">{standing ? copy.would : copy.after}</th>
+              {!standing && <th scope="col">{copy.change}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {keys.map((key) => (
+              <tr key={key} data-made={good(key).made}>
+                <th scope="row">
+                  {resourceName(lang, good(key).resource)} <small>{good(key).made ? copy.made : copy.used}</small>
+                </th>
+                <td>{figure(of(now, key), lang)}</td>
+                <td>{figure(of(next, key), lang)}</td>
+                {!standing && <td>{signed(of(next, key) - of(now, key), lang)}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {limiting && limiting !== 'ok' && limitWords && (
+        <p className="shift-forecast__limit">{copy.limit} {limitWords(limiting)}</p>
+      )}
+      {grows.length > 0 && (
+        <p className="shift-forecast__training">
+          {copy.training}{' '}
+          {grows.map((key) => `${resourceName(lang, good(key).resource)} ${figure(of(later, key), lang)}`).join(', ')}
+        </p>
+      )}
+    </div>
+  );
+}

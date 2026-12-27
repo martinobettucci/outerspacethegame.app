@@ -11413,3 +11413,54 @@ for such a building.
 - Problem: `channel.play.ts` expects 30 T of silicon and the screen shows 29.885 T.
 - Measure: in the throwaway database of the campaign, Drarim has 27.13 active Forged and its silicon falls by 10.85 kg a day. `CHASSIS_PARTS_T` takes 0.4 kg a day from each active Forged: 27.13 × 0.4 is 10.85. The Vess take none while cultured meals last.
 - Decision: the rule is right and the journey is wrong. It will compare the depot with the stock that the world shows at the same moment. The entry leaves the inconsistency register.
+
+## 2026-12-27 · O1.85: what a thing is for, before its price
+
+**Problem.** A player placed a mine to learn what a mine does, and paid for a
+bilge purifier to guess its use.
+
+**Decisions.**
+
+- One sentence per thing and language in `shared/vocabulary/purposes.ts`:
+  buildings, gear, units, hulls and the probe. An enhanced grade takes the
+  sentence of its base and every printed plan takes the same one, followed by
+  the sentence of its building.
+- Figures come from the rules (`shared/thingFigures.ts`, `buildingEffect`,
+  `unitNote`). The generated gear table now reads the same phrases, so a figure
+  is written once.
+- One component, `About`: whole in a review window and in an open file, as
+  sentence plus « What it changes » under a name in a list. No text lives only
+  in a `title`.
+- A person and a world sold on the Exchange keep their own description: they
+  are not things of these catalogues.
+
+**Seen, not changed.** `tank_combined` is described in `units.ts` as the
+premium generalist, yet `groundFire` (`combat.ts`) gives it less fire than
+`tank_antiair` against every atmospheric target: its base attack is not raised
+by the tank speciality. The sentence says it fires in the air and on the ground,
+which is true, and promises nothing about strength.
+
+## 2026-12-27 · O1.86: the figures before Apply
+
+**Problem.** The production settings said « preview » and showed no quantity.
+
+**Options.**
+
+- A request to the server at each move of a slider: one rule, but the forecast
+  lags behind the finger and fills the server with calls.
+- A second, simpler formula in the client: wrong as soon as power, storage,
+  service crews or Forged cells limit the world.
+- Move the rule to the shared package and serve its inputs to the owner.
+
+**Decision.** The third. `computeRates` and the part of `rebase.ts` that settles
+the hands move to `shared`; the server and the panel call the same functions.
+
+**Consequences.**
+
+- The forecast covers the whole world: a change that starves or fills the store
+  is seen on the building itself.
+- A new strength restarts the training of the team, so the first figure is the
+  untrained one, which is what Apply serves; the trained figure is written below.
+- A building under works is not in the working posts; it is served apart
+  (`idle`) to say what it will give.
+- The inputs are part of the owner-only reading of a world.

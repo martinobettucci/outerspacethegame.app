@@ -1,6 +1,8 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
+import { GearAbout } from '../components/About';
 import { useEffect, useRef } from 'react';
 import { Group, Vector3 } from 'three';
 import { displayInstrument } from '../scenes/three/panelHardware';
@@ -63,6 +65,7 @@ export default function SpaceportPress({
   return (
     <DesignPress
       designs={printingDesk(planet, lang)}
+      about={(key) => <GearAbout itemKey={key} />}
       locale={lang}
       onPrint={order}
       outlook={(design) => (

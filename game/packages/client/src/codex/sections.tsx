@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/MANUAL_PLAN.md §10.116 */
@@ -246,6 +247,7 @@ function EfficiencyBody() {
       <p>{c.efficiency.lead}</p>
       <Passage topic="shift" />
       <p>{c.efficiency.controls}</p>
+      <p>{c.efficiency.prediction}</p>
       <p>{c.efficiency.example}</p>
       <p>{c.efficiency.drift}</p>
       <p className="ls-codex-warn">{c.efficiency.unemployment}</p>
@@ -373,6 +375,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.placement}</p>
       <p>{c.buildings.tree}</p>
       <p>{c.buildings.unlock}</p>
+      <p>{c.purpose}</p>
       <p>{c.buildings.review}</p>
       <p>{c.buildings.levelReview}</p>
       <p>{c.buildings.demolishReview(DEMOLISH_REFUND_RATIO * 100, DEMOLISH_HOURS)}</p>
@@ -450,6 +453,7 @@ function FlightBody() {
     <>
       <Passage topic="hull" />
       <p>{copy.first}</p>
+      <p>{c.purpose}</p>
       <p>{copy.crew}</p>
       <p>{copy.bearings}</p>
       <p>{copy.whereabouts}</p>
@@ -649,6 +653,7 @@ function GearBody() {
     <>
       <p>{c.gear.lead}</p>
       <p>{c.gear.preview}</p>
+      <p>{c.purpose}</p>
       <Passage topic="gear" />
       <p>{c.gear.fabrication}</p>
       <p>{c.gear.extensions}</p>

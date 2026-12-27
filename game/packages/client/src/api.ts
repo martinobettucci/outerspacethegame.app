@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 | docs/MANUAL_PLAN.md §10.117 */
 
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
@@ -345,6 +346,9 @@ export interface PlanetDetail extends StorageReading {
   colonizedAt: string | null;
   graceUntil: string | null;
   stock: Record<string, { amount: number; ratePerDay: number }>;
+  /** What the rates were settled from, for the forecast of a team (§14.140). */
+  shift?: import('@atg/shared').ShiftInput | null;
+  idle?: import('@atg/shared').IndustryState[];
   /** What makes and what uses each resource (DAT §14.111). */
   ledger?: import('@atg/shared').ResourceLedger;
   deposits: {

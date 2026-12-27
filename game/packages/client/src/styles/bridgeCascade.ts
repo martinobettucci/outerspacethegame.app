@@ -105,3 +105,5 @@ import '../bourse/PledgeEditor.css';
 import '../bourse/OfferSlip.css';
 import '../bourse/AgreementReceipt.css';
 import '../components/resourceLedger.css';
+import '../components/about.css';
+import '../components/shiftForecast.css';

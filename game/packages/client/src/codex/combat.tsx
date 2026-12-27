@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 import { DESCENT, COMBAT, RARITY_TIER_INDEX } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
@@ -352,7 +353,7 @@ export function SurfaceApproach() {
 
 export function CombatBody() {
   const {
-    c: { combat: c },
+    c: { combat: c, purpose },
     pct,
     lang,
   } = useBook();
@@ -363,6 +364,7 @@ export function CombatBody() {
     <>
       <p>{c.lead}</p>
       <p>{c.contacts}</p>
+      <p>{purpose}</p>
       <p>{c.theater}</p>
       <ExpeditionOrders />
       <SurfaceApproach />

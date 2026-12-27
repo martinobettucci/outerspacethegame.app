@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/DESIGN_SYSTEM_APP.md §14.133 | docs/MANUAL_PLAN.md §10.116 */
@@ -129,6 +131,8 @@ export const codexEn = {
   exactRuleToggle: 'Exact rule & formula',
   close: 'Close the Codex',
   open: 'Codex',
+  purpose:
+    'Before you study, place, make, fit, order or buy something, the screen says what it is for, then its figures from the rules. A grade or a level shows the figures of the one below beside its own. In a list the sentence sits under the name, and “What it changes” opens the figures with a click, a finger or the keyboard.',
 
   deposits: {
     title: 'Deposits & mining',
@@ -191,6 +195,8 @@ export const codexEn = {
     title: 'Efficiency & employment',
     controls:
       'Open an industry to tune its shift. Workforce moves the marker on the curve. Run at changes how fast the shift consumes ingredients and delivers batches. At 0% the building stands still and reads Production paused. A dry deposit, a full store or a missing ingredient is named instead when it would still stop the shift after you raise the rate. An amber Apply key means the settings are still a preview. After you apply them, check the balance of each resource under Supplies to see if you can keep up with demand.',
+    prediction:
+      'Under the two settings, Forecast sets what the building makes and uses a day now beside what Apply will give, with the change. It follows the settings and sends nothing. When a new team gives less at first, the forecast says what it gives once trained. A paused building, an empty one or one under works says why, and what it would give. If something holds the order back, the reason is named.',
     example:
       'A fast waterworks can drain a new world’s hydrogen. Reduce its rate while you start extracting the gases. A farm can also draw down your water and minerals. Check the rates for every ingredient when changing a recipe.',
     lead: 'The first counter compares residents with population capacity. On the shift scope each marker represents a staffed installation. Equal ratios overlap. Assigned includes crews reserved for construction. The mean weights each running shift by its workforce. With nobody at work there is no mean to show. Watch traffic around settled plots. More people and work bring more traffic. Gantries move on working industrial lines and cranes on funded building sites. These vehicles illustrate your colony’s activity. Select a building for the actual rates. On a service building open Service shift or Short shift. Move the fader or enter a headcount, then Apply shift. If the order is refused, the reason and the button come into view together. Other shifts include crews reserved for construction. Deaths and settlers leaving can thin several shifts. Losses are shared across the colony in proportion to shift size. If your entry exceeds the stated limit, release workers elsewhere or enter a lower number. During a water shortage, check hydrogen and oxygen at the waterworks and restore output before the deadline. Changing only the run rate keeps the latest crew count. In factories, the curve shows how staffing affects output. Too few or too many workers can slow production.',

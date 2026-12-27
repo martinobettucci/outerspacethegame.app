@@ -111,6 +111,7 @@ import {
   HULLS,
   type HullSize,
   MAX_ANCHORED_PROBES,
+  MAX_ANCHORED_PROBES_ADVANCED,
   PROBE,
   probeBuildCost,
   type ResourceId,
@@ -1448,7 +1449,7 @@ export async function anchorTransferFuel(
       ? target.accessories
       : [];
     const maxAnchored = targetAccessories.includes('advanced_refueling_system')
-      ? 2
+      ? MAX_ANCHORED_PROBES_ADVANCED
       : MAX_ANCHORED_PROBES;
     if (anchored[0].n >= maxAnchored) {
       throw new CommandError(

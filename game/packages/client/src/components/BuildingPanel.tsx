@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
@@ -112,6 +114,8 @@ import { WarehouseModal } from './WarehouseModal.tsx';
 import { RoomKey } from '../interior/RoomKey';
 import { showDesk, type PanelInterior } from '../interior/useInterior';
 import '../styles/planet-panels.css';
+import { About, ListAbout } from './About';
+import { ShiftForecast } from './ShiftForecast';
 import { routeValue } from '../i18n/issuedNames';
 
 function costText(cost: CostBundle, lang:Language): string {
@@ -387,11 +391,10 @@ export function BuildingPanel({
 
   const well=building.key==='mine'&&building.recipe?.match(/^extract:(oxygen|hydrogen|deuterium)$/);
   const design=well?'well-'+well[1]:'building-'+building.key;
-  const limitingText = building.limiting
-    ? building.limiting.startsWith('input:')
-      ? `${t.planet.inputStarved} ${term(lang, building.limiting.slice(6))}`
-      : (t.planet.limiting[building.limiting] ?? building.limiting)
-    : null;
+  const limitWords = (limit: string) => limit.startsWith('input:')
+    ? `${t.planet.inputStarved} ${term(lang, limit.slice(6))}`
+    : (t.planet.limiting[limit] ?? limit);
+  const limitingText = building.limiting ? limitWords(building.limiting) : null;
   const limitingTone =
     building.limiting === 'ok'
       ? 'success'
@@ -866,6 +869,7 @@ export function BuildingPanel({
                 </select>
               </label>
             </div>
+            <About kind="hull" itemKey={`${yardCategory}_${yardSize}`} />
 
             {/* W2 : moteurs figés au build — outillage courant + retool. */}
             <div className="ls-section-heading">
@@ -1040,6 +1044,7 @@ export function BuildingPanel({
                     />
                     <div className="cmd-fabrication-recipe__copy">
                       <strong>{label}</strong>
+                      <ListAbout kind="gear" itemKey={d.key} />
                       <small>{d.freightOnly ? legends.freightArticle : term(lang, d.slot)} · {d.fabricationHours} {legends.baseHours}{d.dormant ? ` ${legends.dormant}` : ''}{d.fabricatorMinLevel && !study ? ` · ${term(lang, d.fabricator)} ${levelMark(lang, d.fabricatorMinLevel)}` : ''}</small>
                       {d.slot === 'cargo' && d.kind === 'upgrade' && <span>{legends.holdExtension(UPGRADE_EFFECTS.cargo.containersMult[d.level! - 1]!)}</span>}
                       <ResourceCost cost={colonizer && colony ? colony.cost : d.fabricationCost} size={22} />
@@ -1423,6 +1428,11 @@ export function BuildingPanel({
             <Analog kind="horizontal" name={t.planet.runPct} value={runPct}
               step={5} formatted={runPct+'%'} onValue={setRunPct}/>
           </label>
+          {!illegalShift && world && (
+            <ShiftForecast shift={world.shift ?? null} idle={world.idle ?? []} buildingId={building.id}
+              order={{ workforce, runPct }} optimal={building.workforceOptimal} limit={crewLimit}
+              limitWords={limitWords}/>
+          )}
           <button
             ref={applyKey}
             type="button"

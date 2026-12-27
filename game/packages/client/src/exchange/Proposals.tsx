@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
@@ -6,6 +7,7 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { GearAbout } from '../components/About';
 import { localHull } from '../i18n/issuedNames';
 import { useState } from 'react';
 import { MailCheck, MailQuestion } from 'lucide-react';
@@ -146,6 +148,7 @@ export function ProposalForm({ item, resource, counter }: Props) {
       {give.kind === 'resource' && <Quantity label={`${counter ? t.receive : t.pay} · ${resourceName(give.key)} (T)`}
         value={offerT} onChange={setOfferT} fill={counter ? undefined : ship?.cargo[give.key as ResourceId] ?? 0} />}
     </div>}
+    {!!selection && give.kind === 'item' && <GearAbout itemKey={give.key} />}
     {!!selection && <Flow from={<Parcel value={pay} />} to={<Parcel value={receive} />} />}
     {tendered && <FuelTender tender={tender} />}
     {!counter && ship && !!selection && <Balance label={t.capacity} used={after} max={ship.capacity} />}

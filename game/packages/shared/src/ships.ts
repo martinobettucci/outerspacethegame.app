@@ -205,6 +205,8 @@ export const PROBE = {
  * l'accessoire « système de ravitaillement avancé » (W6, hook config).
  */
 export const MAX_ANCHORED_PROBES = 1;
+/** With an advanced refueling system aboard the ship that receives. */
+export const MAX_ANCHORED_PROBES_ADVANCED = 2;
 
 /** Conso de survol d'une sonde selon son niveau (L2 = moitié). */
 export function probeHoverUPerDay(level: number): number {

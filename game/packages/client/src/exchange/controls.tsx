@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/DAT.md §14.102 | docs/DESIGN_SYSTEM_APP.md §14.120 | docs/MANUAL_PLAN.md §10.101 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §11.4 | docs/DESIGN_SYSTEM_APP.md §14.116 | docs/MANUAL_PLAN.md §10.97 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -6,6 +7,8 @@
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import type { PurposeKind } from '@atg/shared';
+import { About, GearAbout, PurposeLine } from '../components/About';
 import { characterTitle } from '@atg/shared';
 import { levelMark } from '../i18n/catalogue';
 import { useTimeBasis } from '../hooks/durations';
@@ -227,7 +230,14 @@ export function LotArt({ lot, size = 66 }: { lot: ExchangeLot; size?: number }) 
     loading="lazy" decoding="async" />;
 }
 
-export function LotLabel({ lot }: { lot: ExchangeLot }) {
+/** What a lot is, when the game has a sentence for it: a person or a world has none. */
+function lotThing(lot: ExchangeLot): PurposeKind | null {
+  if (lot.npc) return null;
+  return lot.kind === 'item' ? 'gear' : lot.kind === 'unit' ? 'unit' : lot.kind === 'ship' ? 'hull' : null;
+}
+
+export function LotLabel({ lot, bare }: { lot: ExchangeLot; bare?: boolean }) {
+  const thing = lotThing(lot);
   const messages=usePortText(); const {exchangeText: t, pretty, number, lang}=messages;
   const meta = [lot.kind === 'item' && GEAR[lot.key]?.design ? t.planDetails : t.assetTypes[lot.kind], lot.size?.toUpperCase(), lot.level && levelMark(lang, lot.level),
     lot.npc && characterTitle(lang, lot.npc.gender, lot.npc.rarity), lot.npc && characterTitle(lang, lot.npc.gender, lot.npc.people),
@@ -235,11 +245,13 @@ export function LotLabel({ lot }: { lot: ExchangeLot }) {
   return <div className="ex-lot-title">
     <strong>{lotName(messages, lot)}</strong>
     <small>{meta.filter(Boolean).join(' · ')}</small>
+    {!bare && thing && <PurposeLine kind={thing} itemKey={lot.key} />}
   </div>;
 }
 
 export function LotPreview({ lot }: { lot: ExchangeLot }) {
   const {exchangeText: t, number, pretty}=usePortText();
+  const thing = lotThing(lot);
   const rows: ReviewRow[] = [];
   if (lot.fuel !== undefined) rows.push([t.fuel, `${number(lot.fuel)} u`]);
   if (lot.equipment) rows.push([t.equipment, lot.equipment.map(pretty).join(', ') || t.none]);
@@ -247,7 +259,9 @@ export function LotPreview({ lot }: { lot: ExchangeLot }) {
     {lot.hull && <div className="ex-turntable">
       <VesselStage compact ship={{ ...lot.hull, name: lot.name }} />
     </div>}
-    <div className="ex-line">{!lot.hull && <LotArt lot={lot} size={80} />}<LotLabel lot={lot} /></div>
+    <div className="ex-line">{!lot.hull && <LotArt lot={lot} size={80} />}<LotLabel lot={lot} bare /></div>
+    {thing === 'gear' ? <GearAbout itemKey={lot.key} />
+      : thing && <About kind={thing} itemKey={lot.key} level={lot.level} />}
     {lot.npc && <SpecialityLines person={{ ...lot.npc, statRolls: lot.npc.rolls }} />}
     {!!rows.length && <Details rows={rows} />}
     {lot.planet && <PlanetDetails planet={lot.planet} />}

@@ -116,6 +116,9 @@
   box-shadow: inset 0 0 0 1px #7fa6b52e;
 }
 /* Paid now and paid later share one row, so that they are compared at a glance. */
+.unlock-block[data-part='about'] {
+  order: -1;
+}
 .unlock-block[data-part='price'] {
   order: 0;
 }

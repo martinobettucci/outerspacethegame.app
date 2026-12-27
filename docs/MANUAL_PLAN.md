@@ -1006,3 +1006,22 @@ and the store afterwards, what is lost, and why a building nobody paid for
 returns nothing. Share and hours read from `DEMOLISH_REFUND_RATIO` and
 `DEMOLISH_HOURS`. Both languages. No mention of an order that the reader has
 not met.
+
+## 10.122 — The purpose before the price (O1.85)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.139. The Codex says, in the chapters of the
+buildings, the gear, flight, the Exchange and combat, that each thing is
+explained before it is paid: one sentence, then the figures of its grade or
+level, and « What it changes » under a name in a list. It names no thing the
+pilot has not found: the sentences appear on the screens, beside the things the
+screens already show.
+
+## 10.123 — The forecast of a team (O1.86)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.140. The Codex says, in the chapter of the
+efficiency of a building, under its controls: the panel shows what the building
+makes and uses now and what Apply will give, in tonnes a day, with the
+difference; it follows the two sliders before anything is applied; it says in
+words what holds the building back; a new team gives less until it has trained;
+a paused, empty or unfinished building says why it gives nothing and what it
+would give. It names no resource the screen does not already show.

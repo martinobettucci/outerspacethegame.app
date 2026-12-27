@@ -1,5 +1,7 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
+import { PurposeLine } from './About';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Box, LockKeyhole, RefreshCw } from 'lucide-react';
 import {
@@ -140,6 +142,7 @@ export function FreightDossier({ freight, vehicle: v }: { freight: Freight; vehi
   return <div className="vf-dossier">
     <div className="vf-portrait"><Portrait v={v} size={112} /></div>
     <h3 ref={heading} tabIndex={-1}>{vehicleName(v, lang)} · #{v.id.slice(0, 6)}</h3>
+    {v.kind === 'unit' && <PurposeLine kind="unit" itemKey={v.key} />}
     <dl>
       <div><dt>{t.status}</dt><dd>{vehicleState(v, lang)}</dd></div>
       <div><dt>{t.size}</dt><dd>{v.size.toUpperCase()} · {Math.ceil(v.hp)} {combatText(lang).copy.hp}</dd></div>

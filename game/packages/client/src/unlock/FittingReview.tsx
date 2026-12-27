@@ -1,11 +1,13 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/GEAR_CATALOG.md §§1–6 | docs/MANUAL_PLAN.md §10.121 */
 /** Fitting and removing an accessory, on every screen that orders one. */
 import { Coins } from 'lucide-react';
-import { disassemblyRefund, GEAR, gearNote, UNINSTALL_HOURS, type ResourceId } from '@atg/shared';
+import { disassemblyRefund, GEAR, UNINSTALL_HOURS, type ResourceId } from '@atg/shared';
 import { term } from '../i18n/catalogue';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
-import { AboutBlock, HappensBlock, SpendReview, TimeBlock } from './SpendReview';
+import { AboutSection } from '../components/About';
+import { HappensBlock, SpendReview, TimeBlock } from './SpendReview';
 import { tonnes } from './unlockCopy';
 
 const copy = {
@@ -59,7 +61,7 @@ export function InstallReview({ itemKey, shipName, where, held, note, scale, pay
       cost={def.installCost} held={held ?? (() => 0)} refusal={held ? null : words.reading} pay={pay} close={close}
       icon={<Coins size={22} aria-hidden />}
       before={<>
-        <AboutBlock text={gearNote(lang, itemKey)} />
+        <AboutSection kind="gear" itemKey={itemKey} />
         <HappensBlock lines={[words.copy(shipName), ...(note ? [note] : [])]} />
       </>}
     >

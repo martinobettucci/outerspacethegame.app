@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
 /** @spec docs/BACKLOG.md#O1-39 | docs/DESIGN_GUIDE.md §17 | docs/DESIGN_SYSTEM_APP.md §8/§14.79 | docs/MANUAL_PLAN.md §5/§10.59 */
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
@@ -28,6 +29,8 @@ export interface DesignPressProps {
   readonly designs: readonly PressDesign[];
   /** Resolves once the job is accepted (not finished); rejects otherwise. */
   readonly onPrint: (key: string) => Promise<void>;
+  /** What the plan of this key is for, shown above its price (§14.139). */
+  readonly about?: (key: string) => ReactNode;
   /** What printing this plan leaves on the world, when that matters. */
   readonly outlook?: (design: PressDesign) => ReactNode;
   /** Scanner canvas, displayed at 86 x 86 CSS pixels. */
@@ -305,7 +308,7 @@ export function ReviewPanel({
   );
 }
 
-export function DesignPress({ locale, designs, onPrint, outlook, stage }: DesignPressProps) {
+export function DesignPress({ locale, designs, onPrint, outlook, stage, about }: DesignPressProps) {
   const id = useId();
   const copy = COPY[locale];
   const firstKey = designs[0]?.key ?? null;
@@ -414,6 +417,7 @@ export function DesignPress({ locale, designs, onPrint, outlook, stage }: Design
 
       {design ? (
         <div className="design-press__details">
+          {about?.(design.key)}
           <dl className="design-press__terms">
             <div>
               <dt>{copy.time}</dt>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93, §10.90 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 */
@@ -13,13 +14,13 @@
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.1 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.11 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
 import { supplyName } from '../watch/crewReserves';
 import { assessSupplies, formatMass } from '../watch/supplyScale';
-import {gearNote, slotName, term} from '../i18n/catalogue';
+import {slotName, term} from '../i18n/catalogue';
+import { GearAbout } from './About';
 import { freightLabels } from '../i18n/freightLabels';
 import { resourceName } from '../i18n/terms';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
 import { routeValue } from '../i18n/issuedNames';
 import { helmLabels } from '../i18n/helmLabels';
-import { colonyLabels } from '../i18n/colonyLabels';
 import { ConversionForecastPanel } from './OutputForecast';
 import { fittingAdvice, removalAdvice, replacementNotice } from './fittingAdvice';
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -40,7 +41,6 @@ import {
   conversionOf,
   containersUsedTotal,
   fittedContainers,
-  UPGRADE_EFFECTS,
   totalFuelUnits,
   GEAR,
   engineTravel,
@@ -527,9 +527,7 @@ export function ShipCommandDeck({
                             <dd>{term(lang, selectedDefinition.kind)}</dd>
                           </div>
                         </dl>
-                        <p>{selectedDefinition.kind === 'upgrade' && selectedDefinition.slot === 'cargo'
-                          ? colonyLabels[lang].holdExtension(UPGRADE_EFFECTS.cargo.containersMult[selectedDefinition.level! - 1]!)
-                          : gearNote(lang, selection.key)}</p>
+                        <GearAbout itemKey={selection.key} />
                       </>
                     ) : (
                       <p>{legends.portableFabricatedItem}</p>

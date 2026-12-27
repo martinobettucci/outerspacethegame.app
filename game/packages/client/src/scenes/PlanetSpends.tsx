@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 | docs/MANUAL_PLAN.md §10.121 */
 /**
  * Every order of the colony screen that spends goods or cannot be undone.
@@ -6,7 +7,7 @@
 import { Coins } from 'lucide-react';
 import {
   BUILD_HOURS_BY_LEVEL, BUILDINGS, COLONIZER_ITEM_KEY, DEMOLISH_HOURS, disassemblyRefund,
-  GEAR, gearNote, governancePrivileges, HULLS, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL, purposeOf, recipeEngine,
+  GEAR, governancePrivileges, HULLS, ITEM_PRODUCTION_HOURS_BY_FOUNDRY_LEVEL, placedFigures, recipeEngine,
   resolveCost, RETOOL_HOURS, SHIP_BUILD_HOURS, shipBuildCost, STARGATE_BUILD_HOURS, STARGATE_COST,
   STARGATE_SPLIT_COST, type BuildingKey, type CostBundle, type EngineType, type HullCategory, type HullSize,
   type ResourceId,
@@ -16,7 +17,8 @@ import { levelMark, recipeName, term } from '../i18n/catalogue';
 import { tankLabel } from '../i18n/displayUnits';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
-import { LevelUpReview } from '../unlock/LevelUpReview';
+import { About, AboutSection } from '../components/About';
+import { levelFigure, LevelUpReview } from '../unlock/LevelUpReview';
 import { spendCopy } from '../unlock/spendCopy';
 import { AboutBlock, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
 import { tonnes } from '../unlock/unlockCopy';
@@ -237,8 +239,30 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       return (
         <SpendReview {...common} {...spend(resolveCost(def.placementCost, planet.climate))}
           title={words.build(name)} action={words.buildHere}
-          before={about(purposeOf('building', asked.building, lang)
-            + (asked.recipe ? ' ' + words.makes(recipeName(lang, asked.recipe)) : ''))}
+          before={<AboutSection kind="building" itemKey={asked.building}>
+            {asked.recipe && <p>{words.makes(recipeName(lang, asked.recipe))}</p>}
+            <table className="level-table">
+              <thead>
+                <tr>
+                  <th scope="col">{spendCopy[lang].level.figure}</th>
+                  <th scope="col">{spendCopy[lang].level.next(levelMark(lang, 1))}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {placedFigures(asked.building, {
+                  population: planet.population, recipe: asked.recipe, tiles: planet.tiles,
+                  otherDistrictLevels: planet.buildings
+                    .filter((b) => b.key === 'military_district' && b.status === 'active')
+                    .reduce((sum, b) => sum + b.level, 0),
+                }).map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{spendCopy[lang].rows[row.id]}</th>
+                    <td>{levelFigure(row.value, row.id, lang)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </AboutSection>}
         >
           {time(BUILD_HOURS_BY_LEVEL[0] * (planet.tech.worksFactor ?? industrial))}
         </SpendReview>
@@ -300,7 +324,9 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
         : def.fabricationHours * industrial;
       return (
         <SpendReview {...common} {...spend(cost)} title={order.make(name)} action={order.makeKey}
-          before={def.design ? undefined : about(gearNote(lang, asked.itemKey))}
+          before={<AboutSection kind="gear" itemKey={asked.itemKey}>
+            {def.design && <About kind="building" itemKey={def.design} />}
+          </AboutSection>}
         >
           {time(hours, words.fullTeam)}
         </SpendReview>
@@ -331,9 +357,9 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       return (
         <SpendReview {...common} {...spend(shipBuildCost(hull, yard.level as 1 | 2 | 3))}
           title={order.hull(name)} action={order.hullKey}
-          before={input.engine
-            ? about(words.hullAbout(term(lang, input.category), input.size.toUpperCase(), tankLabel(lang, input.engine)))
-            : undefined}
+          before={<AboutSection kind="hull" itemKey={`${input.category}_${input.size}`}>
+            {input.engine && <p>{words.hullAbout(term(lang, input.category), input.size.toUpperCase(), tankLabel(lang, input.engine))}</p>}
+          </AboutSection>}
         >
           {time(SHIP_BUILD_HOURS[input.size] * industrial, words.fullTeam)}
         </SpendReview>
