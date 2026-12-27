@@ -87,3 +87,10 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `pairedCampaigns.test.ts`, « gives the same report for any input order », a échoué une fois pendant la suite complète du serveur. La borne basse de l’intervalle valait −3 au lieu de 0. Le calcul est pur et sa graine est fixe. L’outil sert aux études d’équilibrage, pas au jeu.
 - Mesure : 27 décembre, 1 échec, puis 55 reprises du fichier sans échec, dont 12 en même temps. Cause inconnue.
 - Issue retenue : garder l’essai tel quel. Au prochain échec, relever les entrées et la version de Node, puis chercher la cause.
+
+### À bord d’un Crusader, la confirmation refuse une commande que le jeu accepte
+
+- Status: open
+- Constat : un véhicule ou un plan commandé à bord se paie en vingt versements (DAT §14.100), et la commande attend son stock. Depuis la fenêtre de confirmation (O1.88), la touche qui paie reste fermée tant que tout le prix n’est pas en soute, et le texte dit « Paid now ». Le joueur ne peut plus commander avant de livrer.
+- Mesure : `crusaderBuild.play.ts:213`, campagne du navigateur, 27 décembre : « The store is short: 10 T Light steel », 0 T en soute. Le même ordre passait avant O1.88.
+- Issue retenue : pour ces commandes, la fenêtre laisse confirmer, dit que le prix se paie au fil du travail et que la commande attendra ce qui manque. Le parcours reste tel quel, il prouvera la correction. À accorder avec O5.28 et O5.29.
