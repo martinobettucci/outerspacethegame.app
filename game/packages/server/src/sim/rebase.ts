@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-import { bringWorks, openWorks, serveSites, writeWorks, type ServedWorks } from '../services/works.js';
+import { bringWorks, finishSite, openWorks, serveSites, writeWorks, type ServedWorks, type SiteWork } from '../services/works.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
-import { tradeFactor, tradeTotal, type Trades } from '@atg/shared';
+import { GENERIC_MINE, tradeFactor, tradeTotal, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O5-22 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 */
@@ -182,6 +183,9 @@ export interface ProductionSnapshot {
   /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works of the world.
    * Their takes are already in `rates`. */
   works: ServedWorks;
+  /** A conversion paid in this interval. Read-only views project the same
+   * end as the writer, which also closes this account under the body lock. */
+  deliveredMine?: SiteWork;
 }
 
 const toMs = (d: Date | string) => new Date(d).getTime();
@@ -199,13 +203,36 @@ function idlePosts(
     if ((b.status !== 'constructing' && b.status !== 'retooling') || !perDay || !b.recipe) return [];
     const level = Number(b.config?.upgradeTo ?? b.level) as 1 | 2 | 3;
     // Its first works still go on: nobody has settled yet.
-    const days = b.status === 'constructing' && !b.config?.upgradeTo ? 0 : teamDays(b.staffed_at);
-    return [{ buildingId: b.id, key: b.key, level, recipe: b.recipe, lines: b.lines,
-      baseBatchesPerDay: perDay[level - 1]! * tradeFactor(b.recipe, trades.active, adults),
+    const recipe = b.config?.genericMine ? GENERIC_MINE.recipe : b.recipe;
+    const days = b.status === 'constructing' && !b.config?.upgradeTo && !b.config?.genericMine ? 0 : teamDays(b.staffed_at);
+    return [{ buildingId: b.id, key: b.key, level, recipe, lines: b.lines,
+      baseBatchesPerDay: perDay[level - 1]! * tradeFactor(recipe, trades.active, adults),
       ...(holders[b.id] && { postBonus: buildingBonus(b.key as BuildingKey, holders[b.id], holders[b.id]!.supplied) }),
       workforce: b.workforce, runPct: b.run_pct,
       ...(days !== undefined && { staffedDays: Math.max(0, days) }) }];
   });
+}
+
+/** Recreate the lazy lines at the paid instant. All consumers, including
+ * other works, can use the new materials from this instant alone. */
+function afterDelivery(
+  paid: ProductionSnapshot, at: number, nowMs: number,
+  stocks: ProductionSnapshot['stocks'], deposits: ProductionSnapshot['deposits'],
+) {
+  const lines: Partial<Record<ResourceId, LazyQuantity>> = {};
+  const resources = new Set([...Object.keys(paid.stocks), ...Object.keys(paid.rates.stockRates)] as ResourceId[]);
+  for (const r of resources) {
+    const line = { amount: paid.stocks[r] ?? 0, ratePerDay: paid.rates.stockRates[r] ?? 0, asOfMs: at };
+    lines[r] = line;
+    stocks[r] = evalLazy(line, nowMs, config.TIME_SCALE, { min: 0 });
+  }
+  for (const r of Object.keys(paid.deposits) as ResourceId[]) {
+    const line = { amount: paid.deposits[r]!, ratePerDay: paid.rates.depositRates[r] ?? 0, asOfMs: at };
+    deposits[r] = evalLazy(line, nowMs, config.TIME_SCALE, { min: 0 });
+  }
+  const turnAtMs = paid.works.nextMs === null ? null : at + paid.works.nextMs;
+  const open = paid.works.works.map(w => ({ ...w, turnAtMs }));
+  return bringWorks(open, lines, stocks, paid.works.kept, nowMs);
 }
 
 /**
@@ -360,6 +387,44 @@ export async function loadProductionSnapshot(
     }
   }
 
+  const size = body.size as PlanetSize;
+  const quality = body.quality as Quality;
+  const population = body.population ?? 0;
+  // Pyramide v2 (DG §3.2-v2 a) : population = TOTAL, actives = dérivés.
+  const pyramid = {
+    children: Number(body.pop_children ?? 0),
+    actives: Math.max(
+      0,
+      population - Number(body.pop_children ?? 0) - Number(body.pop_seniors ?? 0),
+    ),
+    seniors: Number(body.pop_seniors ?? 0),
+  };
+  const residents = residentsOf(pyramid, body.peoples);
+  const climate = body.climate as Climate;
+  const artificial = body.config?.artificial===true;
+  // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works reach this
+  // instant first: they have their part in the store that the rates read.
+  const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
+  const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0));
+  let sites = bringWorks(await openWorks(client, bodyId, opts.forUpdate), stockLines, stocks, kept, domesticMs);
+  const deliveredMine = !stopped
+    ? sites.find(w => w.kind === 'generic' && w.paidAtMs !== undefined) : undefined;
+  if (deliveredMine?.paidAtMs !== undefined) {
+    // Update the in-memory rows only. Even a GET just ahead of the event
+    // sees the new post, and its former recipe no longer holds a deposit.
+    const building = buildingRows.find(b => b.id === deliveredMine.buildingId)!;
+    building.recipe = GENERIC_MINE.recipe;
+    building.status = 'active';
+    sites = sites.filter(w => w.id !== deliveredMine.id);
+    if (deliveredMine.paidAtMs < domesticMs) {
+      // Only one conversion can be open. Its exact end takes the branch
+      // above without another split, including after a shortage.
+      const paid = await loadProductionSnapshot(client, bodyId, deliveredMine.paidAtMs, opts);
+      if (paid?.deliveredMine?.id !== deliveredMine.id) throw new Error('Inconsistent time of mine delivery.');
+      sites = afterDelivery(paid, deliveredMine.paidAtMs, domesticMs, stocks, deposits);
+    }
+  }
+
   let depotBonus = 0;
   const industries: IndustryState[] = [];
   for (const b of buildingRows) {
@@ -387,21 +452,6 @@ export async function loadProductionSnapshot(
     }
   }
 
-  const size = body.size as PlanetSize;
-  const quality = body.quality as Quality;
-  const population = body.population ?? 0;
-  // Pyramide v2 (DG §3.2-v2 a) : population = TOTAL, actives = dérivés.
-  const pyramid = {
-    children: Number(body.pop_children ?? 0),
-    actives: Math.max(
-      0,
-      population - Number(body.pop_children ?? 0) - Number(body.pop_seniors ?? 0),
-    ),
-    seniors: Number(body.pop_seniors ?? 0),
-  };
-  const residents = residentsOf(pyramid, body.peoples);
-  const climate = body.climate as Climate;
-  const artificial = body.config?.artificial===true;
   const teamDays = (staffedAt: Date | null) =>
     staffedAt ? ((nowMs - toMs(staffedAt)) * config.TIME_SCALE) / 86_400_000 : undefined;
   // @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1. The crews of the
@@ -410,11 +460,6 @@ export async function loadProductionSnapshot(
   const services: (ServicePost & { id: string })[] = buildingRows
     .filter((b) => b.status === 'active' && isService(b.key))
     .map((b) => ({ id: b.id, key: b.key, level: b.level, workforce: Number(b.workforce ?? 0), staffedDays: teamDays(b.staffed_at) }));
-  // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works reach this
-  // instant first: they have their part in the store that the rates read.
-  const domesticMs = stopped ? Number(stopped.sealed_ms) : nowMs;
-  const kept = keptForPeople(residentNeeds(residents, breathesFromStock(climate), 0));
-  const sites = bringWorks(await openWorks(client, bodyId, opts.forUpdate), stockLines, stocks, kept, domesticMs);
   // No second reading of the stores: use what the works have left at this
   // instant. Only an active site contributes. Keep the person through a refit.
   const holders: ProductionSnapshot['holders'] = {};
@@ -518,7 +563,7 @@ export async function loadProductionSnapshot(
   };
   const works = serveSites(sites, stocks, kept, rates, !stopped && !!body.owner_id && !body.awaiting_founders);
   return {
-    works,
+    works, deliveredMine,
     ...(stopped ? {sealedMs:Number(stopped.sealed_ms)} : {}),
     bodyId,
     ownerId: body.owner_id,
@@ -634,7 +679,11 @@ export async function recomputePlanetRates(
     );
   }
 
-  await writeWorks(client, { bodyId, ownerId: snap.ownerId, sealed: snap.sealedMs != null }, snap.works, domesticMs);
+  const delivery = snap.deliveredMine;
+  const served = delivery ? { ...snap.works, works: [...snap.works.works, delivery] } : snap.works;
+  await writeWorks(client, { bodyId, ownerId: snap.ownerId, sealed: snap.sealedMs != null }, served, domesticMs);
+  if (delivery && !await finishSite(client, delivery.buildingId, new Date(delivery.paidAtMs!)))
+    throw new Error('The paid mine could not be delivered.');
 
   // Drains de loitering (GB §7) : chaque coque en survol du propriétaire
   // est rebasée — servie par le stock ⇒ réservoir figé ; non servie

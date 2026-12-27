@@ -1,0 +1,187 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @verifies docs/BACKLOG.md#O5-34 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/DESIGN_GUIDE.md §§3.3, 6.0 */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  BASIC_RESOURCES, GENERIC_MINE, emptyResidents, gatherFlows, refusals, resourceName, settleShift,
+  type IndustryState, type Language, type ShiftInput,
+} from '@atg/shared';
+import type { PlanetBuilding, PlanetDetail } from '../api';
+import { durationPair } from '../hooks/durations';
+import { formatPeople } from '../i18n/displayUnits';
+import { PlanetSpends } from '../scenes/PlanetSpends';
+import { withStore } from '../testkit/fixtures';
+import { mountScreen, type LiveScreen } from '../testkit/liveScreen';
+import { LanguageScope } from '../i18n/session';
+import { mineWords } from '../i18n/genericMine';
+import { readWorksite } from '../scenes/three/worksite/site';
+import { BuildingPanel, routeResources } from './BuildingPanel';
+import { ResourceLedger } from './ResourceLedger';
+import { ShiftForecast } from './ShiftForecast';
+
+const world = (recipe = 'extract:ore', runPct = 100, left = 0, stock = 0) => {
+  const post: IndustryState = { buildingId: 'site', key: 'mine', level: 3, recipe, workforce: 175, runPct, baseBatchesPerDay: 40 };
+  const shift: ShiftInput = {
+    world: { population: 1000, planetMultiplier: 1, stocks: { ore: stock, silicon: 24, carbon: 24 },
+      deposits: { ore: left }, residents: { ...emptyResidents(), human: { children: 0, actives: 1000, seniors: 0 } } },
+    posts: [post], services: [], repairs: [], storageBaseT: 1000, depotBonusT: 0, actives: 1000, assigned: 175, attending: 0,
+  };
+  const { rates } = settleShift(shift);
+  const building: PlanetBuilding = { ...post, ...rates.industries[0]!, key: 'mine', id: 'site', status: 'active', workforceOptimal: 250,
+    tileIndex: 0, completesAt: null, landing: null, dwellHours: null, reservedForSelf: null,
+    visibility: null, marketSlots: null, lines: null };
+  return withStore({
+    id: 'world', name: 'Étoile', population: 1000, machining: [], buildings: [building], shift, idle: [], climate: 'temperate', tiles: 7, storageU: rates.storageU,
+    deposits: [{ resource: 'ore', remainingT: left }], tech: { worksFactor: 0.75, governingArchetypes: [], unlocked: ['mine'] },
+    stock: Object.fromEntries(BASIC_RESOURCES.map(good => [good, { amount: shift.world.stocks[good] ?? 0,
+      ratePerDay: rates.stockRates[good] ?? 0 }])), ledger: gatherFlows(rates.flows),
+  } as unknown as PlanetDetail);
+};
+
+let screen: LiveScreen | undefined;
+afterEach(async () => { await screen?.close(); screen = undefined; });
+const text = (selector: string) => screen!.all(selector).map(e => e.textContent).join(' ').replace(/\s/gu, ' ');
+const confirm = () => screen!.all('.unlock-confirm')[0]!;
+async function open(planet: PlanetDetail, lang: Language) {
+  const accepted = vi.fn();
+  screen = await mountScreen(<PlanetSpends planet={planet} asked={{ kind: 'generic', buildingId: 'site' }}
+    scale={3600} close={() => {}} accepted={accepted} />, () => ({ body: { completesAt: null } }), lang);
+  return accepted;
+}
+
+const changing = () => {
+  const planet = world();
+  const b = planet.buildings[0]!;
+  b.status = 'constructing';
+  b.works = {
+    id: 'job', kind: 'generic', state: 'waiting', totalMs: 72000, doneMs: 36000, asOf: new Date().toISOString(),
+    price: GENERIC_MINE.cost, taken: { ore: 24, carbon: 12, silicon: 12 }, returns: { ore: 12, carbon: 6, silicon: 6 },
+    perDay: { ore: 16, silicon: 8, carbon: 8 }, stop: null, endsAt: null, prepaid: false, waitingFor: ['ore'],
+  };
+  planet.idle = [{ ...planet.shift!.posts[0]!, recipe: GENERIC_MINE.recipe }];
+  planet.shift = { ...planet.shift!, posts: [] };
+  return planet;
+};
+async function panel(planet: PlanetDetail, lang: Language) {
+  const building = planet.buildings[0]!, idle = () => {}, ask = vi.fn();
+  screen = await mountScreen(
+    <LanguageScope lang={lang}><BuildingPanel lang={lang} bodyId={planet.id} refresh={async () => {}} world={planet}
+      site={readWorksite(planet, building, 3600)} building={building} scale={3600} ore={0} repairBlocked={false}
+      gearInventory={{ items: [], capacity: 50, privateFree: 50, fabricating: [] }}
+      storage={{ storageUsedT: 48, storageCapT: 1000, storagePooledT: 0, storageU: 0.048, storageNext: null }}
+      workforceAssignable={1000} workforceAssigned={175} maxLevelBySeed={3} onApply={idle} onLocate={idle}
+      onRepair={async () => {}} onLevelUp={idle} onDemolish={idle} onClose={idle} onAbandon={idle}
+      onGenericMine={ask} onRetool={idle}
+      colony={{ researched: true, issued: false, stored: 0, port: true, cost: {} }}
+      onFabricate={idle} onStudy={idle} onBuildShip={idle} /></LanguageScope>, undefined, lang);
+  return ask;
+}
+
+describe.each(['en', 'fr'] as const)('generic mine, %s', lang => {
+  it('offers the full cost on dry ground, even with no ore', async () => {
+    const ask = await panel(world(), lang);
+    const key = screen!.all('[data-testid="generic-mine-review"]')[0]!;
+    expect(text('.mine-order')).toContain(mineWords[lang].permanent);
+    for (const [good, n] of Object.entries(GENERIC_MINE.cost)) {
+      expect(text('.mine-order')).toContain(resourceName(lang, good));
+      expect(text('.mine-order')).toContain(n + ' T');
+    }
+    await screen!.press(key);
+    expect(ask).toHaveBeenCalledOnce();
+  });
+
+  it('names the blocked work, its stage and the reason and forecasts its twelve outputs', async () => {
+    await panel(changing(), lang);
+    const key = screen!.all('[data-testid="generic-mine-review"]')[0]!;
+    expect(key.hasAttribute('disabled')).toBe(true);
+    expect(text('.mine-refusal')).toContain(refusals.notices.siteBeActiveFreeStructural[lang]);
+    expect(text('.site-stage [aria-live]')).toContain(mineWords[lang].name);
+    expect(screen!.all('.shift-forecast tbody tr')).toHaveLength(BASIC_RESOURCES.length);
+  });
+
+  it('gives the old mine back on abandonment, with a receipt for the actual half', async () => {
+    const planet = changing();
+    screen = await mountScreen(<PlanetSpends planet={planet} asked={{ kind: 'abandon', buildingId: 'site', workId: 'job' }}
+      scale={3600} close={() => {}} accepted={() => {}} />, undefined, lang);
+    expect(text('.unlock-review')).toContain(mineWords[lang].cancelWork);
+    expect(text('[data-part="refund"]')).toContain('12 T');
+  });
+
+  it('names all the goods with their own rates, with no level, conversion or retool key left', async () => {
+    await panel(world(GENERIC_MINE.recipe, 50), lang);
+    expect(screen!.all('.mine-order, .production-tuning .ls-help-row, .cmd-level-cost')).toHaveLength(0);
+    expect(screen!.all('.ls-building-actions button')).toHaveLength(1);
+    expect(text('.cmd-building-title')).toContain(mineWords[lang].name);
+    expect(screen!.all('.mine-yield li')).toHaveLength(BASIC_RESOURCES.length);
+    for (const good of BASIC_RESOURCES) expect(text('.mine-yield')).toContain(resourceName(lang, good));
+    expect(text('.mine-yield p')).toContain(lang === 'fr' ? '12,00 T' : '12.00 T');
+  });
+
+  it('forecasts the stop before Apply and the loss on every line', async () => {
+    const planet = world(GENERIC_MINE.recipe);
+    screen = await mountScreen(<ShiftForecast shift={planet.shift!} idle={[]} buildingId="site"
+      order={{ workforce: 175, runPct: 0 }} />, undefined, lang);
+    const forecast = screen.all('.shift-forecast tbody tr');
+    expect(forecast).toHaveLength(BASIC_RESOURCES.length);
+    for (const row of forecast) expect(Array.from(row.children).slice(1).map(cell => cell.textContent)).toEqual(['2', '0', '−2']);
+  });
+
+  it('reviews the stopped mine, real team, permanent change, deposit, goods and both clocks, even with no ore', async () => {
+    const accepted = await open(world('extract:ore', 50, 400), lang);
+    expect(screen!.focused()).toBe(screen!.all('.unlock-cancel')[0]);
+    expect(text('.unlock-review')).toContain(lang === 'fr' ? 'définitive' : 'permanent');
+    const before = text('[data-part="mine-change"]');
+    expect(before).toContain(resourceName(lang, 'ore'));
+    expect(before).toContain('400 T');
+    expect(before).toContain('20 T');
+    expect(before).toContain('12 T');
+    expect(before).toContain(formatPeople(lang, 175).replace(/\s/gu, ' '));
+    expect(text('.unlock-review')).toContain(durationPair(54 * 3_600_000, 3600, lang).replace(/\s/gu, ' '));
+    for (const resource of BASIC_RESOURCES) expect(text('.mine-outputs')).toContain(resourceName(lang, resource));
+    // The old mine currently covers its price per day, but it will stop at the order.
+    expect(text('[data-testid="works-short"]')).toContain(resourceName(lang, 'ore'));
+    expect(text('.unlock-confirm')).toContain('48 T');
+    expect(screen!.all('.unlock-bill li')).toHaveLength(3);
+    await screen!.press(confirm());
+    expect(screen!.orders()).toHaveLength(0);
+    const field = screen!.all('[data-part="mine-confirmation"] input')[0]!;
+    await screen!.type(field, 'Etoile');
+    expect(confirm().getAttribute('aria-disabled')).toBe('true');
+    await screen!.type(field, 'Étoile');
+    expect(confirm().getAttribute('aria-disabled')).toBe('false');
+    await screen!.press(confirm());
+    await screen!.press(confirm());
+    expect(screen!.orders()).toMatchObject([{ method: 'POST', path: '/planets/world/buildings/site/generic-mine' }]);
+    expect(accepted).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a dry seam at zero and the reason a second conversion cannot go ahead', async () => {
+    const planet = world();
+    planet.buildings.push({ ...planet.buildings[0]!, id: 'other', recipe: GENERIC_MINE.recipe });
+    await open(planet, lang);
+    expect(text('[data-part="mine-change"]')).toContain('0 T');
+    expect(text('.unlock-answer')).toContain(refusals.notices.genericMineTaken[lang]);
+    await screen!.type(screen!.all('[data-part="mine-confirmation"] input')[0]!, 'Étoile');
+    await screen!.press(confirm());
+    expect(screen!.orders()).toHaveLength(0);
+  });
+
+  it('keeps the names and zero lines of the paused mine in the ledger and forecasts', async () => {
+    const planet = world(GENERIC_MINE.recipe, 0);
+    expect(routeResources(GENERIC_MINE.recipe)).toEqual(BASIC_RESOURCES);
+    screen = await mountScreen(<>
+      <ResourceLedger world={planet} lang={lang} />
+      <ShiftForecast shift={planet.shift!} idle={[]} buildingId="site" order={{ workforce: 0, runPct: 50 }} />
+    </>, undefined, lang);
+    const forecast = screen.all('.shift-forecast tbody tr');
+    expect(forecast).toHaveLength(BASIC_RESOURCES.length);
+    expect(screen.all('.shift-forecast__why')).toHaveLength(0);
+    for (const good of BASIC_RESOURCES) {
+      const name = resourceName(lang, good);
+      const entry = screen.all('.ledger-row').find(node => node.textContent.includes(name))!;
+      await screen.press(entry);
+      expect(text('.ledger-source').toLowerCase()).toContain(lang === 'fr' ? 'mine générique' : 'generic mine');
+      const cells = forecast.find(tr => tr.textContent.includes(name))!.children;
+      expect(Array.from(cells).slice(1).map(cell => cell.textContent)).toEqual(['0', '1', '+1']);
+    }
+  });
+});

@@ -1,9 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/BACKLOG.md#O1-47 | docs/DESIGN_SYSTEM_APP.md §§14.51, 14.81 | docs/DAT.md §14.61 | docs/MANUAL_PLAN.md §10.62 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
+import { GENERIC_MINE } from '../genericMine.js';
 import type { Archetype, Climate, HullCategory, People, Rarity } from '../types.js';
 import type { ItemSlot } from '../items.js';
 import type { RecipeId } from '../recipes.js';
@@ -150,6 +152,7 @@ export function term(lang: Language, key: string): string {
 
 /** A line makes a resource, or digs one out of a deposit. */
 export function recipeName(lang: Language, recipe: string): string {
+  if (recipe === GENERIC_MINE.recipe) return lang === 'fr' ? 'mine générique' : 'generic mine';
   if (recipe.startsWith('extract:')) return term(lang, recipe.slice(8));
   return Object.hasOwn(recipeNames[lang], recipe) ? recipeNames[lang][recipe as RecipeId] : term(lang, recipe);
 }

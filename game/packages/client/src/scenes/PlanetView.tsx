@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
@@ -107,7 +108,7 @@ import { textFor } from '../i18n/language';
 import { GovernanceMask } from '../components/GovernanceMask';
 import { useAppState } from '../state.tsx';
 import { useAudio } from '../audio/useAudio.tsx';
-import { ALL_RESOURCE_IDS, BUILDINGS, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
+import { ALL_RESOURCE_IDS, BUILDINGS, GENERIC_MINE, INNATE_TRADABLE, TECH_NODES, discountedUnlockCost } from '@atg/shared';
 import { CardHand, type CardAction } from '../components/CardHand.tsx';
 import { FirstMineNotice } from '../components/FirstMineNotice';
 import { EfficiencyCurve } from '../components/EfficiencyCurve.tsx';
@@ -115,6 +116,7 @@ import { StorageCurve } from '../components/StorageCurve';
 import { SignalState } from '../components/SignalState';
 import { RecipePicker } from '../components/RecipePicker.tsx';
 import {readWorksite} from './three/worksite/site';
+import { siteName } from '../i18n/genericMine';
 import { BuildingPanel, handledResources, routeResources } from '../components/BuildingPanel.tsx';
 import { useInterior } from '../interior/useInterior';
 import { hasInterior } from '../interior/roomPlan';
@@ -408,6 +410,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
   /** What the screen shows once the server has taken a reviewed order. */
   const accepted = async ({ ask, instant, refunded }: ColonyAccepted) => {
     switch (ask.kind) {
+      case 'generic': setNotice('mineOrdered'); break;
       case 'levelUp': setNotice('levelUpStarted'); break;
       case 'build': setNotice('buildSuccess'); setSelectedCard(null); break;
       case 'retool':
@@ -686,11 +689,11 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   key={building.id}
                   type="button"
                   onClick={()=>{setSelectedCard(null);setSelectedBuildingId(building.id);locate({id:building.id})}}
-                  aria-label={`${legends.inspect} ${term(lang,building.key)} ${term(lang,building.status)}${activeBuildingWorks.some(other=>other.id!==building.id&&other.key===building.key&&other.status===building.status)?' · '+sites.get(building.id):''}`}
+                  aria-label={`${legends.inspect} ${siteName(lang, building)} ${term(lang,building.status)}${activeBuildingWorks.some(other=>other.id!==building.id&&other.key===building.key&&other.status===building.status)?' · '+sites.get(building.id):''}`}
                   aria-description={(lang==='fr'?'Emplacement ':'Site ')+sites.get(building.id)}
                   data-work-site={sites.get(building.id)}
                 >
-                  {building.recipe && routeResources(building.recipe).length > 0 && (
+                  {building.works?.kind !== 'generic' && building.recipe !== GENERIC_MINE.recipe && building.recipe && routeResources(building.recipe).length > 0 && (
                     <span
                       className="planet-active-works__resources"
                       aria-label={`${legends.resourcesHandled} ${handledResources(lang, building.recipe)}`}
@@ -702,12 +705,12 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   )}
                   {building.works && !building.completesAt ? (
                     <StillWorks works={building.works} lang={lang}
-                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
+                      label={`${sites.get(building.id)} · ${siteName(lang, building)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
                     />
                   ) : (
                     <OperationTimer
                       completesAt={building.completesAt!}
-                      label={`${sites.get(building.id)} · ${term(lang,building.key)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
+                      label={`${sites.get(building.id)} · ${siteName(lang, building)} · ${levelMark(lang, building.upgradeTo ?? building.level)}`}
                       tone={building.status === 'demolishing' ? 'danger' : 'warning'}
                       compact
                     />
@@ -911,6 +914,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                   }
                   await refresh();
                 }}
+                onGenericMine={() => setAsked({ kind: 'generic', buildingId: b.id })}
                 onLevelUp={() => setAsked({ kind: 'levelUp', buildingId: b.id })}
                 onDemolish={() => setAsked({ kind: 'demolish', buildingId: b.id, holderId: b.holder?.id })}
                 onAbandon={(workId) => setAsked({ kind: 'abandon', buildingId: b.id, workId })}
@@ -998,7 +1002,7 @@ export function PlanetView({ planetId,lang='en' }: { planetId: string;lang?:'en'
                 .map((b) => (
                   <div key={b.id} className="insp-plant">
                     <button type="button" className="insp-plant__name" onClick={() => setSelectedBuildingId(b.id)}>
-                      {term(lang,b.key)} {levelMark(lang, b.level)}
+                      {siteName(lang, b)} {levelMark(lang, b.level)}
                     </button>
                     <span className="insp-lamp" data-status={b.status}>{term(lang,b.status)}</span>
                     {b.status === 'active' && b.level < 3 && (

@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-38 | docs/BACKLOG.md#O1-46 | docs/ASSET_PIPELINE.md §10.12 | docs/DESIGN_SYSTEM_APP.md §§5.1, 14.9, 14.80 | docs/MANUAL_PLAN.md §10.60 | docs/DAT.md §14.60 */
 /** @spec docs/BACKLOG.md#O5 | docs/ARTIFICIAL_WORLDS.md §1–5 | docs/GAME_BOOK.md §3/§6/§25 | docs/DESIGN_GUIDE.md §13 | docs/SCHEMA.md §077 | docs/DAT.md §14.10 | docs/DESIGN_SYSTEM_APP.md §14.25 | docs/MANUAL_PLAN.md §10.3 */
 import {orbitalPlatform} from './orbitalPlatform'
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import {
-  ALL_BUILDING_KEYS,
+  ALL_BUILDING_KEYS, GENERIC_MINE,
   ALL_UNIT_KEYS,
   ALL_RESOURCE_IDS,
   ALL_GEAR_KEYS,
@@ -26,6 +27,9 @@ export function modelCatalogue() {
   for (const key of ALL_BUILDING_KEYS) {
     for (let i = 1; i <= 3; i++) designs.set('building-' + key + '-' + i, () => buildStructure(key, i));
   }
+  designs.set('generic-mine-' + GENERIC_MINE.level, () =>
+    buildStructure('mine', GENERIC_MINE.level, 'temperate', 'active', GENERIC_MINE.recipe),
+  );
   for (const gas of ['hydrogen', 'oxygen', 'deuterium'])
     for (let i = 1; i <= 3; i++)
       designs.set('well-' + gas + '-' + i, () =>
@@ -126,7 +130,7 @@ export async function createStudio(inspection = false) {
       : undefined;
     const model = demo?.group ?? build();
     const hull = key.startsWith('hull-') || key.startsWith('inspection-'),
-      structure = key.startsWith('building-');
+      structure = key.startsWith('building-') || key.startsWith('generic-mine-');
     const size = preview ? 960 : structure || hull ? 512 : key.startsWith('unit-') ? 320 : 192;
     scene.background = preview ? new T.Color(0x0b121e) : null;
     renderer.setSize(size, size, false);

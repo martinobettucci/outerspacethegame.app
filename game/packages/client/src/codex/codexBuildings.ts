@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
@@ -46,7 +47,7 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'Each warehouse adds vehicle and item balance — they stack.',
   },
   mine: {
-    role: 'Extracts one basic resource from one deposit (or a slow trace without one).',
+    role: 'When you build a mine, choose one basic material. It works a deposit or gathers traces where none exists.',
     instances: 'multiple',
     note: 'Stackable, but at most ONE extractor per deposit.',
   },

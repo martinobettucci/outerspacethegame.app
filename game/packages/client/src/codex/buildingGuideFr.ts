@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared';
 import type { CodexBuildingEntry } from './codexBuildings';
@@ -24,7 +25,7 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Chaque entrepôt ajoute des places pour les véhicules et les objets.',
   },
   mine: {
-    role: 'Extrait une ressource de base d’un gisement. En l’absence de gisement naturel, recueille des traces à faible débit.',
+    role: 'À la construction, choisissez une matière de base. La mine exploite un gisement ou recueille des traces en l’absence de gisement naturel.',
     instances: 'multiple',
     note: 'Plusieurs mines sont possibles, avec un seul extracteur par gisement.',
   },

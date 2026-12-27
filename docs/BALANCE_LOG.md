@@ -2803,3 +2803,65 @@ policy. The study has one scientist's discount. A strong holder with the
 weak governor cuts 84.60 to 63.00. At level 3 the whole bill still floors
 at 50. House fees and hails take one draw too. This rewards a good match
 without a vacancy ever lowering the present rate or charging upkeep.
+
+## Round 62. Restructuring a level 3 mine (O5.34) [TUNE]
+
+**Keep 48 T of ore, 24 T of carbon, 24 T of silicon over 72 game hours.**
+The shell costs the ore of the last level. The sorting machinery costs as
+much again, split between two other common goods. This makes bringing a
+missing load useful even to a world that has ore. The job takes as long as
+the last level before the usual reduction for a government or engineer.
+
+Run the shared rule for works and the storage brake with a steady census,
+one crew, a full run setting and no other work or consumption. For comparison
+only, add the tonnes without pricing them. A dry mine makes 0, an absent
+seam gives 2 and a good seam gives 40 T/day. The conversion gives nothing
+while it runs, then 12 × 2 = 24 T/day. With price P, work time D in days
+and former rate R, the crossing from the order is D + (P + RD)/(24 − R)
+when R < 24. The previous levels are already paid in both cases.
+
+| Price (ore, carbon, silicon) in T | Hours | From dry, days | From one trace, days | Gain at day 10 from dry, T |
+|---|---:|---:|---:|---:|
+| 48, 0, 0 | 24 | 3 | 3.27 | 168 |
+| **48, 24, 24** | **72** | **7** | **7.64** | **72** |
+| 96, 48, 48 | 144 | 14 | 15.27 | −96 |
+
+The cheapest buys all the traces for the time of a retool. The dearest
+still leaves the dry world behind after ten days. The middle price returns
+its mass in four producing days, eleven days from the order at half run.
+Recreating the *actual basket* takes 24 producing days for the ore and 12
+for each of the others, hence day 27 with room in store. A good vein wins
+throughout its life. The gap after the works is 216 T including the price,
+then widens by 16 T/day overall and by 38 T/day on its own material.
+
+**Small world.** One existing plot and one level 3 crew (250 posts at
+population factor one) replace a dead outlet. A separate trace for every
+basic good would need twelve plots even where all twelve were absent.
+On a three-deposit world with two good seams and one dry, keep both good
+mines. Output goes from 80 to 104 T/day, including 18 T spread over the
+nine absent goods. With three good seams conversion cuts 120 to 104 until
+a new mine occupies another plot. For a buyer needing 20 T of one missing
+good a day, 18 still have to come from elsewhere. There is no crystal,
+fuel cell or finished good in the basket. This measures the remaining need
+for trade, with prices left to the market.
+
+**Payment.** At both clock speeds 1 and 3600, the full store pays 16, 8
+and 8 T per game day. Halfway, abandoning returns 12, 6 and 6 T. An empty
+store without income waits indefinitely. With the ore and carbon covered
+and only 2 T/day of silicon coming in, the shared work simulation finishes
+on day 12 from no silicon or day 6 from 12 T. Delivering all 24 T up front
+saves nine days against the first case.
+
+**Storage.** From empty just after completion, with no depot and nothing
+else moving, at full speed the small world's 800 T would last 33.33 days.
+Recomputing only at the rising edges 70%, 85%, 100% gives the following
+days since completion. Further changes of rates or stock change the dates.
+
+| Free cap, T | 70% | 85% | Full |
+|---:|---:|---:|---:|
+| 800 | 23.33 | 28.33 | 36.58 |
+| 1,000 | 29.17 | 35.42 | 45.72 |
+| 1,200 | 35.00 | 42.50 | 54.87 |
+
+At 85% the brake leaves 1.213 T/day per material, 14.56 T/day in all.
+A full store stops the twelve together. At 50% run the times double.

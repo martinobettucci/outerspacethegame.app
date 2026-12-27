@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_SYSTEM_APP.md §14.144/14.150 | docs/VARIANTS.md */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
@@ -12,6 +13,7 @@ import { DUST, dustBurst } from '../works/dust';
 import { siteMachinery } from '../works/machinery';
 import { siteStores } from '../works/stores';
 import { OVERHEAD, type Machines } from '../works/stages';
+import { plantRecipe } from '../siteActivity';
 import { cropsOf } from '../crops';
 import { dressCondition } from '../dressCondition';
 import { coastline } from '../landscape';
@@ -193,7 +195,7 @@ export async function inspectWorksite(
     const raise = (at: number) => {
       const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
       const idle = now.status === 'active' && reading.load === 0 ? 'idle' : now.status;
-      const next = buildStructure(now.key, now.level, climate, idle, now.recipe,
+      const next = buildStructure(now.key, now.level, climate, idle, plantRecipe(now),
         stage === 'finished' ? undefined : { stage, goal, live: true }, cropsOf(now));
       const machines: Machines | undefined = next.userData.machines;
       const tall = new T.Box3().setFromObject(next, true).max.y;
@@ -232,7 +234,7 @@ export async function inspectWorksite(
     };
     scene.add(machinery.root);
     const opening = progressOf(site, Date.now());
-    const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, b.recipe, cropsOf(b)).top + OVERHEAD);
+    const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, plantRecipe(b), cropsOf(b)).top + OVERHEAD);
     /** Covers a change with dust, then makes it. */
     const turnPage = (at: number, dt: number, still: boolean) => {
       if (houseSignature(frame.site, at) !== shown) {
@@ -304,7 +306,7 @@ export async function inspectWorksite(
         actor!.tick(seconds, load, still);
         turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
         elapsed = seconds;
-        signal(seconds);
+        signal(seconds, load, still);
         dress?.(seconds, heldTime, frame.site.scale, still);
         machinery.tick(seconds, still);
         // The crew kneels at its tools and stands up to guide a load.

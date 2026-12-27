@@ -291,7 +291,7 @@ apart from a founding expedition (§12).
   the planet, and consume one free tile (§18). Any *discovered/unlocked* building
   can be built as soon as you can pay. You may **convey resources from your other
   owned planets** (via freighters) to accelerate the planet you're focused on.
-- **An industry mints exactly one thing.** Each industry building has a single
+- **An ordinary industry mints one thing.** Each industry building has a single
   recipe: it consumes exactly its required inputs and produces its one output
   **every time the inputs are available** (throttled by its efficiency %). To
   produce three different outputs you need **three industries** = three tiles —
@@ -300,9 +300,13 @@ apart from a founding expedition (§12).
   fuel along the way, a construction takes its goods as it progresses. A
   missing good stops the works, which start again when it is there. Works can
   be abandoned: as for a demolition, half of what was taken comes back. What
-  has no duration is paid at once (DESIGN_GUIDE §6.0; the trip is served, the
-  works are not yet).
-- **The farm is the exception: it can make several foods at once** (owner,
+  has no duration is paid at once (DESIGN_GUIDE §6.0).
+- **One level 3 mine per planet can become a generic mine for good.**
+  It keeps its plot, level and crew. It supplies all twelve basic materials
+  at trace rate, including those with a deposit, even a dry one. It takes
+  nothing from the deposits and makes no crystal. The former deposit
+  becomes free when the works finish (DESIGN_GUIDE §3.3).
+- **The farm can make several foods at once** (owner,
   2026-12-27). One food at level 1, two at level 2, three at level 3, each
   consuming its own resources. A food whose resources are missing stops alone.
 - **Three foods, not equal, all eaten by Humans and Vess** (owner, 2026-12-27).

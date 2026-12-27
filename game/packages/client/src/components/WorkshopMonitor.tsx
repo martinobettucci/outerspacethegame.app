@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 import type { Language } from '../i18n/terms';
 import { levelMark, term } from '../i18n/catalogue';
+import { siteName } from '../i18n/genericMine';
 import { formatPeople } from '../i18n/displayUnits';
 import { MotionHold } from '../access/MotionHold';
 import { useGameClock } from '../hooks/useGameClock';
@@ -121,7 +123,7 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
     fallback = connection === 'off';
   const fr = lang === 'fr';
   const word = (en: string, frText: string) => (fr ? frText : en);
-  const label = term(lang, b.key);
+  const label = siteName(lang, b);
   const detail = mechanismLabels[mechanismFor(b)][fr ? 1 : 0];
   const now = useGameClock();
   const current = angle !== 'machine' ? label : equipped(site, now) ? detail : worksLabels[lang].stores;

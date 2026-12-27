@@ -1,0 +1,122 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
+/** @verifies docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §6.0 */
+import { afterEach, describe, expect, it } from 'vitest';
+import type pg from 'pg';
+import { BASIC_RESOURCES, GENERIC_MINE, genericMineBlock, newWork, outlook, planetTechAvailability, refusals } from '@atg/shared';
+import { loadProductionSnapshot } from '../../src/sim/rebase.js';
+import { seamAccounts } from '../../src/db/seamProof.js';
+import { rollStarterPlanet } from '../../src/gen/rolls.js';
+import { config } from '../../src/config.js';
+import { bringWorks, dayMs, type SiteWork } from '../../src/services/works.js';
+import { demolitionAccount } from '../../src/services/demolitionAccount.js';
+
+const deployed = config.TIME_SCALE;
+afterEach(() => { config.TIME_SCALE = deployed; });
+
+describe('a permanent mine', () => {
+  it('draws two short ore deposits that can be worked to exhaustion by the demonstration', () => {
+    expect(seamAccounts).toHaveLength(2);
+    const seams = seamAccounts.map(({ email }) => {
+      const seed = 'atg-dev-universe-0001:starter:' + email;
+      const world = rollStarterPlanet(seed);
+      expect(world.tiles).toBeGreaterThanOrEqual(10);
+      expect(planetTechAvailability(seed).maxLevel.get('mine')).toBe(GENERIC_MINE.level);
+      return world.deposits.find(d => d.resource === 'ore')!.initialT;
+    });
+    expect(seams).toEqual([1203, 1202]);
+  });
+
+  it('gives both sides of the order the same named refusal', () => {
+    const site = { key: 'mine', level: 3, recipe: 'extract:gold', status: 'active' };
+    const condition = { hp: 100, abandoned: false, repairDueAt: null };
+    expect(genericMineBlock(site, false, false)).toBeNull();
+    const reasons = [
+      genericMineBlock(site, true, false), genericMineBlock(site, false, true),
+      genericMineBlock({ ...site, key: 'farm' }, false, false),
+      genericMineBlock({ ...site, level: 2 }, false, false),
+      genericMineBlock({ ...site, status: 'constructing' }, false, false),
+      genericMineBlock({ ...site, recipe: GENERIC_MINE.recipe }, false, true),
+      genericMineBlock({ ...site, condition: { ...condition, hp: 0 } }, false, false),
+      genericMineBlock({ ...site, condition: { ...condition, abandoned: true } }, false, false),
+      genericMineBlock({ ...site, condition: { ...condition, repairDueAt: 1 } }, false, false),
+    ];
+    expect(reasons).toEqual(['noDepositsOrTraceExtraction', 'genericMineTaken', 'genericMineOnly',
+      'genericMineLevel', 'siteBeActiveFreeStructural', 'alreadyGenericMine', 'genericMineRuined',
+      'genericMineRuined', 'repairsAreProgress']);
+    for (const reason of reasons) {
+      const refusal = refusals.notices[reason!];
+      expect(refusal.fr).not.toEqual(refusal.en);
+    }
+  });
+
+  it.each([1, 3600])('keeps the paid instant when the clock crosses a stop and the end at ×%i', speed => {
+    config.TIME_SCALE = speed;
+    const day = dayMs();
+    const work: SiteWork = { ...newWork(GENERIC_MINE.cost, 3 * day, 'job'), kind: 'generic',
+      buildingId: 'site', asOfMs: 0, turnAtMs: 0, wasRunning: false, startedAtMs: 0, toldAtMs: null, endsAtMs: null };
+    const stock = { ore: 48, carbon: 24, silicon: 12 };
+    const store = { stock, base: { silicon: 2 }, kept: {} };
+    const due = outlook([work], store, day).get('job')!.endMs!;
+    expect(due).toBe(6 * day);
+    const lines = Object.fromEntries(Object.entries(stock).map(([key, amount]) =>
+      [key, { amount, ratePerDay: key === 'silicon' ? 2 : 0, asOfMs: 0 }]));
+    const [before] = bringWorks([work], lines, {}, {}, due - 1);
+    expect(before!.doneMs).toBeLessThan(before!.totalMs);
+    const [late] = bringWorks([work], lines, {}, {}, due + day);
+    expect(late).toMatchObject({ doneMs: work.totalMs, paidAtMs: due });
+  });
+
+  it.each([1, 3600])('reads the new flows at the due instant before the worker runs at ×%i', async speed => {
+    config.TIME_SCALE = speed;
+    const day = dayMs(), end = 3 * day, epoch = new Date(0);
+    // A read-only snapshot, still holding the concession on disk. A second
+    // site needs lithium, supplied only by the mine when it comes on line.
+    const order = (id: string, cost: Parameters<typeof newWork>[0], ms: number) => ({
+      id, building_id: id, price: newWork(cost, ms).price, total_ms: ms, done_ms: 0,
+      as_of: epoch, started_at: epoch, turn_at: new Date(end), told_at: null, prepaid: false,
+    });
+    const account = [
+      { ...order('mine', GENERIC_MINE.cost, end), kind: 'generic', state: 'running', waiting_for: [], completes_at: new Date(end) },
+      { ...order('shop', { lithium: 2 }, 2 * day), kind: 'build', state: 'waiting', waiting_for: ['lithium'], completes_at: null },
+    ];
+    const rows = (sql: string) => {
+      if (sql.includes('FROM bodies')) return [{ id: 'W', owner_id: 'P', size: 's', quality: 'B', climate: 'temperate',
+        population: 1000, pop_children: 0, pop_seniors: 0, awaiting_founders: false }];
+      if (sql.includes('FROM planet_stock')) return Object.entries(GENERIC_MINE.cost).map(([resource, tonnes]) => ({
+        resource, amount_t: 90, rate_t_per_day: -tonnes / 3, as_of: epoch,
+      }));
+      if (sql.includes('FROM deposits')) return [{ resource: 'ore', initial_t: 1000, amount_t: 900, rate_t_per_day: 0, as_of: epoch }];
+      if (sql.includes('FROM buildings')) return [{ id: 'mine', key: 'mine', level: 3, status: 'constructing',
+        recipe: 'extract:ore', run_pct: 100, workforce: 175, config: { genericMine: true }, staffed_at: epoch }];
+      if (sql.includes('FROM works')) return account;
+      if (/FROM (sleeping_worlds|ships|npcs)/.test(sql)) return [];
+      throw Error('Unexpected query ' + sql);
+    };
+    const reader = { query: async (sql: string) => ({ rows: rows(sql) }) } as unknown as pg.PoolClient;
+    const at = (ms: number) => loadProductionSnapshot(reader, 'W', ms);
+    const before = (await at(end - 1))!;
+    expect(before.rates.industries).toHaveLength(0);
+    expect(before.works.works).toHaveLength(2);
+    const now = (await at(end))!;
+    expect(now.buildings[0]).toMatchObject({ status: 'active', recipe: GENERIC_MINE.recipe });
+    expect(now.works.works).toHaveLength(1);
+    expect(now.stocks.ore).toBeCloseTo(42, 8);
+    expect(now.stocks.lithium ?? 0).toBe(0);
+    for (const resource of BASIC_RESOURCES)
+      expect(now.rates.flows).toContainEqual({ source: { kind: 'building', id: 'mine' }, resource, made: true, tPerDay: 2 });
+    const later = (await at(end + day))!;
+    expect(later.stocks.ore).toBeCloseTo(44, 8);
+    expect(later.stocks.lithium).toBeCloseTo(1, 8);
+    expect(later.stocks.uranium).toBeCloseTo(2, 8);
+    expect(later.deposits.ore).toBe(900);
+    expect(later.works.works[0]).toMatchObject({ id: 'shop', state: 'running', doneMs: day });
+  });
+
+  it('demolishes for half the real payment, including the works only once', () => {
+    const paid = { ore: 128, carbon: 24, silicon: 24 };
+    expect(demolitionAccount('temperate', 'mine', 3, { investedPaid: paid }))
+      .toEqual({ paid, returns: { ore: 64, carbon: 12, silicon: 12 } });
+    expect(demolitionAccount('temperate', 'mine', 3, { investedPaid: GENERIC_MINE.cost }).returns)
+      .toEqual({ ore: 24, carbon: 12, silicon: 12 });
+  });
+});

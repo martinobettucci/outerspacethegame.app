@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -147,10 +148,10 @@ export const codexEn = {
       `A mine can slow down while its deposit still has ore. Open Planet stats and look at Storage. Once the dot passes ${start}, a lack of room cuts output across the colony. See Efficiency & employment for the curve and the next threshold.`,
     lead: 'Every world is born with a handful of natural deposits — the resources that are genuinely present in its ground. That is why a planet lists far fewer resources than the full catalogue: you only see what it actually holds.',
     finite:
-      'Deposits are finite. Every day you mine one, it shrinks. When it is exhausted it is gone for good — and the mine sitting on it then produces nothing, forever. Depletion is permanent; there is no regeneration.',
-    trace:
-      'The twelve basic materials are a special case: you can always place a mine for any of them on any world, even one with no such deposit. But with no deposit the yield is only a flat trace trickle, unaffected by how well the mine is staffed.',
-    trap: 'The trap worth remembering: a rich deposit you exhaust does NOT fall back to the trace trickle — it drops to zero and stays there. The trace rate only ever applies to a basic the world never had a deposit for. "Never had one" pays a trickle forever; "used it up" pays nothing forever.',
+      'A deposit shrinks as you work it. When it runs dry, it yields nothing more. It never fills up again.',
+    trace: (count: number) =>
+      `On a natural world, you can fit a mine for any of the ${count} basic materials. If the world has never had that deposit, the mine collects traces. Crew efficiency does not change this small yield.`,
+    trap: 'A mine set to work a particular deposit stops producing when it runs dry. Check how much is left before counting on that income.',
     crystals:
       'Climate crystals are stricter than basics. A crystal extractor only works where the world truly has that crystal deposit — no deposit, no extraction. Refined and propulsion goods are never mined at all; they are manufactured in factories from other resources.',
     firstMine: (ore: string) =>
@@ -161,7 +162,7 @@ export const codexEn = {
       'A real deposit yields far more, scaled by the mine’s efficiency and the deposit’s richness, and draws that tonnage down until it is dry.',
     exactDry: 'A depleted deposit is fixed at zero output, permanently.',
     diagramCaption:
-      'A deposit drains to zero and stops; the trace floor is a separate, much lower trickle that only applies where no deposit ever existed.',
+      'A worked deposit runs down to zero. A mine set to collect a material absent from the outset can keep collecting traces.',
   },
 
   population: {

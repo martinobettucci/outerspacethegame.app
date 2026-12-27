@@ -1040,7 +1040,7 @@ The reverse is written at the head of the file, server and worker stopped. The f
 | `id` | Identifier of the work, the one that the abandon order names |
 | `seq` | Order of the starts: the oldest is served first |
 | `body_id`, `building_id` | World that pays and building under works. `building_id` has no foreign key on a closed row |
-| `kind` | `build` or `level`; O5.29 adds its own |
+| `kind` | `build`, `level` or `generic` (§147) |
 | `price` | Whole price, whole grams by resource |
 | `total_ms`, `done_ms`, `as_of` | Length and progress in whole real milliseconds, true at `as_of` |
 | `state` | `running`, `waiting` or `held` |
@@ -1085,3 +1085,18 @@ No new durable bonus is stored.
 ### 148 — Radar positions (O1.102)
 
 `148_radar_routes.sql` indexes each owned hull’s point or swept box (`ships_radar_routes`, GiST) and the hulls using that position (`ships_radar_station`, leader or self). No stored reading or timer. Drop both indexes to roll back.
+
+### 147 — One generic mine on a planet (O5.34)
+
+`147_generic_mine.sql` extends `works.kind` with `generic` (§139). While
+a mine is changing, `buildings.config.genericMine` is true and `recipe`
+still names the old extraction. At delivery one update replaces that flag
+with `recipe = 'generic_mine'`. Both forms require a level 3 mine. The
+partial unique index `buildings_one_generic_mine` on `body_id` covers both,
+also during demolition until the row disappears. It needs no owner key,
+so transfers cannot free a place. A closed receipt does not count.
+
+No backfill. Apply before enabling orders. Roll back with writers stopped
+only while no such building or receipt exists. After use, keep the schema
+and compatible code or restore the pre-migration backup together. The
+former concession of a finished mine may already belong to another mine.

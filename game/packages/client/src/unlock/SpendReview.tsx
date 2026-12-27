@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 */
 /** @spec docs/BACKLOG.md#O1-88 | docs/BACKLOG.md#O2-46 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 import { useId, type ReactNode } from 'react';
@@ -103,6 +104,8 @@ export interface SpendReviewProps {
   works?: WorksForecast;
   /** Why the order would be refused, known before the payment. */
   refusal?: string | null;
+  /** A permanent choice may need a typed confirmation, independent of price. */
+  confirmed?: boolean;
   icon?: ReactNode;
   /** Words of the key that gives up, when they say more than « Cancel ». */
   cancelLabel?: string;
@@ -116,7 +119,7 @@ export interface SpendReviewProps {
 
 /** The review of any spending, or of any step that cannot be undone. */
 export function SpendReview({
-  where, title, action, cost: price, held, instalments, works, refusal: blocked, icon, cancelLabel, before, children, pay, close,
+  where, title, action, cost: price, held, instalments, works, refusal: blocked, confirmed = true, icon, cancelLabel, before, children, pay, close,
 }: SpendReviewProps) {
   const lang = useLanguage();
   const copy = spendCopy[lang];
@@ -130,7 +133,7 @@ export function SpendReview({
     ?? (short.length
       ? copy.missing(short.map((line) => tonnes(line.missing, lang) + ' ' + resourceName(lang, line.key)).join(', '))
       : null);
-  const ready = !busy && !reason;
+  const ready = confirmed && !busy && !reason;
 
   return (
     <ReviewDialog

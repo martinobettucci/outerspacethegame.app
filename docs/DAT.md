@@ -2870,7 +2870,7 @@ The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer
 
 ## 14.143 — Works are paid as they progress (O5.28)
 
-**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions and levels use it; O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
+**Rule.** `shared/src/pacedWorks.ts` is the only place that knows how a work is paid (DESIGN_GUIDE §6.0). It is pure and closed. Constructions, levels and mine conversions (§14.153) use it. O5.29 brings every other work to it. Nobody writes a second one. The fuel of a trip follows the distance instead (§14.150).
 
 - Progress is a whole number of real milliseconds, a price a whole number of grams. What is taken is `floor(price × done ÷ length)`, so it depends on the progress alone and never on how often somebody looked.
 - `serveWorks` decides, oldest first, who can go on. A running work needs one minute of its goods in the store, a stopped or new one needs an hour of them (or the rest of its price if less), at the flows of the moment. Without that gap a work would stop and start at each gram. It also gives the next instant when something changes: an end, a good that runs short, a good that is back.
@@ -3074,3 +3074,45 @@ loses its people in buildings even if the buildings remain. Conquest, gift
 and sale transfer the bindings with the world in the same transaction.
 The change of title between two owners fires the trigger of §143, including
 a transfer for no payment. The game has no separate order to give a world.
+
+## 14.153 — The generic mine (O5.34)
+
+**One change of plant.** `POST /planets/:id/buildings/:buildingId/generic-mine`
+takes no recipe, price or time from the player. It returns `completesAt`
+(UTC or null while waiting). In the order transaction `restructureMine`
+holds the owned world and the building. Only an active level 3 mine on
+natural ground can start. Ownership and the availability of the world come
+first. A ruin, a repair, other works, a permanent mine or another mine already
+changing or changed on this world each give a reason. Pausing by the run
+control is allowed. No goods are needed to give the order.
+
+**Keep the concession until delivery.** The building keeps its key, level,
+plot, crew, seniority, run setting and armour. It enters construction with
+its former extraction recipe and a reservation on that same row (SCHEMA
+§147). One index covers both phases even for competing orders. A full
+store pays the price in 72 game hours before the usual government and
+engineer reductions (Round 62). One `generic` row uses §14.143, so the mine
+stops immediately and a missing good delays the work. Abandoning returns
+half the actual take once, removes the reservation and wakes the old mine.
+No other building can claim its deposit in the meantime.
+
+**At the paid end**, materialise the old rates through the exact instant,
+add the price once to `investedPaid`, switch the recipe to `generic_mine`,
+clear the reservation and rebase from that instant. A read ahead of the event shows the same change
+without writing. A late reading splits the stock lines at delivery so that
+another site can use the new flow only from that instant. An obsolete event
+cannot complete unpaid work. The old deposit is now free. Demolition
+returns half the investment including the conversion and frees the unique
+place when the building disappears. The recipe and work belong to the
+world and survive sale, gift and conquest. Neither the placement nor the
+retool list contains this recipe. The level remains at its ceiling.
+
+**One source, twelve flows.** The shared rule posts each basic resource,
+including a zero line when paused. The daily figure for the machine is
+the sum. Each line uses the ordinary trace rate times run fraction and
+storage brake on a producing natural world. Neither efficiency, trades,
+crew training nor the presence of a deposit alters the trace. There is
+no deposit debit or crystal. The same lines feed consumers, stock edges,
+ledger, shift previews and the first ore warning. The idle post forecasts
+the new output during works, while the review excludes the former mine's
+income from the paying store. No independent clock or recipe per material.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DAT.md §14.98 | docs/SCHEMA.md §120 */
@@ -292,6 +293,17 @@ export const settlements = {
   chooseSingleRecipeFacilityBuilding: pair(
     'Choose a single recipe for this facility before building it.',
     'Choisissez une seule recette pour cette installation avant de la construire.',
+  ),
+  genericMineOnly: pair('Only a mine can be converted.', 'Seule une mine peut être transformée.'),
+  genericMineLevel: pair('The mine must be at level 3.', 'La mine doit être au niveau 3.'),
+  genericMineRuined: pair('Restore the mine before converting it.', 'Remettez la mine en état avant de la transformer.'),
+  alreadyGenericMine: pair(
+    'This mine is already generic. The change is permanent.',
+    'Cette mine est déjà générique. La transformation est définitive.',
+  ),
+  genericMineTaken: pair(
+    'This planet already has a generic mine or one under construction.',
+    'Cette planète possède déjà une mine générique ou en construit une.',
   ),
   noDepositsOrTraceExtraction: pair(
     'No deposits or trace extraction on an artificial world.',

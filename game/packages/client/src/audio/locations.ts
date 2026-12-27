@@ -1,7 +1,8 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/DAT.md §14.82 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O2-21 | docs/FLIGHT.md §19 | docs/GAME_BOOK.md §3/8/22/24/27 | docs/DESIGN_GUIDE.md §8.8 | docs/DAT.md §14.18 | docs/SCHEMA.md §080 | docs/ANIMATION.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.36 | docs/MANUAL_PLAN.md §10.15 */
-import { winchProgress } from '@atg/shared';
+import { GENERIC_MINE, winchProgress } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/AUDIO_PLAN.md §8–10 | docs/DESIGN_SYSTEM_APP.md §14.19–14.20 | docs/ASSET_PIPELINE.md §10.7–10.8 | docs/DAT.md §14.3–14.4 | docs/MANUAL_PLAN.md §10 | docs/OVERHAUL.md §O6.11–O6.12 */
 import { conditionAt, isActorSound, UNIT_WATCH, type ActorSound, type UnitKey } from '@atg/shared';
 import type { PlanetDetail } from '../api';
@@ -67,14 +68,15 @@ export function siteVoices(
     !b.condition?.abandoned &&
     b.condition?.hp !== 0 &&
     b.condition?.repairDueAt == null;
-  sources.push({
-    ...at,
-    id: b.id,
-    clip: b.key,
-    // No activity, no sound (AUDIO_PLAN §14.2).
-    power: open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0,
-    rate: 0.86 + 0.16 * duty,
-  });
+  // No activity, no sound (AUDIO_PLAN §14.2). The separator has a lower
+  // motor and a lighter, quicker feed at the same spot. Equal total power.
+  const power = open && duty > 0 ? (0.1 + 0.78 * duty) * (1 - 0.66 * (health?.severity ?? 0)) : 0;
+  if (b.key === 'mine' && b.recipe === GENERIC_MINE.recipe) {
+    sources.push(
+      { ...at, id: b.id, clip: 'mine', power: power * 0.8, rate: 0.74 + 0.13 * duty },
+      { ...at, id: b.id + '.sorter', clip: 'workshop', power: power * 0.6, rate: 0.96 + 0.18 * duty },
+    );
+  } else sources.push({ ...at, id: b.id, clip: b.key, power, rate: 0.86 + 0.16 * duty });
   if (health?.hot)
     sources.push({ ...service, id: b.id + '.fire', clip: 'fire', power: Math.sqrt(health.hot) * 0.86 });
   const maintenance = staffed && (health?.remainingMs ?? 0) > 0;

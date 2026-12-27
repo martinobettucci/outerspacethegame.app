@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-33 | docs/DESIGN_GUIDE.md §3.2-v2 n | docs/DAT.md §14.98 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2/§5.1 | docs/GAME_BOOK.md §9 | docs/DAT.md §14.98 */
@@ -27,6 +28,7 @@
  *   quotidienne (pas d'intégrale intra-jour).
  */
 import { efficiency, POP_NEEDS_PER_1000_PER_DAY, storageBrake, TRACE_MINING_T_PER_DAY } from './formulas.js';
+import { GENERIC_MINE } from './genericMine.js';
 import { hostMenus, NEED_RESOURCE, TABLE_ORDER, type Watch } from './crewSupplies.js';
 import { FARM_KEY, farmLines, lineRuns, shareBatches, type FarmLine } from './farmLines.js';
 import { FOOD_VALUE, FOODS, isFood, type Diner, type FoodId, type FoodStock, type Meals, type Plates } from './meals.js';
@@ -38,7 +40,7 @@ import {
   type ResidentNeeds, type Residents, type StandbyLack,
 } from './residents.js';
 import type { FlowSource, ResourceFlow } from './resourceLedger.js';
-import { MEDICINE_RESOURCES, type ResourceId } from './resources.js';
+import { BASIC_RESOURCES, MEDICINE_RESOURCES, type ResourceId } from './resources.js';
 import type { People } from './types.js';
 import { REPAIR_STEEL_H_T_PER_HP, REPAIR_STEEL_T_PER_HP } from './wear.js';
 
@@ -46,7 +48,7 @@ export interface IndustryState {
   buildingId: string;
   key: string;
   level: 1 | 2 | 3;
-  /** 'extract:<resource>' ou un RecipeId d'industrie. */
+  /** 'extract:<resource>', GENERIC_MINE.recipe or an industry recipe. */
   recipe: string;
   /** Lots/jour de base au niveau (déjà résolu depuis le catalogue). */
   baseBatchesPerDay: number;
@@ -257,6 +259,19 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
     // At 0 % the building is paused, unless what stops it would still do so after.
     if (runFrac === 0 && brake > 0) limiting = 'paused';
 
+    const trace = !input.artificial && input.planetMultiplier > 0
+      ? TRACE_MINING_T_PER_DAY * runFrac * brake : 0;
+    if (ind.key === 'mine' && ind.level === GENERIC_MINE.level && ind.recipe === GENERIC_MINE.recipe) {
+      // One source, twelve simultaneous flows. No fromDeposit, even above a rich seam.
+      flows.push({
+        buildingId: ind.buildingId, inputs: {},
+        outputs: Object.fromEntries(BASIC_RESOURCES.map(resource => [resource, trace])),
+        potential: trace * BASIC_RESOURCES.length, workforceU,
+        limiting: limiting === 'understaffed' ? 'ok' : limiting,
+      });
+      continue;
+    }
+
     if (ind.recipe.startsWith('extract:')) {
       const resource = ind.recipe.slice('extract:'.length) as ResourceId;
       const hasDeposit = (input.deposits[resource] ?? 0) > EMPTY;
@@ -277,7 +292,7 @@ function ratesForService(input: RatesInput, inService: number): RatesResult {
       // Minage de trace : 2 T/jour, EXEMPT d'efficacité (DG §3.3), mais
       // jamais d'activité sur un monde sauvage (planetMultiplier = 0).
       const rate = isTrace
-        ? TRACE_MINING_T_PER_DAY * runFrac * brake * (input.planetMultiplier > 0 ? 1 : 0)
+        ? trace
         : base * eWork * runFrac * input.planetMultiplier * brake * team.output;
       flows.push({
         buildingId: ind.buildingId,

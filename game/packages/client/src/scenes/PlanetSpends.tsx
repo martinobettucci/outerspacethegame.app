@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/MANUAL_PLAN.md §10.127 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -24,6 +25,8 @@ import { durationPair } from '../hooks/durations';
 import { useLanguage } from '../i18n/session';
 import { resourceName, type Language } from '../i18n/terms';
 import { About, AboutSection } from '../components/About';
+import { mineWords, siteName } from '../i18n/genericMine';
+import { GenericMineReview } from '../unlock/GenericMineReview';
 import { levelFigure, LevelUpReview } from '../unlock/LevelUpReview';
 import { spendCopy } from '../unlock/spendCopy';
 import { AboutBlock, HappensBlock, ReviewBlock, SpendReview, TimeBlock } from '../unlock/SpendReview';
@@ -39,6 +42,7 @@ export interface HullOrder {
 }
 
 export type ColonyAsk =
+  | { kind: 'generic'; buildingId: string }
   | { kind: 'levelUp'; buildingId: string }
   | { kind: 'build'; building: BuildingKey; tile: number | null; recipe: string | null }
   | { kind: 'retool'; buildingId: string; recipe: string; /** A line of a farm. */ line?: number }
@@ -100,6 +104,7 @@ function RefundTable({ paid, paidTitle, back, held, lang }: {
 /** Sends the order of an asked action. Refusals reach the window. */
 async function send(planetId: string, ask: ColonyAsk): Promise<ColonyAccepted> {
   switch (ask.kind) {
+    case 'generic': await api.restructureMine(planetId, ask.buildingId); break;
     case 'levelUp': await api.levelUp(planetId, ask.buildingId); break;
     case 'build': await api.build(planetId, ask.building, ask.tile, ask.recipe); break;
     case 'retool': return { ask, instant: (await api.retoolBuilding(planetId, ask.buildingId, ask.recipe, ask.line)).instant };
@@ -242,6 +247,8 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
   const spend = (cost: CostBundle) => ({ cost, held, instalments });
 
   switch (asked.kind) {
+    case 'generic':
+      return building ? <GenericMineReview world={planet} site={building} scale={scale} pay={pay} close={close} /> : null;
     case 'levelUp':
       return <LevelUpReview world={planet} buildingId={asked.buildingId} scale={scale}
         pay={pay} close={close} />;
@@ -303,7 +310,7 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
     case 'demolish': {
       if (!building) return null;
       const account = building.demolition ?? { paid: {}, returns: {} };
-      const name = term(lang, building.key);
+      const name = siteName(lang, building);
       const nothing = Object.keys(account.paid).length === 0;
       return (
         <SpendReview {...common} title={words.demolish(name)} action={words.demolish(name)}
@@ -331,12 +338,13 @@ export function PlanetSpends({ planet, asked, instalments, scale, close, accepte
       const works = building?.works;
       if (!building || works?.id !== asked.workId) return null;
       const account = accountLabels[lang].giveUp;
-      const name = term(lang, building.key) + ' ' + levelMark(lang, building.upgradeTo ?? building.level);
+      const name = siteName(lang, building) + ' ' + levelMark(lang, building.upgradeTo ?? building.level);
       const nothing = Object.keys(works.returns).length === 0;
       const freed = durationPair(DEMOLISH_HOURS * 3_600_000, scale, lang);
       return (
         <SpendReview {...common} title={account.title(name)} action={accountLabels[lang].abandon} cancelLabel={account.keep}
-          before={happens([works.kind === 'level' ? account.level(levelMark(lang, building.level))
+          before={happens([works.kind === 'generic' ? mineWords[lang].cancelWork
+            : works.kind === 'level' ? account.level(levelMark(lang, building.level))
             : building.tileIndex === null ? account.pier(freed) : account.plot(freed)])}
         >
           <ReviewBlock title={words.comesBack} icon={<Coins size={15} aria-hidden />} wide part="refund">

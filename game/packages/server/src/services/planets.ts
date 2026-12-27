@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/SCHEMA.md §147 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 import { readAgeForecast } from '../sim/ageForecast.js';
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 */
@@ -73,6 +74,7 @@ import {
   type AmmSlot,
   type Archetype,
   BASIC_RESOURCES,
+  armourAt, GENERIC_MINE, genericMineBlock,
   BUILD_HOURS_BY_LEVEL,
   type BuildingKey, type BuildingHolder, type ServiceKey, siteRate, articleRate,
   BUILDINGS,
@@ -422,6 +424,15 @@ export async function planetDetail(
        FROM buildings WHERE body_id = $1 ORDER BY created_at, id`,
       [bodyId],
     );
+    // This transaction is read-only. When the delivery event is still in
+    // the queue, match its projected shift, including the demolition bill.
+    if (snap.deliveredMine) {
+      const mine = buildingRows.find(b => b.id === snap.deliveredMine!.buildingId)!;
+      mine.status = 'active';
+      mine.recipe = GENERIC_MINE.recipe;
+      mine.completes_at = null;
+      mine.condition_revision++;
+    }
     const rateByBuilding = new Map(
       snap.rates.industries.map((i) => [i.buildingId, i]),
     );
@@ -711,7 +722,7 @@ export async function planetDetail(
           workforceOptimal: Math.round(optimal * 10) / 10,
           // The owner reads what was paid and what would come back (§14.142).
           demolition: demolitionAccount(body.climate as Climate, b.key as BuildingKey, b.level, b.config,
-            snap.works.works.find((w) => w.buildingId === b.id)),
+            snap.deliveredMine?.buildingId === b.id ? snap.deliveredMine : snap.works.works.find((w) => w.buildingId === b.id)),
           workforceU:
             workforceU === null
               ? null
@@ -1197,6 +1208,7 @@ export async function placeBuilding(
     } else if (tileIndex !== null) {
       throw new CommandError('tile_invalid', notices.buildInfrastructureWithoutSelectingTile);
     }
+    if (buildingKey === 'mine') await followWorks(client, bodyId, nowMs);
     const recipe = await validateRecipe(client, bodyId, buildingKey, opts.recipe ?? null);
 
     // Workforce par défaut : 0,7 × optimal si la population le permet
@@ -1289,6 +1301,7 @@ export async function retoolBuilding(
   return orderTransaction(pool, async (client) => {
     const nowMs = opts.nowMs ?? Date.now();
     await loadOwnedPlanet(client, playerId, bodyId);
+    if (recipe.startsWith('extract:')) await followWorks(client, bodyId, nowMs);
     const { rows } = await client.query(
       `SELECT id, key, level, status, recipe, lines, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
@@ -1297,6 +1310,7 @@ export async function retoolBuilding(
     const b = rows[0];
     if (b?.repair_due_at) throw new CommandError('not_available', notices.repairsAreProgress);
     if (!b) throw new CommandError('not_found', notices.buildingNotFound);
+    if (b.recipe === GENERIC_MINE.recipe) throw new CommandError('not_available', notices.alreadyGenericMine);
     const def = BUILDINGS[b.key as BuildingKey];
     // W2 : le CHANTIER NAVAL s'outille pour un type moteur via le même
     // patron (recipe `engine_<type>`, retool 24 h, instantané
@@ -1398,6 +1412,8 @@ export async function setBuildingSettings(
 ): Promise<void> {
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
+    // Materialise a due conversion before changing its former run setting.
+    if (settings.runPct !== undefined || settings.workforce !== undefined) await followWorks(client, bodyId, nowMs);
     const { rows } = await client.query(
       `SELECT id, key, level, config, workforce, run_pct FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
@@ -1590,6 +1606,49 @@ async function creditBundle(
   return credited;
 }
 
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/SCHEMA.md §147
+ * Keep the original recipe through the work. On abandonment it is still
+ * ours, and delivery alone releases its deposit. */
+export async function restructureMine(
+  pool: pg.Pool, playerId: string, bodyId: string, buildingId: string,
+  opts: { nowMs?: number; timeScale?: number } = {},
+): Promise<{ completesAt: Date | null }> {
+  return orderTransaction(pool, async client => {
+    const planet = await loadOwnedPlanet(client, playerId, bodyId);
+    const nowMs = opts.nowMs ?? Date.now();
+    const { rows: [site] } = await client.query(
+      `SELECT key, level, recipe, status, combat_hp, abandoned_at, repair_due_at,
+         EXISTS (SELECT FROM buildings WHERE body_id=$1 AND id<>$2
+           AND (recipe=$3 OR config @> '{"genericMine":true}')) AS taken
+       FROM buildings WHERE body_id=$1 AND id=$2 FOR UPDATE`, [bodyId, buildingId, GENERIC_MINE.recipe]);
+    if (!site) throw new CommandError('not_found', notices.buildingNotFound);
+    const reason = genericMineBlock({
+      key: site.key, level: site.level, status: site.status, recipe: site.recipe,
+      condition: { hp: site.combat_hp ?? armourAt(site.level), abandoned: site.abandoned_at != null, repairDueAt: site.repair_due_at },
+    }, !!(planet.config as { artificial?: boolean } | null)?.artificial, site.taken);
+    if (reason) throw new CommandError(reason === 'genericMineTaken' ? 'max_instances' : 'not_available', notices[reason]);
+
+    const government = await governingArchetypes(client, bodyId, playerId);
+    const hours = GENERIC_MINE.hours * governancePrivileges(government).industrialDuration *
+      (1 - await postedRoll(client, 'engineer', bodyId, playerId));
+    const totalMs = Math.max(1, Math.round(hours * 3_600_000 / Math.max(opts.timeScale ?? config.TIME_SCALE, 1e-9)));
+    try {
+      await client.query(
+        `UPDATE buildings SET status='constructing', completes_at=NULL, condition_revision=condition_revision+1,
+           config=coalesce(config,'{}'::jsonb)||jsonb_build_object('genericMine',true,'worksMs',$2::bigint)
+         WHERE id=$1`, [buildingId, totalMs]);
+    } catch (error) {
+      if ((error as pg.DatabaseError).constraint === 'buildings_one_generic_mine')
+        throw new CommandError('max_instances', notices.genericMineTaken);
+      throw error;
+    }
+    await startWork(client, { bodyId, buildingId, kind: 'generic', climate: planet.climate,
+      cost: GENERIC_MINE.cost, totalMs, nowMs });
+    await recomputePlanetRates(client, bodyId, nowMs);
+    return { completesAt: await endOfWorks(client, buildingId) };
+  }, worlds.pending);
+}
+
 /**
  * Montée de niveau sur place (GB §18, DG §5.1) : coût du palier, plafond
  * de profondeur de l'ADN du seed, politique de niveau (intersection),
@@ -1731,6 +1790,9 @@ export async function demolishBuilding(
     // The works under way reach this instant before their account is read.
     await recomputePlanetRates(client, bodyId, nowMs);
     const work = await workOf(client, buildingId);
+    // A late order can have delivered the mine in the rebase above.
+    if (!work && rows[0].config?.genericMine)
+      rows[0].config = (await client.query('SELECT config FROM buildings WHERE id=$1', [buildingId])).rows[0].config;
     // Half of what was REALLY paid, never of the catalogue price. An inherited
     // ruin or a founding building records {} and gives nothing.
     const refunded = await creditBundle(
@@ -1754,7 +1816,7 @@ async function bringDown(
   const completesAt = new Date(nowMs + (DEMOLISH_HOURS * 3_600_000) / Math.max(timeScale, 1e-9));
   await client.query(
     `UPDATE buildings SET status = 'demolishing', completes_at = $2,
-       config = coalesce(config,'{}'::jsonb) ||
+       config = (coalesce(config,'{}'::jsonb) - 'genericMine') ||
                 jsonb_build_object('worksMs',$3::bigint,'worksFrom',$4::numeric)
      WHERE id = $1`,
     [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
@@ -1767,10 +1829,10 @@ async function bringDown(
 
 export interface AbandonReceipt {
   buildingId: string;
-  kind: 'build' | 'level';
+  kind: WorkReading['kind'];
   /** Credited to the store, in tonnes. */
   returned: ResourceBundle;
-  /** The plot is free then. Null for a level: the building is at work again. */
+  /** The plot is free then. Null when the existing building resumes work. */
   clearedAt: string | null;
 }
 
@@ -1793,15 +1855,15 @@ export async function abandonWork(
     if (row.receipt) return row.receipt as AbandonReceipt;
     await assertOffSiege(client, bodyId);
     await recomputePlanetRates(client, bodyId, nowMs);
-    const work = (await workOf(client, row.building_id))!;
-    if (work.doneMs >= work.totalMs) throw new CommandError('not_available', notices.worksAlreadyFinished);
+    const work = await workOf(client, row.building_id);
+    if (!work || work.doneMs >= work.totalMs) throw new CommandError('not_available', notices.worksAlreadyFinished);
     const returned = await creditBundle(client, bodyId, abandonReturns(work), nowMs);
     let clearedAt: string | null = null;
     if (work.kind === 'build') {
       clearedAt = (await bringDown(client, row.building_id, standingShare(work), nowMs, opts.timeScale ?? 1)).toISOString();
     } else {
       await client.query(
-        `UPDATE buildings SET status='active', completes_at=NULL, config=config-'upgradeTo'-'worksMs',
+        `UPDATE buildings SET status='active', completes_at=NULL, config=config-'upgradeTo'-'worksMs'-'genericMine',
            condition_revision=condition_revision+1 WHERE id=$1`, [row.building_id]);
       await client.query(
         `DELETE FROM events WHERE processed_at IS NULL AND kind='construction_complete' AND payload->>'buildingId'=$1`,

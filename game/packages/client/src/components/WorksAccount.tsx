@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 | docs/MANUAL_PLAN.md §10.127 */
 import { CircleCheck, Hammer, Hourglass, Pause, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
@@ -5,8 +6,9 @@ import { builtMs, type ResourceId } from '@atg/shared';
 import type { PlanetBuilding, WorkReading } from '../api';
 import { remainingPair, useTimeBasis } from '../hooks/durations';
 import { useGameClock } from '../hooks/useGameClock';
+import { siteName } from '../i18n/genericMine';
 import { accountLabels } from '../i18n/accountLabels';
-import { levelMark, term } from '../i18n/catalogue';
+import { levelMark } from '../i18n/catalogue';
 import { ledgerLabels } from '../i18n/ledgerLabels';
 import { resourceName, type Language } from '../i18n/terms';
 import { tonnes } from '../unlock/unlockCopy';
@@ -99,7 +101,7 @@ export function StillWorks({ works: w, label, lang }: { works: WorkReading; labe
 
 /** « telescope L2 · plot 7 »: the level that the works bring. */
 export const worksName = (site: PlanetBuilding, lang: Language) =>
-  `${term(lang, site.key)} ${levelMark(lang, site.upgradeTo ?? site.level)}${site.tileIndex !== null ? ` · ${ledgerLabels[lang].plot(site.tileIndex + 1)}` : ''}`;
+  `${siteName(lang, site)} ${levelMark(lang, site.upgradeTo ?? site.level)}${site.tileIndex !== null ? ` · ${ledgerLabels[lang].plot(site.tileIndex + 1)}` : ''}`;
 
 const openWorks = (buildings: readonly PlanetBuilding[]) =>
   buildings.flatMap((site) => (site.works && !site.works.prepaid ? [{ site, works: site.works }] : []));

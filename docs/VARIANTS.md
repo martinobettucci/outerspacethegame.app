@@ -18,7 +18,7 @@ The states below come from reading the code on 2026-12-27. Only the farm is « s
 
 ## Buildings: 29 types, three levels, 87 variants
 
-The large view shows the building at its level behind, and one machine in front. That machine is what the player explores. It is chosen by the type of building only: it is the same at the three levels, and several buildings share one. Its speed follows the output, not the level.
+The large view shows the building at its level behind, and one machine in front. That machine is what the player explores. The type of building and its fitted recipe choose the machine. Several buildings share one. The generic mine has its own separator at level 3. Its speed follows actual output. The site camera study offers this separator on natural ground at that level.
 
 | Building | Recipes that must differ | Placed, L1 to L3 | Machine of the large view | Shared with | Machine, L1 | Machine, L2 | Machine, L3 |
 |---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ The large view shows the building at its level behind, and one machine in front.
 | probe pad | — | own | Probe cradle | — | own | to do | to do |
 | depot | — | own | Reserve tanks | waterworks | shared | to do | to do |
 | warehouse | — | own | Freight apron | spaceport | shared | to do | to do |
-| mine | each mined resource | own | Crushing line (cryogenic traps for the three gases) | crystal extractor | shared | to do | to do |
+| mine | each mined resource and the generic mine at L3 | own | Crushing line, cryogenic traps for the three gases, rotary separator for the generic mine | crystal extractor for crushing only | shared | to do | generic mine own, others to do |
 | farm | staple rations, preserved food, cultured meals: one crop each, one to three at once by level | seen | Hydroponic beds, one crop by food in service | — | seen | to do | to do |
 | waterworks | water, heavy water | own | Reserve tanks | depot | shared | to do | to do |
 | smelter | light steel, heavy steel | own | Pressure vessels | refinery | shared | to do | to do |

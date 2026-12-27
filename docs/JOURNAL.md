@@ -11917,3 +11917,20 @@ their pictures seen. The whole campaign remains open.
 ### 2026-12-27 · O1.102 · La vue en vol
 
 Le cercle et la fiche suivent la position du vol, y compris les changements de vitesse. Filtrer les sondes par niveau ou conserver la position du départ ferait mentir le cercle. La carte garde la sélection tant qu’un instrument couvre le monde et annonce sa perte. Pour la génération, les index de combat excluent le vaisseau personnel. La recherche porte donc sur les trajets de toutes les coques possédées, puis sur la distance réelle. Les relevés datés gardent leurs conditions.
+
+## 2026-12-27 — A second life for one level 3 mine (O5.34)
+
+The owner's generic mine gathers traces of all twelve basic materials and
+leaves the veins for dedicated mines. Round 62 sets the works at 48 T of ore,
+24 T each of carbon and silicon over 72 hours [TUNE]. A dry site earns the
+mass back in a week. A good vein remains the better source of its material.
+Keep the old concession during works so abandonment needs no replacement,
+and reserve the single place on the building so a change of hands keeps it.
+
+A read can cross the paid end while the event still waits in the queue.
+Split the stock calculation at that instant. At both clock speeds the
+unit tests give a second site its lithium only from delivery onwards.
+The database orders pass at both speeds and the six played views too. The
+first run refused every order: the test of the old payments in `pacedWorks`
+rebuilds the table of works as it was, so it now gives back what §147 adds.
+Listening in the game remains open.

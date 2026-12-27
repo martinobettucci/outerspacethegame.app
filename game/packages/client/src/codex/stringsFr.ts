@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O1-99 | docs/DESIGN_SYSTEM_APP.md §§14.145, 14.151 | docs/MANUAL_PLAN.md §§5, 10.125 */
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
 /** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
@@ -93,10 +94,10 @@ export const codexFr = {
       `Une mine peut ralentir même si le gisement contient encore du minerai. Ouvrez Bilan planétaire et consultez Stockage. Dès que le point franchit ${start}, le manque de place freine toute la colonie. Consultez Rendement et emploi pour lire la courbe et le seuil suivant.`,
     lead: 'Chaque monde naît avec quelques gisements naturels. La liste de ses ressources souterraines est plus courte que le catalogue car elle indique uniquement les matériaux présents dans son sol.',
     finite:
-      'Un gisement contient une quantité finie. Chaque jour d’exploitation diminue sa réserve. Une fois le gisement épuisé, la mine ne produit plus rien. Le sous-sol ne se régénère pas.',
-    trace:
-      'Vous pouvez installer une mine pour chacun des douze matériaux de base sur tous les mondes, même en l’absence du gisement correspondant. Dans ce cas, elle recueille seulement des traces à un faible débit fixe, quelle que soit l’efficacité de son personnel.',
-    trap: 'Une mine qui épuise un gisement riche tombe à zéro pour toujours. Seul un matériau de base dont le monde a toujours été dépourvu fournit des traces indéfiniment. Vérifiez donc l’histoire du site avant de compter sur ce faible apport.',
+      'Chaque tonne extraite réduit les réserves du gisement. Une fois épuisé, le filon ne donne plus rien. Le sous-sol ne se régénère pas.',
+    trace: (count: number) =>
+      `Sur un monde naturel, vous pouvez régler une mine sur chacune des ${count} matières de base. Si le monde n’a jamais eu le gisement correspondant, la mine recueille des traces. L’efficacité de l’équipe ne change pas ce faible débit.`,
+    trap: 'Une mine réglée sur un gisement précis cesse de produire quand il est épuisé. Vérifiez ce qui reste avant de compter sur cet apport.',
     firstMine: (ore: string) =>
       `Gardez ${ore} de minerai pour la première mine de minerai. Tant qu’une colonie n’a aucune mine de minerai au travail et qu’aucun de vos vaisseaux ne lui apporte de minerai, un ordre qui en laisserait moins affiche une note ambrée. Elle indique ce qui reste et ce qui devra attendre. Une mine encore en chantier compte aussi\u00a0: d’autres travaux peuvent prendre le minerai qu’il lui faut, et elle s’arrête alors. L’ordre part avec le même clic. La note disparaît dès que la mine a pris son minerai ou que la cargaison est en route.`,
     crystals:
@@ -108,7 +109,7 @@ export const codexFr = {
       'Un gisement réel fournit bien davantage. Le rendement dépend de l’efficacité de la mine et de la richesse du gisement. Chaque tonne produite est déduite des réserves jusqu’à épuisement.',
     exactDry: 'Un gisement épuisé reste définitivement à production nulle.',
     diagramCaption:
-      'L’exploitation d’un gisement s’arrête à zéro. Le faible débit de traces s’applique uniquement aux sites qui n’ont jamais possédé le gisement concerné.',
+      'Un gisement exploité finit par s’épuiser. Une mine réglée sur une matière absente dès l’origine peut continuer à en recueillir des traces.',
   },
 
   population: {

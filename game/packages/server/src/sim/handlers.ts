@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_GUIDE.md §§3.3, 6.0 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-100 | docs/DAT.md §14.98 | docs/DESIGN_GUIDE.md §3.2-v2/§4.2 | docs/DESIGN_SYSTEM_APP.md §14.154 | docs/MANUAL_PLAN.md §10.98 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
@@ -68,7 +69,6 @@ import {chronicleColony, chronicleGate} from '../services/chronicle.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.5 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
-import { armourAt } from '@atg/shared';
 import {serveGuests,leaveWreck} from './guestLedger.js';
 import { drawBirthFuel, residentsAboard, serveAboard } from './aboard.js';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/SCHEMA.md §101 | docs/MANUAL_PLAN.md §5 */
@@ -159,8 +159,7 @@ import { CommandError } from '../services/planets.js';
 import { dispatchFlight, settleAnchorTransfer, shipPosition } from '../services/ships.js';
 import { maybeGrantFreeColonizer } from '../services/planets.js';
 /** @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143 */
-import { toTonnes } from '@atg/shared';
-import { addBundles, paidSoFar, readInvestedPaid } from '../services/demolitionAccount.js';
+import { finishSite } from '../services/works.js';
 import { settleConversion } from '../services/conversions.js';
 import { pickL3Factory,orderMaterials,payStep, payStepAboard, WORK_ORDER_RETRY_HOURS } from '../services/workOrders.js';
 import {refreshOrbit} from '../services/lifeSupport.js';
@@ -180,29 +179,13 @@ export const constructionComplete: EventHandler = async (client, event) => {
   // @spec docs/BACKLOG.md#O5-28 | docs/DAT.md §14.143. The works say whether
   // they are over, not the clock of the event: they may have stopped since.
   await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
-  const { rows: [work] } = await client.query(
-    'DELETE FROM works WHERE building_id=$1 AND closed_at IS NULL AND done_ms>=total_ms RETURNING price,kind', [buildingId]);
-  if (!work) return;
-  const { rows: [b] } = await client.query(
-    `SELECT key,level,config FROM buildings WHERE id=$1 AND status='constructing' FOR UPDATE`, [buildingId]);
-  if (!b) return;
-  const current = Number(b.level);
-  const target = Number(b.config?.upgradeTo) === current + 1 ? current + 1 : current;
-  const before = work.kind === 'build' ? readInvestedPaid(b.config) : paidSoFar(b.key, current, b.config);
-  // Keep every HP lost in construction. NULL still means full armour.
-  await client.query(
-    `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
-       config=coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs'||jsonb_build_object('investedPaid',$4::jsonb),
-       staffed_at=CASE WHEN $5 THEN $6 ELSE staffed_at END,
-       condition_revision=condition_revision+CASE WHEN level=$2 THEN 0 ELSE 1 END
-     WHERE id=$1`,
-    [buildingId, target, armourAt(target) - armourAt(current),
-      JSON.stringify(addBundles(before, toTonnes(work.price))), work.kind === 'build', event.dueAt]);
+  const key = await finishSite(client, buildingId, event.dueAt);
+  if (!key) return;
   await recomputePlanetRates(client, site.body_id, event.dueAt.getTime());
   // Réforme colonisation 2026-07-24 (GB §19.3) : un spaceport qui s'active
   // peut compléter la condition du colonisateur offert (si colony_program est
   // déjà déverrouillé). Idempotent, ne concerne que le spaceport.
-  if (b.key === 'spaceport') await maybeGrantFreeColonizer(client, site.body_id);
+  if (key === 'spaceport') await maybeGrantFreeColonizer(client, site.body_id);
 };
 
 /**

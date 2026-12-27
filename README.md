@@ -292,6 +292,19 @@ preparation is separate from the input-only playthrough.
 
 To leave Draxath, look at its ruins and settle it again, use `evacuation watch` with `TIME_SCALE=1440` on a new database whose name starts with `atg_dev_proof_orbital_`. Run `proof/settlementDome.play.ts` right after the preparation, with `ATG_DESERTED=1`. The last departure waits for a census without a partial resident, which comes every few minutes at this speed. Without `ATG_DESERTED`, the same file plays the journeys on a world without buildings, on any migrated proof database.
 
+For the generic mine (O5.34), use `prepareCareer.ts seam` at
+`TIME_SCALE=3600` on a fresh proof database in the usual local universe.
+Horizon (`seam-760@atg.local`) has an exhausted level 3 ore mine on plot 5.
+Pioneer (`seam-2160@atg.local`) has already converted the same plot. Both
+use the usual local career password. The preparation pays for the levels,
+depots and conversion through ordinary orders. It checks both seams and
+the finished output before play. No test endpoint or stock grant is needed.
+
+Play `proof/genericMine.play.ts` with `--grep "wide en"` for one run.
+Use a fresh preparation for each combination of `wide`, `small`, `phone`
+and `en`, `fr`. The conversion takes 72 real seconds at this speed.
+The six separate runs are listed in `game/packages/e2e/campaign.json`.
+
 The ammunition of the garrison has its own demonstration. On a migrated and seeded proof database, `game/packages/e2e/proof/garrisonAmmo.sql` places one turret in service on the starter worlds: `demo@` fires at full power, `lucky-N@` has ore alone and fires at 50 %, `neighbor@` has no ore. `proof/garrisonAmmo.play.ts` reads the three at TIME_SCALE=3600, then plays two battles on a fresh `combat` career at TIME_SCALE=2; `campaign.json` names each view.
 
 Trade, diplomacy, the registry and the sky have seven journeys. Use one fresh database per career.

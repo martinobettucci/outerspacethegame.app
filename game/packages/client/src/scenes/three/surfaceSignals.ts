@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.138, 14.157 | docs/MOVEMENTS.md §02 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/AUDIO_PLAN.md §14 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/ANIMATION.md §20 | docs/DAT.md §14.146 (plot marks at night, pollen in the wind) */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -5,6 +6,7 @@
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import { separatorDrive } from './architecture/genericMine';
 import type { Machines } from './works/stages';
 import { halo, randomFrom, seedOf, TAU } from './atelier';
 
@@ -78,6 +80,7 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const active = working && b.status === 'active';
   const base = (seedOf(b.id) % 1388) * 0.005;
   const motor = model.getObjectByName('pivot');
+  const separator = motor?.userData.separator ? separatorDrive(motor, seedOf(b.id)) : null;
   // Welding under the crane, where the last load was laid. Bare ground has none.
   const site = model.userData.machines as Machines | undefined, joint = site?.crane;
   const hub =
@@ -92,9 +95,10 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const atlas = halo(0xffdea6, 0.68, 0.44);
   atlas.position.set(0, 0.092, 0.402);
   model.add(atlas);
-  return (time: number) => {
+  return (time: number, load = active ? 1 : 0, still = false) => {
     const t = time + base;
-    if (motor)
+    if (separator) separator(time, active ? load : 0, still);
+    else if (motor)
       motor.rotation[motor.userData.axis as 'z' | 'y'] = active ? motor.userData.angularSpeed * t : 0;
     pulse.material.opacity = working ? 0.075 + 0.45 * Math.max(0, Math.sin(t * 2.7)) ** 7 : 0.025;
     if (hub && joint) hub.material.opacity = 0.7 * Math.max(0, Math.sin(t * 1.7)) ** 3;

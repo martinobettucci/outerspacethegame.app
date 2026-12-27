@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
 /** @spec docs/BACKLOG.md#O5-28 | docs/DESIGN_GUIDE.md §6.0 | docs/DESIGN_SYSTEM_APP.md §14.149 | docs/DAT.md §14.143 */
 /**
  * What a new work would take from a world and when it would run short, by the
@@ -5,7 +6,7 @@
  * count, because the oldest is served first.
  */
 import {
-  BUILD_HOURS_BY_LEVEL, BUILDINGS, newWork, outlook, resolveCost, startShortfall, workPerDay,
+  BUILD_HOURS_BY_LEVEL, BUILDINGS, GENERIC_MINE, newWork, outlook, resolveCost, startShortfall, workPerDay,
   type BuildingKey, type CostBundle, type ResourceBundle, type ResourceId, type ResourceLedgerEntry, type WorkOutlook,
 } from '@atg/shared';
 import type { PlanetDetail } from '../api';
@@ -27,10 +28,11 @@ export interface WorksForecast extends WorkOutlook {
 }
 
 /** Game hours of the works that bring a building of this world to a level. */
-export const worksHours = (tech: WorksWorld['tech'], level: 1 | 2 | 3) =>
-  BUILD_HOURS_BY_LEVEL[level - 1]! * (tech.worksFactor ?? 1);
-export const worksPrice = (key: BuildingKey, level: 1 | 2 | 3) =>
-  level === 1 ? BUILDINGS[key].placementCost : BUILDINGS[key].levelUpCost[level - 2]!;
+type Stage = 1 | 2 | 3 | 'generic';
+export const worksHours = (tech: WorksWorld['tech'], level: Stage) =>
+  (level === 'generic' ? GENERIC_MINE.hours : BUILD_HOURS_BY_LEVEL[level - 1]!) * (tech.worksFactor ?? 1);
+export const worksPrice = (key: BuildingKey, level: Stage) =>
+  level === 'generic' ? GENERIC_MINE.cost : level === 1 ? BUILDINGS[key].placementCost : BUILDINGS[key].levelUpCost[level - 2]!;
 
 interface Around {
   /** Leaves the store before the work starts, such as the price of an unlock. */
@@ -40,7 +42,7 @@ interface Around {
 }
 
 export function forecastWorks(
-  world: WorksWorld, key: BuildingKey, level: 1 | 2 | 3, { spent = new Map(), raised }: Around = {},
+  world: WorksWorld, key: BuildingKey, level: Stage, { spent = new Map(), raised }: Around = {},
 ): WorksForecast {
   const { queue, dayMs, ...served } = world.worksStore;
   const stock = { ...served.stock }, base = { ...served.base };
@@ -58,7 +60,8 @@ export function forecastWorks(
     cost, totalMs, dayMs, perDay: workPerDay(work, dayMs),
     free: (good) => Math.max(0, (stock[good] ?? 0) - (store.kept[good] ?? 0)),
     reserve: (Object.keys(cost) as ResourceId[]).some((good) => (store.kept[good] ?? 0) > 0),
-    short: startShortfall(work, store, dayMs),
+    // Conversion can be ordered even when it must wait from the start.
+    short: level === 'generic' ? [] : startShortfall(work, store, dayMs),
   };
 }
 
