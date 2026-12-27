@@ -37,7 +37,7 @@ export function SiteStage({ site, lang }: { site: SiteReading; lang: Language })
           {[basis ? words.game(time(left * basis)) : '', words.real(time(left))].filter(Boolean).join(' · ')}
         </span>
       )}
-      <span className="site-stage__spoken" role="status">
+      <span className="site-stage__spoken" aria-live="polite" aria-atomic="true">
         {down ? words.saidDown(term(lang, b.key), name) : words.said(term(lang, b.key), n + 1, of, name)}
       </span>
     </section>

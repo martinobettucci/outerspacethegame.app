@@ -32,12 +32,12 @@ describe('the stage of the works in words', () => {
     expect(html).toContain(stage);
     expect(html).toContain(left);
     if (done < 0.6) expect(html).toContain(next);
-    expect(html).toMatch(/role="status">[^<]*(waterworks|pompage)/i);
+    expect(html).toMatch(/aria-atomic="true">[^<]*(waterworks|pompage)/i);
   });
   it('gives both clocks and never announces the time', () => {
     const html = show('en', site('constructing', 0.5));
     expect(html).toContain('20 hours in game · 5 hours in real time');
-    expect(html.split('role="status">')[1]).not.toMatch(/hour|minute/);
+    expect(html.split('aria-atomic="true">')[1]).not.toMatch(/hour|minute/);
   });
   it('reads a demolition downwards', () => {
     expect(show('en', site('demolishing', 0.5, { worksFrom: 1 }))).toContain('Still standing · Structure');
