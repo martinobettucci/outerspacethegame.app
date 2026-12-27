@@ -70,11 +70,12 @@ test('Visit a staffed harbour by mouse and keyboard and inspect its express deck
   const u = point.x + point.width * 0.5;
   const v = point.y + point.height * 0.5;
   // Bring the apron just below the optical axis. Keep the instrument tray in view.
-  await page.mouse.move(area.x + area.width * 0.48, area.y + area.height * 0.5);
+  // Start on open ground: a building marker would take the pointer.
+  await page.mouse.move(area.x + area.width * 0.3, area.y + area.height * 0.68);
   await page.mouse.down();
   await page.mouse.move(
-    area.x + area.width * 0.48 + (area.x + area.width * 0.5 - u),
-    area.y + area.height * 0.5 + (area.y + area.height * 0.62 - v),
+    area.x + area.width * 0.3 + (area.x + area.width * 0.5 - u),
+    area.y + area.height * 0.68 + (area.y + area.height * 0.62 - v),
     { steps: 12 },
   );
   await page.mouse.up();

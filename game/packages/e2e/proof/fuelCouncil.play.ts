@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** prepareCareer.ts commerce fuel council. A founder short of cells ratifies a
@@ -96,6 +98,14 @@ test('A charter, the bond of a sale and a scan report are paid in fuel', async (
   await read(host, '24-bond-in-fuel');
   await button(dialog, say('Review listing', 'Vérifier l’annonce')).click();
   await expect(dialog.locator('.ex-receipt')).toContainText(cold);
+  const saleTerms = dialog.locator('.ex-receipt').getByText(
+    say('The seller owns this port', 'Le vendeur possède ce port'), { exact: false });
+  await wheelTo(saleTerms);
+  await expect(saleTerms).toBeVisible();
+  await expect(dialog.locator('.ex-receipt')).toContainText(
+    say('The rate at purchase applies', 'Le taux du moment de l’achat'));
+  await read(host, '25-listing-port-rate');
+  await wheelTo(dialog.locator('.ex-receipt').getByText(cold, { exact: false }).last());
   await read(host, '25-bond-receipt');
   await button(dialog, say('Create listing', 'Publier l’annonce')).click();
   await expect(dialog).toHaveCount(0, { timeout: 15_000 });

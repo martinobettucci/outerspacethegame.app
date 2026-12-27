@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1–11.5, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 /** Words of a payment in fuel, shared by the market, hospitality, the sales and the gates. */
 const en = {
@@ -50,7 +51,12 @@ const en = {
   handedOver: 'Handed over',
   offerShort: 'The hold is short. When you accept, fuel can pay the rest.',
   saleRates: 'Fuel rates of this sale',
-  saleRatesNote: 'A sealed sale keeps the fuel rates of its opening. Fuel only funds your maximum.',
+  salePort: 'The seller owns this port, so its rates apply.',
+  saleFair: 'The seller does not own this port, so the game sets a fair rate.',
+  saleFixed: 'The rate at purchase applies, up to the amount the buyer signs.',
+  saleFirstDeposit: 'This sale will keep the rates in force at the first deposit in fuel.',
+  saleMissing: 'Close this window and refresh the market to read the sale rates.',
+  saleRatesNote: 'A sealed sale keeps the rates in force when it opens.',
   deposit: 'Held in custody',
   depositNote: 'What is not spent comes back to Claims, fuel as cargo. Fuel taken from the tank does not return to it.',
 };
@@ -107,7 +113,12 @@ const fr: FuelCopy = {
   handedOver: 'Remis',
   offerShort: 'La soute ne suffit pas. En acceptant, vous pouvez payer le reste en carburant.',
   saleRates: 'Taux du carburant de cette vente',
-  saleRatesNote: 'Une vente sous pli garde les taux de carburant de son ouverture. Le carburant ne fait que financer votre maximum.',
+  salePort: 'Le vendeur possède ce port. Les taux du port s’appliquent.',
+  saleFair: 'Le vendeur ne possède pas ce port. Le jeu applique la juste valeur.',
+  saleFixed: 'Le taux du moment de l’achat s’applique, dans la limite du montant signé par l’acheteur.',
+  saleFirstDeposit: 'Cette vente gardera les taux en vigueur au premier dépôt en carburant.',
+  saleMissing: 'Fermez cette fenêtre et actualisez le marché pour lire les taux de la vente.',
+  saleRatesNote: 'Une vente sous pli garde les taux en vigueur à son ouverture.',
   deposit: 'Gardé en dépôt',
   depositNote: 'Ce qui n’est pas dépensé revient sous Retraits, le carburant en cargaison. Le carburant pris au réservoir n’y retourne pas.',
 };

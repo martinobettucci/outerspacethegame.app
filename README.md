@@ -449,7 +449,10 @@ asset leaves the development universe.
   `proof/fuelCouncil.play.ts`: a charter, the bond of a sale and a scan
   report. Prepare `commerce fuel exchange` in a third universe for
   `proof/fuelExchange.play.ts`: an order, a haulage offer, a premium, an
-  exercise, a proposal and a sealed bid. `ATG_PROOF_LANG=fr` plays in French, `ATG_SMALL_VIEW=1` and
+  exercise, a proposal and a sealed bid for another captain’s winch.
+  Check the source and rates on the listing, purchase and bid receipts.
+  The host asks 0.001 T of hot fuel for ore, but the winch uses fair value.
+  Read the same rates in the seller’s history. `ATG_PROOF_LANG=fr` plays in French, `ATG_SMALL_VIEW=1` and
   `ATG_PHONE_VIEW=1` change the view. Use a fresh copy for each pass.
 * To follow a warehoused freighter, a turret and an unposted pilot,
   prepare `gate reserves` in a fresh development universe and run

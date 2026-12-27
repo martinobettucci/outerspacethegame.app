@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** What a transaction holds, and what a statement locks. No database here. */
@@ -166,14 +168,4 @@ export class LockBook {
     this.held.push(...fresh);
     return faults;
   }
-}
-
-/** Paths known out of order and left as they are. Each one says why. */
-const TOLERATED: { file: RegExp; why: string }[] = [
-  { file: /services\/(fuelPayment|exchange|exchangeManual)\.ts/,
-    why: 'sales, bids and manual offers of the Exchange: another unit owns them (DAT §14.134)' },
-];
-
-export function toleratedPath(fault: Fault): boolean {
-  return TOLERATED.some(({ file }) => fault.from.some((frame) => file.test(frame)));
 }

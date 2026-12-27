@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DESIGN_GUIDE.md §3.5, §11.5 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
 /**
  * The rates of a world: tonnes of each star-fuel for one tonne of each good.
@@ -46,6 +47,29 @@ function applied(proposed: FuelRates, chosen: Awaited<ReturnType<typeof chosenRa
 /** Rates that a payment on this world uses. The caller holds the world. */
 export async function worldFuelRates(c: Reader, bodyId: string): Promise<FuelRates> {
   return applied(await proposedRates(c), await chosenRates(c, bodyId));
+}
+
+/** One reader per transaction. A board can show many sales at the same port.
+ * A sealed snapshot needs neither the current census nor a port lookup. */
+export function saleRates(c: Reader) {
+  let proposed: Promise<FuelRates> | undefined;
+  const fair = () => proposed ??= proposedRates(c);
+  const worlds = new Map<string, Promise<FuelRates>>();
+  type Port = { id: string; owner_id: string };
+  type Quote<T> = { rateSource: 'port' | 'fair'; fuelRates: T };
+  type Rates = Record<StarFuel, number>;
+  function read(port: Port, seller: string): Promise<Quote<FuelRates>>;
+  function read(port: Port, seller: string, resource: ResourceId, kept?: Rates | null): Promise<Quote<Rates>>;
+  async function read(port: Port, seller: string, resource?: ResourceId, kept?: Rates | null): Promise<Quote<FuelRates | Rates>> {
+    const rateSource = port.owner_id === seller ? 'port' : 'fair';
+    if (kept) return { rateSource, fuelRates: kept };
+    if (rateSource === 'port' && !worlds.has(port.id)) {
+      worlds.set(port.id, fair().then(async (rates) => applied(rates, await chosenRates(c, port.id))));
+    }
+    const table = await (rateSource === 'fair' ? fair() : worlds.get(port.id)!);
+    return { rateSource, fuelRates: resource ? table[resource] : table };
+  }
+  return read;
 }
 
 /** The owner reads the proposal beside the rates. A captain on the spot reads

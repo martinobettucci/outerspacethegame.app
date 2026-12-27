@@ -260,7 +260,7 @@ Authoritative tables (details in `docs/DESIGN_GUIDE.md`):
    OWNER accepts (physical settlement: stock ↔ pinned ship's cargo,
    container accounting, net-delta storage check per §3.3b, trades
    journal slot −2, rate rebase) or declines; the buyer may withdraw.
-   Lock order: offer → body → ship. Item sales and the other channels are
+   Lock order: bodies, hulls, then offer (§14.134). Item sales and the other channels are
    in EXCHANGE §§2–4. Test instrumentation (§15): POST /test/relocate-ship
    (own ship, gated) — spawn pockets are disjoint, so a cross-pocket flight
    is not deterministic; landing still goes through the real dock path.
@@ -665,7 +665,7 @@ Game (from `game/`):
 - Artificial-planet NFT deed semantics under war need v2 UX review
   (BALANCE_LOG round-2 patch 47).
 - Row-lock ordering: worlds and stars by identifier, then hulls by
-  identifier, on every path except the sales of the Exchange (§14.134).
+  identifier, including sales and manual offers (§14.134).
 
 ## 12. 3D client (O1)
 
@@ -2515,7 +2515,7 @@ Rules: EXCHANGE §11. Tables: SCHEMA §125.
 - **Rates.** `worldFuelRates` lays the rows of the owner over `proposedRates`. The proposal is computed by the server alone: its formula never reaches the browser bundle. `GET /bodies/:id/fuel-rates` answers the owner (with the proposal and what is set) and a captain docked or in orbit there (rates only). `POST` is refused to anybody but the owner. `forgetFuelRates` runs at each change of owner.
 - **Pools.** The world takes the fuel and pays the pool in the missing good, from its free stock, in the same transaction. Reserves, impact, fees and shares are those of an ordinary trade.
 - **Observation.** The stream `fuel_payment` records the world, the ship, the payer, the channel, the asked good, the replaced part, the fuel and its tonnes. It serves the balance round of EXCHANGE §11.6 and is never sent to a player.
-- **Screen.** `useFuelTender` and `FuelTender` (`client/src/payment/`) are the only preview. The hook reads the rates only when the good is short, and reads them again after a refusal.
+- **Screen.** `useFuelTender` and `FuelTender` (`client/src/payment/`) are the only preview. The hook reads world rates when the good is short, and reads them again after a refusal. A sale supplies its own quote from the board (§14.133). After a refusal, the buyer reads a fresh quote on returning to the form. If the board cannot supply it, signing stays disabled.
 - **Known limit.** A payment from the tank in orbit sets the tank balance at that instant. The cost of the wait before it is charged to the tank, but not attributed to that purchase in the measures of M2.
 - **Preparation.** `prepareCareer.ts commerce fuel` opens a port with a pair, hospitality, a sale and a gate. `commerce fuel council` adds a signed charter, a free slot and an offered report (`fuelPaymentProof.ts`). The seed sets one rate on the neighbour's world and leaves the others to the proposal, so both states can be read.
 
@@ -2643,13 +2643,14 @@ Every renderer of the client is made by `createRenderer` (`scenes/three/renderer
 Rules: EXCHANGE §11.7. Tables: SCHEMA §131. It extends §14.106 and adds no second mechanism: accepted proposals and sealed bids call `settlePayment`, the screen uses `useFuelTender` and `FuelTender`, and the Exchange shares its cover with the split of §14.106.
 
 - **Accepted proposals.** The proposer signs `{resource, maxT}` with the offer. `signFuel` keeps with it the rate of the port on that day and refuses at once a proposal that the hold and the tank above `restingReserve` cannot pay. At acceptance, `settlePayment` runs on the `signed` tender: the signed rate, the signed maximum, the reserve of that moment. Its refusal names nothing that the proposer holds, since the owner of the world reads it. A counter offer drops the signature, and only the proposer who accepts it may sign again. `GET /bodies/:id/fuel-rates?shipId=` adds the reserve of the caller's own ship, docked there.
+- **Sale rates (O3.12).** `saleRates` selects the rates of the seller’s own world or the fair value for a different seller, using the port owner recorded at opening (SCHEMA §142). A saved sealed quote takes precedence. The board projects only the rates of the asked good for a listing. The seller reads the rates for a new listing at their own port. The debit checks the signed maximum again.
 - **Sealed bids.** `exchange_listings.fuel_rates` is written when the sale opens. `exchange_bids.deposit` holds what the port took, in the order of deposit, and every return reads it, good by good and fuel by fuel. The board serves the rates of the sale to all, and each deposit to its author only.
 - **The Exchange.** `server/src/bourse/fuel.ts` (`fuelCover`) is the one cover of an immediate order, a premium, an exercise and a haulage reward. It asks the depot for the asked good first, then for the missing part in the signed fuel, at the proposed rate, each within its share and vital bounds, the bond in the same proportion (`splitBourseLock`). Without a signature it answers the usual refusal with the terms in the three fuels. A resting order and a written option stay in their goods.
 - **Shares of a fill.** `shareBourseFills` divides the good and the fuel between the fills of one order. Ledgers, fees of the house, transfer authorisations and notices read those shares, so that fees are collected in what was handed over.
 - **What waits.** A haulage reward and a signed exercise keep two deposits until they end. `bourse_locks` counts both. Unloading in parts shares the fuel like the reward, and the remainder stays with the last part. Loss of the market, withdrawal and expiry give each deposit back to its depot.
 - **Preview of a reward.** `POST /bourse/offer/preview` takes the body of `offer`, holds nothing and answers the terms. An offer is signed only after it.
 - **Observation.** The stream `fuel_payment` of §14.106 gains the channels `manual`, `bid`, `order`, `premium`, `exercise` and `haulage`.
-- **Preparation.** `prepareCareer.ts commerce fuel exchange` prepares, on the port of `commerce fuel`, a sealed sale, a resting order, an option to exercise and a right left on sale.
+- **Preparation.** `prepareCareer.ts commerce fuel exchange` prepares, on the port of `commerce fuel`, a sealed winch in custody for the third captain, a resting order, an option to exercise and a right left on sale. The port asks 0.001 T of hot fuel per tonne of ore for its own goods.
 
 ## 14.134 — One order of locks (O6.74)
 
@@ -2674,13 +2675,14 @@ An order which the database cancels runs again (§14.140), so `lockOrder.test.ts
 
 **Guard.** `test/setup/lockOrder.ts` runs with every integration test. It wraps the client of PostgreSQL, notes the worlds, stars and hulls that each transaction takes, by `FOR UPDATE`, `UPDATE` or `DELETE`, and fails the test that leaves the order. A second group of hulls fails even when its identifiers happen to come later: the next draw would not be so kind. `LOCK_ORDER_LOG=<file>` writes the faults instead of failing. A new path needs no registration.
 
+**Trade (O3.12).** Sales, bids and proposals call `lockGround` before the market, listing or offer. The set includes the paying hull, the stored hulls read for a display, and the berths and orbit of any world whose accounts change. Transferring a planet includes its stored ships. The guard applies to every caller.
+
 **Left as it is.**
 
-- The sales, bids and manual offers of the Exchange (`fuelPayment.ts`, `exchange.ts`, `exchangeManual.ts`) take the hull of the buyer, then the hull sold or those above the world sold. They hold the world first. The guard names them in `TOLERATED`.
 - A foreign key takes a shared lock on the world named by a hull that is written. The recorder shows them (`implicit-world`). No path of the game takes one out of order any more. The guard does not judge them.
 - A round (COMBAT §21) takes the row of its battle, then the hulls. It is an event: it yields after 100 ms.
 
-**Tests.** `lockOrder.test.ts` plays eleven pairs of real paths. Eight were stopped by the database before `lockGround`, two more before the row of a battle had its place; the last one guards the tactic. `lockGround.test.ts` covers the hull that moves, the bounded tries and the batch that is cut. `lockBook.test.ts` covers the guard. No migration, no new index.
+**Tests.** `lockOrder.test.ts` plays eleven pairs of real paths and crosses a stored ship purchase and a manual acceptance with the ordered pair of hulls. Eight were stopped by the database before `lockGround`, two more before the row of a battle had its place; the last one guards the tactic. `lockGround.test.ts` covers the hull that moves, the bounded tries and the batch that is cut. `lockBook.test.ts` covers the guard. No migration, no new index.
 
 ## 14.135 — The beacon transponder (O2.50, first delivery)
 

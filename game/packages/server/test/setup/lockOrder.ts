@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @verifies docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** Reads every row lock that a server path takes on worlds, stars and hulls,
@@ -10,7 +12,7 @@ import { appendFileSync } from 'node:fs';
 import { sep } from 'node:path';
 import pg from 'pg';
 import { afterEach, expect } from 'vitest';
-import { LockBook, readStatement, toleratedPath, type Fault } from './lockBook.js';
+import { LockBook, readStatement, type Fault } from './lockBook.js';
 
 type Reply = pg.QueryResult<Record<string, unknown>>;
 type Query = (this: pg.Client, ...input: unknown[]) => unknown;
@@ -47,7 +49,7 @@ async function watched(client: pg.Client, input: [string, unknown[] | undefined]
       if (!from.length) continue;
       const seen = { ...each, statement: text.replace(/\s+/g, ' ').trim().slice(0, 160), from };
       if (journal) appendFileSync(journal, `${JSON.stringify({ ...seen, test: expect.getState().currentTestName })}\n`);
-      else if (!toleratedPath(seen)) faults.push(seen);
+      else faults.push(seen);
     }
   };
   if (read.written) {

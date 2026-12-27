@@ -11727,6 +11727,12 @@ at 1% of its peak. Levels across the joins differ by at most 1.52 dB over
 100 ms per side. These are file measurements. Listening and the recorded
 visits to both rooms remain open.
 
+## 2026-12-27 · O3.12 · Who sets the rates of a sale
+
+The listing order requires an owned market and spends its stock. Round 47 describes a risk for goods held for another seller, not a way for a visitor to open that slot. Keep that permission. Exercise the separate seller with goods already in custody. Record the opening host separately so that accepting such a sale never turns a change of title into permission to settle. Older sales necessarily opened at the seller’s own port. Keep their deposits and the existing void and refund on transfer. Reuse the sale quote on both sides and acquire all affected hulls before the market or offer.
+
+The focused rate and lock checks failed first, then passed, as did the checks of a refused purchase in both languages. Unit suites pass with 2,899 shared, 3,678 server and 10,772 client tests. The four workspace type checks, build and 91 campaign checks pass. An extra check of server tests reports the same inherited ship name conflict in the original and revised payment fixture. Migration, integration at both clock speeds, the two crossed transactions and visual review of the three journeys in both languages remain open.
+
 ## 2026-12-27 — What moves when a building works (O1.91)
 
 - [The study](MOVEMENTS.md) covers 29 buildings at three levels. The mine has two plans. The placed models have three separate pivots. The front machines in inspection use 20 mechanisms across the catalogue, including the gas well.

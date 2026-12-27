@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.2, 11.7 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.132 | docs/MANUAL_PLAN.md §10.106 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.108 | docs/BACKLOG.md#O3-3 */
@@ -11,7 +12,8 @@ import { levelMark } from '../i18n/catalogue';
 import { useState } from 'react';
 import { BadgeDollarSign, Gavel, History, ReceiptText, ShoppingBag, Tag } from 'lucide-react';
 import { AUCTION_HOURS, AUCTION_MARKET_LEVEL, STAR_FUELS, validExchangeQuantity, type ExchangeAsset,
-  type ExchangeDuration, type ExchangeListing, type ExchangeLot, type ResourceId } from '@atg/shared';
+  type ExchangeBoard, type ExchangeDuration, type ExchangeListing, type ExchangeLot, type ResourceId } from '@atg/shared';
+import { call } from '../api';
 import { useAppState } from '../state';
 import { FuelTender, useFuelReceipt, useParcelList } from '../payment/FuelTender';
 import { fuelLabels } from '../i18n/fuelLabels';
@@ -41,6 +43,18 @@ function custody({exchangeText: t}: ReturnType<typeof usePortText>, lot: Exchang
   return t.custody;
 }
 
+/** The same lines on the form and the receipt, even when the hold covers the price. */
+function saleRows({ lang, resourceName, tonnes }: ReturnType<typeof usePortText>, timed: boolean,
+  source: ExchangeListing['rateSource'], rates: ExchangeListing['fuelRates'], pending = false): ReviewRow[] {
+  if (!source || !rates) return [];
+  const words = fuelLabels[lang];
+  return [
+    [words.saleRates, <>{source === 'port' ? words.salePort : words.saleFair}{' '}
+      {pending ? words.saleFirstDeposit : timed ? words.saleRatesNote : words.saleFixed}</>],
+    [words.rate, STAR_FUELS.map((fuel) => `${resourceName(fuel)} ${tonnes(rates[fuel])}`).join(' · ')],
+  ];
+}
+
 function ListingForm({ lot }: { lot: ExchangeAsset }) {
   const messages=usePortText(); const {exchangeText: t, wallDuration}=messages;
   const { port, local, review, displaySlot, sales } = useDesk();
@@ -57,12 +71,15 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
   const cells = local.stock.fuel_cells ?? 0;
   const tender = useFuelTender({ bodyId: port.id, resource: 'fuel_cells', dueT: lot.bond, purse: { cargo: local.stock } });
   const fuelRows = useFuelReceipt(tender);
-  const reason = !validExchangeQuantity(reserveT) ? t.tooSmall
+  const terms = local.listingTerms;
+  const quote = saleRows(messages, timed, terms?.rateSource, terms?.fuelRates[resource]);
+  const reason = !quote.length ? fuelLabels[messages.lang].saleMissing
+    : !validExchangeQuantity(reserveT) ? t.tooSmall
     : timed && !slot.timed ? t.levelHelp : tender.reason;
   const submit = () => {
     const rows: ReviewRow[] = [[t.port, port.name], [t.slot, slot.label], [t.asset, lotName(messages, lot)],
       [t.format, timed ? t.auction : t.buyNow], [timed ? t.reserve : t.price, <Resource id={resource} amount={reserveT} />],
-      [t.bond, <Resource id="fuel_cells" amount={tender.goodT} />], ...fuelRows];
+      ...quote, [t.bond, <Resource id="fuel_cells" amount={tender.goodT} />], ...fuelRows];
     if (timed) rows.push([t.duration, `${hours} ${t.gameHours}`],
       [t.wallTime, wallDuration(hours, scale)]);
     const worldName = lot.kind === 'planet' ? lot.name : undefined;
@@ -112,7 +129,7 @@ function ListingForm({ lot }: { lot: ExchangeAsset }) {
       <ResourceSelect label={t.payment} value={resource} onChange={setResource} />
       <Quantity label={timed ? t.opening : t.fixedPrice} value={asking} onChange={setAsking} />
     </div>
-    <Details rows={[[t.bond, <Resource id="fuel_cells" amount={lot.bond} />],
+    <Details rows={[...quote, [t.bond, <Resource id="fuel_cells" amount={lot.bond} />],
       [t.stock, <Resource id="fuel_cells" amount={cells} />]]} />
     <FuelTender tender={tender} />
   </Form>;
@@ -155,8 +172,9 @@ function Seller() {
   </>;
 }
 
-function Buyer({ sale }: { sale: ExchangeListing }) {
-  const messages=usePortText(); const {exchangeText: t, tonnes, date, resourceName}=messages;
+function Buyer({ sale: initial }: { sale: ExchangeListing }) {
+  const [sale, setSale] = useState(initial);
+  const messages=usePortText(); const {exchangeText: t, tonnes, date}=messages;
   const words = fuelLabels[messages.lang];
   const parcels = useParcelList();
   const { port, ship, review, nowMs, sales, claims } = useDesk();
@@ -167,11 +185,13 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
   const debit = amountT - held;
   const available = ship?.cargo[resource] ?? 0;
   const tender = useFuelTender({ bodyId: port.id, resource, dueT: debit,
-    rates: endsAt ? sale.fuelRates : undefined,
-    purse: ship && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
+    rates: sale.fuelRates,
+    purse: ship && sale.fuelRates && purseOf({ cargo: ship.cargo, ...ship.reserves }) });
   const fuelRows = useFuelReceipt(tender);
   const closed = endsAt && Date.parse(endsAt) <= nowMs;
+  const quote = saleRows(messages, !!endsAt, sale.rateSource, sale.fuelRates, sale.ratePending);
   const reason = closed ? t.ended
+    : !quote.length ? words.saleMissing
     : !ship?.docked || !ship.capacity || sale.bodyId !== port.id ? t.vesselNeeded
       : !validExchangeQuantity(amountT) || debit <= 0 || amountT < reserveT ? t.bidFloor
         : tender.reason;
@@ -181,13 +201,11 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
   ];
   if (endsAt) rows.push([t.held, tonnes(held)], [t.debit, <Resource id={resource} amount={Math.max(0, tender.goodT)} />]);
   if (endsAt && sale.myDeposit) rows.push([words.deposit, parcels(sale.myDeposit)]);
-  if (endsAt && sale.fuelRates) rows.push([words.saleRates, STAR_FUELS
-    .filter((fuel) => fuel !== resource)
-    .map((fuel) => `${resourceName(fuel)} ${tonnes(Number(sale.fuelRates![fuel].toPrecision(6)))}`).join(' · ')]);
+  rows.push(...quote);
   const help = deliveryHelp(messages, lot);
   const submit = () => {
     const receipt: ReviewRow[] = [[t.asset, lotName(messages, lot)], [t.port, sale.port], [t.seller, sale.seller],
-      [t.vessel, ship?.name], [t.debit, <Resource id={resource} amount={tender.goodT} />], ...fuelRows];
+      [t.vessel, ship?.name], ...quote, [t.debit, <Resource id={resource} amount={tender.goodT} />], ...fuelRows];
     if (endsAt) receipt.push([t.myBid, <Resource id={resource} amount={amountT} />], [t.closes, date(endsAt)]);
     review({
       title: endsAt ? t.reviewBid : t.reviewPurchase, rows: receipt, transfer: !endsAt,
@@ -198,11 +216,19 @@ function Buyer({ sale }: { sale: ExchangeListing }) {
       execute: () => tender.sign(() => post('purchase', {
         listingId: sale.id, shipId: ship?.id, amountT, action: endsAt ? 'bid' : 'buy',
         ...(tender.signature && { fuel: tender.signature }),
-      })),
+      })).catch(async (error: unknown) => {
+        // The modal pauses board refresh. Going back after a refusal must
+        // get a new sale quote, never the default rates of the host.
+        const board = await call<ExchangeBoard>('GET', `/exchange?bodyId=${encodeURIComponent(port.id)}`)
+          .catch(() => undefined);
+        const fresh = board?.selected?.listings.find((l) => l.id === sale.id);
+        setSale(fresh ?? { ...sale, fuelRates: undefined, rateSource: undefined });
+        throw error;
+      }),
     });
   };
   return <Form label={endsAt ? t.reviewBid : t.reviewPurchase} onSubmit={submit} reason={reason}
-    footnote={endsAt ? <>{help} {t.sealedHelp} {tender.shortT > 0 && words.saleRatesNote}</> : help}>
+    footnote={endsAt ? <>{help} {t.sealedHelp}</> : help}>
     <LotPreview lot={lot} />
     {endsAt && <>
       <Countdown until={endsAt} />
@@ -260,6 +286,7 @@ function SaleCard({ sale, history = false }: { sale: ExchangeListing; history?: 
   const state = sale.won ? t.boughtHere : status === 'sold' && !sale.own ? t.outbid : t.states[status];
   const info: ReviewRow[] = [[sale.own ? t.port : t.seller, sale.own ? sale.port : sale.seller],
     [endsAt ? t.reserve : t.price, <Resource id={sale.resource} amount={sale.reserveT} />]];
+  if (sale.own && status === 'open') info.push(...saleRows(messages, !!endsAt, sale.rateSource, sale.fuelRates, sale.ratePending));
   if (myBidT !== null) info.push([t.myBid, tonnes(myBidT)]);
   if (status === 'open' && sale.myDeposit) info.push([fuelLabels[messages.lang].deposit, parcels(sale.myDeposit)]);
   if (paidT !== null) info.push([t.paid, <Resource id={sale.resource} amount={paidT} />]);

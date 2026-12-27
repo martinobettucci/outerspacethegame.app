@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
@@ -25,6 +26,7 @@ import {
   refusalDetail,
   term,
 } from '@atg/shared';
+import { lockGround } from './hullLocks.js';
 import type pg from 'pg';
 import { activeRooms } from './storageRooms.js';
 import { groundItemSpace } from './itemStorage.js';
@@ -72,6 +74,29 @@ export async function activeWarehouses(c: Reader, bodyId: string) {
   return (await activeRooms(c, bodyId)).map(({ id, level, tile, public: open }) => ({
     id, level, public: open, tileIndex: tile, name: `Warehouse ${tile + 1} · L${level}`,
   }));
+}
+
+/** A display reads stored hulls under lock. A world transfer also moves
+ * stored ships, while a stock payment rebases the berths and orbit.
+ * Repeat the inventory inside lockGround so a new arrival cannot be missed. */
+export function lockExchangeGround(c: pg.PoolClient, input: {
+  bodyId: string; payer?: string; soldHull?: string; soldWorld?: string;
+  display?: boolean; accounts?: boolean;
+}) {
+  const { bodyId, payer, soldHull, soldWorld } = input;
+  const store = input.display ? bodyId : soldWorld;
+  return lockGround(c, {
+    worlds: [bodyId, soldWorld],
+    ports: [input.accounts ? bodyId : null, soldWorld],
+    hulls: async () => {
+      const named = [payer, soldHull].filter((id): id is string => !!id);
+      if (!store) return named;
+      const { rows } = await c.query(
+        "SELECT id FROM ships WHERE docked_body_id=$1 AND status='warehoused'", [store]);
+      return named.concat(rows.map((s) => s.id));
+    },
+    moved: notices.exchangeChangedCheckLatestReceipt,
+  });
 }
 
 /** A visitor only sees display stock. A stored guest hull never belongs to the host. */

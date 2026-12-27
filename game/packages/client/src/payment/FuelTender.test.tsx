@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.2, 11.5, 11.7 | docs/DESIGN_SYSTEM_APP.md §14.124 | docs/MANUAL_PLAN.md §10.106 */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
@@ -158,6 +160,7 @@ describe('a price that a world pays to the game', () => {
       serverTime: new Date(Date.now()).toISOString(), ports: [{ id: 'home', name: 'Velix', own: true, ships: [] }],
       selected: {
         bodyId: 'home', canTrade: true, publicWarehouse: true, hospitality: null, canBrowse: true, dailyMultiplier: 1,
+        listingTerms: { rateSource: 'port', fuelRates: readings.rates },
         warehouses: [], stock, assets: [lot], markets: [{ id: 'm1', name: 'Market', level: 1, slots: [null] }], listings: [],
       },
       contacts: [], proposals: [], history: [], claims: [], positions: [],
@@ -173,7 +176,11 @@ describe('a price that a world pays to the game', () => {
     expect(plate).toContain('From the stock2 T');
     expect(plate).toContain('Left in the stock38 T');
     expect(plate).not.toContain('tank');
+    expect(screen.all('form').at(-1)!.textContent).toContain('The seller owns this port');
     await screen.submit(screen.all('form').at(-1)!);
+    const review = screen.all('.ex-receipt')[0]!.textContent;
+    expect(review).toContain('The seller owns this port');
+    expect(review).toContain('0.001 T');
     await screen.submit(screen.all('form').at(-1)!);
     expect(screen.orders()).toEqual([{ method: 'POST', path: '/exchange/list',
       body: expect.objectContaining({ bond: 5, fuel: { resource: 'fuel_cold', maxT: 2.04 } }) }]);
@@ -267,5 +274,54 @@ describe('the words of a payment in fuel', () => {
   it('fills every line in both languages', () => {
     expect(Object.keys(fuelLabels.fr)).toEqual(Object.keys(fuelLabels.en));
     expect(exchangeText.ratesSaved).not.toBe(marketFr.ratesSaved);
+  });
+});
+
+describe.each(['en', 'fr'] as const)('the sale quote in %s', (lang) => {
+  it.each([false, true])('quotes the fair rate through signature, sealed=%s', async (sealed) => {
+    const lot = { kind: 'item', id: 'kit', key: 'repair_kit', name: 'Repair kit' };
+    const listing = {
+      id: 'sale', bodyId: 'home', seller: 'Farhold', lot, status: 'open', slotIndex: 0,
+      resource: 'ore', reserveT: 5, myBidT: null, endsAt: sealed ? new Date(Date.now() + 86400000).toISOString() : null,
+      rateSource: 'fair', fuelRates: terms.rates.ore,
+    };
+    const ship = { id: 'ship', name: 'Tern', key: 'cargo_m', autoTrade: [], docked: true, capacity: 10, occupied: 1,
+      cargo: { ore: 1 }, items: [], hull: { hullCategory: 'cargo', hullSize: 'm' },
+      reserves: { fuelType: 'cold', fuel: { cold: 10 } } };
+    const board = {
+      serverTime: new Date().toISOString(), ports: [{ id: 'home', name: 'Velix', own: false, ships: [ship] }],
+      selected: { bodyId: 'home', canTrade: true, warehouses: [], stock: {}, assets: [], markets: [], listings: [listing] },
+      contacts: [], proposals: [], history: [], claims: [], positions: [],
+    };
+    let refused = false;
+    screen = await mountScreen(<ExchangeDeck page="auctions" onPage={() => {}} />, (r) => {
+      if (r.path.endsWith('/fuel-rates')) return { body: { ...terms, rates: rates(0.001) } };
+      if (!sealed && r.method === 'POST' && !refused) {
+        refused = true;
+        listing.fuelRates = rates(0.75).ore;
+        return { status: 409, body: { error: 'not_available' } };
+      }
+      return { body: structuredClone(board) };
+    }, lang);
+    const t = lang === 'fr' ? marketFr : exchangeText;
+    await screen.press(screen.find('button', sealed ? t.bid : t.buyNow));
+    const reason = lang === 'fr' ? 'Le vendeur ne possède pas ce port' : 'The seller does not own this port';
+    expect(screen.all('form').at(-1)!.textContent).toContain(reason);
+    expect(screen.requests.some((r) => r.path.endsWith('/fuel-rates'))).toBe(false);
+    await choose('fuel_cold');
+    await screen.submit(screen.all('form').at(-1)!);
+    const receipt = screen.all('.ex-receipt')[0]!.textContent;
+    expect(receipt).toContain(reason);
+    expect(receipt).toContain(lang === 'fr' ? '0,5 T' : '0.5 T');
+    await screen.submit(screen.all('form').at(-1)!);
+    expect(screen.orders()[0]!.body).toMatchObject({
+      action: sealed ? 'bid' : 'buy', amountT: 5, fuel: { resource: 'fuel_cold', maxT: 2 },
+    });
+    if (!sealed) {
+      await screen.press(screen.find('button', t.previousStep));
+      expect(screen.all('form').at(-1)!.textContent).toContain(lang === 'fr' ? '0,75 T' : '0.75 T');
+      expect(screen.orders()).toHaveLength(1);
+      expect(screen.requests.some((r) => r.path.endsWith('/fuel-rates'))).toBe(false);
+    }
   });
 });

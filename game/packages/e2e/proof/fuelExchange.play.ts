@@ -1,3 +1,5 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
+/** @verifies docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @verifies docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** prepareCareer.ts commerce fuel exchange. A captain at the berth, short of
@@ -155,9 +157,23 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   // Line 9: a sealed bid above what the hold carries.
   await market(captain, say('Auctions', 'Enchères')).click();
   await button(captain.getByRole('tabpanel'), say('Place sealed bid', 'Enchérir sous pli fermé')).click();
+  const fair = say('The seller does not own this port', 'Le vendeur ne possède pas ce port');
+  const opening = say('A sealed sale keeps the rates', 'Une vente sous pli garde les taux');
+  await show(form.getByText(fair, { exact: false }));
+  await expect(form).toContainText(opening);
+  await read(captain, '06-bid-rates');
   await enter(form.getByRole('spinbutton', { name: say('Maximum bid (T)', 'Enchère maximale (T)'), exact: true }), '4');
   await pickHot(captain, '06-bid');
   await button(form, say('Review bid', 'Vérifier l’enchère')).click();
+  const receipt = form.locator('.ex-receipt');
+  await show(receipt.getByText(fair, { exact: false }));
+  await expect(receipt).toContainText(opening);
+  const forOne = say('Rate for one tonne', 'Taux pour une tonne');
+  const rateLine = (scope: Locator) => scope.locator('dt:text-is("' + forOne + '") + dd');
+  await expect(rateLine(receipt)).toContainText(hot);
+  const rates = await rateLine(receipt).innerText();
+  expect(rates).not.toContain(hot + say(' 0.001 T', ' 0,001 T'));
+  await read(captain, '06-bid-fair-value');
   await sign(captain, '06-bid', say('Place sealed bid', 'Enchérir sous pli fermé'));
   await expect(dialog(captain)).toBeHidden({ timeout: 15_000 });
   await read(captain, '06-bid-placed');
@@ -168,6 +184,19 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   await show(lesson);
   await read(captain, '07-codex-port');
   await captain.context().close();
+
+  // The third captain reads the same terms from the sale history, away from the port.
+  const seller = await aboardAs('gate-41');
+  await button(rail(seller), new RegExp('^' + say('Market', 'Marché'))).click();
+  await market(seller, say('Auctions', 'Enchères')).click();
+  await seller.getByRole('tab', { name: new RegExp('^' + say('Sale history', 'Historique des ventes')) }).click();
+  const sale = seller.getByRole('tabpanel').locator('.ex-sale').filter({ hasText: fair });
+  await show(sale.getByText(fair, { exact: false }));
+  await expect(sale).toContainText(opening);
+  await expect(rateLine(sale)).toHaveText(rates);
+  await show(rateLine(sale));
+  await read(seller, '07-seller-rates');
+  await seller.context().close();
 
   // The owner reads the proposal: the types and the rates, never a quantity held.
   const host = await aboardAs('exchange-176');

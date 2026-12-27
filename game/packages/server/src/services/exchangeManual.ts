@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/SCHEMA.md §131 | docs/DAT.md §14.133 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -22,7 +23,7 @@ import {
   type Reader, type Row,
 } from './exchangeBase.js';
 import { cargoItemIds } from './exchangeManifest.js';
-import { activeWarehouses, transferStoredVehicle, warehouseAssets } from './exchangeInventory.js';
+import { activeWarehouses, lockExchangeGround, transferStoredVehicle, warehouseAssets } from './exchangeInventory.js';
 import { restingReserve, settlePayment, signFuel, type Payment, type Tender } from './fuelPayment.js';
 
 interface Proposal {
@@ -123,6 +124,9 @@ export function postProposal(
 ) {
   return exchangeTransaction(pool, async (c) => {
     checkTerms(input.get, input.give);
+    // The old form selects the first docked ship only after the world is held.
+    await lockExchangeGround(c, { bodyId: input.bodyId, payer: input.shipId,
+      display: input.get.kind !== 'resource', accounts: !input.shipId });
     const world = (await lockWorlds(c, [input.bodyId])).get(input.bodyId)!;
     if (!world.owner_id || buyer === world.owner_id) unavailable(notices.visitAnotherSovereignProposeExchange);
     if (!legacy && !input.shipId) unavailable(notices.selectDockedVessel);
@@ -248,8 +252,13 @@ export async function answerProposal(
   pool: pg.Pool, player: string, input: Reply, nowMs = Date.now(), legacy = false,
 ): Promise<{ status: string }> {
   const result = await exchangeTransaction(pool, async (c) => {
-    const { rows: [location] } = await c.query('SELECT body_id FROM manual_offers WHERE id=$1', [input.id]);
+    const { rows: [location] } = await c.query('SELECT body_id,ship_id,get_asset FROM manual_offers WHERE id=$1', [input.id]);
     if (!location) missing(notices.noProposalFound);
+    // A counter can change quantities and the payment, never the requested asset or hull.
+    await lockExchangeGround(c, {
+      bodyId: location.body_id, payer: location.ship_id, display: !!location.get_asset,
+      accounts: input.action === 'accept',
+    });
     const world = (await lockWorlds(c, [location.body_id])).get(location.body_id)!;
     const { rows: [offer] } = await c.query('SELECT * FROM manual_offers WHERE id=$1 FOR UPDATE', [input.id]);
     if (!offer) missing(notices.noProposalFound);

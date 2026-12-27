@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DESIGN_SYSTEM.md §§6, 8, 9 | docs/DESIGN_SYSTEM_APP.md §14.132 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.115 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
@@ -198,6 +199,7 @@ function ExchangeBody() {
       <p>{text.fuel}</p>
       <p>{text.fuelWhere}</p>
       <p>{text.fuelOffer}</p>
+      <p>{text.fuelSale}</p>
       <p>{text.fuelSealed}</p>
       <p>{text.fuelStock}</p>
       <p>{text.fuelRates(f.fuelRateMin, f.fuelRateMax)}</p>

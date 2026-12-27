@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O1-68 | docs/GAME_BOOK.md §12 | docs/DAT.md §14.102 | docs/SCHEMA.md §122 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §4.2/§6/§11.4 | docs/DAT.md §14.97 */
@@ -14,7 +15,7 @@ import type { AutoTradeRefusals, AutoTradeRule } from './autoTrade.js';
 import type { RefusalDetail } from './refusals/index.js';
 import { podPrices } from './pods.js';
 import type { IssuedName } from './ships.js';
-import type { Deposit, StarFuel } from './fuelPayment.js';
+import type { Deposit, FuelRates, StarFuel } from './fuelPayment.js';
 import { ALL_RESOURCE_IDS, type ResourceBundle, type ResourceId } from './resources.js';
 import type { Look } from './characters.js';
 import type { Archetype, NpcRole, People, Rarity, VehicleSize } from './types.js';
@@ -202,7 +203,10 @@ export interface ExchangeListing {
   reserveT: number;
   endsAt: string | null;
   myBidT: number | null;
-  /** A sealed sale: the rates that it keeps for its whole life. */
+  /** Live for a fixed sale, kept at opening for sealed bids. */
+  rateSource?: 'port' | 'fair';
+  /** Older sealed sale without a fuel deposit or a snapshot yet. */
+  ratePending?: boolean;
   fuelRates?: Record<StarFuel, number>;
   /** What the caller alone handed over for their bid, in the order of deposit. */
   myDeposit?: Deposit[];
@@ -340,6 +344,8 @@ export interface ExchangeBoard {
       level: number;
       slots: (ExchangePair | { mode: 'listing'; index: number } | null)[];
     }[];
+    /** Only the owner can review a new listing at this port. */
+    listingTerms?: { rateSource: 'port' | 'fair'; fuelRates: FuelRates };
     listings: ExchangeListing[];
   } | null;
   contacts: { id: string; name: string }[];

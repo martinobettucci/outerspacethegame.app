@@ -108,6 +108,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Subject | Decision in force | Date | Chapter | State | Unit |
 |---|---|---|---|---|---|
 | Markets | One to three automatic channels by level. Fixed rate, pools and auctions | 2026-07-12 | [EXCHANGE §3](EXCHANGE.md#3-market-terms-and-liquidity) | served | – |
+| Sale rates | The port sets rates for its own goods. Other sellers receive fair value. Sealed sales keep the opening rates. | 2026-12-26 | [EXCHANGE §11.7](EXCHANGE.md#117-how-a-payment-is-settled) | served, campaign open | O3.12 |
 | Manual offers | Any price, answered by the other side, items included | 2026-07-25 | [EXCHANGE §2](EXCHANGE.md#2-a-public-warehouse-is-a-choice) | served | – |
 | Merchant world | Sells survival goods and fuel without a market, above a reserve | 2026-07-12 | [DESIGN_GUIDE §11.2](DESIGN_GUIDE.md#112-amm--liquidity-the-no-currency-answer) | served | – |
 | Automatic purchases | Limited to three times the last census conversion | 2026-12-25 | [DESIGN_GUIDE §3.5](DESIGN_GUIDE.md#35-hovering) | served | – |
@@ -212,7 +213,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Colour of the bridge | Follows the situation, as console light | 2026-12-23 | [DESIGN_SYSTEM_APP §14.20](DESIGN_SYSTEM_APP.md#1420--action-lighting-and-music) | served in that form | – |
 | Living worlds | Waves, wind, traffic, engines, damage and animals | 2026-12-23 | [ANIMATION §1](ANIMATION.md#1-surface) | served | – |
 | Hour and weather of a world | One clock, a fixed shift and a character per world, drawn from its seed. Colony, battle, globe and header read the same function. No effect on the rules | 2026-12-27 | [DESIGN_SYSTEM_APP §14.145](DESIGN_SYSTEM_APP.md#14145--the-hour-and-the-weather-of-a-world-o195-o196) | sky served, 16 recordings supplied, playback to do | O1.95, O1.96 |
-| Length of the day and bulletin | Share of daylight per world, 10 to 90 %, from its seed. The weather key opens the owner’s bulletin for the next 24 game hours. Other observers see only the current sky | 2026-12-27 | [DESIGN_SYSTEM_APP §14.151](DESIGN_SYSTEM_APP.md#14151--the-length-of-the-day-and-the-weather-bulletin-o199-o253) | owner in proof, telescope to do | O1.99, O2.53 |
+| Length of the day and bulletin | Share of daylight per world, 10 to 90 %, from its seed. The weather key opens the owner’s bulletin for the next 24 game hours. Other observers see only the current sky | 2026-12-27 | [DESIGN_SYSTEM_APP §14.151](DESIGN_SYSTEM_APP.md#14151--the-length-of-the-day-and-the-weather-bulletin-o199-o253) | owner served, campaign open. Telescope to do | O1.99, O2.53 |
 | Solar field | A few fuel cells from sunlight, to help out: 0.25 to 0.45 a day at best, less with few hours of sun, clouds, rain or storm; one per world | 2026-12-27 | [DESIGN_GUIDE §6.1](DESIGN_GUIDE.md#61-solar-field-o530-not-served) | to do | O5.30 |
 | Wind turbine | Same role and outputs, by the speed of the wind; one per world | 2026-12-27 | [DESIGN_GUIDE §6.2](DESIGN_GUIDE.md#62-wind-turbine-o531-not-served) | to do | O5.31 |
 | Management by objects | Open the object, see pictures and quantities | 2026-07-23 | [DESIGN_SYSTEM_APP §5.1](DESIGN_SYSTEM_APP.md#51-icon-first-command-deck-owner-directive-2026-07-23) | served | – |
