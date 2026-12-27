@@ -97,6 +97,11 @@ produce.** Scarcity, logistics and diplomacy are the game.
 - **The radar of every hull counts as sight** (O1.102). What its circle covers is
   on the chart, whether the hull is stopped or in flight, and leaves the chart
   once the circle has passed, unless another instrument still sees it.
+- **A probe explores** (owner, 2026-12-27). Sent to any point of space, it shows
+  every world that enters its radar on the way. While a world is visible, its
+  finder can send hulls there or hail its owner. Once stopped, the probe keeps
+  watch where it stands, so a captain may post several of them as outposts. An
+  adversary who finds one can destroy it, and its sight is lost with it.
 
 ---
 
