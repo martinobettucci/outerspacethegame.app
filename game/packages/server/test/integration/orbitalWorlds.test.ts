@@ -138,6 +138,10 @@ describe('orbital industry', () => {
     await expect(
       launch({ ...proposal, residents: { ...proposal.residents, children: 80 } }),
     ).rejects.toThrow(/passenger/);
+    const { children, actives, seniors } = proposal.residents;
+    await expect(
+      launch({ ...proposal, residents: { children: children + 3, actives: actives - 3, seniors } }),
+    ).rejects.toThrow(/passenger/);
     await s.stock(w, 'water', 49);
     await expect(launch()).rejects.toThrow(/water/);
     await s.stock(w, 'water', 500);
@@ -149,6 +153,15 @@ describe('orbital industry', () => {
     ).toBe(4530 - proposal.residents.actives);
     expect(await s.count('SELECT FROM orbital_projects WHERE body_id=$1', [w])).toBe(0);
     expect(await s.count('SELECT FROM stargates WHERE a_body_id=$1', [w])).toBe(1);
+  });
+  /** @verifies docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/DAT.md §14.104 */
+  it('accepts a birthday since the review and boards the count of the server', async () => {
+    const { s, launch, proposal } = await ready();
+    const { children, actives, seniors } = proposal.residents;
+    const { habitatId } = await launch({ ...proposal, residents: { children: children + 1, actives: actives - 1, seniors } });
+    expect(
+      await s.row('SELECT pop_children children, population - pop_children - pop_seniors actives, pop_seniors seniors FROM bodies WHERE id=$1', [habitatId]),
+    ).toEqual(proposal.residents);
   });
   it('uses the parent cohorts and supplies once, opens the gate, creates a finite sealed living deck', async () => {
     const { s, w, a, id, proposal } = await floating();

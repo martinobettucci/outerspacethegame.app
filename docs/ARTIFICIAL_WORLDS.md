@@ -64,6 +64,11 @@ including at least one active adult. Retain at least 200 residents and
 a working adult there. Respect the available whole counts in each
 cohort and keep demographic fractions at home. Record the departure.
 Reduce local job assignments to available workers after migration.
+
+Births and birthdays go on while the captain reads the review. The order
+stays valid while no age of the reviewed list has moved by more than two
+residents, and the server boards its own count. Beyond that, the captain
+reviews the list again.
 At the same instant, require and transfer exactly 50 T of food (consume
 and move the actual tier, low first), 50 T of water and 200 T of cells
 [TUNE]. Use stock free of market reservations. Leave at least one day

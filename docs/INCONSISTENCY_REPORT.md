@@ -25,13 +25,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : deux préparations de suite au jour 920, TIME_SCALE=3600, 26 décembre. `server/src/api/registry.ts` (`localRegistry`).
 - Issue retenue : les rejouer sur la pile de développement, port 55432.
 
-### La mise en service d’un habitat est refusée dès qu’un habitant de plus est compté
-
-- Status: open
-- Constat : « Commission world » répond « The population has changed. Check the passenger list again. » quand la répartition des 200 000 passagers bouge entre la revue et la confirmation, même d’une unité que l’écran arrondi ne montre pas.
-- Mesure : `server/src/services/orbitalWorlds.ts`, `launchHabitat`, égalité exacte des trois effectifs calculés par `habitatManifest` (`shared/src/orbitals.ts`). Vu une fois sur trois passages de `orbital.play.ts` à TIME_SCALE=3600, 26 décembre. Fréquence à vitesse réelle non mesurée.
-- Issue retenue (27 décembre) : la revue reste valable tant qu’aucune classe d’âge ne bouge de plus de 2 unités sur les 200 embarquées, et le serveur embarque son propre décompte. L’écran, qui a la même égalité stricte, suit la même règle partagée. Mission `cabin-drift`.
-
 ### Au téléphone, Flotte et Défense débordent en largeur
 
 - Status: open

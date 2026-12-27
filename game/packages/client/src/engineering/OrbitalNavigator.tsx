@@ -25,6 +25,7 @@ import {
   discSeen,
   cabinEndurance,
   GAME_DAY_SECONDS,
+  sameCabin,
   type Plot,
   type HabitatLaunch,
   type BurnOrder,
@@ -163,11 +164,7 @@ export function OrbitalNavigator({ world, yard, scale, fleet = null, close, comp
   const stale = world.x !== from.x || world.y !== from.y;
   const deploying = review?.kind === 'deploy' ? review.order : null;
   const crew = deploying?.residents ?? cabins.residents;
-  const manifestChanged =
-    !!deploying &&
-    (crew.children !== cabins.residents.children ||
-      crew.actives !== cabins.residents.actives ||
-      crew.seniors !== cabins.residents.seniors);
+  const manifestChanged = !!deploying && !sameCabin(crew, cabins.residents);
   const obstacle: ProjectNotice | null = trip
     ? null
     : stale

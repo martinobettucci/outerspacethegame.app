@@ -21,6 +21,7 @@ export const HABITAT = {
   buildingDays: 60,
   population: 200,
   leaveAtHome: 200,
+  manifestDrift: 2,
   food: 50,
   water: 50,
   cells: 200,
@@ -162,6 +163,11 @@ export function habitatManifest(source: Pyramid, stock: ResourceBundle, climate:
   if (table.oxygen < day.oxygen - 1e-9) return stop(refusals.checks.air);
   if ((stock.fuel_cells ?? 0) < HABITAT.cells) return stop(refusals.checks.cells(HABITAT.cells));
   return stop(null);
+}
+/** @spec docs/BACKLOG.md#O5-21 | docs/ARTIFICIAL_WORLDS.md §2 | docs/DAT.md §14.104. Births and birthdays go on during a review: a reviewed passenger list stays valid while no age moved by more than manifestDrift units. */
+export function sameCabin(reviewed: Pyramid, now: Pyramid): boolean {
+  return (['children', 'actives', 'seniors'] as const)
+    .every((age) => Math.abs(reviewed[age] - now[age]) <= HABITAT.manifestDrift);
 }
 export function distancePc(a: Plot, b: Plot) {
   return Math.hypot(a.x - b.x, a.y - b.y);

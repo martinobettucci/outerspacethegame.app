@@ -14,6 +14,7 @@ import {
   validDeployment,
   habitatManifest,
   cabinEndurance,
+  sameCabin,
 } from './orbitals.js';
 import { popCap } from './formulas.js';
 import { UNIVERSE_SIZE_PC } from './constants.js';
@@ -238,4 +239,26 @@ test('continuous corridors protect against crossing, collinear overlap, touch, g
   }
   expect(freeCorridor(a, a, a)).toBe(false);
   expect(freeCorridor(a, a, b)).toBe(true);
+});
+
+describe('sameCabin: drift tolerance for reviewed passenger lists', () => {
+  test('the same list gives true', () => {
+    expect(sameCabin({ children: 50, actives: 100, seniors: 50 }, { children: 50, actives: 100, seniors: 50 })).toBe(true);
+  });
+
+  test('one unit from actives to children gives true', () => {
+    expect(sameCabin({ children: 50, actives: 100, seniors: 50 }, { children: 51, actives: 99, seniors: 50 })).toBe(true);
+  });
+
+  test('two units give true', () => {
+    expect(sameCabin({ children: 50, actives: 100, seniors: 50 }, { children: 52, actives: 98, seniors: 50 })).toBe(true);
+  });
+
+  test('three units give false', () => {
+    expect(sameCabin({ children: 50, actives: 100, seniors: 50 }, { children: 53, actives: 97, seniors: 50 })).toBe(false);
+  });
+
+  test('NaN gives false', () => {
+    expect(sameCabin({ children: NaN, actives: 100, seniors: 50 }, { children: 50, actives: 100, seniors: 50 })).toBe(false);
+  });
 });

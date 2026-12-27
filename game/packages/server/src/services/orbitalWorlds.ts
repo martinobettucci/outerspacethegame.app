@@ -35,6 +35,7 @@ import {
   type OrbitalContribution,
   type Pyramid,
   refusalDetail,
+  sameCabin,
 } from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
@@ -285,12 +286,7 @@ export function launchHabitat(
       if (!s) throw denied(notices.yardNoLongerAvailable);
       const { residents: r, supplies, refusal } = habitatManifest(s.pyramid, s.stocks, s.climate, s.residents);
       if (refusal) throw denied(refusal);
-      if (
-        r.actives !== proposal.residents.actives ||
-        r.children !== proposal.residents.children ||
-        r.seniors !== proposal.residents.seniors
-      )
-        throw denied(notices.populationChangedCheckPassengerList);
+      if (!sameCabin(proposal.residents, r)) throw denied(notices.populationChangedCheckPassengerList);
       await payCost(c, world, planet.climate, supplies, at);
       const travellers = apportionPeoples(s.residents, r);
       const trades=await emigrate(c, s, r, travellers);
