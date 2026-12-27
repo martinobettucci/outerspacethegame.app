@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @verifies docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 import { it, expect, vi } from 'vitest';
 import { specimen } from '../../../../studies/yard/specimen';
@@ -80,6 +81,11 @@ it('returns the listener to the latest underlying scene without late updates', (
   expect(field).toHaveBeenCalledTimes(1);
   expect(desk.ambience).toEqual(['telescope']);
   desk.field(base, [{ ...map[0]!, clip: 'warehouse' }], 1.3);
+  expect(desk.ambience).toEqual(['telescope']);
+  // The works end while the monitor is open: the hammers stop, the machine is heard.
+  live.place({ ...site, load: 0, works: 1, building: { ...site.building, status: 'constructing' } }, lens, 5000);
+  expect(field.mock.lastCall![1].filter((p) => p.power > 0).map((p) => p.clip)).toEqual(['building']);
+  live.place(site, lens, 5016);
   expect(desk.ambience).toEqual(['telescope']);
   live.release();
   live.place(site, lens, 9999);

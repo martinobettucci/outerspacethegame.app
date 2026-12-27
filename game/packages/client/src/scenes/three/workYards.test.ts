@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 (a building site keeps its own machines) */
 /** @verifies docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 // workYards.test.ts
 import * as T from 'three';
@@ -22,7 +23,7 @@ const at = (e: ArrayLike<number>, i: number): number => e[i] ?? NaN;
 describe('workYards', () => {
   it('omits inactive and non-industrial sites', () => {
     const { root, tick } = workYards(
-      [site(1, 'residential'), site(2, 'service'), site(3, 'works', 0), site(4, 'industry', 0)],
+      [site(1, 'residential'), site(2, 'service'), site(3, 'works'), site(4, 'industry', 0)],
       7,
     );
     tick(1, false);
@@ -32,7 +33,7 @@ describe('workYards', () => {
   it('stays within six draws, shadow pass included, at 24 sites', () => {
     const { root } = workYards(
       Array.from({ length: 24 }, (_, i) =>
-        site(i, i % 2 ? 'works' : 'industry', 1, i % 6, Math.floor(i / 6)),
+        site(i, 'industry', 1, i % 6, Math.floor(i / 6)),
       ),
       7,
     );
@@ -41,10 +42,10 @@ describe('workYards', () => {
     for (const mesh of all) expect(mesh.count).toBeLessThanOrEqual(mesh.instanceMatrix.count);
   });
 
-  it.each(['industry', 'works'] as const)('%s keeps finite transforms inside the street line', (use) => {
+  it('keeps finite transforms inside the street line', () => {
     const m = new T.Matrix4();
     for (let id = 0; id < 6; id++) {
-      const { root, tick } = workYards([site(id, use, 1, 3, -2)], 11);
+      const { root, tick } = workYards([site(id, 'industry', 1, 3, -2)], 11);
       let reach = 0,
         finite = true;
       for (let t = 0; t < 90; t += 0.25) {
@@ -65,7 +66,7 @@ describe('workYards', () => {
   });
 
   it('moves without teleporting across the full choreography', () => {
-    const { root, tick } = workYards([site(1, 'industry'), site(2, 'works', 1, 1)], 3);
+    const { root, tick } = workYards([site(1, 'industry'), site(2, 'industry', 1, 1)], 3);
     const start = snap(root);
     let previous = start,
       jump = 0,
@@ -82,7 +83,7 @@ describe('workYards', () => {
   });
 
   it('freezes while still and resumes from the same pose', () => {
-    const { root, tick } = workYards([site(1, 'industry'), site(2, 'works', 0.6, 1)], 3);
+    const { root, tick } = workYards([site(1, 'industry'), site(2, 'industry', 0.6, 1)], 3);
     tick(10, false);
     const held = snap(root);
     tick(500, true);
@@ -95,7 +96,7 @@ describe('workYards', () => {
 
   it('is deterministic per seed and varies between seeds', () => {
     const run = (seed: number): number[] => {
-      const { root, tick } = workYards([site(1, 'industry'), site(2, 'works', 1, 1)], seed);
+      const { root, tick } = workYards([site(1, 'industry'), site(2, 'industry', 1, 1)], seed);
       tick(12.5, false);
       return snap(root);
     };

@@ -59,6 +59,8 @@ export * from './formulas.js';
 export * from './instants.js';
 export * from './rng.js';
 export * from './buildings.js';
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
+export * from './works.js';
 export * from './units.js';
 export * from './conversions.js';
 export * from './crusader.js';

@@ -111,11 +111,15 @@ describe('Three-dimensional artwork', () => {
         }
       }
     }
-    const model = buildStructure('telescope', 1, 'hot', 'constructing');
+    // A retooling telescope keeps its full model, stopped; a building site has nothing that turns.
+    const stopped = buildStructure('telescope', 1, 'hot', 'retooling');
+    const site = buildStructure('telescope', 1, 'hot', 'constructing');
     try {
-      expect(model.getObjectByName('pivot')?.userData.angularSpeed).toBe(0);
+      expect(stopped.getObjectByName('pivot')?.userData.angularSpeed).toBe(0);
+      expect(site.getObjectByName('pivot')?.userData.angularSpeed ?? 0).toBe(0);
     } finally {
-      disposeTree(model);
+      disposeTree(stopped);
+      disposeTree(site);
     }
   }, 15_000);
   it('keeps the muzzle on the articulated cannon as the mounting rotates', () => {

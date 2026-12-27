@@ -1,0 +1,51 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138, §14.56, §14.112 | docs/MANUAL_PLAN.md §10.120 | docs/DAT.md §14.142 */
+import { WORKS_STAGES } from '@atg/shared';
+import { useTimeBasis } from '../hooks/durations';
+import { useGameClock } from '../hooks/useGameClock';
+import { term } from '../i18n/catalogue';
+import { formatDuration } from '../i18n/displayUnits';
+import type { Language } from '../i18n/terms';
+import { worksLabels } from '../i18n/worksLabels';
+import { siteProgress } from '../scenes/three/works/progress';
+import { progressOf, type SiteReading } from '../scenes/three/worksite/site';
+import type { PlanetBuilding, PlanetDetail } from '../api';
+
+/** The stage of the works in words, as the planet and the inspection show it.
+ * The announcement changes with the stage only, never with the clock. */
+export function SiteStage({ site, lang }: { site: SiteReading; lang: Language }) {
+  const now = useGameClock(), basis = useTimeBasis(), words = worksLabels[lang];
+  const b = site.building, { stage, turnsAt } = progressOf(site, now);
+  if (b.status !== 'constructing' && b.status !== 'demolishing') return null;
+  const down = b.status === 'demolishing', n = WORKS_STAGES.indexOf(stage), of = WORKS_STAGES.length;
+  const name = words.stage[stage], left = !site.order && site.frozenAt === null && b.completesAt ? Date.parse(b.completesAt) - now : null;
+  const time = (ms: number) => formatDuration(lang, ms / 1000, 'long');
+  const following = !down && turnsAt !== null ? WORKS_STAGES[n + 1] : undefined;
+  return (
+    <section className="site-stage" aria-label={words.works} data-down={down || undefined}>
+      <ol aria-hidden="true">
+        {WORKS_STAGES.map((key, i) => (
+          <li key={key} data-state={i === n ? 'now' : i < n ? 'done' : 'ahead'} />
+        ))}
+      </ol>
+      <p>
+        <strong>{down ? words.stands : words.step(n + 1, of)} · {name}</strong>
+        {following && left !== null && <span>{words.next(words.stage[following], words.real(time(turnsAt! - now)))}</span>}
+      </p>
+      {left !== null && left > 0 && (
+        <span className="site-stage__spoken">
+          {words.left}{lang === 'fr' ? '\u00a0: ' : ': '}
+          {[basis ? words.game(time(left * basis)) : '', words.real(time(left))].filter(Boolean).join(' · ')}
+        </span>
+      )}
+      <span className="site-stage__spoken" role="status">
+        {down ? words.saidDown(term(lang, b.key), name) : words.said(term(lang, b.key), n + 1, of, name)}
+      </span>
+    </section>
+  );
+}
+
+/** The stage beside the name of a plot. */
+export function StageWord({ building: b, world, lang }: { building: PlanetBuilding; world: Pick<PlanetDetail, 'machining' | 'hibernation'>; lang: Language }) {
+  const { stage } = siteProgress(b, world, useGameClock());
+  return stage === 'finished' ? null : <span>{worksLabels[lang].stage[stage]}</span>;
+}

@@ -1115,3 +1115,38 @@ cursor: not-allowed;
     animation: none;
   }
 }
+
+/* @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.112, §14.138 */
+.site-stage {
+  --site-lamp: var(--light-warm);
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 9px 11px 10px;
+  color: var(--text-secondary);
+  background: var(--smoke);
+  box-shadow: var(--well);
+  border-radius: 5px;
+}
+.site-stage ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-stage li { height: 5px; border-radius: 2px; background: color-mix(in srgb, var(--text-secondary) 26%, transparent); }
+.site-stage li[data-state='done'] { background: color-mix(in srgb, var(--light-warm) 62%, transparent); }
+.site-stage li[data-state='now'] { background: var(--site-lamp); outline: 1px solid var(--site-lamp); outline-offset: 1px; }
+.site-stage[data-down] { --site-lamp: var(--ls-danger); }
+.site-stage p { display: grid; gap: 2px; margin: 0; font-size: 12px; line-height: 1.4; }
+.site-stage strong { color: var(--signal-ivory); font-size: 13px; }
+.site-stage__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

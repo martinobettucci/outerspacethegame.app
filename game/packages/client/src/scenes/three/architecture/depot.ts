@@ -7,7 +7,8 @@ export function build(level: number, a: Kit): void {
   const Q = Math.PI / 2;
 
   // Ribbed freight box, .20 x .105 x .11, y = underside (9 pieces)
-  const crate = (c: number, x: number, y: number, z: number, id: number): void => {
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138
+  const crate = (c: number, x: number, y: number, z: number, id: number): void => void a.as('detail', () => {
     const cy = y + 0.0525,
       w = 0.01 + (id % 3) * 0.005,
       mark = c === P.pearl ? P.terra : P.pearl;
@@ -18,7 +19,7 @@ export function build(level: number, a: Kit): void {
     a.box(mark, [x + 0.0225, cy + 0.022, z + 0.0495], [0.022, 0.014, 0.004]);
     a.box(mark, [x + 0.0115 + w / 2, cy + 0.004, z + 0.0495], [w, 0.006, 0.004]);
     a.box(P.brass, [x + 0.102, cy, z + 0.012], [0.005, 0.088, 0.006]);
-  };
+  });
 
   // Transfer rack: one tier per level
   const tints: number[] = [P.terra, P.cobalt, P.ochre, P.pearl, P.cobalt, P.terra];

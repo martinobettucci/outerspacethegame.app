@@ -70,6 +70,11 @@ channel except through the canonical pair, and the only writer of
   market slots (005). Cargo sits in `ships.cargo` (jsonb, tons per
   resource, 001). Capacity is enforced in code via `containersUsed`
   (1 container = 1 T of one fungible, partial tons monopolize — DG §7).
+- `buildings.config.worksMs` (O1.81) — real length in ms of the works under
+  way, written with `completes_at` and removed at their end. The served start
+  is `completes_at` minus this length. Absent on works opened before it: the
+  length of the rule is used. `buildings.config.worksFrom` — built share, 0 to
+  1, when the demolition was ordered. No migration. DAT §14.142.
 
 ## 005_market_trades (fixed-rate market L1, GB §9/§13)
 

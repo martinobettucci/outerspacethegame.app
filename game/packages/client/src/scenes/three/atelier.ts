@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 (parts named for the works) */
 /** @spec docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 (opening of a room) */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -46,12 +47,16 @@ export function randomFrom(seed: number) {
 // Explicit material on a particular part. The tint remains available to
 // untextured chart models, and climate and assembly colours stay per vertex.
 type Coating = { color: number; skin: Finish; density?: number; phase?: number };
-type Paint = number | Coating;
+export type Paint = number | Coating;
+/** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
+export type SiteRole = 'footing' | 'member' | 'deck' | 'mass' | 'sheet' | 'plant' | 'detail' | 'lamp';
 export const coat = {
   armour: (color: number): Coating => ({ color, skin: 'combat-armour' }),
   cladding: (color: number): Coating => ({ color, skin: 'habitat-ceramic' }),
   refractory: (color: number): Coating => ({ color, skin: 'heat-shield' }),
   concrete: (color: number): Coating => ({ color, skin: 'pad-concrete' }),
+  /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 — bare earth, on the grain of the roads. */
+  soil: (color: number): Coating => ({ color, skin: 'road-asphalt', density: 2.1 }),
   // Five pressed crests per repeat. Lock one crest to a modelled rib.
   freight(color: number, rib: number, pitch: number): Coating {
     const density = 1 / (5 * pitch);
@@ -178,6 +183,13 @@ export class Atelier {
     const solid = moulds.of('box ' + size + ' ' + round, () => (round ? new RoundedBoxGeometry(...size, 1, round) : new T.BoxGeometry(...size)));
     return this.part(solid, c, at, rot, lit);
   }
+  /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142
+   * Names the part that a run of solids plays on a building site, where their shape
+   * alone would mislead. The finished model does not read it. */
+  as(_role: SiteRole, lay: () => void) {
+    lay();
+    return this;
+  }
   lamp(c: number, at: XYZ, size: XYZ, rot?: XYZ) {
     return this.box(c, at, size, rot, true);
   }
@@ -246,6 +258,14 @@ export class Atelier {
     }
     const turn = new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize()));
     return this.part(solid, c, a.lerp(b, 0.5).toArray(), turn, lit, undefined, true);
+  }
+  /** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142
+   * A thin bar of a frame or a lattice. Its ends are buried in others: no caps. */
+  bar(c: number, from: XYZ, to: XYZ, radius: number, sides = 4) {
+    const a = new T.Vector3(...from), b = new T.Vector3(...to), run = b.clone().sub(a), length = run.length();
+    const solid = moulds.of(`bar ${radius} ${length} ${sides}`, () => new T.CylinderGeometry(radius, radius, length, sides, 1, true));
+    const turn = new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), run.normalize()));
+    return this.part(solid, c, a.lerp(b, 0.5).toArray(), turn, false, undefined, true);
   }
   /** Convex octagonal cross sections along X [x, centreY, halfHeight, halfBeam, offsetZ]. */
   hull(c: Paint, sections: [number, number, number, number, number?][], lit = false) {

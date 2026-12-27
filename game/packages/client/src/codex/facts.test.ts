@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §§5/10.111 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §10.87 */
 /** @verifies docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/MANUAL_PLAN.md §10.99 */
@@ -44,6 +45,7 @@ import {
   STARTER_ALLOWANCE_DAYS,
   MIN_FLIGHT_PC, PROBE_SCAN_PC, SHIP_SCAN_PC,
   GAME_DAY_SECONDS,
+  WORKS_SHARES,
   HAZARD_RADIUS_PC, HULL_WEAR_FLOOR_HP, HULL_WEAR_FRACTION_PER_DAY,
   JUNK_IMPACT_HP_PER_T, JUNK_HAZARD_HP_PER_T_PER_DAY,
   HARVEST_D_SAFE_PC,HARVEST_D_MAX_PC,
@@ -103,6 +105,7 @@ import * as shared from '@atg/shared';
 describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
   it('simulation clock', () => {
     expect(CODEX_FACTS.daySeconds).toBe(GAME_DAY_SECONDS);
+    expect(CODEX_FACTS.worksShares).toEqual({ structure: 100 * WORKS_SHARES.structure, semi: 100 * WORKS_SHARES.semi });
   });
 
   it('crew, exploration and settlement', () => {

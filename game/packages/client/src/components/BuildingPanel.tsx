@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/DESIGN_SYSTEM.md §§6–8 | docs/DESIGN_SYSTEM_APP.md §14.123 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -93,6 +94,7 @@ import {resourceName,type Language} from '../i18n/terms';
 import { term, levelMark, recipeName } from '../i18n/catalogue';
 import {InspectFacility} from './WorkshopMonitor';
 import type {SiteReading} from '../scenes/three/worksite/site';
+import { SiteStage } from './SiteStage';
 import { textFor, useLanguage } from '../i18n/language';
 import { EfficiencyCurve } from './EfficiencyCurve.tsx';
 import { StorageCurve } from './StorageCurve';
@@ -480,6 +482,8 @@ export function BuildingPanel({
           tone={building.status === 'demolishing' ? 'danger' : 'warning'}
         />
       )}
+
+      {(building.status === 'constructing' || building.status === 'demolishing') && <SiteStage site={site} lang={lang} />}
 
       {building.status === 'retooling' && (
         <p className="ls-help-row ls-retool-pause">

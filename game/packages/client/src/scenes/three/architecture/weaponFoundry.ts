@@ -31,7 +31,8 @@ export function build(level: number, a: Kit): void {
       0.02 + t * Math.cos(p) - up * Math.sin(p),
     ];
 
-  const cannon = (x: number, p: number, stage: number) => {
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138
+  const cannon = (x: number, p: number, stage: number) => void a.as('plant', () => {
     const at = bore(x, p),
       tilt: V = [-p, 0, 0],
       roll: V = [quarter - p, 0, 0];
@@ -69,7 +70,7 @@ export function build(level: number, a: Kit): void {
       a.box(pearl, at(t, 0.05), [0.046, 0.012, 0.05], tilt);
       for (const s of sides) a.box(pearl, at(t, 0.012, s * 0.05), [0.01, 0.05, 0.05], tilt);
     }
-  };
+  });
 
   // Monorail hoist carrying an articulated caliper that grips the muzzle segment
   const hoist = (x: number, p: number) => {

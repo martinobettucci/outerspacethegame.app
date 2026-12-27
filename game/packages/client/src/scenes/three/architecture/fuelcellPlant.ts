@@ -30,7 +30,8 @@ export function build(level: number, a: Kit): void {
     [0.95, 2.1, 3.14, 4.18, 5.33].forEach((q, i) => {
       const lx = 0.056 * Math.cos(Math.PI / 4 + q),
         lz = 0.056 * Math.sin(Math.PI / 4 + q);
-      a.beam(i % 2 ? C.glass : C.cobalt, at(x, 0.06, lx, lz), at(x, 0.39, lx, lz), 0.026);
+      // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138
+      a.as('plant', () => a.beam(i % 2 ? C.glass : C.cobalt, at(x, 0.06, lx, lz), at(x, 0.39, lx, lz), 0.026));
     });
     for (const q of [-0.62, 0.62]) {
       const lx = 0.074 * Math.cos(Math.PI / 4 + q),

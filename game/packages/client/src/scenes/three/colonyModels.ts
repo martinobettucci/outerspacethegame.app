@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
 import { build as buildDryMine } from './architecture/mine';
 import { build as buildGasWell } from './architecture/gasworks';
 import { architecture, drives } from './architecture';
-import type { BuildingKey, UnitKey } from '@atg/shared';
+import type { BuildingKey, UnitKey, WorksStage } from '@atg/shared';
+import { parkedMachines, planOf, siteOf, type Plan } from './works/stages';
+import { Survey } from './works/survey';
 import { Atelier, coat, paint as p, TAU, type XYZ } from './atelier';
 
 const sides = [-1, 1];
@@ -78,13 +81,66 @@ function shelter(a: Atelier, climate: string) {
   }
 }
 
+/** Lays the plan of a building on a kit, its moving part on another. */
+function layPlan(key: BuildingKey, level: number, recipe: string | null | undefined, a: Atelier, rotor: Atelier) {
+  if (key === 'mine' && recipe?.startsWith('extract:')) {
+    const resource = recipe.slice(8);
+    if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) buildGasWell(level, a, resource);
+    else buildDryMine(level, a, resource);
+  } else architecture[key](level, a);
+  drives[key]?.(level, rotor);
+}
+
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142
+ * What a building under works shows besides its status. */
+export interface WorksLook {
+  stage: WorksStage;
+  /** Level that the works will reach, when the standing one stays. */
+  goal?: number | null;
+  /** The view moves the crane and the digger itself. */
+  live?: boolean;
+}
+const plans = new Map<string, Plan>();
+/** The sorted pieces of a design. They do not depend on the climate. */
+export function surveyed(key: BuildingKey, level: number, recipe?: string | null) {
+  const id = [key, level, key === 'mine' ? recipe : ''].join('/');
+  let plan = plans.get(id);
+  if (!plan) {
+    const kit = new Survey(16, 3.55);
+    layPlan(key, level, recipe, kit, kit);
+    plans.set(id, (plan = planOf(kit.pieces)));
+  }
+  return plan;
+}
+function buildWorks(key: BuildingKey, level: number, climate: string, status: string, recipe: string | null | undefined, look: WorksLook) {
+  const stage = look.stage as Exclude<WorksStage, 'finished'>, a = new Atelier(16, 3.55, climate);
+  const goal = surveyed(key, look.goal ?? level, recipe), kept = look.goal ? surveyed(key, level, recipe) : null;
+  const site = siteOf({ stage, goal, kept, demolishing: status === 'demolishing', colour: p.pearl });
+  if (kept) {
+    pad(a, p.amber, level);
+    shelter(a, climate);
+  }
+  for (const piece of site.pieces) piece.lay(a);
+  if (!look.live) for (const piece of parkedMachines(site.machines, stage)) piece.lay(a);
+  const model = a.finish(key + '-' + stage);
+  model.userData.machines = site.machines;
+  model.userData.stage = stage;
+  model.traverse((m) => {
+    if (m instanceof T.Mesh && m.name === 'lamps') m.material.color.setScalar(0.29);
+  });
+  return model;
+}
+
 export function buildStructure(
   key: BuildingKey,
   level = 1,
   climate = 'temperate',
   status = 'active',
   recipe?: string | null,
+  look?: WorksLook,
 ) {
+  const stage = look?.stage ?? (status === 'constructing' || status === 'demolishing' ? 'semi' : 'finished');
+  if (stage !== 'finished') return buildWorks(key, level, climate, status, recipe, { ...look, stage });
   const a = new Atelier(16, 3.55, climate),
     rotor = new Atelier(16, 3.55, climate);
   const accent =
@@ -98,23 +154,10 @@ export function buildStructure(
             ? p.mint
             : p.blue;
   pad(a, accent, level);
-  if (key === 'mine' && recipe?.startsWith('extract:')) {
-    const resource = recipe.slice(8);
-    if (['hydrogen', 'oxygen', 'deuterium'].includes(resource)) buildGasWell(level, a, resource);
-    else buildDryMine(level, a, resource);
-  } else architecture[key](level, a);
-  drives[key]?.(level, rotor);
+  layPlan(key, level, recipe, a, rotor);
   const speed = key === 'stargate_yard' ? 0.31 : key === 'telescope' ? 0.17 : 0.26;
   const pivot: XYZ = [0, key === 'stargate_yard' ? 0.5 : 0, 0];
   shelter(a, climate);
-  if (status === 'constructing' || status === 'demolishing' || status === 'retooling') {
-    for (const s of sides)
-      for (const t of sides) {
-        a.box(p.ochre, [0.403 * s, 0.426, 0.403 * t], [0.031, 0.752, 0.031]);
-        a.beam(accent, [0.403 * s, 0.168, 0.403 * t], [0.403 * s, 0.754, -0.403 * t], 0.009, 0.009, true);
-        a.beam(p.steel, [0.403 * s, 0.754, 0.403 * t], [-0.403 * s, 0.754, 0.403 * t], 0.02);
-      }
-  }
   const model = a.finish(key + '-L' + level);
   const mobile = rotor.finish('pivot');
   if (mobile.children.length) {

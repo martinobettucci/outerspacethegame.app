@@ -41,6 +41,8 @@ export function sitePickup(desk: ListeningDesk, token: object) {
       const key = [
         site.load,
         site.works,
+        site.staffed,
+        b.status,
         b.condition?.revision,
         b.condition?.incidentAt != null || b.condition?.repairDueAt != null ? Math.floor(ms / 250) : 0,
         lens.angle,

@@ -2357,7 +2357,19 @@ of the device remains the default.
 | Semi-finished | 60 to 100 % | Walls and roof partly closed, large equipment in place, scaffolding, no lights in service. |
 | Finished | Works done | The full model, unchanged. |
 
-The shares are `[TUNE]`. The colony and the inspection show the same stage at the same time. A change of level starts from the building that stands, and its stages show only the new parts. A demolition reads the table from the bottom to the top. A retooling keeps the full model, because nothing is built. The stage is also said in words, with the time left. With reduced motion the stages change without a transition.
+The shares are `[TUNE]` (`WORKS_SHARES` in shared). The colony and the inspection show the same stage at the same time. A change of level starts from the building that stands, and its stages show only the new parts. A demolition reads the table from the bottom to the top. A retooling keeps the full model, because nothing is built.
+
+**Taken from the building.** The parts of the real model are sorted by what they are: footing, column, floor, wall, roof, plant, light. A solid volume gives a steel frame of its own size. A part that the sorting misreads is tagged in the file of its building. Goods, crops, water, hulls and lights in service come with the last stage only.
+
+**On the plot.** One crane or one digger, supplies, a cabin, and scaffolds at the semi-finished stage. The crane stands on the free corner. No light hangs over a bare ground.
+
+**In the inspection.** The yard beside a new building holds steel, pipes, panels and the crated machine. The machine is in place from the semi-finished stage on. It leaves at the same stage of a demolition, and it stays during a change of level. Two people work in front. The lens keeps the crane in the picture. A change of stage, a new level and the end of the works never open the connection again and never move the camera. Before the picture comes, a bare site or a demolition shows a barrier icon and the name of its stage. The photograph is kept for a building that stands.
+
+**In words.** The panel of the building shows four bars without a label, then one line, « Stage 2 of 4 · Structure », and the next stage with its real time. The countdown of the works is above it and is not repeated for the eye. A screen reader gets the time left in words, and one announcement per stage. A demolition says what still stands. The name of the stage follows the state in the inspection and in the plate of the plot. Works paid by instalments give no date for the next stage, because a payment decides it.
+
+**For others.** Another captain sees an open site, always semi-finished. Nothing more is served to them.
+
+With reduced motion the stages change without a transition. Motion: ANIMATION §19.
 
 ### 14.139 · The purpose before the price (O1.85)
 

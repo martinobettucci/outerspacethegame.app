@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
-import type { BuildingKey } from '@atg/shared';
+import type { BuildingKey, MachiningOrder } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../../../api';
 import { siteActivity } from '../siteActivity';
+import { siteProgress } from '../works/progress';
 
 export const mechanismLabels = {
   oreConveyor: ['Crushing line', 'Concassage'],
@@ -72,6 +74,8 @@ export interface SiteReading {
   building: PlanetBuilding;
   load: number;
   works?: number;
+  /** The payments of a building machined by instalments. */
+  order?: MachiningOrder;
   staffed: boolean;
   frozenAt: number | null;
   scale: number;
@@ -100,27 +104,35 @@ export function readWorksite(world: PlanetDetail, b: PlanetBuilding, scale: numb
     building: b,
     load: productionMotion(b, activity.load),
     ...(activity.use === 'works' ? { works: activity.load } : {}),
+    order: world.machining?.find((o) => o.kind === 'building' && o.targetId === b.id),
     staffed: world.population > 0 && frozenAt === null,
     frozenAt,
     scale,
   };
 }
 
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
+export function progressOf({ building, order, frozenAt }: SiteReading, nowMs: number) {
+  return siteProgress(building, {
+    machining: order ? [order] : [],
+    hibernation: frozenAt === null ? undefined : { mode: 'sealed', orderedMs: 0, dueMs: frozenAt, sealedMs: frozenAt, calendar: { total: 0, nextMs: null, groups: [] } },
+  }, nowMs);
+}
+
 // A change in the live throughput should advance the same mechanism,
-// not replace its geometry or recenter the pilot's camera.
-export function siteSignature({ building: b, climate, orbital, frozenAt, staffed, load }: SiteReading) {
-  return JSON.stringify([
-    b.id,
-    b.key,
-    b.level,
-    b.status,
-    b.recipe,
-    b.condition?.revision,
-    b.condition?.repairDueAt,
-    climate,
-    orbital,
-    frozenAt,
-    staffed,
-    load > 0,
-  ]);
+// not replace its geometry or recenter the pilot's camera. Works that turn a
+// page, end or begin change the building on its plot and nothing around it.
+export function siteSignature({ building: b, climate, orbital }: SiteReading) {
+  return JSON.stringify([b.id, b.key, b.recipe, climate, orbital]);
+}
+/** The machine of the yard is large equipment: it comes at the semi-finished
+ * stage of the first works and leaves with the same stage of a demolition. */
+export function equipped(site: SiteReading, nowMs: number) {
+  const { stage, goal } = progressOf(site, nowMs);
+  return goal !== null || stage === 'semi' || stage === 'finished';
+}
+/** What the building itself shows. */
+export function houseSignature(site: SiteReading, nowMs: number) {
+  const { building: b, frozenAt, staffed, load } = site, { stage, goal } = progressOf(site, nowMs);
+  return JSON.stringify([b.level, b.status, stage, goal, b.condition?.revision, b.condition?.repairDueAt, frozenAt, staffed, load > 0]);
 }

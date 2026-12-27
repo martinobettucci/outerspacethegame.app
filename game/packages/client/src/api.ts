@@ -188,7 +188,10 @@ export interface PlanetBuilding {
   level: number;
   tileIndex: number | null;
   status: 'constructing' | 'active' | 'demolishing' | 'retooling';
+  /** When the works under way began, and the built share a demolition started from. */
+  startedAt?: string | null;
   completesAt: string | null;
+  worksFrom?: number | null;
   recipe: string | null;
   workforce: number;
   runPct: number;

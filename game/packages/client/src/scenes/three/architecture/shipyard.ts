@@ -50,8 +50,11 @@ export function build(level: number, a: Kit): void {
     const at = (d: number, y: number): V => [x + s * k * d, y, z + k * d];
     a.box(P.carbon, [x, 0.095, z], [0.085, 0.03, 0.085]);
     truss([x, 0.105, z], [x, h - 0.02, z], 0.032, n, 0.0045);
-    a.drum(P.brass, [x, h - 0.015, z], 0.036, 0.022);
-    a.box(P.slate, at(0, h + 0.01), [0.05, 0.035, 0.045], yaw);
+    // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138
+    a.as('member', () => {
+      a.drum(P.brass, [x, h - 0.015, z], 0.036, 0.022);
+      a.box(P.slate, at(0, h + 0.01), [0.05, 0.035, 0.045], yaw);
+    });
     a.box(P.pearl, at(0.045, h - 0.035), [0.045, 0.05, 0.04], yaw);
     a.lamp(P.amber, at(0.0685, h - 0.035), [0.004, 0.022, 0.03], yaw);
     truss(at(0, h + 0.018), at(reach, h + 0.018), 0.02, n, 0.0035);
@@ -108,39 +111,44 @@ export function build(level: number, a: Kit): void {
 
   // Starship: finished nose and tail, open midsection, bare starboard wing.
   const flat: V = [Math.PI / 2, 0, 0];
-  a.box(P.joint, [0, 0.235, -0.06], [0.05, 0.045, 0.3]);
-  for (let i = 0; i < 5; i++) a.drum(P.brass, [0, 0.235, 0.005 - i * 0.04], 0.042, 0.006, 0.042, 20, flat);
-  a.drum(P.frost, [0, 0.235, 0.045], 0.042, 0.05, 0.042, 20, flat);
-  a.ball(P.pearl, [0, 0.235, 0.16], [0.05, 0.038, 0.18]);
-  a.ball(P.glass, [0, 0.259, 0.2], [0.02, 0.02, 0.055]);
-  a.box(P.pearl, [0, 0.236, -0.225], [0.11, 0.068, 0.11]);
-  a.box(P.slate, [0, 0.274, -0.225], [0.06, 0.012, 0.09]);
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — no ship lies in a dock that is not finished.
+  a.as('detail', () => {
+    a.box(P.joint, [0, 0.235, -0.06], [0.05, 0.045, 0.3]);
+    for (let i = 0; i < 5; i++) a.drum(P.brass, [0, 0.235, 0.005 - i * 0.04], 0.042, 0.006, 0.042, 20, flat);
+    a.drum(P.frost, [0, 0.235, 0.045], 0.042, 0.05, 0.042, 20, flat);
+    a.ball(P.pearl, [0, 0.235, 0.16], [0.05, 0.038, 0.18]);
+    a.ball(P.glass, [0, 0.259, 0.2], [0.02, 0.02, 0.055]);
+    a.box(P.pearl, [0, 0.236, -0.225], [0.11, 0.068, 0.11]);
+    a.box(P.slate, [0, 0.274, -0.225], [0.06, 0.012, 0.09]);
+  });
   const plank = (s: number, i: number) =>
-    slab(
+    a.as('detail', () => slab(
       i === 3 ? P.frost : P.pearl,
       [s * 0.025, 0.236 + i * 0.0015, 0.02 - 0.0475 * (i + 0.5)],
       [s * 0.2, 0.236 + i * 0.0015, -0.19 - 0.01125 * (i + 0.5)],
       0.05,
       0.012,
-    );
+    ));
   const pod = (s: number) =>
-    a.beam(P.slate, [s * 0.205, 0.236, -0.16], [s * 0.205, 0.236, -0.27], 0.008, 0.004);
-  for (const s of sides) {
-    const lead: V = [s * 0.02, 0.232, 0.02],
-      leadTip: V = [s * 0.205, 0.232, -0.19];
-    const trail: V = [s * 0.02, 0.232, -0.17],
-      trailTip: V = [s * 0.205, 0.232, -0.235];
-    for (const e of sides)
-      a.beam(P.frost, [s * 0.03, 0.235 + e * 0.027, 0.03], [s * 0.03, 0.235 + e * 0.027, -0.175], 0.003);
-    a.beam(P.brass, lead, leadTip, 0.007, 0.005);
-    a.beam(P.brass, trail, trailTip, 0.006, 0.004);
-    if (s > 0)
-      for (let i = 1; i <= 5; i++)
-        a.beam(P.steel, mix(lead, leadTip, i / 5), mix(trail, trailTip, i / 5), 0.004);
-    slab(P.frost, [s * 0.03, 0.232, 0.2], [s * 0.085, 0.232, 0.13], 0.03, 0.008);
-    a.beam(P.carbon, [s * 0.052, 0.236, -0.26], [s * 0.052, 0.236, -0.33], 0.026, 0.03);
-    a.beam(P.brass, [s * 0.052, 0.236, -0.325], [s * 0.052, 0.236, -0.355], 0.03, 0.022);
-  }
+    a.as('detail', () => a.beam(P.slate, [s * 0.205, 0.236, -0.16], [s * 0.205, 0.236, -0.27], 0.008, 0.004));
+  a.as('detail', () => {
+    for (const s of sides) {
+      const lead: V = [s * 0.02, 0.232, 0.02],
+        leadTip: V = [s * 0.205, 0.232, -0.19];
+      const trail: V = [s * 0.02, 0.232, -0.17],
+        trailTip: V = [s * 0.205, 0.232, -0.235];
+      for (const e of sides)
+        a.beam(P.frost, [s * 0.03, 0.235 + e * 0.027, 0.03], [s * 0.03, 0.235 + e * 0.027, -0.175], 0.003);
+      a.beam(P.brass, lead, leadTip, 0.007, 0.005);
+      a.beam(P.brass, trail, trailTip, 0.006, 0.004);
+      if (s > 0)
+        for (let i = 1; i <= 5; i++)
+          a.beam(P.steel, mix(lead, leadTip, i / 5), mix(trail, trailTip, i / 5), 0.004);
+      slab(P.frost, [s * 0.03, 0.232, 0.2], [s * 0.085, 0.232, 0.13], 0.03, 0.008);
+      a.beam(P.carbon, [s * 0.052, 0.236, -0.26], [s * 0.052, 0.236, -0.33], 0.026, 0.03);
+      a.beam(P.brass, [s * 0.052, 0.236, -0.325], [s * 0.052, 0.236, -0.355], 0.03, 0.022);
+    }
+  });
   for (let i = 0; i < 4; i++) plank(-1, i);
   pod(-1);
 
@@ -180,9 +188,11 @@ export function build(level: number, a: Kit): void {
   if (level >= 2) {
     plank(1, 2);
     plank(1, 3);
-    a.box(P.pearl, [0, 0.281, -0.08], [0.045, 0.012, 0.16]);
-    for (const s of sides)
-      a.box(P.pearl, [s * 0.045, 0.303, -0.245], [0.007, 0.075, 0.06], [-0.35, 0, -s * 0.3]);
+    a.as('detail', () => {
+      a.box(P.pearl, [0, 0.281, -0.08], [0.045, 0.012, 0.16]);
+      for (const s of sides)
+        a.box(P.pearl, [s * 0.045, 0.303, -0.245], [0.007, 0.075, 0.06], [-0.35, 0, -s * 0.3]);
+    });
     welder(-1, 0.04);
     tank(0.13);
     a.box(P.pearl, [-0.375, 0.292, 0.07], [0.08, 0.05, 0.1]);

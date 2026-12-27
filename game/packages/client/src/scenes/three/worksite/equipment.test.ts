@@ -1,15 +1,17 @@
+/** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 /** @verifies docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 import { describe, it, expect } from 'vitest';
 import * as T from 'three';
 import { BUILDINGS } from '@atg/shared';
 import { specimen } from '../../../../studies/yard/specimen';
-import { mechanismFor, mechanisms, productionMotion, siteSignature, type Mechanism } from './site';
+import { mechanismFor, mechanisms, equipped, productionMotion, houseSignature, siteSignature, type Mechanism } from './site';
 import { equipment } from './equipment';
-import { deckY, dockMachine, equipmentBounds, rigX, yardWidth } from './mount';
+import { deckY, dockMachine, equipmentBounds, machineTop, rigX, yardWidth } from './mount';
 import { serviceYard } from './serviceYard';
 import { WorkLens } from './workLens';
 import { disposeTree } from '../atelier';
+import { siteStores } from '../works/stores';
 
 describe('The selected site controls the inspection table', () => {
   it('covers every commissioned design and only the permitted gas wells', () => {
@@ -45,16 +47,45 @@ describe('The selected site controls the inspection table', () => {
     }
     for (const status of ['constructing', 'demolishing', 'retooling'] as const)
       expect(productionMotion({ ...b, status }, 1)).toBe(0);
-    expect(siteSignature(site)).toEqual(siteSignature({ ...site, load: 0.05 }));
+    // The camera, the yard and the machine stay through the whole life of a building.
+    const now = Date.now(), works = { startedAt: new Date(now - 4e6).toISOString(), completesAt: new Date(now + 6e6).toISOString() };
     for (const patch of [
-      { orbital: true },
-      { load: 0 },
+      { load: 0.05 }, { load: 0 },
       { building: { ...b, level: 2 } },
+      { building: { ...b, status: 'constructing' as const, upgradeTo: 2, ...works } },
       { building: { ...b, condition: damage } },
-      { building: { ...b, recipe: 'extract:oxygen' } },
-    ]) {
-      expect(siteSignature(site)).not.toEqual(siteSignature({ ...site, ...patch }));
-    }
+    ]) expect(siteSignature({ ...site, ...patch })).toEqual(siteSignature(site));
+    for (const patch of [{ orbital: true }, { building: { ...b, recipe: 'extract:oxygen' } }])
+      expect(siteSignature({ ...site, ...patch })).not.toEqual(siteSignature(site));
+    // The building alone changes on its plot.
+    expect(houseSignature({ ...site, load: 0.05 }, now)).toEqual(houseSignature(site, now));
+    const seen = new Set([site, { ...site, load: 0 }, { ...site, building: { ...b, level: 2 } }, { ...site, building: { ...b, condition: damage } }].map((s) => houseSignature(s, now)));
+    const open = { ...site, load: 0, building: { ...b, status: 'constructing' as const, upgradeTo: null, ...works } };
+    for (const at of [now - 3.9e6, now, now + 4e6]) seen.add(houseSignature(open, at));
+    expect(seen.size).toBe(7);
+  });
+  it('stores the materials on the yard until the machine arrives, and never on a yard that has it', () => {
+    const site = specimen('waterworks', 'temperate', 'x', 1, 0), now = Date.now(), H = 36e5;
+    const at = (share: number, patch: object) => equipped({ ...site, building: { ...site.building, startedAt: new Date(now - share * H).toISOString(), completesAt: new Date(now + (1 - share) * H).toISOString(), ...patch } }, now);
+    const first = { status: 'constructing' as const, upgradeTo: null }, down = { status: 'demolishing' as const };
+    expect([0.1, 0.4, 0.7].map((s) => at(s, first))).toEqual([false, false, true]);
+    expect([0.1, 0.5, 0.9].map((s) => at(s, down))).toEqual([true, false, false]);
+    for (const s of [0.1, 0.4, 0.7]) expect(at(s, { ...first, upgradeTo: 2 })).toBe(true);
+    expect(equipped(site, now)).toBe(true);
+    const stores = siteStores('temperate'), box = new T.Box3().setFromObject(stores, true);
+    expect(stores.children.length).toBeLessThanOrEqual(7);
+    expect(box.min.y).toBeGreaterThanOrEqual(-0.001);
+    expect(box.max.z, 'the crew has the front').toBeLessThan(0.27);
+    expect(Math.max(box.max.x, -box.min.x, -box.min.z)).toBeLessThan(0.44);
+    disposeTree(stores);
+  });
+  it('frames the yard by its machine while that machine is still in its crates', async () => {
+    const actor = (await equipment.coolingIntake())(3), berth = dockMachine(actor), top = machineTop(berth);
+    berth.visible = false;
+    expect(machineTop(berth)).toBe(top);
+    expect(top).toBeGreaterThan(0.1);
+    expect(berth.visible).toBe(false);
+    actor.dispose();
   });
   it('keeps both lens presets on a bounded plane after moving or resizing', () => {
     const lens = new WorkLens(0.8, 0.68);

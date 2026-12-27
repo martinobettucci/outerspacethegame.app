@@ -143,30 +143,35 @@ export function buildRotor(level: number, a: Kit): void {
   const place = (side: number, y: number, fwd: number): V => [(side + fwd) * k, y, (fwd - side) * k];
   const yaw: V = [0, Math.PI / 4, 0],
     pivot = at(D, 0, 0, -0.075);
-  // Azimuth turntable, elevation fork, counterweight
-  a.drum(M.carbon, [0, 0.364, 0], 0.112, 0.018, 0.112, 32);
-  a.drum(M.pearl, [0, 0.38, 0], 0.115, 0.014, 0.106, 32);
-  for (const s of [-1, 1]) {
-    a.box(M.cobalt, place(s * 0.095, 0.435, -0.07), [0.022, 0.12, 0.06], yaw);
-    a.drum(M.brass, add(pivot, D.u, s * 0.112), 0.026, 0.012, 0.026, 16, rot(D.u, [0, 1, 0]));
-    if (level >= 2) {
-      a.box(M.pearl, place(s * 0.116, 0.42, -0.07), [0.02, 0.05, 0.045], yaw);
-      a.beam(M.mint, at(D, s * 0.048, 0, 0.212), at(D, s * 0.048, 0, 0.25), 0.009);
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — the mount and the bare rings of the dish.
+  a.as('member', () => {
+    // Azimuth turntable, elevation fork, counterweight
+    a.drum(M.carbon, [0, 0.364, 0], 0.112, 0.018, 0.112, 32);
+    a.drum(M.pearl, [0, 0.38, 0], 0.115, 0.014, 0.106, 32);
+    for (const s of [-1, 1]) {
+      a.box(M.cobalt, place(s * 0.095, 0.435, -0.07), [0.022, 0.12, 0.06], yaw);
+      a.drum(M.brass, add(pivot, D.u, s * 0.112), 0.026, 0.012, 0.026, 16, rot(D.u, [0, 1, 0]));
+      if (level >= 2) {
+        a.box(M.pearl, place(s * 0.116, 0.42, -0.07), [0.02, 0.05, 0.045], yaw);
+        a.beam(M.mint, at(D, s * 0.048, 0, 0.212), at(D, s * 0.048, 0, 0.25), 0.009);
+      }
     }
-  }
-  a.beam(M.steel, add(pivot, D.u, -0.11), add(pivot, D.u, 0.11), 0.014);
-  a.beam(M.slate, at(D, 0, 0, -0.08), at(D, 0, 0, -0.135), 0.03);
-  a.box(M.carbon, at(D, 0, 0, -0.15), [0.12, 0.04, 0.07], face);
-  a.beam(M.frost, place(0, 0.385, 0.06), at(D, 0.12, -TAU / 4, -0.025), 0.011, 0.007);
-  // Parabolic reflector, concentric strut rings, rear truss
-  a.drum(M.carbon, at(D, 0, 0, -0.045), 0.06, 0.08, 0.08, 20, face);
-  a.drum(M.frost, at(D, 0, 0, 0.0025), 0.09, 0.012, 0.09, 30, face);
+    a.beam(M.steel, add(pivot, D.u, -0.11), add(pivot, D.u, 0.11), 0.014);
+    a.beam(M.slate, at(D, 0, 0, -0.08), at(D, 0, 0, -0.135), 0.03);
+    a.box(M.carbon, at(D, 0, 0, -0.15), [0.12, 0.04, 0.07], face);
+    a.beam(M.frost, place(0, 0.385, 0.06), at(D, 0.12, -TAU / 4, -0.025), 0.011, 0.007);
+    // Parabolic reflector, concentric strut rings, rear truss
+    a.drum(M.carbon, at(D, 0, 0, -0.045), 0.06, 0.08, 0.08, 20, face);
+    a.drum(M.frost, at(D, 0, 0, 0.0025), 0.09, 0.012, 0.09, 30, face);
+  });
   petals(a, D, 0.085, 0.175, 10, M.frost, 0.008);
   petals(a, D, 0.175, 0.27, 16, M.pearl, 0.008);
   petals(a, D, 0.27, 0.36, 20, M.pearl, 0.008);
-  hoop(a, D, 0.175, 10, M.steel, 0.0035);
-  hoop(a, D, 0.27, 16, M.steel, 0.0035);
-  hoop(a, D, 0.36, 20, M.brass, 0.006);
+  a.as('member', () => {
+    hoop(a, D, 0.175, 10, M.steel, 0.0035);
+    hoop(a, D, 0.27, 16, M.steel, 0.0035);
+    hoop(a, D, 0.36, 20, M.brass, 0.006);
+  });
   for (let i = 0; i < 8; i++) {
     const q = ((i + 0.5) / 8) * TAU;
     a.beam(M.slate, at(D, 0.05, q, -0.07), at(D, 0.31, q, 0.094), 0.006, 0.004);

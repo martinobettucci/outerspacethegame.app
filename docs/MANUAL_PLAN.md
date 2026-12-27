@@ -991,3 +991,7 @@ Galaxy, beside the transponder: where to load and unload, how to send
 from a stop, which fuel sets the range and when the daily limit applies.
 Explain removal and loss. Both capacities read from `cradleCapacity` in
 both languages. No list of hulls, sites or destinations to discover.
+
+## 10.120 — A building being built (O1.81)
+
+Buildings chapter, after the inspection, both languages. The four stages and the share of the works at which each begins, read from `WORKS_SHARES`. A new level rises on the building that stands, a demolition goes backwards, a change of recipe shows no works, works paid by instalments advance with the payments, a sealed world stands still. Where to read the stage. Nothing about buildings that the world cannot build yet.

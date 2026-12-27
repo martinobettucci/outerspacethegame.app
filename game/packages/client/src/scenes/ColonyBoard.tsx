@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/BACKLOG.md#O1-76 | docs/DAT.md §14.96 | docs/DESIGN_SYSTEM_APP.md §14.115 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
@@ -41,6 +42,7 @@ import { BearingControls } from '../components/BearingControls';
 import { Analog } from '../components/Hardware';
 import { ProgressLine } from '../components/Machining';
 import { OperationTimer } from '../components/OperationTimer';
+import { StageWord } from '../components/SiteStage';
 import {useCombatText} from '../combat/copy';
 import { createSurface, surfaceLimits, type Projected,type ProjectedPost } from './three/surfaceRuntime';
 import { boardPlan } from './three/parcelLayout';
@@ -541,6 +543,7 @@ export function ColonyBoard(props: BoardProps) {
             : card
               ? `${legends.place} ` + human(card)
               : legends.unoccupied}
+          {tip&&<StageWord building={tip} world={planet} lang={lang}/>}
           {tip?.completesAt&&(atWork?<ProgressLine order={atWork}/>:<OperationTimer label={human(tip.status)} completesAt={tip.completesAt} compact tone={tip.status==='demolishing'?'danger':'warning'}/>)}
         </div>
       )}

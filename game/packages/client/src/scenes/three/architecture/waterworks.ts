@@ -109,7 +109,8 @@ export function build(level: number, a: Kit): void {
     a.lamp(amber, [x, 0.492, 0.041], [0.1, 0.014, 0.006]);
   }
   a.box(carbon, [0, 0.447, axis], [0.9, 0.03, 0.194]);
-  a.box(glass, [0, 0.478, axis], [0.87, 0.034, 0.168]);
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — the water comes last.
+  a.as('detail', () => a.box(glass, [0, 0.478, axis], [0.87, 0.034, 0.168]));
   for (const s of [-1, 1]) {
     const z = axis + 0.091 * s;
     a.box(pearl, [0, 0.49, z], [0.9, 0.06, 0.018]);

@@ -95,6 +95,8 @@ import {
   type ResourceId,
   type StorageReading,
   RETOOL_HOURS,
+  builtShare,
+  ruleWorksMs,
   ROLE_TO_ARCHETYPE,
   spaceportDocks,
   TECH_NODES,
@@ -236,7 +238,11 @@ export interface PlanetDetail extends StorageReading {
     level: number;
     tileIndex: number | null;
     status: string;
+    /** When the works under way began. Null when nothing is under way. */
+    startedAt: string | null;
     completesAt: string | null;
+    /** Built share when a demolition began, 0 to 1. Null outside a demolition. */
+    worksFrom: number | null;
     recipe: string | null;
     workforce: number;
     runPct: number;
@@ -300,6 +306,19 @@ export interface PlanetDetail extends StorageReading {
     governingArchetypes: Archetype[];
     researchCostFactor: number;
   };
+}
+
+/** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 | docs/SCHEMA.md §004
+ * The start follows from the end and the real duration kept at the launch, so
+ * a pause of the world moves both. Works launched before that duration was
+ * kept take the rule of duration, and never begin after the present. */
+function worksStart(b: pg.QueryResultRow, nowMs: number): string | null {
+  if (!b.completes_at) return null;
+  const end = new Date(b.completes_at).getTime();
+  const kept = Number(b.config?.worksMs);
+  const start = kept > 0 ? end - kept : Math.min(nowMs, end - ruleWorksMs(
+    { status: b.status, level: b.level, upgradeTo: b.config?.upgradeTo }, config.TIME_SCALE));
+  return new Date(start).toISOString();
 }
 
 export async function planetDetail(
@@ -598,9 +617,11 @@ export async function planetDetail(
           },
           tileIndex: b.tile_index,
           status: b.status,
+          startedAt: worksStart(b, snap.sealedMs ?? nowMs),
           completesAt: b.completes_at
             ? new Date(b.completes_at).toISOString()
             : null,
+          worksFrom: b.status === 'demolishing' ? Number(b.config?.worksFrom ?? 1) : null,
           recipe: b.recipe,
           workforce: b.workforce,
           runPct: b.run_pct,
@@ -1136,7 +1157,8 @@ export async function placeBuilding(
       // 10-4) : la démolition ne rembourse que là-dessus. Les ruines de
       // spawn et les bâtiments du kit de colonisation enregistrent {}.
       [bodyId, buildingKey, tileIndex, completesAt, recipe, workforce,
-       JSON.stringify({ investedPaid: partial ? {} : resolveCost(def.placementCost,planet.climate) })],
+       JSON.stringify({ worksMs: completesAt.getTime() - nowMs,
+         investedPaid: partial ? {} : resolveCost(def.placementCost,planet.climate) })],
     );
     if (partial) {
       const factoryId = await pickL3Factory(client, bodyId);
@@ -1243,9 +1265,10 @@ export async function retoolBuilding(
     );
     await client.query(
       `UPDATE buildings
-         SET status = 'retooling', recipe = $2, completes_at = $3
+         SET status = 'retooling', recipe = $2, completes_at = $3,
+             config = coalesce(config,'{}'::jsonb) || jsonb_build_object('worksMs',$4::bigint)
        WHERE id = $1`,
-      [buildingId, recipe, completesAt],
+      [buildingId, recipe, completesAt, completesAt.getTime() - nowMs],
     );
     await enqueue(client, 'retool_complete', completesAt, { buildingId });
     await recomputePlanetRates(client, bodyId, nowMs);
@@ -1588,9 +1611,9 @@ export async function levelUpBuilding(
       `UPDATE buildings SET status = 'constructing', completes_at = $3,
          condition_revision = condition_revision + 1,
          config = coalesce(config, '{}'::jsonb) ||
-                 jsonb_build_object('upgradeTo',$2::int,'investedPaid',$4::jsonb)
+                 jsonb_build_object('upgradeTo',$2::int,'investedPaid',$4::jsonb,'worksMs',$5::bigint)
        WHERE id = $1`,
-      [buildingId, targetLevel, completesAt, JSON.stringify(newPaid)],
+      [buildingId, targetLevel, completesAt, JSON.stringify(newPaid), completesAt.getTime() - nowMs],
     );
     if (partial) {
       const factoryId = await pickL3Factory(client, bodyId);
@@ -1612,6 +1635,20 @@ export async function levelUpBuilding(
   }, worlds.pending);
 }
 
+/** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142
+ * What stands of a building about to come down, 0 to 1. A building raised a
+ * level is whole: only its new parts were under works. */
+async function standingShare(client: pg.PoolClient, b: pg.QueryResultRow, nowMs: number): Promise<number> {
+  if (b.status !== 'constructing' || b.config?.upgradeTo) return 1;
+  const { rows: [order] } = await client.query<{ steps_done: number; steps_total: number }>(
+    `SELECT steps_done, steps_total FROM work_orders
+      WHERE kind='building' AND payload->>'buildingId'=$1::uuid::text`, [b.id]);
+  const share = builtShare({ status: b.status, startedAt: worksStart(b, nowMs),
+    completesAt: b.completes_at && new Date(b.completes_at).toISOString() }, nowMs,
+  order && { stepsDone: Number(order.steps_done), stepsTotal: Number(order.steps_total) });
+  return Math.round((share ?? 1) * 1000) / 1000;
+}
+
 /**
  * Démolition (DG §6) : remboursement 50 % de l'investi crédité au
  * lancement, tuile libérée à l'issue (6 h), production stoppée aussitôt.
@@ -1627,7 +1664,7 @@ export async function demolishBuilding(
   return orderTransaction(pool, async (client) => {
     const planet = await loadOwnedPlanet(client, playerId, bodyId);
     const { rows } = await client.query(
-      `SELECT id, key, level, status, config, repair_due_at FROM buildings
+      `SELECT id, key, level, status, completes_at, config, repair_due_at FROM buildings
        WHERE id = $1 AND body_id = $2 FOR UPDATE`,
       [buildingId, bodyId],
     );
@@ -1675,10 +1712,14 @@ export async function demolishBuilding(
     const completesAt = new Date(
       nowMs + (DEMOLISH_HOURS * 3_600_000) / Math.max(timeScale, 1e-9),
     );
+    // Read before the end of the machining order, whose payments say what stands.
+    const worksFrom = await standingShare(client, rows[0], nowMs);
     await client.query(
-      `UPDATE buildings SET status = 'demolishing', completes_at = $2
+      `UPDATE buildings SET status = 'demolishing', completes_at = $2,
+         config = coalesce(config,'{}'::jsonb) ||
+                  jsonb_build_object('worksMs',$3::bigint,'worksFrom',$4::numeric)
        WHERE id = $1`,
-      [buildingId, completesAt],
+      [buildingId, completesAt, completesAt.getTime() - nowMs, worksFrom],
     );
     // W7-bâtiments : un ordre d'usinage en cours meurt avec le chantier
     // (les paliers DÉJÀ payés sont dans investedPaid → remboursés à 50 %

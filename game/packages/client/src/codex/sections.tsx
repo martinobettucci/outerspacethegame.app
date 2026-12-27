@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 | docs/DESIGN_SYSTEM_APP.md §14.136 | docs/MANUAL_PLAN.md §10.119 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/MANUAL_PLAN.md §10.116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §10.114 */
@@ -386,6 +387,7 @@ function BuildingsBody({ planetId }: CodexBodyContext) {
       <p>{c.buildings.optics}</p>
       <p>{c.buildings.gas}</p>
       <p>{c.buildings.inspection}</p>
+      <p>{c.buildings.stages(CODEX_FACTS.worksShares.structure, CODEX_FACTS.worksShares.semi)}</p>
       {import.meta.env.DEV && (
         <p><a href={'/studies/yard/?lang='+lang} target="_blank" rel="noopener noreferrer">
           {lang==='fr'?'Développement · École de prise de vue (nouvel onglet)':'Development · Site camera training (new tab)'}

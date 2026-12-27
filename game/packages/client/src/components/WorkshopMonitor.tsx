@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O1-71 | docs/GAME_BOOK.md §10 | docs/DESIGN_SYSTEM_APP.md §14.98 | docs/MANUAL_PLAN.md §10.80 */
@@ -11,6 +12,7 @@ import {
   Aperture,
   ChevronUp,
   ChevronDown,
+  Construction,
   LocateFixed,
   Minus,
   Pause,
@@ -26,11 +28,15 @@ import type { Language } from '../i18n/terms';
 import { levelMark, term } from '../i18n/catalogue';
 import { formatPeople } from '../i18n/displayUnits';
 import { MotionHold } from '../access/MotionHold';
+import { useGameClock } from '../hooks/useGameClock';
+import { worksLabels } from '../i18n/worksLabels';
 import { useReducedMotion } from '../access/useReducedMotion';
 import { useDialogFocus } from './useDialogFocus';
 import {
   mechanismFor,
   mechanismLabels,
+  equipped,
+  progressOf,
   siteSignature,
   type SiteReading,
 } from '../scenes/three/worksite/site';
@@ -50,14 +56,15 @@ interface Feed {
   sampleControl?: ReactNode;
 }
 
-function status({ lang, site, reason }: Feed) {
+function status({ lang, site, reason }: Feed, now: number) {
   const b = site.building,
     fr = lang === 'fr';
   if (site.frozenAt != null) return fr ? 'Monde sous scellés' : 'World sealed';
   if (b.condition?.repairDueAt != null) return fr ? 'En réparation' : 'Under repair';
   if (b.condition?.abandoned) return fr ? 'Abandonné' : 'Abandoned';
   if (b.condition?.hp === 0) return fr ? 'Hors service' : 'Out of service';
-  if (b.status !== 'active') return term(lang, b.status);
+  if (b.status === 'retooling') return term(lang, b.status);
+  if (b.status !== 'active') return term(lang, b.status) + ' · ' + worksLabels[lang].stage[progressOf(site, now).stage];
   if (site.load > 0) return fr ? 'En service' : 'Running';
   if (!site.staffed) return fr ? 'Site inhabité' : 'Uninhabited';
   if (b.limiting && b.limiting !== 'ok' && reason) return reason;
@@ -116,8 +123,11 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
   const word = (en: string, frText: string) => (fr ? frText : en);
   const label = term(lang, b.key);
   const detail = mechanismLabels[mechanismFor(b)][fr ? 1 : 0];
-  const current = angle === 'machine' ? detail : label;
-  const state = status(props);
+  const now = useGameClock();
+  const current = angle !== 'machine' ? label : equipped(site, now) ? detail : worksLabels[lang].stores;
+  const state = status(props, now);
+  // A photograph shows a building that stands. A bare site has none.
+  const works = progressOf(site, now), bare = works.stage !== 'finished' && !works.goal;
   const paused = still || reduced;
   useEffect(() => {
     const surface = canvas.current;
@@ -251,14 +261,23 @@ export function WorkshopMonitor(props: Feed & { close: () => void }) {
           />
           {!online && (
             <div className="work-wait" role="status">
-              <img src={source} alt={label} />
+              {bare ? (
+                <>
+                  <Construction size={72} strokeWidth={1.2} aria-hidden="true" />
+                  <strong>{worksLabels[lang].stage[works.stage]}</strong>
+                </>
+              ) : (
+                <img src={source} alt={label} />
+              )}
               {fallback ? (
                 <>
                   <span>
-                    {word(
-                      'Video unavailable · Site photograph',
-                      'Vidéo indisponible · Photographie du site',
-                    )}
+                    {bare
+                      ? word('Video unavailable', 'Vidéo indisponible')
+                      : word(
+                          'Video unavailable · Site photograph',
+                          'Vidéo indisponible · Photographie du site',
+                        )}
                   </span>
                   <button
                     type="button"

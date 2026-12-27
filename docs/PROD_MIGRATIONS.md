@@ -218,6 +218,7 @@ valeurs, l’univers naît avec les inscriptions des joueurs. `pnpm runDev` et
 - O1.79, qui répond et crédits : aucune migration, aucune variable. Déployer l’API et le client ensemble.
 - Comptes de démonstration : aucune migration, aucune variable. Ne lancer ni le seed ni `prepareCareer.ts` en préproduction ou en production ; les deux refusent quand `NODE_ENV` y est posé.
 - Registre d’un Crusader (O1.77) : aucune migration, aucune variable. Déployer l’API et le client ensemble.
+- Étapes des travaux (O1.81) : aucune migration, aucune variable. Déployer l’API, le worker et le client ensemble. Les chantiers déjà ouverts prennent la durée de la règle. Avec une ancienne API, le nouveau client montre un chantier semi-fini. Un retour arrière laisse les clés `worksMs` et `worksFrom` dans `buildings.config`, que l’ancien code ignore.
 
 ## Risques connus
 

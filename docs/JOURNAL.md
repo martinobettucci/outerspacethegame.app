@@ -11348,3 +11348,28 @@ Première préparation des 66 variantes à l’état de départ : sept s’arrê
 - Point tranché : appuyer sur « Animer » écrit la préférence sur l’appareil. C’est le geste explicite que demande une préférence gardée sur l’appareil.
 - Point tranché : au suivi d’engagement, la plaque se tient sous le moniteur, et dans le pied du moniteur agrandi. Posée sur l’image, elle décalait le cadrage et couvrait une coque et les touches de caméra au téléphone (`tests/battlefields.spec.ts`).
 - Constat : les trois pages d’exercice dessinent avec les feuilles du jeu sans passer par `main.tsx`. Sans `startMotion`, leur racine ne portait aucune réponse et plus rien n’y retenait une image. Chacune l’appelle, leurs quatre feuilles lisent la racine, et la flotte et le débarquement portent la plaque. La touche morte « Mouvement réduit » de la flotte disparaît sous la plaque ; quand les images bougent, elle reste la pause locale.
+
+d’un tiers. La décision en vigueur (§11.2, taux du monde) n’est pas changée ;
+la proposition est dans BALANCE_LOG, à trancher par le responsable.
+
+## 2026-12-27 — Un bâtiment se voit construire (O1.81)
+
+**Problème.** Dès la première minute des travaux, la colonie et l’inspection montraient le bâtiment fini entre quatre poteaux. Le serveur servait la fin des travaux, pas leur début.
+
+**Étude.** Quatre types très différents (station de pompage, ferme, spatioport, chantier de portails), aux niveaux 1 et 3, aux deux échelles. Deux voies comparées : dessiner chaque étape à la main (29 types, trois niveaux, trois étapes, soit 261 modèles à tenir d’accord avec les finis), ou démonter le vrai modèle pièce par pièce. La seconde est retenue : le plan du bâtiment est relu par un métré qui note chaque volume, et la forme suffit à dire ce qui est fondation, poteau, plancher, mur, toit ou équipement. Onze bâtiments nomment en plus quelques pièces que leur forme trompe.
+
+**Décisions.**
+
+1. Le début servi est la fin moins la durée gardée dans `config.worksMs`. Écarté : une colonne et la migration 136. La configuration du bâtiment suffit, et le début suit de lui-même une fin repoussée par un monde scellé.
+2. Un chantier plus ancien prend la durée de la règle, jamais après maintenant.
+3. Des travaux payés par tranches suivent les paiements. L’horloge mentirait quand un paiement manque.
+4. La démolition d’un chantier inachevé part de ce qui était debout.
+5. Entre la fin de l’horloge et la parole du serveur, le site reste semi-fini. Le bâtiment terminé n’apparaît jamais avant d’être utilisable.
+6. Un autre capitaine voit un chantier ouvert, toujours semi-fini. Montrer l’étape lui donnerait la date de fin.
+7. Une seule grue par chantier. Celle qui passait d’un chantier à l’autre dans la cour des travaux est retirée ; les portiques d’industrie restent.
+8. Dans l’inspection, la cour voisine garde l’acier, les tuyaux et la machine en caisses jusqu’à l’étape semi-finie. À côté d’un trou, une machine déjà en service contredisait les travaux.
+9. Le compte à rebours n’est écrit qu’une fois pour l’œil. La ligne d’étape donne l’étape et la suivante, et le lecteur d’écran entend le temps restant en toutes lettres.
+
+**Défauts trouvés à l’image.** Un tas de terre au-dessus de sa tranchée. Une lueur de soudure suspendue au-dessus d’un terrain nu : elle suit maintenant la dernière charge posée. Une flèche de grue hors du cadre au niveau 2. Des noms d’étape coupés en deux dans une fiche étroite, remplacés par quatre barres. Une vue « Machines » vide tant que la machine était en caisses. L’image d’attente de l’inspection, une photo du bâtiment fini, devant un chantier ouvert : elle donne maintenant le nom de l’étape. Une poussière éteinte par l’image même qui reconstruit le bâtiment : elle vieillit maintenant d’un pas borné et monte à la hauteur du bâtiment.
+
+**Mesures.** Seize parcelles, seize bâtiments. Au premier essai, une colonie en terrassement demandait 371 appels de dessin contre 330 une fois finie : la cabane, la vitre et le lest de la grue apportaient trois matières de plus par parcelle. Le petit matériel porte maintenant les deux matières que le chantier a déjà, et la colonie en travaux passe sous la colonie finie. Reste 1,5 % de triangles en plus au semi-fini d’un changement de niveau, où l’ancien bâtiment et son chantier sont là ensemble. Accepté : moins d’appels de dessin, et enlever plus de barres viderait la charpente.

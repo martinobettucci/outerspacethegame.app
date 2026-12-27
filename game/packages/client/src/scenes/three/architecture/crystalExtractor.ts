@@ -38,9 +38,10 @@ export function build(level: number, a: Kit): void {
       e = aim(p, q),
       len = dist(p, q),
       c = mix(p, q, 0.8);
-    a.drum(body, mix(p, q, 0.29), r * 0.78, len * 0.58, r, n, e);
+    // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — the crystal stands before the plant around it.
+    a.as('member', () => a.drum(body, mix(p, q, 0.29), r * 0.78, len * 0.58, r, n, e));
     a.lamp(P.ice, mix(p, q, 0.59), [r * 1.1, len * 0.02, r * 1.1], e);
-    a.drum(cap, [c[0] + r * 0.1, c[1], c[2]], r * 0.92, len * 0.4, r * 0.05, n, e);
+    a.as('member', () => a.drum(cap, [c[0] + r * 0.1, c[1], c[2]], r * 0.92, len * 0.4, r * 0.05, n, e));
   };
   const arm = (x: number, z: number, h: number, hit: V): void => {
     const d = Math.hypot(x - hit[0], z - hit[2]),

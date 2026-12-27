@@ -217,3 +217,13 @@ O1.78. These rules serve every room seen from the side (DESIGN_SYSTEM_APP §14.1
 **A round closes.** The pose, the load and the place at the end of a round are those of its beginning. Nothing appears, disappears or jumps while it can be seen.
 
 **Reduced motion.** Everybody stands still in a natural pose at their work. The building and the hulls are still heard (AUDIO_PLAN §13.3).
+
+## 19. A building site
+
+O1.81. The poses are functions of time (`works/motion.ts`), so a load never jumps: one always waits at the pick and one always lies at the place.
+
+- **Digger**, during the grounds. It digs, lifts, turns to its heap, tips and comes back.
+- **Crane**, from the structure on. It hooks a load on the plot, lifts it over the roofs, turns, lays it and returns empty. Steel during the structure, panels when semi-finished. A slow glow of welding stays where the last load was laid.
+- **Crew**, in the inspection only. Two people kneel at their tools and stand up to guide a load.
+- **Stopped.** A site without payment, without staff or on a sealed world holds its pose. Reduced motion holds every pose.
+- **Change of stage.** A cloud of dust as tall as the building rises for 0.45 s between the eye and the plot, the building changes behind it, and the cloud is gone after 2.2 s. One frame ages it by 0.06 s at most, so the long frame that builds the next stage does not eat the dust. The end of a demolition has its cloud too. With reduced motion the building changes at once, without dust.

@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O4 | docs/ANIMATION.md §1–§4 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/OVERHAUL.md §O6.9 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import * as T from 'three';
+import type { Machines } from './works/stages';
 import { halo, randomFrom, seedOf, TAU } from './atelier';
 
 /** Instrument marks sit on the terrain, so perspective changes cannot
@@ -74,11 +76,17 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
   const active = working && b.status === 'active';
   const base = (seedOf(b.id) % 1388) * 0.005;
   const motor = model.getObjectByName('pivot');
+  // Welding under the crane, where the last load was laid. Bare ground has none.
+  const site = model.userData.machines as Machines | undefined, joint = site?.crane;
   const hub =
-    working && b.status !== 'active' && b.status !== 'demolishing'
-      ? halo(0xff9e32, 0.36, 0.91)
+    working && b.status !== 'active' && b.status !== 'demolishing' && (!site || joint)
+      ? halo(0xff9e32, joint ? 0.15 : 0.36, 0.91)
       : undefined;
   if (hub) model.add(hub);
+  if (hub && joint) {
+    const { yaw, out, top } = joint.place;
+    hub.position.set(joint.x + Math.cos(yaw) * out, top + 0.012, joint.z - Math.sin(yaw) * out);
+  }
   const atlas = halo(0xffdea6, 0.68, 0.44);
   atlas.position.set(0, 0.092, 0.402);
   model.add(atlas);
@@ -87,7 +95,8 @@ export function utilitySignals(model: T.Group, b: {id:string;status:string}, wor
     if (motor)
       motor.rotation[motor.userData.axis as 'z' | 'y'] = active ? motor.userData.angularSpeed * t : 0;
     pulse.material.opacity = working ? 0.075 + 0.45 * Math.max(0, Math.sin(t * 2.7)) ** 7 : 0.025;
-    if (hub)
+    if (hub && joint) hub.material.opacity = 0.7 * Math.max(0, Math.sin(t * 1.7)) ** 3;
+    else if (hub)
       hub.position.set(0.401, 0.235 + 0.45 * (0.5 + 0.5 * Math.sin(5.1 * t)), 0.401 * Math.sin(t * 3));
     atlas.material.opacity = active ? 0.28 + 0.13 * Math.cos(t * 2.2) : 0.035;
   };

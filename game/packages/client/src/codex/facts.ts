@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §§5/10.111 */
@@ -125,6 +126,7 @@ import {
   crusaderDocks,
   itemCapacity,
   BUILD_HOURS_BY_LEVEL,
+  WORKS_SHARES,
   PROBE_TELESCOPE_LEVEL,
   hullRadar,
   CHASSIS_COST, CHASSIS_PARTS_T, FORGED_OUTPUT, NEW_TEAM_LOSS, OVERHAUL_COST, SILICON_FLOOR_DAYS, STARTER_SHARES, TEAM_DAYS,
@@ -157,6 +159,7 @@ export const CODEX_FACTS = {
   },
   deepScan: deepScan(),
   retoolHours: RETOOL_HOURS,
+  worksShares: { structure: WORKS_SHARES.structure * 100, semi: WORKS_SHARES.semi * 100 },
   instantRetoolHours: INSTANT_RETOOL_WINDOW_HOURS,
   daySeconds: GAME_DAY_SECONDS,
   attribution: {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-58 | docs/DAT.md §14.96 */
 /** @spec docs/BACKLOG.md#O1-72 | docs/GAME_BOOK.md §10 | docs/DAT.md §14.82 | docs/DESIGN_SYSTEM_APP.md §14.99 | docs/MANUAL_PLAN.md §10.81 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -17,7 +18,7 @@ import { orbitalPlatform, deckScale } from './orbitalPlatform';
 import { lattice } from './lattice';
 import { reactorHoist } from './reactorHoist';
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
-import { climateProgress } from '@atg/shared';
+import { climateProgress, type WorksStage } from '@atg/shared';
 import { weatherTower } from './weatherTower';
 import { scrubCloud } from './scrubCloud';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17–14.18 | docs/MANUAL_PLAN.md §10 */
@@ -26,10 +27,13 @@ import { scrubCloud } from './scrubCloud';
 /** @spec docs/BACKLOG.md#O1 | docs/OVERHAUL.md §O1.1–O1.2/§O6.9 | docs/ASSET_PIPELINE.md §10.6 | docs/DESIGN_SYSTEM_APP.md §14.14 | docs/GAME_BOOK.md §17/26 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
 import { dressCondition, responseHeading } from './dressCondition';
+import { DUST, dustBurst } from './works/dust';
+import { siteMachinery, type LiveSite } from './works/machinery';
+import { siteProgress } from './works/progress';
 import * as T from 'three';
 import type { PlanetBuilding } from '../../api';
 import { disposeTree, lights, seedOf } from './atelier';
-import { buildStructure } from './colonyModels';
+import { buildStructure, surveyed } from './colonyModels';
 import {portResponse} from './portResponse';
 import {perimeterWatch} from './perimeterWatch';
 import { streetLife } from './streetLife';
@@ -79,6 +83,10 @@ type Placed = {
   accessFace: number;
   step: (time: number, utc: number) => void;
   building: PlanetBuilding;
+  stage: WorksStage;
+  /** Instant of the next stage of the works. */
+  turnsAt: number | null;
+  running: boolean;
 };
 /** Nobody is left in a ruin to light a window or a pier. */
 function darken(site: T.Object3D) {
@@ -175,6 +183,9 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
   const sites = grid.sites.map(({ x, z }) => surveySite(x, z));
   for (const s of sites) scene.add(s.frame);
   const structures = new Map<number, Placed>();
+  const machinery = siteMachinery(), dust = new Map<number, ReturnType<typeof dustBurst>>();
+  scene.add(machinery.root);
+  let latest: Parameters<typeof reconcile> | undefined;
   let hover = -1,
     placing = false,
     selected = -1;
@@ -234,12 +245,37 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     rig.resize(width, height, initialScale, 0, -20 - domeLift(plot, height / 2 + 20, initialScale * rig.home.zoom));
     layout();
   }
+  /** Covers the change of a site for a moment. A calm picture changes at once. */
+  function raiseDust(i: number, { mesh, stage, building: b }: Placed, age = 0) {
+    if (movement.matches || dust.has(i)) return;
+    // Only earth is left at the end of a demolition: its cloud stays low.
+    const tall = b.status === 'demolishing' && stage === 'grounds' ? 0.2 : surveyed(b.key, b.upgradeTo ?? b.level, b.recipe).top;
+    const cloud = dustBurst(seed + i, tall, age);
+    cloud.mesh.position.copy(mesh.position);
+    dust.set(i, cloud);
+    scene.add(cloud.mesh);
+  }
+  /** Each site moves to its next stage by the clock, without a new reading. */
+  function turnStages(utc: number, dt: number) {
+    let turned = false;
+    for (const [i, s] of structures) {
+      if (s.turnsAt === null || utc < s.turnsAt) continue;
+      raiseDust(i, s);
+      if (utc >= s.turnsAt + (movement.matches ? 0 : DUST.rise * 1000)) turned = true;
+    }
+    if (turned && latest) reconcile(...latest);
+    for (const [i, cloud] of dust) if (movement.matches || !cloud.tick(dt)) {
+      cloud.dispose();
+      dust.delete(i);
+    }
+  }
   function reconcile(
     reading: SurfaceWorld,
     card: boolean,
     chosen: string | null,
     craft: ColonyCraft | null = null,
   ) {
+    latest = [reading, card, chosen, craft];
     const held=reading.hibernation?.mode==='sealed'
     traffic.reconcile(reading);
     docks?.reconcile(reading);
@@ -286,12 +322,15 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     selected = -1;
     for (const [index, s] of structures)
       if (!plan.has(index)) {
+        if (s.building.status === 'demolishing') raiseDust(index, s, DUST.rise);
         disposeTree(s.mesh);
         structures.delete(index);
       }
     for (const [i, b] of plan) {
       if (b.id === chosen) selected = i;
       const { load } = siteActivity(b, reading);
+      const works = siteProgress(b, reading, Date.now());
+      changing ||= works.turnsAt !== null;
       const cycle = !held && reading.civil?.cycle?.buildingId === b.id ? reading.civil.cycle : null;
       const hull =
         !held && b.key === 'artificial_planet_yard' && b.status === 'active' ? reading.orbital?.hull : null;
@@ -315,14 +354,22 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
         cycle?.dueAt,
         hull?.id,
         hull?.readyAt,
+        works.stage,
+        works.goal,
       ].join('/');
       const current = structures.get(i);
       if (current?.signature === signature) {
         current.building = b;
+        current.turnsAt = works.turnsAt;
+        current.running = load > 0;
         continue;
       }
-      if (current) disposeTree(current.mesh);
-      const mesh = buildStructure(b.key, b.level, climate, active, b.recipe);
+      if (current) {
+        if (current.building.id === b.id && current.stage !== works.stage) raiseDust(i, current, DUST.rise);
+        disposeTree(current.mesh);
+      }
+      const mesh = buildStructure(b.key, b.level, climate, active, b.recipe,
+        works.stage === 'finished' ? undefined : { stage: works.stage, goal: works.goal, live: true });
       const condition = dressCondition(mesh, b, pausedAt, emergencyStaff, accessFace);
       placeParcel(mesh,grid,piers,i,!!platform);
       if (reading.ruins) darken(mesh);
@@ -369,8 +416,13 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       });
       scene.add(mesh);
       library.finish(mesh);
-      structures.set(i, { signature, mesh, step, building: b, accessFace });
+      structures.set(i, { signature, mesh, step, building: b, accessFace, stage: works.stage, turnsAt: works.turnsAt, running: load > 0 });
     }
+    machinery.reconcile([...structures].flatMap(([i, { mesh, building, stage, running }]): LiveSite[] => {
+      if (!mesh.userData.machines) return [];
+      mesh.updateMatrixWorld();
+      return [{ id: building.id, machines: mesh.userData.machines, stage, running, at: mesh.matrixWorld.clone(), seed: seed + i }];
+    }));
     paint();
   }
   function render(now: number) {
@@ -383,6 +435,7 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     )
       return;
     dirty = false;
+    const lapse = Math.min(0.2, (now - last) * 0.001);
     last = now;
     const t = movement.matches ? 0 : now * 0.001;
     const phase = Math.sin(t * 0.089) * 0.38;
@@ -398,7 +451,9 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
     (terrain ?? standby)?.sway?.tick(t, movement.matches);
     (terrain ?? standby)?.herd?.tick(t, movement.matches);
     const utc = Date.now();
+    turnStages(utc, lapse);
     for (const s of structures.values()) s.step(t, utc);
+    machinery.tick(t, movement.matches);
     sites.forEach((site, i) => site.paint(!structures.has(i), i === hover || i === selected, placing, t));
     picture.draw(scene, rig.camera, now);
   }
@@ -544,6 +599,8 @@ export function createSurface(mount: HTMLElement, planet: SurfaceWorld, events: 
       garrison.dispose();
       parked.dispose();
       dome.dispose();
+      machinery.dispose();
+      for (const cloud of dust.values()) cloud.dispose();
       docks?.dispose();
       picture.dispose();
       library.dispose();

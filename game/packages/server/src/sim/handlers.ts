@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O2-48 | docs/DAT.md §14.136 */
 import { advanceTrades, censusTrades, splitTrades, type Trades } from '@atg/shared';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
@@ -192,7 +193,7 @@ export const constructionComplete: EventHandler = async (client, event) => {
     // Keep every HP lost in construction. NULL still means full armour.
     await client.query(
       `UPDATE buildings SET status='active',completes_at=NULL,level=$2,combat_hp=combat_hp+$3,
-         config=coalesce(config,'{}'::jsonb)-'upgradeTo',
+         config=coalesce(config,'{}'::jsonb)-'upgradeTo'-'worksMs',
          condition_revision=condition_revision+CASE WHEN level=$2 THEN 0 ELSE 1 END
        WHERE id=$1`,[buildingId,target,armourAt(target)-armourAt(current)]);
     await recomputePlanetRates(client, rows[0].body_id, event.dueAt.getTime());
@@ -214,7 +215,8 @@ export const retoolComplete: EventHandler = async (client, event) => {
   if (!buildingId) return;
   const { rows } = await client.query(
     `UPDATE buildings
-       SET status = 'active', completes_at = NULL
+       SET status = 'active', completes_at = NULL,
+           config = coalesce(config,'{}'::jsonb)-'worksMs'
      WHERE id = $1 AND status = 'retooling' AND completes_at <= $2
      RETURNING body_id`,
     [buildingId, event.dueAt],

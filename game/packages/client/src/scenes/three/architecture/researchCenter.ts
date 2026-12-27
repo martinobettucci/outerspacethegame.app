@@ -49,10 +49,13 @@ export function build(level: number, a: Kit): void {
 
   // Podium and levitation emitter
   a.drum(P.carbon, [0, 0.11, 0], 0.19, 0.06, 0.19, 8);
-  a.drum(P.pearl, [0, 0.1575, 0], 0.15, 0.035, 0.145, 8);
-  a.drum(P.brass, [0, 0.1825, 0], 0.08, 0.015, 0.072, 24);
-  a.lamp(P.amber, [0, 0.193, 0], [0.05, 0.006, 0.05]);
-  a.lamp(P.ice, [0, 0.2425, 0], [0.005, 0.085, 0.005]);
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — its beam carries the pyramid from the start.
+  a.as('member', () => {
+    a.drum(P.pearl, [0, 0.1575, 0], 0.15, 0.035, 0.145, 8);
+    a.drum(P.brass, [0, 0.1825, 0], 0.08, 0.015, 0.072, 24);
+    a.lamp(P.amber, [0, 0.193, 0], [0.05, 0.006, 0.05]);
+    a.lamp(P.ice, [0, 0.2425, 0], [0.005, 0.085, 0.005]);
+  });
   a.beam(P.brass, [0, 0.325, 0], [0, 0.285, 0], 0.02, 0.004);
 
   // Floating inverted pyramid: half-width grows 0.4 per unit of height

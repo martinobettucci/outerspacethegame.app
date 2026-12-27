@@ -1,10 +1,16 @@
+/** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/ANIMATION.md §19 | docs/DAT.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-45 | docs/AUDIO_PLAN.md §11.2 | docs/DAT.md §14.46 | docs/DESIGN_SYSTEM_APP.md §14.67 | docs/MANUAL_PLAN.md §10.46 */
 /** @spec docs/BACKLOG.md#O1-44 | docs/OVERHAUL.md §O1.44 | docs/ASSET_PIPELINE.md §10.11 | docs/DESIGN_SYSTEM_APP.md §14.66 | docs/DAT.md §14.45 | docs/MANUAL_PLAN.md §10.45 */
 /** @spec docs/BACKLOG.md#O1-43 | docs/OVERHAUL.md §O1.43 | docs/ASSET_PIPELINE.md §10.10 | docs/ANIMATION.md §9 | docs/DAT.md §14.44 | docs/MANUAL_PLAN.md §10.44 */
 /** @spec docs/BACKLOG.md#O1-42 | docs/OVERHAUL.md §O1.42 | docs/ANIMATION.md §8 | docs/ASSET_PIPELINE.md §10.9 | docs/DESIGN_SYSTEM_APP.md §14.65 | docs/DAT.md §14.43 | docs/MANUAL_PLAN.md §10.43 */
 import * as T from 'three';
 import { lights, seedOf, disposeTree } from '../atelier';
-import { buildStructure } from '../colonyModels';
+import { buildStructure, surveyed } from '../colonyModels';
+import { deckCrew } from '../deckCrew';
+import { DUST, dustBurst } from '../works/dust';
+import { siteMachinery } from '../works/machinery';
+import { siteStores } from '../works/stores';
+import { OVERHEAD, type Machines } from '../works/stages';
 import { dressCondition } from '../dressCondition';
 import { coastline } from '../landscape';
 import { ocean } from '../ocean';
@@ -22,9 +28,9 @@ import { utilitySignals } from '../surfaceSignals';
 import { SurfaceLibrary } from '../surfaces';
 import { ownViewport } from '../viewport';
 import { equipment, type Actuator } from './equipment';
-import { deckY, dockMachine, houseX, equipmentBounds } from './mount';
+import { deckY, dockMachine, houseX, equipmentBounds, machineTop, rigX } from './mount';
 import { serviceYard } from './serviceYard';
-import { mechanismFor, type SiteReading } from './site';
+import { equipped, houseSignature, mechanismFor, progressOf, type SiteReading } from './site';
 import { WorkLens, type LensKey, type WorkAngle } from './workLens';
 
 import type { ListeningDesk } from '../../../audio/listeningDesk';
@@ -71,6 +77,7 @@ export async function inspectWorksite(
     started = false,
     first = true,
     pending = 0,
+    alarm: ReturnType<typeof setTimeout> | undefined,
     previous: number | undefined,
     seconds = 0;
   let frame = initial;
@@ -80,6 +87,11 @@ export async function inspectWorksite(
   let library: SurfaceLibrary | undefined, picture: Picture | undefined;
   let observer: ResizeObserver | undefined, detach: (() => void) | undefined;
   let render: (now: number) => void;
+  let house: T.Group | undefined, shown = '', dress: ReturnType<typeof dressCondition> = null;
+  let signal: ReturnType<typeof utilitySignals> = () => {};
+  const machinery = siteMachinery(true);
+  let berth: T.Group | undefined, stores: T.Group | undefined;
+  let crew: ReturnType<typeof deckCrew> | undefined, dust: ReturnType<typeof dustBurst> | undefined;
   let heldTime = Date.now(),
     exposure = performance.now() + 500;
 
@@ -87,6 +99,7 @@ export async function inspectWorksite(
     if (dead) return;
     dead = true;
     cancelAnimationFrame(pending);
+    clearTimeout(alarm);
     stop.removeEventListener('abort', dispose);
     document.removeEventListener('visibilitychange', visibility);
     canvas.removeEventListener('webglcontextlost', fail);
@@ -98,6 +111,10 @@ export async function inspectWorksite(
     ear?.release();
     actor?.group.removeFromParent();
     actor?.dispose();
+    dust?.dispose();
+    machinery.dispose();
+    crew?.group.removeFromParent();
+    crew?.dispose();
     disposeTree(scene);
     library?.dispose();
     picture?.dispose();
@@ -142,6 +159,10 @@ export async function inspectWorksite(
       return;
     }
     if (!frozen) invalidate();
+    // A calm picture draws nothing by itself. It wakes for the next stage.
+    clearTimeout(alarm);
+    const due = frame.reduced && !frame.still ? progressOf(frame.site, Date.now()).turnsAt : null;
+    if (due !== null) alarm = setTimeout(invalidate, Math.min(2 ** 31 - 1, Math.max(0, due - Date.now()) + 20));
   }
   stop.addEventListener('abort', dispose, { once: true });
   canvas.addEventListener('webglcontextlost', fail);
@@ -165,16 +186,76 @@ export async function inspectWorksite(
     rim.intensity = 2.76;
     rim.position.set(1.7, 1.4, -2.5);
     fill.intensity = 0.93;
-    const active = b.status === 'active' && site.load === 0 ? 'idle' : b.status;
-    const house = buildStructure(b.key, b.level, climate, active, b.recipe);
-    const height = new T.Box3().setFromObject(house, true).max.y;
-    house.position.set(houseX, 0.061, 0);
-    const incident = dressCondition(house, b, site.frozenAt, site.staffed, 0);
-    const signal = utilitySignals(house, b, site.load > 0);
+    // The building alone changes with the works. The yard around it, the
+    // camera and the sound stay.
+    const raise = (at: number) => {
+      const reading = frame.site, now = reading.building, { stage, goal } = progressOf(reading, at);
+      const idle = now.status === 'active' && reading.load === 0 ? 'idle' : now.status;
+      const next = buildStructure(now.key, now.level, climate, idle, now.recipe,
+        stage === 'finished' ? undefined : { stage, goal, live: true });
+      const machines: Machines | undefined = next.userData.machines;
+      const tall = new T.Box3().setFromObject(next, true).max.y;
+      next.position.set(houseX, 0.061, 0);
+      dress = dressCondition(next, now, reading.frozenAt, reading.staffed, 0);
+      signal = utilitySignals(next, now, reading.load > 0);
+      if (house) disposeTree(house);
+      scene.add((house = next));
+      next.updateMatrixWorld();
+      const fresh = machinery.reconcile(machines
+        ? [{ id: now.id, machines, stage, running: !!reading.works && reading.staffed, at: next.matrixWorld.clone(), seed }] : []);
+      library?.finish(next);
+      if (fresh) library?.finish(machinery.root);
+      const ready = equipped(reading, at);
+      if (berth) berth.visible = ready;
+      if (!ready && !stores) {
+        stores = siteStores(climate);
+        stores.position.set(rigX, deckY, 0);
+        library?.finish(stores);
+        scene.add(stores);
+      } else if (ready && stores) {
+        disposeTree(stores);
+        stores = undefined;
+      }
+      if (machines && reading.staffed) {
+        // In front of the stores, then of the machine. A machine that fills its
+        // yard leaves them the walkway of the building.
+        const front = ready && berth ? equipmentBounds(berth).max.z : 0.27, room = front < 0.37;
+        crew ??= deckCrew(seed + 5);
+        crew.group.scale.setScalar(0.36);
+        crew.group.position.set(room ? rigX : houseX, room ? deckY : 0.061, room ? Math.max(0.3, front + 0.05) : 0.503);
+        scene.add(crew.group);
+      } else crew?.group.removeFromParent();
+      shown = houseSignature(reading, at);
+      return tall;
+    };
+    scene.add(machinery.root);
+    const opening = progressOf(site, Date.now());
+    const height = Math.max(raise(Date.now()), opening.stage === 'finished' ? 0 : surveyed(b.key, opening.goal ?? b.level, b.recipe).top + OVERHEAD);
+    /** Covers a change with dust, then makes it. */
+    const turnPage = (at: number, dt: number, still: boolean) => {
+      if (houseSignature(frame.site, at) !== shown) {
+        if (still) raise(at);
+        else {
+          if (!dust) {
+            dust = dustBurst(seed, height - OVERHEAD);
+            dust.mesh.position.set(houseX, 0.06, 0);
+            scene.add(dust.mesh);
+            cover = 0;
+          }
+          if ((cover += dt) >= DUST.rise) raise(at);
+        }
+      }
+      if (dust && (still || !dust.tick(dt))) {
+        dust.dispose();
+        dust = undefined;
+      }
+    };
+    let cover = 0, elapsed = 0;
     actor = create(seed);
-    const berth = dockMachine(actor);
+    berth = dockMachine(actor);
     actor.tick(0, site.load, initial.reduced);
-    const top = equipmentBounds(berth).max.y - deckY;
+    berth.visible = equipped(site, Date.now());
+    const top = machineTop(berth);
     camera = new WorkLens(height, top);
     camera.select(frame.angle);
     const grid = colonyGrid(2);
@@ -182,7 +263,7 @@ export async function inspectWorksite(
     const sea = orbital ? null : ocean(climate);
     if (sea) scene.add(sea.sea);
     if (platform) scene.add(platform.root);
-    scene.add(serviceYard(climate), house, berth);
+    scene.add(serviceYard(climate), berth);
     picture = new Picture(
       renderer,
       { bloom: 0.28, contact: 1.33, exposure: 1.03, samples: 2 },
@@ -218,8 +299,13 @@ export async function inspectWorksite(
       const rig = camera.rig;
       if (!frame.still || first || still) {
         actor!.tick(seconds, load, still);
+        turnPage(still ? Date.now() : heldTime, Math.min(0.1, seconds - elapsed), still);
+        elapsed = seconds;
         signal(seconds);
-        incident?.(seconds, heldTime, frame.site.scale, still);
+        dress?.(seconds, heldTime, frame.site.scale, still);
+        machinery.tick(seconds, still);
+        // The crew kneels at its tools and stands up to guide a load.
+        crew?.tick(seconds, machinery.signal() > 0.5 ? 0.4 : 0, still);
         geographic?.sway?.tick(seconds, still);
         geographic?.herd?.tick(seconds, still);
         platform?.tick(seconds, load, 0, still);

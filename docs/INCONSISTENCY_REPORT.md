@@ -52,3 +52,17 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : `tests/radar-ring.spec.ts`, vue « phone », échoue environ une fois sur cinq sur la largeur du cercle pendant le vol.
 - Mesure : relevé par la mission `motion-choice`, 27 décembre, avec et sans son travail. Le même fichier a réussi une fois dans la campagne O6.83.
 - Issue retenue : trouver ce qui change la largeur mesurée, sans élargir la tolérance.
+
+### La phrase « Premiers pas » recouvre l’étiquette du chantier
+
+- Status: open
+- Constat : à 1152 et au téléphone, la phrase d’aide « Premiers pas » couvre l’étiquette de la parcelle en construction.
+- Mesure : captures de la mission `build-stages`, 27 décembre. L’aide était déjà à cette place avant elle.
+- Issue retenue : l’aide laisse libre la parcelle choisie, sur les trois tailles d’écran.
+
+### Au téléphone, l’étape du chantier est sous le bord de l’écran
+
+- Status: open
+- Constat : la fiche d’un bâtiment en travaux s’ouvre très bas au téléphone. Il faut la faire défiler pour lire le nom de l’étape.
+- Mesure : captures de la mission `build-stages` en français, 27 décembre.
+- Issue retenue : le nom de l’étape se lit dès l’ouverture de la fiche, sans défiler.

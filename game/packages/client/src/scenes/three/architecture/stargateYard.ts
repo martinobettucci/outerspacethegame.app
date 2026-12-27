@@ -62,7 +62,7 @@ export function build(level: number, a: Kit): void {
     a.lamp(m.amber, [s * 0.4345, 0.3, 0], [0.006, 0.022, 0.12]);
     a.box(m.slate, [s * 0.158, 0.15, 0.095], [0.05, 0.07, 0.04]);
     for (const d of [25, 50])
-      a.drum(m.frost, portalAt(0.374, (-90 + s * d) * portalDeg, 0), 0.02, 0.16, 0.02, 16, axial);
+      a.as('member', () => a.drum(m.frost, portalAt(0.374, (-90 + s * d) * portalDeg, 0), 0.02, 0.16, 0.02, 16, axial));
   }
 
   // Fixed stator shoes: linear-motor blocks hugging the rim
@@ -144,11 +144,12 @@ export function buildRotor(level: number, a: Kit): void {
   for (let i = 0; i < 20; i++) {
     const t = i * step,
       r: V = [0, 0, t];
-    a.box(m.carbon, portalAt(0.3, t, 0), [0.07, 0.106, 0.07], r);
+    // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — the bare ring rises with the frame.
+    a.as('member', () => a.box(m.carbon, portalAt(0.3, t, 0), [0.07, 0.106, 0.07], r));
     if (i % 2 === 0) {
       // armoured sector: ceramic face, drive lug, emitter liner, skewed vernier vane
       a.box(m.pearl, portalAt(0.305, t, 0.041), [0.05, 0.082, 0.014], r);
-      a.box(m.steel, portalAt(0.341, t, 0), [0.014, 0.07, 0.05], r);
+      a.as('member', () => a.box(m.steel, portalAt(0.341, t, 0), [0.014, 0.07, 0.05], r));
       a.lamp(level >= 2 ? m.blue : m.amber, portalAt(0.262, t, 0), [0.008, 0.07, 0.04], r);
       a.box(m.frost, portalAt(0.252, t + step / 2, 0), [0.03, 0.008, 0.05], [0, 0, t + step / 2 + 0.5]);
       continue;

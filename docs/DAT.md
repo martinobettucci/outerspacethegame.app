@@ -2749,3 +2749,38 @@ The entry screen reads no refusal: after a refused registration it prints its ow
 **Outside the rule.** The event worker (§14.134) and the census, which the worker replays. The read-only transactions. The test endpoint of `api/server.ts`. A unit test refuses any other `BEGIN` in `src/`.
 
 **Tests.** `orderRetry.test.ts`: a real deadlock between two connections, then the order succeeds once over HTTP; a trigger which always refuses, per code and per family; an ordinary refusal and a lost connection run once. `orderTransaction.test.ts`: the bounds and the static rule. No migration, no screen change.
+
+## 14.142 — The stages of the works (O1.81)
+
+**Rule.** `shared/src/works.ts` is the only place that reads the progress of a building: `builtShare` from the start and the end of the works, `worksStage` from `WORKS_SHARES`, `nextStageAt` for the next change. The planet, the inspection and the words all ask it. The full model waits for the word of the server: between the end of the clock and that word the site stays semi-finished.
+
+**Start of the works.** `buildings.config.worksMs` holds the real length of the works. Placement, change of recipe, new level and demolition write it, their end removes it. The served start is the end minus this length, so it follows an end that a sealed world pushes back. Works already under way without it take the length of the rule (`ruleWorksMs`, level and time scale), never later than now. No migration (SCHEMA §004).
+
+- Works paid by instalments follow the paid steps, not the clock.
+- The demolition of a building at its first works starts from what stood: `config.worksFrom`. A building being raised was whole, so it starts from 1.
+- `GET /planets/:id` adds `startedAt` and `worksFrom` to each building, for the owner only. The public view of a world does not change.
+
+**Shapes.** `scenes/three/works/`. `Survey` has the interface of the workshop that lays a building (`Atelier`) and records each solid with its measures instead of drawing it. The real plan of the building runs once in it. `sorting.ts` gives each solid a role from its shape and place. `stages.ts` composes the plot: what is laid as it is, what becomes a steel frame of the same size (`frame.ts`), what waits. Then it holds each part that stands alone, so nothing floats. Eleven buildings name some of their parts with `as(role, …)` because the shape alone says the wrong thing: water, crops, a ring, a hull. A design is surveyed once per level and kept.
+
+For a new level the parts of the standing one are recognised by their measures. They are laid as they are, and only the others go through the stages. A part that the new level replaces leaves at the semi-finished stage, with its successor.
+
+Written by hand, 29 types at 3 levels and 3 stages would be 261 models to keep in step with the finished ones. A change of a building now changes its site by itself.
+
+**Live view.** `siteMachinery` moves the cranes and the diggers of every site of a view, one instanced draw per moving part. `dustBurst` covers a change of stage. In the colony only the plot that changes is built again. In the inspection `houseSignature` rebuilds the building and nothing else; `siteSignature`, which reopens the connection, no longer holds the level or the status. Sound: the yard and its microphone stay through the works.
+
+**Budget.** A world of 16 plots with 16 different buildings, 1440×900, drawn by the real colony view with every plot in the same state.
+
+| Every plot | Draw calls | Triangles | Frame |
+|---|---|---|---|
+| Finished, level 1 | 330 | 740,972 | 24.5 ms |
+| Grounds | 307 | 668,020 | 23.9 ms |
+| Structure | 294 | 657,204 | 22.8 ms |
+| Semi-finished | 324 | 678,386 | 23.4 ms |
+| Finished, level 2 | 331 | 788,308 | 22.8 ms |
+| Level 1 to 2, grounds | 301 | 758,780 | 19.9 ms |
+| Level 1 to 2, structure | 321 | 788,406 | 24.1 ms |
+| Level 1 to 2, semi-finished | 315 | 800,040 | 24.5 ms |
+
+The last line holds 1.5 % more triangles than the finished level 2, in 5 % fewer draws: the standing building and its site are there together. The frame is the median of 15 rounds on an integrated graphics chip, without the limit of the screen. The rounds of one state spread from 13 to 40 ms because the machine was shared, so the differences between the lines are noise: no stage is measurably slower than the finished colony. Every finish on a plot costs one draw for the picture and one for the shadow, so the small plant (`works/plant.ts`) wears the painted and the service finishes that a site has anyway, and bracing thinner than a pixel has three faces.
+
+**Tests.** `works.test.ts` (rule), `buildStages.test.ts` (served start at time scales 1 and 3600, instalments, unfinished demolition, outsider), `works/stages.test.ts` (29 types and the three gas wells at three levels: nothing hangs, nothing leaves the plot, each stage holds more than the one before, the last stage equals the full model byte for byte, a colony under works asks for no more draws than the finished one), `works/machinery.test.ts`, `siteStage.test.tsx`, `worksite/equipment.test.ts`. Played: `buildStages.play.ts` at time scale 360, where the first works last one minute.

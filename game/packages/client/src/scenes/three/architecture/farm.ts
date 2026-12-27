@@ -21,6 +21,9 @@ export function build(level: number, a: Kit): void {
     brass,
   } = paint;
 
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 — planted once the beds are finished.
+  const plant = (c: number, at: V, scale: V) => a.as('detail', () => a.ball(c, at, scale));
+
   // Barrel vault along X or Z; angle 0 is the camera-facing side, left open under a raised vent.
   const vault = (
     alongX: boolean,
@@ -105,7 +108,7 @@ export function build(level: number, a: Kit): void {
   a.box(joint, [-0.11, 0.437, -0.1], [0.56, 0.024, 0.1]);
   a.lamp(lime, [-0.11, 0.53, -0.1], [0.54, 0.006, 0.016]);
   for (let i = 0; i < 6; i++)
-    a.ball(i % 3 === 1 ? lime : mint, [-0.35 + i * 0.096, 0.465, -0.09], [0.044, 0.03, 0.035]);
+    plant(i % 3 === 1 ? lime : mint, [-0.35 + i * 0.096, 0.465, -0.09], [0.044, 0.03, 0.035]);
 
   // Cantilevered terraces with planted troughs and cascading irrigation ducts
   for (let i = 0; i < 4; i++) {
@@ -122,13 +125,13 @@ export function build(level: number, a: Kit): void {
     a.beam(brass, [right - 0.04, y + 0.073, z - 0.055], [right, y - 0.002, z + 0.055], 0.008);
     a.lamp(amber, [x, y - 0.011, z + 0.04], [w - 0.06, 0.006, 0.012]);
     for (let k = 0; k < 4; k++)
-      a.ball(
+      plant(
         mint,
         [left + (w * (k + 0.5)) / 4, y + 0.042, z - 0.008],
         [w * 0.115, 0.03 + ((i + k) % 3) * 0.005, 0.036],
       );
     for (let k = 1; k < 4; k++)
-      a.ball(
+      plant(
         lime,
         [left + (w * k) / 4 + (i % 2 ? 0.014 : -0.014), y + 0.018, z + 0.05],
         [0.03, 0.024, 0.02],
@@ -142,7 +145,7 @@ export function build(level: number, a: Kit): void {
   for (const x of [-0.43, -0.275, -0.12]) a.box(pearl, [x, 0.16, 0.423], [0.03, 0.15, 0.012]);
   a.box(joint, [-0.275, 0.265, 0.21], [0.25, 0.02, 0.34]);
   for (let i = 0; i < 6; i++)
-    a.ball(
+    plant(
       i % 3 === 2 ? lime : mint,
       [i % 2 ? -0.255 : -0.205, 0.292, 0.075 + i * 0.054],
       [0.042, 0.03, 0.036],

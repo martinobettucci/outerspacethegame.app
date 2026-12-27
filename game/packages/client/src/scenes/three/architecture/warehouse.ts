@@ -43,7 +43,8 @@ export function build(level: number, a: Kit): void {
       [0, 0, r],
     );
   };
-  const crate = (c: number, x: number, y: number, z: number, w: number, h: number, d: number): void => {
+  // @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138
+  const crate = (c: number, x: number, y: number, z: number, w: number, h: number, d: number): void => void a.as('detail', () => {
     const sheet = coat.freight(c, x - w / 6, w / 3);
     a.box(sheet, [x, y + h / 2, z], [w, h, d]);
     for (const s of sides) {
@@ -51,7 +52,7 @@ export function build(level: number, a: Kit): void {
       a.box(sheet, [x + (s * w) / 6, y + h / 2 + 0.001, z], [0.008, h + 0.002, d + 0.004]);
     }
     a.lamp(amber, [x + w / 3, y + h * 0.7, z + d / 2 + 0.003], [0.018, 0.008, 0.004]);
-  };
+  });
 
   // Hollow hall: walls, armor, buttresses, piers and sliding blast doors
   for (const s of sides) {

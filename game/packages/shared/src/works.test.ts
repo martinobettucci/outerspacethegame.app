@@ -1,0 +1,63 @@
+/** @verifies docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/DAT.md §14.142 */
+import { describe, expect, it } from 'vitest';
+import { BUILD_HOURS_BY_LEVEL, DEMOLISH_HOURS, RETOOL_HOURS } from './buildings.js';
+import { builtShare, nextStageAt, ruleWorksMs, WORKS_SHARES, worksStage } from './works.js';
+
+const start = Date.parse('2027-01-01T00:00:00Z');
+const site = (status: string, more = {}) => ({
+  status,
+  startedAt: new Date(start).toISOString(),
+  completesAt: new Date(start + 1000).toISOString(),
+  ...more,
+});
+
+describe('The stage of the works', () => {
+  it('reads the table of the rule, limits included', () => {
+    expect(WORKS_SHARES).toEqual({ structure: 0.25, semi: 0.6 });
+    for (const [share, stage] of [[0, 'grounds'], [0.2499, 'grounds'], [0.25, 'structure'], [0.5999, 'structure'], [0.6, 'semi'], [1, 'semi']] as const)
+      expect(worksStage(site('constructing'), start + share * 1000), String(share)).toBe(stage);
+  });
+  it('is finished only when the works are closed, and never for a retooling', () => {
+    expect(worksStage(site('constructing'), start + 99_000)).toBe('semi');
+    expect(worksStage(site('active', { completesAt: null, startedAt: null }), start)).toBe('finished');
+    expect(worksStage(site('retooling'), start + 300)).toBe('finished');
+  });
+  it('reads the table backwards for a demolition', () => {
+    for (const [share, stage] of [[0, 'semi'], [0.39, 'semi'], [0.41, 'structure'], [0.74, 'structure'], [0.76, 'grounds'], [1, 'grounds']] as const)
+      expect(worksStage(site('demolishing'), start + share * 1000), String(share)).toBe(stage);
+  });
+  it('takes an unfinished building down from what was reached', () => {
+    expect(worksStage(site('demolishing', { worksFrom: 0.3 }), start)).toBe('structure');
+    expect(worksStage(site('demolishing', { worksFrom: 0.3 }), start + 200)).toBe('grounds');
+    expect(worksStage(site('demolishing', { worksFrom: 0.1 }), start)).toBe('grounds');
+  });
+  it('follows the instalments paid and not the clock', () => {
+    const order = { stepsDone: 5, stepsTotal: 20 };
+    expect(builtShare(site('constructing'), start + 900, order)).toBe(0.25);
+    expect(worksStage(site('constructing'), start + 900, { ...order, stepsDone: 4 })).toBe('grounds');
+    expect(worksStage(site('constructing'), start, { ...order, stepsDone: 12 })).toBe('semi');
+  });
+  it('has no opinion without a start', () => {
+    for (const patch of [{ startedAt: null }, { startedAt: undefined }, { startedAt: 'x' }, { completesAt: null }]) {
+      expect(builtShare(site('constructing', patch), start)).toBeNull();
+      expect(worksStage(site('constructing', patch), start)).toBe('semi');
+    }
+  });
+  it('says when the picture changes next', () => {
+    expect(nextStageAt(site('constructing'), start)).toBe(start + 250);
+    expect(nextStageAt(site('constructing'), start + 250)).toBe(start + 600);
+    expect(nextStageAt(site('constructing'), start + 600)).toBe(start + 1000);
+    expect(nextStageAt(site('demolishing'), start)).toBe(start + 400);
+    expect(nextStageAt(site('demolishing'), start + 400)).toBe(start + 750);
+    expect(nextStageAt(site('demolishing', { worksFrom: 0.5 }), start)).toBe(start + 500);
+    expect(nextStageAt(site('constructing'), start, { stepsDone: 1, stepsTotal: 20 })).toBeNull();
+    expect(nextStageAt(site('retooling'), start)).toBeNull();
+  });
+  it('gives works without a start the duration of the rule', () => {
+    const hour = 3_600_000;
+    expect(ruleWorksMs({ status: 'constructing', level: 1 }, 1)).toBe(BUILD_HOURS_BY_LEVEL[0] * hour);
+    expect(ruleWorksMs({ status: 'constructing', level: 2, upgradeTo: 3 }, 1)).toBe(BUILD_HOURS_BY_LEVEL[2] * hour);
+    expect(ruleWorksMs({ status: 'demolishing', level: 3 }, 3600)).toBe((DEMOLISH_HOURS * hour) / 3600);
+    expect(ruleWorksMs({ status: 'retooling', level: 3 }, 1)).toBe(RETOOL_HOURS * hour);
+  });
+});
