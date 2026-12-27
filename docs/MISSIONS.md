@@ -25,6 +25,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-2-u/MISSION.md` | `percent-sign-2` (O1.101 : le signe « % » des écrans français restants, liste dictée) | lancée le 27/12 à 18:22, détachée ; DeepSeek a refusé à 17:56 (charge prévue : 1 h, 0 $, 1 Go) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-11-u/MISSION.md` | `played-fixes-11` (O6.83 : `unitPrice` confirme son achat, la carrière `science` garde assez d’acier, code dicté) | session de l'outillage ; à lancer après `percent-sign-2`, ou avant par la première voie gratuite ouverte (charge prévue : 10 min, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
