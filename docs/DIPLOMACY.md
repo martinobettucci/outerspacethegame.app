@@ -131,7 +131,11 @@ availability for a prospective visitor using the same feasibility checks
 as admission, including pending outbound warehouse deployments.
 
 The owner configures repair service, guest parking and allied garrison
-access on each world. Guest parking also requires an active opted-in
+access on each world. Posted prices (EXCHANGE §12) never grant access.
+A visitor pays for the points ordered, including when a new crew takes
+out a bought hull. A stored hull can buy its crew supplies before launch.
+A priced berth is optional on departure from storage. The hull can launch
+straight into orbit after the usual checks and delay. Guest parking also requires an active opted-in
 warehouse and a free slot of the exact size there. It never consumes the
 free planetary buffer. Ground and space vehicles count against the same
 balances. Entry releases crew to its owner. Only a ship's owner can crew

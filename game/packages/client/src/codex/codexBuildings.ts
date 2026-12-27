@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O5 | docs/CIVIL_ENGINEERING.md §1–3 | docs/GAME_BOOK.md §10/§18/§19.3 | docs/DESIGN_GUIDE.md §3.2/§5.1/§13 | docs/SCHEMA.md §076 | docs/DAT.md §14.8 | docs/DESIGN_SYSTEM_APP.md §14.23 | docs/MANUAL_PLAN.md §10.2 */
 import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared'
 /** @spec All declarations and algorithms in this file implement: docs/BACKLOG.md §P2.codex; docs/MANUAL_PLAN.md §2–§7. */
@@ -87,9 +88,9 @@ export const BUILDING_CODEX: Record<string, CodexBuildingEntry> = {
     note: 'Docks of every active spaceport add up.',
   },
   workshop: {
-    role: 'Repairs docked hulls — billed in light steel, heavy steel covering any shortfall — and fabricates accessory items for warehoused hulls to install.',
+    role: 'Repairs your docked hulls automatically. A visitor orders hull points in Port services. The workshop uses light steel first, then heavy steel. It also makes accessories to fit in storage.',
     instances: 'single',
-    note: 'Repair uses your BEST workshop — a second adds nothing. Where the port itself wears hulls, the workshop holds a full hull at full and bills only the steel that makes good that wear.',
+    note: 'Repair uses your BEST workshop — a second adds nothing. Where the port itself wears hulls, the workshop holds your own full hull at full and bills only the steel that makes good that wear.',
   },
   market: {
     role: 'Opens trade slots (fixed-rate, then liquidity pools at higher levels).',

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-53 | docs/MANUAL_PLAN.md §3/§5/§10.75 | docs/DESIGN_SYSTEM_APP.md §14.93 | docs/DAT.md §14.78 */
@@ -7,6 +8,7 @@
 /** @spec docs/BACKLOG.md#O5-6a | docs/GAME_BOOK.md §9/16/18 | docs/DESIGN_GUIDE.md §14 | docs/OPTIONAL_SERVICES.md §6 | docs/DAT.md §14.20 | docs/DESIGN_SYSTEM_APP.md §14.41 | docs/MANUAL_PLAN.md §10.20 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §3/§5/§9–10 | docs/COMBAT.md §9 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §5/§6 */
 /** @spec docs/BACKLOG.md#O3 | docs/EXCHANGE.md §1–§6 | docs/DESIGN_GUIDE.md §6, §11, §18 | docs/DESIGN_SYSTEM.md §6–§9 | docs/DESIGN_SYSTEM_APP.md §5, §5.1, §7–§9, §14 | docs/MANUAL_PLAN.md §5–§6 */
+import { PortKey } from '../port/PortServices';
 import { GearAbout } from '../components/About';
 import { useState } from 'react';
 import { ArrowDownUp, Boxes, ListChecks, ChevronRight, CircleDot, Crosshair, Orbit, RefreshCw, Ship, Warehouse } from 'lucide-react';
@@ -133,6 +135,8 @@ export function Port({ chooseShip, refresh, refreshing }: {
         </option>)}
       </select>
     </label>
+    {(port.own || ship) && <PortKey key={port.id} bodyId={port.id}
+      shipId={port.own ? undefined : ship?.id} refresh={async () => refresh()} />}
     <button type="button" className="ex-route-link" onClick={() =>
       setView(port.own ? { kind: 'planet', planetId: port.id } : { kind: 'galaxy', bodyId: port.id })}>
       {port.own ? <Warehouse size={16} aria-hidden /> : <Crosshair size={16} aria-hidden />}

@@ -28,7 +28,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Shield of a new account | For a time, near the first world, with a limit on goods received | 2026-07-12 | [DESIGN_GUIDE §2.2](DESIGN_GUIDE.md#22-new-player-spawn-the-fermi-pocket) | served | – |
 | Time | One clock for the whole simulation. Social delays stay in real time | 2026-07-24 | [DESIGN_GUIDE §1](DESIGN_GUIDE.md#1-time--simulation-model) | served | – |
 | Speed factor | Never shown or named in play. In production one game day lasts six real hours | 2026-12-25 | [OVERHAUL §O6.34](OVERHAUL.md#o634-player-time-and-the-development-clock) | served | O6.54 |
-| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | partly served, eighteen payments of twenty, no limit set per ship | O3.8, O3.9 |
+| Currency | None is invented. Prices are in goods, and fuel is accepted everywhere | 2026-12-25 | [EXCHANGE §11](EXCHANGE.md#11-fuel-is-always-accepted) | partly served, nineteen payments of twenty, no limit set per ship | O3.8, O3.9 |
 
 ## Start and frontier
 
@@ -142,7 +142,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Fleets | Named groups with a leader, sent as one | 2026-12-24 | [FLIGHT §23](FLIGHT.md#23-formations-and-reinforcements) | served | – |
 | Vehicle freight | A stored hull or a vehicle can be cargo | 2026-12-25 | [VEHICLE_FREIGHT](VEHICLE_FREIGHT.md) | served | – |
 | Repairs | Docked, with light then heavy steel | 2026-07-25 | [DESIGN_GUIDE §8.7](DESIGN_GUIDE.md#87-repair--rearm) | served | – |
-| Services of a port | Sold by the owner at posted prices: landing, berth, repair, fuel, provisions | 2026-12-25 | [EXCHANGE §12](EXCHANGE.md#12-services-of-a-port) | specified | O3.10 |
+| Services of a port | Posted prices for landing, berth, guest parking, repair, fuel, provisions and air | 2026-12-25 | [EXCHANGE §12](EXCHANGE.md#12-services-of-a-port) | implemented, database and played proofs open | O3.10 |
 
 ## Gear
 

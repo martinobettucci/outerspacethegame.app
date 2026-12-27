@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-12 | docs/EXCHANGE.md §11.7 | docs/DAT.md §§14.133, 14.134 | docs/SCHEMA.md §142 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §§11.1, 11.5, 11.7 | docs/DESIGN_GUIDE.md §3.5, §11.5 | docs/SCHEMA.md §125 | docs/DAT.md §14.106 */
 /**
@@ -45,8 +46,8 @@ function applied(proposed: FuelRates, chosen: Awaited<ReturnType<typeof chosenRa
 }
 
 /** Rates that a payment on this world uses. The caller holds the world. */
-export async function worldFuelRates(c: Reader, bodyId: string): Promise<FuelRates> {
-  return applied(await proposedRates(c), await chosenRates(c, bodyId));
+export async function worldFuelRates(c: Reader, bodyId: string, proposal?: FuelRates): Promise<FuelRates> {
+  return applied(proposal ?? await proposedRates(c), await chosenRates(c, bodyId));
 }
 
 /** One reader per transaction. A board can show many sales at the same port.

@@ -1,9 +1,50 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
 /** @spec docs/BACKLOG.md#O3-8 | docs/EXCHANGE.md §11.7 | docs/MANUAL_PLAN.md §10.106 | docs/DAT.md §14.106 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O1-41 | docs/OVERHAUL.md §O1.41 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 import { beyond, decimal, label, ofResource, pair, word, type Argument } from './facts.js';
 
 export const trade = {
+  portReview: pair(
+    'Read the prices under Port services and sign before ordering.',
+    'Consultez les prix dans Services du port et signez avant de commander.',
+  ),
+  portChanged: pair(
+    'The terms have changed. Check the new prices and sign again.',
+    'Les conditions ont changé. Vérifiez les nouveaux prix et signez à nouveau.',
+  ),
+  portDuplicate: pair(
+    'This order has already been signed. Check your receipts.',
+    'Cette commande est déjà signée. Consultez vos reçus.',
+  ),
+  portRepairBusy: pair(
+    'A repair is under way. Check your receipt for the work left.',
+    'Une réparation est en cours. Consultez le travail restant sur votre reçu.',
+  ),
+  portRepairClosed: pair(
+    'The workshop cannot take this hull. Check its condition and the repair policy.',
+    'L’atelier ne peut pas prendre cette coque. Vérifiez son état et les autorisations de réparation.',
+  ),
+  portKeep: pair(
+    'The port cannot supply that much. Ask for less or bring supplies.',
+    'Le port ne peut pas fournir cette quantité. Demandez moins ou apportez des réserves.',
+  ),
+  portPayer: pair(
+    'Pay with this ship or bring another of your ships to this port.',
+    'Payez avec ce vaisseau ou amenez un autre de vos vaisseaux dans ce port.',
+  ),
+  portStay: pair(
+    'Choose whole days within the allowed stay.',
+    'Choisissez des journées entières dans la limite du séjour autorisé.',
+  ),
+  portOwn: pair(
+    'Use your own port directly. Your ships pay nothing.',
+    'Utilisez directement votre port. Vos vaisseaux ne paient rien.',
+  ),
+  portClosed: pair(
+    'This port cannot serve the ship. Check your access and the available facilities.',
+    'Ce port ne peut pas servir le vaisseau. Vérifiez vos accès et les installations disponibles.',
+  ),
   characterStillAccountBound: pair(
     'This character is still account-bound.',
     'Ce personnage est encore lié au compte.',

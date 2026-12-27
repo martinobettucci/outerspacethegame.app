@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-34 | docs/DAT.md §14.153 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.157 | docs/MANUAL_PLAN.md §10.134 */
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §§14.124, 14.142, 14.156 | docs/MANUAL_PLAN.md §10.133 */
 /** @spec docs/BACKLOG.md#O1-40 | docs/DESIGN_SYSTEM_APP.md §§14.47/14.54 | docs/BROADCAST.md §7.4 | docs/OVERHAUL.md §O1.40 | docs/MANUAL_PLAN.md §10.32 */
 import { TERRAFORM_HOURS, TERRAFORM_CORES, PROBE } from '@atg/shared';
 import type { CodexBuildingEntry } from './codexBuildings';
@@ -65,9 +66,9 @@ export const buildingGuideFr: Record<string, CodexBuildingEntry> = {
     note: 'Les quais de tous les spatioports actifs s’additionnent.',
   },
   workshop: {
-    role: 'Répare les coques à quai en consommant de l’acier léger, complété si besoin par de l’acier lourd. Fabrique les accessoires des coques remisées.',
+    role: 'Répare automatiquement vos coques à quai. Les visiteurs commandent des points de coque dans Services du port. L’atelier utilise d’abord de l’acier léger, puis du lourd. Il fabrique aussi les accessoires des coques remisées.',
     instances: 'single',
-    note: 'Le meilleur atelier assure les réparations. Un second n’ajoute aucun effet. Si le port use les coques, l’atelier garde une coque intacte en état et ne facture que l’acier de cette usure.',
+    note: 'Le meilleur atelier assure les réparations. Un second n’ajoute aucun effet. Si le port use les coques, l’atelier garde vos coques intactes en état et ne facture que l’acier de cette usure.',
   },
   market: {
     role: 'Ouvre des emplacements de commerce à prix fixe puis, aux niveaux supérieurs, des fonds de liquidité.',

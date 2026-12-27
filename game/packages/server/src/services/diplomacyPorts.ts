@@ -1,3 +1,6 @@
+/** @spec docs/BACKLOG.md#O3-10 | docs/EXCHANGE.md §§11–12 | docs/DAT.md §14.152 */
+import { PORT_LEAVE_HOURS, type PortOrder } from '@atg/shared';
+import { collectVisit } from './portSale.js';
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
@@ -258,19 +261,24 @@ export async function checkBerth(
 
 export async function armVisitorEviction(
   client: pg.PoolClient, ship: pg.QueryResultRow, bodyId: string, nowMs: number,
-  timeScale = config.TIME_SCALE, ports?: Port[],
+  timeScale = config.TIME_SCALE, ports?: Port[], paidDays?: number,
 ) {
   const berths = ports ?? await activePorts(client, bodyId);
   const base = berths.length ? Math.max(...berths.map((p) => p.dwellHours)) : DOCK_DWELL_HOURS_DEFAULT;
-  const dwell = base * dwellMult(Array.isArray(ship.accessories) ? ship.accessories : []);
+  const ordinary = base * dwellMult(Array.isArray(ship.accessories) ? ship.accessories : []);
+  const dwell = paidDays ? Math.min(ordinary, paidDays * 24 + PORT_LEAVE_HOURS) : ordinary;
   await enqueue(client, 'dock_eviction', new Date(nowMs + dwell * 3_600_000 / Math.max(timeScale, 1e-9)),
     { shipId: ship.id, bodyId, landedAtMs: nowMs });
 }
 
 export async function completeLanding(
   client: pg.PoolClient, ship: pg.QueryResultRow, bodyId: string, nowMs: number, timeScale: number,
+  order?: PortOrder,
 ) {
   const { ports, perks, visitor } = await checkBerth(client, bodyId, ship, false);
+  const base = ports.length ? Math.max(...ports.map(p => p.dwellHours)) : DOCK_DWELL_HOURS_DEFAULT;
+  const paidDays = await collectVisit(client, ship, bodyId, visitor, 'landing', nowMs, order,
+    base * dwellMult(ship.accessories ?? []));
   const { hp, maxHp } = evalShipHull(ship, nowMs);
   const after = maxHp > 0 && ship.hull_category !== 'personal'
     ? Math.max(Math.min(1, hp), hp - maxHp * perks.landingWear
@@ -281,7 +289,7 @@ export async function completeLanding(
       WHERE id=$1 RETURNING *`, [ship.id, bodyId, new Date(nowMs), after],
   );
   if (!visitor.owner && visitor.ownerId) {
-    await armVisitorEviction(client, ship, bodyId, nowMs, timeScale, ports);
+    await armVisitorEviction(client, ship, bodyId, nowMs, timeScale, ports, paidDays);
   }
   await rebaseShipDrain(client, rows[0], nowMs, 'none');
   if (visitor.ownerId) await recomputePlanetRates(client, bodyId, nowMs);

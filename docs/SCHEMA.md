@@ -1100,3 +1100,9 @@ No backfill. Apply before enabling orders. Roll back with writers stopped
 only while no such building or receipt exists. After use, keep the schema
 and compatible code or restore the pre-migration backup together. The
 former concession of a finished mine may already belong to another mine.
+
+### 146 — Port services (O3.10)
+
+`146_port_services.sql` implements DAT §14.152. `port_prices` holds the owner's rule by world and service, including the choice for allies. Absence means the default. `port_reserves` holds private tonnes by world and good. `port_receipts` names the world, host, buyer, ship, payer, order reference and line. A unique index on the first line reserves the reference for that buyer, even across simultaneous orders at different ports. It keeps the world name at signature and indexes the buyer by date and identifier, by receiving ship and by paying ship. The receipt keeps the signed price, physical payment split, work done, amounts earned, used and returned. An open line also holds the unearned payment and unworked steel, segregated from spendable stock. A closed receipt survives the loss of the hull and change of host. `port_postings` dates the physical amounts earned and used for the rolling reading. The interval boundaries keep fractional milliseconds, including the instant the workshop switches steel. The service event names the receipt, so an old edge cannot act on a later visit.
+
+`ships.port_repair_until_ms` limits the positive component of the net hull rate. `ships.port_collection` distinguishes a guest waiting for collection from a ship occupying the owner's buffer. A cutover rebase in the migration transaction uses the simulation clock to remove old foreign rates, including their stock flows. No payment is invented. Existing free visitors retain their ordinary exit. Reverse only after the open lines have ended and with the writers stopped. The reverse SQL is at the end of the migration.

@@ -1110,3 +1110,7 @@ All basic materials arrive together even over a dry or worked seam. No
 deposit shrinks. No crystal is produced. Run and storage govern the rate.
 Point to the named lines in the forecast and planet ledger. Use shared
 figures in both languages and keep this paragraph out of earlier discoveries.
+
+## 10.133 — Services of a port (O3.10)
+
+Trade and flight, both languages, DESIGN_SYSTEM_APP §14.156. Show where to read prices before landing and where to post them. Explain a day begun, ordinary eviction, collection, alliance, private reserve, explicit gifts, earnings and use. Explain that an owner's automatic repairs and a visitor's prepaid work differ. Give the way to find the return in Claims. Show how a pilot of another people receives water, meals, cells and air before taking out a bought hull. With an empty hold, sign a fuel maximum only after reading the return fuel. With a dry tank, a second ship can pay, or bring supplies and carry a stored hull away. Read every figure from the shared rules. Give no terms of the fair value.

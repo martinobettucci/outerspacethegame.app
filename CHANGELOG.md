@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Services du port (O3.10).** Vous fixez les prix et les réserves de votre monde. En visite, vous voyez le prix avant de vous poser, achetez de quoi repartir et retrouvez dans « Retraits » le paiement des jours non entamés et des réparations non effectuées.
+
 - Vous pouvez transformer définitivement une mine de niveau 3 par planète pour obtenir chaque jour 2 T de chacune des 12 matières de base sans épuiser les gisements (O5.34).
 
 - En vol, vos vaisseaux et vos sondes voient les mondes à portée de radar. Un monde quitte la carte quand plus aucun instrument ne le voit.
@@ -12,6 +14,7 @@
 - **Chaque monde a sa propre durée du jour (O1.99).** Sur vos mondes, appuyez sur l’heure pour voir l’aube, le coucher du soleil, la durée du jour et la météo des 24 prochaines heures de jeu.
 
 - Quand le stock de silicium est vide, les pièces des Forgés passent en premier, puis les fermes et les autres industries se partagent automatiquement le reste selon leurs besoins (O5.33).
+
 
 - **Ventes (O3.12).** Avant de signer, vous voyez les taux de carburant et leur origine. Si le vendeur ne possède pas le port, le jeu applique la juste valeur. Sous pli fermé, les taux restent ceux de l’ouverture.
 
