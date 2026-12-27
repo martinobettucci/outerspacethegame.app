@@ -34,7 +34,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule) | départ prévu le 27/12 à 9 h, au retour du quota de Gemini ; DeepSeek a encore refusé à 1 h 24 (charge prévue : 40 min, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/variants-check-u/MISSION.md` | `variants-check` (O1.94 : essai qui compare le registre des variantes au code ; tâche très simple, même modèle que l’essai des intérieurs) | lancée le 27/12 (charge prévue : 1 h, 0 $) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/motion-choice-u/MISSION.md` | `motion-choice` (O1.80 : le joueur décide si les images bougent ; Sonnet sur forfait, car il faut un navigateur et la limite de DeepSeek et Gemini est atteinte) | lancée le 26/12 (charge prévue : 1 h, 6 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/two-journeys-u/MISSION.md` | `two-journeys` (O6.83 : deux petites corrections, `helpAtStation` et `crusaderBuild`, dictées ligne par ligne ; tâche très simple) ; suivie par la session de l’outillage | part dès la fin de `variants-check`, une seule place pour ce modèle (charge prévue : 10 min, 0 $) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/two-journeys-u/MISSION.md` | `two-journeys` (O6.83 : trois petites corrections, `helpAtStation`, `crusaderBuild` et `combat-rules`, dictées ligne par ligne ; tâche très simple) ; suivie par la session de l’outillage | part dès la fin de `variants-check`, une seule place pour ce modèle (charge prévue : 10 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
