@@ -26,7 +26,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-9-u/MISSION.md` | `played-fixes-9` (O6.83 : `jettison`, `supply` et `tradeMap` accordés au jeu, code dicté) | session de l'outillage ; lancée le 27/12 à 17:53 (charge prévue : 25 min, 0 $, 1 Go) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-10-u/MISSION.md` | `played-fixes-10` (O6.83 : `navigation` et `backup` lisent le carburant restant à l’arrivée, code dicté) | session de l'outillage ; à lancer dès que `played-fixes-9` est finie (charge prévue : 10 min, 0 $, 1 Go) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-2-u/MISSION.md` | `percent-sign-2` (O1.101 : le signe « % » des écrans français restants, liste dictée) | à lancer dès que `played-fixes-10` est finie ; DeepSeek a refusé à 18:02 (charge prévue : 1 h, 0 $, 1 Go) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-2-u/MISSION.md` | `percent-sign-2` (O1.101 : le signe « % » des écrans français restants, liste dictée) | à lancer dès que `played-fixes-10` est finie ; DeepSeek a refusé à 17:56 (charge prévue : 1 h, 0 $, 1 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
