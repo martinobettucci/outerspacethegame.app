@@ -8,6 +8,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { LANGUAGES, VIEWS } from './views';
+import { wheelTo } from './wheelTo';
 
 const words = {
   en: { planets: 'Planets', stats: 'Planet stats', alarms: 'Survival alarms', oxygen: /Oxygen ·/, food: /Food ·/,
@@ -60,7 +61,7 @@ for (const [view, use] of VIEWS) {
         await expect(food).not.toContainText(w.stable);
         await expect(food).not.toContainText(w.loss);
         for (const card of [oxygen, food]) await expect(card.locator('.ls-survival-alert__reading')).toBeVisible();
-        await food.scrollIntoViewIfNeeded();
+        await wheelTo(food);
         await shot('1-alarms');
         await page.keyboard.press('Escape');
 

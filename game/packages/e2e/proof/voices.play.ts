@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @verifies docs/BACKLOG.md#O1-68 | docs/DESIGN_SYSTEM_APP.md §14.120 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
 /** @verifies docs/BACKLOG.md#O4-20 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §11 | docs/DESIGN_GUIDE.md §4.1 | docs/OVERHAUL.md §O6.1 | docs/MANUAL_PLAN.md §6 */
@@ -7,6 +8,7 @@
  * is ordered with no voice, then with one, two, three and four. */
 import { expect, test } from '@playwright/test';
 import { BUILD_HOURS_BY_LEVEL, governancePrivileges, type Archetype } from '@atg/shared';
+import { confirmSpend } from './confirmUnlock';
 import { board, command, flagship, reach, screen, t } from './conquestBridge';
 import { openTab } from './shipTabs';
 
@@ -36,6 +38,8 @@ test('Give an industrial colony one to four voices and compare the same building
     const before = await read();
     const ordered = Date.now();
     await plot.press('Enter');
+    // The review of the payment opens before the order (O1.88).
+    await confirmSpend(page, 'keyboard');
     // The works list and the building site show the same new deadline.
     const added = async () => [...new Set((await read()).filter((d) => !before.includes(d)))];
     await expect.poll(async () => (await added()).length, { timeout: 20_000 }).toBe(1);

@@ -8,6 +8,7 @@
  */
 import { expect, test } from '@playwright/test';
 import { LANGUAGES, VIEWS } from './views';
+import { wheelTo } from './wheelTo';
 
 const words = {
   en: { planets: 'Planets', stats: 'Planet stats', alarms: 'Survival alarms', meals: /Cultured meals ·/,
@@ -52,7 +53,7 @@ for (const [view, use] of VIEWS) {
         await expect(meals).not.toContainText(w.stable);
         await expect(meals).not.toContainText(w.loss);
         await expect(meals).toHaveAttribute('data-tone', 'warning');
-        await meals.scrollIntoViewIfNeeded();
+        await wheelTo(meals);
         await shot('1-alarm');
         await page.keyboard.press('Escape');
 

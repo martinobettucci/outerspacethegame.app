@@ -68,7 +68,9 @@ test('Battalion takes command at Velix and follows a real engagement', async ({ 
   if(compact){
     // The key chose full motion for the whole game: the rest of the journey goes back to the device.
     await button('Bridge settings').click();
-    await page.getByRole('radio',{name:'Follow the device',exact:true}).check();
+    const follow=page.getByRole('radio',{name:'Follow the device',exact:true});
+    await follow.click();
+    await expect(follow).toBeChecked();
     await button('Close').click();
     await expect(page.locator('html')).toHaveAttribute('data-motion','reduce');
   }

@@ -9,6 +9,7 @@
 import { devices, expect, test, type Locator, type Page } from '@playwright/test';
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
+import { pickOption } from './pickOption';
 import { wheelTo } from './wheelTo';
 
 const { defaultBrowserType: _, ...phone } = devices['Pixel 7 landscape'];
@@ -85,12 +86,12 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   const port = desk.getByRole('group', { name: say('Places', 'Places'), exact: true })
     .getByRole('button').filter({ hasNotText: say('Yours', 'À vous') }).first();
   await port.click();
-  await desk.getByRole('combobox', { name: say('I give', 'Je donne'), exact: true }).selectOption('carbon');
-  await desk.getByRole('combobox', { name: say('I get', 'Je reçois'), exact: true }).selectOption('ore');
+  await pickOption(desk.getByRole('combobox', { name: say('I give', 'Je donne'), exact: true }), 'carbon');
+  await pickOption(desk.getByRole('combobox', { name: say('I get', 'Je reçois'), exact: true }), 'ore');
   await enter(desk.getByRole('textbox', { name: new RegExp('^' + say('Quantity', 'Quantité')) }), '1');
   await enter(desk.getByRole('textbox', { name: new RegExp('^' + say('(Maximum|Minimum) price', 'Cours (maximal|minimal)')) }), '1');
-  await desk.getByRole('combobox', { name: say('Validity', 'Validité'), exact: true }).selectOption('0');
-  await desk.getByRole('combobox', { name: new RegExp('^' + say('Depot', 'Dépôt')) }).selectOption({ index: 1 });
+  await pickOption(desk.getByRole('combobox', { name: say('Validity', 'Validité'), exact: true }), '0');
+  await pickOption(desk.getByRole('combobox', { name: new RegExp('^' + say('Depot', 'Dépôt')) }), 1);
   await button(desk, say('Read receipt', 'Lire le reçu')).click();
   await pickHot(captain, '01-order');
   await sign(captain, '01-order', say('Sign order', 'Signer l’ordre'));
@@ -101,8 +102,8 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   // Line 14: the reward of a haulage, more than the free carbon.
   await tab(say('Manifest', 'Manifeste')).click();
   await button(desk, say('Find a carrier', 'Trouver un transporteur')).first().click();
-  await dialog(captain).getByRole('combobox', { name: new RegExp('^' + say('Reward', 'Prime')) }).selectOption('carbon');
-  await dialog(captain).getByRole('combobox', { name: new RegExp('^' + say('Depot', 'Dépôt')) }).selectOption({ index: 1 });
+  await pickOption(dialog(captain).getByRole('combobox', { name: new RegExp('^' + say('Reward', 'Prime')) }), 'carbon');
+  await pickOption(dialog(captain).getByRole('combobox', { name: new RegExp('^' + say('Depot', 'Dépôt')) }), 1);
   await enter(dialog(captain).getByRole('textbox', { name: new RegExp('^' + say('Quantity', 'Quantité')) }), '1');
   await button(dialog(captain), say('Review', 'Vérifier')).click();
   await pickHot(captain, '02-haulage');
@@ -113,8 +114,7 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
 
   // Line 12: the premium of the right on sale.
   await tab('Options').click();
-  await desk.getByRole('combobox', { name: say('Depot for the purchase', 'Dépôt pour l’achat'), exact: true })
-    .selectOption({ index: 1 });
+  await pickOption(desk.getByRole('combobox', { name: say('Depot for the purchase', 'Dépôt pour l’achat'), exact: true }), 1);
   await button(desk, say('Review purchase', 'Vérifier l’achat')).click();
   await pickHot(captain, '03-premium');
   await sign(captain, '03-premium', say('Sign contract', 'Signer le contrat'));
@@ -124,7 +124,7 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   // Line 13: the exercise of the right held since before.
   await button(desk, new RegExp('^' + say('My rights and cover', 'Mes droits et garanties'))).click();
   const exercise = desk.getByRole('combobox', { name: say('Depot for the exercise', 'Dépôt pour l’exercice du droit'), exact: true });
-  await exercise.first().selectOption({ index: 1 });
+  await pickOption(exercise.first(), 1);
   await button(desk, say('Review exercise', 'Vérifier l’exercice du droit')).first().click();
   await pickHot(captain, '04-exercise');
   await sign(captain, '04-exercise', say('Sign contract', 'Signer le contrat'));
@@ -143,8 +143,8 @@ test('A captain pays the last prices of the port and of the Exchange in fuel', a
   await captain.getByRole('tab', { name: say('Warehouse', 'Entrepôt') }).click();
   await button(captain.getByRole('tabpanel'), say('Make a proposal', 'Faire une proposition')).first().click();
   const form = dialog(captain);
-  await form.getByRole('combobox', { name: say('Requested from the port', 'Demande au port') }).selectOption('carbon');
-  await form.getByRole('combobox', { name: say('Offered from your hold', 'Offre depuis la soute') }).selectOption('ore');
+  await pickOption(form.getByRole('combobox', { name: say('Requested from the port', 'Demande au port') }), 'carbon');
+  await pickOption(form.getByRole('combobox', { name: say('Offered from your hold', 'Offre depuis la soute') }), 'ore');
   await enter(form.getByRole('spinbutton', { name: say('You pay · Ore (T)', 'Vous payez · Minerai (T)'), exact: true }), '4');
   await pickHot(captain, '05-proposal');
   await button(form, say('Review transfer', 'Vérifier le transfert')).click();

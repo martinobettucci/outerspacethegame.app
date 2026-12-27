@@ -1,9 +1,12 @@
+/** @spec docs/BACKLOG.md#O6-83 | docs/BACKLOG.md#O2-40 | docs/DESIGN_GUIDE.md §§4.1, 11.4 | docs/DAT.md §14.97 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/BALANCE_LOG.md Round 46 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §§3–5 | docs/DIPLOMACY.md §5 | docs/GAME_BOOK.md §§9, 11, 22 | docs/DESIGN_GUIDE.md §§4.1, 10.3–10.4 | docs/OVERHAUL.md §O6.1 */
 /** @spec docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §19 | docs/DAT.md §14.88 */
 import type pg from 'pg';
-import { MIN_CREW, isGovernorGrade, type Rarity, type ResourceId } from '@atg/shared';
+import {
+  MIN_CREW, isGovernorGrade, specialityEffects, type NpcRole, type Rarity, type ResourceId,
+} from '@atg/shared';
 import { config } from '../config.js';
 import { gameDaysToRealMs } from '../sim/lazy.js';
 import { combatBoard } from '../services/combatIntel.js';
@@ -324,19 +327,30 @@ async function survey(
 /* ------------------------------------------------------------------ */
 
 /** A large industrial colony without any governor. Its owner opens pods, ten
- * a day at most, until three engineers can sit. */
+ * a day at most, until three engineers can sit and two of them are rare with
+ * different construction figures: a player compares those two cards. */
 async function seedCouncil(pool: pg.Pool) {
   const end = Date.now();
   const host = await beginLocalCareer(pool, pilot, end, COUNCIL_DAYS, 'returning-local');
-  const { story, flagship } = await settleRysh(new Settlement(pool, host, 'gate', end, 'Draxath'));
+  const { story, flagship } = await settleRysh(
+    new Settlement(pool, host, 'gate', end, 'Draxath'), undefined, true);
   await harvestRysh(story);
   await campaign(story, { ore: 150 });
   const colony = story.host;
   let opened = 0;
-  const engineers = async () =>
+  const officers = async () =>
     (await listNpcs(pool, host.playerId)).filter(
       (n) => !n.boundHostId && n.role === 'engineer' && isGovernorGrade(n.rarity as Rarity),
-    ).length;
+    );
+  const engineers = async () => (await officers()).length;
+  /** The draw of a pod is not chosen: keep opening until the two cards are there. */
+  const cast = async () => {
+    const free = await officers();
+    const figures = free.filter((n) => n.rarity === 'rare').flatMap((n) =>
+      specialityEffects({ ...n, role: n.role as NpcRole, rarity: n.rarity as Rarity })
+        .map((effect) => effect.value.toFixed(4)));
+    return free.length >= 3 && new Set(figures).size >= 2;
+  };
   // Nobody holds aluminium yet. A captain who spends it as it leaves the
   // mine pays every pod near the floor price.
   await story.build(['mine', 1, 'extract:aluminium']);
@@ -344,10 +358,10 @@ async function seedCouncil(pool: pg.Pool) {
     await campaign(story, { ore: 150, steel_l: 60 });
     await story.upgrade((site) => site.recipe === 'extract:aluminium');
   }
-  while ((await engineers()) < 3) {
-    if (end - host.nowMs < days(20)) throw Error('No three engineers in ' + opened + ' pods. Prepare again.');
+  while (!(await cast())) {
+    if (end - host.nowMs < days(40)) throw Error('No council cast in ' + opened + ' pods. Prepare again.');
     await campaign(story, {});
-    for (let shift = 0; shift < 12 && (await engineers()) < 3; shift++) {
+    for (let shift = 0; shift < 12 && !(await cast()); shift++) {
       await story.run(await story.world, { aluminium: 90 }, 0.5);
       await story.pass(days(0.5));
       opened += await openPods(pool, colony);

@@ -4,6 +4,8 @@
  * Career: prepareCareer.ts gate founders. Mouse and keyboard from the home page. */
 import { expect as check, test, type Locator } from '@playwright/test';
 import { openTab } from './shipTabs';
+import { tabTo } from './tabTo';
+import { wheelTo } from './wheelTo';
 
 /** A loaded machine draws the chart slowly: every wait is generous. */
 const expect = check.configure({ timeout: 45_000 });
@@ -130,7 +132,7 @@ test('The news names the people who landed on a new colony', async ({ page }, in
       await shot(`03-news-${lang}-${view}`);
       if (size.hidden > 1) {
         // The keyboard reaches the end of a long report.
-        await transcript.focus();
+        await tabTo(transcript);
         await key('End');
         await expect
           .poll(() => transcript.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop))
@@ -157,7 +159,7 @@ test('The news names the people who landed on a new colony', async ({ page }, in
     );
     for (const [view, width, height] of views) {
       await page.setViewportSize({ width, height });
-      await paragraph.scrollIntoViewIfNeeded();
+      await wheelTo(paragraph);
       await expect(paragraph).toBeInViewport();
       await shot(`04-codex-${lang}-${view}`);
     }

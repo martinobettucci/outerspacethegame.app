@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O6-83 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/DAT.md §14.112 */
 /** @spec docs/BACKLOG.md#O2-16 | docs/FLIGHT.md §15 | docs/DESIGN_SYSTEM_APP.md §14.31 | docs/MANUAL_PLAN.md §10.9 | docs/OVERHAUL.md §O6.16 */
 /** @spec docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/DESIGN_SYSTEM_APP.md §14.28 | docs/ANIMATION.md §2/§3 | docs/MANUAL_PLAN.md §10.6 | docs/OVERHAUL.md §O6.15 */
@@ -26,6 +27,10 @@ import {
 } from '../services/ships.js';
 import { visibleBodies } from '../services/world.js';
 import { LOCAL_CAREER_PASSWORD, Settlement, careers, beginLocalCareer } from './proofIndustry.js';
+
+/** Light steel left in store, with some margin over the 90 T of the two
+ * repair accessories (studies of 20 and 40 T, pieces of 10 and 20 T). */
+const ACCESSORY_STEEL_T = 100;
 
 /** Prepare an accident at an observable midpoint between the two systems.
  * The crew spends its ordinary ration, without writing any reserve, damage,
@@ -138,6 +143,10 @@ export async function seedRecovery(pool: pg.Pool, collector = false, twins = fal
   const retrieve = await retrieveShip(pool, owner, rescuer, now());
   await host.tick(retrieve.readyAt.getTime());
   await assignCrew(pool, owner, rescuer, host.spawn.pilotNpcId, now());
+  // The rig was paid out of the reserve. The captain still studies and makes
+  // two repair accessories afterwards: 90 T of light steel in all.
+  if (!collector && !twins)
+    await new Settlement(pool, host, 'commerce', end).produce({ steel_l: ACCESSORY_STEEL_T });
   await host.tick(end);
   const scopes = {
     baseSkyPc: BASE_SKY_PC,

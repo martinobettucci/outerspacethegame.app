@@ -10,6 +10,8 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { aboard } from './channelSteps';
 import { LANGUAGES, VIEWS, wheelIn } from './views';
+import { tabTo } from './tabTo';
+import { wheelTo } from './wheelTo';
 
 const WORDS = {
   en: { planets: 'Planets', stats: 'Planet stats', tabs: ['Resources', 'Population', 'Work'],  monitor: 'Stock inspection',
@@ -66,7 +68,7 @@ async function read(page: Page, info: TestInfo, view: string, lang: (typeof LANG
   for (let i = 0; i < count; i++) {
     const row = rows.nth(i);
     await wheelIn(glass, row);
-    if (i === 1 && !finger) { await row.focus(); await page.keyboard.press('Enter'); } else await press(row);
+    if (i === 1 && !finger) { await tabTo(row); await page.keyboard.press('Enter'); } else await press(row);
     await expect(row).toHaveAttribute('aria-expanded', 'true');
     const detail = stats.getByTestId('resource-breakdown');
     await expect(detail).toHaveCount(1);
@@ -92,7 +94,7 @@ async function read(page: Page, info: TestInfo, view: string, lang: (typeof LANG
   await shot('3-still');
 
   // One stop for the Tab key: the arrows move and open.
-  await tabs.first().focus();
+  await tabTo(tabs.first());
   await page.keyboard.press('ArrowRight');
   await expect(tabs.nth(1)).toBeFocused();
   // Opened from far down the page, a tab still starts at its first line.
@@ -123,7 +125,7 @@ async function read(page: Page, info: TestInfo, view: string, lang: (typeof LANG
   expect(figures[3]!.trim()).toBe(first.made[2]);
   await page.waitForTimeout(900);
   await shot('7-monitor');
-  await viewer.getByTestId('resource-breakdown').locator('li').last().scrollIntoViewIfNeeded();
+  await wheelTo(viewer.getByTestId('resource-breakdown').locator('li').last());
   await shot('8-monitor-lines');
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();

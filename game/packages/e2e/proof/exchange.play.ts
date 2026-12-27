@@ -54,8 +54,10 @@ test('Watch the news and open the Exchange from the rail with one finger', async
     await expect(desk).toBeVisible({ timeout: 45_000 });
     await expect(entry).toHaveAttribute('aria-current', 'page');
     // A few captains are born with two or three worlds: one place for each.
-    const { planets } = await (await page.request.get('/api/me')).json();
-    await expect(desk.getByRole('group', { name: 'Places', exact: true }).getByRole('button')).toHaveCount(planets.length);
+    // The rail shows every world the captain holds.
+    const planets = await nav.getByRole('group', { name: /^(Planets|Planètes)$/ }).getByRole('button').count();
+    expect(planets).toBeGreaterThan(0);
+    await expect(desk.getByRole('group', { name: 'Places', exact: true }).getByRole('button')).toHaveCount(planets);
     await shot(tag + '-exchange');
     // Every desk opens under the finger and stays inside the screen.
     const tabs = desk.getByRole('tab');

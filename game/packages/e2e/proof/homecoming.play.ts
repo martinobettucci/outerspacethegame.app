@@ -140,8 +140,10 @@ test('Awaken by keyboard, recover from both refusals and return to the same brid
     const places = exchange.getByRole('group', { name: 'Places', exact: true });
     await expect(places).toContainText(home!, { timeout: 45000 });
     // A few captains are born with two or three worlds: one place for each.
-    const { planets } = await (await page.request.get('/api/me')).json();
-    await expect(places.getByRole('button')).toHaveCount(planets.length);
+    // As many as the rail shows.
+    const planets = await worlds.count();
+    expect(planets).toBeGreaterThan(0);
+    await expect(places.getByRole('button')).toHaveCount(planets);
     await expect(places).toContainText('Yours');
     await expect(exchange).toContainText('A Merchant must govern here to open the book.');
     await expect(button('Open place', exchange)).toBeDisabled();
