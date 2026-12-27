@@ -27,6 +27,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/probe-journal-u/MISSION.md` | `probe-journal` (O1.103 : le journal vit et meurt avec la sonde, traces à 25 % sur la carte, migration 150) | lancement le 27/12 à 23:53 (charge prévue : 70 min, 4 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/depot-room-u/MISSION.md` | `depot-room` (O1.59 : la pièce du dépôt, première salle visitable) | lancement le 28/12 à 00:00 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/refit-truth-u/MISSION.md` | `refit-truth` (O5.36 : un seul changement de production gratuit par monde et par jour, annonce exacte) | livrée le 28/12 à 00:33, intégration à suivre |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-prices-u/MISSION.md` | `port-prices` (O3.13 : prix du port en kilogrammes, prix proposé pesé par l'équilibrage, Rounds 64 et suivants) | lancement le 28/12 à 00:38 (charge prévue : 80 min, 5 % de la semaine Codex, 3 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
