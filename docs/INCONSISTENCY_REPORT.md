@@ -88,13 +88,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : deux échecs sur la version 61de7ee4, 27 décembre (`client/src/components/CourseReview.tsx:161`).
 - Issue retenue : accorder les deux parcours au focus réel, puis les rejouer (O6.83).
 
-### Le parcours `crusaderBuild` manque de gaz avant la sonde
-
-- Status: open
-- Constat : la navette fait son plein (60 u) avant la sortie du Crusader, qui prend alors tout le gaz restant d’Ormir comme premier plein. Ormir n’en produit pas. Il n’en reste plus pour la sonde.
-- Mesure : 27 décembre. Dotation de départ : 150 u. Gaz d’Ormir 0,00 T, navette 59,9 T, Northlight 83,9 T. Même arrêt et mêmes chiffres sans O2.52, donc le carburant débité en route n’y est pour rien.
-- Issue retenue : la navette fait son plein après la livraison du gaz ; elle n’en a pas besoin entre Ormir et son orbite. La réserve de la carrière `carrier` ne change pas. Corrigé, à rejouer (O6.83).
-
 ### Le rapport sur les rampes de sondes porte l’étiquette « Garnison »
 
 - Status: open
