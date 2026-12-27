@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-88 | docs/DESIGN_SYSTEM_APP.md §14.142 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DESIGN_SYSTEM_APP.md §14.118 */
@@ -55,6 +56,9 @@ describe('What a Crusader can build', () => {
   it.each([['en', 'Build vehicle'], ['fr', 'Construire le véhicule']] as const)('orders one vehicle (%s)', async (lang, label) => {
     screen = await open(ark(), lang);
     await screen.press(screen.find('button', label));
+    // Nothing leaves before the review is confirmed.
+    expect(screen.orders()).toEqual([]);
+    await screen.press(screen.all('.unlock-confirm')[0]!);
     expect(screen.orders()).toEqual([
       expect.objectContaining({ method: 'POST', body: { unit: 'turret_light', level: 1 } }),
     ]);
@@ -76,6 +80,8 @@ describe('What a Crusader can build', () => {
     await screen.press(screen.find('button', 'Send probe'));
     expect(sent).toEqual(['p0']);
     await screen.press(screen.find('button', 'Build probe'));
+    expect(screen.orders()).toEqual([]);
+    await screen.press(screen.all('.unlock-confirm')[0]!);
     expect(screen.orders()).toHaveLength(1);
     expect(screen.orders()[0]!.path).toMatch(/\/ships\/ark\/probes$/);
   });
