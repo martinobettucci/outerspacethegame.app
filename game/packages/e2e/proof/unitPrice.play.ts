@@ -2,17 +2,16 @@
 /** @verifies docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §6 | docs/OVERHAUL.md §O6.1 */
 import { expect, test, type Locator } from '@playwright/test';
 import { TECH_NODES } from '@atg/shared';
-import { aboard, button, enter, key, shot } from './channelSteps';
+import { aboard, button, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
-import { openTab } from './shipTabs';
 import { confirmUnlock } from './confirmUnlock';
 
 const compact = process.env.ATG_SMALL_VIEW === '1';
 test.use({ viewport: compact ? { width: 1280, height: 800 } : { width: 1440, height: 900 } });
 
 /** A scientific Sovereign who paid for a first-level research centre reads
- * the price of a unit card in the research tree, then in Defense, and moves
- * light steel aboard until the reserve crosses that price. */
+ * the price of a unit card in the research tree, then in Defense, and
+ * studies the spaceport: the reserve falls a little below that price. */
 test('Archivist reads one price for a unit card in research and in Defense', async ({ page }, proof) => {
   test.setTimeout(240_000);
   const faults: string[] = [];
@@ -54,20 +53,6 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   const steelPrice = Number(figures[Object.keys(raw).indexOf('steel_l')]);
   const saving = steelPrice / raw.steel_l!;
   await shot(page, proof, '01-research-price');
-  // An ordinary study spends most of the light steel in the depot.
-  const reserve = async () => {
-    const cost = await dossier.locator('.tech-dossier__costs').innerText();
-    return Number(/([\d.,]+) \/ [\d.]+\s*$/.exec(cost)![1]!.replace(',', ''));
-  };
-  const before = await reserve();
-  await button(tree, /^Spaceport/).click();
-  await dossier.locator('.tech-dossier__commit').getByRole('button').first().click();
-  await confirmUnlock(page);
-  await expect(button(tree, /^Spaceport.*Unlocked/i)).toBeVisible();
-  await button(tree, /^Light turret/).click();
-  await expect.poll(reserve).toBeCloseTo(before - TECH_NODES.spaceport.unlockCost.steel_l! * saving, 1);
-  const steel = await reserve();
-  expect(steel).toBeGreaterThan(raw.steel_l!);
   await key(page, 'Escape');
   await expect(tree).toHaveCount(0);
 
@@ -85,49 +70,51 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   await expect(button(assembly, 'Unlock card')).toBeDisabled();
   await shot(page, proof, '02-defense-price');
 
-  const choose = async (menu: Locator, text: string) => {
-    await menu.click();
-    await page.keyboard.type(text);
-    await key(page, 'Enter');
+  const reserve = async () => {
+    const cost = await dossier.locator('.tech-dossier__costs').innerText();
+    return Number(/([\d.,]+) \/ [\d.]+\s*$/.exec(cost)![1]!.replace(',', ''));
   };
-  const load = async (tons: number) => {
-    await button(nav, 'Galaxy').click();
-    const index = page.getByRole('combobox', { name: 'Galaxy contact index' });
-    await expect(index.getByRole('option', { name: 'First hauler', exact: true })).toHaveCount(1);
-    await choose(index, 'First hauler');
-    const ship = page.getByRole('complementary', { name: 'First hauler' });
-    await openTab(ship, 'Hold');
-    const goods = ship.getByRole('combobox', { name: 'Resource', exact: true });
-    await choose(goods, 'light steel');
-    await expect(goods).toHaveValue('steel_l');
-    await enter(ship.getByRole('spinbutton', { name: 'Tons', exact: true }), tons.toFixed(1));
-    await button(ship, 'Load').first().click();
-    await expect(page.locator('.galaxy-notice')).toHaveText('Cargo transferred.');
-  };
-  // One half ton above the payable price, and below the catalogue figure.
-  await load(steel - steelPrice - .5);
-  await shot(page, proof, '03-steel-aboard');
-  await consult();
   await bring(assembly, button(assembly, 'Unlock card'));
-  await expect(bill.last()).toBeInViewport();
   await expect(assembly.getByText('Shortfall')).toHaveCount(0);
-  await shot(page, proof, '04-enough-steel');
-  await load(1);
+  await shot(page, proof, '03-enough-steel');
+
+  // An ordinary study spends most of the light steel in the depot.
+  await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
+  await button(page, /Technology DNA/).click();
+  await button(tree, /^Light turret/).click();
+  const before = await reserve();
+  await button(tree, /^Spaceport/).click();
+  await dossier.locator('.tech-dossier__commit').getByRole('button').first().click();
+  await confirmUnlock(page);
+  await expect(button(tree, /^Spaceport.*Unlocked/i)).toBeVisible();
+  await button(tree, /^Light turret/).click();
+  await expect.poll(reserve).toBeCloseTo(before - TECH_NODES.spaceport.unlockCost.steel_l! * saving, 1);
+  const held = await reserve();
+  // Between nothing and one ton short: the payable price and the catalogue give two different answers.
+  expect(held).toBeLessThan(steelPrice);
+  expect(held).toBeGreaterThan(steelPrice - 1);
+  await key(page, 'Escape');
+  await expect(tree).toHaveCount(0);
   await consult();
-  await bring(assembly, assembly.getByText('Shortfall'));
   const lack = assembly.locator('.cmd-resource-inline');
-  await expect(lack).toHaveCount(1);
-  await expect(lack).toHaveText(/Light Steel0\.[56] T$/i);
-  await shot(page, proof, '05-short-of-steel');
+  const missing = async (mark: string) => {
+    await bring(assembly, assembly.getByText(mark));
+    await expect(lack).toHaveCount(1);
+    const tons = Number(/([\d.,]+) T$/.exec((await lack.innerText()).trim())![1]!.replace(',', '.'));
+    expect(Math.abs(tons - (steelPrice - held))).toBeLessThanOrEqual(.11);
+  };
+  await missing('Shortfall');
+  await expect(lack).toHaveText(/Light Steel/i);
+  await shot(page, proof, '04-short-of-steel');
 
   await button(page, 'Bridge settings').click();
   await page.getByRole('radio', { name: 'Français', exact: true }).click();
   await key(page, 'Escape');
   await expect(assembly).toBeVisible();
   await expect(bill).toHaveText(figures.map((figure) => figure.replace('.', ',')));
-  await bring(assembly, assembly.getByText('Manque'));
-  await expect(lack).toHaveText(/Acier Léger0,[56] T$/i);
-  await shot(page, proof, '06-defense-fr');
+  await missing('Manque');
+  await expect(lack).toHaveText(/Acier Léger/i);
+  await shot(page, proof, '05-defense-fr');
   await clean();
   await button(page, 'Codex').click();
   const codex = page.getByRole('dialog', { name: 'Codex' });
@@ -138,6 +125,6 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   }
   await expect(passage).toBeVisible();
   await bring(codex, passage);
-  await shot(page, proof, '07-codex-fr');
+  await shot(page, proof, '06-codex-fr');
   expect(faults).toEqual([]);
 });

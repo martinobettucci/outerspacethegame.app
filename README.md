@@ -39,6 +39,7 @@ the rules, the texts, the images, the models, the sounds and the music.
 | `docs/EXCHANGE.md`, `docs/BOURSE.md`, `docs/DIPLOMACY.md`, `docs/OPTIONAL_SERVICES.md` | Contracts of trade, the Galactic Exchange, diplomacy, charters and deeds |
 | `docs/CIVIL_ENGINEERING.md`, `docs/ARTIFICIAL_WORLDS.md`, `docs/POP_V2_PLAN.md` | Contracts of civil works, artificial worlds and population |
 | `docs/ART_DIRECTION.md`, `docs/ASSET_PIPELINE.md`, `docs/ANIMATION.md`, `docs/BROADCAST.md`, `docs/AUDIO_PLAN.md`, `docs/MANUAL_PLAN.md`, `docs/FIRST_HOUR.md` | Picture, motion, news, sound, Player Codex and first watch |
+| [`docs/MOVEMENTS.md`](docs/MOVEMENTS.md) | Building parts, work cycles, people and sound at all three levels on the colony and in inspection |
 | `docs/OBSERVATORY.md`, `docs/PROD_MIGRATIONS.md`, `docs/SCHEMA.md` | Measures, deployment contract, database |
 | `CLAUDE.md` | Global engineering method (in French, imported as is) |
 | `CLAUDE_PROJECT.md` | Rules specific to this repository |
