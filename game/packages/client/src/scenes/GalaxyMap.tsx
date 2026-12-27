@@ -1224,6 +1224,42 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
           </ShipBank>
           <ShipBank bank="Berth">
           {hoveringAt?.climate==='poison'&&<small>{legends.orbitalOperationsOnlyToxicAtmosphere}</small>}
+          {/* @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 : une coque rangée ressort depuis son quai. */}
+          {selectedShip.status === 'warehoused' &&
+            (selectedShip.custody?<button className="ls-button" onClick={()=>setView({kind:'registry',custody:true,drawer:'ship',world:selectedShip.dockedBodyId??undefined,subject:selectedShip.id})}>
+            {selectedShip.custody==='sealed'?legends.sealed:legends.packing} {legends.inspectSeal}</button>:selectedShip.retrievesAt ? (
+              <p
+                className="gx-note gx-warm"
+>
+                {selectedShip.waitingForBerth ? berthLabels[lang].berthWaiting : <>{t.galaxy.retrieving} —{' '}
+                {formatWatch(lang, Date.parse(selectedShip.retrievesAt), true, false)}</>}
+              </p>
+            ) : (
+              <>
+                <p
+                  className="gx-note"
+>
+                  {t.galaxy.warehousedHint}
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    api
+                      .retrieve(selectedShip.id)
+                      .then(() => {
+                        setNotice(tellChart('line','retrieveStarted'));
+                        void refreshShips();
+                      })
+                      .catch((err: ApiError) =>
+                        setNotice(tellChart('refused','retrieveRefused',err)),
+                      )
+                  }
+                  className="chart-key chart-key--hot"
+>
+                  <WarehouseIcon size={14} aria-hidden /> {t.galaxy.retrieve}
+                </button>
+              </>
+            ))}
           {selectedShip.status === 'hovering' && !selectedShip.noxWork && !selectedShip.crusader && selectedShip.hullCategory!=='probe' &&
            hoveringAt?.ownerId && hoveringAt.climate!=='poison' && (
             <button
@@ -1646,78 +1682,45 @@ export function GalaxyMap({lang='en'}:{lang?:'en'|'fr'}={}) {
                 )}
             </section>
           )}
-          {selectedShip.status === 'warehoused' &&
-            (selectedShip.custody?<button className="ls-button" onClick={()=>setView({kind:'registry',custody:true,drawer:'ship',world:selectedShip.dockedBodyId??undefined,subject:selectedShip.id})}>
-            {selectedShip.custody==='sealed'?legends.sealed:legends.packing} {legends.inspectSeal}</button>:selectedShip.retrievesAt ? (
-              <p
-                className="gx-note gx-warm"
+          {/* W6 : installation d'items sur la coque entreposée. */}
+          {selectedShip.status === 'warehoused' && !selectedShip.custody && !selectedShip.retrievesAt && (
+              selectedShip.installingItem ? (
+                <span
+                  className="gx-note gx-warm"
 >
-                {selectedShip.waitingForBerth ? berthLabels[lang].berthWaiting : <>{t.galaxy.retrieving} —{' '}
-                {formatWatch(lang, Date.parse(selectedShip.retrievesAt), true, false)}</>}
-              </p>
-            ) : (
-              <>
-                <p
-                  className="gx-note"
+                  {t.galaxy.gearInstalling} —{' '}
+                  {term(lang, selectedShip.installingItem)}
+                </span>
+              ) : fittings.length > 0 ? (
+                <div className="gx-stack">
+                  <label className="gx-label">
+                    <span>{t.galaxy.gearInstall}</span>
+                    <select
+                      aria-label={t.galaxy.gearInstall}
+                      value={installSel}
+                      onChange={(e) => setInstallSel(e.target.value)}
+                      className="gx-field"
 >
-                  {t.galaxy.warehousedHint}
-                </p>
-                {/* W6 : installation d'items sur la coque entreposée. */}
-                {selectedShip.installingItem ? (
-                  <span
-                    className="gx-note gx-warm"
+                      <option value="">—</option>
+                      {fittings.map((i) => (
+                        <option key={i.itemKey} value={i.itemKey}>
+                          {titleTerm(lang, i.itemKey)} ×{i.count}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {(fitWarning || replacement) && <p className="cmd-gear-unavailable">{fitWarning || replacement}</p>}
+                  <button
+                    type="button"
+                    disabled={!!fitWarning || !selectedFitting}
+                    onClick={() => setShipAsk({ kind: 'install', shipId: selectedShip.id, itemKey: installSel })}
+                    className="chart-key gx-start"
 >
-                    {t.galaxy.gearInstalling} —{' '}
-                    {term(lang, selectedShip.installingItem)}
-                  </span>
-                ) : fittings.length > 0 ? (
-                  <div className="gx-stack">
-                    <label className="gx-label">
-                      <span>{t.galaxy.gearInstall}</span>
-                      <select
-                        aria-label={t.galaxy.gearInstall}
-                        value={installSel}
-                        onChange={(e) => setInstallSel(e.target.value)}
-                        className="gx-field"
->
-                        <option value="">—</option>
-                        {fittings.map((i) => (
-                          <option key={i.itemKey} value={i.itemKey}>
-                            {titleTerm(lang, i.itemKey)} ×{i.count}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {(fitWarning || replacement) && <p className="cmd-gear-unavailable">{fitWarning || replacement}</p>}
-                    <button
-                      type="button"
-                      disabled={!!fitWarning || !selectedFitting}
-                      onClick={() => setShipAsk({ kind: 'install', shipId: selectedShip.id, itemKey: installSel })}
-                      className="chart-key gx-start"
->
-                      {t.galaxy.gearInstall}
-                    </button>
-                  </div>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() =>
-                    api
-                      .retrieve(selectedShip.id)
-                      .then(() => {
-                        setNotice(tellChart('line','retrieveStarted'));
-                        void refreshShips();
-                      })
-                      .catch((err: ApiError) =>
-                        setNotice(tellChart('refused','retrieveRefused',err)),
-                      )
-                  }
-                  className="chart-key chart-key--hot"
->
-                  <WarehouseIcon size={14} aria-hidden /> {t.galaxy.retrieve}
-                </button>
-              </>
-            ))}
+                    {t.galaxy.gearInstall}
+                  </button>
+                </div>
+              ) : null
+          )}
           {/* W6 : équipement monté (accessoires + upgrades). */}
           {(selectedShip.accessories.length > 0 ||
             Object.keys(selectedShip.upgrades).length > 0) && (

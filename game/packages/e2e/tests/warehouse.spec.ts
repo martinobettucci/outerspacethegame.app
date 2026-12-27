@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O2-37 | docs/GAME_BOOK.md §9 | docs/FLIGHT.md §5 | docs/DAT.md §14.88 */
 /** @verifies docs/BACKLOG.md#O6-22 | docs/OVERHAUL.md §O6.22 | docs/DESIGN_SYSTEM_APP.md §14.40 | docs/MANUAL_PLAN.md §10.19 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–9 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -102,6 +103,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
   );
   await expect(haulerPanel.getByText('warehoused', { exact: true })).toBeVisible();
   // L'équipage est LIBÉRÉ : le pilote libre réapparaît comme assignable.
+  await openTab(haulerPanel, 'Flight');
   await expect(manifest).toContainText('0/1');
   await manifest.click();
   const released = crew.getByRole('button',{name:/pilot/i});
@@ -147,7 +149,7 @@ test('entrepôt : warehouse → crew libéré → re-crew → balances → redé
       .selectOption(`ship:${haulerId}`);
     await expect(haulerPanel).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
-  await openTab(haulerPanel, 'Hold');
+  await openTab(haulerPanel, 'Berth');
   await expect(haulerPanel.getByText(/Zero upkeep in the vehicle warehouse/)).toBeVisible();
   await haulerPanel.getByRole('button', { name: 'Retrieve' }).click();
   await expect(page.getByRole('status')).toContainText('Redeployment under way.');

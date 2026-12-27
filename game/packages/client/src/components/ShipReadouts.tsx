@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
+/** @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -9,7 +10,7 @@
 import { resourceName } from '../i18n/terms';
 import { tellChart, type ChartNotice } from '../scenes/chartNotice';
 import { useLanguage as usePanelLanguage } from '../i18n/session';
-import { crewLines, foodsIn, supplyName } from '../watch/crewReserves';
+import { crewLines, foodsIn, storedLine, supplyName } from '../watch/crewReserves';
 import { assessSupplies, formatDays, formatMass, massOf } from '../watch/supplyScale';
 import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
@@ -151,6 +152,8 @@ export function LifeSupport({
   const saving = survivalDrainMult(ship.accessories);
   const { readings } = assessSupplies(ship.survival, ship.crewPeople, saving);
   const lines = rack ? crewLines(lang, rack.outlook, ship.survival) : [];
+  // Nobody can load a ship in the warehouse: it says how to bring it out instead.
+  if (ship.status === 'warehoused' && !ship.custody && !ship.retrievesAt && lines[0] && lines[0].tone !== 'plain') lines[0] = storedLine(lang);
   const { watch } = ship.survival;
   const drawn = watch ? crewOutlook(ship.survival, scaleWatch(watch, saving)).draw : null;
   const daily = drawn ? SUPPLY_KEYS.reduce((sum, key) => sum + drawn[key], 0) : 0;

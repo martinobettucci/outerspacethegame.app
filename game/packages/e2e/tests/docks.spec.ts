@@ -162,8 +162,8 @@ test('docks : usage visible, réglages, refus saturé, débordement au L2', asyn
   const waiting = (await page.request.get('/api/fleet').then((r) => r.json())) as typeof fleet;
   const waitingId = waiting.ships.find((s) => s.name === `Wedge B ${runId}`)!.id;
   await page.getByLabel('Galaxy contact index').selectOption(`ship:${waitingId}`);
-  // A hull in storage is taken out from its hold family.
-  await openTab(waitingPanel, 'Hold');
+  // O1.89: a stored hull is retrieved from its Berth tab.
+  await openTab(waitingPanel, 'Berth');
   await waitingPanel.getByRole('button', { name: /Retrieve/ }).click();
   await expect
     .poll(async () => {

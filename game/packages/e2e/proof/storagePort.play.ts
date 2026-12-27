@@ -135,7 +135,7 @@ test('a stored hauler comes out although its world has lost its only port', asyn
   await wheelTo(store);
   await shot('1-port-standing');
   await store.click();
-  await openTab(panel, 'Hold');
+  await openTab(panel, 'Berth');
   await expect(panel.getByRole('button', { name: 'Retrieve', exact: true })).toBeVisible();
 
   await nav.getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().click();
@@ -151,7 +151,7 @@ test('a stored hauler comes out although its world has lost its only port', asyn
   await shot('2-port-gone');
 
   panel = await helm(page, 'en');
-  await openTab(panel, 'Hold');
+  await openTab(panel, 'Berth');
   const retrieve = panel.getByRole('button', { name: 'Retrieve', exact: true });
   await wheelTo(retrieve);
   await shot('3-stored-no-port');

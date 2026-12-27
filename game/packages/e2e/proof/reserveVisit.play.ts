@@ -133,7 +133,8 @@ test('Hand a visitor the stored hull, unit and crew member and recover them from
     await button('Return to ship', pass).click();
     await expect(button(/Crew manifest/, ship)).toContainText('1/1');
   }
-  await openTab(ship, 'Hold');
+  // O1.89: Retrieve for stored hull is on its Berth tab.
+  await openTab(ship, 'Berth');
   if (await button('Retrieve', ship).isVisible()) await button('Retrieve', ship).click();
   await expect(ship).toContainText(/Redeploying/);
   await expect(

@@ -130,7 +130,7 @@ test('Carry civilian standing orders through storage, crew release and a return 
   await shot('03-still-manual');
   await command();
   await expect(phase).toHaveText('warehoused');
-  await openTab(deck, 'Hold');
+  await openTab(deck, 'Berth');
   await button('Retrieve', deck).click();
   await expect(page.locator('.galaxy-notice')).toContainText('Redeployment under way.');
   await expect(phase).toHaveText('docked', { timeout: 90000 });

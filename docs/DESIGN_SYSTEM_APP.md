@@ -717,7 +717,7 @@ close key outside the viewport. Keep the ship, destination or reticle
 in the visible part of the chart. The commander can start a course from
 anywhere on the instrument.
 
-The orders of a ship are sorted into families: Flight, Berth, Hold, Cabin, Trade and Systems. They are real tabs, and one family is visible at a time. The ship's name, its state, its timer and the launch key stay outside the tabs, always in view. List a tab only when its family has something to use or to read for this ship. A title, an empty group or locked controls without a reason do not count. A ship with a single family shows no tab row. Keep each action in a single place and separate dangerous work from routine service.
+The orders of a ship are sorted into families: Flight, Berth, Hold, Cabin, Trade and Systems. They are real tabs, and one family is visible at a time. The ship's name, its state, its timer and the launch key stay outside the tabs, always in view. List a tab only when its family has something to use or to read for this ship. A title, an empty group or locked controls without a reason do not count. A ship with a single family shows no tab row. Keep each action in a single place and separate dangerous work from routine service. For a stored ship, the Berth tab holds Retrieve, its hint and its timer, and the provisions say to retrieve the ship first. Installing equipment stays in the Hold tab.
 
 Closed families stay mounted and carry `hidden`. Typed quantities, timers and the scroll position of each family survive a change of tab. The chosen tab belongs to the commander. It moves to the next ship that has it, and waits when a ship does not.
 

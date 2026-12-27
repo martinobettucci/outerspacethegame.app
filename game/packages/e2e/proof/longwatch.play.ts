@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @verifies docs/BACKLOG.md#O5-27 | docs/DAT.md §14.98 (the notice names each food) */
 /** @verifies docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
 /** @spec docs/BACKLOG.md#O2-17 | docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 | docs/FLEET_INSTRUCTIONS.md §1–8.1 | docs/SCHEMA.md §078/078.1 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §17 | docs/DAT.md §14.14.2 | docs/DESIGN_SYSTEM_APP.md §14.33.2 | docs/MANUAL_PLAN.md §10.11.2 */
@@ -14,6 +15,7 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   page,
 }, info) => {
   const { button, input, key, wait, shot, login, open, stop, desk } = bridgeOrders(page, info);
+  test.setTimeout(480_000);
   await login('jump-17936@atg.local', 'OrbitStage-47');
   const shipName = 'Aldebaran';
   const nav = page.getByRole('navigation', { name: 'Main' });
@@ -72,8 +74,26 @@ test('Staff a medium combat hull and complete the two-leg patrol with people and
   await button('Command ship').click();
   console.log('ALDEBARAN', (await helm(shipName).innerText()).slice(0, 800));
   await shot('05-helm');
+  // No berth of its size is free when the hull is finished: it waits in the warehouse, and says how to come out.
+  await expect(helm(shipName)).toContainText('In the warehouse · retrieve the ship from the Berth tab, then load its reserves.');
   await openTab(helm(shipName), 'Berth');
-  await button('Provision', helm(shipName)).click();
+  await shot('06-stored');
+  // A first-level port only takes small hulls: the captain raises it first.
+  await button(/Ormir/, nav).click();
+  await page.getByTestId('planet-canvas').locator('canvas').waitFor();
+  await wait(1800);
+  await focus(button(/Tile \d+ — spaceport L1/i));
+  await key('Enter');
+  await button(/^Level up → L2/).click();
+  await confirmSpend(page);
+  await key('Escape');
+  await expect(button(/Tile \d+ — spaceport L2/i)).toBeAttached({ timeout: 110_000 });
+  await button('Fleet', nav).click();
+  await button(/Aldebaran/, fleet).click();
+  await button('Command ship').click();
+  await openTab(helm(shipName), 'Berth');
+  await button('Retrieve', helm(shipName)).click();
+  await button('Provision', helm(shipName)).click({ timeout: 90_000 });
   await expect(notice).toContainText(/Loaded · (Staple rations|Preserved food|Cultured meals) /);
   await button('Refuel', helm(shipName)).click();
   await expect(notice).toContainText('Tank refueled.');

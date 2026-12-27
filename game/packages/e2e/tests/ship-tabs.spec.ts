@@ -144,14 +144,15 @@ test('a closed tab shows a lamp and an order that removes its key keeps the keyb
   await expect
     .poll(() => page.evaluate(() => document.activeElement?.closest('.helm') !== null && document.activeElement !== document.body))
     .toBe(true);
-  await openTab(ship, 'Hold');
+  // O1.89: the stored hull is retrieved from its Berth tab.
+  await openTab(ship, 'Berth');
   await ship.getByRole('button', { name: 'Retrieve', exact: true }).press('Enter');
-  const holdTab = shipTab(ship, 'Hold');
-  await expect(holdTab).toHaveAttribute('data-lamp', 'active');
+  const berthTab = shipTab(ship, 'Berth');
+  await expect(berthTab).toHaveAttribute('data-lamp', 'active');
   await openTab(ship, 'Flight');
-  await expect(holdTab).toHaveAttribute('data-lamp', 'active');
+  await expect(berthTab).toHaveAttribute('data-lamp', 'active');
   await shot(page, 'ship-tabs-04-active');
-  await expect(holdTab).not.toHaveAttribute('data-lamp', { timeout: 30_000 });
+  await expect(berthTab).not.toHaveAttribute('data-lamp', { timeout: 30_000 });
 });
 
 test('the French row fits on the smallest supported view', async ({ page }) => {

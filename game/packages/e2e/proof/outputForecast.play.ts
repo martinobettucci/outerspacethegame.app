@@ -51,15 +51,13 @@ test('Read the lost output, enlarge the hold and run the same order without loss
   const park = async () => {
     await openTab(helm, 'Berth');
     await button('Warehouse', helm).click();
-    await openTab(helm, 'Hold');
     await expect(button('Retrieve', helm)).toBeVisible();
     await inspect();
   };
   const retrieve = async () => {
     await button('Close hull', deck).click();
-    await openTab(helm, 'Hold');
-    await button('Retrieve', helm).click();
     await openTab(helm, 'Berth');
+    await button('Retrieve', helm).click();
     await expect(button('Warehouse', helm)).toBeVisible({ timeout: 30_000 });
   };
   const refuel = async () => {

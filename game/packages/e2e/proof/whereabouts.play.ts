@@ -125,7 +125,6 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     await expect(desk).toBeVisible();
     await openTab(desk, 'Berth');
     await press(desk.getByRole('button', { name: w.keep, exact: true }));
-    await openTab(desk, 'Hold');
     await expect(desk.getByRole('button', { name: w.back, exact: true })).toBeVisible();
     await count(2);
     await press(world);
@@ -137,7 +136,7 @@ async function visit(page: Page, lang: 'en' | 'fr', keyboard: boolean, folder: (
     await expect(list(w.store)).toContainText(w.hauler);
     await shot('6-warehouse-list');
     await press(button(w.command + w.hauler + ' · ' + w.store));
-    await openTab(desk, 'Hold');
+    await openTab(desk, 'Berth');
     await expect(desk.getByRole('button', { name: w.back, exact: true })).toBeVisible();
   }
 

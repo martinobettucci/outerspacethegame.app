@@ -3,6 +3,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @verifies docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+/** @verifies docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 import { describe, expect, it } from 'vitest';
 import { HULLS } from '@atg/shared';
 import { lowGauge, shipLamps, type LampReading } from './shipLamps';
@@ -49,9 +50,9 @@ describe('Lamps on the tabs of a ship', () => {
   });
 
   it.each<[string, Partial<LampReading>, object]>([
-    ['a retrieval', { status: 'warehoused', retrievesAt: soon }, { Hold: 'active' }],
+    ['a retrieval', { status: 'warehoused', retrievesAt: soon }, { Berth: 'active' }],
     ['a fitting', { status: 'warehoused', installingItem: 'claim_rig' }, { Hold: 'active' }],
-    ['a seal being packed', { status: 'warehoused', custody: 'packing' }, { Hold: 'active' }],
+    ['a seal being packed', { status: 'warehoused', custody: 'packing' }, { Berth: 'active' }],
     ['a settlement', { status: 'colonizing', establishesAt: soon }, { Cabin: 'active' }],
     ['a claim', { claimingTargetId: 'wreck' }, { Systems: 'active' }],
     ['a harvest', { harvestingStarId: 'star' }, { Systems: 'active' }],

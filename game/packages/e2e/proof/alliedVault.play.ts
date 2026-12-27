@@ -143,7 +143,8 @@ test('an ally opens a room and a visitor stores its ship there', async ({ browse
     await tabTo(guest, remiser);
     await guest.keyboard.press('Enter');
     await expect(remiser).toHaveCount(0, { timeout: 20_000 });
-    await openTab(navire, 'Hold');
+    // O1.89: Retrieve for stored hull is on its Berth tab.
+    await openTab(navire, 'Berth');
     await expect(button(navire, /Récupérer/)).toBeVisible({ timeout: 20_000 });
     await shot(guest, '06-remise');
     expect(errors).toEqual([]);

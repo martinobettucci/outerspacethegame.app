@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §4.2 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
+/** @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DAT.md §14.90 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /**
  * What a screen says about the reserves of an actual crew: which ones matter
@@ -67,6 +68,14 @@ export function crewLines(lang: Lang, outlook: CrewOutlook, stores: Stores & { w
     lines.push({ tone: 'plain', text: `${t[outlook.next.kind]} · ${none[outlook.next.key]}` });
   return lines;
 }
+
+/** A stored ship cannot be supplied: it comes out first. */
+export const storedLine = (lang: Lang): CrewLine => ({
+  tone: 'plain',
+  text: lang === 'fr'
+    ? 'À l’entrepôt · récupérez le vaisseau dans l’onglet Quai, puis chargez ses réserves.'
+    : 'In the warehouse · retrieve the ship from the Berth tab, then load its reserves.',
+});
 
 /** Days before the first loss: 0 once a function is lost and nothing else can be. */
 export function firstLossDays(outlook: CrewOutlook, watch: Watch): number | null {

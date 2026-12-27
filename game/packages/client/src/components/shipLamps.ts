@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O1-89 | docs/DESIGN_SYSTEM_APP.md §14.5 */
 import { FOOD_RESOURCES, totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
 import type { Bank } from '../i18n/banks';
@@ -46,8 +47,8 @@ export function shipLamps(ship: LampReading, programme?: { blocked?: unknown }):
         (debris && flying) || !!programme?.blocked,
       !!programme || !!ship.anchoredProbeId,
     ),
-    Berth: undefined,
-    Hold: lamp(false, !!ship.retrievesAt || !!ship.installingItem || ship.custody === 'packing'),
+    Berth: lamp(false, !!ship.retrievesAt || ship.custody === 'packing'),
+    Hold: lamp(false, !!ship.installingItem),
     Cabin: lamp(false, ship.status === 'colonizing' || !!ship.establishesAt),
     Trade: undefined,
     Systems: lamp(
