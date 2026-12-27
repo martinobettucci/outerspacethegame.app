@@ -95,13 +95,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : parcours `onePad`, vue téléphone, 27 décembre.
 - Issue retenue : le premier cadrage laisse libres les pontons autour de l’île, à toutes les tailles.
 
-### Les fiches des unités de garnison gardent du jargon anglais
-
-- Status: open
-- Constat : la note d’une unité montre des abréviations de travail, comme « mit 0 » et « full ATK ».
-- Mesure : captures de `garrisonAmmo.play.ts`, trois écrans, 27 décembre.
-- Issue retenue : écrire ces notes en toutes lettres dans les deux langues, sans changer les chiffres.
-
 ### Le signe « % » s’écrit avec et sans espace en anglais
 
 - Status: open

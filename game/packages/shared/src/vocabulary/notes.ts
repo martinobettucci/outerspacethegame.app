@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 */
 /** @spec docs/BACKLOG.md#O2-50 | docs/GEAR_CATALOG.md §1 | docs/DAT.md §14.139 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/GEAR_CATALOG.md §4–6 | docs/DESIGN_GUIDE.md §5.1/§8.2/§10.1 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
@@ -124,14 +125,12 @@ const buildingEffectsFr: Record<BuildingKey, string> = {
 };
 
 const unitNotesFr: Record<UnitKey, string> = {
-  turret_light: 'écran bon marché. Tire à pleine puissance sur les vaisseaux en vol stationnaire. Protection 0',
-  turret_heavy:
-    'pilier de la défense. Protection 0,30. La production lourde exige de la place en entrepôt (aucun emplacement L au sol)',
-  cannon:
-    'antiorbital. Portée limitée à la bande de vol stationnaire (~1 pc), jamais au-delà de la bulle d’engagement de 3 pc',
-  tank_ground: 'tire sur les vaisseaux posés ou en atterrissage forcé ×1,5. Punit les 24 h d’occupation d’une conquête',
-  tank_antiair: '×1,5 contre les vaisseaux en atmosphère (vol stationnaire, posés ou en atterrissage forcé)',
-  tank_combined: 'polyvalent haut de gamme. Touche les vaisseaux en atmosphère ET posés',
+  turret_light: 'Un écran bon marché. Tire à pleine puissance sur les vaisseaux en vol stationnaire. N’a pas de blindage.',
+  turret_heavy: 'Pilier de la défense. Tire sur les vaisseaux en vol stationnaire. Son blindage arrête 30 % des dégâts. Sa production exige de la place en entrepôt.',
+  cannon: 'Contre l’orbite. Tire seulement sur les vaisseaux en vol stationnaire au-dessus du monde, à 1 pc environ au plus.',
+  tank_ground: 'Tire à ×1,5 sur les vaisseaux posés ou en atterrissage forcé. Punit les 24 heures d’une conquête.',
+  tank_antiair: 'Tire à ×1,5 sur les vaisseaux en atmosphère : en vol stationnaire, posés ou en atterrissage forcé.',
+  tank_combined: 'Coûteux et polyvalent. Tire sur les vaisseaux en atmosphère et sur les vaisseaux posés.',
 };
 
 /** What a fitting or a freight article does, in the bridge language. */

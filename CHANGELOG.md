@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Les fiches des unités de garnison parlent en toutes lettres (O1.85).** « mit 0 » et « full ATK » deviennent des phrases, dans les deux langues. Déployer l’API et le client ensemble.
 - **La garnison dépense des matières pour tirer (O4.25, O5.26).** Chaque tir prend du minerai dans les stocks du monde (50 % de la puissance), et un second matériau la porte à 75 ou 100 % ; sans minerai, l’unité ne tire pas. La garnison, les rapports et les ressources du monde le disent. Le réglage d’équipe d’un service annonce aussi qu’au-delà de l’équipe conseillée, personne n’apporte rien. Aucune migration ; déployer l’API, le worker et le client.
 
 - **Un message sur un monde n’est plus rangé sous « Garnison » (O5.25, O5.28).** Un chantier arrêté et une rampe de sondes retirée portent l’étiquette « Colonie » dans les rapports. Migration 140 ; déployer l’API, la boucle du jeu et le client ensemble.

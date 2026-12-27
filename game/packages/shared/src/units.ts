@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_GUIDE.md §10.1 | docs/DESIGN_SYSTEM_APP.md §14.139 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §4 | docs/GAME_BOOK.md §25 | docs/DESIGN_GUIDE.md §10.1 | docs/MANUAL_PLAN.md §6 */
 /**
  * Catalogue des unités sol — DESIGN_GUIDE §10.1 (v0 COMPLET, 6 types).
@@ -75,7 +76,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
     mitigation: 0,
     size: 's',
     cardUnlockCost: { ore: 30, steel_l: 10 },
-    notes: 'cheap screen; fires on hovering ships at full ATK; mit 0',
+    notes: 'A cheap screen. Fires at full power on hovering ships. Has no armour.',
   },
   turret_heavy: {
     key: 'turret_heavy',
@@ -86,7 +87,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
     mitigation: 0.3,
     size: 'l',
     cardUnlockCost: { ore: 100, steel_h: 50, fuel_cells: 20 },
-    notes: 'backbone; mit 0.30; heavy production requires warehouse space (no free L buffer slot)',
+    notes: 'Backbone of the defense. Fires on hovering ships. Its armour stops 30% of the damage. Its production needs space in a warehouse.',
   },
   cannon: {
     key: 'cannon',
@@ -98,7 +99,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
     size: 'l',
     cardUnlockCost: { ore: 80, steel_h: 40, fuel_cells: 15 },
     notes:
-      'anti-orbital: range = the hover band only (~1 pc), never out-shoots the 3 pc engage bubble',
+      'Against orbit. Fires only on ships that hover above the world, within about 1 pc.',
   },
   tank_ground: {
     key: 'tank_ground',
@@ -109,7 +110,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
     mitigation: 0,
     size: 'm',
     cardUnlockCost: { ore: 40, steel_l: 20 },
-    notes: 'fires on landed & force-landing ships ×1.5 — punishes the 24 h conquest hold',
+    notes: 'Fires at ×1.5 on ships that are landed or forced to land. Punishes the 24 hours of a conquest.',
   },
   tank_antiair: {
     key: 'tank_antiair',
@@ -120,7 +121,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
     mitigation: 0,
     size: 'm',
     cardUnlockCost: { ore: 50, steel_l: 25 },
-    notes: '×1.5 vs atmospheric ships (hovering, landed or force-landing)',
+    notes: 'Fires at ×1.5 on ships in the atmosphere: hovering, landed or forced to land.',
   },
   tank_combined: {
     key: 'tank_combined',
@@ -131,7 +132,7 @@ export const UNITS: Record<UnitKey, UnitDef> = {
     mitigation: 0,
     size: 'l',
     cardUnlockCost: { ore: 80, steel_l: 40, fuel_cells: 10 },
-    notes: 'premium generalist: hits atmospheric AND landed',
+    notes: 'Costly and versatile. Fires on ships in the atmosphere and on landed ships.',
   },
 };
 
