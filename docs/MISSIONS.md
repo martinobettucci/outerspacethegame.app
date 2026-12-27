@@ -32,6 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/player-hands-u/MISSION.md` | `player-hands` (O6.83 : 38 gestes interdits dans les parcours, carrières « gate lost », `civil`, `salvage`, `flight` et « conquest council » ; Sonnet sur forfait, car il faut une base et un navigateur) ; suivie par la session de l’outillage | livrée et intégrée le 27/12 à 08:00 ; la mission finit ses derniers essais de confirmation |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/played-fixes-2-u/MISSION.md` | `played-fixes-2` (O6.83 : accorder `freight`, `earMarket`, `cargoGrades`, `channel`, `diplomacy`, `evacuation`, `war`, `navigation`, `backup`, `serviceCrew`, `accessoryDiscovery`, `crusaderBuild` et `marketplace` à l’écran) ; suivie par la session de l’outillage | prête ; DeepSeek l’a refusée le 27/12 à 06:26, elle prend Qwen après `aboard-pay` ou Gemini après `hull-facts` (charge prévue : 45 min, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/cabin-drift-u/MISSION.md` | `cabin-drift` (O5.21 : la mise en service d’un habitat ne tombe plus pour un habitant de plus) | lancée le 27/12 à 07:52 (charge prévue : 20 min, 0 $) |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | lancée le 27/12 à 09:15 ; en cas de refus, Gemini après `hull-facts` (charge prévue : 30 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
