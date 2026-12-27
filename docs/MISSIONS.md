@@ -24,8 +24,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | livrée le 27/12 à 16:06, relevé en contrôle |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-u/MISSION.md` | `percent-sign` (O1.101 : une seule fonction écrit le signe « % », textes dictés) | à lancer dès que Qwen a fini `energy-facts` (charge prévue : 30 min, 0 $, 1 Go) ; quota du jour de Gemini atteint à 15 h 35, DeepSeek refusé à 15 h 36, rien d’écrit || livrée le 27/12 à 16:06, relevé en contrôle |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-u/MISSION.md` | `percent-sign` (O1.101 : une seule fonction écrit le signe « % », textes dictés) | lancée le 27/12 à 16:07, détachée (charge prévue : 30 min, 0 $, 1 Go) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/guard-facts-u/MISSION.md` | `guard-facts` (O1.84 : relevé de ce que le jeu sait de la garnison, des tourelles, du canon et des chars, pour leurs intérieurs ; lecture seule) | à lancer dès que Qwen a fini le signe « % » (charge prévue : 1 h, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -236,6 +236,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `place-facts` (O1.83) | Qwen 3.6 | OpenCode | 1 h 05 | 0 $ | acceptée avec réserves : prix, populations et états justes ; volumes sonores pris pour des positions |
 | 27/12 | `percent-sign` (O1.101) | Gemini Flash Lite | OpenCode | 1 min | 0 $ | refusée : quota du jour atteint, retour le 28/12 vers 9 h ; remise à DeepSeek |
 | 27/12 | `percent-sign` (O1.101) | DeepSeek | OpenCode | 1 min | 0 $ | refusée : limite gratuite encore atteinte à 15 h 36 ; remise à Qwen |
+| 27/12 | `energy-facts` (O5.30, O5.31) | Qwen 3.6 | OpenCode | 33 min | 0 $ | acceptée avec réserves : 78 lignes citées sur 86 justes ; quelques fichiers manquants et trois erreurs de sens, notés dans O5.30 |
 
 ## Preuves du coordinateur
 
