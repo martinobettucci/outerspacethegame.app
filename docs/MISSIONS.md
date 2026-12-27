@@ -24,7 +24,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | livrée le 27/12 à 14:08, intégration en cours |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/place-facts-u/MISSION.md` | `place-facts` (O1.83 : relevé de ce que le jeu sait des dômes, des portes, des mondes artificiels et des épaves, pour leurs intérieurs ; lecture seule) | lancée le 27/12 à 14:02, détachée (charge prévue : 1 h 30, 0 $) |
 | `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | à lancer dès que Qwen a fini `place-facts` (charge prévue : 2 h, 0 $) ; refusée par DeepSeek à 14 h 18 |
 
@@ -232,6 +231,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `world-reports` (O5.25, O5.28) | Gemini Flash Lite | OpenCode, gratuit | 3 min | 0 $ | retouchée : code dicté exact ; l’essai qu’il devait écrire seul échouait alors que son compte rendu le disait lancé |
 | 27/12 | `hull-ships` (O1.82, relevé) | Qwen 3.6 | OpenCode, gratuit | environ 2 h 10 | 0 $ | acceptée avec corrections (`hull-ships-u/CHECKED.md`) : quantités justes, chapitre « ce que voient les autres » faux, états du vaisseau incomplets |
 | 27/12 | `energy-facts` (O5.30, O5.31) | DeepSeek | OpenCode | 1 min | 0 $ | refusée : limite gratuite encore atteinte à 14 h 18, relevé remis à Qwen |
+| 27/12 | `garrison-ammo` (O4.25, O5.26) | Sonnet | forfait | 2 h 05 | environ 12 % d’une fenêtre de 5 h | acceptée telle quelle, chapitres renumérotés à la fusion ; sept vues rejouées par le lanceur de campagne |
 
 ## Preuves du coordinateur
 
