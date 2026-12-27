@@ -2667,6 +2667,17 @@ In the population of the planet statistics, each people of the world reads its m
 - Counts follow the display in thousands (§14.5).
 - Codex: the passage on births and ages gives the shares, read from `@atg/shared`.
 
+**The graph of the population to come.** Chosen by the owner on 2026-12-27 among three pictures: `docs/design/prototypes/population-forecast/c-ages.png`. It stands under the numbers above.
+
+- One group of columns by people present or expected on the world. Five columns: today, 30, 60, 90 and 120 game days. One scale for all the peoples, from zero.
+- One colour by people: Humans `#4f8fe8`, Vess `#2fa37a`, Forged `#d9772f`. Shades of that colour cut the column by age, from the base: adults, children, seniors; Forged in service, then worn out. A gap separates the parts. The key names the shades in words.
+- The total stands above each column. One sentence gives the total of the world today and in 120 days.
+- The graph says under which conditions it holds: today's births, supplies, housing and staff continue. It is a forecast, not a promise.
+- The server computes it by repeating the daily census functions on a copy of the world, without writing anything. No second formula on the screen.
+- A column answers the pointer, the finger and the keyboard: it opens its figures by age. A table with the same figures is available to screen readers.
+- On a phone the groups stand one under the other, on the same scale.
+- Codex: how to read the graph and its conditions.
+
 ### 14.155 · The percent sign (O1.101)
 
 English joins the sign to the figure, « 50% ». French puts a no-break space before it, « 50 % ». `percentSign` in `shared/src/vocabulary/terms.ts` writes it.
