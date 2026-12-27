@@ -30,7 +30,7 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Status: open
 - Constat : « Commission world » répond « The population has changed. Check the passenger list again. » quand la répartition des 200 000 passagers bouge entre la revue et la confirmation, même d’une unité que l’écran arrondi ne montre pas.
 - Mesure : `server/src/services/orbitalWorlds.ts`, `launchHabitat`, égalité exacte des trois effectifs calculés par `habitatManifest` (`shared/src/orbitals.ts`). Vu une fois sur trois passages de `orbital.play.ts` à TIME_SCALE=3600, 26 décembre. Fréquence à vitesse réelle non mesurée.
-- Issue retenue : laisser le serveur embarquer son propre décompte quand l’écart ne change pas les effectifs affichés.
+- Issue retenue (27 décembre) : la revue reste valable tant qu’aucune classe d’âge ne bouge de plus de 2 unités sur les 200 embarquées, et le serveur embarque son propre décompte. L’écran, qui a la même égalité stricte, suit la même règle partagée. Mission `cabin-drift`.
 
 ### Au téléphone, Flotte et Défense débordent en largeur
 
