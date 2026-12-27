@@ -205,8 +205,8 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `trade-star` (O1.97) | Sonnet | forfait | 1 h 25 pour 1 h prévue | forfait | acceptée ; confirmation d’O1.88 ajoutée au parcours, acier léger manquant non annoncé inscrit au registre |
 | 27/12 | `two-journeys` (O6.83) | Qwen 3.6 | OpenCode | 34 min pour 10 prévues | gratuit | acceptée telle quelle, trois corrections dictées ligne par ligne ; preuve par la campagne |
 | 27/12 | `purpose-output` (O1.85 à O1.88) | Sonnet | forfait | 3 h 10 pour 4 h prévues | forfait | acceptée ; retouche d’intégration : cartes de construction élargies et deux phrases françaises raccourcies, un parcours ancien accordé |
-| 27/12 | `world-sky` (O1.95) | Opus | forfait | 1 h 50 pour 3 h prévues | forfait | acceptée ; chapitres renumérotés à la fusion |
-| 27/12 | `sound-near` (O1.90) | Sonnet | forfait | 2 h 20 pour 1 h 30 prévue | forfait | acceptée ; cause de l’ancien échec du son trouvée, entrée du registre retirée |
+| 27/12 | `world-sky` (O1.95) | Opus | forfait | 2 h 20 pour 3 h prévues | forfait | acceptée ; chapitres renumérotés à la fusion |
+| 27/12 | `sound-near` (O1.90) | Sonnet | forfait | 2 h 50 pour 1 h 30 prévue | forfait | acceptée ; cause de l’ancien échec du son trouvée, entrée du registre retirée |
 | 27/12 | `steel-word` (O1.97) | Qwen 3.6 | OpenCode | 55 min pour 15 prévues | gratuit | retouchée : condition fausse (retraités seuls, ordre déjà envoyé) et essai accordé à l’erreur, guillemet en trop ; même très simple, une règle à lire est à relire ligne par ligne |
 
 ## Preuves du coordinateur
