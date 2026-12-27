@@ -88,13 +88,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : deux échecs sur la version 61de7ee4, 27 décembre (`client/src/components/CourseReview.tsx:161`).
 - Issue retenue : accorder les deux parcours au focus réel, puis les rejouer (O6.83).
 
-### Le rapport sur les rampes de sondes porte l’étiquette « Garnison »
-
-- Status: open
-- Constat : le message qui annonce les rampes retirées (migration 137) a le type `ground`, écrit « Garnison » en français et « Ground » en anglais. Il ne parle pas de combat.
-- Mesure : capture du parcours `onePad`, écran Défense, onglet Rapports, 27 décembre.
-- Issue retenue : une étiquette « Colonie » pour les rapports qui parlent d’un monde sans combat.
-
 ### Au téléphone, l’en-tête de la colonie couvre le ponton de la rampe
 
 - Status: open

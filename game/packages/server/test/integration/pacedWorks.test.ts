@@ -152,6 +152,7 @@ describe.each([1, 3600])('paced works at a time scale of %i', (timeScale) => {
     expect(still).toMatchObject({ status: 'constructing', completesAt: null, works: { state: 'waiting', endsAt: null } });
     const mail = (await combatReports(pool, s.owner)).filter((r) => r.title.endsWith('works stopped'));
     expect(mail).toHaveLength(1);
+    expect(mail[0]!.kind).toBe('world');
     expect(mail[0]!.detail).toMatch(/waits for /);
     expect(mail[0]!.french!.title).toMatch(/travaux arrêtés$/);
     expect(mail[0]!.french!.detail).toMatch(/attend /);

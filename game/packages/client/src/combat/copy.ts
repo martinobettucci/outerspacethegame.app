@@ -426,9 +426,9 @@ function messages(french: boolean) {
     history: french ? 'Historique des rapports' : 'Report history',
     reportKinds: (french
       ? { contact: 'Contact', round: 'Salve', lost: 'Perte', escape: 'Repli', victory: 'Issue', board: 'Abordage',
-          occupy: 'Occupation', ground: 'Garnison', cancel: 'Annulation', hazard: 'Danger' }
+          occupy: 'Occupation', ground: 'Garnison', world: 'Colonie', cancel: 'Annulation', hazard: 'Danger' }
       : { contact: 'Contact', round: 'Round', lost: 'Lost', escape: 'Escape', victory: 'Victory', board: 'Board',
-          occupy: 'Occupy', ground: 'Ground', cancel: 'Cancel', hazard: 'Hazard' }) satisfies Record<ReportKind, string>,
+          occupy: 'Occupy', ground: 'Ground', world: 'Colony', cancel: 'Cancel', hazard: 'Hazard' }) satisfies Record<ReportKind, string>,
     reportDetail: french ? 'Détail de l’événement' : 'Event detail',
     impact: 'Impact',
     firedBy: 'Source',

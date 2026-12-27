@@ -1055,3 +1055,7 @@ The reverse is written at the head of the file, server and worker stopped. The f
 The migration opens a row for each building under construction. A building paid by instalments (`work_orders` of kind `building`) keeps the share of its paid steps, its order and its `work_step` events are deleted, and `investedPaid` loses what those steps had added. The others are `prepaid`, at the progress that their clock shows, and `investedPaid` loses the price of the stage under way: the row holds it now. The kind `building` leaves `work_orders`.
 
 Rollback, API and simulation stopped: see the end of the migration. A work under way becomes paid in full, so no player loses by it.
+
+### 140 — Reports of a world (O5.25, O5.28)
+
+`140_world_reports.sql`. `combat_reports.kind` accepts `world`, a report about a world without any fight: stopped works, removed probe pads. The reports of those two events already written as `ground` take it. Rollback: put them back to `ground`, then the former constraint; see the end of the migration.

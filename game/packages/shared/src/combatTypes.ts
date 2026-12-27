@@ -306,7 +306,7 @@ export interface GroundWorld extends DefenseWorld {
   visitors: ShipContact[];
 }
 
-export type ReportKind = 'contact' | 'round' | 'lost' | 'escape' | 'victory' | 'board' | 'occupy' | 'ground' | 'cancel' | 'hazard';
+export type ReportKind = 'contact' | 'round' | 'lost' | 'escape' | 'victory' | 'board' | 'occupy' | 'ground' | 'world' | 'cancel' | 'hazard';
 export interface CombatReport {
   id: string;
   incident: string;

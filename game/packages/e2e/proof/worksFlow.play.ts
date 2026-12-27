@@ -16,14 +16,14 @@ const words = {
     short: 'The store runs short in', rule: 'Nothing is paid now.', plate: 'Goods of the works', waits: 'Waits for: Silicon',
     abandon: 'Abandon the works', keep: 'Keep the works', back: 'What comes back', done: /^Works abandoned/, list: /^(Active works|Surface watch)$/,
     stats: 'Planet stats', takes: 'Still to take by the works', defense: 'Defense', reports: 'Reports', history: 'Report history',
-    mail: /works stopped/, detail: 'Event detail', waitsFor: 'waits for silicon.', level: 'telescope L1', lacks: 'Not enough for the first hour of the works',
+    mail: /works stopped/, detail: 'Event detail', kind: 'Colony', waitsFor: 'waits for silicon.', level: 'telescope L1', lacks: 'Not enough for the first hour of the works',
   },
   fr: {
     nav: 'Navigation principale', planets: 'Planètes', unlock: 'Débloquer', place: 'Placer', raise: 'Améliorer → N2', price: 'Pris pendant les travaux',
     short: 'Le stock manque dans', rule: 'Rien n’est payé maintenant.', plate: 'Matières des travaux', waits: 'Attend : Silicium',
     abandon: 'Abandonner les travaux', keep: 'Garder les travaux', back: 'Ce qui revient', done: /^Travaux abandonnés/, list: /^(Chantiers en cours|Veille de surface)$/,
     stats: 'Bilan planétaire', takes: 'Encore à prendre par les travaux', defense: 'Défense', reports: 'Rapports', history: 'Historique des rapports',
-    mail: /travaux arrêtés/, detail: 'Détail de l’événement', waitsFor: 'silicium', level: 'télescope N1', lacks: 'Pas assez pour la première heure des travaux',
+    mail: /travaux arrêtés/, detail: 'Détail de l’événement', kind: 'Colonie', waitsFor: 'silicium', level: 'télescope N1', lacks: 'Pas assez pour la première heure des travaux',
   },
 };
 /** The telescope stands on the first plot, the workshop on the second. */
@@ -134,6 +134,7 @@ async function play(browser: Browser, info: TestInfo, view: (typeof VIEWS)[numbe
   const reports = page.getByRole('region', { name: w.history }).getByRole('button', { name: w.mail });
   await reports.first().click();
   await expect(page.getByRole('region', { name: w.detail })).toContainText(w.waitsFor);
+  await expect(page.getByRole('region', { name: w.detail })).toContainText(w.kind);
   await shot('6-report');
   const said = await reports.count();
   expect(said, 'one report for each stopped work').toBeLessThanOrEqual(2);

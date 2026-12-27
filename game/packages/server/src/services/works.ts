@@ -147,7 +147,7 @@ async function tellStops(
     const site = rows.find((r) => r.id === work.buildingId);
     if (!site) continue;
     await reportCombat(client, [world.ownerId], {
-      incident: work.id, when: nowMs, kind: 'ground', title: `${site.name} · works stopped`,
+      incident: work.id, when: nowMs, kind: 'world', title: `${site.name} · works stopped`,
       detail: `${capital(term('en', site.key))} waits for ${work.waitingFor.map((r) => term('en', r)).join(', ')}.`,
     });
   }
