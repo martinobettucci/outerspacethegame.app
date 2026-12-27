@@ -24,7 +24,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/probe-journal-u/MISSION.md` | `probe-journal` (O1.103 : le journal vit et meurt avec la sonde, traces à 25 % sur la carte, migration 150) | lancement le 27/12 à 23:53 (charge prévue : 70 min, 4 % de la semaine Codex, 3 Go) |
+| `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/probe-journal-u/MISSION.md` | `probe-journal` (O1.103 : le journal vit et meurt avec la sonde, traces à 25 % sur la carte, migration 150) | livrée le 28/12 à 00:59, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/depot-room-u/MISSION.md` | `depot-room` (O1.59 : la pièce du dépôt, première salle visitable) | livrée le 28/12 à 00:58, intégration en cours |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-prices-u/MISSION.md` | `port-prices` (O3.13 : prix du port en kilogrammes, prix proposé pesé par l'équilibrage, Rounds 64 et suivants) | lancement le 28/12 à 00:38 (charge prévue : 80 min, 5 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/faster-works-u/MISSION.md` | `faster-works` (O5.35 et O5.37 : ce qui raccourcit un chantier, suspendre et reprendre, Round 63, migration 149) | lancement le 28/12 à 00:47 (charge prévue : 110 min, 7 % de la semaine Codex, 3 Go) |
