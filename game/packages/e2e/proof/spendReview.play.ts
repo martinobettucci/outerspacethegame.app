@@ -18,6 +18,12 @@ async function enterColony(page: Page) {
   await expect(page.getByTestId('planet-canvas')).toBeVisible({ timeout: 30_000 });
 }
 
+/** Types as a player does: a click in the field, then the keys. */
+async function write(page: Page, label: string, value: string) {
+  await page.getByLabel(label, { exact: true }).click();
+  await page.keyboard.type(value);
+}
+
 test('Every spending asks first, at a desk and on a phone', async ({ page, browser }, info) => {
   test.setTimeout(240_000);
   const errors: string[] = [];
@@ -32,9 +38,9 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
 
   await page.goto('/');
   await page.getByRole('button', { name: 'No account? Awaken a new Sovereign' }).click();
-  await page.getByLabel('E-mail', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Sovereign name', { exact: true }).fill('Assessor');
+  await write(page, 'E-mail', email);
+  await write(page, 'Password', password);
+  await write(page, 'Sovereign name', 'Assessor');
   await page.getByRole('button', { name: 'Awaken', exact: true }).click();
   await enterColony(page);
 
@@ -71,7 +77,6 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   // 2. Level up from the colony list.
   const row = page.getByRole('button', { name: 'Level up probe pad' });
   await expect(row).toBeVisible({ timeout: 60_000 });
-  await row.scrollIntoViewIfNeeded();
   const beforeLevel = await ore();
   await row.click();
   await expect(review.locator('.level-table tbody tr').first()).toBeVisible();
@@ -121,8 +126,8 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   const small5 = await phone.newPage();
   small5.on('pageerror', (error) => errors.push(error.message));
   await small5.goto('/');
-  await small5.getByLabel('E-mail', { exact: true }).fill(email);
-  await small5.getByLabel('Password', { exact: true }).fill(password);
+  await write(small5, 'E-mail', email);
+  await write(small5, 'Password', password);
   await small5.getByRole('button', { name: 'Enter the Silence' }).tap();
   await enterColony(small5);
   await small5.getByRole('button', { name: /^(Bridge settings|Réglages.*)$/ }).tap();
@@ -133,16 +138,17 @@ test('Every spending asks first, at a desk and on a phone', async ({ page, brows
   await depotTile.press('Enter');
   const settings = small5.locator('.ls-building-panel');
   const demolish = settings.getByRole('button', { name: 'Démolir', exact: true });
-  await demolish.scrollIntoViewIfNeeded();
   await demolish.tap();
   await expect(order).toContainText('Ce qui revient');
   await shot(small5, 'phone-fr-4-demolish');
-  await order.locator('.unlock-confirm').scrollIntoViewIfNeeded();
+  // The rest of the window is read by turning the page down.
+  await order.locator('.unlock-block').first().hover();
+  await small5.mouse.wheel(0, 2000);
+  await expect(order.locator('.unlock-confirm')).toBeInViewport();
   await shot(small5, 'phone-fr-4-demolish-end');
   await order.locator('.unlock-cancel').tap();
   await expect(order).toHaveCount(0);
   const up = settings.getByRole('button', { name: /→ N2$/ });
-  await up.scrollIntoViewIfNeeded();
   await up.tap();
   await expect(order.locator('.level-table')).toBeVisible();
   await shot(small5, 'phone-fr-3-level');

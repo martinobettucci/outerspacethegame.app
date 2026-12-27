@@ -3,6 +3,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { storageBrake, STORAGE_EDGE_FRACTIONS, type StorageReading } from '@atg/shared';
 import { pickEmailByDna, registerSovereign, shot } from './lib.js';
+import { confirmSpend } from '../proof/confirmUnlock.js';
 
 interface World extends StorageReading {
   tech: { unlocked: string[] };
@@ -69,6 +70,7 @@ test('the depot, market and ledger follow the same live storage brake', async ({
   await amm.getByLabel('Deposit X (T)').fill('60');
   await amm.getByLabel('Deposit Y (T)').fill('30');
   await amm.getByRole('button', { name: 'Seed pool' }).click();
+  await confirmSpend(page);
   await expect(curve(panel)).toContainText(/Market pools 90\s*T/);
   expect((await detail()).storagePooledT).toBe(90);
   await curve(panel).scrollIntoViewIfNeeded();

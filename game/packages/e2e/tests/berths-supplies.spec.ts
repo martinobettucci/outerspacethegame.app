@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { COLONY_SEED_STOCK, DOCK_DWELL_HOURS_MAX, FREE_GROUND_BUFFER, HOME_RESERVE_WARNING_DAYS, foundingSupplies, spaceportDocks,
   type Residents } from '@atg/shared';
 import { boardHelpers, pickEmailByDna, registerSovereign, selectFleetShip, takeColonizer, transportCrew } from './lib';
+import { confirmSpend } from '../proof/confirmUnlock';
 import { openTab } from '../proof/shipTabs';
 
 test.use({ actionTimeout: 60_000, contextOptions: { reducedMotion: 'reduce' } });
@@ -112,6 +113,7 @@ test('the yard answers for a berth, and settlers leave with the stock of their f
   await expect(exit).toHaveAttribute('data-exit', 'deployment');
   await yard.getByLabel('Ship name').fill('Seedling');
   await keel.click();
+  await confirmSpend(page);
   await expect.poll(async () => (await ships()).find((s) => s.name === 'Seedling')?.status, { timeout: 90_000 }).toBe('docked');
   const ark = (await ships()).find((s) => s.name === 'Seedling')!;
   await post(`/planets/${home}/unlock`, { node: 'colony_program' });
