@@ -41,7 +41,7 @@ import {isProgramme, type Delivery, type Engineering, type StandbyLack} from '@a
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10–10.1 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §10 | docs/SCHEMA.md §073 | docs/ANIMATION.md §3 | docs/DESIGN_SYSTEM_APP.md §14.17 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §14–14.4 | docs/MASTER_PLAN.md §W8 | docs/DESIGN_SYSTEM_APP.md §14.10–14.12 | docs/OVERHAUL.md §O6.8 | docs/MANUAL_PLAN.md §4 */
-import {crusaderMigrants, siteQuote,type EngineType,type StructureCondition} from '@atg/shared';
+import {floorCents,crusaderMigrants, siteQuote,type EngineType,type StructureCondition} from '@atg/shared';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.7 | docs/MASTER_PLAN.md §W7 | docs/COMBAT.md §6 | docs/DESIGN_GUIDE.md §5 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–5 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
@@ -505,7 +505,7 @@ export async function planetDetail(
     for (const res of allRes) {
       stock[res] = {
         amount:
-          Math.floor(((snap.stocks[res as ResourceId] ?? 0) as number) * 100) / 100,
+          floorCents(snap.stocks[res as ResourceId] ?? 0),
         ratePerDay:
           Math.round(((snap.rates.stockRates[res as ResourceId] ?? 0) as number) * 100) /
           100,
@@ -599,7 +599,7 @@ export async function planetDetail(
               : null;
           return {
             resource,
-            remainingT: Math.floor((remaining ?? 0) * 100) / 100,
+            remainingT: floorCents(remaining ?? 0),
             initialT: snap.depositInitial[resource as ResourceId] ?? 0,
             ratePerDay: Math.round(rate * 100) / 100,
             dryAt: dryMs ? new Date(dryMs).toISOString() : null,

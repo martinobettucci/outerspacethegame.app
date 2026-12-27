@@ -2,6 +2,7 @@
 
 ## [Non publié]
 
+- **Le stock affiché ne perd plus un centième de tonne (O6.83).** Après une dépense, l’écran retirait parfois 0,01 T de trop. Le stock réel était juste. Aucune migration ; déployer l’API.
 - **Les métiers se règlent sur une carte à cinq branches (O1.97).** Une poignée par métier, à tirer, toucher ou déplacer au clavier par pas de 5 % ; les cinq parts font toujours 100 %. La touche annonce les personnes à former, l’acier et la durée, et les facteurs des naissances sont écrits en mots.
 - **Chaque monde a son heure et sa météo (O1.95).** Au même instant, il fait nuit sur un monde et plein jour sur un autre, et tous les joueurs y voient le même ciel. Le soleil traverse la journée, les lampes s’allument le soir, nuages, pluie, neige, brume, sable et orages passent selon le climat. L’heure et le temps sont écrits dans l’en-tête du monde ; la bataille et le globe les suivent. Rien ne change dans les règles. Aucune migration ; déployer le client.
 - **On entend les lieux qui travaillent quand on s’approche (O1.90).** De loin, on entend la ville ; près d’un bâtiment, d’un vaisseau posé ou d’un poste de la garnison qui travaille, sa boucle passe devant la musique et la nature recule. Un nouveau curseur « Machines » règle tout ce qui travaille, à côté d’« Ambiance » ; votre ancien réglage d’ambiance est donné aux deux. Une activité nulle est silencieuse, après un court ralentissement. Une courte ligne près du haut-parleur dit quand le son est coupé. Le Codex l’explique en français et en anglais. Aucune migration.

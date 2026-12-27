@@ -4,6 +4,7 @@ import {
   EFFICIENCY_FLOOR,
   EFFICIENCY_MU,
   efficiency,
+  floorCents,
   habitability,
   illnessDelta,
   popCap,
@@ -81,5 +82,28 @@ describe('Population (DG §3.2)', () => {
     expect(illnessDelta(0.95, 0, true)).toBeCloseTo(
       2 * illnessDelta(0.95, 0, false),
     );
+  });
+});
+
+/** @verifies docs/BACKLOG.md#O6-83 */
+describe('a stock shown to the hundredth', () => {
+  it('keeps a hundredth that a subtraction leaves just under', () => {
+    expect(floorCents(9.49 - 8.98)).toBe(0.51);
+  });
+
+  it('still rounds down', () => {
+    expect(floorCents(0.509)).toBe(0.50);
+  });
+
+  it('leaves zero at zero', () => {
+    expect(floorCents(0)).toBe(0);
+  });
+
+  it('is exact for every stock from 9 to 40 T after a price of 8.98 T', () => {
+    for (let c = 900; c <= 4000; c += 1) {
+      const stock = c / 100;
+      const exact = (c - 898) / 100
+      expect(floorCents(stock - 8.98)).toBe(exact);
+    }
   });
 });

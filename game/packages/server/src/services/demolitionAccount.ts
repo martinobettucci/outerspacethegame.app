@@ -4,7 +4,7 @@
  * shown to the owner and the credit of the demolition both read it here.
  */
 import {
-  BUILDINGS, DEMOLISH_REFUND_RATIO, resolveCost, type BuildingKey, type Climate, type CostBundle,
+  BUILDINGS, DEMOLISH_REFUND_RATIO, floorCents, resolveCost, type BuildingKey, type Climate, type CostBundle,
   type ResourceBundle, type ResourceId,
 } from '@atg/shared';
 
@@ -42,7 +42,7 @@ function investedCost(key: BuildingKey, level: number): CostBundle {
 function share(bundle: ResourceBundle, ratio: number): ResourceBundle {
   const out: ResourceBundle = {};
   for (const [resource, amount] of Object.entries(bundle)) {
-    const tons = Math.floor((amount ?? 0) * ratio * 100) / 100;
+    const tons = floorCents((amount ?? 0) * ratio);
     if (tons > 0) out[resource as ResourceId] = tons;
   }
   return out;

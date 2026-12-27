@@ -32,7 +32,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule) | nouvel essai le 27/12 à 3 h 07 ; en cas de refus, Gemini à 9 h (charge prévue : 40 min, 0 $) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/player-hands-u/MISSION.md` | `player-hands` (O6.83 : 38 gestes interdits dans les parcours, carrières « gate lost », `civil`, `salvage`, `flight` et « conquest council » ; Sonnet sur forfait, car il faut une base et un navigateur) ; suivie par la session de l’outillage | lancée le 27/12 à 04:16 sur la version f14a1eaf (charge prévue : 4 h, 20 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/played-fixes-u/MISSION.md` | `played-fixes` (O6.83 : accorder `battles`, `pickup` et `channel` à l’écran) ; suivie par la session de l’outillage | prête, part au retour du quota de Gemini, le 27/12 à 9 h (charge prévue : 20 min, 0 $) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/stock-cent-u/MISSION.md` | `stock-cent` (O6.83 : le stock affiché ne perd plus un centième ; une fonction d’arrondi, quatre endroits, essais) | DeepSeek a refusé à 5 h 06 (limite gratuite) ; Qwen la prend dès la fin de `steel-word` (charge prévue : 15 min, 0 $) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
@@ -209,6 +208,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `world-sky` (O1.95) | Opus | forfait | 2 h 20 pour 3 h prévues | forfait | acceptée ; chapitres renumérotés à la fusion |
 | 27/12 | `sound-near` (O1.90) | Sonnet | forfait | 2 h 50 pour 1 h 30 prévue | forfait | acceptée ; cause de l’ancien échec du son trouvée, entrée du registre retirée |
 | 27/12 | `steel-word` (O1.97) | Qwen 3.6 | OpenCode | 55 min pour 15 prévues | gratuit | retouchée : condition fausse (retraités seuls, ordre déjà envoyé) et essai accordé à l’erreur, guillemet en trop ; même très simple, une règle à lire est à relire ligne par ligne |
+| 27/12 | `stock-cent` (O6.83) | Qwen 3.6 | OpenCode | 35 min environ pour 15 prévues | gratuit | acceptée ; commentaires remis en anglais. Quatre lignes dictées une à une : c’est le bon format pour ce modèle |
 
 ## Preuves du coordinateur
 

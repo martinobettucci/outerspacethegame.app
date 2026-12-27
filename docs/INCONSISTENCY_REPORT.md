@@ -81,9 +81,9 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : mission `world-sky`, 27 décembre, même monde chaud et même cadrage : 7,67 % du disque en blanc brûlé à midi avant la météo, 7,80 % après. Le défaut est donc antérieur.
 - Issue retenue : dans `globeShader.ts`, élargir le seuil de `ice` et assombrir `cSnow` sous l’étoile, puis comparer les quatre climats sur la vraie carte. À confier à Opus, avec un prochain travail d’image.
 
-### Le stock affiché perd parfois un centième de tonne
+### Une analyse à graine fixe a donné une fois deux résultats
 
 - Status: open
-- Constat : un monde qui garde 0,51 T affiche 0,50 T. La lecture arrondit vers le bas sans marge, et une soustraction en virgule flottante laisse 0,50999… Le joueur voit donc un stock baisser de 8,99 T pour un prix annoncé et débité de 8,98 T.
-- Mesure : `combat-rules.spec.ts` échoue sur cet écart avec un débit nul par jour. Par le calcul, un prix de 8,98 T retiré de 3 100 stocks (9 à 40 T) donne l’écart 791 fois. Une marge d’un millionième de centième le supprime dans tous les cas. Lieux : `planets.ts:508` et `:602`, `planetReading.ts:88`, `demolitionAccount.ts:45`.
-- Issue retenue : une seule fonction d’arrondi dans `@atg/shared`, avec la marge, employée aux quatre endroits. `discountedUnlockCost` a déjà une telle marge. L’essai reste strict, il prouvera la correction.
+- Constat : `pairedCampaigns.test.ts`, « gives the same report for any input order », a échoué une fois pendant la suite complète du serveur. La borne basse de l’intervalle valait −3 au lieu de 0. Le calcul est pur et sa graine est fixe. L’outil sert aux études d’équilibrage, pas au jeu.
+- Mesure : 27 décembre, 1 échec, puis 55 reprises du fichier sans échec, dont 12 en même temps. Cause inconnue.
+- Issue retenue : garder l’essai tel quel. Au prochain échec, relever les entrées et la version de Node, puis chercher la cause.

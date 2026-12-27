@@ -1,5 +1,6 @@
 /** @spec docs/BACKLOG.md#O2-42 | docs/BACKLOG.md §P3 “Telescope intel” | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 */
 import {
+  floorCents,
   normalizeDemographicCounters,
   projectPlanetIntel,
   INTEL_TIER_STRATEGIC,
@@ -85,7 +86,7 @@ export async function readPlanetFull(
         : null;
     return {
       resource: d.resource,
-      remainingT: Math.floor(remaining * 100) / 100,
+      remainingT: floorCents(remaining),
       initialT: Number(d.initial_t),
       dryAt: dryMs ? new Date(dryMs).toISOString() : null,
     };

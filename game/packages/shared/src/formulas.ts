@@ -7,6 +7,11 @@
  */
 import type { PlanetSize, Quality } from './types.js';
 
+/** @spec docs/BACKLOG.md#O6-83 | docs/DESIGN_SYSTEM_APP.md §14.7
+ * Tonnes rounded down to the hundredth, as a stock is shown. A subtraction can
+ * leave 0.51 as 0.50999…: the margin keeps that hundredth, which nobody spent. */
+export const floorCents = (tons: number) => Math.floor(tons * 100 + 1e-6) / 100;
+
 /* ------------------------------------------------------------------ */
 /* §3.4 — Efficacité : la cloche inclinée (THE formula)               */
 /* ------------------------------------------------------------------ */
