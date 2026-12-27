@@ -25,10 +25,10 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/farm-foods-u/MISSION.md` | `farm-foods` (O5.27 : trois nourritures de valeur inégale mangées par Humains et Vess, ferme à une, deux puis trois productions, migration 138, équilibrage Round 56 ; Opus, car la règle traverse la simulation, les équipages, la Bourse et l’équilibrage) | livrée le 27/12 à 10:20 (3 h 12 réelles) ; intégration sur la version publiée en cours |
-| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | prête, part à la place Claude suivante (charge prévue : 1 h 30, 8 % de la fenêtre) |
+| `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/one-pad-u/MISSION.md` | `one-pad` (O5.25 : une aire à sondes par planète, quota selon le niveau, migration 137 qui retire et rembourse les autres ; Sonnet, car il faut une base et un navigateur) | lancée le 27/12 à 11:45, sur la version qui porte déjà O5.27 (charge prévue : 1 h 30, 8 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | lancée le 27/12 à 09:40, après DeepSeek (refusée) et Gemini (non faite) (charge prévue : 60 min, 0 $) |
-| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/wreck-converter-u/MISSION.md` | `wreck-converter` (registre : une épave solde ses convertisseurs) | lancée le 27/12 à 11:19 (charge prévue : 25 min, 0 $ ; sinon voie suivante) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/berth-key-u/MISSION.md` | `berth-key` (O1.89 : la touche Récupérer d’un vaisseau rangé passe dans l’onglet Quai) | livrée le 27/12 à 11:33 (2 h 04 réelles, coupée avant son rapport) ; retouchée, parcours en cours de contrôle |
+| `scripts/opencode-sandbox`, DeepSeek | `.tmp/claude/wreck-converter-u/MISSION.md` | `wreck-converter` (registre : une épave solde ses convertisseurs) | à reprendre : DeepSeek refusée le 27/12 à 11:19, trop délicate pour Gemini (charge prévue : 25 min) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
