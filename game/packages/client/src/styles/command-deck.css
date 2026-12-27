@@ -1288,3 +1288,6 @@ font-family: var(--font-mono);
   padding: 8px 0 12px;
   background: var(--bezel);
 }
+@media (max-height: 480px) {
+  .cmd-dossier__keys { position: static; }
+}
