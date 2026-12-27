@@ -171,6 +171,12 @@ inventaires et la file de travail lors d'un retour en arrière.
   cours arrivent avec la même quantité. Un retour à la version précédente est
   possible à tout moment : la jauge des vaisseaux en vol montre de nouveau la
   quantité de l'arrivée.
+- O4.25 et O5.26. Aucune migration, aucune variable. Déployer l'API, le worker
+  et le client ensemble : les garnisons dépensent dès lors des matières à chaque
+  tir, et un monde sans minerai ne tire plus. Vérifier sur un monde défendu que
+  la garnison annonce sa part de feu. Un retour à la version précédente est
+  possible à tout moment : les tirs redeviennent gratuits, les quittances
+  écrites dans les rapports restent sans effet.
 
 ## Services à déployer (au premier déploiement)
 

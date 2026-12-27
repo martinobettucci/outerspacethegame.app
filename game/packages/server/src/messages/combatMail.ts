@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -80,6 +81,7 @@ const details: readonly Reading[] = [
     `Contact rompu après ${plural(n!, 'manche', 'manches')}.`],
   exact('The world or its protection changed.', 'Le monde ou sa protection a changé.'),
   exact('No legal target remains in range.', 'Plus aucune cible autorisée à portée.'),
+  exact('No gun or ship can fire.', 'Aucune arme ni aucun vaisseau ne peut tirer.'),
   exact('Surviving ships broke contact.', 'Les vaisseaux survivants ont rompu le contact.'),
   exact('The firing objective has ended.', 'L’objectif de tir a pris fin.'),
   [/^(.+) must maintain control for (\d+) game hours\.$/u, (ship, hours) =>
@@ -137,6 +139,34 @@ function read(text: string, readings: readonly Reading[]): string | undefined {
   return undefined;
 }
 
+/** What the garrison adds after a sentence: the batteries left without ore,
+ * then the tonnes that its fire spent. */
+const appended = /^(.*?)(?: No ore left for: (.+?)\.)?(?: Garrison fire spent (.+)\.)?$/u;
+const ofGood = (name: string) => (/^[aeiouh]/iu.test(name) ? 'd’' : 'de ') + name;
+
+function readDetail(detail: string): string | undefined {
+  const [, base, dry, spent] = appended.exec(detail) ?? [, detail];
+  if (!dry && !spent) return read(detail, details);
+  const first = read(base!, details) ?? read(base!.replace(/\.$/u, ''), details);
+  if (!first) return undefined;
+  const sentences = [first.endsWith('.') ? first : first + '.'];
+  if (dry) {
+    const models = dry.split(', ').map((entry) => {
+      const known = /^(.+) L(\d)$/u.exec(entry);
+      return known ? model(known[1]!, known[2]!) : entry;
+    });
+    sentences.push(`Plus de minerai pour : ${models.join(', ')}.`);
+  }
+  if (spent) {
+    const goods = spent.split(', ').map((entry) => {
+      const known = /^(\d+(?:\.\d+)?) T (.+)$/u.exec(entry);
+      return known ? `${decimal(known[1]!)} T ${ofGood(catalogue(known[2]!))}` : entry;
+    });
+    sentences.push(`Le tir de la garnison a consommé ${goods.join(', ')}.`);
+  }
+  return sentences.join(' ');
+}
+
 /** Only a part the game named itself. The picture of the shot tells a
  * battery or a building from a hull, whose name belongs to its captain. */
 function systemName(name: string): string | undefined {
@@ -165,7 +195,7 @@ export function frenchReport(report: { title: string; detail: string; hits?: Com
   const title = lost
     ? 'Détruit · ' + lost[1]!.split(', ').map((name) => names[name] ?? name).join(', ')
     : read(report.title, titles);
-  const detail = read(report.detail, details);
+  const detail = readDetail(report.detail);
   if (!title && !detail) return undefined;
   return {
     title: title ?? report.title, detail: detail ?? report.detail,

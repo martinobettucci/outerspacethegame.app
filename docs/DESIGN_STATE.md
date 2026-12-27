@@ -54,7 +54,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Births | Housing allows them. Growth follows efficiency and local supplies | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Employment | Every building employs, its optimum grows with the population | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Unemployment | Tolerated for a time, then deaths in every class | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
-| Efficiency | A curve per building. Service buildings also follow their staff, slower and never stopped: list and floors in §3.4.1 | 2026-12-25 | [DESIGN_GUIDE §3.4](DESIGN_GUIDE.md#34-efficiency-the-tilted-bell--the-formula) | served | O5.23 |
+| Efficiency | A curve per building. Service buildings also follow their staff, slower and never stopped: list and floors in §3.4.1. Their staff setting says what more people bring | 2026-12-27 | [DESIGN_GUIDE §3.4](DESIGN_GUIDE.md#34-efficiency-the-tilted-bell--the-formula) | served | O5.23, O5.26 |
 | Survival clocks | Water, then food, then oxygen on hostile climates | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Medicine and clinic | Optional, weighted by age. They lower illness | 2026-07-20 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | – |
 | Extinction | The owner loses the world, buildings and knowledge stay, governors die | 2026-07-19 | [DESIGN_GUIDE §3.2-v2](DESIGN_GUIDE.md#32-v2-population-demographics--employment-v2--the-central-mechanic) | served | O6.14 |
@@ -173,7 +173,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Retreat | After twenty volleys, even when nobody can reach the attacker | 2026-12-25 | [COMBAT §3](COMBAT.md#3-rounds-escape-and-destruction) | served, proof open | O4.18 |
 | Observation | A telescope gives heading, destination, then cargo | 2026-07-11 | [COMBAT §2](COMBAT.md#2-contact-and-fire-control) | served | – |
 | Conquest, boarding, plunder | A held landing takes the world, a boarding takes the hull | 2026-07-12 | [COMBAT §5](COMBAT.md#5-boarding-and-occupation) | served, campaign open | O4.20 |
-| Ammunition of the garrison | Ore to fire, two other materials to fire at 75 or 100 % | 2026-12-27 | [COMBAT §30](COMBAT.md#30-ammunition-of-the-garrison) | to do | O4.25 |
+| Ammunition of the garrison | Ore to fire, two other materials to fire at 75 or 100 % | 2026-12-27 | [COMBAT §30](COMBAT.md#30-ammunition-of-the-garrison) | built, played; full campaign left | O4.25 |
 | Ground of a battle | Both sides see the attacked world and its buildings | 2026-12-24 | [COMBAT §26](COMBAT.md#26-the-colony-on-the-battlefield) | served | – |
 | One field per range | Orbit, hover and landing each have their own | 2026-12-24 | [COMBAT §25](COMBAT.md#25-planetary-battlefield) | built, full campaign left | O4.22 |
 | Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | served, Round 51 | O4.21 |

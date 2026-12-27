@@ -11682,3 +11682,28 @@ integration suite and the whole browser campaign.
 - **Proof.** The flight of the probe must outlast the journey, and the home world pays for two probes: the journey sends one far, on a slower clock (TIME_SCALE=300).
 
 **Checked.** `follow-key.play.ts` passed on both views, three screens and two languages; the Crusader in `crusaderBuild.play.ts`; the finger drag in `whereabouts.spec.ts`, since a journey may not send one; 10 745 client tests, types, build, 91 of 91 gestures. Not tried: the tablet itself and the full campaign.
+
+## 2026-12-27 — The garrison spends materials to fire (O4.25): points settled
+
+The owner decided the rule (DESIGN_GUIDE §10.1.1). Six points were open and are settled here.
+
+1. **What a guest learns.** The planet pays for the guest's unit, and « neither side learns the stock of the other ». A guest reads the share of power of his own unit and the name of the missing material, which he needs to understand why it holds fire. He reads no tonne in store and no number of shots, which would give the host's store to the tonne. Hiding the share too was set aside: he would see damage change with no reason.
+2. **Dry battery and orders.** It keeps its manual target, because ore comes back by itself and the captain asked for that target. A new manual order on a dry battery is refused with the missing tonnes: accepting it would declare hostility for a shot that cannot leave. Automatic fire opens no engagement for the same reason.
+3. **Target priority.** A dry battery keeps its threat in the eyes of the enemy. Lowering it would tell the attacker that the store is empty.
+4. **No migration.** The spending of a shot is a fact of the report that records the shot. The statistics of the world sum the owner's own receipts of the last game day. A table of shots was set aside: it would repeat the reports, which are never purged.
+5. **Late round.** It reads the store as last written when that is after its date, and computes the rates again at that later date. Going back to the round's date would produce the interval twice.
+6. **Which watch opens fire again.** A dry automatic battery opens fire again at the next contact or change of posture, not by the sole return of ore. A watch at each daily service was set aside: it would break a cease-fire.
+
+## 2026-12-27 — The staff setting says what extra people do (O5.26)
+
+- **Observed**: the setting of a service let the player send more people than
+  needed and said nothing. There is no penalty, and the rule does not change.
+- **Point settled**: the two military lines are not services in this respect.
+  Their duration reads the whole curve of the industries, which falls above the
+  recommended staff. Their setting says that they slow down, instead of « more
+  bring nothing », which would be false.
+- **Point settled**: the target of a service is the whole recommended staff,
+  rounded down as the server counts it. Rounded to the nearest, the key sent one
+  person who added nothing.
+- **Point settled**: the count of idle people is left out when one setting cannot
+  give it: Forged on standby, or several buildings that share one service.

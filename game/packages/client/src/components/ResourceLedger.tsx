@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM.md §§4–9 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 /**
  * What makes and what uses each resource of a world or of a Crusader. One reading
@@ -5,7 +6,7 @@
  * server; this screen only rounds them together.
  */
 import { useId, useMemo, useState } from 'react';
-import { ChevronDown, Factory, Fuel, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Crosshair, Factory, Fuel, Hammer, HelpCircle, Package, Shield, Users, Wrench, type LucideIcon } from 'lucide-react';
 import type { DailyTake, MachiningOrder, ResourceId, UnitKey } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { combatText } from '../combat/copy';
@@ -114,6 +115,18 @@ export function ResourceBreakdown({ resource, reading, buildings, aboard, lang }
       <Lines title={words.sources} empty={words.noSource} lines={reading.made} total={reading.madeGrains} {...side} />
       <Lines title={words.uses} empty={words.noUse} lines={reading.used} total={reading.usedGrains} {...side} />
       <WorksTakes good={resource} buildings={buildings} lang={lang} />
+      {reading.fired && (
+        <section className="ledger-side ledger-side--daily" aria-labelledby={heading + 'fired'}>
+          <h5 id={heading + 'fired'}>{words.fired}</h5>
+          <ul>
+            <li data-source="fire">
+              <Crosshair size={15} aria-hidden />
+              <span className="ledger-source">{words.shots(reading.fired.shots)}</span>
+              <strong>{weight(lang, reading.fired.tonnes)}</strong>
+            </li>
+          </ul>
+        </section>
+      )}
       {reading.daily.length > 0 && (
         <section className="ledger-side ledger-side--daily" aria-labelledby={heading}>
           <h5 id={heading}>{words.daily}</h5>

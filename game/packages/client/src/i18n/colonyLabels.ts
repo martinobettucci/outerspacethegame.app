@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 | docs/MANUAL_PLAN.md §10.93 */
@@ -170,6 +171,12 @@ const en = {
   } as Record<ServiceEffect, string>,
   servicePaceLabel: 'Service',
   serviceFree: 'The size of the crew changes nothing here.',
+  crewNothing: 'The crew changes nothing here.',
+  fullFrom: (crew: string) => `Full service from ${crew}. More bring nothing.`,
+  someIdle: (crew: string) => `${crew} of them add nothing here and would be more useful elsewhere.`,
+  allIdle: (crew: string) => `These ${crew} would be more useful elsewhere.`,
+  lineBest: (crew: string) => `Best at ${crew}. Above that the work slows down, as in an industry.`,
+  industryBest: (crew: string) => `An industry is best at ${crew}: with fewer or with more, it makes less.`,
   crewPresent: 'Crew at work / needed',
   teamSettling: 'Everyone is at work. A team on its first day counts for a little less.',
   teamStandby: (count: string, lacks: string) => `Forged of this building on standby: ${count}. They lack ${lacks}.`,
@@ -501,6 +508,12 @@ const fr: typeof en = {
   },
   servicePaceLabel: 'Service',
   serviceFree: 'La taille de l’équipe ne change rien ici.',
+  crewNothing: 'L’équipe ne change rien ici.',
+  fullFrom: (crew: string) => `Plein service à partir de ${crew}. Au-delà, personne n’apporte rien.`,
+  someIdle: (crew: string) => `Dont ${crew} sans effet ici : ces personnes serviraient mieux ailleurs.`,
+  allIdle: (crew: string) => `Ces ${crew} serviraient mieux ailleurs.`,
+  lineBest: (crew: string) => `Meilleur à ${crew}. Au-delà, le travail ralentit, comme dans une industrie.`,
+  industryBest: (crew: string) => `Une industrie est au mieux à ${crew} : avec moins ou avec plus, elle produit moins.`,
   crewPresent: 'Équipe au travail / nécessaire',
   teamSettling: 'L’équipe est au complet. Son premier jour la fait compter un peu moins.',
   teamStandby: (count: string, lacks: string) => `Forgés de ce bâtiment en veille : ${count}. Il leur manque ${lacks}.`,

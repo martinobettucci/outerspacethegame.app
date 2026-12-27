@@ -3,7 +3,9 @@
 import { PROBE } from './ships.js';
 import { describe, expect, it } from 'vitest';
 import { ALL_GEAR_KEYS, GEAR } from './items.js';
+import { AMMUNITION, shotCost } from './ammunition.js';
 import { gearEffect, gearHulls, gearPrior, hullFigures, unitFigures } from './thingFigures.js';
+import { resourceName } from './vocabulary/terms.js';
 import { survivalDrainMult } from './passives.js';
 import { HULLS } from './ships.js';
 import { ALL_UNIT_KEYS, unitStats } from './units.js';
@@ -71,6 +73,21 @@ describe('the figures of a thing (§14.139)', () => {
     }
     expect(value(unitFigures('turret_heavy', 1, 'fr'), 'protection')?.value).toContain('30');
     expect(value(unitFigures('turret_light', 1, 'fr'), 'upkeep')?.value).toContain('0,2');
+  });
+
+  it('says what one shot of a unit takes, before the unit is paid (O4.25)', () => {
+    for (const key of ALL_UNIT_KEYS) {
+      const rows = unitFigures(key, 2, 'en');
+      const cost = shotCost(key, 2), def = AMMUNITION[key];
+      expect(value(rows, 'shotOre')).toMatchObject({ value: cost.ore + ' T', before: shotCost(key, 1).ore + ' T' });
+      for (const [id, material] of [['shotMid', def.mid], ['shotFull', def.full]] as const) {
+        expect(value(rows, id)?.value).toBe(cost.other + ' T');
+        expect(value(rows, id)?.label).toContain(resourceName('en', material).toLowerCase());
+      }
+    }
+    const fr = unitFigures('tank_combined', 1, 'fr');
+    expect(value(fr, 'shotOre')).toMatchObject({ label: 'Minerai par tir (50\u00a0% du feu)', value: '0,7 T' });
+    expect(value(fr, 'shotFull')?.value).toBe('0,175 T');
   });
 
   it('reads each hull from the catalogue, with the passengers of a liner only', () => {

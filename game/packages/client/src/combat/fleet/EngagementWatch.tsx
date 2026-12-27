@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-80 | docs/DESIGN_SYSTEM_APP.md §14.137 */
 /** @spec docs/BACKLOG.md#O4-22 | docs/COMBAT.md §25 | docs/DAT.md §14.91 | docs/DESIGN_SYSTEM_APP.md §14.107 | docs/MANUAL_PLAN.md §10.91 */
@@ -45,6 +46,7 @@ import { useReducedMotion } from '../../access/useReducedMotion';
 import { MotionHold } from '../../access/MotionHold';
 import { sound } from '../../audio/effects';
 import { useAppState } from '../../state';
+import { AmmoLine, AmmoTag } from '../Ammo';
 import { useCombatText } from '../copy';
 import { Deadline } from '../Instruments';
 import { Withdrawal } from '../WingCommands';
@@ -216,6 +218,7 @@ function Theater({
     own[0];
   const below = useOrbitGround(board, battle);
   const vessel = board.ships.find((h) => h.id === focus?.id);
+  const gun = battle.ground.find((g) => g.id === focus?.id);
   const plan = vessel?.station?.plan;
   const selected = aim?.round === battle.round ? aim.id : plan?.targetId;
   const target = opposing.find((h) => h.id === selected);
@@ -347,6 +350,7 @@ function Theater({
                       ? t('Next gun', 'Au tir')
                       : h.kind}
                   </small>
+                  <AmmoTag ammo={battle.ground.find((g) => g.id === h.id)?.ammo} />
                   {!inRange(h, range) && (
                     <small className="fw-elsewhere">
                       <Elsewhere size={13} aria-hidden /> {rangeName(field, fr)}
@@ -578,6 +582,7 @@ function Theater({
         <div className="fw-observe">
           <ScanLine size={17} />
           <strong>{focus?.title ?? modeName(battle.mode, fr)}</strong>
+          {gun?.ammo && <AmmoLine kind={gun.key} ammo={gun.ammo} />}
           <span>
             {ground
               ? t(

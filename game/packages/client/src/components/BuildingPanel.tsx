@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O5-25 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §5 */
+/** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.153 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/DESIGN_GUIDE.md §5.1 | docs/DESIGN_SYSTEM_APP.md §14.150 | docs/MANUAL_PLAN.md §10.128 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
@@ -37,7 +38,7 @@ import { tankLabel, formatPeople, peopleFieldName } from '../i18n/displayUnits';
 import { FirstMineNotice } from './FirstMineNotice';
 import {YardReadout,type LaunchWorld} from './YardReadout';
 /** @spec docs/BACKLOG.md#O1 | docs/BACKLOG.md#O2 | docs/DESIGN_SYSTEM_APP.md §14.8 | docs/DESIGN_GUIDE.md §3.2-v2/§3.4 | docs/GAME_BOOK.md §9/§10 | docs/MANUAL_PLAN.md §4 */
-import {ServiceShift,shiftBudget} from './ServiceShift';
+import {ServiceShift,serviceRule,shiftBudget} from './ServiceShift';
 import { ServiceReading } from './ServiceReading';
 import { HelpMark } from '../codex/help';
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.6–§14.7 | docs/OVERHAUL.md §O6.7 | docs/MANUAL_PLAN.md §6 */
@@ -94,6 +95,7 @@ import {
   PEOPLE_UNIT,
   beyondWorld,
   PROBE,
+  EFFICIENCY_MU,
 } from '@atg/shared';
 import type { PlanetBuilding, PlanetDocks } from '../api.js';
 import {resourceName,type Language} from '../i18n/terms';
@@ -539,6 +541,8 @@ export function BuildingPanel({
       <ServiceReading building={building} world={world} />
       {!isIndustry&&building.status==='active'&&
         <ServiceShift current={building.workforce} optimal={building.workforceOptimal}
+         rule={serviceRule(building.key)} pooled={(building.service?.standby??0)>=.05
+           ||(world?.buildings.filter(b=>b.key===building.key&&b.status==='active').length??1)>1}
          assigned={workforceAssigned} adults={workforceAssignable} value={workforce}
          edit={setWorkforce} commit={()=>onApply({workforce})} warning={(building.service?building.service.rate<1&&building.workforce<building.service.needed:building.limiting==='understaffed')?limitingText||legends.shortShift:undefined}/>
       }
@@ -1410,6 +1414,9 @@ export function BuildingPanel({
             {(workforce !== building.workforce || runPct !== building.runPct) && <span>{legends.preview}</span>}
             <HelpMark topic="shift" />
           </div>
+          {building.workforceOptimal > 0 && <p className="service-rule">
+            {legends.industryBest(formatPeople(lang, Math.round(building.workforceOptimal * EFFICIENCY_MU)))}
+          </p>}
           {building.workforceU !== null && (
             <EfficiencyCurve
               u={workforce !== building.workforce && building.workforceOptimal > 0

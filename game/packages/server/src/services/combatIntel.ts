@@ -1,4 +1,5 @@
 import { reviewDescent, landingRights } from './combatDescent.js';
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.1/12.8 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/FLIGHT.md §14 | docs/SCHEMA.md §121 | docs/DAT.md §14.100 */
@@ -50,6 +51,7 @@ import {activeBattles} from './activeBattles.js';
 import { stationInfo } from './fleetTactics.js';
 import { shipVoices, unitVoices } from './voices.js';
 import { recentSalvo } from './combatReports.js';
+import { ammoStore, ammoView } from './garrisonAmmo.js';
 
 import { contactTier,instruments,paintHostiles,type Scope } from './fleetRadar.js';
 
@@ -352,6 +354,15 @@ export async function garrisonWorld(
     units: units.map((u) => asGroundVehicle(u, playerId, crews.get(u.id))), cards: [], lines: [], structures: [], supplies,
     visitors: canInstall ? await scopedContacts(c, playerId, nowMs, await instruments(c, playerId, nowMs), bodyId) : [],
   };
+  // What the store gives each unit. A guest reads it for a unit that guards
+  // this world, never a tonne of the store.
+  const firing = (u: { status: string }) => u.status === 'installed' || u.status === 'returning';
+  if (units.some((u) => world.own || firing(u))) {
+    const { stock } = await ammoStore(c, bodyId, nowMs);
+    units.forEach((u, index) => {
+      if (world.own || firing(u)) result.units[index]!.ammo = ammoView(stock, u.unit_key, u.level, world.own);
+    });
+  }
   if(world.own||canInstall||units.some(u=>u.owner_id===playerId&&u.status==='installed')){
     result.terrain={climate:body.climate,size:body.size,artificial:body.config?.artificial===true,...(world.own&&{plots:body.tiles,plan:await localPlan(c,playerId,bodyId)})};
   }

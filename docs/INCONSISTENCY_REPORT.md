@@ -94,3 +94,24 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : au premier cadrage, l’en-tête passe devant le ponton de la rampe de sondes. Il faut dézoomer pour l’ouvrir.
 - Mesure : parcours `onePad`, vue téléphone, 27 décembre.
 - Issue retenue : le premier cadrage laisse libres les pontons autour de l’île, à toutes les tailles.
+
+### Les fiches des unités de garnison gardent du jargon anglais
+
+- Status: open
+- Constat : la note d’une unité montre des abréviations de travail, comme « mit 0 » et « full ATK ».
+- Mesure : captures de `garrisonAmmo.play.ts`, trois écrans, 27 décembre.
+- Issue retenue : écrire ces notes en toutes lettres dans les deux langues, sans changer les chiffres.
+
+### Le signe « % » s’écrit avec et sans espace en anglais
+
+- Status: open
+- Constat : la carte des munitions écrit « 50 % » là où d’autres textes anglais écrivent « 50% ».
+- Mesure : captures anglaises de `garrisonAmmo.play.ts`, 27 décembre.
+- Issue retenue : une seule fonction écrit les pourcentages : sans espace en anglais, avec espace en français.
+
+### Au téléphone, les munitions d’un combat sont sous le bord de l’écran
+
+- Status: open
+- Constat : la ligne des munitions de la veille de combat demande de défiler, et la molette au-dessus de la carte agit sur la carte.
+- Mesure : `garrisonAmmo.play.ts`, vue téléphone, 27 décembre.
+- Issue retenue : l’état du tir remonte dans la première partie visible de la veille.

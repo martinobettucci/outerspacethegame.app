@@ -1,8 +1,10 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/BACKLOG.md#O2-44 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/GEAR_CATALOG.md §§1–6 */
 /**
  * What a thing changes, in figures. Every figure comes from the rule that the
  * game applies; the screens and the table of GEAR_TABLE.md read it here.
  */
+import { AMMO_POWER, AMMUNITION, shotCost } from './ammunition.js';
 import type { HullKey } from './audio.js';
 import { colonizerCost } from './colonization.js';
 import { COMBAT } from './combat.js';
@@ -303,8 +305,24 @@ const UNIT_LABELS: Record<string, Words> = {
   upkeep: { en: 'Fuel cells a day once placed', fr: 'Piles à combustible par jour une fois posée' },
 };
 
+/** What one shot takes, ore first. The material of a step comes on top of it. */
+function shotLabel(key: UnitKey, id: string, lang: Language): string | undefined {
+  const def = AMMUNITION[key];
+  const share = (power: number) => figure(power * 100, lang) + '\u00a0%';
+  if (id === 'shotOre') return say(lang, { en: `Ore a shot (${share(AMMO_POWER.base)} fire)`,
+    fr: `Minerai par tir (${share(AMMO_POWER.base)} du feu)` });
+  if (id === 'shotMid') return say(lang, { en: `Adding ${good(def.mid, lang)} (${share(AMMO_POWER.mid)} fire)`,
+    fr: `En plus, ${good(def.mid, lang)} (${share(AMMO_POWER.mid)} du feu)` });
+  if (id === 'shotFull') return say(lang, { en: `Or ${good(def.full, lang)} instead (full fire)`,
+    fr: `Ou ${good(def.full, lang)} à la place (plein feu)` });
+}
+/** Tonnes as the store counts them: a level can leave three decimals. */
+const shotTonnes = (tons: number, lang: Language) =>
+  (lang === 'fr' ? String(tons).replace('.', ',') : String(tons)) + ' T';
+
 function unitValues(key: UnitKey, level: number, lang: Language): [string, string][] {
   const stats = unitStats(key, level);
+  const shot = shotCost(key, level);
   return [
     ['attack', figure(stats.attack, lang)],
     ['health', figure(stats.hp, lang)],
@@ -312,6 +330,9 @@ function unitValues(key: UnitKey, level: number, lang: Language): [string, strin
     ['places', figure(stats.slots, lang)],
     ['containers', figure(stats.containers, lang)],
     ['upkeep', figure(UNIT_UPKEEP_CELLS_PER_DAY, lang)],
+    ['shotOre', shotTonnes(shot.ore, lang)],
+    ['shotMid', shotTonnes(shot.other, lang)],
+    ['shotFull', shotTonnes(shot.other, lang)],
   ];
 }
 
@@ -320,7 +341,7 @@ export function unitFigures(key: UnitKey, level: number, lang: Language): Figure
   const below = level > 1 ? new Map(unitValues(key, level - 1, lang)) : null;
   return unitValues(key, level, lang).map(([id, value]) => {
     const before = below?.get(id);
-    return { id, label: UNIT_LABELS[id]![lang], value, ...(before && before !== value ? { before } : {}) };
+    return { id, label: shotLabel(key, id, lang) ?? UNIT_LABELS[id]![lang], value, ...(before && before !== value ? { before } : {}) };
   });
 }
 

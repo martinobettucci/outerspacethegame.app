@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -17,6 +18,7 @@ import { useCombatText } from './copy';
 import { Deadline, HullArt, Inactive, Meter, Readout, State, UnitArt, UnitName } from './Instruments';
 import { ProductionGrid, ProductionOrder, type Variant } from './Production';
 import { VehicleCommands } from './VehicleCommands';
+import { AmmoTag } from './Ammo';
 import { useDefenseFeed, type Controls } from './useDefense';
 
 const stations = ['reserves','production','carried'] as const;
@@ -119,7 +121,8 @@ function ReserveButton({ unit, selected, choose }: {
   const {deployment, copy}=useCombatText();
   const stats = unitStats(unit.key,unit.level);
   const installed = unit.status === 'installed';
-  const warning = (installed && !unit.powered) || unit.status === 'impounded';
+  const dry = installed && unit.ammo?.power === 0;
+  const warning = (installed && !unit.powered) || dry || unit.status === 'impounded';
   return <button type="button" className="def-choice" aria-pressed={selected}
     onClick={() => choose(unit)} data-risk={warning || undefined}>
     <UnitArt kind={unit.key} level={unit.level} size={65} />
@@ -128,7 +131,8 @@ function ReserveButton({ unit, selected, choose }: {
       <small>{deployment[unit.status]}{!unit.own && ' · ' + unit.name}</small>
       <Meter label={copy.health} current={unit.hp} max={stats.hp} />
     </span>
-    <span className="def-end">{installed ? unit.powered ? copy.online : copy.offline : unit.size.toUpperCase()}</span>
+    <span className="def-end">{installed ? unit.powered ? copy.online : copy.offline : unit.size.toUpperCase()}
+      {installed && <AmmoTag ammo={unit.ammo} />}</span>
   </button>;
 }
 

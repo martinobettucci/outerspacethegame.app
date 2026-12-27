@@ -2615,3 +2615,37 @@ An artificial world shows its dawn and sunset and the words « No weather ». Ev
 **Who reads it.** The owner of a world always reads its bulletin. For another world, a telescope of level 2 in service whose range covers it opens the same bulletin from its card on the chart (O2.53). At level 1, or out of range, the card says what is missing: level 2, or range. The shares of a telescope (treaties) count, as for its other readings.
 
 **The server decides.** The coming weathers and the length of the day of another world are served only to who may read them, and a direct request is refused to the others. The series of the weathers therefore cannot be computed on the player's machine from the public identifier of the world: it needs a secret of the server.
+
+### 14.152 · Ammunition of the garrison (O4.25)
+
+Rule: COMBAT §30, DAT §14.151. One component, `combat/Ammo.tsx`, writes the state of a unit everywhere.
+
+- **In the unit panel of Garrison**, a card « Ammunition » above the commands: the fire now with the shots left on the same line, the goods of the next shot, then one sentence on what raises the fire. It stands before the key that deploys, so the need is read before the unit is placed.
+- **In the list of units**, a deployed unit under full fire carries its share under « Online », and « No ore » when it does not fire. Full fire carries no mark.
+- **Under a battle**, the bank of the defense marks the same way and the bar of the selected gun gives one line.
+- **Colour.** Only a unit that does not fire takes the danger colour, always with the words. A share under full fire is plain text. The manual fire key of a dry unit is inactive with its reason (§14.139).
+- **Before paying**, the figures of a unit (§14.139) end with the ore of one shot and the two materials, with the level before beside them.
+- **In a report**, the line of a shot says under the gun what it spent. **In the resources of the world**, a block apart from the balance, « Fired by the garrison, last game day », with the number of shots and the tonnes (§14.129).
+- **An ally** reads the share and the missing material of his own unit. No screen of an ally or of an attacker prints a figure of the stores.
+
+Reference captures: `garrisonAmmo.play.ts` at 1440 × 900, 1152 × 720 and on a phone held sideways, in both languages.
+
+### 14.153 · What extra people do (O5.26)
+
+In the staff setting of a building without a recipe, one paragraph stands between
+the staff control and its note:
+
+- **A service**: « Full service from N. More bring nothing. », and above N, in the
+  amber of a warning that stops nothing, the number of people who add nothing
+  there and would be more useful elsewhere. N is the recommended staff as the
+  server counts it, and the key « Target » sets exactly N. The count is left out
+  while Forged of the building are on standby or when another building shares the
+  service: one setting alone does not give it.
+- **A military line**: « Best at N. Above that the work slows down, as in an
+  industry. »
+- **A house with no delay, range or quantity**: « The crew changes nothing here. »,
+  how many would be more useful elsewhere, and no target.
+- **An industry** says above its output curve: « An industry is best at N: with
+  fewer or with more, it makes less. »
+
+Reference captures: `garrisonAmmo.play.ts`, the staff setting of a telescope.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
@@ -10,6 +11,7 @@ import { call } from '../api';
 import { useLanguage } from '../i18n/session';
 import {doctrineText} from './fleet/tacticsCopy';
 import { useCombatText } from './copy';
+import { shotBill } from './Ammo';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/COMBAT.md §7 | docs/MANUAL_PLAN.md §5 */
 import { hazardReport } from '../i18n/hazardLabels';
 import { localReport } from '../i18n/combatMail';
@@ -62,6 +64,9 @@ export function ReportDetail({ report, entries, choose }: {
         <tbody>
           {report.hits.map((hit, i) => <tr key={i}>
             <td>{hit.source}
+              {hit.ammo && <small className="def-salvo-detail">
+                {(fr ? 'Dépensé : ' : 'Spent: ') + shotBill(fr ? 'fr' : 'en', hit.ammo.spent)}
+              </small>}
               {hit.action && <small className="def-salvo-detail">
                 {actions[hit.action.tactic][0]}
                 {hit.action.cover && (fr?' · interposition':' · intercepted')}

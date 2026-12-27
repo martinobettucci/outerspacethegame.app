@@ -19,6 +19,7 @@ import { fitFarmLine, switchFarmLine } from './farmLines.js';
 import { abandonReturns, type PacedWork, type WorkStore } from '@atg/shared';
 import { countdownEnd, dayMs, followWorks, missingFirstHour, startWork, workOf, worksReadings, type WorkReading } from './works.js';
 import { resourceLedger } from './resourceLedger.js';
+import { firedToday } from './garrisonAmmo.js';
 import { orderTransaction } from './orderTransaction.js';
 import { worlds } from '../messages/catalogue.js';
 import { colonyPeoples, type ColonyPeoples } from './mixedColony.js';
@@ -619,7 +620,8 @@ export async function planetDetail(
             ).toISOString()
           : null,
       stock,
-      ledger: resourceLedger(snap, cap, groundUnits.filter((u) => u.serviced).length),
+      ledger: resourceLedger(snap, cap, groundUnits.filter((u) => u.serviced).length,
+        await firedToday(client, playerId, bodyId, nowMs)),
       machining: await listWorkOrders(client,bodyId),
       probes: await probeQuota(client, bodyId, nowMs),
       colony: await colonyQuote(client, bodyId, snap.depositInitial),

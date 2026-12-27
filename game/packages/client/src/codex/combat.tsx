@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 import { DESCENT, COMBAT, RARITY_TIER_INDEX } from '@atg/shared';
@@ -39,7 +40,11 @@ import {
   HP_PER_ORE,
   RECOVERY_PER_LEVEL,
   EMERGENCY_HOURS,
+  ALL_UNIT_KEYS, AMMO_POWER, AMMUNITION, shotCost, type ResourceId,
 } from '@atg/shared';
+import { titleTerm } from '../i18n/catalogue';
+import { resourceName } from '../i18n/terms';
+import { tonnes } from '../unlock/unlockCopy';
 import { Radar } from 'lucide-react';
 import type { CodexSection } from './sections';
 import { Passage } from './help';
@@ -59,6 +64,32 @@ export function VehicleFreight() {
     <p>{codexEn.combat.freightArrival}</p>
     <p className="ls-codex-warn">{codexEn.combat.freightRisk}</p>
   </>;
+}
+
+/** What one shot takes, unit by unit, from the rule of the battle. */
+function ShotTable() {
+  const { c: codexEn, lang, pct } = useBook();
+  const good = (key: ResourceId) => resourceName(lang, key).toLowerCase();
+  return (
+    <details className="ls-codex-exact">
+      <summary>{codexEn.exactRuleToggle}</summary>
+      <div className="ls-codex-exact__body">
+        <p className="ls-codex-caption">{codexEn.combat.ammoShots}</p>
+        <ul className="ls-codex-facts">
+          {ALL_UNIT_KEYS.map((key) => {
+            const cost = shotCost(key, 1), def = AMMUNITION[key];
+            return (
+              <li className="ls-codex-fact" key={key}>
+                <span>{titleTerm(lang, key)}</span>
+                <strong>{codexEn.combat.ammoRow(tonnes(cost.ore, lang), good(def.mid), good(def.full),
+                  tonnes(cost.other, lang), pct(AMMO_POWER.mid))}</strong>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </details>
+  );
 }
 
 /** Included in the ownership-gated large-ship chapter only. */
@@ -432,6 +463,10 @@ export function CombatBody() {
           [c.detention, c.gameHours(r.impoundHours)],
         ]}
       />
+      <h4>{c.ammoTitle}</h4>
+      <p>{c.ammo(pct(AMMO_POWER.base), pct(AMMO_POWER.mid))}</p>
+      <ShotTable />
+      <p>{c.ammoRead}</p>
       <h3>{c.holds}</h3>
       <p>{c.board}</p>
       <p>{c.conquest}</p>

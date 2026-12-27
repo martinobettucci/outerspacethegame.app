@@ -587,7 +587,10 @@ rate    = 1                                        if present ≥ needed
   is exactly the recommended one can therefore lose a few thousandths during
   its first day when it holds Forged or Vess.
 - **Never above 1.** Extra hands change nothing. The staff bonus of the Forged only
-  helps to reach the full rate.
+  helps to reach the full rate. The staff setting of each building says it, with
+  the number of people who add nothing (`DESIGN_SYSTEM_APP.md` §14.153). The two
+  military lines follow the whole curve of the industries, above the recommended
+  staff too, and their setting says that.
 - **One team per kind.** Active buildings of the same kind on one world add
   their crews and their needs, because most services are counted for the world
   (docks, daily starts, best workshop).
@@ -1343,7 +1346,7 @@ gate's planet stock. Factions tolling chokepoints is intended politics.
   occupy **no tile** — placement is visual, the slot cap is the limit.
 
 #### 10.1.1 Ammunition of the garrison
-Owner decision, 2026-12-27. **To do: BACKLOG O4.25.** A garrison unit spends
+Owner decision, 2026-12-27 (BACKLOG O4.25). A garrison unit spends
 materials of its planet each time it fires, and only then. Every unit needs
 ore. With ore alone it fires at **50 %** of its power. One of two other
 materials raises it to **75 %** or **100 %**. The unit takes the best one in
@@ -1361,7 +1364,8 @@ stock and never pays for both.
 All quantities [TUNE]: ore = L1 attack / 100, other material = a quarter of
 the ore, both × 1.4 and × 1.9 at levels 2 and 3 like the attack. The orbital
 cannon follows the owner's example to the letter. The other rows are proposals
-made on the same pattern.
+made on the same pattern. `shared/src/ammunition.ts` holds the table and the
+one function that reads a stock with it; Round 58 of BALANCE_LOG measures it.
 - **A shot is whole.** Less ore than one shot: the unit does not fire, and the
   turn goes to the next battery that can. Less of the other material than one
   shot: the next lower power applies.

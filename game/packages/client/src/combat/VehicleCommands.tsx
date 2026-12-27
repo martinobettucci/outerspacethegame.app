@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md §P2 “Fret de véhicules” | docs/VEHICLE_FREIGHT.md | docs/GAME_BOOK.md §9/14/16 | docs/DESIGN_GUIDE.md §6–7 | docs/SCHEMA.md §060/103 | docs/DESIGN_SYSTEM_APP.md §5.1/14.43 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O3-3 | docs/EXCHANGE.md §2/3/7/8 | docs/DESIGN_GUIDE.md §3.5/6 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
@@ -17,6 +18,7 @@ import {
 import { useCombatText, english } from './copy';
 
 import { Deadline, HullArt, Inactive, State } from './Instruments';
+import { AmmoReadout } from './Ammo';
 import { StandingOrders } from './StandingOrders';
 import { UnitProfile } from './UnitProfile';
 import { firingBand } from './tactics';
@@ -116,7 +118,7 @@ function GroundFire({ unit, world, controls }: CommandProps) {
   const [picked, setPicked] = useState('');
   const candidates = firingBand(world,unit);
   const selected = picked ? candidates.find((s) => s.id === picked) : candidates.find((s) => !s.protected) ?? candidates[0];
-  const reason = !unit.powered ? copy.noPower : world.sanctuary ? copy.safeWorld
+  const reason = !unit.powered ? copy.noPower : unit.ammo?.power === 0 ? copy.noOre : world.sanctuary ? copy.safeWorld
     : !candidates.length ? copy.noVisitors : !selected ? copy.selectToFire : selected.protected ? copy.protectedTarget : null;
   return <div className="def-card">
     <h3 className="def-kicker"><Crosshair size={17} aria-hidden />{copy.unitFire}</h3>
@@ -166,6 +168,7 @@ export function VehicleCommands({ unit, world, carriers, controls, latest }: {
     </div>
     {unit.transitionAt && <Deadline label={copy.transition} at={unit.transitionAt} />}
     {unit.serviceAt && <Deadline label={copy.serviceClock} at={unit.serviceAt} tone="violet" />}
+    {unit.ammo && <AmmoReadout kind={unit.key} level={unit.level} ammo={unit.ammo} />}
     {holding && <Inactive reason={world.siege ? copy.timerPaused : copy.impounded} />}
     {!unit.own && <p className="def-hint">{copy.guestOnly}</p>}
     {unit.own&&unit.custody&&<button type="button" className="def-btn" onClick={()=>setView({kind:'registry',custody:true,drawer:'unit',subject:unit.id,world:world.id})}>

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 | docs/MANUAL_PLAN.md §10.110 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
@@ -91,6 +92,11 @@ export const combatFr = {
   unsupported: 'Puissance du petit chasseur sans OBS externe',
   stations: 'OBS planétaire par niveau',
   armor: 'Réduction des dégâts par amélioration de blindage',
+  ammoTitle: 'Munitions',
+  ammo: (half: string, more: string) => `Une unité de garnison tire avec les matériaux des stocks du monde. Chaque tir prend du minerai, et le minerai seul donne ${half} de la puissance de feu. Avec le deuxième matériau de l’unité en stock, le tir donne ${more}. Avec le troisième, la pleine puissance. Un tir prend le meilleur des deux, jamais les deux. Sans minerai, l’unité ne tire pas : son tour passe à l’arme suivante, et un ordre manuel lui est refusé. L’hôte paie, même pour l’unité d’un allié. Les piles à combustible restent nécessaires au service.`,
+  ammoRead: 'Dans Garnison, sélectionnez une unité pour lire son feu actuel, les tirs possibles et le matériau qui le renforce. Les rapports de combat donnent les tonnes de chaque tir. Les ressources du monde indiquent ce que la garnison a tiré au dernier jour de jeu. Un allié lit la part de puissance et le matériau manquant de sa propre unité, jamais le stock de l’hôte.',
+  ammoShots: 'Un tir au niveau 1. Un niveau supérieur consomme davantage, selon le coefficient ci-dessus.',
+  ammoRow: (ore: string, mid: string, full: string, other: string, share: string) => `minerai ${ore} · ${mid} ${other} (${share}) ou ${full} ${other} (plein feu)`,
   shot: 'À chaque impact',
   damage: 'Attaque × part non absorbée',
   pulse: 'Intervalle entre salves en secondes de jeu',
@@ -101,7 +107,7 @@ export const combatFr = {
   extra: 'Places supplémentaires par niveau de district actif',
   charges: 'Places occupées par niveau d’unité',
   times: 'Heures de production de base par niveau de district',
-  scale: 'Coefficients de puissance, de santé et de matériaux des unités',
+  scale: 'Coefficients de puissance, de santé, de matériaux et de tir des unités',
   teams: 'Équipes de déploiement simultanées',
   buffer: 'Stockage libre au sol par classe',
   wait: 'Déploiement ou retrait ordinaire',

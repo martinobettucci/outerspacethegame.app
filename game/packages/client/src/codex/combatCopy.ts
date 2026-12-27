@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DESIGN_GUIDE.md §10.1.1 | docs/DAT.md §14.151 | docs/MANUAL_PLAN.md §10.130 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DESIGN_SYSTEM_APP.md §14.135 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O4-18 | docs/COMBAT.md §§2/4/5/9 | docs/DIPLOMACY.md §5 | docs/MANUAL_PLAN.md §§5/6 */
@@ -57,6 +58,11 @@ export const combatCopy = {
   unsupported: 'Small fighter power without external OBS',
   stations: 'Planetary OBS by level',
   armor: 'Mitigation per armor upgrade',
+  ammoTitle: 'Ammunition',
+  ammo: (half: string, more: string) => `A garrison unit fires with materials from the stores of the world. Each shot takes ore, and ore alone gives ${half} of the fire power. With the unit’s second material in store, the shot gives ${more}. With its third, full power. A shot takes the better of the two, never both. Without ore the unit does not fire: its turn goes to the next gun, and a manual order to it is refused. The host pays, also for the unit of an ally. Fuel cells still keep the unit in service.`,
+  ammoRead: 'In Garrison, select a unit to read its fire now, the shots left and the material that raises it. Battle reports give the tonnes of each shot. The resources of the world show what the garrison fired in the last game day. An ally reads the share of power and the missing material of their own unit, never the stock of the host.',
+  ammoShots: 'One shot at level 1. A higher level takes more, by the multiplier above.',
+  ammoRow: (ore: string, mid: string, full: string, other: string, share: string) => `ore ${ore} · ${mid} ${other} (${share}) or ${full} ${other} (full)`,
   shot: 'Each hit',
   damage: 'Attack × unmitigated fraction',
   pulse: 'Salvo interval in game seconds',
@@ -67,7 +73,7 @@ export const combatCopy = {
   extra: 'Slot bonus per active district level',
   charges: 'Slots occupied by unit level',
   times: 'Base production hours by district level',
-  scale: 'Unit power, health and material multipliers',
+  scale: 'Unit power, health, material and shot multipliers',
   teams: 'Simultaneous deployment teams',
   buffer: 'Free ground storage by class',
   wait: 'Ordinary deployment or withdrawal',

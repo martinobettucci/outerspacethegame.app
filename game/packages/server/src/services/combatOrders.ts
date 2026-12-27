@@ -16,8 +16,10 @@ import {leaveProgramme} from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §1–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
   COMBAT, type FleetRevision, fleetRotation, tacticBlock, combatDistance, groundFire, type CombatMode, type CombatOrder, type CombatSide,
-  term,
+  term, ammunition, shotCost,
 } from '@atg/shared';
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
+import { ammoStore } from './garrisonAmmo.js';
 import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
 import { CommandError, unlockNode } from './planets.js';
@@ -298,6 +300,11 @@ export async function fireFromGround(
   const state = atmosphericState(target.row, bodyId);
   if (!groundFire(unit.unit_key, unit.level, state, combatDistance(unit, target.position))) {
     throw new CommandError('not_available', notices.weaponCannotReachVisitorPresent);
+  }
+  // A battery without ore opens nothing. It is paid at the round, not here.
+  if (!ammunition((await ammoStore(c, bodyId, nowMs)).stock, unit.unit_key, unit.level).power) {
+    if (automatic) return;
+    throw new CommandError('not_available', notices.batteryWithoutOre(shotCost(unit.unit_key, unit.level).ore));
   }
   const engagement = await groundCombat(c, bodyId, playerId, ownerId, 'screen', nowMs);
   await join(c, engagement, 'defense', target);

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** What makes and what uses a resource, as the simulation counted it. */
@@ -26,7 +27,10 @@ export interface ResourceFlow { resource: ResourceId; made: boolean; tPerDay: nu
 export interface DailyTake { by: 'workshop' | 'garrison'; tonnes: number; units?: number }
 
 export interface LedgerLine { source: FlowSource; tPerDay: number }
-export interface ResourceLedgerEntry { made: LedgerLine[]; used: LedgerLine[]; daily: DailyTake[] }
+/** What the fire of the garrison took over the last game day. It is a sum of
+ * shots already fired, never a rate. */
+export interface GarrisonFire { tonnes: number; shots: number }
+export interface ResourceLedgerEntry { made: LedgerLine[]; used: LedgerLine[]; daily: DailyTake[]; fired?: GarrisonFire }
 export type ResourceLedger = Partial<Record<ResourceId, ResourceLedgerEntry>>;
 
 const keyOf = (s: FlowSource) =>

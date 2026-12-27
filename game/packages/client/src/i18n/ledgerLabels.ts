@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 | docs/DESIGN_SYSTEM_APP.md §14.129 | docs/MANUAL_PLAN.md §10.111 */
 const en = {
   tabs: 'Sections of the ledger',
@@ -9,6 +10,8 @@ const en = {
   sources: 'Made by', uses: 'Used by',
   noSource: 'Nothing makes it here.', noUse: 'Nothing uses it here.',
   daily: 'Taken once a day, outside the balance',
+  fired: 'Fired by the garrison, last game day',
+  shots: (count: number) => `${count} ${count === 1 ? 'shot' : 'shots'}`,
   births: {
     efficiency: (share: string) => `Work efficiency ${share}`,
     nobody: 'Work efficiency: nobody at work',
@@ -47,6 +50,8 @@ const fr: typeof en = {
   sources: 'Produit par', uses: 'Consommé par',
   noSource: 'Rien ne la produit ici.', noUse: 'Rien ne la consomme ici.',
   daily: 'Prélevé une fois par jour, hors du solde',
+  fired: 'Tiré par la garnison, dernier jour de jeu',
+  shots: (count: number) => `${count} ${count < 2 ? 'tir' : 'tirs'}`,
   births: {
     efficiency: (share: string) => `Rendement des équipes : ${share}`,
     nobody: 'Rendement des équipes : personne au travail',

@@ -118,7 +118,7 @@ export interface CombatWatch {
   ready?:string
   airTurn?:string
   targets:string[]
-  ground:Array<{id:string;key:UnitKey;level:number;hp:number;ready:boolean}>
+  ground:Array<{id:string;key:UnitKey;level:number;hp:number;ready:boolean;ammo?:GroundAmmo}>
   formations?:Array<{id:string;name:string;ships:string[];leader?:string}>;
   relief?:Array<{id:string;name:string;dueAt:number}>;
   protectedSite?: boolean
@@ -252,6 +252,26 @@ export interface GroundVehicle {
   posture: GroundPosture;
   priority: CombatPriority;
   carrierId?: string;
+  /** What the store of the world gives this unit to fire with (COMBAT §30). */
+  ammo?: GroundAmmo;
+}
+
+/** The ammunition of one unit as its reader may see it. The owner of the world
+ * gets the figures of the store; an allied guest only the share of power and
+ * the missing material of his own unit. */
+export interface GroundAmmo {
+  power: import('./ammunition.js').AmmoPower;
+  missing: { resource: import('./ammunition.js').AmmoGood; power: import('./ammunition.js').AmmoPower; tons?: number } | null;
+  shots?: number;
+  atPower?: number;
+}
+
+/** A shot of a garrison unit, frozen in the report of the day. */
+export interface ShotReceipt {
+  /** The world whose store paid. */
+  world: string;
+  power: import('./ammunition.js').AmmoPower;
+  spent: import('./ammunition.js').ShotBill;
 }
 
 export interface GroundLine {

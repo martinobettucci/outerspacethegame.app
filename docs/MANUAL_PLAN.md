@@ -1062,6 +1062,18 @@ Spec: `DESIGN_SYSTEM_APP.md` §14.150. Both languages, every figure read from `@
 - Discovery chapter, « Order a probe »: a world has one pad; a short crew lowers its figure; the table of exact figures gives one line for each level.
 - Say nothing of the pads a world had before, nor of a level the captain has not met beyond the figures of the pad in hand.
 
+## 10.130 — Ammunition of the garrison (O4.25)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.152. Defense chapter, both languages, every figure read from `shared/src/ammunition.ts`.
+
+- **« Ammunition ».** A unit fires with materials from the stores of the world: ore gives half the fire, the second material of the unit 75 %, the third the full fire, and a shot takes the better of the two, never both. Without ore the unit does not fire, its turn goes to the next gun and a manual order is refused. The host pays, also for the unit of an ally. Fuel cells still keep the unit in service.
+- **Where to read it.** The unit in Garrison (fire now, shots left, material that raises it), the battle report (tonnes of each shot), the resources of the world (last game day). An ally reads the share and the missing material of his own unit only.
+- **Fold.** One shot of each unit at level 1.
+
 ## 10.131 — The key that follows a craft (O1.98)
 
 Spec: `DESIGN_SYSTEM_APP.md` §14.147. Flight chapter, both languages, in the passage on orders. The chart follows the craft that the captain chooses and the key by its name reads « Following » / « Suivi ». Pressed, the chart stays where it is and the key reads « Follow » / « Suivre ». Pressed again, the chart returns to the craft, in the middle of what the panel leaves free. A ring closes when the following starts and opens when it stops, and a short line says which happened. Dragging the chart or panning with the arrows stops the following. The words are those of the key; no figure and nothing the captain has not met.
+
+## 10.132 — What extra people do (O5.26)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.153. Passage of the services in the chapter on output, both languages: more workers than recommended add nothing and would be more useful elsewhere; a military line slows with too many people, as an industry does; a building with no delay, range or quantity does not follow its crew. The staff setting of each building says which case it is.

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-15 | docs/COMBAT.md §26 | docs/ANIMATION.md §13 | docs/DESIGN_SYSTEM_APP.md §14.75 | docs/MANUAL_PLAN.md §10.54 | docs/DAT.md §14.55 */
 /** @spec docs/BACKLOG.md#O4-14 | docs/COMBAT.md §25 | docs/ANIMATION.md §12 | docs/DESIGN_SYSTEM_APP.md §14.74 | docs/MANUAL_PLAN.md §10.53 | docs/DAT.md §14.54 */
 /** @spec docs/BACKLOG.md#O4-9 | docs/FLEET_INSTRUCTIONS.md §10 | docs/COMBAT.md §20 | docs/DAT.md §14.47 | docs/DESIGN_SYSTEM_APP.md §14.68 | docs/MANUAL_PLAN.md §10.47 */
@@ -10,6 +11,7 @@ import { localPlan } from './colonyPlan.js';
 import { station } from './fleetTactics.js';
 import { viewReport } from './combatReports.js';
 import { duelOrders, surfaceForecast } from './combatRound.js';
+import { ammoStore, ammoView } from './garrisonAmmo.js';
 
 /** One authenticated projection per engagement, including garrison owners
  * without an aircraft. Apply scope before constructing any foreign slot. */
@@ -72,6 +74,9 @@ export async function activeBattles(
       .filter((r) => r.engagement_id === battle.id && r.side !== side && known.has(r.id))
       .map((r) => r.id);
     const report = recent.find((r) => r.incident_id === battle.id);
+    // The store as the coming round will find it. A guest learns no tonne.
+    const store = guns.length
+      ? (await ammoStore(c, site, Math.max(when, combatMs(battle.next_at)))).stock : {};
     const watch: CombatWatch = {
       id: battle.id,
       mode: battle.mode,
@@ -87,6 +92,7 @@ export async function activeBattles(
         level: g.level,
         hp: g.hp,
         ready: g.posture !== 'hold',
+        ammo: ammoView(store, g.unit_key, g.level, battle.host === player),
       })),
       ...(site && { world: { id: site, name: battle.site } }),
       ...(report && { last: viewReport(report) }),

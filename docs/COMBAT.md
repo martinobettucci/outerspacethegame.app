@@ -672,8 +672,8 @@ that a rich player does not empty a world of its people at no cost.
 
 ## 30. Ammunition of the garrison
 
-Owner decision, 2026-12-27. To do: BACKLOG O4.25. Table and quantities:
-DESIGN_GUIDE §10.1.1.
+Owner decision, 2026-12-27 (BACKLOG O4.25). Table and quantities:
+DESIGN_GUIDE §10.1.1. Storage, visibility and locks: DAT §14.151.
 
 The stock is read and charged in the transaction that resolves the shot. A
 unit without ore is not eligible for the turn of §12. The turn passes to the
@@ -681,4 +681,20 @@ next eligible battery, in the forecast as in the resolution. Before the
 battle, the garrison screen shows for each unit its current power (0, 50, 75
 or 100 %), the material that would raise it and the number of shots left in
 stock. During the battle, a battery that runs dry says so and names what is
-missing. The after-action report gives what each side's garrison spent.
+missing. When a fight ends because nothing can fire, the owner of an empty
+battery reads that reason; the other side reads only that no legal target
+remains. The after-action report gives what each side's garrison spent.
+
+The share of power multiplies the fire of the unit before the governor's bonus
+and the armour of the target, in a round and in a descent. A dry battery keeps
+the target of its manual order and fires at it again once ore is back. It opens
+no engagement: a new manual order is refused with what is missing, and the
+automatic fire waits. What the enemy reads of a garrison does not change with
+its stock, the choice of its targets included.
+
+The stock is private to the owner of the world. He reads, for every unit on his
+world, the share of power, the missing material and the shots left. An allied
+guest reads for his own unit the share of power and the missing material, never
+tonnes in store nor shots left. The attacker reads nothing of the materials.
+Only the owner of the world and the owner of the unit keep in their report what
+a shot spent, and the report that closes a battle gives them the total.

@@ -533,6 +533,7 @@ function messages(french: boolean) {
     noPower: french
       ? 'Le stock local doit contenir des piles à combustible. Le service réessaiera automatiquement.'
       : 'Requires fuel cells in local stock. Service retries automatically.',
+    noOre: french ? 'Pas de minerai dans les stocks de ce monde.' : 'No ore in the stores of this world.',
     roster: french ? 'Effectif' : 'Roster',
     chooseUnit: french ? 'Choisir une unité' : 'Select a unit',
     abilities: french ? 'Profil de la cible' : 'Target profile',

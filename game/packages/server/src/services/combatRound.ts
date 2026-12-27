@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-21 | docs/COMBAT.md §29.2 | docs/DAT.md §14.138 | docs/MANUAL_PLAN.md §10.118 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O6-71 | docs/GAME_BOOK.md §14 | docs/FLIGHT.md §14 | docs/DAT.md §14.100 */
@@ -21,8 +22,8 @@ import { openingSalvo } from '../observatory/materiel.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–5/§9 | docs/FLIGHT.md §14 | docs/DESIGN_SYSTEM_APP.md §14.13 | docs/MANUAL_PLAN.md §7 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§5 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import {
-  COMBAT, combatDistance, escapeRound, groundFire, simultaneousVolley, unitStats,
-  type Combatant, type FireOrder, type Vec2,
+  COMBAT, ammunition, combatDistance, escapeRound, groundFire, simultaneousVolley, unitStats,
+  type CombatHit, type Combatant, type FireOrder, type Vec2,
 } from '@atg/shared';
 import type pg from 'pg';
 import type { GameEvent } from '../sim/events.js';
@@ -38,6 +39,9 @@ import { combatMs, type CombatReader, groundGuard, isSanctuary, shieldCovers, sh
 import { roundMs, scheduleRound, identifies } from './combatOrders.js';
 import { governingRoll } from './speciality.js';
 import { projectSalvo, reportCombat, type SalvoSubject } from './combatReports.js';
+import {
+  ammoStore, chargeShot, dryNote, heldReceipts, spentNote, withNotes, type DryBattery,
+} from './garrisonAmmo.js';
 
 type Row = pg.QueryResultRow;
 type Screen = Combatant & { row: Row; protected: boolean };
@@ -49,10 +53,12 @@ interface Battlefield {
   objective: Combatant | null;
   /** Extra fire of the owner's own guns under a governor who is a soldier. */
   fireBonus: number;
+  /** What the store of the world holds for a shot. */
+  store: Awaited<ReturnType<typeof ammoStore>>;
 }
 
 async function defendingSite(
-  c: CombatReader, battle: Row, nowMs: number, lock=true,
+  c: CombatReader, battle: Row, nowMs: number, lock=true, storeMs=nowMs,
 ): Promise<Battlefield | null> {
   const { rows } = await c.query(
     "SELECT id,owner_id,x,y FROM bodies WHERE id=$1 AND body_type='planet'"+(lock?' FOR UPDATE':''), [battle.body_id],
@@ -91,6 +97,7 @@ async function defendingSite(
   return {
     position: { x: site.x, y: site.y }, owner: site.owner_id, units, objective,
     fireBonus: await governingRoll(c, 'soldier', site.id),
+    store: units.length ? await ammoStore(c, site.id, storeMs, lock) : { stock: {}, writtenMs: storeMs },
   };
 }
 
@@ -100,7 +107,7 @@ function duty(ship: Fighter): boolean {
 }
 
 async function shots(
-  c:CombatReader,battle: Row, fleet: Fighter[], ground: Battlefield | null,commit=false,
+  c:CombatReader,battle: Row, fleet: Fighter[], ground: Battlefield | null,commit=false,dry?:DryBattery[],
 ): Promise<FireOrder[]> {
   const orders: FireOrder[] = [];
   const screen=battle.mode==='screen';
@@ -157,7 +164,10 @@ async function shots(
       const selected=manual.get(u.id);
       if(u.status!=='installed'||unit.protected||screen&&u.owner_id!==battle.initiator_id)continue;
       if(!screen && u.posture==='hold')continue;
-      const candidates=[];
+      // A dry battery keeps what it sees and its standing order, and fires
+      // nothing: the turn goes to the next one that can.
+      const load=ammunition(ground.store.stock,u.unit_key,u.level);
+      const candidates=[],reached=new Set<string>();
       for(const target of fleet){
         if(target.row.owner_id===ground.owner || target.row.owner_id===u.owner_id || target.protected
          || target.row.side!==(screen?'defense':'attack'))continue;
@@ -166,11 +176,15 @@ async function shots(
             if(!await unknown(u.owner_id,target.row.owner_id,battle.body_id))continue;
           }else if(u.posture!=='all')continue;
         }
-        const power=groundFire(u.unit_key,u.level,atmosphericState(target.row,battle.body_id),
-          combatDistance(ground.position,target.position))*(u.owner_id===ground.owner?1+ground.fireBonus:1);
+        const range=groundFire(u.unit_key,u.level,atmosphericState(target.row,battle.body_id),
+          combatDistance(ground.position,target.position));
+        if(!(range>0))continue;
+        reached.add(target.id);
+        const power=range*load.power*(u.owner_id===ground.owner?1+ground.fireBonus:1);
         if(power>0)candidates.push({target,power});
       }
-      const manualFire=candidates.some(t=>t.target.id===selected);
+      const manualFire=!!selected&&reached.has(selected);
+      if(reached.size&&!load.power)dry?.push({id:u.id,owner:u.owner_id,key:u.unit_key,level:u.level});
       if(commit&&selected&&!manualFire){
         await c.query('DELETE FROM combat_screen_orders WHERE engagement_id=$1 AND unit_id=$2',[battle.id,u.id]);
       }
@@ -184,8 +198,10 @@ async function shots(
 
 /** Read and resolution use the same one-slot queue for a site. A second
  * screen order keeps its own focus until the next eligible turn. */
-async function surfaceSelection(c:CombatReader,battle:Row,fleet:Fighter[],ground:Battlefield,commit:boolean) {
- const orders=await shots(c,battle,fleet,ground,commit)
+async function surfaceSelection(
+  c:CombatReader,battle:Row,fleet:Fighter[],ground:Battlefield,commit:boolean,dry?:DryBattery[],
+) {
+ const orders=await shots(c,battle,fleet,ground,commit,dry)
  const {rows}=await c.query('SELECT unit_id,fired_round FROM combat_ground_turns WHERE engagement_id=$1',[battle.id])
  const counters=new Map(rows.map(r=>[r.unit_id,r.fired_round as number]))
  const selected=new Map<string,{rank:Parameters<typeof compareTurn>[0];order:FireOrder;ground:boolean}>()
@@ -214,7 +230,8 @@ async function surfaceSelection(c:CombatReader,battle:Row,fleet:Fighter[],ground
 }
 
 export async function surfaceForecast(c:CombatReader,battle:Row,fleet:Fighter[],when:number){
- const ground=await defendingSite(c,battle,when,false)
+ // The store as the coming round will find it.
+ const ground=await defendingSite(c,battle,when,false,Math.max(when,combatMs(battle.next_at)))
  if(!ground)return []
  const selected=await surfaceSelection(c,battle,fleet.filter(s=>!s.protected),ground,false)
  return selected.map(o=>o.source.id)
@@ -252,15 +269,30 @@ async function withdraw(
   return leaving;
 }
 
+/** Which dry batteries a reader may learn: all of them on his world, and his
+ * own on another. */
+function dryFor(reader: string, host: string | undefined, dry: readonly DryBattery[]) {
+  return dryNote(dry.filter((d) => reader === host || reader === d.owner));
+}
+
 async function finish(
   c: pg.PoolClient, battle: Row, owners: Set<string>, when: number, round: number, reason: string,
+  note: (reader: string) => string | undefined = () => undefined,
 ) {
   await c.query('DELETE FROM combat_engagements WHERE id=$1', [battle.id]);
   if (battle.body_id) await restartImpounds(c,battle.body_id,combatMs(battle.started_at),when);
-  await reportCombat(c, owners, {
-    incident: battle.id, when, kind: round ? 'victory' : 'cancel', round,
-    title: battle.mode === 'duel' ? 'Contact ended' : 'Siege lifted', detail: reason,
-  });
+  const held = battle.body_id
+    ? await heldReceipts(c, [...owners], battle.id, combatMs(battle.started_at)) : new Map();
+  for (const owner of owners) {
+    // A reader who may learn of an empty battery reads the true reason: the
+    // target can still be in range. The other side keeps the neutral one.
+    const dry = note(owner);
+    await reportCombat(c, [owner], {
+      incident: battle.id, when, kind: round ? 'victory' : 'cancel', round,
+      title: battle.mode === 'duel' ? 'Contact ended' : 'Siege lifted',
+      detail: withNotes(dry ? 'No gun or ship can fire.' : reason, dry, spentNote(held.get(owner) ?? [])),
+    });
+  }
 }
 
 /** Only an edge for the exact persisted round can apply a volley.
@@ -291,15 +323,26 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     return finish(c, battle, owners, when, round - 1, 'The world or its protection changed.');
   }
   const fleet = ships.filter((s) => !s.protected);
-  const orders=ground?await surfaceSelection(c,battle,fleet,ground,true):await shots(c,battle,fleet,null);
+  const dry: DryBattery[] = [];
+  const orders=ground?await surfaceSelection(c,battle,fleet,ground,true,dry):await shots(c,battle,fleet,null);
   const destroyed = new Set<string>();
   const subjects = new Map<string, SalvoSubject>();
   // A breach and a destroyed hull, gun or building drop debris: one settlement
   // of each cell and world for the whole volley (DAT §14.100).
   const volley = await groupedLosses(c, async () => {
     const tactics=battle.mode==='duel'?await resolveShips(c,battle.id,fleet,orders,round,when):null
-    const { hits, impacts, pairs } = tactics??simultaneousVolley(orders);
+    const volleyed = tactics??simultaneousVolley(orders);
+    const { impacts, pairs } = volleyed;
+    const hits: CombatHit[] = volleyed.hits;
     if (!hits.length) return null;
+    // One gun of a world fires in a round: it is paid before anything falls.
+    const shot = pairs.findIndex((pair) => ground?.units.some((u) => u.id === pair.sourceId));
+    if (ground && shot >= 0) {
+      const unit = ground.units.find((u) => u.id === pairs[shot]!.sourceId)!.row;
+      const load = ammunition(ground.store.stock, unit.unit_key, unit.level);
+      await chargeShot(c, battle.body_id, load.spent, when);
+      hits[shot] = { ...hits[shot]!, ammo: { world: battle.body_id, power: load.power, spent: load.spent } };
+    }
     if(round===1 && ground && battle.mode==='raid')await openingSalvo(c,when,battle.id,fleet,ground.units)
     for (const ship of fleet) subjects.set(ship.id, {
       name: ship.name, owner: ship.row.owner_id,
@@ -364,7 +407,10 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     }
     return { tactics, hits, impacts, pairs };
   });
-  if (!volley) return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.');
+  if (!volley) {
+    return finish(c, battle, owners, when, round - 1, 'No legal target remains in range.',
+      (reader) => dryFor(reader, ground?.owner, dry));
+  }
   const { tactics, hits, impacts, pairs } = volley;
   const total = impacts.reduce((n, hit) => n + hit.damage, 0);
   for (const recipient of owners) {
@@ -391,7 +437,8 @@ export async function onRound(c: pg.PoolClient, event: GameEvent) {
     await reportCombat(c, [recipient], {
       incident: battle.id, when, kind: destroyed.size ? 'lost' : 'round', round,
       title: destroyed.size ? `Destroyed · ${view.losses.join(', ')}` : `Volley ${round}`,
-      detail: `${hits.length} hit${hits.length === 1 ? '' : 's'} · ${total.toFixed(1)} HP of fire`,
+      detail: withNotes(`${hits.length} hit${hits.length === 1 ? '' : 's'} · ${total.toFixed(1)} HP of fire`,
+        dryFor(recipient, ground?.owner, dry)),
       hits: view.hits,
     });
   }

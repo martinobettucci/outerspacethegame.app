@@ -238,6 +238,9 @@ export interface CombatHit {
   /** Signed local film positions, scoped to this report only. */
   marks?: [number,number]
   action?: {tactic:import('./fleetVolley.js').FleetTactic;cover:boolean;patch?:{source:import('./fleetVolley.js').PatchSource;hp:number}}
+  /** What a garrison unit spent for this shot. Kept only in the receipts of the
+   * owner of the world and of the owner of the unit (COMBAT §30). */
+  ammo?: import('./combatTypes.js').ShotReceipt
   fault?: import('./fleetVolley.js').FleetEffect['kind']
   source: string;
   target: string;

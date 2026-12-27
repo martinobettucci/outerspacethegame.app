@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
+/** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
@@ -175,7 +176,7 @@ export const codexFr = {
     exactBrake: 'Production maximale jusqu’à ce remplissage inclus.',
     exactCheck: 'Prochain seuil de stockage et coefficient de production correspondant.',
     services:
-      'Un bâtiment sans recette dépend lui aussi de son équipe. Avec l’effectif conseillé, il rend tout son service, et davantage de personnel n’ajoute rien. En dessous, il ralentit en suivant la même courbe. Les équipes des bâtiments d’un même type comptent ensemble sur un monde. Les peuples au travail, les Forgés en veille et le premier jour d’une nouvelle équipe comptent comme dans l’industrie. Quand des Forgés d’un bâtiment sont en veille, sa lecture dit combien, et s’il leur manque des piles, de l’eau ou les deux.',
+      'Un bâtiment sans recette dépend lui aussi de son équipe. Avec l’effectif conseillé, il rend tout son service. Davantage de personnel n’y ajoute rien et servirait mieux ailleurs. En dessous, il ralentit en suivant la même courbe. Deux cas diffèrent : une chaîne militaire ralentit avec trop de monde, comme une industrie, et une maison sans délai, portée ni quantité propre ne dépend pas de son équipe. Le réglage du personnel de chaque bâtiment dit de quel cas il s’agit. Les équipes des bâtiments d’un même type comptent ensemble sur un monde. Les peuples au travail, les Forgés en veille et le premier jour d’une nouvelle équipe comptent comme dans l’industrie. Quand des Forgés d’un bâtiment sont en veille, sa lecture dit combien, et s’il leur manque des piles, de l’eau ou les deux.',
     servicesEffect:
       'Service indique ce que l’équipe permet, puis les valeurs qu’elle change : la portée d’un télescope, les départs de sondes du jour, la place d’un dépôt, l’attente au port, la durée des travaux, les plafonds d’un marché, les naissances ou les soins. Les casinos et les sièges de faction n’en dépendent pas.',
     servicesPort:

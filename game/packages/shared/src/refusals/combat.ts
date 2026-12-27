@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/DAT.md §14.107 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/MANUAL_PLAN.md §10.99 */
 /** @spec docs/BACKLOG.md#O1-51 | docs/DAT.md §14.76 | docs/DESIGN_SYSTEM_APP.md §14.85 | docs/MANUAL_PLAN.md §5 */
@@ -171,6 +172,10 @@ export const combat = {
   weaponCannotReachVisitorPresent: pair(
     'This weapon cannot reach that visitor in its present position.',
     'Cette arme ne peut pas atteindre ce visiteur à sa position actuelle.',
+  ),
+  batteryWithoutOre: (tons: Argument) => pair(
+    'This battery has no ore. One shot takes ' + tons + ' T of ore from the stores of the world.',
+    'Cette batterie n’a pas de minerai. Un tir prend ' + decimal(tons) + ' T de minerai dans les stocks du monde.',
   ),
   activeHullRequired: pair('An active hull is required.', 'Une coque active est nécessaire.'),
   shipNotEngaged: pair('This ship is not engaged.', 'Ce vaisseau n’est pas engagé.'),

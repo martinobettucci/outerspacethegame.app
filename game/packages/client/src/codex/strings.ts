@@ -1,4 +1,5 @@
 /** @spec docs/BACKLOG.md#O1-98 | docs/DESIGN_SYSTEM_APP.md §14.147 | docs/MANUAL_PLAN.md §10.131 */
+/** @spec docs/BACKLOG.md#O5-26 | docs/DESIGN_GUIDE.md §3.4.1 | docs/MANUAL_PLAN.md §10.132 */
 /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O5-27 | docs/MANUAL_PLAN.md §§5, 10.128 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
@@ -228,7 +229,7 @@ export const codexEn = {
     exactBrake: 'Storage allows full output up to and including this fill level.',
     exactCheck: 'Next storage check and the output multiplier there.',
     services:
-      'A building without a recipe follows its crew too. With the recommended crew it gives its full service, and more workers add nothing. Below that, it slows down along the same curve. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry. When Forged of a building are on standby, its reading says how many, and whether they lack fuel cells, water or both.',
+      'A building without a recipe follows its crew too. With the recommended crew it gives its full service. More workers add nothing there and would be more useful elsewhere. Below that, it slows down along the same curve. Two cases differ: a military line slows with too many people, as an industry does, and a house with no delay, range or quantity of its own does not follow its crew at all. The staff setting of each building says which case it is. The world counts together the crews of its buildings of one kind. The peoples at work, Forged on standby and the first day of a new team count as they do in industry. When Forged of a building are on standby, its reading says how many, and whether they lack fuel cells, water or both.',
     servicesEffect:
       'Service shows what the crew gives, then the figures it changes: the range of a telescope, the probe starts of a day, the room of a depot, the wait at a port, the time of the works, the limits of a market, the births or the care. Casinos and faction headquarters do not depend on it.',
     servicesPort:

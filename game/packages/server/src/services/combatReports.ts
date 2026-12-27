@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 | docs/DAT.md §14.151 */
 /** @spec docs/BACKLOG.md#O4-20 | docs/COMBAT.md §7 | docs/DAT.md §14.33 | docs/DESIGN_SYSTEM_APP.md §14.55 | docs/MANUAL_PLAN.md §10.33 */
 /** @spec docs/BACKLOG.md#O4-3 | docs/BACKLOG.md#O4-4 | docs/COMBAT.md §§12–13 | docs/SCHEMA.md §089 | docs/DAT.md §§14.34–14.35 | docs/DESIGN_SYSTEM_APP.md §§14.58–14.59 | docs/MANUAL_PLAN.md §§10.35–10.36 */
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §3–§7 | docs/DESIGN_GUIDE.md §9/§10 | docs/MANUAL_PLAN.md §6 */
@@ -50,8 +51,11 @@ export function projectSalvo(
     const target = project(targetId);
     const counter = index.get(targetId+'/'+sourceId);
     const returnDamage = counter !== undefined && pairs[counter]?.targetId === sourceId ? hits[counter]!.damage : 0;
+    // What a shot spent is told to the owner of the world and of the gun.
+    const paid = hit.ammo && (observer === host || observer === subjects.get(sourceId)!.owner);
     return {
       source: source.name, target: target.name, damage: hit.damage,
+      ...(paid && { ammo: hit.ammo }),
       replay: {
         from: source.shape, to: target.shape, returnDamage,
         sourceLost: lost.has(sourceId), targetLost: lost.has(targetId),

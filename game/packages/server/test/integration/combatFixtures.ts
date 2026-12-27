@@ -1,10 +1,13 @@
+/** @verifies docs/BACKLOG.md#O4-25 | docs/COMBAT.md §30 */
 /** @verifies docs/BACKLOG.md#O5-23 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DAT.md §14.107 */
 /** @verifies docs/BACKLOG.md#O6-73 | docs/DAT.md §14.100 */
 /** @verifies docs/BACKLOG.md#O4 | docs/COMBAT.md §6–§7 | docs/DESIGN_GUIDE.md §6/§9.2/§10 | docs/MANUAL_PLAN.md §6 */
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { staffServices } from './helpers.js';
-import { type CombatHull, type CombatOrder, type HullSize, type UnitKey, unitStats } from '@atg/shared';
+import {
+  AMMUNITION, shotCost, type CombatHull, type CombatOrder, type HullSize, type UnitKey, unitStats,
+} from '@atg/shared';
 import { combatTransaction } from '../../src/services/combatRules.js';
 import { combatCommand } from '../../src/services/combatOrders.js';
 import { baseHandlers } from '../../src/sim/handlers.js';
@@ -103,7 +106,18 @@ export class CombatSite {
     );
   }
 
-  async unit(owner: string, world: string, key: UnitKey, level = 1, active = false): Promise<string> {
+  /** An active unit finds twenty shots at full power in the store of its
+   * world, unless the test sets that store itself. */
+  async unit(owner: string, world: string, key: UnitKey, level = 1, active = false, supplied = active): Promise<string> {
+    if (supplied) {
+      const cost = shotCost(key, level);
+      for (const [resource, tons] of [['ore', cost.ore], [AMMUNITION[key].full, cost.other]] as const) {
+        await this.pool.query(
+          `INSERT INTO planet_stock(body_id,resource,amount_t,as_of) VALUES ($1,$2,$3,$4)
+           ON CONFLICT(body_id,resource) DO NOTHING`, [world, resource, tons * 20, new Date(this.now)],
+        );
+      }
+    }
     const row = await this.row(
       `INSERT INTO ground_units(body_id,owner_id,unit_key,level,hp,status,powered)
        VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,

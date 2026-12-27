@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM.md §§7, 9 | docs/DESIGN_SYSTEM_APP.md §§14.5, 14.129 | docs/MANUAL_PLAN.md §10.111 */
 import { WorksTakes } from './WorksAccount';
@@ -59,6 +60,18 @@ describe.each(['en', 'fr'] as const)('resource ledger in %s', (lang) => {
     expect(html).toContain(lang === 'fr' ? 'Sous-effectif' : 'Understaffed');
     expect(html.indexOf(words.sources)).toBeLessThan(html.indexOf(words.uses));
     expect(html).not.toContain(words.other);
+  });
+
+  it('says what the garrison fired in the last game day, apart from the balance (O4.25)', () => {
+    const ore: ResourceLedgerEntry = { made: [], used: [], daily: [], fired: { tonnes: 1.2, shots: 3 } };
+    for (const [lang, title, shots] of [['en', 'Fired by the garrison, last game day', '3 shots'],
+      ['fr', 'Tiré par la garnison, dernier jour de jeu', '3 tirs']] as const) {
+      const shown = text(open('ore', ore, 0, lang));
+      expect(shown).toContain(title);
+      expect(shown).toContain(shots);
+      expect(shown).toContain(lang === 'fr' ? '1,2 T' : '1.2 T');
+    }
+    expect(text(open('ore', { made: [], used: [], daily: [] }, 0, 'en'))).not.toContain('Fired by the garrison');
   });
 
   it('keeps the daily payments apart from the balance', () => {

@@ -1,10 +1,11 @@
+/** @spec docs/BACKLOG.md#O4-25 | docs/DAT.md §14.151 | docs/DESIGN_SYSTEM_APP.md §14.152 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.111 | docs/DESIGN_SYSTEM_APP.md §14.129 */
 /**
  * The printed figures of one resource. Every line uses the same unit and the same
  * decimals, and the lines are rounded together: what is printed adds up to the
  * printed total, by hand, on the screen.
  */
-import { ALL_RESOURCE_IDS, type DailyTake, type FlowSource, type ResourceId, type ResourceLedgerEntry } from '@atg/shared';
+import { ALL_RESOURCE_IDS, type DailyTake, type FlowSource, type GarrisonFire, type ResourceId, type ResourceLedgerEntry } from '@atg/shared';
 import { formatMetric, type L } from '../i18n/displayUnits';
 
 /** `other` is a part that the server did not explain. It has never been seen. */
@@ -17,6 +18,8 @@ export interface ResourceReading {
   made: PrintedLine[]; used: PrintedLine[];
   madeGrains: number; usedGrains: number; balance: number;
   daily: DailyTake[];
+  /** What the guns of the garrison took in the last game day. */
+  fired?: GarrisonFire;
   /** Something makes it, uses it, or would if it were not stopped. */
   moves: boolean;
 }
@@ -54,7 +57,7 @@ export function readResource(entry: ResourceLedgerEntry | undefined, flow: Flow 
   const total = (lines: PrintedLine[]) => lines.reduce((n, line) => n + line.grains, 0);
   const madeGrains = total(madeLines), usedGrains = total(usedLines), daily = entry?.daily ?? [];
   return { scale, made: madeLines, used: usedLines, madeGrains, usedGrains, balance: madeGrains - usedGrains, daily,
-    moves: made.length + used.length + daily.length > 0 };
+    moves: made.length + used.length + daily.length > 0 || !!entry?.fired, fired: entry?.fired };
 }
 
 export function printGrains(lang: L, grains: number, { unit, digits }: Scale): string {

@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **La garnison dépense des matières pour tirer (O4.25, O5.26).** Chaque tir prend du minerai dans les stocks du monde (50 % de la puissance), et un second matériau la porte à 75 ou 100 % ; sans minerai, l’unité ne tire pas. La garnison, les rapports et les ressources du monde le disent. Le réglage d’équipe d’un service annonce aussi qu’au-delà de l’équipe conseillée, personne n’apporte rien. Aucune migration ; déployer l’API, le worker et le client.
+
 - **Un message sur un monde n’est plus rangé sous « Garnison » (O5.25, O5.28).** Un chantier arrêté et une rampe de sondes retirée portent l’étiquette « Colonie » dans les rapports. Migration 140 ; déployer l’API, la boucle du jeu et le client ensemble.
 - **La touche qui suit un vaisseau dit ce qu’elle fait (O1.98).** Elle affiche « Suivi » ou « Suivre ». À chaque appui, la carte va au vaisseau et un anneau se referme sur lui, ou l’anneau s’ouvre quand on le lâche ; une courte phrase le dit, aussi quand on fait glisser la carte. Le vaisseau suivi se place au milieu de ce que le panneau laisse libre, l’image ne cache plus sa classe et le panneau ne couvre plus la bande des travaux. Aucune migration ; déployer le client.
 - **La Bourse s’entend de nouveau (O1.55, O3.2).** Le défilant à l’ouverture, le téléscripteur d’un ordre, la cloche d’un échange, le chargement et la livraison étaient muets depuis que la Bourse a sa propre station. Fermer ou régler la télévision ne les coupe plus. Aucune migration ; déployer le client.

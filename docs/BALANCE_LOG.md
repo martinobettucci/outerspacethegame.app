@@ -2499,3 +2499,58 @@ Both peoples now live on 75.37 %, and the value depends on the ground.
 
 Not measured: a galaxy of real captains who trade the three foods, and the price each
 one finds on the Exchange.
+
+## Round 58. The garrison pays for its shots (O4.25) [TUNE]
+
+Question: how long a garrison holds on the usual store of a world, what a battle
+costs against the ore of a day, and what the usual assaults give before and after.
+
+Simulator: `shared/src/balance/ammunitionRound.ts`, on the assaults of the
+combat round (every combat hull and mark, with and without support, against one
+unit) and on the descent of Round 51 (medium hull, armour II, one gun, hull from
+50 to 100 %). A new world holds 100 T of ore, 44 T of carbon, 28 T of silicon
+and no steel; its mine gives 10 T of ore a day. An established world, after its
+industrial years, holds 257 T of ore, 145 T of light and 49 T of heavy steel;
+its mine gives 20 T a day.
+
+**Shots held at level 1.**
+
+| unit | ore a shot | new world | share | established | share | at full |
+|---|---|---|---|---|---|---|
+| light turret | 0.4 T | 250 | 75 % | 642 | full | 642 |
+| heavy turret | 1.6 T | 62 | 50 % | 160 | full | 122 |
+| orbital cannon | 1.2 T | 83 | 50 % | 214 | full | 163 |
+| ground tank | 0.4 T | 250 | 75 % | 642 | full | 490 |
+| anti-air tank | 0.6 T | 166 | 75 % | 428 | full | 428 |
+| combined tank | 0.7 T | 142 | 75 % | 367 | full | 280 |
+
+A shot is one round of 60 game seconds. The unit that holds the fewest, a heavy
+turret at level 2 on a new world, still has 44 shots.
+
+**What a battle costs.** An assault from hover lasts 6 rounds at most while the
+unit fires; a hull met as it lands, 6 rounds at most. An average battle costs
+from 0.1 to 0.55 days of one mine on a new world and from 0.05 to 0.21 on an
+established one. The longest costs 0.96 day: a heavy turret on a new world.
+No store runs short before seven of the longest battles of six rounds.
+
+**Assaults before and after.** On an established world, nothing changes: the
+materials of full fire are there, and the same hulls win the same battles. On a
+new world, 18 attackers per unit and level: a light turret L1 loses to 12 where
+it lost to 10, the other units move by at most two results. The descent moves
+more, because three shots decide it. Arrivals under one gun, before and after:
+
+| gun | before | new world |
+|---|---|---|
+| heavy turret II | 61 % | 100 % |
+| anti-air tank I / II | 45 / 0 % | 83 / 37 % |
+| combined tank I / II / III | 78 / 31 / 0 % | 100 / 72 / 28 % |
+| ground tank III | 73 % | 100 % |
+
+That is the rule asked for: a world without steel defends at half or three
+quarters, and feeding its guns is what restores the screen of Round 51.
+
+**Decision.** The quantities of DESIGN_GUIDE §10.1.1 are kept. A battle costs a
+visible part of a day of ore without ever silencing a gun in the middle of an
+assault; a siege that lasts drains the store, which is the point. These are
+simulated stores and single units, not observed colonies: the quantities stay
+[TUNE].
