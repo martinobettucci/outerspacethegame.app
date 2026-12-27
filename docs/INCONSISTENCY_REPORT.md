@@ -123,13 +123,6 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : `crusaderBuild.play.ts:247`, 27 décembre. Gaz d’Ormir 0,00 T, navette 59,9 T, Northlight 83,9 T. Même arrêt et mêmes chiffres sans O2.52, donc le carburant débité en route n’y est pour rien.
 - Issue retenue : le parcours livre tout le gaz en premier, puis les autres matériaux. Si la réserve de la carrière `carrier` ne suffit pas, elle est relevée (O6.83).
 
-### Le journal d’un combat garde le nom anglais du premier cargo
-
-- Status: open
-- Constat : en français, la fiche du combat nomme le vaisseau « Premier cargo », et la ligne du dernier tir « First hauler ».
-- Mesure : `battles.play.ts:96`, deux vues sur deux, 27 décembre. La ligne vient de `client/src/combat/fleet/EngagementWatch.tsx`, bloc `fw-log`.
-- Issue retenue : la ligne du tir emploie le même nom que la fiche. Le parcours attend déjà le nom français (O1.48).
-
 ### Le parcours `homeReserve` attend une alerte que sa carrière ne déclenche pas
 
 - Status: open

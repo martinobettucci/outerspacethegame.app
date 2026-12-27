@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import type { CombatOperation, CombatReport } from '@atg/shared';
 import { ReportDetail } from '../combat/CombatReports';
-import { localOperation, localReport } from './combatMail';
+import { localOperation, localReport, shotName } from './combatMail';
 import { localFleet } from './issuedNames';
 import { LanguageScope } from './session';
 
@@ -42,4 +42,16 @@ it('names a threatened hull as the roster of its owner does', () => {
   expect(localOperation(hold, []).targetName).toBe('First hauler');
   const { targetId: _, ...world } = hold;
   expect(localOperation({ ...world, kind: 'occupy', targetName: 'Rysh' }, ships).targetName).toBe('Rysh');
+});
+
+/** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 */
+it('names the hull of a shot as the roster of its owner does', () => {
+  const ships = localFleet([{ id: 'h', name: 'First hauler', issuedName: 'hauler' as const }], 'fr');
+  const hull = { kind: 'ship' as const, category: 'cargo' as const, size: 's' as const };
+  expect(shotName({ ...hull, ownId: 'h' }, 'First hauler', ships)).toBe('Premier cargo');
+  // A hull of the opponent has no id: it keeps its public name.
+  expect(shotName(hull, 'First hauler', ships)).toBe('First hauler');
+  expect(shotName({ ...hull, ownId: 'lost' }, 'Icarus', ships)).toBe('Icarus');
+  expect(shotName({ kind: 'unit', key: 'cannon', level: 2, ownId: 'h' }, 'cannon L2', ships)).toBe('cannon L2');
+  expect(shotName(undefined, 'Icarus', ships)).toBe('Icarus');
 });
