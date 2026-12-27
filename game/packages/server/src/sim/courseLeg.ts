@@ -1,21 +1,16 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §20/21 | docs/SCHEMA.md §101 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/BALANCE_LOG.md Round 26 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/9/12/14/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import type pg from 'pg';
-import {
-  legProgress, returnUnflown, unearnedPickup, type ScoopArc,
-  type FlightDestination, type FlightPayment, type FlightTurn, type Plot,
-} from '@atg/shared';
+import type { FlightDestination, FlightTurn, Plot } from '@atg/shared';
 import { CommandError } from '../services/planets.js';
 import { notices } from '../messages/catalogue.js';
 import { leaveSortie } from '../services/pursuitWatch.js';
 import { formation, onStationHp } from './convoy.js';
 import { evaluatedSlots, transitHullHp, type ShipRow } from './shipDrain.js';
+import { tankInFlight } from './paidLeg.js';
 import type { GameEvent } from './events.js';
-
-export interface PaidLeg extends Pick<FlightPayment, 'id' | 'draws' | 'bends'> {
-  scoop?: { grade: string; credited: number; limit: number; arcs: ScoopArc[] };
-}
 
 /** A leg id distinguishes even two identical orders in one millisecond.
  * Unstamped events remain valid for stationary hulls and old flights only. */
@@ -39,22 +34,6 @@ export function checkCourse(ship: ShipRow, dest: FlightDestination, now: number,
   return true;
 }
 
-function progress(ship: ShipRow, now: number) {
-  return legProgress(new Date(ship.departed_at).getTime(), new Date(ship.arrives_at).getTime(), now,
-    ship.flight_leg?.bends);
-}
-
-export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefined {
-  const leg: PaidLeg | null = ship.flight_leg;
-  if (!leg) return;
-  const { scoop, ...paid } = leg;
-  if (!scoop) return paid;
-  return { ...paid, scoop: {
-    grade: scoop.grade, limit: scoop.limit,
-    unearned: unearnedPickup(scoop.credited, scoop.arcs, progress(ship, now)),
-  } };
-}
-
 /** Single turn boundary for the segment toll (FLIGHT §21). The caller
  * holds the timeline, hull and formation locks. Evaluate against the old
  * geometry before the new manoeuvre. The normal departure writes the
@@ -62,18 +41,17 @@ export function ownerPayment(ship: ShipRow, now: number): FlightPayment | undefi
 export async function settleFlownLeg(
   c: pg.PoolClient, ship: ShipRow, point: Plot, now: number,
 ): Promise<FlightTurn> {
-  const payment = ownerPayment(ship, now)!;
   const removed = await c.query<{ kind: string; due_at: Date }>(
     `DELETE FROM events WHERE processed_at IS NULL AND payload ? 'legId' AND payload->>'legId'=$1
       AND kind IN ('ship_arrival','combat_contact','combat_crossing','survival_low','survival_out')
-      RETURNING kind,due_at`, [payment.id],
+      RETURNING kind,due_at`, [ship.flight_leg.id],
   );
   // A turn cannot skip a due interception or impact while the worker catches up.
   if (removed.rows.some(e => e.kind.startsWith('combat_') && e.due_at.getTime() <= now))
     throw new CommandError('not_available', notices.courseClockBehind);
 
   await leaveSortie(c, ship.id);
-  const balance = returnUnflown(evaluatedSlots(ship, now), payment.draws, progress(ship, now), payment.scoop);
+  const fuel = evaluatedSlots(ship, now), unburned = tankInFlight(ship, now)?.unburned ?? {};
   const hp = await transitHullHp(c, ship, now, point);
   // A due impact belongs to the worker, which also files the loss report.
   if (hp <= 0 && ship.hull_category !== 'personal')
@@ -86,8 +64,9 @@ export async function settleFlownLeg(
       [guest.id, escortHp, new Date(now)]);
   }
   Object.assign(ship, {
-    fuel: balance.fuel, fuel_as_of: new Date(now), fuel_rate_u_per_day: 0,
+    // The tank is real from here on. The old leg must not count a second time.
+    fuel, fuel_as_of: new Date(now), fuel_rate_u_per_day: 0, flight_leg: null,
     hull_hp: hp, hull_as_of: new Date(now), hull_wear_hp_per_day: 0,
   });
-  return { ...point, returned: balance.returned };
+  return { ...point, unburned };
 }

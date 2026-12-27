@@ -43,7 +43,7 @@ export async function wheelIn(list: Locator, target: Locator) {
     const middle = frame.y + frame.height / 2;
     const offset = box.y + box.height / 2 - middle;
     await page.mouse.move(frame.x + frame.width / 2, middle);
-    if (Math.abs(offset) > 12) await page.mouse.wheel(0, Math.max(-160, Math.min(160, offset)));
+    if (Math.abs(offset) > 1) await page.mouse.wheel(0, Math.max(-160, Math.min(160, offset)));
     await expect(target).toBeInViewport({ ratio: 0.99, timeout: 500 });
   }).toPass({ timeout: 20_000 });
 }

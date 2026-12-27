@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 */
 /** @spec docs/BACKLOG.md#O6-74 | docs/DAT.md §14.134 */
 /** @spec docs/BACKLOG.md#O2-42 | docs/GEAR_CATALOG.md §3 | docs/DAT.md §14.85 | docs/SCHEMA.md §114 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/DESIGN_GUIDE.md §3.5/§8.2/§10.4 | docs/FLIGHT.md §9 */
@@ -46,7 +47,7 @@ import type pg from 'pg';
 import { enqueue } from '../sim/events.js';
 import { SHIP_SCAN_PC } from './world.js';
 import {
-  evalShipFuel,
+  converterFuel, evalShipFuel,
   evalShipHull,
   setTankBalance, rebaseShipHull,
   rebaseShipSurvival,
@@ -89,16 +90,21 @@ export function batchProcessRunning(ship: Row, nowMs: number): string | null {
   return null;
 }
 
+function tankSize(ship: Row): number {
+  return effectiveTankU(
+    HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]?.tankU ?? 0,
+    ship.upgrades,
+  );
+}
+
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 */
 function processShip(ship: Row, nowMs: number): ProcessShip {
   const hull = evalShipHull(ship as ShipRow, nowMs);
+  const { fuel, tank } = converterFuel(ship, nowMs, tankSize(ship));
   return {
     ...holdLoad(ship),
-    fuel: evalShipFuel(ship, nowMs).units,
-    tank: effectiveTankU(
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]?.tankU ?? 0,
-      ship.upgrades,
-    ),
+    fuel,
+    tank,
     hull: { hp: hull.hp, maxHp: hull.maxHp },
   };
 }
@@ -291,23 +297,16 @@ async function scheduleContinuousEdge(
   }
   const fuelPerH = (def.fuelUPerHourAt100 * state.runPct) / 100;
   if (fuelPerH > 0) {
-    const tank = evalShipFuel(ship, nowMs);
-    horizonH = Math.min(horizonH, tank.units / fuelPerH);
+    horizonH = Math.min(horizonH, converterFuel(ship, nowMs, tankSize(ship)).fuel / fuelPerH);
   }
   // W9e — bords de PLEIN des sorties spéciales (réservoir, coque).
   const outDef = state.direction === 'reverse' ? def.input : def.output;
   const fuelOutPerRef = Number((outDef as Record<string, number>).fuel ?? 0);
   if (fuelOutPerRef > 0) {
-    const tank = evalShipFuel(ship, nowMs);
-    const cap = effectiveTankU(
-      HULLS[`${ship.hull_category}_${ship.hull_size}` as `${HullCategory}_${HullSize}`]
-        ?.tankU ?? 0,
-      ship.upgrades,
-    );
-    horizonH = Math.min(
-      horizonH,
-      Math.max(0, cap - tank.units) / (fuelOutPerRef * rate),
-    );
+    // The trip frees place as it burns: only a faster converter fills the tank.
+    const { fuel, tank, opening } = converterFuel(ship, nowMs, tankSize(ship));
+    const filling = fuelOutPerRef * rate - (opening * 3_600_000) / timeScale;
+    if (filling > 0) horizonH = Math.min(horizonH, Math.max(0, tank - fuel) / filling);
   }
   const hpPctPerRef = Number((outDef as Record<string, number>).hp_pct ?? 0);
   if (hpPctPerRef > 0) {
@@ -544,6 +543,12 @@ export async function setConversion(
         delete conversions[input.itemKey];
         state = null;
       } else {
+        // At rest a dry tank stops the system by itself. In flight the tank
+        // is not dry, and the captain must read why its fuel is not free.
+        if (ship.status === 'transit' && def.fuelUPerHourAt100 > 0 &&
+            converterFuel(ship, nowMs, tankSize(ship)).fuel <= 1e-9) {
+          throw new CommandError('not_available', notices.fuelPromisedNoSpare);
+        }
         state = {
           runPct: input.runPct,
           direction,

@@ -110,7 +110,7 @@ it('adds the unpaid toll of the course being left, from the last settled instant
   expect(render({ ...turn, ship:settled })).toContain('Course already flown1.28 HP');
   expect(render({ ...turn, flown:undefined })).not.toContain('already flown');
   // The primer carried this ship over three quarters of the way in that half.
-  const primed = { ...flying, mission:{ ...mission, payment:{ id:'leg', draws:[], bends:[{ atMs:now, share:0.75 }] } } } as ShipView;
+  const primed = { ...flying, mission:{ ...mission, payment:{ id:'leg', balance:{}, draws:[], bends:[{ atMs:now, share:0.75 }] } } } as ShipView;
   const near = { ...sun, x:5, starFieldPc:5, flaring:false } as GalaxyBody;
   expect(render({ ...turn, ship:primed, bodies:[near], flown:flownLeg(primed, now, 1) })).toContain('Course already flown0.85 HP');
 });

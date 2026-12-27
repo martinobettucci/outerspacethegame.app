@@ -34,8 +34,9 @@ import { attachEscort, carriesCompany, companyHulls, musterCompany, type Company
 import { merchantDeparted } from '../bourse/places.js';
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20/21 | docs/DESIGN_GUIDE.md §9.1 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 import { randomUUID } from 'node:crypto';
-import { canKeepPace, legPoint, legProgress, planTrip, MIN_FLIGHT_PC, prepayBurn, type FlightPayment, type FlightTurn, type LegBend, type ScoopArc, type TripPace } from '@atg/shared';
-import { checkCourse, ownerPayment, settleFlownLeg, type PaidLeg } from '../sim/courseLeg.js';
+import { canKeepPace, legPoint, legProgress, planTrip, MIN_FLIGHT_PC, planBurn, type FlightPayment, type FlightTurn, type LegBend, type ScoopArc, type TripPace } from '@atg/shared';
+import { checkCourse, settleFlownLeg } from '../sim/courseLeg.js';
+import { burnRate, ownerPayment, type PaidLeg } from '../sim/paidLeg.js';
 import { suspendForCourse } from './flightCustody.js';
 /** @spec docs/BACKLOG.md#O4 | docs/COMBAT.md §2–§3 | docs/MASTER_PLAN.md §W3 | docs/FLIGHT.md §2/§12–§13 | docs/DESIGN_GUIDE.md §8.1 | docs/MANUAL_PLAN.md §6 */
 /** @spec docs/BACKLOG.md#O5-6f | docs/OPTIONAL_SERVICES.md §3/4/7.5/7.6 | docs/GAME_BOOK.md §7/10/16/19 | docs/DESIGN_GUIDE.md §3/8/14 | docs/SCHEMA.md §084 | docs/DAT.md §14.24/14.25 | docs/DESIGN_SYSTEM_APP.md §14.46 | docs/MANUAL_PLAN.md §10.24 */
@@ -251,6 +252,7 @@ export interface ShipView {
   } | null;
   /** W3 : id de la sonde ancrée à CETTE coque (receveur), sinon null. */
   anchoredProbeId: string | null;
+  /** Drain at rest, burn of the trip in flight, filling beside a star. */
   fuelRatePerDay: number;
   fuelAsOf: string | null;
   tankU: number;
@@ -592,7 +594,8 @@ export async function fleet(
           }
         : null,
       anchoredProbeId: anchoredBy.get(String(r.id)) ?? null,
-      fuelRatePerDay: Number(r.fuel_rate_u_per_day ?? 0),
+      fuelRatePerDay: r.status === 'transit'
+        ? -burnRate(r, nowMs) * gameDaysToRealMs(1, config.TIME_SCALE) : Number(r.fuel_rate_u_per_day ?? 0),
       fuelAsOf: r.fuel_as_of ? new Date(r.fuel_as_of).toISOString() : null,
       tankU:
         r.hull_category === 'probe' ? PROBE.tankU : r.hull_category === 'personal'
@@ -925,7 +928,7 @@ export async function dispatchFlight(
   let extraWearHp=stats.slingWear;
   // W9e ram_scoop : STANCE — la traversée des champs stellaires du
   // TYPE MOTEUR récolte du carburant ∝ runPct contre une usure de
-  // traversée (réglée AU DÉPART, comme le pré-brûlage — interp
+  // traversée (réglée AU DÉPART — interp
   // annoncée, JOURNAL).
   let scoopFuel = 0;
   const arcs: ScoopArc[] = [];
@@ -1012,7 +1015,7 @@ export async function dispatchFlight(
       }
     }
     if (wing&&inTank+1e-9<needed+wing.reserve) throw new CommandError('insufficient_resources',notices.fleetFuel(ship.name));
-    const paid = prepayBurn(fuelObj, ship.engine_type, ship.fuel_order, needed);
+    const paid = planBurn(fuelObj, ship.engine_type, ship.fuel_order, needed);
     if (!paid) {
       throw new CommandError(
         'insufficient_resources',
@@ -1028,7 +1031,8 @@ export async function dispatchFlight(
       paid.fuel[fuelType] = remaining + credited;
       if (credited > 0) payment.scoop = { grade: fuelType, credited, limit: Math.max(stats.tank, inTank), arcs };
     }
-    // Transit : drain désarmé (le vol paie en pré-brûlage, pas en taux).
+    // In flight the column holds the tank at the arrival (O2.52, SCHEMA §095).
+    // What is really aboard follows the distance flown (sim/paidLeg.ts).
     await client.query(
       `UPDATE ships SET fuel = $2, fuel_rate_u_per_day = 0,
           fuel_as_of = to_timestamp($3 / 1000.0)
@@ -1073,7 +1077,7 @@ export async function dispatchFlight(
     if (owned[0]) await recomputePlanetRates(client, bodyId, nowMs);
   }
   // Horloge de survie : l'équipage mange AUSSI en transit (GB §6 — le
-  // vol a une horloge de mort ; le fuel, lui, est pré-brûlé v1).
+  // vol a une horloge de mort).
   const moving = { ...ship, status: 'transit', flight_leg: payment };
   const stores=await rebaseShipSurvival(client, moving, nowMs);
   const receipt=await enqueue(client, 'ship_arrival', arrivesAt, { shipId, legId: payment.id });
@@ -2380,7 +2384,8 @@ export async function shareFuelOnClient(
     }
     if (s.docked_body_id) await assertOffSiege(client, s.docked_body_id);
     if (!['docked', 'hovering', 'idle', 'stranded'].includes(s.status)) {
-      throw new CommandError('not_available', notices.transferState(s.status));
+      throw new CommandError('not_available',
+        s.status === 'transit' ? notices.fuelPromisedToTrip : notices.transferState(s.status));
     }
     if (s.hull_category === 'probe' || s.hull_category === 'personal') {
       throw new CommandError('not_available', notices.hullNoFuelTank);

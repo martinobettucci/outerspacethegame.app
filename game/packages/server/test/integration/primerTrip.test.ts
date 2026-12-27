@@ -63,7 +63,7 @@ it('arrives at the end of a two-speed trip and shows each position on the way', 
   // The owner's chart receives the same bend, with nothing else about the way.
   const { payment } = (await view(s.now)).mission!;
   expect(payment).toEqual({
-    id: (await hull()).flight_leg.id, draws: [{ grade: 'cold', units: r.fuelBurned }],
+    id: (await hull()).flight_leg.id, balance: (await hull()).fuel, draws: [{ grade: 'cold', units: r.fuelBurned }],
     bends: [{ atMs: expect.closeTo(s.now + day / 4, 1), share: expect.closeTo(9 / 24, 3) }],
   });
   // The charge expires and clears its state. The recorded leg does not move.
@@ -94,14 +94,14 @@ it('turns from the real position before and after the boost, and returns the fue
   const early = s.now + day / 8;
   const second = await fly(plot(4.5, 24), early);
   expect(second.turn!.x).toBeCloseTo(s.x + 4.5, 2);
-  expect(second.turn!.returned.cold).toBeCloseTo(19.5 * 0.25 * burn, 2);
+  expect(second.turn!.unburned.cold).toBeCloseTo(19.5 * 0.25 * burn, 2);
   expect((await hull()).flight_leg.bends[0].atMs).toBeCloseTo(s.now + day / 4, 1);
   expect((second.arrivesAt.getTime() - early) / day).toBeCloseTo(0.125 + 19.5 / 24, 3);
   // Past the boost: 4.5 pc more at full speed, then 6 pc in a quarter of a day.
   const late = s.now + day / 2;
   const third = await fly(plot(24, 10.5), late);
   expect(third.turn!.y).toBeCloseTo(s.y + 10.5, 2);
-  expect(third.turn!.returned.cold).toBeCloseTo(13.5 * 0.25 * burn, 2);
+  expect(third.turn!.unburned.cold).toBeCloseTo(13.5 * 0.25 * burn, 2);
   expect((await hull()).flight_leg).not.toHaveProperty('bends');
   expect((third.arrivesAt.getTime() - late) / day).toBeCloseTo(19.5 / 24, 3);
 });
@@ -286,7 +286,7 @@ it('keeps the promise of a ship that already flew a whole leg at boosted speed',
   );
   expect(await at(s.now + day / 2)).toBeCloseTo(18, 2);
   const turned = await fly(plot(18, 12), s.now + day / 2);
-  expect(turned.turn!.returned.cold).toBeCloseTo(1.5, 3);
+  expect(turned.turn!.unburned.cold).toBeCloseTo(1.5, 3);
   expect((turned.arrivesAt.getTime() - s.now) / day).toBeCloseTo(1, 3);
   expect((await hull()).flight_leg).not.toHaveProperty('bends');
 });

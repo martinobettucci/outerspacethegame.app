@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @spec docs/BACKLOG.md#O1-77 | docs/DAT.md §14.132 */
 /** @spec docs/BACKLOG.md#O3-2b | docs/BACKLOG.md#O3-2c | docs/BOURSE.md §§1–6,8 | docs/EXCHANGE.md §§1,5,9 | docs/SCHEMA.md §085 | docs/DAT.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -25,7 +26,7 @@ import { formation, onStationHp } from './convoy.js';
 import { type GameEvent } from './events.js';
 import {
   cryoStasisActive,
-  evalShipFuel,
+  evalShipFuel, evaluatedSlots,
   evalShipSurvival,
   hoverFuelDue,
   rebaseShipDrain,
@@ -48,7 +49,8 @@ export async function leaveWreck(
 ) {
   const shipId = ship.id;
   const nowMs = dead.getTime();
-  const fuel = evalShipFuel(ship, nowMs);
+  // The real quantity of every grade: the trip burned only the way it flew.
+  const fuel = evaluatedSlots(ship, nowMs);
   const survival = storeSnapshot(ship, evalShipSurvival(ship, nowMs));
   // Subsequent recovery must not resurrect the leg or the resources
   // already spent. Other typed tanks and any spare oxygen stay aboard.
@@ -64,7 +66,7 @@ export async function leaveWreck(
         hull_hp=$7,hull_as_of=$2,hull_wear_hp_per_day=0,hull_kinetic_hp_per_day=0,
         installing_item=NULL,install_started_at=NULL
        WHERE id=$1`,
-    [shipId, dead, point.x, point.y, { ...ship.fuel, [fuel.type]: fuel.units }, survival, hp],
+    [shipId, dead, point.x, point.y, fuel, survival, hp],
   );
   await client.query(
     `DELETE FROM events WHERE processed_at IS NULL AND id<>$2

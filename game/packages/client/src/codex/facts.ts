@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
 /** @spec docs/BACKLOG.md#O2-41 | docs/GEAR_CATALOG.md §4.2 | docs/GAME_BOOK.md §18 | docs/MANUAL_PLAN.md §10.105 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -58,6 +59,7 @@ import { combatFacts } from './combatFacts';
  * any future regression that replaces an import with a hardcoded value.
  */
 import {
+  flightDrive, flightTank,
   BUILDINGS,
   RETOOL_HOURS,
   INSTANT_RETOOL_WINDOW_HOURS,
@@ -134,6 +136,17 @@ import {
 } from '@atg/shared';
 
 /** Charge and boost of the jump primer, from its live definition. */
+/** A trip of a small cargo ship with the cold engine and an empty hold, read halfway by
+ * the function which moves the gauge. */
+function tripExample() {
+  const pc = 24;
+  const drive = flightDrive({
+    hullCategory: 'cargo', hullSize: 's', engineType: 'cold', containers: 1, used: 0,
+    accessories: [], upgrades: {}, conversions: {},
+  }, 0, false, 1)!;
+  const burn = pc * drive.burnPerPc;
+  return { pc, burn, halfway: flightTank({}, [{ grade: 'cold', units: burn }], 0.5).unburned.cold! };
+}
 function primerCharge() {
   const { charge } = CONVERSIONS.jump_primer as BatchDef;
   return { ...charge!, enhancedDurationMult: charge!.boostDurationMult * ENHANCED_RATE_MULT };
@@ -174,6 +187,7 @@ export const CODEX_FACTS = {
     },
     engines: ENGINE_TRAVEL,
     primer: primerCharge(),
+    trip: tripExample(),
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
     crew: MIN_CREW,
     programmes: { min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS },

@@ -160,7 +160,13 @@ inventaires et la file de travail lors d'un retour en arrière.
   et le client ensemble. En cas de retour à la version précédente, une étape à
   deux vitesses garde ses dates de départ et d'arrivée, mais l'ancien code
   place le vaisseau en ligne droite entre les deux : positions, interceptions
-  et carburant rendu à un virage sont alors approchés jusqu'à l'arrivée.
+  et réservoir pendant le trajet sont alors approchés jusqu'à l'arrivée.
+- O2.52. Aucune migration, aucune variable. Déployer l'API, le worker et le
+  client ensemble : pendant un trajet, `ships.fuel` garde la quantité prévue à
+  l'arrivée, et le nouveau code en déduit le réservoir réel. Les trajets en
+  cours arrivent avec la même quantité. Un retour à la version précédente est
+  possible à tout moment : la jauge des vaisseaux en vol montre de nouveau la
+  quantité de l'arrivée.
 
 ## Services à déployer (au premier déploiement)
 

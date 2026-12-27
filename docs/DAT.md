@@ -1449,7 +1449,7 @@ From the active viewer open, operate and leave enlarged optics with keyboard and
 
 ## 14.57 — A new course in flight
 
-`dispatchFlight` accepts a ship already under way. `sim/courseLeg.ts` reads the paid receipt in `ships.flight_leg`, places the hull at the server instant, settles the part already flown and returns the unspent burn by grade before it pays the new leg, all in one transaction. `settleFlownLeg` is the only place where the flown part is charged. Each leg has its own identifier. Pending events carry it, so an arrival or a contact of a replaced leg does nothing. Orders take the shared timeline lock, which keeps them apart from due events. `leaveSortie` ends the expedition or pursuit of a lone hull, expedition row before passages. A formation of several hulls stays refused through `assertIndependentFlight`. The API accepts `legId` as the leg the player reviewed, exclusive with `from`, and refuses the order if that leg has changed.
+`dispatchFlight` accepts a ship already under way. `sim/courseLeg.ts` reads the receipt in `ships.flight_leg`, places the hull at the server instant, settles the part already flown and starts the new leg from the real tank (§14.150), all in one transaction. `settleFlownLeg` is the only place where the flown part is charged. Each leg has its own identifier. Pending events carry it, so an arrival or a contact of a replaced leg does nothing. Orders take the shared timeline lock, which keeps them apart from due events. `leaveSortie` ends the expedition or pursuit of a lone hull, expedition row before passages. A formation of several hulls stays refused through `assertIndependentFlight`. The API accepts `legId` as the leg the player reviewed, exclusive with `from`, and refuses the order if that leg has changed.
 
 ## 14.58 — Landing study acceptance
 
@@ -1546,7 +1546,7 @@ O2.29 and O2.30. `flightDrive` in `@atg/shared` applies the engine table and
 returns the successive paces of a departure. `trip.ts` turns paces into a
 duration and bends, and converts between instant, share of the way and speed
 on a recorded leg. The server writes the bends in `ships.flight_leg` in the
-transaction of the departure. Position, new course, refund, interception
+transaction of the departure. Position, new course, tank, interception
 plans, debris crossings, stellar toll, escorts, combat speed and the client
 chart call the same functions. SQL that interpolates a position by itself
 remains only for probes, which cannot carry a primer. The scaled clock enters
@@ -2871,3 +2871,19 @@ The interface keeps its colours at every hour (`e2e/tests/world-sky.spec.ts`).
 The machine was shared, so a difference below half a millisecond says nothing. The phone is its screen size on the same machine, not a real phone.
 
 **Clock of the reader.** The hour comes from the clock of the device, as everywhere else in the colony. A device that is late by a minute shows the sky of four game minutes before. No rule depends on it.
+
+## 14.150 — The tank of a trip under way (O2.52)
+
+DESIGN_GUIDE §6.0, FLIGHT §20, SCHEMA §095. A trip burns its fuel along the way, and no job writes the tank between the launch and the arrival.
+
+**One calculation.** `flightTank` (`shared/src/courseLeg.ts`) gives the tank at an instant from the balance at the arrival, the burn written at the launch and the share of the distance flown. It returns three quantities by grade: `fuel`, really aboard, `unburned`, promised to the trip, and `spare`, what an order may take. The server calls it through `tankInFlight` (`sim/paidLeg.ts`), the client through `components/courseTurn.ts`. `planBurn` prices the launch and refuses a tank that does not cover it.
+
+**Two readings on the server** (`sim/shipDrain.ts`). `evaluatedSlots` is the tank now, in flight or at rest: everything that reads a tank uses it. `storedSlots` is what the column holds, and only the code that writes the column uses it. In flight that column is the tank at the arrival, so the launch and the arrival write what they always wrote.
+
+**Reply.** `/fleet` gives the tank of the instant, the burn of the moment in units per game day, and in `mission.payment` the balance. The client moves the gauge every second between two replies. Only the owner of the ship receives them. The part that a ram scoop has not collected yet is a figure of the last reply, because the fields crossed are never published (FLIGHT §20).
+
+**Orders in flight.** A gift of fuel is refused with `fuelPromisedToTrip`. `converterFuel` gives a system the spare fuel and the place that is really free, which grows as the trip burns. A system that burns fuel is refused at its start with `fuelPromisedNoSpare` when nothing is free.
+
+**No migration.** The columns keep the form they had. A trip launched by the former version shows its real tank as soon as the new one runs, and lands on the same figure. The API, the worker and the client are deployed together.
+
+**Proofs.** `courseLeg.test.ts` (shared), `tripFuel.test.ts` (integration, ×1 and ×3600), `TripFuel.test.tsx`, `course-turn.spec.ts`, played `trip-fuel.play.ts`.

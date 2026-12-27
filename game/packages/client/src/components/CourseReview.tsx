@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O6-72 | docs/DAT.md §14.88 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DAT.md §14.98 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §10.98 */
@@ -427,9 +428,9 @@ export function CourseReview({
               <dl>
                 {leg.capacity > 0 && (
                   <>
-                    {legId && !changedLeg && departure.returned && <>
-                      <dt>{legends.fuelReturned}</dt>
-                      <dd>{gradeList(departure.returned, lang)}</dd>
+                    {legId && !changedLeg && departure.unburned && <>
+                      <dt>{legends.fuelUnburned}</dt>
+                      <dd>{gradeList(departure.unburned, lang)}</dd>
                       {!!ship.mission?.payment?.scoop && <>
                         <dt>{legends.unearnedPickup}</dt>
                         <dd>−{routeValue(ship.mission.payment.scoop.unearned, lang, 2)} u</dd>
@@ -457,9 +458,9 @@ export function CourseReview({
                       <dt>{legends.poweredRange}</dt>
                       <dd>{routeValue(leg.fuelRange, lang, 2)} pc</dd>
                     </>}
-                    <dt>{legends.launchBurn}</dt>
+                    <dt>{legends.tripBurn}</dt>
                     <dd>{routeValue(burn, lang, 2)} u</dd>
-                    <dt>{legends.afterLaunch}</dt>
+                    <dt>{legends.fuelAtArrival}</dt>
                     <dd data-low={left < 0}>{routeValue(Math.max(0, left), lang, 2)} u</dd>
                   </>
                 )}

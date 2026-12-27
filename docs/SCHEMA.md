@@ -688,7 +688,7 @@ Keep an integer entry cohort on each combat participant, default zero for existi
 
 Keep the original objective constraints. Its battle destination must remain empty for a Vengeance order. Store the resulting engagement, when known, in a separate nullable foreign key limited to successfully engaged hunts. Drop the pointer on engagement deletion and show it to a viewer only while authorized for that same battle. Do not infer a link from later fighting with the same adversary. No reconstruction of old sorties.
 
-### 095 — A prepaid flight leg
+### 095 — The burn of a flight leg
 
 O2.25, FLIGHT §20. The nullable ships.flight_leg holds a fresh UUID,
 the ordered grade debits and, for a ram scoop, the private intervals and
@@ -700,6 +700,15 @@ lock. Landing and loss of the crew clear the receipt. An older flight
 without a receipt finishes under its existing plans. No reconstruction
 of a past selector, load or payment. Restore a consistent database backup
 to revert while ships are in flight.
+
+O2.52. During a leg, `ships.fuel` holds the tank as it will be at the arrival,
+advance of the scoop included. It is a balance, not the gauge. The tank at an
+instant is this balance, plus the part of `draws` not burned yet, less the
+advance not earned yet: `flightTank` in `shared/src/courseLeg.ts`, read by the
+server and the client. No code reads `ships.fuel` of a hull in transit without
+it. The two columns keep the form they had, so the legs under way when the
+rule arrives need no migration: their tank rises to its real level and lands
+on the same figure. A leg without a receipt shows its balance. No migration.
 
 O2.30. The receipt may also hold `bends`, an ordered list of `{atMs, share}`:
 the instant of a change of speed and the share of the leg flown by then. It

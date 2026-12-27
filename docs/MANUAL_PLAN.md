@@ -1038,3 +1038,7 @@ chapter says that the key opens the unlock. Never list the accessories.
 ## 10.125 — The hour and the weather of a world (O1.95)
 
 Population chapter, both languages, a heading « Hour and weather of a world » / « Heure et météo d’un monde », opened by the reading in the header of the world. One clock for everybody and an hour of its own for each world. The same sky for every captain who looks at it. The climate decides what can come, the character of the world how often. Neither the hour nor the weather changes output, flight or combat. No list of the weathers of a climate that the captain has not met, and no word about the speed of the clock.
+
+## 10.126 — Fuel during a flight (O2.52)
+
+Spec: `DESIGN_SYSTEM_APP.md` §14.148. Flight chapter, both languages, a heading « Fuel during a flight » / « Le carburant pendant un vol », before « Change course in flight ». The gauge falls with the distance. The two lines under it say what the trip will still burn and what will be left. The launch still needs enough for the whole trip. A ship in flight gives no fuel, a system aboard burns only what is free, and a wreck keeps what was not burned. One example, a small cargo ship over 24 pc, computed by the rule of the game (`CODEX_FACTS.flight.trip`). The passage on a new course no longer speaks of fuel paid in advance or returned.

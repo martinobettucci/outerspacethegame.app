@@ -2512,3 +2512,16 @@ Owner feedback, 2026-12-27: the target key of the ship panel goes on and off wit
 - **One short sentence on the chart**, for a few seconds and read aloud: « The chart follows Probe » or « The chart stays here ». Dragging the chart stops the following: the same sentence says it.
 - **The craft is really in sight.** The chart is centred on the part that the panel leaves free, not on a point hidden behind it.
 - **The head of the panel.** The picture of the craft never covers its class, and the panel never covers the strip of works in progress.
+
+### 14.148 · The gauge of a ship under way (O2.52)
+
+DESIGN_GUIDE §6.0, FLIGHT §20. The fuel gauge of a ship in flight falls with the distance, every second, on the ship panel and in the fleet roster.
+
+- **Two lines under the gauge**, only in flight: « Trip will still burn », then « Left at the arrival ». A third one, « Scoop will still collect », stands between them only while a ram scoop has something left to collect. Aboard, less the first, plus the pickup, always gives the last.
+- **Figures** are in units with one decimal, aligned on the right in the instrument face. The words stay in the reading face, in the muted ink of the gauge.
+- **An empty arrival is said in words.** The last line turns amber and adds « empty ». Amber alone never carries it.
+- **On a screen lower than 640 px**, the timer of the ship panel takes two lines: its name with the due date, then the two durations side by side. Both lines of the trip then fit under the tabs, in French too.
+- **At rest the lines disappear.** The gauge then reads as before.
+- **The review of a course** keeps its figures and its order. Their names say when the fuel goes: « Fuel at launch », « Trip burn », « At the arrival ». On a new course in flight, « Not burned yet » replaces « Fuel returned »: that fuel never left the tank.
+- **The « Fuel empty » alert** of the roster reads the tank of the moment, so a ship that will land dry is not called empty while it still has fuel.
+- Component `TripFuel.tsx`, style `TripFuel.css`. Nothing moves except the figures and the bar.

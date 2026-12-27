@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_GUIDE.md §6.0 */
 /** @verifies docs/BACKLOG.md#O2-29 | docs/DESIGN_GUIDE.md §8.3 */
 /** @verifies docs/BACKLOG.md#O6-28 | docs/DAT.md §14.29 | docs/DESIGN_GUIDE.md §1 | CLAUDE.md §15 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
@@ -215,7 +216,7 @@ describe('sondes & vision (GB §4, DG §8.1 — refonte 2026-07-20)', () => {
   });
 
 
-  it('W1 multi-fuel : ordre configuré, bascule à sec du slot actif, pré-brûlage ordonné', async () => {
+  it('W1 multi-fuel : ordre configuré, bascule à sec du slot actif, brûlage ordonné en route', async () => {
     // Sonde neuve (cap du jour : voir tests précédents — on reste ≤ 5).
     const { probeId } = await buildProbe(pool, playerId, starterId);
     // Injecte un réservoir multi-type et un ordre : hot d'abord, puis cold.
@@ -230,20 +231,20 @@ describe('sondes & vision (GB §4, DG §8.1 — refonte 2026-07-20)', () => {
     const view = (await fleet(pool, playerId)).find((s) => s.id === probeId)!;
     expect(view.fuel.hot).toBeCloseTo(2, 6);
     expect(view.fuel.cold).toBeCloseTo(10, 6);
-    // Pré-brûlage ORDONNÉ : un trajet de 100 pc coûte 5 u — 2 pris sur
-    // hot (épuisé), 3 sur cold.
+    // Un trajet de 100 pc brûle 5 u en route, dans l'ordre : 2 pris sur
+    // hot (épuisé), puis 3 sur cold.
     const { rows: home } = await pool.query(
       `SELECT x, y FROM bodies WHERE id = $1`,
       [starterId],
     );
-    await sendProbe(
+    const sent = await sendProbe(
       pool,
       playerId,
       starterId,
       { x: Number(home[0].x) + 100, y: Number(home[0].y) },
       FAST,
     );
-    const after = (await fleet(pool, playerId)).find((s) => s.id === probeId)!;
+    const after = (await fleet(pool, playerId, sent.arrivesAt.getTime())).find((s) => s.id === probeId)!;
     expect(after.fuel.hot ?? 0).toBeCloseTo(0, 6);
     expect(after.fuel.cold).toBeCloseTo(7, 6);
     // Ordre invalide refusé (§10 : doublons/types inconnus).
@@ -328,8 +329,8 @@ describe('sondes & vision (GB §4, DG §8.1 — refonte 2026-07-20)', () => {
       FAST,
     );
     expect(sent.probeId).toBe(builtIds[0]);
-    // Trajet réellement FACTURÉ : 200 pc × 0,05 = 10 u pré-brûlées.
-    const after = (await fleet(pool, playerId)).find(
+    // Le trajet brûle 200 pc × 0,05 = 10 u, toutes parties à l'arrivée.
+    const after = (await fleet(pool, playerId, sent.arrivesAt.getTime())).find(
       (s) => s.id === sent.probeId,
     )!;
     expect(Object.values(after.fuel)[0] ?? 0).toBeCloseTo(17.5 - 10, 1);

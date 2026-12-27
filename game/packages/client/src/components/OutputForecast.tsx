@@ -1,18 +1,23 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O2-31 | docs/GEAR_CATALOG.md §4.1 | docs/BALANCE_LOG.md Round 26 | docs/GAME_BOOK.md §6/§14/§22 | docs/FLIGHT.md §9 | docs/DESIGN_SYSTEM.md §6/9 | docs/DESIGN_SYSTEM_APP.md §5.1/14.6 | docs/MANUAL_PLAN.md §5 */
-import { forecastConversion, junkScoop, localeFor, resourceName, totalFuelUnits, type Language, type ProcessShip } from '@atg/shared';
+import { tankInFlight } from './courseTurn';
+import { converterTank, forecastConversion, junkScoop, localeFor, resourceName, totalFuelUnits, type Language, type ProcessShip } from '@atg/shared';
 import type { ShipView } from '../api';
 import { useTimeBasis } from '../hooks/durations';
 import { helmLabels } from '../i18n/helmLabels';
 import { useLanguage } from '../i18n/session';
 
-export function processShip(ship: ShipView): ProcessShip {
+export function processShip(ship: ShipView, now = Date.now()): ProcessShip {
+  // In flight a system burns only what the trip leaves free (O2.52).
+  const flight = tankInFlight(ship, now);
+  const unearned = flight && totalFuelUnits(flight.unburned) > 0 ? ship.mission!.payment!.scoop?.unearned ?? 0 : 0;
   return {
     containers: ship.containers,
     cargo: ship.cargo,
     itemCargo: ship.itemCargo,
     vehicleContainers: ship.vehicleContainers ?? 0,
-    fuel: totalFuelUnits(ship.fuel),
-    tank: ship.tankU,
+    ...(flight ? converterTank(flight, ship.fuelType, ship.tankU, unearned)
+      : { fuel: totalFuelUnits(ship.fuel), tank: ship.tankU }),
     hull: ship.hull,
   };
 }

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/SCHEMA.md §095 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2 | docs/GAME_BOOK.md §6/§12 | docs/SCHEMA.md §116 | docs/DAT.md §14.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
@@ -21,7 +22,7 @@ import {noxWearPerDay} from '@atg/shared'
  * sur une ligne `ships` déjà verrouillée FOR UPDATE.
  */
 import {
-  activeFuelSlot, effectiveTankU, FUEL_ORDER_DEFAULT, totalFuelUnits, type ReserveGauge,
+  activeFuelSlot, converterTank, effectiveTankU, FUEL_ORDER_DEFAULT, totalFuelUnits, type ReserveGauge,
   crewOutlook, crewSize, drawsStores, scaleWatch, storesAfter, watchOf,
   type CrewOutlook, type People, type Supplies, type Watch,
   armorHpMult,
@@ -45,6 +46,7 @@ import { discGrid } from './hazardGrid.js';
 import { chargeLeg } from './legHazards.js';
 import { scheduleLoss, stoppedRates } from './stoppedHazards.js';
 import { config } from '../config.js';
+import { burnRate, tankInFlight } from './paidLeg.js';
 import { enqueue } from './events.js';
 import { holdsRig, releaseClaim } from './claimLinks.js';
 import { crossingTime, evalLazy, gameDaysToRealMs, whenReaches } from './lazy.js';
@@ -72,10 +74,18 @@ export function shipFuelState(ship: ShipRow): { type: string; units: number } {
   return { type, units: fuelObj[type] ?? 0 };
 }
 
-/** Settle all due consumption before changing the selector. A missed
+/** The tank at this instant. In flight it follows the distance flown.
+ * Every reader comes here. Only what writes `ships.fuel` uses `storedSlots`. */
+export function evaluatedSlots(ship:ShipRow,nowMs:number):Record<string,number>{
+  return tankInFlight(ship,nowMs)?.fuel??storedSlots(ship,nowMs);
+}
+
+/** What the column holds once settled: the tank at rest, or the tank at the
+ * arrival in flight.
+ * Settle all due consumption before changing the selector. A missed
  * event is a scheduling delay, never extra fuel. Preserve zero slots to
  * avoid changing the chemistry of a dry legacy tank. */
-export function evaluatedSlots(ship:ShipRow,nowMs:number):Record<string,number>{
+export function storedSlots(ship:ShipRow,nowMs:number):Record<string,number>{
   const {type,units}=shipFuelState(ship);
   const fuel:Record<string,number>={...ship.fuel,[type]:Math.max(0,units)};
   const rate=Number(ship.fuel_rate_u_per_day??0);
@@ -116,6 +126,16 @@ export function evalShipFuel(ship: ShipRow,nowMs:number){
   return shipFuelState({...ship,fuel:evaluatedSlots(ship,nowMs)});
 }
 
+/** What a converter may burn and fill. In flight the trip keeps its fuel, and
+ * frees its place as it burns it: `opening` units per real millisecond. */
+export function converterFuel(ship:ShipRow,nowMs:number,capacity:number){
+  const {type}=evalShipFuel(ship,nowMs);
+  const flight=tankInFlight(ship,nowMs);
+  const fuel=storedSlots(ship,nowMs);
+  const opening=flight&&(flight.unburned[type]??0)>flight.unearned?burnRate(ship,nowMs):0;
+  return {opening,...converterTank(flight??{fuel,unburned:{},spare:fuel},type,capacity,flight?.unearned)};
+}
+
 /**
  * Matérialise le réservoir à nowMs, applique la cible de drain ('tank' =
  * le réservoir paie, 'none' = figé), écrit fuel/taux/as_of, purge les
@@ -135,7 +155,7 @@ export async function rebaseShipDrain(
     repairHpPerDay?: number;
   } = {},
 ): Promise<{ type: string; units: number; ratePerDay: number }> {
-  const slots=evaluatedSlots(ship,nowMs);
+  const slots=storedSlots(ship,nowMs);
   const evaluated = shipFuelState({...ship,fuel:slots});
   const units = Math.max(0, opts.setUnits ?? evaluated.units);
   // A delivery cannot undo an interruption that preceded it.
@@ -193,12 +213,14 @@ export async function hoverFuelDue(client:pg.PoolClient,ship:ShipRow) {
 }
 
 /** Convert a single tank balance without disturbing its payer, provisions
- * or wear. Several conversions may settle against this row in one transaction. */
+ * or wear. Several conversions may settle against this row in one transaction.
+ * In flight `units` is the spare fuel (`converterFuel`): the part promised to the
+ * trip and the pickup still to come stay as they are. */
 export async function setTankBalance(
   client:pg.PoolClient,ship:ShipRow,nowMs:number,units:number,
 ){
-  const {type}=shipFuelState(ship);
-  const fuel={...ship.fuel,[type]:Math.max(0,units)};
+  const {type}=evalShipFuel(ship,nowMs);
+  const fuel={...ship.fuel,[type]:Math.max(0,units)+(tankInFlight(ship,nowMs)?.unearned??0)};
   if (ship.claiming_target_id && !holdsRig(ship, Math.min(evalShipFuel(ship, nowMs).units, fuel[type]))) {
     await releaseClaim(client, ship);
   }
@@ -289,7 +311,7 @@ export async function rescheduleActiveTank(
 export async function selectFuelReserve(
   client:pg.PoolClient, ship:ShipRow, order:readonly string[], nowMs:number,
 ) {
-  const fuel=evaluatedSlots(ship,nowMs);
+  const fuel=storedSlots(ship,nowMs);
   const next=activeFuelSlot(fuel,order);
   await client.query(
     `UPDATE ships SET fuel=$2,fuel_order=$3,fuel_as_of=to_timestamp($4/1000.0) WHERE id=$1`,

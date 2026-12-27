@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @verifies docs/BACKLOG.md#O1-81 | docs/MANUAL_PLAN.md §10.120 */
 /** @verifies docs/BACKLOG.md#O1-77 | docs/MANUAL_PLAN.md §§5/10.111 */
 /** @verifies docs/BACKLOG.md#O6-49 | docs/DESIGN_GUIDE.md §12 | docs/MANUAL_PLAN.md §10.87 */
@@ -117,6 +118,10 @@ describe('CODEX_FACTS binds live @atg/shared constants (anti-drift)', () => {
       },
       engines: ENGINE_TRAVEL,
       primer: { ...(CONVERSIONS.jump_primer as BatchDef).charge, enhancedDurationMult: 4.5 },
+      trip: {
+        pc: 24, burn: 24 * shared.HULLS.cargo_s.burnUPerPc * ENGINE_TRAVEL.cold.burn,
+        halfway: 12 * shared.HULLS.cargo_s.burnUPerPc * ENGINE_TRAVEL.cold.burn,
+      },
     nox:{tonnes:NOX_PULL_T,hours:NOX_PULL_HOURS,wear:CLIMATE_WEAR_RATIO_PER_DAY,recipe:RECIPES.cells_from_nox},
       crew: MIN_CREW,
       programmes:{min: MIN_PROGRAMME_POINTS, max: MAX_PROGRAMME_POINTS, days: MAX_PROGRAMME_DAYS, checks:safetyChecks.MAX_CHECKS},

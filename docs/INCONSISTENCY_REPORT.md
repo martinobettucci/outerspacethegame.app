@@ -101,3 +101,24 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Constat : depuis O1.85, dans la coque ouverte, la fiche d’un objet est plus haute que la fenêtre. Le joueur doit faire défiler pour trouver la touche qui installe.
 - Mesure : relevé de la campagne du navigateur, 1440 × 900, 27 décembre.
 - Issue retenue : les touches de la fiche restent visibles en bas, et seul le texte au-dessus défile, comme dans la fenêtre de confirmation (O1.88).
+
+### Une épave ne solde pas un convertisseur en marche
+
+- Status: open
+- Constat : un vaisseau perdu avec un convertisseur en marche laisse l’échéance de ce convertisseur dans la file, et ce qu’il avait déjà transformé n’est pas compté dans l’épave.
+- Mesure : lu dans `server/src/sim/guestLedger.ts`, `leaveWreck`, pendant O2.52, 27 décembre. Aucun essai ne le couvre.
+- Issue retenue : `leaveWreck` solde les convertisseurs à l’instant de la perte, puis retire leurs échéances.
+
+### L’avance de l’écope est acquise même si l’étoile disparaît
+
+- Status: open
+- Constat : la collecte d’une écope est calculée au départ. Si l’étoile disparaît avant le passage du vaisseau, le carburant est tout de même recueilli.
+- Mesure : lu dans `server/src/services/ships.ts`, `dispatchFlight`, pendant O2.52, 27 décembre.
+- Issue retenue : la disparition d’une étoile retire des trajets en cours la part qu’ils n’avaient pas encore recueillie, sans laisser un vaisseau sous ce que son trajet doit brûler.
+
+### Les parcours `navigation` et `backup` attendent un focus que la feuille de route prend
+
+- Status: open
+- Constat : `navigation.play.ts:76` et `backup.play.ts:78` attendent le focus sur « Adjust course ». La feuille de route le prend elle-même, déjà avant O2.52.
+- Mesure : deux échecs sur la version 61de7ee4, 27 décembre (`client/src/components/CourseReview.tsx:161`).
+- Issue retenue : accorder les deux parcours au focus réel, puis les rejouer (O6.83).

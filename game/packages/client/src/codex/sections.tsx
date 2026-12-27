@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
 /** @spec docs/BACKLOG.md#O1-81 | docs/DESIGN_SYSTEM_APP.md §14.138 | docs/MANUAL_PLAN.md §10.120 */
@@ -482,6 +483,13 @@ function FlightBody() {
         <Fact label={copy.primerLast} value={`×${count(f.primer.boostDurationMult)}`} />
         <Fact label={copy.primerLastEnhanced} value={`×${count(f.primer.enhancedDurationMult)}`} />
       </ul>
+      <h3>{copy.tripTitle}</h3>
+      <p>{copy.trip}</p>
+      <p>{copy.tripPromise}</p>
+      <p>
+        {copy.tripExample(count(f.trip.pc))} · {copy.tripWhole} {count(f.trip.burn)} u · {copy.tripHalf}{' '}
+        {count(f.trip.halfway)} u
+      </p>
       <h3>{copy.turnTitle}</h3>
       <p>{copy.turn}</p>
       <p>{copy.turnCost}</p>

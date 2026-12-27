@@ -79,7 +79,7 @@ it('turns from the actual point on a fully prepaid flight, keeps all three store
   const second = await fly({ ...plot(6, 12), legId: readout.mission!.payment!.id }, t);
   expect(second.distancePc).toBeCloseTo(12, 9);
   expect(second.arrivesAt.getTime()).toBe(t + day / 2);
-  expect(second.turn).toEqual({ ...plot(6), returned: { cold: expect.closeTo(4.5 * burn, 9) } });
+  expect(second.turn).toEqual({ ...plot(6), unburned: { cold: expect.closeTo(4.5 * burn, 9) } });
   const fresh = await hull();
   expect(fresh).toMatchObject({
     status: 'transit', origin_x: s.x + 6, origin_y: s.y, dest_x: s.x + 6, dest_y: s.y + 12,
@@ -119,12 +119,12 @@ it('returns only unflown probe grades, then prepays the next leg in the newly se
   await setProbeFuelOrder(pool, captain, probe, ['cold','gas','hot'], t);
   const receipt = (await view(t, probe)).mission!.payment!;
   const leg = await fly({ ...plot(40, 200), legId: receipt.id }, t, probe);
-  expect(leg.turn?.returned).toEqual({ hot: 2, cold: 4 });
+  expect(leg.turn?.unburned).toEqual({ hot: 2, cold: 4 });
   expect(leg.fuelBurned).toBeCloseTo(200 * PROBE.burnUPerPc, 10);
   expect((await hull(probe)).fuel).toEqual({ cold: 0, gas: 0, hot: 1 });
   const mid = t + (leg.arrivesAt.getTime() - t) / 2;
   const last = await fly(plot(40, 80), mid, probe);
-  expect(last.turn?.returned).toEqual({ cold: 4, hot: 1 });
+  expect(last.turn?.unburned).toEqual({ cold: 4, hot: 1 });
   expect((await hull(probe)).fuel).toEqual({ cold: 3, gas: 0, hot: 2 });
   await s.edge('ship_arrival', { shipId: probe });
   expect((await hull(probe)).fuel_rate_u_per_day).toBeLessThan(0);
@@ -146,7 +146,7 @@ it('prices the current load, expired primer and new gravity window, settling exp
   const hp = HULLS.cargo_s.armorHp;
   const left = hp - hp * HULL_WEAR_FRACTION_PER_DAY * wear * (3 / 36 + 3 / 24) - GRAVITY_SLING.damageHpAt100;
   expect((await hull()).hull_hp).toBeCloseTo(left, 7);
-  expect(second.turn?.returned.cold).toBeCloseTo(3 * burn, 10);
+  expect(second.turn?.unburned.cold).toBeCloseTo(3 * burn, 10);
   expect(second.fuelBurned).toBeCloseTo(12 * 0.25 * 1.5 * burn, 9);
   expect(second.arrivesAt.getTime() - t).toBe(Math.ceil(day * 12 / (24 * 0.85 * 1.5)));
   await s.edge('ship_arrival', { shipId: id });
@@ -382,7 +382,7 @@ it('prices a turn inside a scoop arc using only the part already earned, without
   expect(payment.scoop).toEqual({ grade: 'cold', unearned: 3, limit: 60 });
   await pool.query("UPDATE ships SET conversions='{}' WHERE id=$1", [id]);
   const next = await fly({ ...plot(12, 8), legId: payment.id }, at);
-  expect(next.turn?.returned).toEqual({ cold: expect.closeTo(3 * burn, 9) });
+  expect(next.turn?.unburned).toEqual({ cold: expect.closeTo(3 * burn, 9) });
   // Half the first leg and all of the second are burned. Half the scoop is earned.
   expect((await hull()).fuel.cold).toBeCloseTo(50 - 3 * burn + 3 - 2 * burn, 8);
 });
@@ -468,7 +468,7 @@ it('keeps the Sovereign away from foreign worlds and open space during a fuel-fr
   await expect(fly({ bodyId: foreign }, at, personal)).rejects.toMatchObject({ code: 'forbidden' });
   expect(await hull(personal)).toEqual(before);
   const rerouted = await fly({ bodyId: home, to: plot(0) }, at, personal);
-  expect(rerouted).toMatchObject({ turn: { returned: {} }, fuelBurned: 0 });
+  expect(rerouted).toMatchObject({ turn: { unburned: {} }, fuelBurned: 0 });
   // The due time is rounded up. An odd number of milliseconds has no exact midpoint.
   const fraction = (at - s.now) / (first.arrivesAt.getTime() - s.now);
   expect(rerouted.turn?.x).toBeCloseTo(s.x + 30 * fraction, 9);

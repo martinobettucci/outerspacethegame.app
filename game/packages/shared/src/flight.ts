@@ -123,7 +123,7 @@ export function fuelAndStores(
 }
 
 /** Same load and fittings, no field effect or pickup on the return route.
- * The outbound leg is prepaid. A crew must survive beyond arrival. */
+ * The fuel of the outbound leg is already subtracted. A crew must survive beyond arrival. */
 export function returnPassage(
   pc: number,
   leg: {

@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -309,7 +310,7 @@ export const codexFr = {
       'Seuls les onglets utiles à ce vaisseau sont affichés. Un vaisseau qui n’a qu’un groupe d’ordres n’a pas d’onglets. Son nom, son état, son minuteur et la touche de départ restent visibles quel que soit l’onglet ouvert. Un voyant rond sur un onglet signale un travail en cours. Un losange ambre demande votre attention, par exemple pour une jauge basse ou un programme en pause. Pointez l’onglet pour lire de quoi il s’agit. Une quantité saisie est conservée quand vous changez d’onglet. L’onglet ouvert reste le même quand vous choisissez un autre vaisseau qui le possède. Au clavier, les flèches gauche et droite, Début et Fin passent d’un onglet à l’autre, puis Tab entre dans les ordres.',
     engineTitle: 'Moteur et carburant',
     engine:
-      'Une coque garde le moteur monté par son chantier et ne brûle que ce carburant. Avant de poser une quille, le chantier compare la vitesse, la consommation et l’usure stellaire des trois moteurs. Changez d’abord l’outillage si un autre convient mieux à votre route. Les écarts restent faibles : comparez-les au carburant que vos mondes peuvent fournir. La vérification du trajet affiche l’effet du moteur, déjà compté dans la vitesse et la consommation au départ. Un bouclier adapté supprime toujours l’usure due au champ d’une étoile. Les sondes et l’Ancre souveraine n’ont aucun effet de moteur.',
+      'Une coque garde le moteur monté par son chantier et ne brûle que ce carburant. Avant de poser une quille, le chantier compare la vitesse, la consommation et l’usure stellaire des trois moteurs. Changez d’abord l’outillage si un autre convient mieux à votre route. Les écarts restent faibles : comparez-les au carburant que vos mondes peuvent fournir. La vérification du trajet affiche l’effet du moteur, déjà compté dans la vitesse et la consommation du trajet. Un bouclier adapté supprime toujours l’usure due au champ d’une étoile. Les sondes et l’Ancre souveraine n’ont aucun effet de moteur.',
     engineSpeed: 'vitesse',
     engineBurn: 'consommation',
     engineWear: 'usure stellaire en vol',
@@ -320,9 +321,15 @@ export const codexFr = {
     primerSpeed: 'Vitesse accélérée',
     primerLast: 'Durée de l’accélération, en temps de charge',
     primerLastEnhanced: 'Avec une amorce améliorée',
+    tripTitle: 'Le carburant pendant un vol',
+    trip: 'Un vol brûle son carburant en route, selon la distance parcourue : la jauge baisse du départ à l’arrivée. Sous la jauge, Le trajet brûlera encore donne le carburant promis au reste du vol, et Restera à l’arrivée ce qui sera conservé. Le départ demande toujours de quoi couvrir tout le trajet.',
+    tripPromise: 'Un vaisseau en vol ne donne pas de carburant, et un système à bord ne brûle que ce que le trajet laisse libre. Si rien n’est libre, l’ordre est refusé et dit pourquoi. Si le vaisseau est perdu en route, son épave garde le carburant qu’il n’avait pas brûlé.',
+    tripExample: (pc: string) => `Exemple : petit cargo, soute vide, moteur froid, ${pc} pc`,
+    tripWhole: 'consommation du trajet',
+    tripHalf: 'à brûler encore à mi-chemin',
     turnTitle: 'Changer de cap en vol',
-    turn: 'Ouvrez l’instrument d’un vaisseau ou d’une sonde en vol. Choisissez Changer de cap, puis visez comme d’habitude. Le point de virage suit le vaisseau pendant la vérification. Le carburant rendu correspond à la part inutilisée de l’ancienne dépense, par qualité. Comparez le carburant au départ avec la nouvelle dépense. Le vaisseau poursuit sa route jusqu’à ce que vous choisissiez Lancer. Une annulation ou un refus laisse le vol d’origine en place.',
-    turnCost: 'Le réservoir paie chaque vol d’avance. Un virage rend le carburant inutilisé aux mêmes réserves avant le nouveau paiement. Seule la part déjà acquise d’une collecte compte. Les réserves de l’équipage continuent de baisser, et la coque garde l’usure de la distance parcourue. Un vaisseau seul en expédition ou en poursuite quitte sa mission. Un trajet manuel met en pause un programme en cours. Ouvrez Programmes de vol pour le vérifier avant de choisir Reprendre.',
+    turn: 'Ouvrez l’instrument d’un vaisseau ou d’une sonde en vol. Choisissez Changer de cap, puis visez comme d’habitude. Le point de virage suit le vaisseau pendant la vérification. Pas encore brûlé donne, par qualité, ce que l’ancien trajet laisse dans le réservoir. Comparez le carburant au départ avec la consommation du nouveau trajet. Le vaisseau poursuit sa route jusqu’à ce que vous choisissiez Lancer. Une annulation ou un refus laisse le vol d’origine en place.',
+    turnCost: 'Le nouveau trajet part avec le carburant réellement à bord. Seule la part déjà recueillie d’une collecte compte. Les réserves de l’équipage continuent de baisser, et la coque garde l’usure de la distance parcourue. Un vaisseau seul en expédition ou en poursuite quitte sa mission. Un trajet manuel met en pause un programme en cours. Ouvrez Programmes de vol pour le vérifier avant de choisir Reprendre.',
     turnMinimum: 'Distance minimale d’un vol ordinaire',
     supplies:
       'Une soute pleine augmente la consommation et réduit la vitesse. Contrôlez les réserves de votre équipage. La plus courte de celles dont dépendent ses membres vivants détermine l’autonomie. Un ancien manifeste commence à compter l’oxygène à la première livraison d’air. Le cercle cyan montre l’autonomie de l’équipage. Gardez une marge pour le trajet. Une réserve vitale vide à l’arrivée tue l’équipage. Le repère blanc indique le carburant au lancement. Les cases rouges signalent un manque de carburant. La piste inférieure prévoit un retour à poussée normale avec la même charge, sans ravitaillement. L’épave reste récupérable à l’endroit de la panne, avec le stock restant. Une alarme de survie peut ordonner un retour uniquement si le vaisseau peut encore voler.',

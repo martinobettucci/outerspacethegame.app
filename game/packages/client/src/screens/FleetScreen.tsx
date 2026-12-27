@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-79 | docs/AUDIO_PLAN.md §12.8 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O5-23 | docs/GAME_BOOK.md §10 | docs/DESIGN_GUIDE.md §3.4.1 | docs/DESIGN_SYSTEM_APP.md §14.125 | docs/MANUAL_PLAN.md §10.107 */
@@ -40,6 +41,8 @@ import { QuayWait } from '../components/QuayWait';
 import { readyCrew } from '../watch/crewReserves';
 import { SignalState } from '../components/SignalState';
 import { CrewBoard, duty } from '../components/CrewBoard';
+import { tankNow } from '../components/courseTurn';
+import { TripFuel } from '../components/TripFuel';
 import { containersUsedTotal, survivalDrainMult, totalFuelUnits } from '@atg/shared';
 import { ExpeditionDesk } from '../watch/ExpeditionDesk';
 import { routeValue, localFleet } from '../i18n/issuedNames';
@@ -169,7 +172,8 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
     if (!fromSearch || e.key === 'Enter') button?.focus();
   };
   const crew = current ? duty(current) : 0;
-  const fuel = current ? totalFuelUnits(current.fuel) : 0;
+  const tank = current ? tankNow(current, now) : {};
+  const fuel = totalFuelUnits(tank);
   const usage = current
     ? containersUsedTotal(current.cargo, current.itemCargo, current.vehicleContainers)
     : 0;
@@ -343,7 +347,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                 <span>
                   {fr ? 'Ordre de puisage' : legends.drawOrder} ·{' '}
                   {current.fuelOrder
-                    .map((grade) => tankLabel(lang,grade) + ' ' + formatMetric(lang,current.fuel[grade]??0,'',2) + ' u')
+                    .map((grade) => tankLabel(lang,grade) + ' ' + formatMetric(lang,tank[grade]??0,'',2) + ' u')
                     .join(' → ')}
                 </span>
               ) : (
@@ -363,6 +367,7 @@ export function FleetScreen({ lang = 'en' }: { lang?: 'en' | 'fr' } = {}) {
                   </div>
                 )
               )}
+              {leg && <TripFuel ship={current} now={now} lang={lang} />}
               {leg && (
                 <FleetOrders
                   lang={lang}

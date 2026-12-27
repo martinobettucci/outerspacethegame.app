@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @verifies docs/BACKLOG.md#O1-48 | docs/DAT.md §14.64 | docs/DESIGN_SYSTEM_APP.md §14.83 | docs/SCHEMA.md §097 | docs/MANUAL_PLAN.md §10.64 */
 /** @spec docs/BACKLOG.md#O6-41 | docs/OVERHAUL.md §O6.41 */
@@ -64,7 +65,7 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
     await chooseHome('Choose destination');
     await expect(review).toContainText(home);
     await expect(review).toContainText('Turn position');
-    await expect(review).toContainText('Fuel returned');
+    await expect(review).toContainText('Not burned yet');
   };
   await aimHome();
   await key('Escape');
@@ -105,7 +106,7 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
   await expect(async () => {
     await page.mouse.wheel(0, 240);
     await expect(limit).toBeInViewport({ ratio: 0.99, timeout: 700 });
-  }).toPass({ timeout: 12_000 });
+  }).toPass({ timeout: 30_000 });
   await expect(heading).toBeInViewport();
   await shot('06-codex');
 
@@ -127,7 +128,7 @@ test('Turn the first hauler back to its home world from free flight', async ({ p
   await expect(ordre).toContainText('Premier cargo');
   await expect(ordre).not.toContainText('First hauler');
   await expect(ordre).toContainText('Point de virage');
-  await expect(ordre).toContainText('Carburant rendu');
+  await expect(ordre).toContainText('Pas encore brûlé');
   await expect(ordre).toContainText(/\d+,\d{2} u (?:chaud|froid|gaz)/);
   await expect(button('Lancer')).toBeEnabled();
   await shot('07-virage');

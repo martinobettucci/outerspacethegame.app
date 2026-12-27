@@ -280,7 +280,8 @@ apart from a founding expedition (§12).
   fuel along the way, a construction takes its goods as it progresses. A
   missing good stops the works, which start again when it is there. Works can
   be abandoned: as for a demolition, half of what was taken comes back. What
-  has no duration is paid at once (DESIGN_GUIDE §6.0, not served yet).
+  has no duration is paid at once (DESIGN_GUIDE §6.0; the trip is served, the
+  works are not yet).
 - **The farm is the exception: it can make several foods at once** (owner,
   2026-12-27). One food at level 1, two at level 2, three at level 3, each
   consuming its own resources. A food whose resources are missing stops alone.

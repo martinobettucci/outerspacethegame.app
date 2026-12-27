@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–O6.3 | docs/DAT.md §14 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O1 | docs/GAME_BOOK.md §17/26 | docs/ASSET_PIPELINE.md §10 | docs/DAT.md §12 | docs/DESIGN_SYSTEM.md §7/9 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §10 */
@@ -89,9 +90,9 @@ test('Turn, pan, back out, compare a real flight receipt, reconnect and track it
   const review = page.getByRole('dialog', { name: 'Review course' });
   const read = async (label: string) =>
     parseFloat(await review.locator('dt').filter({ hasText: label }).locator('+dd').innerText());
-  const burn = await read('Launch burn');
+  const burn = await read('Trip burn');
   const tank = await read('Fuel at launch');
-  const left = await read('After launch');
+  const left = await read('At the arrival');
   expect(Math.abs(tank - burn - left)).toBeLessThan(0.011);
   await key('Tab');
   await expect(button('Launch')).toBeFocused();

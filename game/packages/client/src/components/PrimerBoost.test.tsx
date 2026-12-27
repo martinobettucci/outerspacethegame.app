@@ -41,15 +41,15 @@ describe('Primer boost during the flight', () => {
   const mission = {
     originX: 0, originY: 0, destX: 24, destY: 0, destBodyId: null,
     departedAt: new Date(0).toISOString(), arrivesAt: new Date(0.875 * day).toISOString(),
-    payment: { id: 'leg', draws: [{ grade: 'cold', units: 6 }], bends: [{ atMs: day / 4, share: 9 / 24 }] },
+    payment: { id: 'leg', balance: { cold: 0 }, draws: [{ grade: 'cold', units: 6 }], bends: [{ atMs: day / 4, share: 9 / 24 }] },
   };
   const ship = { status: 'transit', mission, fuel: { cold: 0 }, x: 0, y: 0 } as unknown as CourseShip;
-  it('puts the chart, the turning point, the fuel returned and the voyage gauge at the same place', () => {
+  it('puts the chart, the turning point, the fuel not burned and the voyage gauge at the same place', () => {
     for (const [t, pc] of [[0.125, 4.5], [0.25, 9], [0.5, 15], [0.875, 24]] as const) {
       expect(interpolatedShip(ship as never, t * day).x).toBeCloseTo(pc, 9);
       const turn = courseDeparture(ship, t * day);
       expect(turn.x).toBeCloseTo(pc, 9);
-      expect(turn.returned?.cold ?? 0).toBeCloseTo(6 * (1 - pc / 24), 9);
+      expect(turn.unburned?.cold ?? 0).toBeCloseTo(6 * (1 - pc / 24), 9);
       const voyage = readVoyage({ departMs: 0, arrivalMs: 0.875 * day, bends: mission.payment.bends }, t * day, 1);
       expect(voyage.progress).toBeCloseTo(pc / 24, 9);
     }

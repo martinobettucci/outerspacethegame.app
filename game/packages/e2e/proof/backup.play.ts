@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @verifies docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 /** @spec docs/BACKLOG.md#O6-23 | docs/OVERHAUL.md §O6.1/13/23 | docs/DAT.md §14.26 */
 import {localRun} from '../localRun';
@@ -90,9 +91,9 @@ test('With GPU disabled retain manual flight, surface commands and re-entry', as
   const review = page.getByRole('dialog', { name: 'Review course' });
   const read = async (label: string) =>
     parseFloat(await review.locator('dt').filter({ hasText: label }).locator('+dd').innerText());
-  const burn = await read('Launch burn');
+  const burn = await read('Trip burn');
   const tank = await read('Fuel at launch');
-  const left = await read('After launch');
+  const left = await read('At the arrival');
   expect(Math.abs(tank - burn - left)).toBeLessThan(0.011);
   await key('Tab');
   await expect(button('Launch')).toBeFocused();

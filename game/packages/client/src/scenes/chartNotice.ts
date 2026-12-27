@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/MANUAL_PLAN.md §10.9 */
@@ -28,7 +29,7 @@ export type ChartLine = { [K in keyof GalaxyText]: GalaxyText[K] extends string 
 interface Turn {
   x: number;
   y: number;
-  returned: ShipView['fuel'];
+  unburned: ShipView['fuel'];
 }
 interface Receipt {
   gotT: number;
@@ -71,13 +72,13 @@ function shared(lang: Language) {
       ended.map(({ recovered, code }) =>
         (recovered ? t.claimComplete : recovery.claimEnded) + ' · ' + (code ?? recovery.wreckSignal)).join(' / '),
     claiming: (hours: number) => t.claimStarted + ' · ' + routeValue(hours, lang) + ' h',
-    turned: ({ x, y, returned }: Turn, arrivesAt: string, burned: number) => {
+    turned: ({ x, y, unburned }: Turn, arrivesAt: string, burned: number) => {
       const fr = lang === 'fr';
       const place = `${routeValue(x, lang, 2)} · ${routeValue(y, lang, 2)} pc. `;
-      const refund = Object.keys(returned).length
-        ? (fr ? 'Carburant rendu ' : 'Returned ') + gradeList(returned, lang) + '. '
+      const kept = Object.keys(unburned).length
+        ? (fr ? 'Pas encore brûlé : ' : 'Not burned yet: ') + gradeList(unburned, lang) + '. '
         : '';
-      return (fr ? 'Cap modifié à ' : 'Course changed at ') + place + refund + course(arrivesAt, burned);
+      return (fr ? 'Cap modifié à ' : 'Course changed at ') + place + kept + course(arrivesAt, burned);
     },
     probeSent: (arrivesAt: string) => t.probeLaunched + ' ' + arrival(arrivesAt),
     underway: (arrivesAt: string, burned: number) => t.departed + ' ' + course(arrivesAt, burned),

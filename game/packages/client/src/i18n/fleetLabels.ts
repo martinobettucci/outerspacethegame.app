@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O2-40 | docs/DESIGN_SYSTEM_APP.md §14.116 */
 /** @spec docs/BACKLOG.md#O2-46 | docs/GAME_BOOK.md §14 | docs/DESIGN_GUIDE.md §8.1 | docs/DAT.md §14.100 | docs/DESIGN_SYSTEM.md §6/8/9 | docs/DESIGN_SYSTEM_APP.md §14.118 | docs/MANUAL_PLAN.md §10.99 */
@@ -291,6 +292,11 @@ const en = {
   crew: 'crew ·',
   crewOne: 'crew ·',
   legacyAir: 'Legacy air',
+  tripFuel: 'Fuel of the trip',
+  tripStillBurns: 'Trip will still burn',
+  tripStillCollects: 'Scoop will still collect',
+  tripArrival: 'Left at the arrival',
+  tripDry: 'empty',
   refillTarget: 'Refill target ·',
   dInReserve: 'd in reserve',
   returnAt: '· return at',
@@ -693,6 +699,11 @@ const fr: typeof en = {
   crew: 'membres ·',
   crewOne: 'membre ·',
   legacyAir: 'Ancienne réserve d’air',
+  tripFuel: 'Carburant du trajet',
+  tripStillBurns: 'Le trajet brûlera encore',
+  tripStillCollects: 'L’écope collectera encore',
+  tripArrival: 'Restera à l’arrivée',
+  tripDry: 'vide',
   refillTarget: 'Niveau à atteindre ·',
   dInReserve: 'j de réserve',
   returnAt: '· retour à',

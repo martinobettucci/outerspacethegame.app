@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-86 | docs/DESIGN_SYSTEM_APP.md §14.140 | docs/MANUAL_PLAN.md §10.123 */
 /** @spec docs/BACKLOG.md#O1-85 | docs/DESIGN_SYSTEM_APP.md §14.139 | docs/MANUAL_PLAN.md §10.122 */
 /** @spec docs/BACKLOG.md#O1-95 | docs/DESIGN_SYSTEM_APP.md §14.145 | docs/MANUAL_PLAN.md §10.125 */
@@ -361,7 +362,7 @@ export const codexEn = {
       'Only the tabs that hold something for this ship are listed. A ship with a single group shows no tabs. Its name, state, timer and launch key stay in view whatever tab is open. A round lamp on a tab means work in progress there. An amber diamond asks for your attention, such as a low gauge or a paused programme. Point at the tab to read which one it is. A quantity you typed is kept when you change tabs. The open tab stays the same when you select another ship that has it. On the keyboard, use the left and right arrows, Home and End to move between tabs, then Tab to enter the orders.',
     engineTitle: 'Engine and fuel',
     engine:
-      'A hull keeps the engine its yard fits and burns only that fuel. Before you lay a keel, the shipyard compares speed, burn and star wear for the three engines. Retool the yard first if another one suits your route. The differences are small, so weigh them against the fuel your worlds can supply. Review course shows the engine effect, already counted in the speed and the launch burn. A matching shield still stops the wear of a star’s field. Scouts and Sovereign anchor have no engine effect.',
+      'A hull keeps the engine its yard fits and burns only that fuel. Before you lay a keel, the shipyard compares speed, burn and star wear for the three engines. Retool the yard first if another one suits your route. The differences are small, so weigh them against the fuel your worlds can supply. Review course shows the engine effect, already counted in the speed and the trip burn. A matching shield still stops the wear of a star’s field. Scouts and Sovereign anchor have no engine effect.',
     engineSpeed: 'speed',
     engineBurn: 'burn',
     engineWear: 'star wear in flight',
@@ -372,9 +373,15 @@ export const codexEn = {
     primerSpeed: 'Boosted speed',
     primerLast: 'The boost lasts, in charge times',
     primerLastEnhanced: 'With an enhanced primer',
+    tripTitle: 'Fuel during a flight',
+    trip: 'A flight burns its fuel along the way, with the distance flown, so the gauge falls from the launch to the arrival. Under the gauge, Trip will still burn gives the fuel promised to the rest of the flight, and Left at the arrival gives what stays. A launch still needs enough fuel for the whole trip.',
+    tripPromise: 'A ship in flight gives no fuel, and a system aboard burns only what the trip leaves free. When nothing is free, the order is refused and says why. If the ship is lost on the way, its wreck holds the fuel that it had not burned.',
+    tripExample: (pc: string) => `Example: small cargo ship, empty hold, cold engine, ${pc} pc`,
+    tripWhole: 'burn of the trip',
+    tripHalf: 'still to burn halfway',
     turnTitle: 'Change course in flight',
-    turn: 'Open the instrument of a ship or probe in flight. Choose Change course and aim as usual. Turn position follows the ship while you review. Fuel returned shows the unused part of the old burn by grade. Check Fuel at launch against the new burn. The ship keeps flying until you press Launch. Cancelling or receiving a refusal leaves the original flight in place.',
-    turnCost: 'Tanks pay in advance for each flight. A turn returns unused fuel to the same tanks before the new payment. Only the part of a pickup already earned counts. The reserves of the crew keep running down, and the hull keeps the wear from the distance flown. A lone ship on an expedition or pursuit leaves that mission. A manual course pauses a running programme. Open Flight programmes to review it before choosing Resume.',
+    turn: 'Open the instrument of a ship or probe in flight. Choose Change course and aim as usual. Turn position follows the ship while you review. Not burned yet shows, by grade, what the old course has left in the tank. Compare Fuel at launch with the trip burn of the new course. The ship keeps flying until you press Launch. Cancelling or receiving a refusal leaves the original flight in place.',
+    turnCost: 'The new course starts with the fuel that is really aboard. Only the part of a pickup already collected counts. The reserves of the crew keep running down, and the hull keeps the wear from the distance flown. A lone ship on an expedition or pursuit leaves that mission. A manual course pauses a running programme. Open Flight programmes to review it before choosing Resume.',
     turnMinimum: 'Minimum ordinary flight distance',
     supplies:
       'A full hold costs speed and fuel. Check the reserves of your crew before flight. The shortest one its living members depend on sets endurance. A legacy manifest starts counting oxygen on its first air delivery. The cyan circle shows crew endurance. Keep a margin for the crossing. An empty life-support reserve on arrival kills the crew. The white stop on the course gauge marks fuel at launch. Red cells need more fuel. The lower track budgets the same load for the return at normal thrust, with no pickups. The wreck can be recovered where the supplies ran out, with only the remaining stock. A survival alarm can order a real return only while the ship can still fly.',

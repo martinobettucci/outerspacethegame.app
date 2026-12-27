@@ -2,8 +2,8 @@
 /**
  * The one model of a trip that changes speed on its way. A drive lists its
  * successive paces. The trip turns them into a duration and into bends. The
- * recorded leg keeps the bends, and every reader (position, turn, fuel
- * returned, interception, debris, stellar toll, chart) goes through them.
+ * recorded leg keeps the bends, and every reader (position, turn, tank
+ * in flight, interception, debris, stellar toll, chart) goes through them.
  * A trip at one speed has no bend and stays a straight line between its dates.
  */
 

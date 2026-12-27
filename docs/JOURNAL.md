@@ -11544,3 +11544,22 @@ under the workshop alone.
 **Found by the older stereo journeys.** `proof/workshopEar.play.ts` was red before this unit: the temperate recording of nature leans from −5.3 to +2.0 dB between its sides, and the yard voice lay about 12 dB under it. It passes with the separate bus and the lift, its expected figures unchanged. `proof/stereo.play.ts` then showed that, fully zoomed in, a building a fifth of the width aside was not lifted at all. The lift therefore reaches twice farther from the middle than the level falloff (`NEARNESS.spread`). Refused: lifting on the zoom alone, which would bring forward everything in the picture.
 
 An inspection takes its proximity from the focus of its camera to the power 0.6: the square root left only 2.4 dB between the two shots of a site monitor, too little once the limiter has acted, and 0.75 put the whole view under the score. The hull monitor, which has a single shot, counts its zoom 2.7 times so that the probe stays over the score.
+
+## 2026-12-27 — O2.52: a trip burns its fuel along the way
+
+**Problem.** The launch wrote the tank already lowered by the whole trip, so the gauge fell at once. A ship lost halfway left a wreck without the fuel that it had not burned.
+
+**Observed.** The leg already recorded its burn by grade, in order, with its changes of speed. A new course already used it to give back the unflown part. What was missing is the reading: every screen and every rule read the column as it was.
+
+**Decisions.**
+- **The column keeps the figure of the arrival, and one shared function computes the tank of the instant.** Refused: storing the tank of the launch and lowering it at the arrival. Every trip under way would need a migration, and a late arrival event would show a tank that never burned. Refused: a periodic debit, which costs an event per ship and is never exact between two.
+- **No migration.** Trips under way already hold their burn. Their gauge rises to its real level when the version arrives, and they land on the same figure. A very old leg without a receipt shows its balance.
+- **Promised fuel is what the trip will still burn.** An order may take the rest. A gift of fuel already needed two ships at rest: it now says why. A system that burns fuel starts only when something is free. Refused: letting it eat the promised part, which would set a crew adrift by a press of a key, while the launch exists to prevent that.
+- **A converter that fills the tank** sees the place that the trip has really freed.
+- **A wreck keeps the real quantity of every grade.** The former code settled only the active grade.
+- **The scoop.** What it will collect is counted in the balance and never in the tank before it is collected.
+- **On a phone, the timer of the ship panel takes two lines.** Measured in French: it took five, and left 18 px for the readings, so that the two lines of the trip could never be read together.
+
+**The other consumables of a trip.** Food, water, air, cells and silicon of the crew already run on a continuous clock, in closed form (`evalShipSurvival`). The people carried by a Crusader draw from its stores at a daily count. Systems that run in flight are paid by the time elapsed. Nothing else is taken at the launch for the trip.
+
+**Checked.** Units at any moment and at the arrival, integration at ×1 and ×3600 for each kind of trip, a played flight with three readings of the gauge at three sizes and in both languages.

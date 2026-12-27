@@ -356,3 +356,12 @@
   background: #ff8868;
   box-shadow: 0 0 6px #ff5e39;
 }
+/* @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_SYSTEM_APP.md §14.148 — on a low screen the timer takes two lines, so that both lines of the trip fit under the tabs. */
+@media(max-height:639px){
+  .helm>.ls-operation-timer{grid-template-columns:auto minmax(0,1fr) auto;gap:1px 9px;padding-block:5px}
+  .helm>.ls-operation-timer .ls-operation-timer__copy{display:contents}
+  .helm>.ls-operation-timer .ls-operation-timer__signal{grid-row:1/3}
+  .helm>.ls-operation-timer .ls-operation-timer__label{grid-area:1/2}
+  .helm>.ls-operation-timer .ls-operation-timer__deadline{grid-area:1/3}
+  .helm>.ls-operation-timer .ls-operation-timer__value{grid-area:2/2/3/-1}
+}

@@ -74,6 +74,15 @@ export const ships = {
     'Only a manual order can change an ordinary flight.',
     'Seul un ordre manuel peut modifier un vol ordinaire.',
   ),
+  /** @spec docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 */
+  fuelPromisedToTrip: pair(
+    'The fuel aboard is promised to the trip. Wait for the arrival, or stop both ships, before giving any.',
+    'Le carburant à bord est promis au trajet. Attendez l’arrivée, ou arrêtez les deux vaisseaux, avant d’en donner.',
+  ),
+  fuelPromisedNoSpare: pair(
+    'The trip will burn all the fuel left aboard. This system needs fuel to run. Start it after the arrival.',
+    'Le trajet brûlera tout le carburant à bord. Ce système en consomme pour tourner. Lancez-le après l’arrivée.',
+  ),
   courseAwaitArrival: pair(
     'Wait for arrival before setting a new course.',
     'Attendez l’arrivée avant de choisir un nouveau cap.',

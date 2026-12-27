@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109 | docs/DAT.md §14.93 */
 /** @spec docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/DESIGN_SYSTEM_APP.md §14.49/14.106 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O2-35 | docs/FLIGHT.md §27 | docs/FLEET_INSTRUCTIONS.md §11 | docs/DAT.md §14.49 | docs/DESIGN_SYSTEM_APP.md §14.70 | docs/MANUAL_PLAN.md §10.49 */
@@ -7,6 +8,7 @@ import { crewSize, totalFuelUnits } from '@atg/shared';
 import type { ShipView } from '../api';
 import { classifyWatch, describeEntry, isUrgent } from './classifyWatch';
 import { shipOutlook } from './crewReserves';
+import { tankNow } from '../components/courseTurn';
 import { runFleetSearch } from './fleetSearch';
 import type { Mode } from './WatchMode';
 
@@ -42,7 +44,7 @@ export function fleetIndex(rows: readonly Manifest[], query: string, mode: Mode,
         // The Forged on standby hold no post.
         people: s.crewCount - (s.survival.standby ? s.crewPeople.forged : 0),
         minimum,
-        fuel: totalFuelUnits(s.fuel),
+        fuel: totalFuelUnits(tankNow(s, now)),
         tank: s.tankU,
         oxygenKnown: s.survival.oxygen !== null || !(s.crewPeople.human + s.crewPeople.vess),
         onboardDrain: isDrawing(s.survival),

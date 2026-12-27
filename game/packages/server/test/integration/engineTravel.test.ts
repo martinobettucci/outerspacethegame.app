@@ -87,6 +87,6 @@ it('keeps the arrival and the receipt of a ship that already flew before the rul
   const at = s.now + (promised.getTime() - s.now) / 4;
   const turned = await fly(6, 12, at);
   expect(turned.turn).toMatchObject({ x: s.x + 6, y: s.y });
-  expect(turned.turn!.returned.hot).toBeCloseTo(4.5, 9);
+  expect(turned.turn!.unburned.hot).toBeCloseTo(4.5, 9);
   expect(turned.arrivesAt.getTime() - at).toBeCloseTo((day * 12) / (HULLS.cargo_s.speedPcPerDay * ENGINE_TRAVEL.hot.speed), -1);
 });

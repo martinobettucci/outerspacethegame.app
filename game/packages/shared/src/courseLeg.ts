@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O2-30 | docs/DESIGN_GUIDE.md §8.3 | docs/FLIGHT.md §8/20 | docs/SCHEMA.md §095 | docs/MANUAL_PLAN.md §5 */
 /** @spec docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/12/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import type { Plot } from './orbitals.js';
@@ -15,6 +16,8 @@ export interface FuelDraw {
 /** Owner's statement. No field locations or future crossings leave the server. */
 export interface FlightPayment {
   id: string;
+  /** The tank at the arrival, advance of the scoop included. */
+  balance: Tank;
   draws: FuelDraw[];
   /** Changes of speed on the way. Absent when the leg is flown at one speed. */
   bends?: LegBend[];
@@ -22,7 +25,8 @@ export interface FlightPayment {
 }
 
 export interface FlightTurn extends Plot {
-  returned: Tank;
+  /** What the abandoned leg had not burned. It is in the tank of the new one. */
+  unburned: Tank;
 }
 
 export interface ScoopArc {
@@ -60,8 +64,9 @@ export function unearnedPickup(credited: number, arcs: readonly ScoopArc[], prog
   return Math.max(0, credited - earned);
 }
 
-/** Pay once and keep the exact debit sequence, including fractional compartments. */
-export function prepayBurn(
+/** The burn of a trip, in the exact order of the grades, or null when the tank
+ * does not cover it. `fuel` is what stays at the arrival. */
+export function planBurn(
   tank: Tank, engine: string | null, selector: readonly string[] | null, units: number,
 ): { fuel: Tank; draws: FuelDraw[] } | null {
   if (!Number.isFinite(units) || units < 0) return null;
@@ -84,26 +89,49 @@ export function prepayBurn(
   return left > rounding ? null : { fuel, draws };
 }
 
-/** Distance consumes the front of the recorded sequence. Reordering the
- * selector, changing loads or losing a boost cannot reprice that burn. */
-export function returnUnflown(
-  tank: Tank, draws: readonly FuelDraw[], progress: number, scoop?: FlightPayment['scoop'],
-): { fuel: Tank; returned: Tank } {
-  const fuel = { ...tank }, returned: Tank = {};
-  if (progress >= 1) return { fuel, returned };
+/** The tank at one instant of a trip (O2.52). */
+export interface FlightTank {
+  /** What is really aboard. */
+  fuel: Tank;
+  /** What the trip will still burn, grade by grade. It is promised to the trip. */
+  unburned: Tank;
+  /** What an order may take without leaving the ship dry on the way. */
+  spare: Tank;
+}
+
+/** `balance` is the tank as it will be at the arrival, advance of the scoop
+ * included. Distance consumes the front of the recorded sequence. Reordering
+ * the selector, changing loads or losing a boost cannot reprice that burn. */
+export function flightTank(
+  balance: Tank, draws: readonly FuelDraw[], progress: number, scoop?: FlightPayment['scoop'],
+): FlightTank {
+  const fuel = { ...balance }, unburned: Tank = {}, spare = { ...balance };
+  if (progress >= 1) return { fuel, unburned, spare };
   let spent = fraction(progress) * draws.reduce((total, d) => total + d.units, 0);
   for (const { grade, units } of draws) {
     const used = Math.min(spent, units);
     spent -= used;
     if (units <= used) continue;
-    const credit = units - used;
-    returned[grade] = (returned[grade] ?? 0) + credit;
-    fuel[grade] = (fuel[grade] ?? 0) + credit;
+    const left = units - used;
+    unburned[grade] = (unburned[grade] ?? 0) + left;
+    fuel[grade] = (fuel[grade] ?? 0) + left;
   }
-  // The old collection estimate is an advance, never extra range for a turn.
+  // A pickup still to come is an advance, never fuel aboard nor extra range.
   if (scoop) {
     const { grade, unearned, limit } = scoop;
     fuel[grade] = Math.min(limit, Math.max(0, (fuel[grade] ?? 0) - unearned));
+    spare[grade] = Math.max(0, (spare[grade] ?? 0) - unearned);
   }
-  return { fuel, returned };
+  return { fuel, unburned, spare };
+}
+
+/** What a converter may burn, and the capacity it may fill. In flight the
+ * trip keeps its fuel, and a pickup still to come keeps its place. */
+export function converterTank(
+  tank: FlightTank, grade: string, capacity: number, unearned = 0,
+): { fuel: number; tank: number } {
+  return {
+    fuel: tank.spare[grade] ?? 0,
+    tank: Math.max(0, capacity - Math.max(tank.unburned[grade] ?? 0, unearned)),
+  };
 }

@@ -163,7 +163,7 @@ readable after any camera adjustment.
 
 The review shows hull, distance, travel duration both in game days and wall
 time, tank capacity, usable fuel, the projected local refill and the
-prepaid burn. Include the effect of cargo, passive fittings, an active
+fuel that the trip will burn. Include the effect of cargo, passive fittings, an active
 primer and gravity assist near a known star. Show the limit set by the actual crew: the reserves its people use, the purifier, the first loss and the survival alarm.
 Quote a powered range for the current load with DG §8.4 and preserve the
 owner's 95% red and 45% green fuel circles. Show crew endurance separately.
@@ -247,7 +247,7 @@ channels, including their different access rules.
 
 For an outbound review, calculate the return trip at identical load
 and ordinary thrust. Do not assume the same field boost at the other
-end. A round trip estimate includes prepayment of the first leg.
+end. A round trip estimate subtracts the burn of the first leg first.
 Show the shortfall even if the first leg is possible. Only show precise
 local prices and inventory once in contact at that port. Preserve
 one-way expeditions, colonization and rendezvous plans. Include a
@@ -301,7 +301,7 @@ actual exposure. A departure in progress retains its recorded ETA.
 
 Fuel drawn from a star must stop at physical capacity, even before a late
 worker handles the full event. Leaving harvest settles the three stocks,
-releases the star and reads the new balance before any preburn. A pump,
+releases the star and reads the new balance before the launch. A pump,
 cargo hose and star collector cannot draw or fill the same tank at once.
 Reject either order when already committed. Keep completed or cancelled
 transfers, collected quantities and subsequent idle charges consistent.
@@ -697,13 +697,27 @@ of the turn. It applies to an ordinary leg. An engaged ship, a hull inside a
 gate crossing, a sealed hull and a vessel serving a siege keep their usual
 refusals.
 
-- **Fuel.** A leg is prepaid. The burn of the distance not yet flown returns
-  to the tanks it came from, grade by grade, then the new leg is priced and
-  prepaid as any departure. A refused course returns nothing and changes
-  nothing. A prepaid leg cannot run dry between two points. The fuel clock
-  of GAME_BOOK §6 therefore decides at departure, then on station.
-  The distance already flown follows the recorded speeds of the leg, so a
-  turn before and after the end of a primer boost returns the exact unused part.
+- **Fuel (O2.52).** A trip burns its fuel along the way. At any moment the
+  tank holds what it held at the launch, less the burn of the distance flown,
+  plus what a ram scoop has really collected. The grades burn in the order
+  written at the launch. The distance follows the recorded speeds of the leg,
+  before and after the end of a primer boost. At the arrival the tank holds
+  exactly the figure of the review. The new leg starts from the tank as it is at the turn, and is
+  priced and refused as any departure. A refused course changes nothing.
+- **Fuel promised to the trip (O2.52).** The launch is refused when the tank
+  does not cover the trip. From there on, the part that the trip will still
+  burn is promised to it. An order takes only the rest: what the tank will
+  hold at the arrival, less what a scoop has not collected yet. A gift of
+  fuel needs two ships at rest, so it is always refused in flight, with this
+  reason. A system that burns fuel starts only when something is free, and
+  stops when that part is used. So no order leaves a ship dry between two
+  points.
+- **Out of fuel for another reason (O2.52).** An escort that runs dry beside
+  its convoy (§23), or a ship on station, is adrift where it is, under the
+  rules of a stranded ship (DG §3.5).
+- **What a lost ship leaves (O2.52).** A wreck keeps the real quantity of each
+  grade at the instant of the loss. A hull destroyed in battle leaves debris
+  and no tank.
 - **Time and exposure.** Air, food and water keep their continuous clock.
   Hull tolls of the flown part (§21) are settled at the turn, and the new
   leg starts with none.
@@ -714,7 +728,7 @@ refusals.
   at rest. A programme never turns a ship by itself in mid-leg.
 - **Expeditions.** A hull that sails alone in an expedition or a vengeance
   leaves that mission when it turns. The mission ends as stopped, its muster
-  does nothing, and the paid leg returns its unspent burn like any other. A
+  does nothing, and the new leg starts from the real tank like any other. A
   member of a formation of several hulls keeps the refusal of §27 until it is
   released.
 - **Knowledge.** Observers follow the new heading only while they see the

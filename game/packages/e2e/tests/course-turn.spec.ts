@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/MANUAL_PLAN.md §10.126 */
 /** @verifies docs/BACKLOG.md#O2-25 | docs/FLIGHT.md §8/20 | docs/DESIGN_GUIDE.md §9.1 | docs/MANUAL_PLAN.md §5 */
 import { test, expect } from '@playwright/test';
 import { MIN_FLIGHT_PC, type FlightPayment, type FlightTurn } from '@atg/shared';
@@ -41,7 +42,7 @@ test('Review follows the moving hull and rejects an old or fabricated course', a
   await expect(turn).toContainText('pc');
   const previous = await turn.innerText();
   await expect(turn).not.toHaveText(previous);
-  await expect(review).toContainText('Fuel returned');
+  await expect(review).toContainText('Not burned yet');
   await expect(review).toContainText('Powered range');
   await expect(button('Launch')).toBeEnabled();
   await expect(button('Launch')).toHaveClass(/chart-key--hot/);
@@ -79,7 +80,7 @@ test('Review follows the moving hull and rejects an old or fabricated course', a
   expect(accepted.request().postDataJSON()).toEqual({ bodyId: home, to: from, legId: newLeg });
   const result = await accepted.json() as { turn: FlightTurn };
   expect(result.turn.x).toBeGreaterThan(x);
-  expect(Object.values(result.turn.returned).some(n => n > 0)).toBe(true);
+  expect(Object.values(result.turn.unburned).some(n => n > 0)).toBe(true);
   const after = await read();
   expect(after.mission).toMatchObject({ originX: result.turn.x, originY: result.turn.y, destBodyId: home });
   await expect(page.locator('.galaxy-notice')).toContainText('Course changed');
@@ -132,10 +133,10 @@ test('A probe can pay for its return with the unused part of its outbound burn',
   await page.getByLabel('Choose destination', { exact: true }).selectOption('body:' + planetId);
   const review = page.getByRole('dialog', { name: 'Review course' });
   await expect(review).toContainText('Turn position');
-  await expect(review.getByText('Fuel returned').locator('+ dd')).toContainText(origin.fuelType);
+  await expect(review.getByText('Not burned yet').locator('+ dd')).toContainText(origin.fuelType);
   await expect(review.getByText('Crew endurance')).toHaveCount(0);
-  const burn = review.getByText('Launch burn').locator('+ dd');
-  await expect.poll(async () => parseFloat(await burn.innerText())).toBeGreaterThan(enRoute.fuel[origin.fuelType]!);
+  const burn = review.getByText('Trip burn').locator('+ dd');
+  await expect.poll(async () => parseFloat(await burn.innerText())).toBeGreaterThan(enRoute.mission!.payment.balance[origin.fuelType]!);
   await expect(button('Launch')).toBeEnabled();
   await page.screenshot({ path: info.outputPath('probe.png') });
   const response = page.waitForResponse(r => r.url().endsWith(move) && r.request().method() === 'POST');
@@ -143,7 +144,7 @@ test('A probe can pay for its return with the unused part of its outbound burn',
   const accepted = await response;
   expect(accepted.ok()).toBe(true);
   const { turn } = await accepted.json() as { turn: FlightTurn };
-  expect(turn.returned[origin.fuelType]).toBeGreaterThan(0);
+  expect(turn.unburned[origin.fuelType]).toBeGreaterThan(0);
   await expect.poll(async () => (await read()).status, { timeout: 45_000 }).toBe('hovering');
   expect((await read()).mission).toBeNull();
 });

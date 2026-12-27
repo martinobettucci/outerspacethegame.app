@@ -937,7 +937,7 @@ sprite contract in `docs/ASSET_PIPELINE.md`.
 
 ### 6.0 Everything is paid as it is used (owner, 2026-12-27; O5.28, O5.29, O2.52)
 
-Not served yet: until O5.28 is published, the construction workflow below takes the whole price at the placement.
+The trip is served (O2.52, FLIGHT §20). The works are not yet: until O5.28 is published, the construction workflow below takes the whole price at the placement.
 
 A thing that lasts takes its goods all along, never at the signature. It holds for the fuel of a trip, a construction, a level, a ship, a unit, a probe, an item, a repair, a refit, a retool, a training, and for whatever is added later.
 
@@ -946,7 +946,7 @@ A thing that lasts takes its goods all along, never at the signature. It holds f
 - **A missing good stops the work.** It keeps its progress, takes nothing, and says which good it waits for. It starts again by itself when the good is there. Its end moves by the time lost. The player is told once when it stops.
 - **Several works on one store.** The oldest is served first, the others with what is left. Food, water, air and the reserves already protected for people come before any work.
 - **Abandoning is like demolishing.** Any work can be given up. Half of what it has really taken comes back, and nothing for what it had not taken yet. An abandoned construction frees its plot after the demolition time. An abandoned level gives the building back at its former level, at work again.
-- **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
+- **A trip burns its fuel along the way.** The tank goes down with the distance. A launch is still refused when the tank does not cover the trip: a crew is not sent to be lost. A trip that is cut, diverted or lost keeps in the tank what it had not burned. The fuel that the trip will still burn is promised to it: an order that wants it is refused and says so. Fuel lost on the way for another reason leaves the ship adrift where it runs dry.
 - **What has no duration is still paid at once:** a technology, a purchase, a toll, a gift.
 - **Works already paid** when the rule arrives count as fully debited: they finish without paying twice, and give back half of the share already done plus everything not used yet.
 
@@ -1098,7 +1098,7 @@ hover burn **0.06 u/day** (≥3× leaner than the leanest hull; dry tank =
 probe LOST, not stranded), **50 HP** hull, attackable. Born hovering
 their homeworld with 25 % fuel (§8.1-v3 birth rule, natal star type);
 **star scoop** ≤8 pc refills the tank for −10 HP. **Multi-fuel tank**:
-separate stocks per chemistry, per-probe consumption order, ordered preburn.
+separate stocks per chemistry, per-probe consumption order, burned in that order along the way.
 Three levels, pad-level gated, surcosts stack [TUNE]: **L1** base (60 pc
 arrival sky) · **L2** +20 ore +10 silicon — onboard L1 telescope (260 pc
 continuous, swept even IN TRANSIT) and HALF hover burn · **L3** +40 ore +25 silicon — L2 +

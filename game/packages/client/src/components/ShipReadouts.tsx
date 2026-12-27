@@ -1,3 +1,4 @@
+/** @spec docs/BACKLOG.md#O2-52 | docs/DESIGN_GUIDE.md §6.0 | docs/FLIGHT.md §20 | docs/DESIGN_SYSTEM_APP.md §14.148 | docs/MANUAL_PLAN.md §10.126 */
 /** @spec docs/BACKLOG.md#O1-74 | docs/DAT.md §14.110 | docs/DESIGN_SYSTEM_APP.md §14.128 */
 /** @spec docs/BACKLOG.md#O1-52 | docs/BACKLOG.md#O1-62 | docs/DESIGN_SYSTEM_APP.md §14.109, §14.106 | docs/DAT.md §14.93 | docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2, §8.8 | docs/MANUAL_PLAN.md §10.90 */
 /** @spec docs/BACKLOG.md#O1-63 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/DESIGN_SYSTEM.md §7 | docs/MANUAL_PLAN.md §5 */
@@ -14,12 +15,15 @@ import {tankLabel,formatMetric} from '../i18n/displayUnits'
 import { fleetLabels } from '../i18n/fleetLabels';
 import {pressure} from './recovery'
 import { lowGauge } from './shipLamps';
+import { tankNow } from './courseTurn';
+import { TripFuel, tripFuel } from './TripFuel';
+import { useGameClock } from '../hooks/useGameClock';
 import {Scope} from './RecoveryWatch'
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §13 | docs/DESIGN_GUIDE.md §8.1 | docs/GAME_BOOK.md §12 | docs/MANUAL_PLAN.md §4 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
 /** @spec docs/BACKLOG.md#O1 | docs/DESIGN_SYSTEM_APP.md §14.3–§14.5 | docs/OVERHAUL.md §O1 | docs/ASSET_PIPELINE.md §10 | docs/MANUAL_PLAN.md §10 */
 /** @spec docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–10 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 /** @spec docs/BACKLOG.md#O2-26 | docs/FLIGHT.md §21 | docs/GAME_BOOK.md §22 | docs/DESIGN_GUIDE.md §8.8/10.4 | docs/DESIGN_SYSTEM_APP.md §14.5 | docs/MANUAL_PLAN.md §5 */
 import { Fuel, Shield, Users } from 'lucide-react';
 import {
@@ -44,12 +48,15 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
   const t = useText();
   const lang=usePanelLanguage()
   const legends=fleetLabels[lang]
-  const tank = totalFuelUnits(s.fuel),
-    fuelRate = s.fuelRatePerDay;
+  // In flight the needle follows the distance, every second (O2.52).
+  const now = useGameClock();
+  const trip = tripFuel(s, now);
+  const tank = totalFuelUnits(tankNow(s, now)),
+    fuelRate = trip?.burn === 0 ? 0 : s.fuelRatePerDay;
   const { hp, maxHp, wearPerDay } = s.hull;
   const fed = s.status === 'hovering' && bodies.some((b) => b.owned && b.id === s.hoverBodyId);
   const fuelName=tankLabel(lang,s.hullCategory==='probe'?'mixed':s.fuelType)
-  const readout = (label: string, n: number, max: number, unit: string, rate: number, hint: string) => {
+  const readout = (label: string, n: number, max: number, unit: string, rate: number, hint: string, detail?: ReactNode) => {
     const pct = Math.min(100, Math.max(0, (100 * n) / max));
     return (
       <section className="helm-gauge" key={label} aria-label={label} data-warning={lowGauge(n, max)}>
@@ -84,6 +91,7 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
             {hint}
           </span>
         )}
+        {detail}
       </section>
     );
   };
@@ -103,6 +111,7 @@ export function Meters({ ship: s, bodies }: { ship: ShipView; bodies: GalaxyBody
               : fed
                 ? t.galaxy.fuelServedByPlanet
                 : '',
+          <TripFuel ship={s} now={now} lang={lang} />,
         )}
       {maxHp > 0 &&
         readout(

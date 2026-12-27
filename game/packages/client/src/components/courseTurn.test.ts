@@ -7,7 +7,7 @@ const start = Date.UTC(2026, 8, 24);
 const mission = {
   originX: 100, originY: 200, destX: 260, destY: 200, destBodyId: null,
   departedAt: new Date(start).toISOString(), arrivesAt: new Date(start + 8000).toISOString(),
-  payment: { id: 'one', draws: [{ grade: 'gas', units: 1 }, { grade: 'hot', units: 3 }, { grade: 'cold', units: 4 }] },
+  payment: { id: 'one', balance: { gas: 0, hot: 0, cold: 5 }, draws: [{ grade: 'gas', units: 1 }, { grade: 'hot', units: 3 }, { grade: 'cold', units: 4 }] },
 };
 const moving: CourseShip = {
   status: 'transit', x: 101, y: 200, mission,
@@ -16,11 +16,11 @@ const moving: CourseShip = {
 
 it('quotes turns from the moving point, never from a stale survey or an earlier preview', () => {
   const first = courseDeparture(moving, start + 2000);
-  expect(first).toMatchObject({ x: 140, y: 200, returned: { hot: 2, cold: 4 }, fuel: { gas: 0, hot: 2, cold: 9 } });
-  expect(gradeList(first.returned!)).toBe('2.00 u hot · 4.00 u cold');
-  expect(gradeList(first.returned!, 'fr')).toBe('2,00 u chaud · 4,00 u froid');
+  expect(first).toMatchObject({ x: 140, y: 200, unburned: { hot: 2, cold: 4 }, fuel: { gas: 0, hot: 2, cold: 9 } });
+  expect(gradeList(first.unburned!)).toBe('2.00 u hot · 4.00 u cold');
+  expect(gradeList(first.unburned!, 'fr')).toBe('2,00 u chaud · 4,00 u froid');
   expect(courseDeparture(moving, start + 6000)).toMatchObject({
-    x: 220, y: 200, returned: { cold: 2 }, fuel: { gas: 0, hot: 0, cold: 7 },
+    x: 220, y: 200, unburned: { cold: 2 }, fuel: { gas: 0, hot: 0, cold: 7 },
   });
   expect(moving.fuel).toEqual({ gas: 0, hot: 0, cold: 5 });
 });

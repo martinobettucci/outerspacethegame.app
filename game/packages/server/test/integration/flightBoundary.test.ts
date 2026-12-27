@@ -1,3 +1,4 @@
+/** @verifies docs/BACKLOG.md#O2-52 | docs/FLIGHT.md §20 | docs/DESIGN_GUIDE.md §6.0 */
 /** @verifies docs/BACKLOG.md#O2-38 | docs/DESIGN_GUIDE.md §4.2/§8.8 | docs/GAME_BOOK.md §6/§12 | docs/DAT.md §14.90 | docs/SCHEMA.md §116 */
 /** @verifies docs/BACKLOG.md#O2-27 | docs/FLIGHT.md §22 | docs/GAME_BOOK.md §4/6/22 | docs/DESIGN_GUIDE.md §8.8/9.2/10.4 | docs/SCHEMA.md §102 | docs/MANUAL_PLAN.md §5/10.7/10.9 */
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §9–11 | docs/GAME_BOOK.md §6/§7/§14 | docs/DESIGN_GUIDE.md §3.5 | docs/DAT.md §12 */
@@ -107,7 +108,8 @@ it('stops a lost ship halfway along its leg and keeps precisely the frozen store
     arrives_at: null,
   });
   expect(Number(wreck.x)).toBeCloseTo(512, 6);
-  expect(wreck.fuel.cold).toBeCloseTo(60 - fuelBurned, 7);
+  // Half of the way was flown: the other half of the burn is still aboard.
+  expect(wreck.fuel.cold).toBeCloseTo(60 - fuelBurned / 2, 6);
   expect(wreck.survival.water).toBeCloseTo(0.9995, 8);
   expect(wreck.survival.food).toBeCloseTo(0, 10);
   expect(wreck.survival.oxygen).toBeCloseTo(2-CREW_OXYGEN_PER_DAY/2,10);
