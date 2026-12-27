@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O2-51 | docs/DESIGN_GUIDE.md §4.3 | docs/DAT.md §14.155 */
 /** @spec docs/DESIGN_SYSTEM_APP.md §14.159 | docs/GAME_BOOK.md §12 */
 import {
-  BUILDING_POSTS, COMBAT, HABITAT, TERRAFORM_HOURS, breathesFromStock, buildingBonus, buildingPostSupply,
+  BUILDING_POSTS, COMBAT, HABITAT, TERRAFORM_HOURS, breathesFromStock, buildingBonus, buildingPostSupply, isGenerator,
   characterTerm, competesForSpeciality, gateBuildHours, governancePrivileges, isService, pooledEffect,
   refusals, researchCostFactor, settleShift, specialityHails, specialityRoll, telescopeRangePc, term,
   type BuildingHolder, type Language,
@@ -153,6 +153,8 @@ export function BuildingPost({ building, world, hand, refresh }: Site & {
   const [chosen, choose] = useState<PostPerson | null>(null);
   const [open, expand] = useState(false);
   const rule = BUILDING_POSTS[building.key];
+  // Nobody works at a solar field or a wind turbine: nothing to say about a post.
+  if (isGenerator(building.key)) return null;
   if (!rule) return <p className="building-post">{t.noPost}</p>;
   const score = (p: PostPerson) => buildingBonus(building.key, p, !world.shift
     || buildingPostSupply(p.people, world.shift.world.stocks, breathesFromStock(world.climate)));

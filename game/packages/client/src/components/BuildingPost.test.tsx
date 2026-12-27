@@ -4,7 +4,7 @@
 import { act } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ALL_BUILDING_KEYS, BUILDING_POSTS, emptyResidents, type BuildingKey, type Language, type ShiftInput } from '@atg/shared';
+import { ALL_BUILDING_KEYS, BUILDING_POSTS, emptyResidents, isGenerator, type BuildingKey, type Language, type ShiftInput } from '@atg/shared';
 import type { PlanetBuilding, PlanetDetail } from '../api';
 import { addressOf, characterName, postEffect, postRoles, postWords } from '../i18n/buildingPosts';
 import { mountScreen } from '../testkit/liveScreen';
@@ -117,7 +117,8 @@ describe.each(['fr', 'en'] as const)('the building post · %s', (lang) => {
     for (const key of ALL_BUILDING_KEYS) {
       const rule = BUILDING_POSTS[key];
       const text = show(lang, site(key));
-      if (!rule) expect(text).toContain(postWords[lang].noPost);
+      if (isGenerator(key)) expect(text).toBe('');
+      else if (!rule) expect(text).toContain(postWords[lang].noPost);
       else {
         expect(text).toContain(postRoles(lang, key));
         expect(text).toContain(postEffect(lang, rule.effect));

@@ -43,6 +43,6 @@
 }
 .sky-spell-rate { flex-basis: 100%; }
 .sky-spell-rate > div { display: flex; gap: 5px; align-items: center; padding-block: 2px; font-size: 12px; }
-.sky-spells .sky-spell-rate b { margin-inline-start: auto; color: var(--light-warm); }
+.sky-spells .sky-spell-rate b { flex: none; margin-inline-start: auto; color: var(--light-warm); white-space: nowrap; }
 .sky-spell-rate small { display: block; color: #b8dcee; font-size: 11px; }
 .sky-spell-rate svg { flex: none; }

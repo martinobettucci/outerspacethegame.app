@@ -107,7 +107,7 @@ for (const [view, options] of VIEWS) test.describe(view + ' power', () => {
           await expect(node).toHaveAttribute('data-state', 'unlocked');
           await press(node);
           await expect(page.locator('.tech-dossier h3')).toHaveText(name);
-          await expect(page.locator('.tech-dossier__facts')).toContainText(levelMark(lang, 3));
+          await expect(page.locator('.tech-dossier__facts').first()).toContainText(levelMark(lang, 3));
           await shot(page, info, tag + key + '-technology');
         }
         await page.keyboard.press('Escape');
