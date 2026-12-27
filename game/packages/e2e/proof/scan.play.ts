@@ -129,7 +129,7 @@ test('a deep scan is a dated picture', async ({ browser }, info) => {
 
       await button('Codex', names(page)).click();
       const codex = page.getByRole('dialog', { name: 'Codex', exact: true });
-      await button(fr ? 'Tour de contrôle' : 'Flight & settlement', codex).click();
+      await button(fr ? 'Observatoire' : 'Discovery & telescopes', codex).click();
       const paragraph = codex.getByText(fr ? /^Une note datée sur une fiche de relevé/ : /^A dated note on a survey sheet/);
       await readFrom(codex.locator('.ls-codex-content'), paragraph);
       await shot(page, `${tag}-5-codex`);

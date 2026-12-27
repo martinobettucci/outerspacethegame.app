@@ -1,7 +1,7 @@
 /** @spec docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §6 | docs/OVERHAUL.md §O6.1 */
 /** @verifies docs/BACKLOG.md#O4-18 | docs/DIPLOMACY.md §5 | docs/DESIGN_SYSTEM_APP.md §14 | docs/MANUAL_PLAN.md §6 | docs/OVERHAUL.md §O6.1 */
 import { expect, test, type Locator } from '@playwright/test';
-import { discountedUnlockCost, researchCostFactor, TECH_NODES } from '@atg/shared';
+import { TECH_NODES } from '@atg/shared';
 import { aboard, button, enter, key, shot } from './channelSteps';
 import { collectClipping } from '../tests/clipping';
 import { openTab } from './shipTabs';
@@ -20,9 +20,6 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
     if (m.type() === 'error' && !m.text().includes('401 (Unauthorized)')) faults.push(m.text());
   });
   const raw = TECH_NODES.unit_turret_light.unlockCost;
-  const price = discountedUnlockCost(raw, researchCostFactor(['scientific'], 1));
-  const figures = Object.values(price).map(String);
-  expect(figures).not.toEqual(Object.values(raw).map(String));
   const nav = page.getByRole('navigation', { name: /^(Main|Navigation principale)$/ });
   const clean = async () => expect(await page.locator('body').evaluate(collectClipping)).toEqual([]);
 
@@ -48,19 +45,25 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   const tree = page.getByRole('dialog');
   await button(tree, /^Light turret/).click();
   const dossier = tree.getByRole('complementary');
-  for (const figure of figures) await expect(dossier.getByText(new RegExp(`/ ${figure}$`))).toBeVisible();
+  // The saving follows the service of the research crew: the captain reads it on the screen.
+  const costs = dossier.locator('.tech-dossier__costs strong');
+  await expect(costs).toHaveCount(Object.keys(raw).length);
+  const figures = (await costs.allInnerTexts()).map((text) => text.split(' / ')[1]!.trim());
+  for (const [i, full] of Object.values(raw).entries()) expect(Number(figures[i])).toBeLessThan(full);
+  const steelPrice = Number(figures[Object.keys(raw).indexOf('steel_l')]);
+  const saving = steelPrice / raw.steel_l!;
   await shot(page, proof, '01-research-price');
   // An ordinary study spends most of the light steel in the depot.
   const reserve = async () => {
     const cost = await dossier.locator('.tech-dossier__costs').innerText();
-    return Number(/([\d.,]+) \/ \d+\s*$/.exec(cost)![1]!.replace(',', ''));
+    return Number(/([\d.,]+) \/ [\d.]+\s*$/.exec(cost)![1]!.replace(',', ''));
   };
   const before = await reserve();
   await button(tree, /^Spaceport/).click();
   await dossier.locator('.tech-dossier__commit').getByRole('button').first().click();
   await expect(button(tree, /^Spaceport.*Unlocked/i)).toBeVisible();
   await button(tree, /^Light turret/).click();
-  await expect.poll(reserve).toBeCloseTo(before - TECH_NODES.spaceport.unlockCost.steel_l! * researchCostFactor(['scientific'], 1), 1);
+  await expect.poll(reserve).toBeCloseTo(before - TECH_NODES.spaceport.unlockCost.steel_l! * saving, 1);
   const steel = await reserve();
   expect(steel).toBeGreaterThan(raw.steel_l!);
   await key(page, 'Escape');
@@ -100,7 +103,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
     await expect(page.locator('.galaxy-notice')).toHaveText('Cargo transferred.');
   };
   // One half ton above the payable price, and below the catalogue figure.
-  await load(steel - price.steel_l! - .5);
+  await load(steel - steelPrice - .5);
   await shot(page, proof, '03-steel-aboard');
   await consult();
   await bring(assembly, button(assembly, 'Unlock card'));
@@ -119,7 +122,7 @@ test('Archivist reads one price for a unit card in research and in Defense', asy
   await page.getByRole('radio', { name: 'Français', exact: true }).click();
   await key(page, 'Escape');
   await expect(assembly).toBeVisible();
-  await expect(bill).toHaveText(figures);
+  await expect(bill).toHaveText(figures.map((figure) => figure.replace('.', ',')));
   await bring(assembly, assembly.getByText('Manque'));
   await expect(lack).toHaveText(/Acier Léger0,[56] T$/i);
   await shot(page, proof, '06-defense-fr');

@@ -146,8 +146,8 @@ async function visit(page: Page, view: (typeof VIEWS)[number][0], lang: Lang, fa
   await button(w.all, desk)[hand]();
   await page.waitForTimeout(700);
   if (far) {
-    // South-east of the yard, past the 260 pc that the home world sees.
-    const beyond = [yard[0] + 204, yard[1] + 228] as const;
+    // South-east of the yard, past what the captain sees and still on the chart.
+    const beyond = [yard[0] + 95, yard[1] + 95] as const;
     const dark = view === 'small' ? await steerTo(page, desk, beyond) : await pointAt(page, desk, beyond, hand);
     expect(near(dark, beyond, 9)).toBe(true);
     await expect(desk.getByRole('alert')).toHaveText(w.survey);

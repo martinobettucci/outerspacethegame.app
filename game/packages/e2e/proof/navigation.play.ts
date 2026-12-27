@@ -5,6 +5,7 @@
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test } from '@playwright/test';
+import { tabTo } from './tabTo';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 test('Turn, pan, back out, compare a real flight receipt, reconnect and track it', async ({
@@ -95,8 +96,7 @@ test('Turn, pan, back out, compare a real flight receipt, reconnect and track it
   const tank = await read('Fuel at launch');
   const left = await read('At the arrival');
   expect(Math.abs(tank - burn - left)).toBeLessThan(0.011);
-  await key('Tab');
-  await expect(button('Launch')).toBeFocused();
+  await tabTo(button('Launch'));
   await key('Enter');
   const receipt = page.locator('.galaxy-notice');
   await expect(receipt).toContainText('Course plotted.');

@@ -86,6 +86,9 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await key('Enter');
   const label = await chooser.locator('option:checked').innerText();
   expect(label).toMatch(rare);
+  // The room gives the same facts as the list, with the figure on its own line.
+  const facts = label.split(' · ');
+  const officer = [facts.slice(0, 3).join(' · '), ...facts.slice(3)];
   await button('Preview mask').click();
   const preview = room.getByTestId('governance-preview');
   await expect(preview).toContainText('lost');
@@ -99,7 +102,7 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await key('Tab');
   await expect(button('Install forever')).toBeFocused();
   await key('Enter');
-  await expect(room).toContainText(label);
+  for (const fact of officer) await expect(room).toContainText(fact);
   await expect(room.getByTestId('governance-g')).toContainText('1/');
   await shot('05-in-office');
   await button('News TV').click();
@@ -112,7 +115,7 @@ test('Pay the census price, inspect a real recruit and witness a mandate on Rela
   await button('Log out').click();
   await login();
   await home.click();
-  await expect(room).toContainText(label);
+  for (const fact of officer) await expect(room).toContainText(fact);
   await expect(room.getByTestId('governance-g')).toContainText('1/');
   await expect(room).toContainText('all required posts covered without it');
   const controls = async (label:string) => {

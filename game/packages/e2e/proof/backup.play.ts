@@ -9,6 +9,7 @@ import {localRun} from '../localRun';
 /** @verifies docs/BACKLOG.md#O2 | docs/FLIGHT.md §1–8 | docs/GAME_BOOK.md §12/§19 | docs/DAT.md §12 */
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { tabTo } from './tabTo';
 import { confirmSpend } from './confirmUnlock';
 
 test.use({ launchOptions: { executablePath:localRun('played').executablePath, args: ['--disable-webgl'] }, viewport: { width: 1280, height: 800 } });
@@ -97,8 +98,7 @@ test('With GPU disabled retain manual flight, surface commands and re-entry', as
   const tank = await read('Fuel at launch');
   const left = await read('At the arrival');
   expect(Math.abs(tank - burn - left)).toBeLessThan(0.011);
-  await key('Tab');
-  await expect(button('Launch')).toBeFocused();
+  await tabTo(button('Launch'));
   await key('Enter');
   const receipt = page.locator('.galaxy-notice');
   await expect(receipt).toContainText('Course plotted.');

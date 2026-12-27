@@ -8,6 +8,7 @@
 /** @verifies docs/BACKLOG.md#O6 | docs/OVERHAUL.md §O6.1–3 | docs/DAT.md §14 | docs/GAME_BOOK.md §15 | docs/DESIGN_GUIDE.md §1/§19 */
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { confirmSpend, confirmUnlock } from './confirmUnlock';
+import { tabTo } from './tabTo';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -172,8 +173,8 @@ test('Keep the colony supplied, inspect its pier, tilt the camera and recover sa
   await wait(850);
   await shot('diorama');
   await key('Home');
-  await key('Tab');
-  await expect(tag(2)).toBeFocused();
+  // The craft and the signs of the port come before the tiles.
+  await tabTo(tag(2));
   await key('Enter');
   await expect(panel).toContainText('Extracting ore');
   await key('Escape');

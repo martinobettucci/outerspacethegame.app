@@ -114,6 +114,7 @@ async function receive(pool: pg.Pool, plan: Settlement) {
   const { playerId, bodyId } = host;
   const options = () => ({ nowMs: host.nowMs, timeScale: config.TIME_SCALE });
   const hulls = [];
+  let fed = '';
   for (const name of ['Breakwater', 'Grey Heron']) {
     const { completesAt } = await buildShip(pool, playerId, bodyId, { category: 'combat', size: 's', name }, options());
     await host.tick(completesAt.getTime());
@@ -124,6 +125,7 @@ async function receive(pool: pg.Pool, plan: Settlement) {
     await refuelShip(pool, playerId, hull.id, options());
     await provisionShip(pool, playerId, hull.id, options());
     hulls.push(hull.id);
+    fed = crew.people;
   }
   const [guard, sold] = hulls as [string, string];
 
@@ -163,8 +165,9 @@ async function receive(pool: pg.Pool, plan: Settlement) {
   await landShip(pool, guest.playerId, freighter, options());
 
   // Two fixed prices: the fighter, then a pilot free of the sixty-day bond.
-  const pilot = (await listNpcs(pool, playerId)).find((n) => !n.boundHostId && n.role === 'pilot')
-    ?? (await listNpcs(pool, playerId)).find((n) => !n.boundHostId && !isGovernorGrade(n.rarity as Rarity))!;
+  // The reserves aboard were loaded for one people: the pilot sold with the fighter must live on them.
+  const able = (await listNpcs(pool, playerId)).filter((n) => !n.boundHostId && n.people === fed && !isGovernorGrade(n.rarity as Rarity));
+  const pilot = able.find((n) => n.role === 'pilot') ?? able[0]!;
   for (const [kind, assetId] of [['ship', sold], ['npc', pilot.id]] as const) {
     const asset = (await exchangeBoard(pool, playerId, bodyId, host.nowMs)).selected!.assets
       .find((a) => a.kind === kind && a.id === assetId);
