@@ -118,17 +118,64 @@ test('a captain sets trade shares by keyboard on a phone',async({page})=>{
   const stats=page.getByRole('dialog',{name:'Planet stats'});
   await stats.getByRole('tab',{name:'Population'}).click();
   const form=stats.getByTestId('trade-school');
-  await form.getByRole('spinbutton',{name:/Civilians/}).fill('80');
-  const save=form.getByRole('button');
-  await expect(save).toBeDisabled();
-  await form.getByRole('spinbutton',{name:/Engineers/}).fill('20');
-  await expect(save).toBeEnabled();
+  const civilians=form.getByRole('slider',{name:/Civilians/}), engineers=form.getByRole('slider',{name:/Engineers/});
+  const save=form.getByTestId('trade-send');
+  await expect(save).toHaveAttribute('aria-disabled','true');
+  await civilians.press('ArrowDown');
+  await expect(form.getByText('Raise a trade first.')).toBeVisible();
+  for(let press=0;press<4;press++) await engineers.press('ArrowUp');
+  await expect(engineers).toHaveAttribute('aria-valuenow','20');
+  await expect(civilians).toHaveAttribute('aria-valuenow','80');
+  await expect(engineers).toBeFocused();
+  await expect(save).toHaveAttribute('aria-disabled','false');
   await save.press('Enter');
   await expect.poll(async()=> (await (await page.request.get(`/api/planets/${id}`)).json()).peoples.trades.target?.engineer).toBe(20);
+  await expect(save).toHaveAttribute('aria-disabled','true');
   expect(await form.evaluate(n=>n.scrollWidth<=n.clientWidth)).toBe(true);
   await form.scrollIntoViewIfNeeded();
   await page.screenshot({path:'captures/trades-phone.jpeg',type:'jpeg',quality:85});
   await page.setViewportSize({width:1440,height:900});
   await form.scrollIntoViewIfNeeded();
   await page.screenshot({path:'captures/trades-desktop.jpeg',type:'jpeg',quality:85});
+});
+
+/** @verifies docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 */
+test.describe('a finger on the trade map', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test('drags a handle without scrolling the page, and still scrolls beside the ladders', async ({ page }) => {
+    await page.goto('/');
+    await registerSovereign(page, `finger-${runId}@test.local`, 'Touch');
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('group', { name: 'Planets', exact: true }).getByRole('button').first().tap();
+    await page.getByRole('button', { name: 'Planet stats' }).tap();
+    const stats = page.getByRole('dialog', { name: 'Planet stats' });
+    await stats.getByRole('tab', { name: 'Population' }).tap();
+    const form = stats.getByTestId('trade-school');
+    const civilians = form.getByRole('slider', { name: /Civilians/ }), engineers = form.getByRole('slider', { name: /Engineers/ });
+    await engineers.scrollIntoViewIfNeeded();
+    const centre = async (handle: typeof civilians) => {
+      const box = (await handle.boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    // Engineers start at the centre, civilians at the end of the vertical ladder.
+    const hub = await centre(engineers), radius = hub.y - (await centre(civilians)).y;
+    const along = (share: number) => ({ x: hub.x + 0.951 * radius * share / 100, y: hub.y - 0.309 * radius * share / 100 });
+    const touch = await page.context().newCDPSession(page);
+    const swipe = async (points: { x: number; y: number }[]) => {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [points[0]!] });
+      for (const point of points.slice(1))
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const scrolled = () => form.evaluate((node) => Math.round(node.getBoundingClientRect().top));
+    const before = await scrolled();
+    await swipe([0, 5, 10, 15, 20, 25, 30, 35, 40].map(along));
+    await expect(engineers).toHaveAttribute('aria-valuenow', '40');
+    await expect(civilians).toHaveAttribute('aria-valuenow', '60');
+    expect(await scrolled()).toBe(before);
+    // Between the two lower ladders nothing is grabbed: the finger scrolls the window.
+    const blank = { x: hub.x, y: hub.y + radius * 0.6 };
+    await swipe(Array.from({ length: 12 }, (_, step) => ({ x: blank.x, y: blank.y - step * 15 })));
+    await expect.poll(scrolled).toBeLessThan(before - 40);
+    await expect(engineers).toHaveAttribute('aria-valuenow', '40');
+  });
 });

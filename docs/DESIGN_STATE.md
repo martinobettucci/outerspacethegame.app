@@ -178,6 +178,7 @@ Established on 2026-12-25 by reading the documents, the journal and the code
 | Contested landing | Allowed after preparation, helped by a hero | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | served, Round 51 | O4.21 |
 | Taking a world by the ground | Inhabitants with trades occupy the buildings, 51 % of them take the world | 2026-12-25 | [COMBAT §29](COMBAT.md#29-taking-a-world-by-the-ground) | specified, numbers to study | O4.23, O4.24 |
 | Trades of the population | Civilians, engineers, medics, officials, soldiers | 2026-12-25 | [DESIGN_GUIDE §4.4](DESIGN_GUIDE.md#44-trades-of-the-population-tune) | implemented, Round 50; full campaign pending | O2.48 |
+| Setting the trades | A radial map: one handle per trade, rungs of 5 %, the five shares always make 100 % | 2026-12-27 | [DESIGN_SYSTEM_APP §14.146](DESIGN_SYSTEM_APP.md) | built, played; full campaign left | O1.97 |
 
 ## Stars and debris
 

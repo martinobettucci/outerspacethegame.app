@@ -29,6 +29,7 @@ import type { PlanetDetail } from '../api.js';
 import { colonyLabels } from '../i18n/colonyLabels';
 import { formatPeople, formatWatch } from '../i18n/displayUnits';
 import { ledgerLabels } from '../i18n/ledgerLabels';
+import { percentText } from '../i18n/tradeLabels';
 import { levelMark, recipeName, term } from '../i18n/catalogue';
 import type { TextCatalogue } from '../i18n/en';
 import { textFor, useLanguage } from '../i18n/language';
@@ -63,6 +64,31 @@ export function forecastTone(
   if (forecast.state === 'stable') return 'success';
   if (forecast.state === 'countdown' || (forecast.instantDeath && forecast.deathAt)) return 'danger';
   return 'warning';
+}
+
+/** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 | docs/DESIGN_GUIDE.md §3.4
+ * The factors of births in words: what each one changes, never a bare modulator. */
+export function birthRows(demographics: PlanetDetail['demographics'], lang: 'en' | 'fr'): [string, string][] {
+  const words = ledgerLabels[lang].births;
+  const change = (modulator: number) => {
+    const points = Math.round((modulator - 1) * 1000) / 10, size = Math.abs(points);
+    if (size === 0) return words.same;
+    return words.change(`${points > 0 ? '+' : '−'}${percentText(lang, size, Number.isInteger(size) ? 0 : 1)}`);
+  };
+  // Growth takes a neutral factor when nobody works: it is not a measured shift.
+  const share = Math.round(demographics.meanEfficiency * 1000) / 10;
+  return [
+    [demographics.employedActives > 0 ? words.efficiency(percentText(lang, share, Number.isInteger(share) ? 0 : 1))
+      : words.nobody, change(demographics.efficiencyModulator)],
+    [words.local, change(demographics.lifeModulator)],
+    [words.both, change(demographics.growthModulator)],
+  ];
+}
+
+/** @spec docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §14.146 */
+export function clinicText(reduction: number, lang: 'en' | 'fr'): string {
+  const points = Math.round(reduction * 100);
+  return points > 0 ? `−${percentText(lang, points)}` : ledgerLabels[lang].births.noReduction;
 }
 
 export function PlanetStats({
@@ -201,8 +227,8 @@ export function PlanetStats({
             <div>
               <dt>{t.planet.statsClinic}</dt>
               <dd>
-                {levelMark(lang, planet.demographics.clinicLevel)} · −
-                {percent(planet.demographics.clinicReduction, 0)}
+                {levelMark(lang, planet.demographics.clinicLevel)} ·{' '}
+                {clinicText(planet.demographics.clinicReduction, lang)}
               </dd>
             </div>
             <div>
@@ -221,20 +247,12 @@ export function PlanetStats({
               <dt>{t.planet.statsResidential}</dt>
               <dd>{levelMark(lang, planet.demographics.residentialLevel)}</dd>
             </div>
-            <div>
-              <dt>Ē / M_eff</dt>
-              <dd>
-                {working ? routeValue(planet.demographics.meanEfficiency, lang, 3) : '—'} /{' '}
-                {routeValue(planet.demographics.efficiencyModulator, lang, 3)}
-              </dd>
-            </div>
-            <div>
-              <dt>M_life / M_growth</dt>
-              <dd>
-                {routeValue(planet.demographics.lifeModulator, lang, 3)} /{' '}
-                {routeValue(planet.demographics.growthModulator, lang, 3)}
-              </dd>
-            </div>
+            {birthRows(planet.demographics, lang).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
             <div>
               <dt>{t.planet.statsBirths}</dt>
               <dd>

@@ -141,6 +141,14 @@ export function formatPeople(l: L, count: number, digits = 0): string {
   return people(count, l, digits);
 }
 
+/** @spec docs/BACKLOG.md#O2-39 | docs/DESIGN_SYSTEM_APP.md §14.117
+ * Small amounts read in kilograms, large ones in tonnes. */
+export function weight(lang: L, tons: number): string {
+  if (tons >= 1) return formatMetric(lang, tons, 'T', tons >= 100 ? 0 : 1);
+  const kg = Math.round(tons * 10_000) / 10;
+  return formatMetric(lang, kg, 'kg', kg < 10 && !Number.isInteger(kg) ? 1 : 0);
+}
+
 /** @spec docs/BACKLOG.md#O1-71 | docs/DESIGN_SYSTEM_APP.md §14.98
  * The accessible name of a field or dial whose plain number is a head count. */
 export function peopleFieldName(l: L, name: string): string {

@@ -123,7 +123,7 @@ unknown/lore/others' territory. Climate hues on maps: hot `#E86A4A`, cold
   dates), then three tabs (§14.129). Resources: stock, made, used and balance
   per day, with every source and use, and the storage curve. Population: C/A/S
   pyramid and consuming-idle share, peoples, raw/effective illness with clinic
-  reduction, Ē/M_life/natality. Work: employment/unemployment and every active
+  reduction, the factors of births in words (§14.146). Work: employment/unemployment and every active
   unit with jobs/optimum, `u`, `E`, output and limiting factor. Survival states are double-encoded by icon/text
   and tone; the modal scrolls at desktop/tablet widths and remains keyboard
   closable/focus-contained.
@@ -2285,7 +2285,7 @@ Reference captures: `fuelExchange.play.ts`, at 1440 × 900, 1152 × 720 and the 
 
 ## 14.134 — Trades (O2.48)
 
-Planet stats → Population, after the colony orders of §14.117. One block with five rows, each with the effect of its trade. Without housing in service, one sentence says that nobody can be trained. A share is entered beside its name, 30rem at most. Working adults, retired specialists and current pupils beside a labelled integer share. Pupils still count as civilians. The total and one button follow the last field. Only whole nonnegative shares totalling 100 enable the order. Native keyboard input and wrapping captions keep the two columns together on a phone. No individual assignments.
+Planet stats → Population, after the colony orders of §14.117. One block: the facts of the training (where, for how long, at what cost in light steel), then the radial map of §14.146. Working adults, retired specialists and current pupils are counted in thousands. Pupils still count as civilians. No individual assignments.
 
 ## 14.135 — Landing risk (O4.21)
 
@@ -2480,15 +2480,17 @@ A part keeps clear of its neighbours: none crosses another, whatever the combina
 Five ladders leave the centre, one per trade, civilians at the top. Each has its own handle: 0 % at the centre, 100 % at the end, one rung every 5 %. The player drags a handle along its ladder. The five handles are joined, so the mix has a shape. No number is typed, and there is no common cursor: it could not reach every mix.
 
 - **Always 100 %.** The other handles move at once, under the player's eyes. Raising a trade takes from the civilians first, then from the other trades in proportion to their share. Lowering it gives back to the civilians. Raising the civilians takes from the trades in proportion, lowering them gives to the trades already chosen in proportion. When no trade is chosen, the civilian handle does not go down and says to raise a trade first.
-- **Steps of 5 %**, whatever the gesture. There is no invalid state and no total to check.
-- **A drag can be undone by going back.** It is computed from the shares at its start: returning to the first rung gives back the first mix.
+- **Steps of 5 %**, whatever the gesture. There is no invalid state and no total to check. Shares that do not fall on a step are rounded by largest remainder, in the order civilians, engineers, medics, officials, soldiers.
+- **A drag can be undone by going back.** It is computed from the shares at its start: returning to the first rung gives back the first mix. On the keyboard, the presses on one handle make one gesture until the focus leaves it.
 - **At each corner:** the name, the wanted share in large figures, the present share, and what it gives, computed by the rule (« mining +5 % »). The rung of 60 % is marked: the gain is at its maximum there.
 - **Two shapes.** The filled one is the population today, the outline is what is wanted. The player sees the way left to go.
-- **An older order** that is not a multiple of 5 stays as it is until a handle is touched.
-- **Confirming.** Nothing leaves before « Set shares ». The key says how many people will be trained, the light steel and the days. A reset key restores the order in force. Without housing, the panel says that the order waits for it.
+- **An older order** that is not a multiple of 5 stays as it is until a handle is moved. Brought back within half a step of its starting place, the handle gives the order back. **Without an order**, the handles stand on the shares of today, because the skills are kept.
+- **Confirming.** Nothing leaves before « Set shares ». The key says how many people will be trained, the light steel and the days, in game and real time (§14.56). It is the amber key and it waits for a change. A reset key restores the order in force. Without housing, the panel says that the order waits for it.
+- **Under the map**, one line per trade gives the pupils and the retired specialists, only when there are some.
+- **The hardware.** The ladders are grooves in the smoked glass of the block, today in the blue of the instruments, the wanted shape in amber. Handles at the centre show a plain hub, so that no single icon stands for all of them. The glass of the map is at most 640 px wide; its legend and keys stand beside it, or below it on a narrow panel. The drawing is never taller than the glass of a desk of 720 px, so that a ladder is dragged from end to end without scrolling. A press farther than 8 px from the middle of a handle is a touch on the rung under it, even where the handles crowd near the centre; nearer, it is on the handle and moves nothing.
 - **Finger, mouse, keyboard.** Each handle takes the finger over 44 pixels at least, even when several meet at the centre: the direction of the gesture then chooses the ladder. Touching a rung sends the handle there. Dragging does not scroll the page. Each handle is a slider for the keyboard: arrows by 5 %, Home and End, its new value read aloud. On a narrow phone the figures stay beside their corner.
 
-The same page gives no raw symbol to the player: « Ē / M_eff » and « M_life / M_growth » become words with their effect on births.
+The same page gives no raw symbol to the player: « Ē / M_eff » and « M_life / M_growth » become words with their effect on births, as a signed percentage, and « unchanged » instead of zero. The clinic without a reduction says so, never « −0 % ».
 
 ### 14.147 · The key that follows a craft says what it does (O1.98)
 

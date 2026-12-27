@@ -77,6 +77,7 @@ import '../components/PortWatch.css';
 import '../components/foundingSupplies.css';
 import '../components/specialityLines.css';
 import '../components/colonyPeoples.css';
+import '../components/tradeMap.css';
 import './shell.css';
 import './transmission.css';
 import '../components/durationFace.css';

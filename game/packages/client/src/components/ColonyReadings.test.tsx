@@ -123,7 +123,9 @@ describe('planet ledger', () => {
     const demographics = { ...world().demographics, employedActives: 15, meanEfficiency: 0.883 };
     const html = ledger('en', { demographics });
     expect(html).toContain('<dd>88.3%</dd>');
-    expect(html).toContain('0.883');
+    // The births say it in words too, never as a bare symbol (O1.97).
+    expect(html).toContain('<dt>Work efficiency 88.3%</dt>');
+    expect(html).not.toContain('0.883');
     expect(html).not.toContain('No active shifts');
   });
 });

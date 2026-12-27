@@ -29,9 +29,3 @@
 .passenger-peoples legend{padding:0 0 4px;font-size:12px;color:#b9cfd4}
 .passenger-peoples label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .passenger-peoples input{accent-color:var(--light-blue);margin:0}
-/* @spec docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 */
-.trade-school{min-width:0;overflow-wrap:anywhere}
-.trade-school>label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,7rem);align-items:center;gap:8px;max-width:30rem;font:13px/1.5 var(--font-body);color:#c0d2d8}
-.trade-school strong{color:#eef5f3}
-.trade-school .trade-school__idle{color:var(--light-warm)}
-.trade-school input{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px}

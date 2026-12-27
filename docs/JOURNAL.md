@@ -11349,9 +11349,6 @@ Première préparation des 66 variantes à l’état de départ : sept s’arrê
 - Point tranché : au suivi d’engagement, la plaque se tient sous le moniteur, et dans le pied du moniteur agrandi. Posée sur l’image, elle décalait le cadrage et couvrait une coque et les touches de caméra au téléphone (`tests/battlefields.spec.ts`).
 - Constat : les trois pages d’exercice dessinent avec les feuilles du jeu sans passer par `main.tsx`. Sans `startMotion`, leur racine ne portait aucune réponse et plus rien n’y retenait une image. Chacune l’appelle, leurs quatre feuilles lisent la racine, et la flotte et le débarquement portent la plaque. La touche morte « Mouvement réduit » de la flotte disparaît sous la plaque ; quand les images bougent, elle reste la pause locale.
 
-d’un tiers. La décision en vigueur (§11.2, taux du monde) n’est pas changée ;
-la proposition est dans BALANCE_LOG, à trancher par le responsable.
-
 ## 2026-12-27 — Un bâtiment se voit construire (O1.81)
 
 **Problème.** Dès la première minute des travaux, la colonie et l’inspection montraient le bâtiment fini entre quatre poteaux. Le serveur servait la fin des travaux, pas leur début.
@@ -11464,3 +11461,14 @@ the hands move to `shared`; the server and the panel call the same functions.
 - A building under works is not in the working posts; it is served apart
   (`idle`) to say what it will give.
 - The inputs are part of the owner-only reading of a world.
+
+## 2026-12-27 · O1.97 : les métiers se règlent sur une carte radiale
+
+- Constat : cinq pourcentages tapés à la main, dont la somme doit faire 100, fatiguent et trompent. La règle du serveur ne change pas ; §14.146 fixe l’écran.
+- Point tranché : un ancien ordre hors des multiples de 5 garde ses valeurs tant que la poignée reste à moins d’un demi-cran de sa place de départ ; au-delà, elle va au cran. Écarté : arrondir dès qu’on touche, qui ferait perdre l’ordre sans geste ; une zone morte plus large, qui rendrait des crans inatteignables.
+- Point tranché : sans ordre enregistré, les poignées sont sur les parts d’aujourd’hui (« sans ordre, les métiers sont gardés »), arrondies à l’unité. Écarté : 100 % de civils, comme l’ancien formulaire, qui proposait de libérer tous les spécialistes d’un monde conquis.
+- Point tranché : au clavier, les appuis successifs sur une même poignée forment un seul geste, calculé depuis la répartition d’avant le premier. Écarté : chaque appui calculé depuis le précédent, qui dérive par les arrondis et ne revient pas au départ comme un glissement.
+- Point tranché : la touche attend un changement, comme celle de l’ordre du silicium. Le nombre à former et les jours viennent de `advanceTrades`, donc des classes du serveur ; le gain à chaque coin vient de `tradeFactor` sur la part visée.
+- Point tranché : les naissances se lisent en variation en pour cent (« −10 % de naissances »), « inchangées » à la place de zéro. « Ē » disparaît aussi de l’onglet Travail.
+
+La preuve jouée a montré deux défauts de la première carte, corrigés. Au téléphone, toucher le cran de 10 % ne faisait rien : les poignées empilées au centre prenaient le toucher. Un appui à plus de 8 px du milieu d’une poignée vise désormais le cran. À 1152 × 720, la carte dépassait la vitre et une branche ne se tirait pas d’un bout à l’autre ; le rayon est borné à 160 px.

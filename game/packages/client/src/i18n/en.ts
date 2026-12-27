@@ -498,7 +498,7 @@ export const t = {
     statsEmployment: 'Employment',
     statsEmployed: 'Employed actives',
     statsUnemployment: 'Unemployment',
-    statsMeanEfficiency: 'Staff-weighted Ē',
+    statsMeanEfficiency: 'Staff-weighted efficiency',
     statsHealth: 'Illness & clinic',
     statsIllnessRaw: 'Raw illness index',
     statsClinic: 'Best active clinic',

@@ -979,7 +979,7 @@ Chapter Flying colony, both languages, chapter closed to a captain without a Cru
 
 ## 10.117 — Trades (O2.48)
 
-In the Population chapter, `peoplesCopy` explains both rolls, targets, who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` supplies the live figures. No assault or undiscovered site.
+In the Population chapter, `peoplesCopy` explains both rolls, the radial map that sets the targets (its ladders, gestures, steps, two shapes, Set shares and Reset), who can learn, the missing post and classroom, cancellation, supplies, the four batch families, extra ingredients and travel in both languages. `SCHOOL` supplies the live figures. No assault or undiscovered site.
 
 ## 10.118 — Under fire (O4.21)
 

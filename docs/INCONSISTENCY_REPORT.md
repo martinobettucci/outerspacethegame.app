@@ -67,16 +67,16 @@ Outcomes and targeted checks are recorded in JOURNAL.md.
 - Mesure : lecture de `demolitionAccount.ts` et de la montée de niveau par la mission `purpose-output`, 27 décembre. La fenêtre annonce bien le montant réellement rendu.
 - Issue retenue : à la montée de niveau, partir du prix du catalogue quand aucun paiement n’est enregistré, sauf pour une ruine héritée.
 
-### En français, deux listes du panneau d’hospitalité coupent les noms longs
-
-- Status: open
-- Constat : dans la fiche d’un monde, « Vend » et « contre » sont côte à côte dans une colonne étroite. Les noms longs finissent par des points de suspension.
-- Mesure : `frenchNames.play.ts`, campagne O6.83 du 27 décembre. Il manque 77 px à « Carburant stellaire gazeux », 70 px au froid et au chaud, 28 px à « Piles à combustible ».
-- Issue retenue : une liste sous l’autre, chacune sur toute la largeur (mission `full-names`).
-
 ### L’essai du son de la cour technique entend le mauvais côté
 
 - Status: open
 - Constat : `workshopEar.play.ts` attend un son plus fort à droite. Il le mesure plus fort à gauche.
 - Mesure : campagne O6.83 du 27 décembre, 4,2 dB de trop à gauche ; déjà rouge avant O1.81.
 - Issue retenue : `sound-near` (O1.90) le rejoue et dit si le défaut vient du jeu ou du réglage de l’essai.
+
+### La carte des métiers ne dit pas que l’acier léger manque
+
+- Status: open
+- Constat : quand le monde n’a pas d’acier léger, l’ordre de formation part et personne n’est formé. L’écran annonce le prix sans dire que la réserve est vide.
+- Mesure : rapport de la mission `trade-star`, 27 décembre ; défaut déjà présent avec les anciens champs.
+- Issue retenue : sous la touche, la réserve d’acier léger et la phrase « La formation attend l’acier léger » quand elle est vide (mission `steel-word`).

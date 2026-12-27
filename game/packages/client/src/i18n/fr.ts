@@ -494,7 +494,7 @@ export const fr = {
     statsEmployment: 'Emploi',
     statsEmployed: 'Actifs occupés',
     statsUnemployment: 'Chômage',
-    statsMeanEfficiency: 'Ē pondérée par effectif',
+    statsMeanEfficiency: 'Rendement moyen, pondéré par effectif',
     statsHealth: 'Maladies et clinique',
     statsIllnessRaw: 'Indice brut de maladie',
     statsClinic: 'Meilleure clinique en service',

@@ -2,7 +2,7 @@
 /** @verifies docs/BACKLOG.md#O2-39 | docs/GAME_BOOK.md §10/§12 | docs/DESIGN_SYSTEM.md §§6–9 | docs/DESIGN_SYSTEM_APP.md §14.117 | docs/MANUAL_PLAN.md §§5/10.98 */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CHASSIS_PARTS_T, emptyResidents, PEOPLE_NEEDS, SILICON_ORDERS, type SiliconLane } from '@atg/shared';
+import { CHASSIS_PARTS_T, emptyResidents, PEOPLE_NEEDS, SILICON_ORDERS, type SiliconLane, type Trade, type Trades } from '@atg/shared';
 import type { PlanetDetail } from '../api';
 import { CODEX_FACTS } from '../codex/facts';
 import { peoplesCopy } from '../codex/peoplesCopy';
@@ -166,19 +166,60 @@ describe('the peoples in the Codex', () => {
   });
 });
 
-/** @verifies docs/BACKLOG.md#O2-48 | docs/DESIGN_SYSTEM_APP.md §14.134 */
+/** @verifies docs/BACKLOG.md#O2-48 | docs/BACKLOG.md#O1-97 | docs/DESIGN_SYSTEM_APP.md §§14.134, 14.146 */
 describe('the trades of a world', () => {
-  const school = (lang: Lang, status?: string) => panel(lang, { trades: { training: { medic: 2 } } },
-    { pyramid: { children: 60, actives: 190, seniors: 60 }, buildings: status ? [{ key: 'residential', status }] : [] } as unknown as Partial<PlanetDetail>)
+  const housing = [{ key: 'residential', status: 'active' }];
+  const school = (lang: Lang, roll: Trades = {}, buildings: unknown[] = housing) => panel(lang, { trades: roll },
+    { pyramid: { children: 60, actives: 190, seniors: 60 }, buildings } as unknown as Partial<PlanetDetail>)
     .split('data-testid="trade-school"')[1]!;
-  it('names each trade with its effect and its pupils', () => {
-    expect(school('en', 'active')).toContain('More food and medicine');
-    expect(school('fr', 'active')).toContain('En formation 2k');
-    expect(school('en', 'active')).toContain('1 kg');
+  const handles = (html: string) => html.match(/<[^>]*role="slider"[^>]*>/g)!;
+  const corner = (html: string, trade: Trade) => html.split(`data-corner="${trade}"`)[1]!.split('data-corner="')[0]!.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  const mixed: Trades = { active: { engineer: 57 }, senior: { engineer: 3 }, training: { medic: 2 },
+    target: { civilian: 40, engineer: 60, medic: 0, official: 0, soldier: 0 } };
+
+  it('sets the shares on five handles, never in a field to type in', () => {
+    const html = school('en', mixed);
+    expect(html).not.toContain('<input');
+    expect(handles(html).map((handle) => /aria-label="([^"]*)"/.exec(handle)![1])).toEqual(
+      ['Civilians', 'Engineers', 'Medics', 'Officials', 'Soldiers'].map((name) => `${name} · Target share`));
+    for (const handle of handles(html)) expect(handle).toMatch(/tabindex="0".*aria-valuemin="0".*aria-valuemax="100"/);
+    expect(handles(html)[1]).toContain('aria-valuenow="60"');
+    expect(handles(html)[1]).toContain('aria-valuetext="Engineers: 60%, mining +10%"');
+    expect(handles(school('fr', mixed))[0]).toMatch(/aria-valuetext="Civils : 40\s%, tous les travaux"/);
   });
-  it('says that nobody can be trained without housing in service', () => {
-    expect(school('en')).toContain('No housing in service: nobody can be trained.');
-    expect(school('fr', 'under_construction')).toContain('Aucun logement en service : personne ne peut être formé.');
-    expect(school('en', 'active')).not.toContain('nobody can be trained');
+
+  it('gives each corner the wanted share, the present one and the gain of the live rule', () => {
+    const html = school('en', mixed);
+    expect(corner(html, 'engineer')).toMatch(/Engineers 60% .*now 30% · 57k .*mining \+10%/);
+    expect(corner(html, 'medic')).toContain('food, medicine: no gain');
+    expect(corner(html, 'civilian')).toMatch(/Civilians 40% .*now 70% · 133k .*every job/);
+    expect(corner(school('fr', mixed), 'engineer')).toMatch(/Ingénieurs 60 % .*aujourd’hui 30 % · 57k .*extraction \+10 %/);
+  });
+
+  it('starts from the shares of the day when no order has been given', () => {
+    const html = school('en');
+    expect(handles(html).map((handle) => /aria-valuenow="(\d+)"/.exec(handle)![1])).toEqual(['100', '0', '0', '0', '0']);
+  });
+
+  it('keeps the key quiet until a share changes, beside a reset', () => {
+    const html = school('en', mixed);
+    expect(html).toMatch(/<button[^>]*data-testid="trade-send"[^>]*aria-disabled="true"/);
+    expect(html).toMatch(/<button[^>]*data-testid="trade-reset"[^>]*aria-disabled="true"/);
+    expect(plain(html.replace(/<[^>]*>/g, ' '))).toMatch(/Set shares.*No change to send.*Reset/);
+  });
+
+  it('names the pupils and the retired specialists only when there are some', () => {
+    expect(plain(school('en', mixed).replace(/<[^>]*>/g, ' '))).toContain('Engineers: 3k retired');
+    expect(plain(school('fr', mixed).replace(/<[^>]*>/g, ' '))).toContain('En formation 2k');
+    expect(school('en')).not.toMatch(/in training|retired/);
+    expect(school('en')).toContain('1 kg');
+  });
+
+  it('says that the order waits for housing when none is in service', () => {
+    const waits = 'No housing in service: the order waits for it. Nobody is trained until then.';
+    expect(school('en', {}, [])).toContain(waits);
+    expect(school('fr', {}, [{ key: 'residential', status: 'under_construction' }]))
+      .toContain('Aucun logement en service : l’ordre l’attend. Personne n’est formé d’ici là.');
+    expect(school('en')).not.toContain(waits);
   });
 });

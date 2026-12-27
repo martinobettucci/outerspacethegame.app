@@ -2,6 +2,8 @@
 
 ## [Non publié]
 
+- **Les métiers se règlent sur une carte à cinq branches (O1.97).** Une poignée par métier, à tirer, toucher ou déplacer au clavier par pas de 5 % ; les cinq parts font toujours 100 %. La touche annonce les personnes à former, l’acier et la durée, et les facteurs des naissances sont écrits en mots.
+
 - **Les carrières de démonstration se préparent de nouveau.** Station orbitale, conquête, ouvrage civil, porte avec convoi et soute de vol vont au bout de leur histoire par les commandes du joueur ; les preuves jouées `gate` et `civil` suivent l’écran actuel.
 - **Un bâtiment se voit construire (O1.81).** Terrassement, ossature, semi-fini puis terminé : chaque type a ses propres étapes, sur la planète et dans l’inspection, avec pelle, grue et ouvriers au travail. Un nouveau niveau s’élève sur le bâtiment déjà debout et une démolition suit les étapes à l’envers. La fiche nomme l’étape et annonce la suivante. Aucune migration ; déployer l’API, la boucle du jeu et le client ensemble.
 - **À quoi ça sert, avant le prix (O1.85).** Chaque bâtiment, accessoire, amélioration, unité, coque et sonde dit en une phrase à quoi il sert, puis donne ses chiffres, avant qu’on le débloque, le pose, le fabrique, l’installe ou l’achète. Dans les listes, la phrase est sous le nom et « Ce que ça change » ouvre le détail.
