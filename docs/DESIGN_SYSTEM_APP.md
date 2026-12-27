@@ -2513,6 +2513,12 @@ Five ladders leave the centre, one per trade, civilians at the top. Each has its
 
 The same page gives no raw symbol to the player: « Ē / M_eff » and « M_life / M_growth » become words with their effect on births, as a signed percentage, and « unchanged » instead of zero. The clinic without a reduction says so, never « −0 % ».
 
+**What is real stands first** (owner, 2026-12-28; O2.54, specified, not served yet).
+The large figure of a corner is the share of today, with the gain the world has
+now. The wanted share stands below, smaller, with « once trained » before its
+gain. An order in force has a visible state above its key: waiting and for what,
+or the class under way, always with the number trained out of the number to train.
+
 ### 14.147 · The key that follows a craft says what it does (O1.98)
 
 Owner feedback, 2026-12-27: the target key of the ship panel goes on and off with no visible effect. The chart follows a craft from the moment it is chosen, and a craft crosses the screen in hours. Nothing moves when the key is pressed, and its meaning is only in a tooltip.
