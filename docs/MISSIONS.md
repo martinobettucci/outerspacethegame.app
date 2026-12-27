@@ -24,8 +24,8 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 
 | Run | Script | Missions et unités | État |
 |---|---|---|---|
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | lancée le 27/12 à 15:33, détachée (charge prévue : 2 h, 0 $) ; refusée par DeepSeek à 14 h 18 |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-u/MISSION.md` | `percent-sign` (O1.101 : une seule fonction écrit le signe « % », textes dictés) | à lancer dès que Qwen a fini `energy-facts` (charge prévue : 30 min, 0 $, 1 Go) ; quota du jour de Gemini atteint à 15 h 35, DeepSeek refusé à 15 h 36, rien d’écrit |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/energy-facts-u/MISSION.md` | `energy-facts` (O5.30 et O5.31 : relevé de tout ce qu’un nouveau bâtiment touche, pour le champ solaire et la turbine à vent ; lecture seule) | livrée le 27/12 à 16:06, relevé en contrôle |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/percent-sign-u/MISSION.md` | `percent-sign` (O1.101 : une seule fonction écrit le signe « % », textes dictés) | à lancer dès que Qwen a fini `energy-facts` (charge prévue : 30 min, 0 $, 1 Go) ; quota du jour de Gemini atteint à 15 h 35, DeepSeek refusé à 15 h 36, rien d’écrit || livrée le 27/12 à 16:06, relevé en contrôle |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
 
