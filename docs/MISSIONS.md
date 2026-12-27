@@ -26,7 +26,6 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 |---|---|---|---|
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/probe-journal-u/MISSION.md` | `probe-journal` (O1.103 : le journal vit et meurt avec la sonde, traces à 25 % sur la carte, migration 150) | lancement le 27/12 à 23:53 (charge prévue : 70 min, 4 % de la semaine Codex, 3 Go) |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/depot-room-u/MISSION.md` | `depot-room` (O1.59 : la pièce du dépôt, première salle visitable) | lancement le 28/12 à 00:00 (charge prévue : 90 min, 5 % de la semaine Codex, 3 Go) |
-| `scripts/mission`, `codex exec`, Astra 6.3 élevé, forfait | `.tmp/claude/refit-truth-u/MISSION.md` | `refit-truth` (O5.36 : un seul changement de production gratuit par monde et par jour, annonce exacte) | livrée le 28/12 à 00:33, intégration à suivre |
 | `scripts/mission`, `codex exec`, Astra 6.3 persistant, forfait | `.tmp/claude/port-prices-u/MISSION.md` | `port-prices` (O3.13 : prix du port en kilogrammes, prix proposé pesé par l'équilibrage, Rounds 64 et suivants) | lancement le 28/12 à 00:38 (charge prévue : 80 min, 5 % de la semaine Codex, 3 Go) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -261,6 +260,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 28/12 | `port-services` (O3.10) | Astra 6.3 persistant | Codex, forfait | 90 min, comme prévu | forfait | acceptée, deux essais adaptés à la branche et un geste de défilement des essais corrigé |
 | 28/12 | `start-anyway` (O5.32) | Qwen 3.6 | OpenCode | 3 h pour 1 h prévue | 0 $ | retouchée : textes dictés réécrits par le modèle, remis tels quels |
 | 28/12 | `sun-wind` (O5.30, O5.31) | Astra 6.3 persistant | Codex, forfait | 1 h 45 | forfait | retouchée : poste de personnage et assaut au sol corrigés à la fusion, chiffres coupés sur deux lignes |
+| 28/12 | `refit-truth` (O5.36) | Astra 6.3 élevé | Codex, forfait | 24 min pour 40 prévues | forfait | acceptée, conflits résolus à la fusion |
 
 ## Preuves du coordinateur
 
