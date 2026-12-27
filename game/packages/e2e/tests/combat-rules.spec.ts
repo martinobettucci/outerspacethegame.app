@@ -7,7 +7,7 @@ import { confirmUnlock } from '../proof/confirmUnlock';
 
 interface World {
   name: string; tiles: number;
-  stock: Record<string, { amount: number }>;
+  stock: Record<string, { amount: number; ratePerDay: number }>;
   buildings: { key: string; status: string; level: number; tileIndex: number | null }[];
   tech: { researchCostFactor: number; unlocked: string[] };
 }
@@ -136,7 +136,10 @@ test('Defense quotes, compares and debits the research price of a unit card', as
   await expect(page.getByText('Carte d’unité débloquée.')).toBeVisible();
   const after = await world();
   expect(after.tech.unlocked).toContain(node);
-  // The server prices the study when it debits: the debit is one of the two quotes read around it.
-  const debit = +(beforePay.stock.steel_l!.amount - after.stock.steel_l!.amount).toFixed(2);
-  expect([beforePay, after].map((w) => discountedUnlockCost(raw, w.tech.researchCostFactor).steel_l)).toContain(debit);
+  // The server debits one of the two quotes read around it. The stock may drift between the two readings: only then is one hundredth allowed.
+  const debit = beforePay.stock.steel_l!.amount - after.stock.steel_l!.amount;
+  const quotes = [beforePay, after].map((w) => discountedUnlockCost(raw, w.tech.researchCostFactor).steel_l!);
+  const rates = [beforePay, after].map((w) => w.stock.steel_l!.ratePerDay);
+  const gap = Math.min(...quotes.map((price) => Math.abs(debit - price)));
+  expect(gap, `debit ${debit}, quotes ${quotes.join(' / ')}, rates ${rates.join(' / ')}`).toBeLessThan(rates.some((r) => r !== 0) ? 0.011 : 0.001);
 });
