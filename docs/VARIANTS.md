@@ -14,7 +14,7 @@ Two views count:
 | own | the variant has its own shape in the code, not yet judged on pictures |
 | seen | own shape, judged on pictures side by side, with its animation |
 
-The states below come from reading the code on 2026-12-27. None is « seen » yet. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit.
+The states below come from reading the code on 2026-12-27. None is « seen » yet. A line changes in the commit that changes its model. A new key of the catalogue adds its line in the same commit. `variants.test.ts` compares the names, the slots and the counts of this page with the code.
 
 ## Buildings: 29 types, three levels, 87 variants
 

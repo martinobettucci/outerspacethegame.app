@@ -32,8 +32,7 @@ intégrées par la session du jeu. Travail inachevé remis avec elles :
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/garrison-ammo-u/MISSION.md` | `garrison-ammo` (O4.25 : la garnison dépense des matières à chaque tir ; O5.26 : un service dit que le personnel en trop n’apporte rien ; Sonnet, car il faut une base et un navigateur) | prête, part après `one-pad` (charge prévue : 2 h, 12 % de la fenêtre) |
 | `scripts/mission`, `claude -p`, Opus | `.tmp/claude/world-sky-u/MISSION.md` | `world-sky` (O1.95 : chaque monde a son heure et sa météo, tirées de sa graine ; Opus, car lumière et effets 3D) | lancée le 27/12 à 2 h 30 (charge prévue : 3 h, 25 % de la fenêtre) |
 | `scripts/opencode-sandbox`, Gemini | `.tmp/claude/hull-facts-u/MISSION.md` | `hull-facts` (O1.82 à O1.84 : relevé du code pour les 24 intérieurs hors bâtiments, lecture seule) | départ prévu le 27/12 à 9 h, au retour du quota de Gemini ; DeepSeek a encore refusé à 1 h 24 (charge prévue : 40 min, 0 $) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/variants-check-u/MISSION.md` | `variants-check` (O1.94 : essai qui compare le registre des variantes au code ; tâche très simple, même modèle que l’essai des intérieurs) | lancée le 27/12 (charge prévue : 1 h, 0 $) |
-| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/two-journeys-u/MISSION.md` | `two-journeys` (O6.83 : trois petites corrections, `helpAtStation`, `crusaderBuild` et `combat-rules`, dictées ligne par ligne ; tâche très simple) ; suivie par la session de l’outillage | part dès la fin de `variants-check`, une seule place pour ce modèle (charge prévue : 10 min, 0 $) |
+| `scripts/opencode-sandbox`, Qwen 3.6 | `.tmp/claude/two-journeys-u/MISSION.md` | `two-journeys` (O6.83 : trois petites corrections, `helpAtStation`, `crusaderBuild` et `combat-rules`, dictées ligne par ligne ; tâche très simple) ; suivie par la session de l’outillage | prête, la place de ce modèle est libre (charge prévue : 10 min, 0 $) |
 | `scripts/mission`, `claude -p`, Sonnet | `.tmp/claude/player-hands-u/MISSION.md` | `player-hands` (O6.83 : 38 gestes interdits dans les parcours, carrières « gate lost » et `civil` ; Sonnet sur forfait, car il faut une base et un navigateur) ; suivie par la session de l’outillage | prête, part après la publication d’O1.88 à la première place Claude libre (charge prévue : 2 h, 10 % de la fenêtre) |
 
 Une mission livrée et pas encore intégrée porte un état qui commence par « livré ».
@@ -203,6 +202,7 @@ Une ligne par mission intégrée (CLAUDE_PROJECT.md). Issue : acceptée, retouch
 | 27/12 | `room-polish` (O1.78) | Opus | forfait | 7 h 50 en deux fois, puis report de 1 h 35 sur la version publiée | forfait | acceptée telle quelle ; ouverture d’une salle sous une seconde non prouvée, 28 enregistrements à faire |
 | 27/12 | `motion-choice` (O1.80) | Sonnet | forfait | 2 h 30, dont une longue attente de la place d’essai | forfait | acceptée telle quelle ; carte des chartes non vue dans un navigateur |
 | 27/12 | `build-stages` (O1.81) | Opus | forfait | 2 h 35 pour 3 h prévues | forfait | acceptée telle quelle ; deux défauts de place inscrits, campagne complète à jouer |
+| 27/12 | `variants-check` (O1.94) | Qwen 3.6 | OpenCode | 1 h 39 pour 1 h prévue | 0 $ | retouchée : emplacements des coques et nombres des titres jamais comparés au code, essai réécrit en 77 lignes et vu échouer sur huit erreurs volontaires |
 
 ## Preuves du coordinateur
 
